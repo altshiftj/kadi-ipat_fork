@@ -1,0 +1,301 @@
+from functools import wraps
+
+from flask import abort
+from flask_login import current_user
+
+from .models import Permission, Role
+from kadi.ext.db import db
+from kadi.lib.db import get_class_by_tablename, get_class_of_relationship
+from kadi.lib.flask import get_proxied_object
+from kadi.lib.util import rgetattr
+from kadi.modules.groups.models import Group
+from kadi.modules.users.models import User
+
+def _get_permissions(subject, action, tablename, check_groups=True):
+    """Return all permissions of a user or a group.
+
+    Also includes all permissions from the roles of the user or group.
+
+    :return: The permissions query which can be modified further.
+    """
+    subject = get_proxied_object(subject)
+
+    group_permissions_query = None
+    if isinstance(subject, User) and check_groups:
+        # Regular permissions.
+        group_permissions_query = subject.permissions \
+            .join(User.groups) \
+            .filter(
+                Permission.action == action,
+                Permission.object == tablename,
+                User.id == subject.id,
+            )
+
+        # Role permissions.
+        group_permissions_query = group_permissions_query.union(
+            Permission.query \
+                .join(User.groups) \
+                .join(Group.roles) \
+                .join(Role.permissions) \
+                .filter(
+                    Permission.action == action,
+                    Permission.object == tablename,
+                    User.id == subject.id,
+                )
+            )
+
+    # Regular permissions.
+    permissions_query = subject.permissions \
+        .filter_by(action=action, object=tablename)
+
+    # Role permissions.
+    permissions_query = permissions_query.union(
+        Permission.query \
+            .join(subject.__class__.roles) \
+            .join(Role.permissions) \
+            .filter(
+                Permission.action == action,
+                Permission.object == tablename,
+                subject.__class__.id == subject.id,
+            )
+        )
+
+    if group_permissions_query:
+        permissions_query =  permissions_query.union(group_permissions_query)
+
+    return permissions_query
+
+def permission_required(action, tablename, object_id_identifier,
+                        status_code=403):
+    """Adds more fine grained permissions to a view function beyond a user being
+       logged in or not.
+    """
+    def decorator(func):
+        @wraps(func)
+        def decorated_view(*args, **kwargs):
+            # Always return 404 to anonymous users.
+            if not current_user.is_authenticated:
+                abort(404)
+            if object_id_identifier:
+                if object_id_identifier not in kwargs:
+                    abort(status_code)
+                object_id = kwargs[object_id_identifier]
+            else:
+                object_id = None
+
+            object_class = get_class_by_tablename(tablename)
+            if not object_class:
+                abort(404)
+
+            if object_id is not None and not object_class.query.get(object_id):
+                abort(404)
+
+            if not has_permission(
+                    current_user, action, tablename, object_id=object_id):
+                abort(status_code)
+            return func(*args, **kwargs)
+        return decorated_view
+    return decorator
+
+def has_permission(subject, action, tablename, object_id, check_groups=True,
+                   permit_self=True):
+    # Check if the object class exists.
+    object_class = get_class_by_tablename(tablename)
+    if not object_class:
+        return False
+
+    # Check global actions.
+    permissions = _get_permissions(
+        subject, action, tablename, check_groups=check_groups)
+    permissions = permissions.filter_by(object_id=None)
+    if permissions.first() is not None:
+        return True
+
+    if object_id is None:
+        return False
+
+    # Check if the object instance exists.
+    object_instance = object_class.query.get(object_id)
+    if not object_instance:
+        return False
+
+    # Check if a user needs permissions for 'himself'.
+    subject = get_proxied_object(subject)
+    if (permit_self and isinstance(subject, User) and tablename == 'user'
+            and subject.id == object_id):
+        return True
+
+    # Check default permissions.
+    default_permissions = rgetattr(
+        object_instance, 'Meta._default_permissions', {})
+    if action in default_permissions:
+        for attr, val in default_permissions[action].items():
+            if attr == getattr(object_class, attr, None):
+                return True
+
+    objects = get_permitted_objects(
+        subject,
+        action,
+        tablename,
+        check_groups=check_groups,
+    )
+    return object_instance in objects
+
+def get_permitted_objects(subject, action, tablename, check_groups=True):
+    # Check if the object class exists.
+    object_class = get_class_by_tablename(tablename)
+    if not object_class:
+        return None
+
+    permissions = _get_permissions(
+        subject, action, tablename, check_groups=check_groups)
+
+    # In case of a global permission.
+    if permissions.filter_by(object_id=None).first():
+        return object_class.query
+
+    # Get objects with fitting default permissions.
+    default_objects_query = None
+    default_permissions = rgetattr(object_class, 'Meta.default_permissions', {})
+    if action in default_permissions:
+        attrs = []
+        for attr, val in default_permissions[action].items():
+            attr = getattr(object_class, attr, None)
+            attrs.append(attr == val)
+        if attrs:
+            default_objects_query = object_class.query.filter(*attrs)
+
+    # Get objects for regular permissions.
+    object_ids = permissions.with_entities(Permission.object_id).all()
+    objects_query = object_class.query.filter(object_class.id.in_(object_ids))
+
+    if default_objects_query:
+        objects_query = objects_query.union(default_objects_query)
+
+    # Check inherited actions.
+    for relationship, action in get_inherited_actions(action, tablename):
+        relationship_class = get_class_of_relationship(
+            object_class, relationship)
+
+        inherited_objects_query = get_permitted_objects(
+            subject,
+            action,
+            relationship_class.__tablename__,
+            check_groups=check_groups,
+        ).with_entities(relationship_class.id)
+
+        inherited_objects_query = object_class.query \
+            .join(getattr(object_class, relationship)) \
+            .filter(relationship_class.id.in_(inherited_objects_query))
+
+        objects_query = objects_query.union(inherited_objects_query)
+
+    return objects_query
+
+def setup_default_object_permissions(object, user, user_role):
+    permissions = {}
+    for action, _ in object.Meta.actions:
+        permission = Permission(
+            action=action,
+            object=object.__tablename__,
+            object_id=object.id,
+        )
+        permissions[action] = permission
+        db.session.add(permission)
+
+    for name, actions in object.Meta.roles:
+        role = Role(
+            name=name,
+            object=object.__tablename__,
+            object_id=object.id,
+        )
+        for action in actions:
+            role.permissions.append(permissions[action])
+        db.session.add(role)
+
+        if name == user_role:
+            user.roles.append(role)
+            db.session.add(user)
+
+def add_role(subject, tablename, object_id, role_name):
+    subject_roles = subject.roles.filter_by(
+        object=tablename,
+        object_id=object_id,
+    ).all()
+
+    if subject_roles:
+        return False
+
+    roles = Role.query.filter_by(
+        object=tablename,
+        object_id=object_id,
+    )
+
+    new_role = roles.filter_by(name=role_name).first()
+    if not new_role:
+        raise ValueError('A Role with that name does not exist')
+
+    for role in roles:
+        if role in subject.roles:
+            subject.roles.remove(role)
+    subject.roles.append(new_role)
+    return True
+
+def remove_role(subject, tablename, object_id):
+    roles = subject.roles.filter_by(
+        object=tablename,
+        object_id=object_id,
+    ).all()
+
+    if not roles:
+        return False
+
+    for role in roles:
+        subject.roles.remove(role)
+    return True
+
+def get_user_roles(tablename, object_ids=None, user_ids=None):
+    user_roles = db.session.query(User, Role) \
+        .join(User.roles) \
+        .filter(Role.object == tablename)
+
+    if object_ids:
+        user_roles = user_roles.filter(Role.object_id.in_(object_ids))
+
+    if user_ids:
+        user_roles = user_roles.filter(User.id.in_(user_ids))
+
+    return user_roles.order_by(User.id)
+
+def get_group_roles(tablename, object_id=None, group_ids=None):
+    group_roles = db.session.query(Group, Role) \
+        .join(Group.roles) \
+        .filter(Role.object == tablename, Group.state == 'active')
+
+    if object_id:
+        group_roles = group_roles.filter(Role.object_id == object_id)
+
+    if group_ids:
+        group_roles = group_roles.filter(Group.id.in_(group_ids))
+
+    return group_roles.order_by(Group.id)
+
+def get_action_description(action, tablename):
+    object_class = get_class_by_tablename(tablename)
+    actions = rgetattr(object_class, 'Meta.actions', [])
+
+    for object_action, description in actions:
+        if object_action == action:
+            return description
+
+    return None
+
+def get_inherited_actions(action, tablename):
+    object_class = get_class_by_tablename(tablename)
+    inherited_actions = rgetattr(object_class, 'Meta.inherited_actions', [])
+
+    for object_action, mapping in inherited_actions:
+        if object_action == action:
+            return mapping
+
+    return []

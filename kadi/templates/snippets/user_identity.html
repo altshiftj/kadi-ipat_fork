@@ -1,0 +1,6 @@
+<a href="{{ url_for('users.view_user', id=identity.user_id) }}">
+  <strong>{{ identity.title }}</strong>
+  @{{ identity.identifier }}
+</a>
+
+<small>({{ identity.Meta.identity_type['name'] }})</small>

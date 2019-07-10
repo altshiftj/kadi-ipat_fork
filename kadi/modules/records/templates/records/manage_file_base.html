@@ -1,0 +1,14 @@
+{% extends 'records/base.html' %}
+
+{% block title %}
+  {% if title %}{{ title }} -{% endif %}
+  {{ file.name | truncate(25, end='') }} - {{ record.title | truncate(25, end='') }} - Kadi4Mat
+{% endblock %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+
+  {% snippet 'breadcrumb', url=url_for('records.view_record', id=record.id), title=record.title %}
+  {% snippet 'breadcrumb', url=url_for('records.view_file', record_id=record.id, file_id=file.id), title=file.name %}
+
+{% endblock %}

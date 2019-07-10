@@ -1,0 +1,58 @@
+{% extends 'groups/base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('groups.new_group'), title='New Group' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    <span class="card-header">New Group</span>
+
+    <div class="card-body">
+      <form id="new-group" action="" method="post" enctype="multipart/form-data">
+        {{ form.csrf_token }}
+        {{ render_field(form.title, {'v-model': 'input'}) }}
+
+        <identifier-field id="{{ form.identifier.id }}"
+                          label="{{ form.identifier.label.text }}"
+                          name="{{ form.identifier.name }}"
+                          description="{{ form.identifier.description }}"
+                          initial-value="{{ form.identifier.data or '' }}"
+                          :input="input"
+                          :errors="{{ form.identifier.errors or [] }}"
+                          :max-length="50">
+        </identifier-field>
+
+        {{ render_field(form.description, {'rows': '10'}) }}
+        {{ render_field(form.visibility) }}
+
+        <file-input label="{{ form.image.label.text }}"
+                    name="{{ form.image.name }}"
+                    id="{{ form.image.id }}"
+                    :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
+                    :errors="{{ form.image.errors or [] }}"
+                    :max-size="{{ config['MAX_IMAGESIZE'] }}">
+        </file-input>
+
+        {{ render_field(form.submit) }}
+      </form>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(() => $('#new-group').kadiSubmissionForm());
+
+    var vm = new Vue({
+      el: '#vm',
+      data: {
+        input: kadi.js_resources.title
+      }
+    });
+  </script>
+{% endblock %}

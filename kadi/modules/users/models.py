@@ -1,0 +1,453 @@
+from datetime import datetime
+
+import jwt
+from flask import current_app
+from flask_login import UserMixin
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.ext.hybrid import hybrid_property
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from kadi.ext.db import db
+from kadi.lib.auth import decode_jwt, encode_jwt
+from kadi.lib.db import generate_constraints
+from kadi.lib.mixins import SimpleReprMixin, TimestampMixin
+
+class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
+
+    class Meta():
+        representation = ['id', 'new_user_id', 'latest_identity_id']
+
+        global_actions = [
+            ('read', 'View any user.'),
+        ]
+
+    __tablename__ = 'user'
+    __table_args__ = (
+        # Defined separately so alembic does not struggle with the cyclic
+        # reference.
+        db.ForeignKeyConstraint(
+            ['latest_identity_id'],
+            ['identity.id'],
+            use_alter=True,
+        ),
+    )
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    image_name = db.Column(
+        UUID(as_uuid=True),
+        nullable=True,
+    )
+
+    new_user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        nullable=True,
+    )
+
+    last_seen = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    latest_identity_id = db.Column(
+        db.Integer,
+        nullable=True,
+    )
+
+    identity = db.relationship(
+        'Identity',
+        foreign_keys='User.latest_identity_id',
+    )
+
+    identities = db.relationship(
+        'Identity',
+        lazy='dynamic',
+        foreign_keys='Identity.user_id',
+    )
+
+    records = db.relationship(
+        'Record',
+        lazy='dynamic',
+    )
+
+    files = db.relationship(
+        'File',
+        lazy='dynamic',
+    )
+
+    collections = db.relationship(
+        'Collection',
+        lazy='dynamic',
+    )
+
+    groups = db.relationship(
+        'Group',
+        lazy='dynamic',
+    )
+
+    tasks = db.relationship(
+        'Task',
+        lazy='dynamic',
+    )
+
+    access_tokens = db.relationship(
+        'AccessToken',
+        lazy='dynamic',
+    )
+
+    permissions = db.relationship(
+        'Permission',
+        secondary='user_permission',
+        lazy='dynamic',
+    )
+
+    roles = db.relationship(
+        'Role',
+        secondary='user_role',
+        lazy='dynamic',
+    )
+
+    new_user = db.relationship(
+        'User',
+        foreign_keys='User.new_user_id',
+    )
+
+    def merge(self, user):
+        update_dict = {'user_id': self.id}
+
+        user.identities.update(update_dict)
+        user.records.update(update_dict)
+        user.files.update(update_dict)
+        user.collections.update(update_dict)
+        user.groups.update(update_dict)
+
+        for permission in user.permissions:
+            if permission not in self.permissions:
+                self.permissions.append(permission)
+        user.permissions = []
+
+        for role in user.roles:
+            if role not in self.roles:
+                self.roles.append(role)
+        user.roles = []
+
+        user.new_user_id = self.id
+        db.session.add(user)
+        db.session.add(self)
+
+    def needs_email_confirmation(self):
+        from kadi.modules.users.util import email_confirmation_required
+
+        if (email_confirmation_required() and self.identity.type == 'local'
+                and not self.identity.is_email_confirmed):
+            return True
+        return False
+
+class Identity(SimpleReprMixin, TimestampMixin, db.Model):
+
+    class Meta():
+        representation = ['id', 'user_id', 'type']
+
+        constraints = {
+            'type': {'length': {'max': 50}},
+        }
+
+    __tablename__ = 'identity'
+    __table_args__ = (
+        generate_constraints(Meta.constraints)
+    )
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        nullable=False,
+    )
+
+    type = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    user = db.relationship(
+        'User',
+        foreign_keys='Identity.user_id',
+    )
+
+    __mapper_args__ = {
+        'polymorphic_identity': 'identity',
+        'polymorphic_on': type
+    }
+
+class LocalIdentity(Identity):
+
+    class Meta():
+        representation = ['id', 'identifier']
+
+        constraints = {
+            'username': {'length': {'min': 3, 'max': 50}},
+            'email': {'length': {'max': 256}},
+            'displayname': {'length': {'max': 150}},
+        }
+
+        identity_type = {
+            'type': 'local',
+            'name': 'Local',
+        }
+
+    __tablename__ = 'local_identity'
+    __table_args__ = (
+        generate_constraints(Meta.constraints)
+    )
+
+    __mapper_args__ = {
+        'polymorphic_identity': Meta.identity_type['type']
+    }
+
+    id = db.Column(
+        db.Integer,
+        db.ForeignKey('identity.id'),
+        primary_key=True,
+    )
+
+    username = db.Column(
+        db.Text,
+        index=True,
+        unique=True,
+        nullable=False,
+    )
+
+    email = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    displayname = db.Column(
+        db.Text,
+        default='',
+        nullable=False,
+    )
+
+    password_hash = db.Column(
+        db.Text,
+        nullable=True,
+    )
+
+    is_email_confirmed = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False,
+    )
+
+    @hybrid_property
+    def identifier(self):
+        return self.username
+
+    @hybrid_property
+    def title(self):
+        return self.displayname if self.displayname else self.username
+
+    @title.expression
+    def title(cls):
+        return db.case(
+            [(db.func.char_length(cls.displayname) > 0, cls.displayname)],
+            else_=cls.username,
+        )
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    def get_email_confirmation_token(self, email=None):
+        return encode_jwt(
+            {
+                'type': 'email_confirmation',
+                'id': self.id,
+                'email': email if email is not None else self.email,
+            },
+            expires_in=60 * 60 * 24,
+        )
+
+    def get_password_reset_token(self):
+        return encode_jwt(
+            {
+                'type': 'reset_password',
+                'id': self.id,
+            },
+            expires_in=60 * 60 * 24,
+        )
+
+    @staticmethod
+    def _verify_token(token, type):
+        payload = decode_jwt(token)
+        if payload is None or payload.get('type') != type:
+            return None
+        return payload
+
+    @classmethod
+    def verify_email_confirmation_token(cls, token):
+        return cls._verify_token(token, 'email_confirmation')
+
+    @classmethod
+    def verify_password_reset_token(cls, token):
+        return cls._verify_token(token, 'reset_password')
+
+class LDAPIdentity(Identity):
+
+    class Meta():
+        representation = ['id', 'identifier']
+
+        constraints = {
+            'username': {'length': {'max': 256}},
+            'email': {'length': {'max': 256}},
+        }
+
+        identity_type = {
+            'type': 'ldap',
+            'name': 'LDAP',
+        }
+
+    __tablename__ = 'ldap_identity'
+    __table_args__ = (
+        generate_constraints(Meta.constraints)
+    )
+
+    __mapper_args__ = {
+        'polymorphic_identity': Meta.identity_type['type']
+    }
+
+    id = db.Column(
+        db.Integer,
+        db.ForeignKey('identity.id'),
+        primary_key=True,
+    )
+
+    username = db.Column(
+        db.Text,
+        index=True,
+        unique=True,
+        nullable=True,
+    )
+
+    email = db.Column(
+        db.Text,
+        index=True,
+        unique=True,
+        nullable=True,
+    )
+
+    @hybrid_property
+    def identifier(self):
+        return self.username
+
+    @hybrid_property
+    def title(self):
+        return self.username
+
+class ShibIdentity(Identity):
+
+    class Meta():
+        representation = ['id', 'identifier']
+
+        constraints = {
+            'username': {'length': {'max': 256}},
+            'email': {'length': {'max': 256}},
+        }
+
+        identity_type = {
+            'type': 'shib',
+            'name': 'Shibboleth',
+        }
+
+    __tablename__ = 'shib_identity'
+    __table_args__ = (
+        generate_constraints(Meta.constraints)
+    )
+
+    __mapper_args__ = {
+        'polymorphic_identity': Meta.identity_type['type']
+    }
+
+    id = db.Column(
+        db.Integer,
+        db.ForeignKey('identity.id'),
+        primary_key=True,
+    )
+
+    username = db.Column(
+        db.Text,
+        index=True,
+        unique=True,
+        nullable=True,
+    )
+
+    email = db.Column(
+        db.Text,
+        index=True,
+        unique=True,
+        nullable=True,
+    )
+
+    @hybrid_property
+    def identifier(self):
+        return self.username
+
+    @hybrid_property
+    def title(self):
+        return self.username
+
+user_group = db.Table('user_group',
+    db.Column(
+        'user_id',
+        db.Integer,
+        db.ForeignKey('user.id'),
+        primary_key=True,
+    ),
+    db.Column(
+        'group_id',
+        db.Integer,
+        db.ForeignKey('group.id'),
+        primary_key=True,
+    ),
+)
+
+user_permission = db.Table('user_permission',
+    db.Column(
+        'user_id',
+        db.Integer,
+        db.ForeignKey('user.id'),
+        primary_key=True,
+    ),
+    db.Column(
+        'permission_id',
+        db.Integer,
+        db.ForeignKey('permission.id'),
+        primary_key=True,
+    ),
+)
+
+user_role = db.Table('user_role',
+    db.Column(
+        'user_id',
+        db.Integer,
+        db.ForeignKey('user.id'),
+        primary_key=True,
+    ),
+    db.Column(
+        'role_id',
+        db.Integer,
+        db.ForeignKey('role.id'),
+        primary_key=True,
+    ),
+)

@@ -1,0 +1,88 @@
+from datetime import datetime
+
+from flask_wtf import FlaskForm
+from wtforms import (
+    BooleanField,
+    FileField,
+    PasswordField,
+    StringField,
+    SubmitField,
+)
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    EqualTo,
+    Length,
+    Optional,
+    ValidationError,
+)
+
+from kadi.lib.conversion import strip
+from kadi.lib.forms import ValidateDate
+from kadi.modules.users.models import LocalIdentity
+
+class EditProfileForm(FlaskForm):
+    _constraints = LocalIdentity.Meta.constraints
+
+    displayname = StringField(
+        'Display name',
+        filters=[strip],
+        validators=[
+            Length(max=_constraints['displayname']['length']['max']),
+        ],
+    )
+
+    email = StringField(
+        'Email',
+        filters=[strip],
+        validators=[
+            DataRequired(),
+            Email(),
+            Length(max=_constraints['email']['length']['max']),
+        ],
+    )
+
+    image = FileField('Profile picture')
+
+    remove_image = BooleanField('Remove current profile picture')
+
+    submit = SubmitField('Save changes')
+
+class ChangePasswordForm(FlaskForm):
+    password = PasswordField(
+        'Current password',
+        validators=[DataRequired()],
+    )
+
+    new_password = PasswordField(
+        'New password',
+        validators=[DataRequired(), Length(min=8)],
+        description='Minimum 8 characters',
+    )
+
+    new_password2 = PasswordField(
+        'Repeat new password',
+        validators=[DataRequired(), EqualTo('new_password')],
+    )
+
+    submit = SubmitField('Save changes')
+
+class NewAccessTokenForm(FlaskForm):
+    name = StringField(
+        'Name',
+        filters=[strip],
+        validators=[DataRequired()],
+    )
+
+    expires_at = StringField(
+        'Expires at',
+        validators=[Optional(), ValidateDate(fmt='%B %d, %Y')],
+    )
+
+    submit = SubmitField('Create Token')
+
+    def validate_expires_at(self, expires_at):
+        if expires_at.data is not None:
+            expires_at = datetime.strptime(expires_at.data, '%B %d, %Y')
+            if expires_at < datetime.utcnow():
+                raise ValidationError('Date must be in the future.')

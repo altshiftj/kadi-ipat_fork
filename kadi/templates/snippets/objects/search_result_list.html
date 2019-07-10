@@ -1,0 +1,50 @@
+{% for object in objects %}
+  {% set has_preview = preview_image and getattr(object, preview_image_name, None) %}
+
+  {% if preview_image %}
+    {% if has_preview %}
+      <div class="row">
+        <div class="col-md-2">
+          <a href="{{ url_for(view_endpoint, id=object.id) }}">
+            <img class="img-thumbnail" src="{{ url_for(preview_image_endpoint, id=object.id) }}" width="150">
+          </a>
+        </div>
+      <div class="col-md-10">
+    {% endif %}
+  {% endif %}
+
+  <div class="d-flex justify-content-between">
+    <strong>
+      <p class="text-primary mb-1">
+        {% if object.visibility == 'public' %}
+          <small>
+            <i class="fa fa-lock-open text-primary pr-1"></i>
+          </small>
+        {% else %}
+          <small>
+            <i class="fa fa-lock text-primary pr-1"></i>
+          </small>
+        {% endif %}
+        <a href="{{ url_for(view_endpoint, id=object.id) }}">{{ object.title }}</a>
+      </p>
+    </strong>
+    <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
+  </div>
+
+  <p>@{{ object.identifier }}</p>
+
+  {% if object.description %}
+    <span class="text-muted">{{ object.description | truncate(200) }}</span>
+  {% else %}
+    <em class="text-muted">No description.</em>
+  {% endif %}
+
+  {% if has_preview %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if not loop.last %}
+    <hr>
+  {% endif %}
+{% endfor %}

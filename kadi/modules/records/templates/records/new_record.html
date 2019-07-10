@@ -1,0 +1,72 @@
+{% extends 'records/base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('records.new_record'), title='New Record' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    <span class="card-header">New Record</span>
+
+    <div class="card-body">
+      <form id="new-record" action="" method="post">
+        {{ form.csrf_token }}
+        {{ render_field(form.title, {'v-model': 'input'}) }}
+
+        <identifier-field id="{{ form.identifier.id }}"
+                          label="{{ form.identifier.label.text }}"
+                          name="{{ form.identifier.name }}"
+                          description="{{ form.identifier.description }}"
+                          initial-value="{{ form.identifier.data or '' }}"
+                          :input="input"
+                          :errors="{{ form.identifier.errors or [] }}"
+                          :max-length="50">
+        </identifier-field>
+
+        {{ render_field(form.description, {'rows': '10'}) }}
+        {{ render_field(form.visibility) }}
+
+        <extra-fields :extras="extras"
+                      @add-field="addField"
+                      @toggle-field="$event.disabled = !$event.disabled">
+        </extra-fields>
+
+        {{ render_field(form.submit) }}
+      </form>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(() => $('#new-record').kadiSubmissionForm());
+
+    var vm = new Vue({
+      el: '#vm',
+      data: {
+        input: kadi.js_resources.title,
+        extras: []
+      },
+      methods: {
+        addField: function() {
+          this.extras.push({
+            key: {value: '', errors: []},
+            value: {value: '', errors: []},
+            disabled: false,
+          });
+        }
+      },
+      mounted: function() {
+        this.extras = [];
+        kadi.js_resources.extras.forEach(extra => {
+          extra.disabled = false;
+          this.extras.push(extra);
+        });
+      }
+    });
+  </script>
+{% endblock %}

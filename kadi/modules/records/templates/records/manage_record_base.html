@@ -1,0 +1,11 @@
+{% extends 'records/base.html' %}
+
+{% block title %}
+  {% if title %}{{ title }} -{% endif %}
+  {{ record.title | truncate(25, end='') }} - Kadi4Mat
+{% endblock %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('records.view_record', id=record.id), title=record.title %}
+{% endblock %}

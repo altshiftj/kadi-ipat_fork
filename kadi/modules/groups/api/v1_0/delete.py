@@ -1,0 +1,35 @@
+from functools import partial
+
+from kadi.api.blueprint import api
+from kadi.lib.common.api import remove_object_link, remove_role
+from kadi.modules.collections.models import Collection
+from kadi.modules.groups.models import Group
+from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.records.models import Record
+from kadi.modules.users.models import User
+
+api = partial(api.route, methods=['DELETE'])
+
+@api('/groups/<int:group_id>/records/<int:record_id>')
+@permission_required('link', 'group', 'group_id')
+def remove_group_record(group_id, record_id):
+    group = Group.query.get_active_or_404(group_id)
+    record = Record.query.get_active_or_404(record_id)
+
+    return remove_object_link(group.records, record)
+
+@api('/groups/<int:group_id>/collections/<int:collection_id>')
+@permission_required('link', 'group', 'group_id')
+def remove_group_collection(group_id, collection_id):
+    group = Group.query.get_active_or_404(group_id)
+    collection = Collection.query.get_active_or_404(collection_id)
+
+    return remove_object_link(group.collections, collection)
+
+@api('/groups/<int:group_id>/members/<int:user_id>')
+@permission_required('members', 'group', 'group_id')
+def remove_group_member(group_id, user_id):
+    group = Group.query.get_active_or_404(group_id)
+    user = User.query.get_or_404(user_id)
+
+    return remove_role(user, group)

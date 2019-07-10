@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      {% for provider, config in providers.items() %}
+        <div class="card">
+          <div class="card-header">
+            {{ config.get('title', 'Login ({})'.format(provider)) }}
+          </div>
+          <div class="card-body">
+            {% set form = forms[provider] %}
+            {% include 'users/snippets/login_' + provider + '.html' %}
+          </div>
+        </div>
+        {% if not loop.last %}
+          <br>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(function() {
+      $('.login-form').kadiSubmissionForm({markAsDirty: false});
+    });
+  </script>
+{% endblock %}

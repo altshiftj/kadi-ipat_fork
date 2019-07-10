@@ -1,0 +1,49 @@
+{% extends 'collections/base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('collections.new_collection'), title='New Collection' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    <span class="card-header">New Collection</span>
+
+    <div class="card-body">
+      <form id="new-collection" action="" method="post">
+        {{ form.csrf_token }}
+        {{ render_field(form.title, {'v-model': 'input'}) }}
+
+        <identifier-field id="{{ form.identifier.id }}"
+                          label="{{ form.identifier.label.text }}"
+                          name="{{ form.identifier.name }}"
+                          description="{{ form.identifier.description }}"
+                          initial-value="{{ form.identifier.data or '' }}"
+                          :input="input"
+                          :errors="{{ form.identifier.errors or [] }}"
+                          :max-length="50">
+        </identifier-field>
+
+        {{ render_field(form.description, {'rows': '10'}) }}
+        {{ render_field(form.visibility) }}
+        {{ render_field(form.submit) }}
+      </form>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(() => $('#new-collection').kadiSubmissionForm());
+
+    var vm = new Vue({
+      el: '#vm',
+      data: {
+        input: kadi.js_resources.title
+      }
+    });
+  </script>
+{% endblock %}

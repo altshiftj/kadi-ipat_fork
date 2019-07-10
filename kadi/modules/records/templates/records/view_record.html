@@ -1,0 +1,127 @@
+{% extends 'records/manage_record_base.html' %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'records/snippets/manage_record_menu.html' %}
+
+    <div class="card-body">
+
+      {% snippet 'objects/basic_info', object=record %}
+
+      <hr>
+
+      {# Metadata #}
+      <collapse-item id="metadata-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
+        <strong>Metadata</strong>
+        <span class="badge badge-pill badge-light text-muted">{{ record.extras | length }}</span>
+      </collapse-item>
+
+      <div class="collapse show mt-2" id="metadata-collapse">
+        <ul class="list-group">
+          {% for key, value in record.extras.items() | sort %}
+            {% include 'snippets/key_value_item.html' %}
+          {% endfor %}
+        </ul>
+
+        {% if not record.extras %}
+          <em class="text-muted">No additional metadata.</em>
+        {% endif %}
+      </div>
+
+      <hr>
+
+      {# Files #}
+      <collapse-item id="files-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
+        <strong>Files</strong>
+        <span class="badge badge-pill badge-light text-muted">{$ files.length $}</span>
+      </collapse-item>
+
+      <div class="collapse show mt-2" id="files-collapse">
+        <ul class="list-group mb-3" v-if="files.length > 0">
+
+          {# File control panel #}
+          <li class="list-group-item bg-light py-2">
+            <div class="row align-items-center">
+              <span class="col-md-4">{$ totalFileCounter $}</span>
+              <span class="col-md-4">MIME type</span>
+              <small class="col-md-1">{$ kadi.filesizeFormat(totalFilesize) $}</small>
+
+              <div class="col-md-2 d-flex justify-content-end" v-if="files.length > 1">
+                <button class="btn btn-sm btn-light text-primary"
+                        :disabled="checkedFiles.length <= 1 || requestInProgress"
+                        @click="downloadFiles(checkedFiles)">
+                  <i class="fa fa-download"></i>
+                </button>
+              </div>
+
+              <div class="col-md-1">
+                <input type="checkbox" v-model="allFilesChecked" v-if="files.length > 1">
+              </div>
+            </div>
+          </li>
+
+          {# File list #}
+          <li class="list-group-item py-2" v-for="file in paginatedFiles">
+            <div class="row align-items-center">
+              <a :href="file._links.view" class="col-md-4" target="_blank">
+                <strong>{$ file.name $}</strong>
+              </a>
+              <span class="col-md-4 text-muted">{$ file.mimetype $}</span>
+              <small class="col-md-2 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
+
+              <div class="col-md-1 d-flex justify-content-end">
+                <a class="btn btn-sm btn-light text-primary" :href="file._links.download" target="_blank">
+                  <i class="fa fa-download"></i>
+                </a>
+              </div>
+
+              <div class="col-md-1">
+                <input type="checkbox" @click="checkFile(file, $event)" v-model="file.checked" v-if="files.length > 1">
+              </div>
+            </div>
+          </li>
+        </ul>
+
+        <em class="text-muted" v-if="files.length === 0 && initialized">No Files.</em>
+
+        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+        <list-control :list="files"
+                      :paginated-list="filteredFiles"
+                      :filter-props="['name', 'mimetype']"
+                      :per-page="perPage"
+                      @update-page="filesPage = $event"
+                      @filter-items="filteredFiles = $event">
+        </list-control>
+      </div>
+
+      <hr>
+
+      <objects-view id="collections"
+                    title="Collections"
+                    placeholder="No Collections."
+                    endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}"
+                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})"
+                    :collapsed="true">
+      </objects-view>
+
+      <hr>
+
+      <objects-view id="groups"
+                    title="Groups"
+                    placeholder="No Groups."
+                    endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}"
+                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})"
+                    :collapsed="true">
+      </objects-view>
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {{ render_static('js', 'js/app/modules/records/view-record.js') }}
+{% endblock %}

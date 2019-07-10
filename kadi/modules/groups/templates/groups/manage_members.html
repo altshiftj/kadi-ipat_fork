@@ -1,0 +1,60 @@
+{% extends 'groups/manage_group_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('groups.manage_members', id=group.id), title='Members' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'groups/snippets/manage_group_menu.html' %}
+
+    <div class="card-body">
+
+      <form id="manage-members" action="" method="post">
+        {{ form.csrf_token }}
+        {{ render_field(form.users) }}
+        {{ render_field(form.role) }}
+
+        <div class="d-flex justify-content-between">
+          {{ render_field(form.submit) }}
+          <roles-popover :roles="roles"></roles-popover>
+        </div>
+      </form>
+
+      <hr>
+
+      <object-permissions id="users"
+                          title="Members"
+                          placeholder="No Members."
+                          data-endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
+                          :roles="roles"
+                          @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+      </object-permissions>
+
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(function() {
+      $('#manage-members').kadiSubmissionForm();
+      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {placeholder: 'Search for users'});
+    });
+
+    var vm = new Vue({
+      el: '#vm',
+      data: {
+        roles: []
+      },
+      mounted: function() {
+        $.ajax(kadi.js_resources.get_group_roles_endpoint)
+        .done(data => this.roles = data)
+        .fail(xhr => notificationAlertsVm.alert('Error loading roles', {xhr: xhr, type: 'danger'}));
+      }
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% from 'macros.html' import render_field, render_static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicons/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicons/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicons/favicon-16x16.png') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='favicons/site.webmanifest') }}">
+    <link rel="mask-icon" href="{{ url_for('static', filename='favicons/safari-pinned-tab.svg') }}" color="#5bbad5">
+    <meta name="msapplication-TileColor" content="#00aba9">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>
+      {% block title %}
+        {% if title %}{{ title }} - Kadi4Mat{% else %}Kadi4Mat{% endif %}
+      {% endblock %}
+    </title>
+
+    {% assets 'css_vendor' %}
+      <link type="text/css" rel="stylesheet" href="{{ ASSET_URL }}">
+    {% endassets %}
+    {% assets 'css_app' %}
+      <link type="text/css" rel="stylesheet" href="{{ ASSET_URL }}">
+    {% endassets %}
+  </head>
+
+  <body>
+    <nav class="navbar fixed-top navbar-expand-md navbar-dark bg-primary py-2">
+      <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='images/kadi.svg') }}" height="40">
+      </a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="navbar-collapse collapse w-100 order-1 order-md-0 dual-collapse2">
+        <ul class="navbar-nav mr-auto">
+          {% if current_user.is_authenticated %}
+            {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
+            {% snippet 'navbar_item', url=url_for('collections.collections'), body='Collections' %}
+            {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
+          {% endif %}
+        </ul>
+      </div>
+
+      <div class="navbar-collapse collapse w-100 order-3 dual-collapse2">
+        <ul class="navbar-nav ml-auto">
+
+          {% if current_user.is_authenticated %}
+            <li class="nav-item d-flex align-items-center">
+              <form id="nav-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
+                <div class="input-group input-group-sm">
+                  <input id="query" name="query" value="" class="form-control bg-primary" placeholder="Search">
+                  <select id="nav-search-type" class="custom-select bg-primary" style="max-width: 110px;">
+                    <option value="records" selected>Records</option>
+                    <option value="collections">Collections</option>
+                    <option value="groups">Groups</option>
+                  </select>
+                </div>
+              </form>
+            </li>
+
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+                {% if current_user.image_name %}
+                  <img class="rounded" src="{{ url_for('users.user_image', id=current_user.id) }}" width="30">
+                {% else %}
+                  <i class="fa fa-user"></i>
+                {% endif %}
+              </a>
+              <div class="dropdown-menu dropdown-menu-right">
+                <div class="dropdown-header text-primary">
+                  <p class="mb-0">
+                    <strong>{{ current_user.identity.title }}</strong>
+                  </p>
+                  @{{ current_user.identity.identifier }}
+                </div>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{{ url_for('users.view_user', id=current_user.id) }}">Profile</a>
+                <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">Settings</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{{ url_for('users.logout') }}">Sign out</a>
+              </div>
+            </li>
+          {% else %}
+            {% snippet 'navbar_item', url=url_for('users.login'), body='Sign in' %}
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+
+    {% assets 'js_vendor' %}
+      <script type="text/javascript" src="{{ ASSET_URL }}"></script>
+    {% endassets %}
+    {{ moment.include_moment(no_js=True) }}
+
+    <script type="text/javascript">
+      var kadi = {};
+      kadi.js_resources = {{ js_resources | tojson if js_resources else {} }};
+      kadi.js_resources.notifications_endpoint = '{{ url_for("api.get_notifications") }}';
+      kadi.js_resources.csrf_token = '{{ csrf_token() }}';
+    </script>
+
+    {% assets 'js_app' %}
+      <script type="text/javascript" src="{{ ASSET_URL }}"></script>
+    {% endassets %}
+
+    <div class="container-fluid">
+      <div class="row" style="margin-top: 90px; margin-bottom: 100px;">
+
+        <div class="col-md-2">
+          <div class="container" id="notification-alerts" v-cloak>
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+              <notification-alert message="{{ message }}"
+                                  type="{{ category }}">
+              </notification-alert>
+            {% endfor %}
+
+            <notification-alert :message="alert.message"
+                                :type="alert.type"
+                                :timeout="alert.timeout"
+                                @timeout="kadi.removeFromList(alert, alerts)"
+                                v-for="alert in alerts"
+                                :key="alert.id">
+            </notification-alert>
+          </div>
+        </div>
+
+        <div class="col-md-8">
+          <div class="container">
+            <div id="browser-warning" class="alert alert-warning hidden">
+              <i class="fa fa-exclamation-triangle"></i>
+              Your browser is out of date. Please upgrade it or switch to
+              another browser to ensure this site works correctly.
+            </div>
+
+            {% if self.breadcrumbs() %}
+              <nav id="breadcrumbs" class="mb-4">
+                <ol class="breadcrumb custom-breadcrumb">
+                  {% block breadcrumbs %}{% endblock %}
+                </ol>
+              </nav>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <div class="container" id="notification-toasts" v-cloak>
+            <notification-toast :notification="n"
+                                v-for="n in notifications"
+                                :key="n.id">
+            </notification-toast>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer class="footer bg-primary">
+      <div class="container-fluid">
+        <a class="text-white" href="{{ url_for('main.about') }}">About</a>
+      </div>
+    </footer>
+
+    {% block scripts %}
+      <script type="text/javascript">
+        try {
+          new Function('(a = 0) => a');
+        } catch (err) {
+          $('#browser-warning').show();
+        }
+      </script>
+
+      {{ render_static('js', 'js/app/base/base.js') }}
+      {% if current_user.is_authenticated and not current_user.needs_email_confirmation() %}
+        {{ render_static('js', 'js/app/base/base-authenticated.js') }}
+      {% endif %}
+    {% endblock %}
+  </body>
+
+</html>

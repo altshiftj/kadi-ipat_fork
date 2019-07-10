@@ -1,0 +1,43 @@
+{% extends 'collections/manage_collection_base.html' %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'collections/snippets/manage_collection_menu.html' %}
+
+    <div class="card-body">
+
+      {% snippet 'objects/basic_info', object=collection %}
+
+      <hr>
+
+      <objects-view id="records"
+                    title="Records"
+                    placeholder="No Records."
+                    endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}"
+                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+      </objects-view>
+
+      <hr>
+
+      <objects-view id="groups"
+                    title="Groups"
+                    placeholder="No Groups."
+                    endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}"
+                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})"
+                    :collapsed="true">
+      </objects-view>
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'records/base.html' %}
+
+{% block content %}
+
+  {% include 'snippets/objects/search_form.html' %}
+
+  <div class="row" id="vm" v-cloak>
+
+    <div class="col-md-4">
+
+      {# New Record #}
+      {% if has_permission(current_user, 'create', 'record', None) %}
+        <a class="btn btn-lg btn-block btn-primary mb-4 d-flex justify-content-start btn-lg-text-sm" href="{{ url_for('records.new_record') }}">
+          <span class="align-self-center">
+            <i class="fa fa-plus-square"></i>
+            Create new Record
+          </span>
+        </a>
+      {% endif %}
+
+      {# Filter #}
+      <div class="card mb-4">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <collapse-item id="filter-collapse"
+                           :collapsed="{{ 'false' if request.args else 'true' }}"
+                           @collapse-item="$('#' + $event).collapse('toggle')">
+              <strong> Filter</strong>
+            </collapse-item>
+            {% if has_url_param(args, param='group') or has_url_param(args, param='mimetype') %}
+              <a href="{{ url_for('records.records', query=args.query, sort=args.sort) }}">
+                <i class="fa fa-times text-primary"></i>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="collapse {% if request.args %}show{% endif %}" id="filter-collapse">
+          <ul class="list-group list-group-flush">
+            {% snippet 'filter_item',
+                        title='Groups',
+                        args=args,
+                        values=groups,
+                        param='group',
+                        endpoint='records.records',
+                        limit=10,
+                        limit_param='group_limit' %}
+
+            {% snippet 'filter_item',
+                        title='MIME types',
+                        args=args,
+                        values=mimetypes,
+                        param='mimetype',
+                        endpoint='records.records',
+                        limit=10,
+                        limit_param='mimetype_limit' %}
+          </ul>
+        </div>
+      </div>
+
+      {# Information #}
+      <div class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <collapse-item id="information-collapse"
+                           :collapsed="{{ 'false' if not request.args else 'true' }}"
+                           @collapse-item="$('#' + $event).collapse('toggle')">
+              <strong>
+                Information
+              </strong>
+            </collapse-item>
+            <i class="fa fa-info-circle text-muted"></i>
+          </div>
+        </div>
+        <div class="collapse {% if not request.args %}show{% endif %}" id="information-collapse">
+          <div class="card-body">
+            <div class="text-muted">
+              <p>
+                A Record connects data with metadata. This data can either be a single file or multiple
+                files sharing the same metadata (e.g. multiple images).
+              </p>
+              <p>
+                Records can also be grouped into Collections or linked to Groups and Users or Groups
+                can be granted different permissions for accessing Records.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    {# Search results #}
+    <div class="col-md-8">
+      <div class="card">
+
+        <div class="card-header">
+          {{ total_records }} Record{{ total_records | pluralize }} found
+          {% if args.query %}for '{{ args.query }}'{% endif %}
+        </div>
+
+        <div class="card-body">
+          {% snippet 'objects/search_result_list', objects=records, view_endpoint='records.view_record', preview_image=false %}
+
+          {% if total_records > config['RESULTS_PER_PAGE'] %}
+            <hr>
+            {% snippet 'pagination', endpoint='records.records', args=args, pages=pages, has_next=has_next, has_prev=has_prev %}
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(function() {
+      $('#sort').on('change', event => $('form').submit());
+    });
+
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

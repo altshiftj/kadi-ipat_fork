@@ -1,0 +1,11 @@
+{% extends 'groups/base.html' %}
+
+{% block title %}
+  {% if title %}{{ title }} -{% endif %}
+  {{ group.title | truncate(25, end='') }} - Kadi4Mat
+{% endblock %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('groups.view_group', id=group.id), title=group.title %}
+{% endblock %}

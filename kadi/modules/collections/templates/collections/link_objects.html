@@ -1,0 +1,71 @@
+{% extends 'collections/manage_collection_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('collections.link_objects', id=collection.id), title='Links' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'collections/snippets/manage_collection_menu.html' %}
+
+    <div class="card-body">
+
+      <form id="link-objects" action="" method="post">
+        {{ form.csrf_token }}
+        {{ render_field(form.records) }}
+        {{ render_field(form.groups) }}
+
+        <div class="d-flex justify-content-between">
+          {{ render_field(form.submit) }}
+          <inherited-actions-popover endpoint="{{ url_for('api.get_inherited_actions') }}"
+                                     object='collection'>
+          </inherited-actions-popover>
+        </div>      </form>
+
+      <hr>
+
+      <object-links id="records"
+                    title="Records"
+                    placeholder="No Records."
+                    endpoint="{{ url_for('api.get_collection_records', id=collection.id, linkable=True, _internal=True) }}"
+                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+      </object-links>
+
+      <hr>
+
+      <object-links id="groups"
+                    title="Groups"
+                    placeholder="No Groups."
+                    endpoint="{{ url_for('api.get_collection_groups', id=collection.id, linkable=True, _internal=True) }}"
+                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+      </object-links>
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(function() {
+      $('#link-objects').kadiSubmissionForm();
+
+      $('#records').kadiMultiSelect(kadi.js_resources.select_records_endpoint, {
+        placeholder: 'Search for Records',
+        actions: ['read', 'link']
+      });
+
+      $('#groups').kadiMultiSelect(kadi.js_resources.select_groups_endpoint, {
+        placeholder: 'Search for Groups',
+        actions: ['read', 'link']
+      });
+    });
+
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

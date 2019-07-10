@@ -1,0 +1,38 @@
+{% if object.visibility == 'public' %}
+  <i class="fa fa-lock-open pr-1"></i>
+{% else %}
+  <i class="fa fa-lock pr-1"></i>
+{% endif %}
+
+<span class="h5 font-weight-bold">{{ object.title }}</span>
+<p class="mt-2">@{{ object.identifier }}</p>
+
+<br>
+
+{% if object.description %}
+  <p class="description">{{ object.description }}</p>
+{% else %}
+  <p>
+    <em class="text-muted">No description.</em>
+  </p>
+{% endif %}
+
+<br>
+
+<div class="d-flex justify-content-between align-items-end">
+  {% if has_permission(current_user, 'read', 'user', object.creator.id) or current_user == object.creator %}
+    <p>
+      Created by
+      {% snippet 'user_identity', identity=object.creator.identity %}
+    </p>
+  {% endif %}
+
+  <div>
+    <p class="mb-0">
+      {% snippet 'timestamp', text='Last modified', time=object.last_modified %}
+    </p>
+    <p>
+      {% snippet 'timestamp', text='Created at', time=object.created_at %}
+    </p>
+  </div>
+</div>

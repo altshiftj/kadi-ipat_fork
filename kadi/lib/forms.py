@@ -1,0 +1,55 @@
+from functools import wraps
+
+from wtforms import SelectMultipleField
+from wtforms.validators import ValidationError
+
+from kadi.lib.exceptions import KadiValidationError
+from kadi.lib.validation import (
+    validate_date,
+    validate_identifier as _validate_identifier,
+    validate_mimetype as _validate_mimetype,
+    validate_username as _validate_username,
+    validate_uuid,
+)
+
+class Select2Field(SelectMultipleField):
+    def pre_validate(self, form):
+        # Prevent 'not a valid choice' error.
+        pass
+
+def validator(func):
+    @wraps(func)
+    def decorated_validator(*args, **kwargs):
+        try:
+            func(*args, **kwargs)
+        except KadiValidationError as e:
+            raise ValidationError(str(e))
+    return decorated_validator
+
+class ValidateUUID():
+    def __init__(self, version=4):
+        self.version = version
+
+    @validator
+    def __call__(self, form, field):
+        validate_uuid(field.data, version=self.version)
+
+class ValidateDate():
+    def __init__(self, fmt='%Y-%m-%d'):
+        self.fmt = fmt
+
+    @validator
+    def __call__(self, form, field):
+        validate_date(field.data, fmt=self.fmt)
+
+@validator
+def validate_identifier(form, field):
+    _validate_identifier(field.data)
+
+@validator
+def validate_mimetype(form, field):
+    _validate_mimetype(field.data)
+
+@validator
+def validate_username(form, field):
+    _validate_username(field.data)

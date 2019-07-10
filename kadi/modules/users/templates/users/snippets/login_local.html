@@ -1,0 +1,19 @@
+<form action="{{ url_for('users.login_with_provider', provider=provider) }}" method="post" class="login-form">
+  {{ form.csrf_token }}
+  {{ render_field(form.identifier) }}
+  {{ render_field(form.password) }}
+  {{ render_field(form.remember_me) }}
+  {{ render_field(form.submit) }}
+
+  {% if providers[provider].get('allow_registration') %}
+    <a class="btn btn-primary" href="{{ url_for('users.register') }}">Register</a>
+  {% endif %}
+
+  <hr>
+
+  Forgot your password?
+  <a href="{{ url_for('users.request_password_reset') }}">
+    <strong>Click here</strong>
+  </a>
+  to reset it.
+</form>

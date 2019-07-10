@@ -1,0 +1,22 @@
+<div class="d-flex justify-content-center">
+  <div class="btn-group btn-group-sm">
+
+    <a class="btn btn-light {% if not has_prev %}disabled{% endif %}"
+       href="{{ url_for(endpoint, **modify_url_params(args, replace={'page': args.page - 1})) }}">
+      <i class="fa fa-angle-left"></i>
+    </a>
+
+    {% for page in pages %}
+      <a class="btn btn-light {% if page == args.page %}active{% endif %}"
+         href="{{ url_for(endpoint, **modify_url_params(args, replace={'page': page})) }}">
+        {{ page }}
+      </a>
+    {% endfor %}
+
+    <a class="btn btn-light {% if not has_next %}disabled{% endif %}"
+       href="{{ url_for(endpoint, **modify_url_params(args, replace={'page': args.page + 1})) }}">
+      <i class="fa fa-angle-right"></i>
+    </a>
+
+  </div>
+</div>

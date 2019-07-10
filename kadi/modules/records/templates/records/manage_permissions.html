@@ -1,0 +1,73 @@
+{% extends 'records/manage_record_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('records.manage_permissions', id=record.id), title='Permissions' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'records/snippets/manage_record_menu.html' %}
+
+    <div class="card-body">
+
+      <form id="manage-permissions" action="" method="post">
+        {{ form.csrf_token }}
+        {{ render_field(form.users) }}
+        {{ render_field(form.groups) }}
+        {{ render_field(form.role) }}
+
+        <div class="d-flex justify-content-between">
+          {{ render_field(form.submit) }}
+          <roles-popover :roles="roles"></roles-popover>
+        </div>
+      </form>
+
+      <hr>
+
+      <object-permissions id="users"
+                          title="Users"
+                          placeholder="No Users."
+                          data-endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}"
+                          :roles="roles"
+                          @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+      </object-permissions>
+
+      <hr>
+
+      <object-permissions id="groups"
+                          title="Groups"
+                          placeholder="No Groups."
+                          data-endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}"
+                          :roles="roles"
+                          @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+      </object-permissions>
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(function() {
+      $('#manage-permissions').kadiSubmissionForm();
+      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {placeholder: 'Search for users'});
+      $('#groups').kadiMultiSelect(kadi.js_resources.select_groups_endpoint, {placeholder: 'Search for groups'});
+    });
+
+    var vm = new Vue({
+      el: '#vm',
+      data: {
+        roles: []
+      },
+      mounted: function() {
+        $.ajax(kadi.js_resources.get_record_roles_endpoint)
+        .done(data => this.roles = data)
+        .fail(xhr => notificationAlertsVm.alert('Error loading roles', {xhr: xhr, type: 'danger'}));
+      }
+    });
+  </script>
+{% endblock %}

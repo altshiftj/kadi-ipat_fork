@@ -1,0 +1,97 @@
+{% extends 'groups/base.html' %}
+
+{% block content %}
+
+  {% include 'snippets/objects/search_form.html' %}
+
+  <div class="row" id="vm" v-cloak>
+
+    <div class="col-md-4">
+
+      {# New Group #}
+      {% if has_permission(current_user, 'create', 'group', None) %}
+        <a class="btn btn-lg btn-primary mb-4 d-flex justify-content-start btn-lg-text-sm"
+           href="{{ url_for('groups.new_group') }}">
+          <span class="align-self-center">
+            <i class="fa fa-plus-square"></i>
+            Create new Group
+          </span>
+        </a>
+      {% endif %}
+
+      {# Information #}
+      <div class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <collapse-item id="information-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
+              <strong>Information</strong>
+            </collapse-item>
+            <i class="fa fa-info-circle text-muted"></i>
+          </div>
+        </div>
+        <div class="collapse show" id="information-collapse">
+          <div class="card-body">
+            <div class="text-muted">
+              <p>
+                A Group can be used to group multiple Users together,
+                among others allowing for easier access management.
+              </p>
+              <p>
+                A Group can be linked to Records or Collections and
+                Users can be granted different permissions inside a Group.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    {# Search results #}
+    <div class="col-md-8">
+      <div class="card">
+
+        <div class="card-header">
+          {{ total_groups }} Group{{ total_groups | pluralize }} found
+          {% if args.query %}for '{{ args.query }}'{% endif %}
+        </div>
+
+        <div class="card-body">
+          {% snippet 'objects/search_result_list',
+                      objects=groups,
+                      view_endpoint='groups.view_group',
+                      preview_image=true,
+                      preview_image_name='image_name',
+                      preview_image_endpoint='groups.group_image',
+                      placeholder_icon='users'
+          %}
+
+          {% if total_groups > config['RESULTS_PER_PAGE'] %}
+            <hr>
+            {% snippet 'pagination',
+                        endpoint='groups.groups',
+                        args=args,
+                        pages=pages,
+                        has_next=has_next,
+                        has_prev=has_prev %}
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(function() {
+      $('#sort').on('change', event => $('form').submit());
+    });
+
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

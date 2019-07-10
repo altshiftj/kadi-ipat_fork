@@ -1,0 +1,8 @@
+graft kadi/migrations
+graft kadi/static
+graft kadi/templates
+
+prune kadi/static/dist
+prune kadi/static/.webassets-cache
+
+global-exclude *.pyc __pycache__

@@ -1,0 +1,42 @@
+{% extends 'records/manage_file_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('records.edit_file', record_id=record.id, file_id=file.id), title='Edit' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+
+    {% include 'records/snippets/manage_file_menu.html' %}
+
+    <div class="card-body">
+      <form id="edit-file" action="" method="post">
+        {{ form.csrf_token }}
+        {{ render_field(form.name) }}
+        {{ render_field(form.mimetype) }}
+        {{ render_field(form.description, {'rows': '5'}) }}
+
+        <div class="d-flex justify-content-between">
+          {{ render_field(form.submit) }}
+          <button id="delete-button" type="button" class="btn btn-danger">Delete file</button>
+        </div>
+      </form>
+
+      <form id="delete-file" action="{{ url_for('records.delete_file', record_id=record.id, file_id=file.id) }}" method="post">
+        {{ form.csrf_token }}
+      </form>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    $(function() {
+      $('#edit-file').kadiSubmissionForm();
+      $('#delete-button').on('click', () => kadi.confirm('Are you sure you want to delete this file?', () => $('#delete-file').submit()));
+    });
+  </script>
+{% endblock %}

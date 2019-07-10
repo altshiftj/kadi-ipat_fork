@@ -1,0 +1,22 @@
+from functools import partial
+
+from flask import abort, jsonify
+from flask_login import current_user, login_required
+
+from kadi.api.blueprint import api
+from kadi.modules.notifications.models import Notification
+from kadi.modules.notifications.notifications import (
+    dismiss_notification as _dismiss_notification,
+)
+
+api = partial(api.route, methods=['DELETE'])
+
+@api('/notifications/<int:id>')
+@login_required
+def dismiss_notification(id):
+    notification = Notification.query.get(id)
+    if notification.user != current_user:
+        abort(404)
+
+    _dismiss_notification(notification)
+    return jsonify(), 204

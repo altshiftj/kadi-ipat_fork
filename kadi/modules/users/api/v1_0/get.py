@@ -1,0 +1,162 @@
+from functools import partial
+
+from flask import current_app, jsonify, render_template, request
+from flask_login import current_user, login_required
+
+from kadi.api.blueprint import api
+from kadi.api.util import create_pagination_data
+from kadi.ext.db import db
+from kadi.modules.collections.models import Collection
+from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.groups.models import Group
+from kadi.modules.groups.schemas import GroupSchema
+from kadi.modules.permissions.permissions import (
+    get_permitted_objects,
+    get_user_roles,
+    permission_required,
+)
+from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.users.models import User
+from kadi.modules.users.schemas import IdentitySchema, UserSchema
+from kadi.modules.users.users import get_active_users
+from kadi.modules.users.util import get_provider_config
+
+api = partial(api.route, methods=['GET'])
+
+@api('/users')
+@permission_required('read', 'user', None)
+def get_users():
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 10, type=int)
+    per_page = 10 if per_page < 0 else per_page
+
+    users = get_active_users().paginate(page, per_page, False)
+    data = create_pagination_data(
+        users.total,
+        page,
+        per_page,
+        'api.get_users',
+    )
+
+    users = UserSchema(many=True).dump(users.items).data
+    data['items'] = users
+
+    return jsonify(data), 200
+
+@api('/users/<int:id>')
+@permission_required('read', 'user', 'id')
+def get_user(id):
+    user = User.query.get_or_404(id)
+    user = UserSchema.dump(user).data
+    return jsonify(user), 200
+
+@api('/users/<int:id>/identities')
+@permission_required('read', 'user', 'id')
+def get_user_identities(id):
+    user = User.query.get_or_404(id)
+    identities = IdentitySchema(many=True).dump(user.identities).data
+    return jsonify(identities), 200
+
+@api('/users/<int:id>/groups')
+@permission_required('read', 'user', 'id')
+def get_user_groups(id):
+    user = User.query.get_or_404(id)
+
+    group_ids = get_permitted_objects(current_user, 'read', 'group') \
+        .active() \
+        .with_entities(Group.id)
+
+    groups = Group.query.filter(Group.id.in_(group_ids)) \
+
+    user_roles = get_user_roles('group', user_ids=[user.id])
+    group_ids = [role.object_id for _, role in user_roles]
+
+    groups = Group.query \
+        .filter(Group.id.in_(group_ids)) \
+        .order_by(Group.id)
+
+    groups = GroupSchema(many=True).dump(groups).data
+    return jsonify(groups), 200
+
+@api('/users/<int:id>/records')
+@permission_required('read', 'user', 'id')
+def get_user_records(id):
+    user = User.query.get_or_404(id)
+
+    record_ids = get_permitted_objects(current_user, 'read', 'record') \
+        .active() \
+        .with_entities(Record.id)
+    records = user.records \
+        .filter(Record.id.in_(record_ids)) \
+        .order_by(Record.id)
+
+    records = RecordSchema(many=True).dump(records).data
+    return jsonify(records), 200
+
+@api('/users/<int:id>/collections')
+@permission_required('read', 'user', 'id')
+def get_user_collections(id):
+    user = User.query.get_or_404(id)
+
+    collection_ids = get_permitted_objects(current_user, 'read', 'collection') \
+        .active() \
+        .with_entities(Collection.id)
+    collections = user.collections \
+        .filter(Collection.id.in_(collection_ids)) \
+        .order_by(Collection.id)
+
+    collections = CollectionSchema(many=True).dump(collections).data
+    return jsonify(collections), 200
+
+@api('/users/select')
+@login_required
+def select_users():
+    page = request.args.get('page', 1, type=int)
+    term = request.args.get('term', '')
+
+    user_ids_query = get_permitted_objects(current_user, 'read', 'user') \
+        .with_entities(User.id)
+
+    identity_queries = []
+    for provider in current_app.config['AUTH_PROVIDERS']:
+        model = get_provider_config(provider)['class']
+        identity_query = model.query \
+            .join(User, User.latest_identity_id == model.id) \
+            .filter(db.and_(
+                    User.new_user_id == None,
+                    model.user_id.in_(user_ids_query),
+                    model.identifier.like('%{}%'.format(term))
+                )
+            ) \
+            .with_entities(
+                model.title,
+                model.identifier,
+                model.user_id,
+                db.literal(model.Meta.identity_type['name']).label('type'),
+            )
+        identity_queries.append(identity_query)
+
+    identities = identity_queries[0] \
+        .union(*identity_queries[1:]) \
+        .paginate(page=page, per_page=10)
+
+    results = {'results': []}
+    for identity in identities.items:
+        if identity.user_id != current_user.id:
+            results['results'].append({
+                'id': identity.user_id,
+                'text': '@' + identity.identifier,
+                'body': render_template(
+                    'users/snippets/select_user.html',
+                    title=identity.title,
+                    identifier=identity.identifier,
+                    type=identity.type,
+                )
+            })
+
+    results['pagination'] = {
+        'more': identities.has_next
+    }
+
+    return jsonify(results), 200

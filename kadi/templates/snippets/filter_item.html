@@ -1,0 +1,29 @@
+<li class="list-group-item bg-white">
+  <i class="fa fa-filter"></i>
+  <strong>{{ title }}</strong>
+</li>
+
+{% for value in values %}
+  {% set active = has_url_param(args, param=param, value=value) %}
+  <a href="{{ url_for(endpoint, **modify_url_params(args, exclude={'page': None}, toggle={param: value})) }}"
+     class="list-group-item list-group-item-action py-2 {% if active %}active{% endif %}">
+    <div class="d-flex justify-content-between align-items-center">
+      {{ value }}
+      {% if active %}
+        <i class="fa fa-times"></i>
+      {% endif %}
+    </div>
+  </a>
+{% endfor %}
+
+{% if values | length > limit %}
+  <a href="{{ url_for(endpoint, **modify_url_params(args, exclude={'page': None}, replace={limit_param: limit})) }}"
+     class="list-group-item list-group-item-action py-2">
+    <strong class="text-primary">Show less</strong>
+  </a>
+{% elif args[limit_param] > 0 and args[limit_param] <= values | length %}
+  <a href="{{ url_for(endpoint, **modify_url_params(args, exclude={'page': None}, replace={limit_param: 0})) }}"
+     class="list-group-item list-group-item-action py-2">
+    <strong class="text-primary">Show all</strong>
+  </a>
+{% endif %}

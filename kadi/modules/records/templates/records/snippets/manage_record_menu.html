@@ -1,0 +1,21 @@
+<div class="card-header">
+  <ul class="nav nav-tabs card-header-tabs">
+    {% snippet 'nav_item', url=url_for('records.view_record', id=record.id), body='<strong>Record</strong>' %}
+
+    {% if has_permission(current_user, 'link', 'record', record.id) %}
+      {% snippet 'nav_item', url=url_for('records.link_objects', id=record.id), body='<i class="fa fa-link"></i> Links' %}
+    {% endif %}
+
+    {% if has_permission(current_user, 'permissions', 'record', record.id) %}
+      {% snippet 'nav_item', url=url_for('records.manage_permissions', id=record.id), body='<i class="fa fa-shield-alt"></i> Permissions' %}
+    {% endif %}
+
+    {% if has_permission(current_user, 'update', 'record', record.id) %}
+      {% snippet 'nav_item', url=url_for('records.manage_files', id=record.id), body='<i class="fa fa-file"></i> Files' %}
+    {% endif %}
+
+    {% if has_permission(current_user, 'update', 'record', record.id) %}
+      {% snippet 'nav_item', url=url_for('records.edit_record', id=record.id), body='<i class="fa fa-edit"></i> Edit' %}
+    {% endif %}
+  </ul>
+</div>

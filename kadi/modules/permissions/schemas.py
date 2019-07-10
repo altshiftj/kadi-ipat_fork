@@ -1,0 +1,175 @@
+from marshmallow import fields, Schema
+
+from .permissions import get_action_description
+from kadi.lib.flask import url_for
+
+class PermissionSchema(Schema):
+    action = fields.Str(dump_only=True)
+
+    description = fields.Method('generate_description')
+
+    def generate_description(self, obj):
+        if isinstance(obj, dict):
+            return obj['description']
+        return get_action_description(obj.action, obj.object)
+
+class RoleSchema(Schema):
+    name = fields.Str(required=True)
+
+    permissions = fields.Nested(PermissionSchema, many=True)
+
+    @classmethod
+    def from_model(cls, model):
+        items = [{
+            'name': role,
+            'permissions': [{
+                'action': action,
+                'description': get_action_description(
+                    action,
+                    model.__tablename__,
+                )
+            } for action in actions],
+        } for role, actions in model.Meta.roles]
+
+        return cls(many=True).dump(items)
+
+class UserRoleSchema(Schema):
+    user = fields.Nested('UserSchema', required=True)
+
+    role = fields.Nested(RoleSchema, required=True)
+
+    _actions = fields.Method('generate_actions')
+
+    def __init__(self, *args, **kwargs):
+        self.record = kwargs.pop('record', None)
+        self.collection = kwargs.pop('collection', None)
+        self.group = kwargs.pop('group', None)
+        super().__init__(*args, **kwargs)
+
+    def from_query(self, query):
+        items = [{
+            'user': user,
+            'role': role,
+        } for user, role in query]
+
+        return self.dump(items)
+
+    def generate_actions(self, obj):
+        actions = {}
+
+        if self.record:
+            actions['add_role'] = url_for(
+                'api.add_record_user_role',
+                id=self.record.id,
+            )
+
+            actions['remove_role'] = url_for(
+                'api.remove_record_user_role',
+                record_id=self.record.id,
+                user_id=obj['user'].id,
+            )
+
+            actions['change_role'] = url_for(
+                'api.change_record_user_role',
+                record_id=self.record.id,
+                user_id=obj['user'].id,
+            )
+
+        if self.collection:
+            actions['add_role'] = url_for(
+                'api.add_collection_user_role',
+                id=self.collection.id,
+            )
+
+            actions['remove_role'] = url_for(
+                'api.remove_collection_user_role',
+                collection_id=self.collection.id,
+                user_id=obj['user'].id,
+            )
+
+            actions['change_role'] = url_for(
+                'api.change_collection_user_role',
+                collection_id=self.collection.id,
+                user_id=obj['user'].id,
+            )
+
+        if self.group:
+            actions['add_member'] = url_for(
+                'api.add_group_member',
+                id=self.group.id,
+            )
+
+            actions['remove_member'] = url_for(
+                'api.remove_group_member',
+                group_id=self.group.id,
+                user_id=obj['user'].id,
+            )
+
+            actions['change_member'] = url_for(
+                'api.change_group_member',
+                group_id=self.group.id,
+                user_id=obj['user'].id,
+            )
+
+        return actions
+
+class GroupRoleSchema(Schema):
+    group = fields.Nested('GroupSchema', required=True)
+
+    role = fields.Nested(RoleSchema, required=True)
+
+    _actions = fields.Method('generate_actions')
+
+    def __init__(self, *args, **kwargs):
+        self.record = kwargs.pop('record', None)
+        self.collection = kwargs.pop('collection', None)
+        super().__init__(*args, **kwargs)
+
+    def from_query(self, query):
+        items = [{
+            'group': group,
+            'role': role,
+        } for group, role in query]
+
+        return self.dump(items)
+
+    def generate_actions(self, obj):
+        actions = {}
+
+        if self.record:
+            actions['add_role'] = url_for(
+                'api.add_record_group_role',
+                id=self.record.id,
+            )
+
+            actions['remove_role'] = url_for(
+                'api.remove_record_group_role',
+                record_id=self.record.id,
+                group_id=obj['group'].id,
+            )
+
+            actions['change_role'] = url_for(
+                'api.change_record_group_role',
+                record_id=self.record.id,
+                group_id=obj['group'].id,
+            )
+
+        if self.collection:
+            actions['add_role'] = url_for(
+                'api.add_collection_group_role',
+                id=self.collection.id,
+            )
+
+            actions['remove_role'] = url_for(
+                'api.remove_collection_group_role',
+                collection_id=self.collection.id,
+                group_id=obj['group'].id,
+            )
+
+            actions['change_role'] = url_for(
+                'api.change_collection_group_role',
+                collection_id=self.collection.id,
+                group_id=obj['group'].id,
+            )
+
+        return actions

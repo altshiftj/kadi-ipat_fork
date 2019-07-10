@@ -1,0 +1,9 @@
+<div class="card-header">
+  <ul class="nav nav-tabs card-header-tabs">
+    {% snippet 'nav_item', url=url_for('settings.edit_profile'), body='<i class="fa fa-user-cog"></i> Profile' %}
+    {% if current_user.identity.type == 'local' %}
+      {% snippet 'nav_item', url=url_for('settings.change_password'), body='<i class="fa fa-lock"></i> Password' %}
+    {% endif %}
+    {% snippet 'nav_item', url=url_for('settings.access_tokens'), body='<i class="fa fa-key"></i> Access Tokens' %}
+  </ul>
+</div>

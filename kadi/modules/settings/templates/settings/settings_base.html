@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {% if title %}{{ title }} -{% endif %}
+  Settings - Kadi4Mat
+{% endblock %}
+
+{% block breadcrumbs %}
+  {% snippet 'breadcrumb_home' %}
+  {% snippet 'breadcrumb', url=url_for('settings.edit_profile'), title='Settings' %}
+{% endblock %}
