@@ -8,12 +8,12 @@ This section describes how to get a complete working environment running for dev
 1. Installing the dependencies
 ------------------------------
 
-So far, dependencies have to be installed manually. The following sections walk through the necessary steps to install them. If you are on Debian, Ubuntu or related Unix distributions using APT is recommended if possible.
+So far, dependencies have to be installed manually. The following sections will go through the necessary steps to install them. If you are on Debian, Ubuntu or related Unix distributions using APT to install packages is recommended.
 
 Python
 ~~~~~~
 
-To run the application Python 3.5+ is required and can be installed like this:
+To run the application Python 3.5+ is required which can be installed like this:
 
 .. parsed-literal::
 
@@ -42,7 +42,7 @@ Elasticsearch is the full-text search engine used in the application. Currently 
   echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
   sudo apt-get update && sudo apt-get install elasticsearch
 
-To configure Elasticsearch to start automatically when the system boots up use:
+To configure Elasticsearch to start automatically when the system boots the following commands can be used:
 
 .. parsed-literal::
 
@@ -52,7 +52,7 @@ To configure Elasticsearch to start automatically when the system boots up use:
 RabbitMQ
 ~~~~~~~~
 
-RabbitMQ is the message broker software needed for running asynchronous tasks with Celery and can be installed like this:
+RabbitMQ is the message broker software needed for running asynchronous tasks with Celery (a distributed task queue) and can be installed like this:
 
 .. parsed-literal::
 
@@ -61,7 +61,7 @@ RabbitMQ is the message broker software needed for running asynchronous tasks wi
 Java
 ~~~~
 
-A Java Runtime Environment is also needed to run some external tools:
+A Java Runtime Environment may also be needed to run some external tools:
 
 .. parsed-literal::
 
@@ -78,18 +78,18 @@ To create a new virtual environment using virtualenv the following commands can 
   virtualenv -p python3 |venv|
   source |venv|/bin/activate
 
-For all following steps concerning the application the virtual environment should be active.
+This will create a new virtual environment using Python 3. For all following steps concerning the application the virtual environment is assumed to be active.
 
 3. Installing Kadi4Mat
 ----------------------
 
-For development the application should be installed in editable mode. The following command has to be used inside the project root:
+To install the application for development, the following command has to be used inside the project root:
 
 .. parsed-literal::
 
   pip install -e .[dev]
 
-Editable mode (-e) simply creates a link to the sources so changes are reflected immediately while [dev] includes the development dependencies defined in ``setup.py``.
+This will install the application in editable mode, which simply creates a link to the sources so all changes are reflected in the installed package immediately. Using [dev] includes the development dependencies defined in ``setup.py``.
 
 4. Configuration
 ----------------
@@ -119,7 +119,7 @@ RabbitMQ uses virtual hosts to manage permissions. Such a virtual host has to be
 Kadi4Mat
 ~~~~~~~~
 
-Some environment variables need to be set in order to use the application and the correct configuration. Those can be either set directly on the command line or in a  ``.env`` file residing in the project root path (see the `Flask Documentation <http://flask.pocoo.org/docs/1.0/cli/#environment-variables-from-dotenv>`_ for more details).
+Some environment variables need to be set in order to use the application and the correct configuration. Those can be either set directly on the command line or in a  ``.env`` file residing in the project root path (more details can be found in the `Flask Documentation <http://flask.pocoo.org/docs/1.0/cli/#environment-variables-from-dotenv>`_).
 
 To specify how to load the application:
 
@@ -127,79 +127,65 @@ To specify how to load the application:
 
   FLASK_APP=kadi/wsgi.py
 
-To set the correct environment for development usage:
+To set the correct environment for development:
 
 .. parsed-literal::
 
   FLASK_ENV=development
 
-To override any default configuration values use the following key, pointing to a configuration file (the file extension does not actually matter):
+To override any default configuration values use the following key, pointing to a configuration file:
 
 .. parsed-literal::
 
   KADI_CONFIG_FILE=/my/path/config.py
 
-For the development environment, all configuration values have default values set. If the above configuration steps for Postgres, RabbitMQ etc. were done as shown then everything should work without any configuration changes. To see all current configuration keys take a look at ``kadi/config.py`` for now.
+For the development environment all configuration values have default values set which correspond to the configuration values used in this documentation. All current configuration keys and environments can be found in ``kadi/config.py``.
 
 5. Setting up the application
 -----------------------------
 
-Before the application can be used, the database has to be initialized using:
+Before the application can be used, the database has to be initialized using the Kadi CLI:
 
 .. parsed-literal::
 
   kadi db init
 
-To see other potential useful commands just type in:
-
-.. parsed-literal::
-
-  kadi
+The Kadi CLI also includes some other commands which may be helpful for development and testing.
 
 6. Running the application
 --------------------------
 
-The application uses the Flask microframework which includes a lightweight development server. Run it using the flask CLI (which also provides other useful commands):
+The application uses the Flask microframework which includes a lightweight development server. This server can be run using the Flask CLI (which also provides other useful commands for development as seen in the `Flask CLI Documentation <http://flask.pocoo.org/docs/1.0/cli>`_):
 
 .. parsed-literal::
 
   flask run
 
-The application uses Celery for running asynchronous background tasks which can be started using:
-
-.. parsed-literal::
-
-  celery -A kadi.celery:celery worker --loglevel=INFO
-
-To use periodic tasks start Celery beat like this:
-
-.. parsed-literal::
-
-  celery -A kadi.celery:celery beat --loglevel=INFO
-
-Alternatively, for development both the Celery worker and beat can be started in a single process like this:
+To be able to run asynchronous background tasks with Celery, the following command can be used:
 
 .. parsed-literal::
 
   celery -A kadi.celery:celery worker -B --loglevel=INFO
 
+This will start the normal Celery worker as well as Celery beat (used for periodic tasks) in one single process, which is convenient for development.
+
 7. Testing
 ----------
 
-For testing a separate database should be used. The setup is the same as before:
+For testing, a separate database needs to be created. The setup is similar as before:
 
 .. parsed-literal::
 
   sudo -u postgres createuser -P kadi_test
   sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
 
-As a test framework pytest is used which should auto discover all tests and can be run using:
+For running tests, Pytest is used which should auto discover all tests and can be run using:
 
 .. parsed-literal::
 
   pytest
 
-To test sending emails without using an actual STMP server the following can be used to simply print the emails on the terminal:
+To test sending emails without using an actual SMTP server, the following can be used to simply print the emails on the terminal:
 
 .. parsed-literal::
 
@@ -208,10 +194,10 @@ To test sending emails without using an actual STMP server the following can be 
 8. Documentation
 ----------------
 
-For building the documentation use the Makefile in the ``docs`` directory:
+For building the documentation, the Makefile in the ``docs`` directory can be used like the following:
 
 .. parsed-literal::
 
   make clean html
 
-The documentation will be in ``build/html``.
+The generated HTML files will be in ``build/html``.
