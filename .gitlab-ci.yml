@@ -1,0 +1,25 @@
+before_script:
+  - apt-get update
+  - apt-get -y install openjdk-8-jre
+  - pip install -e .[dev]
+
+image: python:3.5-stretch
+
+services:
+  - postgres:latest
+
+variables:
+  POSTGRES_DB: kadi
+  POSTGRES_USER: runner
+  POSTGRES_PASSWORD: ""
+
+stages:
+  - test
+
+tests:
+  stage: test
+
+  script:
+    - echo "SQLALCHEMY_DATABASE_URI='postgres://runner:@postgres:5432/kadi'" > /.config
+    - export KADI_CONFIG_FILE=/.config
+    - pytest
