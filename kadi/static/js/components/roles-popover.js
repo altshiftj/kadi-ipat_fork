@@ -15,8 +15,8 @@ Vue.component('roles-popover', {
           </p>
 
           <div class="row" v-for="action in role.permissions">
-            <div class="col-md-5">{$ kadi.capitalize(action.action) $}</div>
-            <div class="col-md-7">
+            <div class="col-lg-5">{$ kadi.capitalize(action.action) $}</div>
+            <div class="col-lg-7">
               <small>{$ action.description $}</small>
             </div>
           </div>

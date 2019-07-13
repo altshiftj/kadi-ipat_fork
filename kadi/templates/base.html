@@ -30,14 +30,14 @@
   </head>
 
   <body>
-    <nav class="navbar fixed-top navbar-expand-md navbar-dark bg-primary py-2">
+    <nav class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary py-2">
       <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
         <img src="{{ url_for('static', filename='images/kadi.svg') }}" height="40">
       </a>
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <div class="navbar-collapse collapse w-100 order-1 order-md-0 dual-collapse2">
+      <div class="navbar-collapse collapse">
         <ul class="navbar-nav mr-auto">
           {% if current_user.is_authenticated %}
             {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
@@ -47,7 +47,7 @@
         </ul>
       </div>
 
-      <div class="navbar-collapse collapse w-100 order-3 dual-collapse2">
+      <div class="navbar-collapse collapse">
         <ul class="navbar-nav ml-auto">
 
           {% if current_user.is_authenticated %}
@@ -112,7 +112,7 @@
     <div class="container-fluid">
       <div class="row" style="margin-top: 90px; margin-bottom: 100px;">
 
-        <div class="col-md-2">
+        <div class="col-lg-2">
           <div class="container" id="notification-alerts" v-cloak>
             {% for category, message in get_flashed_messages(with_categories=true) %}
               <notification-alert message="{{ message }}"
@@ -130,7 +130,7 @@
           </div>
         </div>
 
-        <div class="col-md-8">
+        <div class="col-lg-8">
           <div class="container">
             <div id="browser-warning" class="alert alert-warning hidden">
               <i class="fa fa-exclamation-triangle"></i>
@@ -150,7 +150,7 @@
           </div>
         </div>
 
-        <div class="col-md-2">
+        <div class="col-lg-2">
           <div class="container" id="notification-toasts" v-cloak>
             <notification-toast :notification="n"
                                 v-for="n in notifications"

@@ -16,8 +16,8 @@
         {{ form.csrf_token }}
 
         <div class="row">
-          <div class="col-md-8">{{ render_field(form.name) }}</div>
-          <div class="col-md-4">{{ render_field(form.expires_at) }}</div>
+          <div class="col-lg-8">{{ render_field(form.name) }}</div>
+          <div class="col-lg-4">{{ render_field(form.expires_at) }}</div>
         </div>
 
         {{ render_field(form.submit) }}
@@ -55,29 +55,29 @@
           <ul class="list-group">
             <li class="list-group-item py-2 bg-light">
               <div class="row align-items-center">
-                <div class="col-md-5">Name</div>
-                <div class="col-md-3">Created</div>
-                <div class="col-md-3">Expires</div>
+                <div class="col-lg-5">Name</div>
+                <div class="col-lg-3">Created</div>
+                <div class="col-lg-3">Expires</div>
               </div>
             </li>
             <li class="list-group-item py-2" v-for="token in tokens">
               <div class="row align-items-center">
-                <div class="col-md-5">
+                <div class="col-lg-5">
                   <span :class="{'crossed': token.is_expired }">{$ token.name $}</span>
                 </div>
-                <div class="col-md-3">
+                <div class="col-lg-3">
                   <span :class="{'crossed': token.is_expired }">
                     <from-now :timestamp="token.created_at"></from-now>
                   </span>
                 </div>
-                <div class="col-md-3">
+                <div class="col-lg-3">
                   <span v-if="token.expires_at"
                         :class="{'crossed': token.is_expired }">
                       {$ moment.utc(token.expires_at).format('MMMM D, YYYY') $}
                   </span>
                   <span v-if="!token.expires_at">Never</span>
                 </div>
-                <div class="col-md-1 d-flex justify-content-end">
+                <div class="col-lg-1 d-flex justify-content-end">
                   <button class="btn btn-sm btn-light"
                           @click="kadi.confirm(`Are you sure you want to remove '${token.name}'?`, removeToken, token)">
                     <i class="fa fa-trash"></i>

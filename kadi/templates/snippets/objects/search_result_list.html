@@ -4,12 +4,12 @@
   {% if preview_image %}
     {% if has_preview %}
       <div class="row">
-        <div class="col-md-2">
+        <div class="col-lg-2">
           <a href="{{ url_for(view_endpoint, id=object.id) }}">
             <img class="img-thumbnail" src="{{ url_for(preview_image_endpoint, id=object.id) }}" width="150">
           </a>
         </div>
-      <div class="col-md-10">
+      <div class="col-lg-10">
     {% endif %}
   {% endif %}
 

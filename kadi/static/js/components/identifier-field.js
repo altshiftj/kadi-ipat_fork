@@ -59,8 +59,8 @@ Vue.component('identifier-field', {
   },
   template: `
     <div class="form-group row required">
-      <label class="col-md-1 col-form-label col-form-label-sm" :for="id">{$ label $}</label>
-      <div class="col-md-11">
+      <label class="col-lg-1 col-form-label col-form-label-sm" :for="id">{$ label $}</label>
+      <div class="col-lg-11">
         <div class="input-group input-group-sm">
           <input :id="id"
                  :name="name"

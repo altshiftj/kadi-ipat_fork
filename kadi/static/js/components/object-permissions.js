@@ -96,7 +96,7 @@ Vue.component('object-permissions', {
           <li class="list-group-item py-1" v-for="subject in paginatedSubjects">
             <div class="row align-items-center">
 
-              <div class="col-md-8">
+              <div class="col-lg-8">
                 <a :href="subject.viewEndpoint" target="_blank">
                   <strong>{$ subject.title $}</strong>
                   @{$ subject.identifier $}
@@ -104,7 +104,7 @@ Vue.component('object-permissions', {
                 <small v-if="subject.identityType">({$ subject.identityType $})</small>
               </div>
 
-              <div class="col-md-3">
+              <div class="col-lg-3">
                 <select class="custom-select custom-select-sm role-select"
                         v-model="subject.role"
                         :disabled="subject.updating"
@@ -113,7 +113,7 @@ Vue.component('object-permissions', {
                 </select>
               </div>
 
-              <div class="col-md-1 d-flex justify-content-end">
+              <div class="col-lg-1 d-flex justify-content-end">
                 <button class="btn btn-sm btn-light text-primary"
                         @click="kadi.confirm(\`Are you sure you want to remove '\${subject.title}'?\`, removeRole, subject)">
                   <i class="fa fa-trash"></i>

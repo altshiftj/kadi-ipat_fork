@@ -43,11 +43,11 @@
           {# File control panel #}
           <li class="list-group-item bg-light py-2">
             <div class="row align-items-center">
-              <span class="col-md-4">{$ totalFileCounter $}</span>
-              <span class="col-md-4">MIME type</span>
-              <small class="col-md-1">{$ kadi.filesizeFormat(totalFilesize) $}</small>
+              <span class="col-lg-4">{$ totalFileCounter $}</span>
+              <span class="col-lg-4">MIME type</span>
+              <small class="col-lg-1">{$ kadi.filesizeFormat(totalFilesize) $}</small>
 
-              <div class="col-md-2 d-flex justify-content-end" v-if="files.length > 1">
+              <div class="col-lg-2 d-flex justify-content-end" v-if="files.length > 1">
                 <button class="btn btn-sm btn-light text-primary"
                         :disabled="checkedFiles.length <= 1 || requestInProgress"
                         @click="downloadFiles(checkedFiles)">
@@ -55,7 +55,7 @@
                 </button>
               </div>
 
-              <div class="col-md-1">
+              <div class="col-lg-1">
                 <input type="checkbox" v-model="allFilesChecked" v-if="files.length > 1">
               </div>
             </div>
@@ -64,19 +64,19 @@
           {# File list #}
           <li class="list-group-item py-2" v-for="file in paginatedFiles">
             <div class="row align-items-center">
-              <a :href="file._links.view" class="col-md-4" target="_blank">
+              <a :href="file._links.view" class="col-lg-4" target="_blank">
                 <strong>{$ file.name $}</strong>
               </a>
-              <span class="col-md-4 text-muted">{$ file.mimetype $}</span>
-              <small class="col-md-2 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
+              <span class="col-lg-4 text-muted">{$ file.mimetype $}</span>
+              <small class="col-lg-2 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
 
-              <div class="col-md-1 d-flex justify-content-end">
+              <div class="col-lg-1 d-flex justify-content-end">
                 <a class="btn btn-sm btn-light text-primary" :href="file._links.download" target="_blank">
                   <i class="fa fa-download"></i>
                 </a>
               </div>
 
-              <div class="col-md-1">
+              <div class="col-lg-1">
                 <input type="checkbox" @click="checkFile(file, $event)" v-model="file.checked" v-if="files.length > 1">
               </div>
             </div>

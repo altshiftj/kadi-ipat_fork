@@ -46,7 +46,7 @@ Vue.component('extra-fields', {
       <div class="form-group" v-for="extra in extras">
         <div class="row">
 
-          <div class="col-md-5">
+          <div class="col-lg-5">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Key</span>
@@ -60,7 +60,7 @@ Vue.component('extra-fields', {
             </div>
           </div>
 
-          <div :class="{'col-md-7': isEmpty(extra), 'col-md-6': !isEmpty(extra)}">
+          <div :class="{'col-lg-7': isEmpty(extra), 'col-lg-6': !isEmpty(extra)}">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Value</span>
@@ -74,7 +74,7 @@ Vue.component('extra-fields', {
             </div>
           </div>
 
-          <div class="col-md-1" v-if="!isEmpty(extra)">
+          <div class="col-lg-1" v-if="!isEmpty(extra)">
             <button type="button" class="btn btn-link text-muted" tabIndex="-1" @click="disableField(extra)">
               <i class="fa fa-times" v-if="!extra.disabled"></i>
               <i class="fa fa-undo" v-if="extra.disabled"></i>

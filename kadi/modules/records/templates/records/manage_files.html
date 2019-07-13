@@ -35,15 +35,15 @@
           {# File control panel #}
           <li class="list-group-item bg-light py-2">
             <div class="row align-items-center">
-              <span class="col-md-4" v-if="!editingGlobal">{$ totalFileCount $}</span>
-              <input class="col-md-4 form-control" type="text" v-if="editingGlobal" v-model="globalFilename">
+              <span class="col-lg-4" v-if="!editingGlobal">{$ totalFileCount $}</span>
+              <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalFilename">
 
-              <span class="col-md-4" v-if="!editingGlobal">MIME type</span>
-              <input class="col-md-4 form-control" type="text" v-if="editingGlobal" v-model="globalMimetype">
+              <span class="col-lg-4" v-if="!editingGlobal">MIME type</span>
+              <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalMimetype">
 
-              <small class="col-md-1">{$ kadi.filesizeFormat(totalFilesize) $}</small>
+              <small class="col-lg-1">{$ kadi.filesizeFormat(totalFilesize) $}</small>
 
-              <div class="col-md-2 d-flex justify-content-end" v-if="files.length > 1">
+              <div class="col-lg-2 d-flex justify-content-end" v-if="files.length > 1">
                 <div class="btn-group btn-group-sm">
                   <button class="btn btn-light text-primary"
                           title="Cancel all uploads"
@@ -69,7 +69,7 @@
                 </div>
               </div>
 
-              <div class="col-md-1" v-if="uploadedFileCount > 1">
+              <div class="col-lg-1" v-if="uploadedFileCount > 1">
                 <input type="checkbox" v-model="allFilesChecked" :disabled="editingGlobal">
                 <i class="fa fa-circle-notch fa-spin ml-3" v-if="uploadingFiles.length > 0 && files.length > perPage"></i>
               </div>
@@ -79,27 +79,27 @@
           {# Files #}
           <li class="list-group-item py-2" v-for="file in paginatedFiles">
             <div class="row align-items-center">
-              <div class="col-md-4" v-if="!file.editing">
+              <div class="col-lg-4" v-if="!file.editing">
                 <a :href="file.url" v-if="file.url !== null" target="_blank">
                   <strong>{$ file.name $}</strong>
                 </a>
                 <span v-if="file.url === null">{$ file.name $}</span>
               </div>
-              <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.name">
+              <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.name">
 
-              <span class="col-md-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
-              <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
+              <span class="col-lg-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
+              <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
 
-              <small class="col-md-1 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
+              <small class="col-lg-1 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
 
-              <div class="col-md-3" v-if="file.progress < 100">
+              <div class="col-lg-3" v-if="file.progress < 100">
                 <div class="row align-items-center">
-                  <div class="col-md-9">
+                  <div class="col-lg-9">
                     <div class="progress border border-primary">
                       <div class="progress-bar progress-bar-striped progress-bar-animated" :style="{ width: file.progress + '%' }"></div>
                     </div>
                   </div>
-                  <div class="col-md-3 d-flex justify-content-end" v-if="file.progress < 100">
+                  <div class="col-lg-3 d-flex justify-content-end" v-if="file.progress < 100">
                     <button class="btn btn-sm btn-light text-primary"
                             title="Cancel upload"
                             @click="cancelUploads([file])">
@@ -109,7 +109,7 @@
                 </div>
               </div>
 
-              <div class="col-md-2 d-flex justify-content-end" v-if="file.progress === 100">
+              <div class="col-lg-2 d-flex justify-content-end" v-if="file.progress === 100">
                 <div class="btn-group btn-group-sm">
                   <button class="btn btn-light text-primary"
                           title="Edit"
@@ -127,7 +127,7 @@
                 </div>
               </div>
 
-              <div class="col-md-1" v-if="file.progress === 100 && uploadedFileCount > 1">
+              <div class="col-lg-1" v-if="file.progress === 100 && uploadedFileCount > 1">
                 <input type="checkbox" @click="checkFile(file, $event)" v-model="file.checked" :disabled="editingGlobal">
               </div>
             </div>
