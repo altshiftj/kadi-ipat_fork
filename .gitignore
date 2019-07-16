@@ -25,5 +25,5 @@ __pycache__/
 celerybeat-schedule.db
 
 # Config
-config/
-deployment/
+/config/
+/deployment/
