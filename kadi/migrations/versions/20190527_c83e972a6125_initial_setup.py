@@ -1,4 +1,4 @@
-"""initial setup
+"""Initial setup
 
 Revision ID: c83e972a6125
 Revises:
@@ -249,20 +249,11 @@ def upgrade():
     sa.UniqueConstraint('file_id', 'index', name='uix_chunk_file_id_index')
     )
 
-    op.create_foreign_key(
-        'user_latest_identity_id_fkey',
-        'user',
-        'identity',
-        ['latest_identity_id'],
-        ['id'],
-    )
+    op.create_foreign_key('user_latest_identity_id_fkey', 'user', 'identity', ['latest_identity_id'], ['id'])
 
 
 def downgrade():
-    op.drop_constraint(
-        'user_latest_identity_id_fkey',
-        'user',
-    )
+    op.drop_constraint('user_latest_identity_id_fkey', 'user')
 
     op.drop_table('chunk')
     op.drop_table('user_group')

@@ -1,4 +1,4 @@
-"""notification model and task result
+"""Add notification and task result
 
 Revision ID: f1cf2bf737c2
 Revises: 9e1ea560a18e
@@ -28,16 +28,10 @@ def upgrade():
     sa.PrimaryKeyConstraint('id', name=op.f('pk_notification'))
     )
     op.create_index('ix_user_id_name', 'notification', ['user_id', 'name'], unique=False)
-    op.alter_column('record', 'extras',
-               existing_type=postgresql.JSONB(astext_type=sa.Text()),
-               nullable=True)
     op.add_column('task', sa.Column('result', postgresql.JSONB(astext_type=sa.Text()), nullable=True))
 
 
 def downgrade():
     op.drop_column('task', 'result')
-    op.alter_column('record', 'extras',
-               existing_type=postgresql.JSONB(astext_type=sa.Text()),
-               nullable=False)
     op.drop_index('ix_user_id_name', table_name='notification')
     op.drop_table('notification')

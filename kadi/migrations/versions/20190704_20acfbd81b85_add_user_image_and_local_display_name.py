@@ -1,4 +1,4 @@
-"""user image and local display name
+"""Add user image and local display name
 
 Revision ID: 20acfbd81b85
 Revises: ff29ffb498a3
@@ -19,12 +19,10 @@ depends_on = None
 def upgrade():
     op.add_column('local_identity', sa.Column('displayname', sa.Text(), nullable=False))
     op.add_column('user', sa.Column('image_name', postgresql.UUID(as_uuid=True), nullable=True))
-
     op.create_check_constraint('ck_displayname_length', 'local_identity', 'char_length(displayname) <= 150')
 
 
 def downgrade():
     op.drop_constraint('ck_displayname_length', 'local_identity')
-
     op.drop_column('user', 'image_name')
     op.drop_column('local_identity', 'displayname')

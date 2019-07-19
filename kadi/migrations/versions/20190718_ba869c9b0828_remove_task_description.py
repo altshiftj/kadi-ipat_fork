@@ -1,4 +1,4 @@
-"""task columns
+"""Remove task description
 
 Revision ID: ba869c9b0828
 Revises: 3b5cf6dae14b
@@ -18,13 +18,8 @@ depends_on = None
 
 def upgrade():
     op.drop_column('task', 'description')
-    op.alter_column('task', 'user_id',
-               existing_type=sa.INTEGER(),
-               nullable=True)
+
 
 def downgrade():
-    op.alter_column('task', 'user_id',
-               existing_type=sa.INTEGER(),
-               nullable=False)
     op.add_column('task', sa.Column('description', sa.TEXT(), autoincrement=False, nullable=False, server_default=''))
     op.alter_column('task', 'description', server_default=None)

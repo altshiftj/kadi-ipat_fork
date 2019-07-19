@@ -1,4 +1,4 @@
-"""access tokens
+"""Add access token
 
 Revision ID: 0f5710acc977
 Revises: ba4cc33f65da

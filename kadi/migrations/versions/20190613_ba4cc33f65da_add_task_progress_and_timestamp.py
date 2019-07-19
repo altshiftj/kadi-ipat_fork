@@ -1,4 +1,4 @@
-"""task progress and timestamp
+"""Add task progress and timestamp
 
 Revision ID: ba4cc33f65da
 Revises: f1cf2bf737c2
@@ -19,12 +19,10 @@ depends_on = None
 def upgrade():
     op.add_column('task', sa.Column('last_modified', sa.DateTime(), nullable=False))
     op.add_column('task', sa.Column('progress', sa.Integer(), nullable=False))
-
     op.create_check_constraint('ck_progress_range', 'task', 'progress >= 0 AND progress <= 100')
 
 
 def downgrade():
     op.drop_constraint('ck_progress_range', 'task')
-
     op.drop_column('task', 'progress')
     op.drop_column('task', 'last_modified')

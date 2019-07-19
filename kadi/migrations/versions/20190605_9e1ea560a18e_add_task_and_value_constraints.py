@@ -1,4 +1,4 @@
-"""task model, indices and constraints
+"""Add task and value constraints
 
 Revision ID: 9e1ea560a18e
 Revises: c83e972a6125
@@ -19,7 +19,7 @@ depends_on = None
 def upgrade():
     op.create_table('task',
     sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
-    sa.Column('user_id', sa.Integer(), nullable=False),
+    sa.Column('user_id', sa.Integer(), nullable=True),
     sa.Column('name', sa.Text(), nullable=False),
     sa.Column('description', sa.Text(), nullable=True),
     sa.Column('state', sa.Text(), nullable=False),
@@ -36,7 +36,6 @@ def upgrade():
     op.create_index(op.f('ix_collection_state'), 'collection', ['state'], unique=False)
     op.create_index(op.f('ix_group_state'), 'group', ['state'], unique=False)
     op.create_index(op.f('ix_record_state'), 'record', ['state'], unique=False)
-
     op.create_check_constraint('ck_state_values', 'record', "state IN ('active', 'deleted')")
     op.create_check_constraint('ck_visibility_values', 'record', "visibility IN ('private', 'public')")
     op.create_check_constraint('ck_state_values', 'file', "state IN ('uploading', 'active', 'temporary', 'inactive', 'deleted')")
@@ -54,7 +53,6 @@ def downgrade():
     op.drop_constraint('ck_visibility_values', 'collection')
     op.drop_constraint('ck_state_values', 'group')
     op.drop_constraint('ck_visibility_values', 'group')
-
     op.drop_index(op.f('ix_record_state'), table_name='record')
     op.drop_index(op.f('ix_group_state'), table_name='group')
     op.drop_index(op.f('ix_collection_state'), table_name='collection')

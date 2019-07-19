@@ -1,4 +1,4 @@
-"""file checksum and states
+"""Add file checksum and states
 
 Revision ID: 3b5cf6dae14b
 Revises: 05f6cf4f0ebc
@@ -21,6 +21,7 @@ def upgrade():
     op.drop_constraint('ck_state_values', 'file')
     op.create_check_constraint('ck_state_values', 'file', "state IN ('uploading', 'processing', 'active', 'temporary', 'inactive', 'deleted')")
     op.create_check_constraint('ck_checksum_length', 'file', 'char_length(checksum) <= 256')
+
 
 def downgrade():
     op.drop_constraint('ck_checksum_length', 'file')
