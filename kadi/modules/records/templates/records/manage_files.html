@@ -14,11 +14,11 @@
 
       <file-dropzone class="mb-3"
                      v-show="initialized"
-                     upload-url="{{ url_for('records.upload_file', id=record.id) }}"
                      csrf-token="{{ csrf_token() }}"
                      :chunk-size="{{ config['MAX_CHUNKSIZE'] }}"
                      :is-dirty="isDirty"
-                     @added-file="addFile"
+                     :get-upload-url="getUploadUrl"
+                     @added-file="addedFile"
                      @upload-progress="uploadProgress"
                      @error="error"
                      @chunks-uploaded="chunksUploaded">
@@ -35,44 +35,49 @@
           {# File control panel #}
           <li class="list-group-item bg-light py-2">
             <div class="row align-items-center">
-              <span class="col-lg-4" v-if="!editingGlobal">{$ totalFileCount $}</span>
+
+              <span class="col-lg-4" v-if="!editingGlobal">
+                {$ `${currentActiveFilesCount} ${kadi.pluralize('File', currentActiveFilesCount)}` $}
+              </span>
               <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalFilename">
 
               <span class="col-lg-4" v-if="!editingGlobal">MIME type</span>
               <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalMimetype">
 
-              <small class="col-lg-1">{$ kadi.filesizeFormat(totalFilesize) $}</small>
+              <small class="col-lg-1">{$ kadi.filesizeFormat(currentFilesize) $}</small>
 
-              <div class="col-lg-2 d-flex justify-content-end" v-if="files.length > 1">
+              <div class="col-lg-2 d-flex justify-content-end">
                 <div class="btn-group btn-group-sm">
+
                   <button class="btn btn-light text-primary"
                           title="Cancel all uploads"
-                          @click="cancelUploads(uploadingFiles)"
-                          v-if="uploadingFiles.length > 1">
+                          @click="cancelUploads(queuedFiles)"
+                          v-if="queuedFiles.length > 0">
                     <i class="fa fa-ban"></i>
                   </button>
+
                   <button class="btn btn-light text-primary"
                           title="Edit checked files"
-                          @click="editFiles(checkedFiles)"
-                          :disabled="checkedFiles.length === 0 || editingFiles.length > 0 || requestInProgress"
-                          v-if="uploadedFileCount > 1">
-                    <i class="fa fa-edit" v-if="!editingGlobal"></i>
-                    <i class="fa fa-check" v-if="editingGlobal"></i>
+                          @click="editFiles(currentCheckedFiles)"
+                          :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0 || requestInProgress || activeFilesCount <= 1">
+                    <i class="fa" :class="{'fa-edit': !editingGlobal, 'fa-check': editingGlobal}"></i>
                   </button>
+
                   <button class="btn btn-light text-primary"
                           title="Delete checked files"
-                          @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, checkedFiles)"
-                          :disabled="checkedFiles.length === 0 || editingGlobal || requestInProgress"
-                          v-if="uploadedFileCount > 1">
+                          @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, currentCheckedFiles)"
+                          :disabled="currentCheckedFiles.length === 0 || editingGlobal || requestInProgress || activeFilesCount <= 1">
                     <i class="fa fa-trash"></i>
                   </button>
+
                 </div>
               </div>
 
-              <div class="col-lg-1" v-if="uploadedFileCount > 1">
-                <input type="checkbox" v-model="allFilesChecked" :disabled="editingGlobal">
-                <i class="fa fa-circle-notch fa-spin ml-3" v-if="uploadingFiles.length > 0 && files.length > perPage"></i>
+              <div class="col-lg-1">
+                <input type="checkbox" v-model="allFilesChecked" :disabled="editingGlobal" v-if="activeFilesCount > 1">
+                <i class="fa fa-circle-notch fa-spin ml-3" v-if="queuedFiles.length > 0 || processingFilesCount > 0"></i>
               </div>
+
             </div>
           </li>
 
@@ -80,10 +85,10 @@
           <li class="list-group-item py-2" v-for="file in paginatedFiles">
             <div class="row align-items-center">
               <div class="col-lg-4" v-if="!file.editing">
-                <a :href="file.url" v-if="file.url !== null" target="_blank">
+                <a :href="file.view_endpoint" v-if="file.view_endpoint !== null" target="_blank">
                   <strong>{$ file.name $}</strong>
                 </a>
-                <span v-if="file.url === null">{$ file.name $}</span>
+                <span v-if="file.view_endpoint === null">{$ file.name $}</span>
               </div>
               <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.name">
 
@@ -92,42 +97,48 @@
 
               <small class="col-lg-1 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
 
-              <div class="col-lg-3" v-if="file.progress < 100">
+              <div class="col-lg-3" v-if="file.state !== 'active'">
                 <div class="row align-items-center">
+
                   <div class="col-lg-9">
                     <div class="progress border border-primary">
                       <div class="progress-bar progress-bar-striped progress-bar-animated" :style="{ width: file.progress + '%' }"></div>
                     </div>
                   </div>
-                  <div class="col-lg-3 d-flex justify-content-end" v-if="file.progress < 100">
+
+                  <div class="col-lg-3 d-flex justify-content-end" v-if="['waiting', 'uploading'].includes(file.state)">
                     <button class="btn btn-sm btn-light text-primary"
                             title="Cancel upload"
-                            @click="cancelUploads([file])">
+                            @click="cancelUploads(file)">
                       <i class="fa fa-ban"></i>
                     </button>
                   </div>
+
                 </div>
               </div>
 
-              <div class="col-lg-2 d-flex justify-content-end" v-if="file.progress === 100">
+              <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === 'active'">
                 <div class="btn-group btn-group-sm">
+
                   <button class="btn btn-light text-primary"
-                          title="Edit"
-                          @click="editFile(file)"
-                          :disabled="editingGlobal">
+                          :title="file.editing ? 'Save' : 'Edit'"
+                          :disabled="editingGlobal"
+                          @click="editFile(file)">
                     <i class="fa fa-edit" v-if="!file.editing"></i>
                     <i class="fa fa-check" v-if="file.editing"></i>
                   </button>
+
                   <button class="btn btn-light text-primary"
                           title="Delete"
                           @click="kadi.confirm(`Are you sure you want to delete '${file.name}'?`, deleteFiles, [file])"
                           :disabled="editingGlobal">
                     <i class="fa fa-trash"></i>
                   </button>
+
                 </div>
               </div>
 
-              <div class="col-lg-1" v-if="file.progress === 100 && uploadedFileCount > 1">
+              <div class="col-lg-1" v-if="file.state === 'active' && activeFilesCount > 1">
                 <input type="checkbox" @click="checkFile(file, $event)" v-model="file.checked" :disabled="editingGlobal">
               </div>
             </div>
@@ -135,7 +146,7 @@
 
         </ul>
 
-        <em class="text-muted" v-if="files.length === 0 && initialized">No Files.</em>
+        <em class="text-muted" v-if="files.length === 0 && initialized">No files.</em>
 
         <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 

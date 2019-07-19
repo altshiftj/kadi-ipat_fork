@@ -4,7 +4,7 @@ from kadi.ext.celery import celery
 @celery.task(name='kadi.notifications.send_mail')
 def send_mail_task(subject, message, to_addresses, from_address=None, cc=None,
                    bcc=None, attachments=None, reply_to=None, html_message=None,
-                   headers=None):
+                   headers=None, **kwargs):
     try:
         return send_mail(
             subject,

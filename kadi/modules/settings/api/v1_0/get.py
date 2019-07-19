@@ -1,11 +1,11 @@
 from functools import partial
 
-from flask import jsonify
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.models import AccessToken
 from kadi.api.schemas import AccessTokenSchema
+from kadi.api.util import json_response
 
 api = partial(api.route, methods=['GET'])
 
@@ -17,4 +17,4 @@ def get_access_tokens():
         .order_by(AccessToken.created_at)
 
     tokens = AccessTokenSchema(many=True).dump(tokens).data
-    return jsonify(tokens), 200
+    return json_response(200, tokens)

@@ -16,12 +16,15 @@ class BaseConfig():
         'interval_step': 0.2,
         'interval_max': 0.5,
     }
+
     CELERY_RESULT_BACKEND = None
+    CELERY_REDIRECT_STDOUTS = False
     CELERY_TIMEZONE = 'Europe/Berlin'
+
     CELERYBEAT_SCHEDULE = {
-        'clean-files-every-hour': {
+        'clean-files-periodically': {
             'task': 'kadi.records.clean_files',
-            'schedule': crontab(minute=0, hour='*/1'),
+            'schedule': crontab(minute='*/30'),
         },
     }
 
@@ -77,6 +80,12 @@ class BaseConfig():
             'application/zip', 'application/gzip', 'application/x-tar',
             'application/x-bzip2',
         ]
+    }
+
+    FILES_MAX_AGE = {
+        'inactive': 12 * 60,
+        'uploading': 12 * 60,
+        'temporary': 24 * 60,
     }
 
     RESULTS_PER_PAGE = 10

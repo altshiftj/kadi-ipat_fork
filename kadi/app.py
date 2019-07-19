@@ -23,8 +23,7 @@ def create_app(flask_env=None, config_file=None):
     _setup_logging(app)
 
     if not app.debug and not app.testing:
-        # For uncaught exceptions abort with a generic HTTP 500 status code (if
-        # not debugging or testing).
+        # For uncaught exceptions abort with a generic HTTP 500 status code.
         app.register_error_handler(Exception, lambda _: abort(500))
 
     return app
@@ -41,11 +40,11 @@ def _load_config(app, flask_env, config_file):
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
-    # Besides checking if the provider is valid, this makes it more
-    # convenient to work with the provider configuration later on.
     providers = OrderedDict()
     provider_types = app.config['AUTH_PROVIDER_TYPES']
 
+    # Besides checking if the provider is valid, this makes it more
+    # convenient to work with the provider configuration later on.
     for provider in app.config['AUTH_PROVIDERS']:
         provider_type = provider['type']
         if provider_type in provider_types:
@@ -83,7 +82,7 @@ def _load_config(app, flask_env, config_file):
     )
 
 def _init_extensions(app):
-    from kadi.ext.assets import assets
+    from kadi.ext.assets import assets, register_bundles
     from kadi.ext.csrf import csrf
     from kadi.ext.db import db
     from kadi.ext.elasticsearch import es
@@ -92,6 +91,8 @@ def _init_extensions(app):
     from kadi.ext.moment import moment
 
     assets.init_app(app)
+    register_bundles(app, assets)
+
     csrf.init_app(app)
     db.init_app(app)
     es.init_app(app)
@@ -105,11 +106,16 @@ def _init_celery(app):
     celery.conf.update(app.config)
 
     from kadi.modules.notifications.tasks import send_mail_task
-    from kadi.modules.records.tasks import clean_files_task, create_archive_task
+    from kadi.modules.records.tasks import (
+        clean_files_task,
+        create_archive_task,
+        merge_chunks_task,
+    )
 
     celery.tasks.register(send_mail_task)
     celery.tasks.register(clean_files_task)
     celery.tasks.register(create_archive_task)
+    celery.tasks.register(merge_chunks_task)
 
 def _register_blueprints(app):
     from kadi.api.blueprint import api as api_bp
@@ -133,17 +139,18 @@ def _register_blueprints(app):
     app.register_blueprint(users_bp)
 
 def _setup_jinja(app):
-    from kadi.lib.flask import (
-        modify_url_params,
-        has_url_param,
-        url_for,
-    )
+    # Provide access to some useful builtins in the templates.
+    builtins = [abs, bool, dict, filter, float, getattr, hasattr, int,
+                isinstance, len, list, max, min, repr, setattr, sorted, str,
+                sum, zip]
+
+    for builtin in builtins:
+        app.jinja_env.globals[builtin.__name__] = builtin
+
+    from kadi.lib.flask import modify_url_params, has_url_param, url_for
     from kadi.modules.permissions.permissions import has_permission
 
     app.jinja_env.globals.update({
-        'getattr': getattr,
-        'isinstance': isinstance,
-        'list': list,
         'modify_url_params': modify_url_params,
         'has_url_param': has_url_param,
         'url_for': url_for,

@@ -1,20 +1,25 @@
 from flask import g
 from flask_login import current_user
-from marshmallow import fields, post_load, pre_load, Schema
-from marshmallow.validate import Length, OneOf, ValidationError
+from marshmallow import fields, post_load
+from marshmallow.validate import Length, OneOf
 
 from .models import Collection
 from kadi.lib.conversion import lower, strip
 from kadi.lib.flask import g, url_for
-from kadi.lib.schemas import String, validate_identifier
+from kadi.lib.schemas import (
+    check_duplicate_identifier,
+    KadiSchema,
+    NonEmptyStr,
+    validate_identifier,
+)
 from kadi.modules.permissions.permissions import get_permitted_objects
 
-class CollectionSchema(Schema):
+class CollectionSchema(KadiSchema):
     _constraints = Collection.Meta.constraints
 
     id = fields.Integer(required=True)
 
-    identifier = String(
+    identifier = NonEmptyStr(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -23,19 +28,19 @@ class CollectionSchema(Schema):
         ],
     )
 
-    title = String(
+    title = NonEmptyStr(
         required=True,
         filters=[strip],
         validate=Length(max=_constraints['title']['length']['max']),
     )
 
-    description = String(
-        validate=Length(max=_constraints['description']['length']['max']),
-    )
-
     visibility = fields.Str(
         required=True,
         validate=OneOf(_constraints['visibility']['values']),
+    )
+
+    description = fields.Str(
+        validate=Length(max=_constraints['description']['length']['max']),
     )
 
     created_at = fields.Date(dump_only=True)
@@ -57,23 +62,9 @@ class CollectionSchema(Schema):
                       current_user, 'read', 'user')],
         }
 
-    @pre_load
-    def pre_load(self, data):
-        if self.collection:
-            if data.get('identifier', None) is None:
-                data['identifier'] = self.collection.identifier
-            if data.get('title', None) is None:
-                data['title'] = self.collection.title
-            if data.get('visibility', None) is None:
-                data['visibility'] = self.collection.visibility
-
     @post_load
     def post_load(self, data):
-        collection = Collection.query.filter_by(
-            identifier=data['identifier']).first()
-        if (collection and (not self.collection or
-                self.collection.identifier != collection.identifier)):
-            raise ValidationError('Identifier is already in use.')
+        check_duplicate_identifier(data, Collection, self.collection)
 
     def generate_links(self, obj):
         links = {

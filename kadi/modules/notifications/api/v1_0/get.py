@@ -1,12 +1,12 @@
 from functools import partial
 
-from flask import abort, jsonify
+from flask import abort
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
+from kadi.api.util import json_response
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.schemas import NotificationSchema
-from kadi.modules.notifications.notifications import create_user_notification
 
 api = partial(api.route, methods=['GET'])
 
@@ -17,7 +17,7 @@ def get_notifications():
         .filter(Notification.user == current_user) \
         .order_by(Notification.created_at)
     notifications = NotificationSchema(many=True).dump(notifications).data
-    return jsonify(notifications), 200
+    return json_response(200, notifications)
 
 @api('/notifications/<int:id>')
 @login_required
@@ -27,4 +27,4 @@ def get_notification(id):
         abort(404)
 
     notification = NotificationSchema().dump(notification).data
-    return jsonify(notification), 200
+    return json_response(200, notification)

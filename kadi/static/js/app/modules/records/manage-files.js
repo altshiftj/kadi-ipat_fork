@@ -3,174 +3,242 @@ var vm = new Vue({
   data: {
     files: [],
     filteredFiles: [],
-    uploadingFiles: [],
+    addedFiles: [],
     queuedFiles: [],
     globalFilename: '',
     globalMimetype: '',
     editingGlobal: false,
     requestInProgress: false,
+    addedFileTimeoutHandle: null,
     page: 1,
     perPage: 10,
     prevIndex: -1,
-    addedFileTimeoutHandle: null,
     initialized: false
   },
   methods: {
-    addFile: function(uploadFile) {
-      this.queuedFiles.push(uploadFile);
+    getUploadUrl: function(dropzoneFiles) {
+      return dropzoneFiles[0].file.upload_endpoint + '?_internal=true';
+    },
+
+    addedFile: function(dropzoneFile) {
+      let file = {
+        id: null,
+        name: dropzoneFile.name,
+        size: dropzoneFile.size,
+        chunk_count: dropzoneFile.upload.totalChunkCount,
+        mimetype: '',
+        view_endpoint: null,
+        upload_endpoint: null,
+        finish_endpoint: null,
+        progress: 0,
+        oldName: null,
+        oldMimetype: null,
+        checked: false,
+        editing: false,
+        state: 'waiting',
+        dropzoneFile: dropzoneFile
+      };
+
+      dropzoneFile.file = file;
+      this.addedFiles.push(file);
+
       if (this.addedFileTimeoutHandle !== null) {
         clearTimeout(this.addedFileTimeoutHandle);
       }
 
+      // Buffer added files so Vue can handle large amounts of files better.
       this.addedFileTimeoutHandle = setTimeout(() => {
-        const queuedFiles = this.queuedFiles.slice();
-        this.queuedFiles = [];
+        const addedFiles = this.addedFiles.slice();
+        this.addedFiles = [];
 
-        queuedFiles.forEach(uploadFile => {
-          let file = {
-            id: uploadFile.upload.uuid,
-            name: uploadFile.name,
-            size: uploadFile.size,
-            mimetype: '',
-            editing: false,
-            checked: false,
-            progress: 0,
-            url: null
-          };
-          uploadFile._file = file;
-          file._uploadFile = uploadFile;
-          if (kadi.js_resources.max_filesize !== null && uploadFile.size > kadi.js_resources.max_filesize) {
-            notificationAlertsVm.alert(
-              `'${uploadFile.name}' exceeds the maximum size (${kadi.filesizeFormat(kadi.js_resources.max_filesize)})`,
-              {type: 'danger'}
-            );
-          } else {
-            this.files.push(file);
-            this.uploadingFiles.push(file);
-            this.processNextFile();
-          }
+        addedFiles.forEach(file => {
+          this.files.push(file);
+          this.queuedFiles.push(file);
         });
+        this.processNextFile();
       }, 100);
     },
-    uploadProgress: function(file, progress) {
+
+    uploadProgress: function(dropzoneFile, progress) {
       if (progress === 100) return;
-      file._file.progress = progress;
+      dropzoneFile.file.progress = progress;
     },
-    error: function(file) {
-      if (typeof file.xhr !== 'undefined') {
-        const status = file.xhr.status;
-        if (status !== 0) {
-          if (status === 413) {
-            notificationAlertsVm.alert('Maximum file size exceeded for this Record', {type: 'danger'});
-          } else {
-            notificationAlertsVm.alert(`Error uploading '${file.name}'`, {xhr: file.xhr, type: 'danger'});
-          }
-          this.cancelUploads([file._file]);
-        }
+
+    error: function(dropzoneFile, response, xhr) {
+      if (xhr && xhr.status !== 0) {
+        kadi.alerts.alert(response.description, {xhr: xhr, type: 'danger'});
+        this.cancelUploads(dropzoneFile.file);
       }
     },
-    chunksUploaded: function(file, done) {
-      const _nextFile = () => {
-        done();
-        this.uploadingFiles.shift();
-        this.processNextFile();
-      }
+
+    chunksUploaded: function(dropzoneFile, done) {
+      const file = dropzoneFile.file;
+      file.progress = 100;
+      file.state = 'processing';
+
+      this.queuedFiles.shift();
+      done();
+      this.processNextFile();
 
       $.ajax({
-        url: `${kadi.js_resources.base_url}/${file._file.id}/finish`,
-        method: 'POST',
-      }).done(data => {
-        this.updateFiles([data.file]);
-        file._file.progress = 100;
-        file._file.url = `${kadi.js_resources.base_url}/${file._file.id}`;
-        _nextFile();
-      }).fail(xhr => {
-        notificationAlertsVm.alert(`Error saving '${file.name}'`, {xhr:xhr, type: 'danger'});
-        this.deleteFiles([file._file]);
-        _nextFile();
+        url: file.finish_endpoint  + '?_internal=true',
+        method: 'POST'
+      })
+      .done(data => this.updateStatus(file))
+      .fail(xhr => {
+        kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
+        this.cancelUploads(file);
       });
     },
-    processNextFile: function() {
-      if (this.uploadingFiles.length > 0 && dropzone.dropzone.getUploadingFiles().length === 0) {
-        dropzone.dropzone.processFile(this.uploadingFiles[0]._uploadFile);
-      }
-    },
-    deleteFiles: function(files) {
-      files = files.slice();
-      this.prevIndex = -1;
-      this.requestInProgress = true;
 
-      $.ajax({
-        url: kadi.js_resources.base_url + '/delete',
-        method: 'POST',
-        data: JSON.stringify(files, ['id'])
-      }).done(() => {
-        files.forEach(file => kadi.removeFromList(file, this.files));
-        this.requestInProgress = false;
-      }).fail(xhr => {
-        const status = xhr.status;
-        if (files.length > 1) {
-          notificationAlertsVm.alert('Error deleting files', {xhr: xhr, type: 'danger'});
-        } else {
-          notificationAlertsVm.alert(`Error deleting '${files[0].name}'`, {xhr: xhr, type: 'danger'});
-        }
-        this.requestInProgress = false;
-      });
-    },
     cancelUploads: function(files) {
-      files = files.slice();
-      files.forEach(file => {
-        dropzone.dropzone.cancelUpload(file._uploadFile);
-        kadi.removeFromList(file, this.uploadingFiles);
-      });
+      this.prevIndex = -1;
 
-      this.deleteFiles(files);
+      const _cancel = file => {
+        dropzone.dropzone.cancelUpload(file.dropzoneFile);
+        kadi.removeFromList(file, this.queuedFiles);
+        kadi.removeFromList(file, this.files);
+      };
+
+      files = kadi.toList(files).slice();
+      files.forEach(file => {
+        if (file.state !== 'waiting') {
+          // Do not cancel if the file is close to being finished.
+          const chunks = file.dropzoneFile.upload.chunks;
+          if (chunks && chunks.length < file.chunk_count) {
+            _cancel(file);
+          }
+        } else {
+          _cancel(file);
+        }
+      });
       this.processNextFile();
     },
-    checkFile: function(file, event) {
-      const files = this.filteredFiles.slice();
-      const currentIndex = files.indexOf(file);
 
-      if (event.shiftKey && this.prevIndex >= 0) {
-        const start = Math.min(currentIndex, this.prevIndex);
-        const end = Math.max(currentIndex, this.prevIndex);
+    updateStatus: function(file) {
+      let interval = 0;
 
-        for (let i = start; i <= end; i++) {
-          if (i < files.length) {
-            files[i].checked = event.target.checked;
+      const _updateStatus = () => {
+        $.ajax(file.status_endpoint + '?_internal=true')
+        .done(data => {
+          file.state = data.status;
+
+          if (file.state === 'active') {
+            file.view_endpoint = data.file._links.view;
+            this.updateFiles(data.file);
+          } else if (file.state === 'inactive') {
+            this.cancelUploads(file);
+          } else {
+            if (interval < 10000) {
+              interval += 1000;
+            }
+            setTimeout(_updateStatus, interval);
           }
-        }
-      }
-      this.prevIndex = currentIndex;
+        })
+        .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'}));
+      };
+
+      _updateStatus();
     },
+
     updateFiles: function(newFiles) {
       const files = this.files.slice();
-      newFiles.forEach(function(newFile) {
-        const _files = $.grep(files, function(f) {
+      newFiles = kadi.toList(newFiles);
+
+      newFiles.forEach(newFile => {
+        const _files = $.grep(files, f => {
           return f.id === newFile.id;
         });
+
         if (_files.length === 1) {
           file = _files[0];
           file.name = newFile.name;
           file.mimetype = newFile.mimetype;
-          file.size = newFile.size;
         }
       });
     },
-    editFile: function(file) {
-      file.editing = !file.editing;
-      if (!file.editing) {
+
+    processNextFile: function() {
+      if (this.queuedFiles.length > 0 && this.queuedFiles[0].state !== 'uploading') {
+        const file = this.queuedFiles[0];
+        file.state = 'uploading';
+
         $.ajax({
-          url: kadi.js_resources.base_url,
-          method: 'PATCH',
-          data: JSON.stringify([file], ['id', 'name', 'mimetype'])
+          url: kadi.js_resources.new_file_endoint,
+          method: 'POST',
+          data: JSON.stringify(file, ['name', 'size', 'chunk_count'])
         })
-        .done(data => this.updateFiles(data.files))
-        .fail(xhr => notificationAlertsVm.alert(`Error editing '${file.name}'`, {xhr: xhr, type: 'danger'}));
+        .done(data => {
+          file.id = data.file.id;
+          file.upload_endpoint = data.upload.upload;
+          file.finish_endpoint = data.upload.finish;
+          file.status_endpoint = data.upload.status;
+          dropzone.dropzone.processFile(file.dropzoneFile);
+        })
+        .fail(xhr => {
+          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
+          this.cancelUploads(file);
+        });
       }
     },
+
+    deleteFiles: function(files) {
+      this.prevIndex = -1;
+      this.requestInProgress = true;
+
+      files = kadi.toList(files).slice();
+
+      $.ajax({
+        url: kadi.js_resources.delete_files_endpoint,
+        method: 'POST',
+        data: JSON.stringify(files, ['id'])
+      })
+      .done(data => {
+        files = this.files.slice();
+        data.forEach(file => {
+          const _files = $.grep(files, function(f) {
+            return f.id === file.id;
+          });
+
+          if (_files.length === 1) {
+            kadi.removeFromList(_files[0], this.files);
+          }
+        });
+      })
+      .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'}))
+      .always(() => this.requestInProgress = false);
+    },
+
+    editFile: function(file) {
+      file.editing = !file.editing;
+
+      if (file.editing) {
+        file.oldName = file.name;
+        file.oldMimetype = file.mimetype;
+      } else {
+        if (file.name !== file.oldName || file.mimetype !== file.oldMimetype) {
+          $.ajax({
+            url: kadi.js_resources.edit_files_endpoint,
+            method: 'POST',
+            data: JSON.stringify([file], ['id', 'name', 'mimetype'])
+          })
+          .done(data => this.updateFiles(data))
+          .fail(xhr => {
+            if (xhr.status === 400) {
+              kadi.alerts.alert('Invalid name and/or MIME type.', {type: 'danger'});
+            } else {
+              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
+            }
+            file.name = file.oldName;
+            file.mimetype = file.oldMimetype;
+          });
+        }
+      }
+    },
+
     editFiles: function(files) {
-      files = files.slice();
+      files = kadi.toList(files).slice();
+
       this.editingGlobal = !this.editingGlobal
       if (this.editingGlobal) {
         files.forEach(file => file.editing = false);
@@ -193,56 +261,85 @@ var vm = new Vue({
           }
 
           let index = 1;
+          const newFiles = [];
+
           files.forEach(file => {
+            const newFile = {
+              id: file.id
+            }
             if (filename !== '') {
-              file.name = `${basename} (${index++})${extension}`;
+              newFile.name = `${basename} (${index++})${extension}`;
             }
             if (mimetype !== '') {
-              file.mimetype = mimetype;
+              newFile.mimetype = mimetype;
             }
+            newFiles.push(newFile);
           });
 
           this.requestInProgress = true;
           $.ajax({
-            url: kadi.js_resources.base_url,
-            method: 'PATCH',
-            data: JSON.stringify(files, ['id', 'name', 'mimetype'])
-          }).done(data => this.updateFiles(data.files))
-          .fail(xhr => notificationAlertsVm.alert('Error editing files', {xhr: xhr, type: 'danger'}))
+            url: kadi.js_resources.edit_files_endpoint,
+            method: 'POST',
+            data: JSON.stringify(newFiles)
+          })
+          .done(data => this.updateFiles(data))
+          .fail(xhr => {
+            if (xhr.status === 400) {
+              kadi.alerts.alert('Invalid name and/or MIME type.', {type: 'danger'});
+            } else {
+              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
+            }
+          })
           .always(() => this.requestInProgress = false);
         }
       }
-    }
+    },
+
+    checkFile: function(file, event) {
+      const files = this.filteredFiles.slice();
+      const currentIndex = files.indexOf(file);
+
+      if (event.shiftKey && this.prevIndex >= 0) {
+        const start = Math.min(currentIndex, this.prevIndex);
+        const end = Math.max(currentIndex, this.prevIndex);
+
+        for (let i = start; i <= end; i++) {
+          if (i < files.length) {
+            files[i].checked = event.target.checked;
+          }
+        }
+      }
+      this.prevIndex = currentIndex;
+    },
   },
   computed: {
+    activeFilesCount: function() {
+      return this.files.slice().reduce((acc, file) => file.state === 'active' ? acc += 1 : acc, 0);
+    },
+    processingFilesCount: function() {
+      return this.files.slice().reduce((acc, file) => file.state === 'processing' ? acc += 1 : acc, 0);
+    },
+    editingFilesCount: function() {
+      return this.files.slice().reduce((acc, file) => file.editing ? acc += 1 : acc, 0);
+    },
+    currentActiveFilesCount: function() {
+      return this.filteredFiles.slice().reduce((acc, file) => file.state === 'active' ? acc += 1 : acc, 0);
+    },
+    currentFilesize: function() {
+      return this.filteredFiles.slice().reduce((acc, file) => file.state === 'active' ? acc + file.size : acc, 0);
+    },
+    currentCheckedFiles: function() {
+      return this.filteredFiles.slice().filter(file => file.checked);
+    },
     paginatedFiles: function() {
       return kadi.paginateList(this.filteredFiles, this.page, this.perPage);
     },
-    checkedFiles: function() {
-      return this.filteredFiles.slice().filter(file => file.checked);
-    },
-    editingFiles: function() {
-      return this.filteredFiles.slice().filter(file => file.editing);
-    },
-    totalFilesize: function() {
-      return this.filteredFiles.slice().reduce((acc, file) => file.progress === 100 ? acc + file.size : acc, 0);
-    },
-    totalFileCount: function() {
-      var count = this.uploadedFilteredFileCount;
-      return count === 1 ? count + ' File' : count + ' Files';
-    },
-    uploadedFilteredFileCount: function() {
-      return this.filteredFiles.slice().reduce((acc, file) => file.progress === 100 ? acc += 1 : acc, 0);
-    },
-    uploadedFileCount: function() {
-      return this.files.length - this.uploadingFiles.length;
-    },
     isDirty: function() {
-      return this.uploadingFiles.length > 0;
+      return this.queuedFiles.length > 0 || this.processingFilesCount > 0;
     },
     allFilesChecked: {
       get: function() {
-        return this.checkedFiles.length === this.uploadedFilteredFileCount;
+        return this.currentCheckedFiles.length === this.currentActiveFilesCount;
       },
       set: function(isChecked) {
         const files = this.filteredFiles.slice();
@@ -250,7 +347,7 @@ var vm = new Vue({
 
         if (isChecked) {
           files.forEach(file => {
-            if (file.progress === 100) {
+            if (file.state === 'active') {
               file.checked = true;
             }
           });
@@ -264,13 +361,17 @@ var vm = new Vue({
     $.ajax(kadi.js_resources.get_files_endpoint)
     .done((data) => {
       data.forEach(file => {
-        file.checked = false;
+        file.view_endpoint = file._links.view;
+        file.oldName = null;
+        file.oldMimetype = null;
         file.editing = false;
-        file.progress = 100;
-        file.url = file._links.view;
+        file.checked = false;
+        file.state = 'active';
       });
+
       this.files = data;
       this.initialized = true;
-    }).fail(xhr => notificationAlertsVm.alert('Error loading Files', {xhr: xhr, type: 'danger'}));
+    })
+    .fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr, type: 'danger'}));
   }
 });

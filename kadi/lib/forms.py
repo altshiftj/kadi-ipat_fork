@@ -53,3 +53,11 @@ def validate_mimetype(form, field):
 @validator
 def validate_username(form, field):
     _validate_username(field.data)
+
+def check_duplicate_identifier(identifier, model, obj):
+    identifier = identifier.data
+    if identifier is not None:
+        obj_to_check = model.query.filter_by(identifier=identifier).first()
+
+        if obj_to_check and (not obj or obj.identifier != identifier):
+            raise ValidationError('Identifier is already in use.')

@@ -33,12 +33,12 @@ var vm = new Vue({
         method: 'POST',
         data: JSON.stringify(files, ['id'])
       }).done(() => {
-        notificationToastsVm.getNotifications(true);
+        kadi.notifications.getNotifications(true);
       }).fail(xhr => {
         if (xhr.status === 429) {
-          notificationAlertsVm.alert(xhr.responseJSON.description);
+          kadi.alerts.alert(xhr.responseJSON.description);
         } else {
-          notificationAlertsVm.alert('Error packaging files', {xhr: xhr, type: 'danger'});
+          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
         }
       }).always(() => this.requestInProgress = false);
     }
@@ -78,6 +78,6 @@ var vm = new Vue({
       data.forEach(file => file.checked = false);
       this.files = data;
       this.initialized = true;
-    }).fail(xhr => notificationAlertsVm.alert('Error loading Files', {xhr: xhr, type: 'danger'}));
+    }).fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr, type: 'danger'}));
   }
 });

@@ -92,7 +92,7 @@ class RegistrationForm(FlaskForm):
             _validate_username,
         ],
         description='Allowed are alphanumeric characters with single hyphens' \
-                    ' in between (minimum {} characters)'.format(
+                    ' in between (minimum {} characters).'.format(
                         _constraints['username']['length']['min']),
     )
 
@@ -109,12 +109,15 @@ class RegistrationForm(FlaskForm):
     password = PasswordField(
         'Password',
         validators=[DataRequired(), Length(min=8)],
-        description='Minimum 8 characters',
+        description='Minimum 8 characters.',
     )
 
     password2 = PasswordField(
         'Repeat password',
-        validators=[DataRequired(), EqualTo('password')],
+        validators=[
+            DataRequired(),
+            EqualTo('password', 'Passwords do not match.'),
+        ],
     )
 
     submit = SubmitField('Register')
@@ -162,12 +165,15 @@ class ResetPasswordForm(FlaskForm):
     password = PasswordField(
         'Password',
         validators=[DataRequired(), Length(min=8)],
-        description='Minimum 8 characters',
+        description='Minimum 8 characters.',
     )
 
     password2 = PasswordField(
         'Repeat password',
-        validators=[DataRequired(), EqualTo('password')],
+        validators=[
+            DataRequired(),
+            EqualTo('password', 'Passwords do not match.'),
+        ],
     )
 
     submit = SubmitField('Save new password')

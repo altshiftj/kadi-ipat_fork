@@ -7,12 +7,15 @@ from wtforms import (
     TextAreaField,
     FileField,
 )
-from wtforms.validators import DataRequired, Length, ValidationError
+from wtforms.validators import DataRequired, Length
 
 from .models import Group
-from kadi.ext.db import db
 from kadi.lib.conversion import lower, strip
-from kadi.lib.forms import Select2Field, validate_identifier
+from kadi.lib.forms import (
+    check_duplicate_identifier,
+    Select2Field,
+    validate_identifier,
+)
 
 class GroupBaseForm(FlaskForm):
     _constraints = Group.Meta.constraints
@@ -34,7 +37,7 @@ class GroupBaseForm(FlaskForm):
             Length(max=_constraints['identifier']['length']['max']),
             validate_identifier,
         ],
-        description='Unique identifier of this Group',
+        description='Unique identifier of this Group.',
     )
 
     description = TextAreaField(
@@ -47,7 +50,7 @@ class GroupBaseForm(FlaskForm):
         choices=[(v, v.capitalize()) for v in \
                  _constraints['visibility']['values']],
         description='Public visibility grants read permission of this Group' \
-                    ' to every logged in user'
+                    ' to every logged in user.'
     )
 
     image = FileField('Image')
@@ -60,9 +63,7 @@ class NewGroupForm(GroupBaseForm):
     submit = SubmitField('Create Group')
 
     def validate_identifier(self, identifier):
-        group = Group.query.filter_by(identifier=identifier.data).first()
-        if group:
-            raise ValidationError('Identifier is already in use.')
+        check_duplicate_identifier(identifier, Group, self.group)
 
 class EditGroupForm(GroupBaseForm):
     remove_image = BooleanField('Remove current image')
@@ -70,10 +71,7 @@ class EditGroupForm(GroupBaseForm):
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
-        group = Group.query.filter_by(identifier=identifier.data).first()
-        if group and (not self.group or
-                self.group.identifier != group.identifier):
-            raise ValidationError('Identifier is already in use.')
+        check_duplicate_identifier(identifier, Group, self.group)
 
 class LinkObjectsForm(FlaskForm):
     records = Select2Field(

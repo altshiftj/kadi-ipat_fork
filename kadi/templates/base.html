@@ -31,12 +31,15 @@
 
   <body>
     <nav class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary py-2">
+
       <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
         <img src="{{ url_for('static', filename='images/kadi.svg') }}" height="40">
       </a>
+
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse">
         <span class="navbar-toggler-icon"></span>
       </button>
+
       <div class="navbar-collapse collapse">
         <ul class="navbar-nav mr-auto">
           {% if current_user.is_authenticated %}
@@ -89,8 +92,10 @@
           {% else %}
             {% snippet 'navbar_item', url=url_for('users.login'), body='Sign in' %}
           {% endif %}
+
         </ul>
       </div>
+
     </nav>
 
     {% assets 'js_vendor' %}
@@ -99,10 +104,12 @@
     {{ moment.include_moment(no_js=True) }}
 
     <script type="text/javascript">
-      var kadi = {};
-      kadi.js_resources = {{ js_resources | tojson if js_resources else {} }};
+      var kadi = kadi || {};
+      kadi.js_resources = {% if js_resources %}{{ js_resources | tojson }}{% else %}{}{% endif %};
       kadi.js_resources.notifications_endpoint = '{{ url_for("api.get_notifications") }}';
       kadi.js_resources.csrf_token = '{{ csrf_token() }}';
+      kadi.js_resources.is_authenticated =
+        {% if current_user.is_authenticated and not current_user.needs_email_confirmation() %}true{% else %}false{% endif %};
     </script>
 
     {% assets 'js_app' %}
@@ -120,13 +127,13 @@
               </notification-alert>
             {% endfor %}
 
-            <notification-alert :message="alert.message"
-                                :type="alert.type"
-                                :timeout="alert.timeout"
-                                @timeout="kadi.removeFromList(alert, alerts)"
-                                v-for="alert in alerts"
-                                :key="alert.id">
-            </notification-alert>
+            <div v-for="alert in alerts">
+              <notification-alert :message="alert.message"
+                                  :type="alert.type"
+                                  :timeout="alert.timeout"
+                                  @timeout="kadi.removeFromList(alert, alerts)">
+              </notification-alert>
+            </div>
           </div>
         </div>
 
@@ -177,10 +184,7 @@
         }
       </script>
 
-      {{ render_static('js', 'js/app/base/base.js') }}
-      {% if current_user.is_authenticated and not current_user.needs_email_confirmation() %}
-        {{ render_static('js', 'js/app/base/base-authenticated.js') }}
-      {% endif %}
+      {{ render_static('js', 'js/app/base.js') }}
     {% endblock %}
   </body>
 

@@ -30,7 +30,7 @@ Vue.component('inherited-actions-popover', {
         }
       }
     })
-    .fail(xhr => notificationAlertsVm.alert('Error loading inherited actions', {xhr: xhr, type: 'danger'}));
+    .fail(xhr => kadi.alerts.alert('Error loading inherited actions.', {xhr: xhr, type: 'danger'}));
   },
   template: `
     <popover-toggle title="Object permission inheritance" v-if="data.length > 0">
@@ -41,8 +41,7 @@ Vue.component('inherited-actions-popover', {
       <template v-slot:content>
         <div v-for="(object, index) in data">
           <p class="mb-0">
-            <strong>Object: </strong>
-            {$ kadi.capitalize(object.object) $}
+            <strong>{$ kadi.capitalize(object.object) $}</strong>
           </p>
 
           <br>

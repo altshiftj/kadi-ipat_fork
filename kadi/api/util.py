@@ -1,5 +1,19 @@
+from flask import current_app, json
+
 from kadi.lib.flask import url_for
 from kadi.lib.util import create_pagination
+
+def json_response(status_code, body={}, headers={}):
+    response = current_app.response_class(
+        response=json.dumps(body),
+        status=status_code,
+        mimetype='application/json',
+    )
+
+    for key, value in headers.items():
+        response.headers[key] = value
+
+    return response
 
 def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
     pagination = create_pagination(total_items, page, per_page)

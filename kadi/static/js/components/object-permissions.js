@@ -31,7 +31,7 @@ Vue.component('object-permissions', {
         method: 'PATCH',
         data: JSON.stringify({user: {id: subject.id}, role: {name: subject.role}})
       })
-      .fail(xhr => this.$emit('error', 'Error changing permission', xhr))
+      .fail(xhr => this.$emit('error', 'Error changing permission.', xhr))
       .always(() => subject.updating = false);
     },
     removeRole: function(subject) {
@@ -40,7 +40,7 @@ Vue.component('object-permissions', {
         method: 'DELETE'
       })
       .done(() => kadi.removeFromList(subject, this.subjects))
-      .fail(xhr => this.$emit('error', 'Error removing permission', xhr));
+      .fail(xhr => this.$emit('error', 'Error removing permission.', xhr));
     }
   },
   computed: {
@@ -80,7 +80,7 @@ Vue.component('object-permissions', {
         this.subjects.push(subject);
       });
       this.initialized_ = true;
-    }).fail(xhr => this.$emit('error', 'Error loading permissions', xhr));
+    }).fail(xhr => this.$emit('error', 'Error loading permissions.', xhr));
   },
   template: `
     <div>

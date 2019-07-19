@@ -1,11 +1,11 @@
-from flask import jsonify, request
+from flask import request
 
 from functools import partial
 
 from kadi.api.blueprint import api
+from kadi.api.util import json_response
 from kadi.ext.db import db
 from kadi.lib.common.api import change_role
-from kadi.lib.schemas import load_or_400
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -20,8 +20,12 @@ api = partial(api.route, methods=['PATCH'])
 def edit_collection(id):
     collection = Collection.query.get_active_or_404(id)
 
-    schema = CollectionSchema(exclude=['id'], collection=collection)
-    data = load_or_400(schema, request.get_json())
+    schema = CollectionSchema(
+        collection=collection,
+        exclude=['id'],
+        required=[],
+    )
+    data = schema.load_or_400(request.get_json())
 
     for key, value in data.items():
         setattr(collection, key, value)
@@ -29,7 +33,7 @@ def edit_collection(id):
     db.session.commit()
 
     collection = CollectionSchema().dump(collection).data
-    return jsonify(collection), 200
+    return json_response(200, collection)
 
 @api('/collections/<int:collection_id>/roles/users/<int:user_id>')
 @permission_required('permissions', 'collection', 'collection_id')
@@ -38,7 +42,7 @@ def change_collection_user_role(collection_id, user_id):
     user = User.query.get_or_404(user_id)
 
     schema = UserRoleSchema(only=['role.name'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
 
     return change_role(user, collection, data['role']['name'])
 
@@ -49,6 +53,6 @@ def change_collection_group_role(collection_id, group_id):
     group = Group.query.get_active_or_404(group_id)
 
     schema = GroupRoleSchema(only=['role.name'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
 
     return change_role(group, collection, data['role']['name'])

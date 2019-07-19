@@ -44,7 +44,4 @@ def render_snippet(snippet, _module=None, **kwargs):
     )
 
 def pluralize(number, singular='', plural='s'):
-    if number == 1:
-        return singular
-    else:
-        return plural
+    return singular if number == 1 else plural

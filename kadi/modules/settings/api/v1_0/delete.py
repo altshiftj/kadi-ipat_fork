@@ -1,8 +1,9 @@
 from functools import partial
 
-from flask import abort, jsonify
+from flask import abort
 from flask_login import current_user, login_required
 
+from kadi.api.util import json_response
 from kadi.ext.db import db
 from kadi.api.blueprint import api
 from kadi.api.models import AccessToken
@@ -18,4 +19,4 @@ def remove_access_token(id):
 
     db.session.delete(token)
     db.session.commit()
-    return jsonify(), 204
+    return json_response(204)

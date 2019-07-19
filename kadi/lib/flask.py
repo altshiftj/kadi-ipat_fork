@@ -1,6 +1,10 @@
-from flask import g, url_for as _url_for
+from flask import g, request, url_for as _url_for
 from werkzeug import LocalProxy
-from werkzeug.datastructures import ImmutableMultiDict
+
+def request_wants_type(type):
+    best = request.accept_mimetypes.best_match([type, 'text/html'])
+    return best == type and request.accept_mimetypes[best] > \
+        request.accept_mimetypes['text/html']
 
 def _copy_params_values(value):
     if isinstance(value, list):

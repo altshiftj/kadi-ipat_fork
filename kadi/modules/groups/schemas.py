@@ -1,20 +1,25 @@
 from flask import g
 from flask_login import current_user
-from marshmallow import fields, post_load, pre_load, Schema
-from marshmallow.validate import Length, OneOf, ValidationError
+from marshmallow import fields, post_load
+from marshmallow.validate import Length, OneOf
 
 from kadi.lib.conversion import lower, strip
 from kadi.lib.flask import url_for
-from kadi.lib.schemas import String, validate_identifier
+from kadi.lib.schemas import (
+    check_duplicate_identifier,
+    KadiSchema,
+    NonEmptyStr,
+    validate_identifier,
+)
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import get_permitted_objects
 
-class GroupSchema(Schema):
+class GroupSchema(KadiSchema):
     _constraints = Group.Meta.constraints
 
     id = fields.Integer(required=True)
 
-    identifier = String(
+    identifier = NonEmptyStr(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -23,19 +28,19 @@ class GroupSchema(Schema):
         ],
     )
 
-    title = String(
+    title = NonEmptyStr(
         required=True,
         filters=[strip],
         validate=Length(max=_constraints['title']['length']['max']),
     )
 
-    description = String(
-        validate=Length(max=_constraints['description']['length']['max']),
-    )
-
     visibility = fields.Str(
         required=True,
         validate=OneOf(_constraints['visibility']['values']),
+    )
+
+    description = fields.Str(
+        validate=Length(max=_constraints['description']['length']['max']),
     )
 
     created_at = fields.Date(dump_only=True)
@@ -57,22 +62,9 @@ class GroupSchema(Schema):
                       current_user, 'read', 'user')],
         }
 
-    @pre_load
-    def pre_load(self, data):
-        if self.group:
-            if data.get('identifier', None) is None:
-                data['identifier'] = self.group.identifier
-            if data.get('title', None) is None:
-                data['title'] = self.group.title
-            if data.get('visibility', None) is None:
-                data['visibility'] = self.group.visibility
-
     @post_load
     def post_load(self, data):
-        group = Group.query.filter_by(identifier=data['identifier']).first()
-        if (group and (not self.group or
-                self.group.identifier != group.identifier)):
-            raise ValidationError('Identifier is already in use.')
+        check_duplicate_identifier(data, Group, self.group)
 
     def generate_links(self, obj):
         links = {

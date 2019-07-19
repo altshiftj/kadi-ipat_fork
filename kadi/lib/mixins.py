@@ -4,7 +4,6 @@ import sqlalchemy
 
 from .search import add_to_index, remove_from_index, search_index
 from kadi.ext.db import db
-from kadi.lib.db import length_constraint
 from kadi.lib.util import rgetattr
 
 class SimpleReprMixin():
@@ -65,8 +64,8 @@ class SearchableMixin():
         return objects, total
 
     @classmethod
-    def after_flush(cls, session, flush_context):
-        if not hasattr(session, '_changes') or not session._changes:
+    def before_flush(cls, session, flush_context, instances):
+        if not getattr(session, '_changes', None):
             session._changes = {
                 'new': list(session.new),
                 'dirty': list(session.dirty),
@@ -79,14 +78,17 @@ class SearchableMixin():
 
     @classmethod
     def after_commit(cls, session):
-        if not hasattr(session, '_changes') or not session._changes:
+        if not getattr(session, '_changes', None):
             return
         for obj in session._changes['new']:
             if isinstance(obj, cls):
                 add_to_index(obj.__tablename__, obj)
         for obj in session._changes['dirty']:
             if isinstance(obj, cls):
-                add_to_index(obj.__tablename__, obj)
+                if getattr(session, 'state', 'active') == 'active':
+                    add_to_index(obj.__tablename__, obj)
+                else:
+                    remove_from_index(obj.__tablename__, obj)
         for obj in session._changes['deleted']:
             if isinstance(obj, cls):
                 remove_from_index(obj.__tablename__, obj)
@@ -96,6 +98,6 @@ class SearchableMixin():
     def after_rollback(cls, session):
         session._changes = None
 
-db.event.listen(db.session, 'after_flush', SearchableMixin.after_flush)
+db.event.listen(db.session, 'before_flush', SearchableMixin.before_flush)
 db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
 db.event.listen(db.session, 'after_rollback', SearchableMixin.after_rollback)

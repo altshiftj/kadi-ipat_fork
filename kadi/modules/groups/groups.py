@@ -1,4 +1,3 @@
-import os
 from uuid import uuid4
 
 from flask import current_app, send_file
@@ -12,7 +11,7 @@ from kadi.lib.images import (
     save_thumbnail,
 )
 from kadi.lib.common.objects import sort_objects
-from kadi.lib.storage import LocalStorage
+from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,
@@ -75,7 +74,7 @@ def save_image(group, file_object):
     try:
         if not save_thumbnail(str(group.image_name), file_object):
             delete_image(group)
-    except (ValueError, KadiFilesizeError) as e:
+    except (ValueError, KadiFilesizeExceededError):
         delete_image(group)
 
 def delete_image(group):

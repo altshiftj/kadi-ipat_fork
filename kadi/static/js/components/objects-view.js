@@ -31,7 +31,7 @@ Vue.component('objects-view', {
     .done(data => {
       this.objects = data;
       this.initialized = true;
-    }).fail(xhr => this.$emit('error', 'Error loading resources', xhr));
+    }).fail(xhr => this.$emit('error', 'Error loading resources.', xhr));
   },
   template: `
     <div>

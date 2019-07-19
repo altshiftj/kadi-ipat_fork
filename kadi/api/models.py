@@ -1,9 +1,6 @@
 from datetime import datetime
 from hashlib import sha256
 
-from sqlalchemy.ext.hybrid import hybrid_property
-from werkzeug.security import check_password_hash, generate_password_hash
-
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints
 from kadi.lib.mixins import SimpleReprMixin

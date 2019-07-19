@@ -1,3 +1,8 @@
+var kadi = kadi || {};
+
+kadi.js_resources = kadi.js_resources || {};
+
+// jQuery settings
 $.ajaxSetup({
   contentType: 'application/json',
   accepts: 'application/json',
@@ -6,9 +11,13 @@ $.ajaxSetup({
   }
 });
 
+// Vue settings
 Vue.options.delimiters = ['{$', '$}'];
 
-var kadi = kadi || {};
+Vue.prototype.kadi = kadi;
+Vue.prototype.$ = $;
+Vue.prototype.jQuery = jQuery;
+Vue.prototype.moment = moment;
 
 /*!
  * The filesizeFormat function is based on Jinja's filesizeformat filter
@@ -88,6 +97,13 @@ kadi.capitalize = function(string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
+kadi.pluralize = function(string, number, singular='', plural='s') {
+  if (number === 1) {
+    return string + singular;
+  }
+  return string + plural;
+}
+
 kadi.truncate = function(string, length) {
   const originalLength = string.length;
   string = string.substring(0, length);
@@ -133,4 +149,11 @@ kadi.getProp = function(object, property) {
     result = result[prop];
   }
   return result;
+}
+
+kadi.toList = function(list) {
+  if (!Array.isArray(list)) {
+    list = [list];
+  }
+  return list.slice();
 }

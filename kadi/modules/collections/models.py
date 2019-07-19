@@ -1,5 +1,3 @@
-from sqlalchemy.ext.associationproxy import association_proxy
-
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints
 from kadi.lib.mixins import SearchableMixin, SimpleReprMixin, TimestampMixin

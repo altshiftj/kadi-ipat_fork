@@ -1,4 +1,3 @@
-from flask import current_app
 from flask_wtf import FlaskForm
 from wtforms import (
     IntegerField,
@@ -16,12 +15,11 @@ from wtforms.validators import (
 
 from .models import File, Record
 from kadi.lib.conversion import lower, strip
-from kadi.ext.db import db
 from kadi.lib.forms import (
+    check_duplicate_identifier,
     Select2Field,
     validate_identifier,
     validate_mimetype,
-    ValidateUUID,
 )
 from kadi.modules.records.models import Record
 
@@ -45,7 +43,7 @@ class _BaseRecordForm(FlaskForm):
             Length(max=_constraints['identifier']['length']['max']),
             validate_identifier,
         ],
-        description='Unique identifier of this Record',
+        description='Unique identifier of this Record.',
     )
 
     description = TextAreaField(
@@ -58,7 +56,7 @@ class _BaseRecordForm(FlaskForm):
         choices=[(v, v.capitalize()) for v in \
                  _constraints['visibility']['values']],
         description='Public visibility grants read permission of this Record' \
-                    ' to every logged in user'
+                    ' to every logged in user.'
     )
 
     def __init__(self, *args, **kwargs):
@@ -69,18 +67,13 @@ class NewRecordForm(_BaseRecordForm):
     submit = SubmitField('Create Record')
 
     def validate_identifier(self, identifier):
-        record = Record.query.filter_by(identifier=identifier.data).first()
-        if record:
-            raise ValidationError('Identifier is already in use.')
+        check_duplicate_identifier(identifier, Record, self.record)
 
 class EditRecordForm(_BaseRecordForm):
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
-        record = Record.query.filter_by(identifier=identifier.data).first()
-        if record and (not self.record or
-                self.record.identifier != record.identifier):
-            raise ValidationError('Identifier is already in use.')
+        check_duplicate_identifier(identifier, Record, self.record)
 
 class LinkObjectsForm(FlaskForm):
     collections = Select2Field(
@@ -120,33 +113,21 @@ class AddPermissionsForm(FlaskForm):
         return self.users.data or self.groups.data
 
 class ChunkMetaForm(FlaskForm):
-    _constraints = File.Meta.constraints
+    msg = 'Missing data for required field.'
 
-    id = StringField(
-        validators=[
-            DataRequired(),
-            ValidateUUID(version=4),
-        ],
-    )
+    index = IntegerField(validators=[InputRequired(msg)])
 
-    filename = StringField(
-        filters=[strip],
-        validators=[
-            DataRequired(),
-            Length(max=_constraints['name']['length']['max']),
-        ],
-    )
+    size = IntegerField(validators=[InputRequired(msg)])
 
-    filesize = IntegerField(validators=[InputRequired()])
+    checksum = StringField()
 
-    chunkindex = IntegerField(validators=[InputRequired()])
+    def __init__(self, file, *args, **kwargs):
+        self.file = file
+        super().__init__(*args, **kwargs)
 
-    chunkcount = IntegerField(validators=[InputRequired()])
-
-    def validate_filesize(self, filesize):
-        max_filesize = current_app.config['MAX_FILESIZE']
-        if filesize.data > max_filesize:
-            raise ValidationError('Maximum file size exceeded.')
+    def validate_index(self, index):
+        if index.data < 0 or index.data >= self.file.chunk_count:
+            raise ValidationError('Index out of range.')
 
 class EditFileForm(FlaskForm):
     _constraints = File.Meta.constraints

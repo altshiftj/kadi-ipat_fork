@@ -1,7 +1,7 @@
 from functools import wraps
 
 from flask import abort
-from marshmallow import fields, ValidationError
+from marshmallow import fields, Schema, ValidationError
 
 from kadi.lib.conversion import extras_to_dict
 from kadi.lib.exceptions import KadiValidationError
@@ -13,7 +13,25 @@ from kadi.lib.validation import (
     validate_username as _validate_username,
     validate_uuid,
 )
-from kadi.modules.errors.errors import json_error_response
+from kadi.modules.errors.util import json_error_response
+
+class KadiSchema(Schema):
+    def __init__(self, *args, **kwargs):
+        self.required = kwargs.pop('required', None)
+        super().__init__(*args, **kwargs)
+
+        if self.required is not None:
+            for name, field in self.declared_fields.items():
+                field.required = name in self.required
+
+    def load_or_400(self, data):
+        if data is None:
+            abort(json_error_response(400, description='Missing JSON body.'))
+
+        data, errors = self.load(data)
+        if errors:
+            abort(json_error_response(400, errors=errors))
+        return data
 
 class KadiField():
     def __init__(self, *args, **kwargs):
@@ -37,10 +55,10 @@ class KadiField():
         except KadiValidationError as e:
             raise ValidationError(str(e))
 
-class String(KadiField, fields.Str):
+class NonEmptyStr(KadiField, fields.Str):
     def _pre_deserialization(self, value):
         validate_type(value, str)
-        if self.required and not value.strip():
+        if not value.strip():
             raise KadiValidationError('String must not be empty.')
         return value
 
@@ -89,8 +107,13 @@ def validate_mimetype(value):
 def validate_username(value):
     _validate_username(value)
 
-def load_or_400(schema, data):
-    data, errors = schema.load(data)
-    if errors:
-        abort(json_error_response(400, errors=errors))
-    return data
+def check_duplicate_identifier(data, model, obj):
+    identifier = data.get('identifier', None)
+    if identifier is not None:
+        obj_to_check = model.query.filter_by(identifier=identifier).first()
+
+        if obj_to_check and (not obj or obj.identifier != identifier):
+            raise ValidationError(
+                'Identifier is already in use.',
+                field_names=['identifier'],
+            )

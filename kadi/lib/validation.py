@@ -8,8 +8,8 @@ from kadi.lib.exceptions import KadiValidationError
 def validate_uuid(uuid_to_test, version=4):
     try:
         uuid.UUID(uuid_to_test, version=version)
-    except:
-        raise KadiValidationError('Not a valid UUIDv' + str(version))
+    except ValueError:
+        raise KadiValidationError('Not a valid UUIDv{}.'.format(str(version)))
 
 def validate_type(value, value_type):
     if not isinstance(value, value_type):
@@ -28,27 +28,27 @@ def validate_type(value, value_type):
             type_string = 'list'
         elif value_type == tuple:
             type_string = 'tuple'
-        raise KadiValidationError('Not a valid ' + type_string)
+        raise KadiValidationError('Not a valid {}.'.format(type_string))
 
 def validate_identifier(value):
     if not re.match('^[a-z0-9-_]+$', value):
         raise KadiValidationError('Not a valid identifier, valid are' \
-            ' alphanumeric characters, hyphens and underscores')
+            ' alphanumeric characters, hyphens and underscores.')
 
 def validate_mimetype(value):
     if not re.match('^[a-z]+/[a-zA-Z0-9-+.]+$', value):
-        raise KadiValidationError('Not a valid MIME type')
+        raise KadiValidationError('Not a valid MIME type.')
 
 def validate_username(value):
     if not re.match('^[a-z0-9](-?[a-z0-9]+)*$', value):
         raise KadiValidationError('Not a valid username, valid are' \
-            ' alphanumeric characters with single hyphens in between')
+            ' alphanumeric characters with single hyphens in between.')
 
 def validate_date(date, fmt='%Y-%m-%d'):
     try:
         datetime.strptime(date, fmt)
     except ValueError:
-        raise KadiValidationError('Not a valid date')
+        raise KadiValidationError('Not a valid date.')
 
 def validate_extras(keys, values):
     is_valid = True
@@ -67,13 +67,13 @@ def validate_extras(keys, values):
         extras_dict['value'] = {'value': value, 'errors': []}
 
         if key in prev_keys:
-            extras_dict['key']['errors'].append('Duplicate key')
+            extras_dict['key']['errors'].append('Duplicate key.')
             is_valid = False
         if not key and value:
-            extras_dict['key']['errors'].append('Missing key')
+            extras_dict['key']['errors'].append('Missing key.')
             is_valid = False
         if key and not value:
-            extras_dict['value']['errors'].append('Missing value')
+            extras_dict['value']['errors'].append('Missing value.')
             is_valid = False
         if key:
             prev_keys.append(key)

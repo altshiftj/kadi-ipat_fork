@@ -1,9 +1,10 @@
-from marshmallow import fields, Schema
+from marshmallow import fields
 
 from .permissions import get_action_description
 from kadi.lib.flask import url_for
+from kadi.lib.schemas import KadiSchema
 
-class PermissionSchema(Schema):
+class PermissionSchema(KadiSchema):
     action = fields.Str(dump_only=True)
 
     description = fields.Method('generate_description')
@@ -13,7 +14,7 @@ class PermissionSchema(Schema):
             return obj['description']
         return get_action_description(obj.action, obj.object)
 
-class RoleSchema(Schema):
+class RoleSchema(KadiSchema):
     name = fields.Str(required=True)
 
     permissions = fields.Nested(PermissionSchema, many=True)
@@ -33,7 +34,7 @@ class RoleSchema(Schema):
 
         return cls(many=True).dump(items)
 
-class UserRoleSchema(Schema):
+class UserRoleSchema(KadiSchema):
     user = fields.Nested('UserSchema', required=True)
 
     role = fields.Nested(RoleSchema, required=True)
@@ -113,7 +114,7 @@ class UserRoleSchema(Schema):
 
         return actions
 
-class GroupRoleSchema(Schema):
+class GroupRoleSchema(KadiSchema):
     group = fields.Nested('GroupSchema', required=True)
 
     role = fields.Nested(RoleSchema, required=True)

@@ -1,10 +1,10 @@
 from functools import partial
 
-from flask import abort, jsonify, request
+from flask import abort, request
 from flask_login import login_required
 
 from kadi.api.blueprint import api
-from kadi.api.util import create_pagination_data
+from kadi.api.util import create_pagination_data, json_response
 from kadi.lib.common.api import get_selected_objects
 from kadi.lib.common.objects import get_linked_objects
 from kadi.lib.flask import request_args_to_dict, url_for
@@ -12,7 +12,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.permissions import (
     get_group_roles,
     get_user_roles,
@@ -24,16 +23,19 @@ from kadi.modules.permissions.schemas import (
     UserRoleSchema,
 )
 from kadi.modules.records.files import (
+    download_file as _download_file,
     get_archive_contents,
     get_preview_type,
-    preview_file,
+    preview_file as _preview_file,
 )
 from kadi.modules.records.models import File, Record
 from kadi.modules.records.records import search_records
 from kadi.modules.records.schemas import (
+    ChunkSchema,
     FileSchema,
     RecordSchema,
 )
+from kadi.modules.tasks.models import Task
 from kadi.modules.users.models import User
 from kadi.modules.users.users import get_active_users
 
@@ -81,20 +83,20 @@ def get_records():
         'new_collection': url_for('api.new_record'),
     }
 
-    return jsonify(data), 200
+    return json_response(200, data)
 
 @api('/records/roles')
 @login_required
 def get_record_roles():
     roles = RoleSchema.from_model(Record).data
-    return jsonify(roles), 200
+    return json_response(200, roles)
 
 @api('/records/<int:id>')
 @permission_required('read', 'record', 'id')
 def get_record(id):
     record = Record.query.get_active_or_404(id)
     record = RecordSchema().dump(record).data
-    return jsonify(record), 200
+    return json_response(200, record)
 
 @api('/records/<int:id>/collections')
 @permission_required('read', 'record', 'id')
@@ -110,7 +112,7 @@ def get_record_collections(id):
     schema = CollectionSchema(many=True, record=record)
     collections = schema.dump(collections).data
 
-    return jsonify(collections), 200
+    return json_response(200, collections)
 
 @api('/records/<int:id>/groups')
 @permission_required('read', 'record', 'id')
@@ -119,10 +121,9 @@ def get_record_groups(id):
     linkable_only = request.args.get('linkable', False, type=bool)
 
     groups = get_linked_objects(Group, record.groups, linkable_only)
-    schema = GroupSchema(many=True, record=record)
-    groups = schema.dump(groups).data
 
-    return jsonify(groups), 200
+    groups = GroupSchema(many=True, record=record).dump(groups).data
+    return json_response(200, groups)
 
 @api('/records/<int:id>/user_roles')
 @permission_required('permissions', 'record', 'id')
@@ -136,7 +137,7 @@ def get_record_user_roles(id):
 
     schema = UserRoleSchema(many=True, record=record)
     user_roles = schema.from_query(user_roles).data
-    return jsonify(user_roles), 200
+    return json_response(200, user_roles)
 
 @api('/records/<int:id>/group_roles')
 @permission_required('permissions', 'record', 'id')
@@ -147,18 +148,21 @@ def get_record_group_roles(id):
 
     schema = GroupRoleSchema(many=True, record=record)
     group_roles = schema.from_query(group_roles).data
-    return jsonify(group_roles), 200
+    return json_response(200, group_roles)
+
+@api('/records/select')
+@login_required
+def select_records():
+    return get_selected_objects(Record)
 
 @api('/records/<int:id>/files')
 @permission_required('read', 'record', 'id')
 def get_files(id):
     record = Record.query.get_active_or_404(id)
-
     files = record.active_files.order_by(File.created_at.asc())
-    schema = FileSchema(record, many=True)
-    files = schema.dump(files).data
 
-    return jsonify(files), 200
+    files = FileSchema(record, many=True).dump(files).data
+    return json_response(200, files)
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('read', 'record', 'record_id')
@@ -169,10 +173,8 @@ def get_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    schema = FileSchema(record)
-    file = schema.dump(file).data
-
-    return jsonify(file), 200
+    file = FileSchema(record).dump(file).data
+    return json_response(200, file)
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/preview')
 @permission_required('read', 'record', 'record_id')
@@ -188,19 +190,73 @@ def get_file_preview(record_id, file_id):
 
     if preview_type == 'image':
         payload['data'] = url_for(
-            'records.preview_file',
+            'api.preview_image',
             record_id=record.id,
             file_id=file.id,
             _external=True,
         )
-        return jsonify(payload), 200
     elif preview_type == 'archive':
         payload['data'] = get_archive_contents(file)
-        return jsonify(payload), 200
+    else:
+        abort(404)
 
+    return json_response(200, payload)
+
+@api('/records/<int:record_id>/files/<uuid:file_id>/image')
+@permission_required('read', 'record', 'record_id')
+def preview_image(record_id, file_id):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_active_or_404(file_id)
+
+    if file.record != record:
+        abort(404)
+
+    preview_type = get_preview_type(file)
+    if preview_type == 'image':
+        return _preview_file(file)
     abort(404)
 
-@api('/records/select')
-@login_required
-def select_records():
-    return get_selected_objects(Record)
+@api('/records/<int:record_id>/files/<uuid:file_id>/download')
+@permission_required('read', 'record', 'record_id')
+def download_file(record_id, file_id):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_or_404(file_id)
+
+    if file.record != record or file.state not in ['active', 'temporary']:
+        abort(404)
+
+    return _download_file(file)
+
+@api('/records/<int:record_id>/files/<uuid:file_id>/status')
+@permission_required('update', 'record', 'record_id')
+def get_upload_status(record_id, file_id):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_or_404(file_id)
+
+    data = {
+        'status': file.state,
+    }
+
+    if file.state == 'active':
+        data['file'] = FileSchema(record).dump(file).data
+
+    elif file.state in ['inactive', 'processing']:
+        task = Task.query.filter(
+            Task.name == 'kadi.records.merge_chunks',
+            Task.result['file_id'].astext == str(file.id),
+        ).first()
+
+        if file.state == 'inactive' and task:
+            data['error'] = task.result['error']
+        elif file.state == 'processing':
+            progress = task.progress if task else 0
+            data['progress'] = progress
+
+    elif file.state in 'uploading':
+        chunks = ChunkSchema(many=True).dump(file.active_chunks).data
+        data['chunks'] = chunks
+
+    else:
+        abort(404)
+
+    return json_response(200, data)

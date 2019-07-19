@@ -23,7 +23,7 @@
         {% snippet 'timestamp', text='Last seen on', time=user.last_seen %}
       </p>
 
-      {% if identities | length > 1 %}
+      {% if len(identities) > 1 %}
         <hr>
 
         <collapse-item :id="'identities-collapse'" @collapse-item="$('#' + $event).collapse('toggle')">

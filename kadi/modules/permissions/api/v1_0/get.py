@@ -1,9 +1,9 @@
 from functools import partial
 
-from flask import jsonify
 from flask_login import login_required
 
 from kadi.api.blueprint import api
+from kadi.api.util import json_response
 from kadi.ext.db import db
 from kadi.lib.db import get_class_of_relationship
 from kadi.lib.flask import url_for
@@ -19,7 +19,7 @@ def permissions():
         'permission_inheritance': url_for('api.get_inherited_actions'),
         'roles': url_for('api.roles'),
     }
-    return jsonify(endpoints), 200
+    return json_response(200, endpoints)
 
 @api('/permissions/roles')
 @login_required
@@ -29,7 +29,7 @@ def roles():
         'collections': url_for('api.get_collection_roles'),
         'groups': url_for('api.get_group_roles'),
     }
-    return jsonify(endpoints), 200
+    return json_response(200, endpoints)
 
 @api('/permissions/permission_inheritance')
 @login_required
@@ -58,4 +58,4 @@ def get_inherited_actions():
             } for action, mapping in inherited_actions]
         })
 
-    return jsonify(items), 200
+    return json_response(200, items)

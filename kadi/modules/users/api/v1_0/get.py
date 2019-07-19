@@ -1,10 +1,10 @@
 from functools import partial
 
-from flask import current_app, jsonify, render_template, request
+from flask import current_app, render_template, request
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
-from kadi.api.util import create_pagination_data
+from kadi.api.util import create_pagination_data, json_response
 from kadi.ext.db import db
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -42,21 +42,21 @@ def get_users():
     users = UserSchema(many=True).dump(users.items).data
     data['items'] = users
 
-    return jsonify(data), 200
+    return json_response(200, data)
 
 @api('/users/<int:id>')
 @permission_required('read', 'user', 'id')
 def get_user(id):
     user = User.query.get_or_404(id)
     user = UserSchema.dump(user).data
-    return jsonify(user), 200
+    return json_response(200, user)
 
 @api('/users/<int:id>/identities')
 @permission_required('read', 'user', 'id')
 def get_user_identities(id):
     user = User.query.get_or_404(id)
     identities = IdentitySchema(many=True).dump(user.identities).data
-    return jsonify(identities), 200
+    return json_response(200, identities)
 
 @api('/users/<int:id>/groups')
 @permission_required('read', 'user', 'id')
@@ -74,10 +74,10 @@ def get_user_groups(id):
 
     groups = Group.query \
         .filter(Group.id.in_(group_ids)) \
-        .order_by(Group.id)
+        .order_by(Group.identifier)
 
     groups = GroupSchema(many=True).dump(groups).data
-    return jsonify(groups), 200
+    return json_response(200, groups)
 
 @api('/users/<int:id>/records')
 @permission_required('read', 'user', 'id')
@@ -89,10 +89,10 @@ def get_user_records(id):
         .with_entities(Record.id)
     records = user.records \
         .filter(Record.id.in_(record_ids)) \
-        .order_by(Record.id)
+        .order_by(Record.identifier)
 
     records = RecordSchema(many=True).dump(records).data
-    return jsonify(records), 200
+    return json_response(200, records)
 
 @api('/users/<int:id>/collections')
 @permission_required('read', 'user', 'id')
@@ -104,10 +104,10 @@ def get_user_collections(id):
         .with_entities(Collection.id)
     collections = user.collections \
         .filter(Collection.id.in_(collection_ids)) \
-        .order_by(Collection.id)
+        .order_by(Collection.identifier)
 
     collections = CollectionSchema(many=True).dump(collections).data
-    return jsonify(collections), 200
+    return json_response(200, collections)
 
 @api('/users/select')
 @login_required
@@ -159,4 +159,4 @@ def select_users():
         'more': identities.has_next
     }
 
-    return jsonify(results), 200
+    return json_response(200, results)

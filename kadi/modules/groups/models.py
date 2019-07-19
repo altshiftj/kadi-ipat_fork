@@ -1,5 +1,4 @@
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.ext.associationproxy import association_proxy
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints

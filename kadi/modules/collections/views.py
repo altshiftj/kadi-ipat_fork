@@ -1,5 +1,4 @@
 from flask import (
-    abort,
     current_app,
     flash,
     redirect,
@@ -18,7 +17,6 @@ from .forms import (
 )
 from .models import Collection
 from kadi.ext.db import db
-from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
 from kadi.lib.util import create_pagination
@@ -93,10 +91,10 @@ def new_collection():
                 visibility=form.visibility.data,
             )
             db.session.commit()
-            flash('Collection created successfully', 'success')
+            flash('Collection created successfully.', 'success')
             return redirect(
                 url_for('collections.view_collection', id=collection.id))
-        flash('Error creating collection', 'danger')
+        flash('Error creating collection.', 'danger')
 
     return render_template(
         'collections/new_collection.html',
@@ -121,10 +119,10 @@ def edit_collection(id):
             collection.description = form.description.data
             collection.visibility = form.visibility.data
             db.session.commit()
-            flash('Changes saved successfully', 'success')
+            flash('Changes saved successfully.', 'success')
             return redirect(
                 url_for('collections.view_collection', id=collection.id))
-        flash('Error editing collection', 'danger')
+        flash('Error editing collection.', 'danger')
 
     return render_template(
         'collections/edit_collection.html',
@@ -155,7 +153,7 @@ def link_objects(id):
         add_object_links(Record, collection.records, form.records.data)
         add_object_links(Group, collection.groups, form.groups.data)
         db.session.commit()
-        flash('Changes saved successfully', 'success')
+        flash('Changes saved successfully.', 'success')
 
     return render_template(
         'collections/link_objects.html',
@@ -180,7 +178,7 @@ def manage_permissions(id):
     if form.validate_on_submit():
         add_roles(User, form.users.data, collection, form.role.data)
         add_roles(Group, form.groups.data, collection, form.role.data)
-        flash('Changes saved successfully', 'success')
+        flash('Changes saved successfully.', 'success')
         db.session.commit()
 
     return render_template(

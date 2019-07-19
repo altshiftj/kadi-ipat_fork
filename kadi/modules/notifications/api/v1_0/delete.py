@@ -1,9 +1,10 @@
 from functools import partial
 
-from flask import abort, jsonify
+from flask import abort
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
+from kadi.api.util import json_response
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.notifications import (
     dismiss_notification as _dismiss_notification,
@@ -19,4 +20,4 @@ def dismiss_notification(id):
         abort(404)
 
     _dismiss_notification(notification)
-    return jsonify(), 204
+    return json_response(204)

@@ -30,7 +30,7 @@
                     title="Records"
                     placeholder="No Records."
                     endpoint="{{ url_for('api.get_collection_records', id=collection.id, linkable=True, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </object-links>
 
       <hr>
@@ -39,7 +39,7 @@
                     title="Groups"
                     placeholder="No Groups."
                     endpoint="{{ url_for('api.get_collection_groups', id=collection.id, linkable=True, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </object-links>
 
     </div>

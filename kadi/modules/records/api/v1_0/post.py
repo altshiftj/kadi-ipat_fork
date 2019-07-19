@@ -1,25 +1,26 @@
 from functools import partial
 
-from flask import abort, jsonify, request
+from flask import abort, current_app, request
 from flask_login import current_user
+from jinja2.filters import do_filesizeformat
 
 from kadi.api.blueprint import api
+from kadi.api.util import json_response
 from kadi.ext.db import db
 from kadi.lib.common.api import add_object_link, add_role
-from kadi.lib.schemas import load_or_400
+from kadi.lib.flask import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.errors.errors import json_error_response
+from kadi.modules.errors.util import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
-from kadi.modules.records.models import Record
+from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.records.records import create_record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
-from kadi.modules.records.tasks import create_archive_task
 from kadi.modules.tasks.models import Task
-from kadi.modules.tasks.tasks import launch_user_task
+from kadi.modules.tasks.tasks import launch_task
 from kadi.modules.users.models import User
 
 api = partial(api.route, methods=['POST'])
@@ -28,13 +29,13 @@ api = partial(api.route, methods=['POST'])
 @permission_required('create', 'record', None)
 def new_record():
     schema = RecordSchema(exclude=['id'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
 
     record = create_record(**data)
     db.session.commit()
 
     record = RecordSchema().dump(record).data
-    return jsonify(record), 201
+    return json_response(201, record)
 
 @api('/records/<int:id>/collections')
 @permission_required('link', 'record', 'id')
@@ -42,7 +43,7 @@ def add_record_collection(id):
     record = Record.query.get_active_or_404(id)
 
     schema = CollectionSchema(only=['id'])
-    data = load_or_400(CollectionSchema(), request.get_json())
+    data = schema.load_or_400(request.get_json())
     collection = Collection.query.get_active_or_404(data['id'])
 
     return add_object_link(record.collections, collection)
@@ -53,7 +54,7 @@ def add_record_group(id):
     record = Record.query.get_active_or_404(id)
 
     schema = GroupSchema(only=['id'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
     group = Group.query.get_active_or_404(data['id'])
 
     return add_object_link(record.groups, group)
@@ -64,7 +65,7 @@ def add_record_user_role(id):
     record = Record.query.get_active_or_404(id)
 
     schema = UserRoleSchema(only=['user.id', 'role.name'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
     user = User.query.get_or_404(data['user']['id'])
 
     return add_role(user, record, data['role']['name'])
@@ -75,7 +76,7 @@ def add_record_group_role(id):
     record = Record.query.get_active_or_404(id)
 
     schema = GroupRoleSchema(only=['group.id', 'role.name'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
     group = Group.query.get_active_or_404(data['group']['id'])
 
     return add_role(group, record, data['role']['name'])
@@ -86,31 +87,145 @@ def download_record_files(id):
     record = Record.query.get_active_or_404(id)
 
     task = Task.query.filter(
-        Task.name == create_archive_task.name,
+        Task.name == 'kadi.records.create_archive',
         Task.creator == current_user,
         Task.state.in_(['pending', 'running']),
     ).first()
 
     if task:
-        # Stop client from starting more than one packaging task.
+        # Prevent client from starting more than one packaging task.
         abort(json_error_response(
             429,
-            description='A packaging task is already running',
+            description='A packaging task is already running.',
         ))
 
-    schema = FileSchema(record, many=True, only=('id',))
-    data = load_or_400(schema, request.get_json())
+    schema = FileSchema(record, many=True, only=['id'])
+    data = schema.load_or_400(request.get_json())
     ids = [file['id'] for file in data]
 
-    task = launch_user_task(
-        create_archive_task.name,
+    task = launch_task(
+        'kadi.records.create_archive',
         args=(record.id, ids),
-        description='Packaging files for download',
-        notify_user=True,
+        keep_result=True,
+        creator=current_user,
+        notify=True,
     )
 
     # In case the message queue is not running.
     if not task:
-        return jsonify(), 503
+        abort(json_error_response(
+            503,
+            description='Error starting packaging task.',
+        ))
 
-    return jsonify(), 202
+    return json_response(202)
+
+@api('/records/<int:id>/files')
+@permission_required('update', 'record', 'id')
+def new_file(id):
+    record = Record.query.get_active_or_404(id)
+    schema = FileSchema(record, exclude=['id'])
+    data = schema.load_or_400(request.get_json())
+
+    max_filesize = current_app.config['MAX_FILESIZE']
+    if max_filesize is not None and data['size'] > max_filesize:
+        abort(json_error_response(
+            413,
+            description='Maximum file size exceeded ({}).' \
+                .format(do_filesizeformat(max_filesize)),
+        ))
+
+    record_size = record.files \
+        .filter(File.state.in_(['active', 'uploading', 'processing'])) \
+        .with_entities(db.func.sum(File.size)) \
+        .scalar()
+    record_size = record_size if record_size is not None else 0
+
+    max_recordsize = current_app.config['MAX_RECORDSIZE']
+    if (max_recordsize is not None and
+            record_size + data['size'] > max_recordsize):
+        abort(json_error_response(
+            413,
+            description='Maximum record size exceeded ({}).' \
+                .format(do_filesizeformat(max_recordsize)),
+        ))
+
+    file = File.create(
+        **data,
+        creator=current_user,
+        record=record,
+        state='uploading',
+    )
+    db.session.commit()
+
+    schema = FileSchema(record, exclude=['_actions', '_links'])
+    data = {
+        'file': schema.dump(file).data,
+        'upload': {
+            'upload': url_for(
+                'api.upload_file',
+                record_id=record.id,
+                file_id=file.id,
+            ),
+            'finish': url_for(
+                'api.finish_upload',
+                record_id=record.id,
+                file_id=file.id,
+            ),
+            'status': url_for(
+                'api.get_upload_status',
+                record_id=record.id,
+                file_id=file.id,
+            ),
+            'max_chunksize': current_app.config['MAX_CHUNKSIZE'],
+            'chunk_count': file.chunk_count,
+        }
+    }
+
+    return json_response(200, data)
+
+@api('/records/<int:record_id>/files/<uuid:file_id>')
+@permission_required('update', 'record', 'record_id')
+def finish_upload(record_id, file_id):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_or_404(file_id)
+
+    if file.record != record or file.state != 'uploading':
+        abort(404)
+
+    if file.active_chunks.count() != file.chunk_count:
+        abort(json_error_response(
+            400,
+            description='Number of chunks does not match expected chunk count.',
+        ))
+
+    total_chunksize = file.active_chunks \
+        .with_entities(db.func.sum(Chunk.size)) \
+        .scalar()
+    if total_chunksize != file.size:
+        abort(json_error_response(
+            400,
+            description='Total chunk size does not match file size.',
+        ))
+
+    file.state = 'processing'
+    db.session.add(file)
+    db.session.commit()
+
+    task = launch_task(
+        'kadi.records.merge_chunks',
+        args=(str(file.id),),
+        keep_result=True,
+    )
+
+    if not task:
+        file.state = 'uploading'
+        db.session.add(file)
+        db.session.commit()
+
+        abort(json_error_response(
+            503,
+            description='Error starting file processing task.',
+        ))
+
+    return json_response(202)

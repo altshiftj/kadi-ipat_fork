@@ -1,14 +1,14 @@
 from kadi.ext.elasticsearch import es
 from kadi.lib.util import rgetattr
 
-def add_to_index(index, object):
+def add_to_index(index, obj):
     body = {}
-    for attr in rgetattr(object, 'Meta.searchable', []):
-        body[attr] = getattr(object, attr, '')
-    es.index(index=index, id=object.id, body=body)
+    for attr in rgetattr(obj, 'Meta.searchable', []):
+        body[attr] = getattr(obj, attr, '')
+    es.index(index=index, id=obj.id, body=body)
 
-def remove_from_index(index, object):
-    es.delete(index=index, id=object.id)
+def remove_from_index(index, obj):
+    es.delete(index=index, id=obj.id)
 
 def search_index(index, query, page=1, per_page=10, filter_ids=[]):
     body = {

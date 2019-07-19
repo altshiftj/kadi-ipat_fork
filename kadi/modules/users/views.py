@@ -3,7 +3,6 @@ from flask import (
     current_app,
     flash,
     g,
-    jsonify,
     redirect,
     render_template,
     request,
@@ -24,7 +23,7 @@ from .users import email_confirmation_required, preview_image, register_user
 from .util import registration_allowed
 from kadi.ext.db import db
 from kadi.lib.flask import url_for
-from kadi.modules.errors.errors import json_error_response
+from kadi.modules.errors.util import json_error_response
 from kadi.modules.notifications.mails import (
     send_email_confirmation_mail,
     send_password_reset_mail,
@@ -54,7 +53,7 @@ def before_app_request():
                 abort(
                     json_error_response(
                         401,
-                        description='Please confirm your email address',
+                        description='Please confirm your email address.',
                     )
                 )
             return redirect(url_for('users.confirm_email'))
@@ -87,7 +86,7 @@ def _login_local(form):
         ).first()
         if (local_identity is None
                 or not local_identity.check_password(form.password.data)):
-            flash('Invalid credentials', 'danger')
+            flash('Invalid credentials.', 'danger')
             return redirect(url_for('users.login'))
 
         login_user(local_identity.user, form.remember_me.data)
@@ -128,13 +127,13 @@ def register():
                 email=form.email.data,
                 password=form.password.data,
             )
-            flash('You are now a registered user', 'success')
+            flash('You are now a registered user.', 'success')
 
             if email_confirmation_required():
                 return redirect(url_for('users.confirm_email'))
 
             return redirect(url_for('users.login'))
-        flash('Error registering user', 'danger')
+        flash('Error registering user.', 'danger')
     return render_template(
         'users/register.html',
         title='Register',
@@ -154,7 +153,7 @@ def confirm_email():
     if form.validate_on_submit():
         token = identity.get_email_confirmation_token(email=form.email.data)
         send_email_confirmation_mail(identity.title, email, token)
-        flash('A confirmation email has been sent', 'success')
+        flash('A confirmation email has been sent.', 'success')
 
     return render_template(
         'users/confirm_email.html',
@@ -167,7 +166,7 @@ def confirm_email():
 def confirm_email_token(token):
     payload = LocalIdentity.verify_email_confirmation_token(token)
     if not payload:
-        flash('Token invalid or expired', 'danger')
+        flash('Token invalid or expired.', 'danger')
         return redirect(url_for('main.index'))
 
     identity = LocalIdentity.query.get(payload['id'])
@@ -179,7 +178,7 @@ def confirm_email_token(token):
 
         db.session.add(identity)
         db.session.commit()
-        flash('Email confirmation successful', 'success')
+        flash('Email confirmation successful.', 'success')
 
     return redirect(url_for('main.index'))
 
@@ -197,9 +196,9 @@ def request_password_reset():
         if identity:
             token = identity.get_password_reset_token()
             if send_password_reset_mail(identity.title, identity.email, token):
-                flash('A password reset email has been sent', 'success')
+                flash('A password reset email has been sent.', 'success')
             else:
-                flash('Could not send password rest email', 'danger')
+                flash('Could not send password rest email.', 'danger')
         return redirect(url_for('users.login'))
 
     return render_template(
@@ -215,7 +214,7 @@ def reset_password(token):
 
     payload = LocalIdentity.verify_password_reset_token(token)
     if not payload:
-        flash('Token invalid or expired', 'danger')
+        flash('Token invalid or expired.', 'danger')
         return redirect(url_for('main.index'))
 
     identity = LocalIdentity.query.get(payload['id'])
@@ -225,7 +224,7 @@ def reset_password(token):
         identity.set_password(form.password.data)
         db.session.add(identity)
         db.session.commit()
-        flash('Password successfully changed', 'success')
+        flash('Password successfully changed.', 'success')
         return redirect(url_for('users.login'))
 
     return render_template(

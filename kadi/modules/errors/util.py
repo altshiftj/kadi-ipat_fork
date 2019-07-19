@@ -1,4 +1,4 @@
-from flask import current_app, json, request
+from flask import current_app, json
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 
@@ -11,12 +11,8 @@ def get_error_description(status_code):
         return exc.description
     return 'An unknown error occured.'
 
-def request_wants_type(type):
-    best = request.accept_mimetypes.best_match([type, 'text/html'])
-    return best == type and request.accept_mimetypes[best] > \
-        request.accept_mimetypes['text/html']
-
-def json_error_response(status_code, message=None, description=None, errors=None):
+def json_error_response(status_code, message=None, description=None,
+                        errors=None):
     payload = {
         'code': status_code,
         'message': message if message is not None \

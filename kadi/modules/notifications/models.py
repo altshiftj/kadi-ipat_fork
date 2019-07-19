@@ -50,3 +50,14 @@ class Notification(SimpleReprMixin, db.Model):
     )
 
     user = db.relationship('User')
+
+    @classmethod
+    def create(cls, user=None, name=None, data=None):
+        notification = cls(
+            user=user,
+            name=name,
+            data=data,
+        )
+
+        db.session.add(notification)
+        return notification

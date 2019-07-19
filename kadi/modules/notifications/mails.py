@@ -1,4 +1,3 @@
-import jwt
 from flask import current_app, render_template
 
 from kadi.lib.mail.backend import EmailBackend
@@ -29,9 +28,7 @@ def send_mail(subject, message, to_addresses, from_address=None, cc=None,
         return mail.send()
 
 def _send_email(args=(), kwargs={}):
-    from kadi.modules.notifications.tasks import send_mail_task
-
-    return launch_task(send_mail_task.name, args=args, kwargs=kwargs)
+    return launch_task('kadi.notifications.send_mail', args=args, kwargs=kwargs)
 
 def send_email_confirmation_mail(name, email, token):
     return _send_email(

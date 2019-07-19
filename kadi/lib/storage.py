@@ -1,9 +1,15 @@
 import os
-
-import magic
+import hashlib
 from abc import ABC, abstractmethod
 
-from kadi.lib.exceptions import KadiFilesizeError
+import magic
+from jinja2.filters import do_filesizeformat
+
+from kadi.lib.exceptions import (
+    KadiFilesizeExceededError,
+    KadiFilesizeMismatchError,
+    KadiChecksumMismatchError,
+)
 from kadi.lib.util import get_truth
 
 class Storage(ABC):
@@ -23,6 +29,10 @@ class Storage(ABC):
         pass
 
     @abstractmethod
+    def get_size(self, filename):
+        pass
+
+    @abstractmethod
     def validate_size(self, filename, size, op):
         pass
 
@@ -30,17 +40,28 @@ class Storage(ABC):
     def get_mimetype(self, filename):
         pass
 
+    @abstractmethod
+    def get_checksum(self, filename):
+        pass
+
+    @abstractmethod
+    def verify_checksum(self, filename, checksum):
+        pass
+
 class LocalStorage(Storage):
-    def __init__(self, storage_path=None, max_size=None, buffer_size=16384):
+    def __init__(self, storage_path, max_size=None, buffer_size=16384):
         super().__init__(max_size=max_size)
         self.storage_path = storage_path
         self.buffer_size = buffer_size
+
+    def _create_filename(self, filename):
+        return os.path.join(self.storage_path, filename)
 
     def _write(self, dst, fsrc, mode):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
 
         if mode == 'a':
-            size = self._get_size(dst)
+            size = self.get_size(dst)
         else:
             size = 0
 
@@ -49,28 +70,19 @@ class LocalStorage(Storage):
             while buf:
                 size += len(buf)
                 if self.max_size and size > self.max_size:
-                    msg = 'Maximum size exceeded for file {}'.format(dst)
-                    raise KadiFilesizeError(msg)
+                    msg = 'File is larger than {}.' \
+                        .format(do_filesizeformat(self.max_size))
+                    raise KadiFilesizeExceededError(msg)
 
                 fdst.write(buf)
                 buf = fsrc.read(self.buffer_size)
 
-    def _get_size(self, filename):
-        try:
-            size = os.path.getsize(filename)
-        except FileNotFoundError:
-            size = 0
-        return size
-
-    def _get_filename(self, filename):
-        return os.path.join(self.storage_path, filename)
-
     def save(self, dst, fsrc):
-        dst = self._get_filename(dst)
+        dst = self._create_filename(dst)
         self._write(dst, fsrc, 'w')
 
     def append(self, dst, src):
-        dst = self._get_filename(dst)
+        dst = self._create_filename(dst)
         if isinstance(src, str):
             with open(src, 'rb') as fsrc:
                 self._write(dst, fsrc, 'a')
@@ -78,21 +90,47 @@ class LocalStorage(Storage):
             self._write(dst, fsrc, 'a')
 
     def delete(self, filename):
-        filename = self._get_filename(filename)
+        filename = self._create_filename(filename)
         try:
             os.remove(filename)
         except OSError:
             pass
 
-    def validate_size(self, filename, size, op='=='):
-        filename = self._get_filename(filename)
-        filesize = self._get_size(filename)
-        if not get_truth(filesize, op, size):
-            msg = 'Size mismatch for file {} ({} {} {})'.format(
-                filename, filesize, op, size)
-            raise KadiFilesizeError(msg)
+    def get_size(self, filename):
+        try:
+            size = os.path.getsize(filename)
+        except FileNotFoundError:
+            size = 0
+        return size
 
-    # Returns the actual mimetype of the file.
+    def validate_size(self, filename, size, op='=='):
+        filename = self._create_filename(filename)
+        filesize = self.get_size(filename)
+        if not get_truth(filesize, op, size):
+            msg = 'File size mismatch ({} is not {} {}).' \
+                .format(filesize, op, size)
+            raise KadiFilesizeMismatchError(msg)
+
+    # Returns the mimetype based on file content.
     def get_mimetype(self, filename):
-        filename = self._get_filename(filename)
+        filename = self._create_filename(filename)
         return magic.from_file(filename, mime=True)
+
+    def get_checksum(self, filename):
+        filename = self._create_filename(filename)
+        checksum = hashlib.md5()
+
+        with open(filename, 'rb') as file:
+            buf = file.read(self.buffer_size)
+            while buf:
+                checksum.update(buf)
+                buf = file.read(self.buffer_size)
+
+        return checksum.hexdigest()
+
+    def verify_checksum(self, filename, checksum):
+        calculated_checksum = self.get_checksum(filename)
+        if calculated_checksum != checksum:
+            msg = 'File checksum mismatch (expected {}, got {}).' \
+                .format(calculated_checksum, checksum)
+            raise KadiChecksumMismatchError(msg)

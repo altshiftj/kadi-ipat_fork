@@ -1,27 +1,29 @@
 from flask import g
 from flask_login import current_user
-from marshmallow import fields, post_load, pre_load, Schema
-from marshmallow.validate import Length, OneOf, ValidationError
+from marshmallow import fields, post_load
+from marshmallow.validate import Length, OneOf
 
 from .files import get_preview_type
 from .models import File, Record
 from kadi.lib.conversion import lower, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
+    check_duplicate_identifier,
     Extras,
-    String,
+    KadiSchema,
+    NonEmptyStr,
     validate_identifier,
     validate_mimetype,
     ValidateUUID,
 )
 from kadi.modules.permissions.permissions import get_permitted_objects
 
-class RecordSchema(Schema):
+class RecordSchema(KadiSchema):
     _constraints = Record.Meta.constraints
 
     id = fields.Integer(required=True)
 
-    identifier = String(
+    identifier = NonEmptyStr(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -30,22 +32,22 @@ class RecordSchema(Schema):
         ],
     )
 
-    title = String(
+    title = NonEmptyStr(
         required=True,
         filters=[strip],
         validate=Length(max=_constraints['title']['length']['max']),
     )
 
-    description = String(
-        validate=Length(max=_constraints['description']['length']['max']),
-    )
-
-    extras = Extras()
-
     visibility = fields.Str(
         required=True,
         validate=OneOf(_constraints['visibility']['values']),
     )
+
+    description = fields.Str(
+        validate=Length(max=_constraints['description']['length']['max']),
+    )
+
+    extras = Extras()
 
     created_at = fields.Date(dump_only=True)
 
@@ -66,22 +68,9 @@ class RecordSchema(Schema):
                       current_user, 'read', 'user')],
         }
 
-    @pre_load
-    def pre_load(self, data):
-        if self.record:
-            if data.get('identifier', None) is None:
-                data['identifier'] = self.record.identifier
-            if data.get('title', None) is None:
-                data['title'] = self.record.title
-            if data.get('visibility', None) is None:
-                data['visibility'] = self.record.visibility
-
     @post_load
     def post_load(self, data):
-        record = Record.query.filter_by(identifier=data['identifier']).first()
-        if (record and (not self.record or
-                self.record.identifier != record.identifier)):
-            raise ValidationError('Identifier is already in use.')
+        check_duplicate_identifier(data, Record, self.record)
 
     def generate_links(self, obj):
         links = {
@@ -110,6 +99,7 @@ class RecordSchema(Schema):
         actions = {
             'link_collection': url_for('api.add_record_collection', id=obj.id),
             'link_group': url_for('api.add_record_group', id=obj.id),
+            'new_file': url_for('api.new_file', id=obj.id),
         }
 
         if self.collection:
@@ -128,22 +118,33 @@ class RecordSchema(Schema):
 
         return actions
 
-class FileSchema(Schema):
+class ChunkSchema(KadiSchema):
+    index = fields.Integer(dump_only=True)
+
+    size = fields.Integer(dump_only=True)
+
+class FileSchema(KadiSchema):
     _constraints = File.Meta.constraints
 
-    id = String(
+    id = fields.Str(
         required=True,
         validate=ValidateUUID(version=4),
     )
 
-    name = String(
+    name = NonEmptyStr(
         required=True,
         filters=[strip],
         validate=Length(max=_constraints['name']['length']['max']),
     )
 
-    mimetype = String(
+    size = fields.Integer(required=True)
+
+    chunk_count = fields.Integer(
         required=True,
+        load_only=True,
+    )
+
+    mimetype = NonEmptyStr(
         filters=[lower, strip],
         validate=[
             Length(max=_constraints['mimetype']['length']['max']),
@@ -151,17 +152,26 @@ class FileSchema(Schema):
         ]
     )
 
-    description = String(
-        validators=[Length(max=_constraints['description']['length']['max'])],
+    description = fields.Str(
+        validate=Length(max=_constraints['description']['length']['max']),
     )
 
-    size = fields.Integer(dump_only=True)
+    checksum = NonEmptyStr(
+        filters=[strip],
+        validate=Length(max=_constraints['checksum']['length']['max']),
+    )
+
+    created_at = fields.Date(dump_only=True)
+
+    last_modified = fields.Date(dump_only=True)
 
     _links = fields.Method('generate_links')
 
+    _actions = fields.Method('generate_actions')
+
     def __init__(self, record, *args, **kwargs):
-        super().__init__(*args, **kwargs)
         self.record = record
+        super().__init__(*args, **kwargs)
 
     def generate_links(self, obj):
         links = {
@@ -173,14 +183,14 @@ class FileSchema(Schema):
             'creator': url_for('api.get_user', id=obj.user_id),
             'record': url_for('api.get_record', id=obj.record_id),
             'download': url_for(
-                'records.download_file',
+                'api.download_file',
                 record_id=self.record.id,
                 file_id=obj.id,
                 _external=True,
             ),
         }
 
-        if get_preview_type(obj):
+        if obj.state == 'active' and get_preview_type(obj):
             links['preview'] = url_for(
                 'api.get_file_preview',
                 record_id=self.record.id,
@@ -196,3 +206,19 @@ class FileSchema(Schema):
             )
 
         return links
+
+    def generate_actions(self, obj):
+        actions = {
+            'delete': url_for(
+                'api.delete_file',
+                record_id=self.record.id,
+                file_id=obj.id,
+            ),
+            'edit': url_for(
+                'api.edit_file',
+                record_id=self.record.id,
+                file_id=obj.id,
+            ),
+        }
+
+        return actions

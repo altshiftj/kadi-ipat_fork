@@ -1,5 +1,3 @@
-from os import urandom
-
 from flask_login import current_user
 
 from .models import AccessToken

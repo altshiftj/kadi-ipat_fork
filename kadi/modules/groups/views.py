@@ -19,7 +19,6 @@ from .groups import (
 )
 from .models import Group
 from kadi.ext.db import db
-from kadi.lib.exceptions import KadiFilesizeError, KadiPermissionError
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
 from kadi.lib.util import create_pagination
@@ -81,9 +80,9 @@ def new_group():
                 save_image(group, request.files[form.image.name])
 
             db.session.commit()
-            flash('Group created successfully', 'success')
+            flash('Group created successfully.', 'success')
             return redirect(url_for('groups.view_group', id=group.id))
-        flash('Error creating group', 'danger')
+        flash('Error creating group.', 'danger')
 
     return render_template(
         'groups/new_group.html',
@@ -115,10 +114,10 @@ def edit_group(id):
                 save_image(group, request.files[form.image.name])
 
             db.session.commit()
-            flash('Changes saved successfully', 'success')
+            flash('Changes saved successfully.', 'success')
             return redirect(
                 url_for('groups.view_group', id=group.id))
-        flash('Error editing group', 'danger')
+        flash('Error editing group.', 'danger')
 
     return render_template(
         'groups/edit_group.html',
@@ -155,7 +154,7 @@ def link_objects(id):
         add_object_links(Record, group.records, form.records.data)
         add_object_links(Collection, group.collections, form.collections.data)
         db.session.commit()
-        flash('Changes saved successfully', 'success')
+        flash('Changes saved successfully.', 'success')
 
     return render_template(
         'groups/link_objects.html',
@@ -179,7 +178,7 @@ def manage_members(id):
 
     if form.validate_on_submit():
         add_roles(User, form.users.data, group, form.role.data)
-        flash('Changes saved successfully', 'success')
+        flash('Changes saved successfully.', 'success')
         db.session.commit()
 
     return render_template(

@@ -1,7 +1,5 @@
 from datetime import datetime
 
-import jwt
-from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.ext.hybrid import hybrid_property
@@ -120,6 +118,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     def merge(self, user):
         update_dict = {'user_id': self.id}
 
+        # Note: Will not trigger updates based on ORM events.
         user.identities.update(update_dict)
         user.records.update(update_dict)
         user.files.update(update_dict)
@@ -137,8 +136,6 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         user.roles = []
 
         user.new_user_id = self.id
-        db.session.add(user)
-        db.session.add(self)
 
     def needs_email_confirmation(self):
         from kadi.modules.users.util import email_confirmation_required

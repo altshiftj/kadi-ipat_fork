@@ -4,7 +4,7 @@ from importlib import import_module
 
 from collections import namedtuple
 
-def find_dict_in_list(attr, val, list):
+def find_dict_in_list(list, attr, val):
     for item in list:
         if item.get(attr) == val:
             return item

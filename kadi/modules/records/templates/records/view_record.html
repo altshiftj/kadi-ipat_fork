@@ -14,12 +14,12 @@
       {# Metadata #}
       <collapse-item id="metadata-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
         <strong>Metadata</strong>
-        <span class="badge badge-pill badge-light text-muted">{{ record.extras | length }}</span>
+        <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
       </collapse-item>
 
       <div class="collapse show mt-2" id="metadata-collapse">
         <ul class="list-group">
-          {% for key, value in record.extras.items() | sort %}
+          {% for key, value in sorted(record.extras.items()) %}
             {% include 'snippets/key_value_item.html' %}
           {% endfor %}
         </ul>
@@ -83,7 +83,7 @@
           </li>
         </ul>
 
-        <em class="text-muted" v-if="files.length === 0 && initialized">No Files.</em>
+        <em class="text-muted" v-if="files.length === 0 && initialized">No files.</em>
 
         <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
@@ -102,7 +102,7 @@
                     title="Collections"
                     placeholder="No Collections."
                     endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})"
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})"
                     :collapsed="true">
       </objects-view>
 
@@ -112,7 +112,7 @@
                     title="Groups"
                     placeholder="No Groups."
                     endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})"
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})"
                     :collapsed="true">
       </objects-view>
 

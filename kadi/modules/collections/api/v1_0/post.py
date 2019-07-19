@@ -1,11 +1,11 @@
 from functools import partial
 
-from flask import jsonify, request
+from flask import request
 
 from kadi.api.blueprint import api
+from kadi.api.util import json_response
 from kadi.ext.db import db
 from kadi.lib.common.api import add_object_link
-from kadi.lib.schemas import load_or_400
 from kadi.modules.collections.collections import create_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -21,20 +21,20 @@ api = partial(api.route, methods=['POST'])
 @permission_required('create', 'collection', None)
 def new_collection():
     schema = CollectionSchema(exclude=['id'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
 
     collection = create_collection(**data)
     db.session.commit()
 
     collection = CollectionSchema().dump(collection).data
-    return jsonify(collection), 201
+    return json_response(201, collection)
 
 @api('/collections/<int:id>/records')
 @permission_required('link', 'collection', 'id')
 def add_collection_record(id):
     collection = Collection.query.get_active_or_404(id)
 
-    data = load_or_400(RecordSchema(), request.get_json())
+    data = RecordSchema().load_or_400(request.get_json())
     record = Record.query.get_active_or_404(data['id'])
 
     return add_object_link(collection.records, record)
@@ -44,7 +44,7 @@ def add_collection_record(id):
 def add_collection_group(id):
     collection = Collection.query.get_active_or_404(id)
 
-    data = load_or_400(GroupSchema(), request.get_json())
+    data = GroupSchema().load_or_400(request.get_json())
     group = Group.query.get_active_or_404(data['id'])
 
     return add_object_link(collection.groups, group)
@@ -55,7 +55,7 @@ def add_collection_user_role(id):
     collection = Collection.query.get_active_or_404(id)
 
     schema = UserRoleSchema(only=['user.id', 'role.name'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
     user = User.query.get_or_404(data['user']['id'])
 
     return add_role(user, collection, data['role']['name'])
@@ -66,7 +66,7 @@ def add_collection_group_role(id):
     collection = Collection.query.get_active_or_404(id)
 
     schema = GroupRoleSchema(only=['group.id', 'role.name'])
-    data = load_or_400(schema, request.get_json())
+    data = schema.load_or_400(request.get_json())
     group = Group.query.get_active_or_404(data['group']['id'])
 
     return add_role(group, collection, data['role']['name'])

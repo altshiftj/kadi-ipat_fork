@@ -1,17 +1,18 @@
-from marshmallow import fields, Schema
+from marshmallow import fields
 
 from kadi.lib.flask import url_for
+from kadi.lib.schemas import KadiSchema
 
-class AccessTokenSchema(Schema):
-    id = fields.Integer()
+class AccessTokenSchema(KadiSchema):
+    id = fields.Integer(dump_only=True)
 
-    name = fields.Str()
+    name = fields.Str(dump_only=True)
 
-    created_at = fields.Date()
+    created_at = fields.Date(dump_only=True)
 
-    expires_at = fields.Date()
+    expires_at = fields.Date(dump_only=True)
 
-    is_expired = fields.Boolean()
+    is_expired = fields.Boolean(dump_only=True)
 
     _actions = fields.Method('generate_actions')
 

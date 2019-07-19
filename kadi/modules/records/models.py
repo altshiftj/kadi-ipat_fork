@@ -17,7 +17,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         constraints = {
             'identifier': {'length': {'max': 50}},
             'title': {'length': {'max': 150}},
-            'description': {'length': {'max': 1000}},
+            'description': {'length': {'max': 10000}},
             'state': {
                 'length': {'max': 50},
                 'values': ['active', 'deleted']
@@ -150,12 +150,13 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         constraints = {
             'name': {'length': {'max': 256}},
             'mimetype': {'length': {'max': 256}},
-            'description': {'length': {'max': 1000}},
+            'description': {'length': {'max': 10000}},
             'state': {
                 'length': {'max': 50},
-                'values': ['uploading', 'active', 'temporary', 'inactive',
-                           'deleted']
+                'values': ['uploading', 'processing', 'active', 'temporary',
+                           'inactive', 'deleted']
             },
+            'checksum': {'length': {'max': 256}},
         }
 
     __tablename__ = 'file'
@@ -214,6 +215,11 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         nullable=False,
     )
 
+    checksum = db.Column(
+        db.Text,
+        nullable=True,
+    )
+
     chunks = db.relationship(
         'Chunk',
         lazy='dynamic',
@@ -223,10 +229,45 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
     creator = db.relationship('User')
 
+    @property
+    def active_chunks(self):
+        return self.chunks.active()
+
+    @classmethod
+    def create(cls, record=None, creator=None, name=None, size=None,
+               chunk_count=None, mimetype='application/octet-stream',
+               description='', state=None, checksum=None):
+        file = cls(
+            record=record,
+            creator=creator,
+            name=name,
+            size=size,
+            chunk_count=chunk_count,
+            mimetype=mimetype,
+            description=description,
+            state=state,
+            checksum=checksum,
+        )
+
+        db.session.add(file)
+        return file
+
+    def delete(self):
+        if self.state != 'deleted':
+            self.state = 'inactive'
+            db.session.add(self)
+
 class Chunk(SimpleReprMixin, db.Model):
 
     class Meta():
         representation = ['id', 'file_id', 'index']
+
+        constraints = {
+            'state': {
+                'length': {'max': 50},
+                'values': ['inactive', 'active'],
+            },
+        }
 
     __tablename__ = 'chunk'
     __table_args__ = (
@@ -249,7 +290,44 @@ class Chunk(SimpleReprMixin, db.Model):
         nullable=False,
     )
 
+    size = db.Column(
+        db.Integer,
+        nullable=False,
+    )
+
+    state = db.Column(
+        db.Text,
+        default='inactive',
+        index=True,
+        nullable=False,
+    )
+
     file = db.relationship('File')
+
+    @classmethod
+    def create(cls, file=None, index=None, size=None):
+        chunk = Chunk(
+            file=file,
+            index=index,
+            size=size,
+            state='inactive',
+        )
+
+        db.session.add(chunk)
+        return chunk
+
+    @classmethod
+    def update_or_create(cls, file=None, index=None, size=None):
+        chunk = cls.query.filter_by(file=file, index=index).first()
+
+        if chunk:
+            chunk.size = size
+            chunk.state = 'inactive'
+
+            db.session.add(chunk)
+            db.session.commit()
+            return chunk
+        return cls.create(file=file, index=index, size=size)
 
 record_collection = db.Table('record_collection',
     db.Column(

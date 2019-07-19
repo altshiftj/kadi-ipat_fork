@@ -28,7 +28,7 @@ var vm = new Vue({
         method: 'DELETE',
       })
       .done(() => kadi.removeFromList(token, this.tokens))
-      .fail(xhr => notificationAlertsVm.alert('Error removing access token', {xhr: xhr, type: 'danger'}));
+      .fail(xhr => kadi.alerts.alert('Error removing access token.', {xhr: xhr, type: 'danger'}));
     }
   },
   mounted: function() {
@@ -36,6 +36,6 @@ var vm = new Vue({
     .done(data => {
       this.tokens = data;
       this.initialized = true;
-    }).fail(xhr => notificationAlertsVm.alert('Error loading access token', {xhr: xhr, type: 'danger'}));
+    }).fail(xhr => kadi.alerts.alert('Error loading access tokens.', {xhr: xhr, type: 'danger'}));
   }
 });

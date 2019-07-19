@@ -1,10 +1,10 @@
 from functools import partial
 
-from flask import jsonify, request
+from flask import request
 from flask_login import login_required
 
 from kadi.api.blueprint import api
-from kadi.api.util import create_pagination_data
+from kadi.api.util import create_pagination_data, json_response
 from kadi.lib.common.api import get_selected_objects
 from kadi.lib.common.objects import get_linked_objects
 from kadi.lib.flask import request_args_to_dict, url_for
@@ -13,7 +13,6 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.groups import search_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.permissions import (
     get_user_roles,
     permission_required,
@@ -67,20 +66,20 @@ def get_groups():
         'new_collection': url_for('api.new_group'),
     }
 
-    return jsonify(data), 200
+    return json_response(200, data)
 
 @api('/groups/roles')
 @login_required
 def get_group_roles():
     roles = RoleSchema.from_model(Group).data
-    return jsonify(roles), 200
+    return json_response(200, roles)
 
 @api('/groups/<int:id>')
 @permission_required('read', 'group', 'id')
 def get_group(id):
     group = Group.query.get_active_or_404(id)
     group = GroupSchema().dump(group).data
-    return jsonify(group), 200
+    return json_response(200, group)
 
 @api('/groups/<int:id>/records')
 @permission_required('read', 'group', 'id')
@@ -92,7 +91,7 @@ def get_group_records(id):
     schema = RecordSchema(many=True, group=group)
     records = schema.dump(records).data
 
-    return jsonify(records), 200
+    return json_response(200, records)
 
 @api('/groups/<int:id>/collections')
 @permission_required('read', 'group', 'id')
@@ -108,7 +107,7 @@ def get_group_collections(id):
     schema = CollectionSchema(many=True, group=group)
     collections = schema.dump(collections).data
 
-    return jsonify(collections), 200
+    return json_response(200, collections)
 
 @api('/groups/<int:id>/members')
 @permission_required('read', 'group', 'id')
@@ -122,7 +121,7 @@ def get_group_members(id):
 
     schema = UserRoleSchema(many=True, group=group)
     groups = schema.from_query(user_roles).data
-    return jsonify(groups), 200
+    return json_response(200, groups)
 
 @api('/groups/select')
 @login_required

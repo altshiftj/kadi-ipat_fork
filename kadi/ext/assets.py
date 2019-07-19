@@ -19,7 +19,7 @@ register_filter(_CSSRewrite)
 css_app = Bundle(
     'css/kadi.css',
     filters=['_cssrewrite', 'cssmin'],
-    output='dist/app.min.css',
+    output='dist/bundles/app.min.css',
 )
 
 css_vendor = Bundle(
@@ -31,7 +31,7 @@ css_vendor = Bundle(
     'vendor/select2/css/select2.min.css',
     'vendor/select2/bootstrap4/select2-bootstrap4.min.css',
     filters='_cssrewrite',
-    output='dist/vendor.min.css',
+    output='dist/bundles/vendor.min.css',
 )
 
 js_app = Bundle(
@@ -39,7 +39,14 @@ js_app = Bundle(
     'js/components/*.js',
     'js/plugins/*.js',
     filters='closure_js',
-    output='dist/app.min.js',
+    output='dist/bundles/app.min.js',
+)
+
+js_app_debug = Bundle(
+    'js/kadi.js',
+    'js/components/*.js',
+    'js/plugins/*.js',
+    output='dist/bundles/app.js',
 )
 
 js_vendor = Bundle(
@@ -52,11 +59,31 @@ js_vendor = Bundle(
     'vendor/dropzone/min/dropzone.min.js',
     'vendor/select2/js/select2.min.js',
     'vendor/vue/vue.min.js',
-    output='dist/vendor.min.js',
+    output='dist/bundles/vendor.min.js',
 )
 
+js_vendor_debug = Bundle(
+    'vendor/jquery/jquery-3.4.1.js',
+    'vendor/popper/popper.js',
+    'vendor/bootstrap/js/bootstrap.js',
+    'vendor/are-you-sure/are-you-sure.js',
+    'vendor/bootstrap-datepicker/js/bootstrap-datepicker.js',
+    'vendor/moment/moment.js',
+    'vendor/dropzone/dropzone.js',
+    'vendor/select2/js/select2.js',
+    'vendor/vue/vue.js',
+    output='dist/bundles/vendor.js',
+)
+
+def register_bundles(app, assets):
+    assets.register('css_app', css_app)
+    assets.register('css_vendor', css_vendor)
+
+    if app.debug:
+        assets.register('js_app', js_app_debug)
+        assets.register('js_vendor', js_vendor_debug)
+    else:
+        assets.register('js_app', js_app)
+        assets.register('js_vendor', js_vendor)
+
 assets = Environment()
-assets.register('css_app', css_app)
-assets.register('css_vendor', css_vendor)
-assets.register('js_app', js_app)
-assets.register('js_vendor', js_vendor)

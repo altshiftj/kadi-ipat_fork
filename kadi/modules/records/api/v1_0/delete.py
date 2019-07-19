@@ -1,11 +1,12 @@
 from functools import partial
 
 from kadi.api.blueprint import api
+from kadi.api.util import json_response
 from kadi.lib.common.api import remove_object_link, remove_role
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
-from kadi.modules.records.models import Record
+from kadi.modules.records.models import File, Record
 from kadi.modules.users.models import User
 
 api = partial(api.route, methods=['DELETE'])
@@ -41,3 +42,17 @@ def remove_record_group_role(record_id, group_id):
     group = Group.query.get_active_or_404(group_id)
 
     return remove_role(group, record)
+
+@api('/records/<int:record_id>/files/<uuid:file_id>')
+@permission_required('update', 'record', 'record_id')
+def delete_file(record_id, file_id):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_active_or_404(file_id)
+
+    if file.record != record:
+        abort(404)
+
+    file.delete()
+    db.session.commit()
+
+    return json_response(204)

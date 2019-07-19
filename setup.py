@@ -30,17 +30,16 @@ setup(
     ],
     extras_require={
         'dev': [
+            'pylint>=2.3.1',
             'pytest>=4.3.1',
             'python-dotenv>=0.10.1',
-            'Sphinx>=2.0.0',
-            'sphinx-rtd-theme>=0.4.3',
         ],
         'docs': [
             'Sphinx>=2.0.0',
             'sphinx-rtd-theme>=0.4.3',
         ],
     },
-    entry_points = {
+    entry_points={
         'console_scripts': [
             'kadi=kadi.cli.main:kadi',
         ],

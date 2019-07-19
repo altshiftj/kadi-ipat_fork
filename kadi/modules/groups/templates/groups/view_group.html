@@ -9,7 +9,7 @@
 
       {% if group.image_name %}
         <img class="img-thumbnail float-right ml-5"
-             src="{{ url_for('groups.group_image', id=group.id) }}?ts={{ group.last_modified.timestamp() | int }}"
+             src="{{ url_for('groups.group_image', id=group.id) }}?ts={{ int(group.last_modified.timestamp()) }}"
              width="200">
       {% endif %}
 
@@ -59,7 +59,7 @@
                     title="Records"
                     placeholder="No Records."
                     endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </objects-view>
 
       <hr>
@@ -68,7 +68,7 @@
                     title="Collections"
                     placeholder="No Collections."
                     endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </objects-view>
 
     </div>
@@ -99,7 +99,7 @@
           this.members = data;
           this.initialized = true;
         })
-        .fail(xhr => notificationAlertsVm.alert('Error loading members', {xhr: xhr, type: 'danger'}));
+        .fail(xhr => kadi.alerts.alert('Error loading members.', {xhr: xhr, type: 'danger'}));
       }
     });
   </script>

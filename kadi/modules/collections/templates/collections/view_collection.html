@@ -15,7 +15,7 @@
                     title="Records"
                     placeholder="No Records."
                     endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})">
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </objects-view>
 
       <hr>
@@ -24,7 +24,7 @@
                     title="Groups"
                     placeholder="No Groups."
                     endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}"
-                    @error="(msg, xhr) => notificationAlertsVm.alert(msg, {xhr: xhr, type: 'danger'})"
+                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})"
                     :collapsed="true">
       </objects-view>
 

@@ -1,8 +1,9 @@
 from flask import render_template, request
 
 from .blueprint import bp
-from .errors import get_error_message, json_error_response, request_wants_type
+from .util import get_error_message, json_error_response
 from kadi.ext.db import db
+from kadi.lib.flask import request_wants_type
 
 @bp.app_errorhandler(400)
 @bp.app_errorhandler(403)

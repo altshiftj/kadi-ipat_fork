@@ -12,13 +12,21 @@
           <strong>{{ file.name }}</strong>
           <small class="text-muted">({{ file.size | filesizeformat }})</small>
         </h5>
-        <a class="btn btn-sm btn-light text-primary" href="{{ url_for('records.download_file', record_id=record.id, file_id=file.id) }}" target="_blank">
+        <a class="btn btn-sm btn-light text-primary" href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}" target="_blank">
           <i class="fa fa-download"></i>
           Download
         </a>
       </div>
 
       <p>{{ file.mimetype }}</p>
+
+      <p class="text-muted">
+        <small>md5:{{ file.checksum }}</small>
+        <i class="fa fa-question-circle"
+           data-toggle="tooltip"
+           data-placement="right"
+           title="This checksum (MD5 hash) can be used to verify the integrity of this file."></i>
+      </p>
 
       <br>
 
@@ -84,6 +92,10 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
+    $(function() {
+      $('[data-toggle="tooltip"]').tooltip();
+    });
+
     var vm = new Vue({
       el: '#vm',
       data: {
@@ -97,7 +109,7 @@
           this.initialized = true;
         }).fail(xhr => {
           if (xhr.status !== 404) {
-            notificationAlertsVm.alert('Error loading preview', {xhr: xhr, type: 'danger'})
+            kadi.alerts.alert('Error loading file preview.', {xhr: xhr, type: 'danger'})
           } else {
             this.initialized = true;
           }

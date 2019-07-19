@@ -78,7 +78,7 @@ Vue.component('identifier-field', {
           </span>
         </div>
         <div v-for="error in errors" class="invalid-feedback">{$ error $}</div>
-        <small class="form-text text-muted" v-if="description && errors.length === 0">{$ description $}</div>
+        <small class="form-text text-muted" v-if="description && errors.length === 0">{$ description $}</small>
       </div>
     </div>
   `

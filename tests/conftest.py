@@ -3,19 +3,7 @@ import pytest
 
 from kadi.app import create_app
 from kadi.ext.db import db as _db
-from kadi.modules.collections.models import Collection
-from kadi.modules.groups.models import Group
-from kadi.modules.notifications.models import Notification
-from kadi.modules.permissions.models import Permission, Role
-from kadi.modules.records.models import Chunk, File, Record
-from kadi.modules.tasks.models import Task
-from kadi.modules.users.models import (
-    Identity,
-    LDAPIdentity,
-    LocalIdentity,
-    ShibIdentity,
-    User,
-)
+from kadi.modules.users.models import User
 
 @pytest.fixture(scope='session')
 def app():

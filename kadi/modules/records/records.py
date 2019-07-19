@@ -4,7 +4,6 @@ from flask_login import current_user
 from .models import File, Record
 from kadi.ext.db import db
 from kadi.lib.common.objects import filter_objects_by_group, sort_objects
-from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,

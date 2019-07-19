@@ -1,5 +1,4 @@
 from datetime import datetime
-from os import urandom
 
 from flask import (
     flash,
@@ -13,7 +12,6 @@ from .forms import ChangePasswordForm, EditProfileForm, NewAccessTokenForm
 from kadi.api.tokens import create_access_token
 from kadi.ext.db import db
 from kadi.lib.auth import new_access_token
-from kadi.lib.exceptions import KadiFilesizeError
 from kadi.lib.flask import url_for
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.users.users import delete_image, save_image
@@ -27,9 +25,9 @@ def edit_profile():
     if request.form.get('confirm') is not None and identity.type == 'local':
         token = identity.get_email_confirmation_token()
         if send_email_confirmation_mail(identity.title, identity.email, token):
-            flash('A confirmation email has been sent', 'success')
+            flash('A confirmation email has been sent.', 'success')
         else:
-            flash('Could not send confirmation email', 'danger')
+            flash('Could not send confirmation email.', 'danger')
 
     elif form.validate():
         if form.remove_image.data:
@@ -48,7 +46,7 @@ def edit_profile():
             db.session.add(identity)
 
         db.session.commit()
-        flash('Changes saved successfully', 'success')
+        flash('Changes saved successfully.', 'success')
 
     return render_template(
         'settings/edit_profile.html',
@@ -70,9 +68,9 @@ def change_password():
             identity.set_password(form.new_password.data)
             db.session.add(identity)
             db.session.commit()
-            flash('Password changed successfully', 'success')
+            flash('Password changed successfully.', 'success')
         else:
-            flash('Invalid password', 'danger')
+            flash('Invalid password.', 'danger')
 
     return render_template(
         'settings/change_password.html',
@@ -98,9 +96,9 @@ def access_tokens():
                 expires_at=expires_at,
                 token=token
             )
-            flash('Access token created successfully', 'success')
+            flash('Access token created successfully.', 'success')
         else:
-            flash('Error creating access token', 'danger')
+            flash('Error creating access token.', 'danger')
 
     return render_template(
         'settings/access_tokens.html',

@@ -57,12 +57,15 @@ class ChangePasswordForm(FlaskForm):
     new_password = PasswordField(
         'New password',
         validators=[DataRequired(), Length(min=8)],
-        description='Minimum 8 characters',
+        description='Minimum 8 characters.',
     )
 
     new_password2 = PasswordField(
         'Repeat new password',
-        validators=[DataRequired(), EqualTo('new_password')],
+        validators=[
+            DataRequired(),
+            EqualTo('new_password', 'Passwords do not match.'),
+        ],
     )
 
     submit = SubmitField('Save changes')

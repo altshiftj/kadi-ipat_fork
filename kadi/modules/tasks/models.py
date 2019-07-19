@@ -1,4 +1,3 @@
-from datetime import datetime
 from uuid import uuid4
 
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -39,17 +38,11 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
-        nullable=False,
+        nullable=True,
     )
 
     name = db.Column(
         db.Text,
-        nullable=False,
-    )
-
-    description = db.Column(
-        db.Text,
-        default='',
         nullable=False,
     )
 
@@ -72,3 +65,28 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
     )
 
     creator = db.relationship('User')
+
+    @property
+    def is_revoked(self):
+        return self.state == 'revoked'
+
+    @classmethod
+    def create(cls, creator=None, name=None, state='pending'):
+        task = cls(
+            creator=creator,
+            name=name,
+            state=state,
+        )
+
+        db.session.add(task)
+        return task
+
+    def revoke(self):
+        if self.state in ['pending', 'running']:
+            self.state = 'revoked'
+            db.session.add(self)
+
+    def update_progress(self, percent):
+        if not self.is_revoked:
+            self.progress = int(percent)
+            db.session.add(self)

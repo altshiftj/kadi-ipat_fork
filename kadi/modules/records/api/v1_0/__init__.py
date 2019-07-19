@@ -1,1 +1,1 @@
-from . import delete, get, patch, post
+from . import batch, delete, get, patch, post, put

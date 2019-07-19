@@ -167,7 +167,7 @@ To be able to run asynchronous background tasks with Celery, the following comma
 
   celery -A kadi.celery:celery worker -B --loglevel=INFO
 
-This will start the normal Celery worker as well as Celery beat (used for periodic tasks) in one single process, which is convenient for development.
+This will start the normal Celery worker as well as Celery beat (used for periodic tasks) in a single process, which is convenient for development.
 
 7. Testing
 ----------

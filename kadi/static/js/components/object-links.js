@@ -28,7 +28,7 @@ Vue.component('object-links', {
         method: 'DELETE'
       }).done(() => {
         kadi.removeFromList(object, this.objects);
-      }).fail(xhr => this.$emit('error', 'Error removing link', xhr));
+      }).fail(xhr => this.$emit('error', 'Error removing link.', xhr));
     }
   },
   computed: {
@@ -40,7 +40,7 @@ Vue.component('object-links', {
     $.ajax(this.endpoint).done(data => {
       this.objects = data;
       this.initialized = true;
-    }).fail(xhr => this.$emit('error', 'Error loading resources', xhr));
+    }).fail(xhr => this.$emit('error', 'Error loading resources.', xhr));
   },
   template: `
     <div>

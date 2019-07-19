@@ -16,7 +16,7 @@ def create_local_storage(storage_path=None, max_size=None):
         current_app.config['IMAGE_PATH']
 
     return LocalStorage(
-        storage_path=storage_path,
+        storage_path,
         max_size=max_size,
     )
 

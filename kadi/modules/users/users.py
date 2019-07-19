@@ -6,6 +6,7 @@ from flask_login import current_user
 from .models import LocalIdentity, User
 from .util import email_confirmation_required
 from kadi.ext.db import db
+from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.images import (
     create_local_filename,
     delete_thumbnail,
@@ -47,9 +48,9 @@ def register_user(username=None, email=None, password=None, system_role=None,
     if email_confirmation_required() and send_mail:
         token = identity.get_email_confirmation_token()
         if send_email_confirmation_mail(identity.title, identity.email, token):
-            flash('A confirmation email has been sent', 'success')
+            flash('A confirmation email has been sent.', 'success')
         else:
-            flash('Could not send confirmation email', 'danger')
+            flash('Could not send confirmation email.', 'danger')
 
     return user
 
@@ -74,7 +75,7 @@ def save_image(user, file_object):
     try:
         if not save_thumbnail(str(user.image_name), file_object):
             delete_image(user)
-    except (ValueError, KadiFilesizeError) as e:
+    except (ValueError, KadiFilesizeExceededError):
         delete_image(user)
 
 def delete_image(user):

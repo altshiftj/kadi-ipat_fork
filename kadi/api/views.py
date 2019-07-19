@@ -1,9 +1,10 @@
 import re
 
-from flask import g, jsonify, request
+from flask import g, request
 from flask_login import login_required
 
 from .blueprint import api
+from kadi.api.util import json_response
 from kadi.lib.flask import url_for
 
 @api.before_app_request
@@ -35,4 +36,4 @@ def api():
         'records': url_for('api.get_records'),
         'users': url_for('api.get_users'),
     }
-    return jsonify(endpoints), 200
+    return json_response(200, endpoints)

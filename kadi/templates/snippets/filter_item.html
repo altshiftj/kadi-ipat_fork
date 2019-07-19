@@ -16,12 +16,12 @@
   </a>
 {% endfor %}
 
-{% if values | length > limit %}
+{% if len(values) > limit %}
   <a href="{{ url_for(endpoint, **modify_url_params(args, exclude={'page': None}, replace={limit_param: limit})) }}"
      class="list-group-item list-group-item-action py-2">
     <strong class="text-primary">Show less</strong>
   </a>
-{% elif args[limit_param] > 0 and args[limit_param] <= values | length %}
+{% elif args[limit_param] > 0 and args[limit_param] <= len(values) %}
   <a href="{{ url_for(endpoint, **modify_url_params(args, exclude={'page': None}, replace={limit_param: 0})) }}"
      class="list-group-item list-group-item-action py-2">
     <strong class="text-primary">Show all</strong>

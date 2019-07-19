@@ -1,9 +1,10 @@
 from flask import g
-from marshmallow import fields, Schema
+from marshmallow import fields
 
 from kadi.lib.flask import url_for
+from kadi.lib.schemas import KadiSchema
 
-class IdentitySchema(Schema):
+class IdentitySchema(KadiSchema):
     type = fields.Str(dumpy_only=True, dump_to='identity_type')
 
     identity_name = fields.Method('get_identity_name')
@@ -15,7 +16,7 @@ class IdentitySchema(Schema):
     def get_identity_name(self, obj):
         return obj.Meta.identity_type['name']
 
-class UserSchema(Schema):
+class UserSchema(KadiSchema):
     id = fields.Integer(dumpy_only=True)
 
     last_seen = fields.Date(dumpy_only=True)
