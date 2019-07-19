@@ -3,7 +3,7 @@ from kadi.modules.permissions.permissions import has_permission
 
 def test_permissions(app, db, new_user):
     user = new_user()
-    p = Permission(action='read', object='record', object_id=None)
+    p = Permission.create(action='read', object='record', object_id=None)
 
     user.permissions.append(p)
     db.session.add(user)

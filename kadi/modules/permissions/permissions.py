@@ -195,23 +195,21 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
 def setup_default_object_permissions(object, user, user_role):
     permissions = {}
     for action, _ in object.Meta.actions:
-        permission = Permission(
+        permission = Permission.create(
             action=action,
             object=object.__tablename__,
             object_id=object.id,
         )
         permissions[action] = permission
-        db.session.add(permission)
 
     for name, actions in object.Meta.roles:
-        role = Role(
+        role = Role.create(
             name=name,
             object=object.__tablename__,
             object_id=object.id,
         )
         for action in actions:
             role.permissions.append(permissions[action])
-        db.session.add(role)
 
         if name == user_role:
             user.roles.append(role)
@@ -233,7 +231,7 @@ def add_role(subject, tablename, object_id, role_name):
 
     new_role = roles.filter_by(name=role_name).first()
     if not new_role:
-        raise ValueError('A Role with that name does not exist')
+        raise ValueError('A role with that name does not exist.')
 
     for role in roles:
         if role in subject.roles:

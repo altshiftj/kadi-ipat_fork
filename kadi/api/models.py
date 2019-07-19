@@ -71,6 +71,18 @@ class AccessToken(SimpleReprMixin, db.Model):
         token_hash = cls.hash_token(token)
         return cls.query.filter_by(token_hash=token_hash)
 
+    @classmethod
+    def create(cls, user=None, name=None, expires_at=None, token=None):
+        access_token = cls(
+            user=user,
+            name=name,
+            expires_at=expires_at,
+        )
+
+        access_token.set_token(token)
+
+        db.session.add(access_token)
+        return access_token
+
     def set_token(self, token):
         self.token_hash = self.hash_token(token)
-

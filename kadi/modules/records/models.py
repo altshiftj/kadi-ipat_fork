@@ -141,6 +141,22 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     def active_files(self):
         return self.files.active()
 
+    @classmethod
+    def create(cls, creator=None, identifier=None, title=None, description='',
+               extras={}, state='active', visibility='private'):
+        record = cls(
+            creator=creator,
+            identifier=identifier,
+            title=title,
+            description=description,
+            extras=extras,
+            state=state,
+            visibility=visibility,
+        )
+
+        db.session.add(record)
+        return record
+
 class File(SimpleReprMixin, TimestampMixin, db.Model):
 
     class Meta():

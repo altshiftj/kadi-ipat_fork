@@ -12,7 +12,7 @@ from kadi.modules.permissions.permissions import (
 def create_record(creator=None, identifier=None, title=None, description='',
                   extras={}, state='active', visibility='private'):
     creator = creator if creator is not None else current_user
-    record = Record(
+    record = Record.create(
         creator=creator,
         identifier=identifier,
         title=title,
@@ -21,7 +21,6 @@ def create_record(creator=None, identifier=None, title=None, description='',
         state=state,
         visibility=visibility,
     )
-    db.session.add(record)
     db.session.flush()
 
     setup_default_object_permissions(record, creator, 'admin')

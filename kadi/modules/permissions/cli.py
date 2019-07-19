@@ -11,9 +11,9 @@ def _setup_global_permissions(object):
             object=object,
             object_id=None,
         ).first()
+
         if not permission:
-            permission = Permission(action=action, object=object)
-            db.session.add(permission)
+            permission = Permission.create(action=action, object=object)
             print('{} added'.format(permission))
         else:
             print('{} already exists'.format(permission))
@@ -28,11 +28,11 @@ def setup_permissions():
 def _setup_global_roles(name, objects):
     role = Role.query.filter_by(name=name, object=None, object_id=None).first()
     if not role:
-        role = Role(name=name)
-        db.session.add(role)
+        role = Role.create(name=name)
         print('{} added'.format(role))
     else:
         print('{} already exists'.format(role))
+
     for object, actions in objects.items():
         for action in actions:
             permission = Permission.query.filter_by(
@@ -40,12 +40,14 @@ def _setup_global_roles(name, objects):
                 object=object,
                 object_id=None,
             ).first()
+
             if not permission:
                 print('Permission({}, {}) not found '.format(action, object))
                 continue
             if permission in role.permissions:
                 print('{} already contains {}'.format(role, permission))
                 continue
+
             role.permissions.append(permission)
             print('{} added to {}'.format(permission, role))
 
@@ -80,6 +82,7 @@ def setup_system_roles():
         ],
 
     })
+
     _setup_global_roles('member', {
         'group': [
             'create',
@@ -94,5 +97,7 @@ def setup_system_roles():
             'create',
         ],
     })
+
     _setup_global_roles('guest', {})
+
     db.session.commit()

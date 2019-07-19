@@ -20,7 +20,7 @@ from kadi.modules.permissions.permissions import (
 def create_group(creator=None, identifier=None, title=None, description='',
                  state='active', visibility='private'):
     creator = creator if creator is not None else current_user
-    group = Group(
+    group = Group.create(
         creator=creator,
         identifier=identifier,
         title=title,
@@ -28,7 +28,6 @@ def create_group(creator=None, identifier=None, title=None, description='',
         state=state,
         visibility=visibility,
     )
-    db.session.add(group)
     db.session.flush()
 
     setup_default_object_permissions(group, creator, 'admin')

@@ -131,6 +131,22 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     creator = db.relationship('User')
 
+    @classmethod
+    def create(cls, creator=None, identifier=None, title=None, description='',
+               state='active', visibility='private'):
+        creator = creator if creator is not None else current_user
+        group = cls(
+            creator=creator,
+            identifier=identifier,
+            title=title,
+            description=description,
+            state=state,
+            visibility=visibility,
+        )
+
+        db.session.add(group)
+        return group
+
 group_permission = db.Table('group_permission',
     db.Column(
         'group_id',

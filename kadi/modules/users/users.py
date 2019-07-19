@@ -26,23 +26,18 @@ def register_user(username=None, email=None, password=None, system_role=None,
         object_id=None,
     ).first()
 
-    user = User()
+    user = User.create()
     user.roles.append(role)
-    db.session.add(user)
 
-    identity = LocalIdentity(
+    identity = LocalIdentity.create(
         user=user,
         username=username,
         email=email,
+        password=password,
     )
-    identity.set_password(password)
-    db.session.add(identity)
     db.session.flush()
 
     user.identity = identity
-    db.session.add(user)
-    # Commit here already as the confirmation email should only be sent if
-    # everything else succeeded.
     db.session.commit()
 
     if email_confirmation_required() and send_mail:

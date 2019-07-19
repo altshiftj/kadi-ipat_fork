@@ -115,3 +115,18 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     )
 
     creator = db.relationship('User')
+
+    @classmethod
+    def create(cls, creator=None, identifier=None, title=None, description='',
+               state='active', visibility='private'):
+        collection = cls(
+            creator=creator,
+            identifier=identifier,
+            title=title,
+            description=description,
+            state=state,
+            visibility=visibility,
+        )
+
+        db.session.add(collection)
+        return collection

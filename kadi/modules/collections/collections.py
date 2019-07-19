@@ -11,7 +11,7 @@ from kadi.modules.permissions.permissions import (
 def create_collection(creator=None, identifier=None, title=None, description='',
                       state='active', visibility='private'):
     creator = creator if creator is not None else current_user
-    collection = Collection(
+    collection = Collection.create(
         creator=creator,
         identifier=identifier,
         title=title,
@@ -19,7 +19,6 @@ def create_collection(creator=None, identifier=None, title=None, description='',
         state=state,
         visibility=visibility,
     )
-    db.session.add(collection)
     db.session.flush()
 
     setup_default_object_permissions(collection, creator, 'admin')

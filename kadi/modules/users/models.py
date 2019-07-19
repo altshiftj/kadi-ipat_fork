@@ -115,6 +115,12 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         foreign_keys='User.new_user_id',
     )
 
+    @classmethod
+    def create(cls):
+        user = cls()
+        db.session.add(user)
+        return user
+
     def merge(self, user):
         update_dict = {'user_id': self.id}
 
@@ -260,6 +266,36 @@ class LocalIdentity(Identity):
             else_=cls.username,
         )
 
+    @staticmethod
+    def _verify_token(token, type):
+        payload = decode_jwt(token)
+        if payload is None or payload.get('type') != type:
+            return None
+        return payload
+
+    @classmethod
+    def verify_email_confirmation_token(cls, token):
+        return cls._verify_token(token, 'email_confirmation')
+
+    @classmethod
+    def verify_password_reset_token(cls, token):
+        return cls._verify_token(token, 'reset_password')
+
+    @classmethod
+    def create(cls, user=None, username=None, email=None, displayname='',
+               password=None):
+        local_identity = cls(
+            user=user,
+            username=username,
+            email=email,
+            displayname=displayname,
+        )
+
+        local_identity.set_password(password)
+
+        db.session.add(local_identity)
+        return local_identity
+
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 
@@ -284,21 +320,6 @@ class LocalIdentity(Identity):
             },
             expires_in=60 * 60 * 24,
         )
-
-    @staticmethod
-    def _verify_token(token, type):
-        payload = decode_jwt(token)
-        if payload is None or payload.get('type') != type:
-            return None
-        return payload
-
-    @classmethod
-    def verify_email_confirmation_token(cls, token):
-        return cls._verify_token(token, 'email_confirmation')
-
-    @classmethod
-    def verify_password_reset_token(cls, token):
-        return cls._verify_token(token, 'reset_password')
 
 class LDAPIdentity(Identity):
 
@@ -352,6 +373,17 @@ class LDAPIdentity(Identity):
     def title(self):
         return self.username
 
+    @classmethod
+    def create(cls, user=None, username=None, email=None):
+        ldap_identity = cls(
+            user=user,
+            username=username,
+            email=email,
+        )
+
+        db.session.add(ldap_identity)
+        return ldap_identity
+
 class ShibIdentity(Identity):
 
     class Meta():
@@ -403,6 +435,17 @@ class ShibIdentity(Identity):
     @hybrid_property
     def title(self):
         return self.username
+
+    @classmethod
+    def create(cls, user=None, username=None, email=None):
+        shib_identity = cls(
+            user=user,
+            username=username,
+            email=email,
+        )
+
+        db.session.add(shib_identity)
+        return shib_identity
 
 user_group = db.Table('user_group',
     db.Column(

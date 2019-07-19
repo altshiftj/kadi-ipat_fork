@@ -31,8 +31,7 @@ def new_user(db):
     created_users = []
 
     def _new_user(**kwargs):
-        user = User(**kwargs)
-        db.session.add(user)
+        user = User.create(**kwargs)
         db.session.commit()
         created_users.append(user)
         return user

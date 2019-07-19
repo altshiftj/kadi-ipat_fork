@@ -65,6 +65,17 @@ class Permission(SimpleReprMixin, db.Model):
             ', ' + str(self.object_id) if self.object_id else '',
         )
 
+    @classmethod
+    def create(cls, action=None, object=None, object_id=None):
+        permission = cls(
+            action=action,
+            object=object,
+            object_id=object_id,
+        )
+
+        db.session.add(permission)
+        return permission
+
 class Role(SimpleReprMixin, db.Model):
     """A collection of multiple permissions."""
 
@@ -142,6 +153,17 @@ class Role(SimpleReprMixin, db.Model):
             assert (permission.object == self.object
                 and permission.object_id == self.object_id)
         return permission
+
+    @classmethod
+    def create(cls, name=None, object=None, object_id=None):
+        role = cls(
+            name=name,
+            object=object,
+            object_id=object_id,
+        )
+
+        db.session.add(role)
+        return role
 
 role_permission = db.Table('role_permission',
     db.Column(
