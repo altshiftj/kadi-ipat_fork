@@ -1,7 +1,7 @@
 from flask import g
 from flask_login import current_user
 from marshmallow import fields, post_load
-from marshmallow.validate import Length, OneOf
+from marshmallow.validate import Length, Range, OneOf
 
 from .files import get_preview_type
 from .models import File, Record
@@ -137,11 +137,16 @@ class FileSchema(KadiSchema):
         validate=Length(max=_constraints['name']['length']['max']),
     )
 
-    size = fields.Integer(required=True)
+    size = fields.Integer(
+        required=True,
+        validate=Range(min=_constraints['size']['range']['min']),
+    )
 
     chunk_count = fields.Integer(
         required=True,
         load_only=True,
+        # Chunk count of 0 is allowed in the DB, but not for file uploads.
+        validate=Range(min=1),
     )
 
     mimetype = NonEmptyStr(

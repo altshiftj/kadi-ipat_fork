@@ -39,6 +39,12 @@ var vm = new Vue({
         dropzoneFile: dropzoneFile
       };
 
+      // Dropzone cannot really handle empty files.
+      if (dropzoneFile.upload.totalChunkCount === 0) {
+        dropzoneFile.upload.totalChunkCount = 1;
+        file.chunk_count = 1;
+      }
+
       dropzoneFile.file = file;
       this.addedFiles.push(file);
 

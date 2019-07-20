@@ -10,10 +10,11 @@ from wtforms.validators import (
     DataRequired,
     InputRequired,
     Length,
+    NumberRange,
     ValidationError,
 )
 
-from .models import File, Record
+from .models import Chunk, File, Record
 from kadi.lib.conversion import lower, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
@@ -113,11 +114,20 @@ class AddPermissionsForm(FlaskForm):
         return self.users.data or self.groups.data
 
 class ChunkMetaForm(FlaskForm):
-    msg = 'Missing data for required field.'
+    required_msg = 'Missing data for required field.'
+    range_msg = 'Must be at least %(min)s.'
 
-    index = IntegerField(validators=[InputRequired(msg)])
+    index = IntegerField(validators=[InputRequired(required_msg)])
 
-    size = IntegerField(validators=[InputRequired(msg)])
+    size = IntegerField(
+        validators=[
+            InputRequired(required_msg),
+            NumberRange(
+                min=Chunk.Meta.constraints['size']['range']['min'],
+                message=range_msg,
+            ),
+        ],
+    )
 
     checksum = StringField()
 
@@ -127,7 +137,7 @@ class ChunkMetaForm(FlaskForm):
 
     def validate_index(self, index):
         if index.data < 0 or index.data >= self.file.chunk_count:
-            raise ValidationError('Index out of range.')
+            raise ValidationError('Out of range.')
 
 class EditFileForm(FlaskForm):
     _constraints = File.Meta.constraints

@@ -165,6 +165,8 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
         constraints = {
             'name': {'length': {'max': 256}},
+            'size': {'range': {'min': 0}},
+            'chunk_count': {'range': {'min': 0}},
             'mimetype': {'length': {'max': 256}},
             'description': {'length': {'max': 10000}},
             'state': {
@@ -282,6 +284,8 @@ class Chunk(SimpleReprMixin, db.Model):
                 'length': {'max': 50},
                 'values': ['inactive', 'active'],
             },
+            'index': {'range': {'min': 0}},
+            'size': {'range': {'min': 0}},
         }
 
     __tablename__ = 'chunk'
