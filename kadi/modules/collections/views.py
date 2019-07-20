@@ -17,6 +17,7 @@ from .forms import (
 )
 from .models import Collection
 from kadi.ext.db import db
+from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
 from kadi.lib.util import create_pagination
@@ -91,9 +92,13 @@ def new_collection():
                 visibility=form.visibility.data,
             )
             db.session.commit()
+
             flash('Collection created successfully.', 'success')
-            return redirect(
-                url_for('collections.view_collection', id=collection.id))
+            return redirect(url_for(
+                'collections.view_collection',
+                id=collection.id,
+            ))
+
         flash('Error creating collection.', 'danger')
 
     return render_template(
@@ -114,14 +119,21 @@ def edit_collection(id):
 
     if request.method == 'POST':
         if form.validate():
-            collection.title = form.title.data
-            collection.identifier = form.identifier.data
-            collection.description = form.description.data
-            collection.visibility = form.visibility.data
+            update_object(
+                collection,
+                title=form.title.data,
+                identifier=form.identifier.data,
+                description=form.description.data,
+                visibility=form.visibility.data,
+            )
             db.session.commit()
+
             flash('Changes saved successfully.', 'success')
-            return redirect(
-                url_for('collections.view_collection', id=collection.id))
+            return redirect(url_for(
+                'collections.view_collection',
+                id=collection.id,
+            ))
+
         flash('Error editing collection.', 'danger')
 
     return render_template(

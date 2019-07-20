@@ -209,7 +209,6 @@ def finish_upload(record_id, file_id):
         ))
 
     file.state = 'processing'
-    db.session.add(file)
     db.session.commit()
 
     task = launch_task(
@@ -220,7 +219,6 @@ def finish_upload(record_id, file_id):
 
     if not task:
         file.state = 'uploading'
-        db.session.add(file)
         db.session.commit()
 
         abort(json_error_response(

@@ -19,6 +19,7 @@ from .groups import (
 )
 from .models import Group
 from kadi.ext.db import db
+from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
 from kadi.lib.util import create_pagination
@@ -80,8 +81,10 @@ def new_group():
                 save_image(group, request.files[form.image.name])
 
             db.session.commit()
+
             flash('Group created successfully.', 'success')
             return redirect(url_for('groups.view_group', id=group.id))
+
         flash('Error creating group.', 'danger')
 
     return render_template(
@@ -101,10 +104,13 @@ def edit_group(id):
 
     if request.method == 'POST':
         if form.validate():
-            group.title = form.title.data
-            group.identifier = form.identifier.data
-            group.description = form.description.data
-            group.visibility = form.visibility.data
+            update_object(
+                group,
+                title=form.title.data,
+                identifier=form.identifier.data,
+                description=form.description.data,
+                visibility=form.visibility.data,
+            )
 
             if form.remove_image.data:
                 delete_image(group)
@@ -114,9 +120,10 @@ def edit_group(id):
                 save_image(group, request.files[form.image.name])
 
             db.session.commit()
+
             flash('Changes saved successfully.', 'success')
-            return redirect(
-                url_for('groups.view_group', id=group.id))
+            return redirect(url_for('groups.view_group', id=group.id))
+
         flash('Error editing group.', 'danger')
 
     return render_template(

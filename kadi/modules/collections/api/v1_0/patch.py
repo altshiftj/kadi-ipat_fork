@@ -29,7 +29,6 @@ def edit_collection(id):
 
     for key, value in data.items():
         setattr(collection, key, value)
-    db.session.add(collection)
     db.session.commit()
 
     collection = CollectionSchema().dump(collection).data

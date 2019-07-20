@@ -25,7 +25,7 @@ def edit_record(id):
 
     for key, value in data.items():
         setattr(record, key, value)
-    db.session.add(record)
+
     db.session.commit()
 
     record = RecordSchema().dump(record).data
@@ -71,7 +71,6 @@ def edit_file(record_id, file_id):
 
     for key, value in data.items():
         setattr(file, key, value)
-    db.session.add(file)
     db.session.commit()
 
     file = FileSchema(record).dump(file).data

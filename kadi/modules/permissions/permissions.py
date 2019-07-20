@@ -213,7 +213,6 @@ def setup_default_object_permissions(obj, user, user_role):
 
         if name == user_role:
             user.roles.append(role)
-            db.session.add(user)
 
 def add_role(subject, tablename, object_id, role_name):
     subject_roles = subject.roles.filter_by(

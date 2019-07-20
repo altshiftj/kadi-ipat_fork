@@ -20,6 +20,7 @@ from .models import File, Record
 from .records import create_record, search_records
 from kadi.ext.db import db
 from kadi.lib.conversion import dict_to_extras, extras_to_dict
+from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
 from kadi.lib.util import create_pagination
@@ -113,8 +114,8 @@ def new_record():
                 visibility=form.visibility.data,
                 extras=extras_to_dict(validated_extras.values),
             )
-
             db.session.commit()
+
             flash('Record created successfully.', 'success')
             return redirect(url_for('records.manage_files', id=record.id))
 
@@ -144,13 +145,14 @@ def edit_record(id):
         extras = validated_extras.values
 
         if form.validate() and validated_extras.is_valid:
-            record.title = form.title.data
-            record.identifier = form.identifier.data
-            record.description = form.description.data
-            record.visibility = form.visibility.data
-            record.extras = extras_to_dict(validated_extras.values)
-
-            db.session.add(record)
+            update_object(
+                record,
+                title=form.title.data,
+                identifier=form.identifier.data,
+                description=form.description.data,
+                visibility=form.visibility.data,
+                extras=extras_to_dict(validated_extras.values),
+            )
             db.session.commit()
 
             flash('Changes saved successfully.', 'success')
@@ -289,10 +291,14 @@ def edit_file(record_id, file_id):
 
     form = EditFileForm(obj=file)
     if form.validate_on_submit():
-        file.name = form.name.data
-        file.mimetype = form.mimetype.data
-        file.description = form.description.data
+        update_object(
+            file,
+            name=form.name.data,
+            mimetype=form.mimetype.data,
+            description=form.description.data,
+        )
         db.session.commit()
+
         flash('Changes saved successfully.', 'success')
         return redirect(
             url_for(

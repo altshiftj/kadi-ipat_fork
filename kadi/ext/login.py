@@ -17,7 +17,6 @@ def load_user(id):
     user = User.query.get(int(id))
     if user:
         user.last_seen = datetime.utcnow()
-        db.session.add(user)
         db.session.commit()
 
     # Always use csrf protection if using the session, even for API endpoints.

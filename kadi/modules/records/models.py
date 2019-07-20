@@ -20,11 +20,11 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             'description': {'length': {'max': 10000}},
             'state': {
                 'length': {'max': 50},
-                'values': ['active', 'deleted']
+                'values': ['active', 'deleted'],
             },
             'visibility': {
                 'length': {'max': 50},
-                'values': ['private', 'public']
+                'values': ['private', 'public'],
             },
         }
 
@@ -271,7 +271,6 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     def delete(self):
         if self.state != 'deleted':
             self.state = 'inactive'
-            db.session.add(self)
 
 class Chunk(SimpleReprMixin, db.Model):
 
@@ -339,10 +338,9 @@ class Chunk(SimpleReprMixin, db.Model):
         if chunk:
             chunk.size = size
             chunk.state = 'inactive'
-
-            db.session.add(chunk)
             db.session.commit()
             return chunk
+
         return cls.create(file=file, index=index, size=size)
 
 record_collection = db.Table('record_collection',

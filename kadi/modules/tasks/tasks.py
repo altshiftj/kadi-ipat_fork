@@ -16,7 +16,6 @@ def task_started(task_id=None, **kwargs):
     # Only tasks that keep results exist in the database.
     if task and task.state == 'pending':
         task.state = 'running'
-        db.session.add(task)
         db.session.commit()
 
 @task_postrun.connect
@@ -33,7 +32,6 @@ def task_finished(task_id=None, state=None, **kwargs):
 
         if notification:
             notification.name = 'task_finished'
-            db.session.add(notification)
 
     # Only update the state if it was not changed somewhere else.
     if task.state == 'running':
@@ -44,7 +42,6 @@ def task_finished(task_id=None, state=None, **kwargs):
         else:
             task.state = 'failure'
 
-        db.session.add(task)
     db.session.commit()
 
 def launch_task(name, args=(), kwargs={}, keep_result=False, creator=None,

@@ -65,7 +65,6 @@ def get_active_users(user=None):
 
 def save_image(user, file_object):
     user.image_name = uuid4()
-    db.session.add(user)
     db.session.commit()
 
     try:
@@ -78,7 +77,6 @@ def delete_image(user):
     delete_thumbnail(str(user.image_name))
 
     user.image_name = None
-    db.session.add(user)
     db.session.commit()
 
 def preview_image(user):

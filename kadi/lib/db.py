@@ -80,3 +80,8 @@ def get_class_by_tablename(tablename):
 
 def get_class_of_relationship(clazz, relationship):
     return getattr(clazz, relationship).property.mapper.class_
+
+def update_object(obj, **kwargs):
+    for key, value in kwargs.items():
+        if hasattr(obj, key):
+            setattr(obj, key, value)

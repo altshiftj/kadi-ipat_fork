@@ -12,6 +12,7 @@ from .forms import ChangePasswordForm, EditProfileForm, NewAccessTokenForm
 from kadi.api.tokens import create_access_token
 from kadi.ext.db import db
 from kadi.lib.auth import new_access_token
+from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.users.users import delete_image, save_image
@@ -30,20 +31,21 @@ def edit_profile():
             flash('Could not send confirmation email.', 'danger')
 
     elif form.validate():
+        if identity.type == 'local':
+            update_object(identity, displayname=form.displayname.data)
+            if identity.email != form.email.data:
+                update_object(
+                    identity,
+                    email=form.email.data,
+                    is_email_confirmed=False,
+                )
+
         if form.remove_image.data:
             delete_image(current_user)
         elif form.image.data:
             if current_user.image_name:
                 delete_image(current_user)
             save_image(current_user, request.files[form.image.name])
-
-        if identity.type == 'local':
-            identity.displayname = form.displayname.data
-            if identity.email != form.email.data:
-                identity.email = form.email.data
-                identity.is_email_confirmed = False
-
-            db.session.add(identity)
 
         db.session.commit()
         flash('Changes saved successfully.', 'success')
@@ -66,7 +68,6 @@ def change_password():
     if form.validate_on_submit():
         if identity.check_password(form.password.data):
             identity.set_password(form.new_password.data)
-            db.session.add(identity)
             db.session.commit()
             flash('Password changed successfully.', 'success')
         else:

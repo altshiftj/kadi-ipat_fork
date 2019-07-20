@@ -24,7 +24,6 @@ def edit_group(id):
 
     for key, value in data.items():
         setattr(group, key, value)
-    db.session.add(group)
     db.session.commit()
 
     group = GroupSchema().dump(group).data

@@ -84,9 +84,7 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
     def revoke(self):
         if self.state in ['pending', 'running']:
             self.state = 'revoked'
-            db.session.add(self)
 
     def update_progress(self, percent):
         if not self.is_revoked:
             self.progress = int(percent)
-            db.session.add(self)

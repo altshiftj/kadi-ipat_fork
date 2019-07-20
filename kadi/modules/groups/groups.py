@@ -67,9 +67,6 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
 
 def save_image(group, file_object):
     group.image_name = uuid4()
-    db.session.add(group)
-    db.session.commit()
-
     try:
         if not save_thumbnail(str(group.image_name), file_object):
             delete_image(group)
@@ -78,10 +75,7 @@ def save_image(group, file_object):
 
 def delete_image(group):
     delete_thumbnail(str(group.image_name))
-
     group.image_name = None
-    db.session.add(group)
-    db.session.commit()
 
 def preview_image(group):
     filename = create_local_filename(str(group.image_name))

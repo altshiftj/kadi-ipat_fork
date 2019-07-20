@@ -33,7 +33,6 @@ def edit_files(id):
 
         for key, value in file_data.items():
             setattr(file, key, value)
-        db.session.add(file)
     db.session.commit()
 
     files = FileSchema(record, many=True).dump(files).data

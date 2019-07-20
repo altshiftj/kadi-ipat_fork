@@ -30,7 +30,6 @@ def create_archive_task(self, record_id, file_ids, _user=None, **kwargs):
         task.state = 'failure'
         return None
 
-    db.session.add(task)
     db.session.commit()
 
     return str(file.id) if file else None
@@ -54,9 +53,8 @@ def merge_chunks_task(self, file_id, _user=None, **kwargs):
             }
 
         task.state = 'failure'
-
-        db.session.add(task)
         db.session.commit()
+
         return None
 
 @celery.task(name='kadi.records.clean_files')

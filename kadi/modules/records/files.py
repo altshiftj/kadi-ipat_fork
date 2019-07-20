@@ -34,14 +34,12 @@ def save_chunk(file, fsrc, index=None, size=None, checksum=None):
 
         # Mark file as modified so it does not expire.
         file.last_modified = datetime.utcnow()
-        db.session.add(file)
 
         chunk.state = 'active'
     except Exception:
         chunk.state = 'inactive'
         raise
     finally:
-        db.session.add(chunk)
         db.session.commit()
 
 def merge_chunks(file, task=None):
@@ -79,7 +77,6 @@ def merge_chunks(file, task=None):
         file.state = 'inactive'
         raise
     finally:
-        db.session.add(file)
         db.session.commit()
 
 def delete_chunks(file):
@@ -102,7 +99,6 @@ def delete_files(files):
 
     for file in files:
         file.state = 'inactive'
-        db.session.add(file)
         db.session.commit()
 
         filename = create_local_filename(str(file.id))
@@ -111,7 +107,6 @@ def delete_files(files):
         remove_empty_parent_dirs(filename, num_dirs=3)
 
         file.state = 'deleted'
-        db.session.add(file)
         db.session.commit()
 
 def download_file(file, as_attachment=True):
@@ -236,7 +231,6 @@ def create_archive(record, file_ids, creator=None, task=None):
 
             # Mark file as modified so it does not expire.
             file.last_modified = datetime.utcnow()
-            db.session.add(file)
             db.session.commit()
 
             if task:
