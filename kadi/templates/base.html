@@ -70,7 +70,7 @@
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                 {% if current_user.image_name %}
-                  <img class="rounded" src="{{ url_for('users.user_image', id=current_user.id) }}" width="30">
+                  <img class="rounded" src="{{ url_for('api.preview_user_image', id=current_user.id) }}" width="30">
                 {% else %}
                   <i class="fa fa-user"></i>
                 {% endif %}

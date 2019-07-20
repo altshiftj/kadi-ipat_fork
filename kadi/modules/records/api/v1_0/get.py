@@ -26,7 +26,7 @@ from kadi.modules.records.files import (
     download_file as _download_file,
     get_archive_contents,
     get_preview_type,
-    preview_file as _preview_file,
+    preview_file,
 )
 from kadi.modules.records.models import File, Record
 from kadi.modules.records.records import search_records
@@ -190,7 +190,7 @@ def get_file_preview(record_id, file_id):
 
     if preview_type == 'image':
         payload['data'] = url_for(
-            'api.preview_image',
+            'api.preview_file_image',
             record_id=record.id,
             file_id=file.id,
             _external=True,
@@ -204,7 +204,7 @@ def get_file_preview(record_id, file_id):
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/image')
 @permission_required('read', 'record', 'record_id')
-def preview_image(record_id, file_id):
+def preview_file_image(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
@@ -213,7 +213,7 @@ def preview_image(record_id, file_id):
 
     preview_type = get_preview_type(file)
     if preview_type == 'image':
-        return _preview_file(file)
+        return preview_file(file)
     abort(404)
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/download')

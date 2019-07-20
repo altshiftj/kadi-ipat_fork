@@ -1,17 +1,12 @@
 from uuid import uuid4
 
-from flask import current_app, send_file
 from flask_login import current_user
 
 from .models import LocalIdentity, User
 from .util import email_confirmation_required, get_default_system_role
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiFilesizeExceededError
-from kadi.lib.images import (
-    create_local_filename,
-    delete_thumbnail,
-    save_thumbnail,
-)
+from kadi.lib.images import delete_thumbnail, save_thumbnail
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.permissions import get_permitted_objects
@@ -65,8 +60,6 @@ def get_active_users(user=None):
 
 def save_image(user, file_object):
     user.image_name = uuid4()
-    db.session.commit()
-
     try:
         if not save_thumbnail(str(user.image_name), file_object):
             delete_image(user)
@@ -75,10 +68,4 @@ def save_image(user, file_object):
 
 def delete_image(user):
     delete_thumbnail(str(user.image_name))
-
     user.image_name = None
-    db.session.commit()
-
-def preview_image(user):
-    filename = create_local_filename(str(user.image_name))
-    return send_file(filename, mimetype='image/jpeg')

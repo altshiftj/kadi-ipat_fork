@@ -8,7 +8,7 @@
     <div class="card-body">
 
       {% if current_user.image_name %}
-        <img class="img-thumbnail float-right ml-5" src="{{ url_for('users.user_image', id=current_user.id) }}" width="150">
+        <img class="img-thumbnail float-right ml-5" src="{{ url_for('api.preview_user_image', id=current_user.id) }}" width="150">
       {% endif %}
 
       <p class="h5 font-weight-bold">{{ identity.title }}</p>

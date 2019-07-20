@@ -1,6 +1,6 @@
 from functools import partial
 
-from flask import request
+from flask import abort, request
 from flask_login import login_required
 
 from kadi.api.blueprint import api
@@ -8,6 +8,7 @@ from kadi.api.util import create_pagination_data, json_response
 from kadi.lib.common.api import get_selected_objects
 from kadi.lib.common.objects import get_linked_objects
 from kadi.lib.flask import request_args_to_dict, url_for
+from kadi.lib.images import preview_image
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.groups import search_groups
@@ -122,6 +123,15 @@ def get_group_members(id):
     schema = UserRoleSchema(many=True, group=group)
     groups = schema.from_query(user_roles).data
     return json_response(200, groups)
+
+@api('/groups/<int:id>/image')
+@permission_required('read', 'group', 'id')
+def preview_group_image(id):
+    group = Group.query.get_active_or_404(id)
+
+    if group.image_name:
+        return preview_image(str(group.image_name))
+    abort(404)
 
 @api('/groups/select')
 @login_required

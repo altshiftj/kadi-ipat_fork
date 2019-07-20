@@ -9,7 +9,7 @@
 
       {% if group.image_name %}
         <img class="img-thumbnail float-right ml-5"
-             src="{{ url_for('groups.group_image', id=group.id) }}?ts={{ int(group.last_modified.timestamp()) }}"
+             src="{{ url_for('api.preview_group_image', id=group.id) }}?ts={{ int(group.last_modified.timestamp()) }}"
              width="200">
       {% endif %}
 

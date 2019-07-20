@@ -7,7 +7,7 @@ Create Date: 2019-06-25 11:05:38.443815
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
+
 
 # revision identifiers, used by Alembic.
 revision = 'ff29ffb498a3'

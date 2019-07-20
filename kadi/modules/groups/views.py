@@ -1,5 +1,4 @@
 from flask import (
-    abort,
     current_app,
     flash,
     redirect,
@@ -13,7 +12,6 @@ from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
 from .groups import (
     create_group,
     delete_image,
-    preview_image,
     save_image,
     search_groups,
 )
@@ -198,12 +196,3 @@ def manage_members(id):
             'get_group_roles_endpoint': url_for('api.get_group_roles'),
         },
     )
-
-@bp.route('/<int:id>/image')
-@permission_required('read', 'group', 'id')
-def group_image(id):
-    group = Group.query.get_active_or_404(id)
-
-    if group.image_name:
-        return preview_image(group)
-    abort(404)

@@ -1,7 +1,7 @@
 import os
 
 import magic
-from flask import current_app
+from flask import current_app, send_file
 from PIL import Image
 
 from kadi.lib.files import generate_filename, remove_empty_parent_dirs
@@ -54,3 +54,7 @@ def delete_thumbnail(filename, num_dirs=2):
     storage = create_local_storage()
     storage.delete(filename)
     remove_empty_parent_dirs(filename, num_dirs=num_dirs)
+
+def preview_image(name):
+    filename = create_local_filename(name)
+    return send_file(filename, mimetype='image/jpeg')

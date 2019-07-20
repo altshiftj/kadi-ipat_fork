@@ -19,9 +19,10 @@ from .forms import (
     ResetPasswordForm,
 )
 from .models import LocalIdentity, User
-from .users import email_confirmation_required, preview_image, register_user
+from .users import email_confirmation_required, register_user
 from .util import registration_allowed
 from kadi.ext.db import db
+from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.errors.util import json_error_response
 from kadi.modules.notifications.mails import (
@@ -84,6 +85,7 @@ def _login_local(form):
         local_identity = LocalIdentity.query.filter_by(
             username=form.identifier.data,
         ).first()
+
         if (local_identity is None
                 or not local_identity.check_password(form.password.data)):
             flash('Invalid credentials.', 'danger')
@@ -92,7 +94,9 @@ def _login_local(form):
         login_user(local_identity.user, form.remember_me.data)
         current_user.latest_identity_id = local_identity.id
         db.session.commit()
+
         return redirect(url_for('main.index'))
+
     return redirect(url_for('users.login'))
 
 def _login_ldap(form):
@@ -131,9 +135,10 @@ def register():
 
             if email_confirmation_required():
                 return redirect(url_for('users.confirm_email'))
-
             return redirect(url_for('users.login'))
+
         flash('Error registering user.', 'danger')
+
     return render_template(
         'users/register.html',
         title='Register',
@@ -173,11 +178,9 @@ def confirm_email_token(token):
     email = payload['email']
 
     if identity and not identity.is_email_confirmed:
-        identity.is_email_confirmed = True
-        identity.email = payload['email']
-
-        db.session.add(identity)
+        update_object(identity, email=payload['email'], is_email_confirmed=True)
         db.session.commit()
+
         flash('Email confirmation successful.', 'success')
 
     return redirect(url_for('main.index'))
@@ -199,6 +202,7 @@ def request_password_reset():
                 flash('A password reset email has been sent.', 'success')
             else:
                 flash('Could not send password rest email.', 'danger')
+
         return redirect(url_for('users.login'))
 
     return render_template(
@@ -222,8 +226,8 @@ def reset_password(token):
 
     if form.validate_on_submit():
         identity.set_password(form.password.data)
-        db.session.add(identity)
         db.session.commit()
+
         flash('Password successfully changed.', 'success')
         return redirect(url_for('users.login'))
 
@@ -249,12 +253,3 @@ def view_user(id):
         user=user,
         identities=identities,
     )
-
-@bp.route('/users/<int:id>/image')
-@permission_required('read', 'user', 'id')
-def user_image(id):
-    user = User.query.get_or_404(id)
-
-    if user.image_name:
-        return preview_image(user)
-    abort(404)

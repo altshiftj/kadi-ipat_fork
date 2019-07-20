@@ -151,7 +151,7 @@
                 <div class="col-lg-4">
                   <a href="{{ url_for('groups.view_group', id=group.id) }}">
                     {% if group.image_name %}
-                      <img class="img-thumbnail" src="{{ url_for('groups.group_image', id=group.id) }}" width="100">
+                      <img class="img-thumbnail" src="{{ url_for('api.preview_group_image', id=group.id) }}" width="100">
                     {% endif %}
                   </a>
                 </div>

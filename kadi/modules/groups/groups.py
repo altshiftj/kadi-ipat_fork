@@ -1,15 +1,11 @@
 from uuid import uuid4
 
-from flask import current_app, send_file
+from flask import current_app
 from flask_login import current_user
 
 from .models import Group
 from kadi.ext.db import db
-from kadi.lib.images import (
-    create_local_filename,
-    delete_thumbnail,
-    save_thumbnail,
-)
+from kadi.lib.images import delete_thumbnail, save_thumbnail
 from kadi.lib.common.objects import sort_objects
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.modules.permissions.permissions import (
@@ -76,7 +72,3 @@ def save_image(group, file_object):
 def delete_image(group):
     delete_thumbnail(str(group.image_name))
     group.image_name = None
-
-def preview_image(group):
-    filename = create_local_filename(str(group.image_name))
-    return send_file(filename, mimetype='image/jpeg')

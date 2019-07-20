@@ -1,11 +1,12 @@
 from functools import partial
 
-from flask import current_app, render_template, request
+from flask import abort, current_app, render_template, request
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.util import create_pagination_data, json_response
 from kadi.ext.db import db
+from kadi.lib.images import preview_image
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -48,7 +49,7 @@ def get_users():
 @permission_required('read', 'user', 'id')
 def get_user(id):
     user = User.query.get_or_404(id)
-    user = UserSchema.dump(user).data
+    user = UserSchema().dump(user).data
     return json_response(200, user)
 
 @api('/users/<int:id>/identities')
@@ -108,6 +109,15 @@ def get_user_collections(id):
 
     collections = CollectionSchema(many=True).dump(collections).data
     return json_response(200, collections)
+
+@api('/users/<int:id>/image')
+@permission_required('read', 'user', 'id')
+def preview_user_image(id):
+    user = User.query.get_or_404(id)
+
+    if user.image_name:
+        return preview_image(str(user.image_name))
+    abort(404)
 
 @api('/users/select')
 @login_required

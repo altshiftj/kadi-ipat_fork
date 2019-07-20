@@ -38,6 +38,13 @@ class UserSchema(KadiSchema):
             'collections': url_for('api.get_user_collections', id=obj.id),
         }
 
+        if obj.image_name:
+            links['image'] = url_for(
+                'api.preview_user_image',
+                id=obj.id,
+                _external=True,
+            )
+
         if g.internal_api_call:
             links['view'] = url_for(
                 'users.view_user',
