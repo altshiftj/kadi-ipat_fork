@@ -4,7 +4,7 @@ from flask import current_app, send_file
 from flask_login import current_user
 
 from .models import LocalIdentity, User
-from .util import email_confirmation_required
+from .util import email_confirmation_required, get_default_system_role
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.images import (
@@ -19,7 +19,8 @@ from kadi.modules.permissions.permissions import get_permitted_objects
 def register_user(username=None, email=None, password=None, system_role=None,
                   send_mail=True):
     system_role = system_role if system_role is not None else \
-        current_app.config['USER_DEFAULT_ROLE']
+        get_default_system_role('local')
+
     role = Role.query.filter_by(
         name=system_role,
         object=None,

@@ -1,3 +1,5 @@
+from flask import current_app
+
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.util import rgetattr
@@ -5,6 +7,7 @@ from kadi.modules.permissions.models import Permission, Role
 
 def _setup_global_permissions(object):
     model = get_class_by_tablename(object)
+
     for action, _ in rgetattr(model, 'Meta.global_actions', {}):
         permission = Permission.query.filter_by(
             action=action,
@@ -25,8 +28,9 @@ def setup_permissions():
     _setup_global_permissions('record')
     db.session.commit()
 
-def _setup_global_roles(name, objects):
+def _setup_system_roles(name, objects):
     role = Role.query.filter_by(name=name, object=None, object_id=None).first()
+
     if not role:
         role = Role.create(name=name)
         print('{} added'.format(role))
@@ -52,52 +56,9 @@ def _setup_global_roles(name, objects):
             print('{} added to {}'.format(permission, role))
 
 def setup_system_roles():
-    _setup_global_roles('admin', {
-        'group': [
-            'create',
-            'read',
-            'update',
-            'delete',
-            'members',
-            'link',
-        ],
-        'user': [
-            'read',
-        ],
-        'collection': [
-            'create',
-            'read',
-            'update',
-            'delete',
-            'permissions',
-            'link',
-        ],
-        'record': [
-            'create',
-            'read',
-            'update',
-            'delete',
-            'permissions',
-            'link',
-        ],
+    system_role = current_app.config['SYSTEM_ROLES']
 
-    })
-
-    _setup_global_roles('member', {
-        'group': [
-            'create',
-        ],
-        'user': [
-            'read',
-        ],
-        'collection': [
-            'create',
-        ],
-        'record': [
-            'create',
-        ],
-    })
-
-    _setup_global_roles('guest', {})
+    for name, objects in system_role.items():
+        _setup_system_roles(name, objects)
 
     db.session.commit()

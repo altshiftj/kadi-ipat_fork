@@ -57,13 +57,30 @@ class BaseConfig():
     WTF_CSRF_TIME_LIMIT = None
 
     # Kadi
-    USER_DEFAULT_ROLE = 'member'
     AUTH_PROVIDER_TYPES = {
         'local': 'kadi.modules.users.models.LocalIdentity',
         'ldap': 'kadi.modules.users.models.LDAPIdentity',
         'shib': 'kadi.modules.users.models.ShibIdentity',
     }
     AUTH_PROVIDERS = []
+
+    SYSTEM_ROLES = {
+        'admin': {
+            'group': ['create', 'read', 'update', 'delete', 'members', 'link'],
+            'user': ['read'],
+            'collection': ['create', 'read', 'update', 'delete', 'permissions',
+                           'link'],
+            'record': ['create', 'read', 'update', 'delete', 'permissions',
+                       'link',],
+        },
+        'member': {
+            'group': ['create'],
+            'user': ['read'],
+            'collection': ['create'],
+            'record': ['create'],
+        },
+        'guest': {},
+    }
 
     STORAGE_PATH = None # Default: <instance_path>/storage
     MAX_FILESIZE = 1 * 1000 * 1000 * 1000 # 1 GB
@@ -129,6 +146,7 @@ class DevelopmentConfig(BaseConfig):
             'title': 'Login with credentials',
             'allow_registration': True,
             'email_confirmation_required': False,
+            'default_system_role': 'member',
         }
     ]
 
