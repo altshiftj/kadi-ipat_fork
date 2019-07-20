@@ -151,7 +151,7 @@ kadi.getProp = function(object, property) {
   return result;
 }
 
-kadi.toList = function(list) {
+kadi.asList = function(list) {
   if (!Array.isArray(list)) {
     list = [list];
   }

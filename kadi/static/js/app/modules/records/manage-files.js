@@ -73,6 +73,7 @@ var vm = new Vue({
     error: function(dropzoneFile, response, xhr) {
       if (xhr && xhr.status !== 0) {
         kadi.alerts.alert(response.description, {xhr: xhr, type: 'danger'});
+        dropzoneFile.file.state = 'error';
         this.cancelUploads(dropzoneFile.file);
       }
     },
@@ -106,9 +107,9 @@ var vm = new Vue({
         kadi.removeFromList(file, this.files);
       };
 
-      files = kadi.toList(files).slice();
+      files = kadi.asList(files).slice();
       files.forEach(file => {
-        if (file.state !== 'waiting') {
+        if (['uploading', 'processing'].includes(file.state)) {
           // Do not cancel if the file is close to being finished.
           const chunks = file.dropzoneFile.upload.chunks;
           if (chunks && chunks.length < file.chunk_count) {
@@ -149,7 +150,7 @@ var vm = new Vue({
 
     updateFiles: function(newFiles) {
       const files = this.files.slice();
-      newFiles = kadi.toList(newFiles);
+      newFiles = kadi.asList(newFiles);
 
       newFiles.forEach(newFile => {
         const _files = $.grep(files, f => {
@@ -192,7 +193,7 @@ var vm = new Vue({
       this.prevIndex = -1;
       this.requestInProgress = true;
 
-      files = kadi.toList(files).slice();
+      files = kadi.asList(files).slice();
 
       $.ajax({
         url: kadi.js_resources.delete_files_endpoint,
@@ -243,7 +244,7 @@ var vm = new Vue({
     },
 
     editFiles: function(files) {
-      files = kadi.toList(files).slice();
+      files = kadi.asList(files).slice();
 
       this.editingGlobal = !this.editingGlobal
       if (this.editingGlobal) {

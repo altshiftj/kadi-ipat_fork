@@ -2,7 +2,6 @@ from flask import (
     abort,
     current_app,
     flash,
-    g,
     redirect,
     render_template,
     request,
@@ -35,22 +34,27 @@ from kadi.modules.permissions.permissions import permission_required
 def before_app_request():
     if current_user.is_authenticated:
         identity = current_user.identity
+        is_api_call = request.path.startswith('/api')
+
         if (not identity or identity.type not in
                 current_app.config['AUTH_PROVIDERS']):
             logout_user()
-            if g.is_api_call:
+
+            if is_api_call:
                 abort(401)
+
             return redirect(url_for('main.index'))
 
         if (current_user.needs_email_confirmation()
                 and request.endpoint not in [
+                    'api.preview_user_image',
                     'users.confirm_email',
                     'users.confirm_email_token',
                     'users.logout',
                     'static',
                 ]):
 
-            if g.is_api_call:
+            if is_api_call:
                 abort(
                     json_error_response(
                         401,

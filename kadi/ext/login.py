@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flask import abort
+from flask import abort, request
 from flask_login import LoginManager
 
 from kadi.api.models import AccessToken
@@ -19,8 +19,10 @@ def load_user(id):
         user.last_seen = datetime.utcnow()
         db.session.commit()
 
-    # Always use csrf protection if using the session, even for API endpoints.
-    csrf.protect()
+    # Always use CSRF protection when using the session.
+    if request.path.startswith('/api'):
+        csrf.protect()
+
     return user
 
 # Loads a user from a request.
