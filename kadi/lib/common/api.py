@@ -22,14 +22,14 @@ def get_selected_objects(model):
     objects = _get_selected_objects(model, actions, term, page)
 
     results = {'results': []}
-    for object in objects.items:
+    for obj in objects.items:
         results['results'].append({
-            'id': object.id,
-            'text': '@' + object.identifier,
+            'id': obj.id,
+            'text': '@' + obj.identifier,
             'body': render_template(
                 'snippets/objects/select_object.html',
-                title=object.title,
-                identifier=object.identifier,
+                title=obj.title,
+                identifier=obj.identifier,
             )
         })
 
@@ -39,9 +39,9 @@ def get_selected_objects(model):
 
     return json_response(200, results)
 
-def add_object_link(relationship, object):
+def add_object_link(relationship, obj):
     try:
-        if _add_object_link(relationship, object):
+        if _add_object_link(relationship, obj):
             db.session.commit()
             return json_response(201)
         else:
@@ -49,9 +49,9 @@ def add_object_link(relationship, object):
     except KadiPermissionError as e:
         abort(json_error_response(403, description=str(e)))
 
-def remove_object_link(relationship, object):
+def remove_object_link(relationship, obj):
     try:
-        if _remove_object_link(relationship, object):
+        if _remove_object_link(relationship, obj):
             db.session.commit()
             return json_response(204)
         else:
@@ -59,15 +59,15 @@ def remove_object_link(relationship, object):
     except KadiPermissionError as e:
         abort(json_error_response(403, description=str(e)))
 
-def add_role(subject, object, role):
-    if subject == object.creator:
+def add_role(subject, obj, role):
+    if subject == obj.creator:
         abort(json_error_response(
             400,
             description="Cannot change the creator's role",
         ))
 
     try:
-        if _add_role(subject, object.__tablename__, object.id, role):
+        if _add_role(subject, obj.__tablename__, obj.id, role):
             db.session.commit()
             return json_response(201)
         else:
@@ -75,28 +75,28 @@ def add_role(subject, object, role):
     except ValueError as e:
         abort(json_error_response(400, description=str(e)))
 
-def remove_role(subject, object):
-    if subject == object.creator:
+def remove_role(subject, obj):
+    if subject == obj.creator:
         abort(json_error_response(
             400,
             description="Cannot remove the creator's role",
         ))
 
-    if _remove_role(subject, object.__tablename__, object.id):
+    if _remove_role(subject, obj.__tablename__, obj.id):
         db.session.commit()
         return json_response(204)
     abort(json_error_response(404, description='Role does not exist.'))
 
-def change_role(subject, object, role):
-    if subject == object.creator:
+def change_role(subject, obj, role):
+    if subject == obj.creator:
         abort(json_error_response(
             400,
             description="Cannot change the creator's role",
         ))
 
     error_code = 404
-    if _remove_role(subject, object.__tablename__, object.id):
-        if _add_role(subject, object.__tablename__, object.id, role):
+    if _remove_role(subject, obj.__tablename__, obj.id):
+        if _add_role(subject, obj.__tablename__, obj.id, role):
             db.session.commit()
             return json_response(200)
         else:

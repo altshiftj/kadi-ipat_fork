@@ -47,23 +47,23 @@ def get_linked_objects(model, relationship, linkable_only=False):
 
     return objects
 
-def add_object_link(relationship, object):
+def add_object_link(relationship, obj):
     if not has_permission(
-            current_user, 'link', object.__tablename__, object.id):
+            current_user, 'link', obj.__tablename__, obj.id):
         raise KadiPermissionError('No permission to link object')
 
-    if object not in relationship:
-        relationship.append(object)
+    if obj not in relationship:
+        relationship.append(obj)
         return True
     return False
 
-def remove_object_link(relationship, object):
+def remove_object_link(relationship, obj):
     if not has_permission(
-            current_user, 'link', object.__tablename__, object.id):
+            current_user, 'link', obj.__tablename__, obj.id):
         raise KadiPermissionError('No permission to unlink object')
 
-    if object in relationship:
-        relationship.remove(object)
+    if obj in relationship:
+        relationship.remove(obj)
         return True
     return False
 
@@ -79,18 +79,18 @@ def filter_objects_by_group(query, relationship, ids=[], identifiers=[],
 
     return query.join(relationship).filter(Group.id.in_(group_ids))
 
-def sort_objects(object, query, criterion):
+def sort_objects(obj, query, criterion):
     query = query.order_by(None)
     if criterion == 'created_at':
-        return query.order_by(object.created_at.desc())
+        return query.order_by(obj.created_at.desc())
     elif criterion == 'last_modified':
-        return query.order_by(object.last_modified.desc())
+        return query.order_by(obj.last_modified.desc())
     elif criterion == 'title_asc':
-        return query.order_by(object.title.asc())
+        return query.order_by(obj.title.asc())
     elif criterion == 'title_desc':
-        return query.order_by(object.title.desc())
+        return query.order_by(obj.title.desc())
     elif criterion == 'identifier_asc':
-        return query.order_by(object.identifier.asc())
+        return query.order_by(obj.identifier.asc())
     elif criterion == 'identifier_desc':
-        return query.order_by(object.identifier.desc())
-    return query.order_by(object.created_at.desc())
+        return query.order_by(obj.identifier.desc())
+    return query.order_by(obj.created_at.desc())

@@ -192,21 +192,21 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
 
     return objects_query
 
-def setup_default_object_permissions(object, user, user_role):
+def setup_default_object_permissions(obj, user, user_role):
     permissions = {}
-    for action, _ in object.Meta.actions:
+    for action, _ in obj.Meta.actions:
         permission = Permission.create(
             action=action,
-            object=object.__tablename__,
-            object_id=object.id,
+            object=obj.__tablename__,
+            object_id=obj.id,
         )
         permissions[action] = permission
 
-    for name, actions in object.Meta.roles:
+    for name, actions in obj.Meta.roles:
         role = Role.create(
             name=name,
-            object=object.__tablename__,
-            object_id=object.id,
+            object=obj.__tablename__,
+            object_id=obj.id,
         )
         for action in actions:
             role.permissions.append(permissions[action])

@@ -5,18 +5,18 @@ from kadi.lib.db import get_class_by_tablename
 from kadi.lib.util import rgetattr
 from kadi.modules.permissions.models import Permission, Role
 
-def _setup_global_permissions(object):
-    model = get_class_by_tablename(object)
+def _setup_global_permissions(obj):
+    model = get_class_by_tablename(obj)
 
     for action, _ in rgetattr(model, 'Meta.global_actions', {}):
         permission = Permission.query.filter_by(
             action=action,
-            object=object,
+            object=obj,
             object_id=None,
         ).first()
 
         if not permission:
-            permission = Permission.create(action=action, object=object)
+            permission = Permission.create(action=action, object=obj)
             print('{} added'.format(permission))
         else:
             print('{} already exists'.format(permission))
@@ -37,16 +37,16 @@ def _setup_system_roles(name, objects):
     else:
         print('{} already exists'.format(role))
 
-    for object, actions in objects.items():
+    for obj, actions in objects.items():
         for action in actions:
             permission = Permission.query.filter_by(
                 action=action,
-                object=object,
+                object=obj,
                 object_id=None,
             ).first()
 
             if not permission:
-                print('Permission({}, {}) not found '.format(action, object))
+                print('Permission({}, {}) not found '.format(action, obj))
                 continue
             if permission in role.permissions:
                 print('{} already contains {}'.format(role, permission))

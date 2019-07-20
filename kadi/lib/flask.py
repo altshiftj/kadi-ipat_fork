@@ -103,8 +103,8 @@ def modify_url_params(params, include={}, exclude={}, toggle={}, replace={}):
     new_params = replace_url_params(new_params, **replace)
     return new_params
 
-# In case of proxies (e.g. when using Flask-Login) return the actual object.
 def get_proxied_object(obj):
+    """Return the actual object a context local currently points to."""
     if isinstance(obj, LocalProxy):
         return obj._get_current_object()
     return obj

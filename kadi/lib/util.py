@@ -35,8 +35,9 @@ def create_pagination(total, page, per_page, num_pages=10):
 
     return Pagination(pages, total_pages, has_next, has_prev)
 
-def rgetattr(object, name, default=None):
-    attr = object
+def rgetattr(obj, name, default=None):
+    """Get a nested attribute of an object."""
+    attr = obj
     for _name in name.split('.'):
         try:
             attr = getattr(attr, _name)
