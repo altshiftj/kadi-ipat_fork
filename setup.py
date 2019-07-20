@@ -20,7 +20,7 @@ setup(
         'Flask-Login>=0.4.1',
         'Flask-Migrate>=2.4.0',
         'Flask-Moment>=0.7.0',
-        'Flask-SQLAlchemy>=2.3.2',
+        'Flask-SQLAlchemy>=2.4.0',
         'Flask-WTF>=0.14.2',
         'marshmallow>=2.19.2',
         'Pillow>=5.4.1',
