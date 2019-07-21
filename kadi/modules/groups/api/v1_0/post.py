@@ -36,7 +36,7 @@ def new_group():
 def add_group_record(id):
     group = Group.query.get_active_or_404(id)
 
-    data = RecordSchema().load_or_400(request.get_json())
+    data = RecordSchema(only=['id']).load_or_400(request.get_json())
     record = Record.query.get_active_or_404(data['id'])
 
     return add_object_link(group.records, record)
@@ -46,7 +46,7 @@ def add_group_record(id):
 def add_group_collection(id):
     group = group.query.get_active_or_404(id)
 
-    data = CollectionSchema().load_or_400(request.get_json())
+    data = CollectionSchema(only=['id']).load_or_400(request.get_json())
     collection = Collection.query.get_active_or_404(data['id'])
 
     return add_object_link(group.collections, collection)
