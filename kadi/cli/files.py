@@ -21,8 +21,8 @@ def clean(i_am_sure):
     image_path = current_app.config['IMAGE_PATH']
 
     if not i_am_sure:
-        print('Warning: This will remove all data in {} and {}. If you are' \
-              ' sure you want to do this, use the flag --i-am-sure.' \
+        print('Warning: This will remove all data in {} and {}. If you are'
+              ' sure you want to do this, use the flag --i-am-sure.'
               .format(storage_path, image_path))
         return
 

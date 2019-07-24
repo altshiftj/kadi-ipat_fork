@@ -9,10 +9,12 @@ from kadi.lib.util import rgetattr
 class SimpleReprMixin():
     def __repr__(self):
         attrs = rgetattr(self, 'Meta.representation', None) or self.__dict__
-        return '{clazz}({attrs})'.format(
-            clazz=self.__class__.__name__,
-            attrs=', '.join(
-                '{}={!r}'.format(attr, getattr(self, attr)) for attr in attrs),
+        return '{}({})'.format(
+            self.__class__.__name__,
+            ', '.join('{}={!r}'.format(
+                attr,
+                getattr(self, attr),
+            ) for attr in attrs),
         )
 
 class TimestampMixin():

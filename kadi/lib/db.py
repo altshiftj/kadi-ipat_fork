@@ -78,8 +78,8 @@ def get_class_by_tablename(tablename):
             return c
     return None
 
-def get_class_of_relationship(clazz, relationship):
-    return getattr(clazz, relationship).property.mapper.class_
+def get_class_of_relationship(c, relationship):
+    return getattr(c, relationship).property.mapper.class_
 
 def update_object(obj, **kwargs):
     for key, value in kwargs.items():
