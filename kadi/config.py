@@ -130,14 +130,14 @@ class DevelopmentConfig(BaseConfig):
     BROKER_URL = 'amqp://kadi:kadi@localhost:5672/kadi'
     CELERY_RESULT_BACKEND = 'rpc://'
 
-    # SQLAlchemy
-    SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost/kadi'
-
     # Elasticsearch
     ELASTICSEARCH_HOSTS = 'http://localhost:9200'
 
     # Flask
     SECRET_KEY = 's3cr3t'
+
+    # SQLAlchemy
+    SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost/kadi'
 
     # Kadi
     AUTH_PROVIDERS = [
@@ -156,16 +156,13 @@ class DevelopmentConfig(BaseConfig):
     MAIL_FROM_DEFAULT = 'no-reply@localhost'
 
 class TestingConfig(BaseConfig):
-    # CSRF
-    WTF_CSRF_CHECK_DEFAULT = False
+    # Flask
+    SECRET_KEY = 's3cr3t'
+    TESTING = True
 
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = \
         'postgresql://kadi_test:kadi_test@localhost/kadi_test'
-
-    # Flask
-    SECRET_KEY = 's3cr3t'
-    TESTING = True
 
 configs = {
     'production': ProductionConfig,
