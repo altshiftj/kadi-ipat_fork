@@ -58,6 +58,7 @@ js_vendor = Bundle(
     'vendor/moment/moment.min.js',
     'vendor/dropzone/min/dropzone.min.js',
     'vendor/select2/js/select2.min.js',
+    'vendor/sortable/Sortable.min.js',
     'vendor/vue/vue.min.js',
     output='dist/bundles/vendor.min.js',
 )
@@ -71,6 +72,7 @@ js_vendor_debug = Bundle(
     'vendor/moment/moment.js',
     'vendor/dropzone/dropzone.js',
     'vendor/select2/js/select2.js',
+    'vendor/sortable/Sortable.js',
     'vendor/vue/vue.js',
     output='dist/bundles/vendor.js',
 )

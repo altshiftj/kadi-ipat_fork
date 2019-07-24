@@ -2,7 +2,8 @@
   {% if compress and not config['DEBUG'] %}
 
     {% set parts = filename.rsplit('.', 1) %}
-    {% set output = 'dist/{}.min.{}'.format(filename, type) if len(parts) == 1 else 'dist/{}.min.{}'.format(parts[0], parts[1]) %}
+    {% set output = 'dist/{}.min.{}'.format(filename, type) if len(parts) == 1
+               else 'dist/{}.min.{}'.format(parts[0], parts[1]) %}
 
     {% if type == 'css' %}
       {% assets filters="_cssrewrite, cssmin", output=output, filename %}

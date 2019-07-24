@@ -2,16 +2,24 @@ from datetime import datetime
 
 from flask import (
     flash,
+    redirect,
     render_template,
     request,
 )
 from flask_login import current_user, login_required
 
 from .blueprint import bp
-from .forms import ChangePasswordForm, EditProfileForm, NewAccessTokenForm
-from kadi.api.tokens import create_access_token
+from .forms import (
+    ChangePasswordForm,
+    EditProfileForm,
+    NewAccessTokenForm,
+    NewTemplateForm,
+)
+from .models import MetadataTemplate
+from kadi.api.models import AccessToken
 from kadi.ext.db import db
 from kadi.lib.auth import new_access_token
+from kadi.lib.extras import from_validated_extras, validate_extras
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.notifications.mails import send_email_confirmation_mail
@@ -32,7 +40,8 @@ def edit_profile():
 
     elif form.validate():
         if identity.type == 'local':
-            update_object(identity, displayname=form.displayname.data)
+            identity.displayname = form.displayname.data
+
             if identity.email != form.email.data:
                 update_object(
                     identity,
@@ -55,6 +64,56 @@ def edit_profile():
         title='Profile',
         form=form,
         identity=identity,
+    )
+
+@bp.route('/metadata_templates', methods=['GET', 'POST'])
+@login_required
+def manage_templates():
+    form = NewTemplateForm()
+
+    current_template = request.form.get('current_template', None, type=int)
+    keys = request.form.getlist('extra_key')
+    values = request.form.getlist('extra_value')
+    types = request.form.getlist('type')
+    validated_extras = validate_extras(zip(keys, values, types))
+
+    if request.method == 'POST':
+        if form.validate() and validated_extras.is_valid:
+
+            if current_template is not None and form.change.data:
+                template = MetadataTemplate.query.get(current_template)
+                if template and template.creator == current_user:
+                    update_object(
+                        template,
+                        name=form.name.data,
+                        data=from_validated_extras(validated_extras.values),
+                    )
+                    db.session.commit()
+                    flash('Template updated successfully.', 'success')
+            else:
+                template = MetadataTemplate.create(
+                    creator=current_user,
+                    name=form.name.data,
+                    data=from_validated_extras(validated_extras.values),
+                )
+                db.session.commit()
+                flash('Template created successfully.', 'success')
+                return redirect(url_for('settings.manage_templates'))
+        else:
+            flash('Error creating template.', 'danger')
+
+    return render_template(
+        'settings/manage_templates.html',
+        title='Templates',
+        form=form,
+        js_resources={
+            'name': form.name.data or '',
+            'extras': validated_extras.values,
+            'current_template': current_template,
+            'get_metadata_templates_endpoint': url_for(
+                'api.get_metadata_templates',
+            ),
+        },
     )
 
 @bp.route('/password', methods=['GET', 'POST'])
@@ -81,7 +140,7 @@ def change_password():
 
 @bp.route('/access_tokens', methods=['GET', 'POST'])
 @login_required
-def access_tokens():
+def manage_tokens():
     token = None
     form = NewAccessTokenForm()
 
@@ -92,20 +151,21 @@ def access_tokens():
 
             token = new_access_token()
 
-            access_token = create_access_token(
+            access_token = AccessToken.create(
+                user=current_user,
                 name=form.name.data,
                 expires_at=expires_at,
                 token=token
             )
+            db.session.commit()
             flash('Access token created successfully.', 'success')
         else:
             flash('Error creating access token.', 'danger')
 
     return render_template(
-        'settings/access_tokens.html',
+        'settings/manage_tokens.html',
         title='Access Tokens',
         form=form,
-        token=token,
         js_resources={
             'get_access_tokens_endpoint': url_for('api.get_access_tokens'),
             'token': token,

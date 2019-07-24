@@ -24,8 +24,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(function() {
-      $('.login-form').kadiSubmissionForm({markAsDirty: false});
-    });
+    $(() => $('.login-form').kadiSubmissionForm({areYouSure: false}));
   </script>
 {% endblock %}

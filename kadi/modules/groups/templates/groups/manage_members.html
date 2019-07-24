@@ -40,9 +40,12 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(function() {
+    $(() => {
       $('#manage-members').kadiSubmissionForm();
-      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {placeholder: 'Search for users'});
+      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {
+        placeholder: 'Search for users',
+        params: {actions: ['read']}
+      });
     });
 
     var vm = new Vue({

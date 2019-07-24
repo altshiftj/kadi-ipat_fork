@@ -34,7 +34,7 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(function() {
+    $(() => {
       $('#edit-file').kadiSubmissionForm();
       $('#delete-button').on('click', () => kadi.confirm('Are you sure you want to delete this file?', () => $('#delete-file').submit()));
     });

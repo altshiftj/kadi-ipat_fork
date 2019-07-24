@@ -64,7 +64,7 @@ def get_groups():
     }
 
     data['_actions'] = {
-        'new_collection': url_for('api.new_group'),
+        'new_group': url_for('api.new_group'),
     }
 
     return json_response(200, data)

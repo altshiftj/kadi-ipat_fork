@@ -51,7 +51,7 @@ Vue.component('file-dropzone', {
     };
   },
   template: `
-    <form :id="id" :class="{ 'dirty': isDirty }" class="dropzone dz-clickable">
+    <form :id="id" :class="{'dirty': isDirty}" class="dropzone dz-clickable">
       <div class="dz-message" data-dz-message>Drop files here or click to upload.</div>
     </form>
   `

@@ -49,24 +49,26 @@
               <div class="col-lg-2 d-flex justify-content-end">
                 <div class="btn-group btn-group-sm">
 
-                  <button class="btn btn-light text-primary"
+                  <button class="btn btn-light"
                           title="Cancel all uploads"
                           @click="cancelUploads(queuedFiles)"
                           v-if="queuedFiles.length > 0">
                     <i class="fa fa-ban"></i>
                   </button>
 
-                  <button class="btn btn-light text-primary"
+                  <button class="btn btn-light"
                           title="Edit checked files"
                           @click="editFiles(currentCheckedFiles)"
-                          :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0 || requestInProgress || activeFilesCount <= 1">
+                          :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0
+                                     || requestInProgress || activeFilesCount <= 1">
                     <i class="fa" :class="{'fa-edit': !editingGlobal, 'fa-check': editingGlobal}"></i>
                   </button>
 
-                  <button class="btn btn-light text-primary"
+                  <button class="btn btn-light"
                           title="Delete checked files"
                           @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, currentCheckedFiles)"
-                          :disabled="currentCheckedFiles.length === 0 || editingGlobal || requestInProgress || activeFilesCount <= 1">
+                          :disabled="currentCheckedFiles.length === 0 || editingGlobal
+                                     || requestInProgress || activeFilesCount <= 1">
                     <i class="fa fa-trash"></i>
                   </button>
 
@@ -102,14 +104,14 @@
 
                   <div class="col-lg-9">
                     <div class="progress border border-primary">
-                      <div class="progress-bar progress-bar-striped progress-bar-animated" :style="{ width: file.progress + '%' }"></div>
+                      <div class="progress-bar progress-bar-striped progress-bar-animated"
+                           :style="{ width: file.progress + '%' }"></div>
                     </div>
                   </div>
 
-                  <div class="col-lg-3 d-flex justify-content-end" v-if="['waiting', 'uploading'].includes(file.state)">
-                    <button class="btn btn-sm btn-light text-primary"
-                            title="Cancel upload"
-                            @click="cancelUploads(file)">
+                  <div class="col-lg-3 d-flex justify-content-end"
+                       v-if="['waiting', 'uploading'].includes(file.state)">
+                    <button class="btn btn-sm btn-light" @click="cancelUploads(file)">
                       <i class="fa fa-ban"></i>
                     </button>
                   </div>
@@ -120,16 +122,12 @@
               <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === 'active'">
                 <div class="btn-group btn-group-sm">
 
-                  <button class="btn btn-light text-primary"
-                          :title="file.editing ? 'Save' : 'Edit'"
-                          :disabled="editingGlobal"
-                          @click="editFile(file)">
+                  <button class="btn btn-light" :disabled="editingGlobal" @click="editFile(file)">
                     <i class="fa fa-edit" v-if="!file.editing"></i>
                     <i class="fa fa-check" v-if="file.editing"></i>
                   </button>
 
-                  <button class="btn btn-light text-primary"
-                          title="Delete"
+                  <button class="btn btn-light"
                           @click="kadi.confirm(`Are you sure you want to delete '${file.name}'?`, deleteFiles, [file])"
                           :disabled="editingGlobal">
                     <i class="fa fa-trash"></i>
@@ -139,7 +137,10 @@
               </div>
 
               <div class="col-lg-1" v-if="file.state === 'active' && activeFilesCount > 1">
-                <input type="checkbox" @click="checkFile(file, $event)" v-model="file.checked" :disabled="editingGlobal">
+                <input type="checkbox"
+                       @click="checkFile(file, $event)"
+                       v-model="file.checked"
+                       :disabled="editingGlobal">
               </div>
             </div>
           </li>

@@ -13,25 +13,26 @@
     <div class="card-body">
       <form id="edit-record" action="" method="post">
         {{ form.csrf_token }}
-        {{ render_field(form.title, {'v-model': 'input'}) }}
+        {{ render_field(form.title, {'v-model': 'title'}) }}
 
         <identifier-field id="{{ form.identifier.id }}"
                           label="{{ form.identifier.label.text }}"
                           name="{{ form.identifier.name }}"
                           description="{{ form.identifier.description }}"
                           initial-value="{{ form.identifier.data or '' }}"
-                          :input="input"
+                          :input="title"
                           :errors="{{ form.identifier.errors or [] }}"
                           :max-length="50">
         </identifier-field>
 
-        {{ render_field(form.description, {'rows': '10'}) }}
+        {{ render_field(form.description, {'rows': '5'}) }}
         {{ render_field(form.visibility) }}
 
-        <extra-fields
-          :extras="extras"
-          @add-field="addField"
-          @toggle-field="$event.disabled = !$event.disabled">
+        <label class="form-control-label">Metadata</label>
+        <extra-fields :extras="extras"
+                      :reset-state="resetState"
+                      @add-field="extras.push($event)"
+                      @remove-field="kadi.removeFromList($event, extras)">
         </extra-fields>
 
         {{ render_field(form.submit) }}
@@ -49,24 +50,12 @@
     var vm = new Vue({
       el: '#vm',
       data: {
-        input: kadi.js_resources.title,
-        extras: []
-      },
-      methods: {
-        addField: function() {
-          this.extras.push({
-            key: {value: '', errors: []},
-            value: {value: '', errors: []},
-            disabled: false
-          });
-        }
+        title: kadi.js_resources.title,
+        extras: kadi.js_resources.extras,
+        resetState: false
       },
       mounted: function() {
-        this.extras = [];
-        kadi.js_resources.extras.forEach(extra => {
-          extra.disabled = false;
-          this.extras.push(extra);
-        });
+        this.resetState = !this.resetState;
       }
     });
   </script>

@@ -1,4 +1,4 @@
-$(function() {
+$(() => {
   $('#access-token').kadiSubmissionForm();
 
   const tomorrow = new Date();
@@ -19,6 +19,10 @@ var vm = new Vue({
   el: '#vm',
   data: {
     tokens: [],
+    token: kadi.js_resources.token,
+    filteredTokens: [],
+    page: 1,
+    perPage: 10,
     initialized: false
   },
   methods: {
@@ -29,6 +33,11 @@ var vm = new Vue({
       })
       .done(() => kadi.removeFromList(token, this.tokens))
       .fail(xhr => kadi.alerts.alert('Error removing access token.', {xhr: xhr, type: 'danger'}));
+    }
+  },
+  computed: {
+    paginatedTokens: function() {
+      return kadi.paginateList(this.filteredTokens, this.page, this.perPage);
     }
   },
   mounted: function() {

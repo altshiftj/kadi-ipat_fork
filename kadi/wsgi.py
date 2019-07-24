@@ -6,6 +6,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.notifications.models import Notification
 from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.models import Chunk, File, Record
+from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.tasks.models import Task
 from kadi.modules.users.models import (
     Identity,
@@ -22,18 +23,19 @@ def shell_context():
     return {
         'db': db,
         'AccessToken': AccessToken,
+        'Collection': Collection,
+        'Group': Group,
+        'Notification': Notification,
+        'Permission': Permission,
+        'Role': Role,
+        'Chunk': Chunk,
+        'File': File,
+        'Record': Record,
+        'MetadataTemplate': MetadataTemplate,
+        'Task': Task,
         'Identity': Identity,
         'LDAPIdentity': LDAPIdentity,
         'LocalIdentity': LocalIdentity,
         'ShibIdentity': ShibIdentity,
         'User': User,
-        'Permission': Permission,
-        'Role': Role,
-        'Collection': Collection,
-        'Group': Group,
-        'Notification': Notification,
-        'Chunk': Chunk,
-        'File': File,
-        'Record': Record,
-        'Task': Task,
     }

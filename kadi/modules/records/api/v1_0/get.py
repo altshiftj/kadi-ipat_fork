@@ -80,7 +80,7 @@ def get_records():
     }
 
     data['_actions'] = {
-        'new_collection': url_for('api.new_record'),
+        'new_record': url_for('api.new_record'),
     }
 
     return json_response(200, data)

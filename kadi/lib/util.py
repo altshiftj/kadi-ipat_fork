@@ -8,6 +8,7 @@ def find_dict_in_list(list, attr, val):
     for item in list:
         if item.get(attr) == val:
             return item
+    return None
 
 def get_truth(a, op, b):
     ops = {
@@ -55,3 +56,24 @@ def import_class(string):
     except ImportError:
         return None
     return getattr(mod, names[-1], None)
+
+def pretty_type_name(cls_or_string):
+    type_str = cls_or_string
+    if not isinstance(type_str, str):
+        type_str = type_str.__name__
+
+    if type_str == 'str':
+        return 'string'
+    elif type_str == 'int':
+        return 'integer'
+    elif type_str == 'float':
+        return 'float'
+    elif type_str == 'bool':
+        return 'boolean'
+    elif type_str == 'dict':
+        return 'dictionary'
+    elif type_str == 'list':
+        return 'list'
+    elif type_str == 'tuple':
+        return 'tuple'
+    return None

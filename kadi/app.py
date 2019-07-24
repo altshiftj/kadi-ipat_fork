@@ -148,11 +148,13 @@ def _setup_jinja(app):
         app.jinja_env.globals[builtin.__name__] = builtin
 
     from kadi.lib.flask import modify_url_params, has_url_param, url_for
+    from kadi.lib.util import pretty_type_name
     from kadi.modules.permissions.permissions import has_permission
 
     app.jinja_env.globals.update({
         'modify_url_params': modify_url_params,
         'has_url_param': has_url_param,
+        'pretty_type_name': pretty_type_name,
         'url_for': url_for,
         'has_permission': has_permission,
     })

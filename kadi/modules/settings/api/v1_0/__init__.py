@@ -1,1 +1,1 @@
-from . import delete, get
+from . import delete, get, patch

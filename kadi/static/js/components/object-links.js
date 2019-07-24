@@ -68,7 +68,7 @@ Vue.component('object-links', {
                   @{$ object.identifier $}
                 </a>
               </div>
-              <button class="btn btn-sm btn-light text-primary"
+              <button class="btn btn-sm btn-light"
                       @click="kadi.confirm(\`Are you sure you want to remove '\${object.title}'?\`, removeLink, object)">
                 <i class="fa fa-trash"></i>
               </button>

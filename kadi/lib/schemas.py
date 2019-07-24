@@ -1,18 +1,24 @@
 from functools import wraps
 
 from flask import abort
-from marshmallow import fields, Schema, ValidationError
+from marshmallow import (
+    fields,
+    pre_load,
+    Schema,
+    validates_schema,
+    ValidationError,
+)
 
-from kadi.lib.conversion import extras_to_dict
+from kadi.lib.conversion import strip
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.validation import (
-    validate_extras,
     validate_identifier as _validate_identifier,
     validate_mimetype as _validate_mimetype,
     validate_type,
     validate_username as _validate_username,
     validate_uuid,
 )
+from kadi.lib.util import find_dict_in_list, pretty_type_name
 from kadi.modules.errors.util import json_error_response
 
 class KadiSchema(Schema):
@@ -59,24 +65,63 @@ class NonEmptyStr(KadiField, fields.Str):
     def _pre_deserialization(self, value):
         validate_type(value, str)
         if not value.strip():
-            raise KadiValidationError('String must not be empty.')
+            raise ValidationError('String must not be empty.')
         return value
 
-class Extras(KadiField, fields.Dict):
-    def _pre_deserialization(self, value):
-        validate_type(value, dict)
-        return value
+class Extras(KadiField, fields.Field):
+    class ExtraSchema(KadiSchema):
+        key = NonEmptyStr(required=True, filters=[strip])
 
-    def _deserialization(self, value):
-        result = {}
-        for k, v in value.items():
-            result[k] = str(v)
+        value = fields.Raw(missing=None, allow_none=True)
 
-        validated_extras = validate_extras(result.keys(), result.values())
-        if not validated_extras.is_valid:
-            raise ValidationError(validated_extras.values)
+        type = NonEmptyStr(filters=[strip])
 
-        return extras_to_dict(validated_extras.values)
+        @pre_load
+        def infer_type(self, data, **kwargs):
+            value = data.get('value')
+            if value is not None and data.get('type') is None:
+                data['type'] = type(value).__name__
+
+        @validates_schema
+        def validate_schema(self, data, **kwargs):
+            value = data['value']
+            value_type = data.get('type')
+
+            if value is None and value_type is None:
+                raise ValidationError('Cannot infer type.', 'value')
+
+            if value_type not in ['str', 'int', 'float', 'bool']:
+                raise ValidationError('Invalid type.', 'type')
+
+            if value is not None and type(value).__name__ != value_type:
+                raise ValidationError(
+                    'Not a valid {}.'.format(pretty_type_name(value_type)),
+                    'value',
+                )
+
+    def _pre_deserialization(self, values):
+        validate_type(values, list)
+        return values
+
+    def _deserialization(self, values):
+        errors = {}
+        for index, extra in enumerate(values):
+            try:
+                validate_type(extra, dict)
+            except KadiValidationError as e:
+                errors[index] = [str(e)]
+
+        if errors:
+            raise ValidationError(errors)
+
+        data = self.ExtraSchema(many=True).load_or_400(values)
+
+        extras = []
+        for extra in data:
+            if find_dict_in_list(extras, 'key', extra['key']) is None:
+                extras.append(extra)
+
+        return extras
 
 def validator(func):
     @wraps(func)

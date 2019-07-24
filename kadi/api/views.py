@@ -20,7 +20,6 @@ def before_app_request():
         if len(parts) > 1 and re.match('^v[0-9]+.[0-9]+$', parts[1]):
             g.api_version = parts[1][1:]
 
-
 @api.route('')
 @login_required
 def api():

@@ -114,7 +114,7 @@ Vue.component('object-permissions', {
               </div>
 
               <div class="col-lg-1 d-flex justify-content-end">
-                <button class="btn btn-sm btn-light text-primary"
+                <button class="btn btn-sm btn-light"
                         @click="kadi.confirm(\`Are you sure you want to remove '\${subject.title}'?\`, removeRole, subject)">
                   <i class="fa fa-trash"></i>
                 </button>

@@ -114,9 +114,7 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(function() {
-      $('#sort').on('change', event => $('form').submit());
-    });
+    $(() => $('#sort').on('change', event => $('form').submit()));
 
     var vm = new Vue({
       el: '#vm'

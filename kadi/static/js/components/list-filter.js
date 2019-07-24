@@ -15,16 +15,16 @@ Vue.component('list-filter', {
         return this.list;
       }
 
-      let filteredFiles = [];
+      const filteredItems = [];
       this.list.slice().forEach(item => {
         for (let prop of this.filterProps) {
           if (kadi.getProp(item, prop).toLowerCase().includes(filterQuery)) {
-            filteredFiles.push(item);
+            filteredItems.push(item);
             break;
           }
         }
       });
-      return filteredFiles;
+      return filteredItems;
     },
     clearQuery: function() {
       this.filterQuery = '';

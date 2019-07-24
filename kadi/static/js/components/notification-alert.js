@@ -14,7 +14,7 @@ Vue.component('notification-alert', {
     },
     timeout: {
       type: Number,
-      default: 10000
+      default: 5000
     }
   },
   mounted: function() {

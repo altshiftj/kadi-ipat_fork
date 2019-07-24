@@ -97,9 +97,10 @@ class RecordSchema(KadiSchema):
 
     def generate_actions(self, obj):
         actions = {
+            'edit': url_for('api.edit_record', id=obj.id),
+            'new_file': url_for('api.new_file', id=obj.id),
             'link_collection': url_for('api.add_record_collection', id=obj.id),
             'link_group': url_for('api.add_record_group', id=obj.id),
-            'new_file': url_for('api.new_file', id=obj.id),
         }
 
         if self.collection:

@@ -20,6 +20,7 @@ from wtforms.validators import (
 from kadi.lib.conversion import strip
 from kadi.lib.forms import ValidateDate
 from kadi.modules.users.models import LocalIdentity
+from kadi.modules.settings.models import MetadataTemplate
 
 class EditProfileForm(FlaskForm):
     _constraints = LocalIdentity.Meta.constraints
@@ -47,6 +48,22 @@ class EditProfileForm(FlaskForm):
     remove_image = BooleanField('Remove current profile picture')
 
     submit = SubmitField('Save changes')
+
+class NewTemplateForm(FlaskForm):
+    _constraints = MetadataTemplate.Meta.constraints
+
+    name = StringField(
+        'Name',
+        filters=[strip],
+        validators=[
+            DataRequired(),
+            Length(max=_constraints['name']['length']['max']),
+        ],
+    )
+
+    submit = SubmitField('Create Template')
+
+    change = SubmitField('Save changes')
 
 class ChangePasswordForm(FlaskForm):
     password = PasswordField(

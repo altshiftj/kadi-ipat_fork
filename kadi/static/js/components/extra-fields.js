@@ -1,90 +1,112 @@
 Vue.component('extra-fields', {
   props: {
     extras: Array,
-    minFields: {
-      type: Number,
-      default: 3
-    }
+    resetState: Boolean
   },
   methods: {
-    disableField: function(extra) {
-      this.$emit('toggle-field', extra);
-    },
-    hasEmptyField: function() {
-      for (let extra of this.extras.slice()) {
-        if (this.isEmpty(extra)) {
-          return true;
-        }
+    addField: function() {
+      const field = {
+        key: {value: '', errors: []},
+        value: {value: '', errors: []},
+        type:  {value: 'str', errors: []},
       }
-      return false;
+      this.$emit('add-field', field);
     },
-    isEmpty: function(extra) {
-      if (extra.key.value.trim() === '' && extra.value.value.trim() === '') {
-        return true;
+    removeField: function(extra) {
+      this.$emit('remove-field', extra);
+    },
+    changeType: function(event, extra) {
+      if (event.target.value === 'bool') {
+        extra.value.value = '';
       }
-      return false;
     }
   },
-  watch: {
-    extras: {
-      deep: true,
-      handler() {
-        while (this.extras.length < this.minFields) {
-          this.$emit('add-field');
-        }
-
-        if (this.hasEmptyField()) {
-          return;
-        }
-        this.$emit('add-field');
+  computed: {
+    commonAttrs: function() {
+      return {
+        ':class': "{'has-error': props.item.value.errors.length > 0}",
+        'name': 'extra_value'
       }
     }
   },
   template: `
     <div>
-      <label class="form-control-label">Extras</label>
-      <div class="form-group" v-for="extra in extras">
-        <div class="row">
+      <multi-field :items="extras"
+                   :sortable="true"
+                   :min-fields="3"
+                   :reset-state="resetState"
+                   @add-field="addField"
+                   @remove-field="removeField">
 
-          <div class="col-lg-5">
-            <div class="input-group">
-              <div class="input-group-prepend">
-                <span class="input-group-text">Key</span>
+        <template v-slot:main="props">
+
+          <div class="row">
+            <div class="col-lg-5">
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Key</span>
+                </div>
+                <input class="form-control"
+                       type="text"
+                       name="extra_key"
+                       v-model="props.item.key.value"
+                       :class="{'has-error': props.item.key.errors.length > 0}">
               </div>
-              <input class="form-control"
-                     type="text"
-                     name="extra_key"
-                     v-model="extra.key.value"
-                     :class="{'has-error': extra.key.errors.length > 0, crossed: extra.disabled}"
-                     :disabled="extra.disabled">
+            </div>
+
+            <div class="col-lg-5">
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Value</span>
+                </div>
+
+                <input name="extra_value"
+                       class="form-control"
+                       v-model="props.item.value.value"
+                       v-if="props.item.type.value !== 'bool'"
+                       :class="{'has-error': props.item.value.errors.length > 0}"
+                       type="text">
+
+                <select name="extra_value"
+                        class="custom-select"
+                        v-model="props.item.value.value"
+                        v-if="props.item.type.value === 'bool'"
+                        :class="{'has-error': props.item.value.errors.length > 0}">
+                  <option value=""></option>
+                  <option value="true">True</option>
+                  <option value="false">False</option>
+                </select>
+
+              </div>
+            </div>
+
+            <div class="col-lg-2">
+              <select class="custom-select custom-select-sm"
+                      name="type"
+                      v-model="props.item.type.value"
+                      :class="{'has-error': props.item.type.errors.length > 0}"
+                      @change="changeType($event, props.item)">
+                <option value="str">String</option>
+                <option value="int">Integer</option>
+                <option value="float">Float</option>
+                <option value="bool">Boolean</option>
+              </select>
             </div>
           </div>
 
-          <div :class="{'col-lg-7': isEmpty(extra), 'col-lg-6': !isEmpty(extra)}">
-            <div class="input-group">
-              <div class="input-group-prepend">
-                <span class="input-group-text">Value</span>
-              </div>
-              <input class="form-control"
-                     type="text"
-                     name="extra_value"
-                     v-model="extra.value.value"
-                     :class="{'has-error': extra.value.errors.length > 0, crossed: extra.disabled}"
-                     :disabled="extra.disabled">
-            </div>
-          </div>
+        </template>
 
-          <div class="col-lg-1" v-if="!isEmpty(extra)">
-            <button type="button" class="btn btn-link text-muted" tabIndex="-1" @click="disableField(extra)">
-              <i class="fa fa-times" v-if="!extra.disabled"></i>
-              <i class="fa fa-undo" v-if="extra.disabled"></i>
-            </button>
-          </div>
+        <template v-slot:additional="props">
+          <div class="invalid-feedback" v-for="error in props.item.key.errors">{$ error $}</div>
+          <div class="invalid-feedback" v-for="error in props.item.value.errors">{$ error $}</div>
+          <div class="invalid-feedback" v-for="error in props.item.type.errors">{$ error $}</div>
+        </template>
 
-        </div>
-        <div class="invalid-feedback" v-for="error in extra.key.errors">{$ error $}</div>
-        <div class="invalid-feedback" v-for="error in extra.value.errors">{$ error $}</div>
-      </div>
+        <template v-slot:side>
+          <slot name="side"></slot>
+        </template>
+
+      </multi-field>
     </div>
   `
 });

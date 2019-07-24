@@ -96,6 +96,7 @@ class GroupSchema(KadiSchema):
 
     def generate_actions(self, obj):
         actions = {
+            'edit': url_for('api.edit_group', id=obj.id),
             'link_record': url_for('api.add_group_record', id=obj.id),
             'link_collection': url_for('api.add_group_collection', id=obj.id),
         }

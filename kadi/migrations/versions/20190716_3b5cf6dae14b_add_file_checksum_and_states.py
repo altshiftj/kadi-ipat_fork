@@ -24,6 +24,7 @@ def upgrade():
 
 
 def downgrade():
+    op.execute("UPDATE file SET state='inactive' WHERE state='processing'")
     op.drop_constraint('ck_checksum_length', 'file')
     op.drop_constraint('ck_state_values', 'file')
     op.create_check_constraint('ck_state_values', 'file', "state IN ('uploading', 'active', 'temporary', 'inactive', 'deleted')")

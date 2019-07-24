@@ -19,8 +19,18 @@
 
       <div class="collapse show mt-2" id="metadata-collapse">
         <ul class="list-group">
-          {% for key, value in sorted(record.extras.items()) %}
-            {% include 'snippets/key_value_item.html' %}
+          {% for extra in record.extras %}
+            <li class="list-group-item py-2">
+              <div class="row">
+                <span class="col-lg-6">{{ extra.key }}</span>
+                <div class="col-lg-5">
+                  {{ extra.value if extra.value is not none else '-' }}
+                </div>
+                <div class="col-lg-1 text-muted">
+                  <small>({{ pretty_type_name(extra.type) | capitalize }})</small>
+                </div>
+              </div>
+            </li>
           {% endfor %}
         </ul>
 
@@ -48,7 +58,7 @@
               <small class="col-lg-1">{$ kadi.filesizeFormat(totalFilesize) $}</small>
 
               <div class="col-lg-2 d-flex justify-content-end" v-if="files.length > 1">
-                <button class="btn btn-sm btn-light text-primary"
+                <button class="btn btn-sm btn-light"
                         :disabled="checkedFiles.length <= 1 || requestInProgress"
                         @click="downloadFiles(checkedFiles)">
                   <i class="fa fa-download"></i>
@@ -71,7 +81,7 @@
               <small class="col-lg-2 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
 
               <div class="col-lg-1 d-flex justify-content-end">
-                <a class="btn btn-sm btn-light text-primary" :href="file._links.download" target="_blank">
+                <a class="btn btn-sm btn-light" :href="file._links.download" target="_blank">
                   <i class="fa fa-download"></i>
                 </a>
               </div>
@@ -91,7 +101,7 @@
                       :paginated-list="filteredFiles"
                       :filter-props="['name', 'mimetype']"
                       :per-page="perPage"
-                      @update-page="filesPage = $event"
+                      @update-page="page = $event"
                       @filter-items="filteredFiles = $event">
         </list-control>
       </div>

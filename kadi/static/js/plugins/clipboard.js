@@ -15,7 +15,7 @@
         document.body.removeChild(textArea);
       });
 
-      elem.tooltip({ title: 'Copy to clipboard' });
+      elem.tooltip({title: 'Copy to clipboard'});
     });
   };
 

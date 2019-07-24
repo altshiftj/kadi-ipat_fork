@@ -6,8 +6,30 @@ from kadi.api.blueprint import api
 from kadi.api.models import AccessToken
 from kadi.api.schemas import AccessTokenSchema
 from kadi.api.util import json_response
+from kadi.modules.settings.models import MetadataTemplate
+from kadi.modules.settings.schemas import MetadataTemplateSchema
 
 api = partial(api.route, methods=['GET'])
+
+@api('/settings/metadata_templates')
+@login_required
+def get_metadata_templates():
+    templates = MetadataTemplate.query \
+        .filter_by(creator=current_user) \
+        .order_by(MetadataTemplate.created_at)
+
+    templates = MetadataTemplateSchema(many=True).dump(templates).data
+    return json_response(200, templates)
+
+@api('/settings/metadata_templates/<int:id>')
+@login_required
+def get_metadata_template(id):
+    template = MetadataTemplate.query \
+        .filter_by(id=id, creator=current_user) \
+        .first_or_404()
+
+    template = MetadataTemplateSchema().dump(template).data
+    return json_response(200, template)
 
 @api('/settings/access_tokens')
 @login_required

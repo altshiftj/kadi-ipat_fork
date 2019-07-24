@@ -19,12 +19,15 @@ from .forms import (
 from .models import File, Record
 from .records import create_record, search_records
 from kadi.ext.db import db
-from kadi.lib.conversion import dict_to_extras, extras_to_dict
+from kadi.lib.extras import (
+    from_validated_extras,
+    to_validated_extras,
+    validate_extras,
+)
 from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
 from kadi.lib.util import create_pagination
-from kadi.lib.validation import validate_extras
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import (
@@ -101,9 +104,11 @@ def records():
 @permission_required('create', 'record', None)
 def new_record():
     form = NewRecordForm()
+
     keys = request.form.getlist('extra_key')
     values = request.form.getlist('extra_value')
-    validated_extras = validate_extras(keys, values)
+    types = request.form.getlist('type')
+    validated_extras = validate_extras(zip(keys, values, types))
 
     if request.method == 'POST':
         if form.validate() and validated_extras.is_valid:
@@ -112,7 +117,7 @@ def new_record():
                 title=form.title.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
-                extras=extras_to_dict(validated_extras.values),
+                extras=from_validated_extras(validated_extras.values),
             )
             db.session.commit()
 
@@ -128,6 +133,9 @@ def new_record():
         js_resources={
             'title': form.title.data or '',
             'extras': validated_extras.values,
+            'get_metadata_templates_endpoint': url_for(
+                'api.get_metadata_templates',
+            ),
         },
     )
 
@@ -136,12 +144,15 @@ def new_record():
 def edit_record(id):
     record = Record.query.get_active_or_404(id)
     form = EditRecordForm(obj=record, record=record)
-    extras = dict_to_extras(record.extras)
+
+    extras = to_validated_extras(record.extras)
 
     if request.method == 'POST':
         keys = request.form.getlist('extra_key')
         values = request.form.getlist('extra_value')
-        validated_extras = validate_extras(keys, values)
+        types = request.form.getlist('type')
+
+        validated_extras = validate_extras(zip(keys, values, types))
         extras = validated_extras.values
 
         if form.validate() and validated_extras.is_valid:
@@ -151,7 +162,7 @@ def edit_record(id):
                 identifier=form.identifier.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
-                extras=extras_to_dict(validated_extras.values),
+                extras=from_validated_extras(validated_extras.values),
             )
             db.session.commit()
 
@@ -175,6 +186,7 @@ def edit_record(id):
 @permission_required('read', 'record', 'id')
 def view_record(id):
     record = Record.query.get_active_or_404(id)
+
     return render_template(
         'records/view_record.html',
         record=record,

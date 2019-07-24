@@ -52,10 +52,16 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(function() {
+    $(() => {
       $('#manage-permissions').kadiSubmissionForm();
-      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {placeholder: 'Search for users'});
-      $('#groups').kadiMultiSelect(kadi.js_resources.select_groups_endpoint, {placeholder: 'Search for groups'});
+      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {
+        placeholder: 'Search for users',
+        params: {actions: ['read']}
+      });
+      $('#groups').kadiMultiSelect(kadi.js_resources.select_groups_endpoint, {
+        placeholder: 'Search for groups',
+        params: {actions: ['read']}
+      });
     });
 
     var vm = new Vue({

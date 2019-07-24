@@ -1,0 +1,54 @@
+from sqlalchemy.dialects.postgresql import JSONB
+
+from kadi.ext.db import db
+from kadi.lib.db import generate_constraints
+from kadi.lib.mixins import SimpleReprMixin, TimestampMixin
+
+class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
+
+    class Meta():
+        representation = ['id', 'user_id', 'name']
+
+        constraints = {
+            'name': {'length': {'max': 150}},
+        }
+
+    __tablename__ = 'metadata_template'
+    __table_args__ = (
+        generate_constraints(Meta.constraints)
+    )
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        nullable=False,
+    )
+
+    name = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    data = db.Column(
+        JSONB,
+        default=[],
+        nullable=False,
+    )
+
+    creator = db.relationship('User')
+
+    @classmethod
+    def create(cls, creator=None, name=None, data=[]):
+        template = cls(
+            creator=creator,
+            name=name,
+            data=data,
+        )
+
+        db.session.add(template)
+        return template

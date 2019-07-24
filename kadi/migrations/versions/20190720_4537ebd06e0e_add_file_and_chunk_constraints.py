@@ -21,6 +21,7 @@ def upgrade():
     op.create_check_constraint('ck_index_range', 'chunk', 'index >= 0')
     op.create_check_constraint('ck_size_range', 'chunk', 'size >= 0')
 
+
 def downgrade():
     op.drop_constraint('ck_size_range', 'chunk')
     op.drop_constraint('ck_index_range', 'chunk')

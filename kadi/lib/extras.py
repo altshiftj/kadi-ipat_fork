@@ -1,0 +1,117 @@
+from collections import namedtuple
+
+from kadi.lib.util import pretty_type_name
+
+def _str_to_value(string, value_type):
+    if string == '':
+        return None
+
+    if value_type == 'int':
+        return int(string)
+    elif value_type == 'float':
+        return float(string)
+    elif value_type == 'bool':
+        if string == 'true':
+            return True
+        elif string == 'false':
+            return False
+    return string
+
+def _value_to_str(value, value_type):
+    if value == None:
+        return ''
+
+    if value_type == 'bool':
+        if value == True:
+            return 'true'
+        elif value == False:
+            return 'false'
+    return str(value)
+
+def validate_extras(extras):
+    is_valid = True
+    validated_extras = []
+    prev_keys = []
+
+    for key, value, value_type in extras:
+        key = key.strip()
+
+        if not key and not value:
+            continue
+
+        extras_dict = {
+            'key': {
+                'value': key,
+                'errors': [],
+            },
+            'value': {
+                'value': value,
+                'errors': [],
+            },
+            'type': {
+                'value': value_type,
+                'errors': [],
+            },
+        }
+
+        if not key and value:
+            extras_dict['key']['errors'].append('Missing key.')
+            is_valid = False
+
+        if key in prev_keys:
+            extras_dict['key']['errors'].append('Duplicate key.')
+            is_valid = False
+
+        if value_type not in ['str', 'int', 'float', 'bool']:
+            extras_dict['type']['value'] = 'str'
+            extras_dict['type']['errors'].append('Invalid type.')
+            is_valid = False
+        elif value:
+            try:
+                _str_to_value(value, value_type)
+            except ValueError:
+                extras_dict['value']['errors'].append(
+                    'Not a valid {}.'.format(pretty_type_name(value_type)))
+                is_valid = False
+
+        if key:
+            prev_keys.append(key)
+
+        validated_extras.append(extras_dict)
+
+    Extras = namedtuple('Extras', ['is_valid', 'values'])
+    return Extras(is_valid, validated_extras)
+
+def to_validated_extras(extras):
+    validated_extras = []
+    for extra in extras:
+        key = extra['key']
+        value_type = extra['type']
+
+        value = extra['value']
+        value = _value_to_str(value, value_type)
+
+        validated_extras.append({
+            'key': {'value': key, 'errors': []},
+            'value': {'value': value, 'errors': []},
+            'type': {'value': value_type, 'errors': []},
+        })
+
+    return validated_extras
+
+def from_validated_extras(validated_extras):
+    extras = []
+    for extra in validated_extras:
+        key = extra['key']['value'].strip()
+        value_type = extra['type']['value']
+
+        value = extra['value']['value']
+        value = _str_to_value(value, value_type)
+
+        extras.append({
+            'key': key,
+            'value': value,
+            'type': value_type,
+        })
+
+    return extras

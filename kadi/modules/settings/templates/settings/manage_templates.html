@@ -1,0 +1,102 @@
+{% extends 'settings/settings_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('settings.manage_templates'), title='Templates' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'settings/snippets/settings_menu.html' %}
+
+    <div class="card-body">
+      <form id="new-template" action="" method="post" :class="{'dirty': isDirty}">
+        {{ form.csrf_token }}
+        <input type="hidden" name="current_template" :value="currentTemplate">
+
+        {{ render_field(form.name, {'v-model': 'name'}) }}
+
+        <label class="form-control-label">Metadata</label>
+        <extra-fields :extras="extras"
+                      :reset-state="resetState"
+                      @add-field="extras.push($event)"
+                      @remove-field="kadi.removeFromList($event, extras)">
+        </extra-fields>
+
+        <div class="d-flex justify-content-between">
+          <div>
+            {{ render_field(form.change, {'v-if': 'currentTemplate !== null'}) }}
+            {{ render_field(form.submit) }}
+          </div>
+          <button type="button"
+                  class="btn btn-light"
+                  @click="newTemplate()"
+                  v-if="currentTemplate !== null">
+            New Template
+          </button>
+        </div>
+      </form>
+
+      <hr>
+
+      <collapse-item id="templates-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
+        <strong>Templates</strong>
+        <span class="badge badge-pill badge-light text-muted">{$ templates.length $}</span>
+      </collapse-item>
+
+      <div id="templates-collapse" class="collapse show mt-2">
+        <ul class="list-group mb-3" v-if="templates.length > 0">
+
+          <li class="list-group-item py-2 bg-light">
+            <div class="row align-items-center">
+              <div class="col-lg-7">Name</div>
+              <div class="col-lg-3">Created</div>
+            </div>
+          </li>
+
+          <li class="list-group-item py-2" v-for="template in paginatedTemplates">
+            <div class="row align-items-center">
+              <span class="col-lg-7">{$ template.name $}</span>
+              <div class="col-lg-3">
+                <from-now :timestamp="template.created_at"></from-now>
+              </div>
+              <div class="col-lg-2 d-flex justify-content-end">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-sm btn-light"
+                          @click="loadTemplate(template)">
+                    <i class="fa fa-edit"></i>
+                  </button>
+                  <button class="btn btn-sm btn-light"
+                          @click="kadi.confirm(`Are you sure you want to remove '${template.name}'?`, removeTemplate, template)">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </li>
+
+        </ul>
+
+        <em class="text-muted" v-if="templates.length === 0 && initialized">No Templates.</em>
+
+        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+        <list-control :list="templates"
+                      :paginated-list="filteredTemplates"
+                      :filter-props="['name']"
+                      :per-page="perPage"
+                      @update-page="page = $event"
+                      @filter-items="filteredTemplates = $event">
+        </list-control>
+      </div>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {{ render_static('js', 'js/app/modules/settings/manage-templates.js') }}
+{% endblock %}

@@ -12,25 +12,43 @@
 
     <div class="card-body">
       <form id="new-record" action="" method="post">
+
         {{ form.csrf_token }}
-        {{ render_field(form.title, {'v-model': 'input'}) }}
+        {{ render_field(form.title, {'v-model': 'title'}) }}
 
         <identifier-field id="{{ form.identifier.id }}"
                           label="{{ form.identifier.label.text }}"
                           name="{{ form.identifier.name }}"
                           description="{{ form.identifier.description }}"
                           initial-value="{{ form.identifier.data or '' }}"
-                          :input="input"
+                          :input="title"
                           :errors="{{ form.identifier.errors or [] }}"
                           :max-length="50">
         </identifier-field>
 
-        {{ render_field(form.description, {'rows': '10'}) }}
+        {{ render_field(form.description, {'rows': '5'}) }}
         {{ render_field(form.visibility) }}
 
+        <label class="form-control-label">Metadata</label>
         <extra-fields :extras="extras"
-                      @add-field="addField"
-                      @toggle-field="$event.disabled = !$event.disabled">
+                      :reset-state="resetState"
+                      @add-field="extras.push($event)"
+                      @remove-field="kadi.removeFromList($event, extras)">
+          <template v-slot:side>
+            <div class="row">
+              <div class="offset-lg-6 col-lg-6">
+                <select id="template" class="custom-select custom-select-sm" @change="loadTemplate">
+                  <option v-if="!initialized">Loading...</option>
+                  <option v-if="initialized" value="">Select a Metadata Template</option>
+                  <option v-for="template in templates"
+                          :value="template._links.self"
+                          v-if="initialized">
+                    {$ template.name $}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </template>
         </extra-fields>
 
         {{ render_field(form.submit) }}
@@ -42,31 +60,5 @@
 
 {% block scripts %}
   {{ super() }}
-  <script type="text/javascript">
-    $(() => $('#new-record').kadiSubmissionForm());
-
-    var vm = new Vue({
-      el: '#vm',
-      data: {
-        input: kadi.js_resources.title,
-        extras: []
-      },
-      methods: {
-        addField: function() {
-          this.extras.push({
-            key: {value: '', errors: []},
-            value: {value: '', errors: []},
-            disabled: false,
-          });
-        }
-      },
-      mounted: function() {
-        this.extras = [];
-        kadi.js_resources.extras.forEach(extra => {
-          extra.disabled = false;
-          this.extras.push(extra);
-        });
-      }
-    });
-  </script>
+  {{ render_static('js', 'js/app/modules/records/new-record.js') }}
 {% endblock %}

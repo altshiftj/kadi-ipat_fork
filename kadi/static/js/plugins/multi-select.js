@@ -4,7 +4,7 @@
 
     const settings = $.extend({
       placeholder: 'Search',
-      actions: ['read'],
+      params: {},
       templateResultFunc: data => {
         if (!data.id) {
           return data.text;
@@ -21,11 +21,11 @@
         url: endpoint,
         delay: 100,
         data: params => {
-          const query = {
+          const query = $.extend({
             term: params.term,
-            page: params.page || 1,
-            action: settings.actions
-          }
+            page: params.page || 1
+          }, settings.params);
+
           return query;
         }
       }

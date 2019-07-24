@@ -50,17 +50,17 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(function() {
+    $(() => {
       $('#link-objects').kadiSubmissionForm();
 
       $('#records').kadiMultiSelect(kadi.js_resources.select_records_endpoint, {
         placeholder: 'Search for Records',
-        actions: ['read', 'link']
+        params: {actions: ['read', 'link']}
       });
 
       $('#collections').kadiMultiSelect(kadi.js_resources.select_collections_endpoint, {
         placeholder: 'Search for Collections',
-        actions: ['read', 'link']
+        params: {actions: ['read', 'link']}
       });
     });
 

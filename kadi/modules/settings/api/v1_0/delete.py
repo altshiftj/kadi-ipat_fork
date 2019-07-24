@@ -7,8 +7,20 @@ from kadi.api.util import json_response
 from kadi.ext.db import db
 from kadi.api.blueprint import api
 from kadi.api.models import AccessToken
+from kadi.modules.settings.models import MetadataTemplate
 
 api = partial(api.route, methods=['DELETE'])
+
+@api('/settings/metadata_templates/<int:id>')
+@login_required
+def remove_metadata_template(id):
+    template = MetadataTemplate.query.get_or_404(id)
+    if template.creator != current_user:
+        abort(404)
+
+    db.session.delete(template)
+    db.session.commit()
+    return json_response(204)
 
 @api('/settings/access_tokens/<int:id>')
 @login_required

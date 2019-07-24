@@ -173,8 +173,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(function() {
-      $('#search-type').on('change', event => $('#search-form').prop('action', `/${event.target.value}`));
-    });
+    $(() => $('#search-type').on('change', event => $('#search-form').prop('action', `/${event.target.value}`)));
   </script>
 {% endblock %}

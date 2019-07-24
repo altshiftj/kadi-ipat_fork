@@ -33,9 +33,7 @@ kadi.alerts = new Vue({
 });
 
 if (kadi.js_resources.is_authenticated) {
-  $(function() {
-    $('#nav-search-type').on('change', event => $('#nav-search-form').prop('action', `/${event.target.value}`));
-  });
+  $(() => $('#nav-search-type').on('change', event => $('#nav-search-form').prop('action', `/${event.target.value}`)));
 
   kadi.notifications = new Vue({
     el: '#notification-toasts',

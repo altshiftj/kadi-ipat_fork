@@ -90,6 +90,7 @@ class CollectionSchema(KadiSchema):
 
     def generate_actions(self, obj):
         actions = {
+            'edit': url_for('api.edit_collection', id=obj.id),
             'link_record': url_for('api.add_collection_record', id=obj.id),
             'link_group': url_for('api.add_collection_group', id=obj.id),
         }

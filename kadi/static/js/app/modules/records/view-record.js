@@ -3,7 +3,7 @@ var vm = new Vue({
   data: {
     files: [],
     filteredFiles: [],
-    filesPage: 1,
+    page: 1,
     perPage: 10,
     prevIndex: -1,
     requestInProgress: false,
@@ -51,7 +51,7 @@ var vm = new Vue({
       return this.filteredFiles.length === 1 ? this.filteredFiles.length + ' File' : this.filteredFiles.length + ' Files';
     },
     paginatedFiles: function() {
-      return kadi.paginateList(this.filteredFiles, this.filesPage, this.perPage);
+      return kadi.paginateList(this.filteredFiles, this.page, this.perPage);
     },
     checkedFiles: function() {
       return this.filteredFiles.slice().filter(file => file.checked);
