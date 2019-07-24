@@ -59,7 +59,7 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#confirm-email, #edit-profile').kadiSubmissionForm({submitSelector: '.submit-confirm'}));
+    $(() => $('#confirm-email, #edit-profile').kadiSubmissionForm('.submit-confirm'));
 
     var vm = new Vue({
       el: '#vm',

@@ -16,7 +16,6 @@
                      v-show="initialized"
                      csrf-token="{{ csrf_token() }}"
                      :chunk-size="{{ config['MAX_CHUNKSIZE'] }}"
-                     :is-dirty="isDirty"
                      :get-upload-url="getUploadUrl"
                      @added-file="addedFile"
                      @upload-progress="uploadProgress"

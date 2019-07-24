@@ -3,7 +3,6 @@ Vue.component('file-dropzone', {
     getUploadUrl: Function,
     csrfToken: String,
     chunkSize: Number,
-    isDirty: Boolean,
     id: {
       type: String,
       default: 'dropzone'
@@ -11,7 +10,6 @@ Vue.component('file-dropzone', {
   },
   mounted: function() {
     const vm = this;
-    $('#' + vm.id).areYouSure();
 
     Dropzone.options[vm.id] = {
       url: vm.getUploadUrl,
@@ -51,7 +49,7 @@ Vue.component('file-dropzone', {
     };
   },
   template: `
-    <form :id="id" :class="{'dirty': isDirty}" class="dropzone dz-clickable">
+    <form :id="id" class="dropzone dz-clickable">
       <div class="dz-message" data-dz-message>Drop files here or click to upload.</div>
     </form>
   `

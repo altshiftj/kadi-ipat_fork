@@ -341,7 +341,7 @@ var vm = new Vue({
     paginatedFiles: function() {
       return kadi.paginateList(this.filteredFiles, this.page, this.perPage);
     },
-    isDirty: function() {
+    isProcessing: function() {
       return this.queuedFiles.length > 0 || this.processingFilesCount > 0;
     },
     allFilesChecked: {
@@ -380,5 +380,13 @@ var vm = new Vue({
       this.initialized = true;
     })
     .fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr, type: 'danger'}));
+
+    window.onbeforeunload = () => {
+      if (this.isProcessing) {
+        return '';
+      }
+    }
   }
 });
+
+
