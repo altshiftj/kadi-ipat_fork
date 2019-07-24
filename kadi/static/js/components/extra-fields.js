@@ -9,16 +9,18 @@ Vue.component('extra-fields', {
         key: {value: '', errors: []},
         value: {value: '', errors: []},
         type:  {value: 'str', errors: []},
+        prevType: null
       }
       this.$emit('add-field', field);
     },
     removeField: function(extra) {
       this.$emit('remove-field', extra);
     },
-    changeType: function(event, extra) {
-      if (event.target.value === 'bool') {
+    changeType: function(extra) {
+      if (extra.prevType === 'bool' || extra.type.value === 'bool') {
         extra.value.value = '';
       }
+      extra.prevType = extra.type.value;
     }
   },
   computed: {
@@ -85,7 +87,7 @@ Vue.component('extra-fields', {
                       name="type"
                       v-model="props.item.type.value"
                       :class="{'has-error': props.item.type.errors.length > 0}"
-                      @change="changeType($event, props.item)">
+                      @change="changeType(props.item)">
                 <option value="str">String</option>
                 <option value="int">Integer</option>
                 <option value="float">Float</option>
