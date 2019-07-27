@@ -11,8 +11,8 @@ from kadi.lib.exceptions import (
     KadiFilesizeMismatchError,
     KadiChecksumMismatchError,
 )
+from kadi.modules.accounts.models import User
 from kadi.modules.tasks.models import Task
-from kadi.modules.users.models import User
 
 @celery.task(name='kadi.records.create_archive', bind=True,
              soft_time_limit=12 * 60 * 60)

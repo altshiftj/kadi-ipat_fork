@@ -44,7 +44,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             ('link', [('collections', 'link')]),
         ]
 
-
         default_permissions = {
             'read': {'visibility': 'public'},
         }

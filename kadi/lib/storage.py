@@ -10,7 +10,7 @@ from kadi.lib.exceptions import (
     KadiFilesizeMismatchError,
     KadiChecksumMismatchError,
 )
-from kadi.lib.util import get_truth
+from kadi.lib.utils import get_truth
 
 class Storage(ABC):
     def __init__(self, max_size):

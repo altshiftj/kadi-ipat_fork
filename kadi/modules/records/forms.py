@@ -50,6 +50,7 @@ class _BaseRecordForm(FlaskForm):
     description = TextAreaField(
         'Description',
         validators=[Length(max=_constraints['description']['length']['max'])],
+        render_kw={'rows': 5},
     )
 
     visibility = SelectField(
@@ -164,6 +165,7 @@ class EditFileForm(FlaskForm):
     description = TextAreaField(
         'Description',
         validators=[Length(max=_constraints['description']['length']['max'])],
+        render_kw={'rows': 5},
     )
 
     submit = SubmitField('Save changes')

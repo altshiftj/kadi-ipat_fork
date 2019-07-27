@@ -19,7 +19,7 @@ from wtforms.validators import (
 
 from kadi.lib.conversion import strip
 from kadi.lib.forms import ValidateDate
-from kadi.modules.users.models import LocalIdentity
+from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.settings.models import MetadataTemplate
 
 class EditProfileForm(FlaskForm):
@@ -48,6 +48,18 @@ class EditProfileForm(FlaskForm):
     remove_image = BooleanField('Remove current profile picture')
 
     submit = SubmitField('Save changes')
+
+    def __init__(self, *args, **kwargs):
+        identity_type = kwargs.pop('identity_type', None)
+        super().__init__(*args, **kwargs)
+
+        if identity_type in ['ldap', 'shib']:
+            description = 'Automatically set based on your user account.'
+
+            self.displayname.render_kw = {'disabled': True}
+            self.displayname.description = description
+            self.email.render_kw = {'disabled': True}
+            self.email.description = description
 
 class NewTemplateForm(FlaskForm):
     _constraints = MetadataTemplate.Meta.constraints

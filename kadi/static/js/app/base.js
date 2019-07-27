@@ -32,7 +32,7 @@ kadi.alerts = new Vue({
   }
 });
 
-if (kadi.js_resources.is_authenticated) {
+if (kadi.js_resources.is_active) {
   $(() => $('#nav-search-type').on('change', event => $('#nav-search-form').prop('action', `/${event.target.value}`)));
 
   kadi.notifications = new Vue({

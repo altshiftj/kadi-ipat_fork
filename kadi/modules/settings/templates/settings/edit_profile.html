@@ -29,10 +29,8 @@
       <form id="edit-profile" action="" method="post" enctype="multipart/form-data">
         {{ form.csrf_token }}
 
-        {% if identity.type == 'local' %}
-          {{ render_field(form.email) }}
-          {{ render_field(form.displayname) }}
-        {% endif %}
+        {{ render_field(form.displayname) }}
+        {{ render_field(form.email) }}
 
         <file-input label="{{ form.image.label.text }}"
                     name="{{ form.image.name }}"

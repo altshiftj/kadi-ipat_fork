@@ -6,14 +6,13 @@ from flask_login import LoginManager
 from kadi.api.models import AccessToken
 from kadi.ext.csrf import csrf
 from kadi.ext.db import db
-from kadi.modules.errors.util import json_error_response
-from kadi.modules.users.models import User
+from kadi.modules.accounts.models import User
+from kadi.modules.errors.utils import json_error_response
 
 login = LoginManager()
 
-# Loads a user from the session.
 @login.user_loader
-def load_user(id):
+def load_user_from_session(id):
     user = User.query.get(int(id))
     if user:
         user.last_seen = datetime.utcnow()
@@ -25,7 +24,6 @@ def load_user(id):
 
     return user
 
-# Loads a user from a request.
 @login.request_loader
 def load_user_from_request(request):
     auth = request.headers.get('Authorization')

@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 
 from kadi.lib.exceptions import KadiValidationError
-from kadi.lib.util import pretty_type_name
+from kadi.lib.utils import pretty_type_name
 
 def validate_uuid(uuid_to_test, version=4):
     try:

@@ -3,7 +3,7 @@ from functools import partial
 from flask import abort
 from flask_login import current_user, login_required
 
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.api.blueprint import api
 from kadi.api.models import AccessToken

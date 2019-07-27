@@ -4,20 +4,26 @@ from flask.cli import with_appcontext
 from flask_migrate import downgrade, upgrade
 
 from kadi.ext.db import db as database
+from kadi.lib.auth.providers import auth
+from kadi.modules.accounts.providers.local import LocalProvider
 from kadi.modules.collections.collections import create_collection
 from kadi.modules.groups.groups import create_group
 from kadi.modules.permissions.cli import setup_permissions, setup_system_roles
 from kadi.modules.records.records import create_record
-from kadi.modules.users.users import register_user
 
-def _init_db():
+def init_db():
     upgrade(directory=current_app.config['MIGRATIONS_DIR'])
     setup_permissions()
     setup_system_roles()
 
-def _reset_db():
-    downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
-    upgrade(directory=current_app.config['MIGRATIONS_DIR'])
+def reset_db(init=True):
+    migrations_dir = current_app.config['MIGRATIONS_DIR']
+
+    downgrade(directory=migrations_dir, revision='base')
+    upgrade(directory=migrations_dir)
+
+    if init:
+        init_db()
 
 @click.group()
 def db():
@@ -28,13 +34,15 @@ def db():
 def init():
     """Initialize the database."""
 
-    _init_db()
+    init_db()
     print('Initialization complete')
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
+@click.option('--init', type=bool, default=True,
+              help='Initialize the database as well.')
 @with_appcontext
-def reset(i_am_sure):
+def reset(i_am_sure, init):
     """Reset the database."""
 
     if not i_am_sure:
@@ -42,7 +50,7 @@ def reset(i_am_sure):
               ' to do this, use the flag --i-am-sure.')
         return
 
-    _reset_db()
+    reset_db(init)
     print('Reset complete')
 
 @db.command()
@@ -57,45 +65,43 @@ def test_data(i_am_sure):
               ' --i-am-sure.')
         return
 
-    _reset_db()
-    _init_db()
+    reset_db()
 
-    admin = register_user(
+    admin = auth.register(
+        'local',
         username='admin',
         email='admin@example.com',
         password='admin123',
         system_role='admin',
-        send_mail=False,
     )
 
-    member = register_user(
+    member = auth.register(
+        'local',
         username='member',
         email='member@example.com',
         password='member123',
         system_role='member',
-        send_mail=False,
     )
 
-    guest = register_user(
+    guest = auth.register(
+        'local',
         username='guest',
         email='guest@example.com',
         password='guest123',
         system_role='guest',
-        send_mail=False,
     )
 
     for i in range(25):
-        register_user(
+        auth.register(
+            'local',
             username='user_' + str(i),
             email='user_' + str(i) + '@example.com',
             password='user1234',
-            system_role='member',
-            send_mail=False,
         )
 
     for i in range(25):
         create_record(
-            creator=member,
+            creator=member.user,
             identifier='sample-record-' + str(i),
             title='Sample Record ' + str(i),
             description='This is a sample Record.',
@@ -104,7 +110,7 @@ def test_data(i_am_sure):
 
     for i in range(25):
         create_group(
-            creator=member,
+            creator=member.user,
             identifier='sample-group-' + str(i),
             title='Sample Group ' + str(i),
             description='This is a sample Group.',
@@ -113,7 +119,7 @@ def test_data(i_am_sure):
 
     for i in range(25):
         create_collection(
-            creator=member,
+            creator=member.user,
             identifier='sample-collection-' + str(i),
             title='Sample Collection ' + str(i),
             description='This is a sample Collection.',

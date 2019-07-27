@@ -3,15 +3,15 @@ from flask import request
 from functools import partial
 
 from kadi.api.blueprint import api
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.common.api import change_role
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
-from kadi.modules.users.models import User
 
 api = partial(api.route, methods=['PATCH'])
 

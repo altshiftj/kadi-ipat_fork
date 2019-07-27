@@ -4,7 +4,7 @@ from flask import g, request
 from flask_login import login_required
 
 from .blueprint import api
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.lib.flask import url_for
 
 @api.before_app_request

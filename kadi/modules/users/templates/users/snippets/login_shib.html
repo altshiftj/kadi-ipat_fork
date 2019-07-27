@@ -1,5 +1,0 @@
-<form action="{{ url_for('users.login_with_provider', provider=provider) }}" method="post" class="login-form">
-  {{ form.csrf_token }}
-  {{ render_field(form.institution) }}
-  {{ render_field(form.submit) }}
-</form>

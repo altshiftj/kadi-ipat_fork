@@ -1,4 +1,4 @@
 Hello {{ name }},
 
 to confirm your email address please use the following link:
-{{ url_for('users.confirm_email_token', token=token, _external=True) }}
+{{ url_for('accounts.confirm_email_token', token=token, _external=True) }}

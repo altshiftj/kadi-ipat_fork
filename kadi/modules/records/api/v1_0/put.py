@@ -4,14 +4,14 @@ from flask import abort, current_app, request
 from jinja2.filters import do_filesizeformat
 
 from kadi.api.blueprint import api
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.exceptions import (
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
     KadiChecksumMismatchError,
 )
-from kadi.modules.errors.util import json_error_response
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.records.files import save_chunk
 from kadi.modules.records.forms import ChunkMetaForm

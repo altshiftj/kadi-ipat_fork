@@ -15,7 +15,7 @@
         {{ form.csrf_token }}
         {{ render_field(form.name) }}
         {{ render_field(form.mimetype) }}
-        {{ render_field(form.description, {'rows': '5'}) }}
+        {{ render_field(form.description) }}
 
         <div class="d-flex justify-content-between">
           {{ render_field(form.submit) }}

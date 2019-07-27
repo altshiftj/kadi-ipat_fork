@@ -27,14 +27,14 @@ from kadi.lib.extras import (
 from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
-from kadi.lib.util import create_pagination
+from kadi.lib.utils import create_pagination
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     permission_required,
 )
-from kadi.modules.users.models import User
 
 @bp.route('')
 @login_required

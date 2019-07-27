@@ -9,7 +9,6 @@ class BaseConfig():
     ]
 
     # Celery
-    BROKER_URL = None
     BROKER_TRANSPORT_OPTIONS = {
         'max_retries': 3,
         'interval_start': 0,
@@ -17,7 +16,6 @@ class BaseConfig():
         'interval_max': 0.5,
     }
 
-    CELERY_RESULT_BACKEND = None
     CELERY_REDIRECT_STDOUTS = False
     CELERY_TIMEZONE = 'Europe/Berlin'
 
@@ -28,29 +26,12 @@ class BaseConfig():
         },
     }
 
-    # CSRF
-    WTF_CSRF_CHECK_DEFAULT = True
-
-    # Elasticsearch
-    ELASTICSEARCH_HOSTS = None
-
-    # Flask
-    SERVER_NAME = None
-    SECRET_KEY = None
-    MAX_CONTENT_LENGTH = None # Default: max(MAX_CHUNKSIZE, MAX_IMAGESIZE)
-    USE_X_SENDFILE = False
-    TESTING = False
-
     # Login
     REMEMBER_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SECURE = False
-    REMEMBER_COOKIE_SECURE = False
-
-    # Migrate
-    MIGRATIONS_DIR = None # Default: <root_path>/migrations
+    REMEMBER_COOKIE_REFRESH_EACH_REQUEST = True
+    REMEMBER_COOKIE_DURATION = 60 * 60 * 24 * 7
 
     # SQLAlchemy
-    SQLALCHEMY_DATABASE_URI = None
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # WTForms
@@ -58,11 +39,20 @@ class BaseConfig():
 
     # Kadi
     AUTH_PROVIDER_TYPES = {
-        'local': 'kadi.modules.users.models.LocalIdentity',
-        'ldap': 'kadi.modules.users.models.LDAPIdentity',
-        'shib': 'kadi.modules.users.models.ShibIdentity',
+        'local': {
+            'provider': 'kadi.modules.accounts.providers.local.LocalProvider',
+            'model': 'kadi.modules.accounts.models.LocalIdentity',
+        },
+        'ldap': {
+            'provider': 'kadi.modules.accounts.providers.ldap.LDAPProvider',
+            'model': 'kadi.modules.accounts.models.LDAPIdentity',
+        },
+        'shib': {
+            'provider': 'kadi.modules.accounts.providers.shib.ShibProvider',
+            'model': 'kadi.modules.accounts.models.ShibIdentity',
+        }
     }
-    AUTH_PROVIDERS = []
+    AUTH_PROVIDERS = [{'type': 'local'}]
 
     SYSTEM_ROLES = {
         'admin': {
@@ -82,12 +72,10 @@ class BaseConfig():
         'guest': {},
     }
 
-    STORAGE_PATH = None # Default: <instance_path>/storage
     MAX_FILESIZE = 1 * 1000 * 1000 * 1000 # 1 GB
     MAX_CHUNKSIZE = 10 * 1000 * 1000 # 10 MB
     MAX_RECORDSIZE = None # Unlimited
 
-    IMAGE_PATH = None # Default: <instance_path>/images
     MAX_IMAGESIZE = 10 * 1000 * 1000 # 10 MB
     IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
 
@@ -130,9 +118,6 @@ class DevelopmentConfig(BaseConfig):
     BROKER_URL = 'amqp://kadi:kadi@localhost:5672/kadi'
     CELERY_RESULT_BACKEND = 'rpc://'
 
-    # Elasticsearch
-    ELASTICSEARCH_HOSTS = 'http://localhost:9200'
-
     # Flask
     SECRET_KEY = 's3cr3t'
 
@@ -143,10 +128,7 @@ class DevelopmentConfig(BaseConfig):
     AUTH_PROVIDERS = [
         {
             'type': 'local',
-            'title': 'Login with credentials',
             'allow_registration': True,
-            'email_confirmation_required': False,
-            'default_system_role': 'member',
         }
     ]
 

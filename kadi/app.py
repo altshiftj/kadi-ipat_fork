@@ -1,13 +1,11 @@
 import logging
 import os
-from collections import OrderedDict
 from logging.handlers import SMTPHandler
 
 from flask import abort, Flask
 from flask.logging import default_handler
 
 from .config import configs
-from kadi.lib.util import import_class
 
 def create_app(flask_env=None, config_file=None):
     app = Flask(__name__)
@@ -16,6 +14,7 @@ def create_app(flask_env=None, config_file=None):
         flask_env = os.environ.get('FLASK_ENV', 'production')
 
     _load_config(app, flask_env, config_file)
+    _init_app(app)
     _init_extensions(app)
     _init_celery(app)
     _register_blueprints(app)
@@ -28,83 +27,63 @@ def create_app(flask_env=None, config_file=None):
 
     return app
 
-def _set_default_config_value(app, key=None, value=None):
-    if not app.config.get(key, None):
-        app.config[key] = value
-
 def _load_config(app, flask_env, config_file):
     app.config.from_object(configs[flask_env])
 
     if config_file:
         app.config.from_pyfile(config_file)
+
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
-    providers = OrderedDict()
-    provider_types = app.config['AUTH_PROVIDER_TYPES']
-
-    # Besides checking if the provider is valid, this makes it more
-    # convenient to work with the provider configuration later on.
-    for provider in app.config['AUTH_PROVIDERS']:
-        provider_type = provider['type']
-        if provider_type in provider_types:
-            provider['class'] = import_class(provider_types[provider_type])
-            providers[provider['type']] = provider
-
-    app.config['AUTH_PROVIDERS'] = providers
-
-    # The default configuration values below either need the current app
-    # instance or are set depending on other configuration values.
-    _set_default_config_value(
-        app,
-        key='STORAGE_PATH',
-        value=os.path.join(app.instance_path, 'storage'),
+    app.config.setdefault(
+        'STORAGE_PATH',
+        os.path.join(app.instance_path, 'storage'),
     )
-    _set_default_config_value(
-        app,
-        key='IMAGE_PATH',
-        value=os.path.join(app.instance_path, 'images'),
+    app.config.setdefault(
+        'IMAGE_PATH',
+        os.path.join(app.instance_path, 'images'),
     )
-    _set_default_config_value(
-        app,
-        key='MIGRATIONS_DIR',
-        value=os.path.join(app.root_path, 'migrations'),
+    app.config.setdefault(
+        'MIGRATIONS_DIR',
+        os.path.join(app.root_path, 'migrations'),
     )
 
     # Allow for the maximum content length to be at least the maximum file/chunk
     # size plus some additional padding (1 MB).
-    max_content_length = max(
-        app.config['MAX_CHUNKSIZE'], app.config['MAX_IMAGESIZE']) + 1000 * 1000
-    _set_default_config_value(
-        app,
-        key='MAX_CONTENT_LENGTH',
-        value=max_content_length,
+    app.config.setdefault(
+        'MAX_CONTENT_LENGTH',
+        max(
+            app.config['MAX_CHUNKSIZE'],
+            app.config['MAX_IMAGESIZE'],
+        ) + 1000 * 1000
     )
+
+def _init_app(app):
+    from kadi.lib.auth.providers import auth
+    from kadi.lib.search.elasticsearch import es
+
+    auth.init_app(app)
+    es.init_app(app)
 
 def _init_extensions(app):
     from kadi.ext.assets import assets, register_bundles
     from kadi.ext.csrf import csrf
     from kadi.ext.db import db
-    from kadi.ext.elasticsearch import es
     from kadi.ext.login import login
     from kadi.ext.migrate import migrate
     from kadi.ext.moment import moment
 
     assets.init_app(app)
     register_bundles(app, assets)
-
     csrf.init_app(app)
     db.init_app(app)
-    es.init_app(app)
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config['MIGRATIONS_DIR'])
     moment.init_app(app)
 
 def _init_celery(app):
     from kadi.ext.celery import celery
-
-    celery.conf.update(app.config)
-
     from kadi.modules.notifications.tasks import send_mail_task
     from kadi.modules.records.tasks import (
         clean_files_task,
@@ -112,6 +91,7 @@ def _init_celery(app):
         merge_chunks_task,
     )
 
+    celery.conf.update(app.config)
     celery.tasks.register(send_mail_task)
     celery.tasks.register(clean_files_task)
     celery.tasks.register(create_archive_task)
@@ -119,6 +99,7 @@ def _init_celery(app):
 
 def _register_blueprints(app):
     from kadi.api.blueprint import api as api_bp
+    from kadi.modules.accounts.blueprint import bp as accounts_bp
     from kadi.modules.collections.blueprint import bp as collections_bp
     from kadi.modules.errors.blueprint import bp as errors_bp
     from kadi.modules.groups.blueprint import bp as groups_bp
@@ -126,9 +107,9 @@ def _register_blueprints(app):
     from kadi.modules.notifications.blueprint import bp as notifications_bp
     from kadi.modules.records.blueprint import bp as records_bp
     from kadi.modules.settings.blueprint import bp as settings_bp
-    from kadi.modules.users.blueprint import bp as users_bp
 
     app.register_blueprint(api_bp, url_prefix='/api')
+    app.register_blueprint(accounts_bp)
     app.register_blueprint(collections_bp, url_prefix='/collections')
     app.register_blueprint(errors_bp)
     app.register_blueprint(groups_bp, url_prefix='/groups')
@@ -136,9 +117,14 @@ def _register_blueprints(app):
     app.register_blueprint(notifications_bp)
     app.register_blueprint(records_bp, url_prefix='/records')
     app.register_blueprint(settings_bp, url_prefix='/settings')
-    app.register_blueprint(users_bp)
 
 def _setup_jinja(app):
+    from kadi.lib.flask import modify_url_params, has_url_param, url_for
+    from kadi.lib.jinja import pluralize
+    from kadi.lib.utils import pretty_type_name
+    from kadi.modules.accounts.providers.local import LocalProvider
+    from kadi.modules.permissions.permissions import has_permission
+
     # Provide access to some useful builtins in the templates.
     builtins = [abs, bool, dict, filter, float, getattr, hasattr, int,
                 isinstance, len, list, max, min, repr, setattr, sorted, str,
@@ -147,19 +133,14 @@ def _setup_jinja(app):
     for builtin in builtins:
         app.jinja_env.globals[builtin.__name__] = builtin
 
-    from kadi.lib.flask import modify_url_params, has_url_param, url_for
-    from kadi.lib.util import pretty_type_name
-    from kadi.modules.permissions.permissions import has_permission
-
     app.jinja_env.globals.update({
         'modify_url_params': modify_url_params,
         'has_url_param': has_url_param,
-        'pretty_type_name': pretty_type_name,
         'url_for': url_for,
+        'pretty_type_name': pretty_type_name,
+        'registration_allowed': LocalProvider.registration_allowed,
         'has_permission': has_permission,
     })
-
-    from kadi.lib.jinja import pluralize
 
     app.jinja_env.filters.update({
         'pluralize': pluralize,
@@ -180,9 +161,11 @@ def _setup_logging(app):
         auth = None
         if app.config['SMTP_USERNAME'] or app.config['SMTP_PASSWORD']:
             auth = (app.config['SMTP_USERNAME'], app.config['SMTP_PASSWORD'])
+
         secure = None
         if app.config['SMTP_USE_TLS']:
             secure = ()
+
         mail_handler = SMTPHandler(
             mailhost=(app.config['SMTP_HOST'], app.config['SMTP_PORT']),
             fromaddr='error-report@' + app.config['SMTP_HOST'],

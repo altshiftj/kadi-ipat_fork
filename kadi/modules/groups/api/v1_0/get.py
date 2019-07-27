@@ -4,11 +4,13 @@ from flask import abort, request
 from flask_login import login_required
 
 from kadi.api.blueprint import api
-from kadi.api.util import create_pagination_data, json_response
+from kadi.api.utils import create_pagination_data, json_response
 from kadi.lib.common.api import get_selected_objects
 from kadi.lib.common.objects import get_linked_objects
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.images import preview_image
+from kadi.modules.accounts.models import User
+from kadi.modules.accounts.users import get_active_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.groups import search_groups
@@ -24,8 +26,6 @@ from kadi.modules.permissions.schemas import (
 )
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
-from kadi.modules.users.models import User
-from kadi.modules.users.users import get_active_users
 
 api = partial(api.route, methods=['GET'])
 

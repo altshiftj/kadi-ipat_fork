@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% set identity = user.identity %}
+
+{% block title %}
+  {% if title %}{{ title }} -{% endif %}
+  {{ identity.title | truncate(25, end='') }} - Kadi4Mat
+{% endblock %}
+
+{% block breadcrumbs %}
+  {% snippet 'breadcrumb_home' %}
+  {% snippet 'breadcrumb', url=url_for('accounts.view_user', id=user.id), title=identity.title %}
+{% endblock %}

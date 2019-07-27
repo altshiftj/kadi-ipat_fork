@@ -3,11 +3,11 @@ from functools import partial
 from flask_login import login_required
 
 from kadi.api.blueprint import api
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.db import get_class_of_relationship
 from kadi.lib.flask import url_for
-from kadi.lib.util import rgetattr
+from kadi.lib.utils import rgetattr
 from kadi.modules.permissions.permissions import get_action_description
 
 api = partial(api.route, methods=['GET'])

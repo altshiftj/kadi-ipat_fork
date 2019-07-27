@@ -7,9 +7,9 @@ from .models import Permission, Role
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename, get_class_of_relationship
 from kadi.lib.flask import get_proxied_object
-from kadi.lib.util import rgetattr
+from kadi.lib.utils import rgetattr
+from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.users.models import User
 
 def _get_permissions(subject, action, tablename, check_groups=True):
     """Return all permissions of a user or a group.

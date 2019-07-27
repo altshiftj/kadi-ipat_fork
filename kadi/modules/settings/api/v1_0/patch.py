@@ -4,7 +4,7 @@ from flask import abort
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.settings.schemas import MetadataTemplateSchema
 

@@ -9,7 +9,7 @@ from flask_login import current_user
 from .blueprint import bp
 from kadi.ext.db import db
 from kadi.lib.flask import url_for
-from kadi.lib.util import create_pagination
+from kadi.lib.utils import create_pagination
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.permissions import get_permitted_objects
 from kadi.modules.records.models import Record
@@ -18,7 +18,7 @@ from kadi.version import __version__
 @bp.route('/')
 def index():
     if current_user.is_anonymous:
-        return redirect(url_for('users.login'))
+        return redirect(url_for('accounts.login'))
 
     page = request.args.get('page', 1, type=int)
     per_page = current_app.config['RESULTS_PER_PAGE']

@@ -2,9 +2,9 @@ from datetime import datetime
 
 import sqlalchemy
 
-from .search import add_to_index, remove_from_index, search_index
 from kadi.ext.db import db
-from kadi.lib.util import rgetattr
+from kadi.lib.search.search import add_to_index, remove_from_index, search_index
+from kadi.lib.utils import rgetattr
 
 class SimpleReprMixin():
     def __repr__(self):

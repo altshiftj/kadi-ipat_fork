@@ -13,19 +13,19 @@
     <div class="card-body">
       <form id="edit-group" action="" method="post" enctype="multipart/form-data">
         {{ form.csrf_token }}
-        {{ render_field(form.title, {'v-model': 'input'}) }}
+        {{ render_field(form.title, {'v-model': 'title'}) }}
 
         <identifier-field id="{{ form.identifier.id }}"
                           label="{{ form.identifier.label.text }}"
                           name="{{ form.identifier.name }}"
                           description="{{ form.identifier.description }}"
                           initial-value="{{ form.identifier.data or '' }}"
-                          :input="input"
+                          :input="title"
                           :errors="{{ form.identifier.errors or [] }}"
                           :max-length="50">
         </identifier-field>
 
-        {{ render_field(form.description, {'rows': '5'}) }}
+        {{ render_field(form.description) }}
         {{ render_field(form.visibility) }}
 
         <file-input label="{{ form.image.label.text }}"
@@ -57,7 +57,7 @@
     var vm = new Vue({
       el: '#vm',
       data: {
-        input: kadi.js_resources.title,
+        title: kadi.js_resources.title,
         removeImage: false
       }
     });

@@ -1,7 +1,7 @@
 from kadi.lib.common.objects import add_object_link
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.modules.accounts.models import User
 from kadi.modules.permissions.permissions import add_role
-from kadi.modules.users.models import User
 
 def add_object_links(model, relationship, object_ids):
     objects = model.query.filter(

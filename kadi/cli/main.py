@@ -6,7 +6,7 @@ from flask_migrate.cli import db as migrate
 from .db import db
 from .files import files
 from .search import search
-from .util import util
+from .utils import utils
 from kadi.app import create_app
 
 # Stop Flask from adding extension commands automatically.
@@ -28,4 +28,4 @@ kadi.add_command(assets)
 kadi.add_command(db)
 kadi.add_command(files)
 kadi.add_command(search)
-kadi.add_command(util)
+kadi.add_command(utils)

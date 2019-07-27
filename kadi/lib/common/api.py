@@ -1,6 +1,6 @@
 from flask import abort, render_template, request
 
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.common.objects import (
     add_object_link as _add_object_link,
@@ -8,7 +8,7 @@ from kadi.lib.common.objects import (
     remove_object_link as _remove_object_link,
 )
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.modules.errors.util import json_error_response
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.permissions.permissions import (
     add_role as _add_role,
     remove_role as _remove_role,

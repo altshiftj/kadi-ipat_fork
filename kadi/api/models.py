@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 from hashlib import sha256
 
@@ -66,6 +67,10 @@ class AccessToken(SimpleReprMixin, db.Model):
             token = token.encode()
         return sha256(token).hexdigest()
 
+    @staticmethod
+    def new_token(num_bytes=24):
+        return os.urandom(num_bytes).hex()
+
     @classmethod
     def filter_by_token(cls, token):
         token_hash = cls.hash_token(token)
@@ -79,6 +84,7 @@ class AccessToken(SimpleReprMixin, db.Model):
             expires_at=expires_at,
         )
 
+        token = token if token is not None else cls.new_token()
         access_token.set_token(token)
 
         db.session.add(access_token)

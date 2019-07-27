@@ -3,7 +3,7 @@ from functools import partial
 from flask import request
 
 from kadi.api.blueprint import api
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.common.api import add_object_link
 from kadi.modules.collections.collections import create_collection

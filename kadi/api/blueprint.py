@@ -27,11 +27,11 @@ class ApiBlueprint(Blueprint):
 
 api = ApiBlueprint('api', __name__)
 
+import kadi.modules.accounts.api
 import kadi.modules.collections.api
 import kadi.modules.groups.api
 import kadi.modules.notifications.api
 import kadi.modules.permissions.api
 import kadi.modules.records.api
 import kadi.modules.settings.api
-import kadi.modules.users.api
 from . import views

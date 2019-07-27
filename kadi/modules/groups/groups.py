@@ -61,7 +61,7 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
 
     return groups, total_groups
 
-def save_image(group, file_object):
+def save_group_image(group, file_object):
     group.image_name = uuid4()
     try:
         if not save_thumbnail(str(group.image_name), file_object):
@@ -69,6 +69,6 @@ def save_image(group, file_object):
     except (ValueError, KadiFilesizeExceededError):
         delete_image(group)
 
-def delete_image(group):
+def delete_group_image(group):
     delete_thumbnail(str(group.image_name))
     group.image_name = None

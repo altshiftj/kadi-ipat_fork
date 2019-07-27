@@ -1,0 +1,82 @@
+{% extends 'accounts/view_user_base.html' %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'accounts/snippets/view_user_menu.html' %}
+
+    <div class="card-body">
+
+      {% if current_user.image_name %}
+        <img class="img-thumbnail float-right ml-5" src="{{ url_for('api.preview_user_image', id=current_user.id) }}" width="150">
+      {% endif %}
+
+      <p class="h5 font-weight-bold">{{ identity.title }}</p>
+
+      @{{ identity.identifier }}
+      <small>({{ identity.Meta.identity_type['name'] }})</small>
+
+      <p class="mb-0 mt-5">
+        {% snippet 'timestamp', text='Member since', time=user.created_at %}
+      </p>
+      <p>
+        {% snippet 'timestamp', text='Last seen on', time=user.last_seen %}
+      </p>
+
+      {% if len(identities) > 1 %}
+        <hr>
+
+        <collapse-item :id="'identities-collapse'" @collapse-item="$('#' + $event).collapse('toggle')">
+          <strong>Other identities</strong>
+        </collapse-item>
+
+        <div class="collapse show mt-2" id="identities-collapse">
+          <ul>
+            {% for _identity in identities %}
+              {% if _identity != identity %}
+                <li>
+                  {% snippet 'user_identity', identity=_identity %}
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <hr>
+
+      <objects-view id="groups"
+                    title="Groups"
+                    placeholder="No Records."
+                    endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
+      </objects-view>
+
+      <hr>
+
+      <objects-view id="records"
+                    title="Created Records"
+                    placeholder="No Records."
+                    endpoint="{{ url_for('api.get_user_records', id=user.id, _internal=True) }}">
+      </objects-view>
+
+      <hr>
+
+      <objects-view id="collections"
+                    title="Created Collections"
+                    placeholder="No Collections."
+                    endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}">
+      </objects-view>
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

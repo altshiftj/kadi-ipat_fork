@@ -5,13 +5,14 @@ from flask_login import current_user
 from jinja2.filters import do_filesizeformat
 
 from kadi.api.blueprint import api
-from kadi.api.util import json_response
+from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.common.api import add_object_link, add_role
 from kadi.lib.flask import url_for
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.errors.util import json_error_response
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import permission_required
@@ -21,7 +22,6 @@ from kadi.modules.records.records import create_record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
 from kadi.modules.tasks.models import Task
 from kadi.modules.tasks.tasks import launch_task
-from kadi.modules.users.models import User
 
 api = partial(api.route, methods=['POST'])
 

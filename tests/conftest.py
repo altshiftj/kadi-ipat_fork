@@ -3,7 +3,7 @@ import pytest
 
 from kadi.app import create_app
 from kadi.ext.db import db as _db
-from kadi.modules.users.models import User
+from kadi.modules.accounts.models import User
 
 @pytest.fixture(scope='session')
 def app():

@@ -18,8 +18,8 @@ from kadi.lib.validation import (
     validate_username as _validate_username,
     validate_uuid,
 )
-from kadi.lib.util import find_dict_in_list, pretty_type_name
-from kadi.modules.errors.util import json_error_response
+from kadi.lib.utils import find_dict_in_list, pretty_type_name
+from kadi.modules.errors.utils import json_error_response
 
 class KadiSchema(Schema):
     def __init__(self, *args, **kwargs):

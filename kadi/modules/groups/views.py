@@ -11,8 +11,8 @@ from .blueprint import bp
 from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
 from .groups import (
     create_group,
-    delete_image,
-    save_image,
+    delete_group_image,
+    save_group_image,
     search_groups,
 )
 from .models import Group
@@ -20,14 +20,14 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
-from kadi.lib.util import create_pagination
+from kadi.lib.utils import create_pagination
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     permission_required,
 )
 from kadi.modules.records.models import Record
-from kadi.modules.users.models import User
 
 @bp.route('')
 @login_required
@@ -76,7 +76,7 @@ def new_group():
                 visibility=form.visibility.data,
             )
             if form.image.data:
-                save_image(group, request.files[form.image.name])
+                save_group_image(group, request.files[form.image.name])
 
             db.session.commit()
 
@@ -111,11 +111,11 @@ def edit_group(id):
             )
 
             if form.remove_image.data:
-                delete_image(group)
+                delete_group_image(group)
             elif form.image.data:
                 if group.image_name:
-                    delete_image(group)
-                save_image(group, request.files[form.image.name])
+                    delete_group_image(group)
+                save_group_image(group, request.files[form.image.name])
 
             db.session.commit()
 

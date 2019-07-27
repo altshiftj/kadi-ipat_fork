@@ -1,6 +1,6 @@
 from collections import namedtuple
 
-from kadi.lib.util import pretty_type_name
+from kadi.lib.utils import pretty_type_name
 
 def _str_to_value(string, value_type):
     if string == '':

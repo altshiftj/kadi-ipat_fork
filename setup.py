@@ -22,6 +22,7 @@ setup(
         'Flask-Moment>=0.7.0',
         'Flask-SQLAlchemy>=2.4.0',
         'Flask-WTF>=0.14.2',
+        'ldap3>=2.6',
         'marshmallow>=2.19.2',
         'Pillow>=5.4.1',
         'psycopg2-binary>=2.7.7',

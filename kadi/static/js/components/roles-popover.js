@@ -3,7 +3,7 @@ Vue.component('roles-popover', {
     roles: Array
   },
   template: `
-    <popover-toggle title="Roles" v-if="roles.length > 0">
+    <popover-toggle title="Role Permissions" v-if="roles.length > 0">
       <template v-slot:toggle>
         <i class="fa fa-info-circle"></i>
         Role permissions
