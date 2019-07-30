@@ -6,11 +6,20 @@ end_of_line = lf
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-[*.py]
+[*.{py,rst,js,html}]
 indent_style = space
+
+[*.py]
 indent_size = 4
 max_line_length = 80
 
-[*.{js,html}]
-indent_style = space
+[*.rst]
+indent_size = 2
+max_line_length = 80
+
+[*.js]
+indent_size = 2
+max_line_length = 120
+
+[*.html]
 indent_size = 2
