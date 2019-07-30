@@ -92,7 +92,7 @@ def forbid_multi_line_headers(name, val, encoding):
         val.encode('ascii')
     except UnicodeEncodeError:
         if name.lower() in ADDRESS_HEADERS:
-            val = ', '.join(sanitize_address(addr, encoding) \
+            val = ', '.join(sanitize_address(addr, encoding)
                             for addr in getaddresses((val,)))
         else:
             val = Header(val, encoding).encode()
@@ -328,8 +328,8 @@ class EmailMessage:
             self.attachments.append(filename)
         else:
             assert content is not None
-            mimetype = mimetype or mimetypes.guess_type(filename)[0] \
-                or DEFAULT_ATTACHMENT_MIME_TYPE
+            mimetype = (mimetype or mimetypes.guess_type(filename)[0]
+                        or DEFAULT_ATTACHMENT_MIME_TYPE)
             basetype, subtype = mimetype.split('/', 1)
 
             if basetype == 'text':

@@ -64,8 +64,8 @@ class RecordSchema(KadiSchema):
         super().__init__(*args, **kwargs)
 
         self.permissions = {
-            'users': [u.id for u in get_permitted_objects(
-                      current_user, 'read', 'user')],
+            'users': [u.id for u in
+                      get_permitted_objects(current_user, 'read', 'user')],
         }
 
     @post_load

@@ -38,10 +38,14 @@ def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
     }
 
     if pagination.has_prev:
-        data['_pagination']['_links']['prev'] = \
-            url_for(page=page - 1, **url_args)
+        data['_pagination']['_links']['prev'] = url_for(
+            page=page - 1,
+            **url_args,
+        )
     if pagination.has_next:
-        data['_pagination']['_links']['next'] = \
-            url_for(page=page + 1, **url_args)
+        data['_pagination']['_links']['next'] = url_for(
+            page=page + 1,
+            **url_args,
+        )
 
     return data

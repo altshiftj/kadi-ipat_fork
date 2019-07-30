@@ -99,8 +99,8 @@ class LocalStorage(Storage):
             while buf:
                 current_size += len(buf)
                 if self.max_size and current_size > self.max_size:
-                    msg = 'File is larger than {}.' \
-                        .format(do_filesizeformat(self.max_size))
+                    msg = ('File is larger than {}.'
+                           .format(do_filesizeformat(self.max_size)))
                     raise KadiFilesizeExceededError(msg)
 
                 fdst.write(buf)
@@ -136,8 +136,8 @@ class LocalStorage(Storage):
         filename = self._create_filename(filename)
         filesize = self.get_size(filename)
         if not get_truth(filesize, op, size):
-            msg = 'File size mismatch ({} is not {} {}).' \
-                .format(filesize, op, size)
+            msg = ('File size mismatch ({} is not {} {}).'
+                  .format(filesize, op, size))
             raise KadiFilesizeMismatchError(msg)
 
     # Returns the mimetype based on file content.
@@ -162,6 +162,6 @@ class LocalStorage(Storage):
             expected = self.get_checksum(filename)
 
         if expected != checksum:
-            msg = 'File checksum mismatch (expected {}, got {}).' \
-                .format(expected, checksum)
+            msg = ('File checksum mismatch (expected {}, got {}).'
+                  .format(expected, checksum))
             raise KadiChecksumMismatchError(msg)

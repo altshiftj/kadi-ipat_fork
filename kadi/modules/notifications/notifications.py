@@ -44,8 +44,8 @@ def dismiss_notification(notification):
             if notification.name == 'task_started':
                 task.revoke()
 
-            elif (notification.name == 'task_finished' and
-                    task.state == 'success'):
+            elif (notification.name == 'task_finished'
+                    and task.state == 'success'):
                 file = File.query.get(task.result['file_id'])
                 file.delete()
 

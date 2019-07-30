@@ -131,8 +131,8 @@ def new_file(id):
     if max_filesize is not None and data['size'] > max_filesize:
         abort(json_error_response(
             413,
-            description='Maximum file size exceeded ({}).' \
-                .format(do_filesizeformat(max_filesize)),
+            description=('Maximum file size exceeded ({}).'
+                         .format(do_filesizeformat(max_filesize))),
         ))
 
     record_size = record.files \
@@ -142,12 +142,12 @@ def new_file(id):
     record_size = record_size if record_size is not None else 0
 
     max_recordsize = current_app.config['MAX_RECORDSIZE']
-    if (max_recordsize is not None and
-            record_size + data['size'] > max_recordsize):
+    if (max_recordsize is not None
+            and record_size + data['size'] > max_recordsize):
         abort(json_error_response(
             413,
-            description='Maximum record size exceeded ({}).' \
-                .format(do_filesizeformat(max_recordsize)),
+            description=('Maximum record size exceeded ({}).'
+                         .format(do_filesizeformat(max_recordsize))),
         ))
 
     file = File.create(

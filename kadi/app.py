@@ -131,8 +131,8 @@ def _setup_jinja(app):
     app.jinja_env.add_extension('kadi.lib.jinja.SnippetExtension')
 
 def _setup_logging(app):
-    formatter = logging.Formatter('%(asctime)s %(levelname)s: %(message)s ' \
-                                  '[in %(pathname)s:%(lineno)d]')
+    formatter = logging.Formatter('%(asctime)s %(levelname)s: %(message)s'
+                                  ' [in %(pathname)s:%(lineno)d]')
 
     # Flasks default handler is a StreamHandler writing to the stream specified
     # by the WSGI server or stderr outside of a request.

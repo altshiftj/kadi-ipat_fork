@@ -55,8 +55,8 @@ def search_records(query=None, groups=None, mimetypes=None, sort=None,
         records_query = sort_objects(Record, records_query, sort)
 
     # Filter records by query and paginate.
-    per_page = per_page if per_page is not None \
-        else current_app.config['RESULTS_PER_PAGE']
+    per_page = (per_page if per_page is not None
+                else current_app.config['RESULTS_PER_PAGE'])
     if query:
         ids = [obj.id for obj in records_query.with_entities(Record.id)]
         ids, total_records = Record.search(

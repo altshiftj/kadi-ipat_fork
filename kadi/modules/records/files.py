@@ -166,19 +166,22 @@ def get_archive_contents(file):
     storage = create_local_storage()
 
     mimetype = storage.get_mimetype(filename)
+
     if mimetype == 'application/zip':
         try:
             with zipfile.ZipFile(filename) as zip_file:
                 entries = zip_file.infolist()
         except zipfile.BadZipFile:
             return []
-    elif (mimetype == 'application/gzip' or mimetype == 'application/x-tar'
-            or mimetype == 'application/x-bzip2'):
+
+    elif mimetype in ['application/gzip', 'application/x-tar',
+                      'application/x-bzip2']:
         try:
             with tarfile.open(filename) as tar_file:
                 entries = tar_file.getmembers()
         except tarfile.TarError:
             return []
+
     else:
         return []
 

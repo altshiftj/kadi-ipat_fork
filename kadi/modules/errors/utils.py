@@ -15,8 +15,8 @@ def json_error_response(status_code, message=None, description=None,
                         errors=None):
     payload = {
         'code': status_code,
-        'message': message if message is not None \
-            else get_error_message(status_code),
+        'message': (message if message is not None
+                    else get_error_message(status_code)),
         'description': (description if description is not None else
             get_error_description(status_code)),
     }

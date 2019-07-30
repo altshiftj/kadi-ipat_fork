@@ -37,7 +37,10 @@ def get_linked_objects(model, relationship, linkable_only=False):
 
     if linkable_only:
         objects = get_permitted_objects(
-                current_user, 'link', model.__tablename__) \
+                current_user,
+                'link',
+                model.__tablename__,
+            ) \
             .with_entities(model.id) \
             .intersect(objects)
 
@@ -49,7 +52,11 @@ def get_linked_objects(model, relationship, linkable_only=False):
 
 def add_object_link(relationship, obj):
     if not has_permission(
-            current_user, 'link', obj.__tablename__, obj.id):
+                current_user,
+                'link',
+                obj.__tablename__,
+                obj.id,
+            ):
         raise KadiPermissionError('No permission to link object')
 
     if obj not in relationship:
@@ -59,7 +66,11 @@ def add_object_link(relationship, obj):
 
 def remove_object_link(relationship, obj):
     if not has_permission(
-            current_user, 'link', obj.__tablename__, obj.id):
+                current_user,
+                'link',
+                obj.__tablename__,
+                obj.id,
+            ):
         raise KadiPermissionError('No permission to unlink object')
 
     if obj in relationship:

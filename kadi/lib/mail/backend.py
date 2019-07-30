@@ -110,14 +110,14 @@ class EmailBackend(BaseEmailBackend):
         super().__init__(fail_silently=fail_silently)
         self.host = host or current_app.config['SMTP_HOST']
         self.port = port or current_app.config['SMTP_PORT']
-        self.username = current_app.config['SMTP_USERNAME'] \
-            if username is None else username
-        self.password = current_app.config['SMTP_PASSWORD'] \
-            if password is None else password
-        self.timeout = current_app.config['SMTP_TIMEOUT'] \
-            if timeout is None else timeout
-        self.use_tls = current_app.config['SMTP_USE_TLS'] \
-            if use_tls is None else use_tls
+        self.username = (current_app.config['SMTP_USERNAME']
+                         if username is None else username)
+        self.password = (current_app.config['SMTP_PASSWORD']
+                         if password is None else password)
+        self.timeout = (current_app.config['SMTP_TIMEOUT']
+                        if timeout is None else timeout)
+        self.use_tls = (current_app.config['SMTP_USE_TLS']
+                        if use_tls is None else use_tls)
         self.use_ssl = use_ssl
         self.ssl_keyfile = ssl_keyfile
         self.ssl_certfile = ssl_certfile
@@ -213,7 +213,7 @@ class EmailBackend(BaseEmailBackend):
             return False
         encoding = email_message.encoding or 'utf-8'
         from_email = sanitize_address(email_message.from_email, encoding)
-        recipients = [sanitize_address(addr, encoding) \
+        recipients = [sanitize_address(addr, encoding)
                       for addr in email_message.recipients()]
         message = email_message.message()
         try:

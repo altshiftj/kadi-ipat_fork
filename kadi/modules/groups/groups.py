@@ -45,8 +45,8 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
         groups_query = sort_objects(Group, groups_query, sort)
 
     # Filter groups by query and paginate.
-    per_page = per_page if per_page is not None \
-        else current_app.config['RESULTS_PER_PAGE']
+    per_page = (per_page if per_page is not None
+                else current_app.config['RESULTS_PER_PAGE'])
     if query:
         ids = [obj.id for obj in groups_query.with_entities(Group.id)]
         ids, total_groups = Group.search(

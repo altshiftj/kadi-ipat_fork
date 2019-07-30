@@ -91,7 +91,11 @@ def permission_required(action, tablename, object_id_identifier,
                 abort(404)
 
             if not has_permission(
-                    current_user, action, tablename, object_id=object_id):
+                        current_user,
+                        action,
+                        tablename,
+                        object_id=object_id,
+                    ):
                 abort(status_code)
             return func(*args, **kwargs)
         return decorated_view
@@ -106,7 +110,11 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
 
     # Check global actions.
     permissions = _get_permissions(
-        subject, action, tablename, check_groups=check_groups)
+        subject,
+        action,
+        tablename,
+        check_groups=check_groups,
+    )
     permissions = permissions.filter_by(object_id=None)
     if permissions.first() is not None:
         return True
@@ -127,7 +135,11 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
 
     # Check default permissions.
     default_permissions = rgetattr(
-        object_instance, 'Meta._default_permissions', {})
+        object_instance,
+        'Meta._default_permissions',
+        {},
+    )
+
     if action in default_permissions:
         for attr, val in default_permissions[action].items():
             if attr == getattr(object_class, attr, None):
@@ -148,7 +160,11 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
         return None
 
     permissions = _get_permissions(
-        subject, action, tablename, check_groups=check_groups)
+        subject,
+        action,
+        tablename,
+        check_groups=check_groups,
+    )
 
     # In case of a global permission.
     if permissions.filter_by(object_id=None).first():
@@ -175,7 +191,9 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
     # Check inherited actions.
     for relationship, action in get_inherited_actions(action, tablename):
         relationship_class = get_class_of_relationship(
-            object_class, relationship)
+            object_class,
+            relationship,
+        )
 
         inherited_objects_query = get_permitted_objects(
             subject,

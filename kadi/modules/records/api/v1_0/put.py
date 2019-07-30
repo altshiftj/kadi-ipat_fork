@@ -22,8 +22,9 @@ api = partial(api.route, methods=['PUT'])
 def _chunk_size_error():
     abort(json_error_response(
         413,
-        description='Maximum chunk size exceeded ({}).' \
-            .format(do_filesizeformat(current_app.config['MAX_CHUNKSIZE'])),
+        description=('Maximum chunk size exceeded ({}).'
+                     .format(do_filesizeformat(
+                        current_app.config['MAX_CHUNKSIZE']))),
     ))
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
@@ -56,8 +57,8 @@ def upload_file(record_id, file_id):
     if max_filesize is not None and file_size + form.size.data > max_filesize:
         abort(json_error_response(
             413,
-            description='Maximum file size exceeded ({}).' \
-                .format(do_filesizeformat(max_filesize)),
+            description=('Maximum file size exceeded ({}).'
+                         .format(do_filesizeformat(max_filesize))),
         ))
 
     try:

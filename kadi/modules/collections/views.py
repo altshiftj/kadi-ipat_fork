@@ -115,7 +115,9 @@ def new_collection():
 def edit_collection(id):
     collection = Collection.query.get_active_or_404(id)
     form = EditCollectionForm(
-        obj=collection, collection=collection)
+        obj=collection,
+        collection=collection,
+    )
 
     if request.method == 'POST':
         if form.validate():

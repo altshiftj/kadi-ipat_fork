@@ -146,8 +146,8 @@ def manage_tokens():
 
     if request.method == 'POST':
         if form.validate():
-            expires_at = datetime.strptime(form.expires_at.data, '%B %d, %Y') \
-                if form.expires_at.data else None
+            expires_at = (datetime.strptime(form.expires_at.data, '%B %d, %Y')
+                          if form.expires_at.data else None)
 
             token = AccessToken.new_token()
 

@@ -86,9 +86,9 @@ class RegistrationForm(FlaskForm):
             ),
             _validate_username,
         ],
-        description='Allowed are alphanumeric characters with single hyphens' \
-                    ' in between (minimum {} characters).' \
-                    .format(_constraints['username']['length']['min']),
+        description=('Allowed are alphanumeric characters with single hyphens'
+                    ' in between (minimum {} characters).'
+                    .format(_constraints['username']['length']['min'])),
     )
 
     email = StringField(

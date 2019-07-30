@@ -3,8 +3,8 @@ from werkzeug import LocalProxy
 
 def request_wants_type(type):
     best = request.accept_mimetypes.best_match([type, 'text/html'])
-    return best == type and request.accept_mimetypes[best] > \
-        request.accept_mimetypes['text/html']
+    return (best == type and request.accept_mimetypes[best]
+            > request.accept_mimetypes['text/html'])
 
 def _copy_params_values(value):
     if isinstance(value, list):
@@ -74,10 +74,14 @@ def toggle_url_params(params, **kwargs):
             for value in values:
                 if has_url_param(params, param=param, value=value):
                     new_params = exclude_url_params(
-                        new_params, **{param: value})
+                        new_params,
+                        **{param: value},
+                    )
                 else:
                     new_params = include_url_params(
-                        new_params, **{param: value})
+                        new_params,
+                        **{param: value},
+                    )
         else:
             if has_url_param(params, param=param, value=values):
                 new_params = exclude_url_params(new_params, **{param: values})

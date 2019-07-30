@@ -18,8 +18,9 @@ def validate_type(value, value_type):
 
 def validate_identifier(value):
     if not re.match('^[a-z0-9-_]+$', value):
-        raise KadiValidationError('Not a valid identifier, valid are' \
-            ' alphanumeric characters, hyphens and underscores.')
+        raise KadiValidationError('Not a valid identifier, valid are'
+                                  ' alphanumeric characters, hyphens and'
+                                  ' underscores.')
 
 def validate_mimetype(value):
     if not re.match('^[a-z]+/[a-zA-Z0-9-+.]+$', value):
@@ -27,8 +28,9 @@ def validate_mimetype(value):
 
 def validate_username(value):
     if not re.match('^[a-z0-9](-?[a-z0-9]+)*$', value):
-        raise KadiValidationError('Not a valid username, valid are' \
-            ' alphanumeric characters with single hyphens in between.')
+        raise KadiValidationError('Not a valid username, valid are'
+                                  ' alphanumeric characters with single'
+                                  ' hyphens in between.')
 
 def validate_date(date, fmt='%Y-%m-%d'):
     try:

@@ -55,10 +55,10 @@ class _BaseRecordForm(FlaskForm):
 
     visibility = SelectField(
         'Visibility',
-        choices=[(v, v.capitalize()) for v in \
+        choices=[(v, v.capitalize()) for v in
                  _constraints['visibility']['values']],
-        description='Public visibility grants read permission of this Record' \
-                    ' to every logged in user.'
+        description=('Public visibility grants read permission of this Record'
+                     ' to every logged in user.')
     )
 
     def __init__(self, *args, **kwargs):

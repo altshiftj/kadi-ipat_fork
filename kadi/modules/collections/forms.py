@@ -41,10 +41,10 @@ class _BaseCollectionForm(FlaskForm):
 
     visibility = SelectField(
         'Visibility',
-        choices=[(v, v.capitalize()) for v in \
+        choices=[(v, v.capitalize()) for v in
                  _constraints['visibility']['values']],
-        description='Public visibility grants read permission of this' \
-                    ' Collection to every logged in user.'
+        description=('Public visibility grants read permission of this'
+                     ' Collection to every logged in user.')
     )
 
     def __init__(self, *args, **kwargs):

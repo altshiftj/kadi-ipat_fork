@@ -53,7 +53,9 @@ def get_inherited_actions():
                 'mapping': [{
                     'action': inherited_action,
                     'object': get_class_of_relationship(
-                        model, relationship).__tablename__,
+                        model,
+                        relationship,
+                    ).__tablename__,
                 } for relationship, inherited_action in mapping],
             } for action, mapping in inherited_actions]
         })

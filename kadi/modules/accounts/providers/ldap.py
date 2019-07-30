@@ -43,8 +43,8 @@ class LDAPProvider(AuthProviderBase):
                 displayname=displayname,
             )
         else:
-            system_role = system_role if system_role is not None else \
-                config['default_system_role']
+            system_role = (system_role if system_role is not None
+                           else config['default_system_role'])
 
             role = Role.query.filter_by(
                 name=system_role,

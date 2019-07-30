@@ -23,7 +23,9 @@ def get_truth(a, op, b):
 
 def create_pagination(total, page, per_page, num_pages=10):
     Pagination = namedtuple(
-        'Pagination', ['pages', 'total_pages', 'has_next', 'has_prev'])
+        'Pagination',
+        ['pages', 'total_pages', 'has_next', 'has_prev'],
+    )
 
     has_next = total > page * per_page
     has_prev = page > 1

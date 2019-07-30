@@ -118,8 +118,12 @@ def get_collection_user_roles(id):
     user_ids = get_active_users() \
         .filter(User.id != collection.creator.id) \
         .with_entities(User.id)
+
     user_roles = get_user_roles(
-        'collection', object_ids=[id], user_ids=user_ids)
+        'collection',
+        object_ids=[id],
+        user_ids=user_ids,
+    )
 
     schema = UserRoleSchema(many=True, collection=collection)
     user_roles = schema.from_query(user_roles).data

@@ -30,8 +30,10 @@ def search_collections(query=None, groups=None, sort=None, page=None,
                        groups_query=None):
     if not collections_query:
         collections_query = get_permitted_objects(
-                current_user, 'read', 'collection') \
-            .active()
+                current_user,
+                'read',
+                'collection',
+            ).active()
 
     # Filter collections by group.
     if groups:
@@ -48,8 +50,8 @@ def search_collections(query=None, groups=None, sort=None, page=None,
         collections_query = sort_objects(Collection, collections_query, sort)
 
     # Filter collections by query and paginate.
-    per_page = per_page if per_page is not None \
-        else current_app.config['RESULTS_PER_PAGE']
+    per_page = (per_page if per_page is not None
+                else current_app.config['RESULTS_PER_PAGE'])
     if query:
         ids = [obj.id for obj in collections_query.with_entities(Collection.id)]
         ids, total_collections = Collection.search(
