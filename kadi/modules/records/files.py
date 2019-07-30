@@ -10,11 +10,10 @@ from flask_login import current_user
 
 from .models import Chunk, File
 from kadi.ext.db import db
-from kadi.lib.files import (
+from kadi.lib.storage.files import (
     create_local_filename,
     create_local_storage,
     get_archive_entry_data,
-    remove_empty_parent_dirs,
 )
 
 def save_chunk(file, fsrc, index=None, size=None, checksum=None):
@@ -61,10 +60,11 @@ def merge_chunks(file, task=None):
 
         storage.validate_size(filename, file.size)
 
-        if file.checksum is not None:
-            storage.verify_checksum(filename, file.checksum)
         checksum = storage.get_checksum(filename)
-        file.checksum = checksum
+        if file.checksum is not None:
+            storage.verify_checksum(filename, file.checksum, expected=checksum)
+        else:
+            file.checksum = checksum
 
         if file.mimetype == 'application/octet-stream':
             mimetype = guess_type(file.name)[0]
@@ -104,7 +104,7 @@ def delete_files(files):
         filename = create_local_filename(str(file.id))
         storage.delete(filename)
         delete_chunks(file)
-        remove_empty_parent_dirs(filename, num_dirs=3)
+        storage.remove_empty_parent_dirs(filename, num_dirs=3)
 
         file.state = 'deleted'
         db.session.commit()
@@ -186,6 +186,10 @@ def get_archive_contents(file):
     return entries
 
 def create_archive(record, file_ids, creator=None, task=None):
+    # Check if the task was revoked before it even started.
+    if task and task.is_revoked:
+        return None
+
     files = record.active_files.filter(File.id.in_(file_ids))
     total_size = files.with_entities(db.func.sum(File.size)).scalar()
 

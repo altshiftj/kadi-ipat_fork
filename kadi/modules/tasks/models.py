@@ -3,8 +3,8 @@ from uuid import uuid4
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from kadi.ext.db import db
-from kadi.lib.db import composite_index, generate_constraints
-from kadi.lib.mixins import SimpleReprMixin, TimestampMixin
+from kadi.lib.db import composite_index, generate_constraints, TimestampMixin
+from kadi.lib.utils import SimpleReprMixin
 
 class Task(SimpleReprMixin, TimestampMixin, db.Model):
 

@@ -26,10 +26,19 @@ class BaseConfig():
         },
     }
 
+    CELERY_ANNOTATIONS = {
+        'kadi.records.create_archive': {
+            'soft_time_limit': 12 * 60 * 60,
+        },
+        'kadi.records.merge_chunks': {
+            'soft_time_limit': 12 * 60 * 60,
+        },
+    }
+
     # Login
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_REFRESH_EACH_REQUEST = True
-    REMEMBER_COOKIE_DURATION = 60 * 60 * 24 * 7
+    REMEMBER_COOKIE_DURATION = 7 * 24 * 60 * 60
 
     # SQLAlchemy
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -52,7 +61,6 @@ class BaseConfig():
             'model': 'kadi.modules.accounts.models.ShibIdentity',
         }
     }
-    AUTH_PROVIDERS = [{'type': 'local'}]
 
     SYSTEM_ROLES = {
         'admin': {
@@ -88,9 +96,12 @@ class BaseConfig():
     }
 
     FILES_MAX_AGE = {
-        'inactive': 12 * 60,
-        'uploading': 12 * 60,
-        'temporary': 24 * 60,
+        'inactive': 12 * 60 * 60,
+        'uploading': 12 * 60 * 60,
+        'temporary': CELERY_ANNOTATIONS
+            ['kadi.records.create_archive']['soft_time_limit'] + 12 * 60 * 60,
+        'processing': CELERY_ANNOTATIONS
+            ['kadi.records.merge_chunks']['soft_time_limit'] + 12 * 60 * 60,
     }
 
     RESULTS_PER_PAGE = 10
@@ -103,7 +114,7 @@ class BaseConfig():
     SMTP_TIMEOUT = 30
 
     MAIL_FROM_DEFAULT = None
-    MAIL_ADMINS = []
+    MAIL_ADMINS = None
 
 class ProductionConfig(BaseConfig):
     # Flask
@@ -112,6 +123,9 @@ class ProductionConfig(BaseConfig):
     # Login
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
+
+    # SQLAlchemy
+    SQLALCHEMY_DATABASE_URI = None
 
 class DevelopmentConfig(BaseConfig):
     # Celery

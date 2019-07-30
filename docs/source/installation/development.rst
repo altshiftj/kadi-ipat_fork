@@ -155,7 +155,7 @@ The Kadi CLI also includes some other commands which may be helpful for developm
 6. Running the application
 --------------------------
 
-The application uses the Flask microframework which includes a lightweight development server. This server can be run using the Flask CLI (which also provides other useful commands for development as seen in the `Flask CLI Documentation <http://flask.pocoo.org/docs/1.0/cli>`_):
+The application uses the Flask microframework which includes a lightweight development server. This server can be run using the Flask CLI (which also provides other useful commands for development (as well as some added by extensions) as seen in the `Flask CLI Documentation <http://flask.pocoo.org/docs/1.0/cli>`_):
 
 .. parsed-literal::
 

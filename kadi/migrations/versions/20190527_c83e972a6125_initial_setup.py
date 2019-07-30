@@ -246,7 +246,7 @@ def upgrade():
     sa.Column('index', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['file_id'], ['file.id'], name=op.f('fk_chunk_file_id_file')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_chunk')),
-    sa.UniqueConstraint('file_id', 'index', name='uix_chunk_file_id_index')
+    sa.UniqueConstraint('file_id', 'index', name='uq_chunk_file_id_index')
     )
 
     op.create_foreign_key('user_latest_identity_id_fkey', 'user', 'identity', ['latest_identity_id'], ['id'])

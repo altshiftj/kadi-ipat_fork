@@ -33,7 +33,7 @@ class Storage(ABC):
         pass
 
     @abstractmethod
-    def validate_size(self, filename, size, op):
+    def validate_size(self, filename, size, op='=='):
         pass
 
     @abstractmethod
@@ -45,10 +45,39 @@ class Storage(ABC):
         pass
 
     @abstractmethod
-    def verify_checksum(self, filename, checksum):
+    def verify_checksum(self, filename, checksum, expected=None):
         pass
 
 class LocalStorage(Storage):
+    @staticmethod
+    def split_filename(string, dir_len=2, num_dirs=3, base_path=None):
+        if base_path is None:
+            base_path = ''
+
+        if dir_len < 1 or num_dirs < 1 or len(string) <= dir_len * num_dirs:
+            return os.path.join(base_path, string)
+
+        dirs = [string[i:i + dir_len] for i in range(0, len(string), dir_len)]
+        filename = os.path.join(*dirs[0:num_dirs], string[num_dirs * dir_len:])
+
+        return os.path.join(base_path, filename)
+
+    @staticmethod
+    def remove_empty_parent_dirs(path, num_dirs=0):
+        iteration = 0
+        current_dir = os.path.dirname(path)
+
+        while os.path.isdir(current_dir) and not os.listdir(current_dir):
+            if iteration >= num_dirs:
+                break
+
+            try:
+                os.rmdir(current_dir)
+                current_dir = os.path.dirname(current_dir)
+                iteration += 1
+            except OSError:
+                break
+
     def __init__(self, storage_path, max_size=None, buffer_size=16384):
         super().__init__(max_size=max_size)
         self.storage_path = storage_path
@@ -61,15 +90,15 @@ class LocalStorage(Storage):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
 
         if mode == 'a':
-            size = self.get_size(dst)
+            current_size = self.get_size(dst)
         else:
-            size = 0
+            current_size = 0
 
         buf = fsrc.read(self.buffer_size)
         with open(dst, mode + 'b') as fdst:
             while buf:
-                size += len(buf)
-                if self.max_size and size > self.max_size:
+                current_size += len(buf)
+                if self.max_size and current_size > self.max_size:
                     msg = 'File is larger than {}.' \
                         .format(do_filesizeformat(self.max_size))
                     raise KadiFilesizeExceededError(msg)
@@ -128,9 +157,11 @@ class LocalStorage(Storage):
 
         return checksum.hexdigest()
 
-    def verify_checksum(self, filename, checksum):
-        calculated_checksum = self.get_checksum(filename)
-        if calculated_checksum != checksum:
+    def verify_checksum(self, filename, checksum, expected=None):
+        if expected is None:
+            expected = self.get_checksum(filename)
+
+        if expected != checksum:
             msg = 'File checksum mismatch (expected {}, got {}).' \
-                .format(calculated_checksum, checksum)
+                .format(expected, checksum)
             raise KadiChecksumMismatchError(msg)

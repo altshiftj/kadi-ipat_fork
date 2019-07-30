@@ -9,16 +9,16 @@ from marshmallow import (
     ValidationError,
 )
 
-from kadi.lib.conversion import strip
-from kadi.lib.exceptions import KadiValidationError
-from kadi.lib.validation import (
+from .conversion import strip
+from .exceptions import KadiValidationError
+from .validation import (
     validate_identifier as _validate_identifier,
     validate_mimetype as _validate_mimetype,
     validate_type,
     validate_username as _validate_username,
     validate_uuid,
 )
-from kadi.lib.utils import find_dict_in_list, pretty_type_name
+from .utils import find_dict_in_list, pretty_type_name
 from kadi.modules.errors.utils import json_error_response
 
 class KadiSchema(Schema):

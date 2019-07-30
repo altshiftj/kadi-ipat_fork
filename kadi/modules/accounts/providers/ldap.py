@@ -25,7 +25,7 @@ class LDAPProvider(AuthProviderBase):
             'lastname_attr': 'sn',
             'default_system_role': 'member',
         }
-        # TODO: Configurable mapping of roles to attribute values
+        # TODO: Configurable mapping of roles to attribute values and groups
 
     def register(self, username=None, email=None, displayname=None,
                  system_role=None, **kwargs):

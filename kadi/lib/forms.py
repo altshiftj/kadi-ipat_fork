@@ -3,8 +3,8 @@ from functools import wraps
 from wtforms import SelectMultipleField
 from wtforms.validators import ValidationError
 
-from kadi.lib.exceptions import KadiValidationError
-from kadi.lib.validation import (
+from .exceptions import KadiValidationError
+from .validation import (
     validate_date,
     validate_identifier as _validate_identifier,
     validate_mimetype as _validate_mimetype,

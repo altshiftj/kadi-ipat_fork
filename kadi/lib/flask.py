@@ -116,6 +116,7 @@ def request_args_to_dict(args, options):
         if isinstance(arg_type, list):
             arg_type = arg_type[0]
             args_dict[key] = args.getlist(key, type=arg_type)
+
             if not args_dict[key]:
                 args_dict[key] = default
         else:
@@ -125,8 +126,11 @@ def request_args_to_dict(args, options):
 def url_for(endpoint, **kwargs):
     if endpoint.startswith('api.'):
         api_version = getattr(g, 'api_version', None)
+
         if api_version is not None:
             endpoint = '{}_v{}'.format(endpoint, api_version.replace('.', '_'))
+
         if not kwargs.get('_external', False):
             kwargs['_external'] = True
+
     return _url_for(endpoint, **kwargs)

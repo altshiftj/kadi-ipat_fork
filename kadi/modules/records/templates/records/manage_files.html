@@ -58,16 +58,16 @@
                   <button class="btn btn-light"
                           title="Edit checked files"
                           @click="editFiles(currentCheckedFiles)"
-                          :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0
-                                     || requestInProgress || activeFilesCount <= 1">
+                          :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0 || requestInProgress"
+                          v-if="activeFilesCount > 1">
                     <i class="fa" :class="{'fa-edit': !editingGlobal, 'fa-check': editingGlobal}"></i>
                   </button>
 
                   <button class="btn btn-light"
                           title="Delete checked files"
                           @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, currentCheckedFiles)"
-                          :disabled="currentCheckedFiles.length === 0 || editingGlobal
-                                     || requestInProgress || activeFilesCount <= 1">
+                          :disabled="currentCheckedFiles.length === 0 || editingGlobal || requestInProgress"
+                          v-if="activeFilesCount > 1">
                     <i class="fa fa-trash"></i>
                   </button>
 

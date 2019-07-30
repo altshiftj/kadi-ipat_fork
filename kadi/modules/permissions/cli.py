@@ -21,7 +21,7 @@ def _setup_global_permissions(obj):
         else:
             print('{} already exists'.format(permission))
 
-def setup_permissions():
+def setup_global_permissions():
     _setup_global_permissions('group')
     _setup_global_permissions('user')
     _setup_global_permissions('collection')
@@ -48,6 +48,7 @@ def _setup_system_roles(name, objects):
             if not permission:
                 print('Permission({}, {}) not found '.format(action, obj))
                 continue
+
             if permission in role.permissions:
                 print('{} already contains {}'.format(role, permission))
                 continue

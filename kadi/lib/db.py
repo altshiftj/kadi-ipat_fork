@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy.schema import CheckConstraint, Index
 
 from kadi.ext.db import db
@@ -85,3 +87,24 @@ def update_object(obj, **kwargs):
     for key, value in kwargs.items():
         if hasattr(obj, key):
             setattr(obj, key, value)
+
+class TimestampMixin():
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    last_modified = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    @classmethod
+    def before_flush(cls, session, flush_context, instances):
+        for obj in list(session.dirty) + list(session.deleted):
+            if isinstance(obj, cls):
+                obj.last_modified = datetime.utcnow()
+
+db.event.listen(db.session, 'before_flush', TimestampMixin.before_flush)

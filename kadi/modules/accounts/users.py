@@ -3,8 +3,11 @@ from uuid import uuid4
 from flask_login import current_user
 
 from .models import User
-from kadi.lib.exceptions import KadiFilesizeExceededError
-from kadi.lib.images import delete_thumbnail, save_thumbnail
+from kadi.lib.storage.images import (
+    create_local_filename,
+    delete_thumbnail,
+    save_thumbnail,
+)
 from kadi.modules.permissions.permissions import get_permitted_objects
 
 def get_active_users(user=None):
@@ -22,12 +25,11 @@ def get_active_users(user=None):
 
 def save_user_image(user, file_object):
     user.image_name = uuid4()
-    try:
-        if not save_thumbnail(str(user.image_name), file_object):
-            delete_image(user)
-    except (ValueError, KadiFilesizeExceededError):
-        delete_image(user)
+    filename = create_local_filename(str(user.image_name))
+    if not save_thumbnail(filename, file_object):
+        delete_user_image(user)
 
 def delete_user_image(user):
-    delete_thumbnail(str(user.image_name))
+    filename = create_local_filename(str(user.image_name))
+    delete_thumbnail(filename)
     user.image_name = None

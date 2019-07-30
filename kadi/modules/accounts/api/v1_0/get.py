@@ -6,7 +6,7 @@ from flask_login import current_user, login_required
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
 from kadi.ext.db import db
-from kadi.lib.images import preview_image
+from kadi.lib.storage.images import create_local_filename, preview_image
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
 from kadi.modules.accounts.users import get_active_users
@@ -115,7 +115,8 @@ def preview_user_image(id):
     user = User.query.get_or_404(id)
 
     if user.image_name:
-        return preview_image(str(user.image_name))
+        filename = create_local_filename(str(user.image_name))
+        return preview_image(filename)
     abort(404)
 
 @api('/users/select')

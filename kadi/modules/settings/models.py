@@ -1,8 +1,8 @@
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints
-from kadi.lib.mixins import SimpleReprMixin, TimestampMixin
+from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.utils import SimpleReprMixin
 
 class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
 

@@ -1,9 +1,10 @@
+from sqlalchemy import UniqueConstraint
 from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.orm import validates
 
 from kadi.ext.db import db
 from kadi.lib.db import composite_index, generate_constraints
-from kadi.lib.mixins import SimpleReprMixin
+from kadi.lib.utils import SimpleReprMixin
 
 class Permission(SimpleReprMixin, db.Model):
     """Fine-grained permissions."""
@@ -20,7 +21,12 @@ class Permission(SimpleReprMixin, db.Model):
     __table_args__ = (
         generate_constraints(Meta.constraints) + (
             composite_index('action', 'object'),
-            composite_index('action', 'object', 'object_id')
+            UniqueConstraint(
+                'action',
+                'object',
+                'object_id',
+                name='uq_permission_action_object_object_id',
+            ),
         )
     )
 
@@ -93,7 +99,12 @@ class Role(SimpleReprMixin, db.Model):
                             ' (object IS NOT NULL AND object_id IS NOT NULL)',
                             name='ck_system_role'),
             composite_index('object', 'object_id'),
-            composite_index('name', 'object', 'object_id')
+            UniqueConstraint(
+                'name',
+                'object',
+                'object_id',
+                name='uq_role_name_object_object_id',
+            ),
         )
     )
 

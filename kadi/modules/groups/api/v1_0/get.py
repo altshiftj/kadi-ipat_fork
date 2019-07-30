@@ -8,7 +8,7 @@ from kadi.api.utils import create_pagination_data, json_response
 from kadi.lib.common.api import get_selected_objects
 from kadi.lib.common.objects import get_linked_objects
 from kadi.lib.flask import request_args_to_dict, url_for
-from kadi.lib.images import preview_image
+from kadi.lib.storage.images import create_local_filename, preview_image
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_active_users
 from kadi.modules.collections.models import Collection
@@ -130,7 +130,8 @@ def preview_group_image(id):
     group = Group.query.get_active_or_404(id)
 
     if group.image_name:
-        return preview_image(str(group.image_name))
+        filename = create_local_filename(str(group.image_name))
+        return preview_image(filename)
     abort(404)
 
 @api('/groups/select')

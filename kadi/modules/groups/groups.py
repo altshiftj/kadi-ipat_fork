@@ -5,9 +5,12 @@ from flask_login import current_user
 
 from .models import Group
 from kadi.ext.db import db
-from kadi.lib.images import delete_thumbnail, save_thumbnail
 from kadi.lib.common.objects import sort_objects
-from kadi.lib.exceptions import KadiFilesizeExceededError
+from kadi.lib.storage.images import (
+    create_local_filename,
+    delete_thumbnail,
+    save_thumbnail,
+)
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,
@@ -63,12 +66,11 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
 
 def save_group_image(group, file_object):
     group.image_name = uuid4()
-    try:
-        if not save_thumbnail(str(group.image_name), file_object):
-            delete_image(group)
-    except (ValueError, KadiFilesizeExceededError):
-        delete_image(group)
+    filename = create_local_filename(str(group.image_name))
+    if not save_thumbnail(filename, file_object):
+        delete_group_image(group)
 
 def delete_group_image(group):
-    delete_thumbnail(str(group.image_name))
+    filename = create_local_filename(str(group.image_name))
+    delete_thumbnail(filename)
     group.image_name = None

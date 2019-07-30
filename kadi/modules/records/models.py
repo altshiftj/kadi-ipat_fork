@@ -4,8 +4,9 @@ from sqlalchemy import UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints
-from kadi.lib.mixins import SearchableMixin, SimpleReprMixin, TimestampMixin
+from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.search.search import SearchableMixin
+from kadi.lib.utils import SimpleReprMixin
 
 class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
@@ -289,7 +290,7 @@ class Chunk(SimpleReprMixin, db.Model):
 
     __tablename__ = 'chunk'
     __table_args__ = (
-        UniqueConstraint('file_id', 'index', name='uix_chunk_file_id_index'),
+        UniqueConstraint('file_id', 'index', name='uq_chunk_file_id_index'),
     )
 
     id = db.Column(

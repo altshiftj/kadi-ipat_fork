@@ -14,17 +14,16 @@ from kadi.lib.exceptions import (
 from kadi.modules.accounts.models import User
 from kadi.modules.tasks.models import Task
 
-@celery.task(name='kadi.records.create_archive', bind=True,
-             soft_time_limit=12 * 60 * 60)
+@celery.task(name='kadi.records.create_archive', bind=True)
 def create_archive_task(self, record_id, file_ids, _user=None, **kwargs):
     task = Task.query.get(self.request.id)
     user = User.query.get(_user)
     record = Record.query.get(record_id)
 
     try:
-        # Pass the task to the function so it can update its progress.
         file = create_archive(record, file_ids, creator=user, task=task)
-        task.result = {'file_id': str(file.id)}
+        if file is not None:
+            task.result = {'file_id': str(file.id)}
     except Exception as e:
         db.session.rollback()
         task.state = 'failure'
@@ -34,8 +33,7 @@ def create_archive_task(self, record_id, file_ids, _user=None, **kwargs):
 
     return str(file.id) if file else None
 
-@celery.task(name='kadi.records.merge_chunks', bind=True,
-             soft_time_limit=12 * 60 * 60)
+@celery.task(name='kadi.records.merge_chunks', bind=True)
 def merge_chunks_task(self, file_id, _user=None, **kwargs):
     task = Task.query.get(self.request.id)
     file = File.query.get(file_id)
@@ -44,13 +42,17 @@ def merge_chunks_task(self, file_id, _user=None, **kwargs):
         merge_chunks(file, task=task)
         return str(file.id)
     except Exception as e:
+        task.result = {
+            'file_id': str(file.id),
+            'error': 'Internal server error.',
+        }
+
         if isinstance(e, (KadiFilesizeExceededError,
                           KadiFilesizeMismatchError,
                           KadiChecksumMismatchError,)):
-            task.result = {
-                'file_id': str(file.id),
-                'error': str(e),
-            }
+            task.result['error'] = str(e)
+        else:
+            current_app.logger.exception(e)
 
         task.state = 'failure'
         db.session.commit()
@@ -62,7 +64,7 @@ def clean_files_task(**kwargs):
     files_max_age = current_app.config['FILES_MAX_AGE']
 
     # Delete inactive files.
-    too_old = datetime.utcnow() - timedelta(minutes=files_max_age['inactive'])
+    too_old = datetime.utcnow() - timedelta(seconds=files_max_age['inactive'])
 
     files = File.query.filter(
         File.state == 'inactive',
@@ -73,7 +75,7 @@ def clean_files_task(**kwargs):
     delete_files(files)
 
     # Delete expired uploads.
-    too_old = datetime.utcnow() - timedelta(minutes=files_max_age['uploading'])
+    too_old = datetime.utcnow() - timedelta(seconds=files_max_age['uploading'])
 
     files = File.query.filter(
         File.state == 'uploading',
@@ -85,7 +87,7 @@ def clean_files_task(**kwargs):
     delete_files(files)
 
     # Delete expired temporary files.
-    too_old = datetime.utcnow() - timedelta(minutes=files_max_age['temporary'])
+    too_old = datetime.utcnow() - timedelta(seconds=files_max_age['temporary'])
 
     files = File.query.filter(
         File.state == 'temporary',
@@ -94,6 +96,20 @@ def clean_files_task(**kwargs):
 
     current_app.logger.info(
         'Deleting {} expired temporary files.'.format(files.count()))
+
+    delete_files(files)
+
+    # Delete expired processing files in case something unexpected happened
+    # while merging chunks.
+    too_old = datetime.utcnow() - timedelta(seconds=files_max_age['processing'])
+
+    files = File.query.filter(
+        File.state == 'processing',
+        File.last_modified < too_old,
+    )
+
+    current_app.logger.info(
+        'Deleting {} expired processing files.'.format(files.count()))
 
     delete_files(files)
 

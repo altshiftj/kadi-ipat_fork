@@ -7,8 +7,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from kadi.ext.db import db
 from kadi.lib.auth.jwt import decode_jwt, encode_jwt
-from kadi.lib.db import generate_constraints
-from kadi.lib.mixins import SimpleReprMixin, TimestampMixin
+from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.utils import SimpleReprMixin
 
 class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 

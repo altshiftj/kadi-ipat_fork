@@ -3,69 +3,89 @@ from flask import current_app
 from flask.cli import with_appcontext
 from flask_migrate import downgrade, upgrade
 
+from kadi.cli.utils import ensure_not_prod, success, warning
 from kadi.ext.db import db as database
 from kadi.lib.auth.providers import auth
-from kadi.modules.accounts.providers.local import LocalProvider
 from kadi.modules.collections.collections import create_collection
 from kadi.modules.groups.groups import create_group
-from kadi.modules.permissions.cli import setup_permissions, setup_system_roles
+from kadi.modules.permissions.cli import (
+    setup_global_permissions,
+    setup_system_roles,
+)
 from kadi.modules.records.records import create_record
 
-def init_db():
+def _downgrade_db():
+    downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
+
+def _upgrade_db():
     upgrade(directory=current_app.config['MIGRATIONS_DIR'])
-    setup_permissions()
+
+def _init_db():
+    setup_global_permissions()
     setup_system_roles()
 
-def reset_db(init=True):
-    migrations_dir = current_app.config['MIGRATIONS_DIR']
-
-    downgrade(directory=migrations_dir, revision='base')
-    upgrade(directory=migrations_dir)
-
-    if init:
-        init_db()
+def _reset_db():
+    _downgrade_db()
+    _upgrade_db()
+    _init_db()
 
 @click.group()
 def db():
-    """Utility commands for managing the database."""
+    """Utility commands for database management."""
 
 @db.command()
 @with_appcontext
 def init():
     """Initialize the database."""
 
-    init_db()
-    print('Initialization complete')
+    _upgrade_db()
+    _init_db()
+
+    success('Initialization complete')
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
-@click.option('--init', type=bool, default=True,
-              help='Initialize the database as well.')
+@click.option(
+    '--init',
+    type=bool,
+    default=True,
+    help='Initialize the database after resetting.',
+)
+@click.option('--force', is_flag=True)
 @with_appcontext
-def reset(i_am_sure, init):
+@ensure_not_prod
+def reset(i_am_sure, init, force):
     """Reset the database."""
 
     if not i_am_sure:
-        print('Warning: This will erase all data. If you are sure you want'
-              ' to do this, use the flag --i-am-sure.')
+        warning("This will erase all data of database '{}'. If you are sure you"
+                " want to do this, use the flag --i-am-sure."
+                .format(current_app.config['SQLALCHEMY_DATABASE_URI']))
         return
 
-    reset_db(init)
-    print('Reset complete')
+    _downgrade_db()
+    _upgrade_db()
+
+    if init:
+        _init_db()
+
+    success('Reset complete')
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
 @with_appcontext
+@ensure_not_prod
 def test_data(i_am_sure):
     """Setup sample test data."""
 
     if not i_am_sure:
-        print('Warning: This will erase all data and replace it with sample'
-              ' data. If you are sure you want to do this, use the flag'
-              ' --i-am-sure.')
+        warning("This will erase all data of database '{}' and replace it with"
+                " sample data. If you are sure you want to do this, use the"
+                " flag --i-am-sure."
+                .format(current_app.config['SQLALCHEMY_DATABASE_URI']))
         return
 
-    reset_db()
+    _reset_db()
 
     admin = auth.register(
         'local',
@@ -127,4 +147,5 @@ def test_data(i_am_sure):
         )
 
     database.session.commit()
-    print('Setup complete')
+
+    success('Setup complete')

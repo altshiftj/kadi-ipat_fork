@@ -16,10 +16,10 @@ def create_app(flask_env=None, config_file=None):
     _load_config(app, flask_env, config_file)
     _init_app(app)
     _init_extensions(app)
-    _init_celery(app)
     _register_blueprints(app)
     _setup_jinja(app)
     _setup_logging(app)
+    _init_celery(app)
 
     if not app.debug and not app.testing:
         # For uncaught exceptions abort with a generic HTTP 500 status code.
@@ -36,6 +36,7 @@ def _load_config(app, flask_env, config_file):
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
+def _init_app(app):
     app.config.setdefault(
         'STORAGE_PATH',
         os.path.join(app.instance_path, 'storage'),
@@ -51,15 +52,11 @@ def _load_config(app, flask_env, config_file):
 
     # Allow for the maximum content length to be at least the maximum file/chunk
     # size plus some additional padding (1 MB).
-    app.config.setdefault(
-        'MAX_CONTENT_LENGTH',
-        max(
+    app.config['MAX_CONTENT_LENGTH'] = max(
             app.config['MAX_CHUNKSIZE'],
             app.config['MAX_IMAGESIZE'],
         ) + 1000 * 1000
-    )
 
-def _init_app(app):
     from kadi.lib.auth.providers import auth
     from kadi.lib.search.elasticsearch import es
 
@@ -81,21 +78,6 @@ def _init_extensions(app):
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config['MIGRATIONS_DIR'])
     moment.init_app(app)
-
-def _init_celery(app):
-    from kadi.ext.celery import celery
-    from kadi.modules.notifications.tasks import send_mail_task
-    from kadi.modules.records.tasks import (
-        clean_files_task,
-        create_archive_task,
-        merge_chunks_task,
-    )
-
-    celery.conf.update(app.config)
-    celery.tasks.register(send_mail_task)
-    celery.tasks.register(clean_files_task)
-    celery.tasks.register(create_archive_task)
-    celery.tasks.register(merge_chunks_task)
 
 def _register_blueprints(app):
     from kadi.api.blueprint import api as api_bp
@@ -170,10 +152,25 @@ def _setup_logging(app):
             mailhost=(app.config['SMTP_HOST'], app.config['SMTP_PORT']),
             fromaddr='error-report@' + app.config['SMTP_HOST'],
             toaddrs=app.config['MAIL_ADMINS'],
-            subject='Kadi Error Report',
+            subject='Kadi error report',
             credentials=auth,
             secure=secure,
         )
         mail_handler.setFormatter(formatter)
         mail_handler.setLevel(logging.ERROR)
         app.logger.addHandler(mail_handler)
+
+def _init_celery(app):
+    from kadi.ext.celery import celery
+    from kadi.modules.notifications.tasks import send_mail_task
+    from kadi.modules.records.tasks import (
+        clean_files_task,
+        create_archive_task,
+        merge_chunks_task,
+    )
+
+    celery.conf.update(app.config)
+    celery.tasks.register(send_mail_task)
+    celery.tasks.register(clean_files_task)
+    celery.tasks.register(create_archive_task)
+    celery.tasks.register(merge_chunks_task)

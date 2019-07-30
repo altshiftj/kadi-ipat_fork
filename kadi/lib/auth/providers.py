@@ -26,10 +26,10 @@ class AuthProviderBase():
             config.setdefault(key, value)
 
     def register(self, **kwargs):
-        pass
+        return None
 
     def authenticate(self, **kwargs):
-        pass
+        return None
 
 class Auth():
     def __init__(self, app=None):
@@ -37,6 +37,8 @@ class Auth():
             self.init_app(app)
 
     def init_app(self, app):
+        app.config.setdefault('AUTH_PROVIDERS', [{'type': 'local'}])
+
         provider_types = app.config['AUTH_PROVIDER_TYPES']
         providers = app.config['AUTH_PROVIDERS']
 
@@ -50,12 +52,13 @@ class Auth():
                     .format(provider_type))
                 continue
 
-            provider_class = import_class(
-                provider_types[provider_type]['provider'])
-            config['provider_class'] = provider_class
+            provider_type_config = provider_types[provider_type]
 
-            config['model_class'] = import_class(
-                provider_types[provider_type]['model'])
+            provider_class = import_class(provider_type_config['provider'])
+            model_class = import_class(provider_type_config['model'])
+
+            config['provider_class'] = provider_class
+            config['model_class'] = model_class
 
             app.config['AUTH_PROVIDERS'][config['type']] = MultiDict(config)
 

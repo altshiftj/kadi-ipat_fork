@@ -4,7 +4,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
 from kadi.lib.db import composite_index, generate_constraints
-from kadi.lib.mixins import SimpleReprMixin
+from kadi.lib.utils import SimpleReprMixin
 
 class Notification(SimpleReprMixin, db.Model):
 

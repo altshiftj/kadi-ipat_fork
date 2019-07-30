@@ -4,7 +4,7 @@ from hashlib import sha256
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints
-from kadi.lib.mixins import SimpleReprMixin
+from kadi.lib.utils import SimpleReprMixin
 
 class AccessToken(SimpleReprMixin, db.Model):
 

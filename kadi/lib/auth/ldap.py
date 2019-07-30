@@ -2,7 +2,8 @@ from collections import namedtuple
 
 import ldap3 as ldap
 
-def make_servers(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60):
+def make_servers(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60,
+                 **kwargs):
     if not isinstance(hosts, list):
         hosts = [hosts]
 
@@ -12,6 +13,7 @@ def make_servers(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60):
             server = ldap.Server(
                 host,
                 connect_timeout=timeout,
+                **kwargs,
             )
             servers.append(server)
         except ldap.core.exceptions.LDAPInvalidServerError:
@@ -27,18 +29,19 @@ def make_servers(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60):
         exhaust=exhaust,
     )
 
-def make_connection(servers, user=None, password=None, version=3,
-                    authentication=None):
+def make_connection(server, user=None, password=None, version=3,
+                    authentication=None, **kwargs):
     authentication = getattr(ldap, authentication, ldap.ANONYMOUS)
 
     return ldap.Connection(
-        servers,
+        server,
         user=user,
         password=password,
         version=version,
         authentication=authentication,
         read_only=True,
         check_names=True,
+        **kwargs,
     )
 
 def unbind(connection):
@@ -54,29 +57,39 @@ def bind(connection):
         unbind(connection)
         return False
 
-def authenticate(servers, user, password, authentication='SIMPLE', **kwargs):
-    connection = make_connection(
-        servers,
-        user=user,
-        password=password,
-        authentication=authentication,
-        **kwargs,
-    )
+def authenticate(server, user, password, authentication='SIMPLE',
+                 connection=None, **kwargs):
+    cleanup = False
+
+    if not connection:
+        cleanup = True
+        connection = make_connection(
+            server,
+            user=user,
+            password=password,
+            authentication=authentication,
+            **kwargs,
+        )
 
     authenticated = bind(connection)
 
-    unbind(connection)
+    if cleanup:
+        unbind(connection)
+
     return authenticated
 
-def search(servers, search_base, search_filter, attributes={},
+def search(server, search_base, search_filter, attributes={},
            keep_list_attrs=False, authentication='ANONYMOUS', **kwargs):
     ldap_info = None
+    cleanup = False
 
-    connection = make_connection(
-        servers,
-        authentication=authentication,
-        **kwargs,
-    )
+    if not connection:
+        cleanup = True
+        connection = make_connection(
+            server,
+            authentication=authentication,
+            **kwargs,
+        )
 
     if bind(connection):
         connection.search(
@@ -104,5 +117,7 @@ def search(servers, search_base, search_filter, attributes={},
         LDAPInfo = namedtuple('LDAPInfo', list(attributes.keys()))
         ldap_info = LDAPInfo(*results)
 
-    unbind(connection)
+    if cleanup:
+        unbind(connection)
+
     return ldap_info
