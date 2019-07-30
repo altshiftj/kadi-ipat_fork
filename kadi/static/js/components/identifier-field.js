@@ -71,7 +71,11 @@ Vue.component('identifier-field', {
                  :readonly="!editIdentifier"
                  ref="identifier">
           <span class="input-group-append">
-            <button class="input-group-text btn" type="button" :class="{'has-error': errors.length > 0}" @click="toggleEdit">
+            <button
+                class="input-group-text btn"
+                type="button"
+                :class="{'has-error': errors.length > 0}"
+                @click="toggleEdit">
               <i class="fa fa-edit" v-if="!editIdentifier"></i>
               <i class="fa fa-undo" v-if="editIdentifier"></i>
             </button>

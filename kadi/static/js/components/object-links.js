@@ -60,7 +60,8 @@ Vue.component('object-links', {
                   <strong>
                     <small>
                       <i class="fa pr-1"
-                         :class="{'fa-lock': object.visibility === 'private', 'fa-lock-open': object.visibility === 'public'}">
+                         :class="{'fa-lock': object.visibility === 'private',
+                                  'fa-lock-open': object.visibility === 'public'}">
                       </i>
                     </small>
                     {$ object.title $}
@@ -69,7 +70,8 @@ Vue.component('object-links', {
                 </a>
               </div>
               <button class="btn btn-sm btn-light"
-                      @click="kadi.confirm(\`Are you sure you want to remove '\${object.title}'?\`, removeLink, object)">
+                      @click="kadi.confirm(\`Are you sure you want to remove '\${object.title}'?\`, removeLink,
+                                           object)">
                 <i class="fa fa-trash"></i>
               </button>
             </div>

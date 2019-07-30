@@ -48,7 +48,9 @@ var vm = new Vue({
       return this.filteredFiles.slice().reduce((acc, file) => acc + file.size, 0);
     },
     totalFileCounter: function() {
-      return this.filteredFiles.length === 1 ? this.filteredFiles.length + ' File' : this.filteredFiles.length + ' Files';
+      return this.filteredFiles.length === 1
+        ? this.filteredFiles.length + ' File'
+        : this.filteredFiles.length + ' Files';
     },
     paginatedFiles: function() {
       return kadi.paginateList(this.filteredFiles, this.page, this.perPage);

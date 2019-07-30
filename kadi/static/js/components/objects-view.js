@@ -48,13 +48,17 @@ Vue.component('objects-view', {
               <div class="card mb-3">
                 <div class="card-body py-2">
 
-                  <img class="img-thumbnail float-right mb-2" width="100" v-if="object._links.image" :src="object._links.image">
+                  <img class="img-thumbnail float-right mb-2"
+                       width="100"
+                       v-if="object._links.image"
+                       :src="object._links.image">
 
                   <p class="mb-1">
                     <strong>
                       <small>
                         <i class="fa pr-1"
-                           :class="{'fa-lock': object.visibility === 'private', 'fa-lock-open': object.visibility === 'public'}">
+                           :class="{'fa-lock': object.visibility === 'private',
+                                    'fa-lock-open': object.visibility === 'public'}">
                         </i>
                       </small>
                       {$ object.title $}
