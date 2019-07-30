@@ -1,8 +1,8 @@
 Production
 ==========
 
-1. Installing the dependencies
-------------------------------
+Installing the dependencies
+---------------------------
 
 Apache
 ~~~~~~
@@ -11,7 +11,8 @@ Installation:
 
 .. parsed-literal::
 
-  sudo apt install apache2 libapache2-mod-proxy-uwsgi libapache2-mod-shib2 libapache2-mod-xsendfile
+  sudo apt install apache2 libapache2-mod-proxy-uwsgi libapache2-mod-shib2 \
+  libapache2-mod-xsendfile
 
 Configuration:
 
