@@ -6,9 +6,9 @@ The source files of the documentation can be found in `docs`.
 
 Generating HTML from those files requires Sphinx, which can be installed using:
 
-`pip install sphinx sphinx_rtd_theme`
+`sudo apt install python3-sphinx python3-sphinx-rtd-theme`
 
-The documentation can then be built using:
+Afterwards, the documentation can be built using:
 
 `make -C docs/ html`
 
