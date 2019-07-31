@@ -35,7 +35,7 @@
         </ul>
 
         {% if not record.extras %}
-          <em class="text-muted">No metadata.</em>
+          <em class="text-muted">No Metadata.</em>
         {% endif %}
       </div>
 
@@ -93,7 +93,7 @@
           </li>
         </ul>
 
-        <em class="text-muted" v-if="files.length === 0 && initialized">No files.</em>
+        <em class="text-muted" v-if="files.length === 0 && initialized">No Files.</em>
 
         <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 

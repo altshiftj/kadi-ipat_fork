@@ -2,9 +2,11 @@ from kadi.ext.db import db
 from kadi.lib.auth.providers import AuthProviderBase
 from kadi.lib.db import update_object
 from kadi.lib.auth.ldap import (
-    authenticate as _authenticate,
-    make_servers,
+    bind,
+    make_connection,
+    make_server,
     search,
+    unbind,
 )
 from kadi.modules.accounts.models import LDAPIdentity, User
 from kadi.modules.permissions.models import Role
@@ -15,7 +17,7 @@ class LDAPProvider(AuthProviderBase):
         defaults = {
             'title': 'Login with LDAP',
             'hosts': [],
-            'auth_method': 'AUTH_SIMPLE',
+            'auth_method': 'SIMPLE',
             'version': 3,
             'timeout': 10,
             'uid': 'uid',
@@ -70,7 +72,7 @@ class LDAPProvider(AuthProviderBase):
     def authenticate(self, username=None, password=None, **kwargs):
         config = self.get_provider_config(self.Meta.name)
 
-        servers = make_servers(
+        server = make_server(
             config.getlist('hosts'),
             timeout=config['timeout'],
         )
@@ -81,18 +83,27 @@ class LDAPProvider(AuthProviderBase):
             users_dn=config['users_dn'],
         )
 
-        if _authenticate(servers, user, password):
+        connection = make_connection(
+            server,
+            user=user,
+            password=password,
+            authentication=config['auth_method'],
+        )
+
+        if bind(connection):
             search_filter = '({uid}={username})'.format(
                 uid=config['uid'],
                 username=username,
             )
 
-            ldap_info = search(servers, config['users_dn'], search_filter, {
+            ldap_info = search(connection, config['users_dn'], search_filter, {
                 'username': config['uid'],
                 'email': config['email_attr'],
                 'firstname': config['firstname_attr'],
                 'lastname': config['lastname_attr'],
             })
+
+            unbind(connection)
 
             return self.UserInfo(True, ldap_info)
 

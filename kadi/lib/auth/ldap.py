@@ -2,8 +2,21 @@ from collections import namedtuple
 
 import ldap3 as ldap
 
-def make_servers(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60,
-                 **kwargs):
+def bind(connection):
+    try:
+        return connection.bind()
+    except Exception:
+        unbind(connection)
+        return False
+
+def unbind(connection):
+    try:
+        connection.unbind()
+    except Exception:
+        pass
+
+def make_server(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60,
+                **kwargs):
     if not isinstance(hosts, list):
         hosts = [hosts]
 
@@ -29,95 +42,43 @@ def make_servers(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60,
         exhaust=exhaust,
     )
 
-def make_connection(server, user=None, password=None, version=3,
-                    authentication=None, **kwargs):
-    authentication = getattr(ldap, authentication, ldap.ANONYMOUS)
-
+def make_connection(server, version=3, authentication='ANONYMOUS',
+                    read_only=True, check_names=True, **kwargs):
     return ldap.Connection(
         server,
-        user=user,
-        password=password,
         version=version,
-        authentication=authentication,
-        read_only=True,
-        check_names=True,
+        authentication=getattr(ldap, authentication, ldap.ANONYMOUS),
+        read_only=read_only,
+        check_names=check_names,
         **kwargs,
     )
 
-def unbind(connection):
-    try:
-        connection.unbind()
-    except Exception:
-        pass
+def search(connection, search_base, search_filter, attributes_map={},
+           keep_list_attrs=False):
+    if not connection.bound and not bind(connection):
+        return None
 
-def bind(connection):
-    try:
-        return connection.bind()
-    except Exception:
-        unbind(connection)
-        return False
+    connection.search(
+        search_base,
+        search_filter,
+        attributes=ldap.ALL_ATTRIBUTES,
+    )
 
-def authenticate(server, user, password, authentication='SIMPLE',
-                 connection=None, **kwargs):
-    cleanup = False
+    if len(connection.entries) != 1:
+        return None
 
-    if not connection:
-        cleanup = True
-        connection = make_connection(
-            server,
-            user=user,
-            password=password,
-            authentication=authentication,
-            **kwargs,
-        )
+    entry = connection.entries[0]
 
-    authenticated = bind(connection)
+    results = []
+    for _, ldap_attr in attributes_map.items():
+        try:
+            value = entry[ldap_attr].value
+            if isinstance(value, list) and not keep_list_attrs:
+                value = value[0]
 
-    if cleanup:
-        unbind(connection)
+            results.append(value)
+        except ldap.core.exceptions.LDAPKeyError:
+            results.append(None)
 
-    return authenticated
-
-def search(server, search_base, search_filter, attributes={},
-           keep_list_attrs=False, authentication='ANONYMOUS', **kwargs):
-    ldap_info = None
-    cleanup = False
-
-    if not connection:
-        cleanup = True
-        connection = make_connection(
-            server,
-            authentication=authentication,
-            **kwargs,
-        )
-
-    if bind(connection):
-        connection.search(
-            search_base,
-            search_filter,
-            attributes=ldap.ALL_ATTRIBUTES,
-        )
-
-        if len(connection.entries) != 1:
-            return None
-
-        entry = connection.entries[0]
-
-        results = []
-        for _, ldap_attr in attributes.items():
-            try:
-                value = entry[ldap_attr].value
-                if isinstance(value, list) and not keep_list_attrs:
-                    value = value[0]
-
-                results.append(value)
-            except ldap.core.exceptions.LDAPKeyError:
-                results.append(None)
-
-        LDAPInfo = namedtuple('LDAPInfo', list(attributes.keys()))
-        ldap_info = LDAPInfo(*results)
-
-    if cleanup:
-        unbind(connection)
-
-    return ldap_info
+    LDAPInfo = namedtuple('LDAPInfo', list(attributes_map.keys()))
+    return LDAPInfo(*results)
