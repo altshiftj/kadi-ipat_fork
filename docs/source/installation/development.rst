@@ -75,7 +75,9 @@ and can be installed like this:
 Java
 ~~~~
 
-A Java Runtime Environment may also be needed to run some external tools:
+A Java Runtime Environment (>= Version 7) may also be needed to run some
+external tools. The following command can be used for installation, though the
+specificied version can be different depending on the Unix distribution:
 
 .. parsed-literal::
 

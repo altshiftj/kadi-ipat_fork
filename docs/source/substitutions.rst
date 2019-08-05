@@ -1,1 +1,1 @@
-.. |venv| replace:: ~/.virtualens/kadi
+.. |venv| replace:: ~/.virtualenvs/kadi
