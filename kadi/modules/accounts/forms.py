@@ -118,7 +118,9 @@ class RegistrationForm(FlaskForm):
     submit = SubmitField('Register')
 
     def validate_username(self, username):
-        identity = LocalIdentity.query.filter_by(username=username.data).first()
+        identity = LocalIdentity.query \
+            .filter_by(username=username.data) \
+            .first()
         if identity is not None:
             raise ValidationError('Username is already in use.')
 

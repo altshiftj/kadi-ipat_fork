@@ -8,8 +8,8 @@ from kadi.modules.permissions.permissions import (
     setup_default_object_permissions,
 )
 
-def create_collection(creator=None, identifier=None, title=None, description='',
-                      state='active', visibility='private'):
+def create_collection(creator=None, identifier=None, title=None,
+                      description='', state='active', visibility='private'):
     creator = creator if creator is not None else current_user
     collection = Collection.create(
         creator=creator,
@@ -45,7 +45,8 @@ def search_collections(query=None, groups=None, sort=None, page=None,
         )
 
     # Sort collections by criterion.
-    collections_query = collections_query.order_by(Collection.created_at.desc())
+    collections_query = collections_query \
+        .order_by(Collection.created_at.desc())
     if not query or sort != 'relevance':
         collections_query = sort_objects(Collection, collections_query, sort)
 
@@ -53,7 +54,8 @@ def search_collections(query=None, groups=None, sort=None, page=None,
     per_page = (per_page if per_page is not None
                 else current_app.config['RESULTS_PER_PAGE'])
     if query:
-        ids = [obj.id for obj in collections_query.with_entities(Collection.id)]
+        ids = [obj.id for obj in
+               collections_query.with_entities(Collection.id)]
         ids, total_collections = Collection.search(
             query,
             page=page,

@@ -73,7 +73,10 @@ class CollectionSchema(KadiSchema):
             'records': url_for('api.get_collection_records', id=obj.id),
             'groups': url_for('api.get_collection_groups', id=obj.id),
             'user_roles': url_for('api.get_collection_user_roles', id=obj.id),
-            'group_roles': url_for('api.get_collection_group_roles', id=obj.id),
+            'group_roles': url_for(
+                'api.get_collection_group_roles',
+                id=obj.id,
+            ),
         }
 
         if (current_user.id == obj.user_id or

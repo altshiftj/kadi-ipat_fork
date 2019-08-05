@@ -230,7 +230,11 @@ def confirm_email_token(token):
     email = payload['email']
 
     if identity and not identity.is_email_confirmed:
-        update_object(identity, email=payload['email'], is_email_confirmed=True)
+        update_object(
+            identity,
+            email=payload['email'],
+            is_email_confirmed=True,
+        )
         db.session.commit()
 
         flash('Email confirmation successful.', 'success')

@@ -50,8 +50,8 @@ def _init_app(app):
         os.path.join(app.root_path, 'migrations'),
     )
 
-    # Allow for the maximum content length to be at least the maximum file/chunk
-    # size plus some additional padding (1 MB).
+    # Allow for the maximum content length to be at least the maximum
+    # file/chunk size plus some additional padding (1 MB).
     app.config['MAX_CONTENT_LENGTH'] = max(
             app.config['MAX_CHUNKSIZE'],
             app.config['MAX_IMAGESIZE'],

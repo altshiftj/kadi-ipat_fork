@@ -17,7 +17,8 @@ packages is recommended.
 Python
 ~~~~~~
 
-To run the application Python 3.5+ is required which can be installed like this:
+To run the application Python 3.5+ is required which can be installed like
+this:
 
 .. parsed-literal::
 
@@ -30,7 +31,8 @@ The rest of the documentation assumes virtualenv is installed.
 Postgres
 ~~~~~~~~
 
-The DBMS used for the application is `Postgres <https://www.postgresql.org/>`__.
+The DBMS used for the application is
+`Postgres <https://www.postgresql.org/>`__.
 Every version starting from 9.4 should work and can be installed like this:
 
 .. parsed-literal::
@@ -46,8 +48,8 @@ Currently only Version 7 is supported, which can be installed like this:
 
 .. parsed-literal::
 
-  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key \
-  add -
+  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo \
+  apt-key add -
   sudo apt-get install apt-transport-https
   echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo \
   tee -a /etc/apt/sources.list.d/elastic-7.x.list

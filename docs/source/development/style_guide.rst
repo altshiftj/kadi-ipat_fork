@@ -25,8 +25,8 @@ Maximum line length
 The maximum line length should be 80 characters.
 
 For lines that exceed this limit, there are different ways to wrap them.
-Which way is best in terms of readability can depend on context, so there are no
-strict rules.
+Which way is best in terms of readability can depend on context, so there are
+no strict rules.
 For general guidelines, it is best to look at existing code as well as at
 `PEP 8 <https://www.python.org/dev/peps/pep-0008/#maximum-line-length>`__.
 However, for some common cases, examples are shown below.
@@ -136,8 +136,8 @@ Tools
 EditorConfig
 ~~~~~~~~~~~~
 
-For general editor settings relating to coding style, the ``.editorconfig`` file
-can be used in combination with an editor/plugin that supports it.
+For general editor settings relating to coding style, the ``.editorconfig``
+file can be used in combination with an editor/plugin that supports it.
 For more information, take a look at
 `EditorConfig <https://editorconfig.org/>`__.
 

@@ -99,7 +99,11 @@ def get_user_records(id):
 def get_user_collections(id):
     user = User.query.get_or_404(id)
 
-    collection_ids = get_permitted_objects(current_user, 'read', 'collection') \
+    collection_ids = get_permitted_objects(
+            current_user,
+            'read',
+            'collection',
+        ) \
         .active() \
         .with_entities(Collection.id)
     collections = user.collections \

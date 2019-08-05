@@ -56,8 +56,8 @@ def reset(i_am_sure, init):
     """Reset the database."""
 
     if not i_am_sure:
-        warning("This will erase all data of database '{}'. If you are sure you"
-                " want to do this, use the flag --i-am-sure."
+        warning("This will erase all data of database '{}'. If you are sure"
+                " you want to do this, use the flag --i-am-sure."
                 .format(current_app.config['SQLALCHEMY_DATABASE_URI']))
         return
 

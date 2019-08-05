@@ -61,14 +61,14 @@ def _get_permissions(subject, action, tablename, check_groups=True):
         )
 
     if group_permissions_query:
-        permissions_query =  permissions_query.union(group_permissions_query)
+        permissions_query = permissions_query.union(group_permissions_query)
 
     return permissions_query
 
 def permission_required(action, tablename, object_id_identifier,
                         status_code=403):
-    """Adds more fine grained permissions to a view function beyond a user being
-       logged in or not.
+    """Adds more fine grained permissions to a view function beyond a user
+       being logged in or not.
     """
     def decorator(func):
         @wraps(func)
@@ -172,7 +172,12 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
 
     # Get objects with fitting default permissions.
     default_objects_query = None
-    default_permissions = rgetattr(object_class, 'Meta.default_permissions', {})
+    default_permissions = rgetattr(
+        object_class,
+        'Meta.default_permissions',
+        {},
+    )
+
     if action in default_permissions:
         attrs = []
         for attr, val in default_permissions[action].items():

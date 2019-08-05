@@ -28,7 +28,11 @@ def send_mail(subject, message, to_addresses, from_address=None, cc=None,
         return mail.send()
 
 def _send_email(args=(), kwargs={}):
-    return launch_task('kadi.notifications.send_mail', args=args, kwargs=kwargs)
+    return launch_task(
+        'kadi.notifications.send_mail',
+        args=args,
+        kwargs=kwargs,
+    )
 
 def send_email_confirmation_mail(name, email, token):
     return _send_email(
@@ -54,7 +58,11 @@ def send_password_reset_mail(name, email, token):
     return _send_email(
         args=(
             'Kadi password reset',
-            render_template('mails/password_reset.txt', name=name, token=token),
+            render_template(
+                'mails/password_reset.txt',
+                name=name,
+                token=token,
+            ),
             [email],
         ),
         kwargs={

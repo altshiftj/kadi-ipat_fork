@@ -292,7 +292,8 @@ def view_file(record_id, file_id):
         },
     )
 
-@bp.route('/<int:record_id>/files/<uuid:file_id>/edit', methods=['GET', 'POST'])
+@bp.route('/<int:record_id>/files/<uuid:file_id>/edit',
+          methods=['GET', 'POST'])
 @permission_required('update', 'record', 'record_id')
 def edit_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)

@@ -32,10 +32,13 @@ def ensure_not_prod(allow_force=False):
                     if force:
                         return func(*args, **kwargs)
                     else:
-                        warning('You are working inside a production'
-                                ' environment and running this command could be'
-                                ' dangerous. If you want to run it regardless,'
-                                ' use the flag --force.', bold=True)
+                        warning(
+                            'You are working inside a production environment'
+                            ' and running this command could be dangerous. If'
+                            ' you want to run it regardless, use the flag'
+                            ' --force.',
+                            bold=True,
+                        )
                 else:
                     error('This command cannot be used when working inside a'
                           ' production environment.')

@@ -196,7 +196,8 @@ def finish_upload(record_id, file_id):
     if file.active_chunks.count() != file.chunk_count:
         abort(json_error_response(
             400,
-            description='Number of chunks does not match expected chunk count.',
+            description='Number of chunks does not match expected chunk'
+                        ' count.',
         ))
 
     total_chunksize = file.active_chunks \

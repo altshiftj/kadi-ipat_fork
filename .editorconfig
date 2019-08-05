@@ -11,11 +11,11 @@ indent_style = space
 
 [*.py]
 indent_size = 4
-max_line_length = 80
+max_line_length = 79
 
 [*.rst]
 indent_size = 2
-max_line_length = 80
+max_line_length = 79
 
 [*.js]
 indent_size = 2

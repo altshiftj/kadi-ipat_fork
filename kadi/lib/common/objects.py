@@ -31,9 +31,13 @@ def get_selected_objects(model, actions, term, page, per_page=10):
     return objects
 
 def get_linked_objects(model, relationship, linkable_only=False):
-    objects = get_permitted_objects(current_user, 'read', model.__tablename__) \
-        .active() \
-        .with_entities(model.id)
+    objects = get_permitted_objects(
+        current_user,
+        'read',
+        model.__tablename__,
+    ) \
+    .active() \
+    .with_entities(model.id)
 
     if linkable_only:
         objects = get_permitted_objects(

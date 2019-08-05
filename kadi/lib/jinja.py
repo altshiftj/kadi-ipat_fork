@@ -39,7 +39,8 @@ class SnippetExtension(Extension):
 def render_snippet(snippet, _module=None, **kwargs):
     module = _module + '/' if _module else ''
     return render_template(
-        ['{}snippets/{}.html'.format(module, snippet), 'snippets/default.html'],
+        ['{}snippets/{}.html'.format(module, snippet),
+         'snippets/default.html'],
         **kwargs,
     )
 

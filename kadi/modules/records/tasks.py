@@ -70,7 +70,8 @@ def clean_files_task(**kwargs):
         File.state == 'inactive',
         File.last_modified < too_old,
     )
-    current_app.logger.info('Deleting {} inactive files.'.format(files.count()))
+    current_app.logger.info('Deleting {} inactive files.'
+                            .format(files.count()))
 
     delete_files(files)
 
@@ -101,7 +102,8 @@ def clean_files_task(**kwargs):
 
     # Delete expired processing files in case something unexpected happened
     # while merging chunks.
-    too_old = datetime.utcnow() - timedelta(seconds=files_max_age['processing'])
+    too_old = datetime.utcnow() - timedelta(
+        seconds=files_max_age['processing'])
 
     files = File.query.filter(
         File.state == 'processing',
