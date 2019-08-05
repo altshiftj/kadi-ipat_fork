@@ -10,7 +10,7 @@ services:
 
 variables:
   POSTGRES_DB: kadi
-  POSTGRES_USER: runner
+  POSTGRES_USER: kadi
   POSTGRES_PASSWORD: ""
 
 stages:
@@ -20,6 +20,6 @@ tests:
   stage: test
 
   script:
-    - echo "SQLALCHEMY_DATABASE_URI='postgres://runner:@postgres:5432/kadi'" > /.config
+    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config
     - export KADI_CONFIG_FILE=/.config
     - pytest
