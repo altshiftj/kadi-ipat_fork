@@ -1,5 +1,3 @@
-.. include:: /substitutions.rst
-
 Development
 ===========
 
@@ -93,9 +91,9 @@ be used:
 
 .. parsed-literal::
 
-  mkdir ~/.virtualens
-  virtualenv -p python3 |venv|
-  source |venv|/bin/activate
+  mkdir ~/.virtualenvs
+  virtualenv -p python3 ~/.virtualenvs/kadi
+  source ~/.virtualenvs/kadi/bin/activate
 
 This will create a new virtual environment using Python 3.
 For all following steps concerning the application the virtual environment is

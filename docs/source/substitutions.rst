@@ -1,1 +1,0 @@
-.. |venv| replace:: ~/.virtualenvs/kadi
