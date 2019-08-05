@@ -128,6 +128,9 @@ created:
   sudo -u postgres createuser -P kadi
   sudo -u postgres createdb -O kadi kadi -E utf-8
 
+When prompted for a password, use 'kadi'. This way, the default configuration
+of the application does not need to be changed later on.
+
 RabbitMQ
 ~~~~~~~~
 
@@ -139,7 +142,7 @@ It is best to delete the guest user as well that exists per default:
 .. parsed-literal::
 
   sudo rabbitmqctl delete_user guest
-  sudo rabbitmqctl add_user kadi <password>
+  sudo rabbitmqctl add_user kadi kadi
   sudo rabbitmqctl add_vhost kadi
   sudo rabbitmqctl set_permissions -p kadi kadi ".*" ".*" ".*"
 
@@ -187,7 +190,22 @@ the Kadi CLI:
   kadi db init
 
 The Kadi CLI also includes some other commands which may be helpful for
-development and testing.
+development and testing. For example, the following can be used to set up some
+initial local dummy users and data:
+
+.. parsed-literal::
+
+  kadi db test-data
+
+The three main users useful for testing are:
+
+========   =========   =================================
+Username   Password    System Role
+========   =========   =================================
+admin      admin123    Admin  (Can do everything)
+member     member123   Member (Can create new resources)
+guest      guest123    Guest  (Read only access)
+========   =========   =================================
 
 Running the application
 -----------------------
@@ -202,6 +220,12 @@ commands for development, as well as some added by extensions, as seen in the
 
   flask run
 
+Afterwards the application should run locally on port 5000:
+
+.. parsed-literal::
+
+  firefox http://localhost:5000
+
 To be able to run asynchronous background tasks with Celery, the following
 command can be used:
 
@@ -212,8 +236,8 @@ command can be used:
 This will start the normal Celery worker as well as Celery beat (used for
 periodic tasks) in a single process, which is convenient for development.
 
-Testing
--------
+Testing the application
+-----------------------
 
 For testing, a separate database needs to be created.
 The setup is similar to before:
@@ -222,6 +246,8 @@ The setup is similar to before:
 
   sudo -u postgres createuser -P kadi_test
   sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
+
+When prompted for a password, use 'kadi_test' (for the same reason as before).
 
 For running tests, Pytest is used which should auto discover all tests
 automatically and can be run using:

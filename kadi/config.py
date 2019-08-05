@@ -136,7 +136,7 @@ class DevelopmentConfig(BaseConfig):
     SECRET_KEY = 's3cr3t'
 
     # SQLAlchemy
-    SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost/kadi'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost:5432/kadi'
 
     # Kadi
     AUTH_PROVIDERS = [
@@ -158,7 +158,7 @@ class TestingConfig(BaseConfig):
 
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = \
-        'postgresql://kadi_test:kadi_test@localhost/kadi_test'
+        'postgresql://kadi_test:kadi_test@localhost:5432/kadi_test'
 
 configs = {
     'production': ProductionConfig,
