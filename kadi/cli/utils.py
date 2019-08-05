@@ -26,9 +26,9 @@ def ensure_not_prod(allow_force=False):
 
         @wraps(func)
         def decorated_command(*args, **kwargs):
+            force = kwargs.pop('force', False)
             if current_app.env == 'production':
                 if allow_force:
-                    force = kwargs.pop('force', False)
                     if force:
                         return func(*args, **kwargs)
                     else:

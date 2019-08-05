@@ -19,7 +19,6 @@ def files():
 @ensure_not_prod()
 def clean(i_am_sure):
     """Remove all files in the configured storage paths."""
-
     storage_path = current_app.config['STORAGE_PATH']
     image_path = current_app.config['IMAGE_PATH']
 

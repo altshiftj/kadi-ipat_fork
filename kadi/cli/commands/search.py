@@ -23,7 +23,6 @@ def _reindex(model):
 @ensure_not_prod(True)
 def reindex(i_am_sure):
     """Rebuild the search index."""
-
     if not i_am_sure:
         warning("This will rebuild all indices of instance(s) '{}'. If you are"
                 " sure you want to do this, use the flag --i-am-sure."

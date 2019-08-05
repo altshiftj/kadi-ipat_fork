@@ -3,7 +3,7 @@ from flask import current_app
 from flask.cli import with_appcontext
 from flask_migrate import downgrade, upgrade
 
-from kadi.cli.utils import ensure_not_prod, success, warning
+from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as database
 from kadi.lib.auth.providers import auth
 from kadi.modules.collections.collections import create_collection
@@ -14,19 +14,13 @@ from kadi.modules.permissions.cli import (
 )
 from kadi.modules.records.records import create_record
 
-def _downgrade_db():
-    downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
-
-def _upgrade_db():
-    upgrade(directory=current_app.config['MIGRATIONS_DIR'])
-
 def _init_db():
+    upgrade(directory=current_app.config['MIGRATIONS_DIR'])
     setup_global_permissions()
     setup_system_roles()
 
 def _reset_db():
-    _downgrade_db()
-    _upgrade_db()
+    downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
     _init_db()
 
 @click.group()
@@ -37,35 +31,23 @@ def db():
 @with_appcontext
 def init():
     """Initialize the database."""
-
-    _upgrade_db()
     _init_db()
 
     success('Initialization complete')
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
-@click.option(
-    '--init',
-    is_flag=True,
-    help='Initialize the database after resetting.',
-)
 @with_appcontext
 @ensure_not_prod(True)
-def reset(i_am_sure, init):
+def reset(i_am_sure):
     """Reset the database."""
-
     if not i_am_sure:
         warning("This will erase all data of database '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
                 .format(current_app.config['SQLALCHEMY_DATABASE_URI']))
         return
 
-    _downgrade_db()
-    _upgrade_db()
-
-    if init:
-        _init_db()
+    _reset_db()
 
     success('Reset complete')
 
@@ -75,7 +57,6 @@ def reset(i_am_sure, init):
 @ensure_not_prod()
 def test_data(i_am_sure):
     """Setup sample test data."""
-
     if not i_am_sure:
         warning("This will erase all data of database '{}' and replace it with"
                 " sample data. If you are sure you want to do this, use the"
@@ -84,6 +65,8 @@ def test_data(i_am_sure):
         return
 
     _reset_db()
+
+    echo('Setting up sample data...')
 
     admin = auth.register(
         'local',
