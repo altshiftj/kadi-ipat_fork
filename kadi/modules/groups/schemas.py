@@ -51,11 +51,12 @@ class GroupSchema(KadiSchema):
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, *args, **kwargs):
-        self.group = kwargs.pop('group', None)
-        self.record = kwargs.pop('record', None)
-        self.collection = kwargs.pop('collection', None)
+    def __init__(self, *args, group=None, record=None, collection=None,
+                 **kwargs):
         super().__init__(*args, **kwargs)
+        self.group = group
+        self.record = record
+        self.collection = collection
 
         self.permissions = {
             'users': [u.id for u in

@@ -57,11 +57,12 @@ class RecordSchema(KadiSchema):
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, *args, **kwargs):
-        self.record = kwargs.pop('record', None)
-        self.collection = kwargs.pop('collection', None)
-        self.group = kwargs.pop('group', None)
+    def __init__(self, *args, record=None, collection=None, group=None,
+                 **kwargs):
         super().__init__(*args, **kwargs)
+        self.record = record
+        self.collection = collection
+        self.group = group
 
         self.permissions = {
             'users': [u.id for u in

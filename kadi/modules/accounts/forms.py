@@ -140,9 +140,9 @@ class ResendConfirmationEmailForm(FlaskForm):
 
     submit = SubmitField('Resend')
 
-    def __init__(self, *args, **kwargs):
-        self.prev_email = kwargs.pop('prev_email', None)
+    def __init__(self, *args, prev_email=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.prev_email = prev_email
 
     def validate_email(self, email):
         _check_duplicate_email(email.data, prev_email=self.prev_email)

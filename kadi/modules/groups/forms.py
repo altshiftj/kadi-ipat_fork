@@ -56,9 +56,9 @@ class GroupBaseForm(FlaskForm):
 
     image = FileField('Image')
 
-    def __init__(self, *args, **kwargs):
-        self.group = kwargs.pop('group', None)
+    def __init__(self, *args, group=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.group = group
 
 class NewGroupForm(GroupBaseForm):
     submit = SubmitField('Create Group')

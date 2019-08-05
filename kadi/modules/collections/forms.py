@@ -47,9 +47,9 @@ class _BaseCollectionForm(FlaskForm):
                      ' Collection to every logged in user.')
     )
 
-    def __init__(self, *args, **kwargs):
-        self.collection = kwargs.pop('collection', None)
+    def __init__(self, *args, collection=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.collection = collection
 
 class NewCollectionForm(_BaseCollectionForm):
     submit = SubmitField('Create Collection')

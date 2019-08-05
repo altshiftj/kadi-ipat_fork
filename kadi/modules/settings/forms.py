@@ -49,9 +49,9 @@ class EditProfileForm(FlaskForm):
 
     submit = SubmitField('Save changes')
 
-    def __init__(self, *args, **kwargs):
-        identity_type = kwargs.pop('identity_type', None)
+    def __init__(self, *args, identity_type=None, **kwargs):
         super().__init__(*args, **kwargs)
+        identity_type = identity_type
 
         if identity_type in ['ldap', 'shib']:
             description = 'Automatically set based on your user account.'

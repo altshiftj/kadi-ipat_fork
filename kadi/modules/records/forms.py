@@ -61,9 +61,9 @@ class _BaseRecordForm(FlaskForm):
                      ' to every logged in user.')
     )
 
-    def __init__(self, *args, **kwargs):
-        self.record = kwargs.pop('record', None)
+    def __init__(self, *args, record=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.record = record
 
 class NewRecordForm(_BaseRecordForm):
     submit = SubmitField('Create Record')

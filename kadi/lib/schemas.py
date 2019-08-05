@@ -22,9 +22,9 @@ from .utils import find_dict_in_list, pretty_type_name
 from kadi.modules.errors.utils import json_error_response
 
 class KadiSchema(Schema):
-    def __init__(self, *args, **kwargs):
-        self.required = kwargs.pop('required', None)
+    def __init__(self, *args, required=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.required = required
 
         if self.required is not None:
             for name, field in self.declared_fields.items():
@@ -40,9 +40,9 @@ class KadiSchema(Schema):
         return data
 
 class KadiField():
-    def __init__(self, *args, **kwargs):
-        self.filters = kwargs.pop('filters', [])
+    def __init__(self, *args, filters=[], **kwargs):
         super().__init__(*args, **kwargs)
+        self.filters = filters
 
     def _pre_deserialization(self, value):
         return value
