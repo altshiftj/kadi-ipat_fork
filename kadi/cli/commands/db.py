@@ -47,14 +47,12 @@ def init():
 @click.option('--i-am-sure', is_flag=True)
 @click.option(
     '--init',
-    type=bool,
-    default=True,
+    is_flag=True,
     help='Initialize the database after resetting.',
 )
-@click.option('--force', is_flag=True)
 @with_appcontext
-@ensure_not_prod
-def reset(i_am_sure, init, force):
+@ensure_not_prod(True)
+def reset(i_am_sure, init):
     """Reset the database."""
 
     if not i_am_sure:
@@ -74,7 +72,7 @@ def reset(i_am_sure, init, force):
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
 @with_appcontext
-@ensure_not_prod
+@ensure_not_prod()
 def test_data(i_am_sure):
     """Setup sample test data."""
 

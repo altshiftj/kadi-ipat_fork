@@ -16,7 +16,7 @@ def files():
 @files.command()
 @click.option('--i-am-sure', is_flag=True)
 @with_appcontext
-@ensure_not_prod
+@ensure_not_prod()
 def clean(i_am_sure):
     """Remove all files in the configured storage paths."""
 

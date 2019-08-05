@@ -19,10 +19,9 @@ def _reindex(model):
 
 @search.command()
 @click.option('--i-am-sure', is_flag=True)
-@click.option('--force', is_flag=True)
 @with_appcontext
-@ensure_not_prod
-def reindex(i_am_sure, force):
+@ensure_not_prod(True)
+def reindex(i_am_sure):
     """Rebuild the search index."""
 
     if not i_am_sure:
