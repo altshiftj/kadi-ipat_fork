@@ -22,7 +22,7 @@ Indentation
 Maximum line length
 ~~~~~~~~~~~~~~~~~~~
 
-The maximum line length should be 80 characters.
+The maximum line length should be 79 characters.
 
 For lines that exceed this limit, there are different ways to wrap them.
 Which way is best in terms of readability can depend on context, so there are
