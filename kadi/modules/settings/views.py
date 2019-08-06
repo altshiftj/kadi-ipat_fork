@@ -101,8 +101,7 @@ def manage_templates():
 
     if request.method == 'POST':
         if form.validate() and validated_extras.is_valid:
-
-            if current_template is not None and form.change.data:
+            if current_template is not None:
                 template = MetadataTemplate.query.get(current_template)
                 if template and template.creator == current_user:
                     update_object(

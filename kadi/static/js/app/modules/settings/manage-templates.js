@@ -1,4 +1,4 @@
-$(() => $('#new-template').kadiSubmissionForm());
+$(() => $('#new-template').kadiSubmissionForm('.submit-button'));
 
 var vm = new Vue({
   el: '#vm',
@@ -10,10 +10,35 @@ var vm = new Vue({
     filteredTemplates: [],
     page: 1,
     perPage: 10,
-    initialized: false,
-    resetState: false,
+    initialized: false
   },
   methods: {
+    addField(key='', value='', type='str') {
+      this.extras.push({
+        key: {value: key, errors: []},
+        value: {value: value, errors: []},
+        type: {value: type, errors: []}
+      });
+    },
+    resetState() {
+      this.extras = [];
+      for (let i = 0; i < 3; i++) {
+        this.addField();
+      }
+    },
+    loadTemplate(template) {
+      this.currentTemplate = template.id;
+
+      $.ajax(template._links.self)
+      .done(data => {
+        this.name = data.name;
+        this.extras = [];
+        data.data.forEach(entry => {
+          this.addField(entry.key, entry.value === null ? '' : entry.value, entry.type);
+        });
+      })
+      .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
+    },
     removeTemplate(template) {
       $.ajax({
         url: template._actions.remove,
@@ -22,46 +47,15 @@ var vm = new Vue({
       .done(() => kadi.removeFromList(template, this.templates))
       .fail(xhr => kadi.alerts.alert('Error removing template.', {xhr: xhr, type: 'danger'}));
     },
-    loadTemplate(template) {
-      this.currentTemplate = template.id;
-
-      $.ajax(template._links.self)
-      .done(data => this.fillTemplate(data))
-      .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
-    },
-    fillTemplate(data) {
-      this.name = data.name;
-      this.extras = [];
-
-      data.data.forEach(entry => {
-        const value = entry.value === null ? '' : entry.value;
-        this.extras.push({
-          key: {value: entry.key, errors: []},
-          value: {value: value, errors: []},
-          type: {value: entry.type, errors: []}
-        });
-      });
-    },
     newTemplate() {
-      // Not perfect, but avoids the HTML input validation error.
       this.name = ' ';
-      this.extras = [];
       this.currentTemplate = null;
-      this.resetState = !this.resetState;
+      this.resetState();
     },
   },
   computed: {
     paginatedTemplates: function() {
       return kadi.paginateList(this.filteredTemplates, this.page, this.perPage);
-    },
-    isDirty: function() {
-      for (let i = 0; i < this.extras.length; i++) {
-        const extra = this.extras[i];
-        if (extra.key.value.trim() !== '' || extra.value.value.trim() !== '') {
-          return true;
-        }
-      }
-      return false;
     }
   },
   mounted: function() {
@@ -71,7 +65,7 @@ var vm = new Vue({
       this.initialized = true;
 
       if (this.extras.length === 0) {
-        this.resetState = !this.resetState;
+        this.resetState();
       }
     }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr, type: 'danger'}));
   }

@@ -1,17 +1,10 @@
 Vue.component('extra-fields', {
   props: {
-    extras: Array,
-    resetState: Boolean
+    extras: Array
   },
   methods: {
     addField: function() {
-      const field = {
-        key: {value: '', errors: []},
-        value: {value: '', errors: []},
-        type:  {value: 'str', errors: []},
-        prevType: null
-      }
-      this.$emit('add-field', field);
+      this.$emit('add-field');
     },
     removeField: function(extra) {
       this.$emit('remove-field', extra);
@@ -23,20 +16,11 @@ Vue.component('extra-fields', {
       extra.prevType = extra.type.value;
     }
   },
-  computed: {
-    commonAttrs: function() {
-      return {
-        ':class': "{'has-error': props.item.value.errors.length > 0}",
-        'name': 'extra_value'
-      }
-    }
-  },
   template: `
     <div>
       <multi-field :items="extras"
                    :sortable="true"
                    :min-fields="3"
-                   :reset-state="resetState"
                    @add-field="addField"
                    @remove-field="removeField">
 

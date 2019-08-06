@@ -1,18 +1,13 @@
 Vue.component('multi-field', {
   props: {
     items: Array,
-    resetState: Boolean,
-    addName: {
+    label: {
       type: String,
       default: 'Add field'
     },
     sortable: {
       type: Boolean,
       default: false
-    },
-    minFields: {
-      type: Number,
-      default: 1
     }
   },
   methods: {
@@ -29,14 +24,6 @@ Vue.component('multi-field', {
         animation: 150,
         handle: '.sort-handle'
       });
-    }
-  },
-  watch: {
-    resetState: function() {
-      const toAdd = Math.max(this.minFields - this.items.length, 0);
-      for (let i = 0; i < toAdd; i++) {
-        this.addField();
-      }
     }
   },
   template: `
@@ -64,7 +51,7 @@ Vue.component('multi-field', {
         <div class="col-lg-3">
           <button type="button" class="btn btn-link text-muted p-0 mb-4" @click="addField">
             <i class="fa fa-plus-square"></i>
-            {$ addName $}
+            {$ label $}
           </button>
         </div>
         <div class="col-lg-9">

@@ -11,23 +11,23 @@
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-      <form id="new-template" action="" method="post" :class="{'dirty': isDirty}">
+      <form id="new-template" action="" method="post">
         {{ form.csrf_token }}
+
         <input type="hidden" name="current_template" :value="currentTemplate">
 
         {{ render_field(form.name, {'v-model': 'name'}) }}
 
         <label class="form-control-label">Metadata</label>
         <extra-fields :extras="extras"
-                      :reset-state="resetState"
-                      @add-field="extras.push($event)"
+                      @add-field="addField()"
                       @remove-field="kadi.removeFromList($event, extras)">
         </extra-fields>
 
         <div class="d-flex justify-content-between">
           <div>
-            {{ render_field(form.change, {'v-if': 'currentTemplate !== null'}) }}
-            {{ render_field(form.submit) }}
+            {{ render_field(form.change, {'class': 'btn btn-primary submit-button', 'v-if': 'currentTemplate !== null'}) }}
+            {{ render_field(form.submit, {'class': 'btn btn-primary submit-button', '@click': "currentTemplate = ''"}) }}
           </div>
           <button type="button"
                   class="btn btn-light"

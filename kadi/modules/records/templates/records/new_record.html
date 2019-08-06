@@ -31,8 +31,7 @@
 
         <label class="form-control-label">Metadata</label>
         <extra-fields :extras="extras"
-                      :reset-state="resetState"
-                      @add-field="extras.push($event)"
+                      @add-field="addField()"
                       @remove-field="kadi.removeFromList($event, extras)">
           <template v-slot:side>
             <div class="row">

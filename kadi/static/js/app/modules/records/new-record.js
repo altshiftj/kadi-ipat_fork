@@ -6,32 +6,36 @@ var vm = new Vue({
     title: kadi.js_resources.title,
     extras: kadi.js_resources.extras,
     templates: [],
-    initialized: false,
-    resetState: false
+    initialized: false
   },
   methods: {
+    addField(key='', value='', type='str') {
+      this.extras.push({
+        key: {value: key, errors: []},
+        value: {value: value, errors: []},
+        type: {value: type, errors: []}
+      });
+    },
+    resetState() {
+      this.extras = [];
+      for (let i = 0; i < 3; i++) {
+        this.addField();
+      }
+    },
     loadTemplate(event) {
       const url = event.target.value;
       if (url !== '') {
         $.ajax(url)
-        .done(data => this.fillTemplate(data))
+        .done(data => {
+          this.extras = [];
+          data.data.forEach(entry => {
+            this.addField(entry.key, entry.value === null ? '' : entry.value, entry.type);
+          });
+        })
         .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
       } else {
-        this.extras = [];
-        this.resetState = !this.resetState;
+        this.resetState();
       }
-    },
-    fillTemplate(data) {
-      this.extras = [];
-
-      data.data.forEach(entry => {
-        const value = entry.value === null ? '' : entry.value;
-        this.extras.push({
-          key: {value: entry.key, errors: []},
-          value: {value: value, errors: []},
-          type: {value: entry.type, errors: []}
-        });
-      });
     }
   },
   mounted: function() {
@@ -39,7 +43,7 @@ var vm = new Vue({
     .done(data => {
       this.templates = data;
       this.initialized = true;
-      this.resetState = !this.resetState;
+      this.resetState();
     }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr, type: 'danger'}));
   }
 });
