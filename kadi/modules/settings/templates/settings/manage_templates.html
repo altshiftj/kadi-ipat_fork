@@ -14,24 +14,27 @@
       <form id="new-template" action="" method="post">
         {{ form.csrf_token }}
 
-        <input type="hidden" name="current_template" :value="currentTemplate">
+        <input type="hidden" name="current_template" :value="currentTemplate" :disabled="copyTemplate">
 
         {{ render_field(form.name, {'v-model': 'name'}) }}
 
         <label class="form-control-label">Metadata</label>
         <extra-fields :extras="extras"
-                      @add-field="addField()"
+                      @add-field="addField"
                       @remove-field="kadi.removeFromList($event, extras)">
         </extra-fields>
 
         <div class="d-flex justify-content-between">
           <div>
             {{ render_field(form.change, {'class': 'btn btn-primary submit-button', 'v-if': 'currentTemplate !== null'}) }}
-            {{ render_field(form.submit, {'class': 'btn btn-primary submit-button', '@click': "currentTemplate = ''"}) }}
+            {{ render_field(form.submit, {'class': 'btn btn-primary submit-button',
+                                          '@click': 'copyTemplate = true',
+                                          ':value': "currentTemplate === null ? 'Create Template' : 'Save as new Template'"})
+            }}
           </div>
           <button type="button"
                   class="btn btn-light"
-                  @click="newTemplate()"
+                  @click="newTemplate"
                   v-if="currentTemplate !== null">
             New Template
           </button>

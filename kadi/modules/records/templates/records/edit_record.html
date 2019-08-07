@@ -30,8 +30,7 @@
 
         <label class="form-control-label">Metadata</label>
         <extra-fields :extras="extras"
-                      :reset-state="resetState"
-                      @add-field="extras.push($event)"
+                      @add-field="addField"
                       @remove-field="kadi.removeFromList($event, extras)">
         </extra-fields>
 
@@ -51,11 +50,21 @@
       el: '#vm',
       data: {
         title: kadi.js_resources.title,
-        extras: kadi.js_resources.extras,
-        resetState: false
+        extras: kadi.js_resources.extras
+      },
+      methods: {
+        addField(key='', value='', type='str') {
+          this.extras.push({
+            key: {value: key, errors: []},
+            value: {value: value, errors: []},
+            type: {value: type, errors: []}
+          });
+        }
       },
       mounted: function() {
-        this.resetState = !this.resetState;
+        for (let i = this.extras.length; i < 3; i++) {
+          this.addField();
+        }
       }
     });
   </script>

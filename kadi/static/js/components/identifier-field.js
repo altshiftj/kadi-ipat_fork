@@ -39,7 +39,6 @@ Vue.component('identifier-field', {
         this.identifier = this.generateIdentifier(this.input);
       }
     },
-
     identifier: function() {
       const pos = this.$refs.identifier.selectionStart;
       const identifier = this.generateIdentifier(this.identifier);

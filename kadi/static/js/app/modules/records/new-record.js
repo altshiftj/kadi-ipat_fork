@@ -6,6 +6,7 @@ var vm = new Vue({
     title: kadi.js_resources.title,
     extras: kadi.js_resources.extras,
     templates: [],
+    minFields: 3,
     initialized: false
   },
   methods: {
@@ -15,12 +16,6 @@ var vm = new Vue({
         value: {value: value, errors: []},
         type: {value: type, errors: []}
       });
-    },
-    resetState() {
-      this.extras = [];
-      for (let i = 0; i < 3; i++) {
-        this.addField();
-      }
     },
     loadTemplate(event) {
       const url = event.target.value;
@@ -34,16 +29,22 @@ var vm = new Vue({
         })
         .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
       } else {
-        this.resetState();
+        this.extras = [];
+        for (let i = 0; i < this.minFields; i++) {
+          this.addField();
+        }
       }
     }
   },
   mounted: function() {
+    for (let i = this.extras.length; i < this.minFields; i++) {
+      this.addField();
+    }
+
     $.ajax(kadi.js_resources.get_metadata_templates_endpoint)
     .done(data => {
       this.templates = data;
       this.initialized = true;
-      this.resetState();
     }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr, type: 'danger'}));
   }
 });
