@@ -450,21 +450,6 @@ class ShibIdentity(Identity):
         db.session.add(shib_identity)
         return shib_identity
 
-user_group = db.Table('user_group',
-    db.Column(
-        'user_id',
-        db.Integer,
-        db.ForeignKey('user.id'),
-        primary_key=True,
-    ),
-    db.Column(
-        'group_id',
-        db.Integer,
-        db.ForeignKey('group.id'),
-        primary_key=True,
-    ),
-)
-
 user_permission = db.Table('user_permission',
     db.Column(
         'user_id',
