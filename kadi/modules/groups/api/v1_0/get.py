@@ -10,7 +10,7 @@ from kadi.lib.common.objects import get_linked_objects
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.storage.images import create_local_filename, preview_image
 from kadi.modules.accounts.models import User
-from kadi.modules.accounts.users import get_active_users
+from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.groups import search_groups
@@ -115,7 +115,7 @@ def get_group_collections(id):
 def get_group_members(id):
     group = Group.query.get_active_or_404(id)
 
-    user_ids = get_active_users() \
+    user_ids = get_permitted_users() \
         .filter(User.id != group.creator.id) \
         .with_entities(User.id)
     user_roles = get_user_roles('group', object_ids=[id], user_ids=user_ids)

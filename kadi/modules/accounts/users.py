@@ -10,16 +10,13 @@ from kadi.lib.storage.images import (
 )
 from kadi.modules.permissions.permissions import get_permitted_objects
 
-def get_active_users(user=None):
-    user = user if user is not None else current_user
-
-    users = get_permitted_objects(user, 'read', 'user') \
+def get_permitted_users():
+    users = get_permitted_objects(current_user, 'read', 'user') \
         .filter(
             User.identity != None,
             User.new_user_id == None,
         ) \
-        .union(User.query.filter_by(id=user.id)) \
-        .order_by(User.id)
+        .union(User.query.filter_by(id=current_user.id))
 
     return users
 

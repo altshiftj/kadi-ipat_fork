@@ -9,7 +9,7 @@ from kadi.ext.db import db
 from kadi.lib.storage.images import create_local_filename, preview_image
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
-from kadi.modules.accounts.users import get_active_users
+from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -31,7 +31,9 @@ def get_users():
     per_page = request.args.get('per_page', 10, type=int)
     per_page = 10 if per_page < 0 else per_page
 
-    users = get_active_users().paginate(page, per_page, False)
+    users = get_permitted_users() \
+        .order_by(User.id) \
+        .paginate(page, per_page, False)
     data = create_pagination_data(
         users.total,
         page,
@@ -129,8 +131,7 @@ def select_users():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 
-    user_ids_query = get_permitted_objects(current_user, 'read', 'user') \
-        .with_entities(User.id)
+    user_ids = get_permitted_users().with_entities(User.id)
 
     identity_queries = []
     providers = current_app.config['AUTH_PROVIDERS']
@@ -138,14 +139,12 @@ def select_users():
     for provider, config in providers.items():
         model = config['model_class']
         identity_query = model.query \
-            .filter(db.and_(
-                    User.new_user_id == None,
-                    model.user_id.in_(user_ids_query),
-                    model.identifier.like('%{}%'.format(term))
-                )
+            .filter(
+                model.user_id.in_(user_ids),
+                model.identifier.ilike('%{}%'.format(term))
             ) \
             .with_entities(
-                model.title,
+                model.title.label('title'),
                 model.identifier,
                 model.user_id,
                 db.literal(model.Meta.identity_type['name']).label('type'),
@@ -154,6 +153,7 @@ def select_users():
 
     identities = identity_queries[0] \
         .union(*identity_queries[1:]) \
+        .order_by('title') \
         .paginate(page=page, per_page=10)
 
     results = {'results': []}

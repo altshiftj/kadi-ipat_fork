@@ -12,7 +12,7 @@ from kadi.lib.schemas import (
     NonEmptyStr,
     validate_identifier,
 )
-from kadi.modules.permissions.permissions import get_permitted_objects
+from kadi.modules.accounts.users import get_permitted_users
 
 class CollectionSchema(KadiSchema):
     _constraints = Collection.Meta.constraints
@@ -59,8 +59,7 @@ class CollectionSchema(KadiSchema):
         self.group = group
 
         self.permissions = {
-            'users': [u.id for u in
-                      get_permitted_objects(current_user, 'read', 'user')],
+            'users': [u.id for u in get_permitted_users()],
         }
 
     @post_load

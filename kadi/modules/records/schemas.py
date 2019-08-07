@@ -16,7 +16,7 @@ from kadi.lib.schemas import (
     validate_mimetype,
     ValidateUUID,
 )
-from kadi.modules.permissions.permissions import get_permitted_objects
+from kadi.modules.accounts.users import get_permitted_users
 
 class RecordSchema(KadiSchema):
     _constraints = Record.Meta.constraints
@@ -65,8 +65,7 @@ class RecordSchema(KadiSchema):
         self.group = group
 
         self.permissions = {
-            'users': [u.id for u in
-                      get_permitted_objects(current_user, 'read', 'user')],
+            'users': [u.id for u in get_permitted_users()],
         }
 
     @post_load
