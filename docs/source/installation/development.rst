@@ -236,6 +236,13 @@ command can be used:
 This will start the normal Celery worker as well as Celery beat (used for
 periodic tasks) in a single process, which is convenient for development.
 
+To test sending emails without using an actual SMTP server, the following can
+be used to simply print the emails on the terminal instead:
+
+.. parsed-literal::
+
+  python -m smtpd -n -c DebuggingServer localhost:8025
+
 Testing the application
 -----------------------
 
@@ -255,23 +262,3 @@ automatically and can be run using:
 .. parsed-literal::
 
   pytest
-
-To test sending emails without using an actual SMTP server, the following can
-be used to simply print the emails on the terminal instead:
-
-.. parsed-literal::
-
-  python -m smtpd -n -c DebuggingServer localhost:8025
-
-Documentation
--------------
-
-To generate the documentation from reStructuredText as well as from docstrings
-`Sphinx <http://www.sphinx-doc.org/en/master/>`__ is used. To do so, the
-Makefile in the ``docs`` directory can be used like the following:
-
-.. parsed-literal::
-
-  make clean html
-
-The generated HTML files will be in ``build/html``.

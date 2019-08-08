@@ -20,8 +20,8 @@ Configuration:
 
   Define kadi_root <root_path>
 
-  <VirtualHost *:80>
-      ProxyPassMatch ^/(.*\.(ico|png|xml|svg|webmanifest))$ !
+  <VirtualHost \*:80>
+      ProxyPassMatch ^/(.\*\\.(ico|png|xml|svg|webmanifest))$ !
       ProxyPass /static !
       ProxyPass /Shibboleth.sso !
       ProxyPass / uwsgi://localhost:8080/
