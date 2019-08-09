@@ -25,7 +25,13 @@
                           :max-length="50">
         </identifier-field>
 
-        {{ render_field(form.description) }}
+        <markdown-editor id="{{ form.description.id }}"
+                         label="{{ form.description.label.text }}"
+                         name="{{ form.description.name }}"
+                         :include-result="true"
+                         :input.sync="description">
+        </markdown-editor>
+
         {{ render_field(form.visibility) }}
 
         <label class="form-control-label">Metadata</label>
@@ -50,7 +56,8 @@
       el: '#vm',
       data: {
         title: kadi.js_resources.title,
-        extras: kadi.js_resources.extras
+        extras: kadi.js_resources.extras,
+        description: kadi.js_resources.description
       },
       methods: {
         addField(key='', value='', type='str') {

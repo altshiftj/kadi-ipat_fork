@@ -25,7 +25,13 @@
                           :max-length="50">
         </identifier-field>
 
-        {{ render_field(form.description) }}
+        <markdown-editor id="{{ form.description.id }}"
+                         label="{{ form.description.label.text }}"
+                         name="{{ form.description.name }}"
+                         :include-result="true"
+                         :input.sync="description">
+        </markdown-editor>
+
         {{ render_field(form.visibility) }}
 
         <file-input label="{{ form.image.label.text }}"
@@ -58,6 +64,7 @@
       el: '#vm',
       data: {
         title: kadi.js_resources.title,
+        description: kadi.js_resources.description,
         removeImage: false
       }
     });

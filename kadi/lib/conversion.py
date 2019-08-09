@@ -1,3 +1,5 @@
+from jinja2.filters import do_striptags
+
 def strip(string):
     if string is not None:
         return string.strip()
@@ -8,3 +10,7 @@ def lower(string):
         return string.lower()
     return string
 
+def strip_html(string):
+    if string is not None:
+        return do_striptags(string)
+    return string

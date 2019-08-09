@@ -19,6 +19,7 @@ from .forms import (
 from .models import File, Record
 from .records import create_record, search_records
 from kadi.ext.db import db
+from kadi.lib.conversion import strip_html
 from kadi.lib.extras import (
     from_validated_extras,
     to_validated_extras,
@@ -112,10 +113,13 @@ def new_record():
 
     if request.method == 'POST':
         if form.validate() and validated_extras.is_valid:
+            rendered_md = request.form.get('rendered_md', '')
+
             record = create_record(
                 identifier=form.identifier.data,
                 title=form.title.data,
                 description=form.description.data,
+                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
                 extras=from_validated_extras(validated_extras.values),
             )
@@ -132,6 +136,7 @@ def new_record():
         form=form,
         js_resources={
             'title': form.title.data or '',
+            'description': form.description.data,
             'extras': validated_extras.values,
             'get_metadata_templates_endpoint': url_for(
                 'api.get_metadata_templates',
@@ -156,11 +161,14 @@ def edit_record(id):
         extras = validated_extras.values
 
         if form.validate() and validated_extras.is_valid:
+            rendered_md = request.form.get('rendered_md', '')
+
             update_object(
                 record,
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
+                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
                 extras=from_validated_extras(validated_extras.values),
             )
@@ -178,6 +186,7 @@ def edit_record(id):
         record=record,
         js_resources={
             'title': form.title.data or '',
+            'description': form.description.data,
             'extras': extras,
         },
     )

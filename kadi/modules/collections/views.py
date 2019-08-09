@@ -17,6 +17,7 @@ from .forms import (
 )
 from .models import Collection
 from kadi.ext.db import db
+from kadi.lib.conversion import strip_html
 from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
@@ -85,10 +86,13 @@ def new_collection():
 
     if request.method == 'POST':
         if form.validate():
+            rendered_md = request.form.get('rendered_md', '')
+
             collection = create_collection(
                 identifier=form.identifier.data,
                 title=form.title.data,
                 description=form.description.data,
+                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
             db.session.commit()
@@ -107,6 +111,7 @@ def new_collection():
         form=form,
         js_resources={
             'title': form.title.data or '',
+            'description': form.description.data,
         },
     )
 
@@ -121,11 +126,14 @@ def edit_collection(id):
 
     if request.method == 'POST':
         if form.validate():
+            rendered_md = request.form.get('rendered_md', '')
+
             update_object(
                 collection,
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
+                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
             db.session.commit()
@@ -145,6 +153,7 @@ def edit_collection(id):
         collection=collection,
         js_resources={
             'title': form.title.data or '',
+            'description': form.description.data,
         },
     )
 

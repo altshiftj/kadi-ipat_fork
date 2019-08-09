@@ -5,6 +5,7 @@ var vm = new Vue({
   data: {
     title: kadi.js_resources.title,
     extras: kadi.js_resources.extras,
+    description: kadi.js_resources.description,
     templates: [],
     minFields: 3,
     initialized: false

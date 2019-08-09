@@ -9,8 +9,8 @@
 
       {% if identity.type == 'local' and not identity.is_email_confirmed %}
         <form id="confirm-email" action="" method="post">
-          {{ form.csrf_token }}
-          <input type="hidden" id="confirm" name="confirm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="confirm">
 
           <div class="alert alert-info d-flex justify-content-between align-items-center">
             <div>

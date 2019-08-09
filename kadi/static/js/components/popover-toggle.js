@@ -1,21 +1,37 @@
 Vue.component('popover-toggle', {
   props: {
-    title: String
+    title: String,
+    toggleClass: {
+      type: String,
+      default: 'btn btn-light'
+    },
+    width: {
+      type: String,
+      default: '350px'
+    },
+    placement: {
+      type: String,
+      default: 'right'
+    },
+    trigger: {
+      type: String,
+      default: 'focus'
+    }
   },
   mounted: function() {
     $(this.$refs.popoverToggle).popover({
       html: true,
       title: `<strong>${this.title}</strong>`,
-      content: () => $(this.$refs.popoverContent).html()
-    });
+      content: () => $(this.$refs.popoverContent).html(),
+    }).on('inserted.bs.popover', () => $('.popover').css('width', this.width));
   },
   template: `
     <div>
-      <a class="btn btn-light"
+      <a :class="toggleClass"
+         :data-placement="placement"
+         :data-trigger="trigger"
          tabindex="0"
          data-toggle="popover"
-         data-trigger="focus"
-         data-placement="right"
          ref="popoverToggle">
         <slot name="toggle"></slot>
       </a>

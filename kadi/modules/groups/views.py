@@ -17,6 +17,7 @@ from .groups import (
 )
 from .models import Group
 from kadi.ext.db import db
+from kadi.lib.conversion import strip_html
 from kadi.lib.db import update_object
 from kadi.lib.flask import request_args_to_dict, url_for
 from kadi.lib.common.views import add_roles, add_object_links
@@ -69,10 +70,13 @@ def new_group():
 
     if request.method == 'POST':
         if form.validate():
+            rendered_md = request.form.get('rendered_md', '')
+
             group = create_group(
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
+                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
             if form.image.data:
@@ -91,6 +95,7 @@ def new_group():
         form=form,
         js_resources={
             'title': form.title.data or '',
+            'description': form.description.data,
         },
     )
 
@@ -102,11 +107,14 @@ def edit_group(id):
 
     if request.method == 'POST':
         if form.validate():
+            rendered_md = request.form.get('rendered_md', '')
+
             update_object(
                 group,
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
+                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
 
@@ -131,6 +139,7 @@ def edit_group(id):
         group=group,
         js_resources={
             'title': form.title.data or '',
+            'description': form.description.data,
         },
     )
 

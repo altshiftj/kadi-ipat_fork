@@ -7,10 +7,8 @@
 <span class="h5 font-weight-bold">{{ object.title }}</span>
 <p class="mt-2">@{{ object.identifier }}</p>
 
-<br>
-
 {% if object.description %}
-  <p class="description">{{ object.description }}</p>
+  <markdown-field input="{{ object.description }}"></markdown-field>
 {% else %}
   <p>
     <em class="text-muted">No description.</em>

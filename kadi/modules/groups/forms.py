@@ -43,7 +43,6 @@ class GroupBaseForm(FlaskForm):
     description = TextAreaField(
         'Description',
         validators=[Length(max=_constraints['description']['length']['max'])],
-        render_kw={'rows': 5},
     )
 
     visibility = SelectField(

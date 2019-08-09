@@ -13,7 +13,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta():
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
-        searchable = ['identifier', 'title', 'description']
+        searchable = ['identifier', 'title', 'plain_description']
 
         constraints = {
             'identifier': {'length': {'max': 50}},
@@ -98,6 +98,12 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         nullable=False,
     )
 
+    plain_description = db.Column(
+        db.Text,
+        default='',
+        nullable=False,
+    )
+
     extras = db.Column(
         JSONB,
         default=[],
@@ -143,12 +149,14 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     @classmethod
     def create(cls, creator=None, identifier=None, title=None, description='',
-               extras=[], state='active', visibility='private'):
+               plain_description='', extras=[], state='active',
+               visibility='private'):
         record = cls(
             creator=creator,
             identifier=identifier,
             title=title,
             description=description,
+            plain_description=plain_description,
             extras=extras,
             state=state,
             visibility=visibility,

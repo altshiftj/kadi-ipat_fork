@@ -10,13 +10,18 @@ from kadi.modules.permissions.permissions import (
 )
 
 def create_record(creator=None, identifier=None, title=None, description='',
-                  extras=[], state='active', visibility='private'):
+                  plain_description=None, extras=[], state='active',
+                  visibility='private'):
     creator = creator if creator is not None else current_user
+    plain_description = (plain_description if plain_description is not None
+                         else description)
+
     record = Record.create(
         creator=creator,
         identifier=identifier,
         title=title,
         description=description,
+        plain_description=plain_description,
         extras=extras,
         state=state,
         visibility=visibility,

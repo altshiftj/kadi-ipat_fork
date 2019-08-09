@@ -8,7 +8,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta():
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
-        searchable = ['identifier', 'title', 'description']
+        searchable = ['identifier', 'title', 'plain_description']
 
         constraints = {
             'identifier': {'length': {'max': 50}},
@@ -89,6 +89,12 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         nullable=False,
     )
 
+    plain_description = db.Column(
+        db.Text,
+        default='',
+        nullable=False,
+    )
+
     state = db.Column(
         db.Text,
         default='active',
@@ -119,12 +125,13 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     @classmethod
     def create(cls, creator=None, identifier=None, title=None, description='',
-               state='active', visibility='private'):
+               plain_description='', state='active', visibility='private'):
         collection = cls(
             creator=creator,
             identifier=identifier,
             title=title,
             description=description,
+            plain_description=plain_description,
             state=state,
             visibility=visibility,
         )

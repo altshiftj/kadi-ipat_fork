@@ -17,13 +17,17 @@ from kadi.modules.permissions.permissions import (
 )
 
 def create_group(creator=None, identifier=None, title=None, description='',
-                 state='active', visibility='private'):
+                 plain_description=None, state='active', visibility='private'):
     creator = creator if creator is not None else current_user
+    plain_description = (plain_description if plain_description is not None
+                         else description)
+
     group = Group.create(
         creator=creator,
         identifier=identifier,
         title=title,
         description=description,
+        plain_description=plain_description,
         state=state,
         visibility=visibility,
     )

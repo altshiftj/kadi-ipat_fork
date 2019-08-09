@@ -11,6 +11,16 @@ $.ajaxSetup({
   }
 });
 
+// Bootstrap settings
+let whiteList = $.fn.popover.Constructor.Default.whiteList;
+
+whiteList.table = [];
+whiteList.thead = [];
+whiteList.tbody = [];
+whiteList.tr = [];
+whiteList.th = [];
+whiteList.td = [];
+
 // Vue settings
 Vue.options.delimiters = ['{$', '$}'];
 

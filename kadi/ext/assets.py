@@ -37,6 +37,7 @@ css_vendor = Bundle(
 js_app = Bundle(
     'js/kadi.js',
     'js/components/*.js',
+    'js/components/*/*.js',
     'js/plugins/*.js',
     filters='closure_js',
     output='dist/bundles/app.min.js',
@@ -45,6 +46,7 @@ js_app = Bundle(
 js_app_debug = Bundle(
     'js/kadi.js',
     'js/components/*.js',
+    'js/components/*/*.js',
     'js/plugins/*.js',
     output='dist/bundles/app.js',
 )
@@ -58,6 +60,10 @@ js_vendor = Bundle(
     'vendor/dropzone/min/dropzone.min.js',
     'vendor/select2/js/select2.min.js',
     'vendor/sortable/Sortable.min.js',
+    'vendor/markdown-it/markdown-it.min.js',
+    'vendor/markdown-it/plugins/footnote/markdown-it-footnote.min.js',
+    'vendor/markdown-it/plugins/sub/markdown-it-sub.min.js',
+    'vendor/markdown-it/plugins/sup/markdown-it-sup.min.js',
     'vendor/vue/vue.min.js',
     output='dist/bundles/vendor.min.js',
 )
@@ -71,6 +77,10 @@ js_vendor_debug = Bundle(
     'vendor/dropzone/dropzone.js',
     'vendor/select2/js/select2.js',
     'vendor/sortable/Sortable.js',
+    'vendor/markdown-it/markdown-it.js',
+    'vendor/markdown-it/plugins/footnote/markdown-it-footnote.js',
+    'vendor/markdown-it/plugins/sub/markdown-it-sub.js',
+    'vendor/markdown-it/plugins/sup/markdown-it-sup.js',
     'vendor/vue/vue.js',
     output='dist/bundles/vendor.js',
 )

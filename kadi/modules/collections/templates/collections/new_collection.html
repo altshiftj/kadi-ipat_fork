@@ -25,7 +25,13 @@
                           :max-length="50">
         </identifier-field>
 
-        {{ render_field(form.description) }}
+        <markdown-editor id="{{ form.description.id }}"
+                         label="{{ form.description.label.text }}"
+                         name="{{ form.description.name }}"
+                         :include-result="true"
+                         :input.sync="description">
+        </markdown-editor>
+
         {{ render_field(form.visibility) }}
         {{ render_field(form.submit) }}
       </form>
@@ -42,7 +48,8 @@
     var vm = new Vue({
       el: '#vm',
       data: {
-        input: kadi.js_resources.title
+        input: kadi.js_resources.title,
+        description: kadi.js_resources.description
       }
     });
   </script>

@@ -30,6 +30,7 @@ Vue.component('multi-field', {
     <div>
       <div ref="items">
         <div class="form-group" v-for="item in items">
+
           <div class="row">
             <div class="col-lg-11">
               <slot name="main" v-bind:item="item"></slot>

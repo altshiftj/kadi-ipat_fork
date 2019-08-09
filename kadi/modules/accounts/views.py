@@ -32,10 +32,9 @@ from kadi.modules.permissions.permissions import permission_required
 @bp.before_app_request
 def before_app_request():
     if current_user.is_authenticated:
-        identity = current_user.identity
         is_api_call = request.path.startswith('/api')
 
-        if (not identity or identity.type not in
+        if (current_user.identity.type not in
                 current_app.config['AUTH_PROVIDERS']):
             logout_user()
 
@@ -107,7 +106,7 @@ def _login_local(form):
             identity = user_info.data
 
             login_user(identity.user, form.remember_me.data, force=True)
-            current_user.latest_identity_id = identity.id
+            current_user.identity = identity
             db.session.commit()
 
             return redirect(url_for('main.index'))
@@ -137,7 +136,7 @@ def _login_ldap(form):
             )
 
             login_user(identity.user, form.remember_me.data)
-            current_user.latest_identity_id = identity.id
+            current_user.identity = identity
             db.session.commit()
 
             return redirect(url_for('main.index'))
@@ -254,11 +253,15 @@ def request_password_reset():
 
         if identity:
             token = identity.get_password_reset_token()
-            if send_password_reset_mail(identity.title, identity.email, token):
-                flash('A password reset email has been sent.', 'success')
-            else:
+            if not send_password_reset_mail(
+                        identity.title,
+                        identity.email,
+                        token,
+                    ):
                 flash('Could not send password reset email.', 'danger')
+                return redirect(url_for('accounts.login'))
 
+        flash('A password reset email has been sent.', 'success')
         return redirect(url_for('accounts.login'))
 
     return render_template(

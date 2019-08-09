@@ -38,26 +38,29 @@ def edit_profile():
         else:
             flash('Could not send confirmation email.', 'danger')
 
-    elif form.validate():
-        if identity.type == 'local':
-            identity.displayname = form.displayname.data
+    elif request.method == 'POST':
+        if form.validate():
+            if identity.type == 'local':
+                identity.displayname = form.displayname.data
 
-            if identity.email != form.email.data:
-                update_object(
-                    identity,
-                    email=form.email.data,
-                    is_email_confirmed=False,
-                )
+                if identity.email != form.email.data:
+                    update_object(
+                        identity,
+                        email=form.email.data,
+                        is_email_confirmed=False,
+                    )
 
-        if form.remove_image.data:
-            delete_user_image(current_user)
-        elif form.image.data:
-            if current_user.image_name:
+            if form.remove_image.data:
                 delete_user_image(current_user)
-            save_user_image(current_user, request.files[form.image.name])
+            elif form.image.data:
+                if current_user.image_name:
+                    delete_user_image(current_user)
+                save_user_image(current_user, request.files[form.image.name])
 
-        db.session.commit()
-        flash('Changes saved successfully.', 'success')
+            db.session.commit()
+            flash('Changes saved successfully.', 'success')
+        else:
+            flash('Error updating profile.', 'danger')
 
     return render_template(
         'settings/edit_profile.html',

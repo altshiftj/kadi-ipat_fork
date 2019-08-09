@@ -9,7 +9,7 @@ from kadi.ext.db import db
 from kadi.lib.storage.images import create_local_filename, preview_image
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
-from kadi.modules.accounts.users import get_permitted_users
+from kadi.modules.accounts.users import get_active_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -31,7 +31,7 @@ def get_users():
     per_page = request.args.get('per_page', 10, type=int)
     per_page = 10 if per_page < 0 else per_page
 
-    users = get_permitted_users() \
+    users = get_active_users() \
         .order_by(User.id) \
         .paginate(page, per_page, False)
     data = create_pagination_data(
@@ -131,7 +131,7 @@ def select_users():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 
-    user_ids = get_permitted_users().with_entities(User.id)
+    user_ids = get_active_users().with_entities(User.id)
 
     identity_queries = []
     providers = current_app.config['AUTH_PROVIDERS']
