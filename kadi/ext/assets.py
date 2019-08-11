@@ -1,3 +1,5 @@
+from functools import partial
+
 from flask_assets import Bundle, Environment
 from webassets.filter import register_filter
 from webassets.filter.cssrewrite import CSSRewrite
@@ -19,31 +21,23 @@ register_filter(_CSSRewrite)
 css_app = Bundle(
     'css/kadi.css',
     filters=['_cssrewrite', 'cssmin'],
-    output='dist/bundles/app.min.css',
+    output='dist/bundles/app.css',
 )
 
 css_vendor = Bundle(
-    'vendor/bootstrap/css/bootstrap.min.css',
-    'vendor/bootstrap-datepicker/css/bootstrap-datepicker3.min.css',
-    'vendor/bootswatch/flatly.min.css',
-    'vendor/dropzone/min/dropzone.min.css',
-    'vendor/font-awesome/css/all.min.css',
-    'vendor/select2/css/select2.min.css',
-    'vendor/select2/bootstrap4/select2-bootstrap4.min.css',
+    'bootstrap/dist/css/bootstrap.min.css',
+    'bootstrap-datepicker/dist/css/bootstrap-datepicker3.min.css',
+    'vendor/bootswatch/flatly.min.css', # Custom version without Google fonts.
+    'dropzone/dist/min/dropzone.min.css',
+    '@fortawesome/fontawesome-free/css/all.min.css',
+    'select2/dist/css/select2.min.css',
+    '@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.min.css',
     filters='_cssrewrite',
-    output='dist/bundles/vendor.min.css',
+    output='dist/bundles/vendor.css',
 )
 
-js_app = Bundle(
-    'js/kadi.js',
-    'js/components/*.js',
-    'js/components/*/*.js',
-    'js/plugins/*.js',
-    filters='closure_js',
-    output='dist/bundles/app.min.js',
-)
-
-js_app_debug = Bundle(
+js_app = partial(
+    Bundle,
     'js/kadi.js',
     'js/components/*.js',
     'js/components/*/*.js',
@@ -51,49 +45,36 @@ js_app_debug = Bundle(
     output='dist/bundles/app.js',
 )
 
-js_vendor = Bundle(
-    'vendor/jquery/jquery-3.4.1.min.js',
-    'vendor/popper/popper.min.js',
-    'vendor/bootstrap/js/bootstrap.min.js',
-    'vendor/bootstrap-datepicker/js/bootstrap-datepicker.min.js',
-    'vendor/moment/moment.min.js',
-    'vendor/dropzone/min/dropzone.min.js',
-    'vendor/select2/js/select2.min.js',
-    'vendor/sortable/Sortable.min.js',
-    'vendor/markdown-it/markdown-it.min.js',
-    'vendor/markdown-it/plugins/footnote/markdown-it-footnote.min.js',
-    'vendor/markdown-it/plugins/sub/markdown-it-sub.min.js',
-    'vendor/markdown-it/plugins/sup/markdown-it-sup.min.js',
-    'vendor/vue/vue.min.js',
-    output='dist/bundles/vendor.min.js',
-)
-
-js_vendor_debug = Bundle(
-    'vendor/jquery/jquery-3.4.1.js',
-    'vendor/popper/popper.js',
-    'vendor/bootstrap/js/bootstrap.js',
-    'vendor/bootstrap-datepicker/js/bootstrap-datepicker.js',
-    'vendor/moment/moment.js',
-    'vendor/dropzone/dropzone.js',
-    'vendor/select2/js/select2.js',
-    'vendor/sortable/Sortable.js',
-    'vendor/markdown-it/markdown-it.js',
-    'vendor/markdown-it/plugins/footnote/markdown-it-footnote.js',
-    'vendor/markdown-it/plugins/sub/markdown-it-sub.js',
-    'vendor/markdown-it/plugins/sup/markdown-it-sup.js',
-    'vendor/vue/vue.js',
+js_vendor = partial(
+    Bundle,
+    'jquery/dist/jquery.js',
+    'popper.js/dist/umd/popper.js',
+    'bootstrap/dist/js/bootstrap.js',
+    'bootstrap-datepicker/dist/js/bootstrap-datepicker.js',
+    'dropzone/dist/dropzone.js',
+    'moment/moment.js',
+    'markdown-it/dist/markdown-it.js',
+    'markdown-it-footnote/dist/markdown-it-footnote.js',
+    'markdown-it-sub/dist/markdown-it-sub.js',
+    'markdown-it-sup/dist/markdown-it-sup.js',
+    'select2/dist/js/select2.js',
+    'sortablejs/Sortable.js',
+    'vue/dist/vue.js',
     output='dist/bundles/vendor.js',
 )
 
 def register_bundles(app, assets):
+    with app.app_context():
+        assets.load_path = app.config['ASSETS_LOAD_PATH']
+
     assets.register('css_app', css_app)
     assets.register('css_vendor', css_vendor)
 
     if app.debug:
-        assets.register('js_app', js_app_debug)
-        assets.register('js_vendor', js_vendor_debug)
+        assets.register('js_app', js_app())
+        assets.register('js_vendor', js_vendor())
     else:
-        assets.register('js_app', js_app)
-        assets.register('js_vendor', js_vendor)
+        assets.register('js_app', js_app(filters='uglifyjs'))
+        assets.register('js_vendor', js_vendor(filters='uglifyjs'))
 
 assets = Environment()

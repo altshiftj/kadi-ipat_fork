@@ -40,10 +40,10 @@ def get_login_form(provider):
         form.institution.choices = ShibProvider.get_choices()
 
     if form:
+        # Prevent duplicate ids.
         for name, field in form._fields.items():
-            if name != 'submit':
-                field.id = '{}_{}'.format(field.id, provider)
-                field.label.field_id = field.id
+            field.id = '{}_{}'.format(field.id, provider)
+            field.label.field_id = field.id
 
     return form
 

@@ -1,16 +1,14 @@
 {% macro render_static(type, filename, compress=True) %}
   {% if compress and not config['DEBUG'] %}
 
-    {% set parts = filename.rsplit('.', 1) %}
-    {% set output = 'dist/{}.min.{}'.format(filename, type) if len(parts) == 1
-               else 'dist/{}.min.{}'.format(parts[0], parts[1]) %}
+    {% set output = 'dist/' + filename %}
 
     {% if type == 'css' %}
       {% assets filters="_cssrewrite, cssmin", output=output, filename %}
         <link type="text/css" rel="stylesheet" href="{{ ASSET_URL }}">
       {% endassets %}
     {% elif type == 'js' %}
-      {% assets filters="closure_js", output=output, filename %}
+      {% assets filters="uglifyjs", output=output, filename %}
         <script type="text/javascript" src="{{ ASSET_URL }}"></script>
       {% endassets %}
     {% endif %}

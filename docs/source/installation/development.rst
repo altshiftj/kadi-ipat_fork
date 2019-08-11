@@ -18,7 +18,7 @@ Python
 To run the application Python 3.5+ is required which can be installed like
 this:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo apt install python3 virtualenv
 
@@ -33,7 +33,7 @@ The DBMS used for the application is
 `Postgres <https://www.postgresql.org/>`__.
 Every version starting from 9.4 should work and can be installed like this:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo apt install postgresql
 
@@ -44,19 +44,17 @@ Elasticsearch
 full-text search engine used in the application.
 Currently only Version 7 is supported, which can be installed like this:
 
-.. parsed-literal::
+.. code-block:: bash
 
-  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo \
-  apt-key add -
-  sudo apt-get install apt-transport-https
-  echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo \
-  tee -a /etc/apt/sources.list.d/elastic-7.x.list
-  sudo apt-get update && sudo apt-get install elasticsearch
+  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
+  sudo apt install apt-transport-https
+  echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
+  sudo apt update && sudo apt install elasticsearch
 
 To configure Elasticsearch to start automatically when the system boots the
 following commands can be used:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo systemctl enable elasticsearch.service
   sudo systemctl start elasticsearch.service
@@ -68,20 +66,19 @@ RabbitMQ
 for running asynchronous tasks with Celery (a distributed task queue)
 and can be installed like this:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo apt install rabbitmq-server
 
-Java
-~~~~
+Node.js
+~~~~~~~
 
-A Java Runtime Environment (>= Version 7) may also be needed to run some
-external tools. The following command can be used for installation, though the
-specificied version can be different depending on the Unix distribution:
+Node.js is used to manage the frontend dependencies and can be installed using:
 
-.. parsed-literal::
+.. code-block:: bash
 
-  sudo apt install openjdk-8-jre
+  curl -sL https://deb.nodesource.com/setup_12.x | sudo bash -
+  sudo apt install nodejs
 
 Setting up a virtual environment
 --------------------------------
@@ -89,7 +86,7 @@ Setting up a virtual environment
 To create a new virtual environment using virtualenv the following commands can
 be used:
 
-.. parsed-literal::
+.. code-block:: bash
 
   mkdir ~/.virtualenvs
   virtualenv -p python3 ~/.virtualenvs/kadi
@@ -105,7 +102,7 @@ Installing Kadi4Mat
 To install the application for development, the following command has to be
 used inside the project root:
 
-.. parsed-literal::
+.. code-block:: bash
 
   pip install -e .[dev]
 
@@ -123,7 +120,7 @@ Postgres
 To set up Postgres, a user and a database belonging to that user have to be
 created:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo -u postgres createuser -P kadi
   sudo -u postgres createdb -O kadi kadi -E utf-8
@@ -139,7 +136,7 @@ Such a virtual host has to be created first, afterwards a new user can be given
 the appropriate permissions for it.
 It is best to delete the guest user as well that exists per default:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo rabbitmqctl delete_user guest
   sudo rabbitmqctl add_user kadi kadi
@@ -158,20 +155,20 @@ residing in the project root path (more details can be found in the
 
 To specify how to load the application:
 
-.. parsed-literal::
+.. code-block:: bash
 
   FLASK_APP=kadi/wsgi.py
 
 To set the correct environment for development:
 
-.. parsed-literal::
+.. code-block:: bash
 
   FLASK_ENV=development
 
 To override any default configuration values use the following key, pointing to
 a configuration file:
 
-.. parsed-literal::
+.. code-block:: bash
 
   KADI_CONFIG_FILE=/my/path/config.py
 
@@ -182,18 +179,19 @@ so no further changes should be necessary.
 Setting up the application
 --------------------------
 
-Before the application can be used, the database has to be initialized using
-the Kadi CLI:
+Before the application can be used, the frontend dependencies have to be
+installed and the database has to be initialized using the Kadi CLI:
 
-.. parsed-literal::
+.. code-block:: bash
 
+  kadi assets setup
   kadi db init
 
 The Kadi CLI also includes some other commands which may be helpful for
 development and testing. For example, the following can be used to set up some
 initial local dummy users and data:
 
-.. parsed-literal::
+.. code-block:: bash
 
   kadi db test-data
 
@@ -216,20 +214,20 @@ This server can be run using the Flask CLI (which also provides other useful
 commands for development, as well as some added by extensions, as seen in the
 `Flask CLI Documentation <http://flask.pocoo.org/docs/1.0/cli>`__):
 
-.. parsed-literal::
+.. code-block:: bash
 
   flask run
 
 Afterwards the application should run locally on port 5000:
 
-.. parsed-literal::
+.. code-block:: bash
 
   firefox http://localhost:5000
 
 To be able to run asynchronous background tasks with Celery, the following
 command can be used:
 
-.. parsed-literal::
+.. code-block:: bash
 
   celery -A kadi.celery:celery worker -B --loglevel=INFO
 
@@ -239,7 +237,7 @@ periodic tasks) in a single process, which is convenient for development.
 To test sending emails without using an actual SMTP server, the following can
 be used to simply print the emails on the terminal instead:
 
-.. parsed-literal::
+.. code-block:: bash
 
   python -m smtpd -n -c DebuggingServer localhost:8025
 
@@ -249,7 +247,7 @@ Testing the application
 For testing, a separate database needs to be created.
 The setup is similar to before:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo -u postgres createuser -P kadi_test
   sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
@@ -259,6 +257,6 @@ When prompted for a password, use 'kadi_test' (for the same reason as before).
 For running tests, Pytest is used which should auto discover all tests
 automatically and can be run using:
 
-.. parsed-literal::
+.. code-block:: bash
 
   pytest

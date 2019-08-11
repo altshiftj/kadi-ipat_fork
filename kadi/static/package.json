@@ -1,0 +1,24 @@
+{
+  "name": "kadi",
+  "version": "0.1.0",
+  "description": "Kadi4Mat",
+  "author": "Nico Brandt",
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^5.10.1",
+    "@ttskch/select2-bootstrap4-theme": "^1.2.3",
+    "bootstrap": "^4.3.1",
+    "bootstrap-datepicker": "^1.9.0",
+    "dropzone": "^5.5.1",
+    "jquery": "^3.4.1",
+    "markdown-it": "^9.1.0",
+    "markdown-it-footnote": "^3.0.2",
+    "markdown-it-sub": "^1.0.0",
+    "markdown-it-sup": "^1.0.0",
+    "moment": "^2.24.0",
+    "popper.js": "^1.15.0",
+    "select2": "^4.0.8",
+    "sortablejs": "^1.10.0-rc3",
+    "uglify-es": "^3.3.9",
+    "vue": "^2.6.10"
+  }
+}

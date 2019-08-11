@@ -14,6 +14,7 @@ __pycache__/
 # Assets
 .webassets-cache/
 /kadi/static/dist/
+/kadi/static/node_modules
 
 # Pytest
 .pytest_cache/

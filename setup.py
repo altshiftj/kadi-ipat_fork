@@ -7,12 +7,11 @@ setup(
     name='kadi',
     version=__version__,
     description='Kadi4Mat',
-    packages=find_packages(),
+    packages=find_packages(exclude=('tests', 'tests.*')),
     include_package_data=True,
     zip_safe=False,
     install_requires=[
         'celery>=4.3.0',
-        'closure>=20190417',
         'cssmin>=0.2.0',
         'elasticsearch>=7.0.0,<8.0.0',
         'Flask>=1.0.2',

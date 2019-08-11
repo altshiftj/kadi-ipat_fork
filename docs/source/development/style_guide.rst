@@ -106,7 +106,7 @@ For docstrings in general, take a look at
 `PEP 257 <https://www.python.org/dev/peps/pep-0257/>`__.
 As for the docstring format, reST (reStrucuredText) style should be used:
 
-.. parsed-literal::
+.. code-block:: python3
 
   """
   This is a reST style comment.
@@ -151,6 +151,6 @@ mistakes.
 For example, the following can be used to detect unused import statements in
 every Python file:
 
-.. parsed-literal::
+.. code-block:: bash
 
-  find . -name "\*.py" | xargs pylint | grep "unused-import"
+  find . -name "*.py" | xargs pylint | grep "unused-import"

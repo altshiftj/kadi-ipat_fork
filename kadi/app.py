@@ -45,17 +45,28 @@ def _init_app(app):
         'IMAGE_PATH',
         os.path.join(app.instance_path, 'images'),
     )
+
     app.config.setdefault(
         'MIGRATIONS_DIR',
         os.path.join(app.root_path, 'migrations'),
     )
 
+    app.config.setdefault(
+        'ASSETS_LOAD_PATH',
+        [app.static_folder, os.path.join(app.static_folder, 'node_modules')],
+    )
+    app.config.setdefault(
+        'UGLIFYJS_BIN',
+        os.path.join(app.static_folder, 'node_modules', '.bin', 'uglifyjs'),
+    )
+
     # Allow for the maximum content length to be at least the maximum
     # file/chunk size plus some additional padding (1 MB).
-    app.config['MAX_CONTENT_LENGTH'] = max(
-            app.config['MAX_CHUNKSIZE'],
-            app.config['MAX_IMAGESIZE'],
-        ) + 1000 * 1000
+    app.config.setdefault(
+        'MAX_CONTENT_LENGTH',
+        max(app.config['MAX_CHUNKSIZE'],
+            app.config['MAX_IMAGESIZE']) + 1000 * 1000
+    )
 
     from kadi.lib.auth.providers import auth
     from kadi.lib.search.elasticsearch import es

@@ -9,27 +9,26 @@ Apache
 
 Installation:
 
-.. parsed-literal::
+.. code-block:: bash
 
-  sudo apt install apache2 libapache2-mod-proxy-uwsgi libapache2-mod-shib2 \
-  libapache2-mod-xsendfile
+  sudo apt install apache2 libapache2-mod-proxy-uwsgi libapache2-mod-shib2 libapache2-mod-xsendfile
 
 Configuration:
 
-.. parsed-literal::
+.. code-block:: none
 
   Define kadi_root <root_path>
 
-  <VirtualHost \*:80>
-      ProxyPassMatch ^/(.\*\\.(ico|png|xml|svg|webmanifest))$ !
+  <VirtualHost *:80>
+      ProxyPassMatch ^/(.*\.(ico|png|xml|svg|webmanifest))$ !
       ProxyPass /static !
       ProxyPass /Shibboleth.sso !
       ProxyPass / uwsgi://localhost:8080/
 
-      Alias /static/ ${kadi_root}/kadi/static/
-      Alias / ${kadi_root}/kadi/static/favicons/
+      Alias /static/ ${kadi_root}/static/
+      Alias / ${kadi_root}/static/favicons/
 
-      <Directory ${kadi_root}/kadi/static>
+      <Directory ${kadi_root}/static>
           Options FollowSymLinks
           AllowOverride None
           Require all granted
@@ -45,7 +44,7 @@ Configuration:
 
 Enabling the site and the required modules:
 
-.. parsed-literal::
+.. code-block:: bash
 
   ln -s /my/path/kadi.conf /etc/apache2/sites-available/
   a2enmod proxy_uwsgi shib2 xsendfile
@@ -57,13 +56,13 @@ uWSGI
 
 Installation:
 
-.. parsed-literal::
+.. code-block:: bash
 
   sudo apt install uwsgi uwsgi-plugin-python3
 
 Configuration:
 
-.. parsed-literal::
+.. code-block:: none
 
   [uwsgi]
   socket = localhost:8080
@@ -74,7 +73,7 @@ Configuration:
   gid = <group>
 
   plugin = python3
-  wsgi-file = <root_path>/kadi/wsgi.py
+  wsgi-file = <root_path>/wsgi.py
   virtualenv = <venv_path>
   callable = app
 
@@ -83,7 +82,7 @@ Configuration:
 
 Enabling the application:
 
-.. parsed-literal::
+.. code-block:: bash
 
   ln -s /my/path/kadi.ini /etc/uwsgi/apps-available/
   ln -s /etc/uwsgi/apps-available/kadi.ini /etc/uwsgi/apps-enabled/
