@@ -1,26 +1,7 @@
-# Python
-__pycache__/
-*.pyc
-
-# Packaging
-/*.egg-info/
-/build/
-/dist/
-
-# Flask
-/instance/
-.env
-
 # Assets
 .webassets-cache/
 /kadi/static/dist/
 /kadi/static/node_modules
-
-# Pytest
-.pytest_cache/
-
-# Sphinx
-/docs/build/
 
 # Celery
 celerybeat-schedule.db
@@ -28,3 +9,22 @@ celerybeat-schedule.db
 # Config
 /config/
 /deployment/
+
+# Flask
+/instance/
+.env
+
+# Packaging
+/*.egg-info/
+/build/
+/dist/
+
+# Pytest
+.pytest_cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# Sphinx
+/docs/build/

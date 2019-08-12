@@ -1,13 +1,6 @@
 from celery.schedules import crontab
 
 class BaseConfig():
-    # Assets
-    CLOSURE_EXTRA_ARGS = [
-        '--language_in', 'ECMASCRIPT6',
-        '--language_out', 'ECMASCRIPT6',
-        '--compilation_level', 'SIMPLE_OPTIMIZATIONS',
-    ]
-
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
         'max_retries': 3,

@@ -1,8 +1,8 @@
 {
   "name": "kadi",
-  "version": "0.1.0",
-  "description": "Kadi4Mat",
   "author": "Nico Brandt",
+  "description": "Kadi4Mat",
+  "private": true,
   "dependencies": {
     "@fortawesome/fontawesome-free": "^5.10.1",
     "@ttskch/select2-bootstrap4-theme": "^1.2.3",
