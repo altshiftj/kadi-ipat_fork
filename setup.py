@@ -12,7 +12,6 @@ setup(
     zip_safe=False,
     install_requires=[
         'celery>=4.3.0',
-        'cssmin>=0.2.0',
         'elasticsearch>=7.0.0,<8.0.0',
         'Flask>=1.0.2',
         'Flask-Assets>=0.12',

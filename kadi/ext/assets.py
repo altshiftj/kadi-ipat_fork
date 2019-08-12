@@ -1,13 +1,14 @@
+import os
 from functools import partial
 
 from flask_assets import Bundle, Environment
 from webassets.filter import register_filter
+from webassets.filter.cleancss import CleanCSS
 from webassets.filter.cssrewrite import CSSRewrite
+from webassets.filter.sass import Sass
 
 # https://github.com/miracle2k/webassets/issues/508
 class _CSSRewrite(CSSRewrite):
-    name = '_cssrewrite'
-
     def rewrite_url(self, m):
         url = m.groups()[1]
         if (url.startswith('data:') or url.startswith('"data:')
@@ -16,23 +17,47 @@ class _CSSRewrite(CSSRewrite):
         else:
             return super().rewrite_url(m)
 
+class CleanCSSCLI(CleanCSS):
+    def input(self, _in, out, **kw):
+        args = [self.binary or 'cleancss']
+        if self.extra_args:
+            args.extend(self.extra_args)
+        self.subprocess(args, out, _in)
+
+class NodeSass(Sass):
+    name = 'node-sass'
+
+    def _apply_sass(self, _in, out, cd=None):
+        args = [self.binary or 'node-sass']
+
+        for path in self.load_paths or []:
+            if os.path.isabs(path):
+                abs_path = path
+            else:
+                abs_path = self.resolve_path(path)
+            args.extend(['--include-path', abs_path])
+
+        return self.subprocess(args, out, _in)
+
 register_filter(_CSSRewrite)
+register_filter(CleanCSSCLI)
+register_filter(NodeSass)
 
 css_app = Bundle(
-    'css/kadi.css',
-    filters=['_cssrewrite', 'cssmin'],
+    'css/kadi.scss',
+    filters=['node-sass', 'cssrewrite', 'cleancss'],
     output='dist/bundles/app.css',
 )
 
 css_vendor = Bundle(
-    'bootstrap/dist/css/bootstrap.min.css',
-    'bootstrap-datepicker/dist/css/bootstrap-datepicker3.min.css',
-    'vendor/bootswatch/flatly.min.css', # Custom version without Google fonts.
-    'dropzone/dist/min/dropzone.min.css',
-    '@fortawesome/fontawesome-free/css/all.min.css',
-    'select2/dist/css/select2.min.css',
-    '@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.min.css',
-    filters='_cssrewrite',
+    'bootstrap/dist/css/bootstrap.css',
+    'bootswatch/dist/flatly/bootstrap.css',
+    'bootstrap-datepicker/dist/css/bootstrap-datepicker3.css',
+    'dropzone/dist/dropzone.css',
+    '@fortawesome/fontawesome-free/css/all.css',
+    'select2/dist/css/select2.css',
+    '@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.css',
+    filters=['cssrewrite', 'cleancss'],
     output='dist/bundles/vendor.css',
 )
 
@@ -64,8 +89,18 @@ js_vendor = partial(
 )
 
 def register_bundles(app, assets):
+
     with app.app_context():
-        assets.load_path = app.config['ASSETS_LOAD_PATH']
+        assets.load_path = [app.static_folder,
+                            os.path.join(app.static_folder, 'node_modules')]
+
+    node_path = os.path.join(app.static_folder, 'node_modules')
+    bin_path = os.path.join(node_path, '.bin')
+
+    app.config.setdefault('UGLIFYJS_BIN', os.path.join(bin_path, 'uglifyjs'))
+    app.config.setdefault('CLEANCSS_BIN', os.path.join(bin_path, 'cleancss'))
+    app.config.setdefault('SASS_BIN', os.path.join(bin_path, 'node-sass'))
+    app.config.setdefault('SASS_LOAD_PATHS', [node_path])
 
     assets.register('css_app', css_app)
     assets.register('css_vendor', css_vendor)

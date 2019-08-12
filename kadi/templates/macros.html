@@ -4,7 +4,7 @@
     {% set output = 'dist/' + filename %}
 
     {% if type == 'css' %}
-      {% assets filters="_cssrewrite, cssmin", output=output, filename %}
+      {% assets filters="cssrewrite, cleancss", output=output, filename %}
         <link type="text/css" rel="stylesheet" href="{{ ASSET_URL }}">
       {% endassets %}
     {% elif type == 'js' %}

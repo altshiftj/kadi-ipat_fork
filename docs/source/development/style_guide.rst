@@ -148,9 +148,8 @@ Pylint
 as a dev dependency.
 It can be used on the command line to aid with detecting common programming
 mistakes.
-For example, the following can be used to detect unused import statements in
-every Python file:
+For example, the following can be used to detect unused import statements:
 
 .. code-block:: bash
 
-  find . -name "*.py" | xargs pylint | grep "unused-import"
+  find kadi -path kadi/static -prune -o -name "*.py" -print | xargs pylint | grep "unused-import"

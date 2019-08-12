@@ -51,15 +51,6 @@ def _init_app(app):
         os.path.join(app.root_path, 'migrations'),
     )
 
-    app.config.setdefault(
-        'ASSETS_LOAD_PATH',
-        [app.static_folder, os.path.join(app.static_folder, 'node_modules')],
-    )
-    app.config.setdefault(
-        'UGLIFYJS_BIN',
-        os.path.join(app.static_folder, 'node_modules', '.bin', 'uglifyjs'),
-    )
-
     # Allow for the maximum content length to be at least the maximum
     # file/chunk size plus some additional padding (1 MB).
     app.config.setdefault(
