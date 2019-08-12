@@ -33,11 +33,15 @@ Vue.component('inherited-actions-popover', {
     .fail(xhr => kadi.alerts.alert('Error loading inherited actions.', {xhr: xhr, type: 'danger'}));
   },
   template: `
-    <popover-toggle title="Object Permission Inheritance" v-if="data.length > 0">
+    <popover-toggle title="Object permission inheritance"
+                    toggle-class="btn btn-light text-muted"
+                    v-if="data.length > 0">
+
       <template v-slot:toggle>
         <i class="fa fa-info-circle"></i>
         Inherited permissions
       </template>
+
       <template v-slot:content>
         <div v-for="(object, index) in data">
           <p class="mb-0">
@@ -47,13 +51,18 @@ Vue.component('inherited-actions-popover', {
           <br>
 
           <div v-for="(permission, index) in object.permissions">
-            can <strong>{$ kadi.capitalize(permission.action.name) $}</strong>
-            <small>({$ permission.action.description $})</small>
+            <div class="ml-3">
+              can
+              <strong>{$ kadi.capitalize(permission.action.name) $}</strong>
+              <small>({$ permission.action.description $})</small>
+            </div>
 
             <div v-for="action in permission.mapping">
-              <div class="ml-3">
-                if <strong>{$ kadi.capitalize(action.action) $}</strong> permission
-                in linked <strong>{$ kadi.capitalize(action.object) $}</strong>
+              <div class="ml-5">
+                if
+                <strong>{$ kadi.capitalize(action.action) $}</strong>
+                permission in linked
+                <strong>{$ kadi.capitalize(action.object) $}</strong>
               </div>
             </div>
 
@@ -63,6 +72,7 @@ Vue.component('inherited-actions-popover', {
           <hr v-if="index < data.length - 1">
         </div>
       </template>
+
     </popover-toggle>
   `
 });

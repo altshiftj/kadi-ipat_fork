@@ -30,7 +30,7 @@ Vue.component('markdown-editor', {
       },
       set: function(value) {
         this.$emit('update:input', value);
-      },
+      }
     }
   },
   template: `

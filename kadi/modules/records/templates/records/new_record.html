@@ -37,9 +37,10 @@
 
         <label class="form-control-label">Metadata</label>
         <extra-fields :extras="extras"
-                      @add-field="addField"
-                      @remove-field="kadi.removeFromList($event, extras)">
-          <template v-slot:side>
+                      @add-field="extras.push($event)"
+                      @remove-field="kadi.removeFromList(extras, $event)"
+                      ref="extraFields">
+          <template v-slot:additional>
             <div class="row">
               <div class="offset-lg-6 col-lg-6">
                 <select id="template" class="custom-select custom-select-sm" @change="loadTemplate">

@@ -1,6 +1,9 @@
 Vue.component('popover-toggle', {
   props: {
-    title: String,
+    title: {
+      type: String,
+      default: null
+    },
     toggleClass: {
       type: String,
       default: 'btn btn-light'
@@ -16,14 +19,20 @@ Vue.component('popover-toggle', {
     trigger: {
       type: String,
       default: 'focus'
+    },
+    closePopoverId: {
+      type: String,
+      default: 'close-popover'
     }
   },
   mounted: function() {
     $(this.$refs.popoverToggle).popover({
       html: true,
-      title: `<strong>${this.title}</strong>`,
+      title: () => $(this.$refs.popoverTitle).html(),
       content: () => $(this.$refs.popoverContent).html(),
     }).on('inserted.bs.popover', () => $('.popover').css('width', this.width));
+
+    $(document).on('click', '#' + this.closePopoverId, () => $(this.$refs.popoverToggle).popover('hide'));
   },
   template: `
     <div>
@@ -35,8 +44,20 @@ Vue.component('popover-toggle', {
          ref="popoverToggle">
         <slot name="toggle"></slot>
       </a>
+
       <div class="hidden" ref="popoverContent">
         <slot name="content"></slot>
+      </div>
+
+      <div class="hidden" ref="popoverTitle">
+        <slot name="title">
+          <div class="d-flex justify-content-between align-items-center" v-if="title">
+            <strong>{$ title $}</strong>
+            <button :id="closePopoverId" class="btn btn-link text-muted p-0">
+              <i class="fa fa-times"></i>
+            </button>
+          </div>
+        </slot>
       </div>
     </div>
   `

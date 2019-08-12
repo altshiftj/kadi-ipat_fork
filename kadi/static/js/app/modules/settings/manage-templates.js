@@ -15,13 +15,6 @@ var vm = new Vue({
     initialized: false
   },
   methods: {
-    addField(key='', value='', type='str') {
-      this.extras.push({
-        key: {value: key, errors: []},
-        value: {value: value, errors: []},
-        type: {value: type, errors: []}
-      });
-    },
     loadTemplate(template) {
       this.currentTemplate = template.id;
 
@@ -29,9 +22,7 @@ var vm = new Vue({
       .done(data => {
         this.name = data.name;
         this.extras = [];
-        data.data.forEach(entry => {
-          this.addField(entry.key, entry.value === null ? '' : entry.value, entry.type);
-        });
+        data.data.forEach(entry => this.$refs.extraFields.addField(entry.key, entry.value, entry.unit, entry.type));
       })
       .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
     },
@@ -40,7 +31,7 @@ var vm = new Vue({
         url: template._actions.remove,
         method: 'DELETE',
       })
-      .done(() => kadi.removeFromList(template, this.templates))
+      .done(() => kadi.removeFromList(this.templates, template))
       .fail(xhr => kadi.alerts.alert('Error removing template.', {xhr: xhr, type: 'danger'}));
     },
     newTemplate() {
@@ -48,7 +39,7 @@ var vm = new Vue({
       this.currentTemplate = null;
       this.extras = [];
       for (let i = 0; i < this.minFields; i++) {
-        this.addField();
+        this.$refs.extraFields.addField();
       }
     },
   },
@@ -58,8 +49,10 @@ var vm = new Vue({
     }
   },
   mounted: function() {
-    for (let i = this.extras.length; i < this.minFields; i++) {
-      this.addField();
+    if (this.currentTemplate === null) {
+      for (let i = this.extras.length; i < this.minFields; i++) {
+        this.$refs.extraFields.addField();
+      }
     }
 
     $.ajax(kadi.js_resources.get_metadata_templates_endpoint)

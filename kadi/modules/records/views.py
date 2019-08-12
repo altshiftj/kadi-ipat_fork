@@ -106,10 +106,12 @@ def records():
 def new_record():
     form = NewRecordForm()
 
-    keys = request.form.getlist('extra_key')
-    values = request.form.getlist('extra_value')
-    types = request.form.getlist('type')
-    validated_extras = validate_extras(zip(keys, values, types))
+    validated_extras = validate_extras(zip(
+        request.form.getlist('extra_key'),
+        request.form.getlist('extra_value'),
+        request.form.getlist('extra_unit'),
+        request.form.getlist('extra_type'),
+    ))
 
     if request.method == 'POST':
         if form.validate() and validated_extras.is_valid:
@@ -136,7 +138,7 @@ def new_record():
         form=form,
         js_resources={
             'title': form.title.data or '',
-            'description': form.description.data,
+            'description': form.description.data or '',
             'extras': validated_extras.values,
             'get_metadata_templates_endpoint': url_for(
                 'api.get_metadata_templates',
@@ -153,11 +155,13 @@ def edit_record(id):
     extras = to_validated_extras(record.extras)
 
     if request.method == 'POST':
-        keys = request.form.getlist('extra_key')
-        values = request.form.getlist('extra_value')
-        types = request.form.getlist('type')
+        validated_extras = validate_extras(zip(
+            request.form.getlist('extra_key'),
+            request.form.getlist('extra_value'),
+            request.form.getlist('extra_unit'),
+            request.form.getlist('extra_type'),
+        ))
 
-        validated_extras = validate_extras(zip(keys, values, types))
         extras = validated_extras.values
 
         if form.validate() and validated_extras.is_valid:
@@ -185,7 +189,7 @@ def edit_record(id):
         form=form,
         record=record,
         js_resources={
-            'title': form.title.data or '',
+            'title': form.title.data,
             'description': form.description.data,
             'extras': extras,
         },

@@ -74,6 +74,8 @@ class Extras(KadiField, fields.Field):
 
         value = fields.Raw(missing=None, allow_none=True)
 
+        unit = NonEmptyStr(filters=[strip], missing=None)
+
         type = NonEmptyStr(filters=[strip])
 
         @pre_load

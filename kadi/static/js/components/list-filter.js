@@ -45,7 +45,7 @@ Vue.component('list-filter', {
     <div class="input-group" v-if="list.length > 1">
       <input class="form-control form-control-sm" type="search" placeholder="Filter" v-model="filterQuery">
       <div class="input-group-append">
-        <button class="btn btn-sm btn-light clear-btn" @click="clearQuery">
+        <button type="button" class="btn btn-sm btn-light clear-btn" @click="clearQuery">
           <i class="fa fa-times"></i>
         </button>
       </div>

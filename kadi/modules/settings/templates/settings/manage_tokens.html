@@ -34,11 +34,11 @@
         <strong>Your personal Access Token</strong>
         <div class="input-group input-group-sm">
           <input type="text" class="form-control" readonly="true" :value="token">
-          <span class="input-group-append">
+          <div class="input-group-append">
             <button id="copy-token" class="input-group-text btn">
               <i class="fas fa-copy"></i>
             </button>
-          </span>
+          </div>
         </div>
       </div>
 
@@ -66,9 +66,9 @@
                 <span :class="{'crossed': token.is_expired }">{$ token.name $}</span>
               </div>
               <div class="col-lg-3">
-                <span :class="{'crossed': token.is_expired }">
+                <div :class="{'crossed': token.is_expired }">
                   <from-now :timestamp="token.created_at"></from-now>
-                </span>
+                </div>
               </div>
               <div class="col-lg-3">
                 <span v-if="token.expires_at"

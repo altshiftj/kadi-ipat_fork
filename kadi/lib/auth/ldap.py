@@ -1,11 +1,13 @@
 from collections import namedtuple
 
+from flask import current_app
 import ldap3 as ldap
 
 def bind(connection):
     try:
         return connection.bind()
-    except Exception:
+    except Exception as e:
+        current_app.logger.exception(e)
         unbind(connection)
         return False
 
@@ -15,8 +17,7 @@ def unbind(connection):
     except Exception:
         pass
 
-def make_server(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60,
-                **kwargs):
+def make_server(hosts, strategy='FIRST', active=2, exhaust=60, **kwargs):
     if not isinstance(hosts, list):
         hosts = [hosts]
 
@@ -25,7 +26,6 @@ def make_server(hosts, timeout=10, strategy='FIRST', active=True, exhaust=60,
         try:
             server = ldap.Server(
                 host,
-                connect_timeout=timeout,
                 **kwargs,
             )
             servers.append(server)

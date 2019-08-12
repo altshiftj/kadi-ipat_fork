@@ -1,22 +1,31 @@
+import os
+
 import magic
 from flask import current_app, send_file
 from PIL import Image
 
 from .storage import LocalStorage
 
-def create_local_filename(filename, dir_len=2, num_dirs=2):
-    return LocalStorage.split_filename(
+def create_local_filepath(filename, dir_len=2, num_dirs=2):
+    filepath = LocalStorage.filepath_from_name(
         filename,
         dir_len=dir_len,
         num_dirs=num_dirs,
-        base_path=current_app.config['IMAGE_PATH'],
     )
+    return os.path.join(current_app.config['IMAGE_PATH'], filepath)
 
 def create_local_storage(max_size=None):
     return LocalStorage(
         current_app.config['IMAGE_PATH'],
         max_size=max_size,
     )
+
+def is_image(filename, mimetypes=None):
+    if not mimetypes:
+        mimetypes = current_app.config['IMAGE_MIMETYPES']
+
+    mimetype = magic.from_file(filename, mime=True)
+    return mimetype in mimetypes
 
 def create_thumbnail(src, dst=None, size=(512, 512)):
     with Image.open(src) as image:
@@ -29,13 +38,6 @@ def create_thumbnail(src, dst=None, size=(512, 512)):
 
         dst = dst if dst is not None else src
         image.save(dst, 'JPEG')
-
-def is_image(filename, mimetypes=None):
-    if not mimetypes:
-        mimetypes = current_app.config['IMAGE_MIMETYPES']
-
-    mimetype = magic.from_file(filename, mime=True)
-    return mimetype in mimetypes
 
 def save_thumbnail(filename, file_object, max_size=None):
     try:

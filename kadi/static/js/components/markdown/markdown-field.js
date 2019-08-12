@@ -23,6 +23,12 @@ Vue.component('markdown-field', {
   methods: {
     render: function() {
       this.renderedMD = this.md.render(this.input);
+    },
+    renderToken(token, attrs=[], closingTag='>') {
+      let result = '<' + token.tag;
+      let tokenAttrs = token.attrs === null ? [] : token.attrs;
+      tokenAttrs.concat(attrs).forEach(attr => result += ` ${attr[0]}="${attr[1]}"`);
+      return result + closingTag;
     }
   },
   watch: {
@@ -31,16 +37,21 @@ Vue.component('markdown-field', {
     }
   },
   mounted: function() {
-    console.log(this.includeResult)
-    this.md = markdownit().use(markdownitFootnote).use(markdownitSub).use(markdownitSup);
-    this.md.renderer.rules.table_open = () => '<table class="table table-striped">';
-    this.md.renderer.rules.link_open = (tokens, idx) => {
-      let token = tokens[idx];
-      let result = '<a';
-      token.attrs.push(['style', 'color: #1e8cbe']);
-      token.attrs.forEach(attr => result += ` ${attr[0]}="${attr[1]}"`);
-      return result + '>';
+    this.md = markdownit()
+      .use(markdownitFootnote)
+      .use(markdownitSub)
+      .use(markdownitSup);
+
+    this.md.renderer.rules.table_open = (tokens, idx) => {
+      return this.renderToken(tokens[idx], [['class', 'table table-striped']]);
     };
+    this.md.renderer.rules.link_open = (tokens, idx) => {
+      return this.renderToken(tokens[idx], [['style', 'color: #1e8cbe']]);
+    };
+    this.md.renderer.rules.image = (tokens, idx) => {
+      return this.renderToken(tokens[idx], [['class', 'img-fluid']], '/>');
+    };
+
     this.render();
   },
   template: `

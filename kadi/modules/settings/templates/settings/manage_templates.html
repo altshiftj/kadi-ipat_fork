@@ -20,8 +20,9 @@
 
         <label class="form-control-label">Metadata</label>
         <extra-fields :extras="extras"
-                      @add-field="addField"
-                      @remove-field="kadi.removeFromList($event, extras)">
+                      @add-field="extras.push($event)"
+                      @remove-field="kadi.removeFromList(extras, $event)"
+                      ref="extraFields">
         </extra-fields>
 
         <div class="d-flex justify-content-between">

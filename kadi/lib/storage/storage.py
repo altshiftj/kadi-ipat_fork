@@ -6,9 +6,9 @@ import magic
 from jinja2.filters import do_filesizeformat
 
 from kadi.lib.exceptions import (
+    KadiChecksumMismatchError,
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
-    KadiChecksumMismatchError,
 )
 from kadi.lib.utils import get_truth
 
@@ -50,17 +50,19 @@ class Storage(ABC):
 
 class LocalStorage(Storage):
     @staticmethod
-    def split_filename(string, dir_len=2, num_dirs=3, base_path=None):
-        if base_path is None:
-            base_path = ''
+    def filepath_from_name(filename, dir_len=2, num_dirs=3):
+        if dir_len < 1 or num_dirs < 1 or len(filename) <= dir_len * num_dirs:
+            return filename
 
-        if dir_len < 1 or num_dirs < 1 or len(string) <= dir_len * num_dirs:
-            return os.path.join(base_path, string)
+        dirs = [filename[i:i + dir_len]
+                for i in range(0, len(filename), dir_len)]
 
-        dirs = [string[i:i + dir_len] for i in range(0, len(string), dir_len)]
-        filename = os.path.join(*dirs[0:num_dirs], string[num_dirs * dir_len:])
+        filepath = os.path.join(
+            *dirs[0:num_dirs],
+            filename[num_dirs * dir_len:],
+        )
 
-        return os.path.join(base_path, filename)
+        return filepath
 
     @staticmethod
     def remove_empty_parent_dirs(path, num_dirs=0):
@@ -137,7 +139,7 @@ class LocalStorage(Storage):
         filesize = self.get_size(filename)
         if not get_truth(filesize, op, size):
             msg = ('File size mismatch ({} is not {} {}).'
-                  .format(filesize, op, size))
+                   .format(filesize, op, size))
             raise KadiFilesizeMismatchError(msg)
 
     # Returns the mimetype based on file content.
@@ -163,5 +165,5 @@ class LocalStorage(Storage):
 
         if expected != checksum:
             msg = ('File checksum mismatch (expected {}, got {}).'
-                  .format(expected, checksum))
+                   .format(expected, checksum))
             raise KadiChecksumMismatchError(msg)

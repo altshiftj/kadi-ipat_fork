@@ -33,11 +33,16 @@ def validate_extras(extras):
     validated_extras = []
     prev_keys = []
 
-    for key, value, value_type in extras:
+    for key, value, unit, value_type in extras:
         key = key.strip()
+        value = value.strip()
+        unit = unit.strip()
 
         if not key and not value:
             continue
+
+        if value_type not in ['int', 'float']:
+            unit = ''
 
         extras_dict = {
             'key': {
@@ -46,6 +51,10 @@ def validate_extras(extras):
             },
             'value': {
                 'value': value,
+                'errors': [],
+            },
+            'unit': {
+                'value': unit,
                 'errors': [],
             },
             'type': {
@@ -86,6 +95,7 @@ def to_validated_extras(extras):
     validated_extras = []
     for extra in extras:
         key = extra['key']
+        unit = extra['unit'] or ''
         value_type = extra['type']
 
         value = extra['value']
@@ -94,6 +104,7 @@ def to_validated_extras(extras):
         validated_extras.append({
             'key': {'value': key, 'errors': []},
             'value': {'value': value, 'errors': []},
+            'unit': {'value': unit, 'errors': []},
             'type': {'value': value_type, 'errors': []},
         })
 
@@ -102,7 +113,8 @@ def to_validated_extras(extras):
 def from_validated_extras(validated_extras):
     extras = []
     for extra in validated_extras:
-        key = extra['key']['value'].strip()
+        key = extra['key']['value']
+        unit = extra['unit']['value'] or None
         value_type = extra['type']['value']
 
         value = extra['value']['value']
@@ -111,6 +123,7 @@ def from_validated_extras(validated_extras):
         extras.append({
             'key': key,
             'value': value,
+            'unit': unit,
             'type': value_type,
         })
 

@@ -7,9 +7,9 @@ from .models import File, Record
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.exceptions import (
+    KadiChecksumMismatchError,
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
-    KadiChecksumMismatchError,
 )
 from kadi.modules.accounts.models import User
 from kadi.modules.tasks.models import Task
@@ -21,7 +21,7 @@ def create_archive_task(self, record_id, file_ids, _user=None, **kwargs):
     record = Record.query.get(record_id)
 
     try:
-        file = create_archive(record, file_ids, creator=user, task=task)
+        file = create_archive(record, file_ids, user, task=task)
         if file is not None:
             task.result = {'file_id': str(file.id)}
     except Exception as e:
@@ -34,7 +34,7 @@ def create_archive_task(self, record_id, file_ids, _user=None, **kwargs):
     return str(file.id) if file else None
 
 @celery.task(name='kadi.records.merge_chunks', bind=True)
-def merge_chunks_task(self, file_id, _user=None, **kwargs):
+def merge_chunks_task(self, file_id, **kwargs):
     task = Task.query.get(self.request.id)
     file = File.query.get(file_id)
 
@@ -82,8 +82,8 @@ def clean_files_task(**kwargs):
         File.state == 'uploading',
         File.last_modified < too_old,
     )
-    current_app.logger.info(
-        'Deleting {} expired uploads.'.format(files.count()))
+    current_app.logger.info('Deleting {} expired uploads.'
+                            .format(files.count()))
 
     delete_files(files)
 
@@ -95,8 +95,8 @@ def clean_files_task(**kwargs):
         File.last_modified < too_old,
     )
 
-    current_app.logger.info(
-        'Deleting {} expired temporary files.'.format(files.count()))
+    current_app.logger.info('Deleting {} expired temporary files.'
+                            .format(files.count()))
 
     delete_files(files)
 
@@ -110,8 +110,8 @@ def clean_files_task(**kwargs):
         File.last_modified < too_old,
     )
 
-    current_app.logger.info(
-        'Deleting {} expired processing files.'.format(files.count()))
+    current_app.logger.info('Deleting {} expired processing files.'
+                            .format(files.count()))
 
     delete_files(files)
 
@@ -120,8 +120,8 @@ def clean_files_task(**kwargs):
         File.state == 'active',
         File.chunks.any(),
     )
-    current_app.logger.info(
-        'Deleting chunks of {} active files.'.format(files.count()))
+    current_app.logger.info('Deleting chunks of {} active files.'
+                            .format(files.count()))
 
     for file in files:
         delete_chunks(file)

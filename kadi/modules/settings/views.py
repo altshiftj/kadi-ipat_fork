@@ -97,10 +97,13 @@ def manage_templates():
     form = NewTemplateForm()
 
     current_template = request.form.get('current_template', None, type=int)
-    keys = request.form.getlist('extra_key')
-    values = request.form.getlist('extra_value')
-    types = request.form.getlist('type')
-    validated_extras = validate_extras(zip(keys, values, types))
+
+    validated_extras = validate_extras(zip(
+        request.form.getlist('extra_key'),
+        request.form.getlist('extra_value'),
+        request.form.getlist('extra_unit'),
+        request.form.getlist('extra_type'),
+    ))
 
     if request.method == 'POST':
         if form.validate() and validated_extras.is_valid:

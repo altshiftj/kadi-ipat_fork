@@ -7,7 +7,7 @@ from .models import Group
 from kadi.ext.db import db
 from kadi.lib.common.objects import sort_objects
 from kadi.lib.storage.images import (
-    create_local_filename,
+    create_local_filepath,
     delete_thumbnail,
     save_thumbnail,
 )
@@ -70,11 +70,11 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
 
 def save_group_image(group, file_object):
     group.image_name = uuid4()
-    filename = create_local_filename(str(group.image_name))
-    if not save_thumbnail(filename, file_object):
+    filepath = create_local_filepath(str(group.image_name))
+    if not save_thumbnail(filepath, file_object):
         delete_group_image(group)
 
 def delete_group_image(group):
-    filename = create_local_filename(str(group.image_name))
-    delete_thumbnail(filename)
+    filepath = create_local_filepath(str(group.image_name))
+    delete_thumbnail(filepath)
     group.image_name = None

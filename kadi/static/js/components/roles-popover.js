@@ -3,11 +3,15 @@ Vue.component('roles-popover', {
     roles: Array
   },
   template: `
-    <popover-toggle title="Role Permissions" v-if="roles.length > 0">
+    <popover-toggle title="Role permissions"
+                    toggle-class="btn btn-light text-muted"
+                    v-if="roles.length > 0">
+
       <template v-slot:toggle>
         <i class="fa fa-info-circle"></i>
         Role permissions
       </template>
+
       <template v-slot:content>
         <div v-for="(role, index) in roles">
           <p class="mb-0">
@@ -24,6 +28,7 @@ Vue.component('roles-popover', {
           <hr v-if="index < roles.length - 1">
         </div>
       </template>
+
     </popover-toggle>
   `
 });

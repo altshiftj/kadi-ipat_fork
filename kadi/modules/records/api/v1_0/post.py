@@ -93,7 +93,6 @@ def download_record_files(id):
     ).first()
 
     if task:
-        # Prevent client from starting more than one packaging task.
         abort(json_error_response(
             429,
             description='A packaging task is already running.',
@@ -111,7 +110,6 @@ def download_record_files(id):
         notify=True,
     )
 
-    # In case the message queue is not running.
     if not task:
         abort(json_error_response(
             503,

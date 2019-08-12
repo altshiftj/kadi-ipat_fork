@@ -32,9 +32,11 @@
           <div class="form-group">
             <div class="input-group">
               <input id="query" name="query" class="form-control" placeholder="Search">
-              <span class="input-group-append">
-                <button class="input-group-text btn" type="submit"><i class="fas fa-search"></i></button>
-              </span>
+              <div class="input-group-append">
+                <button class="input-group-text btn" type="submit">
+                  <i class="fas fa-search"></i>
+                </button>
+              </div>
             </div>
           </div>
         </form>
@@ -80,8 +82,8 @@
 
               <div class="row align-items-end">
                 <div class="col-lg-9">
-                  {% if object.description %}
-                    <span class="text-muted">{{ object.description | truncate(200) }}</span>
+                  {% if object.plain_description %}
+                    <span class="text-muted">{{ object.plain_description | truncate(250) }}</span>
                   {% else %}
                     <em class="text-muted">No description.</em>
                   {% endif %}

@@ -27,7 +27,7 @@ Vue.component('object-links', {
         url: object._actions.remove_link,
         method: 'DELETE'
       }).done(() => {
-        kadi.removeFromList(object, this.objects);
+        kadi.removeFromList(this.objects, object);
       }).fail(xhr => this.$emit('error', 'Error removing link.', xhr));
     }
   },
@@ -69,7 +69,8 @@ Vue.component('object-links', {
                   @{$ object.identifier $}
                 </a>
               </div>
-              <button class="btn btn-sm btn-light"
+              <button type="button"
+                      class="btn btn-sm btn-light"
                       @click="kadi.confirm(\`Are you sure you want to remove '\${object.title}'?\`, removeLink,
                                            object)">
                 <i class="fa fa-trash"></i>

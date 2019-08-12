@@ -20,6 +20,7 @@ whiteList.tbody = [];
 whiteList.tr = [];
 whiteList.th = [];
 whiteList.td = [];
+whiteList.button = [];
 
 // Vue settings
 Vue.options.delimiters = ['{$', '$}'];
@@ -124,7 +125,7 @@ kadi.truncate = function(string, length) {
   return string;
 }
 
-kadi.removeFromList = function(item, list) {
+kadi.removeFromList = function(list, item) {
   let index = list.indexOf(item);
   while (index >= 0) {
     list.splice(index, 1);
@@ -165,5 +166,5 @@ kadi.asList = function(list) {
   if (!Array.isArray(list)) {
     list = [list];
   }
-  return list.slice();
+  return list;
 }

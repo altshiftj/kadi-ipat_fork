@@ -28,7 +28,7 @@
       {% if len(identities) > 1 %}
         <hr>
 
-        <collapse-item :id="'identities-collapse'" @collapse-item="$('#' + $event).collapse('toggle')">
+        <collapse-item id="identities-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
           <strong>Other identities</strong>
         </collapse-item>
 

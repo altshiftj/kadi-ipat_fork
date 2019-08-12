@@ -20,7 +20,7 @@ Vue.component('notification-alert', {
   mounted: function() {
     if (this.timeout !== null) {
       setTimeout(() => {
-        this.visible = false,
+        this.visible = false;
         this.$emit('timeout');
       }, this.timeout);
     }

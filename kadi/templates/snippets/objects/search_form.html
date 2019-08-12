@@ -6,9 +6,9 @@
       <div class="form-group mb-0">
         <div class="input-group input-group-lg">
           <input type="text" id="query" name="query" value="{{ args.query }}" class="form-control" placeholder="Search">
-          <span class="input-group-append">
+          <div class="input-group-append">
             <button class="input-group-text btn" type="submit"><i class="fas fa-search"></i></button>
-          </span>
+          </div>
         </div>
       </div>
       {% for arg, values in args.items() %}

@@ -50,8 +50,7 @@ css_app = Bundle(
 )
 
 css_vendor = Bundle(
-    'bootstrap/dist/css/bootstrap.css',
-    'bootswatch/dist/flatly/bootstrap.css',
+    'vendor/bootswatch.css', # Custom version without fonts from Google servers.
     'bootstrap-datepicker/dist/css/bootstrap-datepicker3.css',
     'dropzone/dist/dropzone.css',
     '@fortawesome/fontawesome-free/css/all.css',
@@ -89,13 +88,13 @@ js_vendor = partial(
 )
 
 def register_bundles(app, assets):
-
-    with app.app_context():
-        assets.load_path = [app.static_folder,
-                            os.path.join(app.static_folder, 'node_modules')]
-
     node_path = os.path.join(app.static_folder, 'node_modules')
     bin_path = os.path.join(node_path, '.bin')
+
+    app.config.setdefault('ASSETS_LOAD_PATH', [app.static_folder, node_path])
+
+    with app.app_context():
+        assets.load_path = app.config['ASSETS_LOAD_PATH']
 
     app.config.setdefault('UGLIFYJS_BIN', os.path.join(bin_path, 'uglifyjs'))
     app.config.setdefault('CLEANCSS_BIN', os.path.join(bin_path, 'cleancss'))

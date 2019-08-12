@@ -33,7 +33,7 @@
 
   <p>@{{ object.identifier }}</p>
 
-  {% if object.description %}
+  {% if object.plain_description %}
     <span class="text-muted">{{ object.plain_description | truncate(250) }}</span>
   {% else %}
     <em class="text-muted">No description.</em>

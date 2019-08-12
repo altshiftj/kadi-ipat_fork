@@ -103,8 +103,8 @@ var vm = new Vue({
 
       const _cancel = file => {
         dropzone.dropzone.cancelUpload(file.dropzoneFile);
-        kadi.removeFromList(file, this.queuedFiles);
-        kadi.removeFromList(file, this.files);
+        kadi.removeFromList(this.queuedFiles, file);
+        kadi.removeFromList(this.files, file);
       };
 
       files = kadi.asList(files).slice();
@@ -208,7 +208,7 @@ var vm = new Vue({
           });
 
           if (_files.length === 1) {
-            kadi.removeFromList(_files[0], this.files);
+            kadi.removeFromList(this.files, _files[0]);
           }
         });
       })

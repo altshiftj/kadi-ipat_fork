@@ -34,7 +34,7 @@ def index():
             model.id,
             model.title,
             model.identifier,
-            model.description,
+            model.plain_description,
             model.visibility,
             model.created_at.label('created_at'),
             db.literal(model.__tablename__).label('type'),

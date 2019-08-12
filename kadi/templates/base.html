@@ -36,7 +36,7 @@
         <img src="{{ url_for('static', filename='images/kadi.svg') }}" height="40">
       </a>
 
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse">
+      <button type="button" class="navbar-toggler" data-toggle="collapse" data-target=".navbar-collapse">
         <span class="navbar-toggler-icon"></span>
       </button>
 
@@ -159,7 +159,7 @@
               <notification-alert :message="alert.message"
                                   :type="alert.type"
                                   :timeout="alert.timeout"
-                                  @timeout="kadi.removeFromList(alert, alerts)">
+                                  @timeout="kadi.removeFromList(alerts, alert)">
               </notification-alert>
             </div>
           </div>

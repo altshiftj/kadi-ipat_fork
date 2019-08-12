@@ -61,6 +61,7 @@ Vue.component('identifier-field', {
       <label class="col-lg-1 col-form-label col-form-label-sm" :for="id">{$ label $}</label>
       <div class="col-lg-11">
         <div class="input-group input-group-sm">
+
           <input :id="id"
                  :name="name"
                  required="required"
@@ -69,16 +70,17 @@ Vue.component('identifier-field', {
                  :class="{'has-error': errors.length > 0}"
                  :readonly="!editIdentifier"
                  ref="identifier">
-          <span class="input-group-append">
-            <button
-                class="input-group-text btn"
-                type="button"
-                :class="{'has-error': errors.length > 0}"
-                @click="toggleEdit">
+
+          <div class="input-group-append">
+            <button type="button"
+                    class="input-group-text btn"
+                    :class="{'has-error': errors.length > 0}"
+                    @click="toggleEdit">
               <i class="fa fa-edit" v-if="!editIdentifier"></i>
               <i class="fa fa-undo" v-if="editIdentifier"></i>
             </button>
-          </span>
+          </div>
+
         </div>
         <div v-for="error in errors" class="invalid-feedback">{$ error $}</div>
         <small class="form-text text-muted" v-if="errors.length === 0">{$ description $}</small>

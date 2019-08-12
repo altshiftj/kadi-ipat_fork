@@ -113,7 +113,6 @@ def get_proxied_object(obj):
         return obj._get_current_object()
     return obj
 
-# The options contain the type to convert to as well as a default value.
 def request_args_to_dict(args, options):
     args_dict = {}
     for key, (arg_type, default) in options.items():

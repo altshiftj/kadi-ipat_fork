@@ -44,7 +44,6 @@ Vue.component('multi-field', {
             </div>
           </div>
 
-          <slot name="additional" v-bind:item="item"></slot>
         </div>
       </div>
 
@@ -56,7 +55,7 @@ Vue.component('multi-field', {
           </button>
         </div>
         <div class="col-lg-9">
-          <slot name="side"></slot>
+          <slot name="additional"></slot>
         </div>
       </div>
     </div>

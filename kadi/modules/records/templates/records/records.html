@@ -11,10 +11,10 @@
       {# New Record #}
       {% if has_permission(current_user, 'create', 'record', None) %}
         <a class="btn btn-lg btn-block btn-primary mb-4 d-flex justify-content-start btn-lg-text-sm" href="{{ url_for('records.new_record') }}">
-          <span class="align-self-center">
+          <div class="align-self-center">
             <i class="fa fa-plus-square"></i>
             Create new Record
-          </span>
+          </div>
         </a>
       {% endif %}
 

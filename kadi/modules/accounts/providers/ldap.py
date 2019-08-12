@@ -19,7 +19,6 @@ class LDAPProvider(AuthProviderBase):
             'hosts': [],
             'auth_method': 'SIMPLE',
             'version': 3,
-            'timeout': 10,
             'uid': 'uid',
             'users_dn': '',
             'email_attr': 'mail',
@@ -72,10 +71,7 @@ class LDAPProvider(AuthProviderBase):
     def authenticate(self, username=None, password=None, **kwargs):
         config = self.get_provider_config(self.Meta.name)
 
-        server = make_server(
-            config.getlist('hosts'),
-            timeout=config['timeout'],
-        )
+        server = make_server(config.getlist('hosts'))
 
         user = '{uid}={username},{users_dn}'.format(
             uid=config['uid'],

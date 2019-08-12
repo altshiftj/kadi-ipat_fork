@@ -95,7 +95,7 @@ def new_group():
         form=form,
         js_resources={
             'title': form.title.data or '',
-            'description': form.description.data,
+            'description': form.description.data or '',
         },
     )
 
@@ -138,7 +138,7 @@ def edit_group(id):
         form=form,
         group=group,
         js_resources={
-            'title': form.title.data or '',
+            'title': form.title.data,
             'description': form.description.data,
         },
     )

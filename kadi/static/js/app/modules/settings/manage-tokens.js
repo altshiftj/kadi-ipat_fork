@@ -31,7 +31,7 @@ var vm = new Vue({
         url: token._actions.remove,
         method: 'DELETE',
       })
-      .done(() => kadi.removeFromList(token, this.tokens))
+      .done(() => kadi.removeFromList(this.tokens, token))
       .fail(xhr => kadi.alerts.alert('Error removing access token.', {xhr: xhr, type: 'danger'}));
     }
   },

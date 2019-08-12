@@ -38,10 +38,17 @@ if (kadi.js_resources.is_active) {
   kadi.notifications = new Vue({
     el: '#notification-toasts',
     data: {
-      notifications: []
+      notifications: [],
+      interval: 5000
     },
     methods: {
-      getNotifications: function(scrollTo=false) {
+      getNotifications: function(scrollTo=false, resetInterval=true) {
+        if (resetInterval) {
+          this.interval = 5000;
+        } else if (this.interval < 30000) {
+          this.interval += 1000;
+        }
+
         $.ajax(kadi.js_resources.notifications_endpoint).done(data => {
           this.notifications = data;
 
@@ -49,7 +56,7 @@ if (kadi.js_resources.is_active) {
             this.$nextTick(() => {
               const len = this.notifications.length;
               if (len > 0) {
-                 document.getElementById('notification-toasts').scrollIntoView(false);
+                document.getElementById('notification-toasts').scrollIntoView(false);
               }
             });
           }
@@ -57,9 +64,13 @@ if (kadi.js_resources.is_active) {
       }
     },
     mounted: function() {
-      this.getNotifications();
       // For now, polling should suffice. If possible, something like WebSockets should be used later.
-      setInterval(() => this.getNotifications(), 5000);
+      const _getNotifications = () => {
+        this.getNotifications(false, false);
+        setTimeout(_getNotifications, this.interval);
+      }
+
+      _getNotifications();
     }
   });
 }

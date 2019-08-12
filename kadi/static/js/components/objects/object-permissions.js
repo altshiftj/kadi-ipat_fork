@@ -39,7 +39,7 @@ Vue.component('object-permissions', {
         url: subject.removeEndpoint,
         method: 'DELETE'
       })
-      .done(() => kadi.removeFromList(subject, this.subjects))
+      .done(() => kadi.removeFromList(this.subjects, subject))
       .fail(xhr => this.$emit('error', 'Error removing permission.', xhr));
     }
   },
@@ -114,7 +114,8 @@ Vue.component('object-permissions', {
               </div>
 
               <div class="col-lg-1 d-flex justify-content-end">
-                <button class="btn btn-sm btn-light"
+                <button type="button"
+                        class="btn btn-sm btn-light"
                         @click="kadi.confirm(\`Are you sure you want to remove '\${subject.title}'?\`, removeRole,
                                              subject)">
                   <i class="fa fa-trash"></i>

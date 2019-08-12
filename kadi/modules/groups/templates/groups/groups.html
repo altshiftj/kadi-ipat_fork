@@ -12,10 +12,10 @@
       {% if has_permission(current_user, 'create', 'group', None) %}
         <a class="btn btn-lg btn-primary mb-4 d-flex justify-content-start btn-lg-text-sm"
            href="{{ url_for('groups.new_group') }}">
-          <span class="align-self-center">
+          <div class="align-self-center">
             <i class="fa fa-plus-square"></i>
             Create new Group
-          </span>
+          </div>
         </a>
       {% endif %}
 

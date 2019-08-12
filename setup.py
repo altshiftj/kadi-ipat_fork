@@ -5,8 +5,9 @@ with open('kadi/version.py') as f:
 
 setup(
     name='kadi',
-    version=__version__,
+    author='Nico Brandt',
     description='Kadi4Mat',
+    version=__version__,
     packages=find_packages(exclude=('tests', 'tests.*')),
     include_package_data=True,
     zip_safe=False,
