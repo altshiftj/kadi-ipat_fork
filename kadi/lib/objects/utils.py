@@ -60,7 +60,7 @@ def add_link(relationship, obj):
                 obj.__tablename__,
                 obj.id,
             ):
-        raise KadiPermissionError('No permission to link object')
+        raise KadiPermissionError('No permission to link object.')
 
     if obj not in relationship:
         relationship.append(obj)
@@ -74,7 +74,7 @@ def remove_link(relationship, obj):
                 obj.__tablename__,
                 obj.id,
             ):
-        raise KadiPermissionError('No permission to unlink object')
+        raise KadiPermissionError('No permission to unlink object.')
 
     if obj in relationship:
         relationship.remove(obj)

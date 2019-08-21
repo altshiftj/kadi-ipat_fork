@@ -6,6 +6,7 @@ from kadi.modules.permissions.models import Role
 class LocalProvider(AuthProviderBase):
     class Meta():
         name = 'local'
+
         defaults = {
             'title': 'Login with credentials',
             'allow_registration': False,

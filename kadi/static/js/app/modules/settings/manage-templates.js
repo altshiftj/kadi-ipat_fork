@@ -43,6 +43,7 @@ var vm = new Vue({
     },
 
     newTemplate: function() {
+      // Avoids the HTML validation error since the field is required.
       this.name = ' ';
       this.currentTemplate = null;
       this.extras = [];

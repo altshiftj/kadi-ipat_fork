@@ -200,7 +200,7 @@ The three main users useful for testing are:
 ========   =========   =================================
 Username   Password    System Role
 ========   =========   =================================
-admin      admin123    Admin  (Can do everything)
+admin      admin123    Admin  (Can do anything)
 member     member123   Member (Can create new resources)
 guest      guest123    Guest  (Read only access)
 ========   =========   =================================

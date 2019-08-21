@@ -24,8 +24,8 @@ def _reindex(model):
 def reindex(i_am_sure):
     """Rebuild the search index."""
     if not i_am_sure:
-        warning("This will rebuild all indices of instance(s) '{}'. If you are"
-                " sure you want to do this, use the flag --i-am-sure."
+        warning("This will rebuild all search indices of instance(s) '{}'. If"
+                " you are sure you want to do this, use the flag --i-am-sure."
                 .format(current_app.config['ELASTICSEARCH_HOSTS']))
         return
 

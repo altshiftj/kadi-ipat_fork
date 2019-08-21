@@ -61,6 +61,7 @@ def edit_profile():
 
             db.session.commit()
             flash('Changes saved successfully.', 'success')
+            return redirect(url_for('settings.edit_profile'))
         else:
             flash('Error updating profile.', 'danger')
 

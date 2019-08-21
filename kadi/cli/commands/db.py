@@ -4,16 +4,69 @@ from flask.cli import with_appcontext
 from flask_migrate import downgrade, upgrade
 
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
-from kadi.ext.db import db as database
+from kadi.ext.db import db as _db
 from kadi.lib.auth.providers import auth
 from kadi.lib.db.revisions import revision_context
+from kadi.lib.db.utils import get_class_by_tablename
+from kadi.lib.utils import rgetattr
 from kadi.modules.collections.collections import create_collection
 from kadi.modules.groups.groups import create_group
-from kadi.modules.permissions.cli import (
-    setup_global_permissions,
-    setup_system_roles,
-)
+from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.records import create_record
+
+def _setup_global_permissions(obj):
+    model = get_class_by_tablename(obj)
+
+    for action, _ in rgetattr(model, 'Meta.global_actions', {}):
+        permission = Permission.query.filter_by(
+            action=action,
+            object=obj,
+            object_id=None,
+        ).first()
+
+        if not permission:
+            permission = Permission.create(action=action, object=obj)
+            echo('{} added.'.format(permission))
+        else:
+            echo('{} already exists.'.format(permission))
+
+def setup_global_permissions():
+    for obj in ['record', 'collection', 'group', 'user']:
+        _setup_global_permissions(obj)
+    _db.session.commit()
+
+def _setup_system_roles(name, objects):
+    role = Role.query.filter_by(name=name, object=None, object_id=None).first()
+
+    if not role:
+        role = Role.create(name=name)
+        echo('{} added.'.format(role))
+    else:
+        echo('{} already exists.'.format(role))
+
+    for obj, actions in objects.items():
+        for action in actions:
+            permission = Permission.query.filter_by(
+                action=action,
+                object=obj,
+                object_id=None,
+            ).first()
+
+            if not permission:
+                echo('Permission({}, {}) not found.'.format(action, obj))
+                continue
+
+            if permission in role.permissions:
+                echo('{} already contains {}.'.format(role, permission))
+                continue
+
+            role.permissions.append(permission)
+            echo('{} added to {}.'.format(permission, role))
+
+def setup_system_roles():
+    for name, objects in current_app.config['SYSTEM_ROLES'].items():
+        _setup_system_roles(name, objects)
+    _db.session.commit()
 
 def _init_db():
     upgrade(directory=current_app.config['MIGRATIONS_DIR'])
@@ -39,7 +92,7 @@ def init():
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
 @with_appcontext
-@ensure_not_prod(True)
+@ensure_not_prod()
 def reset(i_am_sure):
     """Reset the database."""
     if not i_am_sure:
@@ -69,6 +122,7 @@ def test_data(i_am_sure):
 
     echo('Setting up sample data...')
 
+    # Admin (can do anything)
     admin = auth.register(
         'local',
         username='admin',
@@ -77,6 +131,7 @@ def test_data(i_am_sure):
         system_role='admin',
     )
 
+    # Normal member (can create new resources)
     member = auth.register(
         'local',
         username='member',
@@ -85,6 +140,7 @@ def test_data(i_am_sure):
         system_role='member',
     )
 
+    # Guest (read only access)
     guest = auth.register(
         'local',
         username='guest',
@@ -93,7 +149,8 @@ def test_data(i_am_sure):
         system_role='guest',
     )
 
-    for i in range(25):
+    # Local sample users
+    for i in range(30):
         auth.register(
             'local',
             username='user_' + str(i),
@@ -101,34 +158,35 @@ def test_data(i_am_sure):
             password='user1234',
         )
 
+    # Sample resources
     with revision_context(member.user):
-        for i in range(25):
+        for i in range(30):
             create_record(
                 creator=member.user,
                 identifier='sample-record-' + str(i),
                 title='Sample Record ' + str(i),
                 description='This is a sample Record.',
-                visibility='private' if i < 10 else 'public',
+                visibility='private' if i < 15 else 'public',
             )
 
-        for i in range(25):
+        for i in range(30):
             create_group(
                 creator=member.user,
                 identifier='sample-group-' + str(i),
                 title='Sample Group ' + str(i),
                 description='This is a sample Group.',
-                visibility='private' if i < 10 else 'public',
+                visibility='private' if i < 15 else 'public',
             )
 
-        for i in range(25):
+        for i in range(30):
             create_collection(
                 creator=member.user,
                 identifier='sample-collection-' + str(i),
                 title='Sample Collection ' + str(i),
                 description='This is a sample Collection.',
-                visibility='private' if i < 10 else 'public',
+                visibility='private' if i < 15 else 'public',
             )
 
-        database.session.commit()
+        _db.session.commit()
 
     success('Setup complete')

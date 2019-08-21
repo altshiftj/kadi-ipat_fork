@@ -62,7 +62,7 @@
               <span class="text-danger" v-if="token.is_expired">Expired</span>
             </div>
             <div class="col-lg-3">
-              {$ moment.utc(token.created_a).format('MMMM D, YYYY, HH:mm:ss') $}
+              {$ moment.utc(token.created_at).format('MMMM D, YYYY, HH:mm:ss') $}
               <br>
               <small class="text-muted">
                 (<from-now :timestamp="token.created_at"></from-now>)

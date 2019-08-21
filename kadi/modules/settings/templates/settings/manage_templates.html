@@ -34,10 +34,10 @@
             }}
           </div>
           <button type="button"
-                  class="btn btn-light"
+                  class="btn btn-danger"
                   @click="newTemplate"
                   v-if="currentTemplate !== null">
-            New Template
+            Discard Changes
           </button>
         </div>
       </form>
@@ -59,7 +59,7 @@
               <strong>{$ template.name $}</strong>
             </div>
             <div class="col-lg-3">
-                {$ moment.utc(template.created_a).format('MMMM D, YYYY, HH:mm:ss') $}
+                {$ moment.utc(template.created_at).format('MMMM D, YYYY, HH:mm:ss') $}
                 <br>
                 <small class="text-muted">
                   (<from-now :timestamp="template.created_at"></from-now>)

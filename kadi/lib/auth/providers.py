@@ -49,7 +49,7 @@ class Auth():
             provider_type = config.get('type')
             if provider_type not in provider_types:
                 warnings.warn("The provider type '{}' does not exist."
-                    .format(provider_type))
+                              .format(provider_type))
                 continue
 
             provider_type_config = provider_types[provider_type]

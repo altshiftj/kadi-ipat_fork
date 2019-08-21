@@ -14,6 +14,7 @@ from kadi.modules.permissions.models import Role
 class LDAPProvider(AuthProviderBase):
     class Meta():
         name = 'ldap'
+
         defaults = {
             'title': 'Login with LDAP',
             'hosts': [],

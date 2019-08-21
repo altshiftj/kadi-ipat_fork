@@ -62,7 +62,7 @@ def add_role(subject, obj, role):
     if subject == obj.creator:
         abort(json_error_response(
             400,
-            description="Cannot change the creator's role",
+            description="Cannot change the creator's role.",
         ))
 
     try:
