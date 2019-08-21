@@ -6,7 +6,29 @@ def request_wants_type(type):
     return (best == type and request.accept_mimetypes[best]
             > request.accept_mimetypes['text/html'])
 
-def _copy_params_values(value):
+def get_proxied_object(obj):
+    """Return the actual object a context local currently points to."""
+    if isinstance(obj, LocalProxy):
+        return obj._get_current_object()
+    return obj
+
+def paginated_request_data(per_page=10):
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', per_page, type=int)
+    per_page = 10 if per_page < 0 else per_page
+    return page, per_page
+
+def url_for(endpoint, **kwargs):
+    if endpoint.startswith('api.'):
+        kwargs['_external'] = True
+
+        api_version = getattr(g, 'api_version', None)
+        if api_version is not None:
+            endpoint = '{}_v{}'.format(endpoint, api_version.replace('.', '_'))
+
+    return _url_for(endpoint, **kwargs)
+
+def _copy_param_values(value):
     if isinstance(value, list):
         # Creates a shallow copy of the list.
         return value[:]
@@ -45,21 +67,23 @@ def exclude_url_params(params, **kwargs):
             if new_values:
                 new_params[param] = new_values
         else:
-            new_params[param] = _copy_params_values(values)
+            new_params[param] = _copy_param_values(values)
 
     return new_params
 
 def include_url_params(params, **kwargs):
     new_params = {}
     for param, values in params.items():
-        new_params[param] = _copy_params_values(values)
+        new_params[param] = _copy_param_values(values)
 
     for param, values in kwargs.items():
         if param in params:
             if not isinstance(new_params[param], list):
                 new_params[param] = [new_params[param]]
+
             if not isinstance(values, list):
                 values = [values]
+
             for value in values:
                 new_params[param].append(value)
         else:
@@ -93,7 +117,7 @@ def toggle_url_params(params, **kwargs):
 def replace_url_params(params, **kwargs):
     new_params = {}
     for param, values in params.items():
-        new_params[param] = _copy_params_values(values)
+        new_params[param] = _copy_param_values(values)
 
     for param, values in kwargs.items():
         new_params[param] = values
@@ -106,34 +130,3 @@ def modify_url_params(params, include={}, exclude={}, toggle={}, replace={}):
     new_params = toggle_url_params(new_params, **toggle)
     new_params = replace_url_params(new_params, **replace)
     return new_params
-
-def get_proxied_object(obj):
-    """Return the actual object a context local currently points to."""
-    if isinstance(obj, LocalProxy):
-        return obj._get_current_object()
-    return obj
-
-def request_args_to_dict(args, options):
-    args_dict = {}
-    for key, (arg_type, default) in options.items():
-        if isinstance(arg_type, list):
-            arg_type = arg_type[0]
-            args_dict[key] = args.getlist(key, type=arg_type)
-
-            if not args_dict[key]:
-                args_dict[key] = default
-        else:
-            args_dict[key] = args.get(key, default, type=arg_type)
-    return args_dict
-
-def url_for(endpoint, **kwargs):
-    if endpoint.startswith('api.'):
-        api_version = getattr(g, 'api_version', None)
-
-        if api_version is not None:
-            endpoint = '{}_v{}'.format(endpoint, api_version.replace('.', '_'))
-
-        if not kwargs.get('_external', False):
-            kwargs['_external'] = True
-
-    return _url_for(endpoint, **kwargs)

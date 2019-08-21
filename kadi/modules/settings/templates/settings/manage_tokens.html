@@ -44,62 +44,56 @@
 
       <hr>
 
-      <collapse-item id="tokens-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
-        <strong>Access Tokens</strong>
-        <span class="badge badge-pill badge-light text-muted">{$ tokens.length $}</span>
-      </collapse-item>
+      <ul class="list-group mb-3" v-if="tokens.length > 0">
 
-      <div id="tokens-collapse" class="collapse show mt-2">
-        <ul class="list-group mb-3" v-if="tokens.length > 0">
+        <li class="list-group-item py-2 bg-light">
+          <div class="row align-items-center">
+            <div class="col-lg-5">Name</div>
+            <div class="col-lg-3">Created at</div>
+            <div class="col-lg-3">Expires at</div>
+          </div>
+        </li>
 
-          <li class="list-group-item py-2 bg-light">
-            <div class="row align-items-center">
-              <div class="col-lg-5">Name</div>
-              <div class="col-lg-3">Created</div>
-              <div class="col-lg-3">Expires</div>
+        <li class="list-group-item" v-for="token in tokens">
+          <div class="row align-items-center">
+            <div class="col-lg-5">
+              <strong :class="{'crossed': token.is_expired}">{$ token.name $}</strong>
+              <br>
+              <span class="text-danger" v-if="token.is_expired">Expired</span>
             </div>
-          </li>
-
-          <li class="list-group-item py-2" v-for="token in paginatedTokens">
-            <div class="row align-items-center">
-              <div class="col-lg-5">
-                <span :class="{'crossed': token.is_expired }">{$ token.name $}</span>
-              </div>
-              <div class="col-lg-3">
-                <div :class="{'crossed': token.is_expired }">
-                  <from-now :timestamp="token.created_at"></from-now>
-                </div>
-              </div>
-              <div class="col-lg-3">
-                <span v-if="token.expires_at"
-                      :class="{'crossed': token.is_expired }">
-                    {$ moment.utc(token.expires_at).format('MMMM D, YYYY') $}
-                </span>
-                <span v-if="!token.expires_at">Never</span>
-              </div>
-              <div class="col-lg-1 d-flex justify-content-end">
-                <button class="btn btn-sm btn-light"
-                        @click="kadi.confirm(`Are you sure you want to remove '${token.name}'?`, removeToken, token)">
-                  <i class="fa fa-trash"></i>
-                </button>
-              </div>
+            <div class="col-lg-3">
+              {$ moment.utc(token.created_a).format('MMMM D, YYYY, HH:mm:ss') $}
+              <br>
+              <small class="text-muted">
+                (<from-now :timestamp="token.created_at"></from-now>)
+              </small>
             </div>
-          </li>
+            <div class="col-lg-3">
+              <span v-if="token.expires_at">{$ moment.utc(token.expires_at).format('MMMM D, YYYY') $}</span>
+              <span v-if="!token.expires_at">Never</span>
+            </div>
+            <div class="col-lg-1 d-flex justify-content-end">
+              <button class="btn btn-sm btn-light"
+                      @click="removeToken(token)">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </li>
 
-        </ul>
+      </ul>
 
-        <em class="text-muted" v-if="tokens.length === 0 && initialized">No Access Tokens.</em>
+      <em class="text-muted" v-if="tokens.length === 0 && initialized">No Access Tokens.</em>
 
-        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
-        <list-control :list="tokens"
-                      :paginated-list="filteredTokens"
-                      :filter-props="['name']"
-                      :per-page="perPage"
-                      @update-page="page = $event"
-                      @filter-items="filteredTokens = $event">
-        </list-control>
-      </div>
+      <dynamic-pagination :endpoint="kadi.js_resources.get_access_tokens_endpoint"
+                          :total="total"
+                          :per-page="perPage"
+                          v-if="initialized"
+                          @update-data="updateData"
+                          ref="pagination">
+      </dynamic-pagination>
 
     </div>
 

@@ -2,12 +2,12 @@ from flask import abort, render_template, request
 
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.common.objects import (
-    add_object_link as _add_object_link,
-    get_selected_objects as _get_selected_objects,
-    remove_object_link as _remove_object_link,
-)
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.objects.utils import (
+    add_link as _add_link,
+    get_selected_objects as _get_selected_objects,
+    remove_link as _remove_link,
+)
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.permissions.permissions import (
     add_role as _add_role,
@@ -28,20 +28,19 @@ def get_selected_objects(model):
             'text': '@' + obj.identifier,
             'body': render_template(
                 'snippets/objects/select_object.html',
-                title=obj.title,
-                identifier=obj.identifier,
+                obj=obj,
             )
         })
 
     results['pagination'] = {
-        'more': objects.has_next
+        'more': objects.has_next,
     }
 
     return json_response(200, results)
 
-def add_object_link(relationship, obj):
+def add_link(relationship, obj):
     try:
-        if _add_object_link(relationship, obj):
+        if _add_link(relationship, obj):
             db.session.commit()
             return json_response(201)
         else:
@@ -49,9 +48,9 @@ def add_object_link(relationship, obj):
     except KadiPermissionError as e:
         abort(json_error_response(403, description=str(e)))
 
-def remove_object_link(relationship, obj):
+def remove_link(relationship, obj):
     try:
-        if _remove_object_link(relationship, obj):
+        if _remove_link(relationship, obj):
             db.session.commit()
             return json_response(204)
         else:

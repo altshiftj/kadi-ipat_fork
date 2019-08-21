@@ -1,8 +1,8 @@
 <form action="" method="get" class="mb-4">
   <div class="row">
 
-    {# Search #}
     <div class="col-lg-8">
+
       <div class="form-group mb-0">
         <div class="input-group input-group-lg">
           <input type="text" id="query" name="query" value="{{ args.query }}" class="form-control" placeholder="Search">
@@ -11,8 +11,9 @@
           </div>
         </div>
       </div>
+
       {% for arg, values in args.items() %}
-        {% if arg not in['query', 'sort', 'page'] %}
+        {% if arg not in ['query', 'sort', 'page'] %}
           {% if isinstance(values, list) %}
             {% for val in values %}
               <input type="hidden" name="{{ arg }}" value="{{ val }}">
@@ -22,14 +23,16 @@
           {% endif %}
         {% endif %}
       {% endfor %}
+
     </div>
 
-    {# Sort #}
     <div class="col-lg-4">
+
       <div class="input-group">
         <div class="input-group-prepend">
           <label class="input-group-text" for="sort">Sort by</label>
         </div>
+
         {% set options = [
             ('relevance', 'Relevance'),
             ('created_at', 'Created at'),
@@ -39,12 +42,14 @@
             ('identifier_asc', 'Identifier ascending'),
             ('identifier_desc', 'Identifier descending'),
           ] %}
+
         <select id="sort" name="sort" class="custom-select" style="height: 46px">
           {% for key, value in options %}
             <option value="{{ key }}" {% if args.sort == key %} selected {% endif %}>{{ value }}</option>
           {% endfor %}
         </select>
       </div>
+
     </div>
 
   </div>

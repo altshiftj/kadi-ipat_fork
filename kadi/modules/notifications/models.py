@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db import composite_index, generate_constraints
+from kadi.lib.db.utils import composite_index
 from kadi.lib.utils import SimpleReprMixin
 
 class Notification(SimpleReprMixin, db.Model):
@@ -11,15 +11,9 @@ class Notification(SimpleReprMixin, db.Model):
     class Meta():
         representation = ['id', 'user_id', 'name']
 
-        constraints = {
-            'name': {'length': {'max': 256}},
-        }
-
     __tablename__ = 'notification'
     __table_args__ = (
-        generate_constraints(Meta.constraints) + (
-            composite_index('user_id', 'name'),
-        )
+        composite_index('user_id', 'name'),
     )
 
     id = db.Column(
@@ -49,7 +43,10 @@ class Notification(SimpleReprMixin, db.Model):
         nullable=False,
     )
 
-    user = db.relationship('User')
+    user = db.relationship(
+        'User',
+        back_populates='notifications',
+    )
 
     @classmethod
     def create(cls, user=None, name=None, data=None):

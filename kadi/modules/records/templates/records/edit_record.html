@@ -41,7 +41,16 @@
                       ref="extraFields">
         </extra-fields>
 
-        {{ render_field(form.submit) }}
+        <div class="d-flex justify-content-between">
+          {{ render_field(form.submit) }}
+          {% if has_permission(current_user, 'delete', 'record', record.id) %}
+            <button id="delete-button" type="button" class="btn btn-danger">Delete record</button>
+          {% endif %}
+        </div>
+      </form>
+
+      <form id="delete-record" action="{{ url_for('records.delete_record', id=record.id) }}" method="post">
+        {{ form.csrf_token }}
       </form>
     </div>
 
@@ -51,7 +60,14 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#edit-record').kadiSubmissionForm());
+    $(() => {
+      $('#edit-record').kadiSubmissionForm()
+      $('#delete-button').on('click', () => {
+        kadi.confirm('Are you sure you want to delete this record?' +
+                     `\nUploaded files will still be kept for ${kadi.js_resources.duration}.`,
+                     () => $('#delete-record').submit())
+      });
+    });
 
     var vm = new Vue({
       el: '#vm',

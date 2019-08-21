@@ -1,7 +1,7 @@
 Vue.component('list-control', {
   props: {
     list: Array,
-    paginatedList: Array,
+    total: Number,
     filterProps: Array,
     perPage: {
       type: Number,
@@ -9,17 +9,17 @@ Vue.component('list-control', {
     }
   },
   methods: {
-    updatePage(page) {
+    updatePage: function(page) {
       this.$emit('update-page', page);
     },
-    filterItems(items) {
+    filterItems: function(items) {
       this.$emit('filter-items', items);
     }
   },
   template: `
     <div class="row justify-content-between">
       <div class="col-lg-9">
-        <pagination-control :list="paginatedList"
+        <pagination-control :total="total"
                             :per-page="perPage"
                             @update-page="updatePage">
         </pagination-control>

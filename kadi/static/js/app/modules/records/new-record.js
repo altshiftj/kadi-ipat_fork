@@ -1,4 +1,12 @@
-$(() => $('#new-record').kadiSubmissionForm());
+$(() => {
+  $('#new-record').kadiSubmissionForm();
+
+  $('#select-template').kadiSelect2(kadi.js_resources.select_metadata_templates_endpoint, {
+    placeholder: 'Select a metadata template...'
+  });
+
+  $('#select-template').on('select2:select', event => vm.loadTemplate(event.params.data.endpoint));
+});
 
 var vm = new Vue({
   el: '#vm',
@@ -6,26 +14,17 @@ var vm = new Vue({
     title: kadi.js_resources.title,
     description: kadi.js_resources.description,
     extras: kadi.js_resources.extras,
-    templates: [],
     minFields: 3,
     initialized: false
   },
   methods: {
-    loadTemplate(event) {
-      const url = event.target.value;
-      if (url !== '') {
-        $.ajax(url)
-        .done(data => {
-          this.extras = [];
-          data.data.forEach(entry => this.$refs.extraFields.addField(entry.key, entry.value, entry.unit, entry.type));
-        })
-        .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
-      } else {
+    loadTemplate: function(endpoint) {
+      $.ajax(endpoint)
+      .done(data => {
         this.extras = [];
-        for (let i = 0; i < this.minFields; i++) {
-          this.$refs.extraFields.addField();
-        }
-      }
+        data.data.forEach(entry => this.$refs.extraFields.addField(entry.key, entry.value, entry.unit, entry.type));
+      })
+      .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
     }
   },
   mounted: function() {
@@ -34,11 +33,5 @@ var vm = new Vue({
         this.$refs.extraFields.addField();
       }
     }
-
-    $.ajax(kadi.js_resources.get_metadata_templates_endpoint)
-    .done(data => {
-      this.templates = data;
-      this.initialized = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr, type: 'danger'}));
   }
 });

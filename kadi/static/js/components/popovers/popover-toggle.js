@@ -10,7 +10,7 @@ Vue.component('popover-toggle', {
     },
     width: {
       type: String,
-      default: '350px'
+      default: '300px'
     },
     placement: {
       type: String,
@@ -35,7 +35,7 @@ Vue.component('popover-toggle', {
     $(document).on('click', '#' + this.closePopoverId, () => $(this.$refs.popoverToggle).popover('hide'));
   },
   template: `
-    <div>
+    <span>
       <a :class="toggleClass"
          :data-placement="placement"
          :data-trigger="trigger"
@@ -45,20 +45,20 @@ Vue.component('popover-toggle', {
         <slot name="toggle"></slot>
       </a>
 
-      <div class="hidden" ref="popoverContent">
+      <span class="hidden" ref="popoverContent">
         <slot name="content"></slot>
-      </div>
+      </span>
 
-      <div class="hidden" ref="popoverTitle">
+      <span class="hidden" ref="popoverTitle">
         <slot name="title">
-          <div class="d-flex justify-content-between align-items-center" v-if="title">
+          <span class="d-flex justify-content-between align-items-center" v-if="title || trigger === 'click'">
             <strong>{$ title $}</strong>
-            <button :id="closePopoverId" class="btn btn-link text-muted p-0">
+            <button :id="closePopoverId" class="btn btn-link text-muted p-0" v-if="trigger === 'click'">
               <i class="fa fa-times"></i>
             </button>
-          </div>
+          </span>
         </slot>
-      </div>
-    </div>
+      </span>
+    </span>
   `
 });

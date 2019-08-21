@@ -1,10 +1,4 @@
-from flask import (
-    current_app,
-    flash,
-    redirect,
-    render_template,
-    request,
-)
+from flask import flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from .blueprint import bp
@@ -18,9 +12,9 @@ from .forms import (
 from .models import Collection
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_html
-from kadi.lib.db import update_object
-from kadi.lib.flask import request_args_to_dict, url_for
-from kadi.lib.common.views import add_roles, add_object_links
+from kadi.lib.db.utils import update_object
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -33,49 +27,37 @@ from kadi.modules.records.models import Record
 @bp.route('')
 @login_required
 def collections():
-    args = request_args_to_dict(request.args, {
-        'group': ([str], []),
-        'sort': (str, 'relevance'),
-        'query': (str, ''),
-        'page': (int, 1),
-        'group_limit': (int, 10),
-    })
+    page, per_page = paginated_request_data()
+
+    query = request.args.get('query', '')
+    sort = request.args.get('sort', 'relevance')
+
+    args = {
+        'page': page,
+        'per_page': per_page,
+        'query': query,
+        'sort': sort,
+    }
 
     collections = get_permitted_objects(current_user, 'read', 'collection') \
         .active()
 
-    groups = get_permitted_objects(current_user, 'read', 'group') \
-        .active() \
-        .order_by(Group.identifier)
-
-    per_page = current_app.config['RESULTS_PER_PAGE']
     collections, total_collections = search_collections(
-        query=args['query'],
-        groups=args['group'],
-        sort=args['sort'],
-        page=args['page'],
+        query=query,
+        sort=sort,
+        page=page,
         per_page=per_page,
         collections_query=collections,
-        groups_query=groups,
     )
 
-    pagination = create_pagination(total_collections, args['page'], per_page)
-
-    if args['group_limit'] > 0:
-        groups = groups.limit(args['group_limit'])
-    else:
-        args['group_limit'] = 0
-    groups = [group.identifier for group in groups]
+    pagination = create_pagination(total_collections, page, per_page)
 
     return render_template(
         'collections/collections.html',
         title='Collections',
         collections=collections,
         total_collections=total_collections,
-        pages=pagination.pages,
-        has_next=pagination.has_next,
-        has_prev=pagination.has_prev,
-        groups=groups,
+        pagination=pagination,
         args=args,
     )
 
@@ -173,8 +155,8 @@ def link_objects(id):
 
     form = LinkObjectsForm()
     if form.validate_on_submit():
-        add_object_links(Record, collection.records, form.records.data)
-        add_object_links(Group, collection.groups, form.groups.data)
+        add_links(Record, collection.records, form.records.data)
+        add_links(Group, collection.groups, form.groups.data)
         db.session.commit()
         flash('Changes saved successfully.', 'success')
 
@@ -217,3 +199,39 @@ def manage_permissions(id):
             ),
         },
     )
+
+@bp.route('/<int:id>/revisions')
+@permission_required('read', 'collection', 'id')
+def view_revisions(id):
+    collection = Collection.query.get_active_or_404(id)
+    return render_template(
+        'collections/view_revisions.html',
+        title='Revisions',
+        collection=collection,
+    )
+
+@bp.route('/<int:collection_id>/revisions/<int:revision_id>')
+@permission_required('read', 'collection', 'collection_id')
+def view_revision(collection_id, revision_id):
+    collection = Collection.query.get_active_or_404(collection_id)
+    revision = Collection._revision_class.query.get_or_404(revision_id)
+
+    if collection.id != revision.collection_id:
+        abort(404)
+
+    return render_template(
+        'collections/view_revision.html',
+        collection=collection,
+        revision=revision,
+    )
+
+@bp.route('/<int:id>/delete', methods=['POST'])
+@permission_required('delete', 'collection', 'id')
+def delete_collection(id):
+    collection = Collection.query.get_active_or_404(id)
+
+    collection.delete()
+    db.session.commit()
+
+    flash('Collection deleted successfully.', 'success')
+    return redirect(url_for('collections.collections'))

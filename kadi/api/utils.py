@@ -21,11 +21,11 @@ def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
     url_args = {
         'endpoint': endpoint,
         'per_page': per_page,
-        '_external': True,
         **kwargs,
     }
 
     data = {
+        'items': [],
         '_pagination': {
             'page': page,
             'per_page': per_page,

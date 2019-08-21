@@ -3,21 +3,15 @@ Vue.component('object-permissions', {
     return {
       subjects: [],
       filteredSubjects: [],
-      filterProps: ['title', 'identifier', 'role'],
-      subjectsPage: 1,
+      page: 1,
       initialized_: false
     }
   },
   props: {
-    id: String,
     title: String,
     placeholder: String,
-    dataEndpoint: String,
+    endpoint: String,
     roles: Array,
-    collapsed: {
-      type: Boolean,
-      default: false
-    },
     perPage: {
       type: Number,
       default: 10
@@ -35,24 +29,26 @@ Vue.component('object-permissions', {
       .always(() => subject.updating = false);
     },
     removeRole: function(subject) {
-      $.ajax({
-        url: subject.removeEndpoint,
-        method: 'DELETE'
-      })
-      .done(() => kadi.removeFromList(this.subjects, subject))
-      .fail(xhr => this.$emit('error', 'Error removing permission.', xhr));
+      kadi.confirm(`Are you sure you want to remove '${subject.title}'?`, () => {
+        $.ajax({
+          url: subject.removeEndpoint,
+          method: 'DELETE'
+        })
+        .done(() => kadi.removeFromList(this.subjects, subject))
+        .fail(xhr => this.$emit('error', 'Error removing permission.', xhr));
+      });
     }
   },
   computed: {
     paginatedSubjects: function() {
-      return kadi.paginateList(this.filteredSubjects, this.subjectsPage, this.perPage);
+      return kadi.paginateList(this.filteredSubjects, this.page, this.perPage);
     },
     initialized: function() {
       return this.roles.length > 0 && this.initialized_;
     }
   },
   mounted: function() {
-    $.ajax(this.dataEndpoint)
+    $.ajax(this.endpoint)
     .done(data => {
       data.forEach(item => {
         let subject = {
@@ -61,22 +57,19 @@ Vue.component('object-permissions', {
           changeEndpoint: item._actions.change_role || item._actions.change_member,
           updating: false
         };
-        if (item.user) {
-          const identity = item.user.identity;
-          subject.id = item.user.id;
-          subject.title = identity.title;
-          subject.identifier = identity.identifier;
-          subject.identityType = identity.identity_name;
-          subject.viewEndpoint = item.user._links.view;
 
-          this.filterProps.push('identityType');
+        if (item.user) {
+          subject.id = item.user.id;
+          subject.title = item.user.identity.title;
+          subject.identifier = item.user.identity.identifier;
+          subject.user = item.user;
         } else {
           subject.id = item.group.id;
           subject.title = item.group.title;
           subject.identifier = item.group.identifier;
-          subject.identityType = null;
-          subject.viewEndpoint = item.group._links.view;
+          subject.group = item.group;
         }
+
         this.subjects.push(subject);
       });
       this.initialized_ = true;
@@ -85,59 +78,67 @@ Vue.component('object-permissions', {
   template: `
     <div>
 
-      <collapse-item :id="id + '-collapse'" :collapsed="collapsed" @collapse-item="$('#' + $event).collapse('toggle')">
+      <p>
         <strong>{$ title $}</strong>
         <span class="badge badge-pill badge-light text-muted">{$ subjects.length $}</span>
-      </collapse-item>
+      </p>
 
-      <div class="collapse mt-2" :id="id + '-collapse'" :class="{'show': !collapsed}">
+      <ul class="list-group mb-3" v-if="paginatedSubjects.length > 0">
+        <li class="list-group-item py-1" v-for="subject in paginatedSubjects">
+          <div class="row align-items-center">
 
-        <ul class="list-group mb-3" v-if="paginatedSubjects.length > 0">
-          <li class="list-group-item py-1" v-for="subject in paginatedSubjects">
-            <div class="row align-items-center">
-
-              <div class="col-lg-8">
-                <a :href="subject.viewEndpoint" target="_blank">
-                  <strong>{$ subject.title $}</strong>
-                  @{$ subject.identifier $}
-                </a>
-                <small v-if="subject.identityType">({$ subject.identityType $})</small>
-              </div>
-
-              <div class="col-lg-3">
-                <select class="custom-select custom-select-sm role-select"
-                        v-model="subject.role"
-                        :disabled="subject.updating"
-                        @change="changeRole(subject)">
-                    <option v-for="role in roles" :value="role.name">{$ kadi.capitalize(role.name) $}</option>
-                </select>
-              </div>
-
-              <div class="col-lg-1 d-flex justify-content-end">
-                <button type="button"
-                        class="btn btn-sm btn-light"
-                        @click="kadi.confirm(\`Are you sure you want to remove '\${subject.title}'?\`, removeRole,
-                                             subject)">
-                  <i class="fa fa-trash"></i>
-                </button>
-              </div>
-
+            <div class="col-lg-8" v-if="subject.user">
+              <identity-popover :title="subject.title"
+                                :identifier="subject.identifier"
+                                :type="subject.user.identity.identity_name"
+                                :url="subject.user._links.view"
+                                :image="subject.user._links.image">
+              </identity-popover>
             </div>
-          </li>
-        </ul>
 
-        <em class="text-muted" v-if="subjects.length === 0 && initialized">{$ placeholder $}</em>
+            <div class="col-lg-8" v-if="subject.group">
+              <a :href="subject.group._links.view">
+                <small>
+                  <i class="fa pr-1" :class="{'fa-lock': subject.group.visibility === 'private',
+                                              'fa-lock-open': subject.group.visibility === 'public'}">
+                  </i>
+                </small>
+                <strong>{$ subject.title $}</strong>
+                @{$ subject.identifier $}
+              </a>
+            </div>
 
-        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+            <div class="col-lg-3">
+              <select class="custom-select custom-select-sm role-select"
+                      v-model="subject.role"
+                      :disabled="subject.updating"
+                      @change="changeRole(subject)">
+                  <option v-for="role in roles" :value="role.name">{$ kadi.capitalize(role.name) $}</option>
+              </select>
+            </div>
 
-        <list-control :list="subjects"
-                      :paginated-list="filteredSubjects"
-                      :filter-props="filterProps"
-                      @update-page="subjectsPage = $event"
-                      @filter-items="filteredSubjects = $event">
-        </list-control>
+            <div class="col-lg-1 d-flex justify-content-end">
+              <button type="button"
+                      class="btn btn-sm btn-light"
+                      @click="removeRole(subject)">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
 
-      </div>
+          </div>
+        </li>
+      </ul>
+
+      <em class="text-muted" v-if="subjects.length === 0 && initialized">{$ placeholder $}</em>
+
+      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+      <list-control :list="subjects"
+                    :total="filteredSubjects.length"
+                    :filter-props="['title', 'identifier', 'role']"
+                    @update-page="page = $event"
+                    @filter-items="filteredSubjects = $event">
+      </list-control>
 
     </div>
   `

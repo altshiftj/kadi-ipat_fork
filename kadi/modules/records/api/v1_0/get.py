@@ -1,13 +1,14 @@
 from functools import partial
 
 from flask import abort, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
-from kadi.lib.common.api import get_selected_objects
-from kadi.lib.common.objects import get_linked_objects
-from kadi.lib.flask import request_args_to_dict, url_for
+from kadi.lib.db.revisions import ObjectRevisionSchema, Revision
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.objects.api import get_selected_objects
+from kadi.lib.objects.utils import get_linked_objects
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
@@ -16,6 +17,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import (
     get_group_roles,
+    get_permitted_objects,
     get_user_roles,
     permission_required,
 )
@@ -44,22 +46,16 @@ api = partial(api.route, methods=['GET'])
 @api('/records')
 @login_required
 def get_records():
-    args = request_args_to_dict(request.args, {
-        'group': ([str], []),
-        'mimetype': ([str], []),
-        'sort': (str, 'relevance'),
-        'query': (str, ''),
-    })
+    page, per_page = paginated_request_data()
 
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    per_page = 10 if per_page < 0 else per_page
+    query = request.args.get('query', '')
+    sort = request.args.get('sort', 'relevance')
+    mimetypes = request.args.getlist('mimetype')
 
     records, total_records = search_records(
-        query=args['query'],
-        groups=args['group'],
-        mimetypes=args['mimetype'],
-        sort=args['sort'],
+        query=query,
+        sort=sort,
+        mimetypes=mimetypes,
         page=page,
         per_page=per_page,
     )
@@ -69,19 +65,16 @@ def get_records():
         page,
         per_page,
         'api.get_records',
-        **args,
+        query=query,
+        sort=sort,
+        mimetypes=mimetypes,
     )
 
     records = RecordSchema(many=True).dump(records).data
+
     data['items'] = records
-
-    data['_links'] = {
-        'roles': url_for('api.get_record_roles'),
-    }
-
-    data['_actions'] = {
-        'new_record': url_for('api.new_record'),
-    }
+    data['_links'] = {'roles': url_for('api.get_record_roles')}
+    data['_actions'] = {'new_record': url_for('api.new_record')}
 
     return json_response(200, data)
 
@@ -126,29 +119,86 @@ def get_record_groups(id):
     return json_response(200, groups)
 
 @api('/records/<int:id>/user_roles')
-@permission_required('permissions', 'record', 'id')
+@permission_required('read', 'record', 'id')
 def get_record_user_roles(id):
     record = Record.query.get_active_or_404(id)
 
     user_ids = get_permitted_users() \
         .filter(User.id != record.creator.id) \
         .with_entities(User.id)
-    user_roles = get_user_roles('record', object_ids=[id], user_ids=user_ids)
+
+    user_roles = get_user_roles('record', object_id=id, user_ids=user_ids)
 
     schema = UserRoleSchema(many=True, record=record)
     user_roles = schema.from_query(user_roles).data
     return json_response(200, user_roles)
 
 @api('/records/<int:id>/group_roles')
-@permission_required('permissions', 'record', 'id')
+@permission_required('read', 'record', 'id')
 def get_record_group_roles(id):
     record = Record.query.get_active_or_404(id)
 
-    group_roles = get_group_roles('record', object_id=id)
+    group_ids = get_permitted_objects(current_user, 'read', 'group') \
+        .with_entities(Group.id)
+
+    group_roles = get_group_roles('record', object_id=id, group_ids=group_ids)
 
     schema = GroupRoleSchema(many=True, record=record)
     group_roles = schema.from_query(group_roles).data
     return json_response(200, group_roles)
+
+@api('/records/<int:id>/revisions')
+@permission_required('read', 'record', 'id')
+def get_record_revisions(id):
+    record = Record.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
+
+    revisions = record.revisions \
+        .join(Revision) \
+        .order_by(Revision.timestamp.desc()) \
+        .paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        revisions.total,
+        page,
+        per_page,
+        'api.get_record_revisions',
+        id=record.id,
+    )
+
+    schema = ObjectRevisionSchema(
+        many=True,
+        model=Record,
+        schema=RecordSchema,
+        api_endpoint='api.get_record_revision',
+        view_endpoint='records.view_record_revision',
+        endpoint_args={'record_id': record.id},
+    )
+    revisions = schema.dump(revisions.items).data
+    data['items'] = revisions
+
+    return json_response(200, data)
+
+@api('/records/<int:record_id>/revisions/<int:revision_id>')
+@permission_required('read', 'record', 'record_id')
+def get_record_revision(record_id, revision_id):
+    record = Record.query.get_active_or_404(record_id)
+    revision = Record._revision_class.query.get_or_404(revision_id)
+
+    if record.id != revision.record_id:
+        abort(404)
+
+    schema = ObjectRevisionSchema(
+        model=Record,
+        schema=RecordSchema,
+        api_endpoint='api.get_record_revision',
+        view_endpoint='records.view_revision',
+        endpoint_args={'record_id': record.id},
+    )
+    revision = schema.dump(revision).data
+
+    return json_response(200, revision)
 
 @api('/records/select')
 @login_required
@@ -159,7 +209,7 @@ def select_records():
 @permission_required('read', 'record', 'id')
 def get_files(id):
     record = Record.query.get_active_or_404(id)
-    files = record.active_files.order_by(File.created_at.asc())
+    files = record.active_files.order_by(File.created_at)
 
     files = FileSchema(record, many=True).dump(files).data
     return json_response(200, files)
@@ -193,7 +243,6 @@ def get_file_preview(record_id, file_id):
             'api.preview_file_image',
             record_id=record.id,
             file_id=file.id,
-            _external=True,
         )
     elif preview_type == 'archive':
         payload['data'] = get_archive_contents(file)
@@ -260,3 +309,58 @@ def get_upload_status(record_id, file_id):
         abort(404)
 
     return json_response(200, data)
+
+@api('/records/<int:id>/files/revisions')
+@permission_required('read', 'record', 'id')
+def get_file_revisions(id):
+    record = Record.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
+
+    revisions = File._revision_class.query \
+        .join(File) \
+        .join(Revision) \
+        .filter(File.record_id == record.id) \
+        .order_by(Revision.timestamp.desc()) \
+        .paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        revisions.total,
+        page,
+        per_page,
+        'api.get_file_revisions',
+        id=record.id,
+    )
+
+    schema = ObjectRevisionSchema(
+        many=True,
+        model=File,
+        schema=partial(FileSchema, record),
+        api_endpoint='api.get_file_revision',
+        view_endpoint='records.view_file_revision',
+        endpoint_args={'record_id': record.id},
+    )
+    revisions = schema.dump(revisions.items).data
+    data['items'] = revisions
+
+    return json_response(200, data)
+
+@api('/records/<int:record_id>/files/revisions/<int:revision_id>')
+@permission_required('read', 'record', 'record_id')
+def get_file_revision(record_id, revision_id):
+    record = Record.query.get_active_or_404(record_id)
+    revision = File._revision_class.query.get_or_404(revision_id)
+
+    if record.id != revision.file.record_id:
+        abort(404)
+
+    schema = ObjectRevisionSchema(
+        model=File,
+        schema=partial(FileSchema, record),
+        api_endpoint='api.get_file_revision',
+        view_endpoint='records.view_revision',
+        endpoint_args={'record_id': record.id},
+    )
+    revision = schema.dump(revision).data
+
+    return json_response(200, revision)

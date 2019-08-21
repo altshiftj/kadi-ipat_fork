@@ -1,11 +1,12 @@
 from functools import partial
 
-from flask import request
+from flask import abort, request
+from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.common.api import add_object_link, add_role
+from kadi.lib.objects.api import add_link, add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -31,6 +32,19 @@ def new_group():
     group = GroupSchema().dump(group).data
     return json_response(201, group)
 
+@api('/groups/<int:id>/restore')
+@login_required
+def restore_group(id):
+    group = Group.query.get(id)
+    if group.state != 'deleted' or current_user != group.creator:
+        abort(404)
+
+    group.restore()
+    db.session.commit()
+
+    group = GroupSchema().dump(group).data
+    return json_response(200, group)
+
 @api('/groups/<int:id>/records')
 @permission_required('link', 'group', 'id')
 def add_group_record(id):
@@ -39,7 +53,7 @@ def add_group_record(id):
     data = RecordSchema(only=['id']).load_or_400(request.get_json())
     record = Record.query.get_active_or_404(data['id'])
 
-    return add_object_link(group.records, record)
+    return add_link(group.records, record)
 
 @api('/groups/<int:id>/collection')
 @permission_required('link', 'group', 'id')
@@ -49,7 +63,7 @@ def add_group_collection(id):
     data = CollectionSchema(only=['id']).load_or_400(request.get_json())
     collection = Collection.query.get_active_or_404(data['id'])
 
-    return add_object_link(group.collections, collection)
+    return add_link(group.collections, collection)
 
 @api('/groups/<int:id>/members')
 @permission_required('members', 'group', 'id')

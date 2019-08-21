@@ -37,7 +37,7 @@ class GroupBaseForm(FlaskForm):
             Length(max=_constraints['identifier']['length']['max']),
             validate_identifier,
         ],
-        description='Unique identifier of this Group.',
+        description='Unique identifier of this group.',
     )
 
     description = TextAreaField(
@@ -49,7 +49,7 @@ class GroupBaseForm(FlaskForm):
         'Visibility',
         choices=[(v, v.capitalize()) for v in
                  _constraints['visibility']['values']],
-        description=('Public visibility grants read permission of this Group'
+        description=('Public visibility grants read permission of this group'
                      ' to every logged in user.')
     )
 

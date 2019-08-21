@@ -1,4 +1,3 @@
-import pathlib
 import tarfile
 import zipfile
 from collections import namedtuple

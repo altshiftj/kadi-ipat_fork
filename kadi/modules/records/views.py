@@ -25,9 +25,10 @@ from kadi.lib.extras import (
     to_validated_extras,
     validate_extras,
 )
-from kadi.lib.db import update_object
-from kadi.lib.flask import request_args_to_dict, url_for
-from kadi.lib.common.views import add_roles, add_object_links
+from kadi.lib.db.utils import update_object
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.jinja import durationformat
+from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -40,64 +41,57 @@ from kadi.modules.permissions.permissions import (
 @bp.route('')
 @login_required
 def records():
-    args = request_args_to_dict(request.args, {
-        'group': ([str], []),
-        'mimetype': ([str], []),
-        'sort': (str, 'relevance'),
-        'query': (str, ''),
-        'page': (int, 1),
-        'group_limit': (int, 10),
-        'mimetype_limit': (int, 10),
-    })
+    page, per_page = paginated_request_data()
+
+    query = request.args.get('query', '')
+    sort = request.args.get('sort', 'relevance')
+    mimetypes = request.args.getlist('mimetype')
+    mimetype_limit = request.args.get('mimetype_limit', 10, type=int)
+
+    args = {
+        'page': page,
+        'per_page': per_page,
+        'query': query,
+        'sort': sort,
+        'mimetype': mimetypes,
+        'mimetype_limit': mimetype_limit,
+    }
 
     records = get_permitted_objects(current_user, 'read', 'record').active()
 
-    groups = get_permitted_objects(current_user, 'read', 'group') \
-        .active() \
-        .order_by(Group.identifier)
+    search_results, total_records = search_records(
+        query=query,
+        sort=sort,
+        mimetypes=mimetypes,
+        page=page,
+        per_page=per_page,
+        records_query=records,
+    )
+    pagination = create_pagination(total_records, page, per_page)
 
     mimetypes = records \
         .join(Record.files) \
-        .filter(File.state == 'active') \
+        .active() \
         .distinct() \
         .order_by(File.mimetype) \
         .with_entities(File.mimetype)
 
-    per_page = current_app.config['RESULTS_PER_PAGE']
-    records, total_records = search_records(
-        query=args['query'],
-        groups=args['group'],
-        mimetypes=args['mimetype'],
-        sort=args['sort'],
-        page=args['page'],
-        per_page=per_page,
-        records_query=records,
-        groups_query=groups,
-    )
-    pagination = create_pagination(total_records, args['page'], per_page)
+    total_mimetypes = mimetypes.count()
 
-    if args['group_limit'] > 0:
-        groups = groups.limit(args['group_limit'])
+    if mimetype_limit > 0:
+        mimetypes = mimetypes.limit(mimetype_limit)
     else:
-        args['group_limit'] = 0
-    groups = [group.identifier for group in groups]
-
-    if args['mimetype_limit'] > 0:
-        mimetypes = mimetypes.limit(args['mimetype_limit'])
-    else:
-        args['mimetype_limit'] = 0
+        mimetype_limit = 0
     mimetypes = [mimetype[0] for mimetype in mimetypes]
 
     return render_template(
         'records/records.html',
         title='Records',
-        records=records,
+        records=search_results,
         total_records=total_records,
-        pages=pagination.pages,
-        has_next=pagination.has_next,
-        has_prev=pagination.has_prev,
-        groups=groups,
         mimetypes=mimetypes,
+        total_mimetypes=total_mimetypes,
+        pagination=pagination,
         args=args,
     )
 
@@ -140,8 +134,8 @@ def new_record():
             'title': form.title.data or '',
             'description': form.description.data or '',
             'extras': validated_extras.values,
-            'get_metadata_templates_endpoint': url_for(
-                'api.get_metadata_templates',
+            'select_metadata_templates_endpoint': url_for(
+                'api.select_metadata_templates',
             ),
         },
     )
@@ -192,6 +186,8 @@ def edit_record(id):
             'title': form.title.data,
             'description': form.description.data,
             'extras': extras,
+            'duration': durationformat(current_app.config
+                                       ['FILES_MAX_AGE']['record_deleted']),
         },
     )
 
@@ -223,8 +219,8 @@ def link_objects(id):
 
     form = LinkObjectsForm()
     if form.validate_on_submit():
-        add_object_links(Group, record.groups, form.groups.data)
-        add_object_links(Collection, record.collections, form.collections.data)
+        add_links(Group, record.groups, form.groups.data)
+        add_links(Collection, record.collections, form.collections.data)
         db.session.commit()
         flash('Changes saved successfully.', 'success')
 
@@ -282,6 +278,57 @@ def manage_files(id):
             'delete_files_endpoint': url_for('api.delete_files', id=record.id),
         },
     )
+
+@bp.route('/<int:id>/revisions')
+@permission_required('read', 'record', 'id')
+def view_revisions(id):
+    record = Record.query.get_active_or_404(id)
+    return render_template(
+        'records/view_revisions.html',
+        title='Revisions',
+        record=record
+    )
+
+@bp.route('/<int:record_id>/revisions/<int:revision_id>')
+@permission_required('read', 'record', 'record_id')
+def view_record_revision(record_id, revision_id):
+    record = Record.query.get_active_or_404(record_id)
+    revision = Record._revision_class.query.get_or_404(revision_id)
+
+    if record.id != revision.record_id:
+        abort(404)
+
+    return render_template(
+        'records/view_revision.html',
+        record=record,
+        revision=revision,
+    )
+
+@bp.route('/<int:record_id>/files/revisions/<int:revision_id>')
+@permission_required('read', 'record', 'record_id')
+def view_file_revision(record_id, revision_id):
+    record = Record.query.get_active_or_404(record_id)
+    revision = File._revision_class.query.get_or_404(revision_id)
+
+    if revision is None or record.id != revision.file.record_id:
+        abort(404)
+
+    return render_template(
+        'records/view_revision.html',
+        record=record,
+        revision=revision,
+    )
+
+@bp.route('/<int:id>/delete', methods=['POST'])
+@permission_required('delete', 'record', 'id')
+def delete_record(id):
+    record = Record.query.get_active_or_404(id)
+
+    record.delete()
+    db.session.commit()
+
+    flash('Record deleted successfully.', 'success')
+    return redirect(url_for('records.records'))
 
 @bp.route('/<int:record_id>/files/<uuid:file_id>')
 @permission_required('read', 'record', 'record_id')
@@ -343,7 +390,7 @@ def edit_file(record_id, file_id):
     )
 
 @bp.route('/<int:record_id>/files/<uuid:file_id>/delete', methods=['POST'])
-@permission_required('update', 'record', 'record_id')
+@permission_required('delete', 'record', 'record_id')
 def delete_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)

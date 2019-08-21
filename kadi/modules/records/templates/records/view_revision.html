@@ -1,0 +1,29 @@
+{% extends 'records/manage_record_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('records.view_revisions', id=record.id), title='Revisions' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'records/snippets/manage_record_menu.html' %}
+
+    <div class="card-body">
+
+      {% snippet 'revision_info', revision=revision %}
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

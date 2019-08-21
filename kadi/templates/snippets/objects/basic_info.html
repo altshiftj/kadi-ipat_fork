@@ -7,30 +7,43 @@
 <span class="h5 font-weight-bold">{{ object.title }}</span>
 <p class="mt-2">@{{ object.identifier }}</p>
 
-{% if object.description %}
-  <markdown-field input="{{ object.description }}"></markdown-field>
-{% else %}
-  <p>
-    <em class="text-muted">No description.</em>
-  </p>
-{% endif %}
+<br>
+
+<div class="my-5">
+  {% if object.description %}
+    <markdown-field input="{{ object.description }}"></markdown-field>
+  {% else %}
+    <p>
+      <em class="text-muted">No description.</em>
+    </p>
+  {% endif %}
+</div>
 
 <br>
 
 <div class="d-flex justify-content-between align-items-end">
   {% if has_permission(current_user, 'read', 'user', object.creator.id) or current_user == object.creator %}
-    <p>
+    <span>
       Created by
-      {% snippet 'user_identity', identity=object.creator.identity %}
-    </p>
+      {% set identity = object.creator.identity %}
+      <identity-popover title="{{ identity.title }}"
+                        identifier="{{ identity.identifier }}"
+                        type="{{ identity.Meta.identity_type['name'] }}"
+                        url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
+                        image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}">
+      </identity-popover>
+    </span>
   {% endif %}
 
   <div>
-    <p class="mb-0">
-      {% snippet 'timestamp', text='Last modified', time=object.last_modified %}
-    </p>
-    <p>
-      {% snippet 'timestamp', text='Created at', time=object.created_at %}
-    </p>
+    <small>
+      Created at {{ moment(object.created_at).format('MMMM D, YYYY HH:mm:ss') }}
+      <span class="text-muted">({{ moment(object.created_at).fromNow(refresh=True) }})</span>
+    </small>
+    <br>
+    <small>
+      Last modified {{ moment(object.last_modified).format('MMMM D, YYYY HH:mm:ss') }}
+      <span class="text-muted">({{ moment(object.last_modified).fromNow(refresh=True) }})</span>
+    </small>
   </div>
 </div>

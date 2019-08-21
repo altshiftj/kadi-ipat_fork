@@ -44,57 +44,57 @@
 
       <hr>
 
-      <collapse-item id="templates-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
-        <strong>Templates</strong>
-        <span class="badge badge-pill badge-light text-muted">{$ templates.length $}</span>
-      </collapse-item>
+      <ul class="list-group mb-3" v-if="templates.length > 0">
 
-      <div id="templates-collapse" class="collapse show mt-2">
-        <ul class="list-group mb-3" v-if="templates.length > 0">
+        <li class="list-group-item py-2 bg-light">
+          <div class="row align-items-center">
+            <span class="col-lg-7">Name</span>
+            <span class="col-lg-3">Created at</span>
+          </div>
+        </li>
 
-          <li class="list-group-item py-2 bg-light">
-            <div class="row align-items-center">
-              <div class="col-lg-7">Name</div>
-              <div class="col-lg-3">Created</div>
+        <li class="list-group-item" v-for="template in templates">
+          <div class="row align-items-center">
+            <div class="col-lg-7">
+              <strong>{$ template.name $}</strong>
             </div>
-          </li>
-
-          <li class="list-group-item py-2" v-for="template in paginatedTemplates">
-            <div class="row align-items-center">
-              <span class="col-lg-7">{$ template.name $}</span>
-              <div class="col-lg-3">
-                <from-now :timestamp="template.created_at"></from-now>
-              </div>
-              <div class="col-lg-2 d-flex justify-content-end">
-                <div class="btn-group btn-group-sm">
-                  <button class="btn btn-sm btn-light"
-                          @click="loadTemplate(template)">
-                    <i class="fa fa-edit"></i>
-                  </button>
-                  <button class="btn btn-sm btn-light"
-                          @click="kadi.confirm(`Are you sure you want to remove '${template.name}'?`, removeTemplate, template)">
-                    <i class="fa fa-trash"></i>
-                  </button>
-                </div>
-              </div>
-
+            <div class="col-lg-3">
+                {$ moment.utc(template.created_a).format('MMMM D, YYYY, HH:mm:ss') $}
+                <br>
+                <small class="text-muted">
+                  (<from-now :timestamp="template.created_at"></from-now>)
+                </small>
             </div>
-          </li>
+            <div class="col-lg-2 d-flex justify-content-end">
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-sm btn-light"
+                        @click="loadTemplate(template)">
+                  <i class="fa fa-edit"></i>
+                </button>
+                <button class="btn btn-sm btn-light"
+                        @click="removeTemplate(template)">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+            </div>
 
-        </ul>
+          </div>
+        </li>
 
-        <em class="text-muted" v-if="templates.length === 0 && initialized">No Templates.</em>
+      </ul>
 
-        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+      <em class="text-muted" v-if="templates.length === 0 && initialized">No Templates.</em>
 
-        <list-control :list="templates"
-                      :paginated-list="filteredTemplates"
-                      :filter-props="['name']"
-                      :per-page="perPage"
-                      @update-page="page = $event"
-                      @filter-items="filteredTemplates = $event">
-        </list-control>
-      </div>
+      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+      <dynamic-pagination :endpoint="kadi.js_resources.get_metadata_templates_endpoint"
+                          :total="total"
+                          :per-page="perPage"
+                          v-if="initialized"
+                          @update-data="updateData"
+                          ref="pagination">
+      </dynamic-pagination>
+
     </div>
 
   </div>

@@ -18,32 +18,36 @@ $(() => {
 var vm = new Vue({
   el: '#vm',
   data: {
-    tokens: [],
     token: kadi.js_resources.token,
-    filteredTokens: [],
-    page: 1,
+    tokens: [],
+    total: 0,
     perPage: 10,
     initialized: false
   },
   methods: {
-    removeToken(token) {
-      $.ajax({
-        url: token._actions.remove,
-        method: 'DELETE',
-      })
-      .done(() => kadi.removeFromList(this.tokens, token))
-      .fail(xhr => kadi.alerts.alert('Error removing access token.', {xhr: xhr, type: 'danger'}));
-    }
-  },
-  computed: {
-    paginatedTokens: function() {
-      return kadi.paginateList(this.filteredTokens, this.page, this.perPage);
+    updateData: function(data) {
+      this.tokens = data.items;
+      this.total = data._pagination.total_items;
+    },
+    removeToken: function(token) {
+      kadi.confirm(`Are you sure you want to remove '${token.name}'?`, () => {
+        $.ajax({
+          url: token._actions.remove,
+          method: 'DELETE',
+        })
+        .done(() => this.$refs.pagination.updateData())
+        .fail(xhr => kadi.alerts.alert('Error removing access token.', {xhr: xhr, type: 'danger'}));
+      });
     }
   },
   mounted: function() {
-    $.ajax(kadi.js_resources.get_access_tokens_endpoint)
+    $.ajax({
+      url: kadi.js_resources.get_access_tokens_endpoint,
+      data: {per_page: this.perPage}
+    })
     .done(data => {
-      this.tokens = data;
+      this.tokens = data.items;
+      this.total = data._pagination.total_items;
       this.initialized = true;
     }).fail(xhr => kadi.alerts.alert('Error loading access tokens.', {xhr: xhr, type: 'danger'}));
   }

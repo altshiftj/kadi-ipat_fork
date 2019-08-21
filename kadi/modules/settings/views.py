@@ -20,7 +20,7 @@ from .models import MetadataTemplate
 from kadi.api.models import AccessToken
 from kadi.ext.db import db
 from kadi.lib.extras import from_validated_extras, validate_extras
-from kadi.lib.db import update_object
+from kadi.lib.db.utils import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.accounts.users import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
@@ -29,7 +29,7 @@ from kadi.modules.notifications.mails import send_email_confirmation_mail
 @login_required
 def edit_profile():
     identity = current_user.identity
-    form = EditProfileForm(obj=identity, identity_type=identity.type)
+    form = EditProfileForm(current_user)
 
     if request.form.get('confirm') is not None and identity.type == 'local':
         token = identity.get_email_confirmation_token()
@@ -40,6 +40,8 @@ def edit_profile():
 
     elif request.method == 'POST':
         if form.validate():
+            update_object(current_user, about=form.about.data)
+
             if identity.type == 'local':
                 identity.displayname = form.displayname.data
 
@@ -67,6 +69,9 @@ def edit_profile():
         title='Profile',
         form=form,
         identity=identity,
+        js_resources={
+            'about': form.about.data,
+        },
     )
 
 @bp.route('/password', methods=['GET', 'POST'])
@@ -164,6 +169,11 @@ def manage_tokens():
             )
             db.session.commit()
             flash('Access token created successfully.', 'success')
+
+            # Manually clear those fields, as redirecting would also clear the
+            # new token value.
+            form.name.data = ''
+            form.expires_at.data = ''
         else:
             flash('Error creating access token.', 'danger')
 
@@ -174,5 +184,16 @@ def manage_tokens():
         js_resources={
             'get_access_tokens_endpoint': url_for('api.get_access_tokens'),
             'token': token,
-        }
+        },
+    )
+
+@bp.route('/trash')
+@login_required
+def manage_trash():
+    return render_template(
+        'settings/manage_trash.html',
+        title='Trash',
+        js_resources={
+            'get_deleted_objects_endpoint': url_for('api.get_deleted_objects'),
+        },
     )

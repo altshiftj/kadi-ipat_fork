@@ -24,7 +24,7 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_constraint('ck_state_values', 'chunk')
+    op.drop_constraint('ck_state_values', 'chunk', type_='check')
     op.drop_index(op.f('ix_chunk_state'), table_name='chunk')
     op.drop_column('chunk', 'state')
     op.drop_column('chunk', 'size')

@@ -1,4 +1,4 @@
-"""Add metadata template
+"""Add metadata template table
 
 Revision ID: f387bd2fb3f2
 Revises: 4537ebd06e0e

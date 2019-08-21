@@ -1,5 +1,5 @@
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.db.utils import generate_constraints, TimestampMixin
 from kadi.lib.search.search import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 
@@ -10,19 +10,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         searchable = ['identifier', 'title', 'plain_description']
 
-        constraints = {
-            'identifier': {'length': {'max': 50}},
-            'title': {'length': {'max': 150}},
-            'description': {'length': {'max': 10000}},
-            'state': {
-                'length': {'max': 50},
-                'values': ['active', 'deleted'],
-            },
-            'visibility': {
-                'length': {'max': 50},
-                'values': ['private', 'public'],
-            },
-        }
+        revision = ['identifier', 'title', 'description', 'state', 'visibility']
 
         actions = [
             ('read', 'View this collection.'),
@@ -42,8 +30,8 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         roles = [
             ('member', ['read']),
-            ('editor', ['read', 'update']),
-            ('admin', ['read', 'update', 'delete', 'permissions', 'link']),
+            ('editor', ['read', 'update', 'link']),
+            ('admin', ['read', 'update', 'link', 'permissions', 'delete']),
         ]
 
         global_actions = [
@@ -54,6 +42,14 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             ('permissions', 'Manage permissions for any collection.'),
             ('link', 'Link any collection with other objects.'),
         ]
+
+        constraints = {
+            'identifier': {'length': {'max': 50}},
+            'title': {'length': {'max': 150}},
+            'description': {'length': {'max': 10000}},
+            'state': {'values': ['active', 'deleted']},
+            'visibility': {'values': ['private', 'public']},
+        }
 
     __tablename__ = 'collection'
     __table_args__ = (
@@ -113,15 +109,20 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         'Record',
         secondary='record_collection',
         lazy='dynamic',
+        back_populates='collections'
     )
 
     groups = db.relationship(
         'Group',
         secondary='group_collection',
         lazy='dynamic',
+        back_populates='collections',
     )
 
-    creator = db.relationship('User')
+    creator = db.relationship(
+        'User',
+        back_populates='collections',
+    )
 
     @classmethod
     def create(cls, creator=None, identifier=None, title=None, description='',
@@ -138,3 +139,9 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         db.session.add(collection)
         return collection
+
+    def delete(self):
+        self.state = 'deleted'
+
+    def restore(self):
+        self.state = 'active'

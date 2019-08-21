@@ -1,12 +1,12 @@
 {% for object in objects %}
-  {% set has_preview = preview_image and getattr(object, preview_image_name, None) %}
+  {% set has_preview = preview_image and getattr(object, preview_image_attr, None) %}
 
   {% if preview_image %}
     {% if has_preview %}
       <div class="row">
         <div class="col-lg-2">
           <a href="{{ url_for(view_endpoint, id=object.id) }}">
-            <img class="img-thumbnail" src="{{ url_for(preview_image_endpoint, id=object.id) }}" width="150">
+            <img class="img-thumbnail" src="{{ url_for(preview_image_endpoint, id=object.id) }}" width="100">
           </a>
         </div>
       <div class="col-lg-10">
@@ -14,20 +14,19 @@
   {% endif %}
 
   <div class="d-flex justify-content-between">
-    <strong>
-      <p class="text-primary mb-1">
+    <span>
+      <small>
         {% if object.visibility == 'public' %}
-          <small>
-            <i class="fa fa-lock-open text-primary pr-1"></i>
-          </small>
+          <i class="fa fa-lock-open text-primary pr-1"></i>
         {% else %}
-          <small>
-            <i class="fa fa-lock text-primary pr-1"></i>
-          </small>
+          <i class="fa fa-lock text-primary pr-1"></i>
         {% endif %}
-        <a href="{{ url_for(view_endpoint, id=object.id) }}">{{ object.title }}</a>
-      </p>
-    </strong>
+      </small>
+      <a href="{{ url_for(view_endpoint, id=object.id) }}">
+        <strong>{{ object.title }}</strong>
+      </a>
+    </span>
+    <br>
     <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
   </div>
 

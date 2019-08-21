@@ -34,7 +34,8 @@ Vue.component('inherited-actions-popover', {
   },
   template: `
     <popover-toggle title="Object permission inheritance"
-                    toggle-class="btn btn-light text-muted"
+                    toggle-class="btn btn-light"
+                    width="400px"
                     v-if="data.length > 0">
 
       <template v-slot:toggle>
@@ -44,27 +45,23 @@ Vue.component('inherited-actions-popover', {
 
       <template v-slot:content>
         <div v-for="(object, index) in data">
-          <p class="mb-0">
+          <p>
             <strong>{$ kadi.capitalize(object.object) $}</strong>
           </p>
 
-          <br>
-
           <div v-for="(permission, index) in object.permissions">
-            <div class="ml-3">
-              can
-              <strong>{$ kadi.capitalize(permission.action.name) $}</strong>
-              <small>({$ permission.action.description $})</small>
-            </div>
+            Has permission
+            <strong>{$ kadi.capitalize(permission.action.name) $}</strong>
+            <small>({$ permission.action.description $})</small>
 
-            <div v-for="action in permission.mapping">
-              <div class="ml-5">
+            <ul class="mb-0">
+              <li v-for="action in permission.mapping">
                 if
                 <strong>{$ kadi.capitalize(action.action) $}</strong>
                 permission in linked
-                <strong>{$ kadi.capitalize(action.object) $}</strong>
-              </div>
-            </div>
+                <strong>{$ kadi.capitalize(action.object) $}.</strong>
+              </li>
+            </ul>
 
             <br v-if="index < object.permissions.length - 1">
           </div>

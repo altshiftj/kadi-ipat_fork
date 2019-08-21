@@ -11,22 +11,33 @@
 
       <hr>
 
-      <objects-view id="records"
-                    title="Records"
+      <object-views title="Records"
                     placeholder="No Records."
-                    endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}"
-                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
-      </objects-view>
+                    endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
+      </object-views>
 
       <hr>
 
-      <objects-view id="groups"
-                    title="Groups"
+      <object-views title="Linked Groups"
                     placeholder="No Groups."
-                    endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}"
-                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})"
-                    :collapsed="true">
-      </objects-view>
+                    endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}">
+      </object-views>
+
+      <hr>
+
+      <object-roles id="user_roles"
+                    title="User Roles"
+                    placeholder="No Users."
+                    endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}">
+      </object-roles>
+
+      <hr>
+
+      <object-roles id="group_roles"
+                    title="Group Roles"
+                    placeholder="No Groups."
+                    endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}">
+      </object-roles>
 
     </div>
 

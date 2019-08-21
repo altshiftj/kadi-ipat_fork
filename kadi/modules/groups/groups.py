@@ -1,11 +1,10 @@
 from uuid import uuid4
 
-from flask import current_app
 from flask_login import current_user
 
 from .models import Group
 from kadi.ext.db import db
-from kadi.lib.common.objects import sort_objects
+from kadi.lib.objects.utils import sort_objects
 from kadi.lib.storage.images import (
     create_local_filepath,
     delete_thumbnail,
@@ -13,6 +12,7 @@ from kadi.lib.storage.images import (
 )
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
+    get_user_roles,
     setup_default_object_permissions,
 )
 
@@ -49,10 +49,9 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
         groups_query = sort_objects(Group, groups_query, sort)
 
     # Filter groups by query and paginate.
-    per_page = (per_page if per_page is not None
-                else current_app.config['RESULTS_PER_PAGE'])
+    per_page = per_page if per_page is not None else 10
     if query:
-        ids = [obj.id for obj in groups_query.with_entities(Group.id)]
+        ids = [obj.id for obj in groups_query]
         ids, total_groups = Group.search(
             query,
             page=page,
@@ -67,6 +66,19 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
         groups = paginated_groups.items
 
     return groups, total_groups
+
+def get_user_groups(user=None):
+    # Group membership currently works through roles. As long as a user has any
+    # role inside a group, he is a member of it (while user.groups only
+    # contains groups that the user created themselves).
+    user = user if user is not None else current_user
+
+    user_roles = get_user_roles('group', user_ids=[user.id])
+    user_group_ids = [role.object_id for _, role in user_roles]
+
+    groups = Group.query.filter(Group.id.in_(user_group_ids)).active()
+
+    return groups
 
 def save_group_image(group, file_object):
     group.image_name = uuid4()

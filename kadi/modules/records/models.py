@@ -4,7 +4,7 @@ from sqlalchemy import UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.db.utils import generate_constraints, TimestampMixin
 from kadi.lib.search.search import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 
@@ -15,24 +15,13 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         searchable = ['identifier', 'title', 'plain_description']
 
-        constraints = {
-            'identifier': {'length': {'max': 50}},
-            'title': {'length': {'max': 150}},
-            'description': {'length': {'max': 10000}},
-            'state': {
-                'length': {'max': 50},
-                'values': ['active', 'deleted'],
-            },
-            'visibility': {
-                'length': {'max': 50},
-                'values': ['private', 'public'],
-            },
-        }
+        revision = ['identifier', 'title', 'description', 'extras', 'state',
+                    'visibility']
 
         actions = [
             ('read', 'View this record and its files.'),
             ('update', 'Edit this record and its files.'),
-            ('delete', 'Delete this record.'),
+            ('delete', 'Delete this record and its files.'),
             ('permissions', 'Manage permissions for this record.'),
             ('link', 'Link this record with other objects.'),
         ]
@@ -51,8 +40,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         roles = [
             ('member', ['read']),
-            ('editor', ['read', 'update']),
-            ('admin', ['read', 'update', 'delete', 'permissions', 'link']),
+            ('editor', ['read', 'update', 'link']),
+            ('admin', ['read', 'update', 'link', 'permissions', 'delete']),
         ]
 
         global_actions = [
@@ -63,6 +52,14 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             ('permissions', 'Manage permissions for any record.'),
             ('link', 'Link any record with other objects.'),
         ]
+
+        constraints = {
+            'identifier': {'length': {'max': 50}},
+            'title': {'length': {'max': 150}},
+            'description': {'length': {'max': 10000}},
+            'state': {'values': ['active', 'deleted']},
+            'visibility': {'values': ['private', 'public']},
+        }
 
     __tablename__ = 'record'
     __table_args__ = (
@@ -127,25 +124,27 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     files = db.relationship(
         'File',
         lazy='dynamic',
+        back_populates='record',
     )
 
     collections = db.relationship(
         'Collection',
         secondary='record_collection',
         lazy='dynamic',
+        back_populates='records',
     )
 
     groups = db.relationship(
         'Group',
         secondary='group_record',
         lazy='dynamic',
+        back_populates='records',
     )
 
-    creator = db.relationship('User')
-
-    @property
-    def active_files(self):
-        return self.files.active()
+    creator = db.relationship(
+        'User',
+        back_populates='records',
+    )
 
     @classmethod
     def create(cls, creator=None, identifier=None, title=None, description='',
@@ -165,11 +164,23 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         db.session.add(record)
         return record
 
+    @property
+    def active_files(self):
+        return self.files.active()
+
+    def delete(self):
+        self.state = 'deleted'
+
+    def restore(self):
+        self.state = 'active'
+
 class File(SimpleReprMixin, TimestampMixin, db.Model):
 
     class Meta():
         representation = ['id', 'record_id', 'user_id', 'name', 'size',
                           'mimetype', 'chunk_count', 'state']
+
+        revision = ['name', 'mimetype', 'description', 'state']
 
         constraints = {
             'name': {'length': {'max': 256}},
@@ -177,11 +188,8 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
             'chunk_count': {'range': {'min': 0}},
             'mimetype': {'length': {'max': 256}},
             'description': {'length': {'max': 10000}},
-            'state': {
-                'length': {'max': 50},
-                'values': ['uploading', 'processing', 'active', 'temporary',
-                           'inactive', 'deleted']
-            },
+            'state': {'values': ['uploading', 'processing', 'active',
+                                 'temporary', 'inactive', 'deleted']},
             'checksum': {'length': {'max': 256}},
         }
 
@@ -249,15 +257,18 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     chunks = db.relationship(
         'Chunk',
         lazy='dynamic',
+        back_populates='file',
     )
 
-    record = db.relationship('Record')
+    record = db.relationship(
+        'Record',
+        back_populates='files',
+    )
 
-    creator = db.relationship('User')
-
-    @property
-    def active_chunks(self):
-        return self.chunks.active()
+    creator = db.relationship(
+        'User',
+        back_populates='files',
+    )
 
     @classmethod
     def create(cls, record=None, creator=None, name=None, size=None,
@@ -278,6 +289,10 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         db.session.add(file)
         return file
 
+    @property
+    def active_chunks(self):
+        return self.chunks.active()
+
     def delete(self):
         if self.state != 'deleted':
             self.state = 'inactive'
@@ -288,17 +303,20 @@ class Chunk(SimpleReprMixin, db.Model):
         representation = ['id', 'file_id', 'index']
 
         constraints = {
-            'state': {
-                'length': {'max': 50},
-                'values': ['inactive', 'active'],
-            },
+            'state': {'values': ['inactive', 'active']},
             'index': {'range': {'min': 0}},
             'size': {'range': {'min': 0}},
         }
 
     __tablename__ = 'chunk'
     __table_args__ = (
-        UniqueConstraint('file_id', 'index', name='uq_chunk_file_id_index'),
+        generate_constraints(Meta.constraints) + (
+            UniqueConstraint(
+                'file_id',
+                'index',
+                name='uq_chunk_file_id_index',
+            ),
+        )
     )
 
     id = db.Column(
@@ -329,7 +347,10 @@ class Chunk(SimpleReprMixin, db.Model):
         nullable=False,
     )
 
-    file = db.relationship('File')
+    file = db.relationship(
+        'File',
+        back_populates='chunks',
+    )
 
     @classmethod
     def create(cls, file=None, index=None, size=None):

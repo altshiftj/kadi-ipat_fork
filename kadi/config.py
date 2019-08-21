@@ -1,5 +1,7 @@
 from celery.schedules import crontab
 
+import kadi.lib.constants as const
+
 class BaseConfig():
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
@@ -9,8 +11,16 @@ class BaseConfig():
         'interval_max': 0.5,
     }
 
+    CELERY_ANNOTATIONS = {
+        'kadi.records.create_archive': {
+            'soft_time_limit': 12 * const.ONE_HOUR,
+        },
+        'kadi.records.merge_chunks': {
+            'soft_time_limit': 12 * const.ONE_HOUR,
+        },
+    }
+
     CELERY_REDIRECT_STDOUTS = False
-    CELERY_TIMEZONE = 'Europe/Berlin'
 
     CELERYBEAT_SCHEDULE = {
         'clean-files-periodically': {
@@ -19,19 +29,14 @@ class BaseConfig():
         },
     }
 
-    CELERY_ANNOTATIONS = {
-        'kadi.records.create_archive': {
-            'soft_time_limit': 12 * 60 * 60,
-        },
-        'kadi.records.merge_chunks': {
-            'soft_time_limit': 12 * 60 * 60,
-        },
-    }
+    CELERY_TIMEZONE = 'Europe/Berlin'
 
     # Login
+    REMEMBER_COOKIE_DURATION = const.ONE_WEEK
+
     REMEMBER_COOKIE_HTTPONLY = True
+
     REMEMBER_COOKIE_REFRESH_EACH_REQUEST = True
-    REMEMBER_COOKIE_DURATION = 7 * 24 * 60 * 60
 
     # SQLAlchemy
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -40,6 +45,8 @@ class BaseConfig():
     WTF_CSRF_TIME_LIMIT = None
 
     # Kadi
+    API_VERSIONS = ['1.0']
+
     AUTH_PROVIDER_TYPES = {
         'local': {
             'provider': 'kadi.modules.accounts.providers.local.LocalProvider',
@@ -55,14 +62,54 @@ class BaseConfig():
         }
     }
 
+    FILES_MAX_AGE = {
+        'inactive': const.ONE_DAY,
+        'uploading': const.ONE_DAY,
+        'temporary': const.ONE_DAY,
+        'processing': const.ONE_DAY,
+        'record_deleted': const.ONE_WEEK,
+    }
+
+    IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
+
+    MAIL_FROM_DEFAULT = None
+
+    MAIL_ADMINS = None
+
+    MAX_CHUNKSIZE = 10 * const.ONE_MB
+
+    MAX_FILESIZE = const.ONE_GB
+
+    MAX_IMAGESIZE = 10 * const.ONE_MB
+
+    MAX_RECORDSIZE = None # Unlimited
+
+    PREVIEW_MIMETYPES = {
+        'image': ['image/jpeg', 'image/png'],
+        'archive': ['application/zip', 'application/gzip', 'application/x-tar',
+                    'application/x-bzip2']
+    }
+
+    SMTP_HOST = None
+
+    SMTP_PASSWORD = None
+
+    SMTP_PORT = None
+
+    SMTP_TIMEOUT = 30
+
+    SMTP_USERNAME = None
+
+    SMTP_USE_TLS = False
+
     SYSTEM_ROLES = {
         'admin': {
-            'group': ['create', 'read', 'update', 'delete', 'members', 'link'],
+            'group': ['create', 'read', 'update', 'link', 'members', 'delete'],
             'user': ['read'],
-            'collection': ['create', 'read', 'update', 'delete', 'permissions',
-                           'link'],
-            'record': ['create', 'read', 'update', 'delete', 'permissions',
-                       'link',],
+            'collection': ['create', 'read', 'update', 'link', 'permissions',
+                           'delete'],
+            'record': ['create', 'read', 'update', 'link', 'permissions',
+                       'delete'],
         },
         'member': {
             'group': ['create'],
@@ -73,49 +120,14 @@ class BaseConfig():
         'guest': {},
     }
 
-    MAX_FILESIZE = 1 * 1000 * 1000 * 1000 # 1 GB
-    MAX_CHUNKSIZE = 10 * 1000 * 1000 # 10 MB
-    MAX_RECORDSIZE = None # Unlimited
-
-    MAX_IMAGESIZE = 10 * 1000 * 1000 # 10 MB
-    IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
-
-    PREVIEW_MIMETYPES = {
-        'image': ['image/jpeg', 'image/png'],
-        'archive': [
-            'application/zip', 'application/gzip', 'application/x-tar',
-            'application/x-bzip2',
-        ]
-    }
-
-    FILES_MAX_AGE = {
-        'inactive': 12 * 60 * 60,
-        'uploading': 12 * 60 * 60,
-        'temporary': CELERY_ANNOTATIONS
-            ['kadi.records.create_archive']['soft_time_limit'] + 12 * 60 * 60,
-        'processing': CELERY_ANNOTATIONS
-            ['kadi.records.merge_chunks']['soft_time_limit'] + 12 * 60 * 60,
-    }
-
-    RESULTS_PER_PAGE = 10
-
-    SMTP_HOST = None
-    SMTP_PORT = None
-    SMTP_USERNAME = None
-    SMTP_PASSWORD = None
-    SMTP_USE_TLS = False
-    SMTP_TIMEOUT = 30
-
-    MAIL_FROM_DEFAULT = None
-    MAIL_ADMINS = None
-
 class ProductionConfig(BaseConfig):
     # Flask
     USE_X_SENDFILE = True
 
     # Login
-    SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
+
+    SESSION_COOKIE_SECURE = True
 
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = None
@@ -123,6 +135,7 @@ class ProductionConfig(BaseConfig):
 class DevelopmentConfig(BaseConfig):
     # Celery
     BROKER_URL = 'amqp://kadi:kadi@localhost:5672/kadi'
+
     CELERY_RESULT_BACKEND = 'rpc://'
 
     # Flask
@@ -139,14 +152,16 @@ class DevelopmentConfig(BaseConfig):
         }
     ]
 
-    SMTP_HOST = 'localhost'
-    SMTP_PORT = 8025
-
     MAIL_FROM_DEFAULT = 'no-reply@localhost'
+
+    SMTP_HOST = 'localhost'
+
+    SMTP_PORT = 8025
 
 class TestingConfig(BaseConfig):
     # Flask
     SECRET_KEY = 's3cr3t'
+
     TESTING = True
 
     # SQLAlchemy

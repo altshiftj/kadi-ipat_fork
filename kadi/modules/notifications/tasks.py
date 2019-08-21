@@ -1,3 +1,5 @@
+from flask import current_app
+
 from .mails import send_mail
 from kadi.ext.celery import celery
 
@@ -5,18 +7,20 @@ from kadi.ext.celery import celery
 def send_mail_task(subject, message, to_addresses, from_address=None, cc=None,
                    bcc=None, attachments=None, reply_to=None,
                    html_message=None, headers=None, **kwargs):
-    try:
-        return send_mail(
-            subject,
-            message,
-            to_addresses,
-            from_address=from_address,
-            cc=cc,
-            bcc=bcc,
-            attachments=attachments,
-            reply_to=reply_to,
-            html_message=html_message,
-            headers=headers,
-        )
-    except ConnectionRefusedError:
-        return 0
+    with celery.app.app_context():
+        try:
+            return send_mail(
+                subject,
+                message,
+                to_addresses,
+                from_address=from_address,
+                cc=cc,
+                bcc=bcc,
+                attachments=attachments,
+                reply_to=reply_to,
+                html_message=html_message,
+                headers=headers,
+            )
+        except Exception as e:
+            current_app.logger.exception(e)
+            return 0

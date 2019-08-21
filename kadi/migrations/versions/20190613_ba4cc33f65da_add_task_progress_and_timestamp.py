@@ -23,6 +23,6 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_constraint('ck_progress_range', 'task')
+    op.drop_constraint('ck_progress_range', 'task', type_='check')
     op.drop_column('task', 'progress')
     op.drop_column('task', 'last_modified')

@@ -34,8 +34,7 @@ def setup():
         error("'npm' not found in PATH, maybe Node.js is not installed yet?")
         return
 
-    check_call('npm install --prefix {}'
-               .format(current_app.static_folder).split())
+    check_call(['npm', 'install', '--prefix', current_app.static_folder])
 
     success('Setup complete')
 

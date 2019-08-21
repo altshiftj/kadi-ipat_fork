@@ -1,17 +1,31 @@
 <div class="card-header">
   <ul class="nav nav-pills card-header-pills">
-    {% snippet 'nav_item', url=url_for('groups.view_group', id=group.id), body='<strong>Group</strong>' %}
+    {% snippet 'nav_item',
+               url=url_for('groups.view_group', id=group.id),
+               body='<strong>Group</strong>' %}
 
     {% if has_permission(current_user, 'link', 'group', group.id) %}
-      {% snippet 'nav_item', url=url_for('groups.link_objects', id=group.id), body='<i class="fa fa-link"></i> Links' %}
+      {% snippet 'nav_item',
+                 url=url_for('groups.link_objects', id=group.id),
+                 body='<i class="fa fa-link"></i> Links' %}
     {% endif %}
 
     {% if has_permission(current_user, 'members', 'group', group.id) %}
-      {% snippet 'nav_item', url=url_for('groups.manage_members', id=group.id), body='<i class="fa fa-users"></i> Members' %}
+      {% snippet 'nav_item',
+                 url=url_for('groups.manage_members', id=group.id),
+                 body='<i class="fa fa-users"></i> Members' %}
     {% endif %}
 
     {% if has_permission(current_user, 'update', 'group', group.id) %}
-      {% snippet 'nav_item', url=url_for('groups.edit_group', id=group.id), body='<i class="fa fa-edit"></i> Edit' %}
+      {% snippet 'nav_item',
+                 url=url_for('groups.edit_group', id=group.id),
+                 body='<i class="fa fa-edit"></i> Edit' %}
     {% endif %}
+
+    <div class="ml-auto">
+      {% snippet 'nav_item',
+                 url=url_for('groups.view_revisions', id=group.id),
+                 body='<i class="fa fa-history"></i> Revisions' %}
+    </div>
   </ul>
 </div>

@@ -17,7 +17,7 @@ var vm = new Vue({
   },
   methods: {
     getUploadUrl: function(dropzoneFiles) {
-      return dropzoneFiles[0].file.upload_endpoint + '?_internal=true';
+      return dropzoneFiles[0].file.upload_endpoint;
     },
 
     addedFile: function(dropzoneFile) {
@@ -88,7 +88,7 @@ var vm = new Vue({
       this.processNextFile();
 
       $.ajax({
-        url: file.finish_endpoint  + '?_internal=true',
+        url: file.finish_endpoint,
         method: 'POST'
       })
       .done(data => this.updateStatus(file))
@@ -126,8 +126,10 @@ var vm = new Vue({
       let interval = 0;
 
       const _updateStatus = () => {
-        $.ajax(file.status_endpoint + '?_internal=true')
-        .done(data => {
+        $.ajax({
+          url: file.status_endpoint,
+          data: {_internal: true}
+        }).done(data => {
           file.state = data.status;
 
           if (file.state === 'active') {
@@ -388,5 +390,3 @@ var vm = new Vue({
     }
   }
 });
-
-

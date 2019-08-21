@@ -5,7 +5,7 @@ from flask_login import current_user
 
 from .models import Permission, Role
 from kadi.ext.db import db
-from kadi.lib.db import get_class_by_tablename, get_class_of_relationship
+from kadi.lib.db.utils import get_class_by_tablename, get_class_of_relationship
 from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
@@ -22,13 +22,17 @@ def _get_permissions(subject, action, tablename, check_groups=True):
 
     group_permissions_query = None
     if isinstance(subject, User) and check_groups:
+        # Cyclic import.
+        from kadi.modules.groups.groups import get_user_groups
+
+        group_ids = get_user_groups(subject).with_entities(Group.id)
+
         # Regular permissions.
         group_permissions_query = subject.permissions \
-            .join(User.groups) \
             .filter(
+                Group.id.in_(group_ids),
                 Permission.action == action,
                 Permission.object == tablename,
-                User.id == subject.id,
             )
 
         # Role permissions.
@@ -38,9 +42,9 @@ def _get_permissions(subject, action, tablename, check_groups=True):
                 .join(Group.roles) \
                 .join(Role.permissions) \
                 .filter(
+                    Group.id.in_(group_ids),
                     Permission.action == action,
                     Permission.object == tablename,
-                    User.id == subject.id,
                 )
             )
 
@@ -50,14 +54,14 @@ def _get_permissions(subject, action, tablename, check_groups=True):
 
     # Role permissions.
     permissions_query = permissions_query.union(
-        Permission.query \
-            .join(subject.__class__.roles) \
-            .join(Role.permissions) \
-            .filter(
-                Permission.action == action,
-                Permission.object == tablename,
-                subject.__class__.id == subject.id,
-            )
+            Permission.query \
+                .join(subject.__class__.roles) \
+                .join(Role.permissions) \
+                .filter(
+                    Permission.action == action,
+                    Permission.object == tablename,
+                    subject.__class__.id == subject.id,
+                )
         )
 
     if group_permissions_query:
@@ -187,7 +191,7 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
             default_objects_query = object_class.query.filter(*attrs)
 
     # Get objects for regular permissions.
-    object_ids = permissions.with_entities(Permission.object_id).all()
+    object_ids = permissions.with_entities(Permission.object_id)
     objects_query = object_class.query.filter(object_class.id.in_(object_ids))
 
     if default_objects_query:
@@ -200,12 +204,15 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
             relationship,
         )
 
+        # Make sure to only check active objects for inherited permissions.
         inherited_objects_query = get_permitted_objects(
             subject,
             action,
             relationship_class.__tablename__,
             check_groups=check_groups,
-        ).with_entities(relationship_class.id)
+        ) \
+        .active() \
+        .with_entities(relationship_class.id)
 
         inherited_objects_query = object_class.query \
             .join(getattr(object_class, relationship)) \
@@ -238,49 +245,48 @@ def setup_default_object_permissions(obj, user, user_role):
             user.roles.append(role)
 
 def add_role(subject, tablename, object_id, role_name):
-    subject_roles = subject.roles.filter_by(
-        object=tablename,
-        object_id=object_id,
-    ).all()
-
-    if subject_roles:
-        return False
-
-    roles = Role.query.filter_by(
+    roles = subject.roles.filter_by(
         object=tablename,
         object_id=object_id,
     )
 
-    new_role = roles.filter_by(name=role_name).first()
-    if not new_role:
+    if roles.count() > 0:
+        return False
+
+    role = Role.query.filter_by(
+        object=tablename,
+        object_id=object_id,
+        name=role_name,
+    ).first()
+
+    if not role:
         raise ValueError('A role with that name does not exist.')
 
-    for role in roles:
-        if role in subject.roles:
-            subject.roles.remove(role)
-    subject.roles.append(new_role)
+    subject.roles.append(role)
     return True
 
 def remove_role(subject, tablename, object_id):
     roles = subject.roles.filter_by(
         object=tablename,
         object_id=object_id,
-    ).all()
+    )
 
-    if not roles:
+    if roles.count() == 0:
         return False
 
+    # In certain circumstances (e.g. merging users), a user may have different
+    # roles for the same object, so just delete all.
     for role in roles:
         subject.roles.remove(role)
     return True
 
-def get_user_roles(tablename, object_ids=None, user_ids=None):
+def get_user_roles(tablename, object_id=None, user_ids=None):
     user_roles = db.session.query(User, Role) \
         .join(User.roles) \
         .filter(Role.object == tablename)
 
-    if object_ids:
-        user_roles = user_roles.filter(Role.object_id.in_(object_ids))
+    if object_id:
+        user_roles = user_roles.filter(Role.object_id == object_id)
 
     if user_ids:
         user_roles = user_roles.filter(User.id.in_(user_ids))

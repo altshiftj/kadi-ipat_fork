@@ -1,14 +1,15 @@
 from functools import partial
 
 from flask import abort, current_app, request
-from flask_login import current_user
+from flask_login import current_user, login_required
 from jinja2.filters import do_filesizeformat
 
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.common.api import add_object_link, add_role
+from kadi.lib.db.revisions import no_revisions
 from kadi.lib.flask import url_for
+from kadi.lib.objects.api import add_link, add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -37,6 +38,19 @@ def new_record():
     record = RecordSchema().dump(record).data
     return json_response(201, record)
 
+@api('/records/<int:id>/restore')
+@login_required
+def restore_record(id):
+    record = Record.query.get(id)
+    if record.state != 'deleted' or current_user != record.creator:
+        abort(404)
+
+    record.restore()
+    db.session.commit()
+
+    record = RecordSchema().dump(record).data
+    return json_response(200, record)
+
 @api('/records/<int:id>/collections')
 @permission_required('link', 'record', 'id')
 def add_record_collection(id):
@@ -46,7 +60,7 @@ def add_record_collection(id):
     data = schema.load_or_400(request.get_json())
     collection = Collection.query.get_active_or_404(data['id'])
 
-    return add_object_link(record.collections, collection)
+    return add_link(record.collections, collection)
 
 @api('/records/<int:id>/groups')
 @permission_required('link', 'record', 'id')
@@ -57,7 +71,7 @@ def add_record_group(id):
     data = schema.load_or_400(request.get_json())
     group = Group.query.get_active_or_404(data['id'])
 
-    return add_object_link(record.groups, group)
+    return add_link(record.groups, group)
 
 @api('/records/<int:id>/roles/users')
 @permission_required('permissions', 'record', 'id')
@@ -106,7 +120,6 @@ def download_record_files(id):
         'kadi.records.create_archive',
         args=(record.id, ids),
         keep_result=True,
-        creator=current_user,
         notify=True,
     )
 
@@ -148,13 +161,15 @@ def new_file(id):
                          .format(do_filesizeformat(max_recordsize))),
         ))
 
-    file = File.create(
-        **data,
-        creator=current_user,
-        record=record,
-        state='uploading',
-    )
-    db.session.commit()
+    # Since uploads may not complete, do not create a revision yet.
+    with no_revisions():
+        file = File.create(
+            **data,
+            creator=current_user,
+            record=record,
+            state='uploading',
+        )
+        db.session.commit()
 
     schema = FileSchema(record, exclude=['_actions', '_links'])
     data = {

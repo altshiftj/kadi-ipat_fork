@@ -1,9 +1,8 @@
-from flask import current_app
 from flask_login import current_user
 
 from .models import File, Record
 from kadi.ext.db import db
-from kadi.lib.common.objects import filter_objects_by_group, sort_objects
+from kadi.lib.objects.utils import sort_objects
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,
@@ -32,21 +31,11 @@ def create_record(creator=None, identifier=None, title=None, description='',
 
     return record
 
-def search_records(query=None, groups=None, mimetypes=None, sort=None,
-                   page=None, per_page=None, records_query=None,
-                   groups_query=None):
+def search_records(query=None, sort=None, mimetypes=None, page=None,
+                   per_page=None, records_query=None):
     if not records_query:
         records_query = get_permitted_objects(current_user, 'read', 'record') \
             .active()
-
-    # Filter records by groups.
-    if groups:
-        records_query = filter_objects_by_group(
-            records_query,
-            Record.groups,
-            identifiers=groups,
-            groups_query=groups_query,
-        )
 
     # Filter records by mimetypes.
     if mimetypes:
@@ -60,10 +49,9 @@ def search_records(query=None, groups=None, mimetypes=None, sort=None,
         records_query = sort_objects(Record, records_query, sort)
 
     # Filter records by query and paginate.
-    per_page = (per_page if per_page is not None
-                else current_app.config['RESULTS_PER_PAGE'])
+    per_page = per_page if per_page is not None else 10
     if query:
-        ids = [obj.id for obj in records_query.with_entities(Record.id)]
+        ids = [obj.id for obj in records_query]
         ids, total_records = Record.search(
             query,
             page=page,

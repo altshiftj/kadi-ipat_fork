@@ -1,7 +1,7 @@
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.db.utils import generate_constraints, TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
@@ -40,7 +40,10 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
         nullable=False,
     )
 
-    creator = db.relationship('User')
+    creator = db.relationship(
+        'User',
+        back_populates='metadata_templates',
+    )
 
     @classmethod
     def create(cls, creator=None, name=None, data=[]):

@@ -6,17 +6,18 @@ from flask_login import current_user, login_required
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
 from kadi.ext.db import db
+from kadi.lib.flask import paginated_request_data
 from kadi.lib.storage.images import create_local_filepath, preview_image
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
-from kadi.modules.accounts.users import get_active_users
+from kadi.modules.accounts.users import get_active_users, get_permitted_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.groups.groups import get_user_groups as _get_user_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
-    get_user_roles,
     permission_required,
 )
 from kadi.modules.records.models import Record
@@ -27,13 +28,12 @@ api = partial(api.route, methods=['GET'])
 @api('/users')
 @permission_required('read', 'user', None)
 def get_users():
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    per_page = 10 if per_page < 0 else per_page
+    page, per_page = paginated_request_data()
 
     users = get_active_users() \
         .order_by(User.id) \
         .paginate(page, per_page, False)
+
     data = create_pagination_data(
         users.total,
         page,
@@ -66,15 +66,9 @@ def get_user_groups(id):
     user = User.query.get_or_404(id)
 
     group_ids = get_permitted_objects(current_user, 'read', 'group') \
-        .active() \
         .with_entities(Group.id)
 
-    groups = Group.query.filter(Group.id.in_(group_ids)) \
-
-    user_roles = get_user_roles('group', user_ids=[user.id])
-    group_ids = [role.object_id for _, role in user_roles]
-
-    groups = Group.query \
+    groups = _get_user_groups(user) \
         .filter(Group.id.in_(group_ids)) \
         .order_by(Group.identifier)
 
@@ -89,6 +83,7 @@ def get_user_records(id):
     record_ids = get_permitted_objects(current_user, 'read', 'record') \
         .active() \
         .with_entities(Record.id)
+
     records = user.records \
         .filter(Record.id.in_(record_ids)) \
         .order_by(Record.identifier)
@@ -108,6 +103,7 @@ def get_user_collections(id):
         ) \
         .active() \
         .with_entities(Collection.id)
+
     collections = user.collections \
         .filter(Collection.id.in_(collection_ids)) \
         .order_by(Collection.identifier)
@@ -131,7 +127,7 @@ def select_users():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 
-    user_ids = get_active_users().with_entities(User.id)
+    user_ids = get_permitted_users().with_entities(User.id)
 
     identity_queries = []
     providers = current_app.config['AUTH_PROVIDERS']
@@ -141,7 +137,7 @@ def select_users():
         identity_query = model.query \
             .filter(
                 model.user_id.in_(user_ids),
-                model.identifier.ilike('%{}%'.format(term))
+                model.identifier.ilike('%{}%'.format(term)),
             ) \
             .with_entities(
                 model.title.label('title'),
@@ -154,7 +150,7 @@ def select_users():
     identities = identity_queries[0] \
         .union(*identity_queries[1:]) \
         .order_by('title') \
-        .paginate(page=page, per_page=10)
+        .paginate(page, 10, False)
 
     results = {'results': []}
     for identity in identities.items:
@@ -171,7 +167,7 @@ def select_users():
             })
 
     results['pagination'] = {
-        'more': identities.has_next
+        'more': identities.has_next,
     }
 
     return json_response(200, results)

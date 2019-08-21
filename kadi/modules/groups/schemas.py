@@ -1,8 +1,9 @@
 from flask import g
-from flask_login import current_user
 from marshmallow import fields, post_load
+from marshmallow.exceptions import ValidationError
 from marshmallow.validate import Length, OneOf
 
+from .models import Group
 from kadi.lib.conversion import lower, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
@@ -11,8 +12,8 @@ from kadi.lib.schemas import (
     NonEmptyStr,
     validate_identifier,
 )
+from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
-from kadi.modules.groups.models import Group
 
 class GroupSchema(KadiSchema):
     _constraints = Group.Meta.constraints
@@ -43,9 +44,15 @@ class GroupSchema(KadiSchema):
         validate=Length(max=_constraints['description']['length']['max']),
     )
 
+    plain_description = fields.Str(dump_only=True)
+
     created_at = fields.Date(dump_only=True)
 
     last_modified = fields.Date(dump_only=True)
+
+    state = fields.Str(dump_only=True)
+
+    creator = fields.Method('generate_creator')
 
     _links = fields.Method('generate_links')
 
@@ -57,14 +64,16 @@ class GroupSchema(KadiSchema):
         self.group = group
         self.record = record
         self.collection = collection
-
-        self.permissions = {
-            'users': [u.id for u in get_permitted_users()],
-        }
+        self.permissions = [u.id for u in get_permitted_users()]
 
     @post_load
     def post_load(self, data):
         check_duplicate_identifier(data, Group, self.group)
+
+    def generate_creator(self, obj):
+        if obj.user_id in self.permissions:
+            return UserSchema().dump(obj.creator).data
+        raise ValidationError('')
 
     def generate_links(self, obj):
         links = {
@@ -72,18 +81,11 @@ class GroupSchema(KadiSchema):
             'records': url_for('api.get_group_records', id=obj.id),
             'collections': url_for('api.get_group_collections', id=obj.id),
             'members': url_for('api.get_group_members', id=obj.id),
+            'revisions': url_for('api.get_group_revisions', id=obj.id),
         }
 
-        if (current_user.id == obj.user_id or
-                obj.user_id in self.permissions['users']):
-            links['creator'] = url_for('api.get_user', id=obj.user_id)
-
         if obj.image_name:
-            links['image'] = url_for(
-                'api.preview_group_image',
-                id=obj.id,
-                _external=True,
-            )
+            links['image'] = url_for('api.preview_group_image', id=obj.id)
 
         if g.internal_api_call:
             links['view'] = url_for(

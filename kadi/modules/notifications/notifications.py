@@ -21,9 +21,8 @@ def create_user_notification(notification):
                     file = File.query.get(task.result['file_id'])
 
                     if file.state != 'temporary':
-                        dismiss_notification(notification)
                         title = 'Download expired'
-                        body = 'Dismissing notification...'
+                        body = 'The download link has expired.'
                     else:
                         title = 'Download ready'
                         body = render_template(
@@ -32,22 +31,15 @@ def create_user_notification(notification):
                         )
                 else:
                     title = 'Error'
-                    body = 'Error packaging files'
+                    body = 'Error packaging files.'
 
     return title, body
 
 def dismiss_notification(notification):
-    if notification.name in ['task_started', 'task_finished']:
+    if notification.name == 'task_started':
         task = Task.query.get(notification.data['task_id'])
-
         if task.name == 'kadi.records.create_archive':
-            if notification.name == 'task_started':
-                task.revoke()
-
-            elif (notification.name == 'task_finished'
-                    and task.state == 'success'):
-                file = File.query.get(task.result['file_id'])
-                file.delete()
+            task.revoke()
 
     db.session.delete(notification)
     db.session.commit()

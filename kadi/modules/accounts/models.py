@@ -1,13 +1,12 @@
-from datetime import datetime
-
 from flask_login import UserMixin
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.ext.hybrid import hybrid_property
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.auth.jwt import decode_jwt, encode_jwt
-from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.db.utils import generate_constraints, TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
@@ -19,20 +18,32 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
             ('read', 'View any user.'),
         ]
 
+        constraints = {
+            'about': {'length': {'max': 10000}},
+        }
+
     __tablename__ = 'user'
     __table_args__ = (
-        # Defined separately so alembic does not struggle with the cyclic
-        # reference.
-        db.ForeignKeyConstraint(
-            ['latest_identity_id'],
-            ['identity.id'],
-            use_alter=True,
-        ),
+        generate_constraints(Meta.constraints) + (
+            # Defined separately so alembic does not struggle with the cyclic
+            # reference.
+            db.ForeignKeyConstraint(
+                ['latest_identity_id'],
+                ['identity.id'],
+                use_alter=True,
+            ),
+        )
     )
 
     id = db.Column(
         db.Integer,
         primary_key=True,
+    )
+
+    about = db.Column(
+        db.Text,
+        default='',
+        nullable=False,
     )
 
     image_name = db.Column(
@@ -46,15 +57,14 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         nullable=True,
     )
 
-    last_seen = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
-        nullable=False,
-    )
-
     latest_identity_id = db.Column(
         db.Integer,
         nullable=True,
+    )
+
+    new_user = db.relationship(
+        'User',
+        foreign_keys='User.new_user_id',
     )
 
     identity = db.relationship(
@@ -66,60 +76,82 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         'Identity',
         lazy='dynamic',
         foreign_keys='Identity.user_id',
+        back_populates='user',
     )
 
     records = db.relationship(
         'Record',
         lazy='dynamic',
+        back_populates='creator',
     )
 
     files = db.relationship(
         'File',
         lazy='dynamic',
+        back_populates='creator',
     )
 
     collections = db.relationship(
         'Collection',
         lazy='dynamic',
+        back_populates='creator',
     )
 
     groups = db.relationship(
         'Group',
         lazy='dynamic',
+        back_populates='creator',
     )
 
     tasks = db.relationship(
         'Task',
         lazy='dynamic',
+        back_populates='creator',
+    )
+
+    notifications = db.relationship(
+        'Notification',
+        lazy='dynamic',
+        back_populates='user',
     )
 
     access_tokens = db.relationship(
         'AccessToken',
         lazy='dynamic',
+        back_populates='user',
+    )
+
+    metadata_templates = db.relationship(
+        'MetadataTemplate',
+        lazy='dynamic',
+        back_populates='creator',
+    )
+
+    revisions = db.relationship(
+        'Revision',
+        lazy='dynamic',
+        back_populates='user',
     )
 
     permissions = db.relationship(
         'Permission',
         secondary='user_permission',
         lazy='dynamic',
+        back_populates='users',
     )
 
     roles = db.relationship(
         'Role',
         secondary='user_role',
         lazy='dynamic',
-    )
-
-    new_user = db.relationship(
-        'User',
-        foreign_keys='User.new_user_id',
+        back_populates='users',
     )
 
     @property
     def is_active(self):
         from .providers.local import LocalProvider
         return (self.is_authenticated
-            and not LocalProvider.needs_email_confirmation(self))
+                and not LocalProvider.needs_email_confirmation(self))
 
     @classmethod
     def create(cls):
@@ -130,12 +162,16 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     def merge(self, user):
         update_dict = {'user_id': self.id}
 
-        # Note: Will not trigger updates based on ORM events.
+        # Note: Will only trigger bulk ORM events.
         user.identities.update(update_dict)
         user.records.update(update_dict)
         user.files.update(update_dict)
         user.collections.update(update_dict)
         user.groups.update(update_dict)
+        user.tasks.update(update_dict)
+        user.notifications.update(update_dict)
+        user.metadata_templates.update(update_dict)
+        user.revisions.update(update_dict)
 
         for permission in user.permissions:
             if permission not in self.permissions:
@@ -154,14 +190,7 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta():
         representation = ['id', 'user_id', 'type']
 
-        constraints = {
-            'type': {'length': {'max': 50}},
-        }
-
     __tablename__ = 'identity'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
 
     id = db.Column(
         db.Integer,
@@ -182,6 +211,7 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     user = db.relationship(
         'User',
         foreign_keys='Identity.user_id',
+        back_populates='identities',
     )
 
     __mapper_args__ = {
@@ -194,15 +224,15 @@ class LocalIdentity(Identity):
     class Meta():
         representation = ['id', 'identifier']
 
+        identity_type = {
+            'type': 'local',
+            'name': 'Local',
+        }
+
         constraints = {
             'username': {'length': {'min': 3, 'max': 50}},
             'email': {'length': {'max': 256}},
             'displayname': {'length': {'max': 150}},
-        }
-
-        identity_type = {
-            'type': 'local',
-            'name': 'Local',
         }
 
     __tablename__ = 'local_identity'
@@ -255,14 +285,7 @@ class LocalIdentity(Identity):
 
     @hybrid_property
     def title(self):
-        return self.displayname if self.displayname else self.username
-
-    @title.expression
-    def title(cls):
-        return db.case(
-            [(db.func.char_length(cls.displayname) > 0, cls.displayname)],
-            else_=cls.username,
-        )
+        return self.displayname
 
     @staticmethod
     def _verify_token(token, type):
@@ -280,8 +303,9 @@ class LocalIdentity(Identity):
         return cls._verify_token(token, 'reset_password')
 
     @classmethod
-    def create(cls, user=None, username=None, email=None, displayname='',
+    def create(cls, user=None, username=None, email=None, displayname=None,
                password=None):
+        displayname = displayname if displayname is not None else username
         local_identity = cls(
             user=user,
             username=username,
@@ -307,7 +331,7 @@ class LocalIdentity(Identity):
                 'id': self.id,
                 'email': email if email is not None else self.email,
             },
-            expires_in=60 * 60 * 24,
+            expires_in=const.ONE_DAY,
         )
 
     def get_password_reset_token(self):
@@ -316,7 +340,7 @@ class LocalIdentity(Identity):
                 'type': 'reset_password',
                 'id': self.id,
             },
-            expires_in=60 * 60 * 24,
+            expires_in=const.ONE_DAY,
         )
 
 class LDAPIdentity(Identity):
@@ -324,21 +348,12 @@ class LDAPIdentity(Identity):
     class Meta():
         representation = ['id', 'identifier']
 
-        constraints = {
-            'username': {'length': {'max': 256}},
-            'email': {'length': {'max': 256}},
-        }
-
         identity_type = {
             'type': 'ldap',
             'name': 'LDAP',
         }
 
     __tablename__ = 'ldap_identity'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
-
     __mapper_args__ = {
         'polymorphic_identity': Meta.identity_type['type'],
     }
@@ -351,15 +366,14 @@ class LDAPIdentity(Identity):
 
     username = db.Column(
         db.Text,
-        index=True,
         unique=True,
-        nullable=True,
+        nullable=False,
     )
 
     email = db.Column(
         db.Text,
         unique=True,
-        nullable=True,
+        nullable=False,
     )
 
     displayname = db.Column(
@@ -392,21 +406,12 @@ class ShibIdentity(Identity):
     class Meta():
         representation = ['id', 'identifier']
 
-        constraints = {
-            'username': {'length': {'max': 256}},
-            'email': {'length': {'max': 256}},
-        }
-
         identity_type = {
             'type': 'shib',
             'name': 'Shibboleth',
         }
 
     __tablename__ = 'shib_identity'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
-
     __mapper_args__ = {
         'polymorphic_identity': Meta.identity_type['type'],
     }
@@ -419,16 +424,14 @@ class ShibIdentity(Identity):
 
     username = db.Column(
         db.Text,
-        index=True,
         unique=True,
-        nullable=True,
+        nullable=False,
     )
 
     email = db.Column(
         db.Text,
-        index=True,
         unique=True,
-        nullable=True,
+        nullable=False,
     )
 
     @hybrid_property

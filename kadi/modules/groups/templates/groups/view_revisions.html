@@ -1,0 +1,31 @@
+{% extends 'groups/manage_group_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('groups.view_revisions', id=group.id), title='Revisions' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'groups/snippets/manage_group_menu.html' %}
+
+    <div class="card-body">
+
+      <revision-items endpoint="{{ url_for('api.get_group_revisions', id=group.id, _internal=True) }}"
+                      :per-page="20">
+      </revision-items>
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

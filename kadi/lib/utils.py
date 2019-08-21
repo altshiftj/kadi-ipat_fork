@@ -6,7 +6,7 @@ from collections import namedtuple
 
 class SimpleReprMixin():
     def __repr__(self):
-        attrs = rgetattr(self, 'Meta.representation', None) or self.__dict__
+        attrs = rgetattr(self, 'Meta.representation', [])
         return '{}({})'.format(
             self.__class__.__name__,
             ', '.join('{}={!r}'.format(
@@ -32,6 +32,7 @@ def get_truth(a, op, b):
     }
     return ops[op](a, b)
 
+# Paginate manually in cases where Flask-SQLAlchemy's pagination cannot be used.
 def create_pagination(total, page, per_page, num_pages=10):
     Pagination = namedtuple(
         'Pagination',
@@ -41,6 +42,7 @@ def create_pagination(total, page, per_page, num_pages=10):
     has_next = total > page * per_page
     has_prev = page > 1
     total_pages = math.ceil(total / per_page)
+
     pages = []
     for i in range(max(page - num_pages // 2, 1), total_pages + 1):
         pages.append(i)

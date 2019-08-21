@@ -1,6 +1,6 @@
 from flask import g
-from flask_login import current_user
 from marshmallow import fields, post_load
+from marshmallow.exceptions import ValidationError
 from marshmallow.validate import Length, OneOf
 
 from .models import Collection
@@ -12,6 +12,7 @@ from kadi.lib.schemas import (
     NonEmptyStr,
     validate_identifier,
 )
+from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class CollectionSchema(KadiSchema):
@@ -43,9 +44,15 @@ class CollectionSchema(KadiSchema):
         validate=Length(max=_constraints['description']['length']['max']),
     )
 
+    plain_description = fields.Str(dump_only=True)
+
     created_at = fields.Date(dump_only=True)
 
     last_modified = fields.Date(dump_only=True)
+
+    state = fields.Str(dump_only=True)
+
+    creator = fields.Method('generate_creator')
 
     _links = fields.Method('generate_links')
 
@@ -57,14 +64,16 @@ class CollectionSchema(KadiSchema):
         self.collection = collection
         self.record = record
         self.group = group
-
-        self.permissions = {
-            'users': [u.id for u in get_permitted_users()],
-        }
+        self.permissions = [u.id for u in get_permitted_users()]
 
     @post_load
     def post_load(self, data):
         check_duplicate_identifier(data, Collection, self.collection)
+
+    def generate_creator(self, obj):
+        if obj.user_id in self.permissions:
+            return UserSchema().dump(obj.creator).data
+        raise ValidationError('')
 
     def generate_links(self, obj):
         links = {
@@ -76,11 +85,8 @@ class CollectionSchema(KadiSchema):
                 'api.get_collection_group_roles',
                 id=obj.id,
             ),
+            'revisions': url_for('api.get_collection_revisions', id=obj.id),
         }
-
-        if (current_user.id == obj.user_id or
-                obj.user_id in self.permissions['users']):
-            links['creator'] = url_for('api.get_user', id=obj.user_id)
 
         if g.internal_api_call:
             links['view'] = url_for(

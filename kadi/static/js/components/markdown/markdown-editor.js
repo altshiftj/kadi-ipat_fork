@@ -22,6 +22,14 @@ Vue.component('markdown-editor', {
       type: Boolean,
       default: false
     },
+    resultId: {
+      type: String,
+      default: 'rendered_md'
+    },
+    resultName: {
+      type: String,
+      default: 'rendered_md'
+    }
   },
   computed: {
     inputModel: {
@@ -40,9 +48,8 @@ Vue.component('markdown-editor', {
         <textarea :id="id"
                   :name="name"
                   :rows="rows"
-                  class="form-control"
-                  v-model="inputModel"
-                  style="font-family: monospace, monospace; font-size: 10pt">
+                  class="form-control mono"
+                  v-model="inputModel">
         </textarea>
         <div class="d-flex justify-content-between">
           <small class="form-text text-muted">This field supports Markdown syntax.</small>
@@ -59,7 +66,12 @@ Vue.component('markdown-editor', {
         </collapse-item>
 
         <div class="collapse mt-2" :id="id + '-preview'">
-          <markdown-field :input="input" :include-result="includeResult"></markdown-field>
+          <markdown-field :input="input"
+                          :include-result="includeResult"
+                          :result-id="resultId"
+                          :result-name="resultName"
+                          :card-view="true">
+          </markdown-field>
         </div>
       </div>
     </div>

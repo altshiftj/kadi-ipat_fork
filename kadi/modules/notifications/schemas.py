@@ -1,13 +1,10 @@
 from marshmallow import fields
 
-from .models import Notification
 from .notifications import create_user_notification
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
 class NotificationSchema(KadiSchema):
-    _constraints = Notification.Meta.constraints
-
     id = fields.Integer(dump_only=True)
 
     name = fields.Str(dump_only=True)

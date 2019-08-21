@@ -30,7 +30,7 @@ class _BaseCollectionForm(FlaskForm):
             Length(max=_constraints['identifier']['length']['max']),
             validate_identifier,
         ],
-        description='Unique identifier of this Collection.',
+        description='Unique identifier of this collection.',
     )
 
     description = TextAreaField(
@@ -43,7 +43,7 @@ class _BaseCollectionForm(FlaskForm):
         choices=[(v, v.capitalize()) for v in
                  _constraints['visibility']['values']],
         description=('Public visibility grants read permission of this'
-                     ' Collection to every logged in user.')
+                     ' collection to every logged in user.')
     )
 
     def __init__(self, *args, collection=None, **kwargs):

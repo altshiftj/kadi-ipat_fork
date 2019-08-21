@@ -5,10 +5,11 @@ from logging.handlers import SMTPHandler
 from flask import abort, Flask
 from flask.logging import default_handler
 
+import kadi.lib.constants as const
 from .config import configs
 
 def create_app(flask_env=None, config_file=None):
-    app = Flask(__name__)
+    app = Flask(__name__, instance_relative_config=False)
 
     if flask_env is None:
         flask_env = os.environ.get('FLASK_ENV', 'production')
@@ -56,7 +57,7 @@ def _init_app(app):
     app.config.setdefault(
         'MAX_CONTENT_LENGTH',
         max(app.config['MAX_CHUNKSIZE'],
-            app.config['MAX_IMAGESIZE']) + 1000 * 1000
+            app.config['MAX_IMAGESIZE']) + const.ONE_MB
     )
 
     from kadi.lib.auth.providers import auth
@@ -64,6 +65,16 @@ def _init_app(app):
 
     auth.init_app(app)
     es.init_app(app)
+
+    from kadi.lib.db.revisions import setup_revisions
+    from kadi.modules.collections.models import Collection
+    from kadi.modules.groups.models import Group
+    from kadi.modules.records.models import File, Record
+
+    setup_revisions(Collection)
+    setup_revisions(Group)
+    setup_revisions(File)
+    setup_revisions(Record)
 
 def _init_extensions(app):
     from kadi.ext.assets import assets, register_bundles
@@ -104,7 +115,7 @@ def _register_blueprints(app):
 
 def _setup_jinja(app):
     from kadi.lib.flask import modify_url_params, has_url_param, url_for
-    from kadi.lib.jinja import pluralize
+    from kadi.lib.jinja import durationformat, pluralize
     from kadi.lib.utils import pretty_type_name
     from kadi.modules.accounts.providers.local import LocalProvider
     from kadi.modules.permissions.permissions import has_permission
@@ -127,6 +138,7 @@ def _setup_jinja(app):
     })
 
     app.jinja_env.filters.update({
+        'durationformat': durationformat,
         'pluralize': pluralize,
     })
 
@@ -171,6 +183,7 @@ def _init_celery(app):
         merge_chunks_task,
     )
 
+    celery.app = app
     celery.conf.update(app.config)
     celery.tasks.register(send_mail_task)
     celery.tasks.register(clean_files_task)

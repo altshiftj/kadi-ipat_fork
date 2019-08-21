@@ -5,7 +5,7 @@ from functools import partial
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.common.api import change_role
+from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema

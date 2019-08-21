@@ -1,6 +1,7 @@
 from kadi.app import create_app
 from kadi.api.models import AccessToken
 from kadi.ext.db import db
+from kadi.lib.db.revisions import Revision
 from kadi.modules.accounts.models import (
     Identity,
     LDAPIdentity,
@@ -23,6 +24,7 @@ def shell_context():
     return {
         'db': db,
         'AccessToken': AccessToken,
+        'Revision': Revision,
         'Identity': Identity,
         'LDAPIdentity': LDAPIdentity,
         'LocalIdentity': LocalIdentity,

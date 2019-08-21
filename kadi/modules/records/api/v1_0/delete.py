@@ -2,7 +2,8 @@ from functools import partial
 
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
-from kadi.lib.common.api import remove_object_link, remove_role
+from kadi.ext.db import db
+from kadi.lib.objects.api import remove_link, remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
@@ -11,13 +12,37 @@ from kadi.modules.records.models import File, Record
 
 api = partial(api.route, methods=['DELETE'])
 
+@api('/records/<int:id>')
+@permission_required('delete', 'record', 'id')
+def delete_record(id):
+    record = Record.query.get_active_or_404(id)
+
+    record.delete()
+    db.session.commit()
+
+    return json_response(204)
+
+@api('/records/<int:record_id>/files/<uuid:file_id>')
+@permission_required('delete', 'record', 'record_id')
+def delete_file(record_id, file_id):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_active_or_404(file_id)
+
+    if file.record != record:
+        abort(404)
+
+    file.delete()
+    db.session.commit()
+
+    return json_response(204)
+
 @api('/records/<int:record_id>/collections/<int:collection_id>')
 @permission_required('link', 'record', 'record_id')
 def remove_record_collection(record_id, collection_id):
     record = Record.query.get_active_or_404(record_id)
     collection = Collection.query.get_active_or_404(collection_id)
 
-    return remove_object_link(record.collections, collection)
+    return remove_link(record.collections, collection)
 
 @api('/records/<int:record_id>/groups/<int:group_id>')
 @permission_required('link', 'record', 'record_id')
@@ -25,7 +50,7 @@ def remove_record_group(record_id, group_id):
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
 
-    return remove_object_link(record.groups, group)
+    return remove_link(record.groups, group)
 
 @api('/records/<int:record_id>/roles/users/<int:user_id>')
 @permission_required('permissions', 'record', 'record_id')
@@ -42,17 +67,3 @@ def remove_record_group_role(record_id, group_id):
     group = Group.query.get_active_or_404(group_id)
 
     return remove_role(group, record)
-
-@api('/records/<int:record_id>/files/<uuid:file_id>')
-@permission_required('update', 'record', 'record_id')
-def delete_file(record_id, file_id):
-    record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if file.record != record:
-        abort(404)
-
-    file.delete()
-    db.session.commit()
-
-    return json_response(204)

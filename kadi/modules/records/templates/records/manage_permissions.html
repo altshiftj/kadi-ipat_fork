@@ -26,20 +26,18 @@
 
       <hr>
 
-      <object-permissions id="users"
-                          title="Users"
+      <object-permissions title="User Roles"
                           placeholder="No Users."
-                          data-endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}"
+                          endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}"
                           :roles="roles"
                           @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </object-permissions>
 
       <hr>
 
-      <object-permissions id="groups"
-                          title="Groups"
+      <object-permissions title="Group Roles"
                           placeholder="No Groups."
-                          data-endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}"
+                          endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}"
                           :roles="roles"
                           @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </object-permissions>
@@ -54,13 +52,13 @@
   <script type="text/javascript">
     $(() => {
       $('#manage-permissions').kadiSubmissionForm();
-      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {
+      $('#users').kadiSelect2(kadi.js_resources.select_users_endpoint, {
         placeholder: 'Search for users',
-        params: {actions: ['read']}
+        params: {action: ['read']}
       });
-      $('#groups').kadiMultiSelect(kadi.js_resources.select_groups_endpoint, {
+      $('#groups').kadiSelect2(kadi.js_resources.select_groups_endpoint, {
         placeholder: 'Search for groups',
-        params: {actions: ['read']}
+        params: {action: ['read']}
       });
     });
 

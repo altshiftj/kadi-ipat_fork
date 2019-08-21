@@ -18,14 +18,14 @@ depends_on = None
 
 def upgrade():
     op.add_column('file', sa.Column('checksum', sa.Text(), nullable=True))
-    op.drop_constraint('ck_state_values', 'file')
+    op.drop_constraint('ck_state_values', 'file', type_='check')
     op.create_check_constraint('ck_state_values', 'file', "state IN ('uploading', 'processing', 'active', 'temporary', 'inactive', 'deleted')")
     op.create_check_constraint('ck_checksum_length', 'file', 'char_length(checksum) <= 256')
 
 
 def downgrade():
     op.execute("UPDATE file SET state='inactive' WHERE state='processing'")
-    op.drop_constraint('ck_checksum_length', 'file')
-    op.drop_constraint('ck_state_values', 'file')
+    op.drop_constraint('ck_checksum_length', 'file', type_='check')
+    op.drop_constraint('ck_state_values', 'file', type_='check')
     op.create_check_constraint('ck_state_values', 'file', "state IN ('uploading', 'active', 'temporary', 'inactive', 'deleted')")
     op.drop_column('file', 'checksum')

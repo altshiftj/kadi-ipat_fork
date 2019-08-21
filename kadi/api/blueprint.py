@@ -1,10 +1,12 @@
 from flask import Blueprint
 
-API_VERSIONS = ['1.0']
+from kadi.config import BaseConfig
 
 class ApiBlueprint(Blueprint):
     def route(self, rule, **options):
         def decorator(func):
+            API_VERSIONS = BaseConfig.API_VERSIONS
+
             endpoint = options.pop('endpoint', func.__name__)
             versions = options.pop('v', API_VERSIONS)
 

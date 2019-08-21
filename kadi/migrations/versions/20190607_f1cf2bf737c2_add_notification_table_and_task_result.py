@@ -1,4 +1,4 @@
-"""Add notification and task result
+"""Add notification table and task result
 
 Revision ID: f1cf2bf737c2
 Revises: 9e1ea560a18e
@@ -23,7 +23,6 @@ def upgrade():
     sa.Column('name', sa.Text(), nullable=False),
     sa.Column('data', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
-    sa.CheckConstraint('char_length(name) >= 0 AND char_length(name) <= 256', name='ck_name_length'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_notification_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_notification'))
     )

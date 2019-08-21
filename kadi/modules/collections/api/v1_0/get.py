@@ -1,13 +1,14 @@
 from functools import partial
 
 from flask import request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
-from kadi.lib.common.api import get_selected_objects
-from kadi.lib.common.objects import get_linked_objects
-from kadi.lib.flask import request_args_to_dict, url_for
+from kadi.lib.db.revisions import ObjectRevisionSchema, Revision
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.objects.api import get_selected_objects
+from kadi.lib.objects.utils import get_linked_objects
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.collections import search_collections
@@ -17,6 +18,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import (
     get_group_roles,
+    get_permitted_objects,
     get_user_roles,
     permission_required,
 )
@@ -33,20 +35,14 @@ api = partial(api.route, methods=['GET'])
 @api('/collections')
 @login_required
 def get_collections():
-    args = request_args_to_dict(request.args, {
-        'group': ([str], []),
-        'sort': (str, 'relevance'),
-        'query': (str, ''),
-    })
+    page, per_page = paginated_request_data()
 
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    per_page = 10 if per_page < 0 else per_page
+    query = request.args.get('query', '')
+    sort = request.args.get('sort', 'relevance')
 
     collections, total_collections = search_collections(
-        query=args['query'],
-        groups=args['group'],
-        sort=args['sort'],
+        query=query,
+        sort=sort,
         page=page,
         per_page=per_page,
     )
@@ -56,19 +52,15 @@ def get_collections():
         page,
         per_page,
         'api.get_collections',
-        **args,
+        query=query,
+        sort=sort,
     )
 
     collections = CollectionSchema(many=True).dump(collections).data
+
     data['items'] = collections
-
-    data['_links'] = {
-        'roles': url_for('api.get_collection_roles'),
-    }
-
-    data['_actions'] = {
-        'new_collection': url_for('api.new_collection'),
-    }
+    data['_links'] = {'roles': url_for('api.get_collection_roles')}
+    data['_actions'] = {'new_collection': url_for('api.new_collection')}
 
     return json_response(200, data)
 
@@ -83,7 +75,6 @@ def get_collection_roles():
 def get_collection(id):
     collection = Collection.query.get_active_or_404(id)
     collection = CollectionSchema().dump(collection).data
-
     return json_response(200, collection)
 
 @api('/collections/<int:id>/records')
@@ -111,7 +102,7 @@ def get_collection_groups(id):
     return json_response(200, groups)
 
 @api('/collections/<int:id>/user_roles')
-@permission_required('permissions', 'collection', 'id')
+@permission_required('read', 'collection', 'id')
 def get_collection_user_roles(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -121,7 +112,7 @@ def get_collection_user_roles(id):
 
     user_roles = get_user_roles(
         'collection',
-        object_ids=[id],
+        object_id=id,
         user_ids=user_ids,
     )
 
@@ -130,15 +121,75 @@ def get_collection_user_roles(id):
     return json_response(200, user_roles)
 
 @api('/collections/<int:id>/group_roles')
-@permission_required('permissions', 'collection', 'id')
+@permission_required('read', 'collection', 'id')
 def get_collection_group_roles(id):
     collection = Collection.query.get_active_or_404(id)
 
-    group_roles = get_group_roles('collection', object_id=id)
+    group_ids = get_permitted_objects(current_user, 'read', 'group') \
+        .with_entities(Group.id)
+
+    group_roles = get_group_roles(
+        'collection',
+        object_id=id,
+        group_ids=group_ids,
+    )
+
     schema = GroupRoleSchema(many=True, collection=collection)
     user_roles = schema.from_query(group_roles).data
-
     return json_response(200, user_roles)
+
+@api('/collections/<int:id>/revisions')
+@permission_required('read', 'collection', 'id')
+def get_collection_revisions(id):
+    collection = Collection.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
+
+    revisions = collection.revisions \
+        .join(Revision) \
+        .order_by(Revision.timestamp.desc()) \
+        .paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        revisions.total,
+        page,
+        per_page,
+        'api.get_collection_revisions',
+        id=collection.id,
+    )
+
+    schema = ObjectRevisionSchema(
+        many=True,
+        model=Collection,
+        schema=CollectionSchema,
+        api_endpoint='api.get_collection_revision',
+        view_endpoint='collections.view_revision',
+        endpoint_args={'collection_id': collection.id},
+    )
+    revisions = schema.dump(revisions.items).data
+    data['items'] = revisions
+
+    return json_response(200, data)
+
+@api('/collections/<int:collection_id>/revisions/<int:revision_id>')
+@permission_required('read', 'collection', 'collection_id')
+def get_collection_revision(collection_id, revision_id):
+    collection = Collection.query.get_active_or_404(collection_id)
+    revision = Collection._revision_class.query.get_or_404(revision_id)
+
+    if collection.id != revision.collection_id:
+        abort(404)
+
+    schema = ObjectRevisionSchema(
+        model=Collection,
+        schema=CollectionSchema,
+        api_endpoint='api.get_collection_revision',
+        view_endpoint='collections.view_revision',
+        endpoint_args={'collection_id': collection.id},
+    )
+    revision = schema.dump(revision).data
+
+    return json_response(200, revision)
 
 @api('/collections/select')
 @login_required

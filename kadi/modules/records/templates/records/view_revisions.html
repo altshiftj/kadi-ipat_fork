@@ -1,0 +1,71 @@
+{% extends 'records/manage_record_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('records.view_revisions', id=record.id), title='Revisions' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'records/snippets/manage_record_menu.html' %}
+
+    <div class="card-body">
+      <div class="row">
+
+        <div class="col-lg-6">
+          <p>
+            <strong>Record revisions</strong>
+          </p>
+          <revision-items endpoint="{{ url_for('api.get_record_revisions', id=record.id, _internal=True) }}"
+                          :per-page="20">
+          </revision-items>
+        </div>
+
+        <div class="col-lg-6">
+          <p>
+            <strong>File revisions</strong>
+          </p>
+          <revision-items endpoint="{{ url_for('api.get_file_revisions', id=record.id, _internal=True) }}"
+                          :per-page="20">
+            <template v-slot:icon="props">
+              <span class="fa-stack" v-if="props.revision.data.state === 'processing'">
+                <i class="fa fa-circle fa-stack-2x text-success"></i>
+                <i class="fa fa-sm fa-file fa-stack-1x text-white"></i>
+              </span>
+              <span class="fa-stack" v-if="props.revision.data.state === 'active'">
+                <i class="fa fa-circle fa-stack-2x text-primary"></i>
+                <i class="fa fa-sm fa-pen fa-stack-1x text-white"></i>
+              </span>
+              <span class="fa-stack" v-if="props.revision.data.state === 'inactive'">
+                <i class="fa fa-circle fa-stack-2x text-danger"></i>
+                <i class="fa fa-sm fa-trash fa-stack-1x text-white"></i>
+              </span>
+            </template>
+
+            <template v-slot:text="props">
+              <span v-if="props.revision.data.state === 'processing'">uploaded</span>
+              <span v-if="props.revision.data.state === 'active'">updated</span>
+              <span v-if="props.revision.data.state === 'inactive'">deleted</span>
+
+              <a :href="props.revision._links.view">
+                <strong>{$ props.revision.data.name $}</strong>
+              </a>
+            </template>
+          </revision-items>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    var vm = new Vue({
+      el: '#vm'
+    });
+  </script>
+{% endblock %}

@@ -11,13 +11,17 @@ Vue.component('markdown-field', {
       type: Boolean,
       default: false
     },
-    id: {
+    resultId: {
       type: String,
       default: 'rendered_md'
     },
-    name: {
+    resultName: {
       type: String,
       default: 'rendered_md'
+    },
+    cardView: {
+      type: Boolean,
+      default: false
     }
   },
   methods: {
@@ -56,13 +60,16 @@ Vue.component('markdown-field', {
   },
   template: `
     <div>
-      <div class="card">
+      <div class="card" v-if="cardView">
         <div class="card-body">
           <span v-html="renderedMD"></span>
         </div>
       </div>
-      <textarea :id="id"
-                :name="name"
+
+      <span v-html="renderedMD" v-if="!cardView"></span>
+
+      <textarea :id="resultId"
+                :name="resultName"
                 class="form-control hidden"
                 readonly="readonly"
                 v-if="includeResult"

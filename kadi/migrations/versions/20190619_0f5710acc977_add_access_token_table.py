@@ -1,4 +1,4 @@
-"""Add access token
+"""Add access token table
 
 Revision ID: 0f5710acc977
 Revises: ba4cc33f65da
@@ -24,7 +24,7 @@ def upgrade():
     sa.Column('token_hash', sa.Text(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('expires_at', sa.DateTime(), nullable=True),
-    sa.CheckConstraint('char_length(name) >= 0 AND char_length(name) <= 50', name='ck_name_length'),
+    sa.CheckConstraint('char_length(name) >= 0 AND char_length(name) <= 150', name='ck_name_length'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_access_token_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_access_token'))
     )

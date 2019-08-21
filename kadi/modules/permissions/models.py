@@ -3,7 +3,7 @@ from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.orm import validates
 
 from kadi.ext.db import db
-from kadi.lib.db import composite_index, generate_constraints
+from kadi.lib.db.utils import composite_index
 from kadi.lib.utils import SimpleReprMixin
 
 class Permission(SimpleReprMixin, db.Model):
@@ -12,22 +12,15 @@ class Permission(SimpleReprMixin, db.Model):
     class Meta():
         representation = ['id', 'action', 'object', 'object_id']
 
-        constraints = {
-            'action': {'length': {'max': 50}},
-            'object': {'object': {'max': 50}},
-        }
-
     __tablename__ = 'permission'
     __table_args__ = (
-        generate_constraints(Meta.constraints) + (
-            composite_index('action', 'object'),
-            UniqueConstraint(
-                'action',
-                'object',
-                'object_id',
-                name='uq_permission_action_object_object_id',
-            ),
-        )
+        composite_index('action', 'object'),
+        UniqueConstraint(
+            'action',
+            'object',
+            'object_id',
+            name='uq_permission_action_object_object_id',
+        ),
     )
 
     id = db.Column(
@@ -51,16 +44,25 @@ class Permission(SimpleReprMixin, db.Model):
     )
     """If not set, the permission counts for all object instances."""
 
+    roles = db.relationship(
+        'Role',
+        secondary='role_permission',
+        lazy='dynamic',
+        back_populates='permissions',
+    )
+
     users = db.relationship(
         'User',
         secondary='user_permission',
         lazy='dynamic',
+        back_populates='permissions',
     )
 
     groups = db.relationship(
         'Group',
         secondary='group_permission',
         lazy='dynamic',
+        back_populates='permissions',
     )
 
     def __str__(self):
@@ -88,24 +90,18 @@ class Role(SimpleReprMixin, db.Model):
     class Meta():
         representation = ['id', 'name', 'object', 'object_id']
 
-        constraints = {
-            'action': {'name': {'max': 50}},
-        }
-
     __tablename__ = 'role'
     __table_args__ = (
-        generate_constraints(Meta.constraints) + (
-            CheckConstraint('(object IS NULL AND object_id IS NULL) OR'
-                            ' (object IS NOT NULL AND object_id IS NOT NULL)',
-                            name='ck_system_role'),
-            composite_index('object', 'object_id'),
-            UniqueConstraint(
-                'name',
-                'object',
-                'object_id',
-                name='uq_role_name_object_object_id',
-            ),
-        )
+        CheckConstraint('(object IS NULL AND object_id IS NULL) OR'
+                        ' (object IS NOT NULL AND object_id IS NOT NULL)',
+                        name='ck_system_role'),
+        composite_index('object', 'object_id'),
+        UniqueConstraint(
+            'name',
+            'object',
+            'object_id',
+            name='uq_role_name_object_object_id',
+        ),
     )
 
     id = db.Column(
@@ -136,18 +132,21 @@ class Role(SimpleReprMixin, db.Model):
         'Permission',
         secondary='role_permission',
         lazy='dynamic',
+        back_populates='roles',
     )
 
     users = db.relationship(
         'User',
         secondary='user_role',
         lazy='dynamic',
+        back_populates='roles',
     )
 
     groups = db.relationship(
         'Group',
         secondary='group_role',
         lazy='dynamic',
+        back_populates='roles',
     )
 
     def __str__(self):
@@ -162,7 +161,7 @@ class Role(SimpleReprMixin, db.Model):
     def validate_permission(self, key, permission):
         if self.object:
             assert (permission.object == self.object
-                and permission.object_id == self.object_id)
+                    and permission.object_id == self.object_id)
         return permission
 
     @classmethod

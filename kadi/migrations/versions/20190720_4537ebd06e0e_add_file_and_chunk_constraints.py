@@ -23,7 +23,7 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_constraint('ck_size_range', 'chunk')
-    op.drop_constraint('ck_index_range', 'chunk')
-    op.drop_constraint('ck_chunk_count_range', 'file')
-    op.drop_constraint('ck_size_range', 'file')
+    op.drop_constraint('ck_size_range', 'chunk', type_='check')
+    op.drop_constraint('ck_index_range', 'chunk', type_='check')
+    op.drop_constraint('ck_chunk_count_range', 'file', type_='check')
+    op.drop_constraint('ck_size_range', 'file', type_='check')

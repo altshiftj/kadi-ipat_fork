@@ -10,12 +10,18 @@ from kadi.lib.storage.images import (
 )
 from kadi.modules.permissions.permissions import get_permitted_objects
 
-def get_permitted_users():
-    return get_permitted_objects(current_user, 'read', 'user') \
-        .union(User.query.filter_by(id=current_user.id))
+def get_permitted_users(user=None, permit_self=True):
+    user = user if user is not None else current_user
+    users = get_permitted_objects(user, 'read', 'user')
 
-def get_active_users():
-    return get_permitted_users().filter(User.new_user_id == None)
+    if permit_self:
+        return users.union(User.query.filter_by(id=user.id))
+    return users
+
+def get_active_users(user=None, permit_self=True):
+    user = user if user is not None else current_user
+    return get_permitted_users(user=user, permit_self=permit_self) \
+        .filter(User.new_user_id == None)
 
 def save_user_image(user, file_object):
     user.image_name = uuid4()

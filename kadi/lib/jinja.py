@@ -15,7 +15,7 @@ class SnippetExtension(Extension):
         name = parser.parse_expression()
 
         if parser.stream.skip_if('comma'):
-            # Parse the arguments.
+            # Parse the key/value-arguments.
             while parser.stream.current.type != 'block_end':
                 if kwargs:
                     parser.stream.expect('comma')
@@ -29,9 +29,9 @@ class SnippetExtension(Extension):
                 kwargs.append(nodes.Pair(key, value, lineno=key.lineno))
 
         return nodes.CallBlock(
-            self.call_method(
-                '_render_snippet', [name, nodes.Dict(kwargs)]), [], [], []) \
-                .set_lineno(tag.lineno)
+                self.call_method('_render_snippet',
+                                 [name, nodes.Dict(kwargs)]), [], [], []
+            ).set_lineno(tag.lineno)
 
     def _render_snippet(self, name, kwargs, caller):
         return render_snippet(name, **kwargs)
@@ -39,10 +39,45 @@ class SnippetExtension(Extension):
 def render_snippet(snippet, _module=None, **kwargs):
     module = _module + '/' if _module else ''
     return render_template(
-        ['{}snippets/{}.html'.format(module, snippet),
-         'snippets/default.html'],
+        ['{}snippets/{}.html'.format(module, snippet)],
         **kwargs,
     )
 
 def pluralize(number, singular='', plural='s'):
     return singular if number == 1 else plural
+
+def durationformat(seconds):
+    if seconds <= 0:
+        return '0 seconds'
+
+    units = [
+        ('second', 60),
+        ('minute', 60),
+        ('hour', 24),
+        ('day', 7),
+        ('week', None),
+    ]
+
+    result = ''
+    current_value = seconds
+
+    for unit, factor in units:
+        if factor is not None:
+            new_value = current_value // factor
+            current_value = current_value % factor
+
+        if current_value > 0:
+            plural = ''
+            if current_value > 1:
+                plural = 's'
+
+            result = '{value} {unit}{plural}{rest}'.format(
+                value=current_value,
+                unit=unit,
+                plural=plural,
+                rest=', ' + result if result else '',
+            )
+
+        current_value = new_value
+
+    return result

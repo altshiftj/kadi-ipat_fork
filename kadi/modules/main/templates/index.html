@@ -2,14 +2,25 @@
 
 {% block content %}
 
-  <div class="card-deck">
+  <div class="card-deck" id="vm" v-cloak>
     {# Info panel #}
     <div class="card mb-4">
       <div class="card-header text-white bg-primary">
-        <h4>Welcome</h4>
+        <h5 class="mt-2">
+          <i class="fa fa-home"></i>
+          Home
+        </h5>
       </div>
       <div class="card-body pb-1">
-        <p>Logged in as {% snippet 'user_identity', identity=current_user.identity %}</p>
+        <p>
+          Logged in as
+          <identity-popover title="{{ current_user.identity.title }}"
+                            identifier="{{ current_user.identity.identifier }}"
+                            type="{{ current_user.identity.Meta.identity_type['name'] }}"
+                            url="{{ url_for('accounts.view_user', id=current_user.id) }}"
+                            image="{% if current_user.image_name %}{{ url_for('api.preview_user_image', id=current_user.id) }}{% endif %}">
+          </identity-popover>
+        </p>
       </div>
     </div>
 
@@ -50,29 +61,29 @@
       <div class="card">
         <div class="card-header">Latest Resources</div>
         <div class="card-body">
-          {% if objects %}
+          {% if objects.count() > 0 %}
             {% for object in objects %}
+
               <div class="d-flex justify-content-between">
-                <strong>
-                  <p class="text-primary mb-1">
+                <span>
+                  <small>
                     {% if object.visibility == 'public' %}
-                      <small>
-                        <i class="fa fa-lock-open text-primary pr-1"></i>
-                      </small>
+                      <i class="fa fa-lock-open text-primary pr-1"></i>
                     {% else %}
-                      <small>
-                        <i class="fa fa-lock text-primary pr-1"></i>
-                      </small>
+                      <i class="fa fa-lock text-primary pr-1"></i>
                     {% endif %}
-                    {% if object.type == 'record' %}
-                      <a href="{{ url_for('records.view_record', id=object.id) }}">
-                    {% elif object.type == 'collection' %}
-                      <a href="{{ url_for('collections.view_collection', id=object.id) }}">
-                    {% endif %}
-                        {{ object.title }}
-                      </a>
-                  </p>
-                </strong>
+                  </small>
+
+                  {% if object.type == 'record' %}
+                    <a href="{{ url_for('records.view_record', id=object.id) }}">
+                      <strong>{{ object.title }}</strong>
+                    </a>
+                  {% elif object.type == 'collection' %}
+                    <a href="{{ url_for('collections.view_collection', id=object.id) }}">
+                      <strong>{{ object.title }}</strong>
+                    </a>
+                  {% endif %}
+                </span>
                 <div>
                   <span class="badge badge-primary">{{ object.type | capitalize }}</span>
                 </div>
@@ -96,7 +107,9 @@
               {% if not loop.last %}
                 <hr>
               {% endif %}
+
             {% endfor %}
+
           {% else %}
             <em class="text-muted">No Resources.</em>
           {% endif %}
@@ -133,27 +146,28 @@
       <div class="card">
         <div class="card-header">My Groups</div>
         <div class="card-body">
-          {% if groups %}
+          {% if groups.count() > 0 %}
+
             {% for group in groups %}
               <div class="row">
+
                 <div class="col-lg-8">
-                  <strong>
-                    <p class="text-primary mb-1">
-                      {% if group.visibility == 'public' %}
-                        <small>
-                          <i class="fa fa-lock-open text-primary pr-1"></i>
-                        </small>
-                      {% else %}
-                        <small>
-                          <i class="fa fa-lock text-primary pr-1"></i>
-                        </small>
-                      {% endif %}
-                      <a href="{{ url_for('groups.view_group', id=group.id) }}">{{ group.title }}</a>
-                    </p>
-                  </strong>
-                  <p class="mb-1">@{{ group.identifier }}</p>
+                  <small>
+                    {% if group.visibility == 'public' %}
+                      <i class="fa fa-lock-open text-primary pr-1"></i>
+                    {% else %}
+                      <i class="fa fa-lock text-primary pr-1"></i>
+                    {% endif %}
+                  </small>
+
+                  <a href="{{ url_for('groups.view_group', id=group.id) }}">
+                    <strong>{{ group.title }}</strong>
+                  </a>
+
+                  <p>@{{ group.identifier }}</p>
                   <small class="text-muted">Created {{ moment(group.created_at).fromNow(refresh=True) }}</small>
                 </div>
+
                 <div class="col-lg-4">
                   <a href="{{ url_for('groups.view_group', id=group.id) }}">
                     {% if group.image_name %}
@@ -161,22 +175,28 @@
                     {% endif %}
                   </a>
                 </div>
+
               </div>
+
               {% if not loop.last %}
                 <hr>
               {% endif %}
             {% endfor %}
 
-            {% if total_groups > config['RESULTS_PER_PAGE'] %}
+            {% if total_groups > 10 %}
               <hr>
-              {% snippet 'pagination', endpoint='main.index', args=args, pages=pages, has_next=has_next, has_prev=has_prev %}
+              <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
+                <strong>View all</strong>
+              </a>
             {% endif %}
+
           {% else %}
             <em class="text-muted">No Groups.</em>
           {% endif %}
         </div>
       </div>
     </div>
+
   </div>
 {% endblock %}
 
@@ -184,5 +204,9 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => $('#search-type').on('change', event => $('#search-form').prop('action', `/${event.target.value}`)));
+
+    var vm = new Vue({
+      el: '#vm'
+    });
   </script>
 {% endblock %}

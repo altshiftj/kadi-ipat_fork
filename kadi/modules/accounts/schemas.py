@@ -19,13 +19,11 @@ class IdentitySchema(KadiSchema):
 class UserSchema(KadiSchema):
     id = fields.Integer(dumpy_only=True)
 
-    last_seen = fields.Date(dumpy_only=True)
-
     created_at = fields.Date(dumpy_only=True)
 
     last_modified = fields.Date(dumpy_only=True)
 
-    identity = fields.Nested(IdentitySchema)
+    identity = fields.Nested(IdentitySchema, dumpy_only=True)
 
     _links = fields.Method('generate_links')
 
@@ -39,11 +37,7 @@ class UserSchema(KadiSchema):
         }
 
         if obj.image_name:
-            links['image'] = url_for(
-                'api.preview_user_image',
-                id=obj.id,
-                _external=True,
-            )
+            links['image'] = url_for('api.preview_user_image', id=obj.id)
 
         if g.internal_api_call:
             links['view'] = url_for(

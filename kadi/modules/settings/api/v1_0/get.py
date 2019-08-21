@@ -1,11 +1,18 @@
 from functools import partial
 
+from flask import request
 from flask_login import current_user, login_required
+from marshmallow.fields import Date
 
 from kadi.api.blueprint import api
 from kadi.api.models import AccessToken
 from kadi.api.schemas import AccessTokenSchema
-from kadi.api.utils import json_response
+from kadi.api.utils import create_pagination_data, json_response
+from kadi.ext.db import db
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.modules.collections.models import Collection
+from kadi.modules.groups.models import Group
+from kadi.modules.records.models import Record
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.settings.schemas import MetadataTemplateSchema
 
@@ -14,12 +21,52 @@ api = partial(api.route, methods=['GET'])
 @api('/settings/metadata_templates')
 @login_required
 def get_metadata_templates():
+    page, per_page = paginated_request_data()
+
     templates = MetadataTemplate.query \
         .filter_by(creator=current_user) \
-        .order_by(MetadataTemplate.created_at)
+        .order_by(MetadataTemplate.created_at.desc()) \
+        .paginate(page, per_page, False)
 
-    templates = MetadataTemplateSchema(many=True).dump(templates).data
-    return json_response(200, templates)
+    data = create_pagination_data(
+        templates.total,
+        page,
+        per_page,
+        'api.get_metadata_templates',
+    )
+
+    templates = MetadataTemplateSchema(many=True).dump(templates.items).data
+    data['items'] = templates
+
+    return json_response(200, data)
+
+@api('/settings/metadata_templates/select')
+@login_required
+def select_metadata_templates():
+    page = request.args.get('page', 1, type=int)
+    term = request.args.get('term', '')
+
+    templates = MetadataTemplate.query \
+        .filter(
+            MetadataTemplate.creator == current_user,
+            MetadataTemplate.name.ilike('%{}%'.format(term)),
+        ) \
+        .order_by(MetadataTemplate.name) \
+        .paginate(page, 10, False)
+
+    results = {'results': []}
+    for template in templates.items:
+        results['results'].append({
+            'id': template.id,
+            'text': template.name,
+            'endpoint': url_for('api.get_metadata_template', id=template.id),
+        })
+
+    results['pagination'] = {
+        'more': templates.has_next,
+    }
+
+    return json_response(200, results)
 
 @api('/settings/metadata_templates/<int:id>')
 @login_required
@@ -34,9 +81,73 @@ def get_metadata_template(id):
 @api('/settings/access_tokens')
 @login_required
 def get_access_tokens():
+    page, per_page = paginated_request_data()
+
     tokens = AccessToken.query \
         .filter_by(user=current_user) \
-        .order_by(AccessToken.created_at)
+        .order_by(AccessToken.created_at.desc()) \
+        .paginate(page, per_page, False)
 
-    tokens = AccessTokenSchema(many=True).dump(tokens).data
-    return json_response(200, tokens)
+    data = create_pagination_data(
+        tokens.total,
+        page,
+        per_page,
+        'api.get_access_tokens',
+    )
+
+    tokens = AccessTokenSchema(many=True).dump(tokens.items).data
+    data['items'] = tokens
+
+    return json_response(200, data)
+
+@api('/settings/deleted_objects')
+@login_required
+def get_deleted_objects():
+    page, per_page = paginated_request_data()
+
+    object_queries = []
+    for model in [Record, Collection, Group]:
+        object_query = model.query \
+            .filter(
+                model.user_id == current_user.id,
+                model.state == 'deleted',
+            ) \
+            .with_entities(
+                model.id,
+                model.title,
+                model.identifier,
+                model.last_modified.label('deleted_at'),
+                db.literal(model.__tablename__).label('type'),
+            )
+        object_queries.append(object_query)
+
+    objects = object_queries[0] \
+        .union(*object_queries[1:]) \
+        .order_by(db.desc('deleted_at')) \
+        .paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        objects.total,
+        page,
+        per_page,
+        'api.get_deleted_objects',
+    )
+
+    date_field = Date()
+    for obj in objects.items:
+        # Probably not worth it to create a separate schema for this.
+        item = {
+            'id': obj.id,
+            'title': obj.title,
+            'identifier': obj.identifier,
+            'type': obj.type,
+            'deleted_at': date_field.serialize('deleted_at', obj),
+            '_links': {'restore': url_for(
+                'api.restore_' + obj.type,
+                id=obj.id,
+            )},
+        }
+
+        data['items'].append(item)
+
+    return json_response(200, data)

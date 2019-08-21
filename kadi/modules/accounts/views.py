@@ -20,7 +20,7 @@ from .models import LocalIdentity, User
 from .providers.local import LocalProvider
 from kadi.ext.db import db
 from kadi.lib.auth.providers import auth
-from kadi.lib.db import update_object
+from kadi.lib.db.utils import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.notifications.mails import (
@@ -78,7 +78,7 @@ def login():
         title='Login',
         forms=forms,
         js_resources={
-            'selectors': ','.join(['#' + form.submit.id for form in forms])
+            'selectors': ','.join(['#' + form.submit.id for form in forms]),
         }
     )
 
@@ -207,12 +207,14 @@ def confirm_email():
 
     form = ResendConfirmationEmailForm(prev_email=email)
     if form.validate_on_submit():
-        token = identity.get_email_confirmation_token(email=form.email.data)
+        email = form.email.data or email
+        token = identity.get_email_confirmation_token(email=email)
 
         if send_email_confirmation_mail(identity.title, email, token):
             flash('A confirmation email has been sent.', 'success')
         else:
             flash('Could not send confirmation email.', 'danger')
+        return redirect(url_for('accounts.confirm_email'))
 
     return render_template(
         'accounts/confirm_email.html',
@@ -229,7 +231,6 @@ def confirm_email_token(token):
         return redirect(url_for('main.index'))
 
     identity = LocalIdentity.query.get(payload['id'])
-    email = payload['email']
 
     if identity and not identity.is_email_confirmed:
         update_object(
@@ -239,7 +240,7 @@ def confirm_email_token(token):
         )
         db.session.commit()
 
-        flash('Email confirmation successful.', 'success')
+        flash('Email confirmed successfully.', 'success')
 
     return redirect(url_for('main.index'))
 
@@ -308,10 +309,17 @@ def logout():
 @permission_required('read', 'user', 'id')
 def view_user(id):
     user = User.query.get_or_404(id)
-    identities = user.identities.all()
-
     return render_template(
         'accounts/view_user.html',
         user=user,
-        identities=identities,
+    )
+
+@bp.route('/users/<int:id>/resources')
+@permission_required('read', 'user', 'id')
+def view_resources(id):
+    user = User.query.get_or_404(id)
+    return render_template(
+        'accounts/view_resources.html',
+        title='Resources',
+        user=user,
     )

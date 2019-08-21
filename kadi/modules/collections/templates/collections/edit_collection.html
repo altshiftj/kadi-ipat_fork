@@ -33,7 +33,17 @@
         </markdown-editor>
 
         {{ render_field(form.visibility) }}
-        {{ render_field(form.submit) }}
+
+        <div class="d-flex justify-content-between">
+          {{ render_field(form.submit) }}
+          {% if has_permission(current_user, 'delete', 'collection', collection.id) %}
+            <button id="delete-button" type="button" class="btn btn-danger">Delete collection</button>
+          {% endif %}
+        </div>
+      </form>
+
+      <form id="delete-collection" action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post">
+        {{ form.csrf_token }}
       </form>
     </div>
 
@@ -43,7 +53,12 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#edit-collection').kadiSubmissionForm());
+    $(() => {
+      $('#edit-collection').kadiSubmissionForm();
+      $('#delete-button').on('click', () => {
+        kadi.confirm('Are you sure you want to delete this collection?', () => $('#delete-collection').submit())
+      });
+    });
 
     var vm = new Vue({
       el: '#vm',

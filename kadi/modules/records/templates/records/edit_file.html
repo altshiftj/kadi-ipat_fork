@@ -36,7 +36,9 @@
   <script type="text/javascript">
     $(() => {
       $('#edit-file').kadiSubmissionForm();
-      $('#delete-button').on('click', () => kadi.confirm('Are you sure you want to delete this file?', () => $('#delete-file').submit()));
+      $('#delete-button').on('click', () => {
+        kadi.confirm('Are you sure you want to delete this file?', () => $('#delete-file').submit())
+      });
     });
   </script>
 {% endblock %}

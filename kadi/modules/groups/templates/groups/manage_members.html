@@ -25,10 +25,9 @@
 
       <hr>
 
-      <object-permissions id="users"
-                          title="Members"
+      <object-permissions title="Members"
                           placeholder="No Members."
-                          data-endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
+                          endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
                           :roles="roles"
                           @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
       </object-permissions>
@@ -42,9 +41,9 @@
   <script type="text/javascript">
     $(() => {
       $('#manage-members').kadiSubmissionForm();
-      $('#users').kadiMultiSelect(kadi.js_resources.select_users_endpoint, {
+      $('#users').kadiSelect2(kadi.js_resources.select_users_endpoint, {
         placeholder: 'Search for users',
-        params: {actions: ['read']}
+        params: {action: ['read']}
       });
     });
 

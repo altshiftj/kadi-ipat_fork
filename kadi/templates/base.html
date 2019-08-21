@@ -94,7 +94,7 @@
               <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                 {% if current_user.image_name %}
                   <img class="rounded"
-                       src="{{ url_for('api.preview_user_image', id=current_user.id) }}?ts={{ int(current_user.identity.last_modified.timestamp()) }}"
+                       src="{{ url_for('api.preview_user_image', id=current_user.id) }}?ts={{ int(current_user.last_modified.timestamp()) }}"
                        width="30">
                 {% else %}
                   <i class="fa fa-user"></i>
@@ -102,13 +102,13 @@
               </a>
               <div class="dropdown-menu dropdown-menu-right">
                 <div class="dropdown-header text-primary">
-                  <p class="mb-0">
-                    <strong>{{ current_user.identity.title }}</strong>
-                  </p>
+                  <strong>{{ current_user.identity.title }}</strong>
+                  <br>
                   @{{ current_user.identity.identifier }}
                 </div>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">Profile</a>
+                <a class="dropdown-item" href="{{ url_for('accounts.view_resources', id=current_user.id) }}">Resources</a>
                 <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">Settings</a>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">Sign out</a>

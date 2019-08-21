@@ -1,9 +1,9 @@
-from kadi.lib.common.objects import add_object_link
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.objects.utils import add_link
 from kadi.modules.accounts.models import User
 from kadi.modules.permissions.permissions import add_role
 
-def add_object_links(model, relationship, object_ids):
+def add_links(model, relationship, object_ids):
     objects = model.query.filter(
         model.id.in_(object_ids),
         model.state == 'active',
@@ -11,7 +11,7 @@ def add_object_links(model, relationship, object_ids):
 
     for obj in objects:
         try:
-            add_object_link(relationship, obj)
+            add_link(relationship, obj)
         except KadiPermissionError:
             pass
 

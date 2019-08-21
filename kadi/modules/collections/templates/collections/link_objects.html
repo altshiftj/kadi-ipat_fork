@@ -27,8 +27,7 @@
 
       <hr>
 
-      <object-links id="records"
-                    title="Records"
+      <object-links title="Records"
                     placeholder="No Records."
                     endpoint="{{ url_for('api.get_collection_records', id=collection.id, linkable=True, _internal=True) }}"
                     @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
@@ -36,8 +35,7 @@
 
       <hr>
 
-      <object-links id="groups"
-                    title="Groups"
+      <object-links title="Linked Groups"
                     placeholder="No Groups."
                     endpoint="{{ url_for('api.get_collection_groups', id=collection.id, linkable=True, _internal=True) }}"
                     @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
@@ -54,14 +52,14 @@
     $(() => {
       $('#link-objects').kadiSubmissionForm();
 
-      $('#records').kadiMultiSelect(kadi.js_resources.select_records_endpoint, {
+      $('#records').kadiSelect2(kadi.js_resources.select_records_endpoint, {
         placeholder: 'Search for Records',
-        params: {actions: ['read', 'link']}
+        params: {action: ['read', 'link']}
       });
 
-      $('#groups').kadiMultiSelect(kadi.js_resources.select_groups_endpoint, {
+      $('#groups').kadiSelect2(kadi.js_resources.select_groups_endpoint, {
         placeholder: 'Search for Groups',
-        params: {actions: ['read', 'link']}
+        params: {action: ['read', 'link']}
       });
     });
 

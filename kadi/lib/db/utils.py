@@ -1,8 +1,39 @@
 from datetime import datetime
 
 from sqlalchemy.schema import CheckConstraint, Index
+from sqlalchemy.orm.properties import ColumnProperty
 
 from kadi.ext.db import db
+
+class TimestampMixin():
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    last_modified = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    @staticmethod
+    def before_update(mapper, connection, target):
+        if db.session.is_modified(target, False):
+            target.last_modified = datetime.utcnow()
+
+db.event.listen(
+    TimestampMixin,
+    'before_update',
+    TimestampMixin.before_update,
+    propagate=True,
+)
+
+def update_object(obj, **kwargs):
+    for key, value in kwargs.items():
+        if hasattr(obj, key):
+            setattr(obj, key, value)
 
 def generate_constraints(constraints):
     _constraints = []
@@ -75,36 +106,19 @@ def get_class_by_tablename(tablename):
     :param tablename: String with the name of the table.
     :return: Class reference or None.
     """
-    for c in db.Model._decl_class_registry.values():
-        if hasattr(c, '__tablename__') and c.__tablename__ == tablename:
-            return c
+    for model in db.Model._decl_class_registry.values():
+        if (hasattr(model, '__tablename__')
+                and model.__tablename__ == tablename):
+            return model
     return None
 
-def get_class_of_relationship(c, relationship):
-    return getattr(c, relationship).property.mapper.class_
+def get_class_of_relationship(model, attr):
+    return getattr(model, attr).property.mapper.class_
 
-def update_object(obj, **kwargs):
-    for key, value in kwargs.items():
-        if hasattr(obj, key):
-            setattr(obj, key, value)
+def is_column(model, attr):
+    return isinstance(getattr(model, attr).property, ColumnProperty)
 
-class TimestampMixin():
-    created_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
-        nullable=False,
-    )
-
-    last_modified = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
-        nullable=False,
-    )
-
-    @classmethod
-    def before_flush(cls, session, flush_context, instances):
-        for obj in list(session.dirty) + list(session.deleted):
-            if isinstance(obj, cls):
-                obj.last_modified = datetime.utcnow()
-
-db.event.listen(db.session, 'before_flush', TimestampMixin.before_flush)
+def get_column_type(model, attr):
+    if is_column(model, attr):
+        return getattr(model, attr).property.columns[0].type
+    return None

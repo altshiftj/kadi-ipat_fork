@@ -7,67 +7,56 @@
 
     <div class="card-body">
 
-      {% if current_user.image_name %}
+      {% if user.image_name %}
         <img class="img-thumbnail float-right ml-5"
-             src="{{ url_for('api.preview_user_image', id=current_user.id) }}?ts={{ int(identity.last_modified.timestamp()) }}"
+             src="{{ url_for('api.preview_user_image', id=user.id) }}"
              width="150">
       {% endif %}
 
-      <p class="h5 font-weight-bold">{{ identity.title }}</p>
+      <p class="h5 font-weight-bold">{{ user.identity.title }}</p>
+      <p class="mt-2">@{{ user.identity.identifier}}</p>
 
-      @{{ identity.identifier }}
-      <small>({{ identity.Meta.identity_type['name'] }})</small>
-
-      <p class="mb-0 mt-5">
-        {% snippet 'timestamp', text='Member since', time=user.created_at %}
-      </p>
-      <p>
-        {% snippet 'timestamp', text='Last seen on', time=user.last_seen %}
-      </p>
-
-      {% if len(identities) > 1 %}
-        <hr>
-
-        <collapse-item id="identities-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
-          <strong>Other identities</strong>
-        </collapse-item>
-
-        <div class="collapse show mt-2" id="identities-collapse">
-          <ul>
-            {% for _identity in identities %}
-              {% if _identity != identity %}
-                <li>
-                  {% snippet 'user_identity', identity=_identity %}
-                </li>
-              {% endif %}
-            {% endfor %}
-          </ul>
-        </div>
+      {% if current_user == user %}
+        <p>
+          <i class="fa fa-lock"></i>
+          {{ user.identity.email }}
+        </p>
       {% endif %}
 
-      <hr>
+      <div class="my-5">
+        {% if user.about %}
+          <markdown-field input="{{ user.about }}"></markdown-field>
+        {% else %}
+          <p>
+            <em class="text-muted">No information provided.</em>
+          </p>
+        {% endif %}
+      </div>
 
-      <objects-view id="groups"
-                    title="Groups"
-                    placeholder="No Groups."
-                    endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
-      </objects-view>
+      <br>
 
-      <hr>
+      <div class="d-flex justify-content-between align-items-end">
+        Account type: {{ user.identity.Meta.identity_type['name'] }}
+        <small>
+          Member since {{ moment(user.created_at).format('MMMM D, YYYY HH:mm:ss') }}
+          <span class="text-muted">({{ moment(user.created_at).fromNow(refresh=True) }})</span>
+        </small>
+      </div>
 
-      <objects-view id="records"
-                    title="Created Records"
-                    placeholder="No Records."
-                    endpoint="{{ url_for('api.get_user_records', id=user.id, _internal=True) }}">
-      </objects-view>
+      {% if user.identities.count() > 1 %}
+        <hr>
+        <span class="mr-2">All identities:</span>
 
-      <hr>
-
-      <objects-view id="collections"
-                    title="Created Collections"
-                    placeholder="No Collections."
-                    endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}">
-      </objects-view>
+        {% for identity in user.identities %}
+          <identity-popover title="{{ identity.title }}"
+                            identifier="{{ identity.identifier }}"
+                            type="{{ identity.Meta.identity_type['name'] }}"
+                            url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
+                            image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}">
+          </identity-popover>
+          {% if not loop.last %}<span class="mx-1">-</span>{% endif %}
+        {% endfor %}
+      {% endif %}
 
     </div>
 

@@ -5,7 +5,7 @@ from flask_login import login_required
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.db import get_class_of_relationship
+from kadi.lib.db.utils import get_class_of_relationship
 from kadi.lib.flask import url_for
 from kadi.lib.utils import rgetattr
 from kadi.modules.permissions.permissions import get_action_description

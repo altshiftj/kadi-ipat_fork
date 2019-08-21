@@ -1,4 +1,10 @@
-<p class="mb-0">
-  <strong>{{ title }}</strong>
-</p>
-<span>@{{ identifier }}</span>
+<small>
+  {% if obj.visibility == 'public' %}
+    <i class="fa fa-lock-open pr-1"></i>
+  {% else %}
+    <i class="fa fa-lock pr-1"></i>
+  {% endif %}
+</small>
+<strong>{{ obj.title }}</strong>
+<br>
+<span>@{{ obj.identifier }}</span>

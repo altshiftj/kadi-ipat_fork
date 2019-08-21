@@ -24,9 +24,10 @@ Vue.component('notification-toast', {
       </div>
       <div class="toast-body">
         <span v-html="notification.data.body"></span>
-        <p class="text-muted mb-0">
-          <small>{$ moment.utc(notification.created_at).fromNow() $}</small>
-        </p>
+        <br>
+        <small class="text-muted">
+          <from-now :timestamp="notification.created_at"></from-now>
+        </small>
       </div>
     </div>
   `

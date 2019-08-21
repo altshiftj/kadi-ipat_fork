@@ -3,7 +3,7 @@ from datetime import datetime
 from hashlib import sha256
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints
+from kadi.lib.db.utils import generate_constraints
 from kadi.lib.utils import SimpleReprMixin
 
 class AccessToken(SimpleReprMixin, db.Model):
@@ -12,7 +12,7 @@ class AccessToken(SimpleReprMixin, db.Model):
         representation = ['id', 'user_id', 'name']
 
         constraints = {
-            'name': {'length': {'max': 50}},
+            'name': {'length': {'max': 150}},
         }
 
     __tablename__ = 'access_token'
@@ -53,13 +53,10 @@ class AccessToken(SimpleReprMixin, db.Model):
         nullable=True,
     )
 
-    user = db.relationship('User')
-
-    @property
-    def is_expired(self):
-        if self.expires_at:
-            return self.expires_at < datetime.utcnow()
-        return False
+    user = db.relationship(
+        'User',
+        back_populates='access_tokens',
+    )
 
     @staticmethod
     def hash_token(token):
@@ -89,6 +86,12 @@ class AccessToken(SimpleReprMixin, db.Model):
 
         db.session.add(access_token)
         return access_token
+
+    @property
+    def is_expired(self):
+        if self.expires_at:
+            return self.expires_at < datetime.utcnow()
+        return False
 
     def set_token(self, token):
         self.token_hash = self.hash_token(token)

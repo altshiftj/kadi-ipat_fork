@@ -1,10 +1,4 @@
-from flask import (
-    current_app,
-    flash,
-    redirect,
-    render_template,
-    request,
-)
+from flask import flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from .blueprint import bp
@@ -18,9 +12,9 @@ from .groups import (
 from .models import Group
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_html
-from kadi.lib.db import update_object
-from kadi.lib.flask import request_args_to_dict, url_for
-from kadi.lib.common.views import add_roles, add_object_links
+from kadi.lib.db.utils import update_object
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -33,33 +27,36 @@ from kadi.modules.records.models import Record
 @bp.route('')
 @login_required
 def groups():
-    args = request_args_to_dict(request.args, {
-        'sort': (str, 'relevance'),
-        'query': (str, ''),
-        'page': (int, 1),
-    })
+    page, per_page = paginated_request_data()
+
+    query = request.args.get('query', '')
+    sort = request.args.get('sort', 'relevance')
+
+    args = {
+        'page': page,
+        'per_page': per_page,
+        'query': query,
+        'sort': sort,
+    }
 
     groups = get_permitted_objects(current_user, 'read', 'group').active()
 
-    per_page = current_app.config['RESULTS_PER_PAGE']
     groups, total_groups = search_groups(
-        query=args['query'],
-        sort=args['sort'],
-        page=args['page'],
+        query=query,
+        sort=sort,
+        page=page,
         per_page=per_page,
         groups_query=groups,
     )
 
-    pagination = create_pagination(total_groups, args['page'], per_page)
+    pagination = create_pagination(total_groups, page, per_page)
 
     return render_template(
         'groups/groups.html',
         title='Groups',
         groups=groups,
         total_groups=total_groups,
-        pages=pagination.pages,
-        has_next=pagination.has_next,
-        has_prev=pagination.has_prev,
+        pagination=pagination,
         args=args,
     )
 
@@ -165,8 +162,8 @@ def link_objects(id):
 
     form = LinkObjectsForm()
     if form.validate_on_submit():
-        add_object_links(Record, group.records, form.records.data)
-        add_object_links(Collection, group.collections, form.collections.data)
+        add_links(Record, group.records, form.records.data)
+        add_links(Collection, group.collections, form.collections.data)
         db.session.commit()
         flash('Changes saved successfully.', 'success')
 
@@ -205,3 +202,39 @@ def manage_members(id):
             'get_group_roles_endpoint': url_for('api.get_group_roles'),
         },
     )
+
+@bp.route('/<int:id>/revisions')
+@permission_required('read', 'group', 'id')
+def view_revisions(id):
+    group = Group.query.get_active_or_404(id)
+    return render_template(
+        'groups/view_revisions.html',
+        title='Revisions',
+        group=group,
+    )
+
+@bp.route('/<int:group_id>/revisions/<int:revision_id>')
+@permission_required('read', 'group', 'group_id')
+def view_revision(group_id, revision_id):
+    group = Group.query.get_active_or_404(group_id)
+    revision = Group._revision_class.query.get_or_404(revision_id)
+
+    if group.id != revision.group_id:
+        abort(404)
+
+    return render_template(
+        'groups/view_revision.html',
+        group=group,
+        revision=revision,
+    )
+
+@bp.route('/<int:id>/delete', methods=['POST'])
+@permission_required('delete', 'group', 'id')
+def delete_group(id):
+    group = Group.query.get_active_or_404(id)
+
+    group.delete()
+    db.session.commit()
+
+    flash('Group deleted successfully.', 'success')
+    return redirect(url_for('groups.groups'))

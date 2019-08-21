@@ -1,7 +1,7 @@
 from flask import current_app
 
 from kadi.ext.db import db
-from kadi.lib.db import get_class_by_tablename
+from kadi.lib.db.utils import get_class_by_tablename
 from kadi.lib.utils import rgetattr
 from kadi.modules.permissions.models import Permission, Role
 

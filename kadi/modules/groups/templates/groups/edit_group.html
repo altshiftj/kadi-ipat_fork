@@ -48,7 +48,16 @@
           <br>
         {% endif %}
 
-        {{ render_field(form.submit) }}
+        <div class="d-flex justify-content-between">
+          {{ render_field(form.submit) }}
+          {% if has_permission(current_user, 'delete', 'group', group.id) %}
+            <button id="delete-button" type="button" class="btn btn-danger">Delete group</button>
+          {% endif %}
+        </div>
+      </form>
+
+      <form id="delete-group" action="{{ url_for('groups.delete_group', id=group.id) }}" method="post">
+        {{ form.csrf_token }}
       </form>
     </div>
 
@@ -58,7 +67,12 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#edit-group').kadiSubmissionForm());
+    $(() => {
+      $('#edit-group').kadiSubmissionForm();
+      $('#delete-button').on('click', () => {
+        kadi.confirm('Are you sure you want to delete this group?', () => $('#delete-group').submit())
+      });
+    });
 
     var vm = new Vue({
       el: '#vm',

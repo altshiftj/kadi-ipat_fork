@@ -30,33 +30,42 @@
            title="This checksum (MD5 hash) can be used to verify the integrity of this file."></i>
       </p>
 
-      <br>
-
-      {% if file.description %}
-        <p class="description">{{ file.description }}</p>
-      {% else %}
-        <p>
-          <em class="text-muted">No description.</em>
-        </p>
-      {% endif %}
+      <div class="my-5">
+        {% if file.description %}
+          <p class="ws">{{ file.description }}</p>
+        {% else %}
+          <p>
+            <em class="text-muted">No description.</em>
+          </p>
+        {% endif %}
+      </div>
 
       <br>
 
       <div class="d-flex justify-content-between align-items-end">
         {% if has_permission(current_user, 'read', 'user', file.creator.id) or current_user == file.creator %}
-          <p>
+          <span>
             Created by
-            {% snippet 'user_identity', identity=file.creator.identity %}
-          </p>
+            {% set identity = file.creator.identity %}
+            <identity-popover title="{{ identity.title }}"
+                              identifier="{{ identity.identifier }}"
+                              type="{{ identity.Meta.identity_type['name'] }}"
+                              url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
+                              image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}">
+            </identity-popover>
+          </span>
         {% endif %}
 
         <div>
-          <p class="mb-0">
-            {% snippet 'timestamp', text='Last modified', time=file.last_modified %}
-          </p>
-          <p>
-            {% snippet 'timestamp', text='Created at', time=file.created_at %}
-          </p>
+          <small>
+            Created at {{ moment(file.created_at).format('MMMM D, YYYY HH:mm:ss') }}
+            <span class="text-muted">({{ moment(file.created_at).fromNow(refresh=True) }})</span>
+          </small>
+          <br>
+          <small>
+            Last modified {{ moment(file.last_modified).format('MMMM D, YYYY HH:mm:ss') }}
+            <span class="text-muted">({{ moment(file.last_modified).fromNow(refresh=True) }})</span>
+          </small>
         </div>
       </div>
 

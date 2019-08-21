@@ -4,7 +4,8 @@ Vue.component('roles-popover', {
   },
   template: `
     <popover-toggle title="Role permissions"
-                    toggle-class="btn btn-light text-muted"
+                    toggle-class="btn btn-light"
+                    width="400px"
                     v-if="roles.length > 0">
 
       <template v-slot:toggle>
@@ -14,9 +15,9 @@ Vue.component('roles-popover', {
 
       <template v-slot:content>
         <div v-for="(role, index) in roles">
-          <p class="mb-0">
-            <strong>{$ kadi.capitalize(role.name) $}</strong>
-          </p>
+          <strong>{$ kadi.capitalize(role.name) $}</strong>
+
+          <br>
 
           <div class="row" v-for="action in role.permissions">
             <div class="col-lg-5">{$ kadi.capitalize(action.action) $}</div>

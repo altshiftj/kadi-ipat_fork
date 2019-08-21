@@ -5,9 +5,10 @@ from flask_login import login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
-from kadi.lib.common.api import get_selected_objects
-from kadi.lib.common.objects import get_linked_objects
-from kadi.lib.flask import request_args_to_dict, url_for
+from kadi.lib.db.revisions import ObjectRevisionSchema, Revision
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.objects.api import get_selected_objects
+from kadi.lib.objects.utils import get_linked_objects
 from kadi.lib.storage.images import create_local_filepath, preview_image
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
@@ -32,18 +33,14 @@ api = partial(api.route, methods=['GET'])
 @api('/groups')
 @login_required
 def get_groups():
-    args = request_args_to_dict(request.args, {
-        'sort': (str, 'relevance'),
-        'query': (str, ''),
-    })
+    page, per_page = paginated_request_data()
 
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    per_page = 10 if per_page < 0 else per_page
+    query = request.args.get('query', '')
+    sort = request.args.get('sort', 'relevance')
 
     groups, total_groups = search_groups(
-        query=args['query'],
-        sort=args['sort'],
+        query=query,
+        sort=sort,
         page=page,
         per_page=per_page,
     )
@@ -53,19 +50,15 @@ def get_groups():
         page,
         per_page,
         'api.get_groups',
-        **args,
+        query=query,
+        sort=sort,
     )
 
     groups = GroupSchema(many=True).dump(groups).data
+
     data['items'] = groups
-
-    data['_links'] = {
-        'roles': url_for('api.get_group_roles'),
-    }
-
-    data['_actions'] = {
-        'new_group': url_for('api.new_group'),
-    }
+    data['_links'] = {'roles': url_for('api.get_group_roles')}
+    data['_actions'] = {'new_group': url_for('api.new_group')}
 
     return json_response(200, data)
 
@@ -118,7 +111,8 @@ def get_group_members(id):
     user_ids = get_permitted_users() \
         .filter(User.id != group.creator.id) \
         .with_entities(User.id)
-    user_roles = get_user_roles('group', object_ids=[id], user_ids=user_ids)
+
+    user_roles = get_user_roles('group', object_id=id, user_ids=user_ids)
 
     schema = UserRoleSchema(many=True, group=group)
     groups = schema.from_query(user_roles).data
@@ -133,6 +127,59 @@ def preview_group_image(id):
         filepath = create_local_filepath(str(group.image_name))
         return preview_image(filepath)
     abort(404)
+
+@api('/groups/<int:id>/revisions')
+@permission_required('read', 'group', 'id')
+def get_group_revisions(id):
+    group = Group.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
+
+    revisions = group.revisions \
+        .join(Revision) \
+        .order_by(Revision.timestamp.desc()) \
+        .paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        revisions.total,
+        page,
+        per_page,
+        'api.get_group_revisions',
+        id=group.id,
+    )
+
+    schema = ObjectRevisionSchema(
+        many=True,
+        model=Group,
+        schema=GroupSchema,
+        api_endpoint='api.get_group_revision',
+        view_endpoint='groups.view_revision',
+        endpoint_args={'group_id': group.id},
+    )
+    revisions = schema.dump(revisions.items).data
+    data['items'] = revisions
+
+    return json_response(200, data)
+
+@api('/groups/<int:group_id>/revisions/<int:revision_id>')
+@permission_required('read', 'group', 'group_id')
+def get_group_revision(group_id, revision_id):
+    group = Group.query.get_active_or_404(group_id)
+    revision = Group._revision_class.query.get_or_404(revision_id)
+
+    if group.id != revision.group_id:
+        abort(404)
+
+    schema = ObjectRevisionSchema(
+        model=Group,
+        schema=GroupSchema,
+        api_endpoint='api.get_group_revision',
+        view_endpoint='groups.view_revision',
+        endpoint_args={'group_id': group.id},
+    )
+    revision = schema.dump(revision).data
+
+    return json_response(200, revision)
 
 @api('/groups/select')
 @login_required

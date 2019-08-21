@@ -32,6 +32,14 @@
         {{ render_field(form.displayname) }}
         {{ render_field(form.email) }}
 
+        <markdown-editor id="{{ form.about.id }}"
+                         label="{{ form.about.label.text }}"
+                         name="{{ form.about.name }}"
+                         :include-result="true"
+                         :input.sync="about"
+                         :rows="5">
+        </markdown-editor>
+
         <file-input label="{{ form.image.label.text }}"
                     name="{{ form.image.name }}"
                     id="{{ form.image.id }}"
@@ -62,6 +70,7 @@
     var vm = new Vue({
       el: '#vm',
       data: {
+        about: kadi.js_resources.about,
         removeImage: false
       }
     });

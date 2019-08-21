@@ -3,7 +3,6 @@ from datetime import datetime
 from mimetypes import guess_type
 
 from flask import current_app, send_file
-from flask_login import current_user
 
 from .models import Chunk, File
 from kadi.ext.db import db
@@ -74,7 +73,7 @@ def merge_chunks(file, task=None):
 
         file.state = 'active'
     except Exception:
-        file.state = 'inactive'
+        file.delete()
         raise
     finally:
         db.session.commit()
@@ -98,7 +97,7 @@ def delete_files(files):
     storage = create_local_storage()
 
     for file in files:
-        file.state = 'inactive'
+        file.delete()
         db.session.commit()
 
         filepath = create_local_filepath(str(file.id))

@@ -23,141 +23,132 @@
                      @chunks-uploaded="chunksUploaded">
       </file-dropzone>
 
-      <collapse-item id="files-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
-        <strong>Files</strong>
-        <span class="badge badge-pill badge-light text-muted">{$ files.length $}</span>
-      </collapse-item>
+      <ul class="list-group mb-3" v-if="files.length > 0">
 
-      <div class="collapse show mt-2" id="files-collapse">
-        <ul class="list-group mb-3" v-if="files.length > 0">
+        {# File control panel #}
+        <li class="list-group-item bg-light py-2">
+          <div class="row align-items-center">
 
-          {# File control panel #}
-          <li class="list-group-item bg-light py-2">
-            <div class="row align-items-center">
+            <span class="col-lg-4" v-if="!editingGlobal">
+              {$ `${currentActiveFilesCount} ${kadi.pluralize('File', currentActiveFilesCount)}` $}
+            </span>
+            <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalFilename">
 
-              <span class="col-lg-4" v-if="!editingGlobal">
-                {$ `${currentActiveFilesCount} ${kadi.pluralize('File', currentActiveFilesCount)}` $}
-              </span>
-              <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalFilename">
+            <span class="col-lg-4" v-if="!editingGlobal">MIME type</span>
+            <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalMimetype">
 
-              <span class="col-lg-4" v-if="!editingGlobal">MIME type</span>
-              <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalMimetype">
+            <small class="col-lg-1">{$ kadi.filesizeFormat(currentFilesize) $}</small>
 
-              <small class="col-lg-1">{$ kadi.filesizeFormat(currentFilesize) $}</small>
+            <div class="col-lg-2 d-flex justify-content-end">
+              <div class="btn-group btn-group-sm">
 
-              <div class="col-lg-2 d-flex justify-content-end">
-                <div class="btn-group btn-group-sm">
+                <button class="btn btn-light"
+                        title="Cancel all uploads"
+                        @click="cancelUploads(queuedFiles)"
+                        v-if="queuedFiles.length > 0">
+                  <i class="fa fa-ban"></i>
+                </button>
 
-                  <button class="btn btn-light"
-                          title="Cancel all uploads"
-                          @click="cancelUploads(queuedFiles)"
-                          v-if="queuedFiles.length > 0">
+                <button class="btn btn-light"
+                        title="Edit checked files"
+                        @click="editFiles(currentCheckedFiles)"
+                        :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0 || requestInProgress"
+                        v-if="activeFilesCount > 1">
+                  <i class="fa" :class="{'fa-edit': !editingGlobal, 'fa-check': editingGlobal}"></i>
+                </button>
+
+                <button class="btn btn-light"
+                        title="Delete checked files"
+                        @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, currentCheckedFiles)"
+                        :disabled="currentCheckedFiles.length === 0 || editingGlobal || requestInProgress"
+                        v-if="activeFilesCount > 1">
+                  <i class="fa fa-trash"></i>
+                </button>
+
+              </div>
+            </div>
+
+            <div class="col-lg-1">
+              <input type="checkbox" v-model="allFilesChecked" :disabled="editingGlobal" v-if="activeFilesCount > 1">
+              <i class="fa fa-circle-notch fa-spin ml-3" v-if="queuedFiles.length > 0 || processingFilesCount > 0"></i>
+            </div>
+
+          </div>
+        </li>
+
+        {# Files #}
+        <li class="list-group-item py-2" v-for="file in paginatedFiles">
+          <div class="row align-items-center">
+            <div class="col-lg-4" v-if="!file.editing">
+              <a :href="file.view_endpoint" v-if="file.view_endpoint !== null">
+                <strong>{$ file.name $}</strong>
+              </a>
+              <span v-if="file.view_endpoint === null">{$ file.name $}</span>
+            </div>
+            <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.name">
+
+            <span class="col-lg-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
+            <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
+
+            <small class="col-lg-1 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
+
+            <div class="col-lg-3" v-if="file.state !== 'active'">
+              <div class="row align-items-center">
+
+                <div class="col-lg-9">
+                  <div class="progress border border-primary">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated"
+                         :style="{ width: file.progress + '%' }"></div>
+                  </div>
+                </div>
+
+                <div class="col-lg-3 d-flex justify-content-end"
+                     v-if="['waiting', 'uploading'].includes(file.state)">
+                  <button class="btn btn-sm btn-light" @click="cancelUploads(file)">
                     <i class="fa fa-ban"></i>
                   </button>
-
-                  <button class="btn btn-light"
-                          title="Edit checked files"
-                          @click="editFiles(currentCheckedFiles)"
-                          :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0 || requestInProgress"
-                          v-if="activeFilesCount > 1">
-                    <i class="fa" :class="{'fa-edit': !editingGlobal, 'fa-check': editingGlobal}"></i>
-                  </button>
-
-                  <button class="btn btn-light"
-                          title="Delete checked files"
-                          @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, currentCheckedFiles)"
-                          :disabled="currentCheckedFiles.length === 0 || editingGlobal || requestInProgress"
-                          v-if="activeFilesCount > 1">
-                    <i class="fa fa-trash"></i>
-                  </button>
-
                 </div>
-              </div>
 
-              <div class="col-lg-1">
-                <input type="checkbox" v-model="allFilesChecked" :disabled="editingGlobal" v-if="activeFilesCount > 1">
-                <i class="fa fa-circle-notch fa-spin ml-3" v-if="queuedFiles.length > 0 || processingFilesCount > 0"></i>
-              </div>
-
-            </div>
-          </li>
-
-          {# Files #}
-          <li class="list-group-item py-2" v-for="file in paginatedFiles">
-            <div class="row align-items-center">
-              <div class="col-lg-4" v-if="!file.editing">
-                <a :href="file.view_endpoint" v-if="file.view_endpoint !== null" target="_blank">
-                  <strong>{$ file.name $}</strong>
-                </a>
-                <span v-if="file.view_endpoint === null">{$ file.name $}</span>
-              </div>
-              <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.name">
-
-              <span class="col-lg-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
-              <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
-
-              <small class="col-lg-1 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
-
-              <div class="col-lg-3" v-if="file.state !== 'active'">
-                <div class="row align-items-center">
-
-                  <div class="col-lg-9">
-                    <div class="progress border border-primary">
-                      <div class="progress-bar progress-bar-striped progress-bar-animated"
-                           :style="{ width: file.progress + '%' }"></div>
-                    </div>
-                  </div>
-
-                  <div class="col-lg-3 d-flex justify-content-end"
-                       v-if="['waiting', 'uploading'].includes(file.state)">
-                    <button class="btn btn-sm btn-light" @click="cancelUploads(file)">
-                      <i class="fa fa-ban"></i>
-                    </button>
-                  </div>
-
-                </div>
-              </div>
-
-              <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === 'active'">
-                <div class="btn-group btn-group-sm">
-
-                  <button class="btn btn-light" :disabled="editingGlobal" @click="editFile(file)">
-                    <i class="fa fa-edit" v-if="!file.editing"></i>
-                    <i class="fa fa-check" v-if="file.editing"></i>
-                  </button>
-
-                  <button class="btn btn-light"
-                          @click="kadi.confirm(`Are you sure you want to delete '${file.name}'?`, deleteFiles, [file])"
-                          :disabled="editingGlobal">
-                    <i class="fa fa-trash"></i>
-                  </button>
-
-                </div>
-              </div>
-
-              <div class="col-lg-1" v-if="file.state === 'active' && activeFilesCount > 1">
-                <input type="checkbox"
-                       @click="checkFile(file, $event)"
-                       v-model="file.checked"
-                       :disabled="editingGlobal">
               </div>
             </div>
-          </li>
 
-        </ul>
+            <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === 'active'">
+              <div class="btn-group btn-group-sm">
 
-        <em class="text-muted" v-if="files.length === 0 && initialized">No Files.</em>
+                <button class="btn btn-light" :disabled="editingGlobal" @click="editFile(file)">
+                  <i class="fa fa-edit" v-if="!file.editing"></i>
+                  <i class="fa fa-check" v-if="file.editing"></i>
+                </button>
 
-        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+                <button class="btn btn-light"
+                        @click="kadi.confirm(`Are you sure you want to delete '${file.name}'?`, deleteFiles, [file])"
+                        :disabled="editingGlobal">
+                  <i class="fa fa-trash"></i>
+                </button>
 
-        <list-control :list="files"
-                      :paginated-list="filteredFiles"
-                      :filter-props="['name', 'mimetype']"
-                      :per-page="perPage"
-                      @update-page="page = $event"
-                      @filter-items="filteredFiles = $event">
-        </list-control>
-      </div>
+              </div>
+            </div>
+
+            <div class="col-lg-1" v-if="file.state === 'active' && activeFilesCount > 1">
+              <input type="checkbox"
+                     @click="checkFile(file, $event)"
+                     v-model="file.checked"
+                     :disabled="editingGlobal">
+            </div>
+          </div>
+        </li>
+
+      </ul>
+
+      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+      <list-control :list="files"
+                    :total="filteredFiles.length"
+                    :filter-props="['name', 'mimetype']"
+                    :per-page="perPage"
+                    @update-page="page = $event"
+                    @filter-items="filteredFiles = $event">
+      </list-control>
 
     </div>
 

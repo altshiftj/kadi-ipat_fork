@@ -1,4 +1,4 @@
-"""Add task and value constraints
+"""Add task table and value constraints
 
 Revision ID: 9e1ea560a18e
 Revises: c83e972a6125
@@ -27,7 +27,6 @@ def upgrade():
     sa.CheckConstraint("state IN ('pending', 'running', 'revoked', 'success', 'failure')", name='ck_state_values'),
     sa.CheckConstraint('char_length(description) >= 0 AND char_length(description) <= 100', name='ck_description_length'),
     sa.CheckConstraint('char_length(name) >= 0 AND char_length(name) <= 256', name='ck_name_length'),
-    sa.CheckConstraint('char_length(state) >= 0 AND char_length(state) <= 50', name='ck_state_length'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_task_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_task'))
     )
@@ -46,13 +45,13 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_constraint('ck_state_values', 'record')
-    op.drop_constraint('ck_visibility_values', 'record')
-    op.drop_constraint('ck_state_values', 'file')
-    op.drop_constraint('ck_state_values', 'collection')
-    op.drop_constraint('ck_visibility_values', 'collection')
-    op.drop_constraint('ck_state_values', 'group')
-    op.drop_constraint('ck_visibility_values', 'group')
+    op.drop_constraint('ck_state_values', 'record', type_='check')
+    op.drop_constraint('ck_visibility_values', 'record', type_='check')
+    op.drop_constraint('ck_state_values', 'file', type_='check')
+    op.drop_constraint('ck_state_values', 'collection', type_='check')
+    op.drop_constraint('ck_visibility_values', 'collection', type_='check')
+    op.drop_constraint('ck_state_values', 'group', type_='check')
+    op.drop_constraint('ck_visibility_values', 'group', type_='check')
     op.drop_index(op.f('ix_record_state'), table_name='record')
     op.drop_index(op.f('ix_group_state'), table_name='group')
     op.drop_index(op.f('ix_collection_state'), table_name='collection')

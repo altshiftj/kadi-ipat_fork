@@ -23,6 +23,6 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_constraint('ck_displayname_length', 'local_identity')
+    op.drop_constraint('ck_displayname_length', 'local_identity', type_='check')
     op.drop_column('user', 'image_name')
     op.drop_column('local_identity', 'displayname')

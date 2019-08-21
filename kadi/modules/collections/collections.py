@@ -2,7 +2,7 @@ from flask_login import current_user
 
 from .models import Collection
 from kadi.ext.db import db
-from kadi.lib.common.objects import filter_objects_by_group, sort_objects
+from kadi.lib.objects.utils import sort_objects
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,
@@ -30,9 +30,8 @@ def create_collection(creator=None, identifier=None, title=None,
 
     return collection
 
-def search_collections(query=None, groups=None, sort=None, page=None,
-                       per_page=None, collections_query=None,
-                       groups_query=None):
+def search_collections(query=None, sort=None, page=None, per_page=None,
+                       collections_query=None):
     if not collections_query:
         collections_query = get_permitted_objects(
                 current_user,
@@ -40,27 +39,15 @@ def search_collections(query=None, groups=None, sort=None, page=None,
                 'collection',
             ).active()
 
-    # Filter collections by group.
-    if groups:
-        collections_query = filter_objects_by_group(
-            collections_query,
-            Collection.groups,
-            identifiers=groups,
-            groups_query=groups_query,
-        )
-
     # Sort collections by criterion.
-    collections_query = collections_query \
-        .order_by(Collection.created_at.desc())
+    collections_query = collections_query.order_by(Collection.created_at.desc())
     if not query or sort != 'relevance':
         collections_query = sort_objects(Collection, collections_query, sort)
 
     # Filter collections by query and paginate.
-    per_page = (per_page if per_page is not None
-                else current_app.config['RESULTS_PER_PAGE'])
+    per_page = per_page if per_page is not None else 10
     if query:
-        ids = [obj.id for obj in
-               collections_query.with_entities(Collection.id)]
+        ids = [obj.id for obj in collections_query]
         ids, total_collections = Collection.search(
             query,
             page=page,

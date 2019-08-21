@@ -8,7 +8,6 @@
 
     <div class="col-lg-4">
 
-      {# New Group #}
       {% if has_permission(current_user, 'create', 'group', None) %}
         <a class="btn btn-lg btn-primary mb-4 d-flex justify-content-start btn-lg-text-sm"
            href="{{ url_for('groups.new_group') }}">
@@ -19,32 +18,26 @@
         </a>
       {% endif %}
 
-      {# Information #}
       <div class="card">
         <div class="card-header">
           <div class="d-flex justify-content-between align-items-center">
-            <collapse-item id="information-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
-              <strong>Information</strong>
-            </collapse-item>
+            Information
             <i class="fa fa-info-circle text-muted"></i>
           </div>
         </div>
-        <div class="collapse show" id="information-collapse">
-          <div class="card-body">
-            <div class="text-muted">
-              <p>
-                Groups can be used to group multiple users together,
-                among others allowing for easier access management.
-              </p>
-              <p>Groups can also be linked to Records or Collections.</p>
-            </div>
+        <div class="card-body">
+          <div class="text-muted">
+            <p>
+              Groups can be used to group multiple users together,
+              among others allowing for easier access management.
+            </p>
+            <p>Groups can also be linked to Records or Collections.</p>
           </div>
         </div>
       </div>
 
     </div>
 
-    {# Search results #}
     <div class="col-lg-8">
       <div class="card">
 
@@ -58,19 +51,15 @@
                       objects=groups,
                       view_endpoint='groups.view_group',
                       preview_image=true,
-                      preview_image_name='image_name',
-                      preview_image_endpoint='api.preview_group_image',
-                      placeholder_icon='users'
-          %}
+                      preview_image_attr='image_name',
+                      preview_image_endpoint='api.preview_group_image' %}
 
-          {% if total_groups > config['RESULTS_PER_PAGE'] %}
+          {% if total_groups > args.per_page%}
             <hr>
             {% snippet 'pagination',
                         endpoint='groups.groups',
-                        args=args,
-                        pages=pages,
-                        has_next=has_next,
-                        has_prev=has_prev %}
+                        pagination=pagination,
+                        args=args %}
           {% endif %}
         </div>
 

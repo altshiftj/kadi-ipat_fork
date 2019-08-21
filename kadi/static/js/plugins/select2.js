@@ -1,12 +1,12 @@
 (function($) {
 
-  $.fn.kadiMultiSelect = function(endpoint, options) {
+  $.fn.kadiSelect2 = function(endpoint, options) {
 
     const settings = $.extend({
       placeholder: 'Search',
       params: {},
       templateResultFunc: data => {
-        if (!data.id) {
+        if (!data.id || !data.body) {
           return data.text;
         }
         return $(data.body);

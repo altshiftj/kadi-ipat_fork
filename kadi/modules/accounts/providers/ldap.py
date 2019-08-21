@@ -1,6 +1,6 @@
 from kadi.ext.db import db
 from kadi.lib.auth.providers import AuthProviderBase
-from kadi.lib.db import update_object
+from kadi.lib.db.utils import update_object
 from kadi.lib.auth.ldap import (
     bind,
     make_connection,

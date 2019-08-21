@@ -50,7 +50,7 @@ css_app = Bundle(
 )
 
 css_vendor = Bundle(
-    'vendor/bootswatch.css', # Custom version without fonts from Google servers.
+    'vendor/bootswatch.css', # Custom version without fonts from Google.
     'bootstrap-datepicker/dist/css/bootstrap-datepicker3.css',
     'dropzone/dist/dropzone.css',
     '@fortawesome/fontawesome-free/css/all.css',
@@ -83,32 +83,35 @@ js_vendor = partial(
     'markdown-it-sup/dist/markdown-it-sup.js',
     'select2/dist/js/select2.js',
     'sortablejs/Sortable.js',
-    'vue/dist/vue.js',
     output='dist/bundles/vendor.js',
 )
+
+def _register_bundle(assets, name, bundle):
+    # Stops Flask-Assets from complaining on server restart.
+    if assets._named_bundles.get(name) is None:
+        assets.register(name, bundle)
 
 def register_bundles(app, assets):
     node_path = os.path.join(app.static_folder, 'node_modules')
     bin_path = os.path.join(node_path, '.bin')
 
     app.config.setdefault('ASSETS_LOAD_PATH', [app.static_folder, node_path])
-
-    with app.app_context():
-        assets.load_path = app.config['ASSETS_LOAD_PATH']
-
+    app.config.setdefault('SASS_LOAD_PATHS', [node_path])
     app.config.setdefault('UGLIFYJS_BIN', os.path.join(bin_path, 'uglifyjs'))
     app.config.setdefault('CLEANCSS_BIN', os.path.join(bin_path, 'cleancss'))
     app.config.setdefault('SASS_BIN', os.path.join(bin_path, 'node-sass'))
-    app.config.setdefault('SASS_LOAD_PATHS', [node_path])
 
-    assets.register('css_app', css_app)
-    assets.register('css_vendor', css_vendor)
+    _register_bundle(assets, 'css_app', css_app)
+    _register_bundle(assets, 'css_vendor', css_vendor)
 
     if app.debug:
-        assets.register('js_app', js_app())
-        assets.register('js_vendor', js_vendor())
+        _register_bundle(assets, 'js_app', js_app())
+        _register_bundle(assets, 'js_vendor', js_vendor('vue/dist/vue.js'))
     else:
-        assets.register('js_app', js_app(filters='uglifyjs'))
-        assets.register('js_vendor', js_vendor(filters='uglifyjs'))
+        _register_bundle(assets, 'js_app', js_app(filters='uglifyjs'))
+        _register_bundle(assets, 'js_vendor', js_vendor(
+            'vue/dist/vue.min.js',
+            filters='uglifyjs',
+        ))
 
 assets = Environment()

@@ -6,6 +6,7 @@ from flask_migrate import downgrade, upgrade
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as database
 from kadi.lib.auth.providers import auth
+from kadi.lib.db.revisions import revision_context
 from kadi.modules.collections.collections import create_collection
 from kadi.modules.groups.groups import create_group
 from kadi.modules.permissions.cli import (
@@ -100,33 +101,34 @@ def test_data(i_am_sure):
             password='user1234',
         )
 
-    for i in range(25):
-        create_record(
-            creator=member.user,
-            identifier='sample-record-' + str(i),
-            title='Sample Record ' + str(i),
-            description='This is a sample Record.',
-            visibility='private' if i < 10 else 'public',
-        )
+    with revision_context(member.user):
+        for i in range(25):
+            create_record(
+                creator=member.user,
+                identifier='sample-record-' + str(i),
+                title='Sample Record ' + str(i),
+                description='This is a sample Record.',
+                visibility='private' if i < 10 else 'public',
+            )
 
-    for i in range(25):
-        create_group(
-            creator=member.user,
-            identifier='sample-group-' + str(i),
-            title='Sample Group ' + str(i),
-            description='This is a sample Group.',
-            visibility='private' if i < 10 else 'public',
-        )
+        for i in range(25):
+            create_group(
+                creator=member.user,
+                identifier='sample-group-' + str(i),
+                title='Sample Group ' + str(i),
+                description='This is a sample Group.',
+                visibility='private' if i < 10 else 'public',
+            )
 
-    for i in range(25):
-        create_collection(
-            creator=member.user,
-            identifier='sample-collection-' + str(i),
-            title='Sample Collection ' + str(i),
-            description='This is a sample Collection.',
-            visibility='private' if i < 10 else 'public',
-        )
+        for i in range(25):
+            create_collection(
+                creator=member.user,
+                identifier='sample-collection-' + str(i),
+                title='Sample Collection ' + str(i),
+                description='This is a sample Collection.',
+                visibility='private' if i < 10 else 'public',
+            )
 
-    database.session.commit()
+        database.session.commit()
 
     success('Setup complete')

@@ -39,7 +39,7 @@ def edit_files(id):
     return json_response(200, files)
 
 @api('/records/<int:id>/files/delete')
-@permission_required('update', 'record', 'id')
+@permission_required('delete', 'record', 'id')
 def delete_files(id):
     record = Record.query.get_active_or_404(id)
 

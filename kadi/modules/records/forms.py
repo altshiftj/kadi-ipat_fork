@@ -44,7 +44,7 @@ class _BaseRecordForm(FlaskForm):
             Length(max=_constraints['identifier']['length']['max']),
             validate_identifier,
         ],
-        description='Unique identifier of this Record.',
+        description='Unique identifier of this record.',
     )
 
     description = TextAreaField(
@@ -56,7 +56,7 @@ class _BaseRecordForm(FlaskForm):
         'Visibility',
         choices=[(v, v.capitalize()) for v in
                  _constraints['visibility']['values']],
-        description=('Public visibility grants read permission of this Record'
+        description=('Public visibility grants read permission of this record'
                      ' to every logged in user.')
     )
 

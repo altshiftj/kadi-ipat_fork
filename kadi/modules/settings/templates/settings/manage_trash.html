@@ -1,0 +1,78 @@
+{% extends 'settings/settings_base.html' %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet 'breadcrumb', url=url_for('settings.manage_trash'), title='Trash' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+
+    {% include 'settings/snippets/settings_menu.html' %}
+
+    <div class="card-body">
+
+      <ul class="list-group" v-if="objects.length > 0">
+        <li class="list-group-item bg-light py-2">
+          <div class="row">
+            <span class="col-lg-4">Title</span>
+            <span class="col-lg-3">Identifier</span>
+            <span class="col-lg-3">Deleted at</span>
+          </div>
+        </li>
+        <li class="list-group-item py-2" v-for="object in objects">
+          <div class="row align-items-center">
+            <div class="col-lg-4">
+              <strong>{$ object.title $}</strong>
+              <br>
+              <span class="badge badge-primary">{$ kadi.capitalize(object.type) $}</span>
+            </div>
+            <span class="col-lg-3">@{$ object.identifier $}</span>
+            <div class="col-lg-3">
+              {$ moment.utc(object.deleted_at).format('MMMM D, YYYY, HH:mm:ss') $}
+              <br>
+              <small class="text-muted">({$ moment.utc(object.deleted_at).fromNow() $})</small>
+            </div>
+            <div class="col-lg-2 d-flex justify-content-end">
+              <div>
+                <button class="btn btn-sm btn-light" @click="restoreObject(object)">
+                  <i class="fa fa-trash-restore"></i>
+                  Restore
+                </button>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <em class="text-muted" v-if="objects.length === 0 && initialized">No deleted objects.</em>
+
+      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+      <div class="row mt-4">
+        <div class="col-lg-6">
+          <dynamic-pagination :endpoint="kadi.js_resources.get_deleted_objects_endpoint"
+                              :total="total"
+                              :per-page="perPage"
+                              v-if="initialized"
+                              @update-data="updateData"
+                              ref="pagination">
+          </dynamic-pagination>
+        </div>
+        <div class="col-lg-6 d-flex justify-content-end align-self-end">
+          <small class="text-muted">
+            Note: Files of deleted records can only be restored within
+            {{ config['FILES_MAX_AGE']['record_deleted'] | durationformat }}.
+          </small>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {{ render_static('js', 'js/app/modules/settings/manage-trash.js') }}
+{% endblock %}

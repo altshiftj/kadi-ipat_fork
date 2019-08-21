@@ -1,6 +1,6 @@
 from flask import g
-from flask_login import current_user
 from marshmallow import fields, post_load
+from marshmallow.exceptions import ValidationError
 from marshmallow.validate import Length, Range, OneOf
 
 from .files import get_preview_type
@@ -16,6 +16,7 @@ from kadi.lib.schemas import (
     validate_mimetype,
     ValidateUUID,
 )
+from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class RecordSchema(KadiSchema):
@@ -47,11 +48,17 @@ class RecordSchema(KadiSchema):
         validate=Length(max=_constraints['description']['length']['max']),
     )
 
+    plain_description = fields.Str(dump_only=True)
+
     extras = Extras()
+
+    state = fields.Str(dump_only=True)
 
     created_at = fields.Date(dump_only=True)
 
     last_modified = fields.Date(dump_only=True)
+
+    creator = fields.Method('generate_creator')
 
     _links = fields.Method('generate_links')
 
@@ -63,14 +70,16 @@ class RecordSchema(KadiSchema):
         self.record = record
         self.collection = collection
         self.group = group
-
-        self.permissions = {
-            'users': [u.id for u in get_permitted_users()],
-        }
+        self.permissions = [u.id for u in get_permitted_users()]
 
     @post_load
     def post_load(self, data):
         check_duplicate_identifier(data, Record, self.record)
+
+    def generate_creator(self, obj):
+        if obj.user_id in self.permissions:
+            return UserSchema().dump(obj.creator).data
+        raise ValidationError('')
 
     def generate_links(self, obj):
         links = {
@@ -80,11 +89,9 @@ class RecordSchema(KadiSchema):
             'groups': url_for('api.get_record_groups', id=obj.id),
             'user_roles': url_for('api.get_record_user_roles', id=obj.id),
             'group_roles': url_for('api.get_record_group_roles', id=obj.id),
+            'revisions': url_for('api.get_record_revisions', id=obj.id),
+            'file_revisions': url_for('api.get_file_revisions', id=obj.id),
         }
-
-        if (current_user.id == obj.user_id or
-                obj.user_id in self.permissions['users']):
-            links['creator'] = url_for('api.get_user', id=obj.user_id)
 
         if g.internal_api_call:
             links['view'] = url_for(
@@ -120,6 +127,7 @@ class RecordSchema(KadiSchema):
         return actions
 
 class ChunkSchema(KadiSchema):
+
     index = fields.Integer(dump_only=True)
 
     size = fields.Integer(dump_only=True)
@@ -143,19 +151,19 @@ class FileSchema(KadiSchema):
         validate=Range(min=_constraints['size']['range']['min']),
     )
 
-    chunk_count = fields.Integer(
-        required=True,
-        load_only=True,
-        # Chunk count of 0 is allowed in the DB, but not for file uploads.
-        validate=Range(min=1),
-    )
-
     mimetype = NonEmptyStr(
         filters=[lower, strip],
         validate=[
             Length(max=_constraints['mimetype']['length']['max']),
             validate_mimetype,
         ]
+    )
+
+    chunk_count = fields.Integer(
+        required=True,
+        load_only=True,
+        # Chunk count of 0 is allowed in the DB, but not for file uploads.
+        validate=Range(min=1),
     )
 
     description = fields.Str(
@@ -167,17 +175,27 @@ class FileSchema(KadiSchema):
         validate=Length(max=_constraints['checksum']['length']['max']),
     )
 
+    state = fields.Str(dump_only=True)
+
     created_at = fields.Date(dump_only=True)
 
     last_modified = fields.Date(dump_only=True)
+
+    creator = fields.Method('generate_creator')
 
     _links = fields.Method('generate_links')
 
     _actions = fields.Method('generate_actions')
 
     def __init__(self, record, *args, **kwargs):
-        self.record = record
         super().__init__(*args, **kwargs)
+        self.record = record
+        self.permissions = [u.id for u in get_permitted_users()]
+
+    def generate_creator(self, obj):
+        if obj.user_id in self.permissions:
+            return UserSchema().dump(obj.creator).data
+        raise ValidationError('')
 
     def generate_links(self, obj):
         links = {
@@ -186,16 +204,16 @@ class FileSchema(KadiSchema):
                 record_id=self.record.id,
                 file_id=obj.id,
             ),
-            'creator': url_for('api.get_user', id=obj.user_id),
             'record': url_for('api.get_record', id=obj.record_id),
             'download': url_for(
                 'api.download_file',
                 record_id=self.record.id,
                 file_id=obj.id,
-                _external=True,
             ),
         }
 
+        # In case the schema is used for deleted files, do not try to get the
+        # preview type, as this requires reading the file content.
         if obj.state == 'active' and get_preview_type(obj):
             links['preview'] = url_for(
                 'api.get_file_preview',

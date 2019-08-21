@@ -1,6 +1,13 @@
+{% include 'records/snippets/manage_record_menu.html' %}
+
 <div class="card-header">
   <ul class="nav nav-pills card-header-pills">
-    {% snippet 'nav_item', url=url_for('records.view_file', record_id=record.id, file_id=file.id), body='<strong>File</strong>' %}
-    {% snippet 'nav_item', url=url_for('records.edit_file', record_id=record.id, file_id=file.id), body='<i class="fa fa-edit"></i> Edit' %}
+    {% snippet 'nav_item',
+               url=url_for('records.view_file',record_id=record.id, file_id=file.id),
+               body='<strong>File</strong>' %}
+
+    {% snippet 'nav_item',
+               url=url_for('records.edit_file', record_id=record.id, file_id=file.id),
+               body='<i class="fa fa-edit"></i> Edit' %}
   </ul>
 </div>

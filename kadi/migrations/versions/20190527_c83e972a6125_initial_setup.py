@@ -22,8 +22,6 @@ def upgrade():
     sa.Column('action', sa.Text(), nullable=False),
     sa.Column('object', sa.Text(), nullable=False),
     sa.Column('object_id', sa.Integer(), nullable=True),
-    sa.CheckConstraint('char_length(action) >= 0 AND char_length(action) <= 50', name='ck_action_length'),
-    sa.CheckConstraint('char_length(object) >= 0 AND char_length(object) <= 50', name='ck_object_length'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_permission'))
     )
     op.create_index('ix_action_object', 'permission', ['action', 'object'], unique=False)
@@ -34,7 +32,6 @@ def upgrade():
     sa.Column('object', sa.Text(), nullable=True),
     sa.Column('object_id', sa.Integer(), nullable=True),
     sa.CheckConstraint('(object IS NULL AND object_id IS NULL) OR (object IS NOT NULL AND object_id IS NOT NULL)', name='ck_system_role'),
-    sa.CheckConstraint('char_length(name) >= 0 AND char_length(name) <= 50', name='ck_name_length'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_role'))
     )
     op.create_index('ix_name_object_object_id', 'role', ['name', 'object', 'object_id'], unique=False)
@@ -44,7 +41,6 @@ def upgrade():
     sa.Column('last_modified', sa.DateTime(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('new_user_id', sa.Integer(), nullable=True),
-    sa.Column('last_seen', sa.DateTime(), nullable=False),
     sa.Column('latest_identity_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['latest_identity_id'], ['identity.id'], name=op.f('fk_user_latest_identity_id_identity'), use_alter=True),
     sa.ForeignKeyConstraint(['new_user_id'], ['user.id'], name=op.f('fk_user_new_user_id_user')),
@@ -62,9 +58,7 @@ def upgrade():
     sa.Column('visibility', sa.Text(), nullable=False),
     sa.CheckConstraint('char_length(description) >= 0 AND char_length(description) <= 10000', name='ck_description_length'),
     sa.CheckConstraint('char_length(identifier) >= 0 AND char_length(identifier) <= 50', name='ck_identifier_length'),
-    sa.CheckConstraint('char_length(state) >= 0 AND char_length(state) <= 50', name='ck_state_length'),
     sa.CheckConstraint('char_length(title) >= 0 AND char_length(title) <= 150', name='ck_title_length'),
-    sa.CheckConstraint('char_length(visibility) >= 0 AND char_length(visibility) <= 50', name='ck_visibility_length'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_collection_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_collection'))
     )
@@ -83,9 +77,7 @@ def upgrade():
     sa.Column('image_name', postgresql.UUID(as_uuid=True), nullable=True),
     sa.CheckConstraint('char_length(description) >= 0 AND char_length(description) <= 10000', name='ck_description_length'),
     sa.CheckConstraint('char_length(identifier) >= 0 AND char_length(identifier) <= 50', name='ck_identifier_length'),
-    sa.CheckConstraint('char_length(state) >= 0 AND char_length(state) <= 50', name='ck_state_length'),
     sa.CheckConstraint('char_length(title) >= 0 AND char_length(title) <= 150', name='ck_title_length'),
-    sa.CheckConstraint('char_length(visibility) >= 0 AND char_length(visibility) <= 50', name='ck_visibility_length'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_group_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_group'))
     )
@@ -97,7 +89,6 @@ def upgrade():
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('type', sa.Text(), nullable=False),
-    sa.CheckConstraint('char_length(type) >= 0 AND char_length(type) <= 50', name='ck_type_length'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_identity_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_identity'))
     )
@@ -114,9 +105,7 @@ def upgrade():
     sa.Column('visibility', sa.Text(), nullable=False),
     sa.CheckConstraint('char_length(description) >= 0 AND char_length(description) <= 10000', name='ck_description_length'),
     sa.CheckConstraint('char_length(identifier) >= 0 AND char_length(identifier) <= 50', name='ck_identifier_length'),
-    sa.CheckConstraint('char_length(state) >= 0 AND char_length(state) <= 50', name='ck_state_length'),
     sa.CheckConstraint('char_length(title) >= 0 AND char_length(title) <= 150', name='ck_title_length'),
-    sa.CheckConstraint('char_length(visibility) >= 0 AND char_length(visibility) <= 50', name='ck_visibility_length'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_record_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_record'))
     )
@@ -158,7 +147,6 @@ def upgrade():
     sa.CheckConstraint('char_length(description) >= 0 AND char_length(description) <= 10000', name='ck_description_length'),
     sa.CheckConstraint('char_length(mimetype) >= 0 AND char_length(mimetype) <= 256', name='ck_mimetype_length'),
     sa.CheckConstraint('char_length(name) >= 0 AND char_length(name) <= 256', name='ck_name_length'),
-    sa.CheckConstraint('char_length(state) >= 0 AND char_length(state) <= 50', name='ck_state_length'),
     sa.ForeignKeyConstraint(['record_id'], ['record.id'], name=op.f('fk_file_record_id_record')),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_file_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_file'))
@@ -194,10 +182,8 @@ def upgrade():
     )
     op.create_table('ldap_identity',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('username', sa.Text(), nullable=True),
-    sa.Column('email', sa.Text(), nullable=True),
-    sa.CheckConstraint('char_length(email) >= 0 AND char_length(email) <= 256', name='ck_email_length'),
-    sa.CheckConstraint('char_length(username) >= 0 AND char_length(username) <= 256', name='ck_username_length'),
+    sa.Column('username', sa.Text(), nullable=False),
+    sa.Column('email', sa.Text(), nullable=False),
     sa.ForeignKeyConstraint(['id'], ['identity.id'], name=op.f('fk_ldap_identity_id_identity')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_ldap_identity'))
     )
@@ -224,10 +210,8 @@ def upgrade():
     )
     op.create_table('shib_identity',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('username', sa.Text(), nullable=True),
-    sa.Column('email', sa.Text(), nullable=True),
-    sa.CheckConstraint('char_length(email) >= 0 AND char_length(email) <= 256', name='ck_email_length'),
-    sa.CheckConstraint('char_length(username) >= 0 AND char_length(username) <= 256', name='ck_username_length'),
+    sa.Column('username', sa.Text(), nullable=False),
+    sa.Column('email', sa.Text(), nullable=False),
     sa.ForeignKeyConstraint(['id'], ['identity.id'], name=op.f('fk_shib_identity_id_identity')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_shib_identity'))
     )
@@ -253,7 +237,7 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_constraint('user_latest_identity_id_fkey', 'user')
+    op.drop_constraint('user_latest_identity_id_fkey', 'user', type_='foreignkey')
 
     op.drop_table('chunk')
     op.drop_table('user_group')

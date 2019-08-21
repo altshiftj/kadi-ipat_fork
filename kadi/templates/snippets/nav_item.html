@@ -1,3 +1,6 @@
 <li class="nav-item">
-  <a class="nav-link {% if request.path == url %}active{% endif %}" href="{{ url }}">{{ body | safe }}</a>
+  <a class="nav-link {% if request.path == url %}active{% endif %}"
+     href="{{ url }}">
+    {{ body | safe }}
+  </a>
 </li>

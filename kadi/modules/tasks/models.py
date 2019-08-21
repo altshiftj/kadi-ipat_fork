@@ -3,7 +3,11 @@ from uuid import uuid4
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from kadi.ext.db import db
-from kadi.lib.db import composite_index, generate_constraints, TimestampMixin
+from kadi.lib.db.utils import (
+    composite_index,
+    generate_constraints,
+    TimestampMixin,
+)
 from kadi.lib.utils import SimpleReprMixin
 
 class Task(SimpleReprMixin, TimestampMixin, db.Model):
@@ -14,11 +18,8 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         constraints = {
             'name': {'length': {'max': 256}},
             'description': {'length': {'max': 100}},
-            'state': {
-                'length': {'max': 50},
-                'values': ['pending', 'running', 'revoked', 'success',
-                           'failure'],
-            },
+            'state': {'values': ['pending', 'running', 'revoked', 'success',
+                                 'failure']},
             'progress': {'range': {'min': 0, 'max': 100}},
         }
 
@@ -64,11 +65,10 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         nullable=True,
     )
 
-    creator = db.relationship('User')
-
-    @property
-    def is_revoked(self):
-        return self.state == 'revoked'
+    creator = db.relationship(
+        'User',
+        back_populates='tasks',
+    )
 
     @classmethod
     def create(cls, creator=None, name=None, state='pending'):
@@ -80,6 +80,10 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
 
         db.session.add(task)
         return task
+
+    @property
+    def is_revoked(self):
+        return self.state == 'revoked'
 
     def revoke(self):
         if self.state in ['pending', 'running']:

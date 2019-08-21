@@ -6,16 +6,20 @@ var vm = new Vue({
     name: kadi.js_resources.name,
     extras: kadi.js_resources.extras,
     currentTemplate: kadi.js_resources.current_template,
-    templates: [],
-    filteredTemplates: [],
-    page: 1,
-    perPage: 10,
-    minFields: 3,
     copyTemplate: false,
+    minFields: 3,
+    templates: [],
+    total: 0,
+    perPage: 10,
     initialized: false
   },
   methods: {
-    loadTemplate(template) {
+    updateData: function(data) {
+      this.templates = data.items;
+      this.total = data._pagination.total_items;
+    },
+
+    loadTemplate: function(template) {
       this.currentTemplate = template.id;
 
       $.ajax(template._links.self)
@@ -26,15 +30,19 @@ var vm = new Vue({
       })
       .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
     },
-    removeTemplate(template) {
-      $.ajax({
-        url: template._actions.remove,
-        method: 'DELETE',
-      })
-      .done(() => kadi.removeFromList(this.templates, template))
-      .fail(xhr => kadi.alerts.alert('Error removing template.', {xhr: xhr, type: 'danger'}));
+
+    removeTemplate: function(template) {
+      kadi.confirm(`Are you sure you want to remove '${template.name}'?`, () => {
+        $.ajax({
+          url: template._actions.remove,
+          method: 'DELETE',
+        })
+        .done(() => this.$refs.pagination.updateData())
+        .fail(xhr => kadi.alerts.alert('Error removing template.', {xhr: xhr, type: 'danger'}));
+      });
     },
-    newTemplate() {
+
+    newTemplate: function() {
       this.name = ' ';
       this.currentTemplate = null;
       this.extras = [];
@@ -43,11 +51,6 @@ var vm = new Vue({
       }
     },
   },
-  computed: {
-    paginatedTemplates: function() {
-      return kadi.paginateList(this.filteredTemplates, this.page, this.perPage);
-    }
-  },
   mounted: function() {
     if (this.currentTemplate === null) {
       for (let i = this.extras.length; i < this.minFields; i++) {
@@ -55,9 +58,13 @@ var vm = new Vue({
       }
     }
 
-    $.ajax(kadi.js_resources.get_metadata_templates_endpoint)
+    $.ajax({
+      url: kadi.js_resources.get_metadata_templates_endpoint,
+      data: {per_page: this.perPage}
+    })
     .done(data => {
-      this.templates = data;
+      this.templates = data.items;
+      this.total = data._pagination.total_items;
       this.initialized = true;
     }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr, type: 'danger'}));
   }

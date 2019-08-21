@@ -7,6 +7,7 @@ from wtforms import (
     PasswordField,
     StringField,
     SubmitField,
+    TextAreaField,
 )
 from wtforms.validators import (
     DataRequired,
@@ -17,9 +18,10 @@ from wtforms.validators import (
     ValidationError,
 )
 
+from kadi.api.models import AccessToken
 from kadi.lib.conversion import strip
 from kadi.lib.forms import ValidateDate
-from kadi.modules.accounts.models import LocalIdentity
+from kadi.modules.accounts.models import User, LocalIdentity
 from kadi.modules.settings.models import MetadataTemplate
 
 class EditProfileForm(FlaskForm):
@@ -43,17 +45,28 @@ class EditProfileForm(FlaskForm):
         ],
     )
 
+    about = TextAreaField(
+        'About',
+        validators=[
+            Length(max=User.Meta.constraints['about']['length']['max']),
+        ],
+    )
+
     image = FileField('Profile picture')
 
     remove_image = BooleanField('Remove current profile picture')
 
     submit = SubmitField('Save changes')
 
-    def __init__(self, *args, identity_type=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        identity_type = identity_type
+    def __init__(self, user, *args, **kwargs):
+        data = {
+            'displayname': user.identity.title,
+            'email': user.identity.email,
+            'about': user.about,
+        }
+        super().__init__(*args, data=data, **kwargs)
 
-        if identity_type in ['ldap', 'shib']:
+        if user.identity.type in ['ldap', 'shib']:
             description = 'Automatically set based on your user account.'
 
             self.displayname.render_kw = {'disabled': True}
@@ -100,10 +113,15 @@ class ChangePasswordForm(FlaskForm):
     submit = SubmitField('Save changes')
 
 class NewAccessTokenForm(FlaskForm):
+    _constraints = AccessToken.Meta.constraints
+
     name = StringField(
         'Name',
         filters=[strip],
-        validators=[DataRequired()],
+        validators=[
+            DataRequired(),
+            Length(max=_constraints['name']['length']['max']),
+        ],
     )
 
     expires_at = StringField(
