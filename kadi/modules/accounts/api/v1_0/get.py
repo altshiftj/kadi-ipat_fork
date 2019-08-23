@@ -41,7 +41,7 @@ def get_users():
         'api.get_users',
     )
 
-    users = UserSchema(many=True).dump(users.items).data
+    users = UserSchema(many=True).dump(users.items)
     data['items'] = users
 
     return json_response(200, data)
@@ -50,14 +50,14 @@ def get_users():
 @permission_required('read', 'user', 'id')
 def get_user(id):
     user = User.query.get_or_404(id)
-    user = UserSchema().dump(user).data
+    user = UserSchema().dump(user)
     return json_response(200, user)
 
 @api('/users/<int:id>/identities')
 @permission_required('read', 'user', 'id')
 def get_user_identities(id):
     user = User.query.get_or_404(id)
-    identities = IdentitySchema(many=True).dump(user.identities).data
+    identities = IdentitySchema(many=True).dump(user.identities)
     return json_response(200, identities)
 
 @api('/users/<int:id>/groups')
@@ -72,7 +72,7 @@ def get_user_groups(id):
         .filter(Group.id.in_(group_ids)) \
         .order_by(Group.identifier)
 
-    groups = GroupSchema(many=True).dump(groups).data
+    groups = GroupSchema(many=True).dump(groups)
     return json_response(200, groups)
 
 @api('/users/<int:id>/records')
@@ -88,7 +88,7 @@ def get_user_records(id):
         .filter(Record.id.in_(record_ids)) \
         .order_by(Record.identifier)
 
-    records = RecordSchema(many=True).dump(records).data
+    records = RecordSchema(many=True).dump(records)
     return json_response(200, records)
 
 @api('/users/<int:id>/collections')
@@ -108,7 +108,7 @@ def get_user_collections(id):
         .filter(Collection.id.in_(collection_ids)) \
         .order_by(Collection.identifier)
 
-    collections = CollectionSchema(many=True).dump(collections).data
+    collections = CollectionSchema(many=True).dump(collections)
     return json_response(200, collections)
 
 @api('/users/<int:id>/image')

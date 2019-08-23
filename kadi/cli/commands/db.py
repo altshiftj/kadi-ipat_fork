@@ -150,7 +150,7 @@ def test_data(i_am_sure):
     )
 
     # Local sample users
-    for i in range(30):
+    for i in range(1, 31):
         auth.register(
             'local',
             username='user_' + str(i),
@@ -160,31 +160,31 @@ def test_data(i_am_sure):
 
     # Sample resources
     with revision_context(member.user):
-        for i in range(30):
+        for i in range(1, 31):
             create_record(
                 creator=member.user,
                 identifier='sample-record-' + str(i),
-                title='Sample Record ' + str(i),
-                description='This is a sample Record.',
-                visibility='private' if i < 15 else 'public',
+                title='Sample record ' + str(i),
+                description='This is a sample record.',
+                visibility='private' if i <= 15 else 'public',
             )
 
-        for i in range(30):
+        for i in range(1, 31):
             create_group(
                 creator=member.user,
                 identifier='sample-group-' + str(i),
-                title='Sample Group ' + str(i),
-                description='This is a sample Group.',
-                visibility='private' if i < 15 else 'public',
+                title='Sample group ' + str(i),
+                description='This is a sample group.',
+                visibility='private' if i <= 15 else 'public',
             )
 
-        for i in range(30):
+        for i in range(1, 31):
             create_collection(
                 creator=member.user,
                 identifier='sample-collection-' + str(i),
-                title='Sample Collection ' + str(i),
-                description='This is a sample Collection.',
-                visibility='private' if i < 15 else 'public',
+                title='Sample collection ' + str(i),
+                description='This is a sample collection.',
+                visibility='private' if i <= 15 else 'public',
             )
 
         _db.session.commit()

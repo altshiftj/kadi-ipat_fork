@@ -1,6 +1,5 @@
 from flask import g
-from marshmallow import fields, post_load
-from marshmallow.exceptions import ValidationError
+from marshmallow import fields, post_dump, post_load
 from marshmallow.validate import Length, Range, OneOf
 
 from .files import get_preview_type
@@ -16,11 +15,9 @@ from kadi.lib.schemas import (
     validate_mimetype,
     ValidateUUID,
 )
-from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class RecordSchema(KadiSchema):
-    _constraints = Record.Meta.constraints
 
     id = fields.Integer(required=True)
 
@@ -28,7 +25,7 @@ class RecordSchema(KadiSchema):
         required=True,
         filters=[lower, strip],
         validate=[
-            Length(max=_constraints['identifier']['length']['max']),
+            Length(max=Record.Meta.constraints['identifier']['length']['max']),
             validate_identifier,
         ],
     )
@@ -36,16 +33,17 @@ class RecordSchema(KadiSchema):
     title = NonEmptyStr(
         required=True,
         filters=[strip],
-        validate=Length(max=_constraints['title']['length']['max']),
+        validate=Length(max=Record.Meta.constraints['title']['length']['max']),
     )
 
     visibility = fields.Str(
         required=True,
-        validate=OneOf(_constraints['visibility']['values']),
+        validate=OneOf(Record.Meta.constraints['visibility']['values']),
     )
 
     description = fields.Str(
-        validate=Length(max=_constraints['description']['length']['max']),
+        validate=Length(max=Record.Meta.constraints
+                            ['description']['length']['max']),
     )
 
     plain_description = fields.Str(dump_only=True)
@@ -54,11 +52,11 @@ class RecordSchema(KadiSchema):
 
     state = fields.Str(dump_only=True)
 
-    created_at = fields.Date(dump_only=True)
+    created_at = fields.DateTime(dump_only=True)
 
-    last_modified = fields.Date(dump_only=True)
+    last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Method('generate_creator')
+    creator = fields.Nested('UserSchema')
 
     _links = fields.Method('generate_links')
 
@@ -73,13 +71,15 @@ class RecordSchema(KadiSchema):
         self.permissions = [u.id for u in get_permitted_users()]
 
     @post_load
-    def post_load(self, data):
+    def post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Record, self.record)
+        return data
 
-    def generate_creator(self, obj):
-        if obj.user_id in self.permissions:
-            return UserSchema().dump(obj.creator).data
-        raise ValidationError('')
+    @post_dump
+    def post_dump(self, data, **kwargs):
+        if 'creator' in data and data['creator']['id'] not in self.permissions:
+            del data['creator']
+        return data
 
     def generate_links(self, obj):
         links = {
@@ -133,7 +133,6 @@ class ChunkSchema(KadiSchema):
     size = fields.Integer(dump_only=True)
 
 class FileSchema(KadiSchema):
-    _constraints = File.Meta.constraints
 
     id = fields.Str(
         required=True,
@@ -143,18 +142,18 @@ class FileSchema(KadiSchema):
     name = NonEmptyStr(
         required=True,
         filters=[strip],
-        validate=Length(max=_constraints['name']['length']['max']),
+        validate=Length(max=File.Meta.constraints['name']['length']['max']),
     )
 
     size = fields.Integer(
         required=True,
-        validate=Range(min=_constraints['size']['range']['min']),
+        validate=Range(min=File.Meta.constraints['size']['range']['min']),
     )
 
     mimetype = NonEmptyStr(
         filters=[lower, strip],
         validate=[
-            Length(max=_constraints['mimetype']['length']['max']),
+            Length(max=File.Meta.constraints['mimetype']['length']['max']),
             validate_mimetype,
         ]
     )
@@ -167,21 +166,22 @@ class FileSchema(KadiSchema):
     )
 
     description = fields.Str(
-        validate=Length(max=_constraints['description']['length']['max']),
+        validate=Length(max=File.Meta.constraints
+                            ['description']['length']['max']),
     )
 
     checksum = NonEmptyStr(
         filters=[strip],
-        validate=Length(max=_constraints['checksum']['length']['max']),
+        validate=Length(max=File.Meta.constraints['checksum']['length']['max']),
     )
 
     state = fields.Str(dump_only=True)
 
-    created_at = fields.Date(dump_only=True)
+    created_at = fields.DateTime(dump_only=True)
 
-    last_modified = fields.Date(dump_only=True)
+    last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Method('generate_creator')
+    creator = fields.Nested('UserSchema')
 
     _links = fields.Method('generate_links')
 
@@ -192,10 +192,11 @@ class FileSchema(KadiSchema):
         self.record = record
         self.permissions = [u.id for u in get_permitted_users()]
 
-    def generate_creator(self, obj):
-        if obj.user_id in self.permissions:
-            return UserSchema().dump(obj.creator).data
-        raise ValidationError('')
+    @post_dump
+    def post_dump(self, data, **kwargs):
+        if 'creator' in data and data['creator']['id'] not in self.permissions:
+            del data['creator']
+        return data
 
     def generate_links(self, obj):
         links = {
@@ -212,7 +213,7 @@ class FileSchema(KadiSchema):
             ),
         }
 
-        # In case the schema is used for deleted files, do not try to get the
+        # In case the schema is used for inactive files, do not try to get the
         # preview type, as this requires reading the file content.
         if obj.state == 'active' and get_preview_type(obj):
             links['preview'] = url_for(

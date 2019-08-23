@@ -72,7 +72,7 @@ var vm = new Vue({
 
     error: function(dropzoneFile, response, xhr) {
       if (xhr && xhr.status !== 0) {
-        kadi.alerts.alert(response.description, {xhr: xhr, type: 'danger'});
+        kadi.alerts.alert(response.description, {xhr: xhr, scrollTo: false});
         dropzoneFile.file.state = 'error';
         this.cancelUploads(dropzoneFile.file);
       }
@@ -93,12 +93,12 @@ var vm = new Vue({
       })
       .done(data => this.updateStatus(file))
       .fail(xhr => {
-        kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
-        this.cancelUploads(file);
+        kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+        this.cancelUploads(file, true);
       });
     },
 
-    cancelUploads: function(files) {
+    cancelUploads: function(files, force=false) {
       this.prevIndex = -1;
 
       const _cancel = file => {
@@ -109,7 +109,7 @@ var vm = new Vue({
 
       files = kadi.asList(files).slice();
       files.forEach(file => {
-        if (['uploading', 'processing'].includes(file.state)) {
+        if (!force && ['uploading', 'processing'].includes(file.state)) {
           // Do not cancel if the file is close to being finished.
           const chunks = file.dropzoneFile.upload.chunks;
           if (chunks && chunks.length < file.chunk_count) {
@@ -123,7 +123,7 @@ var vm = new Vue({
     },
 
     updateStatus: function(file) {
-      let interval = 0;
+      let interval = 1000;
 
       const _updateStatus = () => {
         $.ajax({
@@ -138,13 +138,13 @@ var vm = new Vue({
           } else if (file.state === 'inactive') {
             this.cancelUploads(file);
           } else {
-            if (interval < 10000) {
+            if (interval < 30000) {
               interval += 1000;
             }
             setTimeout(_updateStatus, interval);
           }
         })
-        .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'}));
+        .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false}));
       };
 
       _updateStatus();
@@ -185,7 +185,7 @@ var vm = new Vue({
           dropzone.dropzone.processFile(file.dropzoneFile);
         })
         .fail(xhr => {
-          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
+          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
           this.cancelUploads(file);
         });
       }
@@ -214,7 +214,7 @@ var vm = new Vue({
           }
         });
       })
-      .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'}))
+      .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr}))
       .always(() => this.requestInProgress = false);
     },
 
@@ -234,9 +234,9 @@ var vm = new Vue({
           .done(data => this.updateFiles(data))
           .fail(xhr => {
             if (xhr.status === 400) {
-              kadi.alerts.alert('Invalid name and/or MIME type.', {type: 'danger'});
+              kadi.alerts.alert('Invalid name and/or MIME type.');
             } else {
-              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
+              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr});
             }
             file.name = file.oldName;
             file.mimetype = file.oldMimetype;
@@ -294,9 +294,9 @@ var vm = new Vue({
           .done(data => this.updateFiles(data))
           .fail(xhr => {
             if (xhr.status === 400) {
-              kadi.alerts.alert('Invalid name and/or MIME type.', {type: 'danger'});
+              kadi.alerts.alert('Invalid name and/or MIME type.');
             } else {
-              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, type: 'danger'});
+              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr});
             }
           })
           .always(() => this.requestInProgress = false);
@@ -381,7 +381,7 @@ var vm = new Vue({
       this.files = data;
       this.initialized = true;
     })
-    .fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr, type: 'danger'}));
+    .fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr}));
 
     window.onbeforeunload = () => {
       if (this.isProcessing) {

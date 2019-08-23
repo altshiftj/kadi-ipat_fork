@@ -7,11 +7,7 @@ Vue.component('revision-items', {
     }
   },
   props: {
-    endpoint: String,
-    perPage: {
-      type: Number,
-      default: 10
-    }
+    endpoint: String
   },
   mounted: function() {
     $.ajax({
@@ -23,25 +19,29 @@ Vue.component('revision-items', {
       this.total = data._pagination.total_items;
       this.initialized = true;
     })
-    .fail(xhr => this.$emit('error', 'Error loading revisions.', xhr));
+    .fail(xhr => kadi.alerts.alert('Error loading revisions.', {xhr: xhr}));
   },
   template: `
     <div>
       <div v-for="revision in revisions">
-        <p v-if="revision.revision.user !== null">
+        <p>
           <slot name="icon" v-bind:revision="revision">
             <span class="fa-stack" v-if="revision.revision.transaction_type === 'create'">
               <i class="fa fa-circle fa-stack-2x text-success"></i>
               <i class="fa fa-sm fa-plus fa-stack-1x text-white"></i>
             </span>
             <span v-if="revision.revision.transaction_type === 'update'">
-              <span class="fa-stack" v-if="revision.data.state === 'active'">
+              <span class="fa-stack" v-if="revision.data.state === 'active' && !revision.diff.state">
                 <i class="fa fa-circle fa-stack-2x text-primary"></i>
                 <i class="fa fa-sm fa-pen fa-stack-1x text-white"></i>
               </span>
               <span class="fa-stack" v-if="revision.data.state === 'deleted'">
                 <i class="fa fa-circle fa-stack-2x text-danger"></i>
                 <i class="fa fa-sm fa-trash fa-stack-1x text-white"></i>
+              </span>
+              <span class="fa-stack" v-if="revision.data.state === 'active' && revision.diff.state && revision.diff.state.prev === 'deleted'">
+                <i class="fa fa-circle fa-stack-2x text-info"></i>
+                <i class="fa fa-sm fa-trash-restore fa-stack-1x text-white"></i>
               </span>
             </span>
           </slot>
@@ -60,8 +60,9 @@ Vue.component('revision-items', {
           <slot name="text" v-bind:revision="revision">
             <span v-if="revision.revision.transaction_type === 'create'">created</span>
             <span v-if="revision.revision.transaction_type === 'update'">
-              <span v-if="revision.data.state === 'active'">updated</span>
+              <span v-if="revision.data.state === 'active' && !revision.diff.state">updated</span>
               <span v-if="revision.data.state === 'deleted'">deleted</span>
+              <span v-if="revision.data.state === 'active' && revision.diff.state && revision.diff.state.prev === 'deleted'">restored</span>
             </span>
 
             <a :href="revision._links.view">
@@ -83,7 +84,7 @@ Vue.component('revision-items', {
                           :endpoint="endpoint"
                           :args="{_internal: true}"
                           :total="total"
-                          :per-page="perPage"
+                          :per-page="10"
                           v-if="initialized"
                           @update-data="revisions = $event.items">
       </dynamic-pagination>

@@ -22,26 +22,21 @@ from .utils import find_dict_in_list, pretty_type_name
 from kadi.modules.errors.utils import json_error_response
 
 class KadiSchema(Schema):
-    def __init__(self, *args, required=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.required = required
-
-        if self.required is not None:
-            for name, field in self.declared_fields.items():
-                field.required = name in self.required
-
     def load_or_400(self, data):
         if data is None:
             abort(json_error_response(400, description='Missing JSON body.'))
 
-        data, errors = self.load(data)
-        if errors:
-            abort(json_error_response(400, errors=errors))
+        try:
+            data = self.load(data)
+        except ValidationError as e:
+            abort(json_error_response(400, errors=e.messages))
         return data
 
 class KadiField():
     def __init__(self, *args, filters=[], **kwargs):
         super().__init__(*args, **kwargs)
+        # Allow filters similar to forms, unfortunately only works on custom
+        # fields.
         self.filters = filters
 
     def _pre_deserialization(self, value):
@@ -70,6 +65,7 @@ class NonEmptyStr(KadiField, fields.Str):
 
 class Extras(KadiField, fields.Field):
     class ExtraSchema(KadiSchema):
+
         key = NonEmptyStr(required=True, filters=[strip])
 
         value = fields.Raw(missing=None, allow_none=True)
@@ -83,6 +79,7 @@ class Extras(KadiField, fields.Field):
             value = data.get('value')
             if value is not None and data.get('type') is None:
                 data['type'] = type(value).__name__
+            return data
 
         @validates_schema
         def validate_schema(self, data, **kwargs):
@@ -90,7 +87,8 @@ class Extras(KadiField, fields.Field):
             value_type = data.get('type')
 
             if value is None and value_type is None:
-                raise ValidationError('Cannot infer type.', 'value')
+                raise ValidationError('Cannot infer type, provide either a'
+                                      ' type or value.', 'value')
 
             if value_type not in ['str', 'int', 'float', 'bool']:
                 raise ValidationError('Invalid type.', 'type')

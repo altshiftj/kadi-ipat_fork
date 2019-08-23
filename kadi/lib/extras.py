@@ -1,3 +1,4 @@
+import math
 from collections import namedtuple
 
 from .utils import pretty_type_name
@@ -9,7 +10,11 @@ def _str_to_value(string, value_type):
     if value_type == 'int':
         return int(string)
     elif value_type == 'float':
-        return float(string)
+        value = float(string)
+        # Do not allow special float values.
+        if math.isnan(value) or math.isinf(value):
+            raise ValueError
+        return value
     elif value_type == 'bool':
         if string == 'true':
             return True

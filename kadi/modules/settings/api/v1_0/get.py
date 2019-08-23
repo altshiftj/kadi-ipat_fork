@@ -2,7 +2,7 @@ from functools import partial
 
 from flask import request
 from flask_login import current_user, login_required
-from marshmallow.fields import Date
+from marshmallow.fields import DateTime
 
 from kadi.api.blueprint import api
 from kadi.api.models import AccessToken
@@ -35,7 +35,7 @@ def get_metadata_templates():
         'api.get_metadata_templates',
     )
 
-    templates = MetadataTemplateSchema(many=True).dump(templates.items).data
+    templates = MetadataTemplateSchema(many=True).dump(templates.items)
     data['items'] = templates
 
     return json_response(200, data)
@@ -75,7 +75,7 @@ def get_metadata_template(id):
         .filter_by(id=id, creator=current_user) \
         .first_or_404()
 
-    template = MetadataTemplateSchema().dump(template).data
+    template = MetadataTemplateSchema().dump(template)
     return json_response(200, template)
 
 @api('/settings/access_tokens')
@@ -95,7 +95,7 @@ def get_access_tokens():
         'api.get_access_tokens',
     )
 
-    tokens = AccessTokenSchema(many=True).dump(tokens.items).data
+    tokens = AccessTokenSchema(many=True).dump(tokens.items)
     data['items'] = tokens
 
     return json_response(200, data)
@@ -133,7 +133,7 @@ def get_deleted_objects():
         'api.get_deleted_objects',
     )
 
-    date_field = Date()
+    date_field = DateTime()
     for obj in objects.items:
         # Probably not worth it to create a separate schema for this.
         item = {

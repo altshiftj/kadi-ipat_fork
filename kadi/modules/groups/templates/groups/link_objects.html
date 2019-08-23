@@ -27,18 +27,16 @@
 
       <hr>
 
-      <object-links title="Linked Records"
-                    placeholder="No Records."
-                    endpoint="{{ url_for('api.get_group_records', id=group.id, linkable=True, _internal=True) }}"
-                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
+      <object-links title="Linked records"
+                    placeholder="No records."
+                    endpoint="{{ url_for('api.get_group_records', id=group.id, linkable=True, _internal=True) }}">
       </object-links>
 
       <hr>
 
-      <object-links title="Linked Collections"
-                    placeholder="No Collections."
-                    endpoint="{{ url_for('api.get_group_collections', id=group.id, linkable=True, _internal=True) }}"
-                    @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
+      <object-links title="Linked collections"
+                    placeholder="No collections."
+                    endpoint="{{ url_for('api.get_group_collections', id=group.id, linkable=True, _internal=True) }}">
       </object-links>
 
     </div>
@@ -53,12 +51,12 @@
       $('#link-objects').kadiSubmissionForm();
 
       $('#records').kadiSelect2(kadi.js_resources.select_records_endpoint, {
-        placeholder: 'Search for Records',
+        placeholder: 'Search for records',
         params: {action: ['read', 'link']}
       });
 
       $('#collections').kadiSelect2(kadi.js_resources.select_collections_endpoint, {
-        placeholder: 'Search for Collections',
+        placeholder: 'Search for collections',
         params: {action: ['read', 'link']}
       });
     });

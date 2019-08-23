@@ -16,9 +16,7 @@ class AccessToken(SimpleReprMixin, db.Model):
         }
 
     __tablename__ = 'access_token'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
+    __table_args__ = generate_constraints(Meta.constraints)
 
     id = db.Column(
         db.Integer,

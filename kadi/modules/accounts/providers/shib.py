@@ -14,7 +14,7 @@ class ShibProvider(AuthProviderBase):
         config = cls.get_provider_config(cls.Meta.name)
 
         choices = []
-        choices.insert(0, ('', 'Please select your institution...'))
+        choices.insert(0, ('', 'Please select your institution'))
         return choices
 
     def register(self, **kwargs):

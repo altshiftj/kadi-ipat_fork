@@ -6,8 +6,10 @@
                url=url_for('records.view_file',record_id=record.id, file_id=file.id),
                body='<strong>File</strong>' %}
 
-    {% snippet 'nav_item',
-               url=url_for('records.edit_file', record_id=record.id, file_id=file.id),
-               body='<i class="fa fa-edit"></i> Edit' %}
+    {% if has_permission(current_user, 'update', 'record', record.id) %}
+      {% snippet 'nav_item',
+                 url=url_for('records.edit_file', record_id=record.id, file_id=file.id),
+                 body='<i class="fa fa-edit"></i> Edit' %}
+    {% endif %}
   </ul>
 </div>

@@ -18,7 +18,7 @@ var vm = new Vue({
           method: 'POST'
         })
         .done(() => this.$refs.pagination.updateData())
-        .fail(xhr => kadi.alerts.alert('Error restoring object.', {xhr: xhr, type: 'danger'}));
+        .fail(xhr => kadi.alerts.alert('Error restoring object.', {xhr: xhr}));
       });
     }
   },
@@ -32,6 +32,6 @@ var vm = new Vue({
       this.total = data._pagination.total_items;
       this.initialized = true;
     })
-    .fail(xhr => kadi.alerts.alert('Error loading deleted objects.', {xhr: xhr, type: 'danger'}));
+    .fail(xhr => kadi.alerts.alert('Error loading objects.', {xhr: xhr}));
   }
 });

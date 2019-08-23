@@ -1,24 +1,23 @@
 from flask_wtf import FlaskForm
-from wtforms import SelectField, StringField, SubmitField, TextAreaField
+from wtforms import SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length
 
 from .models import Collection
 from kadi.lib.conversion import lower, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
+    LFTextAreaField,
     Select2Field,
     validate_identifier,
 )
 
 class _BaseCollectionForm(FlaskForm):
-    _constraints = Collection.Meta.constraints
-
     title = StringField(
         'Title',
         filters=[strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['title']['length']['max']),
+            Length(max=Collection.Meta.constraints['title']['length']['max']),
         ],
     )
 
@@ -27,21 +26,23 @@ class _BaseCollectionForm(FlaskForm):
         filters=[strip, lower],
         validators=[
             DataRequired(),
-            Length(max=_constraints['identifier']['length']['max']),
+            Length(max=Collection.Meta.constraints
+                       ['identifier']['length']['max']),
             validate_identifier,
         ],
         description='Unique identifier of this collection.',
     )
 
-    description = TextAreaField(
+    description = LFTextAreaField(
         'Description',
-        validators=[Length(max=_constraints['description']['length']['max'])],
+        validators=[Length(max=Collection.Meta.constraints
+                               ['description']['length']['max'])],
     )
 
     visibility = SelectField(
         'Visibility',
         choices=[(v, v.capitalize()) for v in
-                 _constraints['visibility']['values']],
+                 Collection.Meta.constraints['visibility']['values']],
         description=('Public visibility grants read permission of this'
                      ' collection to every logged in user.')
     )

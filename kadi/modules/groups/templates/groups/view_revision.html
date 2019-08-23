@@ -12,7 +12,8 @@
 
     <div class="card-body">
 
-      {% snippet 'revision_info', revision=revision %}
+      <revision-info endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id, _internal=True) }}">
+      </revision-info>
 
     </div>
 

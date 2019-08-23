@@ -4,6 +4,8 @@ from flask_login import current_user
 
 from .models import Group
 from kadi.ext.db import db
+from kadi.lib.conversion import replace_newlines, strip_markdown
+from kadi.lib.db.utils import update_object
 from kadi.lib.objects.utils import sort_objects
 from kadi.lib.storage.images import (
     create_local_filepath,
@@ -17,17 +19,16 @@ from kadi.modules.permissions.permissions import (
 )
 
 def create_group(creator=None, identifier=None, title=None, description='',
-                 plain_description=None, state='active', visibility='private'):
+                 state='active', visibility='private'):
     creator = creator if creator is not None else current_user
-    plain_description = (plain_description if plain_description is not None
-                         else description)
+    description = replace_newlines(description)
 
     group = Group.create(
         creator=creator,
         identifier=identifier,
         title=title,
         description=description,
-        plain_description=plain_description,
+        plain_description=strip_markdown(description),
         state=state,
         visibility=visibility,
     )
@@ -36,6 +37,15 @@ def create_group(creator=None, identifier=None, title=None, description='',
     setup_default_object_permissions(group, creator, 'admin')
 
     return group
+
+def update_group(group, **kwargs):
+    update_object(group, **kwargs)
+
+    if kwargs.get('description', None) is not None:
+        description = replace_newlines(kwargs['description'])
+
+        group.description = description
+        group.plain_description = strip_markdown(description)
 
 def search_groups(query=None, sort=None, page=None, per_page=None,
                   groups_query=None):

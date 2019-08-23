@@ -4,7 +4,6 @@ from wtforms import (
     SelectField,
     StringField,
     SubmitField,
-    TextAreaField,
     FileField,
 )
 from wtforms.validators import DataRequired, Length
@@ -13,19 +12,18 @@ from .models import Group
 from kadi.lib.conversion import lower, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
+    LFTextAreaField,
     Select2Field,
     validate_identifier,
 )
 
 class GroupBaseForm(FlaskForm):
-    _constraints = Group.Meta.constraints
-
     title = StringField(
         'Title',
         filters=[strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['title']['length']['max']),
+            Length(max=Group.Meta.constraints['title']['length']['max']),
         ],
     )
 
@@ -34,21 +32,22 @@ class GroupBaseForm(FlaskForm):
         filters=[lower, strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['identifier']['length']['max']),
+            Length(max=Group.Meta.constraints['identifier']['length']['max']),
             validate_identifier,
         ],
         description='Unique identifier of this group.',
     )
 
-    description = TextAreaField(
+    description = LFTextAreaField(
         'Description',
-        validators=[Length(max=_constraints['description']['length']['max'])],
+        validators=[Length(max=Group.Meta.constraints
+                               ['description']['length']['max'])],
     )
 
     visibility = SelectField(
         'Visibility',
         choices=[(v, v.capitalize()) for v in
-                 _constraints['visibility']['values']],
+                 Group.Meta.constraints['visibility']['values']],
         description=('Public visibility grants read permission of this group'
                      ' to every logged in user.')
     )
@@ -60,7 +59,7 @@ class GroupBaseForm(FlaskForm):
         self.group = group
 
 class NewGroupForm(GroupBaseForm):
-    submit = SubmitField('Create Group')
+    submit = SubmitField('Create group')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Group, self.group)

@@ -1,6 +1,6 @@
 from functools import wraps
 
-from wtforms import SelectMultipleField
+from wtforms import SelectMultipleField, TextAreaField
 from wtforms.validators import ValidationError
 
 from .exceptions import KadiValidationError
@@ -11,11 +11,18 @@ from .validation import (
     validate_username as _validate_username,
     validate_uuid,
 )
+from kadi.lib.conversion import replace_newlines
 
 class Select2Field(SelectMultipleField):
     def pre_validate(self, form):
-        # Prevent 'not a valid choice' error.
+        # Prevent 'not a valid choice' error if field is required.
         pass
+
+# TextArea field that converts \r\n to \n.
+class LFTextAreaField(TextAreaField):
+    def process(self, *args, **kwargs):
+        super().process(*args, **kwargs)
+        self.data = replace_newlines(self.data)
 
 def validator(func):
     @wraps(func)

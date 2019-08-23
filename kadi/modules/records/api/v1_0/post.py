@@ -7,7 +7,7 @@ from jinja2.filters import do_filesizeformat
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.db.revisions import no_revisions
+from kadi.lib.db.revisions import revision_context
 from kadi.lib.flask import url_for
 from kadi.lib.objects.api import add_link, add_role
 from kadi.modules.accounts.models import User
@@ -35,7 +35,7 @@ def new_record():
     record = create_record(**data)
     db.session.commit()
 
-    record = RecordSchema().dump(record).data
+    record = RecordSchema().dump(record)
     return json_response(201, record)
 
 @api('/records/<int:id>/restore')
@@ -48,7 +48,7 @@ def restore_record(id):
     record.restore()
     db.session.commit()
 
-    record = RecordSchema().dump(record).data
+    record = RecordSchema().dump(record)
     return json_response(200, record)
 
 @api('/records/<int:id>/collections')
@@ -150,6 +150,7 @@ def new_file(id):
         .filter(File.state.in_(['active', 'uploading', 'processing'])) \
         .with_entities(db.func.sum(File.size)) \
         .scalar()
+
     record_size = record_size if record_size is not None else 0
 
     max_recordsize = current_app.config['MAX_RECORDSIZE']
@@ -161,8 +162,7 @@ def new_file(id):
                          .format(do_filesizeformat(max_recordsize))),
         ))
 
-    # Since uploads may not complete, do not create a revision yet.
-    with no_revisions():
+    with revision_context(None):
         file = File.create(
             **data,
             creator=current_user,
@@ -173,7 +173,7 @@ def new_file(id):
 
     schema = FileSchema(record, exclude=['_actions', '_links'])
     data = {
-        'file': schema.dump(file).data,
+        'file': schema.dump(file),
         'upload': {
             'upload': url_for(
                 'api.upload_file',
@@ -216,14 +216,16 @@ def finish_upload(record_id, file_id):
     total_chunksize = file.active_chunks \
         .with_entities(db.func.sum(Chunk.size)) \
         .scalar()
+
     if total_chunksize != file.size:
         abort(json_error_response(
             400,
             description='Total chunk size does not match file size.',
         ))
 
-    file.state = 'processing'
-    db.session.commit()
+    with revision_context(None):
+        file.state = 'processing'
+        db.session.commit()
 
     task = launch_task(
         'kadi.records.merge_chunks',
@@ -231,13 +233,16 @@ def finish_upload(record_id, file_id):
         keep_result=True,
     )
 
-    if not task:
-        file.state = 'uploading'
-        db.session.commit()
+    with revision_context(None):
+        if not task:
+            # Set the state to uploading again so the finishing request can be
+            # retried as long as the upload has not expired.
+            file.state = 'uploading'
+            db.session.commit()
 
-        abort(json_error_response(
-            503,
-            description='Error starting file processing task.',
-        ))
+            abort(json_error_response(
+                503,
+                description='Error starting file processing task.',
+            ))
 
-    return json_response(202)
+        return json_response(202)

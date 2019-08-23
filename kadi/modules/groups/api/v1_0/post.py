@@ -29,7 +29,7 @@ def new_group():
     group = create_group(**data)
     db.session.commit()
 
-    group = GroupSchema().dump(group).data
+    group = GroupSchema().dump(group)
     return json_response(201, group)
 
 @api('/groups/<int:id>/restore')
@@ -42,7 +42,7 @@ def restore_group(id):
     group.restore()
     db.session.commit()
 
-    group = GroupSchema().dump(group).data
+    group = GroupSchema().dump(group)
     return json_response(200, group)
 
 @api('/groups/<int:id>/records')

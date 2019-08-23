@@ -12,30 +12,30 @@
       <hr>
 
       <object-views title="Records"
-                    placeholder="No Records."
+                    placeholder="No records."
                     endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
       </object-views>
 
       <hr>
 
-      <object-views title="Linked Groups"
-                    placeholder="No Groups."
+      <object-views title="Linked groups"
+                    placeholder="No groups."
                     endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}">
       </object-views>
 
       <hr>
 
       <object-roles id="user_roles"
-                    title="User Roles"
-                    placeholder="No Users."
+                    title="User roles"
+                    placeholder="No users."
                     endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}">
       </object-roles>
 
       <hr>
 
       <object-roles id="group_roles"
-                    title="Group Roles"
-                    placeholder="No Groups."
+                    title="Group roles"
+                    placeholder="No groups."
                     endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}">
       </object-roles>
 

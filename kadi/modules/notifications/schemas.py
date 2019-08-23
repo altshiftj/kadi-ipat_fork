@@ -5,11 +5,12 @@ from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
 class NotificationSchema(KadiSchema):
+
     id = fields.Integer(dump_only=True)
 
     name = fields.Str(dump_only=True)
 
-    created_at = fields.Date(dump_only=True)
+    created_at = fields.DateTime(dump_only=True)
 
     data = fields.Method('generate_data')
 

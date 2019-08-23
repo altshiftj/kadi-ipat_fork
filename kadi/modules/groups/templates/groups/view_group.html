@@ -39,7 +39,7 @@
         </div>
       </div>
 
-      <em class="text-muted" v-if="members.length === 0 && initialized">No Members.</em>
+      <em class="text-muted" v-if="members.length === 0 && initialized">No members.</em>
 
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
@@ -53,15 +53,15 @@
 
       <hr>
 
-      <object-views title="Linked Records"
-                    placeholder="No Records."
+      <object-views title="Linked records"
+                    placeholder="No records."
                     endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}">
       </object-views>
 
       <hr>
 
-      <object-views title="Linked Collections"
-                    placeholder="No Collections."
+      <object-views title="Linked collections"
+                    placeholder="No collections."
                     endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}">
       </object-views>
 
@@ -95,7 +95,7 @@
           this.members = data;
           this.initialized = true;
         })
-        .fail(xhr => kadi.alerts.alert('Error loading members.', {xhr: xhr, type: 'danger'}));
+        .fail(xhr => kadi.alerts.alert('Error loading members.', {xhr: xhr}));
       }
     });
   </script>

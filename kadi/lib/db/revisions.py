@@ -3,8 +3,7 @@ from datetime import datetime
 
 from flask import g
 from flask_login import current_user
-from marshmallow import fields
-from marshmallow.exceptions import ValidationError
+from marshmallow import fields, post_dump
 
 from .utils import get_column_type, is_column
 from kadi.ext.db import db
@@ -12,7 +11,6 @@ from kadi.lib.db.utils import generate_constraints
 from kadi.lib.flask import get_proxied_object, url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.utils import rgetattr, SimpleReprMixin
-from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class Revision(SimpleReprMixin, db.Model):
@@ -25,9 +23,8 @@ class Revision(SimpleReprMixin, db.Model):
         }
 
     __tablename__ = 'revision'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
+    __table_args__ = generate_constraints(Meta.constraints)
+
 
     id = db.Column(
         db.Integer,
@@ -48,7 +45,7 @@ class Revision(SimpleReprMixin, db.Model):
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
-        nullable=True,
+        nullable=False,
     )
 
     user = db.relationship('User')
@@ -61,23 +58,21 @@ class Revision(SimpleReprMixin, db.Model):
 
 class RevisionSchema(KadiSchema):
 
-    timestamp = fields.Date(dump_only=True)
+    timestamp = fields.DateTime(dump_only=True)
 
     transaction_type = fields.String(dump_only=True)
 
-    user = fields.Method('generate_user')
+    user = fields.Nested('UserSchema')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.permissions = [u.id for u in get_permitted_users()]
 
-    def generate_user(self, obj):
-        if obj.user_id is None:
-            return None
-
-        if obj.user_id in self.permissions:
-            return UserSchema().dump(obj.user).data
-        raise ValidationError('')
+    @post_dump
+    def post_dump(self, data, **kwargs):
+        if 'user' in data and data['user']['id'] not in self.permissions:
+            del data['user']
+        return data
 
 class ObjectRevisionSchema(KadiSchema):
 
@@ -85,26 +80,47 @@ class ObjectRevisionSchema(KadiSchema):
 
     revision = fields.Nested('RevisionSchema', dump_only=True)
 
+    object_id = fields.Method('generate_object_id')
+
     data = fields.Method('generate_data')
+
+    diff = fields.Method('generate_diff')
 
     _links = fields.Method('generate_links')
 
-    def __init__(self, *args, model=None, schema=None, api_endpoint=None,
-                 view_endpoint=None, endpoint_args={}, **kwargs):
+    def __init__(self, *args, schema=None, api_endpoint=None,
+                 view_endpoint=None, endpoint_args={}, object_url=None,
+                 **kwargs):
         super().__init__(*args, **kwargs)
-        self.model = model
         self.schema = schema
         self.api_endpoint = api_endpoint
         self.view_endpoint = view_endpoint
         self.endpoint_args = endpoint_args
+        self.object_url = object_url
+
+    @post_dump
+    def post_dump(self, data, **kwargs):
+        if 'data' in data and data['data'] is None:
+            del data['data']
+        if 'diff' in data and data['diff'] is None:
+            del data['diff']
+        if '_links' in data and data['_links'] is None:
+            del data['_links']
+        return data
+
+    def generate_object_id(self, obj):
+        return getattr(obj, obj._model_class.__tablename__ + '_id')
 
     def generate_data(self, obj):
-        if self.model and self.schema:
-            data = self.schema(only=self.model.Meta.revision).dump(obj).data
-            # Include the actual object id in the output.
-            data['id'] = getattr(obj, self.model.__tablename__ + '_id')
-            return data
-        raise ValidationError('')
+        if self.schema:
+            cols = obj._model_class.Meta.revision
+            return self.schema(only=cols).dump(obj)
+        return None
+
+    def generate_diff(self, obj):
+        if self.schema:
+            return get_diff(obj, self.schema)
+        return None
 
     def generate_links(self, obj):
         if self.api_endpoint or self.view_endpoint:
@@ -117,30 +133,32 @@ class ObjectRevisionSchema(KadiSchema):
                     **self.endpoint_args,
                 )
 
-            if self.view_endpoint and g.internal_api_call:
-                links['view'] = url_for(
-                    self.view_endpoint,
-                    revision_id=obj.id,
-                    _external=True,
-                    **self.endpoint_args,
-                )
+            if g.internal_api_call:
+                if self.object_url:
+                    links['view_object'] = self.object_url
+
+                if self.view_endpoint:
+                    links['view'] = url_for(
+                        self.view_endpoint,
+                        revision_id=obj.id,
+                        _external=True,
+                        **self.endpoint_args,
+                    )
 
             return links
-
-        raise ValidationError('')
+        return None
 
 def _create_revision(obj, cols, transaction_type):
-    # This way revisions for certain actions can be disabled.
-    if g.get('no_rev', False):
-        return
-
     try:
-        # This way a different user than the current one (if one exists at all)
-        # can be specified elsewhere.
+        # This way a different user (or none) than the current one (if one
+        # exists at all) can be specified elsewhere.
         user = g.rev_user
     except AttributeError:
         user = get_proxied_object(current_user)
         user = user if user is not None and user.is_authenticated else None
+
+    if not user:
+        return
 
     revision = Revision.create(
         user=user,
@@ -245,7 +263,7 @@ def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
     classname = model.__name__ + class_suffix
     tablename = '{}_{}'.format(model.__tablename__, table_suffix)
 
-    # Stops SQLAlchemy from complaining on server restart.
+    # Stops SQLAlchemy from complaining on server reload.
     if db.metadata.tables.get(tablename) is not None:
         return
 
@@ -262,15 +280,24 @@ def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
         lazy='dynamic',
     )
 
-@contextmanager
-def no_revisions():
-    prev = g.get('no_rev', False)
-    g.no_rev = True
+def get_diff(revision, schema):
+    schema = schema(only=revision._model_class.Meta.revision)
 
-    try:
-        yield
-    finally:
-        g.no_rev = prev
+    data = schema.dump(revision)
+    prev_data = schema.dump(revision.parent) if revision.parent else {}
+
+    diff = {}
+    for key, value in data.items():
+        prev_value = prev_data.get(key)
+
+        # Now that everything is a string, just do a simple comparison.
+        if value != prev_value:
+            diff[key] = {
+                'new': value,
+                'prev': prev_value,
+            }
+
+    return diff
 
 @contextmanager
 def revision_context(user):
@@ -284,6 +311,8 @@ def revision_context(user):
     try:
         yield
     finally:
-        # If no user was specified before, keep it that way.
         if had_user_context:
             g.rev_user = prev_user
+        else:
+            # If no user was specified before, keep it that way.
+            del g.rev_user

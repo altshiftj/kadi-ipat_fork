@@ -23,17 +23,16 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         }
 
     __tablename__ = 'user'
-    __table_args__ = (
-        generate_constraints(Meta.constraints) + (
-            # Defined separately so alembic does not struggle with the cyclic
-            # reference.
-            db.ForeignKeyConstraint(
-                ['latest_identity_id'],
-                ['identity.id'],
-                use_alter=True,
-            ),
-        )
+    __table_args__ = generate_constraints(Meta.constraints) + (
+        # Defined separately so alembic does not struggle with the cyclic
+        # reference.
+        db.ForeignKeyConstraint(
+            ['latest_identity_id'],
+            ['identity.id'],
+            use_alter=True,
+        ),
     )
+
 
     id = db.Column(
         db.Integer,
@@ -236,9 +235,7 @@ class LocalIdentity(Identity):
         }
 
     __tablename__ = 'local_identity'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
+    __table_args__ = generate_constraints(Meta.constraints)
 
     __mapper_args__ = {
         'polymorphic_identity': Meta.identity_type['type'],

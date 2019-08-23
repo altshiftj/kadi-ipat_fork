@@ -16,7 +16,7 @@ def get_notifications():
     notifications = Notification.query \
         .filter(Notification.user == current_user) \
         .order_by(Notification.created_at)
-    notifications = NotificationSchema(many=True).dump(notifications).data
+    notifications = NotificationSchema(many=True).dump(notifications)
     return json_response(200, notifications)
 
 @api('/notifications/<int:id>')
@@ -26,5 +26,5 @@ def get_notification(id):
     if notification.user != current_user:
         abort(404)
 
-    notification = NotificationSchema().dump(notification).data
+    notification = NotificationSchema().dump(notification)
     return json_response(200, notification)

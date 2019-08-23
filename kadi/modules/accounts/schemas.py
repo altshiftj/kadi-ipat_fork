@@ -5,7 +5,8 @@ from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
 class IdentitySchema(KadiSchema):
-    type = fields.Str(dumpy_only=True, dump_to='identity_type')
+
+    type = fields.Str(dumpy_only=True, data_key='identity_type')
 
     identity_name = fields.Method('get_identity_name')
 
@@ -17,11 +18,14 @@ class IdentitySchema(KadiSchema):
         return obj.Meta.identity_type['name']
 
 class UserSchema(KadiSchema):
+
     id = fields.Integer(dumpy_only=True)
 
-    created_at = fields.Date(dumpy_only=True)
+    about = fields.Str(dumpy_only=True)
 
-    last_modified = fields.Date(dumpy_only=True)
+    created_at = fields.DateTime(dumpy_only=True)
+
+    last_modified = fields.DateTime(dumpy_only=True)
 
     identity = fields.Nested(IdentitySchema, dumpy_only=True)
 

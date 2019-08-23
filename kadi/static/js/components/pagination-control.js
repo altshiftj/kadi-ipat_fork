@@ -81,6 +81,8 @@ Vue.component('pagination-control', {
           <i class="fa fa-angle-double-right"></i>
         </button>
       </div>
+
+      <slot name="additional"></slot>
     </div>
   `
 });

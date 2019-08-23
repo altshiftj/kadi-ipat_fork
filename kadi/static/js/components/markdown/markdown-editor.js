@@ -10,6 +10,7 @@ Vue.component('markdown-editor', {
     label: String,
     name: String,
     input: String,
+    errors: Array,
     rows: {
       type: Number,
       default: 10
@@ -17,18 +18,6 @@ Vue.component('markdown-editor', {
     preview: {
       type: Boolean,
       default: true
-    },
-    includeResult: {
-      type: Boolean,
-      default: false
-    },
-    resultId: {
-      type: String,
-      default: 'rendered_md'
-    },
-    resultName: {
-      type: String,
-      default: 'rendered_md'
     }
   },
   computed: {
@@ -49,8 +38,10 @@ Vue.component('markdown-editor', {
                   :name="name"
                   :rows="rows"
                   class="form-control mono"
+                  :class="{'has-error': errors.length > 0}"
                   v-model="inputModel">
         </textarea>
+        <div v-for="error in errors" class="invalid-feedback">{$ error $}</div>
         <div class="d-flex justify-content-between">
           <small class="form-text text-muted">This field supports Markdown syntax.</small>
           <markdown-popover class="mt-2"></markdown-popover>
@@ -66,12 +57,7 @@ Vue.component('markdown-editor', {
         </collapse-item>
 
         <div class="collapse mt-2" :id="id + '-preview'">
-          <markdown-field :input="input"
-                          :include-result="includeResult"
-                          :result-id="resultId"
-                          :result-name="resultName"
-                          :card-view="true">
-          </markdown-field>
+          <markdown-field :input="input" :card-view="true"></markdown-field>
         </div>
       </div>
     </div>

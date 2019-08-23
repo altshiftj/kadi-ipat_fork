@@ -10,7 +10,7 @@ Vue.component('markdown-popover', {
         ['Ordered List', '<code>1. First<br>2. Second</code>'],
         ['Unordered List', '<code>- First<br>- Second</code>'],
         ['Link', '<code>[link](http://example.com "Title")</code>'],
-        ['Image', '<code>![alt text](http://example.com/image.jpg "Title")</code>'],
+        ['Image', '<code>![alt text](http://example.com/image.jpeg "Title")</code>'],
         ['Table', '<code>| Header1 | Header2 |<br>| ------- | ------- |<br>| Content | Content |</code>'],
         ['Inline Code', '<code>`code`</code>'],
         ['Multiline Code', '<code>```<br>code<br>```</code>'],

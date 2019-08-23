@@ -26,10 +26,9 @@
       <hr>
 
       <object-permissions title="Members"
-                          placeholder="No Members."
+                          placeholder="No members."
                           endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
-                          :roles="roles"
-                          @error="(msg, xhr) => kadi.alerts.alert(msg, {xhr: xhr, type: 'danger'})">
+                          :roles="roles">
       </object-permissions>
 
     </div>
@@ -55,7 +54,7 @@
       mounted: function() {
         $.ajax(kadi.js_resources.get_group_roles_endpoint)
         .done(data => this.roles = data)
-        .fail(xhr => kadi.alerts.alert('Error loading roles.', {xhr: xhr, type: 'danger'}));
+        .fail(xhr => kadi.alerts.alert('Error loading roles.', {xhr: xhr}));
       }
     });
   </script>

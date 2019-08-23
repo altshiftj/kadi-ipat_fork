@@ -30,7 +30,7 @@
   </head>
 
   <body>
-    <nav class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary py-2">
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary py-2">
 
       <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
         <img src="{{ url_for('static', filename='images/kadi.svg') }}" height="40">
@@ -41,6 +41,7 @@
       </button>
 
       <div class="navbar-collapse collapse">
+
         <ul class="navbar-nav mr-auto">
           {% if current_user.is_active %}
             {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
@@ -48,18 +49,15 @@
             {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
           {% endif %}
         </ul>
-      </div>
 
-      <div class="navbar-collapse collapse">
-        <ul class="navbar-nav ml-auto d-flex align-items-center">
-
-          {% if current_user.is_active %}
+        {% if current_user.is_active %}
+          <ul class="navbar-nav mr-3">
             {% set can_create_records = has_permission(current_user, 'create', 'record', None) %}
             {% set can_create_collections = has_permission(current_user, 'create', 'collection', None) %}
             {% set can_create_groups = has_permission(current_user, 'create', 'group', None) %}
 
             {% if can_create_records or can_create_collections or can_create_groups %}
-              <li class="nav-item dropdown mr-3">
+              <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                   <i class="fa fa-plus-square"></i>
                 </a>
@@ -76,20 +74,20 @@
                 </div>
               </li>
             {% endif %}
+          </ul>
 
-            <li class="nav-item">
-              <form id="nav-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
-                <div class="input-group input-group-sm">
-                  <input id="query" name="query" value="" class="form-control bg-primary" placeholder="Search">
-                  <select id="nav-search-type" class="custom-select bg-primary" style="max-width: 110px;">
-                    <option value="records" selected>Records</option>
-                    <option value="collections">Collections</option>
-                    <option value="groups">Groups</option>
-                  </select>
-                </div>
-              </form>
-            </li>
+          <form id="nav-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
+            <div class="input-group input-group-sm">
+              <input id="query" name="query" value="" class="form-control bg-primary" placeholder="Search">
+              <select id="nav-search-type" class="custom-select bg-primary" style="max-width: 110px;">
+                <option value="records" selected>Records</option>
+                <option value="collections">Collections</option>
+                <option value="groups">Groups</option>
+              </select>
+            </div>
+          </form>
 
+          <ul class="navbar-nav">
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                 {% if current_user.image_name %}
@@ -114,15 +112,18 @@
                 <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">Sign out</a>
               </div>
             </li>
-          {% else %}
+          </ul>
+
+        {% else %}
+          <ul class="navbar-nav">
             {% if current_user.is_authenticated %}
               {% snippet 'navbar_item', url=url_for('accounts.logout'), body='Sign out' %}
             {% else %}
               {% snippet 'navbar_item', url=url_for('accounts.login'), body='Sign in' %}
             {% endif %}
-          {% endif %}
+          </ul>
+        {% endif %}
 
-        </ul>
       </div>
 
     </nav>

@@ -13,8 +13,8 @@ def validate_uuid(uuid_to_test, version=4):
 
 def validate_type(value, value_type):
     if not isinstance(value, value_type):
-        raise KadiValidationError(
-            'Not a valid {}.'.format(pretty_type_name(value_type)))
+        raise KadiValidationError('Not a valid {}.'
+                                  .format(pretty_type_name(value_type)))
 
 def validate_identifier(value):
     if not re.match('^[a-z0-9-_]+$', value):

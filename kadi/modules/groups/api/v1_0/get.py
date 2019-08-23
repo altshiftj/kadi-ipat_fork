@@ -54,7 +54,7 @@ def get_groups():
         sort=sort,
     )
 
-    groups = GroupSchema(many=True).dump(groups).data
+    groups = GroupSchema(many=True).dump(groups)
 
     data['items'] = groups
     data['_links'] = {'roles': url_for('api.get_group_roles')}
@@ -65,25 +65,24 @@ def get_groups():
 @api('/groups/roles')
 @login_required
 def get_group_roles():
-    roles = RoleSchema.from_model(Group).data
+    roles = RoleSchema.from_model(Group)
     return json_response(200, roles)
 
 @api('/groups/<int:id>')
 @permission_required('read', 'group', 'id')
 def get_group(id):
     group = Group.query.get_active_or_404(id)
-    group = GroupSchema().dump(group).data
+    group = GroupSchema().dump(group)
     return json_response(200, group)
 
 @api('/groups/<int:id>/records')
 @permission_required('read', 'group', 'id')
 def get_group_records(id):
     group = Group.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable_only = request.args.get('linkable', False)
 
     records = get_linked_objects(Record, group.records, linkable_only)
-    schema = RecordSchema(many=True, group=group)
-    records = schema.dump(records).data
+    records = RecordSchema(many=True, group=group).dump(records)
 
     return json_response(200, records)
 
@@ -91,15 +90,14 @@ def get_group_records(id):
 @permission_required('read', 'group', 'id')
 def get_group_collections(id):
     group = Group.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable_only = request.args.get('linkable', False)
 
     collections = get_linked_objects(
         Collection,
         group.collections,
         linkable_only,
     )
-    schema = CollectionSchema(many=True, group=group)
-    collections = schema.dump(collections).data
+    collections = CollectionSchema(many=True, group=group).dump(collections)
 
     return json_response(200, collections)
 
@@ -114,8 +112,7 @@ def get_group_members(id):
 
     user_roles = get_user_roles('group', object_id=id, user_ids=user_ids)
 
-    schema = UserRoleSchema(many=True, group=group)
-    groups = schema.from_query(user_roles).data
+    groups = UserRoleSchema(many=True, group=group).from_query(user_roles)
     return json_response(200, groups)
 
 @api('/groups/<int:id>/image')
@@ -150,13 +147,12 @@ def get_group_revisions(id):
 
     schema = ObjectRevisionSchema(
         many=True,
-        model=Group,
         schema=GroupSchema,
         api_endpoint='api.get_group_revision',
         view_endpoint='groups.view_revision',
         endpoint_args={'group_id': group.id},
     )
-    revisions = schema.dump(revisions.items).data
+    revisions = schema.dump(revisions.items)
     data['items'] = revisions
 
     return json_response(200, data)
@@ -171,13 +167,12 @@ def get_group_revision(group_id, revision_id):
         abort(404)
 
     schema = ObjectRevisionSchema(
-        model=Group,
         schema=GroupSchema,
         api_endpoint='api.get_group_revision',
         view_endpoint='groups.view_revision',
         endpoint_args={'group_id': group.id},
     )
-    revision = schema.dump(revision).data
+    revision = schema.dump(revision)
 
     return json_response(200, revision)
 

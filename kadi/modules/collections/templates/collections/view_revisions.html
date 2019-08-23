@@ -12,8 +12,7 @@
 
     <div class="card-body">
 
-      <revision-items endpoint="{{ url_for('api.get_collection_revisions', id=collection.id, _internal=True) }}"
-                      :per-page="20">
+      <revision-items endpoint="{{ url_for('api.get_collection_revisions', id=collection.id, _internal=True) }}">
       </revision-items>
 
     </div>

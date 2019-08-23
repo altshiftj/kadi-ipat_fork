@@ -5,12 +5,14 @@ from functools import partial
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.db.utils import update_object
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
 from kadi.modules.records.models import File, Record
+from kadi.modules.records.records import update_record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
 
 api = partial(api.route, methods=['PATCH'])
@@ -20,15 +22,13 @@ api = partial(api.route, methods=['PATCH'])
 def edit_record(id):
     record = Record.query.get_active_or_404(id)
 
-    schema = RecordSchema(record=record, exclude=['id'], required=[])
+    schema = RecordSchema(record=record, exclude=['id'], partial=True)
     data = schema.load_or_400(request.get_json())
 
-    for key, value in data.items():
-        setattr(record, key, value)
-
+    update_record(record, **data)
     db.session.commit()
 
-    record = RecordSchema().dump(record).data
+    record = RecordSchema().dump(record)
     return json_response(200, record)
 
 @api('/records/<int:record_id>/roles/users/<int:user_id>')
@@ -65,13 +65,12 @@ def edit_file(record_id, file_id):
     schema = FileSchema(
         record,
         only=['name', 'mimetype', 'description'],
-        required=[],
+        partial=True,
     )
     data = schema.load_or_400(request.get_json())
 
-    for key, value in data.items():
-        setattr(file, key, value)
+    update_object(file, data)
     db.session.commit()
 
-    file = FileSchema(record).dump(file).data
+    file = FileSchema(record).dump(file)
     return json_response(200, file)

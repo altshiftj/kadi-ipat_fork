@@ -14,9 +14,7 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
         }
 
     __tablename__ = 'metadata_template'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
+    __table_args__ = generate_constraints(Meta.constraints)
 
     id = db.Column(
         db.Integer,

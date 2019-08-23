@@ -2,13 +2,13 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('records.new_record'), title='New Record' %}
+  {% snippet 'breadcrumb', url=url_for('records.new_record'), title='New record' %}
 {% endblock %}
 
 {% block content %}
   <div class="card" id="vm" v-cloak>
 
-    <span class="card-header">New Record</span>
+    <span class="card-header">New record</span>
 
     <div class="card-body">
       <form id="new-record" action="" method="post">
@@ -29,6 +29,7 @@
         <markdown-editor id="{{ form.description.id }}"
                          label="{{ form.description.label.text }}"
                          name="{{ form.description.name }}"
+                         :errors="{{ form.description.errors or [] }}"
                          :include-result="true"
                          :input.sync="description">
         </markdown-editor>

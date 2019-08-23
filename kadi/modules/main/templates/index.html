@@ -28,7 +28,7 @@
     <div class="card mb-4">
       <div class="card-header">
         <div class="row align-items-center">
-          <div class="col-lg-7">Search Resources</div>
+          <div class="col-lg-7">Search resources</div>
           <div class="col-lg-5">
             <select id="search-type" class="custom-select custom-select-sm bg-light">
               <option value="records" selected>Records</option>
@@ -56,10 +56,10 @@
   </div>
 
   <div class="row">
-    {# Latest resources #}
+    {# Latest updates #}
     <div class="col-lg-8">
       <div class="card">
-        <div class="card-header">Latest Resources</div>
+        <div class="card-header">Latest updates</div>
         <div class="card-body">
           {% if objects.count() > 0 %}
             {% for object in objects %}
@@ -91,16 +91,16 @@
 
               <p>@{{ object.identifier }}</p>
 
-              <div class="row align-items-end">
-                <div class="col-lg-9">
+              <div class="row">
+                <div class="col-lg-8">
                   {% if object.plain_description %}
                     <span class="text-muted">{{ object.plain_description | truncate(250) }}</span>
                   {% else %}
                     <em class="text-muted">No description.</em>
                   {% endif %}
                 </div>
-                <div class="col-lg-3 d-flex justify-content-end">
-                  <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
+                <div class="col-lg-4 d-flex justify-content-end">
+                  <small class="text-muted">Last modified {{ moment(object.last_modified).fromNow(refresh=True) }}</small>
                 </div>
               </div>
 
@@ -144,7 +144,7 @@
 
       {# My groups #}
       <div class="card">
-        <div class="card-header">My Groups</div>
+        <div class="card-header">My groups</div>
         <div class="card-body">
           {% if groups.count() > 0 %}
 
@@ -191,7 +191,7 @@
             {% endif %}
 
           {% else %}
-            <em class="text-muted">No Groups.</em>
+            <em class="text-muted">No groups.</em>
           {% endif %}
         </div>
       </div>

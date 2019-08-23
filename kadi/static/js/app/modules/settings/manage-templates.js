@@ -28,7 +28,7 @@ var vm = new Vue({
         this.extras = [];
         data.data.forEach(entry => this.$refs.extraFields.addField(entry.key, entry.value, entry.unit, entry.type));
       })
-      .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
+      .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr}));
     },
 
     removeTemplate: function(template) {
@@ -38,7 +38,7 @@ var vm = new Vue({
           method: 'DELETE',
         })
         .done(() => this.$refs.pagination.updateData())
-        .fail(xhr => kadi.alerts.alert('Error removing template.', {xhr: xhr, type: 'danger'}));
+        .fail(xhr => kadi.alerts.alert('Error removing template.', {xhr: xhr}));
       });
     },
 
@@ -67,6 +67,6 @@ var vm = new Vue({
       this.templates = data.items;
       this.total = data._pagination.total_items;
       this.initialized = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr, type: 'danger'}));
+    }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr}));
   }
 });

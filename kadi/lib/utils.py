@@ -91,4 +91,4 @@ def pretty_type_name(cls_or_string):
         return 'list'
     elif type_str == 'tuple':
         return 'tuple'
-    return None
+    return 'type'

@@ -87,7 +87,7 @@ js_vendor = partial(
 )
 
 def _register_bundle(assets, name, bundle):
-    # Stops Flask-Assets from complaining on server restart.
+    # Stops Flask-Assets from complaining on server reload.
     if assets._named_bundles.get(name) is None:
         assets.register(name, bundle)
 

@@ -7,9 +7,9 @@ kadi.alerts = new Vue({
     alert: function(message, options) {
       const settings = $.extend({
         xhr: null,
-        type: 'info',
+        type: 'danger',
         timeout: 5000,
-        scrollTo: false
+        scrollTo: true
       }, options);
 
       if (settings.xhr !== null) {
@@ -42,8 +42,13 @@ if (kadi.js_resources.is_active) {
       interval: 5000
     },
     methods: {
-      getNotifications: function(scrollTo=false, resetInterval=true) {
-        if (resetInterval) {
+      getNotifications: function(options) {
+        const settings = $.extend({
+          scrollTo: true,
+          resetInterval: true
+        }, options);
+
+        if (settings.resetInterval) {
           this.interval = 5000;
         } else if (this.interval < 30000) {
           this.interval += 1000;
@@ -52,7 +57,7 @@ if (kadi.js_resources.is_active) {
         $.ajax(kadi.js_resources.notifications_endpoint).done(data => {
           this.notifications = data;
 
-          if (scrollTo) {
+          if (settings.scrollTo) {
             this.$nextTick(() => {
               const len = this.notifications.length;
               if (len > 0) {
@@ -66,7 +71,7 @@ if (kadi.js_resources.is_active) {
     mounted: function() {
       // For now, polling should suffice. If possible, something like WebSockets should be used later.
       const _getNotifications = () => {
-        this.getNotifications(false, false);
+        this.getNotifications({resetInterval: false, scrollTo: false});
         setTimeout(_getNotifications, this.interval);
       }
 

@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.db.utils import update_object
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.settings.schemas import MetadataTemplateSchema
 
@@ -18,14 +19,11 @@ def edit_metadata_template(id):
     if template.creator != current_user:
         abort(404)
 
-    schema = MetadataTemplateSchema(
-        exclude=['id'],
-        required=[],
-    )
+    schema = MetadataTemplateSchema(exclude=['id'], partial=True)
+    data = schema.load_or_400(request.get_json())
 
-    for key, value in data.items():
-        setattr(template, key, value)
+    update_object(template, data)
     db.session.commit()
 
-    template = MetadataTemplateSchema().dump(template).data
+    template = MetadataTemplateSchema().dump(template)
     return json_response(200, template)

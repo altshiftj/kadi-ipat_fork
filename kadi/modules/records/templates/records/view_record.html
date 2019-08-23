@@ -35,7 +35,7 @@
       </ul>
 
       {% if not record.extras %}
-        <em class="text-muted">No Metadata.</em>
+        <em class="text-muted">No metadata.</em>
       {% endif %}
 
       <hr>
@@ -94,7 +94,7 @@
         </li>
       </ul>
 
-      <em class="text-muted" v-if="files.length === 0 && initialized">No Files.</em>
+      <em class="text-muted" v-if="files.length === 0 && initialized">No files.</em>
 
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
@@ -109,30 +109,30 @@
       <hr>
 
       <object-views title="Collections"
-                    placeholder="No Collections."
+                    placeholder="No collections."
                     endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}">
       </object-views>
 
       <hr>
 
-      <object-views title="Linked Groups"
-                    placeholder="No Groups."
+      <object-views title="Linked groups"
+                    placeholder="No groups."
                     endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}">
       </object-views>
 
       <hr>
 
       <object-roles id="user_roles"
-                    title="User Roles"
-                    placeholder="No Users."
+                    title="User roles"
+                    placeholder="No users."
                     endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}">
       </object-roles>
 
       <hr>
 
       <object-roles id="group_roles"
-                    title="Group Roles"
-                    placeholder="No Groups."
+                    title="Group roles"
+                    placeholder="No groups."
                     endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}">
       </object-roles>
 

@@ -56,7 +56,7 @@ def get_collections():
         sort=sort,
     )
 
-    collections = CollectionSchema(many=True).dump(collections).data
+    collections = CollectionSchema(many=True).dump(collections)
 
     data['items'] = collections
     data['_links'] = {'roles': url_for('api.get_collection_roles')}
@@ -67,25 +67,24 @@ def get_collections():
 @api('/collections/roles')
 @login_required
 def get_collection_roles():
-    roles = RoleSchema.from_model(Collection).data
+    roles = RoleSchema.from_model(Collection)
     return json_response(200, roles)
 
 @api('/collections/<int:id>')
 @permission_required('read', 'collection', 'id')
 def get_collection(id):
     collection = Collection.query.get_active_or_404(id)
-    collection = CollectionSchema().dump(collection).data
+    collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
 
 @api('/collections/<int:id>/records')
 @permission_required('read', 'collection', 'id')
 def get_collection_records(id):
     collection = Collection.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable_only = request.args.get('linkable', False)
 
     records = get_linked_objects(Record, collection.records, linkable_only)
-    schema = RecordSchema(many=True, collection=collection)
-    records = schema.dump(records).data
+    records = RecordSchema(many=True, collection=collection).dump(records)
 
     return json_response(200, records)
 
@@ -93,11 +92,10 @@ def get_collection_records(id):
 @permission_required('read', 'collection', 'id')
 def get_collection_groups(id):
     collection = Collection.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable_only = request.args.get('linkable', False)
 
     groups = get_linked_objects(Group, collection.groups, linkable_only)
-    schema = GroupSchema(many=True, collection=collection)
-    groups = schema.dump(groups).data
+    groups = GroupSchema(many=True, collection=collection).dump(groups)
 
     return json_response(200, groups)
 
@@ -117,7 +115,7 @@ def get_collection_user_roles(id):
     )
 
     schema = UserRoleSchema(many=True, collection=collection)
-    user_roles = schema.from_query(user_roles).data
+    user_roles = schema.from_query(user_roles)
     return json_response(200, user_roles)
 
 @api('/collections/<int:id>/group_roles')
@@ -135,7 +133,7 @@ def get_collection_group_roles(id):
     )
 
     schema = GroupRoleSchema(many=True, collection=collection)
-    user_roles = schema.from_query(group_roles).data
+    user_roles = schema.from_query(group_roles)
     return json_response(200, user_roles)
 
 @api('/collections/<int:id>/revisions')
@@ -160,13 +158,12 @@ def get_collection_revisions(id):
 
     schema = ObjectRevisionSchema(
         many=True,
-        model=Collection,
         schema=CollectionSchema,
         api_endpoint='api.get_collection_revision',
         view_endpoint='collections.view_revision',
         endpoint_args={'collection_id': collection.id},
     )
-    revisions = schema.dump(revisions.items).data
+    revisions = schema.dump(revisions.items)
     data['items'] = revisions
 
     return json_response(200, data)
@@ -181,13 +178,12 @@ def get_collection_revision(collection_id, revision_id):
         abort(404)
 
     schema = ObjectRevisionSchema(
-        model=Collection,
         schema=CollectionSchema,
         api_endpoint='api.get_collection_revision',
         view_endpoint='collections.view_revision',
         endpoint_args={'collection_id': collection.id},
     )
-    revision = schema.dump(revision).data
+    revision = schema.dump(revision)
 
     return json_response(200, revision)
 

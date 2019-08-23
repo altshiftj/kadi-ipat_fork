@@ -26,7 +26,7 @@ Vue.component('object-views', {
     .done(data => {
       this.objects = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading resources.', {xhr: xhr, type: 'danger'}));
+    }).fail(xhr => kadi.alerts.alert('Error loading objects.', {xhr: xhr}));
   },
   template: `
     <div>

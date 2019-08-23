@@ -6,6 +6,7 @@ from flask import current_app, send_file
 
 from .models import Chunk, File
 from kadi.ext.db import db
+from kadi.lib.db.revisions import revision_context
 from kadi.lib.storage.archives import (
     create_archive as _create_archive,
     get_archive_contents as _get_archive_contents,
@@ -42,41 +43,47 @@ def save_chunk(file, fsrc, index=None, size=None, checksum=None):
 
 def merge_chunks(file, task=None):
     try:
-        filepath = create_local_filepath(str(file.id))
-        storage = create_local_storage(
-            max_size=current_app.config['MAX_FILESIZE'])
+        with revision_context(file.creator):
+            filepath = create_local_filepath(str(file.id))
+            storage = create_local_storage(
+                max_size=current_app.config['MAX_FILESIZE'])
 
-        chunks = file.active_chunks.order_by(Chunk.index.asc())
-        total_chunks = chunks.count()
+            chunks = file.active_chunks.order_by(Chunk.index.asc())
+            total_chunks = chunks.count()
 
-        for index, chunk in enumerate(chunks):
-            chunk_filename = '{}-{}'.format(filepath, str(chunk.index))
-            storage.append(filepath, chunk_filename)
+            for index, chunk in enumerate(chunks):
+                chunk_filename = '{}-{}'.format(filepath, str(chunk.index))
+                storage.append(filepath, chunk_filename)
 
-            if task:
-                task.update_progress((index + 1) / total_chunks * 100)
-                db.session.commit()
+                if task:
+                    task.update_progress((index + 1) / total_chunks * 100)
+                    db.session.commit()
 
-        storage.validate_size(filepath, file.size)
+            storage.validate_size(filepath, file.size)
 
-        checksum = storage.get_checksum(filepath)
-        if file.checksum is not None:
-            storage.verify_checksum(filepath, file.checksum, expected=checksum)
-        else:
-            file.checksum = checksum
+            checksum = storage.get_checksum(filepath)
+            if file.checksum is not None:
+                storage.verify_checksum(
+                    filepath,
+                    file.checksum,
+                    expected=checksum,
+                )
+            else:
+                file.checksum = checksum
 
-        if file.mimetype == 'application/octet-stream':
-            mimetype = guess_type(file.name)[0]
-            if not mimetype:
-                mimetype = storage.get_mimetype(filepath)
-            file.mimetype = mimetype
+            if file.mimetype == 'application/octet-stream':
+                mimetype = guess_type(file.name)[0]
+                if not mimetype:
+                    mimetype = storage.get_mimetype(filepath)
+                file.mimetype = mimetype
 
-        file.state = 'active'
+            file.state = 'active'
+            db.session.commit()
+
     except Exception:
         file.delete()
-        raise
-    finally:
         db.session.commit()
+        raise
 
 def delete_chunks(file):
     filepath = create_local_filepath(str(file.id))
@@ -88,7 +95,7 @@ def delete_chunks(file):
         db.session.delete(chunk)
     db.session.commit()
 
-def delete_files(files):
+def delete_files(files, delete_from_db=False, revision_user=None):
     try:
         iter(files)
     except TypeError:
@@ -97,15 +104,24 @@ def delete_files(files):
     storage = create_local_storage()
 
     for file in files:
-        file.delete()
-        db.session.commit()
+        if revision_user:
+            with revision_context(revision_user):
+                file.delete()
+                db.session.commit()
+        else:
+            file.delete()
+            db.session.commit()
 
         filepath = create_local_filepath(str(file.id))
         storage.delete(filepath)
         delete_chunks(file)
         storage.remove_empty_parent_dirs(filepath, num_dirs=3)
 
-        file.state = 'deleted'
+        if delete_from_db:
+            db.session.delete(file)
+        else:
+            file.state = 'deleted'
+
         db.session.commit()
 
 def download_file(file, as_attachment=True):
@@ -118,7 +134,7 @@ def download_file(file, as_attachment=True):
         mimetype=file.mimetype,
     )
 
-def preview_file(file, as_attachment=True):
+def preview_file(file):
     filepath = create_local_filepath(str(file.id))
     storage = create_local_storage()
     mimetype = storage.get_mimetype(filepath)

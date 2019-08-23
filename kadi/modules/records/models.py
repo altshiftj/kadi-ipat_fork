@@ -62,9 +62,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         }
 
     __tablename__ = 'record'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
+    __table_args__ = generate_constraints(Meta.constraints)
 
     id = db.Column(
         db.Integer,
@@ -194,9 +192,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         }
 
     __tablename__ = 'file'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
+    __table_args__ = generate_constraints(Meta.constraints)
 
     id = db.Column(
         UUID(as_uuid=True),
@@ -309,14 +305,8 @@ class Chunk(SimpleReprMixin, db.Model):
         }
 
     __tablename__ = 'chunk'
-    __table_args__ = (
-        generate_constraints(Meta.constraints) + (
-            UniqueConstraint(
-                'file_id',
-                'index',
-                name='uq_chunk_file_id_index',
-            ),
-        )
+    __table_args__ = generate_constraints(Meta.constraints) + (
+        UniqueConstraint('file_id', 'index', name='uq_chunk_file_id_index'),
     )
 
     id = db.Column(

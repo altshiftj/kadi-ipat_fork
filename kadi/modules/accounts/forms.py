@@ -73,22 +73,21 @@ class ShibLoginForm(FlaskForm):
     submit = SubmitField('Login')
 
 class RegistrationForm(FlaskForm):
-    _constraints = LocalIdentity.Meta.constraints
-
     username = StringField(
         'Username',
         filters=[lower, strip],
         validators=[
             DataRequired(),
             Length(
-                min=_constraints['username']['length']['min'],
-                max=_constraints['username']['length']['max'],
+                min=LocalIdentity.Meta.constraints['username']['length']['min'],
+                max=LocalIdentity.Meta.constraints['username']['length']['max'],
             ),
             _validate_username,
         ],
         description=('Allowed are alphanumeric characters with single hyphens'
                     ' in between (minimum {} characters).'
-                    .format(_constraints['username']['length']['min'])),
+                    .format(LocalIdentity.Meta.constraints
+                            ['username']['length']['min'])),
     )
 
     email = StringField(
@@ -97,7 +96,8 @@ class RegistrationForm(FlaskForm):
         validators=[
             DataRequired(),
             Email(),
-            Length(max=_constraints['email']['length']['max']),
+            Length(max=LocalIdentity.Meta.constraints
+                       ['email']['length']['max']),
         ],
     )
 
@@ -128,15 +128,14 @@ class RegistrationForm(FlaskForm):
         _check_duplicate_email(email.data)
 
 class ResendConfirmationEmailForm(FlaskForm):
-    _constraints = LocalIdentity.Meta.constraints
-
     email = StringField(
         'Wrong email address? Enter your new address here:',
         filters=[strip],
         validators=[
             Optional(),
             Email(),
-            Length(max=_constraints['email']['length']['max']),
+            Length(max=LocalIdentity.Meta.constraints
+                       ['email']['length']['max']),
         ],
     )
 

@@ -7,21 +7,21 @@ from kadi.lib.schemas import Extras, KadiSchema, NonEmptyStr
 from kadi.modules.settings.models import MetadataTemplate
 
 class MetadataTemplateSchema(KadiSchema):
-    _constraints = MetadataTemplate.Meta.constraints
 
     id = fields.Integer(dump_only=True)
 
     name = NonEmptyStr(
         required=True,
         filters=[strip],
-        validate=[Length(max=_constraints['name']['length']['max'])],
+        validate=[Length(max=MetadataTemplate.Meta.constraints
+                             ['name']['length']['max'])],
     )
 
     data = Extras()
 
-    created_at = fields.Date(dump_only=True)
+    created_at = fields.DateTime(dump_only=True)
 
-    last_modified = fields.Date(dump_only=True)
+    last_modified = fields.DateTime(dump_only=True)
 
     _links = fields.Method('generate_links')
 

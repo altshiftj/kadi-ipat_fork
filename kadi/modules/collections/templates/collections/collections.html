@@ -13,7 +13,7 @@
            href="{{ url_for('collections.new_collection') }}">
           <div class="align-self-center">
             <i class="fa fa-plus-square"></i>
-            Create new Collection
+            Create new collection
           </div>
         </a>
       {% endif %}
@@ -27,8 +27,8 @@
         </div>
         <div class="card-body">
           <div class="text-muted">
-            <p>Collections are logical groupings of multiple Records.</p>
-            <p>Collections can also be linked to Groups.</p>
+            <p>Collections are logical groupings of multiple records.</p>
+            <p>Collections can also be linked to groups.</p>
           </div>
         </div>
       </div>
@@ -39,7 +39,7 @@
       <div class="card">
 
         <div class="card-header">
-          {{ total_collections }} Collection{{ total_collections | pluralize }} found
+          {{ total_collections }} collection{{ total_collections | pluralize }} found
           {% if args.query %}for '{{ args.query }}'{% endif %}
         </div>
 

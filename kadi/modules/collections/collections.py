@@ -2,6 +2,8 @@ from flask_login import current_user
 
 from .models import Collection
 from kadi.ext.db import db
+from kadi.lib.conversion import replace_newlines, strip_markdown
+from kadi.lib.db.utils import update_object
 from kadi.lib.objects.utils import sort_objects
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
@@ -9,18 +11,16 @@ from kadi.modules.permissions.permissions import (
 )
 
 def create_collection(creator=None, identifier=None, title=None,
-                      description='', plain_description=None, state='active',
-                      visibility='private'):
+                      description='', state='active', visibility='private'):
     creator = creator if creator is not None else current_user
-    plain_description = (plain_description if plain_description is not None
-                         else description)
+    description = replace_newlines(description)
 
     collection = Collection.create(
         creator=creator,
         identifier=identifier,
         title=title,
         description=description,
-        plain_description=plain_description,
+        plain_description=strip_markdown(description),
         state=state,
         visibility=visibility,
     )
@@ -29,6 +29,15 @@ def create_collection(creator=None, identifier=None, title=None,
     setup_default_object_permissions(collection, creator, 'admin')
 
     return collection
+
+def update_collection(collection, **kwargs):
+    update_object(collection, **kwargs)
+
+    if kwargs.get('description', None) is not None:
+        description = replace_newlines(kwargs['description'])
+
+        collection.description = description
+        collection.plain_description = strip_markdown(description)
 
 def search_collections(query=None, sort=None, page=None, per_page=None,
                        collections_query=None):

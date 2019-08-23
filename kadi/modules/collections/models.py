@@ -52,9 +52,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         }
 
     __tablename__ = 'collection'
-    __table_args__ = (
-        generate_constraints(Meta.constraints)
-    )
+    __table_args__ = generate_constraints(Meta.constraints)
 
     id = db.Column(
         db.Integer,

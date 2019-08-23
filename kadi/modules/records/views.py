@@ -17,9 +17,8 @@ from .forms import (
     NewRecordForm,
 )
 from .models import File, Record
-from .records import create_record, search_records
+from .records import create_record, search_records, update_record
 from kadi.ext.db import db
-from kadi.lib.conversion import strip_html
 from kadi.lib.extras import (
     from_validated_extras,
     to_validated_extras,
@@ -109,13 +108,10 @@ def new_record():
 
     if request.method == 'POST':
         if form.validate() and validated_extras.is_valid:
-            rendered_md = request.form.get('rendered_md', '')
-
             record = create_record(
                 identifier=form.identifier.data,
                 title=form.title.data,
                 description=form.description.data,
-                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
                 extras=from_validated_extras(validated_extras.values),
             )
@@ -128,7 +124,7 @@ def new_record():
 
     return render_template(
         'records/new_record.html',
-        title='New Record',
+        title='New record',
         form=form,
         js_resources={
             'title': form.title.data or '',
@@ -159,14 +155,11 @@ def edit_record(id):
         extras = validated_extras.values
 
         if form.validate() and validated_extras.is_valid:
-            rendered_md = request.form.get('rendered_md', '')
-
-            update_object(
+            update_record(
                 record,
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
-                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
                 extras=from_validated_extras(validated_extras.values),
             )
@@ -300,6 +293,7 @@ def view_record_revision(record_id, revision_id):
 
     return render_template(
         'records/view_revision.html',
+        title='Revision',
         record=record,
         revision=revision,
     )
@@ -310,11 +304,12 @@ def view_file_revision(record_id, revision_id):
     record = Record.query.get_active_or_404(record_id)
     revision = File._revision_class.query.get_or_404(revision_id)
 
-    if revision is None or record.id != revision.file.record_id:
+    if record.id != revision.file.record_id:
         abort(404)
 
     return render_template(
         'records/view_revision.html',
+        title='Revision',
         record=record,
         revision=revision,
     )

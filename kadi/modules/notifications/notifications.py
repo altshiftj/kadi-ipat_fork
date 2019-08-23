@@ -20,7 +20,7 @@ def create_user_notification(notification):
                 if task.state == 'success':
                     file = File.query.get(task.result['file_id'])
 
-                    if file.state != 'temporary':
+                    if not file:
                         title = 'Download expired'
                         body = 'The download link has expired.'
                     else:

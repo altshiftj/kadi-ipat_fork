@@ -105,6 +105,8 @@ def permission_required(action, tablename, object_id_identifier,
         return decorated_view
     return decorator
 
+# TODO: Maybe it would be better to differentiate between not having
+# permission and the object not existing.
 def has_permission(subject, action, tablename, object_id, check_groups=True,
                    permit_self=True):
     # Check if the object class exists.

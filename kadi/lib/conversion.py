@@ -1,16 +1,31 @@
-from jinja2.filters import do_striptags
+from jinja2 import Markup
+from markdown import markdown
 
 def strip(string):
     if string is not None:
-        return string.strip()
+        string = string.strip()
     return string
 
 def lower(string):
     if string is not None:
-        return string.lower()
+        string = string.lower()
     return string
 
-def strip_html(string):
+def strip_markdown(string):
     if string is not None:
-        return do_striptags(string)
+        # First, escape the string to preserve manually entered HTML.
+        string = Markup.escape(string)
+        # Second, render markdown tags.
+        string = markdown(string)
+        # Third, strip resulting HTML tags, newlines and normalize whitespace.
+        # May not strip all tags, since some allowed tags are not standard
+        # markdown and may not be included in the used markdown library.
+        string = Markup.striptags(string)
+        # Finally, undo the first stip by unescaping.
+        string = Markup.unescape(string)
+    return string
+
+def replace_newlines(string, old='\r\n', new='\n'):
+    if string is not None:
+        string = string.replace(old, new)
     return string

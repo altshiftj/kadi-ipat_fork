@@ -5,6 +5,7 @@ from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
 class PermissionSchema(KadiSchema):
+
     action = fields.Str(dump_only=True)
 
     description = fields.Method('generate_description')
@@ -15,6 +16,7 @@ class PermissionSchema(KadiSchema):
         return get_action_description(obj.action, obj.object)
 
 class RoleSchema(KadiSchema):
+
     name = fields.Str(required=True)
 
     permissions = fields.Nested(PermissionSchema, many=True)
@@ -35,6 +37,7 @@ class RoleSchema(KadiSchema):
         return cls(many=True).dump(items)
 
 class UserRoleSchema(KadiSchema):
+
     user = fields.Nested('UserSchema', required=True)
 
     role = fields.Nested(RoleSchema, required=True)
@@ -116,6 +119,7 @@ class UserRoleSchema(KadiSchema):
         return actions
 
 class GroupRoleSchema(KadiSchema):
+
     group = fields.Nested('GroupSchema', required=True)
 
     role = fields.Nested(RoleSchema, required=True)

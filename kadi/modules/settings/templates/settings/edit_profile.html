@@ -35,6 +35,7 @@
         <markdown-editor id="{{ form.about.id }}"
                          label="{{ form.about.label.text }}"
                          name="{{ form.about.name }}"
+                         :errors="{{ form.about.errors or [] }}"
                          :include-result="true"
                          :input.sync="about"
                          :rows="5">

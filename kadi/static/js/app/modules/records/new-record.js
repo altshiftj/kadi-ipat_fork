@@ -2,7 +2,7 @@ $(() => {
   $('#new-record').kadiSubmissionForm();
 
   $('#select-template').kadiSelect2(kadi.js_resources.select_metadata_templates_endpoint, {
-    placeholder: 'Select a metadata template...'
+    placeholder: 'Select a metadata template'
   });
 
   $('#select-template').on('select2:select', event => vm.loadTemplate(event.params.data.endpoint));

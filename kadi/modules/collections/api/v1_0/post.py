@@ -27,7 +27,7 @@ def new_collection():
     collection = create_collection(**data)
     db.session.commit()
 
-    collection = CollectionSchema().dump(collection).data
+    collection = CollectionSchema().dump(collection)
     return json_response(201, collection)
 
 @api('/collections/<int:id>/restore')
@@ -40,7 +40,7 @@ def restore_collection(id):
     collection.restore()
     db.session.commit()
 
-    collection = CollectionSchema().dump(collection).data
+    collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
 
 @api('/collections/<int:id>/records')

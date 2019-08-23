@@ -7,7 +7,6 @@ from wtforms import (
     PasswordField,
     StringField,
     SubmitField,
-    TextAreaField,
 )
 from wtforms.validators import (
     DataRequired,
@@ -20,18 +19,17 @@ from wtforms.validators import (
 
 from kadi.api.models import AccessToken
 from kadi.lib.conversion import strip
-from kadi.lib.forms import ValidateDate
+from kadi.lib.forms import LFTextAreaField, ValidateDate
 from kadi.modules.accounts.models import User, LocalIdentity
 from kadi.modules.settings.models import MetadataTemplate
 
 class EditProfileForm(FlaskForm):
-    _constraints = LocalIdentity.Meta.constraints
-
     displayname = StringField(
         'Display name',
         filters=[strip],
         validators=[
-            Length(max=_constraints['displayname']['length']['max']),
+            Length(max=LocalIdentity.Meta.constraints
+                       ['displayname']['length']['max']),
         ],
     )
 
@@ -41,11 +39,12 @@ class EditProfileForm(FlaskForm):
         validators=[
             DataRequired(),
             Email(),
-            Length(max=_constraints['email']['length']['max']),
+            Length(max=LocalIdentity.Meta.constraints
+                       ['email']['length']['max']),
         ],
     )
 
-    about = TextAreaField(
+    about = LFTextAreaField(
         'About',
         validators=[
             Length(max=User.Meta.constraints['about']['length']['max']),
@@ -75,18 +74,17 @@ class EditProfileForm(FlaskForm):
             self.email.description = description
 
 class NewTemplateForm(FlaskForm):
-    _constraints = MetadataTemplate.Meta.constraints
-
     name = StringField(
         'Name',
         filters=[strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['name']['length']['max']),
+            Length(max=MetadataTemplate.Meta.constraints
+                       ['name']['length']['max']),
         ],
     )
 
-    submit = SubmitField('Create Template')
+    submit = SubmitField('Create template')
 
     change = SubmitField('Save changes')
 
@@ -113,14 +111,12 @@ class ChangePasswordForm(FlaskForm):
     submit = SubmitField('Save changes')
 
 class NewAccessTokenForm(FlaskForm):
-    _constraints = AccessToken.Meta.constraints
-
     name = StringField(
         'Name',
         filters=[strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['name']['length']['max']),
+            Length(max=AccessToken.Meta.constraints['name']['length']['max']),
         ],
     )
 
@@ -129,7 +125,7 @@ class NewAccessTokenForm(FlaskForm):
         validators=[Optional(), ValidateDate(fmt='%B %d, %Y')],
     )
 
-    submit = SubmitField('Create Token')
+    submit = SubmitField('Create token')
 
     def validate_expires_at(self, expires_at):
         if expires_at.data is not None:

@@ -7,6 +7,7 @@ from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
+from kadi.modules.collections.collections import update_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -23,15 +24,14 @@ def edit_collection(id):
     schema = CollectionSchema(
         collection=collection,
         exclude=['id'],
-        required=[],
+        partial=True,
     )
     data = schema.load_or_400(request.get_json())
 
-    for key, value in data.items():
-        setattr(collection, key, value)
+    update_collection(collection, **data)
     db.session.commit()
 
-    collection = CollectionSchema().dump(collection).data
+    collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
 
 @api('/collections/<int:collection_id>/roles/users/<int:user_id>')

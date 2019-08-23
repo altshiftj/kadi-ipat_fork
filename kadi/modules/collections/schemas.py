@@ -1,6 +1,5 @@
 from flask import g
-from marshmallow import fields, post_load
-from marshmallow.exceptions import ValidationError
+from marshmallow import fields, post_dump, post_load
 from marshmallow.validate import Length, OneOf
 
 from .models import Collection
@@ -12,11 +11,9 @@ from kadi.lib.schemas import (
     NonEmptyStr,
     validate_identifier,
 )
-from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class CollectionSchema(KadiSchema):
-    _constraints = Collection.Meta.constraints
 
     id = fields.Integer(required=True)
 
@@ -24,7 +21,8 @@ class CollectionSchema(KadiSchema):
         required=True,
         filters=[lower, strip],
         validate=[
-            Length(max=_constraints['identifier']['length']['max']),
+            Length(max=Collection.Meta.constraints
+                       ['identifier']['length']['max']),
             validate_identifier,
         ],
     )
@@ -32,27 +30,29 @@ class CollectionSchema(KadiSchema):
     title = NonEmptyStr(
         required=True,
         filters=[strip],
-        validate=Length(max=_constraints['title']['length']['max']),
+        validate=Length(max=Collection.Meta.constraints
+                            ['title']['length']['max']),
     )
 
     visibility = fields.Str(
         required=True,
-        validate=OneOf(_constraints['visibility']['values']),
+        validate=OneOf(Collection.Meta.constraints['visibility']['values']),
     )
 
     description = fields.Str(
-        validate=Length(max=_constraints['description']['length']['max']),
+        validate=Length(max=Collection.Meta.constraints
+                            ['description']['length']['max']),
     )
 
     plain_description = fields.Str(dump_only=True)
 
-    created_at = fields.Date(dump_only=True)
+    created_at = fields.DateTime(dump_only=True)
 
-    last_modified = fields.Date(dump_only=True)
+    last_modified = fields.DateTime(dump_only=True)
 
     state = fields.Str(dump_only=True)
 
-    creator = fields.Method('generate_creator')
+    creator = fields.Nested('UserSchema')
 
     _links = fields.Method('generate_links')
 
@@ -67,13 +67,15 @@ class CollectionSchema(KadiSchema):
         self.permissions = [u.id for u in get_permitted_users()]
 
     @post_load
-    def post_load(self, data):
+    def post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Collection, self.collection)
+        return data
 
-    def generate_creator(self, obj):
-        if obj.user_id in self.permissions:
-            return UserSchema().dump(obj.creator).data
-        raise ValidationError('')
+    @post_dump
+    def post_dump(self, data, **kwargs):
+        if 'creator' in data and data['creator']['id'] not in self.permissions:
+            del data['creator']
+        return data
 
     def generate_links(self, obj):
         links = {

@@ -30,7 +30,7 @@ from kadi.modules.records.files import (
     download_file as _download_file,
     get_archive_contents,
     get_preview_type,
-    preview_file,
+    preview_file as _preview_file,
 )
 from kadi.modules.records.models import File, Record
 from kadi.modules.records.records import search_records
@@ -70,7 +70,7 @@ def get_records():
         mimetypes=mimetypes,
     )
 
-    records = RecordSchema(many=True).dump(records).data
+    records = RecordSchema(many=True).dump(records)
 
     data['items'] = records
     data['_links'] = {'roles': url_for('api.get_record_roles')}
@@ -81,29 +81,29 @@ def get_records():
 @api('/records/roles')
 @login_required
 def get_record_roles():
-    roles = RoleSchema.from_model(Record).data
+    roles = RoleSchema.from_model(Record)
     return json_response(200, roles)
 
 @api('/records/<int:id>')
 @permission_required('read', 'record', 'id')
 def get_record(id):
     record = Record.query.get_active_or_404(id)
-    record = RecordSchema().dump(record).data
+    record = RecordSchema().dump(record)
     return json_response(200, record)
 
 @api('/records/<int:id>/collections')
 @permission_required('read', 'record', 'id')
 def get_record_collections(id):
     record = Record.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable_only = request.args.get('linkable', False)
 
     collections = get_linked_objects(
         Collection,
         record.collections,
         linkable_only,
     )
-    schema = CollectionSchema(many=True, record=record)
-    collections = schema.dump(collections).data
+    print(collections.all())
+    collections = CollectionSchema(many=True, record=record).dump(collections)
 
     return json_response(200, collections)
 
@@ -111,11 +111,12 @@ def get_record_collections(id):
 @permission_required('read', 'record', 'id')
 def get_record_groups(id):
     record = Record.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable_only = request.args.get('linkable', False)
 
     groups = get_linked_objects(Group, record.groups, linkable_only)
+    print(groups.all())
+    groups = GroupSchema(many=True, record=record).dump(groups)
 
-    groups = GroupSchema(many=True, record=record).dump(groups).data
     return json_response(200, groups)
 
 @api('/records/<int:id>/user_roles')
@@ -130,7 +131,7 @@ def get_record_user_roles(id):
     user_roles = get_user_roles('record', object_id=id, user_ids=user_ids)
 
     schema = UserRoleSchema(many=True, record=record)
-    user_roles = schema.from_query(user_roles).data
+    user_roles = schema.from_query(user_roles)
     return json_response(200, user_roles)
 
 @api('/records/<int:id>/group_roles')
@@ -144,7 +145,7 @@ def get_record_group_roles(id):
     group_roles = get_group_roles('record', object_id=id, group_ids=group_ids)
 
     schema = GroupRoleSchema(many=True, record=record)
-    group_roles = schema.from_query(group_roles).data
+    group_roles = schema.from_query(group_roles)
     return json_response(200, group_roles)
 
 @api('/records/<int:id>/revisions')
@@ -169,13 +170,12 @@ def get_record_revisions(id):
 
     schema = ObjectRevisionSchema(
         many=True,
-        model=Record,
         schema=RecordSchema,
         api_endpoint='api.get_record_revision',
         view_endpoint='records.view_record_revision',
         endpoint_args={'record_id': record.id},
     )
-    revisions = schema.dump(revisions.items).data
+    revisions = schema.dump(revisions.items)
     data['items'] = revisions
 
     return json_response(200, data)
@@ -190,13 +190,12 @@ def get_record_revision(record_id, revision_id):
         abort(404)
 
     schema = ObjectRevisionSchema(
-        model=Record,
         schema=RecordSchema,
         api_endpoint='api.get_record_revision',
-        view_endpoint='records.view_revision',
+        view_endpoint='records.view_record_revision',
         endpoint_args={'record_id': record.id},
     )
-    revision = schema.dump(revision).data
+    revision = schema.dump(revision)
 
     return json_response(200, revision)
 
@@ -211,7 +210,7 @@ def get_files(id):
     record = Record.query.get_active_or_404(id)
     files = record.active_files.order_by(File.created_at)
 
-    files = FileSchema(record, many=True).dump(files).data
+    files = FileSchema(record, many=True).dump(files)
     return json_response(200, files)
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
@@ -223,7 +222,7 @@ def get_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    file = FileSchema(record).dump(file).data
+    file = FileSchema(record).dump(file)
     return json_response(200, file)
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/preview')
@@ -238,9 +237,9 @@ def get_file_preview(record_id, file_id):
     preview_type = get_preview_type(file)
     payload = {'type': preview_type}
 
-    if preview_type == 'image':
+    if preview_type in ['image', 'pdf']:
         payload['data'] = url_for(
-            'api.preview_file_image',
+            'api.preview_file',
             record_id=record.id,
             file_id=file.id,
         )
@@ -251,9 +250,9 @@ def get_file_preview(record_id, file_id):
 
     return json_response(200, payload)
 
-@api('/records/<int:record_id>/files/<uuid:file_id>/image')
+@api('/records/<int:record_id>/files/<uuid:file_id>/preview/file')
 @permission_required('read', 'record', 'record_id')
-def preview_file_image(record_id, file_id):
+def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
@@ -261,8 +260,8 @@ def preview_file_image(record_id, file_id):
         abort(404)
 
     preview_type = get_preview_type(file)
-    if preview_type == 'image':
-        return preview_file(file)
+    if preview_type in ['image', 'pdf']:
+        return _preview_file(file)
     abort(404)
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/download')
@@ -287,7 +286,7 @@ def get_upload_status(record_id, file_id):
     }
 
     if file.state == 'active':
-        data['file'] = FileSchema(record).dump(file).data
+        data['file'] = FileSchema(record).dump(file)
 
     elif file.state in ['inactive', 'processing']:
         task = Task.query.filter(
@@ -302,7 +301,7 @@ def get_upload_status(record_id, file_id):
             data['progress'] = progress
 
     elif file.state in 'uploading':
-        chunks = ChunkSchema(many=True).dump(file.active_chunks).data
+        chunks = ChunkSchema(many=True).dump(file.active_chunks)
         data['chunks'] = chunks
 
     else:
@@ -334,13 +333,12 @@ def get_file_revisions(id):
 
     schema = ObjectRevisionSchema(
         many=True,
-        model=File,
         schema=partial(FileSchema, record),
         api_endpoint='api.get_file_revision',
         view_endpoint='records.view_file_revision',
         endpoint_args={'record_id': record.id},
     )
-    revisions = schema.dump(revisions.items).data
+    revisions = schema.dump(revisions.items)
     data['items'] = revisions
 
     return json_response(200, data)
@@ -354,13 +352,24 @@ def get_file_revision(record_id, revision_id):
     if record.id != revision.file.record_id:
         abort(404)
 
+    file = File.query.get(revision.file.id)
+    if file.state == 'active':
+        object_url = url_for(
+            'records.view_file',
+            record_id=record.id,
+            file_id=file.id,
+            _external=True,
+        )
+    else:
+        object_url = None
+
     schema = ObjectRevisionSchema(
-        model=File,
         schema=partial(FileSchema, record),
         api_endpoint='api.get_file_revision',
-        view_endpoint='records.view_revision',
+        view_endpoint='records.view_file_revision',
         endpoint_args={'record_id': record.id},
+        object_url=object_url,
     )
-    revision = schema.dump(revision).data
+    revision = schema.dump(revision)
 
     return json_response(200, revision)

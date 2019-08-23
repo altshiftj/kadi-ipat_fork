@@ -48,7 +48,7 @@ Vue.component('object-roles', {
         this.subjects.push(subject);
       });
       this.initialized = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading roles.', {xhr: xhr, type: 'danger'}));
+    }).fail(xhr => kadi.alerts.alert('Error loading roles.', {xhr: xhr}));
   },
   template: `
     <div>

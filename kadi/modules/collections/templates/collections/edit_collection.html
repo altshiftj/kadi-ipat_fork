@@ -28,6 +28,7 @@
         <markdown-editor id="{{ form.description.id }}"
                          label="{{ form.description.label.text }}"
                          name="{{ form.description.name }}"
+                         :errors="{{ form.description.errors or [] }}"
                          :include-result="true"
                          :input.sync="description">
         </markdown-editor>

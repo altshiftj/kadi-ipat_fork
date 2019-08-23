@@ -7,6 +7,7 @@ from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
+from kadi.modules.groups.groups import update_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import permission_required
@@ -19,14 +20,13 @@ api = partial(api.route, methods=['PATCH'])
 def edit_group(id):
     group = Group.query.get_active_or_404(id)
 
-    schema = GroupSchema(group=group, exclude=['id'], required=[])
+    schema = GroupSchema(group=group, exclude=['id'], partial=True)
     data = schema.load_or_400(request.get_json())
 
-    for key, value in data.items():
-        setattr(group, key, value)
+    update_group(group, **data)
     db.session.commit()
 
-    group = GroupSchema().dump(group).data
+    group = GroupSchema().dump(group)
     return json_response(200, group)
 
 @api('/groups/<int:group_id>/members/<int:user_id>')

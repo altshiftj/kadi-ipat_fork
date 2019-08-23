@@ -29,16 +29,16 @@ def index():
             model.identifier,
             model.plain_description,
             model.visibility,
-            model.created_at.label('created_at'),
+            model.last_modified.label('last_modified'),
             db.literal(model.__tablename__).label('type'),
         )
         queries.append(objects_query)
 
     objects = queries[0].union(*queries[1:]) \
-        .order_by(db.desc('created_at')) \
+        .order_by(db.desc('last_modified')) \
         .limit(10)
 
-    groups = get_user_groups().order_by(Group.created_at.desc())
+    groups = get_user_groups().order_by(Group.last_modified.desc())
     total_groups = groups.count()
     groups = groups.limit(10)
 

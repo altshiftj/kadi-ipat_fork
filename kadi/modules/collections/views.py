@@ -2,7 +2,11 @@ from flask import flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from .blueprint import bp
-from .collections import create_collection, search_collections
+from .collections import (
+    create_collection,
+    search_collections,
+    update_collection,
+)
 from .forms import (
     AddPermissionsForm,
     EditCollectionForm,
@@ -11,8 +15,6 @@ from .forms import (
 )
 from .models import Collection
 from kadi.ext.db import db
-from kadi.lib.conversion import strip_html
-from kadi.lib.db.utils import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
@@ -68,13 +70,10 @@ def new_collection():
 
     if request.method == 'POST':
         if form.validate():
-            rendered_md = request.form.get('rendered_md', '')
-
             collection = create_collection(
                 identifier=form.identifier.data,
                 title=form.title.data,
                 description=form.description.data,
-                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
             db.session.commit()
@@ -89,7 +88,7 @@ def new_collection():
 
     return render_template(
         'collections/new_collection.html',
-        title='New Collection',
+        title='New collection',
         form=form,
         js_resources={
             'title': form.title.data or '',
@@ -108,14 +107,11 @@ def edit_collection(id):
 
     if request.method == 'POST':
         if form.validate():
-            rendered_md = request.form.get('rendered_md', '')
-
-            update_object(
+            update_collection(
                 collection,
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
-                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
             db.session.commit()
@@ -221,6 +217,7 @@ def view_revision(collection_id, revision_id):
 
     return render_template(
         'collections/view_revision.html',
+        title='Revision',
         collection=collection,
         revision=revision,
     )

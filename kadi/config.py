@@ -66,7 +66,6 @@ class BaseConfig():
         'inactive': const.ONE_DAY,
         'uploading': const.ONE_DAY,
         'temporary': const.ONE_DAY,
-        'processing': const.ONE_DAY,
         'record_deleted': const.ONE_WEEK,
     }
 
@@ -87,7 +86,8 @@ class BaseConfig():
     PREVIEW_MIMETYPES = {
         'image': ['image/jpeg', 'image/png'],
         'archive': ['application/zip', 'application/gzip', 'application/x-tar',
-                    'application/x-bzip2']
+                    'application/x-bzip2'],
+        'pdf': ['application/pdf'],
     }
 
     SMTP_HOST = None

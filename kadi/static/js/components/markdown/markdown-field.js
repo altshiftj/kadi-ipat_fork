@@ -7,18 +7,6 @@ Vue.component('markdown-field', {
   },
   props: {
     input: String,
-    includeResult: {
-      type: Boolean,
-      default: false
-    },
-    resultId: {
-      type: String,
-      default: 'rendered_md'
-    },
-    resultName: {
-      type: String,
-      default: 'rendered_md'
-    },
     cardView: {
       type: Boolean,
       default: false
@@ -46,6 +34,7 @@ Vue.component('markdown-field', {
       .use(markdownitSub)
       .use(markdownitSup);
 
+    // Customize some of the rendering rules.
     this.md.renderer.rules.table_open = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['class', 'table table-striped']]);
     };
@@ -67,14 +56,6 @@ Vue.component('markdown-field', {
       </div>
 
       <span v-html="renderedMD" v-if="!cardView"></span>
-
-      <textarea :id="resultId"
-                :name="resultName"
-                class="form-control hidden"
-                readonly="readonly"
-                v-if="includeResult"
-                v-html="renderedMD">
-      </textarea>
     </div>
   `
 });

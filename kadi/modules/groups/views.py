@@ -8,11 +8,10 @@ from .groups import (
     delete_group_image,
     save_group_image,
     search_groups,
+    update_group,
 )
 from .models import Group
 from kadi.ext.db import db
-from kadi.lib.conversion import strip_html
-from kadi.lib.db.utils import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
@@ -67,13 +66,10 @@ def new_group():
 
     if request.method == 'POST':
         if form.validate():
-            rendered_md = request.form.get('rendered_md', '')
-
             group = create_group(
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
-                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
             if form.image.data:
@@ -104,14 +100,11 @@ def edit_group(id):
 
     if request.method == 'POST':
         if form.validate():
-            rendered_md = request.form.get('rendered_md', '')
-
-            update_object(
+            update_group(
                 group,
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
-                plain_description=strip_html(rendered_md),
                 visibility=form.visibility.data,
             )
 
@@ -224,6 +217,7 @@ def view_revision(group_id, revision_id):
 
     return render_template(
         'groups/view_revision.html',
+        title='Revision',
         group=group,
         revision=revision,
     )

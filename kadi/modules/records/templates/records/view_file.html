@@ -71,29 +71,25 @@
 
       <hr>
 
-      <collapse-item id="preview-collapse" @collapse-item="$('#' + $event).collapse('toggle')">
-        <strong>Preview</strong>
-      </collapse-item>
-
-      <div class="collapse show mt-2" id="preview-collapse">
-        <div v-if="previewData">
-          <div v-if="previewData.type === 'image'">
-            <a :href="previewData.data">
-              <img class="img-thumbnail img-fluid" :src="previewData.data">
-            </a>
-          </div>
-
-          <div v-if="previewData.type === 'archive'">
-            <div class="card">
-              <zip-preview class="mt-3 mr-3" :entries="previewData.data"></zip-preview>
-            </div>
-          </div>
+      <div class="card" v-if="previewData">
+        <div v-if="previewData.type === 'image'">
+          <a :href="previewData.data">
+            <img class="img-fluid" :src="previewData.data">
+          </a>
         </div>
 
-        <em class="text-muted" v-if="!previewData && initialized">No Preview.</em>
+        <div v-if="previewData.type === 'archive'">
+          <zip-preview class="mt-3 mr-3" :entries="previewData.data"></zip-preview>
+        </div>
 
-        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+        <div v-if="previewData.type === 'pdf'">
+          <iframe :src="previewData.data" frameborder="0" allowfullscreen class="w-100" style="height: 750px"></iframe>
+        </div>
       </div>
+
+      <em class="text-muted" v-if="!previewData && initialized">No Preview.</em>
+
+      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
     </div>
 
@@ -118,7 +114,7 @@
           this.initialized = true;
         }).fail(xhr => {
           if (xhr.status !== 404) {
-            kadi.alerts.alert('Error loading file preview.', {xhr: xhr, type: 'danger'})
+            kadi.alerts.alert('Error loading file preview.', {xhr: xhr})
           } else {
             this.initialized = true;
           }

@@ -15,22 +15,27 @@
       <ul class="list-group" v-if="objects.length > 0">
         <li class="list-group-item bg-light py-2">
           <div class="row">
-            <span class="offset-lg-4 col-lg-3">Identifier</span>
+            <span class="col-lg-3">Title</span>
+            <span class="col-lg-3">Identifier</span>
+            <span class="col-lg-1">Type</span>
             <span class="col-lg-3">Deleted at</span>
           </div>
         </li>
         <li class="list-group-item py-2" v-for="object in objects">
           <div class="row align-items-center">
-            <div class="col-lg-4">
+            <div class="col-lg-3">
               <strong>{$ object.title $}</strong>
-              <br>
-              <span class="badge badge-primary">{$ kadi.capitalize(object.type) $}</span>
             </div>
             <span class="col-lg-3">@{$ object.identifier $}</span>
+            <div class="col-lg-1">
+              <span class="badge badge-primary">{$ kadi.capitalize(object.type) $}</span>
+            </div>
             <div class="col-lg-3">
               {$ moment.utc(object.deleted_at).format('MMMM D, YYYY, HH:mm:ss') $}
               <br>
-              <small class="text-muted">({$ moment.utc(object.deleted_at).fromNow() $})</small>
+              <small class="text-muted">
+                (<from-now :timestamp="object.deleted_at"></from-now>)
+              </small>
             </div>
             <div class="col-lg-2 d-flex justify-content-end">
               <div>

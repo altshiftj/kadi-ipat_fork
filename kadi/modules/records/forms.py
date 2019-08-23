@@ -4,7 +4,6 @@ from wtforms import (
     SelectField,
     StringField,
     SubmitField,
-    TextAreaField,
 )
 from wtforms.validators import (
     DataRequired,
@@ -18,6 +17,7 @@ from .models import Chunk, File, Record
 from kadi.lib.conversion import lower, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
+    LFTextAreaField,
     Select2Field,
     validate_identifier,
     validate_mimetype,
@@ -25,14 +25,12 @@ from kadi.lib.forms import (
 from kadi.modules.records.models import Record
 
 class _BaseRecordForm(FlaskForm):
-    _constraints = Record.Meta.constraints
-
     title = StringField(
         'Title',
         filters=[strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['title']['length']['max']),
+            Length(max=Record.Meta.constraints['title']['length']['max']),
         ],
     )
 
@@ -41,21 +39,22 @@ class _BaseRecordForm(FlaskForm):
         filters=[lower, strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['identifier']['length']['max']),
+            Length(max=Record.Meta.constraints['identifier']['length']['max']),
             validate_identifier,
         ],
         description='Unique identifier of this record.',
     )
 
-    description = TextAreaField(
+    description = LFTextAreaField(
         'Description',
-        validators=[Length(max=_constraints['description']['length']['max'])],
+        validators=[Length(max=Record.Meta.constraints
+                               ['description']['length']['max'])],
     )
 
     visibility = SelectField(
         'Visibility',
         choices=[(v, v.capitalize()) for v in
-                 _constraints['visibility']['values']],
+                 Record.Meta.constraints['visibility']['values']],
         description=('Public visibility grants read permission of this record'
                      ' to every logged in user.')
     )
@@ -65,7 +64,7 @@ class _BaseRecordForm(FlaskForm):
         self.record = record
 
 class NewRecordForm(_BaseRecordForm):
-    submit = SubmitField('Create Record')
+    submit = SubmitField('Create record')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Record, self.record)
@@ -140,14 +139,12 @@ class ChunkMetaForm(FlaskForm):
             raise ValidationError('Out of range.')
 
 class EditFileForm(FlaskForm):
-    _constraints = File.Meta.constraints
-
     name = StringField(
         'Filename',
         filters=[strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['name']['length']['max']),
+            Length(max=File.Meta.constraints['name']['length']['max']),
         ],
     )
 
@@ -156,14 +153,15 @@ class EditFileForm(FlaskForm):
         filters=[lower, strip],
         validators=[
             DataRequired(),
-            Length(max=_constraints['mimetype']['length']['max']),
+            Length(max=File.Meta.constraints['mimetype']['length']['max']),
             validate_mimetype,
         ],
     )
 
-    description = TextAreaField(
+    description = LFTextAreaField(
         'Description',
-        validators=[Length(max=_constraints['description']['length']['max'])],
+        validators=[Length(max=File.Meta.constraints
+                               ['description']['length']['max'])],
         render_kw={'rows': 5},
     )
 

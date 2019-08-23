@@ -22,7 +22,7 @@ def upgrade():
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('timestamp', sa.DateTime(), nullable=False),
     sa.Column('transaction_type', sa.Text(), nullable=False),
-    sa.Column('user_id', sa.Integer(), nullable=True),
+    sa.Column('user_id', sa.Integer(), nullable=False),
     sa.CheckConstraint("transaction_type IN ('create', 'update', 'delete')", name='ck_transaction_type_values'),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_revision_user_id_user')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_revision'))
