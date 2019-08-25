@@ -14,8 +14,30 @@
 
       <form id="link-objects" action="" method="post">
         {{ form.csrf_token }}
-        {{ render_field(form.records) }}
-        {{ render_field(form.collections) }}
+
+        <dynamic-selection endpoint="{{ url_for('api.select_records') }}"
+                           placeholder="Search for records"
+                           no-results="No records found"
+                           id="{{ form.records.id }}"
+                           label="{{ form.records.label.text }}"
+                           name="{{ form.records.name }}"
+                           :params="{action: ['read', 'link']}"
+                           :is-field="true"
+                           :errors="{{ form.records.errors or [] }}"
+                           :multiple="true">
+        </dynamic-selection>
+
+        <dynamic-selection endpoint="{{ url_for('api.select_collections') }}"
+                           placeholder="Search for collections"
+                           no-results="No collections found"
+                           id="{{ form.collections.id }}"
+                           label="{{ form.collections.label.text }}"
+                           name="{{ form.collections.name }}"
+                           :params="{action: ['read', 'link']}"
+                           :is-field="true"
+                           :errors="{{ form.collections.errors or [] }}"
+                           :multiple="true">
+        </dynamic-selection>
 
         <div class="d-flex justify-content-between">
           {{ render_field(form.submit) }}
@@ -47,19 +69,7 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => {
-      $('#link-objects').kadiSubmissionForm();
-
-      $('#records').kadiSelect2(kadi.js_resources.select_records_endpoint, {
-        placeholder: 'Search for records',
-        params: {action: ['read', 'link']}
-      });
-
-      $('#collections').kadiSelect2(kadi.js_resources.select_collections_endpoint, {
-        placeholder: 'Search for collections',
-        params: {action: ['read', 'link']}
-      });
-    });
+    $(() => $('#link-objects').submissionForm());
 
     var vm = new Vue({
       el: '#vm'

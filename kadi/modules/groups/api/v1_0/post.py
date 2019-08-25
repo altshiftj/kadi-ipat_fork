@@ -55,7 +55,7 @@ def add_group_record(id):
 
     return add_link(group.records, record)
 
-@api('/groups/<int:id>/collection')
+@api('/groups/<int:id>/collections')
 @permission_required('link', 'group', 'id')
 def add_group_collection(id):
     group = group.query.get_active_or_404(id)

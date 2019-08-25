@@ -14,7 +14,18 @@
 
       <form id="manage-members" action="" method="post">
         {{ form.csrf_token }}
-        {{ render_field(form.users) }}
+
+        <dynamic-selection endpoint="{{ url_for('api.select_users') }}"
+                           placeholder="Search for users"
+                           no-results="No users found"
+                           id="{{ form.users.id }}"
+                           label="{{ form.users.label.text }}"
+                           name="{{ form.users.name }}"
+                           :is-field="true"
+                           :errors="{{ form.users.errors or [] }}"
+                           :multiple="true">
+        </dynamic-selection>
+
         {{ render_field(form.role) }}
 
         <div class="d-flex justify-content-between">
@@ -38,13 +49,7 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => {
-      $('#manage-members').kadiSubmissionForm();
-      $('#users').kadiSelect2(kadi.js_resources.select_users_endpoint, {
-        placeholder: 'Search for users',
-        params: {action: ['read']}
-      });
-    });
+    $(() => $('#manage-members').submissionForm());
 
     var vm = new Vue({
       el: '#vm',

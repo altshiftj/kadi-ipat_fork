@@ -18,8 +18,8 @@
 
         {{ render_field(form.name, {'v-model': 'name'}) }}
 
-        <label class="form-control-label">Metadata</label>
-        <extra-fields :extras="extras"
+        <extra-fields label="Metadata"
+                      :extras="extras"
                       @add-field="extras.push($event)"
                       @remove-field="kadi.removeFromList(extras, $event)"
                       ref="extraFields">

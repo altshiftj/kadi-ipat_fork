@@ -50,11 +50,13 @@ def get_records():
 
     query = request.args.get('query', '')
     sort = request.args.get('sort', 'relevance')
+    tags = request.args.getlist('tag')
     mimetypes = request.args.getlist('mimetype')
 
     records, total_records = search_records(
         query=query,
         sort=sort,
+        tags=tags,
         mimetypes=mimetypes,
         page=page,
         per_page=per_page,
@@ -67,7 +69,8 @@ def get_records():
         'api.get_records',
         query=query,
         sort=sort,
-        mimetypes=mimetypes,
+        tag=tags,
+        mimetype=mimetypes,
     )
 
     records = RecordSchema(many=True).dump(records)
@@ -102,7 +105,6 @@ def get_record_collections(id):
         record.collections,
         linkable_only,
     )
-    print(collections.all())
     collections = CollectionSchema(many=True, record=record).dump(collections)
 
     return json_response(200, collections)
@@ -114,12 +116,11 @@ def get_record_groups(id):
     linkable_only = request.args.get('linkable', False)
 
     groups = get_linked_objects(Group, record.groups, linkable_only)
-    print(groups.all())
     groups = GroupSchema(many=True, record=record).dump(groups)
 
     return json_response(200, groups)
 
-@api('/records/<int:id>/user_roles')
+@api('/records/<int:id>/roles/users')
 @permission_required('read', 'record', 'id')
 def get_record_user_roles(id):
     record = Record.query.get_active_or_404(id)
@@ -134,7 +135,7 @@ def get_record_user_roles(id):
     user_roles = schema.from_query(user_roles)
     return json_response(200, user_roles)
 
-@api('/records/<int:id>/group_roles')
+@api('/records/<int:id>/roles/groups')
 @permission_required('read', 'record', 'id')
 def get_record_group_roles(id):
     record = Record.query.get_active_or_404(id)

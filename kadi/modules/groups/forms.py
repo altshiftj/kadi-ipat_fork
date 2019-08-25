@@ -1,26 +1,27 @@
 from flask_wtf import FlaskForm
 from wtforms import (
     BooleanField,
+    FileField,
     SelectField,
     StringField,
     SubmitField,
-    FileField,
 )
 from wtforms.validators import DataRequired, Length
 
 from .models import Group
-from kadi.lib.conversion import lower, strip
+from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
+    DynamicMultiSelectField,
     LFTextAreaField,
-    Select2Field,
     validate_identifier,
 )
 
 class GroupBaseForm(FlaskForm):
+
     title = StringField(
         'Title',
-        filters=[strip],
+        filters=[strip, normalize],
         validators=[
             DataRequired(),
             Length(max=Group.Meta.constraints['title']['length']['max']),
@@ -54,17 +55,19 @@ class GroupBaseForm(FlaskForm):
 
     image = FileField('Image')
 
-    def __init__(self, *args, group=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.group = group
-
 class NewGroupForm(GroupBaseForm):
+
     submit = SubmitField('Create group')
 
     def validate_identifier(self, identifier):
-        check_duplicate_identifier(identifier, Group, self.group)
+        check_duplicate_identifier(identifier, Group)
 
 class EditGroupForm(GroupBaseForm):
+
+    def __init__(self, group, *args, **kwargs):
+        self.group = group
+        super().__init__(*args, obj=group, **kwargs)
+
     remove_image = BooleanField('Remove current image')
 
     submit = SubmitField('Save changes')
@@ -73,12 +76,13 @@ class EditGroupForm(GroupBaseForm):
         check_duplicate_identifier(identifier, Group, self.group)
 
 class LinkObjectsForm(FlaskForm):
-    records = Select2Field(
+
+    records = DynamicMultiSelectField(
         'Records',
         choices=[],
     )
 
-    collections = Select2Field(
+    collections = DynamicMultiSelectField(
         'Collections',
         choices=[],
     )
@@ -86,18 +90,25 @@ class LinkObjectsForm(FlaskForm):
     submit = SubmitField('Link objects')
 
     def validate(self):
-        return self.records.data or self.collections.data
+        if self.records.data or self.collections.data:
+            return True
+        return False
 
 class AddMembersForm(FlaskForm):
-    users = Select2Field(
+
+    users = DynamicMultiSelectField(
         'Users',
         choices=[],
-        validators=[DataRequired()],
     )
 
     role = SelectField(
         'Role',
-        choices=[],
+        choices=[(r, r.capitalize()) for r, _ in Group.Meta.roles],
     )
 
     submit = SubmitField('Add members')
+
+    def validate(self):
+        if self.users.data:
+            return True
+        return False

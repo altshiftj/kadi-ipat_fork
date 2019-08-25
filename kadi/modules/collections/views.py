@@ -15,6 +15,7 @@ from .forms import (
 )
 from .models import Collection
 from kadi.ext.db import db
+from kadi.lib.db.tags import Tag
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
@@ -33,12 +34,16 @@ def collections():
 
     query = request.args.get('query', '')
     sort = request.args.get('sort', 'relevance')
+    tags = request.args.getlist('tag')
+    tag_limit = request.args.get('tag_limit', 25, type=int)
 
     args = {
         'page': page,
         'per_page': per_page,
         'query': query,
         'sort': sort,
+        'tag': tags,
+        'tag_limit': tag_limit,
     }
 
     collections = get_permitted_objects(current_user, 'read', 'collection') \
@@ -47,6 +52,7 @@ def collections():
     collections, total_collections = search_collections(
         query=query,
         sort=sort,
+        tags=tags,
         page=page,
         per_page=per_page,
         collections_query=collections,
@@ -54,11 +60,27 @@ def collections():
 
     pagination = create_pagination(total_collections, page, per_page)
 
+    tags = Tag.query \
+        .join(Tag.collections) \
+        .filter(Collection.state == 'active') \
+        .distinct() \
+        .order_by(Tag.name)
+
+    total_tags = tags.count()
+
+    if tag_limit > 0:
+        tags = tags.limit(tag_limit)
+    else:
+        tag_limit = 0
+    tags = [tag.name for tag in tags]
+
     return render_template(
         'collections/collections.html',
         title='Collections',
         collections=collections,
         total_collections=total_collections,
+        tags=tags,
+        total_tags=total_tags,
         pagination=pagination,
         args=args,
     )
@@ -75,6 +97,7 @@ def new_collection():
                 title=form.title.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
+                tags=form.tags.data,
             )
             db.session.commit()
 
@@ -100,10 +123,7 @@ def new_collection():
 @permission_required('update', 'collection', 'id')
 def edit_collection(id):
     collection = Collection.query.get_active_or_404(id)
-    form = EditCollectionForm(
-        obj=collection,
-        collection=collection,
-    )
+    form = EditCollectionForm(collection)
 
     if request.method == 'POST':
         if form.validate():
@@ -113,6 +133,7 @@ def edit_collection(id):
                 identifier=form.identifier.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
+                tags=form.tags.data,
             )
             db.session.commit()
 
@@ -161,10 +182,6 @@ def link_objects(id):
         title='Links',
         form=form,
         collection=collection,
-        js_resources={
-            'select_records_endpoint': url_for('api.select_records'),
-            'select_groups_endpoint': url_for('api.select_groups'),
-        },
     )
 
 @bp.route('/<int:id>/permissions', methods=['GET', 'POST'])
@@ -173,9 +190,6 @@ def manage_permissions(id):
     collection = Collection.query.get_active_or_404(id)
 
     form = AddPermissionsForm()
-    for role, _ in Collection.Meta.roles:
-        form.role.choices.append((role, role.capitalize()))
-
     if form.validate_on_submit():
         add_roles(User, form.users.data, collection, form.role.data)
         add_roles(Group, form.groups.data, collection, form.role.data)
@@ -188,8 +202,6 @@ def manage_permissions(id):
         form=form,
         collection=collection,
         js_resources={
-            'select_users_endpoint': url_for('api.select_users'),
-            'select_groups_endpoint': url_for('api.select_groups'),
             'get_collection_roles_endpoint': url_for(
                 'api.get_collection_roles',
             ),

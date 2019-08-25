@@ -1,5 +1,6 @@
 Vue.component('extra-fields', {
   props: {
+    label: String,
     extras: Array
   },
   methods: {
@@ -24,6 +25,7 @@ Vue.component('extra-fields', {
   },
   template: `
     <div>
+      <label class="form-control-label">{$ label $}</label>
       <multi-field :items="extras"
                    :sortable="true"
                    @add-field="addField"

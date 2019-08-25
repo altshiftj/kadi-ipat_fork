@@ -1,7 +1,7 @@
 from marshmallow import fields
 from marshmallow.validate import Length
 
-from kadi.lib.conversion import strip
+from kadi.lib.conversion import normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import Extras, KadiSchema, NonEmptyStr
 from kadi.modules.settings.models import MetadataTemplate
@@ -12,7 +12,7 @@ class MetadataTemplateSchema(KadiSchema):
 
     name = NonEmptyStr(
         required=True,
-        filters=[strip],
+        filters=[strip, normalize],
         validate=[Length(max=MetadataTemplate.Meta.constraints
                              ['name']['length']['max'])],
     )

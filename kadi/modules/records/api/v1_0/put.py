@@ -36,13 +36,10 @@ def upload_file(record_id, file_id):
     if file.record != record or file.state != 'uploading':
         abort(404)
 
-    form = ChunkMetaForm(file, formdata=request.form, meta={'csrf': False})
+    form = ChunkMetaForm(file.chunk_count, meta={'csrf': False})
+
     if not form.validate():
         abort(json_error_response(400, errors=form.errors))
-
-    fsrc = request.files.get('file')
-    if not fsrc:
-        abort(json_error_response(400, description='Missing input file.'))
 
     max_chunksize = current_app.config['MAX_CHUNKSIZE']
     if max_chunksize is not None and form.size.data > max_chunksize:
@@ -65,7 +62,7 @@ def upload_file(record_id, file_id):
     try:
         save_chunk(
             file,
-            fsrc,
+            request.files[form.file.name],
             index=form.index.data,
             size=form.size.data,
             checksum=form.checksum.data if form.checksum.data else None,

@@ -35,6 +35,14 @@
 
         {{ render_field(form.visibility) }}
 
+        <tags-field id="{{ form.tags.id }}"
+                    label="{{ form.tags.label.text }}"
+                    name="{{ form.tags.name }}"
+                    endpoint="{{ url_for('api.select_tags') }}"
+                    :errors="{{ form.tags.errors or [] }}"
+                    :initial="{{ form.tags.data or [] }}">
+        </tags-field>
+
         <div class="d-flex justify-content-between">
           {{ render_field(form.submit) }}
           {% if has_permission(current_user, 'delete', 'collection', collection.id) %}
@@ -55,9 +63,12 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => {
-      $('#edit-collection').kadiSubmissionForm();
-      $('#delete-button').on('click', () => {
-        kadi.confirm('Are you sure you want to delete this collection?', () => $('#delete-collection').submit())
+      $('#edit-collection').submissionForm();
+      $('#delete-button').on('click', function() {
+        kadi.confirm('Are you sure you want to delete this collection?', () => {
+          $(this).prop('disabled', true);
+          $('#delete-collection').submit();
+        });
       });
     });
 

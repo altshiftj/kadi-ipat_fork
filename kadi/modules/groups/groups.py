@@ -38,11 +38,11 @@ def create_group(creator=None, identifier=None, title=None, description='',
 
     return group
 
-def update_group(group, **kwargs):
+def update_group(group, description=None, **kwargs):
     update_object(group, **kwargs)
 
-    if kwargs.get('description', None) is not None:
-        description = replace_newlines(kwargs['description'])
+    if description is not None:
+        description = replace_newlines(description)
 
         group.description = description
         group.plain_description = strip_markdown(description)

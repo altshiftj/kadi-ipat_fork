@@ -3,18 +3,21 @@ from wtforms import SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length
 
 from .models import Collection
-from kadi.lib.conversion import lower, strip
+from kadi.lib.conversion import lower, normalize, strip
+from kadi.lib.db.tags import Tag
 from kadi.lib.forms import (
     check_duplicate_identifier,
+    DynamicMultiSelectField,
     LFTextAreaField,
-    Select2Field,
+    TagsField,
     validate_identifier,
 )
 
 class _BaseCollectionForm(FlaskForm):
+
     title = StringField(
         'Title',
-        filters=[strip],
+        filters=[strip, normalize],
         validators=[
             DataRequired(),
             Length(max=Collection.Meta.constraints['title']['length']['max']),
@@ -47,29 +50,41 @@ class _BaseCollectionForm(FlaskForm):
                      ' collection to every logged in user.')
     )
 
-    def __init__(self, *args, collection=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.collection = collection
+    tags = TagsField(
+        'Tags',
+        max=Tag.Meta.constraints['name']['length']['max'],
+        choices=[],
+    )
 
 class NewCollectionForm(_BaseCollectionForm):
+
     submit = SubmitField('Create Collection')
 
     def validate_identifier(self, identifier):
-        check_duplicate_identifier(identifier, Collection, self.collection)
+        check_duplicate_identifier(identifier, Collection)
 
 class EditCollectionForm(_BaseCollectionForm):
+
+    def __init__(self, collection, *args, **kwargs):
+        self.collection = collection
+        super().__init__(*args, obj=collection, **kwargs)
+        if not self.is_submitted():
+            # Pre populate using only the tag names.
+            self._fields['tags'].data = [tag.name for tag in collection.tags]
+
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Collection, self.collection)
 
 class LinkObjectsForm(FlaskForm):
-    records = Select2Field(
+
+    records = DynamicMultiSelectField(
         'Records',
         choices=[],
     )
 
-    groups = Select2Field(
+    groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
     )
@@ -77,25 +92,30 @@ class LinkObjectsForm(FlaskForm):
     submit = SubmitField('Link objects')
 
     def validate(self):
-        return self.records.data or self.groups.data
+        if self.records.data or self.groups.data:
+            return True
+        return False
 
 class AddPermissionsForm(FlaskForm):
-    users = Select2Field(
+
+    users = DynamicMultiSelectField(
         'Users',
         choices=[],
     )
 
-    groups = Select2Field(
+    groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
     )
 
     role = SelectField(
         'Role',
-        choices=[],
+        choices=[(r, r.capitalize()) for r, _ in Collection.Meta.roles],
     )
 
     submit = SubmitField('Add permissions')
 
     def validate(self):
-        return self.users.data or self.groups.data
+        if self.users.data or self.groups.data:
+            return True
+        return False

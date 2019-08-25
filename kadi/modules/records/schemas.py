@@ -4,7 +4,7 @@ from marshmallow.validate import Length, Range, OneOf
 
 from .files import get_preview_type
 from .models import File, Record
-from kadi.lib.conversion import lower, strip
+from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
     check_duplicate_identifier,
@@ -32,7 +32,7 @@ class RecordSchema(KadiSchema):
 
     title = NonEmptyStr(
         required=True,
-        filters=[strip],
+        filters=[strip, normalize],
         validate=Length(max=Record.Meta.constraints['title']['length']['max']),
     )
 
@@ -56,7 +56,9 @@ class RecordSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested('UserSchema')
+    creator = fields.Nested('UserSchema', dump_only=True)
+
+    tags = fields.Nested('TagSchema', many=True)
 
     _links = fields.Method('generate_links')
 
@@ -108,6 +110,8 @@ class RecordSchema(KadiSchema):
             'new_file': url_for('api.new_file', id=obj.id),
             'link_collection': url_for('api.add_record_collection', id=obj.id),
             'link_group': url_for('api.add_record_group', id=obj.id),
+            'add_user_role': url_for('api.add_record_user_role', id=obj.id),
+            'add_group_role': url_for('api.add_record_group_role', id=obj.id),
         }
 
         if self.collection:
@@ -141,7 +145,7 @@ class FileSchema(KadiSchema):
 
     name = NonEmptyStr(
         required=True,
-        filters=[strip],
+        filters=[strip, normalize],
         validate=Length(max=File.Meta.constraints['name']['length']['max']),
     )
 
@@ -151,7 +155,7 @@ class FileSchema(KadiSchema):
     )
 
     mimetype = NonEmptyStr(
-        filters=[lower, strip],
+        filters=[lower, strip, normalize],
         validate=[
             Length(max=File.Meta.constraints['mimetype']['length']['max']),
             validate_mimetype,
@@ -181,7 +185,7 @@ class FileSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested('UserSchema')
+    creator = fields.Nested('UserSchema', dump_only=True)
 
     _links = fields.Method('generate_links')
 

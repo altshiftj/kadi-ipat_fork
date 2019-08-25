@@ -24,6 +24,9 @@ def new_collection():
     schema = CollectionSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
 
+    if 'tags' in data:
+        data['tags'] = [tag['name'] for tag in data['tags']]
+
     collection = create_collection(**data)
     db.session.commit()
 
@@ -53,7 +56,7 @@ def add_collection_record(id):
 
     return add_link(collection.records, record)
 
-@api('/collections/<int:id>/records')
+@api('/collections/<int:id>/groups')
 @permission_required('link', 'collection', 'id')
 def add_collection_group(id):
     collection = Collection.query.get_active_or_404(id)

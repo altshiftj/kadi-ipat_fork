@@ -28,6 +28,9 @@ def edit_collection(id):
     )
     data = schema.load_or_400(request.get_json())
 
+    if 'tags' in data:
+        data['tags'] = [tag['name'] for tag in data['tags']]
+
     update_collection(collection, **data)
     db.session.commit()
 

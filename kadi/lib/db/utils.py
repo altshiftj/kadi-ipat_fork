@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy.schema import CheckConstraint, Index
-from sqlalchemy.orm.properties import ColumnProperty
+from sqlalchemy.orm.properties import ColumnProperty, RelationshipProperty
 
 from kadi.ext.db import db
 
@@ -20,7 +20,7 @@ class TimestampMixin():
 
     @staticmethod
     def before_update(mapper, connection, target):
-        if db.session.is_modified(target, False):
+        if db.session.is_modified(target):
             target.last_modified = datetime.utcnow()
 
 db.event.listen(
@@ -117,6 +117,14 @@ def get_class_of_relationship(model, attr):
 
 def is_column(model, attr):
     return isinstance(getattr(model, attr).property, ColumnProperty)
+
+def is_relationship(model, attr):
+    return isinstance(getattr(model, attr).property, RelationshipProperty)
+
+def is_many_relationship(model, attr):
+    if not is_relationship(model, attr):
+        return False
+    return getattr(model, attr).property.uselist
 
 def get_column_type(model, attr):
     if is_column(model, attr):

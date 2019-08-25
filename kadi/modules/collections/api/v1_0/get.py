@@ -39,10 +39,12 @@ def get_collections():
 
     query = request.args.get('query', '')
     sort = request.args.get('sort', 'relevance')
+    tags = request.args.getlist('tag')
 
     collections, total_collections = search_collections(
         query=query,
         sort=sort,
+        tags=tags,
         page=page,
         per_page=per_page,
     )
@@ -54,6 +56,7 @@ def get_collections():
         'api.get_collections',
         query=query,
         sort=sort,
+        tag=tags,
     )
 
     collections = CollectionSchema(many=True).dump(collections)
@@ -99,7 +102,7 @@ def get_collection_groups(id):
 
     return json_response(200, groups)
 
-@api('/collections/<int:id>/user_roles')
+@api('/collections/<int:id>/roles/users')
 @permission_required('read', 'collection', 'id')
 def get_collection_user_roles(id):
     collection = Collection.query.get_active_or_404(id)
@@ -118,7 +121,7 @@ def get_collection_user_roles(id):
     user_roles = schema.from_query(user_roles)
     return json_response(200, user_roles)
 
-@api('/collections/<int:id>/group_roles')
+@api('/collections/<int:id>/roles/groups')
 @permission_required('read', 'collection', 'id')
 def get_collection_group_roles(id):
     collection = Collection.query.get_active_or_404(id)

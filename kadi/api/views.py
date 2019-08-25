@@ -5,6 +5,7 @@ from flask_login import login_required
 
 from .blueprint import api
 from kadi.api.utils import json_response
+from kadi.lib.db.tags import Tag
 from kadi.lib.flask import url_for
 
 @api.before_app_request
@@ -22,7 +23,7 @@ def before_app_request():
 
 @api.route('')
 @login_required
-def api():
+def get_endpoints():
     endpoints = {
         'collections': url_for('api.get_collections'),
         'groups': url_for('api.get_groups'),
@@ -32,3 +33,27 @@ def api():
         'users': url_for('api.get_users'),
     }
     return json_response(200, endpoints)
+
+@api.route('/tags')
+@login_required
+def select_tags():
+    page = request.args.get('page', 1, type=int)
+    term = request.args.get('term', '')
+
+    tags = Tag.query \
+        .filter(Tag.name.ilike('%{}%'.format(term))) \
+        .order_by(Tag.name) \
+        .paginate(page, 10, False)
+
+    data = {'results': []}
+    for tag in tags.items:
+        data['results'].append({
+            'id': tag.name,
+            'text': tag.name,
+        })
+
+    data['pagination'] = {
+        'more': tags.has_next,
+    }
+
+    return json_response(200, data)

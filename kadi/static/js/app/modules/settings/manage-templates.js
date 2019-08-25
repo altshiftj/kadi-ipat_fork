@@ -1,4 +1,4 @@
-$(() => $('#new-template').kadiSubmissionForm('.submit-button'));
+$(() => $('#new-template').submissionForm('.submit-button'));
 
 var vm = new Vue({
   el: '#vm',

@@ -3,6 +3,7 @@ from flask_login import current_user
 from .models import File, Record
 from kadi.ext.db import db
 from kadi.lib.conversion import replace_newlines, strip_markdown
+from kadi.lib.db.tags import Tag
 from kadi.lib.db.utils import update_object
 from kadi.lib.objects.utils import sort_objects
 from kadi.modules.permissions.permissions import (
@@ -11,7 +12,7 @@ from kadi.modules.permissions.permissions import (
 )
 
 def create_record(creator=None, identifier=None, title=None, description='',
-                  extras=[], state='active', visibility='private'):
+                  extras=[], tags=[], state='active', visibility='private'):
     creator = creator if creator is not None else current_user
     description = replace_newlines(description)
 
@@ -25,22 +26,27 @@ def create_record(creator=None, identifier=None, title=None, description='',
         state=state,
         visibility=visibility,
     )
+
+    Tag.tag_object(record, tags)
     db.session.flush()
 
     setup_default_object_permissions(record, creator, 'admin')
 
     return record
 
-def update_record(record, **kwargs):
+def update_record(record, description=None, tags=None, **kwargs):
     update_object(record, **kwargs)
 
-    if kwargs.get('description', None) is not None:
-        description = replace_newlines(kwargs['description'])
+    if description is not None:
+        description = replace_newlines(description)
 
         record.description = description
         record.plain_description = strip_markdown(description)
 
-def search_records(query=None, sort=None, mimetypes=None, page=None,
+    if tags is not None:
+        Tag.tag_object(record, tags)
+
+def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
                    per_page=None, records_query=None):
     if not records_query:
         records_query = get_permitted_objects(current_user, 'read', 'record') \
@@ -51,6 +57,12 @@ def search_records(query=None, sort=None, mimetypes=None, page=None,
         records_query = records_query \
             .join(Record.files) \
             .filter(File.mimetype.in_(mimetypes), File.state == 'active')
+
+    # Filter records by tags.
+    if tags:
+        records_query = records_query \
+            .join(Record.tags) \
+            .filter(Tag.name.in_(tags))
 
     # Sort records by criterion.
     records_query = records_query.order_by(Record.created_at.desc())

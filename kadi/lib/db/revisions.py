@@ -4,13 +4,14 @@ from datetime import datetime
 from flask import g
 from flask_login import current_user
 from marshmallow import fields, post_dump
+from sqlalchemy.dialects.postgresql import JSONB
 
-from .utils import get_column_type, is_column
+from .utils import get_column_type
 from kadi.ext.db import db
-from kadi.lib.db.utils import generate_constraints
+from kadi.lib.db.utils import generate_constraints, is_many_relationship
 from kadi.lib.flask import get_proxied_object, url_for
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.utils import rgetattr, SimpleReprMixin
+from kadi.lib.utils import SimpleReprMixin
 from kadi.modules.accounts.users import get_permitted_users
 
 class Revision(SimpleReprMixin, db.Model):
@@ -62,7 +63,7 @@ class RevisionSchema(KadiSchema):
 
     transaction_type = fields.String(dump_only=True)
 
-    user = fields.Nested('UserSchema')
+    user = fields.Nested('UserSchema', dump_only=True)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -113,17 +114,25 @@ class ObjectRevisionSchema(KadiSchema):
 
     def generate_data(self, obj):
         if self.schema:
-            cols = obj._model_class.Meta.revision
-            return self.schema(only=cols).dump(obj)
+            cols, rels = _get_revision_columns(obj._model_class)
+
+            data = self.schema(only=cols).dump(obj)
+
+            # As relationships are JSON columns in the revision, get those
+            # directly.
+            for rel in rels:
+                data[rel[0]] = getattr(obj, rel[0])
+            return data
         return None
 
     def generate_diff(self, obj):
         if self.schema:
-            return get_diff(obj, self.schema)
+            return _get_revision_diff(obj, self.schema)
         return None
 
     def generate_links(self, obj):
-        if self.api_endpoint or self.view_endpoint:
+        if (self.api_endpoint or (g.internal_api_call
+                and (self.view_endpoint or self.object_url))):
             links = {}
 
             if self.api_endpoint:
@@ -134,9 +143,6 @@ class ObjectRevisionSchema(KadiSchema):
                 )
 
             if g.internal_api_call:
-                if self.object_url:
-                    links['view_object'] = self.object_url
-
                 if self.view_endpoint:
                     links['view'] = url_for(
                         self.view_endpoint,
@@ -145,10 +151,61 @@ class ObjectRevisionSchema(KadiSchema):
                         **self.endpoint_args,
                     )
 
+                if self.object_url:
+                    links['view_object'] = self.object_url
+
             return links
         return None
 
-def _create_revision(obj, cols, transaction_type):
+def _get_revision_columns(model):
+    cols = []
+    rels = []
+
+    for attr in model.Meta.revision:
+        attrs = attr.split('.')
+
+        if len(attrs) == 1:
+            cols.append(attrs[0])
+        # So far, only relationships one level deep are allowed.
+        elif len(attrs) == 2:
+            rels.append(attrs)
+
+    return cols, rels
+
+def _get_revision_diff(revision, schema):
+    cols, rels = _get_revision_columns(revision._model_class)
+
+    schema = schema(only=cols)
+
+    data = schema.dump(revision)
+    prev_data = schema.dump(revision.parent) if revision.parent else {}
+
+    for rel in rels:
+        data[rel[0]] = getattr(revision, rel[0])
+        if revision.parent:
+            prev_data[rel[0]] = getattr(revision.parent, rel[0])
+
+    diff = {}
+    for key, value in data.items():
+        prev_value = prev_data.get(key)
+
+        # Now that everything is a string, just do a simple comparison.
+        if value != prev_value:
+            diff[key] = {
+                'new': value,
+                'prev': prev_value,
+            }
+
+    return diff
+
+def _to_primitive_type(value):
+    # When dealing with non-primitive types, just convert them to strings.
+    if not (isinstance(value, str) or isinstance(value, int)
+            or isinstance(value, float) or isinstance(value, bool)):
+        return str(value)
+    return value
+
+def _create_revision(obj, transaction_type):
     try:
         # This way a different user (or none) than the current one (if one
         # exists at all) can be specified elsewhere.
@@ -159,6 +216,8 @@ def _create_revision(obj, cols, transaction_type):
 
     if not user:
         return
+
+    cols, rels = _get_revision_columns(obj.__class__)
 
     revision = Revision.create(
         user=user,
@@ -181,35 +240,56 @@ def _create_revision(obj, cols, transaction_type):
     for col in cols:
         setattr(object_revision, col, getattr(obj, col))
 
+    for rel in rels:
+        rel_name = rel[0]
+        rel_attr = rel[1]
+        rel_obj = getattr(obj, rel_name)
+
+        # SQLAlchemy will try to flush before querying relationships, but the
+        # session is already flushing.
+        with db.session.no_autoflush:
+            if is_many_relationship(obj.__class__, rel_name):
+                values = [_to_primitive_type(getattr(rel_obj, rel_attr))
+                          for rel_obj in getattr(obj, rel_name)]
+
+                setattr(object_revision, rel_name, sorted(values))
+            else:
+                value = _to_primitive_type(getattr(rel_obj, rel_attr))
+                setattr(object_revision, rel_name, value)
+
     db.session.add(object_revision)
 
-def _register_listener(model, cols):
+def _register_listener(model):
+    cols, rels = _get_revision_columns(model)
+    rel_keys = [rel[0] for rel in rels]
 
-    # Only the before_flush event is suitable for this task. The only downside
-    # is that multiple revisions will be created if multiple flushes are issued
-    # before a commit.
-    @db.event.listens_for(db.session, 'before_flush')
-    def before_flush(session, flush_context, instances):
+    # If multiple flushes are issued before a commit, multiple revisions will
+    # be created (so no_autoflush should be used where appropriate).
+    @db.event.listens_for(db.session, 'after_flush')
+    def after_flush(session, flush_context):
 
         for obj in session.new:
             if isinstance(obj, model):
-                _create_revision(obj, cols, 'create')
+                _create_revision(obj, 'create')
 
         for obj in session.deleted:
             if isinstance(obj, model):
-                _create_revision(obj, cols, 'delete')
+                _create_revision(obj, 'delete')
 
         for obj in session.dirty:
             if isinstance(obj, model) and session.is_modified(obj):
                 state = db.inspect(obj)
 
                 for attr in state.attrs:
-                    hist = attr.load_history()
-                    if hist.has_changes() and attr.key in cols:
-                        _create_revision(obj, cols, 'update')
+                    history = attr.load_history()
+                    if (history.has_changes() and (attr.key in cols
+                            or attr.key in rel_keys)):
+                        _create_revision(obj, 'update')
                         break
 
-def _make_revision_model(model, classname, tablename, cols):
+def _make_revision_model(model, classname, tablename):
+    cols, rels = _get_revision_columns(model)
+
     class_dict = {
         '__tablename__': tablename,
 
@@ -257,6 +337,15 @@ def _make_revision_model(model, classname, tablename, cols):
                 nullable=True,
             )
 
+    for rel in rels:
+        if rel[0] not in class_dict:
+            # Simply use JSON to store the relationship values, possibly as
+            # list.
+            class_dict[rel[0]] = db.Column(
+                JSONB,
+                nullable=True,
+            )
+
     return type(classname, (SimpleReprMixin, db.Model), class_dict)
 
 def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
@@ -267,37 +356,11 @@ def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
     if db.metadata.tables.get(tablename) is not None:
         return
 
-    attrs = rgetattr(model, 'Meta.revision', [])
-    cols = [attr for attr in attrs if is_column(model, attr)]
-
-    _register_listener(model, cols)
-
-    revision_model = _make_revision_model(model, classname, tablename, cols)
+    _register_listener(model)
+    revision_model = _make_revision_model(model, classname, tablename)
 
     model._revision_class = revision_model
-    model.revisions = db.relationship(
-        revision_model,
-        lazy='dynamic',
-    )
-
-def get_diff(revision, schema):
-    schema = schema(only=revision._model_class.Meta.revision)
-
-    data = schema.dump(revision)
-    prev_data = schema.dump(revision.parent) if revision.parent else {}
-
-    diff = {}
-    for key, value in data.items():
-        prev_value = prev_data.get(key)
-
-        # Now that everything is a string, just do a simple comparison.
-        if value != prev_value:
-            diff[key] = {
-                'new': value,
-                'prev': prev_value,
-            }
-
-    return diff
+    model.revisions = db.relationship(revision_model, lazy='dynamic')
 
 @contextmanager
 def revision_context(user):

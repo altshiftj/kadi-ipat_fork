@@ -69,9 +69,12 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => {
-      $('#edit-group').kadiSubmissionForm();
-      $('#delete-button').on('click', () => {
-        kadi.confirm('Are you sure you want to delete this group?', () => $('#delete-group').submit())
+      $('#edit-group').submissionForm();
+      $('#delete-button').on('click', function() {
+        kadi.confirm('Are you sure you want to delete this group?', () => {
+          $(this).prop('disabled', true);
+          $('#delete-group').submit();
+        });
       });
     });
 

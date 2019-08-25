@@ -1,7 +1,11 @@
 from kadi.app import create_app
+
+app = create_app()
+
 from kadi.api.models import AccessToken
 from kadi.ext.db import db
 from kadi.lib.db.revisions import Revision
+from kadi.lib.db.tags import Tag
 from kadi.modules.accounts.models import (
     Identity,
     LDAPIdentity,
@@ -17,14 +21,13 @@ from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.tasks.models import Task
 
-app = create_app()
-
 @app.shell_context_processor
 def shell_context():
     return {
         'db': db,
         'AccessToken': AccessToken,
         'Revision': Revision,
+        'Tag': Tag,
         'Identity': Identity,
         'LDAPIdentity': LDAPIdentity,
         'LocalIdentity': LocalIdentity,

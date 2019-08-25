@@ -7,4 +7,7 @@ from kadi.ext.celery import celery
 load_dotenv()
 
 # Will initialize celery as well with the app configuration.
-create_app()
+app = create_app()
+
+# Save the app instance so we can push an application context in tasks.
+celery.app = app

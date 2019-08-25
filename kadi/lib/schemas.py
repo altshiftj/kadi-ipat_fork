@@ -9,7 +9,7 @@ from marshmallow import (
     ValidationError,
 )
 
-from .conversion import strip
+from .conversion import normalize, strip
 from .exceptions import KadiValidationError
 from .validation import (
     validate_identifier as _validate_identifier,
@@ -64,13 +64,14 @@ class NonEmptyStr(KadiField, fields.Str):
         return value
 
 class Extras(KadiField, fields.Field):
+
     class ExtraSchema(KadiSchema):
 
-        key = NonEmptyStr(required=True, filters=[strip])
+        key = NonEmptyStr(required=True, filters=[strip, normalize])
 
         value = fields.Raw(missing=None, allow_none=True)
 
-        unit = NonEmptyStr(filters=[strip], missing=None)
+        unit = NonEmptyStr(filters=[strip, normalize], missing=None)
 
         type = NonEmptyStr(filters=[strip])
 
@@ -84,6 +85,7 @@ class Extras(KadiField, fields.Field):
         @validates_schema
         def validate_schema(self, data, **kwargs):
             value = data['value']
+            unit = data['unit']
             value_type = data.get('type')
 
             if value is None and value_type is None:
@@ -98,6 +100,11 @@ class Extras(KadiField, fields.Field):
                     'Not a valid {}.'.format(pretty_type_name(value_type)),
                     'value',
                 )
+
+            if unit is not None and value_type not in ['int', 'float']:
+                raise ValidationError('Cannot be used together with {}.'
+                                      .format(pretty_type_name(value_type)),
+                                      'unit')
 
     def _pre_deserialization(self, values):
         validate_type(values, list)

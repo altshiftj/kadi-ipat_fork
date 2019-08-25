@@ -35,9 +35,12 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => {
-      $('#edit-file').kadiSubmissionForm();
-      $('#delete-button').on('click', () => {
-        kadi.confirm('Are you sure you want to delete this file?', () => $('#delete-file').submit())
+      $('#edit-file').submissionForm();
+      $('#delete-button').on('click', function() {
+        kadi.confirm('Are you sure you want to delete this file?', () => {
+          $(this).prop('disabled', true);
+          $('#delete-file').submit();
+        });
       });
     });
   </script>

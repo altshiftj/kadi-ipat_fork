@@ -1,5 +1,5 @@
 $(() => {
-  $('#access-token').kadiSubmissionForm();
+  $('#access-token').submissionForm();
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -9,10 +9,6 @@ $(() => {
     autoclose: true,
     startDate: tomorrow
   });
-
-  if (kadi.js_resources.token) {
-    $('#copy-token').kadiClipboard(kadi.js_resources.token);
-  }
 });
 
 var vm = new Vue({

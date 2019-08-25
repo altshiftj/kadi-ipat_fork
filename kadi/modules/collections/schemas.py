@@ -3,7 +3,7 @@ from marshmallow import fields, post_dump, post_load
 from marshmallow.validate import Length, OneOf
 
 from .models import Collection
-from kadi.lib.conversion import lower, strip
+from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import g, url_for
 from kadi.lib.schemas import (
     check_duplicate_identifier,
@@ -29,7 +29,7 @@ class CollectionSchema(KadiSchema):
 
     title = NonEmptyStr(
         required=True,
-        filters=[strip],
+        filters=[strip, normalize],
         validate=Length(max=Collection.Meta.constraints
                             ['title']['length']['max']),
     )
@@ -52,7 +52,9 @@ class CollectionSchema(KadiSchema):
 
     state = fields.Str(dump_only=True)
 
-    creator = fields.Nested('UserSchema')
+    creator = fields.Nested('UserSchema', dump_only=True)
+
+    tags = fields.Nested('TagSchema', many=True)
 
     _links = fields.Method('generate_links')
 
@@ -104,6 +106,11 @@ class CollectionSchema(KadiSchema):
             'edit': url_for('api.edit_collection', id=obj.id),
             'link_record': url_for('api.add_collection_record', id=obj.id),
             'link_group': url_for('api.add_collection_group', id=obj.id),
+            'add_user_role': url_for('api.add_collection_user_role', id=obj.id),
+            'add_group_role': url_for(
+                'api.add_collection_group_role',
+                id=obj.id,
+            ),
         }
 
         if self.record:

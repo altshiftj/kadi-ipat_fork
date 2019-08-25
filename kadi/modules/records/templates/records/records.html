@@ -2,7 +2,7 @@
 
 {% block content %}
 
-  {% include 'snippets/objects/search_form.html' %}
+  {% include 'snippets/search/search_form.html' %}
 
   <div class="row" id="vm" v-cloak>
 
@@ -18,61 +18,29 @@
         </a>
       {% endif %}
 
-      <div class="card mb-4">
+      {% snippet 'search/filter_item',
+        id='tags',
+        title='Filter tags',
+        placeholder="No tags.",
+        param='tag',
+        limit_param='tag_limit',
+        endpoint='records.records',
+        values=tags,
+        limit=25,
+        total=total_tags,
+        args=args %}
 
-        <div class="card-header">
-          <div class="d-flex justify-content-between align-items-center">
-            <collapse-item id="filter-collapse"
-                           :collapsed="{{ 'false' if request.args else 'true' }}"
-                           @collapse-item="$('#' + $event).collapse('toggle')">
-              <strong>Filter</strong>
-            </collapse-item>
-
-            {% if has_url_param(args, param='mimetype') %}
-              <a href="{{ url_for('records.records', query=args.query, sort=args.sort) }}">
-                <i class="fa fa-times text-primary"></i>
-              </a>
-            {% endif %}
-          </div>
-        </div>
-
-        <div class="collapse {% if request.args %}show{% endif %}" id="filter-collapse">
-          <ul class="list-group list-group-flush">
-
-            <li class="list-group-item bg-white">
-              <i class="fa fa-filter"></i>
-              <strong>MIME types</strong>
-            </li>
-
-            {% for mimetype in mimetypes %}
-              {% set active = has_url_param(args, param='mimetype', value=mimetype) %}
-              <a href="{{ url_for('records.records', **modify_url_params(args, exclude={'page': None}, toggle={'mimetype': mimetype})) }}"
-                 class="list-group-item list-group-item-action py-2 {% if active %}active{% endif %}">
-                <div class="d-flex justify-content-between align-items-center">
-                  {{ mimetype }}
-                  {% if active %}
-                    <i class="fa fa-times"></i>
-                  {% endif %}
-                </div>
-              </a>
-            {% endfor %}
-
-            {% if len(mimetypes) > 10 %}
-              <a href="{{ url_for('records.records', **modify_url_params(args, exclude={'page': None}, replace={'mimetype_limit': 10})) }}"
-                 class="list-group-item list-group-item-action py-2">
-                <strong class="text-primary">Show less</strong>
-              </a>
-            {% elif total_mimetypes > 10 %}
-              <a href="{{ url_for('records.records', **modify_url_params(args, exclude={'page': None}, replace={'mimetype_limit': 0})) }}"
-                 class="list-group-item list-group-item-action py-2">
-                <strong class="text-primary">Show all</strong>
-              </a>
-            {% endif %}
-
-          </ul>
-        </div>
-
-      </div>
+      {% snippet 'search/filter_item',
+        id='mimetypes',
+        title='Filter MIME types',
+        placeholder="No MIME types.",
+        param='mimetype',
+        limit_param='mimetype_limit',
+        endpoint='records.records',
+        values=mimetypes,
+        limit=25,
+        total=total_mimetypes,
+        args=args %}
 
       <div class="card">
         <div class="card-header">
@@ -103,17 +71,17 @@
         </div>
 
         <div class="card-body">
-          {% snippet 'objects/search_result_list',
-            objects=records,
-            view_endpoint='records.view_record',
-            preview_image=false %}
+          {% snippet 'search/search_result_list',
+                      objects=records,
+                      endpoint='records.view_record',
+                      preview_image=False %}
 
           {% if total_records > args.per_page %}
             <hr>
-            {% snippet 'pagination',
-              endpoint='records.records',
-              pagination=pagination,
-              args=args %}
+            {% snippet 'search/pagination',
+                       endpoint='records.records',
+                       pagination=pagination,
+                       args=args %}
           {% endif %}
         </div>
 

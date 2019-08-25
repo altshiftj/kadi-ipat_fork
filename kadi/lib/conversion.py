@@ -6,6 +6,11 @@ def strip(string):
         string = string.strip()
     return string
 
+def normalize(string):
+    if string is not None:
+        string = ' '.join(string.split())
+    return string
+
 def lower(string):
     if string is not None:
         string = string.lower()

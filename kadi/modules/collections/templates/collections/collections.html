@@ -2,7 +2,7 @@
 
 {% block content %}
 
-  {% include 'snippets/objects/search_form.html' %}
+  {% include 'snippets/search/search_form.html' %}
 
   <div class="row" id="vm" v-cloak>
 
@@ -17,6 +17,18 @@
           </div>
         </a>
       {% endif %}
+
+      {% snippet 'search/filter_item',
+        id='tags',
+        title='Filter tags',
+        placeholder="No tags.",
+        param='tag',
+        limit_param='tag_limit',
+        endpoint='collections.collections',
+        values=tags,
+        limit=25,
+        total=total_tags,
+        args=args %}
 
       <div class="card">
         <div class="card-header">
@@ -44,14 +56,14 @@
         </div>
 
         <div class="card-body">
-          {% snippet 'objects/search_result_list',
+          {% snippet 'search/search_result_list',
                       objects=collections,
-                      view_endpoint='collections.view_collection',
+                      endpoint='collections.view_collection',
                       preview_image=false %}
 
           {% if total_collections > args.per_page %}
             <hr>
-            {% snippet 'pagination',
+            {% snippet 'search/pagination',
                         endpoint='collections.collections',
                         pagination=pagination,
                         args=args %}

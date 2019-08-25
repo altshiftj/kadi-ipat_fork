@@ -34,6 +34,15 @@
         </markdown-editor>
 
         {{ render_field(form.visibility) }}
+
+        <tags-field id="{{ form.tags.id }}"
+                    label="{{ form.tags.label.text }}"
+                    name="{{ form.tags.name }}"
+                    endpoint="{{ url_for('api.select_tags') }}"
+                    :errors="{{ form.tags.errors or [] }}"
+                    :initial="{{ form.tags.data or [] }}">
+        </tags-field>
+
         {{ render_field(form.submit) }}
       </form>
     </div>
@@ -44,7 +53,7 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#new-collection').kadiSubmissionForm());
+    $(() => $('#new-collection').submissionForm());
 
     var vm = new Vue({
       el: '#vm',

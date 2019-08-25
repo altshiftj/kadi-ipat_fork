@@ -11,12 +11,36 @@ from .validation import (
     validate_username as _validate_username,
     validate_uuid,
 )
-from kadi.lib.conversion import replace_newlines
+from kadi.lib.conversion import lower, normalize, replace_newlines, strip
 
-class Select2Field(SelectMultipleField):
+class DynamicMultiSelectField(SelectMultipleField):
     def pre_validate(self, form):
-        # Prevent 'not a valid choice' error if field is required.
+        # Prevent 'not a valid choice' error.
         pass
+
+class TagsField(DynamicMultiSelectField):
+    def __init__(self, *args, max, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.max = max
+
+    def validate(self, *args, **kwargs):
+        super().validate(*args, **kwargs)
+        if self.max is not None:
+            for value in self.data:
+                if len(value) > self.max:
+                    self.errors = ['Each tag must be smaller than {}'
+                                   ' characters.'.format(self.max)]
+                    return False
+        return True
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+        data = []
+        for value in self.data:
+            for converter in [lower, strip, normalize]:
+                value = converter(value)
+            data.append(value)
+        self.data = data
 
 # TextArea field that converts \r\n to \n.
 class LFTextAreaField(TextAreaField):
@@ -61,7 +85,7 @@ def validate_mimetype(form, field):
 def validate_username(form, field):
     _validate_username(field.data)
 
-def check_duplicate_identifier(identifier, model, obj):
+def check_duplicate_identifier(identifier, model, obj=None):
     identifier = identifier.data
     if identifier is not None:
         obj_to_check = model.query.filter_by(identifier=identifier).first()

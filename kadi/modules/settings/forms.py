@@ -18,15 +18,16 @@ from wtforms.validators import (
 )
 
 from kadi.api.models import AccessToken
-from kadi.lib.conversion import strip
+from kadi.lib.conversion import normalize, strip
 from kadi.lib.forms import LFTextAreaField, ValidateDate
 from kadi.modules.accounts.models import User, LocalIdentity
 from kadi.modules.settings.models import MetadataTemplate
 
 class EditProfileForm(FlaskForm):
+
     displayname = StringField(
         'Display name',
-        filters=[strip],
+        filters=[strip, normalize],
         validators=[
             Length(max=LocalIdentity.Meta.constraints
                        ['displayname']['length']['max']),
@@ -58,6 +59,7 @@ class EditProfileForm(FlaskForm):
     submit = SubmitField('Save changes')
 
     def __init__(self, user, *args, **kwargs):
+        # Works as long as formdata and obj are not present.
         data = {
             'displayname': user.identity.title,
             'email': user.identity.email,
@@ -74,9 +76,10 @@ class EditProfileForm(FlaskForm):
             self.email.description = description
 
 class NewTemplateForm(FlaskForm):
+
     name = StringField(
         'Name',
-        filters=[strip],
+        filters=[strip, normalize],
         validators=[
             DataRequired(),
             Length(max=MetadataTemplate.Meta.constraints
@@ -89,6 +92,7 @@ class NewTemplateForm(FlaskForm):
     change = SubmitField('Save changes')
 
 class ChangePasswordForm(FlaskForm):
+
     password = PasswordField(
         'Current password',
         validators=[DataRequired()],
@@ -111,9 +115,10 @@ class ChangePasswordForm(FlaskForm):
     submit = SubmitField('Save changes')
 
 class NewAccessTokenForm(FlaskForm):
+
     name = StringField(
         'Name',
-        filters=[strip],
+        filters=[strip, normalize],
         validators=[
             DataRequired(),
             Length(max=AccessToken.Meta.constraints['name']['length']['max']),

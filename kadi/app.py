@@ -183,7 +183,6 @@ def _init_celery(app):
         merge_chunks_task,
     )
 
-    celery.app = app
     celery.conf.update(app.config)
     celery.tasks.register(send_mail_task)
     celery.tasks.register(clean_files_task)

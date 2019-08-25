@@ -21,9 +21,9 @@ def get_selected_objects(model):
 
     objects = _get_selected_objects(model, actions, term, page)
 
-    results = {'results': []}
+    data = {'results': []}
     for obj in objects.items:
-        results['results'].append({
+        data['results'].append({
             'id': obj.id,
             'text': '@' + obj.identifier,
             'body': render_template(
@@ -32,11 +32,11 @@ def get_selected_objects(model):
             )
         })
 
-    results['pagination'] = {
+    data['pagination'] = {
         'more': objects.has_next,
     }
 
-    return json_response(200, results)
+    return json_response(200, data)
 
 def add_link(relationship, obj):
     try:
@@ -93,11 +93,11 @@ def change_role(subject, obj, role):
             description="Cannot change the creator's role",
         ))
 
-    error_code = 404
     if _remove_role(subject, obj.__tablename__, obj.id):
-        if _add_role(subject, obj.__tablename__, obj.id, role):
+        try:
+            _add_role(subject, obj.__tablename__, obj.id, role)
             db.session.commit()
             return json_response(200)
-        else:
-            error_code = 400
+        except ValueError as e:
+            abort(json_error_response(400, description=str(e)))
     abort(json_error_response(error_code, description='Role does not exist.'))

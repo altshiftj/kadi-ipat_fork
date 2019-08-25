@@ -1,5 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import (
+    FileField,
     IntegerField,
     SelectField,
     StringField,
@@ -14,20 +15,23 @@ from wtforms.validators import (
 )
 
 from .models import Chunk, File, Record
-from kadi.lib.conversion import lower, strip
+from kadi.lib.conversion import lower, normalize, strip
+from kadi.lib.db.tags import Tag
 from kadi.lib.forms import (
     check_duplicate_identifier,
+    DynamicMultiSelectField,
     LFTextAreaField,
-    Select2Field,
+    TagsField,
     validate_identifier,
     validate_mimetype,
 )
 from kadi.modules.records.models import Record
 
 class _BaseRecordForm(FlaskForm):
+
     title = StringField(
         'Title',
-        filters=[strip],
+        filters=[strip, normalize],
         validators=[
             DataRequired(),
             Length(max=Record.Meta.constraints['title']['length']['max']),
@@ -59,29 +63,41 @@ class _BaseRecordForm(FlaskForm):
                      ' to every logged in user.')
     )
 
-    def __init__(self, *args, record=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.record = record
+    tags = TagsField(
+        'Tags',
+        max=Tag.Meta.constraints['name']['length']['max'],
+        choices=[],
+    )
 
 class NewRecordForm(_BaseRecordForm):
+
     submit = SubmitField('Create record')
 
     def validate_identifier(self, identifier):
-        check_duplicate_identifier(identifier, Record, self.record)
+        check_duplicate_identifier(identifier, Record)
 
 class EditRecordForm(_BaseRecordForm):
+
     submit = SubmitField('Save changes')
+
+    def __init__(self, record, *args, **kwargs):
+        self.record = record
+        super().__init__(*args, obj=record, **kwargs)
+        if not self.is_submitted():
+            # Pre populate using only the tag names.
+            self._fields['tags'].data = [tag.name for tag in record.tags]
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Record, self.record)
 
 class LinkObjectsForm(FlaskForm):
-    collections = Select2Field(
+
+    collections = DynamicMultiSelectField(
         'Collections',
         choices=[],
     )
 
-    groups = Select2Field(
+    groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
     )
@@ -89,15 +105,18 @@ class LinkObjectsForm(FlaskForm):
     submit = SubmitField('Link objects')
 
     def validate(self):
-        return self.collections.data or self.groups.data
+        if self.collections.data or self.groups.data:
+            return True
+        return False
 
 class AddPermissionsForm(FlaskForm):
-    users = Select2Field(
+
+    users = DynamicMultiSelectField(
         'Users',
         choices=[],
     )
 
-    groups = Select2Field(
+    groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
     )
@@ -110,38 +129,47 @@ class AddPermissionsForm(FlaskForm):
     submit = SubmitField('Add permissions')
 
     def validate(self):
-        return self.users.data or self.groups.data
+        if self.users.data or self.groups.data:
+            return True
+        return False
 
 class ChunkMetaForm(FlaskForm):
-    required_msg = 'Missing data for required field.'
-    range_msg = 'Must be at least %(min)s.'
 
-    index = IntegerField(validators=[InputRequired(required_msg)])
+    file = FileField(
+        validators=[DataRequired()],
+    )
+
+    index = IntegerField(
+        validators=[InputRequired('Missing data for required field.')]
+    )
 
     size = IntegerField(
         validators=[
-            InputRequired(required_msg),
+            InputRequired('Missing data for required field.'),
             NumberRange(
                 min=Chunk.Meta.constraints['size']['range']['min'],
-                message=range_msg,
+                message='Must be at least %(min)s.',
             ),
         ],
     )
 
-    checksum = StringField()
+    checksum = StringField(
+        filters=[strip]
+    )
 
-    def __init__(self, file, *args, **kwargs):
-        self.file = file
+    def __init__(self, chunk_count, *args, **kwargs):
+        self.chunk_count = chunk_count
         super().__init__(*args, **kwargs)
 
     def validate_index(self, index):
-        if index.data < 0 or index.data >= self.file.chunk_count:
+        if index.data < 0 or index.data >= self.chunk_count:
             raise ValidationError('Out of range.')
 
 class EditFileForm(FlaskForm):
+
     name = StringField(
         'Filename',
-        filters=[strip],
+        filters=[strip, normalize],
         validators=[
             DataRequired(),
             Length(max=File.Meta.constraints['name']['length']['max']),
@@ -150,7 +178,7 @@ class EditFileForm(FlaskForm):
 
     mimetype = StringField(
         'MIME type',
-        filters=[lower, strip],
+        filters=[lower, strip, normalize],
         validators=[
             DataRequired(),
             Length(max=File.Meta.constraints['mimetype']['length']['max']),

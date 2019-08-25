@@ -48,6 +48,7 @@ def get_login_form(provider):
     return form
 
 class CredentialsLoginForm(FlaskForm):
+
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -64,6 +65,7 @@ class CredentialsLoginForm(FlaskForm):
     submit = SubmitField('Login')
 
 class ShibLoginForm(FlaskForm):
+
     institution = SelectField(
         'Institution',
         choices=[],
@@ -73,6 +75,7 @@ class ShibLoginForm(FlaskForm):
     submit = SubmitField('Login')
 
 class RegistrationForm(FlaskForm):
+
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -85,8 +88,8 @@ class RegistrationForm(FlaskForm):
             _validate_username,
         ],
         description=('Allowed are alphanumeric characters with single hyphens'
-                    ' in between (minimum {} characters).'
-                    .format(LocalIdentity.Meta.constraints
+                     ' in between (minimum {} characters).'
+                     .format(LocalIdentity.Meta.constraints
                             ['username']['length']['min'])),
     )
 
@@ -128,6 +131,7 @@ class RegistrationForm(FlaskForm):
         _check_duplicate_email(email.data)
 
 class ResendConfirmationEmailForm(FlaskForm):
+
     email = StringField(
         'Wrong email address? Enter your new address here:',
         filters=[strip],
@@ -149,6 +153,7 @@ class ResendConfirmationEmailForm(FlaskForm):
         _check_duplicate_email(email.data, prev_email=self.prev_email)
 
 class RequestPasswordResetForm(FlaskForm):
+
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -158,6 +163,7 @@ class RequestPasswordResetForm(FlaskForm):
     submit = SubmitField('Submit request')
 
 class ResetPasswordForm(FlaskForm):
+
     password = PasswordField(
         'Password',
         validators=[DataRequired(), Length(min=8)],

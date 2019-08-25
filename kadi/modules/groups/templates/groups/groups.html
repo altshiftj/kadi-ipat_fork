@@ -2,7 +2,7 @@
 
 {% block content %}
 
-  {% include 'snippets/objects/search_form.html' %}
+  {% include 'snippets/search/search_form.html' %}
 
   <div class="row" id="vm" v-cloak>
 
@@ -47,16 +47,16 @@
         </div>
 
         <div class="card-body">
-          {% snippet 'objects/search_result_list',
+          {% snippet 'search/search_result_list',
                       objects=groups,
-                      view_endpoint='groups.view_group',
+                      endpoint='groups.view_group',
                       preview_image=true,
                       preview_image_attr='image_name',
                       preview_image_endpoint='api.preview_group_image' %}
 
           {% if total_groups > args.per_page%}
             <hr>
-            {% snippet 'pagination',
+            {% snippet 'search/pagination',
                         endpoint='groups.groups',
                         pagination=pagination,
                         args=args %}

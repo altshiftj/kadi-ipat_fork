@@ -9,6 +9,17 @@
 
       {% snippet 'objects/basic_info', object=collection %}
 
+      {% if collection.tags.count() > 0 %}
+        <hr>
+        <strong class="mr-3">Tags</strong>
+        {% for tag in collection.tags %}
+          <h5 class="inline">
+            <a href="{{ url_for('collections.collections', tag=tag.name) }}"
+               class="badge badge-light border border-muted font-weight-normal my-1 mx-1">{{ tag.name }}</a>
+          </h5>
+        {% endfor %}
+      {% endif %}
+
       <hr>
 
       <object-views title="Records"

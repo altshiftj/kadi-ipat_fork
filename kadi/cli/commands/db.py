@@ -167,15 +167,21 @@ def test_data(i_am_sure):
                 title='Sample record ' + str(i),
                 description='This is a sample record.',
                 visibility='private' if i <= 15 else 'public',
-            )
-
-        for i in range(1, 31):
-            create_group(
-                creator=member.user,
-                identifier='sample-group-' + str(i),
-                title='Sample group ' + str(i),
-                description='This is a sample group.',
-                visibility='private' if i <= 15 else 'public',
+                extras=[
+                    {
+                        'key': 'Sample key',
+                        'value': 'Sample value',
+                        'type': 'str',
+                        'unit': None,
+                    },
+                    {
+                        'key': 'Another sample key',
+                        'value': 3.141,
+                        'type': 'float',
+                        'unit': 'cm',
+                    },
+                ],
+                tags=['sample tag', 'sample record tag'],
             )
 
         for i in range(1, 31):
@@ -184,6 +190,16 @@ def test_data(i_am_sure):
                 identifier='sample-collection-' + str(i),
                 title='Sample collection ' + str(i),
                 description='This is a sample collection.',
+                visibility='private' if i <= 15 else 'public',
+                tags=['sample tag', 'sample collection tag'],
+            )
+
+        for i in range(1, 31):
+            create_group(
+                creator=member.user,
+                identifier='sample-group-' + str(i),
+                title='Sample group ' + str(i),
+                description='This is a sample group.',
                 visibility='private' if i <= 15 else 'public',
             )
 

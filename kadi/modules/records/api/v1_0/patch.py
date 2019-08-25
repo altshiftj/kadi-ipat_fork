@@ -25,6 +25,9 @@ def edit_record(id):
     schema = RecordSchema(record=record, exclude=['id'], partial=True)
     data = schema.load_or_400(request.get_json())
 
+    if 'tags' in data:
+        data['tags'] = [tag['name'] for tag in data['tags']]
+
     update_record(record, **data)
     db.session.commit()
 

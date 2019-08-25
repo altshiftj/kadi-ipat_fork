@@ -10,10 +10,10 @@ Vue.component('extra-field', {
   },
   methods: {
     changeType: function() {
-      if (this.extra.prevType === 'bool' || this.extra.type.value === 'bool') {
-        this.extra.value.value = '';
+      this.extra.value.value = '';
+      if (['str', 'bool'].includes(this.extra.type.value)) {
+        this.toggleUnit(false);
       }
-      this.extra.prevType = this.extra.type.value;
     },
     toggleUnit: function(show) {
       this.showUnit = show;

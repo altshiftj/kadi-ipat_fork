@@ -3,7 +3,7 @@ from marshmallow import fields, post_dump, post_load
 from marshmallow.validate import Length, OneOf
 
 from .models import Group
-from kadi.lib.conversion import lower, strip
+from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
     check_duplicate_identifier,
@@ -28,7 +28,7 @@ class GroupSchema(KadiSchema):
 
     title = NonEmptyStr(
         required=True,
-        filters=[strip],
+        filters=[strip, normalize],
         validate=Length(max=Group.Meta.constraints['title']['length']['max']),
     )
 
@@ -50,7 +50,7 @@ class GroupSchema(KadiSchema):
 
     state = fields.Str(dump_only=True)
 
-    creator = fields.Nested('UserSchema')
+    creator = fields.Nested('UserSchema', dump_only=True)
 
     _links = fields.Method('generate_links')
 
@@ -101,6 +101,7 @@ class GroupSchema(KadiSchema):
             'edit': url_for('api.edit_group', id=obj.id),
             'link_record': url_for('api.add_group_record', id=obj.id),
             'link_collection': url_for('api.add_group_collection', id=obj.id),
+            'add_member': url_for('api.add_group_member', id=obj.id),
         }
 
         if self.record:

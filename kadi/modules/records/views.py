@@ -19,6 +19,7 @@ from .forms import (
 from .models import File, Record
 from .records import create_record, search_records, update_record
 from kadi.ext.db import db
+from kadi.lib.db.tags import Tag
 from kadi.lib.extras import (
     from_validated_extras,
     to_validated_extras,
@@ -44,14 +45,18 @@ def records():
 
     query = request.args.get('query', '')
     sort = request.args.get('sort', 'relevance')
+    tags = request.args.getlist('tag')
+    tag_limit = request.args.get('tag_limit', 25, type=int)
     mimetypes = request.args.getlist('mimetype')
-    mimetype_limit = request.args.get('mimetype_limit', 10, type=int)
+    mimetype_limit = request.args.get('mimetype_limit', 25, type=int)
 
     args = {
         'page': page,
         'per_page': per_page,
         'query': query,
         'sort': sort,
+        'tag': tags,
+        'tag_limit': tag_limit,
         'mimetype': mimetypes,
         'mimetype_limit': mimetype_limit,
     }
@@ -61,12 +66,27 @@ def records():
     search_results, total_records = search_records(
         query=query,
         sort=sort,
+        tags=tags,
         mimetypes=mimetypes,
         page=page,
         per_page=per_page,
         records_query=records,
     )
     pagination = create_pagination(total_records, page, per_page)
+
+    tags = Tag.query \
+        .join(Tag.records) \
+        .filter(Record.state == 'active') \
+        .distinct() \
+        .order_by(Tag.name)
+
+    total_tags = tags.count()
+
+    if tag_limit > 0:
+        tags = tags.limit(tag_limit)
+    else:
+        tag_limit = 0
+    tags = [tag.name for tag in tags]
 
     mimetypes = records \
         .join(Record.files) \
@@ -90,6 +110,8 @@ def records():
         total_records=total_records,
         mimetypes=mimetypes,
         total_mimetypes=total_mimetypes,
+        tags=tags,
+        total_tags=total_tags,
         pagination=pagination,
         args=args,
     )
@@ -114,6 +136,7 @@ def new_record():
                 description=form.description.data,
                 visibility=form.visibility.data,
                 extras=from_validated_extras(validated_extras.values),
+                tags=form.tags.data,
             )
             db.session.commit()
 
@@ -130,9 +153,6 @@ def new_record():
             'title': form.title.data or '',
             'description': form.description.data or '',
             'extras': validated_extras.values,
-            'select_metadata_templates_endpoint': url_for(
-                'api.select_metadata_templates',
-            ),
         },
     )
 
@@ -140,7 +160,7 @@ def new_record():
 @permission_required('update', 'record', 'id')
 def edit_record(id):
     record = Record.query.get_active_or_404(id)
-    form = EditRecordForm(obj=record, record=record)
+    form = EditRecordForm(record)
 
     extras = to_validated_extras(record.extras)
 
@@ -162,6 +182,7 @@ def edit_record(id):
                 description=form.description.data,
                 visibility=form.visibility.data,
                 extras=from_validated_extras(validated_extras.values),
+                tags=form.tags.data,
             )
             db.session.commit()
 
@@ -222,10 +243,6 @@ def link_objects(id):
         title='Links',
         form=form,
         record=record,
-        js_resources={
-            'select_collections_endpoint': url_for('api.select_collections'),
-            'select_groups_endpoint': url_for('api.select_groups'),
-        },
     )
 
 @bp.route('/<int:id>/permissions', methods=['GET', 'POST'])
@@ -246,8 +263,6 @@ def manage_permissions(id):
         form=form,
         record=record,
         js_resources={
-            'select_users_endpoint': url_for('api.select_users'),
-            'select_groups_endpoint': url_for('api.select_groups'),
             'get_record_roles_endpoint': url_for('api.get_record_roles'),
         },
     )

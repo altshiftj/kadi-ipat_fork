@@ -51,17 +51,15 @@ class SearchableMixin():
                 if getattr(obj, 'state', 'active') == 'active':
                     if obj not in session._changes['add']:
                         session._changes['add'].append(obj)
-                        try:
-                            session._changes['remove'].remove(obj)
-                        except ValueError:
-                            pass
+
+                    if obj in session._changes['remove']:
+                        session._changes['remove'].remove(obj)
                 else:
                     if obj not in session._changes['remove']:
                         session._changes['remove'].append(obj)
-                        try:
-                            session._changes['add'].remove(obj)
-                        except ValueError:
-                            pass
+
+                    if obj in session._changes['add']:
+                        session._changes['add'].remove(obj)
 
     @classmethod
     def after_commit(cls, session):

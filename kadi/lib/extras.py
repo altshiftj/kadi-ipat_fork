@@ -2,6 +2,7 @@ import math
 from collections import namedtuple
 
 from .utils import pretty_type_name
+from kadi.lib.conversion import normalize
 
 def _str_to_value(string, value_type):
     if string == '':
@@ -20,6 +21,7 @@ def _str_to_value(string, value_type):
             return True
         elif string == 'false':
             return False
+        raise ValueError
     return string
 
 def _value_to_str(value, value_type):
@@ -39,9 +41,9 @@ def validate_extras(extras):
     prev_keys = []
 
     for key, value, unit, value_type in extras:
-        key = key.strip()
+        key = normalize(key.strip())
         value = value.strip()
-        unit = unit.strip()
+        unit = normalize(unit.strip())
 
         if not key and not value:
             continue

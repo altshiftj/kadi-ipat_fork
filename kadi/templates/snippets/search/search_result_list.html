@@ -5,7 +5,7 @@
     {% if has_preview %}
       <div class="row">
         <div class="col-lg-2">
-          <a href="{{ url_for(view_endpoint, id=object.id) }}">
+          <a href="{{ url_for(endpoint, id=object.id) }}">
             <img class="img-thumbnail" src="{{ url_for(preview_image_endpoint, id=object.id) }}" width="100">
           </a>
         </div>
@@ -22,7 +22,7 @@
           <i class="fa fa-lock text-primary pr-1"></i>
         {% endif %}
       </small>
-      <a href="{{ url_for(view_endpoint, id=object.id) }}">
+      <a href="{{ url_for(endpoint, id=object.id) }}">
         <strong>{{ object.title }}</strong>
       </a>
     </span>

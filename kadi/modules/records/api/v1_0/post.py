@@ -32,6 +32,9 @@ def new_record():
     schema = RecordSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
 
+    if 'tags' in data:
+        data['tags'] = [tag['name'] for tag in data['tags']]
+
     record = create_record(**data)
     db.session.commit()
 

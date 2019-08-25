@@ -9,6 +9,17 @@
 
       {% snippet 'objects/basic_info', object=record %}
 
+      {% if record.tags.count() > 0 %}
+        <hr>
+        <strong class="mr-3">Tags</strong>
+        {% for tag in record.tags %}
+          <h5 class="inline">
+            <a href="{{ url_for('records.records', tag=tag.name) }}"
+               class="badge badge-light border border-muted font-weight-normal my-1 mx-1">{{ tag.name }}</a>
+          </h5>
+        {% endfor %}
+      {% endif %}
+
       <hr>
 
       {# Metadata #}
@@ -24,7 +35,7 @@
               <span class="col-lg-6">{{ extra.key }}</span>
               <span class="col-lg-5">
                 {{ extra.value if extra.value is not none else '-' }}
-                {{ extra.unit if extra.unit is not none else '' }}
+                <em class="ml-3">{{ extra.unit if extra.unit is not none else '' }}</em>
               </span>
               <div class="col-lg-1 text-muted">
                 <small>({{ pretty_type_name(extra.type) | capitalize }})</small>

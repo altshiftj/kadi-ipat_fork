@@ -16,7 +16,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         searchable = ['identifier', 'title', 'plain_description']
 
         revision = ['identifier', 'title', 'description', 'extras', 'state',
-                    'visibility']
+                    'visibility', 'tags.name']
 
         actions = [
             ('read', 'View this record and its files.'),
@@ -141,6 +141,13 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     creator = db.relationship(
         'User',
+        back_populates='records',
+    )
+
+    tags = db.relationship(
+        'Tag',
+        secondary='record_tag',
+        lazy='dynamic',
         back_populates='records',
     )
 
@@ -377,6 +384,21 @@ record_collection = db.Table('record_collection',
         'collection_id',
         db.Integer,
         db.ForeignKey('collection.id'),
+        primary_key=True,
+    ),
+)
+
+record_tag = db.Table('record_tag',
+    db.Column(
+        'record_id',
+        db.Integer,
+        db.ForeignKey('record.id'),
+        primary_key=True,
+    ),
+    db.Column(
+        'tag_id',
+        db.Integer,
+        db.ForeignKey('tag.id'),
         primary_key=True,
     ),
 )

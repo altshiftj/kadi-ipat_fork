@@ -34,10 +34,8 @@
                          :input.sync="description">
         </markdown-editor>
 
-        {{ render_field(form.visibility) }}
-
-        <label class="form-control-label">Metadata</label>
-        <extra-fields :extras="extras"
+        <extra-fields label="Metadata"
+                      :extras="extras"
                       @add-field="extras.push($event)"
                       @remove-field="kadi.removeFromList(extras, $event)"
                       ref="extraFields">
@@ -45,12 +43,27 @@
           <template v-slot:additional>
             <div class="row">
               <div class="offset-lg-6 col-lg-6">
-                <select id="select-template"></select>
+                <dynamic-selection endpoint="{{ url_for('api.select_metadata_templates') }}"
+                                   placeholder="Select a metadata template"
+                                   no-results="No templates found"
+                                   :multiple="false"
+                                   @select="loadTemplate($event.endpoint)">
+                </dynamic-selection>
               </div>
             </div>
           </template>
 
         </extra-fields>
+
+        {{ render_field(form.visibility) }}
+
+        <tags-field id="{{ form.tags.id }}"
+                    label="{{ form.tags.label.text }}"
+                    name="{{ form.tags.name }}"
+                    endpoint="{{ url_for('api.select_tags') }}"
+                    :errors="{{ form.tags.errors or [] }}"
+                    :initial="{{ form.tags.data or [] }}">
+        </tags-field>
 
         {{ render_field(form.submit) }}
       </form>
@@ -61,5 +74,33 @@
 
 {% block scripts %}
   {{ super() }}
-  {{ render_static('js', 'js/app/modules/records/new-record.js') }}
+  <script type="text/javascript">
+    $(() => $('#new-record').submissionForm());
+
+    var vm = new Vue({
+      el: '#vm',
+      data: {
+        title: kadi.js_resources.title,
+        description: kadi.js_resources.description,
+        extras: kadi.js_resources.extras
+      },
+      methods: {
+        loadTemplate: function(endpoint) {
+          $.ajax(endpoint)
+          .done(data => {
+            this.extras = [];
+            data.data.forEach(entry => this.$refs.extraFields.addField(entry.key, entry.value, entry.unit, entry.type));
+          })
+          .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
+        }
+      },
+      mounted: function() {
+        if (this.extras.length === 0) {
+          for (let i = this.extras.length; i < 3; i++) {
+            this.$refs.extraFields.addField();
+          }
+        }
+      }
+    });
+  </script>
 {% endblock %}

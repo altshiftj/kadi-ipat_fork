@@ -96,7 +96,7 @@ def new_group():
 @permission_required('update', 'group', 'id')
 def edit_group(id):
     group = Group.query.get_active_or_404(id)
-    form = EditGroupForm(obj=group, group=group)
+    form = EditGroupForm(group)
 
     if request.method == 'POST':
         if form.validate():
@@ -165,21 +165,14 @@ def link_objects(id):
         title='Links',
         form=form,
         group=group,
-        js_resources={
-            'select_records_endpoint': url_for('api.select_records'),
-            'select_collections_endpoint': url_for('api.select_collections'),
-        },
     )
 
 @bp.route('/<int:id>/members', methods=['GET', 'POST'])
 @permission_required('members', 'group', 'id')
 def manage_members(id):
     group = Group.query.get_active_or_404(id)
+
     form = AddMembersForm()
-
-    for role, _ in Group.Meta.roles:
-        form.role.choices.append((role, role.capitalize()))
-
     if form.validate_on_submit():
         add_roles(User, form.users.data, group, form.role.data)
         flash('Changes saved successfully.', 'success')
@@ -191,7 +184,6 @@ def manage_members(id):
         form=form,
         group=group,
         js_resources={
-            'select_users_endpoint': url_for('api.select_users'),
             'get_group_roles_endpoint': url_for('api.get_group_roles'),
         },
     )

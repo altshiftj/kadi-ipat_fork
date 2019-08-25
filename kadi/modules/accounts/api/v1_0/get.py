@@ -152,10 +152,10 @@ def select_users():
         .order_by('title') \
         .paginate(page, 10, False)
 
-    results = {'results': []}
+    data = {'results': []}
     for identity in identities.items:
         if identity.user_id != current_user.id:
-            results['results'].append({
+            data['results'].append({
                 'id': identity.user_id,
                 'text': '@' + identity.identifier,
                 'body': render_template(
@@ -166,8 +166,8 @@ def select_users():
                 )
             })
 
-    results['pagination'] = {
+    data['pagination'] = {
         'more': identities.has_next,
     }
 
-    return json_response(200, results)
+    return json_response(200, data)

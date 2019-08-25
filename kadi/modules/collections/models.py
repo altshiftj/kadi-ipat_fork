@@ -10,7 +10,8 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         searchable = ['identifier', 'title', 'plain_description']
 
-        revision = ['identifier', 'title', 'description', 'state', 'visibility']
+        revision = ['identifier', 'title', 'description', 'state', 'visibility',
+                    'tags.name']
 
         actions = [
             ('read', 'View this collection.'),
@@ -122,6 +123,13 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         back_populates='collections',
     )
 
+    tags = db.relationship(
+        'Tag',
+        secondary='collection_tag',
+        lazy='dynamic',
+        back_populates='collections',
+    )
+
     @classmethod
     def create(cls, creator=None, identifier=None, title=None, description='',
                plain_description='', state='active', visibility='private'):
@@ -143,3 +151,18 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     def restore(self):
         self.state = 'active'
+
+collection_tag = db.Table('collection_tag',
+    db.Column(
+        'collection_id',
+        db.Integer,
+        db.ForeignKey('collection.id'),
+        primary_key=True,
+    ),
+    db.Column(
+        'tag_id',
+        db.Integer,
+        db.ForeignKey('tag.id'),
+        primary_key=True,
+    ),
+)
