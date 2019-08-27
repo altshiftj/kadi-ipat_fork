@@ -1,10 +1,11 @@
 from uuid import uuid4
 
 from flask_login import current_user
+from sqlalchemy.exc import IntegrityError
 
 from .models import Group
 from kadi.ext.db import db
-from kadi.lib.conversion import replace_newlines, strip_markdown
+from kadi.lib.conversion import strip_markdown
 from kadi.lib.db.utils import update_object
 from kadi.lib.objects.utils import sort_objects
 from kadi.lib.storage.images import (
@@ -21,7 +22,6 @@ from kadi.modules.permissions.permissions import (
 def create_group(creator=None, identifier=None, title=None, description='',
                  state='active', visibility='private'):
     creator = creator if creator is not None else current_user
-    description = replace_newlines(description)
 
     group = Group.create(
         creator=creator,
@@ -32,7 +32,12 @@ def create_group(creator=None, identifier=None, title=None, description='',
         state=state,
         visibility=visibility,
     )
-    db.session.flush()
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return None
 
     setup_default_object_permissions(group, creator, 'admin')
 
@@ -42,10 +47,16 @@ def update_group(group, description=None, **kwargs):
     update_object(group, **kwargs)
 
     if description is not None:
-        description = replace_newlines(description)
-
         group.description = description
         group.plain_description = strip_markdown(description)
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return False
+
+    return True
 
 def search_groups(query=None, sort=None, page=None, per_page=None,
                   groups_query=None):

@@ -138,10 +138,12 @@ def new_record():
                 extras=from_validated_extras(validated_extras.values),
                 tags=form.tags.data,
             )
-            db.session.commit()
 
-            flash('Record created successfully.', 'success')
-            return redirect(url_for('records.manage_files', id=record.id))
+            if record:
+                db.session.commit()
+
+                flash('Record created successfully.', 'success')
+                return redirect(url_for('records.manage_files', id=record.id))
 
         flash('Error creating record.', 'danger')
 
@@ -175,19 +177,19 @@ def edit_record(id):
         extras = validated_extras.values
 
         if form.validate() and validated_extras.is_valid:
-            update_record(
-                record,
-                title=form.title.data,
-                identifier=form.identifier.data,
-                description=form.description.data,
-                visibility=form.visibility.data,
-                extras=from_validated_extras(validated_extras.values),
-                tags=form.tags.data,
-            )
-            db.session.commit()
+            if update_record(
+                        record,
+                        title=form.title.data,
+                        identifier=form.identifier.data,
+                        description=form.description.data,
+                        visibility=form.visibility.data,
+                        extras=from_validated_extras(validated_extras.values),
+                        tags=form.tags.data,
+                    ):
+                db.session.commit()
 
-            flash('Changes saved successfully.', 'success')
-            return redirect(url_for('records.view_record', id=record.id))
+                flash('Changes saved successfully.', 'success')
+                return redirect(url_for('records.view_record', id=record.id))
 
         flash('Error editing record.', 'danger')
 

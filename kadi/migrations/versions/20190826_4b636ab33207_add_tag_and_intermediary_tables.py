@@ -1,8 +1,8 @@
 """Add tag and intermediary tables
 
-Revision ID: 5929cb389834
+Revision ID: 4b636ab33207
 Revises: bcdde97a71a5
-Create Date: 2019-08-25 01:47:56.959777
+Create Date: 2019-08-26 22:40:09.825564
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision = '5929cb389834'
+revision = '4b636ab33207'
 down_revision = 'bcdde97a71a5'
 branch_labels = None
 depends_on = None
@@ -23,6 +23,7 @@ def upgrade():
     sa.CheckConstraint('char_length(name) <= 50', name='ck_name_length'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_tag'))
     )
+    op.create_index(op.f('ix_tag_name'), 'tag', ['name'], unique=True)
     op.create_table('collection_tag',
     sa.Column('collection_id', sa.Integer(), nullable=False),
     sa.Column('tag_id', sa.Integer(), nullable=False),
@@ -46,4 +47,5 @@ def downgrade():
     op.drop_column('collection_revision', 'tags')
     op.drop_table('record_tag')
     op.drop_table('collection_tag')
+    op.drop_index(op.f('ix_tag_name'), table_name='tag')
     op.drop_table('tag')

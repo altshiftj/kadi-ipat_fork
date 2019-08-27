@@ -13,7 +13,7 @@ Vue.component('markdown-editor', {
     errors: Array,
     rows: {
       type: Number,
-      default: 10
+      default: 5
     },
     preview: {
       type: Boolean,

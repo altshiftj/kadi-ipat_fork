@@ -171,22 +171,24 @@ def register():
                 email=form.email.data,
                 password=form.password.data,
             )
-            db.session.commit()
 
-            if LocalProvider.email_confirmation_required():
-                token = identity.get_email_confirmation_token()
-                if send_email_confirmation_mail(
-                            identity.title,
-                            identity.email,
-                            token,
-                        ):
-                    flash('A confirmation email has been sent.', 'success')
+            if identity:
+                db.session.commit()
+
+                if LocalProvider.email_confirmation_required():
+                    token = identity.get_email_confirmation_token()
+                    if send_email_confirmation_mail(
+                                identity.title,
+                                identity.email,
+                                token,
+                            ):
+                        flash('A confirmation email has been sent.', 'success')
+                    else:
+                        flash('Could not send confirmation email.', 'danger')
                 else:
-                    flash('Could not send confirmation email.', 'danger')
-            else:
-                flash('You are now a registered user.', 'success')
+                    flash('You are now a registered user.', 'success')
 
-            return redirect(url_for('accounts.login'))
+                return redirect(url_for('accounts.login'))
 
         flash('Error registering user.', 'danger')
 

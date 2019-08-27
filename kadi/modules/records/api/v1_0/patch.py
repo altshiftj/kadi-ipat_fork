@@ -28,7 +28,9 @@ def edit_record(id):
     if 'tags' in data:
         data['tags'] = [tag['name'] for tag in data['tags']]
 
-    update_record(record, **data)
+    if not update_record(record, **data):
+        return json_error_response(409, 'Error updating record.')
+
     db.session.commit()
 
     record = RecordSchema().dump(record)

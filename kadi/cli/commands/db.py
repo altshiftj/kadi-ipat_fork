@@ -203,6 +203,6 @@ def test_data(i_am_sure):
                 visibility='private' if i <= 15 else 'public',
             )
 
-        _db.session.commit()
+    _db.session.commit()
 
     success('Setup complete')

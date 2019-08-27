@@ -47,11 +47,12 @@ def task_finished(task_id=None, state=None, **kwargs):
 
         db.session.commit()
 
-def launch_task(name, args=(), kwargs={}, keep_result=False, notify=False):
+def launch_task(name, args=(), kwargs=None, keep_result=False, notify=False):
     if name not in celery.tasks:
         msg = "Task '{}' is not registered.".format(name)
         raise NotRegistered(msg)
 
+    kwargs = kwargs if kwargs is not None else {}
     creator = current_user if current_user.is_authenticated else None
     kwargs['_creator'] = creator.id if creator is not None else None
 

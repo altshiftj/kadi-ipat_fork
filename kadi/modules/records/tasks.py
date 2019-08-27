@@ -25,16 +25,16 @@ def create_archive_task(self, record_id, file_ids, _creator=None, **kwargs):
             file = create_archive(record, file_ids, creator, task=task)
             if file is not None:
                 task.result = {'file_id': str(file.id)}
+                db.session.commit()
+                return str(file.id)
+            return None
+
         except Exception as e:
             current_app.logger.exception(e)
 
-            db.session.rollback()
             task.state = 'failure'
+            db.session.commit()
             return None
-
-        db.session.commit()
-
-        return str(file.id) if file else None
 
 @celery.task(name='kadi.records.merge_chunks', bind=True)
 def merge_chunks_task(self, file_id, **kwargs):
@@ -45,6 +45,7 @@ def merge_chunks_task(self, file_id, **kwargs):
         try:
             merge_chunks(file, task=task)
             return str(file.id)
+
         except Exception as e:
             task.result = {
                 'file_id': str(file.id),

@@ -32,6 +32,7 @@ api = ApiBlueprint('api', __name__)
 import kadi.modules.accounts.api
 import kadi.modules.collections.api
 import kadi.modules.groups.api
+import kadi.modules.main.api
 import kadi.modules.notifications.api
 import kadi.modules.permissions.api
 import kadi.modules.records.api

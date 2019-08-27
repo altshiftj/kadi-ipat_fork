@@ -77,8 +77,10 @@ def length_constraint(col, min=None, max=None):
 
     return CheckConstraint(constraint, name='ck_{}_length'.format(col))
 
-def values_constraint(col, values=[]):
+def values_constraint(col, values=None):
+    values = values if values is not None else []
     values = ', '.join("'{}'".format(value) for value in values)
+
     return CheckConstraint(
         '{col} IN ({values})'.format(col=col, values=values),
         name='ck_{}_values'.format(col),

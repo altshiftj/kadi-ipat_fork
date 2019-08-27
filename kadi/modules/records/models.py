@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from sqlalchemy import UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
 from kadi.lib.db.utils import generate_constraints, TimestampMixin
@@ -13,10 +14,10 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta():
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
-        searchable = ['identifier', 'title', 'plain_description']
+        searchable = ['identifier', 'title', 'plain_description', 'extras']
 
         revision = ['identifier', 'title', 'description', 'extras', 'state',
-                    'visibility', 'tags.name']
+                    'visibility', 'tags[name]']
 
         actions = [
             ('read', 'View this record and its files.'),
@@ -101,7 +102,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     extras = db.Column(
         JSONB,
-        default=[],
+        default=lambda: [],
         nullable=False,
     )
 
@@ -153,8 +154,10 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     @classmethod
     def create(cls, creator=None, identifier=None, title=None, description='',
-               plain_description='', extras=[], state='active',
+               plain_description='', extras=None, state='active',
                visibility='private'):
+        extras = extras if extras is not None else []
+
         record = cls(
             creator=creator,
             identifier=identifier,
@@ -350,12 +353,12 @@ class Chunk(SimpleReprMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, file=None, index=None, size=None):
+    def create(cls, file=None, index=None, size=None, state='inactive'):
         chunk = Chunk(
             file=file,
             index=index,
             size=size,
-            state='inactive',
+            state=state,
         )
 
         db.session.add(chunk)
@@ -363,15 +366,22 @@ class Chunk(SimpleReprMixin, db.Model):
 
     @classmethod
     def update_or_create(cls, file=None, index=None, size=None):
-        chunk = cls.query.filter_by(file=file, index=index).first()
+        chunk_query = cls.query.filter_by(file=file, index=index)
+        chunk = chunk_query.first()
 
-        if chunk:
+        if not chunk:
+            chunk = cls.create(file=file, index=index, size=size)
+
+            try:
+                db.session.flush()
+            except IntegrityError:
+                db.session.rollback()
+                return chunk_query.first()
+        else:
             chunk.size = size
             chunk.state = 'inactive'
-            db.session.commit()
-            return chunk
 
-        return cls.create(file=file, index=index, size=size)
+        return chunk
 
 record_collection = db.Table('record_collection',
     db.Column(

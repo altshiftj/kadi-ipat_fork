@@ -38,7 +38,7 @@ def _value_to_str(value, value_type):
 def validate_extras(extras):
     is_valid = True
     validated_extras = []
-    prev_keys = []
+    prev_keys = set()
 
     for key, value, unit, value_type in extras:
         key = normalize(key.strip())
@@ -91,7 +91,7 @@ def validate_extras(extras):
                 is_valid = False
 
         if key:
-            prev_keys.append(key)
+            prev_keys.add(key)
 
         validated_extras.append(extras_dict)
 

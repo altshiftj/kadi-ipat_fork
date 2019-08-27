@@ -133,16 +133,14 @@
 
       <hr>
 
-      <object-roles id="user_roles"
-                    title="User roles"
+      <object-roles title="User roles"
                     placeholder="No users."
                     endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}">
       </object-roles>
 
       <hr>
 
-      <object-roles id="group_roles"
-                    title="Group roles"
+      <object-roles title="Group roles"
                     placeholder="No groups."
                     endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}">
       </object-roles>

@@ -1,3 +1,5 @@
+from sqlalchemy.exc import IntegrityError
+
 from kadi.ext.db import db
 from kadi.lib.auth.providers import AuthProviderBase
 from kadi.modules.accounts.models import LocalIdentity, User
@@ -53,7 +55,12 @@ class LocalProvider(AuthProviderBase):
             email=email,
             password=password,
         )
-        db.session.flush()
+
+        try:
+            db.session.flush()
+        except IntegrityError:
+            db.session.rollback()
+            return None
 
         user.identity = identity
 

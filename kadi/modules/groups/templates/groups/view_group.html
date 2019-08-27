@@ -17,39 +17,10 @@
 
       <hr>
 
-      {# Members #}
-      <p>
-        <strong>Members</strong>
-        <span class="badge badge-pill badge-light text-secondary">{$ members.length $}</span>
-      </p>
-
-      <div class="card-columns">
-        <div v-for="member in paginatedMembers">
-          <a :href="member.user._links.view">
-            <div class="card mb-3">
-              <div class="card-body py-2">
-                <strong>{$ member.user.identity.title $}</strong>
-                <br>
-                <small>@{$ member.user.identity.identifier $} ({$ member.user.identity.identity_name $})</small>
-                <br>
-                <small class="text-muted">{$ kadi.capitalize(member.role.name) $}</small>
-              </div>
-            </div>
-          </a>
-        </div>
-      </div>
-
-      <em class="text-muted" v-if="members.length === 0 && initialized">No members.</em>
-
-      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
-
-      <list-control :list="members"
-                    :total="filteredMembers.length"
-                    :filter-props="['user.identity.identifier', 'user.identity.identity_type', 'role.name']"
-                    :per-page="perPage"
-                    @update-page="page = $event"
-                    @filter-items="filteredMembers = $event">
-      </list-control>
+      <object-roles title="Members"
+                    placeholder="No members."
+                    endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}">
+      </object-roles>
 
       <hr>
 
@@ -73,30 +44,7 @@
   {{ super() }}
   <script type="text/javascript">
     var vm = new Vue({
-      el: '#vm',
-      data: {
-        members: [],
-        filteredMembers: [],
-        page: 1,
-        perPage: 10,
-        initialized: false
-      },
-      computed: {
-        paginatedMembers: function() {
-          return kadi.paginateList(this.filteredMembers, this.page, this.perPage);
-        }
-      },
-      mounted: function() {
-        $.ajax({
-          url: kadi.js_resources.get_group_members_endpoint,
-          data: {_internal: true}
-        })
-        .done((data) => {
-          this.members = data;
-          this.initialized = true;
-        })
-        .fail(xhr => kadi.alerts.alert('Error loading members.', {xhr: xhr}));
-      }
+      el: '#vm'
     });
   </script>
 {% endblock %}

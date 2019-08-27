@@ -58,7 +58,8 @@ Vue.component('object-links', {
                   </i>
                 </small>
                 <strong>{$ object.title $}</strong>
-                @{$ object.identifier $}
+                <br>
+                <small>@{$ object.identifier $}</small>
               </a>
             </div>
             <button type="button"

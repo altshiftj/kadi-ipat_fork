@@ -20,12 +20,12 @@ from kadi.modules.records.models import Chunk, File, Record
 api = partial(api.route, methods=['PUT'])
 
 def _chunk_size_error():
-    abort(json_error_response(
+    return json_error_response(
         413,
         description=('Maximum chunk size exceeded ({}).'
                      .format(do_filesizeformat(
                         current_app.config['MAX_CHUNKSIZE']))),
-    ))
+    )
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')
@@ -39,11 +39,11 @@ def upload_file(record_id, file_id):
     form = ChunkMetaForm(file.chunk_count, meta={'csrf': False})
 
     if not form.validate():
-        abort(json_error_response(400, errors=form.errors))
+        return json_error_response(400, errors=form.errors)
 
     max_chunksize = current_app.config['MAX_CHUNKSIZE']
     if max_chunksize is not None and form.size.data > max_chunksize:
-        _chunk_size_error()
+        return _chunk_size_error()
 
     file_size = file.active_chunks \
         .with_entities(db.func.sum(Chunk.size)) \
@@ -53,11 +53,11 @@ def upload_file(record_id, file_id):
 
     max_filesize = current_app.config['MAX_FILESIZE']
     if max_filesize is not None and file_size + form.size.data > max_filesize:
-        abort(json_error_response(
+        return json_error_response(
             413,
             description=('Maximum file size exceeded ({}).'
                          .format(do_filesizeformat(max_filesize))),
-        ))
+        )
 
     try:
         save_chunk(
@@ -69,14 +69,14 @@ def upload_file(record_id, file_id):
         )
         return json_response(200)
     except KadiFilesizeExceededError:
-        _chunk_size_error()
+        return _chunk_size_error()
     except KadiFilesizeMismatchError:
-        abort(json_error_response(
+        return json_error_response(
             400,
             description='Chunk does not match supplied size.',
-        ))
+        )
     except KadiChecksumMismatchError:
-        abort(json_error_response(
+        return json_error_response(
             400,
             description='Chunk does not match supplied checksum.',
-        ))
+        )

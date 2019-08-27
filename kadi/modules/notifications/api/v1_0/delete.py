@@ -5,6 +5,7 @@ from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
+from kadi.ext.db import db
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.notifications import (
     dismiss_notification as _dismiss_notification,
@@ -20,4 +21,5 @@ def dismiss_notification(id):
         abort(404)
 
     _dismiss_notification(notification)
+    db.session.commit()
     return json_response(204)

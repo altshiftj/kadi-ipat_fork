@@ -1,4 +1,5 @@
 from marshmallow.validate import Length
+from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
 from kadi.lib.db.utils import generate_constraints
@@ -26,6 +27,8 @@ class Tag(SimpleReprMixin, db.Model):
 
     name = db.Column(
         db.Text,
+        index=True,
+        unique=True,
         nullable=False,
     )
 
@@ -50,29 +53,36 @@ class Tag(SimpleReprMixin, db.Model):
         return tag
 
     @classmethod
+    def get_or_create(cls, name, check_integrity=True):
+        tag_query = cls.query.filter_by(name=name)
+        tag = tag_query.first()
+
+        if not tag:
+            tag = cls.create(name)
+
+            if check_integrity:
+                try:
+                    db.session.flush()
+                except IntegrityError:
+                    db.session.rollback()
+                    return tag_query.first()
+
+        return tag
+
+    @classmethod
     def tag_object(cls, obj, names):
         # Disable autoflush to create a single revision.
         with db.session.no_autoflush:
-            to_remove = []
             for tag in obj.tags:
                 if tag.name not in names:
                     obj.tags.remove(tag)
 
             for name in names:
-                tag = cls.query.filter_by(name=name).first()
-                if not tag:
-                    tag = cls.create(name)
-
+                # Let the caller handle integrity errors, as otherwhise a flush
+                # is issued for each check.
+                tag = cls.get_or_create(name, False)
                 if tag not in obj.tags:
                     obj.tags.append(tag)
-
-        # Remove orphaned tags.
-        cls.query.filter(
-            db.and_(
-                db.not_(Tag.records.any()),
-                db.not_(Tag.collections.any()),
-            )
-        ).delete(synchronize_session='fetch')
 
 class TagSchema(KadiSchema):
 

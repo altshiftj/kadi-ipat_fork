@@ -16,6 +16,11 @@ def lower(string):
         string = string.lower()
     return string
 
+def replace_newlines(string, old='\r\n', new='\n'):
+    if string is not None:
+        string = string.replace(old, new)
+    return string
+
 def strip_markdown(string):
     if string is not None:
         # First, escape the string to preserve manually entered HTML.
@@ -23,14 +28,10 @@ def strip_markdown(string):
         # Second, render markdown tags.
         string = markdown(string)
         # Third, strip resulting HTML tags, newlines and normalize whitespace.
-        # May not strip all tags, since some allowed tags are not standard
-        # markdown and may not be included in the used markdown library.
+        # May not strip all tags, since some allowed (i.e. rendered) tags are
+        # not standard markdown and therefore not included in the library.
         string = Markup.striptags(string)
-        # Finally, undo the first stip by unescaping.
+        # Finally, undo the first step by unescaping.
         string = Markup.unescape(string)
     return string
 
-def replace_newlines(string, old='\r\n', new='\n'):
-    if string is not None:
-        string = string.replace(old, new)
-    return string

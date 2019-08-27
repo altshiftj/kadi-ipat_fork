@@ -99,13 +99,15 @@ def new_collection():
                 visibility=form.visibility.data,
                 tags=form.tags.data,
             )
-            db.session.commit()
 
-            flash('Collection created successfully.', 'success')
-            return redirect(url_for(
-                'collections.view_collection',
-                id=collection.id,
-            ))
+            if collection:
+                db.session.commit()
+
+                flash('Collection created successfully.', 'success')
+                return redirect(url_for(
+                    'collections.view_collection',
+                    id=collection.id,
+                ))
 
         flash('Error creating collection.', 'danger')
 
@@ -127,21 +129,21 @@ def edit_collection(id):
 
     if request.method == 'POST':
         if form.validate():
-            update_collection(
-                collection,
-                title=form.title.data,
-                identifier=form.identifier.data,
-                description=form.description.data,
-                visibility=form.visibility.data,
-                tags=form.tags.data,
-            )
-            db.session.commit()
+            if update_collection(
+                        collection,
+                        title=form.title.data,
+                        identifier=form.identifier.data,
+                        description=form.description.data,
+                        visibility=form.visibility.data,
+                        tags=form.tags.data,
+                    ):
+                db.session.commit()
 
-            flash('Changes saved successfully.', 'success')
-            return redirect(url_for(
-                'collections.view_collection',
-                id=collection.id,
-            ))
+                flash('Changes saved successfully.', 'success')
+                return redirect(url_for(
+                    'collections.view_collection',
+                    id=collection.id,
+                ))
 
         flash('Error editing collection.', 'danger')
 

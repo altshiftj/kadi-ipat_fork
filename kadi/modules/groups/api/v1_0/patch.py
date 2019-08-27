@@ -23,7 +23,9 @@ def edit_group(id):
     schema = GroupSchema(group=group, exclude=['id'], partial=True)
     data = schema.load_or_400(request.get_json())
 
-    update_group(group, **data)
+    if not update_group(group, **data):
+        return json_error_response(409, 'Error updating group.')
+
     db.session.commit()
 
     group = GroupSchema().dump(group)

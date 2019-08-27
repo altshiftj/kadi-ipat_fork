@@ -1,13 +1,16 @@
 import sqlalchemy
+from sqlalchemy.dialects.postgresql import JSONB
 
 from .elasticsearch import es
 from kadi.ext.db import db
-from kadi.lib.db.utils import is_column
+from kadi.lib.db.utils import get_column_type, is_column
 from kadi.lib.utils import rgetattr
 
 class SearchableMixin():
     @classmethod
-    def search(cls, query, page=1, per_page=10, filter_ids=[], ids_only=False):
+    def search(cls, query, page=1, per_page=10, filter_ids=None,
+               ids_only=False):
+        filter_ids = filter_ids if filter_ids is not None else []
         ids, total = search_index(
             cls.__tablename__,
             query,
@@ -79,17 +82,37 @@ db.event.listen(db.session, 'before_flush', SearchableMixin.before_flush)
 db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
 db.event.listen(db.session, 'after_rollback', SearchableMixin.after_rollback)
 
+def _convert_json(value):
+    if isinstance(value, list):
+        for index, val in enumerate(value):
+            value[index] = _convert_json(val)
+        return value
+    if isinstance(value, dict):
+        for key, val in value.items():
+            value[key] = _convert_json(val)
+        return value
+    else:
+        return str(value)
+
 def add_to_index(index, obj):
     body = {}
     for attr in rgetattr(obj, 'Meta.searchable', []):
+        # For now only simple columns are supported.
         if is_column(obj.__class__, attr):
-            body[attr] = getattr(obj, attr)
+            value = getattr(obj, attr)
+            # Convert all JSON values to string for now as their values might
+            # differ which will cause issues with the search schema.
+            if isinstance(get_column_type(obj.__class__, attr), JSONB):
+                _convert_json(value)
+
+            body[attr] = value
     es.index(index=index, id=obj.id, body=body)
 
 def remove_from_index(index, obj):
     es.delete(index=index, id=obj.id)
 
-def search_index(index, query, page=1, per_page=10, filter_ids=[]):
+def search_index(index, query, page=1, per_page=10, filter_ids=None):
+    filter_ids = filter_ids if filter_ids is not None else []
     body = {
         'query': {
             'bool': {

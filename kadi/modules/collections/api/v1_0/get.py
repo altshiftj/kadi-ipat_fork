@@ -148,6 +148,7 @@ def get_collection_revisions(id):
 
     revisions = collection.revisions \
         .join(Revision) \
+        .distinct() \
         .order_by(Revision.timestamp.desc()) \
         .paginate(page, per_page, False)
 

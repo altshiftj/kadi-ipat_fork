@@ -1,8 +1,9 @@
 from flask_login import current_user
+from sqlalchemy.exc import IntegrityError
 
 from .models import Collection
 from kadi.ext.db import db
-from kadi.lib.conversion import replace_newlines, strip_markdown
+from kadi.lib.conversion import strip_markdown
 from kadi.lib.db.tags import Tag
 from kadi.lib.db.utils import update_object
 from kadi.lib.objects.utils import sort_objects
@@ -11,10 +12,10 @@ from kadi.modules.permissions.permissions import (
     setup_default_object_permissions,
 )
 
-def create_collection(creator=None, identifier=None, title=None, description='',
-                      tags=[], state='active', visibility='private'):
+def create_collection(creator=None, identifier=None, title=None,
+                      description='', tags=None, state='active',
+                      visibility='private'):
     creator = creator if creator is not None else current_user
-    description = replace_newlines(description)
 
     collection = Collection.create(
         creator=creator,
@@ -26,8 +27,14 @@ def create_collection(creator=None, identifier=None, title=None, description='',
         visibility=visibility,
     )
 
-    Tag.tag_object(collection, tags)
-    db.session.flush()
+    if tags is not None:
+        Tag.tag_object(collection, tags)
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return None
 
     setup_default_object_permissions(collection, creator, 'admin')
 
@@ -37,13 +44,19 @@ def update_collection(collection, description=None, tags=None, **kwargs):
     update_object(collection, **kwargs)
 
     if description is not None:
-        description = replace_newlines(description)
-
         collection.description = description
         collection.plain_description = strip_markdown(description)
 
     if tags is not None:
         Tag.tag_object(collection, tags)
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return False
+
+    return True
 
 def search_collections(query=None, sort=None, tags=None, page=None,
                        per_page=None, collections_query=None):
@@ -63,7 +76,8 @@ def search_collections(query=None, sort=None, tags=None, page=None,
     if tags:
         collections_query = collections_query \
             .join(Collection.tags) \
-            .filter(Tag.name.in_(tags))
+            .filter(Tag.name.in_(tags)) \
+            .distinct()
 
     # Filter collections by query and paginate.
     per_page = per_page if per_page is not None else 10

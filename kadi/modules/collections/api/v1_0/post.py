@@ -28,6 +28,9 @@ def new_collection():
         data['tags'] = [tag['name'] for tag in data['tags']]
 
     collection = create_collection(**data)
+    if not collection:
+        return json_error_response(409, 'Error creating collection.')
+
     db.session.commit()
 
     collection = CollectionSchema().dump(collection)
@@ -37,6 +40,7 @@ def new_collection():
 @login_required
 def restore_collection(id):
     collection = Collection.query.get(id)
+
     if collection.state != 'deleted' or current_user != collection.creator:
         abort(404)
 

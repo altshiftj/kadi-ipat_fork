@@ -53,10 +53,12 @@ def make_connection(server, version=3, authentication='ANONYMOUS',
         **kwargs,
     )
 
-def search(connection, search_base, search_filter, attributes_map={},
+def search(connection, search_base, search_filter, attributes_map=None,
            keep_list_attrs=False):
     if not connection.bound and not bind(connection):
         return None
+
+    attributes_map = attributes_map if attributes_map is not None else {}
 
     connection.search(
         search_base,

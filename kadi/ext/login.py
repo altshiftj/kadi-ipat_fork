@@ -1,10 +1,10 @@
 from flask import abort, request
 from flask_login import LoginManager
 
-from kadi.api.models import AccessToken
 from kadi.ext.csrf import csrf
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
+from kadi.modules.settings.models import AccessToken
 
 login = LoginManager()
 

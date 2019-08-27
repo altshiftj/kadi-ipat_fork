@@ -42,4 +42,3 @@ def dismiss_notification(notification):
             task.revoke()
 
     db.session.delete(notification)
-    db.session.commit()

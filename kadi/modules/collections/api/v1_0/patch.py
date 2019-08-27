@@ -31,7 +31,9 @@ def edit_collection(id):
     if 'tags' in data:
         data['tags'] = [tag['name'] for tag in data['tags']]
 
-    update_collection(collection, **data)
+    if not update_collection(collection, **data):
+        return json_error_response(409, 'Error updating collection.')
+
     db.session.commit()
 
     collection = CollectionSchema().dump(collection)

@@ -8,14 +8,9 @@ Vue.component('object-roles', {
     }
   },
   props: {
-    id: String,
     title: String,
     placeholder: String,
     endpoint: String,
-    collapsed: {
-      type: Boolean,
-      default: true
-    },
     perPage: {
       type: Number,
       default: 10
@@ -38,6 +33,7 @@ Vue.component('object-roles', {
           subject.title = item.user.identity.title;
           subject.identifier = item.user.identity.identifier;
           subject.view = item.user._links.view
+          subject.user = item.user;
         } else {
           subject.title = item.group.title;
           subject.identifier = item.group.identifier;
@@ -52,57 +48,57 @@ Vue.component('object-roles', {
   },
   template: `
     <div>
-
-      <collapse-item :id="id + '-collapse'" :collapsed="collapsed" @collapse-item="$('#' + $event).collapse('toggle')">
+      <p>
         <strong>{$ title $}</strong>
         <span class="badge badge-pill badge-light text-muted">{$ subjects.length $}</span>
-      </collapse-item>
+      </p>
 
-      <div class="collapse mt-2" :id="id + '-collapse'" :class="{'show': !collapsed}">
+      <div class="card-columns">
+        <div v-for="subject in paginatedSubjects">
+          <a :href="subject.view">
+            <div class="card mb-3">
+              <div class="card-body py-2">
 
-        <div class="card-columns">
-          <div v-for="subject in paginatedSubjects">
-            <a :href="subject.view">
-              <div class="card mb-3">
-                <div class="card-body py-2">
+                <span v-if="subject.group">
+                  <img class="img-thumbnail float-right mb-2"
+                       width="75"
+                       v-if="subject.group._links.image"
+                       :src="subject.group._links.image">
 
-                  <span v-if="subject.group">
-                    <img class="img-thumbnail float-right mb-2"
-                         width="75"
-                         v-if="subject.group._links.image"
-                         :src="subject.group._links.image">
+                  <small>
+                    <i class="fa pr-1" :class="{'fa-lock': subject.group.visibility === 'private',
+                                                'fa-lock-open': subject.group.visibility === 'public'}">
+                    </i>
+                  </small>
+                </span>
 
-                    <small>
-                      <i class="fa pr-1" :class="{'fa-lock': subject.group.visibility === 'private',
-                                                  'fa-lock-open': subject.group.visibility === 'public'}">
-                      </i>
-                    </small>
-                  </span>
+                <strong>{$ subject.title $}</strong>
+                <br>
+                <small>@{$ subject.identifier $}</small>
 
-                  <strong>{$ subject.title $}</strong>
-                  <br>
-                  <small>@{$ subject.identifier $}</small>
-                  <br>
-                  <small class="text-muted">{$ kadi.capitalize(subject.role) $}</small>
-                </div>
+                <small class="text-muted" v-if="subject.user">
+                  ({$ subject.user.identity.identity_name $})
+                </small>
+
+                <br>
+                <small>Role: {$ kadi.capitalize(subject.role) $}</small>
               </div>
-            </a>
-          </div>
+            </div>
+          </a>
         </div>
-
-        <em class="text-muted" v-if="filteredSubjects.length === 0 && initialized">{$ placeholder $}</em>
-
-        <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
-
-        <list-control :list="subjects"
-                      :total="filteredSubjects.length"
-                      :filter-props="['title', 'identifier', 'role']"
-                      :per-page="perPage"
-                      @update-page="page = $event"
-                      @filter-items="filteredSubjects = $event">
-        </list-control>
-
       </div>
+
+      <em class="text-muted" v-if="filteredSubjects.length === 0 && initialized">{$ placeholder $}</em>
+
+      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+      <list-control :list="subjects"
+                    :total="filteredSubjects.length"
+                    :filter-props="['title', 'identifier', 'role']"
+                    :per-page="perPage"
+                    @update-page="page = $event"
+                    @filter-items="filteredSubjects = $event">
+      </list-control>
 
     </div>
   `

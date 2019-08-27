@@ -190,7 +190,6 @@ class EditFileForm(FlaskForm):
         'Description',
         validators=[Length(max=File.Meta.constraints
                                ['description']['length']['max'])],
-        render_kw={'rows': 5},
     )
 
     submit = SubmitField('Save changes')

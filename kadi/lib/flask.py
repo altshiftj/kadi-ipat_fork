@@ -14,8 +14,8 @@ def get_proxied_object(obj):
 
 def paginated_request_data(per_page=10):
     page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', per_page, type=int)
-    per_page = 10 if per_page < 0 else per_page
+    _per_page = request.args.get('per_page', per_page, type=int)
+    per_page = per_page if _per_page < 0 else _per_page
     return page, per_page
 
 def url_for(endpoint, **kwargs):
@@ -124,9 +124,17 @@ def replace_url_params(params, **kwargs):
 
     return new_params
 
-def modify_url_params(params, include={}, exclude={}, toggle={}, replace={}):
-    new_params = include_url_params(params, **include)
-    new_params = exclude_url_params(new_params, **exclude)
-    new_params = toggle_url_params(new_params, **toggle)
-    new_params = replace_url_params(new_params, **replace)
+def modify_url_params(params, include=None, exclude=None, toggle=None,
+                      replace=None):
+    new_params = params
+
+    if include is not None:
+        new_params = include_url_params(params, **include)
+    if exclude is not None:
+        new_params = exclude_url_params(new_params, **exclude)
+    if toggle is not None:
+        new_params = toggle_url_params(new_params, **toggle)
+    if replace is not None:
+        new_params = replace_url_params(new_params, **replace)
+
     return new_params

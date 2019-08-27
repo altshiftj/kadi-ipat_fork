@@ -261,7 +261,6 @@ class LocalIdentity(Identity):
 
     displayname = db.Column(
         db.Text,
-        default='',
         nullable=False,
     )
 
@@ -303,6 +302,7 @@ class LocalIdentity(Identity):
     def create(cls, user=None, username=None, email=None, displayname=None,
                password=None):
         displayname = displayname if displayname is not None else username
+
         local_identity = cls(
             user=user,
             username=username,

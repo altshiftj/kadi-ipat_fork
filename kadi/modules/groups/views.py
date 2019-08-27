@@ -72,13 +72,15 @@ def new_group():
                 description=form.description.data,
                 visibility=form.visibility.data,
             )
-            if form.image.data:
-                save_group_image(group, request.files[form.image.name])
 
-            db.session.commit()
+            if group:
+                if form.image.data:
+                    save_group_image(group, request.files[form.image.name])
 
-            flash('Group created successfully.', 'success')
-            return redirect(url_for('groups.view_group', id=group.id))
+                db.session.commit()
+
+                flash('Group created successfully.', 'success')
+                return redirect(url_for('groups.view_group', id=group.id))
 
         flash('Error creating group.', 'danger')
 
@@ -100,25 +102,24 @@ def edit_group(id):
 
     if request.method == 'POST':
         if form.validate():
-            update_group(
-                group,
-                title=form.title.data,
-                identifier=form.identifier.data,
-                description=form.description.data,
-                visibility=form.visibility.data,
-            )
-
-            if form.remove_image.data:
-                delete_group_image(group)
-            elif form.image.data:
-                if group.image_name:
+            if update_group(
+                        group,
+                        title=form.title.data,
+                        identifier=form.identifier.data,
+                        description=form.description.data,
+                        visibility=form.visibility.data,
+                    ):
+                if form.remove_image.data:
                     delete_group_image(group)
-                save_group_image(group, request.files[form.image.name])
+                elif form.image.data:
+                    if group.image_name:
+                        delete_group_image(group)
+                    save_group_image(group, request.files[form.image.name])
 
-            db.session.commit()
+                db.session.commit()
 
-            flash('Changes saved successfully.', 'success')
-            return redirect(url_for('groups.view_group', id=group.id))
+                flash('Changes saved successfully.', 'success')
+                return redirect(url_for('groups.view_group', id=group.id))
 
         flash('Error editing group.', 'danger')
 
@@ -140,12 +141,6 @@ def view_group(id):
     return render_template(
         'groups/view_group.html',
         group=group,
-        js_resources={
-            'get_group_members_endpoint': url_for(
-                'api.get_group_members',
-                id=group.id,
-            ),
-        },
     )
 
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])

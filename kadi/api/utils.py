@@ -3,7 +3,10 @@ from flask import current_app, json
 from kadi.lib.flask import url_for
 from kadi.lib.utils import create_pagination
 
-def json_response(status_code, body={}, headers={}):
+def json_response(status_code, body=None, headers=None):
+    body = body if body is not None else {}
+    headers = headers if headers is not None else {}
+
     response = current_app.response_class(
         response=json.dumps(body),
         status=status_code,

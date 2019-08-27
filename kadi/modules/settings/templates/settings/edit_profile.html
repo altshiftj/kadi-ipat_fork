@@ -37,8 +37,7 @@
                          name="{{ form.about.name }}"
                          :errors="{{ form.about.errors or [] }}"
                          :include-result="true"
-                         :input.sync="about"
-                         :rows="5">
+                         :input.sync="about">
         </markdown-editor>
 
         <file-input label="{{ form.image.label.text }}"

@@ -104,7 +104,8 @@ Vue.component('object-permissions', {
                   </i>
                 </small>
                 <strong>{$ subject.title $}</strong>
-                @{$ subject.identifier $}
+                <br>
+                <small>@{$ subject.identifier $}</small>
               </a>
             </div>
 

@@ -1,8 +1,9 @@
 from flask_login import current_user
+from sqlalchemy.exc import IntegrityError
 
 from .models import File, Record
 from kadi.ext.db import db
-from kadi.lib.conversion import replace_newlines, strip_markdown
+from kadi.lib.conversion import strip_markdown
 from kadi.lib.db.tags import Tag
 from kadi.lib.db.utils import update_object
 from kadi.lib.objects.utils import sort_objects
@@ -12,9 +13,9 @@ from kadi.modules.permissions.permissions import (
 )
 
 def create_record(creator=None, identifier=None, title=None, description='',
-                  extras=[], tags=[], state='active', visibility='private'):
+                  extras=None, tags=None, state='active',
+                  visibility='private'):
     creator = creator if creator is not None else current_user
-    description = replace_newlines(description)
 
     record = Record.create(
         creator=creator,
@@ -27,8 +28,14 @@ def create_record(creator=None, identifier=None, title=None, description='',
         visibility=visibility,
     )
 
-    Tag.tag_object(record, tags)
-    db.session.flush()
+    if tags is not None:
+        Tag.tag_object(record, tags)
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return None
 
     setup_default_object_permissions(record, creator, 'admin')
 
@@ -38,13 +45,19 @@ def update_record(record, description=None, tags=None, **kwargs):
     update_object(record, **kwargs)
 
     if description is not None:
-        description = replace_newlines(description)
-
         record.description = description
         record.plain_description = strip_markdown(description)
 
     if tags is not None:
         Tag.tag_object(record, tags)
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return False
+
+    return True
 
 def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
                    per_page=None, records_query=None):
@@ -56,13 +69,15 @@ def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
     if mimetypes:
         records_query = records_query \
             .join(Record.files) \
-            .filter(File.mimetype.in_(mimetypes), File.state == 'active')
+            .filter(File.mimetype.in_(mimetypes), File.state == 'active') \
+            .distinct()
 
     # Filter records by tags.
     if tags:
         records_query = records_query \
             .join(Record.tags) \
-            .filter(Tag.name.in_(tags))
+            .filter(Tag.name.in_(tags)) \
+            .distinct()
 
     # Sort records by criterion.
     records_query = records_query.order_by(Record.created_at.desc())

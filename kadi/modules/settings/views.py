@@ -17,13 +17,13 @@ from .forms import (
     NewTemplateForm,
 )
 from .models import MetadataTemplate
-from kadi.api.models import AccessToken
 from kadi.ext.db import db
 from kadi.lib.extras import from_validated_extras, validate_extras
 from kadi.lib.db.utils import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.accounts.users import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
+from kadi.modules.settings.models import AccessToken
 
 @bp.route('', methods=['GET', 'POST'])
 @login_required

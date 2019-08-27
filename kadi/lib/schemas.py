@@ -33,11 +33,11 @@ class KadiSchema(Schema):
         return data
 
 class KadiField():
-    def __init__(self, *args, filters=[], **kwargs):
+    def __init__(self, *args, filters=None, **kwargs):
         super().__init__(*args, **kwargs)
         # Allow filters similar to forms, unfortunately only works on custom
         # fields.
-        self.filters = filters
+        self.filters = filters if filters is not None else []
 
     def _pre_deserialization(self, value):
         return value

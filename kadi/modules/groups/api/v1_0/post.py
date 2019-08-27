@@ -27,6 +27,9 @@ def new_group():
     data = schema.load_or_400(request.get_json())
 
     group = create_group(**data)
+    if not group:
+        return json_error_response(409, 'Error creating group.')
+
     db.session.commit()
 
     group = GroupSchema().dump(group)
@@ -36,6 +39,7 @@ def new_group():
 @login_required
 def restore_group(id):
     group = Group.query.get(id)
+
     if group.state != 'deleted' or current_user != group.creator:
         abort(404)
 

@@ -32,7 +32,7 @@ def error_response(e):
 
 @bp.app_errorhandler(500)
 def internal_error(e):
-    # To make sure database errors do not interfere with any potential
-    # subsequent database accesses.
+    # To make sure database errors do not interfere with any subsequent
+    # database accesses.
     db.session.rollback()
     return error_response(e)

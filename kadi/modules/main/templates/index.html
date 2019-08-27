@@ -111,7 +111,7 @@
             {% endfor %}
 
           {% else %}
-            <em class="text-muted">No Resources.</em>
+            <em class="text-muted">No resources.</em>
           {% endif %}
         </div>
       </div>
@@ -186,7 +186,7 @@
             {% if total_groups > 10 %}
               <hr>
               <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
-                <strong>View all</strong>
+                <span class="text-muted">View all</span>
               </a>
             {% endif %}
 

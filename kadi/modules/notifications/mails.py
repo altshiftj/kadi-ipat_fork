@@ -27,7 +27,8 @@ def send_mail(subject, message, to_addresses, from_address=None, cc=None,
 
         return mail.send()
 
-def _send_mail(args=(), kwargs={}):
+def _send_mail(args=(), kwargs=None):
+    kwargs = kwargs if kwargs is not None else {}
     return launch_task(
         'kadi.notifications.send_mail',
         args=args,

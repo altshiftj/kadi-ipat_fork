@@ -17,8 +17,10 @@ from kadi.lib.storage.files import (
 )
 
 def save_chunk(file, fsrc, index=None, size=None, checksum=None):
+    chunk = None
     try:
         chunk = Chunk.update_or_create(file=file, index=index, size=size)
+        db.session.commit()
 
         filename = '{}-{}'.format(str(file.id), str(index))
         filepath = create_local_filepath(filename)
@@ -33,11 +35,13 @@ def save_chunk(file, fsrc, index=None, size=None, checksum=None):
 
         # Update the files timestamp so it does not expire.
         file.last_modified = datetime.utcnow()
-
         chunk.state = 'active'
+
     except Exception:
-        chunk.state = 'inactive'
+        if chunk:
+            chunk.state = 'inactive'
         raise
+
     finally:
         db.session.commit()
 
@@ -78,12 +82,13 @@ def merge_chunks(file, task=None):
                 file.mimetype = mimetype
 
             file.state = 'active'
-            db.session.commit()
 
     except Exception:
         file.delete()
-        db.session.commit()
         raise
+
+    finally:
+        db.session.commit()
 
 def delete_chunks(file):
     filepath = create_local_filepath(str(file.id))
@@ -107,10 +112,9 @@ def delete_files(files, delete_from_db=False, revision_user=None):
         if revision_user:
             with revision_context(revision_user):
                 file.delete()
-                db.session.commit()
         else:
             file.delete()
-            db.session.commit()
+        db.session.commit()
 
         filepath = create_local_filepath(str(file.id))
         storage.delete(filepath)

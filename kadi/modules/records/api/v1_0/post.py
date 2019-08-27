@@ -36,6 +36,9 @@ def new_record():
         data['tags'] = [tag['name'] for tag in data['tags']]
 
     record = create_record(**data)
+    if not record:
+        return json_error_response(409, 'Error creating record.')
+
     db.session.commit()
 
     record = RecordSchema().dump(record)
@@ -45,6 +48,7 @@ def new_record():
 @login_required
 def restore_record(id):
     record = Record.query.get(id)
+
     if record.state != 'deleted' or current_user != record.creator:
         abort(404)
 
@@ -110,10 +114,10 @@ def download_record_files(id):
     ).first()
 
     if task:
-        abort(json_error_response(
+        return json_error_response(
             429,
             description='A packaging task is already running.',
-        ))
+        )
 
     schema = FileSchema(record, many=True, only=['id'])
     data = schema.load_or_400(request.get_json())
@@ -127,10 +131,10 @@ def download_record_files(id):
     )
 
     if not task:
-        abort(json_error_response(
+        return json_error_response(
             503,
             description='Error starting packaging task.',
-        ))
+        )
 
     return json_response(202)
 
@@ -143,11 +147,11 @@ def new_file(id):
 
     max_filesize = current_app.config['MAX_FILESIZE']
     if max_filesize is not None and data['size'] > max_filesize:
-        abort(json_error_response(
+        return json_error_response(
             413,
             description=('Maximum file size exceeded ({}).'
                          .format(do_filesizeformat(max_filesize))),
-        ))
+        )
 
     record_size = record.files \
         .filter(File.state.in_(['active', 'uploading', 'processing'])) \
@@ -159,11 +163,11 @@ def new_file(id):
     max_recordsize = current_app.config['MAX_RECORDSIZE']
     if (max_recordsize is not None
             and record_size + data['size'] > max_recordsize):
-        abort(json_error_response(
+        return json_error_response(
             413,
             description=('Maximum record size exceeded ({}).'
                          .format(do_filesizeformat(max_recordsize))),
-        ))
+        )
 
     with revision_context(None):
         file = File.create(
@@ -172,7 +176,8 @@ def new_file(id):
             record=record,
             state='uploading',
         )
-        db.session.commit()
+
+    db.session.commit()
 
     schema = FileSchema(record, exclude=['_actions', '_links'])
     data = {
@@ -210,25 +215,26 @@ def finish_upload(record_id, file_id):
         abort(404)
 
     if file.active_chunks.count() != file.chunk_count:
-        abort(json_error_response(
+        return json_error_response(
             400,
             description='Number of chunks does not match expected chunk'
                         ' count.',
-        ))
+        )
 
     total_chunksize = file.active_chunks \
         .with_entities(db.func.sum(Chunk.size)) \
         .scalar()
 
     if total_chunksize != file.size:
-        abort(json_error_response(
+        return json_error_response(
             400,
             description='Total chunk size does not match file size.',
-        ))
+        )
 
     with revision_context(None):
         file.state = 'processing'
-        db.session.commit()
+
+    db.session.commit()
 
     task = launch_task(
         'kadi.records.merge_chunks',
@@ -236,16 +242,17 @@ def finish_upload(record_id, file_id):
         keep_result=True,
     )
 
-    with revision_context(None):
-        if not task:
-            # Set the state to uploading again so the finishing request can be
-            # retried as long as the upload has not expired.
+    if not task:
+        # The finishing request can be retried as long as the upload has not
+        # expired.
+        with revision_context(None):
             file.state = 'uploading'
-            db.session.commit()
 
-            abort(json_error_response(
-                503,
-                description='Error starting file processing task.',
-            ))
+        db.session.commit()
 
-        return json_response(202)
+        return json_error_response(
+            503,
+            description='Error starting file processing task.',
+        )
+
+    return json_response(202)

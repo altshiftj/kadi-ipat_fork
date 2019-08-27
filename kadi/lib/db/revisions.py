@@ -1,3 +1,4 @@
+from collections import OrderedDict
 from contextlib import contextmanager
 from datetime import datetime
 
@@ -90,13 +91,13 @@ class ObjectRevisionSchema(KadiSchema):
     _links = fields.Method('generate_links')
 
     def __init__(self, *args, schema=None, api_endpoint=None,
-                 view_endpoint=None, endpoint_args={}, object_url=None,
+                 view_endpoint=None, endpoint_args=None, object_url=None,
                  **kwargs):
         super().__init__(*args, **kwargs)
         self.schema = schema
         self.api_endpoint = api_endpoint
         self.view_endpoint = view_endpoint
-        self.endpoint_args = endpoint_args
+        self.endpoint_args = endpoint_args if endpoint_args is not None else {}
         self.object_url = object_url
 
     @post_dump
@@ -118,10 +119,10 @@ class ObjectRevisionSchema(KadiSchema):
 
             data = self.schema(only=cols).dump(obj)
 
-            # As relationships are JSON columns in the revision, get those
-            # directly.
-            for rel in rels:
-                data[rel[0]] = getattr(obj, rel[0])
+            # As relationships are stored as JSON columns in the revision, get
+            # those directly.
+            for rel, _ in rels:
+                data[rel] = getattr(obj, rel)
             return data
         return None
 
@@ -161,14 +162,20 @@ def _get_revision_columns(model):
     cols = []
     rels = []
 
-    for attr in model.Meta.revision:
-        attrs = attr.split('.')
+    for revision in model.Meta.revision:
+        # For relationships, the values in the brackets specify the attributes
+        # that should be saved for each (or possibly just one) object.
+        if '[' in revision and ']' in revision:
+            start = revision.index('[')
+            end = revision.index(']')
 
-        if len(attrs) == 1:
-            cols.append(attrs[0])
-        # So far, only relationships one level deep are allowed.
-        elif len(attrs) == 2:
-            rels.append(attrs)
+            rel = revision[:start]
+            attrs = revision[start + 1:end].split(',')
+            attrs = [attr.strip() for attr in attrs]
+
+            rels.append((rel, attrs))
+        else:
+            cols.append(revision)
 
     return cols, rels
 
@@ -180,16 +187,18 @@ def _get_revision_diff(revision, schema):
     data = schema.dump(revision)
     prev_data = schema.dump(revision.parent) if revision.parent else {}
 
-    for rel in rels:
-        data[rel[0]] = getattr(revision, rel[0])
+    # As relationships are stored as JSON columns in the revision, get those
+    # directly.
+    for rel, _ in rels:
+        data[rel] = getattr(revision, rel)
         if revision.parent:
-            prev_data[rel[0]] = getattr(revision.parent, rel[0])
+            prev_data[rel] = getattr(revision.parent, rel)
 
     diff = {}
     for key, value in data.items():
         prev_value = prev_data.get(key)
 
-        # Now that everything is a string, just do a simple comparison.
+        # Now that everything is a string, just do a simple string comparison.
         if value != prev_value:
             diff[key] = {
                 'new': value,
@@ -199,7 +208,8 @@ def _get_revision_diff(revision, schema):
     return diff
 
 def _to_primitive_type(value):
-    # When dealing with non-primitive types, just convert them to strings.
+    # When dealing with non-primitive types, just convert them to strings for
+    # now.
     if not (isinstance(value, str) or isinstance(value, int)
             or isinstance(value, float) or isinstance(value, bool)):
         return str(value)
@@ -240,22 +250,32 @@ def _create_revision(obj, transaction_type):
     for col in cols:
         setattr(object_revision, col, getattr(obj, col))
 
-    for rel in rels:
-        rel_name = rel[0]
-        rel_attr = rel[1]
-        rel_obj = getattr(obj, rel_name)
+    for rel, attrs in rels:
+        rel_objs = getattr(obj, rel)
 
         # SQLAlchemy will try to flush before querying relationships, but the
         # session is already flushing.
         with db.session.no_autoflush:
-            if is_many_relationship(obj.__class__, rel_name):
-                values = [_to_primitive_type(getattr(rel_obj, rel_attr))
-                          for rel_obj in getattr(obj, rel_name)]
+            if is_many_relationship(obj.__class__, rel):
+                # For many relationships, use a list of (ordered) dictionaries.
+                results = []
 
-                setattr(object_revision, rel_name, sorted(values))
+                # Always order by id to get predictable results.
+                for rel_obj in rel_objs.order_by('id'):
+                    values = OrderedDict()
+
+                    for attr in attrs:
+                        values[attr] = _to_primitive_type(
+                            getattr(rel_obj, attr))
+
+                    results.append(values)
             else:
-                value = _to_primitive_type(getattr(rel_obj, rel_attr))
-                setattr(object_revision, rel_name, value)
+                # Otherwhise we use a single (ordered) dictionary.
+                results = OrderedDict()
+                for attr in attrs:
+                    results[attr] = _to_primitive_type(getattr(rel_objs, attr))
+
+            setattr(object_revision, rel, results)
 
     db.session.add(object_revision)
 
@@ -263,8 +283,9 @@ def _register_listener(model):
     cols, rels = _get_revision_columns(model)
     rel_keys = [rel[0] for rel in rels]
 
-    # If multiple flushes are issued before a commit, multiple revisions will
-    # be created (so no_autoflush should be used where appropriate).
+    # The flush events are the only ones that work here. However, if multiple
+    # flushes are issued before a commit, multiple revisions will be created
+    # (so no_autoflush should be used where appropriate).
     @db.event.listens_for(db.session, 'after_flush')
     def after_flush(session, flush_context):
 
@@ -282,6 +303,7 @@ def _register_listener(model):
 
                 for attr in state.attrs:
                     history = attr.load_history()
+                    # Only create revisions for relevant changes.
                     if (history.has_changes() and (attr.key in cols
                             or attr.key in rel_keys)):
                         _create_revision(obj, 'update')
@@ -363,7 +385,7 @@ def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
     model.revisions = db.relationship(revision_model, lazy='dynamic')
 
 @contextmanager
-def revision_context(user):
+def revision_context(user, autoflush=True):
     try:
         prev_user = g.rev_user
         had_user_context = True
@@ -374,8 +396,13 @@ def revision_context(user):
     try:
         yield
     finally:
+        if autoflush:
+            # Flushing here basically means creating the revision.
+            db.session.flush()
+
         if had_user_context:
             g.rev_user = prev_user
         else:
             # If no user was specified before, keep it that way.
             del g.rev_user
+

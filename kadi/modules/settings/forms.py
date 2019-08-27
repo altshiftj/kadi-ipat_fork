@@ -17,11 +17,10 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from kadi.api.models import AccessToken
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.forms import LFTextAreaField, ValidateDate
 from kadi.modules.accounts.models import User, LocalIdentity
-from kadi.modules.settings.models import MetadataTemplate
+from kadi.modules.settings.models import AccessToken, MetadataTemplate
 
 class EditProfileForm(FlaskForm):
 
@@ -68,7 +67,8 @@ class EditProfileForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if user.identity.type in ['ldap', 'shib']:
-            description = 'Automatically set based on your user account.'
+            description = ('Automatically set based on your {} account.'
+                           .format(user.identity.Meta.identity_type['name']))
 
             self.displayname.render_kw = {'disabled': True}
             self.displayname.description = description

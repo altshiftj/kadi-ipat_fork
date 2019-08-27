@@ -10,8 +10,8 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         searchable = ['identifier', 'title', 'plain_description']
 
-        revision = ['identifier', 'title', 'description', 'state', 'visibility',
-                    'tags.name']
+        revision = ['identifier', 'title', 'description', 'state',
+                    'visibility', 'tags[name]']
 
         actions = [
             ('read', 'View this collection.'),
