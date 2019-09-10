@@ -5,8 +5,8 @@ from flask_login import login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
-from kadi.lib.db.tags import Tag
 from kadi.lib.flask import url_for
+from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.records.models import Record
 
@@ -37,6 +37,7 @@ def select_tags():
             .join(model.tags) \
             .filter(model.state == 'active') \
             .distinct()
+
         queries.append(tags_query)
 
     tags = queries[0].union(*queries[1:]) \

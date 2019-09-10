@@ -17,18 +17,8 @@ from wtforms.validators import (
 
 from .models import LocalIdentity
 from .providers.shib import ShibProvider
-from kadi.ext.db import db
 from kadi.lib.conversion import lower, strip
 from kadi.lib.forms import validate_username as _validate_username
-
-def _check_duplicate_email(email, prev_email=None):
-    identity = LocalIdentity.query.filter(
-        db.func.lower(LocalIdentity.email) == db.func.lower(email),
-        LocalIdentity.is_email_confirmed == True,
-    ).first()
-
-    if identity and (not prev_email or prev_email != identity.email):
-        raise ValidationError('Email address is already in use.')
 
 def get_login_form(provider):
     form = None
@@ -41,7 +31,7 @@ def get_login_form(provider):
 
     if form:
         # Prevent duplicate ids.
-        for name, field in form._fields.items():
+        for _, field in form._fields.items():
             field.id = '{}_{}'.format(field.id, provider)
             field.label.field_id = field.id
 
@@ -127,9 +117,6 @@ class RegistrationForm(FlaskForm):
         if identity is not None:
             raise ValidationError('Username is already in use.')
 
-    def validate_email(self, email):
-        _check_duplicate_email(email.data)
-
 class ResendConfirmationEmailForm(FlaskForm):
 
     email = StringField(
@@ -148,9 +135,6 @@ class ResendConfirmationEmailForm(FlaskForm):
     def __init__(self, *args, prev_email=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.prev_email = prev_email
-
-    def validate_email(self, email):
-        _check_duplicate_email(email.data, prev_email=self.prev_email)
 
 class RequestPasswordResetForm(FlaskForm):
 

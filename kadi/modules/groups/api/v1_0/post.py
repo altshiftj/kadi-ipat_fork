@@ -62,7 +62,7 @@ def add_group_record(id):
 @api('/groups/<int:id>/collections')
 @permission_required('link', 'group', 'id')
 def add_group_collection(id):
-    group = group.query.get_active_or_404(id)
+    group = Group.query.get_active_or_404(id)
 
     data = CollectionSchema(only=['id']).load_or_400(request.get_json())
     collection = Collection.query.get_active_or_404(data['id'])

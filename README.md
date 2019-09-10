@@ -1,5 +1,7 @@
 # Kadi4Mat [![pipeline status](https://izbs-vm-gitlab.imp/kadi/kadi/badges/master/pipeline.svg)](https://izbs-vm-gitlab.imp/kadi/kadi/commits/master)
 
+**Kadi4Mat**, the **Karlsruhe Data Infrastructure for Materials Science**
+
 ## Documentation
 
 The source files of the documentation can be found in `docs`.

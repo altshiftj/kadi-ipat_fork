@@ -6,12 +6,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.auth.jwt import decode_jwt, encode_jwt
-from kadi.lib.db.utils import generate_constraints, TimestampMixin
+from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'new_user_id', 'latest_identity_id']
 
         global_actions = [
@@ -48,6 +48,12 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     image_name = db.Column(
         UUID(as_uuid=True),
         nullable=True,
+    )
+
+    email_is_private = db.Column(
+        db.Boolean,
+        default=True,
+        nullable=False,
     )
 
     new_user_id = db.Column(
@@ -185,8 +191,11 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         user.new_user_id = self.id
 
 class Identity(SimpleReprMixin, TimestampMixin, db.Model):
+    """Base identity model. Each subclass/specific identity needs at least a
+       (unique) identifier, a title and an email column.
+    """
 
-    class Meta():
+    class Meta:
         representation = ['id', 'user_id', 'type']
 
     __tablename__ = 'identity'
@@ -220,7 +229,7 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
 
 class LocalIdentity(Identity):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'identifier']
 
         identity_type = {
@@ -269,7 +278,7 @@ class LocalIdentity(Identity):
         nullable=True,
     )
 
-    is_email_confirmed = db.Column(
+    email_confirmed = db.Column(
         db.Boolean,
         default=False,
         nullable=False,
@@ -342,7 +351,7 @@ class LocalIdentity(Identity):
 
 class LDAPIdentity(Identity):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'identifier']
 
         identity_type = {
@@ -400,7 +409,7 @@ class LDAPIdentity(Identity):
 
 class ShibIdentity(Identity):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'identifier']
 
         identity_type = {

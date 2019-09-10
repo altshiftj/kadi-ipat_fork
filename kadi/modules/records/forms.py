@@ -16,7 +16,6 @@ from wtforms.validators import (
 
 from .models import Chunk, File, Record
 from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.db.tags import Tag
 from kadi.lib.forms import (
     check_duplicate_identifier,
     DynamicMultiSelectField,
@@ -25,9 +24,10 @@ from kadi.lib.forms import (
     validate_identifier,
     validate_mimetype,
 )
+from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 
-class _BaseRecordForm(FlaskForm):
+class BaseRecordForm(FlaskForm):
 
     title = StringField(
         'Title',
@@ -69,23 +69,31 @@ class _BaseRecordForm(FlaskForm):
         choices=[],
     )
 
-class NewRecordForm(_BaseRecordForm):
+    def __init__(self, record, *args, **kwargs):
+        self.record = record
+        super().__init__(*args, obj=record, **kwargs)
+        if record is not None and not self.is_submitted():
+            # Pre populate using only the tag names.
+            self._fields['tags'].data = [tag.name for tag in
+                                         record.tags.order_by('name')]
+
+class NewRecordForm(BaseRecordForm):
+
+    collections = DynamicMultiSelectField(
+        'Collections',
+        choices=[],
+        coerce=int,
+        description='Link this record with one or multiple collections.',
+    )
 
     submit = SubmitField('Create record')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Record)
 
-class EditRecordForm(_BaseRecordForm):
+class EditRecordForm(BaseRecordForm):
 
     submit = SubmitField('Save changes')
-
-    def __init__(self, record, *args, **kwargs):
-        self.record = record
-        super().__init__(*args, obj=record, **kwargs)
-        if not self.is_submitted():
-            # Pre populate using only the tag names.
-            self._fields['tags'].data = [tag.name for tag in record.tags]
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Record, self.record)
@@ -95,11 +103,13 @@ class LinkObjectsForm(FlaskForm):
     collections = DynamicMultiSelectField(
         'Collections',
         choices=[],
+        coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
+        coerce=int,
     )
 
     submit = SubmitField('Link objects')
@@ -114,11 +124,13 @@ class AddPermissionsForm(FlaskForm):
     users = DynamicMultiSelectField(
         'Users',
         choices=[],
+        coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
+        coerce=int,
     )
 
     role = SelectField(
@@ -140,6 +152,7 @@ class ChunkMetaForm(FlaskForm):
     )
 
     index = IntegerField(
+        # Use the same message as Marshmallow's required validation.
         validators=[InputRequired('Missing data for required field.')]
     )
 

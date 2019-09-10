@@ -6,13 +6,9 @@ from sqlalchemy.exc import IntegrityError
 from .models import Group
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.lib.objects.utils import sort_objects
-from kadi.lib.storage.images import (
-    create_local_filepath,
-    delete_thumbnail,
-    save_thumbnail,
-)
+from kadi.lib.storage.images import delete_thumbnail, save_thumbnail
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     get_user_roles,
@@ -43,12 +39,11 @@ def create_group(creator=None, identifier=None, title=None, description='',
 
     return group
 
-def update_group(group, description=None, **kwargs):
+def update_group(group, **kwargs):
     update_object(group, **kwargs)
 
-    if description is not None:
-        group.description = description
-        group.plain_description = strip_markdown(description)
+    if 'description' in kwargs:
+        group.plain_description = strip_markdown(kwargs['description'])
 
     try:
         db.session.flush()
@@ -98,16 +93,13 @@ def get_user_groups(user=None):
     user_group_ids = [role.object_id for _, role in user_roles]
 
     groups = Group.query.filter(Group.id.in_(user_group_ids)).active()
-
     return groups
 
 def save_group_image(group, file_object):
     group.image_name = uuid4()
-    filepath = create_local_filepath(str(group.image_name))
-    if not save_thumbnail(filepath, file_object):
+    if not save_thumbnail(str(group.image_name), file_object):
         delete_group_image(group)
 
 def delete_group_image(group):
-    filepath = create_local_filepath(str(group.image_name))
-    delete_thumbnail(filepath)
+    delete_thumbnail(str(group.image_name))
     group.image_name = None

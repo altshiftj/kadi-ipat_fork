@@ -6,7 +6,8 @@ from kadi.modules.accounts.models import LocalIdentity, User
 from kadi.modules.permissions.models import Role
 
 class LocalProvider(AuthProviderBase):
-    class Meta():
+
+    class Meta:
         name = 'local'
 
         defaults = {
@@ -30,7 +31,7 @@ class LocalProvider(AuthProviderBase):
     @classmethod
     def needs_email_confirmation(cls, user):
         return (user.identity.type == cls.Meta.name
-                and not user.identity.is_email_confirmed
+                and not user.identity.email_confirmed
                 and cls.email_confirmation_required())
 
     def register(self, username=None, email=None, password=None,

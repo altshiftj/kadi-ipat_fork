@@ -9,17 +9,15 @@ Vue.component('revision-items', {
   props: {
     endpoint: String
   },
-  mounted: function() {
-    $.ajax({
-      url: this.endpoint,
-      data: {per_page: this.perPage}
-    })
-    .done(data => {
+  methods: {
+    updateData: function(data) {
+      this.initialized = true;
       this.revisions = data.items;
       this.total = data._pagination.total_items;
-      this.initialized = true;
-    })
-    .fail(xhr => kadi.alerts.alert('Error loading revisions.', {xhr: xhr}));
+    }
+  },
+  mounted: function() {
+    this.$refs.pagination.updateData();
   },
   template: `
     <div>
@@ -39,7 +37,9 @@ Vue.component('revision-items', {
                 <i class="fa fa-circle fa-stack-2x text-danger"></i>
                 <i class="fa fa-sm fa-trash fa-stack-1x text-white"></i>
               </span>
-              <span class="fa-stack" v-if="revision.data.state === 'active' && revision.diff.state && revision.diff.state.prev === 'deleted'">
+              <span class="fa-stack" v-if="revision.data.state === 'active'
+                                           && revision.diff.state
+                                           && revision.diff.state.prev === 'deleted'">
                 <i class="fa fa-circle fa-stack-2x text-info"></i>
                 <i class="fa fa-sm fa-trash-restore fa-stack-1x text-white"></i>
               </span>
@@ -62,7 +62,11 @@ Vue.component('revision-items', {
             <span v-if="revision.revision.transaction_type === 'update'">
               <span v-if="revision.data.state === 'active' && !revision.diff.state">updated</span>
               <span v-if="revision.data.state === 'deleted'">deleted</span>
-              <span v-if="revision.data.state === 'active' && revision.diff.state && revision.diff.state.prev === 'deleted'">restored</span>
+              <span v-if="revision.data.state === 'active'
+                          && revision.diff.state
+                          && revision.diff.state.prev === 'deleted'">
+                restored
+              </span>
             </span>
 
             <a :href="revision._links.view">
@@ -85,8 +89,8 @@ Vue.component('revision-items', {
                           :args="{_internal: true}"
                           :total="total"
                           :per-page="10"
-                          v-if="initialized"
-                          @update-data="revisions = $event.items">
+                          @update-data="updateData"
+                          ref="pagination">
       </dynamic-pagination>
     </div>
   `

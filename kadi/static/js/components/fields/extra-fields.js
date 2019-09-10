@@ -5,14 +5,6 @@ Vue.component('extra-fields', {
   },
   methods: {
     addField: function(key='', value='', unit='', type='str') {
-      if (value === null) value = '';
-      if (unit === null) unit = '';
-
-      value = String(value);
-      if (type === 'float' && value !== '' && value.indexOf('.') === -1) {
-        value += '.0';
-      }
-
       let extra = {
         key: {value: key, errors: []},
         value: {value: value, errors: []},

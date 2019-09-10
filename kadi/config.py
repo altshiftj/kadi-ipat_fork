@@ -2,7 +2,7 @@ from celery.schedules import crontab
 
 import kadi.lib.constants as const
 
-class BaseConfig():
+class BaseConfig:
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
         'max_retries': 3,
@@ -12,11 +12,14 @@ class BaseConfig():
     }
 
     CELERY_ANNOTATIONS = {
-        'kadi.records.create_archive': {
-            'soft_time_limit': 12 * const.ONE_HOUR,
-        },
         'kadi.records.merge_chunks': {
-            'soft_time_limit': 12 * const.ONE_HOUR,
+            'soft_time_limit': const.ONE_HOUR,
+        },
+        'kadi.records.package_files': {
+            'soft_time_limit': const.ONE_HOUR,
+        },
+        'kadi.plugins.run_calculation': {
+            'soft_time_limit': const.ONE_DAY,
         },
     }
 
@@ -37,6 +40,9 @@ class BaseConfig():
     REMEMBER_COOKIE_HTTPONLY = True
 
     REMEMBER_COOKIE_REFRESH_EACH_REQUEST = True
+
+    # PluginEngine
+    PLUGINENGINE_NAMESPACE = 'kadi.plugins'
 
     # SQLAlchemy
     SQLALCHEMY_TRACK_MODIFICATIONS = False

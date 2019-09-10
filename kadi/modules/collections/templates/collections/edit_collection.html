@@ -11,7 +11,7 @@
     {% include 'collections/snippets/manage_collection_menu.html' %}
 
     <div class="card-body">
-      <form id="edit-collection" action="" method="post">
+      <submission-form>
         {{ form.csrf_token }}
         {{ render_field(form.title, {'v-model': 'title'}) }}
 
@@ -49,7 +49,7 @@
             <button id="delete-button" type="button" class="btn btn-danger">Delete collection</button>
           {% endif %}
         </div>
-      </form>
+      </submission-form>
 
       <form id="delete-collection" action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post">
         {{ form.csrf_token }}
@@ -63,7 +63,6 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => {
-      $('#edit-collection').submissionForm();
       $('#delete-button').on('click', function() {
         kadi.confirm('Are you sure you want to delete this collection?', () => {
           $(this).prop('disabled', true);

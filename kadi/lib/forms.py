@@ -19,7 +19,7 @@ class DynamicMultiSelectField(SelectMultipleField):
         pass
 
 class TagsField(DynamicMultiSelectField):
-    def __init__(self, *args, max, **kwargs):
+    def __init__(self, *args, max=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.max = max
 
@@ -27,9 +27,12 @@ class TagsField(DynamicMultiSelectField):
         super().validate(*args, **kwargs)
         if self.max is not None:
             for value in self.data:
-                if len(value) > self.max:
-                    self.errors = ['Each tag must be smaller than {}'
-                                   ' characters.'.format(self.max)]
+                if not value:
+                    self.errors = ['Tags must not be empty.']
+                    return False
+                elif len(value) > self.max:
+                    self.errors = ['Tags must be smaller than {} characters.'
+                                   .format(self.max)]
                     return False
         return True
 
@@ -57,7 +60,7 @@ def validator(func):
             raise ValidationError(str(e))
     return decorated_validator
 
-class ValidateUUID():
+class ValidateUUID:
     def __init__(self, version=4):
         self.version = version
 
@@ -65,7 +68,7 @@ class ValidateUUID():
     def __call__(self, form, field):
         validate_uuid(field.data, version=self.version)
 
-class ValidateDate():
+class ValidateDate:
     def __init__(self, fmt='%Y-%m-%d'):
         self.fmt = fmt
 

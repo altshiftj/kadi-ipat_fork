@@ -28,9 +28,9 @@ Vue.component('multi-field', {
   },
   template: `
     <div>
+
       <div ref="items">
         <div class="form-group" v-for="item in items">
-
           <div class="row">
 
             <div class="col-lg-11">
@@ -51,7 +51,6 @@ Vue.component('multi-field', {
             </div>
 
           </div>
-
         </div>
       </div>
 
@@ -66,6 +65,7 @@ Vue.component('multi-field', {
           <slot name="additional"></slot>
         </div>
       </div>
+
     </div>
   `
 });

@@ -1,7 +1,7 @@
 from collections import namedtuple
 
-from flask import current_app
 import ldap3 as ldap
+from flask import current_app
 
 def bind(connection):
     try:
@@ -24,10 +24,7 @@ def make_server(hosts, strategy='FIRST', active=2, exhaust=60, **kwargs):
     servers = []
     for host in hosts:
         try:
-            server = ldap.Server(
-                host,
-                **kwargs,
-            )
+            server = ldap.Server(host, **kwargs)
             servers.append(server)
         except ldap.core.exceptions.LDAPInvalidServerError:
             pass

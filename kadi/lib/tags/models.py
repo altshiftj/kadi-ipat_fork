@@ -1,15 +1,12 @@
-from marshmallow.validate import Length
 from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
-from kadi.lib.db.utils import generate_constraints
-from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.schemas import KadiSchema, NonEmptyStr
+from kadi.lib.db import generate_constraints
 from kadi.lib.utils import SimpleReprMixin
 
 class Tag(SimpleReprMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'name']
 
         constraints = {
@@ -83,11 +80,3 @@ class Tag(SimpleReprMixin, db.Model):
                 tag = cls.get_or_create(name, False)
                 if tag not in obj.tags:
                     obj.tags.append(tag)
-
-class TagSchema(KadiSchema):
-
-    name = NonEmptyStr(
-        required=True,
-        filters=[lower, normalize, strip],
-        validate=[Length(max=Tag.Meta.constraints['name']['length']['max'])],
-    )

@@ -1,8 +1,47 @@
+import os
+import pathlib
 import tarfile
 import zipfile
 from collections import namedtuple
 
-from . files import rename_duplicate
+def _rename_duplicate_entry(filename, index):
+    path = pathlib.Path(filename)
+
+    base = ''
+    if len(path.parts) > 1:
+        base = os.path.join(*path.parts[:-1])
+
+    filename = '{stem} ({index}){ext}'.format(
+        stem=path.stem,
+        index=index,
+        ext=path.suffix,
+    )
+
+    return os.path.join(base, filename)
+
+def _get_archive_contents(entries, depth=1):
+    results = []
+    while entries:
+        entry = entries.pop(0)
+        data = get_archive_entry_data(entry)
+
+        # Put the entry back and break the recursion.
+        if data.depth < depth:
+            entries.insert(0, entry)
+            break
+
+        result = {
+            'name': data.name,
+            'size': data.size,
+            'is_dir': data.is_dir,
+        }
+
+        if data.is_dir:
+            result['files'] = _get_archive_contents(entries, depth=depth + 1)
+
+        results.append(result)
+
+    return results
 
 def get_archive_entry_data(entry):
     Entry = namedtuple('Entry', ['name', 'size', 'is_dir', 'depth'])
@@ -28,30 +67,6 @@ def get_archive_entry_data(entry):
         return Entry(name, entry.file_size, is_dir, depth)
 
     return None
-
-def _get_archive_contents(entries, depth=1):
-    results = []
-    while entries:
-        entry = entries.pop(0)
-        data = get_archive_entry_data(entry)
-
-        # Put the entry back and break the recursion.
-        if data.depth < depth:
-            entries.insert(0, entry)
-            break
-
-        result = {
-            'name': data.name,
-            'size': data.size,
-            'is_dir': data.is_dir,
-        }
-
-        if data.is_dir:
-            result['files'] = _get_archive_contents(entries, depth=depth + 1)
-
-        results.append(result)
-
-    return results
 
 def get_archive_contents(filename, mimetype):
     if mimetype == 'application/zip':
@@ -89,7 +104,7 @@ def create_archive(filename, entries, callback=None):
                     # Check if a file with that name already exists in the
                     # archive. If yes, try to rename it.
                     archive.getinfo(entry_name)
-                    entry_name = rename_duplicate(entry['name'], index)
+                    entry_name = _rename_duplicate_entry(entry['name'], index)
                     index += 1
                 except KeyError:
                     break

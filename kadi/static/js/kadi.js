@@ -1,7 +1,3 @@
-var kadi = kadi || {};
-
-kadi.js_resources = kadi.js_resources || {};
-
 // jQuery settings
 $.ajaxSetup({
   contentType: 'application/json',
@@ -35,7 +31,7 @@ Vue.prototype.moment = moment;
  * which is available on the following URL:
  * https://github.com/pallets/jinja/blob/2.10.x/jinja2/filters.py
  *
- * Jinja2 is licensed under the three-clause BSD license as followed:
+ * Jinja2 is licensed under the three-clause BSD license.
  * =====================================================================
  * Copyright (c) 2009 by the Jinja Team, see AUTHORS for more details.
  *

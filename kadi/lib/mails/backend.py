@@ -2,7 +2,7 @@
 # is available on the following URL:
 # https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
 #
-# Django is licensed under the three-clause BSD license as followed:
+# Django is licensed under the three-clause BSD license.
 # ======================================================================
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.

@@ -6,25 +6,26 @@ from PIL import Image
 
 from .storage import LocalStorage
 
-def create_local_filepath(filename, dir_len=2, num_dirs=2):
-    filepath = LocalStorage.filepath_from_name(
-        filename,
-        dir_len=dir_len,
-        num_dirs=num_dirs,
-    )
+def create_filepath(filename):
+    filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
     return os.path.join(current_app.config['IMAGE_PATH'], filepath)
 
-def create_local_storage(max_size=None):
+def create_storage(**kwargs):
     return LocalStorage(
-        current_app.config['IMAGE_PATH'],
-        max_size=max_size,
+        storage_path=current_app.config['IMAGE_PATH'],
+        **kwargs,
     )
+
+def preview_thumbnail(filename):
+    filepath = create_filepath(filename)
+    return send_file(filepath, mimetype='image/jpeg')
 
 def is_image(filename, mimetypes=None):
     if not mimetypes:
         mimetypes = current_app.config['IMAGE_MIMETYPES']
 
-    mimetype = magic.from_file(filename, mime=True)
+    filepath = create_filepath(filename)
+    mimetype = magic.from_file(filepath, mime=True)
     return mimetype in mimetypes
 
 def create_thumbnail(src, dst=None, size=(512, 512)):
@@ -32,6 +33,7 @@ def create_thumbnail(src, dst=None, size=(512, 512)):
         image = image.convert('RGBA')
         image.thumbnail(size)
 
+        # Convert transparent background into a white background.
         background = Image.new('RGB', image.size, color=(255, 255, 255))
         background.paste(image, mask=image.split()[-1])
         image = background
@@ -41,23 +43,21 @@ def create_thumbnail(src, dst=None, size=(512, 512)):
 
 def save_thumbnail(filename, file_object, max_size=None):
     try:
-        storage = create_local_storage(
-            max_size=current_app.config['MAX_IMAGESIZE'])
-        storage.save(filename, file_object)
+        filepath = create_filepath(filename)
+        storage = create_storage(max_size=current_app.config['MAX_IMAGESIZE'])
+        storage.save(filepath, file_object)
 
         if is_image(filename):
-            create_thumbnail(filename)
+            create_thumbnail(filepath)
             return True
-
         return False
 
     except Exception:
         return False
 
-def delete_thumbnail(filename, num_parent_dirs=2):
-    storage = create_local_storage()
-    storage.delete(filename)
-    storage.remove_empty_parent_dirs(filename, num_dirs=num_parent_dirs)
+def delete_thumbnail(filename):
+    filepath = create_filepath(filename)
+    storage = create_storage()
 
-def preview_image(filename):
-    return send_file(filename, mimetype='image/jpeg')
+    storage.delete(filepath)
+    storage.remove_empty_parent_dirs(filepath, num_dirs=2)

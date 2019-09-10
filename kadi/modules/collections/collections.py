@@ -1,15 +1,21 @@
+import json
+
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import Collection
+from .schemas import CollectionSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db.tags import Tag
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.lib.objects.utils import sort_objects
+from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,
+)
+from kadi.modules.records.records import (
+    get_export_data as get_record_export_data,
 )
 
 def create_collection(creator=None, identifier=None, title=None,
@@ -27,10 +33,10 @@ def create_collection(creator=None, identifier=None, title=None,
         visibility=visibility,
     )
 
-    if tags is not None:
-        Tag.tag_object(collection, tags)
-
     try:
+        if tags is not None:
+            Tag.tag_object(collection, tags)
+
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
@@ -40,17 +46,16 @@ def create_collection(creator=None, identifier=None, title=None,
 
     return collection
 
-def update_collection(collection, description=None, tags=None, **kwargs):
+def update_collection(collection, tags=None, **kwargs):
     update_object(collection, **kwargs)
 
-    if description is not None:
-        collection.description = description
-        collection.plain_description = strip_markdown(description)
-
-    if tags is not None:
-        Tag.tag_object(collection, tags)
+    if 'description' in kwargs:
+        collection.plain_description = strip_markdown(kwargs['description'])
 
     try:
+        if tags is not None:
+            Tag.tag_object(collection, tags)
+
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
@@ -98,3 +103,20 @@ def search_collections(query=None, sort=None, tags=None, page=None,
         collections = paginated_collections.items
 
     return collections, total_collections
+
+def get_export_data(collection, export_type, jsonify=True):
+    if export_type == 'json':
+        schema = CollectionSchema(exclude=['_actions', '_links', 'creator',
+                                           'plain_description'])
+        data = schema.dump(collection)
+
+        data['records'] = []
+        for record in collection.records:
+            record_data = get_record_export_data(record, export_type, False)
+            data['records'].append(record_data)
+
+        if jsonify:
+            return json.dumps(data, indent=2, sort_keys=True)
+        return data
+    else:
+        return None

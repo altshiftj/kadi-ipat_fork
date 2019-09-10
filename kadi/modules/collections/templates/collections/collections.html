@@ -38,7 +38,7 @@
           </div>
         </div>
         <div class="card-body">
-          <div class="text-muted">
+          <div class="text-muted text-justify">
             <p>Collections are logical groupings of multiple records.</p>
             <p>Collections can also be linked to groups.</p>
           </div>
@@ -80,9 +80,6 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => $('#sort').on('change', event => $('form').submit()));
-
-    var vm = new Vue({
-      el: '#vm'
-    });
+    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

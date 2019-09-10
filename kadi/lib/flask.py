@@ -1,4 +1,6 @@
-from flask import g, request, url_for as _url_for
+from io import BytesIO
+
+from flask import g, request, send_file, url_for as _url_for
 from werkzeug import LocalProxy
 
 def request_wants_type(type):
@@ -138,3 +140,15 @@ def modify_url_params(params, include=None, exclude=None, toggle=None,
         new_params = replace_url_params(new_params, **replace)
 
     return new_params
+
+def download_string(data, filename, mimetype='text/plain'):
+    mem = BytesIO()
+    mem.write(data.encode())
+    mem.seek(0)
+
+    return send_file(
+        mem,
+        mimetype=mimetype,
+        attachment_filename=filename,
+        as_attachment=True,
+    )

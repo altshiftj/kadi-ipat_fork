@@ -6,33 +6,31 @@ from flask_migrate import downgrade, upgrade
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as _db
 from kadi.lib.auth.providers import auth
-from kadi.lib.db.revisions import revision_context
-from kadi.lib.db.utils import get_class_by_tablename
+from kadi.lib.db import get_class_by_tablename
+from kadi.lib.revisions.utils import revision_context
 from kadi.lib.utils import rgetattr
 from kadi.modules.collections.collections import create_collection
 from kadi.modules.groups.groups import create_group
 from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.records import create_record
 
-def _setup_global_permissions(obj):
-    model = get_class_by_tablename(obj)
+def _setup_global_permissions(tablename):
+    model = get_class_by_tablename(tablename)
 
     for action, _ in rgetattr(model, 'Meta.global_actions', {}):
         permission = Permission.query.filter_by(
             action=action,
-            object=obj,
+            object=tablename,
             object_id=None,
         ).first()
 
         if not permission:
-            permission = Permission.create(action=action, object=obj)
+            permission = Permission.create(action=action, object=tablename)
             echo('{} added.'.format(permission))
-        else:
-            echo('{} already exists.'.format(permission))
 
 def setup_global_permissions():
-    for obj in ['record', 'collection', 'group', 'user']:
-        _setup_global_permissions(obj)
+    for tablename in ['record', 'collection', 'group', 'user']:
+        _setup_global_permissions(tablename)
     _db.session.commit()
 
 def _setup_system_roles(name, objects):
@@ -41,27 +39,18 @@ def _setup_system_roles(name, objects):
     if not role:
         role = Role.create(name=name)
         echo('{} added.'.format(role))
-    else:
-        echo('{} already exists.'.format(role))
 
-    for obj, actions in objects.items():
+    for tablename, actions in objects.items():
         for action in actions:
             permission = Permission.query.filter_by(
                 action=action,
-                object=obj,
+                object=tablename,
                 object_id=None,
             ).first()
 
-            if not permission:
-                echo('Permission({}, {}) not found.'.format(action, obj))
-                continue
-
-            if permission in role.permissions:
-                echo('{} already contains {}.'.format(role, permission))
-                continue
-
-            role.permissions.append(permission)
-            echo('{} added to {}.'.format(permission, role))
+            if permission not in role.permissions:
+                role.permissions.append(permission)
+                echo('{} added to {}.'.format(permission, role))
 
 def setup_system_roles():
     for name, objects in current_app.config['SYSTEM_ROLES'].items():
@@ -94,7 +83,7 @@ def init():
 @with_appcontext
 @ensure_not_prod()
 def reset(i_am_sure):
-    """Reset the database."""
+    """Reset and initialize the database."""
     if not i_am_sure:
         warning("This will erase all data of database '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
@@ -110,7 +99,7 @@ def reset(i_am_sure):
 @with_appcontext
 @ensure_not_prod()
 def test_data(i_am_sure):
-    """Setup sample test data."""
+    """Reset the database and setup sample test data."""
     if not i_am_sure:
         warning("This will erase all data of database '{}' and replace it with"
                 " sample data. If you are sure you want to do this, use the"
@@ -169,14 +158,14 @@ def test_data(i_am_sure):
                 visibility='private' if i <= 15 else 'public',
                 extras=[
                     {
-                        'key': 'Sample key',
-                        'value': 'Sample value',
+                        'key': 'sample_key',
+                        'value': 'sample_value',
                         'type': 'str',
                         'unit': None,
                     },
                     {
-                        'key': 'Another sample key',
-                        'value': 3.141,
+                        'key': 'another_sample_key',
+                        'value': 3.14159265359,
                         'type': 'float',
                         'unit': 'cm',
                     },

@@ -15,6 +15,8 @@ from kadi.lib.schemas import (
     validate_mimetype,
     ValidateUUID,
 )
+from kadi.lib.tags.schemas import TagSchema
+from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class RecordSchema(KadiSchema):
@@ -56,21 +58,20 @@ class RecordSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested('UserSchema', dump_only=True)
+    creator = fields.Nested(UserSchema, dump_only=True)
 
-    tags = fields.Nested('TagSchema', many=True)
+    tags = fields.Pluck(TagSchema, 'name', many=True)
 
     _links = fields.Method('generate_links')
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, *args, record=None, collection=None, group=None,
-                 **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, record=None, collection=None, group=None, **kwargs):
+        super().__init__(**kwargs)
         self.record = record
         self.collection = collection
         self.group = group
-        self.permissions = [u.id for u in get_permitted_users()]
+        self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_load
     def post_load(self, data, **kwargs):
@@ -79,7 +80,8 @@ class RecordSchema(KadiSchema):
 
     @post_dump
     def post_dump(self, data, **kwargs):
-        if 'creator' in data and data['creator']['id'] not in self.permissions:
+        if ('creator' in data and data['creator']['id']
+                not in self.permitted_users):
             del data['creator']
         return data
 
@@ -107,6 +109,7 @@ class RecordSchema(KadiSchema):
     def generate_actions(self, obj):
         actions = {
             'edit': url_for('api.edit_record', id=obj.id),
+            'delete': url_for('api.delete_record', id=obj.id),
             'new_file': url_for('api.new_file', id=obj.id),
             'link_collection': url_for('api.add_record_collection', id=obj.id),
             'link_group': url_for('api.add_record_group', id=obj.id),
@@ -179,26 +182,31 @@ class FileSchema(KadiSchema):
         validate=Length(max=File.Meta.constraints['checksum']['length']['max']),
     )
 
+    magic_mimetype = fields.Str(dump_only=True)
+
+    storage_type = fields.Str(dump_only=True)
+
     state = fields.Str(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested('UserSchema', dump_only=True)
+    creator = fields.Nested(UserSchema, dump_only=True)
 
     _links = fields.Method('generate_links')
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, record, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, record, **kwargs):
+        super().__init__(**kwargs)
         self.record = record
-        self.permissions = [u.id for u in get_permitted_users()]
+        self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_dump
     def post_dump(self, data, **kwargs):
-        if 'creator' in data and data['creator']['id'] not in self.permissions:
+        if ('creator' in data and data['creator']['id'] not in
+                self.permitted_users):
             del data['creator']
         return data
 
@@ -217,9 +225,7 @@ class FileSchema(KadiSchema):
             ),
         }
 
-        # In case the schema is used for inactive files, do not try to get the
-        # preview type, as this requires reading the file content.
-        if obj.state == 'active' and get_preview_type(obj):
+        if get_preview_type(obj):
             links['preview'] = url_for(
                 'api.get_file_preview',
                 record_id=self.record.id,

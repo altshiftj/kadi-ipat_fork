@@ -4,7 +4,6 @@ from wtforms.validators import DataRequired, Length
 
 from .models import Collection
 from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.db.tags import Tag
 from kadi.lib.forms import (
     check_duplicate_identifier,
     DynamicMultiSelectField,
@@ -12,8 +11,9 @@ from kadi.lib.forms import (
     TagsField,
     validate_identifier,
 )
+from kadi.lib.tags.models import Tag
 
-class _BaseCollectionForm(FlaskForm):
+class BaseCollectionForm(FlaskForm):
 
     title = StringField(
         'Title',
@@ -56,21 +56,22 @@ class _BaseCollectionForm(FlaskForm):
         choices=[],
     )
 
-class NewCollectionForm(_BaseCollectionForm):
+class NewCollectionForm(BaseCollectionForm):
 
     submit = SubmitField('Create Collection')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Collection)
 
-class EditCollectionForm(_BaseCollectionForm):
+class EditCollectionForm(BaseCollectionForm):
 
     def __init__(self, collection, *args, **kwargs):
         self.collection = collection
         super().__init__(*args, obj=collection, **kwargs)
         if not self.is_submitted():
             # Pre populate using only the tag names.
-            self._fields['tags'].data = [tag.name for tag in collection.tags]
+            self._fields['tags'].data = [tag.name for tag in
+                                         collection.tags.order_by('name')]
 
     submit = SubmitField('Save changes')
 
@@ -82,11 +83,13 @@ class LinkObjectsForm(FlaskForm):
     records = DynamicMultiSelectField(
         'Records',
         choices=[],
+        coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
+        coerce=int,
     )
 
     submit = SubmitField('Link objects')
@@ -101,11 +104,13 @@ class AddPermissionsForm(FlaskForm):
     users = DynamicMultiSelectField(
         'Users',
         choices=[],
+        coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
         choices=[],
+        coerce=int,
     )
 
     role = SelectField(

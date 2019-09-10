@@ -17,24 +17,33 @@ from .forms import (
     NewRecordForm,
 )
 from .models import File, Record
-from .records import create_record, search_records, update_record
+from .records import (
+    create_record,
+    get_export_data,
+    search_records,
+    update_record,
+)
 from kadi.ext.db import db
-from kadi.lib.db.tags import Tag
 from kadi.lib.extras import (
     from_validated_extras,
     to_validated_extras,
-    validate_extras,
+    validate_formdata,
 )
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.jinja import durationformat
 from kadi.lib.objects.views import add_links, add_roles
+from kadi.lib.plugins.utils import parse_calculation_args
+from kadi.lib.tags.models import Tag
+from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.utils import launch_task
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
+    has_permission,
     permission_required,
 )
 
@@ -119,27 +128,59 @@ def records():
 @bp.route('/new', methods=['GET', 'POST'])
 @permission_required('create', 'record', None)
 def new_record():
-    form = NewRecordForm()
+    # These request parameters allow it to directly link a record with a
+    # collection or copy a record's metadata.
+    record = request.args.get('record', None, type=int)
+    record = Record.query.get(record) if record is not None else None
+    collection = request.args.get('collection', None, type=int)
+    collection = (Collection.query.get(collection)
+                  if collection is not None else None)
 
-    validated_extras = validate_extras(zip(
-        request.form.getlist('extra_key'),
-        request.form.getlist('extra_value'),
-        request.form.getlist('extra_unit'),
-        request.form.getlist('extra_type'),
-    ))
+    extras = []
+    collections = []
+
+    if collection is not None:
+        collections = [collection]
+
+    if record is not None:
+        if has_permission(current_user, 'read', 'record', record.id):
+            extras = to_validated_extras(record.extras)
+            # These collections take precedence over the collection parameter.
+            collections = record.collections
+        else:
+            record = None
+
+    form = NewRecordForm(record)
 
     if request.method == 'POST':
+        validated_extras = validate_formdata(zip(
+            request.form.getlist('extra_key'),
+            request.form.getlist('extra_value'),
+            request.form.getlist('extra_unit'),
+            request.form.getlist('extra_type'),
+        ))
+
+        extras = validated_extras.values
+        collections = Collection.query.filter(
+            Collection.id.in_(form.collections.data))
+
         if form.validate() and validated_extras.is_valid:
+
             record = create_record(
                 identifier=form.identifier.data,
                 title=form.title.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
-                extras=from_validated_extras(validated_extras.values),
+                extras=from_validated_extras(extras),
                 tags=form.tags.data,
             )
 
             if record:
+                add_links(
+                    Collection,
+                    record.collections,
+                    form.collections.data,
+                )
                 db.session.commit()
 
                 flash('Record created successfully.', 'success')
@@ -147,14 +188,19 @@ def new_record():
 
         flash('Error creating record.', 'danger')
 
+    # Prepopulate using either the copied record or the form data.
+    collections = [{'text': '@' + c.identifier, 'value': c.id}
+                   for c in collections]
+
     return render_template(
         'records/new_record.html',
         title='New record',
         form=form,
+        collections=collections,
         js_resources={
             'title': form.title.data or '',
             'description': form.description.data or '',
-            'extras': validated_extras.values,
+            'extras': extras,
         },
     )
 
@@ -167,7 +213,7 @@ def edit_record(id):
     extras = to_validated_extras(record.extras)
 
     if request.method == 'POST':
-        validated_extras = validate_extras(zip(
+        validated_extras = validate_formdata(zip(
             request.form.getlist('extra_key'),
             request.form.getlist('extra_value'),
             request.form.getlist('extra_unit'),
@@ -183,7 +229,7 @@ def edit_record(id):
                         identifier=form.identifier.data,
                         description=form.description.data,
                         visibility=form.visibility.data,
-                        extras=from_validated_extras(validated_extras.values),
+                        extras=from_validated_extras(extras),
                         tags=form.tags.data,
                     ):
                 db.session.commit()
@@ -211,7 +257,6 @@ def edit_record(id):
 @permission_required('read', 'record', 'id')
 def view_record(id):
     record = Record.query.get_active_or_404(id)
-
     return render_template(
         'records/view_record.html',
         record=record,
@@ -226,6 +271,25 @@ def view_record(id):
                 _internal=True,
             ),
         },
+    )
+
+@bp.route('/<int:id>/export/<export_type>')
+@permission_required('read', 'record', 'id')
+def export_record(id, export_type):
+    record = Record.query.get_active_or_404(id)
+    data = get_export_data(record, export_type)
+
+    if export_type == 'json':
+        title = 'JSON Export'
+    else:
+        abort(404)
+
+    return render_template(
+        'records/export_record.html',
+        title=title,
+        record=record,
+        export_type=export_type,
+        data=data,
     )
 
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
@@ -289,6 +353,60 @@ def manage_files(id):
         },
     )
 
+@bp.route('/<int:id>/tools', methods=['GET', 'POST'])
+@permission_required('update', 'record', 'id')
+def manage_tools(id):
+    record = Record.query.get_active_or_404(id)
+
+    tool = request.form.get('_tool')
+    validated_args = {}
+
+    if request.method == 'POST' and tool is not None:
+        parsed_args = parse_calculation_args(tool, request.form)
+
+        if parsed_args.has_error:
+            validated_args = parsed_args.results
+            flash('Error parsing arguments.', 'danger')
+        else:
+            task = Task.query.filter(
+                Task.name == 'kadi.plugins.run_calculation',
+                Task.creator == current_user,
+                Task.state.in_(['pending', 'running']),
+            ).first()
+
+            if task:
+                flash('A calculation task is already running.')
+            else:
+                task = launch_task(
+                    'kadi.plugins.run_calculation',
+                    args=(tool, record.id, parsed_args.data),
+                    notify=True,
+                )
+
+                if task:
+                    flash(
+                        'Calculation task started successfully.',
+                        'success',
+                    )
+                else:
+                    flash('Error starting calculation task.', 'danger')
+
+            return redirect(url_for('records.manage_tools', id=record.id))
+
+    return render_template(
+        'records/manage_tools.html',
+        title='Tools',
+        record=record,
+        js_resources={
+            'get_tools_endpoint': url_for(
+                'api.get_calculation_tools',
+                 id=record.id,
+            ),
+            'tool': tool,
+            'validated_args': validated_args,
+        },
+    )
+
 @bp.route('/<int:id>/revisions')
 @permission_required('read', 'record', 'id')
 def view_revisions(id):
@@ -296,7 +414,7 @@ def view_revisions(id):
     return render_template(
         'records/view_revisions.html',
         title='Revisions',
-        record=record
+        record=record,
     )
 
 @bp.route('/<int:record_id>/revisions/<int:revision_id>')

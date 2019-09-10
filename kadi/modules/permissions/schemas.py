@@ -3,6 +3,8 @@ from marshmallow import fields
 from .permissions import get_action_description
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
+from kadi.modules.accounts.schemas import UserSchema
+from kadi.modules.groups.schemas import GroupSchema
 
 class PermissionSchema(KadiSchema):
 
@@ -19,10 +21,10 @@ class RoleSchema(KadiSchema):
 
     name = fields.Str(required=True)
 
-    permissions = fields.Nested(PermissionSchema, many=True)
+    permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 
     @classmethod
-    def from_model(cls, model):
+    def dump_from_model(cls, model):
         items = [{
             'name': role,
             'permissions': [{
@@ -38,20 +40,19 @@ class RoleSchema(KadiSchema):
 
 class UserRoleSchema(KadiSchema):
 
-    user = fields.Nested('UserSchema', required=True)
+    user = fields.Nested(UserSchema, required=True)
 
     role = fields.Nested(RoleSchema, required=True)
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, *args, record=None, collection=None, group=None,
-                 **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, record=None, collection=None, group=None, **kwargs):
+        super().__init__(**kwargs)
         self.record = record
         self.collection = collection
         self.group = group
 
-    def from_query(self, query):
+    def dump_from_query(self, query):
         items = [{
             'user': user,
             'role': role,
@@ -120,18 +121,18 @@ class UserRoleSchema(KadiSchema):
 
 class GroupRoleSchema(KadiSchema):
 
-    group = fields.Nested('GroupSchema', required=True)
+    group = fields.Nested(GroupSchema, required=True)
 
     role = fields.Nested(RoleSchema, required=True)
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, *args, record=None, collection=None, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, record=None, collection=None, **kwargs):
+        super().__init__(**kwargs)
         self.record = record
         self.collection = collection
 
-    def from_query(self, query):
+    def dump_from_query(self, query):
         items = [{
             'group': group,
             'role': role,

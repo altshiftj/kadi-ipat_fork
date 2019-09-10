@@ -151,7 +151,7 @@ the correct configuration.
 Those can be either set directly on the command line or in a  ``.env`` file
 residing in the project root path (more details can be found in the
 `Flask Documentation
-<http://flask.pocoo.org/docs/1.0/cli/#environment-variables-from-dotenv>`__).
+<https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from-dotenv>`__).
 
 To specify how to load the application:
 
@@ -212,7 +212,7 @@ The application uses the Flask microframework which includes a lightweight
 development server.
 This server can be run using the Flask CLI (which also provides other useful
 commands for development, as well as some added by extensions, as seen in the
-`Flask CLI Documentation <http://flask.pocoo.org/docs/1.0/cli>`__):
+`Flask CLI Documentation <https://flask.palletsprojects.com/en/1.1.x/cli/>`__):
 
 .. code-block:: bash
 

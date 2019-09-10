@@ -3,13 +3,13 @@ from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.orm import validates
 
 from kadi.ext.db import db
-from kadi.lib.db.utils import composite_index
+from kadi.lib.db import composite_index
 from kadi.lib.utils import SimpleReprMixin
 
 class Permission(SimpleReprMixin, db.Model):
     """Fine-grained permissions."""
 
-    class Meta():
+    class Meta:
         representation = ['id', 'action', 'object', 'object_id']
 
     __tablename__ = 'permission'
@@ -87,7 +87,7 @@ class Permission(SimpleReprMixin, db.Model):
 class Role(SimpleReprMixin, db.Model):
     """A collection of multiple permissions."""
 
-    class Meta():
+    class Meta:
         representation = ['id', 'name', 'object', 'object_id']
 
     __tablename__ = 'role'

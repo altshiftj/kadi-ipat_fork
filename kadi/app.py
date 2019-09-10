@@ -4,12 +4,16 @@ from logging.handlers import SMTPHandler
 
 from flask import abort, Flask
 from flask.logging import default_handler
+from flask_pluginengine import PluginFlask
 
 import kadi.lib.constants as const
 from .config import configs
 
+class KadiFlask(PluginFlask, Flask):
+    pass
+
 def create_app(flask_env=None, config_file=None):
-    app = Flask(__name__, instance_relative_config=False)
+    app = KadiFlask(__name__, instance_relative_config=False)
 
     if flask_env is None:
         flask_env = os.environ.get('FLASK_ENV', 'production')
@@ -37,11 +41,14 @@ def _load_config(app, flask_env, config_file):
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
-def _init_app(app):
+    # Set config values that depend on other config values.
+    app.config['PLUGINENGINE_PLUGINS'] = app.config.get('PLUGINS', [])
+
     app.config.setdefault(
         'STORAGE_PATH',
         os.path.join(app.instance_path, 'storage'),
     )
+
     app.config.setdefault(
         'IMAGE_PATH',
         os.path.join(app.instance_path, 'images'),
@@ -60,13 +67,14 @@ def _init_app(app):
             app.config['MAX_IMAGESIZE']) + const.ONE_MB
     )
 
+def _init_app(app):
     from kadi.lib.auth.providers import auth
     from kadi.lib.search.elasticsearch import es
 
     auth.init_app(app)
     es.init_app(app)
 
-    from kadi.lib.db.revisions import setup_revisions
+    from kadi.lib.revisions.core import setup_revisions
     from kadi.modules.collections.models import Collection
     from kadi.modules.groups.models import Group
     from kadi.modules.records.models import File, Record
@@ -83,6 +91,7 @@ def _init_extensions(app):
     from kadi.ext.login import login
     from kadi.ext.migrate import migrate
     from kadi.ext.moment import moment
+    from kadi.ext.plugin_engine import plugin_engine
 
     assets.init_app(app)
     register_bundles(app, assets)
@@ -91,6 +100,8 @@ def _init_extensions(app):
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config['MIGRATIONS_DIR'])
     moment.init_app(app)
+    plugin_engine.init_app(app)
+    plugin_engine.load_plugins(app)
 
 def _register_blueprints(app):
     from kadi.api.blueprint import api as api_bp
@@ -164,7 +175,7 @@ def _setup_logging(app):
 
         mail_handler = SMTPHandler(
             mailhost=(app.config['SMTP_HOST'], app.config['SMTP_PORT']),
-            fromaddr='error-report@' + app.config['SMTP_HOST'],
+            fromaddr='no-reply@' + app.config['SMTP_HOST'],
             toaddrs=app.config['MAIL_ADMINS'],
             subject='Kadi error report',
             credentials=auth,
@@ -176,15 +187,17 @@ def _setup_logging(app):
 
 def _init_celery(app):
     from kadi.ext.celery import celery
+    from kadi.lib.plugins.tasks import run_calculation_task
     from kadi.modules.notifications.tasks import send_mail_task
     from kadi.modules.records.tasks import (
         clean_files_task,
-        create_archive_task,
         merge_chunks_task,
+        package_files_task,
     )
 
     celery.conf.update(app.config)
+    celery.tasks.register(run_calculation_task)
     celery.tasks.register(send_mail_task)
     celery.tasks.register(clean_files_task)
-    celery.tasks.register(create_archive_task)
     celery.tasks.register(merge_chunks_task)
+    celery.tasks.register(package_files_task)

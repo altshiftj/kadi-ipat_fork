@@ -11,7 +11,7 @@
     <span class="card-header">New group</span>
 
     <div class="card-body">
-      <form id="new-group" action="" method="post" enctype="multipart/form-data">
+      <submission-form enctype="multipart/form-data">
         {{ form.csrf_token }}
         {{ render_field(form.title, {'v-model': 'input'}) }}
 
@@ -44,7 +44,7 @@
         </file-input>
 
         {{ render_field(form.submit) }}
-      </form>
+      </submission-form>
     </div>
 
   </div>
@@ -53,8 +53,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#new-group').submissionForm());
-
     var vm = new Vue({
       el: '#vm',
       data: {

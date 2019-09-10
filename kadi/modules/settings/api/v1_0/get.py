@@ -38,6 +38,7 @@ def get_metadata_templates():
 
     templates = MetadataTemplateSchema(many=True).dump(templates.items)
     data['items'] = templates
+    data['_actions'] = {'new_template': url_for('api.new_metadata_template')}
 
     return json_response(200, data)
 

@@ -7,12 +7,26 @@
 
     <div class="card-body">
 
+      <div class="float-right">
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm btn-light text-left dropdown-toggle" data-toggle="dropdown">
+            Export
+          </button>
+          <div class="dropdown-menu">
+            <a href="{{ url_for('collections.export_collection', id=collection.id, export_type='json') }}"
+               class="dropdown-item dropdown-item-sm text-primary bg-white">
+              JSON
+            </a>
+          </div>
+        </div>
+      </div>
+
       {% snippet 'objects/basic_info', object=collection %}
 
       {% if collection.tags.count() > 0 %}
         <hr>
         <strong class="mr-3">Tags</strong>
-        {% for tag in collection.tags %}
+        {% for tag in collection.tags.order_by('name') %}
           <h5 class="inline">
             <a href="{{ url_for('collections.collections', tag=tag.name) }}"
                class="badge badge-light border border-muted font-weight-normal my-1 mx-1">{{ tag.name }}</a>
@@ -21,6 +35,12 @@
       {% endif %}
 
       <hr>
+
+      {% if has_permission(current_user, 'link', 'collection', collection.id) %}
+        <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-light float-right">
+          Add record
+        </a>
+      {% endif %}
 
       <object-views title="Records"
                     placeholder="No records."
@@ -56,8 +76,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
-      el: '#vm'
-    });
+    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

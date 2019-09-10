@@ -18,8 +18,8 @@ from .forms import (
 )
 from .models import MetadataTemplate
 from kadi.ext.db import db
-from kadi.lib.extras import from_validated_extras, validate_extras
-from kadi.lib.db.utils import update_object
+from kadi.lib.extras import from_validated_extras, validate_formdata
+from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.accounts.users import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
@@ -40,7 +40,11 @@ def edit_profile():
 
     elif request.method == 'POST':
         if form.validate():
-            update_object(current_user, about=form.about.data)
+            update_object(
+                current_user,
+                about=form.about.data,
+                email_is_private=not form.show_email.data,
+            )
 
             if identity.type == 'local':
                 identity.displayname = form.displayname.data
@@ -49,7 +53,7 @@ def edit_profile():
                     update_object(
                         identity,
                         email=form.email.data,
-                        is_email_confirmed=False,
+                        email_confirmed=False,
                     )
 
             if form.remove_image.data:
@@ -104,7 +108,7 @@ def manage_templates():
 
     current_template = request.form.get('current_template', None, type=int)
 
-    validated_extras = validate_extras(zip(
+    validated_extras = validate_formdata(zip(
         request.form.getlist('extra_key'),
         request.form.getlist('extra_value'),
         request.form.getlist('extra_unit'),
@@ -123,6 +127,8 @@ def manage_templates():
                     )
                     db.session.commit()
                     flash('Template updated successfully.', 'success')
+                    return redirect(url_for('settings.manage_templates'))
+
             else:
                 template = MetadataTemplate.create(
                     creator=current_user,
@@ -142,10 +148,6 @@ def manage_templates():
         js_resources={
             'name': form.name.data or '',
             'extras': validated_extras.values,
-            'current_template': current_template,
-            'get_metadata_templates_endpoint': url_for(
-                'api.get_metadata_templates',
-            ),
         },
     )
 
@@ -183,7 +185,6 @@ def manage_tokens():
         title='Access Tokens',
         form=form,
         js_resources={
-            'get_access_tokens_endpoint': url_for('api.get_access_tokens'),
             'token': token,
         },
     )
@@ -194,7 +195,4 @@ def manage_trash():
     return render_template(
         'settings/manage_trash.html',
         title='Trash',
-        js_resources={
-            'get_deleted_objects_endpoint': url_for('api.get_deleted_objects'),
-        },
     )

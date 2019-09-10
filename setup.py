@@ -19,6 +19,7 @@ setup(
         'Flask-Login>=0.4.1',
         'Flask-Migrate>=2.4.0',
         'Flask-Moment>=0.7.0',
+        'Flask-PluginEngine>=0.3.1',
         'Flask-SQLAlchemy>=2.4.0',
         'Flask-WTF>=0.14.2',
         'ldap3>=2.6',

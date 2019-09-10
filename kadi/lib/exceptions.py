@@ -1,4 +1,9 @@
-class KadiStorageError(Exception):
+class KadiException(Exception):
+    def __init__(self, message, **kwargs):
+        super().__init__(message)
+        self.message = message
+
+class KadiStorageError(KadiException):
     """For general errors relating to file storage."""
 
 class KadiFilesizeExceededError(KadiStorageError):
@@ -10,8 +15,14 @@ class KadiFilesizeMismatchError(KadiStorageError):
 class KadiChecksumMismatchError(KadiStorageError):
     """For errors relating to file checksum validation."""
 
-class KadiValidationError(Exception):
+
+class KadiValidationError(KadiException):
     """For general validation errors."""
 
-class KadiPermissionError(Exception):
+
+class KadiPermissionError(KadiException):
     """For general permissions errors."""
+
+
+class KadiArgParseError(KadiException):
+    """For general argument parsing errors."""

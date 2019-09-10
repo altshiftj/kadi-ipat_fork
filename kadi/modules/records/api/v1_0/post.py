@@ -7,9 +7,11 @@ from jinja2.filters import do_filesizeformat
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.db.revisions import revision_context
 from kadi.lib.flask import url_for
 from kadi.lib.objects.api import add_link, add_role
+from kadi.lib.revisions.utils import revision_context
+from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.utils import launch_task
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -21,8 +23,6 @@ from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
 from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.records.records import create_record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
-from kadi.modules.tasks.models import Task
-from kadi.modules.tasks.tasks import launch_task
 
 api = partial(api.route, methods=['POST'])
 
@@ -108,7 +108,7 @@ def download_record_files(id):
     record = Record.query.get_active_or_404(id)
 
     task = Task.query.filter(
-        Task.name == 'kadi.records.create_archive',
+        Task.name == 'kadi.records.package_files',
         Task.creator == current_user,
         Task.state.in_(['pending', 'running']),
     ).first()
@@ -124,9 +124,8 @@ def download_record_files(id):
     ids = [file['id'] for file in data]
 
     task = launch_task(
-        'kadi.records.create_archive',
+        'kadi.records.package_files',
         args=(record.id, ids),
-        keep_result=True,
         notify=True,
     )
 
@@ -211,7 +210,8 @@ def finish_upload(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
 
-    if file.record != record or file.state != 'uploading':
+    if (file.record != record or file.state != 'uploading'
+            or file.storage_type != 'local'):
         abort(404)
 
     if file.active_chunks.count() != file.chunk_count:
@@ -236,11 +236,7 @@ def finish_upload(record_id, file_id):
 
     db.session.commit()
 
-    task = launch_task(
-        'kadi.records.merge_chunks',
-        args=(str(file.id),),
-        keep_result=True,
-    )
+    task = launch_task('kadi.records.merge_chunks', args=(str(file.id),))
 
     if not task:
         # The finishing request can be retried as long as the upload has not

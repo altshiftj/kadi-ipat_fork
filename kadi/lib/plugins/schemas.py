@@ -1,0 +1,40 @@
+from marshmallow import fields
+
+from kadi.lib.schemas import KadiSchema
+from kadi.lib.utils import pretty_type_name
+
+class ArgumentSchema(KadiSchema):
+
+    name = fields.Str(dump_only=True)
+
+    title = fields.Str(dump_only=True)
+
+    description = fields.Str(dump_only=True)
+
+    required = fields.Boolean(dump_only=True)
+
+    one_of = fields.Raw(dump_only=True)
+
+    default = fields.Raw(dump_only=True)
+
+    nargs = fields.Integer(dump_only=True)
+
+    arg_type = fields.Method('generate_arg_type')
+
+    def generate_arg_type(self, obj):
+        return pretty_type_name(obj.arg_type)
+
+class CalculationToolSchema(KadiSchema):
+
+    name = fields.Str(dump_only=True)
+
+    title = fields.Str(dump_only=True)
+
+    description = fields.Str(dump_only=True)
+
+    version = fields.Str(dump_only=True)
+
+    args = fields.Nested(ArgumentSchema, many=True, dump_only=True)
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)

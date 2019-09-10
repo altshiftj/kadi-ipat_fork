@@ -1,8 +1,8 @@
 from flask import current_app, render_template
 
-from kadi.lib.mail.backend import EmailBackend
-from kadi.lib.mail.message import EmailMultiAlternatives
-from kadi.modules.tasks.tasks import launch_task
+from kadi.lib.mails.backend import EmailBackend
+from kadi.lib.mails.message import EmailMultiAlternatives
+from kadi.lib.tasks.utils import launch_task
 
 def send_mail(subject, message, to_addresses, from_address=None, cc=None,
               bcc=None, attachments=None, reply_to=None, html_message=None,
@@ -33,6 +33,7 @@ def _send_mail(args=(), kwargs=None):
         'kadi.notifications.send_mail',
         args=args,
         kwargs=kwargs,
+        keep_result=False,
     )
 
 def send_email_confirmation_mail(name, email, token):

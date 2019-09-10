@@ -11,6 +11,8 @@ from kadi.lib.schemas import (
     NonEmptyStr,
     validate_identifier,
 )
+from kadi.lib.tags.schemas import TagSchema
+from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class CollectionSchema(KadiSchema):
@@ -52,21 +54,20 @@ class CollectionSchema(KadiSchema):
 
     state = fields.Str(dump_only=True)
 
-    creator = fields.Nested('UserSchema', dump_only=True)
+    creator = fields.Nested(UserSchema, dump_only=True)
 
-    tags = fields.Nested('TagSchema', many=True)
+    tags = fields.Pluck(TagSchema, 'name', many=True)
 
     _links = fields.Method('generate_links')
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, *args, collection=None, record=None, group=None,
-                 **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, collection=None, record=None, group=None, **kwargs):
+        super().__init__(**kwargs)
         self.collection = collection
         self.record = record
         self.group = group
-        self.permissions = [u.id for u in get_permitted_users()]
+        self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_load
     def post_load(self, data, **kwargs):
@@ -75,7 +76,8 @@ class CollectionSchema(KadiSchema):
 
     @post_dump
     def post_dump(self, data, **kwargs):
-        if 'creator' in data and data['creator']['id'] not in self.permissions:
+        if ('creator' in data and data['creator']['id']
+                not in self.permitted_users):
             del data['creator']
         return data
 
@@ -104,6 +106,7 @@ class CollectionSchema(KadiSchema):
     def generate_actions(self, obj):
         actions = {
             'edit': url_for('api.edit_collection', id=obj.id),
+            'delete': url_for('api.delete_collection', id=obj.id),
             'link_record': url_for('api.add_collection_record', id=obj.id),
             'link_group': url_for('api.add_collection_group', id=obj.id),
             'add_user_role': url_for('api.add_collection_user_role', id=obj.id),

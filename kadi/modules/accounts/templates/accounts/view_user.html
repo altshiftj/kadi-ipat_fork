@@ -16,10 +16,18 @@
       <p class="h5 font-weight-bold">{{ user.identity.title }}</p>
       <p class="mt-2">@{{ user.identity.identifier}}</p>
 
-      {% if current_user == user %}
+      {% if current_user == user or not user.email_is_private %}
         <p>
-          <i class="fa fa-lock"></i>
-          {{ user.identity.email }}
+          {% if user.email_is_private %}
+            <tooltip-item title="Only you can view your email address.">
+              <i class="fa fa-lock"></i>
+            </tooltip-item>
+          {% endif %}
+
+          Email address:
+          <a href="mailto:{{ user.identity.email }}">
+            <strong>{{ user.identity.email }}</strong>
+          </a>
         </p>
       {% endif %}
 
@@ -48,13 +56,14 @@
         <span class="mr-2">All identities:</span>
 
         {% for identity in user.identities %}
-          <identity-popover title="{{ identity.title }}"
+          <i class="fa fa-user"></i>
+          <identity-popover class="mr-2"
+                            title="{{ identity.title }}"
                             identifier="{{ identity.identifier }}"
                             type="{{ identity.Meta.identity_type['name'] }}"
                             url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
                             image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}">
           </identity-popover>
-          {% if not loop.last %}<span class="mx-1">-</span>{% endif %}
         {% endfor %}
       {% endif %}
 
@@ -66,8 +75,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
-      el: '#vm'
-    });
+    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

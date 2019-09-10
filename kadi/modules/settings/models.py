@@ -5,12 +5,12 @@ from hashlib import sha256
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db.utils import generate_constraints, TimestampMixin
+from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 class AccessToken(SimpleReprMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'user_id', 'name']
 
         constraints = {
@@ -99,7 +99,7 @@ class AccessToken(SimpleReprMixin, db.Model):
 
 class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'user_id', 'name']
 
         constraints = {
@@ -138,6 +138,8 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
 
     @classmethod
     def create(cls, creator=None, name=None, data=None):
+        data = data if data is not None else []
+
         template = cls(
             creator=creator,
             name=name,

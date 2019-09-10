@@ -1,7 +1,8 @@
 Vue.component('extra-field', {
   data: function() {
     return {
-      showUnit: false
+      showUnit: false,
+      prevType: null
     }
   },
   props: {
@@ -10,7 +11,11 @@ Vue.component('extra-field', {
   },
   methods: {
     changeType: function() {
-      this.extra.value.value = '';
+      if (this.extra.type.value === 'bool' || this.prevType === 'bool') {
+        this.extra.value.value = '';
+      }
+      this.prevType = this.extra.type.value;
+
       if (['str', 'bool'].includes(this.extra.type.value)) {
         this.toggleUnit(false);
       }
@@ -21,39 +26,25 @@ Vue.component('extra-field', {
         this.extra.unit.value = '';
       }
     },
-    toInt: function(value) {
-      return value.replace(/[^0-9]+/g, '');
-    },
-    toFloat: function(value) {
-      value = value.replace(/[^0-9.]+/g, '');
-      const index = value.indexOf('.') + 1;
-      return value.substr(0, index) + value.slice(index).replace(/\./g, '');
+    checkUnit() {
+      if (this.extra.unit.value) {
+        this.showUnit = true;
+      } else {
+        this.showUnit = false;
+      }
     }
   },
   watch: {
     extra: {
       handler: function() {
-        if (this.extra.type.value === 'int') {
-          this.extra.value.value = this.toInt(this.extra.value.value);
-        } else if (this.extra.type.value === 'float') {
-          this.extra.value.value = this.toFloat(this.extra.value.value);
-        }
-
-        if (this.extra.unit.value) {
-          this.showUnit = true;
-        } else {
-          this.showUnit = false;
-        }
+        this.checkUnit();
       },
       deep: true
     }
   },
   mounted: function() {
-    if (this.extra.unit.value) {
-      this.showUnit = true;
-    } else {
-      this.showUnit = false;
-    }
+    this.checkUnit();
+    this.prevType = this.extra.type.value;
   },
   template: `
     <div>

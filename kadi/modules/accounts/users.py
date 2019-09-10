@@ -3,11 +3,7 @@ from uuid import uuid4
 from flask_login import current_user
 
 from .models import User
-from kadi.lib.storage.images import (
-    create_local_filepath,
-    delete_thumbnail,
-    save_thumbnail,
-)
+from kadi.lib.storage.images import delete_thumbnail, save_thumbnail
 from kadi.modules.permissions.permissions import get_permitted_objects
 
 def get_permitted_users(user=None, permit_self=True):
@@ -25,11 +21,9 @@ def get_active_users(user=None, permit_self=True):
 
 def save_user_image(user, file_object):
     user.image_name = uuid4()
-    filepath = create_local_filepath(str(user.image_name))
-    if not save_thumbnail(filepath, file_object):
+    if not save_thumbnail(str(user.image_name), file_object):
         delete_user_image(user)
 
 def delete_user_image(user):
-    filepath = create_local_filepath(str(user.image_name))
-    delete_thumbnail(filepath)
+    delete_thumbnail(str(user.image_name))
     user.image_name = None

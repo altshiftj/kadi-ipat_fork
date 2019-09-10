@@ -3,8 +3,9 @@ from kadi.app import create_app
 app = create_app()
 
 from kadi.ext.db import db
-from kadi.lib.db.revisions import Revision
-from kadi.lib.db.tags import Tag
+from kadi.lib.revisions.models import Revision
+from kadi.lib.tags.models import Tag
+from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import (
     Identity,
     LDAPIdentity,
@@ -18,7 +19,6 @@ from kadi.modules.notifications.models import Notification
 from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.settings.models import AccessToken, MetadataTemplate
-from kadi.modules.tasks.models import Task
 
 @app.shell_context_processor
 def shell_context():
@@ -26,6 +26,7 @@ def shell_context():
         'db': db,
         'Revision': Revision,
         'Tag': Tag,
+        'Task': Task,
         'Identity': Identity,
         'LDAPIdentity': LDAPIdentity,
         'LocalIdentity': LocalIdentity,
@@ -41,5 +42,4 @@ def shell_context():
         'Record': Record,
         'AccessToken': AccessToken,
         'MetadataTemplate': MetadataTemplate,
-        'Task': Task,
     }

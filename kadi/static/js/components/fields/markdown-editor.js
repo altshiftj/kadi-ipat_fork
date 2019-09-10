@@ -53,7 +53,7 @@ Vue.component('markdown-editor', {
                        :collapsed="true"
                        @collapse-item="$('#' + $event).collapse('toggle')"
                        class="text-muted">
-          Preview
+          Preview markdown
         </collapse-item>
 
         <div class="collapse mt-2" :id="id + '-preview'">

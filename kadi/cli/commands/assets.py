@@ -7,7 +7,7 @@ from flask_assets import assets
 
 from kadi.cli.utils import error, success
 
-# Add our assets commands to the Flask-Assets CLI.
+# Add our asset commands to the Flask-Assets CLI.
 assets.help = 'Utility commands for asset management.'
 
 @assets.command()

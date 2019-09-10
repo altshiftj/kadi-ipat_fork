@@ -50,7 +50,7 @@
           </div>
         </div>
         <div class="card-body">
-          <div class="text-muted">
+          <div class="text-muted text-justify">
             <p>
               Records connect data with metadata. This data can either be a single file
               or multiple files sharing the same metadata (e.g. multiple images).
@@ -95,9 +95,6 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => $('#sort').on('change', event => $('form').submit()));
-
-    var vm = new Vue({
-      el: '#vm'
-    });
+    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

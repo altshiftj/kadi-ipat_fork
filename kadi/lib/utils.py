@@ -4,7 +4,7 @@ from importlib import import_module
 
 from collections import namedtuple
 
-class SimpleReprMixin():
+class SimpleReprMixin:
     def __repr__(self):
         attrs = rgetattr(self, 'Meta.representation', [])
         return '{}({})'.format(
@@ -32,8 +32,12 @@ def get_truth(a, op, b):
     }
     return ops[op](a, b)
 
-# Paginate manually in cases where Flask-SQLAlchemy's pagination cannot be used.
+
 def create_pagination(total, page, per_page, num_pages=10):
+    """Paginate manually in cases where Flask-SQLAlchemy's pagination cannot be
+    used.
+    """
+
     Pagination = namedtuple(
         'Pagination',
         ['pages', 'total_pages', 'has_next', 'has_prev'],
@@ -62,15 +66,16 @@ def rgetattr(obj, name, default=None):
     return attr
 
 def import_class(string):
-    names = string.split('.')
+    names = string.rsplit('.', 1)
     if len(names) <= 1:
         return None
 
     try:
-        mod = import_module('.'.join(names[:-1]))
+        mod = import_module(names[0])
     except ImportError:
         return None
-    return getattr(mod, names[-1], None)
+
+    return getattr(mod, names[1], None)
 
 def pretty_type_name(cls_or_string):
     type_str = cls_or_string
@@ -91,4 +96,4 @@ def pretty_type_name(cls_or_string):
         return 'list'
     elif type_str == 'tuple':
         return 'tuple'
-    return 'type'
+    return type_str

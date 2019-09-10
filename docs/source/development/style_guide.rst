@@ -108,12 +108,19 @@ As for the docstring format, reST (reStrucuredText) style should be used:
 
 .. code-block:: python3
 
-  """
-  This is a reST style comment.
+  """Short description.
 
-  :param param_a: The foo.
-  :param param_b: The bar.
-  :return: The baz.
+  Longer description and additional information, if needed. Possibly with an
+  example as well.
+
+  Example: ::
+
+    foo(param_a, param_b)
+
+  :param param_a: Description of param_a.
+  :param param_b: Very long description of param_b that may take up multiple
+      lines.
+  :return: Description of return value.
   :raises Exception: If something bad happens.
   """
 

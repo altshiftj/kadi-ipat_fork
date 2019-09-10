@@ -1,8 +1,50 @@
 import math
 from collections import namedtuple
 
+from marshmallow import fields, validates_schema, ValidationError
 from .utils import pretty_type_name
-from kadi.lib.conversion import normalize
+from kadi.lib.conversion import normalize, strip
+from kadi.lib.schemas import KadiSchema, NonEmptyStr
+from kadi.lib.utils import pretty_type_name
+
+class ExtraSchema(KadiSchema):
+
+    key = NonEmptyStr(required=True, filters=[strip, normalize])
+
+    value = fields.Raw(missing=None, allow_none=True)
+
+    unit = NonEmptyStr(missing=None, filters=[strip, normalize])
+
+    type = NonEmptyStr(filters=[strip])
+
+    @validates_schema
+    def validate_schema(self, data, **kwargs):
+        value = data['value']
+        value_type = data.get('type')
+
+        # Try to infer the value type.
+        if value is not None and value_type is None:
+            value_type = data['type'] = type(value).__name__
+
+        if value is None and value_type is None:
+            raise ValidationError('Cannot infer type, provide either a'
+                                  ' type or value.', 'value')
+
+        if value_type not in ['str', 'int', 'float', 'bool']:
+            raise ValidationError('Invalid type.', 'type')
+
+        if (value is not None and type(value).__name__ != value_type
+                or (value_type == 'float'
+                    and (math.isnan(value) or math.isinf(value)))):
+            raise ValidationError(
+                'Not a valid {}.'.format(pretty_type_name(value_type)),
+                'value',
+            )
+
+        if data['unit'] is not None and value_type not in ['int', 'float']:
+            raise ValidationError('Cannot be used together with {}.'
+                                  .format(pretty_type_name(value_type)),
+                                  'unit')
 
 def _str_to_value(string, value_type):
     if string == '':
@@ -33,16 +75,20 @@ def _value_to_str(value, value_type):
             return 'true'
         elif value == False:
             return 'false'
+
+    if value_type == 'float':
+        # Use the scientific notation by converting to float.
+        value = float(value)
+
     return str(value)
 
-def validate_extras(extras):
+def validate_formdata(extras):
     is_valid = True
     validated_extras = []
     prev_keys = set()
 
     for key, value, unit, value_type in extras:
         key = normalize(key.strip())
-        value = value.strip()
         unit = normalize(unit.strip())
 
         if not key and not value:
@@ -71,11 +117,11 @@ def validate_extras(extras):
         }
 
         if not key and value:
-            extras_dict['key']['errors'].append('Missing key.')
+            extras_dict['key']['errors'].append('Missing required value.')
             is_valid = False
 
         if key in prev_keys:
-            extras_dict['key']['errors'].append('Duplicate key.')
+            extras_dict['key']['errors'].append('Duplicate value.')
             is_valid = False
 
         if value_type not in ['str', 'int', 'float', 'bool']:

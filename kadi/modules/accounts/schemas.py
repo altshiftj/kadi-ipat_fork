@@ -6,28 +6,28 @@ from kadi.lib.schemas import KadiSchema
 
 class IdentitySchema(KadiSchema):
 
-    type = fields.Str(dumpy_only=True, data_key='identity_type')
+    type = fields.Str(dump_only=True, data_key='identity_type')
 
     identity_name = fields.Method('get_identity_name')
 
-    title = fields.Str(dumpy_only=True)
+    title = fields.Str(dump_only=True)
 
-    identifier = fields.Str(dumpy_only=True)
+    identifier = fields.Str(dump_only=True)
 
     def get_identity_name(self, obj):
         return obj.Meta.identity_type['name']
 
 class UserSchema(KadiSchema):
 
-    id = fields.Integer(dumpy_only=True)
+    id = fields.Integer(required=True)
 
-    about = fields.Str(dumpy_only=True)
+    about = fields.Str(dump_only=True)
 
-    created_at = fields.DateTime(dumpy_only=True)
+    created_at = fields.DateTime(dump_only=True)
 
-    last_modified = fields.DateTime(dumpy_only=True)
+    last_modified = fields.DateTime(dump_only=True)
 
-    identity = fields.Nested(IdentitySchema, dumpy_only=True)
+    identity = fields.Nested(IdentitySchema, dump_only=True)
 
     _links = fields.Method('generate_links')
 

@@ -23,22 +23,33 @@ Vue.component('popover-toggle', {
     closePopoverId: {
       type: String,
       default: 'close-popover'
-    }
+    },
+    container: {
+      type: String,
+      default: 'body'
+    },
   },
   mounted: function() {
-    $(this.$refs.popoverToggle).popover({
-      html: true,
-      title: () => $(this.$refs.popoverTitle).html(),
-      content: () => $(this.$refs.popoverContent).html(),
-    }).on('inserted.bs.popover', () => $('.popover').css('width', this.width));
+    const vm = this;
 
-    $(document).on('click', '#' + this.closePopoverId, () => $(this.$refs.popoverToggle).popover('hide'));
+    $(vm.$refs.popoverToggle).popover({
+      container: this.container,
+      placement: this.placement,
+      trigger: this.trigger,
+      html: true,
+      title: () => $(vm.$refs.popoverTitle).html(),
+      content: () => $(vm.$refs.popoverContent).html(),
+    }).on('inserted.bs.popover', function() {
+      $($(this).data('bs.popover').getTipElement()).css('width', vm.width);
+    });
+
+    if (this.trigger === 'click') {
+      $(document).on('click', '#' + vm.closePopoverId, () => $(vm.$refs.popoverToggle).popover('hide'));
+    }
   },
   template: `
     <span>
       <a :class="toggleClass"
-         :data-placement="placement"
-         :data-trigger="trigger"
          tabindex="0"
          data-toggle="popover"
          ref="popoverToggle">

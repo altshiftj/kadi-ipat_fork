@@ -5,12 +5,12 @@ from werkzeug.datastructures import MultiDict, OrderedMultiDict
 
 from kadi.lib.utils import import_class
 
-class AuthProviderBase():
-    class Meta():
+class AuthProviderBase:
+    class Meta:
         name = None
         defaults = {}
 
-    class UserInfo():
+    class UserInfo:
         def __init__(self, is_authenticated, data=None):
             self.is_authenticated = is_authenticated
             self.data = data
@@ -31,7 +31,7 @@ class AuthProviderBase():
     def authenticate(self, **kwargs):
         return None
 
-class Auth():
+class Auth:
     def __init__(self, app=None):
         if app is not None:
             self.init_app(app)

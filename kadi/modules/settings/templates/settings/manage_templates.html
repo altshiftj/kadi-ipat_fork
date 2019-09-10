@@ -11,10 +11,10 @@
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-      <form id="new-template" action="" method="post">
+      <submission-form>
         {{ form.csrf_token }}
 
-        <input type="hidden" name="current_template" :value="currentTemplate" :disabled="copyTemplate">
+        <input type="hidden" name="current_template" :value="currentTemplate" v-if="currentTemplate !== null">
 
         {{ render_field(form.name, {'v-model': 'name'}) }}
 
@@ -27,11 +27,8 @@
 
         <div class="d-flex justify-content-between">
           <div>
-            {{ render_field(form.change, {'class': 'btn btn-primary submit-button', 'v-if': 'currentTemplate !== null'}) }}
-            {{ render_field(form.submit, {'class': 'btn btn-primary submit-button',
-                                          '@click': 'copyTemplate = true',
-                                          ':value': "currentTemplate === null ? 'Create template' : 'Save as new template'"})
-            }}
+            {{ render_field(form.submit, {'class': 'btn btn-primary',
+                                          ':value': "currentTemplate === null ? 'Create template' : 'Save changes'"}) }}
           </div>
           <button type="button"
                   class="btn btn-danger"
@@ -40,7 +37,7 @@
             Discard changes
           </button>
         </div>
-      </form>
+      </submission-form>
 
       <hr>
 
@@ -68,11 +65,13 @@
             <div class="col-lg-2 d-flex justify-content-end">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-sm btn-light"
-                        @click="loadTemplate(template)">
+                        @click="loadTemplate(template)"
+                        :disabled="template.disabled">
                   <i class="fa fa-edit"></i>
                 </button>
                 <button class="btn btn-sm btn-light"
-                        @click="removeTemplate(template)">
+                        @click="removeTemplate(template)"
+                        :disabled="template.disabled">
                   <i class="fa fa-trash"></i>
                 </button>
               </div>
@@ -87,10 +86,9 @@
 
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
-      <dynamic-pagination :endpoint="kadi.js_resources.get_metadata_templates_endpoint"
+      <dynamic-pagination endpoint="{{ url_for('api.get_metadata_templates') }}"
                           :total="total"
                           :per-page="perPage"
-                          v-if="initialized"
                           @update-data="updateData"
                           ref="pagination">
       </dynamic-pagination>

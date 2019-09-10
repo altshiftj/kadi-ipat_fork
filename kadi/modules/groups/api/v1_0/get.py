@@ -5,11 +5,12 @@ from flask_login import login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
-from kadi.lib.db.revisions import ObjectRevisionSchema, Revision
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
-from kadi.lib.storage.images import create_local_filepath, preview_image
+from kadi.lib.revisions.models import Revision
+from kadi.lib.revisions.schemas import ObjectRevisionSchema
+from kadi.lib.storage.images import preview_thumbnail
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
@@ -65,7 +66,7 @@ def get_groups():
 @api('/groups/roles')
 @login_required
 def get_group_roles():
-    roles = RoleSchema.from_model(Group)
+    roles = RoleSchema.dump_from_model(Group)
     return json_response(200, roles)
 
 @api('/groups/<int:id>')
@@ -79,7 +80,7 @@ def get_group(id):
 @permission_required('read', 'group', 'id')
 def get_group_records(id):
     group = Group.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False)
+    linkable_only = request.args.get('linkable', False, type=bool)
 
     records = get_linked_objects(Record, group.records, linkable_only)
     records = RecordSchema(many=True, group=group).dump(records)
@@ -90,7 +91,7 @@ def get_group_records(id):
 @permission_required('read', 'group', 'id')
 def get_group_collections(id):
     group = Group.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False)
+    linkable_only = request.args.get('linkable', False, type=bool)
 
     collections = get_linked_objects(
         Collection,
@@ -112,7 +113,7 @@ def get_group_members(id):
 
     user_roles = get_user_roles('group', object_id=id, user_ids=user_ids)
 
-    groups = UserRoleSchema(many=True, group=group).from_query(user_roles)
+    groups = UserRoleSchema(many=True, group=group).dump_from_query(user_roles)
     return json_response(200, groups)
 
 @api('/groups/<int:id>/image')
@@ -121,8 +122,7 @@ def preview_group_image(id):
     group = Group.query.get_active_or_404(id)
 
     if group.image_name:
-        filepath = create_local_filepath(str(group.image_name))
-        return preview_image(filepath)
+        return preview_thumbnail(str(group.image_name))
     abort(404)
 
 @api('/groups/<int:id>/revisions')

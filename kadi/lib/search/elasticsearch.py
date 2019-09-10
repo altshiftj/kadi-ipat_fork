@@ -1,7 +1,7 @@
 from elasticsearch import Elasticsearch as _Elasticsearch
 from flask import _app_ctx_stack, current_app
 
-class Elasticsearch():
+class Elasticsearch:
     def __init__(self, app=None):
         if app is not None:
             self.init_app(app)

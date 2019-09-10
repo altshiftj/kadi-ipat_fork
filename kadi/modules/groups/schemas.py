@@ -11,6 +11,7 @@ from kadi.lib.schemas import (
     NonEmptyStr,
     validate_identifier,
 )
+from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
 class GroupSchema(KadiSchema):
@@ -50,19 +51,18 @@ class GroupSchema(KadiSchema):
 
     state = fields.Str(dump_only=True)
 
-    creator = fields.Nested('UserSchema', dump_only=True)
+    creator = fields.Nested(UserSchema, dump_only=True)
 
     _links = fields.Method('generate_links')
 
     _actions = fields.Method('generate_actions')
 
-    def __init__(self, *args, group=None, record=None, collection=None,
-                 **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, group=None, record=None, collection=None, **kwargs):
+        super().__init__(**kwargs)
         self.group = group
         self.record = record
         self.collection = collection
-        self.permissions = [u.id for u in get_permitted_users()]
+        self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_load
     def post_load(self, data, **kwargs):
@@ -71,7 +71,8 @@ class GroupSchema(KadiSchema):
 
     @post_dump
     def post_dump(self, data, **kwargs):
-        if 'creator' in data and data['creator']['id'] not in self.permissions:
+        if ('creator' in data and data['creator']['id']
+                not in self.permitted_users):
             del data['creator']
         return data
 
@@ -99,6 +100,7 @@ class GroupSchema(KadiSchema):
     def generate_actions(self, obj):
         actions = {
             'edit': url_for('api.edit_group', id=obj.id),
+            'delete': url_for('api.delete_group', id=obj.id),
             'link_record': url_for('api.add_group_record', id=obj.id),
             'link_collection': url_for('api.add_group_collection', id=obj.id),
             'add_member': url_for('api.add_group_member', id=obj.id),

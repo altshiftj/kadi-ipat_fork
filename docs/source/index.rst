@@ -1,6 +1,8 @@
 Welcome to Kadi4Mat's documentation!
 ====================================
 
+**Kadi4Mat**, the **Karlsruhe Data Infrastructure for Materials Science**
+
  .. warning::
 
   This documentation is still under construction.

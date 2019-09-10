@@ -3,10 +3,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from .elasticsearch import es
 from kadi.ext.db import db
-from kadi.lib.db.utils import get_column_type, is_column
+from kadi.lib.db import get_column_type, is_column
 from kadi.lib.utils import rgetattr
 
-class SearchableMixin():
+class SearchableMixin:
     @classmethod
     def search(cls, query, page=1, per_page=10, filter_ids=None,
                ids_only=False):
@@ -51,18 +51,28 @@ class SearchableMixin():
                 session._changes['remove'].append(obj)
         for obj in session.dirty:
             if isinstance(obj, cls) and session.is_modified(obj):
-                if getattr(obj, 'state', 'active') == 'active':
-                    if obj not in session._changes['add']:
-                        session._changes['add'].append(obj)
+                state = db.inspect(obj)
 
-                    if obj in session._changes['remove']:
-                        session._changes['remove'].remove(obj)
-                else:
-                    if obj not in session._changes['remove']:
-                        session._changes['remove'].append(obj)
+                for attr in state.attrs:
+                    history = attr.load_history()
 
-                    if obj in session._changes['add']:
-                        session._changes['add'].remove(obj)
+                    # Only reindex objects with relevant changes in the
+                    # searchable attributes or in the state.
+                    attrs = rgetattr(obj, 'Meta.searchable', []) + ['state']
+                    if history.has_changes() and attr.key in attrs:
+                        if getattr(obj, 'state', 'active') == 'active':
+                            if obj not in session._changes['add']:
+                                session._changes['add'].append(obj)
+
+                            if obj in session._changes['remove']:
+                                session._changes['remove'].remove(obj)
+                        else:
+                            if obj not in session._changes['remove']:
+                                session._changes['remove'].append(obj)
+
+                            if obj in session._changes['add']:
+                                session._changes['add'].remove(obj)
+                        break
 
     @classmethod
     def after_commit(cls, session):
@@ -84,13 +94,15 @@ db.event.listen(db.session, 'after_rollback', SearchableMixin.after_rollback)
 
 def _convert_json(value):
     if isinstance(value, list):
-        for index, val in enumerate(value):
-            value[index] = _convert_json(val)
-        return value
-    if isinstance(value, dict):
+        results = []
+        for val in value:
+            results.append(_convert_json(val))
+        return results
+    elif isinstance(value, dict):
+        results = {}
         for key, val in value.items():
-            value[key] = _convert_json(val)
-        return value
+            results[key] = _convert_json(val)
+        return results
     else:
         return str(value)
 
@@ -100,10 +112,11 @@ def add_to_index(index, obj):
         # For now only simple columns are supported.
         if is_column(obj.__class__, attr):
             value = getattr(obj, attr)
-            # Convert all JSON values to string for now as their values might
+
+            # Convert all JSON values to string for now as their types might
             # differ which will cause issues with the search schema.
             if isinstance(get_column_type(obj.__class__, attr), JSONB):
-                _convert_json(value)
+                value = _convert_json(value)
 
             body[attr] = value
     es.index(index=index, id=obj.id, body=body)

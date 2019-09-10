@@ -12,7 +12,7 @@
 
     <div class="card-body">
 
-      <form id="access-token" action="" method="post">
+      <submission-form>
         {{ form.csrf_token }}
 
         <div class="row">
@@ -21,7 +21,7 @@
         </div>
 
         {{ render_field(form.submit) }}
-      </form>
+      </submission-form>
 
       <div v-if="token">
         <hr>
@@ -73,7 +73,8 @@
             </div>
             <div class="col-lg-1 d-flex justify-content-end">
               <button class="btn btn-sm btn-light"
-                      @click="removeToken(token)">
+                      @click="removeToken(token)"
+                      :disabled="token.disabled">
                 <i class="fa fa-trash"></i>
               </button>
             </div>
@@ -86,10 +87,9 @@
 
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
-      <dynamic-pagination :endpoint="kadi.js_resources.get_access_tokens_endpoint"
+      <dynamic-pagination endpoint="{{ url_for('api.get_access_tokens') }}"
                           :total="total"
                           :per-page="perPage"
-                          v-if="initialized"
                           @update-data="updateData"
                           ref="pagination">
       </dynamic-pagination>

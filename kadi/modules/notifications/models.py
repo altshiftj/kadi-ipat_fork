@@ -3,12 +3,12 @@ from datetime import datetime
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db.utils import composite_index
+from kadi.lib.db import composite_index
 from kadi.lib.utils import SimpleReprMixin
 
 class Notification(SimpleReprMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'user_id', 'name']
 
     __tablename__ = 'notification'

@@ -36,11 +36,11 @@ def index():
 
     objects = queries[0].union(*queries[1:]) \
         .order_by(db.desc('last_modified')) \
-        .limit(10)
+        .limit(5)
 
     groups = get_user_groups().order_by(Group.last_modified.desc())
     total_groups = groups.count()
-    groups = groups.limit(10)
+    groups = groups.limit(5)
 
     return render_template(
         'index.html',

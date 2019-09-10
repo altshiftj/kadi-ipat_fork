@@ -18,7 +18,7 @@
   <div class="collapse {% if request.args %}show{% endif %}" id="{{ id }}">
     <ul class="list-group list-group-flush">
       <li class="list-group-item text-justify">
-        {% if len(values) > 0%}
+        {% if len(values) > 0 %}
           {% for value in values %}
             {% set active = has_url_param(args, param=param, value=value) %}
 

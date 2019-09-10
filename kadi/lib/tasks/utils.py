@@ -13,12 +13,14 @@ from kadi.modules.notifications.models import Notification
 @task_prerun.connect
 def task_started(task_id=None, **kwargs):
     with celery.app.app_context():
-        task = Task.query.get(task_id)
+        kwargs = kwargs['kwargs']
+        if '_meta' in kwargs and kwargs['_meta']['keep_result']:
+            task = Task.query.get(task_id)
 
-        # Only tasks that keep their results exist in the database.
-        if task and task.state == 'pending':
-            task.state = 'running'
-            db.session.commit()
+            # Check if the task was not revoked.
+            if task.state == 'pending':
+                task.state = 'running'
+                db.session.commit()
 
 @task_postrun.connect
 def task_finished(task_id=None, state=None, **kwargs):
@@ -27,7 +29,7 @@ def task_finished(task_id=None, state=None, **kwargs):
         if not task:
             return
 
-        if kwargs['kwargs'].get('_notify'):
+        if kwargs['kwargs']['_meta']['notify']:
             notification = Notification.query.filter(
                 Notification.name == 'task_started',
                 Notification.data['task_id'].astext == str(task_id),
@@ -47,25 +49,34 @@ def task_finished(task_id=None, state=None, **kwargs):
 
         db.session.commit()
 
-def launch_task(name, args=(), kwargs=None, keep_result=False, notify=False):
+def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
+                notify=False):
     if name not in celery.tasks:
         msg = "Task '{}' is not registered.".format(name)
         raise NotRegistered(msg)
 
     kwargs = kwargs if kwargs is not None else {}
-    creator = current_user if current_user.is_authenticated else None
-    kwargs['_creator'] = creator.id if creator is not None else None
+    if creator is None:
+        creator = current_user if current_user.is_authenticated else None
 
     task = None
     if keep_result:
-        task = Task.create(creator=creator, name=name)
+        arguments = {
+            'args': list(args),
+            'kwargs': kwargs,
+        }
+
+        task = Task.create(creator=creator, name=name, arguments=arguments)
         db.session.commit()
 
-        if notify:
-            kwargs['_notify'] = notify
+    kwargs['_meta'] = {
+        'keep_result': keep_result,
+        'notify': notify,
+        'creator': creator.id if creator is not None else None,
+    }
 
-    task_id = str(task.id) if task else str(uuid4())
     try:
+        task_id = str(task.id) if task else str(uuid4())
         celery.send_task(name, args=args, kwargs=kwargs, task_id=task_id)
     except:
         db.session.delete(task)

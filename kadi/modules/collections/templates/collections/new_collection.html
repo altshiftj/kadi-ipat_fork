@@ -11,7 +11,7 @@
     <span class="card-header">New collection</span>
 
     <div class="card-body">
-      <form id="new-collection" action="" method="post">
+      <submission-form>
         {{ form.csrf_token }}
         {{ render_field(form.title, {'v-model': 'input'}) }}
 
@@ -44,7 +44,7 @@
         </tags-field>
 
         {{ render_field(form.submit) }}
-      </form>
+      </submission-form>
     </div>
 
   </div>
@@ -53,8 +53,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#new-collection').submissionForm());
-
     var vm = new Vue({
       el: '#vm',
       data: {

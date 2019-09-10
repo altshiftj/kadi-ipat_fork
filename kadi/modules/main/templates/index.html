@@ -183,7 +183,7 @@
               {% endif %}
             {% endfor %}
 
-            {% if total_groups > 10 %}
+            {% if total_groups > 5 %}
               <hr>
               <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
                 <span class="text-muted">View all</span>
@@ -204,9 +204,6 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => $('#search-type').on('change', event => $('#search-form').prop('action', `/${event.target.value}`)));
-
-    var vm = new Vue({
-      el: '#vm'
-    });
+    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

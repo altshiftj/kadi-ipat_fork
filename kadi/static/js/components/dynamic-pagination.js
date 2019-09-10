@@ -39,7 +39,7 @@ Vue.component('dynamic-pagination', {
           this.xhr = null;
           this.$emit('update-data', data);
         })
-        .fail(xhr => kadi.alerts.alert('Error updating data.', {xhr: xhr, scrollTo: false}));
+        .fail(xhr => kadi.alerts.alert('Error loading data.', {xhr: xhr, scrollTo: false}));
       }, 750);
     }
   },

@@ -3,7 +3,7 @@ from uuid import uuid4
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from kadi.ext.db import db
-from kadi.lib.db.utils import (
+from kadi.lib.db import (
     composite_index,
     generate_constraints,
     TimestampMixin,
@@ -12,7 +12,7 @@ from kadi.lib.utils import SimpleReprMixin
 
 class Task(SimpleReprMixin, TimestampMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'user_id', 'name', 'state']
 
         constraints = {
@@ -45,6 +45,11 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         nullable=False,
     )
 
+    arguments = db.Column(
+        JSONB,
+        nullable=False,
+    )
+
     state = db.Column(
         db.Text,
         default='pending',
@@ -69,10 +74,11 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, creator=None, name=None, state='pending'):
+    def create(cls, creator=None, name=None, arguments=None, state='pending'):
         task = cls(
             creator=creator,
             name=name,
+            arguments=arguments,
             state=state,
         )
 
@@ -81,12 +87,17 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
 
     @property
     def is_revoked(self):
+        # Refresh the object to always get up to date values, as revoking might
+        # happen outside the current session context.
+        db.session.refresh(self)
         return self.state == 'revoked'
 
     def revoke(self):
         if self.state in ['pending', 'running']:
             self.state = 'revoked'
+            db.session.commit()
 
     def update_progress(self, percent):
-        if not self.is_revoked:
+        if not self.is_revoked and 0 <= percent <= 100:
             self.progress = int(percent)
+            db.session.commit()

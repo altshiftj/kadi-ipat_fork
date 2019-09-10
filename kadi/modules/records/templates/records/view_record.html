@@ -7,12 +7,29 @@
 
     <div class="card-body">
 
+      <div class="float-right">
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm btn-light text-left dropdown-toggle" data-toggle="dropdown">
+            Export
+          </button>
+          <div class="dropdown-menu">
+            <a href="{{ url_for('records.export_record', id=record.id, export_type='json') }}"
+               class="dropdown-item dropdown-item-sm text-primary bg-white">
+              JSON
+            </a>
+          </div>
+        </div>
+        <a href="{{ url_for('records.new_record', record=record.id) }}" class="btn btn-sm btn-light">
+          Copy
+        </a>
+      </div>
+
       {% snippet 'objects/basic_info', object=record %}
 
       {% if record.tags.count() > 0 %}
         <hr>
         <strong class="mr-3">Tags</strong>
-        {% for tag in record.tags %}
+        {% for tag in record.tags.order_by('name') %}
           <h5 class="inline">
             <a href="{{ url_for('records.records', tag=tag.name) }}"
                class="badge badge-light border border-muted font-weight-normal my-1 mx-1">{{ tag.name }}</a>
@@ -34,7 +51,12 @@
             <div class="row">
               <span class="col-lg-6">{{ extra.key }}</span>
               <span class="col-lg-5">
-                {{ extra.value if extra.value is not none else '-' }}
+                {% if extra.type == 'float' and extra.value is not none %}
+                  {# Use the scientific notation by converting to float. #}
+                  {{ float(extra.value) }}
+                {% else %}
+                  {{ extra.value if extra.value is not none else '-' }}
+                {% endif %}
                 <em class="ml-3">{{ extra.unit if extra.unit is not none else '' }}</em>
               </span>
               <div class="col-lg-1 text-muted">

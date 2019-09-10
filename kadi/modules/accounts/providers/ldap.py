@@ -1,6 +1,6 @@
 from kadi.ext.db import db
 from kadi.lib.auth.providers import AuthProviderBase
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.lib.auth.ldap import (
     bind,
     make_connection,
@@ -12,7 +12,8 @@ from kadi.modules.accounts.models import LDAPIdentity, User
 from kadi.modules.permissions.models import Role
 
 class LDAPProvider(AuthProviderBase):
-    class Meta():
+
+    class Meta:
         name = 'ldap'
 
         defaults = {

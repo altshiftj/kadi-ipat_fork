@@ -194,7 +194,7 @@ def upgrade():
     sa.Column('username', sa.Text(), nullable=False),
     sa.Column('email', sa.Text(), nullable=False),
     sa.Column('password_hash', sa.Text(), nullable=True),
-    sa.Column('is_email_confirmed', sa.Boolean(), nullable=False),
+    sa.Column('email_confirmed', sa.Boolean(), nullable=False),
     sa.CheckConstraint('char_length(email) >= 0 AND char_length(email) <= 256', name='ck_email_length'),
     sa.CheckConstraint('char_length(username) >= 3 AND char_length(username) <= 50', name='ck_username_length'),
     sa.ForeignKeyConstraint(['id'], ['identity.id'], name=op.f('fk_local_identity_id_identity')),

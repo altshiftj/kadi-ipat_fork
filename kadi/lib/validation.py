@@ -5,16 +5,24 @@ from datetime import datetime
 from .exceptions import KadiValidationError
 from .utils import pretty_type_name
 
+def validate_type(value, value_type, name=None):
+    if not isinstance(value, value_type):
+        raise KadiValidationError(
+          'Not a valid {}.'.format(pretty_type_name(value_type)),
+          name=name,
+        )
+
+def validate_date(date, fmt='%Y-%m-%d'):
+    try:
+        datetime.strptime(date, fmt)
+    except ValueError:
+        raise KadiValidationError('Not a valid date.')
+
 def validate_uuid(uuid_to_test, version=4):
     try:
         uuid.UUID(uuid_to_test, version=version)
     except ValueError:
         raise KadiValidationError('Not a valid UUIDv{}.'.format(str(version)))
-
-def validate_type(value, value_type):
-    if not isinstance(value, value_type):
-        raise KadiValidationError('Not a valid {}.'
-                                  .format(pretty_type_name(value_type)))
 
 def validate_identifier(value):
     if not re.match('^[a-z0-9-_]+$', value):
@@ -23,7 +31,7 @@ def validate_identifier(value):
                                   ' underscores.')
 
 def validate_mimetype(value):
-    if not re.match('^[a-z]+/[a-zA-Z0-9-+.]+$', value):
+    if not re.match('^[a-z]+/[a-z0-9-+.]+$', value):
         raise KadiValidationError('Not a valid MIME type.')
 
 def validate_username(value):
@@ -31,9 +39,3 @@ def validate_username(value):
         raise KadiValidationError('Not a valid username, valid are'
                                   ' alphanumeric characters with single'
                                   ' hyphens in between.')
-
-def validate_date(date, fmt='%Y-%m-%d'):
-    try:
-        datetime.strptime(date, fmt)
-    except ValueError:
-        raise KadiValidationError('Not a valid date.')

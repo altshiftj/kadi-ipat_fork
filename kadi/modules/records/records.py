@@ -1,16 +1,19 @@
+import json
+
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import File, Record
+from .schemas import FileSchema, RecordSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db.tags import Tag
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.lib.objects.utils import sort_objects
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,
 )
+from kadi.lib.tags.models import Tag
 
 def create_record(creator=None, identifier=None, title=None, description='',
                   extras=None, tags=None, state='active',
@@ -28,10 +31,10 @@ def create_record(creator=None, identifier=None, title=None, description='',
         visibility=visibility,
     )
 
-    if tags is not None:
-        Tag.tag_object(record, tags)
-
     try:
+        if tags is not None:
+            Tag.tag_object(record, tags)
+
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
@@ -41,17 +44,16 @@ def create_record(creator=None, identifier=None, title=None, description='',
 
     return record
 
-def update_record(record, description=None, tags=None, **kwargs):
+def update_record(record, tags=None, **kwargs):
     update_object(record, **kwargs)
 
-    if description is not None:
-        record.description = description
-        record.plain_description = strip_markdown(description)
-
-    if tags is not None:
-        Tag.tag_object(record, tags)
+    if 'description' in kwargs:
+        record.plain_description = strip_markdown(kwargs['description'])
 
     try:
+        if tags is not None:
+            Tag.tag_object(record, tags)
+
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
@@ -102,3 +104,22 @@ def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
         records = paginated_records.items
 
     return records, total_records
+
+def get_export_data(record, export_type, jsonify=True):
+    if export_type == 'json':
+        schema = RecordSchema(exclude=['_actions', '_links', 'creator',
+                                       'plain_description'])
+        data = schema.dump(record)
+
+        schema = FileSchema(
+            record,
+            many=True,
+            exclude=['_actions', '_links', 'creator'],
+        )
+        data['files'] = schema.dump(record.active_files)
+
+        if jsonify:
+            return json.dumps(data, indent=2, sort_keys=True)
+        return data
+    else:
+        return None

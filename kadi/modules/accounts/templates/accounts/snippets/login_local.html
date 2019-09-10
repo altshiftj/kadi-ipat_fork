@@ -1,4 +1,5 @@
-<form action="{{ url_for('accounts.login_with_provider', provider=form._provider) }}" method="post" class="login-form">
+<submission-form action="{{ url_for('accounts.login_with_provider', provider=form._provider) }}"
+                 :selector="kadi.js_resources.selectors">
   {{ form.csrf_token }}
   {{ render_field(form.username) }}
   {{ render_field(form.password) }}
@@ -16,4 +17,4 @@
     <strong>Click here</strong>
   </a>
   to reset it.
-</form>
+</submission-form>

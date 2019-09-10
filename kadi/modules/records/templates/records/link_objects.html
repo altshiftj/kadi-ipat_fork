@@ -12,7 +12,7 @@
 
     <div class="card-body">
 
-      <form id="link-objects" action="" method="post">
+      <submission-form>
         {{ form.csrf_token }}
 
         <dynamic-selection endpoint="{{ url_for('api.select_collections') }}"
@@ -45,7 +45,7 @@
                                      object='record'>
           </inherited-actions-popover>
         </div>
-      </form>
+      </submission-form>
 
       <hr>
 
@@ -69,10 +69,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#link-objects').submissionForm());
-
-    var vm = new Vue({
-      el: '#vm'
-    });
+    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

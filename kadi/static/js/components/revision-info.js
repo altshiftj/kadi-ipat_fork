@@ -46,7 +46,8 @@ Vue.component('revision-info', {
         <div class="row">
           <span class="col-lg-2">Object ID</span>
           <div :class="classes">{$ revision.object_id $}</div>
-          <div class="col-lg-2 d-flex justify-content-end" v-if="revision._links.view_object && !revision.revision.user">
+          <div class="col-lg-2 d-flex justify-content-end" v-if="revision._links.view_object
+                                                                 && !revision.revision.user">
             <a class="btn btn-sm btn-light" :href="revision._links.view_object">View object</a>
           </div>
         </div>
@@ -73,7 +74,8 @@ Vue.component('revision-info', {
           <div class="row" >
             <span class="col-lg-2">{$ kadi.capitalize(prop) $}</span>
             <div class="col-lg-10 diff-delete" v-if="revision.diff[prop]">
-              <pre class="ws mono crossed inline" v-if="revision.diff[prop]['prev']">{$ revision.diff[prop]['prev'] $}</pre>
+              <pre class="ws mono crossed inline"
+                   v-if="revision.diff[prop]['prev']">{$ revision.diff[prop]['prev'] $}</pre>
               <pre class="ws mono inline crossed text-muted" v-if="!revision.diff[prop]['prev']">null</pre>
             </div>
             <div class="col-lg-10" v-if="!revision.diff[prop]">

@@ -1,12 +1,9 @@
-$(() => $('#new-template').submissionForm('.submit-button'));
-
 var vm = new Vue({
   el: '#vm',
   data: {
     name: kadi.js_resources.name,
     extras: kadi.js_resources.extras,
-    currentTemplate: kadi.js_resources.current_template,
-    copyTemplate: false,
+    currentTemplate: null,
     minFields: 3,
     templates: [],
     total: 0,
@@ -15,6 +12,7 @@ var vm = new Vue({
   },
   methods: {
     updateData: function(data) {
+      this.initialized = true;
       this.templates = data.items;
       this.total = data._pagination.total_items;
     },
@@ -26,19 +24,28 @@ var vm = new Vue({
       .done(data => {
         this.name = data.name;
         this.extras = [];
-        data.data.forEach(entry => this.$refs.extraFields.addField(entry.key, entry.value, entry.unit, entry.type));
+        data.data.forEach(item => this.$refs.extraFields.addField(item.key, item.value, item.unit, item.type));
       })
       .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr}));
     },
 
     removeTemplate: function(template) {
       kadi.confirm(`Are you sure you want to remove '${template.name}'?`, () => {
+        this.$set(template, 'disabled', true);
         $.ajax({
           url: template._actions.remove,
-          method: 'DELETE',
+          method: 'DELETE'
         })
-        .done(() => this.$refs.pagination.updateData())
-        .fail(xhr => kadi.alerts.alert('Error removing template.', {xhr: xhr}));
+        .done(() => {
+          this.$refs.pagination.updateData();
+          if (template.id === this.currentTemplate) {
+            this.newTemplate();
+          }
+        })
+        .fail(xhr => {
+          kadi.alerts.alert('Error removing template.', {xhr: xhr});
+          template.disabled = false;
+        });
       });
     },
 
@@ -59,14 +66,6 @@ var vm = new Vue({
       }
     }
 
-    $.ajax({
-      url: kadi.js_resources.get_metadata_templates_endpoint,
-      data: {per_page: this.perPage}
-    })
-    .done(data => {
-      this.templates = data.items;
-      this.total = data._pagination.total_items;
-      this.initialized = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading templates.', {xhr: xhr}));
+    this.$refs.pagination.updateData();
   }
 });

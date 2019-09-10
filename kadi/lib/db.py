@@ -5,7 +5,7 @@ from sqlalchemy.orm.properties import ColumnProperty, RelationshipProperty
 
 from kadi.ext.db import db
 
-class TimestampMixin():
+class TimestampMixin:
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow,
@@ -20,7 +20,8 @@ class TimestampMixin():
 
     @staticmethod
     def before_update(mapper, connection, target):
-        if db.session.is_modified(target):
+        # Do not include changes to relationships for now.
+        if db.session.is_modified(target, False):
             target.last_modified = datetime.utcnow()
 
 db.event.listen(

@@ -1,7 +1,8 @@
-<form action="{{ url_for('accounts.login_with_provider', provider=form._provider) }}" method="post" class="login-form">
+<submission-form action="{{ url_for('accounts.login_with_provider', provider=form._provider) }}"
+                 :selector="kadi.js_resources.selectors">
   {{ form.csrf_token }}
   {{ render_field(form.username) }}
   {{ render_field(form.password) }}
   {{ render_field(form.remember_me) }}
   {{ render_field(form.submit) }}
-</form>
+</submission-form>

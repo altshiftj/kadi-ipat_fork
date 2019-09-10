@@ -1,12 +1,12 @@
 from functools import partial
 
-from flask import abort
+from flask import abort, request
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.settings.schemas import MetadataTemplateSchema
 
@@ -22,7 +22,7 @@ def edit_metadata_template(id):
     schema = MetadataTemplateSchema(exclude=['id'], partial=True)
     data = schema.load_or_400(request.get_json())
 
-    update_object(template, data)
+    update_object(template, **data)
     db.session.commit()
 
     template = MetadataTemplateSchema().dump(template)

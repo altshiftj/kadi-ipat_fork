@@ -66,7 +66,7 @@ Vue.component('identifier-field', {
                  :name="name"
                  required="required"
                  v-model="identifier"
-                 class="form-control required"
+                 class="form-control"
                  :class="{'has-error': errors.length > 0}"
                  :readonly="!editIdentifier"
                  ref="identifier">

@@ -33,7 +33,8 @@ def upload_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
 
-    if file.record != record or file.state != 'uploading':
+    if (file.record != record or file.state != 'uploading'
+            or file.storage_type != 'local'):
         abort(404)
 
     form = ChunkMetaForm(file.chunk_count, meta={'csrf': False})

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from flask import current_app
 
-from .files import create_archive, delete_files, merge_chunks, delete_chunks
+from .files import delete_chunks, delete_files, merge_chunks, package_files
 from .models import File, Record
 from kadi.ext.celery import celery
 from kadi.ext.db import db
@@ -11,22 +11,27 @@ from kadi.lib.exceptions import (
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
 )
+from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
-from kadi.modules.tasks.models import Task
 
-@celery.task(name='kadi.records.create_archive', bind=True)
-def create_archive_task(self, record_id, file_ids, _creator=None, **kwargs):
+@celery.task(name='kadi.records.package_files', bind=True)
+def package_files_task(self, record_id, file_ids, **kwargs):
+    if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
+        return None
+
     with celery.app.app_context():
         task = Task.query.get(self.request.id)
         record = Record.query.get(record_id)
-        creator = User.query.get(_creator)
+        creator = User.query.get(kwargs['_meta']['creator'])
 
         try:
-            file = create_archive(record, file_ids, creator, task=task)
-            if file is not None:
+            file = package_files(record, file_ids, creator, task=task)
+
+            if file is not None and not task.is_revoked:
                 task.result = {'file_id': str(file.id)}
                 db.session.commit()
                 return str(file.id)
+
             return None
 
         except Exception as e:
@@ -38,6 +43,9 @@ def create_archive_task(self, record_id, file_ids, _creator=None, **kwargs):
 
 @celery.task(name='kadi.records.merge_chunks', bind=True)
 def merge_chunks_task(self, file_id, **kwargs):
+    if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
+        return None
+
     with celery.app.app_context():
         task = Task.query.get(self.request.id)
         file = File.query.get(file_id)
@@ -75,8 +83,9 @@ def clean_files_task(**kwargs):
         files = File.query.filter(
             File.state == 'uploading',
             File.last_modified < too_old,
+            File.storage_type == 'local',
         )
-        current_app.logger.info('Deleting {} expired uploads.'
+        current_app.logger.info('Deleting {} expired upload(s).'
                                 .format(files.count()))
 
         delete_files(files, delete_from_db=True)
@@ -90,7 +99,7 @@ def clean_files_task(**kwargs):
             File.last_modified < too_old,
         )
 
-        current_app.logger.info('Deleting {} expired temporary files.'
+        current_app.logger.info('Deleting {} expired temporary file(s).'
                                 .format(files.count()))
 
         delete_files(files, delete_from_db=True)
@@ -103,7 +112,7 @@ def clean_files_task(**kwargs):
             File.state == 'inactive',
             File.last_modified < too_old,
         )
-        current_app.logger.info('Deleting {} inactive files.'
+        current_app.logger.info('Deleting {} inactive file(s).'
                                 .format(files.count()))
 
         delete_files(files)
@@ -120,7 +129,7 @@ def clean_files_task(**kwargs):
                 Record.last_modified < too_old,
             )
 
-        current_app.logger.info('Deleting {} files of deleted records.'
+        current_app.logger.info('Deleting {} file(s) of deleted records.'
                                 .format(files.count()))
 
         for file in files:
@@ -130,9 +139,13 @@ def clean_files_task(**kwargs):
             delete_files(file, revision_user=revision.revision.user)
 
         # Delete chunks of uploaded files.
-        files = File.query.filter(File.state == 'active', File.chunks.any())
+        files = File.query.filter(
+            File.state == 'active',
+            File.storage_type == 'local',
+            File.chunks.any(),
+        )
 
-        current_app.logger.info('Deleting chunks of {} active files.'
+        current_app.logger.info('Deleting chunks of {} active file(s).'
                                 .format(files.count()))
 
         for file in files:

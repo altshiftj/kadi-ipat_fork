@@ -5,10 +5,20 @@ from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
-from kadi.lib.db.revisions import ObjectRevisionSchema, Revision
-from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.flask import download_string, paginated_request_data, url_for
 from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
+from kadi.lib.plugins.schemas import CalculationToolSchema
+from kadi.lib.plugins.utils import (
+    get_calculation_tools as _get_calculation_tools,
+)
+from kadi.lib.revisions.models import Revision
+from kadi.lib.revisions.schemas import ObjectRevisionSchema
+from kadi.lib.storage.files import (
+    download_file as _download_file,
+    preview_file as _preview_file,
+)
+from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
@@ -26,20 +36,14 @@ from kadi.modules.permissions.schemas import (
     RoleSchema,
     UserRoleSchema,
 )
-from kadi.modules.records.files import (
-    download_file as _download_file,
-    get_archive_contents,
-    get_preview_type,
-    preview_file as _preview_file,
-)
+from kadi.modules.records.files import get_archive_contents, get_preview_type
 from kadi.modules.records.models import File, Record
-from kadi.modules.records.records import search_records
+from kadi.modules.records.records import get_export_data, search_records
 from kadi.modules.records.schemas import (
     ChunkSchema,
     FileSchema,
     RecordSchema,
 )
-from kadi.modules.tasks.models import Task
 
 api = partial(api.route, methods=['GET'])
 
@@ -84,7 +88,7 @@ def get_records():
 @api('/records/roles')
 @login_required
 def get_record_roles():
-    roles = RoleSchema.from_model(Record)
+    roles = RoleSchema.dump_from_model(Record)
     return json_response(200, roles)
 
 @api('/records/<int:id>')
@@ -94,11 +98,25 @@ def get_record(id):
     record = RecordSchema().dump(record)
     return json_response(200, record)
 
+@api('/records/<int:id>/export/<export_type>')
+@permission_required('read', 'record', 'id')
+def download_record_export(id, export_type):
+    record = Record.query.get_active_or_404(id)
+    data = get_export_data(record, export_type)
+
+    if export_type == 'json':
+        filename = record.identifier + '.json'
+        mimetype = 'application/json'
+    else:
+        abort(404)
+
+    return download_string(data, filename, mimetype)
+
 @api('/records/<int:id>/collections')
 @permission_required('read', 'record', 'id')
 def get_record_collections(id):
     record = Record.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False)
+    linkable_only = request.args.get('linkable', False, type=bool)
 
     collections = get_linked_objects(
         Collection,
@@ -113,7 +131,7 @@ def get_record_collections(id):
 @permission_required('read', 'record', 'id')
 def get_record_groups(id):
     record = Record.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False)
+    linkable_only = request.args.get('linkable', False, type=bool)
 
     groups = get_linked_objects(Group, record.groups, linkable_only)
     groups = GroupSchema(many=True, record=record).dump(groups)
@@ -132,7 +150,7 @@ def get_record_user_roles(id):
     user_roles = get_user_roles('record', object_id=id, user_ids=user_ids)
 
     schema = UserRoleSchema(many=True, record=record)
-    user_roles = schema.from_query(user_roles)
+    user_roles = schema.dump_from_query(user_roles)
     return json_response(200, user_roles)
 
 @api('/records/<int:id>/roles/groups')
@@ -146,8 +164,17 @@ def get_record_group_roles(id):
     group_roles = get_group_roles('record', object_id=id, group_ids=group_ids)
 
     schema = GroupRoleSchema(many=True, record=record)
-    group_roles = schema.from_query(group_roles)
+    group_roles = schema.dump_from_query(group_roles)
     return json_response(200, group_roles)
+
+@api('/records/<int:id>/tools')
+@permission_required('update', 'record', 'id')
+def get_calculation_tools(id):
+    record = Record.query.get_active_or_404(id)
+    tools = _get_calculation_tools()
+
+    tools = CalculationToolSchema(many=True).dump(tools)
+    return json_response(200, tools)
 
 @api('/records/<int:id>/revisions')
 @permission_required('read', 'record', 'id')
@@ -262,7 +289,7 @@ def preview_file(record_id, file_id):
 
     preview_type = get_preview_type(file)
     if preview_type in ['image', 'pdf']:
-        return _preview_file(file)
+        return _preview_file(str(file.id), file.magic_mimetype)
     abort(404)
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/download')
@@ -274,7 +301,12 @@ def download_file(record_id, file_id):
     if file.record != record or file.state not in ['active', 'temporary']:
         abort(404)
 
-    return _download_file(file)
+    return _download_file(
+        file.name,
+        str(file.id),
+        file.mimetype,
+        file.storage_type,
+    )
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/status')
 @permission_required('update', 'record', 'record_id')
@@ -301,7 +333,7 @@ def get_upload_status(record_id, file_id):
             progress = task.progress if task else 0
             data['progress'] = progress
 
-    elif file.state in 'uploading':
+    elif file.state in 'uploading' and file.storage_type != 'local':
         chunks = ChunkSchema(many=True).dump(file.active_chunks)
         data['chunks'] = chunks
 

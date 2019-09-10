@@ -37,6 +37,10 @@ Vue.component('dynamic-selection', {
     params: {
       type: Object,
       default: () => {}
+    },
+    initial: {
+      type: Array,
+      default: () => [],
     }
   },
   mounted: function() {
@@ -62,6 +66,10 @@ Vue.component('dynamic-selection', {
           }, this.params);
         }
       }
+    });
+
+    this.initial.forEach(option => {
+      select.append(new Option(option.text, option.value, true, true)).trigger('change');
     });
 
     select.on('select2:select', event => this.$emit('select', event.params.data));

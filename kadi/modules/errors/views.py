@@ -1,19 +1,12 @@
-from flask import render_template, request
+from flask import current_app, render_template, request
+from werkzeug.exceptions import HTTPException
 
 from .blueprint import bp
 from .utils import get_error_message, json_error_response
 from kadi.ext.db import db
 from kadi.lib.flask import request_wants_type
 
-@bp.app_errorhandler(400)
-@bp.app_errorhandler(401)
-@bp.app_errorhandler(403)
-@bp.app_errorhandler(404)
-@bp.app_errorhandler(405)
-@bp.app_errorhandler(408)
-@bp.app_errorhandler(409)
-@bp.app_errorhandler(410)
-@bp.app_errorhandler(413)
+@bp.app_errorhandler(HTTPException)
 def error_response(e):
     if (request_wants_type('application/json') or
             request.path.startswith('/api')):
@@ -35,4 +28,5 @@ def internal_error(e):
     # To make sure database errors do not interfere with any subsequent
     # database accesses.
     db.session.rollback()
+    current_app.logger.exception(e)
     return error_response(e)

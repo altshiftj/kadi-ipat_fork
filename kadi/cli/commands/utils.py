@@ -20,5 +20,5 @@ def secret_key():
 def config():
     """Print the current app configuration."""
     config = ['{}: {}'.format(k, v) for k, v in current_app.config.items()]
-    for entry in sorted(config):
-        echo(entry)
+    for item in sorted(config):
+        echo(item)

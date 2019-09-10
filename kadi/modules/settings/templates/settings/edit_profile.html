@@ -7,8 +7,8 @@
 
     <div class="card-body">
 
-      {% if identity.type == 'local' and not identity.is_email_confirmed %}
-        <form id="confirm-email" action="" method="post">
+      {% if identity.type == 'local' and not identity.email_confirmed %}
+        <submission-form selector=".submit-button">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="confirm">
 
@@ -22,15 +22,16 @@
               Confirm email address
             </button>
           </div>
-        </form>
-        <hr>
+        </submission-form>
+        <br>
       {% endif %}
 
-      <form id="edit-profile" action="" method="post" enctype="multipart/form-data">
+      <submission-form selector=".submit-button" enctype="multipart/form-data">
         {{ form.csrf_token }}
 
         {{ render_field(form.displayname) }}
         {{ render_field(form.email) }}
+        {{ render_field(form.show_email) }}
 
         <markdown-editor id="{{ form.about.id }}"
                          label="{{ form.about.label.text }}"
@@ -55,7 +56,7 @@
         {% endif %}
 
         {{ render_field(form.submit, {'class': 'btn btn-primary submit-button'}) }}
-      </form>
+      </submission-form>
 
     </div>
 
@@ -65,8 +66,6 @@
 {% block scripts %}
   {{ super() }}
   <script type="text/javascript">
-    $(() => $('#confirm-email, #edit-profile').submissionForm('.submit-button'));
-
     var vm = new Vue({
       el: '#vm',
       data: {

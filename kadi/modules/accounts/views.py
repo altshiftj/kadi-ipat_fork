@@ -20,7 +20,7 @@ from .models import LocalIdentity, User
 from .providers.local import LocalProvider
 from kadi.ext.db import db
 from kadi.lib.auth.providers import auth
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.notifications.mails import (
@@ -128,13 +128,15 @@ def _login_ldap(form):
         )
 
         if user_info.is_authenticated:
+            ldap_info = user_info.data
+
             identity = auth.register(
                 'ldap',
-                username=user_info.data.username,
-                email=user_info.data.email,
+                username=ldap_info.username,
+                email=ldap_info.email,
                 displayname='{} {}'.format(
-                    user_info.data.firstname,
-                    user_info.data.lastname,
+                    ldap_info.firstname,
+                    ldap_info.lastname,
                 ),
             )
 
@@ -234,11 +236,11 @@ def confirm_email_token(token):
 
     identity = LocalIdentity.query.get(payload['id'])
 
-    if identity and not identity.is_email_confirmed:
+    if identity and not identity.email_confirmed:
         update_object(
             identity,
             email=payload['email'],
-            is_email_confirmed=True,
+            email_confirmed=True,
         )
         db.session.commit()
 

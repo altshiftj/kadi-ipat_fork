@@ -5,7 +5,8 @@ from flask_login import current_user
 
 from .models import Permission, Role
 from kadi.ext.db import db
-from kadi.lib.db.utils import get_class_by_tablename, get_class_of_relationship
+from kadi.lib.db import get_class_by_tablename, get_class_of_relationship
+from kadi.lib.cache import memoize_request
 from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
@@ -22,7 +23,6 @@ def _get_permissions(subject, action, tablename, check_groups=True):
 
     group_permissions_query = None
     if isinstance(subject, User) and check_groups:
-        # Cyclic import.
         from kadi.modules.groups.groups import get_user_groups
 
         group_ids = get_user_groups(subject).with_entities(Group.id)
@@ -106,7 +106,8 @@ def permission_required(action, tablename, object_id_identifier,
     return decorator
 
 # TODO: Maybe it would be better to differentiate between not having
-# permission and the object not existing.
+# permission and the object not existing (also when having global permissions).
+@memoize_request
 def has_permission(subject, action, tablename, object_id, check_groups=True,
                    permit_self=True):
     # Check if the object class exists.

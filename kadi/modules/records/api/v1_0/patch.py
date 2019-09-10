@@ -5,7 +5,7 @@ from functools import partial
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.lib.db.utils import update_object
+from kadi.lib.db import update_object
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -74,7 +74,7 @@ def edit_file(record_id, file_id):
     )
     data = schema.load_or_400(request.get_json())
 
-    update_object(file, data)
+    update_object(file, **data)
     db.session.commit()
 
     file = FileSchema(record).dump(file)

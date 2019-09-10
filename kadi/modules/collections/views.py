@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 from .blueprint import bp
 from .collections import (
     create_collection,
+    get_export_data,
     search_collections,
     update_collection,
 )
@@ -15,9 +16,9 @@ from .forms import (
 )
 from .models import Collection
 from kadi.ext.db import db
-from kadi.lib.db.tags import Tag
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.objects.views import add_links, add_roles
+from kadi.lib.tags.models import Tag
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -165,6 +166,25 @@ def view_collection(id):
     return render_template(
         'collections/view_collection.html',
         collection=collection,
+    )
+
+@bp.route('/<int:id>/export/<export_type>')
+@permission_required('read', 'collection', 'id')
+def export_collection(id, export_type):
+    collection = Collection.query.get_active_or_404(id)
+    data = get_export_data(collection, export_type)
+
+    if export_type == 'json':
+        title = 'JSON Export'
+    else:
+        abort(404)
+
+    return render_template(
+        'collections/export_collection.html',
+        title=title,
+        collection=collection,
+        export_type=export_type,
+        data=data,
     )
 
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])

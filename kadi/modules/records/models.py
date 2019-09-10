@@ -1,3 +1,4 @@
+from mimetypes import guess_type
 from uuid import uuid4
 
 from sqlalchemy import UniqueConstraint
@@ -5,13 +6,13 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
-from kadi.lib.db.utils import generate_constraints, TimestampMixin
+from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.search.search import SearchableMixin
-from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import find_dict_in_list, SimpleReprMixin
 
 class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
         searchable = ['identifier', 'title', 'plain_description', 'extras']
@@ -176,15 +177,50 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     def active_files(self):
         return self.files.active()
 
+    def get_files(self):
+        return self.active_files.all()
+
     def delete(self):
         self.state = 'deleted'
 
     def restore(self):
         self.state = 'active'
 
+    def get_extra(self, key):
+        return find_dict_in_list(self.extras, 'key', key)
+
+    def add_extra(self, extra, index=None):
+        """Helper method for modifying extras.
+
+        Useful as in-place modifications don't work with JSONB without using a
+        custom, mutable type. Will not trigger revisions for each modification.
+
+        :param extra: The extra to add.
+        :param index: The index to add the extra to or None to just append it.
+            Note that if an extra with the same key exists already, it will be
+            overwritten, but it's original index will remain unchanged.
+        """
+        extras = []
+        for _extra in self.extras:
+            extras.append(_extra.copy())
+
+        prev_extra = find_dict_in_list(extras, 'key', extra['key'])
+
+        if prev_extra:
+            prev_extra['value'] = extra['value']
+            prev_extra['unit'] = extra['unit']
+            prev_extra['type'] = extra['type']
+        else:
+            if index is not None:
+                extras.insert(index, extra)
+            else:
+                extras.append(extra)
+
+        self.extras = extras
+
 class File(SimpleReprMixin, TimestampMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'record_id', 'user_id', 'name', 'size',
                           'mimetype', 'chunk_count', 'state']
 
@@ -199,6 +235,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
             'state': {'values': ['uploading', 'processing', 'active',
                                  'temporary', 'inactive', 'deleted']},
             'checksum': {'length': {'max': 256}},
+            'storage_type': {'values': ['local']},
         }
 
     __tablename__ = 'file'
@@ -234,9 +271,18 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
     mimetype = db.Column(
         db.Text,
-        default='application/octet-stream',
         nullable=False,
     )
+    """User provided mimetype.
+
+    Uses the file extension if not provided or magic_mimetype as fallback.
+    """
+
+    magic_mimetype = db.Column(
+        db.Text,
+        nullable=False,
+    )
+    """Mimetype based on magic numbers in a file's content."""
 
     chunk_count = db.Column(
         db.Integer,
@@ -260,6 +306,12 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         nullable=True,
     )
 
+    storage_type = db.Column(
+        db.Text,
+        default='local',
+        nullable=False,
+    )
+
     chunks = db.relationship(
         'Chunk',
         lazy='dynamic',
@@ -278,8 +330,17 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
     @classmethod
     def create(cls, record=None, creator=None, name=None, size=None,
-               chunk_count=None, mimetype='application/octet-stream',
-               description='', state=None, checksum=None):
+               chunk_count=None, mimetype=None, magic_mimetype=None,
+               description='', state=None, checksum=None,
+               storage_type='local'):
+
+        mimetype = mimetype if mimetype is not None else guess_type(name)[0]
+        if mimetype is None:
+            mimetype = 'application/octet-stream'
+
+        magic_mimetype = (magic_mimetype if magic_mimetype is not None else
+                          mimetype)
+
         file = cls(
             record=record,
             creator=creator,
@@ -287,9 +348,11 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
             size=size,
             chunk_count=chunk_count,
             mimetype=mimetype,
+            magic_mimetype=magic_mimetype,
             description=description,
             state=state,
             checksum=checksum,
+            storage_type=storage_type,
         )
 
         db.session.add(file)
@@ -305,7 +368,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
 class Chunk(SimpleReprMixin, db.Model):
 
-    class Meta():
+    class Meta:
         representation = ['id', 'file_id', 'index']
 
         constraints = {

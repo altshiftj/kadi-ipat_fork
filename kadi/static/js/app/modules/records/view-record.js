@@ -32,9 +32,9 @@ var vm = new Vue({
         url: kadi.js_resources.download_files_endpoint,
         method: 'POST',
         data: JSON.stringify(files, ['id'])
-      }).done(() => {
-        kadi.notifications.getNotifications();
-      }).fail(xhr => {
+      })
+      .done(() => kadi.notifications.getNotifications())
+      .fail(xhr => {
         if (xhr.status === 429) {
           kadi.alerts.alert(xhr.responseJSON.description, {type: 'info'});
         } else {
@@ -79,6 +79,7 @@ var vm = new Vue({
       data.forEach(file => file.checked = false);
       this.files = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr}));
+    })
+    .fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr}));
   }
 });

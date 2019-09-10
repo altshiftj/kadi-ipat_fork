@@ -137,6 +137,7 @@ var vm = new Vue({
             this.updateFiles(data.file);
           } else if (file.state === 'inactive') {
             this.cancelUploads(file);
+            kadi.alerts.alert(data.error, {scrollTo: false});
           } else {
             if (interval < 30000) {
               interval += 1000;

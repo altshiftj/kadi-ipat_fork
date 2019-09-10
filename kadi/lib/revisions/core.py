@@ -1,0 +1,181 @@
+from flask import g
+from flask_login import current_user
+from sqlalchemy.dialects.postgresql import JSONB
+
+from .models import Revision
+from .utils import get_revision_columns
+from kadi.ext.db import db
+from kadi.lib.conversion import to_primitive_type
+from kadi.lib.db import get_column_type, is_many_relationship
+from kadi.lib.flask import get_proxied_object
+from kadi.lib.utils import SimpleReprMixin
+
+def _create_revision(obj, transaction_type):
+    try:
+        # This way a different user (or none) than the current one (if one
+        # exists at all) can be specified elsewhere.
+        user = g.rev_user
+    except AttributeError:
+        user = get_proxied_object(current_user)
+        user = user if user is not None and user.is_authenticated else None
+
+    if not user:
+        return
+
+    cols, rels = get_revision_columns(obj.__class__)
+
+    revision = Revision.create(
+        user=user,
+        transaction_type=transaction_type,
+    )
+
+    parent = obj._revision_class.query \
+        .join(Revision) \
+        .join(obj.__class__) \
+        .filter(obj.__class__.id == obj.id) \
+        .order_by(Revision.timestamp.desc()) \
+        .first()
+
+    object_revision = obj._revision_class()
+
+    object_revision.revision = revision
+    object_revision.parent = parent
+    setattr(object_revision, obj.__tablename__, obj)
+
+    for col in cols:
+        setattr(object_revision, col, getattr(obj, col))
+
+    for rel, attrs in rels:
+        rel_objs = getattr(obj, rel)
+
+        # SQLAlchemy will try to flush before querying relationships, but the
+        # session is already flushing.
+        with db.session.no_autoflush:
+            if is_many_relationship(obj.__class__, rel):
+                # For many-relationships, use a list of dictionaries.
+                results = []
+
+                # Always order by id to get predictable results.
+                for rel_obj in rel_objs.order_by('id'):
+                    values = {}
+
+                    for attr in attrs:
+                        values[attr] = to_primitive_type(
+                            getattr(rel_obj, attr))
+
+                    results.append(values)
+            else:
+                # Otherwise we use a single dictionary.
+                results = {}
+                for attr in attrs:
+                    results[attr] = to_primitive_type(getattr(rel_objs, attr))
+
+            setattr(object_revision, rel, results)
+
+    db.session.add(object_revision)
+
+def register_revision_listener(model):
+    cols, rels = get_revision_columns(model)
+    rel_keys = [rel[0] for rel in rels]
+
+    # The flush events are the only ones suitable here. However, if multiple
+    # flushes are issued before a commit, multiple revisions will be created
+    # (so no_autoflush should be used where appropriate).
+    @db.event.listens_for(db.session, 'after_flush')
+    def after_flush(session, flush_context):
+
+        for obj in session.new:
+            if isinstance(obj, model):
+                _create_revision(obj, 'create')
+
+        for obj in session.deleted:
+            if isinstance(obj, model):
+                _create_revision(obj, 'delete')
+
+        for obj in session.dirty:
+            if isinstance(obj, model) and session.is_modified(obj):
+                state = db.inspect(obj)
+
+                for attr in state.attrs:
+                    history = attr.load_history()
+
+                    # Only create revisions for relevant changes.
+                    if (history.has_changes() and (attr.key in cols
+                            or attr.key in rel_keys)):
+                        _create_revision(obj, 'update')
+                        break
+
+def make_revision_model(model, classname, tablename):
+    cols, rels = get_revision_columns(model)
+
+    class_dict = {
+        '__tablename__': tablename,
+
+        'Meta': type('Meta', (), {
+            'representation': (['revision_id', model.__tablename__ + '_id']
+                               + cols),
+        }),
+
+        '_model_class': model,
+
+        'id': db.Column(
+            db.Integer,
+            primary_key=True,
+        ),
+
+        model.__tablename__ + '_id': db.Column(
+            get_column_type(model, 'id'),
+            db.ForeignKey(model.__tablename__ + '.id'),
+            nullable=False,
+        ),
+
+        'revision_id': db.Column(
+            db.Integer,
+            db.ForeignKey('revision.id'),
+            nullable=False,
+        ),
+
+        tablename + '_id': db.Column(
+            db.Integer,
+            db.ForeignKey(tablename + '.id'),
+            nullable=True,
+        ),
+
+        model.__tablename__: db.relationship(model.__name__),
+
+        'revision': db.relationship('Revision'),
+
+        'parent': db.relationship(classname, remote_side=classname + '.id'),
+    }
+
+    for col in cols:
+        if col not in class_dict:
+            class_dict[col] = db.Column(
+                get_column_type(model, col),
+                nullable=True,
+            )
+
+    for rel in rels:
+        if rel[0] not in class_dict:
+            # Simply use JSON to store the relationship values, possibly as
+            # list for many-relationships.
+            class_dict[rel[0]] = db.Column(
+                JSONB,
+                nullable=True,
+            )
+
+    return type(classname, (SimpleReprMixin, db.Model), class_dict)
+
+def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
+    classname = model.__name__ + class_suffix
+    tablename = '{}_{}'.format(model.__tablename__, table_suffix)
+
+    # Stops SQLAlchemy from complaining on server reload.
+    if db.metadata.tables.get(tablename) is not None:
+        return
+
+    revision_model = make_revision_model(model, classname, tablename)
+    register_revision_listener(model)
+
+    model._revision_class = revision_model
+    model.revisions = db.relationship(revision_model, lazy='dynamic')

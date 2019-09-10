@@ -5,13 +5,17 @@ from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api
 from kadi.api.utils import create_pagination_data, json_response
-from kadi.lib.db.revisions import ObjectRevisionSchema, Revision
-from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.flask import download_string, paginated_request_data, url_for
 from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
+from kadi.lib.revisions.models import Revision
+from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
-from kadi.modules.collections.collections import search_collections
+from kadi.modules.collections.collections import (
+    get_export_data,
+    search_collections,
+)
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -70,7 +74,7 @@ def get_collections():
 @api('/collections/roles')
 @login_required
 def get_collection_roles():
-    roles = RoleSchema.from_model(Collection)
+    roles = RoleSchema.dump_from_model(Collection)
     return json_response(200, roles)
 
 @api('/collections/<int:id>')
@@ -80,11 +84,25 @@ def get_collection(id):
     collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
 
+@api('/collections/<int:id>/export/<export_type>')
+@permission_required('read', 'collection', 'id')
+def download_collection_export(id, export_type):
+    collection = Collection.query.get_active_or_404(id)
+    data = get_export_data(collection, export_type)
+
+    if export_type == 'json':
+        filename = collection.identifier + '.json'
+        mimetype = 'application/json'
+    else:
+        abort(404)
+
+    return download_string(data, filename, mimetype)
+
 @api('/collections/<int:id>/records')
 @permission_required('read', 'collection', 'id')
 def get_collection_records(id):
     collection = Collection.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False)
+    linkable_only = request.args.get('linkable', False, type=bool)
 
     records = get_linked_objects(Record, collection.records, linkable_only)
     records = RecordSchema(many=True, collection=collection).dump(records)
@@ -95,7 +113,7 @@ def get_collection_records(id):
 @permission_required('read', 'collection', 'id')
 def get_collection_groups(id):
     collection = Collection.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False)
+    linkable_only = request.args.get('linkable', False, type=bool)
 
     groups = get_linked_objects(Group, collection.groups, linkable_only)
     groups = GroupSchema(many=True, collection=collection).dump(groups)
@@ -118,7 +136,7 @@ def get_collection_user_roles(id):
     )
 
     schema = UserRoleSchema(many=True, collection=collection)
-    user_roles = schema.from_query(user_roles)
+    user_roles = schema.dump_from_query(user_roles)
     return json_response(200, user_roles)
 
 @api('/collections/<int:id>/roles/groups')
@@ -136,7 +154,7 @@ def get_collection_group_roles(id):
     )
 
     schema = GroupRoleSchema(many=True, collection=collection)
-    user_roles = schema.from_query(group_roles)
+    user_roles = schema.dump_from_query(group_roles)
     return json_response(200, user_roles)
 
 @api('/collections/<int:id>/revisions')

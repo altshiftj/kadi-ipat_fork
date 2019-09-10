@@ -35,3 +35,7 @@ def strip_markdown(string):
         string = Markup.unescape(string)
     return string
 
+def to_primitive_type(value):
+    if value is not None and not isinstance(value, (str, int, float, bool)):
+        value = str(value)
+    return value

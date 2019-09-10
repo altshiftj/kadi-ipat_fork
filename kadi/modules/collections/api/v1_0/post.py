@@ -13,6 +13,7 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 

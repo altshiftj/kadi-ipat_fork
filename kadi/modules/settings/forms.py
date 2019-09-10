@@ -44,6 +44,8 @@ class EditProfileForm(FlaskForm):
         ],
     )
 
+    show_email = BooleanField('Show email address on profile')
+
     about = LFTextAreaField(
         'About',
         validators=[
@@ -62,8 +64,10 @@ class EditProfileForm(FlaskForm):
         data = {
             'displayname': user.identity.title,
             'email': user.identity.email,
+            'show_email': not user.email_is_private,
             'about': user.about,
         }
+
         super().__init__(*args, data=data, **kwargs)
 
         if user.identity.type in ['ldap', 'shib']:
@@ -88,8 +92,6 @@ class NewTemplateForm(FlaskForm):
     )
 
     submit = SubmitField('Create template')
-
-    change = SubmitField('Save changes')
 
 class ChangePasswordForm(FlaskForm):
 

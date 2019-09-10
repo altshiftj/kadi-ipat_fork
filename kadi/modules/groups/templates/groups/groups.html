@@ -26,7 +26,7 @@
           </div>
         </div>
         <div class="card-body">
-          <div class="text-muted">
+          <div class="text-muted text-justify">
             <p>
               Groups can be used to group multiple users together,
               among others allowing for easier access management.
@@ -73,9 +73,6 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => $('#sort').on('change', event => $('form').submit()));
-
-    var vm = new Vue({
-      el: '#vm'
-    });
+    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}
