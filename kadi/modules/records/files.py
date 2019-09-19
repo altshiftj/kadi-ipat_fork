@@ -7,7 +7,7 @@ from .models import Chunk, File
 from kadi.ext.db import db
 from kadi.lib.revisions.utils import revision_context
 from kadi.lib.storage.archives import (
-    create_archive as _create_archive,
+    create_archive,
     get_archive_contents as _get_archive_contents,
 )
 from kadi.lib.storage.files import create_filepath, create_storage
@@ -64,7 +64,7 @@ def merge_chunks(file, task=None):
                 storage.verify_checksum(
                     filepath,
                     file.checksum,
-                    expected=checksum,
+                    checksum=checksum,
                 )
             else:
                 file.checksum = checksum
@@ -180,7 +180,7 @@ def package_files(record, file_ids, creator, task=None):
         db.session.commit()
         return True
 
-    if _create_archive(filepath, entries, callback):
+    if create_archive(filepath, entries, callback):
         return archive
 
     return None

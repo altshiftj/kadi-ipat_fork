@@ -165,7 +165,7 @@ class LocalStorage(Storage):
         filesize = self.get_size(filename) or 0
 
         if not get_truth(filesize, op, size):
-            msg = ('File size mismatch ({} is not {} {}).'
+            msg = ('File size mismatch (!{} {} {}).'
                    .format(filesize, op, size))
             raise KadiFilesizeMismatchError(msg)
 
@@ -193,11 +193,11 @@ class LocalStorage(Storage):
 
         return checksum.hexdigest()
 
-    def verify_checksum(self, filename, checksum, expected=None):
-        if expected is None:
-            expected = self.get_checksum(filename)
+    def verify_checksum(self, filename, expected, checksum=None):
+        if checksum is None:
+            checksum = self.get_checksum(filename)
 
         if expected != checksum:
-            msg = ('File checksum mismatch (expected {}, got {}).'
+            msg = ('File checksum mismatch (supplied: {}, actual: {}).'
                    .format(expected, checksum))
             raise KadiChecksumMismatchError(msg)

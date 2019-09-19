@@ -6,8 +6,11 @@ def _get_plugin_types(base):
     plugins = plugin_engine.get_active_plugins().values()
     return [plugin for plugin in plugins if isinstance(plugin, base)]
 
-def get_calculation_tools():
-    return _get_plugin_types(CalculationTool)
+def get_calculation_tools(names_only=False):
+    tools = _get_plugin_types(CalculationTool)
+    if names_only:
+        return [tool.name for tool in tools]
+    return tools
 
 def parse_calculation_args(tool, input_dict):
     tool = plugin_engine.get_plugin(tool)

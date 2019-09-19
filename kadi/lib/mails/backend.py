@@ -109,16 +109,18 @@ class EmailBackend(BaseEmailBackend):
                  ssl_keyfile=None, ssl_certfile=None,
                  **kwargs):
         super().__init__(fail_silently=fail_silently)
-        self.host = host or current_app.config['SMTP_HOST']
-        self.port = port or current_app.config['SMTP_PORT']
-        self.username = (current_app.config['SMTP_USERNAME']
-                         if username is None else username)
-        self.password = (current_app.config['SMTP_PASSWORD']
-                         if password is None else password)
-        self.timeout = (current_app.config['SMTP_TIMEOUT']
-                        if timeout is None else timeout)
-        self.use_tls = (current_app.config['SMTP_USE_TLS']
-                        if use_tls is None else use_tls)
+        self.host = (host if host is not None else
+                     current_app.config['SMTP_HOST'])
+        self.port = (port if port is not None else
+                     current_app.config['SMTP_PORT'])
+        self.username = (username if username is not None else
+                         current_app.config['SMTP_USERNAME'])
+        self.password = (password if password is not None else
+                         current_app.config['SMTP_PASSWORD'])
+        self.timeout = (timeout if timeout is not None else
+                        current_app.config['SMTP_TIMEOUT'])
+        self.use_tls = (use_tls if use_tls is not None else
+                        current_app.config['SMTP_USE_TLS'])
         self.use_ssl = use_ssl
         self.ssl_keyfile = ssl_keyfile
         self.ssl_certfile = ssl_certfile

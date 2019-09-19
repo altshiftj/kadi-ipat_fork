@@ -5,7 +5,7 @@ This section describes some general guidelines on coding style for different
 languages used in this project.
 Since not everything can covered for every case, it is generally recommended to
 simply take a look at existing code, since consistency is the most important
-aspect (however, readability should be considered as well).
+aspect (however, readability should always be considered as well).
 
 Python
 ------
@@ -29,7 +29,7 @@ Which way is best in terms of readability can depend on context, so there are
 no strict rules.
 For general guidelines, it is best to look at existing code as well as at
 `PEP 8 <https://www.python.org/dev/peps/pep-0008/#maximum-line-length>`__.
-However, for some common cases, examples are shown below.
+However, for some common cases, examples are shown below:
 
 .. code-block:: python3
 
@@ -108,7 +108,7 @@ As for the docstring format, reST (reStrucuredText) style should be used:
 
 .. code-block:: python3
 
-  """Short description.
+  """Brief description.
 
   Longer description and additional information, if needed. Possibly with an
   example as well.
@@ -143,8 +143,9 @@ Tools
 EditorConfig
 ~~~~~~~~~~~~
 
-For general editor settings relating to coding style, the ``.editorconfig``
-file can be used in combination with an editor/plugin that supports it.
+For general editor settings relating to coding style (also concerning other
+languages used in the application), the ``.editorconfig`` file can be used in
+combination with an editor/plugin that supports it.
 For more information, take a look at
 `EditorConfig <https://editorconfig.org/>`__.
 

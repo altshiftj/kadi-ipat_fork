@@ -6,25 +6,25 @@ from PIL import Image
 
 from .storage import LocalStorage
 
-def create_filepath(filename):
+def _create_filepath(filename):
     filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
-    return os.path.join(current_app.config['IMAGE_PATH'], filepath)
+    return os.path.join(current_app.config['UPLOADS_PATH'], filepath)
 
-def create_storage(**kwargs):
+def _create_storage(**kwargs):
     return LocalStorage(
-        storage_path=current_app.config['IMAGE_PATH'],
+        storage_path=current_app.config['UPLOADS_PATH'],
         **kwargs,
     )
 
 def preview_thumbnail(filename):
-    filepath = create_filepath(filename)
+    filepath = _create_filepath(filename)
     return send_file(filepath, mimetype='image/jpeg')
 
 def is_image(filename, mimetypes=None):
     if not mimetypes:
         mimetypes = current_app.config['IMAGE_MIMETYPES']
 
-    filepath = create_filepath(filename)
+    filepath = _create_filepath(filename)
     mimetype = magic.from_file(filepath, mime=True)
     return mimetype in mimetypes
 
@@ -43,8 +43,8 @@ def create_thumbnail(src, dst=None, size=(512, 512)):
 
 def save_thumbnail(filename, file_object, max_size=None):
     try:
-        filepath = create_filepath(filename)
-        storage = create_storage(max_size=current_app.config['MAX_IMAGESIZE'])
+        filepath = _create_filepath(filename)
+        storage = _create_storage(max_size=current_app.config['MAX_IMAGESIZE'])
         storage.save(filepath, file_object)
 
         if is_image(filename):
@@ -56,8 +56,8 @@ def save_thumbnail(filename, file_object, max_size=None):
         return False
 
 def delete_thumbnail(filename):
-    filepath = create_filepath(filename)
-    storage = create_storage()
+    filepath = _create_filepath(filename)
+    storage = _create_storage()
 
     storage.delete(filepath)
     storage.remove_empty_parent_dirs(filepath, num_dirs=2)

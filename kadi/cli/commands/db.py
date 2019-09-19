@@ -5,7 +5,7 @@ from flask_migrate import downgrade, upgrade
 
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as _db
-from kadi.lib.auth.providers import auth
+from kadi.modules.accounts.providers import LocalProvider
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.revisions.utils import revision_context
 from kadi.lib.utils import rgetattr
@@ -26,7 +26,8 @@ def _setup_global_permissions(tablename):
 
         if not permission:
             permission = Permission.create(action=action, object=tablename)
-            echo('{} added.'.format(permission))
+            echo('Global permission ({}, {}) added.'
+                 .format(action, tablename))
 
 def setup_global_permissions():
     for tablename in ['record', 'collection', 'group', 'user']:
@@ -38,7 +39,7 @@ def _setup_system_roles(name, objects):
 
     if not role:
         role = Role.create(name=name)
-        echo('{} added.'.format(role))
+        echo('System role ({}) added.'.format(name))
 
     for tablename, actions in objects.items():
         for action in actions:
@@ -50,7 +51,8 @@ def _setup_system_roles(name, objects):
 
             if permission not in role.permissions:
                 role.permissions.append(permission)
-                echo('{} added to {}.'.format(permission, role))
+                echo('Global permission ({}, {}) added to system role ({}).'
+                     .format(action, tablename, name))
 
 def setup_system_roles():
     for name, objects in current_app.config['SYSTEM_ROLES'].items():
@@ -112,8 +114,7 @@ def test_data(i_am_sure):
     echo('Setting up sample data...')
 
     # Admin (can do anything)
-    admin = auth.register(
-        'local',
+    admin = LocalProvider.register(
         username='admin',
         email='admin@example.com',
         password='admin123',
@@ -121,8 +122,7 @@ def test_data(i_am_sure):
     )
 
     # Normal member (can create new resources)
-    member = auth.register(
-        'local',
+    member = LocalProvider.register(
         username='member',
         email='member@example.com',
         password='member123',
@@ -130,8 +130,7 @@ def test_data(i_am_sure):
     )
 
     # Guest (read only access)
-    guest = auth.register(
-        'local',
+    guest = LocalProvider.register(
         username='guest',
         email='guest@example.com',
         password='guest123',
@@ -140,8 +139,7 @@ def test_data(i_am_sure):
 
     # Local sample users
     for i in range(1, 31):
-        auth.register(
-            'local',
+        LocalProvider.register(
             username='user_' + str(i),
             email='user_' + str(i) + '@example.com',
             password='user1234',

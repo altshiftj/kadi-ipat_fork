@@ -7,14 +7,18 @@ from kadi.lib.storage.files import open_file as _open_file
 from kadi.lib.extras import ExtraSchema
 
 class KadiPlugin(Plugin):
-    """Kadi plugin base class
+    """Kadi plugin base class.
 
     Plugins should not inherit this class directly, but rather one of the
     specific base classes.
     """
 
 class CalculationTool(KadiPlugin):
-    """Base class for calculation tools."""
+    """Base class for calculation tools.
+
+    Provides some helper methods to make interacting with resources easier for
+    tools without needing to know too much about the internals.
+    """
 
     args = []
 

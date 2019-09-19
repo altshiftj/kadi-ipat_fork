@@ -12,14 +12,6 @@
 
     <div class="card-body">
 
-      <object-views id="groups"
-                    title="Groups"
-                    placeholder="No groups."
-                    endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
-      </object-views>
-
-      <hr>
-
       <object-views id="records"
                     title="Created records"
                     placeholder="No records."
@@ -32,6 +24,14 @@
                     title="Created collections"
                     placeholder="No collections."
                     endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}">
+      </object-views>
+
+      <hr>
+
+      <object-views id="groups"
+                    title="My groups"
+                    placeholder="No groups."
+                    endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
       </object-views>
 
     </div>

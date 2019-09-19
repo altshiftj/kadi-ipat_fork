@@ -1,4 +1,4 @@
-from flask import current_app
+from celery.utils.log import get_task_logger
 
 from kadi.ext.celery import celery
 from kadi.ext.db import db
@@ -8,13 +8,19 @@ from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
 from kadi.lib.revisions.utils import revision_context
 
+logger = get_task_logger(__name__)
+
 @celery.task(name='kadi.plugins.run_calculation', bind=True)
 def run_calculation_task(self, plugin, record_id, args, **kwargs):
     if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
         return False
 
-    with celery.app.app_context():
+    with celery.flask_app.app_context():
         task = Task.query.get(self.request.id)
+
+        if task.is_revoked:
+            return False
+
         creator = User.query.get(kwargs['_meta']['creator'])
         plugin = plugin_engine.get_plugin(plugin)
         record = Record.query.get(record_id)
@@ -29,7 +35,7 @@ def run_calculation_task(self, plugin, record_id, args, **kwargs):
             return success
 
         except Exception as e:
-            current_app.logger.exception(e)
+            logger.exception(e)
 
             task.state = 'failure'
             db.session.commit()

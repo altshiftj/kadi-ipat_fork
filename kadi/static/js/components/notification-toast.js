@@ -25,7 +25,7 @@ Vue.component('notification-toast', {
       <div class="toast-body">
         <span v-html="notification.data.body"></span>
         <br>
-        <small class="text-muted">
+        <small class="text-muted float-right mb-2 mt-1">
           <from-now :timestamp="notification.created_at"></from-now>
         </small>
       </div>

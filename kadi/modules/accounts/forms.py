@@ -17,7 +17,7 @@ from wtforms.validators import (
 
 from .models import LocalIdentity
 from .providers.shib import ShibProvider
-from kadi.lib.conversion import lower, strip
+from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import validate_username as _validate_username
 
 def get_login_form(provider):
@@ -31,7 +31,7 @@ def get_login_form(provider):
 
     if form:
         # Prevent duplicate ids.
-        for _, field in form._fields.items():
+        for field in form._fields.values():
             field.id = '{}_{}'.format(field.id, provider)
             field.label.field_id = field.id
 
@@ -81,6 +81,15 @@ class RegistrationForm(FlaskForm):
                      ' in between (minimum {} characters).'
                      .format(LocalIdentity.Meta.constraints
                             ['username']['length']['min'])),
+    )
+
+    displayname = StringField(
+        'Display name',
+        filters=[strip, normalize],
+        validators=[
+            Length(max=LocalIdentity.Meta.constraints
+                       ['displayname']['length']['max']),
+        ],
     )
 
     email = StringField(

@@ -12,42 +12,34 @@ from kadi.modules.notifications.models import Notification
 
 @task_prerun.connect
 def task_started(task_id=None, **kwargs):
-    with celery.app.app_context():
+    with celery.flask_app.app_context():
         kwargs = kwargs['kwargs']
+
         if '_meta' in kwargs and kwargs['_meta']['keep_result']:
             task = Task.query.get(task_id)
 
-            # Check if the task was not revoked.
             if task.state == 'pending':
                 task.state = 'running'
-                db.session.commit()
+
+            db.session.commit()
 
 @task_postrun.connect
 def task_finished(task_id=None, state=None, **kwargs):
-    with celery.app.app_context():
-        task = Task.query.get(task_id)
-        if not task:
-            return
+    with celery.flask_app.app_context():
+        kwargs = kwargs['kwargs']
 
-        if kwargs['kwargs']['_meta']['notify']:
-            notification = Notification.query.filter(
-                Notification.name == 'task_started',
-                Notification.data['task_id'].astext == str(task_id),
-            ).first()
+        if '_meta' in kwargs and kwargs['_meta']['keep_result']:
+            task = Task.query.get(task_id)
 
-            if notification:
-                notification.name = 'task_finished'
+            if task.state == 'running':
+                if state == states.SUCCESS:
+                    task.state = 'success'
+                elif state == states.REVOKED:
+                    task.state = 'revoked'
+                else:
+                    task.state = 'failure'
 
-        # Only update the state if it was not changed somewhere else.
-        if task.state == 'running':
-            if state == states.SUCCESS:
-                task.state = 'success'
-            elif state == states.REVOKED:
-                task.state = 'revoked'
-            else:
-                task.state = 'failure'
-
-        db.session.commit()
+            db.session.commit()
 
 def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
                 notify=False):
@@ -89,7 +81,7 @@ def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
     if creator is not None and keep_result and notify:
         notification = Notification.create(
             user=creator,
-            name='task_started',
+            name='task_status',
             data={'task_id': str(task.id)},
         )
         db.session.commit()

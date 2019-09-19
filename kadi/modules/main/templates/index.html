@@ -100,7 +100,9 @@
                   {% endif %}
                 </div>
                 <div class="col-lg-4 d-flex justify-content-end">
-                  <small class="text-muted">Last modified {{ moment(object.last_modified).fromNow(refresh=True) }}</small>
+                  <small class="text-muted">
+                    Last modified at {{ moment(object.last_modified).fromNow(refresh=True) }}
+                  </small>
                 </div>
               </div>
 
@@ -171,7 +173,9 @@
                 <div class="col-lg-4">
                   <a href="{{ url_for('groups.view_group', id=group.id) }}">
                     {% if group.image_name %}
-                      <img class="img-thumbnail" src="{{ url_for('api.preview_group_image', id=group.id) }}" width="100">
+                      <img class="img-thumbnail"
+                           src="{{ url_for('api.preview_group_image', id=group.id) }}"
+                           width="100">
                     {% endif %}
                   </a>
                 </div>

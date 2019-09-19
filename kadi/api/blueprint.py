@@ -1,6 +1,10 @@
-from flask import Blueprint
+import re
+
+from flask import Blueprint, g, request
+from flask_login import login_required
 
 from kadi.config import BaseConfig
+from kadi.lib.flask import url_for
 
 class ApiBlueprint(Blueprint):
     def route(self, rule, **options):
@@ -29,6 +33,19 @@ class ApiBlueprint(Blueprint):
 
 api = ApiBlueprint('api', __name__)
 
+@api.before_app_request
+def before_app_request():
+    g.internal_api_call = False
+    g.api_version = None
+
+    if request.path.startswith('/api'):
+        if request.args.get('_internal') is not None:
+            g.internal_api_call = True
+
+        parts = request.path[1:].split('/')
+        if len(parts) > 1 and re.match('^v[0-9]+.[0-9]+$', parts[1]):
+            g.api_version = parts[1][1:]
+
 import kadi.modules.accounts.api
 import kadi.modules.collections.api
 import kadi.modules.groups.api
@@ -37,4 +54,3 @@ import kadi.modules.notifications.api
 import kadi.modules.permissions.api
 import kadi.modules.records.api
 import kadi.modules.settings.api
-from . import views

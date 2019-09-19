@@ -153,10 +153,20 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     )
 
     @property
-    def is_active(self):
+    def needs_email_confirmation(self):
         from .providers.local import LocalProvider
-        return (self.is_authenticated
-                and not LocalProvider.needs_email_confirmation(self))
+        return (self.identity.type == 'local'
+                and not self.identity.email_confirmed
+                and LocalProvider.email_confirmation_required())
+
+    @property
+    def email_confirmed(self):
+        return (not self.identity.type == 'local'
+                or self.identity.email_confirmed)
+
+    @property
+    def is_active(self):
+        return self.is_authenticated and not self.needs_email_confirmation
 
     @classmethod
     def create(cls):
@@ -191,8 +201,10 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         user.new_user_id = self.id
 
 class Identity(SimpleReprMixin, TimestampMixin, db.Model):
-    """Base identity model. Each subclass/specific identity needs at least a
-       (unique) identifier, a title and an email column.
+    """Base identity model.
+
+    Each subclass/specific identity needs at least a (unique) identifier, a
+    title and an email column.
     """
 
     class Meta:

@@ -1,5 +1,5 @@
 from flask import g
-from marshmallow import fields
+from marshmallow import fields, post_dump
 
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
@@ -14,8 +14,21 @@ class IdentitySchema(KadiSchema):
 
     identifier = fields.Str(dump_only=True)
 
+    email = fields.Method('get_email')
+
+    @post_dump
+    def post_dump(self, data, **kwargs):
+        if 'email' in data and data['email'] is None:
+            del data['email']
+        return data
+
     def get_identity_name(self, obj):
         return obj.Meta.identity_type['name']
+
+    def get_email(self, obj):
+        if not obj.user.email_is_private:
+            return obj.email
+        return None
 
 class UserSchema(KadiSchema):
 

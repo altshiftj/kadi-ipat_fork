@@ -9,7 +9,7 @@ def echo(msg, fg=None, bold=False):
 def warning(msg, bold=False):
     echo(msg, fg='yellow', bold=bold)
 
-def error(msg, bold=False):
+def danger(msg, bold=False):
     echo(msg, fg='red', bold=bold)
 
 def success(msg, bold=False):
@@ -40,8 +40,8 @@ def ensure_not_prod(allow_force=False):
                             bold=True,
                         )
                 else:
-                    error('This command cannot be used when working inside a'
-                          ' production environment.')
+                    danger('This command cannot be used when working inside a'
+                           ' production environment.')
             else:
                 return func(*args, **kwargs)
 

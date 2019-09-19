@@ -51,7 +51,9 @@
         </div>
       </submission-form>
 
-      <form id="delete-collection" action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post">
+      <form id="delete-collection"
+            action="{{ url_for('collections.delete_collection', id=collection.id) }}"
+            method="post">
         {{ form.csrf_token }}
       </form>
     </div>

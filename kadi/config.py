@@ -1,8 +1,13 @@
+import socket
+
 from celery.schedules import crontab
 
 import kadi.lib.constants as const
 
 class BaseConfig:
+    # Assets
+    CLEANCSS_EXTRA_ARGS = ['--skip-rebase']
+
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
         'max_retries': 3,
@@ -25,14 +30,16 @@ class BaseConfig:
 
     CELERY_REDIRECT_STDOUTS = False
 
+    CELERY_RESULT_BACKEND = 'rpc://'
+
+    CELERY_TIMEZONE = 'Europe/Berlin'
+
     CELERYBEAT_SCHEDULE = {
         'clean-files-periodically': {
             'task': 'kadi.records.clean_files',
             'schedule': crontab(minute='*/30'),
         },
     }
-
-    CELERY_TIMEZONE = 'Europe/Berlin'
 
     # Login
     REMEMBER_COOKIE_DURATION = const.ONE_WEEK
@@ -45,6 +52,8 @@ class BaseConfig:
     PLUGINENGINE_NAMESPACE = 'kadi.plugins'
 
     # SQLAlchemy
+    SQLALCHEMY_DATABASE_URI = None
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # WTForms
@@ -55,16 +64,16 @@ class BaseConfig:
 
     AUTH_PROVIDER_TYPES = {
         'local': {
-            'provider': 'kadi.modules.accounts.providers.local.LocalProvider',
-            'model': 'kadi.modules.accounts.models.LocalIdentity',
+            'provider': 'kadi.modules.accounts.providers.LocalProvider',
+            'identity': 'kadi.modules.accounts.models.LocalIdentity',
         },
         'ldap': {
-            'provider': 'kadi.modules.accounts.providers.ldap.LDAPProvider',
-            'model': 'kadi.modules.accounts.models.LDAPIdentity',
+            'provider': 'kadi.modules.accounts.providers.LDAPProvider',
+            'identity': 'kadi.modules.accounts.models.LDAPIdentity',
         },
         'shib': {
-            'provider': 'kadi.modules.accounts.providers.shib.ShibProvider',
-            'model': 'kadi.modules.accounts.models.ShibIdentity',
+            'provider': 'kadi.modules.accounts.providers.ShibProvider',
+            'identity': 'kadi.modules.accounts.models.ShibIdentity',
         }
     }
 
@@ -77,9 +86,9 @@ class BaseConfig:
 
     IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
 
-    MAIL_FROM_DEFAULT = None
+    MAIL_ADMINS = []
 
-    MAIL_ADMINS = None
+    MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
 
     MAX_CHUNKSIZE = 10 * const.ONE_MB
 
@@ -88,6 +97,8 @@ class BaseConfig:
     MAX_IMAGESIZE = 10 * const.ONE_MB
 
     MAX_RECORDSIZE = None # Unlimited
+
+    MAX_USER_STORAGE = 10 * const.ONE_GB
 
     PREVIEW_MIMETYPES = {
         'image': ['image/jpeg', 'image/png'],
@@ -102,26 +113,26 @@ class BaseConfig:
 
     SMTP_PORT = None
 
-    SMTP_TIMEOUT = 30
-
-    SMTP_USERNAME = None
+    SMTP_TIMEOUT = 60
 
     SMTP_USE_TLS = False
 
+    SMTP_USERNAME = None
+
     SYSTEM_ROLES = {
         'admin': {
-            'group': ['create', 'read', 'update', 'link', 'members', 'delete'],
-            'user': ['read'],
-            'collection': ['create', 'read', 'update', 'link', 'permissions',
-                           'delete'],
             'record': ['create', 'read', 'update', 'link', 'permissions',
                        'delete'],
+            'collection': ['create', 'read', 'update', 'link', 'permissions',
+                           'delete'],
+            'group': ['create', 'read', 'update', 'link', 'members', 'delete'],
+            'user': ['read'],
         },
         'member': {
+            'record': ['create'],
+            'collection': ['create'],
             'group': ['create'],
             'user': ['read'],
-            'collection': ['create'],
-            'record': ['create'],
         },
         'guest': {},
     }
@@ -135,14 +146,9 @@ class ProductionConfig(BaseConfig):
 
     SESSION_COOKIE_SECURE = True
 
-    # SQLAlchemy
-    SQLALCHEMY_DATABASE_URI = None
-
 class DevelopmentConfig(BaseConfig):
     # Celery
     BROKER_URL = 'amqp://kadi:kadi@localhost:5672/kadi'
-
-    CELERY_RESULT_BACKEND = 'rpc://'
 
     # Flask
     SECRET_KEY = 's3cr3t'
@@ -151,14 +157,7 @@ class DevelopmentConfig(BaseConfig):
     SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost:5432/kadi'
 
     # Kadi
-    AUTH_PROVIDERS = [
-        {
-            'type': 'local',
-            'allow_registration': True,
-        }
-    ]
-
-    MAIL_FROM_DEFAULT = 'no-reply@localhost'
+    AUTH_PROVIDERS = [{'type': 'local', 'allow_registration': True}]
 
     SMTP_HOST = 'localhost'
 

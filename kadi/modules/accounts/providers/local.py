@@ -8,7 +8,7 @@ from kadi.modules.permissions.models import Role
 class LocalProvider(AuthProviderBase):
 
     class Meta:
-        name = 'local'
+        provider_type = 'local'
 
         defaults = {
             'title': 'Login with credentials',
@@ -19,25 +19,21 @@ class LocalProvider(AuthProviderBase):
 
     @classmethod
     def registration_allowed(cls):
-        config = cls.get_provider_config(cls.Meta.name)
-        return config is not None and config.get('allow_registration', False)
+        config = cls.get_config()
+        return cls.is_active() and config['allow_registration']
 
     @classmethod
     def email_confirmation_required(cls):
-        config = cls.get_provider_config(cls.Meta.name)
-        return (config is not None
-                and config.get('email_confirmation_required', False))
+        config = cls.get_config()
+        return cls.is_active() and config['email_confirmation_required']
 
     @classmethod
-    def needs_email_confirmation(cls, user):
-        return (user.identity.type == cls.Meta.name
-                and not user.identity.email_confirmed
-                and cls.email_confirmation_required())
+    def register(cls, username=None, email=None, displayname=None,
+                 password=None, system_role=None, **kwargs):
+        if not cls.is_active():
+            return None
 
-    def register(self, username=None, email=None, password=None,
-                 system_role=None, **kwargs):
-        config = self.get_provider_config(self.Meta.name)
-
+        config = cls.get_config()
         system_role = (system_role if system_role is not None
                        else config['default_system_role'])
 
@@ -53,6 +49,7 @@ class LocalProvider(AuthProviderBase):
         identity = LocalIdentity.create(
             user=user,
             username=username,
+            displayname=displayname,
             email=email,
             password=password,
         )
@@ -67,10 +64,14 @@ class LocalProvider(AuthProviderBase):
 
         return identity
 
-    def authenticate(self, username=None, password=None, **kwargs):
+    @classmethod
+    def authenticate(cls, username=None, password=None, **kwargs):
+        if not cls.is_active():
+            return None
+
         identity = LocalIdentity.query.filter_by(username=username).first()
 
         if identity and identity.check_password(password):
-            return self.UserInfo(True, identity)
+            return cls.UserInfo(True, identity)
 
-        return self.UserInfo(False)
+        return cls.UserInfo(False)

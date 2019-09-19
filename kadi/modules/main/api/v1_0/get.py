@@ -25,7 +25,7 @@ def get_endpoints():
     }
     return json_response(200, endpoints)
 
-@api('/tags')
+@api('/tags/select')
 @login_required
 def select_tags():
     page = request.args.get('page', 1, type=int)

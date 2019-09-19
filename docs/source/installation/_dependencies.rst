@@ -1,0 +1,74 @@
+Installing the dependencies
+---------------------------
+
+So far, dependencies have to be installed manually.
+The following sections will go through the necessary steps to install them.
+It is recommended to use APT to install packages.
+
+Python
+~~~~~~
+
+To run the application Python 3.5+ is required which can be installed like
+this:
+
+.. code-block:: bash
+
+  sudo apt install python3 virtualenv
+
+`Virtualenv <https://virtualenv.pypa.io/en/latest/>`__ is highly recommended to
+create an isolated environment for the application and its dependencies.
+The rest of the documentation assumes virtualenv is installed.
+
+Postgres
+~~~~~~~~
+
+The DBMS used for the application is
+`Postgres <https://www.postgresql.org/>`__.
+Every version starting from 9.4 should work and can be installed like this:
+
+.. code-block:: bash
+
+  sudo apt install postgresql
+
+Elasticsearch
+~~~~~~~~~~~~~
+
+`Elasticsearch <https://www.elastic.co/products/elasticsearch>`__ is the
+full-text search engine used in the application.
+Currently only Version 7 is supported, which can be installed like this:
+
+.. code-block:: bash
+
+  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
+  sudo apt install apt-transport-https
+  echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
+  sudo apt update && sudo apt install elasticsearch
+
+To configure Elasticsearch to start automatically when the system boots the
+following commands can be used:
+
+.. code-block:: bash
+
+  sudo systemctl enable elasticsearch.service
+  sudo systemctl start elasticsearch.service
+
+RabbitMQ
+~~~~~~~~
+
+`RabbitMQ <https://www.rabbitmq.com/>`__ is the message broker software needed
+for running asynchronous tasks with Celery (a distributed task queue)
+and can be installed like this:
+
+.. code-block:: bash
+
+  sudo apt install rabbitmq-server
+
+Node.js
+~~~~~~~
+
+Node.js is used to manage the frontend dependencies and can be installed using:
+
+.. code-block:: bash
+
+  curl -sL https://deb.nodesource.com/setup_12.x | sudo bash -
+  sudo apt install nodejs

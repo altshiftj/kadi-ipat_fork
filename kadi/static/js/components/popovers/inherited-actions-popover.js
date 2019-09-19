@@ -9,23 +9,40 @@ Vue.component('inherited-actions-popover', {
     object: String
   },
   mounted: function() {
-    // Only include the relevant actions.
     $.ajax(this.endpoint)
     .done(data => {
-      for (let object of data) {
-        if (object.object === this.object) {
-          this.data.push(object);
+      // Filter out entries that are not relevant.
+      for (let item of data) {
+        // If the object is the same as our object, add everything.
+        if (item.object === this.object) {
+          this.data.push(item);
+        // Else add all of the mapped actions of each permission that relate to our object (if any).
         } else {
-          let objectAdded = false;
-          for (let permission of object.permissions) {
-            for (let action of permission.mapping) {
-              if (action.object == this.object) {
-                this.data.push(object);
-                objectAdded = true;
-                break;
+          let addItem = false;
+          let newItem = {
+            object: item.object,
+            permissions: []
+          };
+
+          for (let permission of item.permissions) {
+            for (let mappedPermission of permission.mapping) {
+              if (mappedPermission.object == this.object) {
+
+                if (!newItem.permissions.includes(permission)) {
+                  newItem.permissions.push({
+                    action: permission.action,
+                    mapping: []
+                  });
+                }
+
+                newItem.permissions[newItem.permissions.length - 1].mapping.push(mappedPermission);
+                addItem = true;
               }
             }
-            if (objectAdded) break;
+          }
+
+          if (addItem) {
+            this.data.push(newItem);
           }
         }
       }
@@ -35,7 +52,7 @@ Vue.component('inherited-actions-popover', {
   template: `
     <popover-toggle title="Object permission inheritance"
                     toggle-class="btn btn-light"
-                    width="400px"
+                    width="450px"
                     v-if="data.length > 0">
 
       <template v-slot:toggle>
@@ -44,29 +61,31 @@ Vue.component('inherited-actions-popover', {
       </template>
 
       <template v-slot:content>
-        <div v-for="(object, index) in data">
-          <p>
-            <strong>{$ kadi.capitalize(object.object) $}</strong>
-          </p>
-
-          <div v-for="(permission, index) in object.permissions">
-            Has permission
-            <strong>{$ kadi.capitalize(permission.action.name) $}</strong>
-            <small>({$ permission.action.description $})</small>
-
-            <ul class="mb-0">
-              <li v-for="action in permission.mapping">
-                if
-                <strong>{$ kadi.capitalize(action.action) $}</strong>
-                permission in linked
-                <strong>{$ kadi.capitalize(action.object) $}.</strong>
-              </li>
-            </ul>
-
-            <br v-if="index < object.permissions.length - 1">
+        <div v-for="item in data">
+          <div class="mb-2">
+            Users or groups have the followings permission
+            <span v-if="item.object === object">for this</span>
+            <span v-if="item.object !== object">in a linked</span>
+            <strong>{$ kadi.capitalize(item.object) $}:</strong>
           </div>
 
-          <hr v-if="index < data.length - 1">
+          <div v-for="permission in item.permissions" class="ml-4">
+            <strong>'{$ permission.action.name $}'</strong>
+            <small>({$ permission.action.description $})</small>
+
+            <div v-for="action in permission.mapping" class="ml-4">
+              ...if permission
+              <strong>'{$ action.action $}'</strong>
+              exists
+
+              <span v-if="action.object === object">in this</span>
+              <span v-if="action.object !== object">in a linked</span>
+
+              <strong>{$ kadi.capitalize(action.object) $}.</strong>
+            </div>
+
+            <br>
+          </div>
         </div>
       </template>
 

@@ -46,8 +46,8 @@ class BaseCollectionForm(FlaskForm):
         'Visibility',
         choices=[(v, v.capitalize()) for v in
                  Collection.Meta.constraints['visibility']['values']],
-        description=('Public visibility grants read permission of this'
-                     ' collection to every logged in user.')
+        description=('Public visibility makes the content of this collection'
+                     ' visible to every logged in user.')
     )
 
     tags = TagsField(

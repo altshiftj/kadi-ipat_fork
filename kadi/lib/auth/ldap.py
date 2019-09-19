@@ -69,7 +69,7 @@ def search(connection, search_base, search_filter, attributes_map=None,
     entry = connection.entries[0]
 
     results = []
-    for _, ldap_attr in attributes_map.items():
+    for ldap_attr in attributes_map.values():
         try:
             value = entry[ldap_attr].value
             if isinstance(value, list) and not keep_list_attrs:

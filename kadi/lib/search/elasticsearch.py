@@ -18,6 +18,7 @@ class Elasticsearch:
                     hosts = [hosts]
 
                 ctx.elasticsearch = _Elasticsearch(hosts=hosts)
+
             return getattr(ctx.elasticsearch, attr)
 
 es = Elasticsearch()

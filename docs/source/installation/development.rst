@@ -4,87 +4,13 @@ Development
 This section describes how to get a complete working environment running for
 development and testing.
 
-Installing the dependencies
----------------------------
-
-So far, dependencies have to be installed manually.
-The following sections will go through the necessary steps to install them.
-If you are on Debian, Ubuntu or related Unix distributions using APT to install
-packages is recommended.
-
-Python
-~~~~~~
-
-To run the application Python 3.5+ is required which can be installed like
-this:
-
-.. code-block:: bash
-
-  sudo apt install python3 virtualenv
-
-`Virtualenv <https://virtualenv.pypa.io/en/latest/>`__ is highly recommended to
-create an isolated environment for the application.
-The rest of the documentation assumes virtualenv is installed.
-
-Postgres
-~~~~~~~~
-
-The DBMS used for the application is
-`Postgres <https://www.postgresql.org/>`__.
-Every version starting from 9.4 should work and can be installed like this:
-
-.. code-block:: bash
-
-  sudo apt install postgresql
-
-Elasticsearch
-~~~~~~~~~~~~~
-
-`Elasticsearch <https://www.elastic.co/products/elasticsearch>`__ is the
-full-text search engine used in the application.
-Currently only Version 7 is supported, which can be installed like this:
-
-.. code-block:: bash
-
-  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
-  sudo apt install apt-transport-https
-  echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
-  sudo apt update && sudo apt install elasticsearch
-
-To configure Elasticsearch to start automatically when the system boots the
-following commands can be used:
-
-.. code-block:: bash
-
-  sudo systemctl enable elasticsearch.service
-  sudo systemctl start elasticsearch.service
-
-RabbitMQ
-~~~~~~~~
-
-`RabbitMQ <https://www.rabbitmq.com/>`__ is the message broker software needed
-for running asynchronous tasks with Celery (a distributed task queue)
-and can be installed like this:
-
-.. code-block:: bash
-
-  sudo apt install rabbitmq-server
-
-Node.js
-~~~~~~~
-
-Node.js is used to manage the frontend dependencies and can be installed using:
-
-.. code-block:: bash
-
-  curl -sL https://deb.nodesource.com/setup_12.x | sudo bash -
-  sudo apt install nodejs
+.. include:: _dependencies.rst
 
 Setting up a virtual environment
 --------------------------------
 
-To create a new virtual environment using virtualenv the following commands can
-be used:
+To create a new virtual environment for the application, the following commands
+can be used:
 
 .. code-block:: bash
 
@@ -93,18 +19,17 @@ be used:
   source ~/.virtualenvs/kadi/bin/activate
 
 This will create a new virtual environment using Python 3.
-For all following steps concerning the application the virtual environment is
-assumed to be active.
+For all following steps the virtual environment is assumed to be active.
 
 Installing Kadi4Mat
 -------------------
 
-To install the application for development, the following command has to be
-used inside the project root:
+To install the application, the following command can be used (assuming the
+code was checked out into the ``~/kadi/src`` directory):
 
 .. code-block:: bash
 
-  pip install -e .[dev]
+  pip install -e ~/kadi/src[dev]
 
 This will install the application in editable mode, which simply creates a link
 to the sources so all changes are reflected in the installed package
@@ -149,32 +74,41 @@ Kadi4Mat
 Some environment variables need to be set in order to use the application and
 the correct configuration.
 Those can be either set directly on the command line or in a  ``.env`` file
-residing in the project root path (more details can be found in the
-`Flask Documentation
-<https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from-dotenv>`__).
+(which needs to be created first) residing in the project root path (more
+details can be found in the `Flask CLI Documentation
+<https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
+-dotenv>`__).
 
 To specify how to load the application:
 
 .. code-block:: bash
 
-  FLASK_APP=kadi/wsgi.py
+  export FLASK_APP=kadi/wsgi.py
 
 To set the correct environment for development:
 
 .. code-block:: bash
 
-  FLASK_ENV=development
+  export FLASK_ENV=development
 
 To override any default configuration values use the following key, pointing to
-a configuration file:
+a configuration file (which also needs to be created first):
 
 .. code-block:: bash
 
-  KADI_CONFIG_FILE=/my/path/config.py
+  export KADI_CONFIG_FILE=config/config.py
 
 For the development environment all configuration values have default values
 set which correspond to the configuration values used in this documentation,
 so no further changes should be necessary.
+
+Or if using an ``.env`` file instead:
+
+.. code-block:: none
+
+  FLASK_APP=kadi/wsgi.py
+  FLASK_ENV=development
+  ADI_CONFIG_FILE=config/config.py
 
 Setting up the application
 --------------------------
@@ -229,7 +163,7 @@ command can be used:
 
 .. code-block:: bash
 
-  celery -A kadi.celery:celery worker -B --loglevel=INFO
+  kadi celery worker -B --loglevel=INFO
 
 This will start the normal Celery worker as well as Celery beat (used for
 periodic tasks) in a single process, which is convenient for development.
@@ -260,3 +194,27 @@ automatically and can be run using:
 .. code-block:: bash
 
   pytest
+
+Building the documentation
+--------------------------
+
+Building the documentation requires some additional dependencies.
+Assuming those were not already installed as described in ``README.md``, they
+can also be installed using pip:
+
+.. code-block:: bash
+
+ pip install -e .[docs]
+
+The source files of the documentation can be found in ``docs``.
+Generating HTML from those files can be done using:
+
+.. code-block:: bash
+
+  make -C docs/ html
+
+The generated documentation can be found inside the ``build/html`` directory:
+
+.. code-block:: bash
+
+  firefox docs/build/html/index.html

@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block breadcrumbs %}
+  {% snippet 'breadcrumb_home' %}
+  {% snippet 'breadcrumb', url=url_for('main.help'), title='Help' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header">Navigating and using Kadi4Mat</div>
+
+    <div class="card-body">
+      <div class="row">
+
+        <div class="col-lg-3">
+          <nav id="help-navbar" class="navbar flex-column bg-light" style="height: 550px; overflow: auto;">
+            <nav class="nav nav-pills flex-column">
+              <a class="nav-link my-1" href="#navigation">Navigation</a>
+              <a class="nav-link my-1" href="#records">Records</a>
+              <nav class="nav nav-pills flex-column">
+                <a class="nav-link ml-3 my-1" href="#new-record">Creating a new record</a>
+                <a class="nav-link ml-3 my-1" href="#manage-record">Managing existing records</a>
+              </nav>
+              <a class="nav-link my-1" href="#collections">Collections</a>
+              <nav class="nav nav-pills flex-column">
+                <a class="nav-link ml-3 my-1" href="#new-collection">Creating a new collection</a>
+                <a class="nav-link ml-3 my-1" href="#manage-collection">Managing existing collections</a>
+              </nav>
+              <a class="nav-link my-1" href="#groups">Groups</a>
+              <nav class="nav nav-pills flex-column">
+                <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
+                <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
+              </nav>
+              <a class="nav-link my-1" href="#settings">Settings</a>
+            </nav>
+          </nav>
+        </div>
+
+        <div class="col-lg-9">
+          <div data-spy="scroll" data-target="#help-navbar" data-offset="10" style="height: 550px; overflow: auto;">
+            <div class="mr-3">
+
+              <h4 id="navigation">Navigation</h4>
+              <p>
+                The navigation in the top left allows access to
+                <a href="#records"><strong>Records</strong></a>,
+                <a href="#collections"><strong>Collections</strong></a> and
+                <a href="#groups"><strong>Groups</strong></a>.
+                Each navigation item leads to the respective main page of these resources, where new resources can be
+                created and existing ones can be searched for.
+                Details about those resources are described in the following sections.
+                The navigation also provides quick access to create new resources or search for existing ones.
+                Furthermore, the dropdown menu on the far right can be used to access the user profile, created
+                resources as well as the <a href="#settings"><strong>Settings</strong></a>, described in the last
+                section.
+              </p>
+
+              <hr>
+
+              <h4 id="records">Records</h4>
+              <p>
+                Records are the basic components of Kadi4Mat, since they contain data and connect it with
+                metadata.
+                They also act as input and output for calculations and analysis tools in the future.
+                The data of a record can either consist of a single file or of multiple files (e.g. a series of multiple
+                images) all sharing the same metadata.
+                Records may also be grouped into collections or linked to groups, as described later.
+              </p>
+
+              <h5 id="new-record">Creating a new record</h5>
+              <p>
+                Creating a new record first requires entering its metadata.
+                This includes basic information, like a title, a (unique) identifier, a description and tags, but also
+                additional, arbitrary metadata that can be specific for each different kind of record.
+                This custom metadata currently consists of simple key-value pairs, where each value can be one of four
+                possible types (string, integer, float or boolean).
+                Additionally, a unit further specifying the metadatum can be entered when using a numeric value.
+                It is also possible to create templates for this custom metadata, as described in
+                <a href="#settings"><strong>Settings</strong></a>.
+                Aside from the metadata, it is possible to set the visibility of the record to either <em>private</em>
+                or <em>public</em>, the latter giving every logged in user the ability to search for the record and view
+                its contents.
+                Of course, users still won't be able to view any linked resources if they have no explicit permission to
+                read it.
+                Finally, the record can be linked to one or more collections while creating it, which of course may also
+                be done later on instead.
+                This also indirectly affects the access permission of a record, which is further described in the next
+                section.
+              </p>
+
+              <p>
+                Once the metadata of the record has been created, the actual data of the record can be uploaded and
+                managed in a separate view, which the application will redirect to.
+                Files can either be managed in bulk or individually by clicking on an already uploaded file.
+                This view is just one part of the record menu, the next section describes the purpose of the other.
+              </p>
+
+              <h5 id="manage-record">Managing existing records</h5>
+              <p>
+                Aside from managing the files of a record, there are other views, each of which can be accessed through
+                the respective item in the navigation menu of a record.
+                The menu items are briefly described below:
+              </p>
+
+              <dl class="row">
+                <dt class="col-lg-2">Record</dt>
+                <dd class="col-lg-10">
+                  This view gives an overview of the whole record, including all its metadata and uploaded files, as
+                  well as export and download functionality.
+                  Each file also has another navigation menu similar to that of a record, accessed by clicking on the
+                  respective file.
+                  This menu provides the following two views:
+
+                  <dl class="row mt-2">
+                    <dt class="col-lg-2">File</dt>
+                    <dd class="col-lg-10">
+                      Shows an overview about the file with some additional information.
+                      For certain file types (namely, some image types, archives and PDF files) a basic preview
+                      functionality is already built-in as well.
+                    </dd>
+
+                    <dt class="col-lg-2">Edit</dt>
+                    <dd class="col-lg-10">
+                      Allows editing the basic file metadata.
+                      Optionally, a description can also be specified.
+                    </dd>
+                  </dl>
+
+                  Additionally, all linked collections, groups as well as user or group permissions are shown.
+                </dd>
+
+                <dt class="col-lg-2">Tools</dt>
+                <dd class="col-lg-10">
+                  This view provides access to calculation and analysis tools, if any of such tools are installed and
+                  registered in the application.
+                  Those tools can be installed as additional plugins by the system administrator, however this feature
+                  is only experimental at the moment and as such can be seen as a proof of concept for the future
+                  implementation of the data analysis workflow.
+                  The current record, specifically its data and metadata, acts as input for such a tool, which runs some
+                  calculation in the background and can add one or more metadata entries to the record as a result (or
+                  in the future, one or more new records with separate data and metadata linked to the current record).
+                </dd>
+
+                <dt class="col-lg-2">Files</dt>
+                <dd class="col-lg-10">
+                  The <em>Files</em> view is essential when
+                  <a href="#new-record"><strong>creating a new record</strong></a>
+                  for uploading the actual data but can of course also be used to manage existing data.
+                </dd>
+
+                <dt class="col-lg-2">Links</dt>
+                <dd class="col-lg-10">
+                  In this view, a record can be linked to one or more collections and/or groups, which requires
+                  permission to link in both objects that should be linked together.
+                  Linking a record can indirectly affect the access permissions for individual users or groups.
+                  In particular, some actions (e.g. <em>reading</em> a record) will be inherited from linked resources.
+                  The <em>Inherited Permissions</em> popover in this view contains more details about this and should be
+                  considered when linking resources.
+                </dd>
+
+                <dt class="col-lg-2">Permissions</dt>
+                <dd class="col-lg-10">
+                  This view allows to explicitly set access permissions for the record to individual users or groups.
+                  Currently, this works through using predefined roles.
+                  Details about the specific actions each role provides can be found using the <em>Role Permissions</em>
+                  popover in this view.
+                </dd>
+
+                <dt class="col-lg-2">Edit</dt>
+                <dd class="col-lg-10">
+                  This view allows editing the metadata of the record, which is mostly identical to creating a record.
+                  The main difference is that it is also possible to delete the record.
+                  While the metadata of a record can always be restored by the creator of the record, keep in mind that
+                  this does not hold true for the files of the record, as described in more detail in
+                  <a href="#settings"><strong>Settings</strong></a>.
+                </dd>
+
+                <dt class="col-lg-2">Revisions</dt>
+                <dd class="col-lg-10">
+                  The revisions view is a special kind of view, which allows viewing a history of metadata edits as well
+                  as file uploads, edits or deletions of a record.
+                  Each revision is linked to the user that is responsible for the respective change.
+                  Clicking on a revision shows the specific changes that led to this revision.
+                </dd>
+              </dl>
+
+              <hr>
+
+              <h4 id="collections">Collections</h4>
+              <p>
+                Collections are simply logical groupings of multiple records.
+                As such, they can be seen like directories containing one or more different files.
+                Just like records, collections may also be linked to groups, as described later.
+              </p>
+
+              <h5 id="new-collection">Creating a new collection</h5>
+              <p>
+                Creating a new collection is very similar to
+                <a href="#new-record"><strong>creating a new record</strong></a>,
+                except that only some basic metadata is necessary.
+                Similarly, no files can be uploaded.
+                Instead, the application will redirect to the overview of the collection right away.
+              </p>
+
+              <h5 id="manage-collection">Managing existing collections</h5>
+              <p>
+                Similar to records, collections have their own navigation menu, offering different views for linking
+                resources, managing access permissions, editing metadata and viewing revisions.
+                As the menu items are very similar to those of records, please refer to
+                <a href="#manage-record"><strong>managing existing records</strong></a> for more information.
+              </p>
+
+              <hr>
+
+              <h4 id="groups">Groups</h4>
+              <p>
+                Groups can be used to group multiple users of similar affiliations or interests together.
+                Aside from this, they also allow for easier access management, since whole groups can be given access
+                permissions instead of just individual users.
+                Other resources, namely records and collections, can also be linked to a group, to signalize affiliation
+                of certain records or collections to specific groups.
+              </p>
+
+              <h5 id="new-group">Creating a new group</h5>
+              <p>
+                Creating a new group is again very similar to
+                <a href="#new-record"><strong>creating a new record</strong></a> or
+                <a href="#new-collection"><strong>creating a new collection</strong></a>.
+                Aside from basic metadata, a group picture can also be uploaded, which will be shown on the group
+                overview as well as on search result pages.
+              </p>
+
+              <h5 id="manage-group">Managing existing groups</h5>
+              <p>
+                The management of existing groups is similar to
+                <a href="#manage-record"><strong>managing existing records</strong></a> or
+                <a href="#manage-collection"><strong>managing existing collections</strong></a>
+                as well.
+                The main difference is that instead of having a view for managing access permissions, there is a view
+                for managing the members of the group instead:
+              </p>
+
+              <dl class="row">
+                <dt class="col-lg-2">Members</dt>
+                <dd class="col-lg-10">
+                  Managing the members of a group is comparable to managing the access permissions of records or
+                  collections, as group membership is linked to the access permissions of a group.
+                  Specifically, as long as a user has any role in a group, he is effectively a member of this group as
+                  well, while of course also having the respective permissions his role provides.
+                </dd>
+              </dl>
+
+              <hr>
+
+              <h4 id="settings">Settings</h4>
+              <p>
+                The settings allow management of everything not directly related to the actual creation and management
+                of resources.
+                Similar to managing resources, there are multiple menu items to navigate to different views:
+              </p>
+
+              <dl class="row">
+                <dt class="col-lg-2">Profile</dt>
+                <dd class="col-lg-10">
+                  In this view it is possible to change basic user information, which is displayed on a user's profile.
+                  Note that not some options might be disabled, depending on the type of the user account.
+                </dd>
+
+                <dt class="col-lg-2">Password</dt>
+                <dd class="col-lg-10">
+                  In this menu, local user accounts may change their password.
+                  For other types of user accounts, this menu item may be hidden.
+                </dd>
+
+                <dt class="col-lg-2">Metadata Templates</dt>
+                <dd class="col-lg-10">
+                  In this view it is possible to create metadata templates, which can afterwards be selected when
+                  creating new records, to make entering metadata more convenient.
+                  Each template consists of a name and the actual metadata.
+                </dd>
+
+                <dt class="col-lg-2">Access Tokens</dt>
+                <dd class="col-lg-10">
+                  Creating an access token allows access to the REST API that Kadi4Mat provides.
+                  This API makes it possible to programmatically interact with most of the components that can be used
+                  through this web interface utilizing different HTTP request methods.
+                  Since the API is only used internally so far, there is no documentation as of yet.
+                  However, if you know what you are doing, feel free to experiment with it (all API endpoints start with
+                  <em>{{ url_for('api.get_endpoints') }}</em>).
+                </dd>
+
+                <dt class="col-lg-2">Trash</dt>
+                <dd class="col-lg-10">
+                  This is where deleted resources can be found and also restored (except for the files of a record,
+                  which currently will be removed after {{ config['FILES_MAX_AGE']['record_deleted'] | durationformat }}
+                  of being marked as deleted).
+                  Note that only the creator of a resource can restore it.
+                </dd>
+              </dl>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+{% endblock %}

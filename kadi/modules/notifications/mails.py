@@ -7,7 +7,8 @@ from kadi.lib.tasks.utils import launch_task
 def send_mail(subject, message, to_addresses, from_address=None, cc=None,
               bcc=None, attachments=None, reply_to=None, html_message=None,
               headers=None):
-    from_address = from_address or current_app.config['MAIL_FROM_DEFAULT']
+    from_address = (from_address if from_address is not None else
+                    current_app.config['MAIL_NO_REPLY'])
 
     with EmailBackend() as connection:
         mail = EmailMultiAlternatives(
@@ -36,12 +37,12 @@ def _send_mail(args=(), kwargs=None):
         keep_result=False,
     )
 
-def send_email_confirmation_mail(name, email, token):
+def send_email_confirmation_mail(email, name, token):
     return _send_mail(
         args=(
-            'Kadi email confirmation',
+            '[Kadi] Email Confirmation',
             render_template(
-                'mails/email_confirmation.txt',
+                'notifications/mails/email_confirmation.txt',
                 name=name,
                 token=token,
             ),
@@ -49,19 +50,19 @@ def send_email_confirmation_mail(name, email, token):
         ),
         kwargs={
             'html_message': render_template(
-                'mails/email_confirmation.html',
+                'notifications/mails/email_confirmation.html',
                 name=name,
                 token=token,
             )
         }
     )
 
-def send_password_reset_mail(name, email, token):
+def send_password_reset_mail(email, name, token):
     return _send_mail(
         args=(
-            'Kadi password reset',
+            '[Kadi4Mat] Password Reset Request',
             render_template(
-                'mails/password_reset.txt',
+                'notifications/mails/password_reset.txt',
                 name=name,
                 token=token,
             ),
@@ -69,9 +70,24 @@ def send_password_reset_mail(name, email, token):
         ),
         kwargs={
             'html_message': render_template(
-                'mails/password_reset.html',
+                'notifications/mails/password_reset.html',
                 name=name,
                 token=token,
             )
         }
+    )
+
+def send_feedback_mail(user, content):
+    return _send_mail(
+        args=(
+            '[KadiMat] Feedback',
+            render_template(
+                'notifications/mails/feedback.txt',
+                name=user.identity.displayname,
+                identifier=user.identity.identifier,
+                identity_type=user.identity.Meta.identity_type['name'],
+                content=content,
+            ),
+            current_app.config['MAIL_ADMINS'],
+        ),
     )

@@ -129,10 +129,8 @@ def select_users():
     user_ids = get_permitted_users().with_entities(User.id)
 
     identity_queries = []
-    providers = current_app.config['AUTH_PROVIDERS']
-
-    for provider, config in providers.items():
-        model = config['model_class']
+    for provider_config in current_app.config['AUTH_PROVIDERS'].values():
+        model = provider_config['identity_class']
         identity_query = model.query \
             .filter(
                 model.user_id.in_(user_ids),

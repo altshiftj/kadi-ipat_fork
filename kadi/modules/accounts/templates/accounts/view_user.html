@@ -24,10 +24,12 @@
             </tooltip-item>
           {% endif %}
 
-          Email address:
           <a href="mailto:{{ user.identity.email }}">
             <strong>{{ user.identity.email }}</strong>
           </a>
+          {% if user.email_confirmed %}
+            <span class="badge badge-light border border-muted font-weight-normal">Confirmed</span>
+          {% endif %}
         </p>
       {% endif %}
 

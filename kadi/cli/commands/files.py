@@ -4,31 +4,104 @@ import click
 from flask import current_app
 from flask.cli import with_appcontext
 
-from kadi.cli.utils import ensure_not_prod, error, success, warning
+from kadi.cli.utils import echo, ensure_not_prod, danger, success, warning
+from kadi.lib.storage.files import create_filepath, create_storage
+from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.lib.tasks.models import Task
+from kadi.modules.records.models import File
 
 def _onerror(function, path, excinfo):
-    error('Error deleting {}: {}'.format(path, str(excinfo[1])))
+    danger('Error deleting {}: {}'.format(path, str(excinfo[1])))
 
 @click.group()
 def files():
-    """Utility commands for file management."""
+    """Utility commands for local file management."""
 
 @files.command()
 @click.option('--i-am-sure', is_flag=True)
 @with_appcontext
 @ensure_not_prod()
-def clean(i_am_sure):
-    """Remove all files in the configured storage paths."""
+def remove(i_am_sure):
+    """Remove all files in the configured local storage paths."""
     storage_path = current_app.config['STORAGE_PATH']
-    image_path = current_app.config['IMAGE_PATH']
+    uploads_path = current_app.config['UPLOADS_PATH']
 
     if not i_am_sure:
         warning("This will remove all data in '{}' and '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
-                .format(storage_path, image_path))
+                .format(storage_path, uploads_path))
         return
 
     shutil.rmtree(storage_path, onerror=_onerror)
-    shutil.rmtree(image_path, onerror=_onerror)
+    shutil.rmtree(uploads_path, onerror=_onerror)
 
     success('Storage cleaned')
+
+@files.command()
+@with_appcontext
+def check():
+    """Check all files in the configured local storage paths.
+
+    Will verify the integrity of all active files by verifying their checksum
+    and also check the status of tasks of processing files.
+    """
+    files = File.query.filter(
+        File.state == 'active',
+        File.storage_type == 'local',
+    )
+    num_files = files.count()
+    echo('{} total active file(s) found'.format(files.count()))
+
+    if num_files > 0:
+        echo('Verifying integrity...')
+
+        storage = create_storage()
+        for file in files:
+            filepath = create_filepath(str(file.id))
+
+            try:
+                storage.verify_checksum(filepath, file.checksum)
+            except KadiChecksumMismatchError:
+                danger(
+                    "Checksum mismatch for file {} ('{}', {} Bytes, md5:{},"
+                    " last modified {})\n"
+                    .format(
+                        str(file.id),
+                        file.name,
+                        file.size,
+                        file.checksum,
+                        file.last_modified,
+                    )
+                )
+
+    success('Done\n')
+
+    files = File.query.filter(
+        File.state == 'processing',
+        File.storage_type == 'local',
+    )
+    num_files = files.count()
+    echo('{} total processing file(s) found'.format(num_files))
+
+    if num_files > 0:
+        echo('Checking tasks...')
+
+        for file in files:
+            task = Task.query.filter(
+                Task.name == 'kadi.records.merge_chunks',
+                Task.arguments['args'][0].astext == str(file.id),
+            ).first()
+
+            warning('File {} (created at {})'
+                    .format(str(file.id), file.created_at))
+            warning(
+                "Task {} ('{}', {}%, created at {})\n"
+                .format(
+                    str(task.id),
+                    task.state,
+                    task.progress,
+                    task.created_at,
+                )
+            )
+
+    success('Done')

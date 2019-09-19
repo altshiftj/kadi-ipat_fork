@@ -8,7 +8,6 @@ celerybeat-schedule.db
 
 # Config
 /config/
-/deployment/
 
 # Flask
 /instance/

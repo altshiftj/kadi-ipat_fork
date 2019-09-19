@@ -33,7 +33,10 @@ from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.jinja import durationformat
 from kadi.lib.objects.views import add_links, add_roles
-from kadi.lib.plugins.utils import parse_calculation_args
+from kadi.lib.plugins.utils import (
+    get_calculation_tools,
+    parse_calculation_args,
+)
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.utils import launch_task
@@ -361,7 +364,7 @@ def manage_tools(id):
     tool = request.form.get('_tool')
     validated_args = {}
 
-    if request.method == 'POST' and tool is not None:
+    if request.method == 'POST' and tool in get_calculation_tools(True):
         parsed_args = parse_calculation_args(tool, request.form)
 
         if parsed_args.has_error:

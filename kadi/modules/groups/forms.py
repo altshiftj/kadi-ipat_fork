@@ -49,8 +49,8 @@ class BaseGroupForm(FlaskForm):
         'Visibility',
         choices=[(v, v.capitalize()) for v in
                  Group.Meta.constraints['visibility']['values']],
-        description=('Public visibility grants read permission of this group'
-                     ' to every logged in user.')
+        description=('Public visibility makes the content of this group'
+                     ' visible to every logged in user.')
     )
 
     image = FileField('Image')

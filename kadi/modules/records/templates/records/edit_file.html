@@ -23,7 +23,9 @@
         </div>
       </submission-form>
 
-      <form id="delete-file" action="{{ url_for('records.delete_file', record_id=record.id, file_id=file.id) }}" method="post">
+      <form id="delete-file"
+            action="{{ url_for('records.delete_file', record_id=record.id, file_id=file.id) }}"
+            method="post">
         {{ form.csrf_token }}
       </form>
     </div>

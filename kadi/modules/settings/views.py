@@ -33,7 +33,7 @@ def edit_profile():
 
     if request.form.get('confirm') is not None and identity.type == 'local':
         token = identity.get_email_confirmation_token()
-        if send_email_confirmation_mail(identity.title, identity.email, token):
+        if send_email_confirmation_mail(identity.email, identity.title, token):
             flash('A confirmation email has been sent.', 'success')
         else:
             flash('Could not send confirmation email.', 'danger')

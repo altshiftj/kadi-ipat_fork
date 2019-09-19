@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+from celery.utils.log import get_task_logger
 from flask import current_app
 
 from .files import delete_chunks, delete_files, merge_chunks, package_files
@@ -14,13 +15,19 @@ from kadi.lib.exceptions import (
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
 
+logger = get_task_logger(__name__)
+
 @celery.task(name='kadi.records.package_files', bind=True)
 def package_files_task(self, record_id, file_ids, **kwargs):
     if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
         return None
 
-    with celery.app.app_context():
+    with celery.flask_app.app_context():
         task = Task.query.get(self.request.id)
+
+        if task.is_revoked:
+            return None
+
         record = Record.query.get(record_id)
         creator = User.query.get(kwargs['_meta']['creator'])
 
@@ -35,7 +42,7 @@ def package_files_task(self, record_id, file_ids, **kwargs):
             return None
 
         except Exception as e:
-            current_app.logger.exception(e)
+            logger.exception(e)
 
             task.state = 'failure'
             db.session.commit()
@@ -46,7 +53,7 @@ def merge_chunks_task(self, file_id, **kwargs):
     if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
         return None
 
-    with celery.app.app_context():
+    with celery.flask_app.app_context():
         task = Task.query.get(self.request.id)
         file = File.query.get(file_id)
 
@@ -65,7 +72,7 @@ def merge_chunks_task(self, file_id, **kwargs):
                               KadiChecksumMismatchError,)):
                 task.result['error'] = str(e)
             else:
-                current_app.logger.exception(e)
+                logger.exception(e)
 
             task.state = 'failure'
             db.session.commit()
@@ -73,7 +80,7 @@ def merge_chunks_task(self, file_id, **kwargs):
 
 @celery.task(name='kadi.records.clean_files')
 def clean_files_task(**kwargs):
-    with celery.app.app_context():
+    with celery.flask_app.app_context():
         files_max_age = current_app.config['FILES_MAX_AGE']
 
         # Delete expired uploads.
@@ -85,8 +92,7 @@ def clean_files_task(**kwargs):
             File.last_modified < too_old,
             File.storage_type == 'local',
         )
-        current_app.logger.info('Deleting {} expired upload(s).'
-                                .format(files.count()))
+        logger.info('Deleting {} expired upload(s).'.format(files.count()))
 
         delete_files(files, delete_from_db=True)
 
@@ -99,8 +105,8 @@ def clean_files_task(**kwargs):
             File.last_modified < too_old,
         )
 
-        current_app.logger.info('Deleting {} expired temporary file(s).'
-                                .format(files.count()))
+        logger.info('Deleting {} expired temporary file(s).'
+                    .format(files.count()))
 
         delete_files(files, delete_from_db=True)
 
@@ -112,8 +118,7 @@ def clean_files_task(**kwargs):
             File.state == 'inactive',
             File.last_modified < too_old,
         )
-        current_app.logger.info('Deleting {} inactive file(s).'
-                                .format(files.count()))
+        logger.info('Deleting {} inactive file(s).'.format(files.count()))
 
         delete_files(files)
 
@@ -129,8 +134,8 @@ def clean_files_task(**kwargs):
                 Record.last_modified < too_old,
             )
 
-        current_app.logger.info('Deleting {} file(s) of deleted records.'
-                                .format(files.count()))
+        logger.info('Deleting {} file(s) of deleted records.'
+                    .format(files.count()))
 
         for file in files:
             # The user who recently deleted the record will also be used for
@@ -145,8 +150,8 @@ def clean_files_task(**kwargs):
             File.chunks.any(),
         )
 
-        current_app.logger.info('Deleting chunks of {} active file(s).'
-                                .format(files.count()))
+        logger.info('Deleting chunks of {} active file(s).'
+                    .format(files.count()))
 
         for file in files:
             delete_chunks(file)

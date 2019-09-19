@@ -29,7 +29,6 @@ class NodeSass(Sass):
 
     def _apply_sass(self, _in, out, cd=None):
         args = [self.binary or 'node-sass']
-
         for path in self.load_paths or []:
             if os.path.isabs(path):
                 abs_path = path
@@ -104,6 +103,7 @@ def register_bundles(app, assets):
     _register_bundle(assets, 'css_app', css_app)
     _register_bundle(assets, 'css_vendor', css_vendor)
 
+    # Vue is handled seperately since it has a dedicated dev version.
     if app.debug:
         _register_bundle(assets, 'js_app', js_app())
         _register_bundle(assets, 'js_vendor', js_vendor('vue/dist/vue.js'))

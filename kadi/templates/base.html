@@ -105,9 +105,18 @@
                   @{{ current_user.identity.identifier }}
                 </div>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">Profile</a>
-                <a class="dropdown-item" href="{{ url_for('accounts.view_resources', id=current_user.id) }}">Resources</a>
-                <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">Settings</a>
+                <a class="dropdown-item"
+                   href="{{ url_for('accounts.view_user', id=current_user.id) }}">
+                  Profile
+                </a>
+                <a class="dropdown-item"
+                   href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
+                  Resources
+                </a>
+                <a class="dropdown-item"
+                   href="{{ url_for('settings.edit_profile') }}">
+                  Settings
+                </a>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">Sign out</a>
               </div>
@@ -200,7 +209,17 @@
 
     <footer class="footer bg-primary">
       <div class="container-fluid">
+        {% if current_user.is_authenticated %}
+          <a class="text-white mr-4" href="{{ url_for('main.help') }}">Help</a>
+        {% endif %}
+        {% if current_user.is_active %}
+          <a class="text-white mr-4" href="{{ url_for('main.feedback') }}">Feedback</a>
+        {% endif %}
         <a class="text-white" href="{{ url_for('main.about') }}">About</a>
+        <span class="float-right">
+          <span class="text-muted">© 2019</span>
+          <a class="text-muted" href="https://www.kit.edu">Karlsruhe Institute of Technology</a>
+        </span>
       </div>
     </footer>
 

@@ -7,10 +7,11 @@
 
 {% block content %}
   <div class="card">
+    <div class="card-header">About Kadi4Mat</div>
 
     <div class="card-body">
       <div class="d-flex justify-content-between align-items-end">
-        <a href="https://www.kit.edu/">
+        <a href="https://www.kit.edu">
           <img class="img-fluid mb-4" src="{{ url_for('static', filename='images/kit.svg') }}" width="150">
         </a>
         <a href="https://www.iam.kit.edu/cms/index.php">
@@ -21,19 +22,24 @@
       <div class="text-justify">
         <p>
           <strong>Kadi4Mat</strong> is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>,
-          which is developed at the <strong>Institute of Applied Materials - Computational Materials Science
-          (IAM-CMS)</strong> of the <strong>Karlsruhe Institute of Technology (KIT)</strong>.
+          which is being developed at the
+          <a href="https://www.iam.kit.edu/cms/index.php">
+            <strong>Institute of Applied Materials - Computational Materials Science (IAM-CMS)</strong>
+          </a>
+          of the
+          <a href="https://www.kit.edu">
+            <strong>Karlsruhe Institute of Technology (KIT)</strong>
+          </a>.
         </p>
-
         <p>
-          The aim of this project is to combine the ability to manage and exchanges data (the <em>Repository</em>)
-          with the possibility to analyse, visualize and transform said data (the <em>Electronic Lab Notebook</em>).
-          The latter is made possible using a plugin infrastructure, covering the specific needs of different
-          scientists each utilizing unique workflows, while also opening up the possibility to branch out into
-          other disciplines in the future.
-          Eventually, the goal is to cover the whole scientific workflow of day to day research, from the creation
-          of data, including interfacing with devices for experimentalists, to the publishing of data and
-          corresponding results.
+          The aim of this project is to combine the ability to manage and exchange data (the <em>Repository</em>) with
+          the possibility to analyse, visualize and transform said data (the <em>Electronic Lab Notebook</em>).
+          The latter is made possible using a plugin infrastructure, covering the specific needs of different scientists
+          each utilizing unique workflows, while also opening up the possibility to branch out into other disciplines in
+          the future.
+          Eventually, the goal is to cover the whole scientific workflow of day to day research, from the creation of
+          data, including interfacing with devices for experimentalists, to the publishing of data and corresponding
+          results.
         </p>
       </div>
     </div>

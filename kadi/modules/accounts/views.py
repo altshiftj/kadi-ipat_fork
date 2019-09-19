@@ -6,7 +6,7 @@ from flask import (
     render_template,
     request,
 )
-from flask_login import current_user, login_required, login_user, logout_user
+from flask_login import current_user, login_required, logout_user
 
 from .blueprint import bp
 from .forms import (
@@ -17,50 +17,16 @@ from .forms import (
     ResetPasswordForm,
 )
 from .models import LocalIdentity, User
-from .providers.local import LocalProvider
+from .providers import LDAPProvider, LocalProvider
+from .users import login_user
 from kadi.ext.db import db
-from kadi.lib.auth.providers import auth
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
-from kadi.modules.errors.utils import json_error_response
 from kadi.modules.notifications.mails import (
     send_email_confirmation_mail,
     send_password_reset_mail,
 )
 from kadi.modules.permissions.permissions import permission_required
-
-@bp.before_app_request
-def before_app_request():
-    if current_user.is_authenticated:
-        is_api_call = request.path.startswith('/api')
-
-        if (current_user.identity.type not in
-                current_app.config['AUTH_PROVIDERS']):
-            logout_user()
-
-            if is_api_call:
-                abort(401)
-
-            return redirect(url_for('main.index'))
-
-        excluded_endpoints = [
-            'accounts.confirm_email',
-            'accounts.confirm_email_token',
-            'accounts.logout',
-            'main.about',
-            'static',
-        ]
-
-        if (not current_user.is_active
-                and request.endpoint not in excluded_endpoints):
-            if is_api_call:
-                abort(
-                    json_error_response(
-                        401,
-                        description='Please confirm your email address.',
-                    )
-                )
-            return redirect(url_for('accounts.confirm_email'))
 
 @bp.route('/login')
 def login():
@@ -95,12 +61,12 @@ def login_with_provider(provider):
         return _login_ldap(form)
     elif provider == 'shib':
         return _login_ldap(form)
+
     abort(404)
 
 def _login_local(form):
     if form.validate_on_submit():
-        user_info = auth.authenticate(
-            'local',
+        user_info = LocalProvider.authenticate(
             username=form.username.data,
             password=form.password.data,
         )
@@ -108,8 +74,8 @@ def _login_local(form):
         if user_info.is_authenticated:
             identity = user_info.data
 
-            login_user(identity.user, form.remember_me.data, force=True)
-            current_user.identity = identity
+            # Force login, even if the user is not active.
+            login_user(identity, remember=form.remember_me.data, force=True)
             db.session.commit()
 
             return redirect(url_for('main.index'))
@@ -121,8 +87,7 @@ def _login_local(form):
 
 def _login_ldap(form):
     if form.validate_on_submit():
-        user_info = auth.authenticate(
-            'ldap',
+        user_info = LDAPProvider.authenticate(
             username=form.username.data,
             password=form.password.data,
         )
@@ -130,8 +95,7 @@ def _login_ldap(form):
         if user_info.is_authenticated:
             ldap_info = user_info.data
 
-            identity = auth.register(
-                'ldap',
+            identity = LDAPProvider.register(
                 username=ldap_info.username,
                 email=ldap_info.email,
                 displayname='{} {}'.format(
@@ -140,8 +104,7 @@ def _login_ldap(form):
                 ),
             )
 
-            login_user(identity.user, form.remember_me.data)
-            current_user.identity = identity
+            login_user(identity, remember=form.remember_me.data)
             db.session.commit()
 
             return redirect(url_for('main.index'))
@@ -158,18 +121,18 @@ def _login_shib(form):
 
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
-    if current_user.is_authenticated:
-        return redirect(url_for('main.index'))
-
     if not LocalProvider.registration_allowed():
         abort(404)
+
+    if current_user.is_authenticated:
+        return redirect(url_for('main.index'))
 
     form = RegistrationForm()
     if request.method == 'POST':
         if form.validate():
-            identity = auth.register(
-                'local',
+            identity = LocalProvider.register(
                 username=form.username.data,
+                displayname=form.displayname.data,
                 email=form.email.data,
                 password=form.password.data,
             )
@@ -180,8 +143,8 @@ def register():
                 if LocalProvider.email_confirmation_required():
                     token = identity.get_email_confirmation_token()
                     if send_email_confirmation_mail(
-                                identity.title,
                                 identity.email,
+                                identity.title,
                                 token,
                             ):
                         flash('A confirmation email has been sent.', 'success')
@@ -203,7 +166,10 @@ def register():
 @bp.route('/confirm_email', methods=['GET', 'POST'])
 @login_required
 def confirm_email():
-    if not LocalProvider.needs_email_confirmation(current_user):
+    if not LocalProvider.is_active():
+        abort(404)
+
+    if not current_user.needs_email_confirmation:
         return redirect(url_for('main.index'))
 
     identity = current_user.identity
@@ -214,7 +180,7 @@ def confirm_email():
         email = form.email.data or email
         token = identity.get_email_confirmation_token(email=email)
 
-        if send_email_confirmation_mail(identity.title, email, token):
+        if send_email_confirmation_mail(email, identity.title,token):
             flash('A confirmation email has been sent.', 'success')
         else:
             flash('Could not send confirmation email.', 'danger')
@@ -229,6 +195,12 @@ def confirm_email():
 
 @bp.route('/confirm_email/<token>')
 def confirm_email_token(token):
+    if not LocalProvider.is_active():
+        abort(404)
+
+    if not current_user.needs_email_confirmation:
+        return redirect(url_for('main.index'))
+
     payload = LocalIdentity.verify_email_confirmation_token(token)
     if not payload:
         flash('Token invalid or expired.', 'danger')
@@ -250,6 +222,9 @@ def confirm_email_token(token):
 
 @bp.route('/request_password_reset', methods=['GET', 'POST'])
 def request_password_reset():
+    if not LocalProvider.is_active():
+        abort(404)
+
     if current_user.is_authenticated:
         return redirect(url_for('main.index'))
 
@@ -262,8 +237,8 @@ def request_password_reset():
         if identity:
             token = identity.get_password_reset_token()
             if not send_password_reset_mail(
-                        identity.title,
                         identity.email,
+                        identity.title,
                         token,
                     ):
                 flash('Could not send password reset email.', 'danger')
@@ -280,6 +255,9 @@ def request_password_reset():
 
 @bp.route('/reset_password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
+    if not LocalProvider.is_active():
+        abort(404)
+
     if current_user.is_authenticated:
         return redirect(url_for('main.index'))
 

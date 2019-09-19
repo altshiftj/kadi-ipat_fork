@@ -65,14 +65,6 @@ class Permission(SimpleReprMixin, db.Model):
         back_populates='permissions',
     )
 
-    def __str__(self):
-        return '{}({}, {}{})'.format(
-            self.__class__.__name__,
-            self.action,
-            self.object,
-            ', ' + str(self.object_id) if self.object_id else '',
-        )
-
     @classmethod
     def create(cls, action=None, object=None, object_id=None):
         permission = cls(
@@ -148,14 +140,6 @@ class Role(SimpleReprMixin, db.Model):
         lazy='dynamic',
         back_populates='roles',
     )
-
-    def __str__(self):
-        return '{}({}{}{})'.format(
-            self.__class__.__name__,
-            self.name,
-            ', ' + self.object if self.object else '',
-            ', ' + str(self.object_id) if self.object_id else '',
-        )
 
     @validates('permissions')
     def validate_permission(self, key, permission):

@@ -178,7 +178,8 @@ def get_permitted_objects(subject, action, tablename, check_groups=True,
     if permissions.filter_by(object_id=None).first():
         return object_class.query
 
-    # Get objects with fitting default permissions.
+    # Get objects with fitting default permissions (only if we are not checking
+    # for inherited permissions).
     default_objects_query = None
     if not is_inherited:
         default_permissions = rgetattr(

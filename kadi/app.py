@@ -35,11 +35,11 @@ def create_app(flask_env=None, config_file=None):
 def _load_config(app, flask_env, config_file):
     app.config.from_object(configs[flask_env])
 
-    if config_file:
-        app.config.from_pyfile(config_file)
-
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
+
+    if config_file:
+        app.config.from_pyfile(config_file)
 
     # Set config values that depend on other config values.
     app.config['PLUGINENGINE_PLUGINS'] = app.config.get('PLUGINS', [])
@@ -50,8 +50,8 @@ def _load_config(app, flask_env, config_file):
     )
 
     app.config.setdefault(
-        'IMAGE_PATH',
-        os.path.join(app.instance_path, 'images'),
+        'UPLOADS_PATH',
+        os.path.join(app.instance_path, 'uploads'),
     )
 
     app.config.setdefault(
@@ -68,10 +68,10 @@ def _load_config(app, flask_env, config_file):
     )
 
 def _init_app(app):
-    from kadi.lib.auth.providers import auth
-    from kadi.lib.search.elasticsearch import es
+    from kadi.lib.auth.providers import init_providers
+    init_providers(app)
 
-    auth.init_app(app)
+    from kadi.lib.search.elasticsearch import es
     es.init_app(app)
 
     from kadi.lib.revisions.core import setup_revisions
@@ -164,20 +164,20 @@ def _setup_logging(app):
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
 
-    if not app.debug and not app.testing and app.config['SMTP_HOST']:
+    if not app.debug and not app.testing and app.config['MAIL_ADMINS']:
         auth = None
-        if app.config['SMTP_USERNAME'] or app.config['SMTP_PASSWORD']:
-            auth = (app.config['SMTP_USERNAME'], app.config['SMTP_PASSWORD'])
-
         secure = None
-        if app.config['SMTP_USE_TLS']:
-            secure = ()
+
+        if app.config['SMTP_USERNAME'] and app.config['SMTP_PASSWORD']:
+            auth = (app.config['SMTP_USERNAME'], app.config['SMTP_PASSWORD'])
+            if app.config['SMTP_USE_TLS']:
+                secure = ()
 
         mail_handler = SMTPHandler(
             mailhost=(app.config['SMTP_HOST'], app.config['SMTP_PORT']),
-            fromaddr='no-reply@' + app.config['SMTP_HOST'],
+            fromaddr=app.config['MAIL_NO_REPLY'],
             toaddrs=app.config['MAIL_ADMINS'],
-            subject='Kadi error report',
+            subject='[Kadi4Mat] Error Log',
             credentials=auth,
             secure=secure,
         )
@@ -195,6 +195,7 @@ def _init_celery(app):
         package_files_task,
     )
 
+    celery.flask_app = app
     celery.conf.update(app.config)
     celery.tasks.register(run_calculation_task)
     celery.tasks.register(send_mail_task)

@@ -1,13 +1,15 @@
-from flask import current_app
+from celery.utils.log import get_task_logger
 
 from .mails import send_mail
 from kadi.ext.celery import celery
+
+logger = get_task_logger(__name__)
 
 @celery.task(name='kadi.notifications.send_mail')
 def send_mail_task(subject, message, to_addresses, from_address=None, cc=None,
                    bcc=None, attachments=None, reply_to=None,
                    html_message=None, headers=None, **kwargs):
-    with celery.app.app_context():
+    with celery.flask_app.app_context():
         try:
             return send_mail(
                 subject,
@@ -22,5 +24,5 @@ def send_mail_task(subject, message, to_addresses, from_address=None, cc=None,
                 headers=headers,
             )
         except Exception as e:
-            current_app.logger.exception(e)
+            logger.exception(e)
             return 0

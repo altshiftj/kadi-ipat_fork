@@ -168,7 +168,7 @@ class FileSchema(KadiSchema):
     chunk_count = fields.Integer(
         required=True,
         load_only=True,
-        # Chunk count of 0 is allowed in the DB, but not for file uploads.
+        # A chunk count of 0 is allowed in the DB, but not for file uploads.
         validate=Range(min=1),
     )
 

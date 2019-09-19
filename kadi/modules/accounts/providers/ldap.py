@@ -14,8 +14,9 @@ from kadi.modules.permissions.models import Role
 class LDAPProvider(AuthProviderBase):
 
     class Meta:
-        name = 'ldap'
+        provider_type = 'ldap'
 
+        # TODO: Configurable mapping of roles to attribute values and groups
         defaults = {
             'title': 'Login with LDAP',
             'hosts': [],
@@ -28,15 +29,15 @@ class LDAPProvider(AuthProviderBase):
             'lastname_attr': 'sn',
             'default_system_role': 'member',
         }
-        # TODO: Configurable mapping of roles to attribute values and groups
 
-    def register(self, username=None, email=None, displayname=None,
+    @classmethod
+    def register(cls, username=None, email=None, displayname=None,
                  system_role=None, **kwargs):
-        config = self.get_provider_config(self.Meta.name)
+        if not cls.is_active():
+            return None
 
-        identity = LDAPIdentity.query.filter_by(
-            username=username,
-        ).first()
+        config = cls.get_config()
+        identity = LDAPIdentity.query.filter_by(username=username).first()
 
         if identity:
             update_object(
@@ -70,9 +71,12 @@ class LDAPProvider(AuthProviderBase):
 
         return identity
 
-    def authenticate(self, username=None, password=None, **kwargs):
-        config = self.get_provider_config(self.Meta.name)
+    @classmethod
+    def authenticate(cls, username=None, password=None, **kwargs):
+        if not cls.is_active():
+            return None
 
+        config = cls.get_config()
         server = make_server(config.getlist('hosts'))
 
         user = '{uid}={username},{users_dn}'.format(
@@ -94,15 +98,19 @@ class LDAPProvider(AuthProviderBase):
                 username=username,
             )
 
-            ldap_info = search(connection, config['users_dn'], search_filter, {
-                'username': config['uid'],
-                'email': config['email_attr'],
-                'firstname': config['firstname_attr'],
-                'lastname': config['lastname_attr'],
-            })
+            ldap_info = search(
+                connection,
+                config['users_dn'],
+                search_filter, {
+                    'username': config['uid'],
+                    'email': config['email_attr'],
+                    'firstname': config['firstname_attr'],
+                    'lastname': config['lastname_attr'],
+                },
+            )
 
             unbind(connection)
 
-            return self.UserInfo(True, ldap_info)
+            return cls.UserInfo(True, ldap_info)
 
-        return self.UserInfo(False)
+        return cls.UserInfo(False)

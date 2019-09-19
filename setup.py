@@ -1,6 +1,8 @@
+import os
+
 from setuptools import find_packages, setup
 
-with open('kadi/version.py') as f:
+with open(os.path.join('kadi', 'version.py')) as f:
     exec(f.read())
 
 setup(

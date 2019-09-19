@@ -1,4 +1,4 @@
-recursive-include kadi *.html
+recursive-include kadi cli/templates/* *.html *.txt
 
 graft kadi/migrations
 graft kadi/static

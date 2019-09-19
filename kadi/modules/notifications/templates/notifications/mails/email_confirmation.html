@@ -3,5 +3,7 @@
   to confirm your email address please
   <a href="{{ url_for('accounts.confirm_email_token', token=token, _external=True) }}">click here</a>.
 </p>
-<p>Alternatively, please use the following link:</p>
-<p>{{ url_for('accounts.confirm_email_token', token=token, _external=True) }}</p>
+<p>
+  Alternatively, please use the following link:
+  {{ url_for('accounts.confirm_email_token', token=token, _external=True) }}
+</p>

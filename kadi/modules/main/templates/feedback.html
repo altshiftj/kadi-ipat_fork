@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block breadcrumbs %}
+  {% snippet 'breadcrumb_home' %}
+  {% snippet 'breadcrumb', url=url_for('main.feedback'), title='Feedback' %}
+{% endblock %}
+
+{% block content %}
+  <div class="card" id="vm" v-cloak>
+    <div class="card-header">Send feedback</div>
+
+    <div class="card-body">
+      <p>
+        The following form can be used to give feedback about Kadi4Mat, which will be sent directly to the
+        administrators.
+      </p>
+
+      <hr>
+
+      <submission-form>
+        {{ form.csrf_token }}
+        {{ render_field(form.feedback, {'rows': '5'}) }}
+        {{ render_field(form.submit) }}
+      </submission-form>
+    </div>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="text/javascript">
+    var vm = new Vue({el: '#vm'});
+  </script>
+{% endblock %}

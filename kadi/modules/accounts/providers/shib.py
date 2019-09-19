@@ -3,7 +3,8 @@ from kadi.lib.auth.providers import AuthProviderBase
 class ShibProvider(AuthProviderBase):
 
     class Meta:
-        name = 'shib'
+        provider_type = 'shib'
+
         defaults = {
             'title': 'Login with Shibboleth',
             'institutions': [],
@@ -12,16 +13,14 @@ class ShibProvider(AuthProviderBase):
 
     @classmethod
     def get_choices(cls):
-        config = cls.get_provider_config(cls.Meta.name)
-
         choices = []
         choices.insert(0, ('', 'Please select your institution'))
         return choices
 
-    def register(self, **kwargs):
-        config = self.get_provider_config(self.Meta.name)
+    @classmethod
+    def register(cls, **kwargs):
         return None
 
-    def authenticate(self, **kwargs):
-        config = self.get_provider_config(self.Meta.name)
+    @classmethod
+    def authenticate(cls, **kwargs):
         return None

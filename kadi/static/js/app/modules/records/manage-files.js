@@ -74,7 +74,7 @@ var vm = new Vue({
       if (xhr && xhr.status !== 0) {
         kadi.alerts.alert(response.description, {xhr: xhr, scrollTo: false});
         dropzoneFile.file.state = 'error';
-        this.cancelUploads(dropzoneFile.file);
+        this.cancelUploads(dropzoneFile.file, true);
       }
     },
 
@@ -136,7 +136,7 @@ var vm = new Vue({
             file.view_endpoint = data.file._links.view;
             this.updateFiles(data.file);
           } else if (file.state === 'inactive') {
-            this.cancelUploads(file);
+            this.cancelUploads(file, true);
             kadi.alerts.alert(data.error, {scrollTo: false});
           } else {
             if (interval < 30000) {
@@ -187,7 +187,7 @@ var vm = new Vue({
         })
         .fail(xhr => {
           kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
-          this.cancelUploads(file);
+          this.cancelUploads(file, true);
         });
       }
     },

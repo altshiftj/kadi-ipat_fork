@@ -14,4 +14,6 @@ Afterwards, the documentation can be built using:
 
 `make -C docs/ html`
 
+The generated documentation can be found inside the `build/html` directory:
+
 `firefox docs/build/html/index.html`

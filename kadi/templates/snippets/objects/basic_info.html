@@ -42,7 +42,7 @@
     </small>
     <br>
     <small>
-      Last modified {{ moment(object.last_modified).format('MMMM D, YYYY HH:mm:ss') }}
+      Last modified at {{ moment(object.last_modified).format('MMMM D, YYYY HH:mm:ss') }}
       <span class="text-muted">({{ moment(object.last_modified).fromNow(refresh=True) }})</span>
     </small>
   </div>

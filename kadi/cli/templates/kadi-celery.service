@@ -1,0 +1,16 @@
+[Unit]
+Description=Kadi celery service
+After=network.target
+
+[Service]
+ExecStart={{kadi_bin}} celery worker --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/var/run/celery/%n.pid
+Type=simple
+Restart=always
+KillMode=mixed
+SendSIGKILL=false
+User={{uid}}
+Group={{gid}}
+Environment=KADI_CONFIG_FILE={{kadi_config}}
+
+[Install]
+WantedBy=multi-user.target

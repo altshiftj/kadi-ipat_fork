@@ -59,8 +59,8 @@ class BaseRecordForm(FlaskForm):
         'Visibility',
         choices=[(v, v.capitalize()) for v in
                  Record.Meta.constraints['visibility']['values']],
-        description=('Public visibility grants read permission of this record'
-                     ' to every logged in user.')
+        description=('Public visibility makes the content of this record'
+                     ' visible to every logged in user.')
     )
 
     tags = TagsField(
@@ -167,7 +167,10 @@ class ChunkMetaForm(FlaskForm):
     )
 
     checksum = StringField(
-        filters=[strip]
+        filters=[strip],
+        validators=[
+            Length(max=File.Meta.constraints['name']['length']['max']),
+        ],
     )
 
     def __init__(self, chunk_count, *args, **kwargs):

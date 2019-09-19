@@ -314,9 +314,7 @@ def get_upload_status(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
 
-    data = {
-        'status': file.state,
-    }
+    data = {'status': file.state}
 
     if file.state == 'active':
         data['file'] = FileSchema(record).dump(file)
