@@ -160,7 +160,8 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
     )
     return object_instance in objects
 
-def get_permitted_objects(subject, action, tablename, check_groups=True):
+def get_permitted_objects(subject, action, tablename, check_groups=True,
+                          is_inherited=False):
     # Check if the object class exists.
     object_class = get_class_by_tablename(tablename)
     if not object_class:
@@ -179,19 +180,20 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
 
     # Get objects with fitting default permissions.
     default_objects_query = None
-    default_permissions = rgetattr(
-        object_class,
-        'Meta.default_permissions',
-        {},
-    )
+    if not is_inherited:
+        default_permissions = rgetattr(
+            object_class,
+            'Meta.default_permissions',
+            {},
+        )
 
-    if action in default_permissions:
-        attrs = []
-        for attr, val in default_permissions[action].items():
-            attr = getattr(object_class, attr, None)
-            attrs.append(attr == val)
-        if attrs:
-            default_objects_query = object_class.query.filter(*attrs)
+        if action in default_permissions:
+            attrs = []
+            for attr, val in default_permissions[action].items():
+                attr = getattr(object_class, attr, None)
+                attrs.append(attr == val)
+            if attrs:
+                default_objects_query = object_class.query.filter(*attrs)
 
     # Get objects for regular permissions.
     object_ids = permissions.with_entities(Permission.object_id)
@@ -213,6 +215,7 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
             action,
             relationship_class.__tablename__,
             check_groups=check_groups,
+            is_inherited=True,
         ) \
         .active() \
         .with_entities(relationship_class.id)
