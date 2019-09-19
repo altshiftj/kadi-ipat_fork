@@ -153,17 +153,16 @@ def select_users():
 
     data = {'results': []}
     for identity in identities.items:
-        if identity.user_id != current_user.id:
-            data['results'].append({
-                'id': identity.user_id,
-                'text': '@' + identity.identifier,
-                'body': render_template(
-                    'accounts/snippets/select_user.html',
-                    title=identity.title,
-                    identifier=identity.identifier,
-                    type=identity.type,
-                )
-            })
+        data['results'].append({
+            'id': identity.user_id,
+            'text': '@' + identity.identifier,
+            'body': render_template(
+                'accounts/snippets/select_user.html',
+                title=identity.title,
+                identifier=identity.identifier,
+                type=identity.type,
+            )
+        })
 
     data['pagination'] = {
         'more': identities.has_next,
