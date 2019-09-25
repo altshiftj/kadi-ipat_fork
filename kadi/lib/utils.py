@@ -4,6 +4,7 @@ from importlib import import_module
 
 from collections import namedtuple
 
+
 class SimpleReprMixin:
     def __repr__(self):
         attrs = rgetattr(self, 'Meta.representation', [])
@@ -15,11 +16,13 @@ class SimpleReprMixin:
             ) for attr in attrs),
         )
 
+
 def find_dict_in_list(list, attr, val):
     for item in list:
         if item.get(attr) == val:
             return item
     return None
+
 
 def get_truth(a, op, b):
     ops = {
@@ -55,6 +58,7 @@ def create_pagination(total, page, per_page, num_pages=10):
 
     return Pagination(pages, total_pages, has_next, has_prev)
 
+
 def rgetattr(obj, name, default=None):
     """Get a nested attribute of an object."""
     attr = obj
@@ -64,6 +68,7 @@ def rgetattr(obj, name, default=None):
         except AttributeError:
             return default
     return attr
+
 
 def import_class(string):
     names = string.rsplit('.', 1)
@@ -76,6 +81,7 @@ def import_class(string):
         return None
 
     return getattr(mod, names[1], None)
+
 
 def pretty_type_name(cls_or_string):
     type_str = cls_or_string

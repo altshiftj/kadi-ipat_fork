@@ -4,6 +4,7 @@ from celery.schedules import crontab
 
 import kadi.lib.constants as const
 
+
 class BaseConfig:
     # Assets
     CLEANCSS_EXTRA_ARGS = ['--skip-rebase']
@@ -138,6 +139,7 @@ class BaseConfig:
         'guest': {},
     }
 
+
 class ProductionConfig(BaseConfig):
     # Flask
     USE_X_SENDFILE = True
@@ -146,6 +148,7 @@ class ProductionConfig(BaseConfig):
     REMEMBER_COOKIE_SECURE = True
 
     SESSION_COOKIE_SECURE = True
+
 
 class DevelopmentConfig(BaseConfig):
     # Celery
@@ -164,6 +167,7 @@ class DevelopmentConfig(BaseConfig):
 
     SMTP_PORT = 8025
 
+
 class TestingConfig(BaseConfig):
     # Flask
     SECRET_KEY = 's3cr3t'
@@ -173,6 +177,7 @@ class TestingConfig(BaseConfig):
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = \
         'postgresql://kadi_test:kadi_test@localhost:5432/kadi_test'
+
 
 configs = {
     'production': ProductionConfig,

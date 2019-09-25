@@ -10,7 +10,9 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.records.models import Record
 
+
 api = partial(api.route, methods=['GET'])
+
 
 @api('')
 @login_required
@@ -24,6 +26,7 @@ def get_endpoints():
         'users': url_for('api.get_users'),
     }
     return json_response(200, endpoints)
+
 
 @api('/tags/select')
 @login_required

@@ -14,6 +14,7 @@ from kadi.modules.permissions.permissions import (
     remove_role as _remove_role,
 )
 
+
 def get_selected_objects(model):
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
@@ -38,6 +39,7 @@ def get_selected_objects(model):
 
     return json_response(200, data)
 
+
 def add_link(relationship, obj):
     try:
         if _add_link(relationship, obj):
@@ -48,6 +50,7 @@ def add_link(relationship, obj):
     except KadiPermissionError as e:
         abort(json_error_response(403, description=str(e)))
 
+
 def remove_link(relationship, obj):
     try:
         if _remove_link(relationship, obj):
@@ -57,6 +60,7 @@ def remove_link(relationship, obj):
         abort(json_error_response(404, description='Link does not exist.'))
     except KadiPermissionError as e:
         abort(json_error_response(403, description=str(e)))
+
 
 def add_role(subject, obj, role):
     if subject == obj.creator:
@@ -74,6 +78,7 @@ def add_role(subject, obj, role):
     except ValueError as e:
         abort(json_error_response(400, description=str(e)))
 
+
 def remove_role(subject, obj):
     if subject == obj.creator:
         abort(json_error_response(
@@ -86,6 +91,7 @@ def remove_role(subject, obj):
         return json_response(204)
 
     abort(json_error_response(404, description='Role does not exist.'))
+
 
 def change_role(subject, obj, role):
     if subject == obj.creator:

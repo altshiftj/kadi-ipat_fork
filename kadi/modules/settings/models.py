@@ -8,8 +8,8 @@ from kadi.ext.db import db
 from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
-class AccessToken(SimpleReprMixin, db.Model):
 
+class AccessToken(SimpleReprMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'name']
 
@@ -98,7 +98,6 @@ class AccessToken(SimpleReprMixin, db.Model):
 
 
 class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
-
     class Meta:
         representation = ['id', 'user_id', 'name']
 

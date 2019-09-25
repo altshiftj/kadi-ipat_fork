@@ -10,8 +10,10 @@ from .commands.users import users
 from .commands.utils import utils
 from kadi.app import create_app
 
+
 # Stop Flask from adding extension commands automatically.
 FlaskGroup._load_plugin_commands = lambda _: None
+
 
 @click.group(
     cls=FlaskGroup,
@@ -21,6 +23,7 @@ FlaskGroup._load_plugin_commands = lambda _: None
 )
 def kadi():
     """The Kadi command line interface."""
+
 
 kadi.add_command(assets)
 kadi.add_command(celery)

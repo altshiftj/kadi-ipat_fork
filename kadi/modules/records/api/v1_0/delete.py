@@ -12,7 +12,9 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.records.models import File, Record
 
+
 api = partial(api.route, methods=['DELETE'])
+
 
 @api('/records/<int:id>')
 @permission_required('delete', 'record', 'id')
@@ -23,6 +25,7 @@ def delete_record(id):
     db.session.commit()
 
     return json_response(204)
+
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('delete', 'record', 'record_id')
@@ -38,6 +41,7 @@ def delete_file(record_id, file_id):
 
     return json_response(204)
 
+
 @api('/records/<int:record_id>/collections/<int:collection_id>')
 @permission_required('link', 'record', 'record_id')
 def remove_record_collection(record_id, collection_id):
@@ -45,6 +49,7 @@ def remove_record_collection(record_id, collection_id):
     collection = Collection.query.get_active_or_404(collection_id)
 
     return remove_link(record.collections, collection)
+
 
 @api('/records/<int:record_id>/groups/<int:group_id>')
 @permission_required('link', 'record', 'record_id')
@@ -54,6 +59,7 @@ def remove_record_group(record_id, group_id):
 
     return remove_link(record.groups, group)
 
+
 @api('/records/<int:record_id>/roles/users/<int:user_id>')
 @permission_required('permissions', 'record', 'record_id')
 def remove_record_user_role(record_id, user_id):
@@ -61,6 +67,7 @@ def remove_record_user_role(record_id, user_id):
     user = User.query.get_or_404(user_id)
 
     return remove_role(user, record)
+
 
 @api('/records/<int:record_id>/roles/groups/<int:group_id>')
 @permission_required('permissions', 'record', 'record_id')

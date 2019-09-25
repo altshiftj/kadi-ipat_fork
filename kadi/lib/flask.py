@@ -3,10 +3,12 @@ from io import BytesIO
 from flask import g, request, send_file, url_for as _url_for
 from werkzeug.local import LocalProxy
 
+
 def request_wants_type(type):
     best = request.accept_mimetypes.best_match([type, 'text/html'])
     return (best == type and request.accept_mimetypes[best]
             > request.accept_mimetypes['text/html'])
+
 
 def get_proxied_object(obj):
     """Return the actual object a context local currently points to."""
@@ -14,11 +16,13 @@ def get_proxied_object(obj):
         return obj._get_current_object()
     return obj
 
+
 def paginated_request_data(per_page=10):
     page = request.args.get('page', 1, type=int)
     _per_page = request.args.get('per_page', per_page, type=int)
     per_page = per_page if _per_page < 0 else _per_page
     return page, per_page
+
 
 def url_for(endpoint, **kwargs):
     if endpoint.startswith('api.'):
@@ -30,12 +34,14 @@ def url_for(endpoint, **kwargs):
 
     return _url_for(endpoint, **kwargs)
 
+
 def _copy_param_values(value):
     if isinstance(value, list):
         # Creates a shallow copy of the list.
         return value[:]
     else:
         return value
+
 
 def has_url_param(params, param=None, value=None):
     values = params.get(param)
@@ -46,6 +52,7 @@ def has_url_param(params, param=None, value=None):
             return value == values
         return True
     return False
+
 
 def exclude_url_params(params, **kwargs):
     new_params = {}
@@ -73,6 +80,7 @@ def exclude_url_params(params, **kwargs):
 
     return new_params
 
+
 def include_url_params(params, **kwargs):
     new_params = {}
     for param, values in params.items():
@@ -92,6 +100,7 @@ def include_url_params(params, **kwargs):
             new_params[param] = values
 
     return new_params
+
 
 def toggle_url_params(params, **kwargs):
     new_params = params
@@ -116,6 +125,7 @@ def toggle_url_params(params, **kwargs):
 
     return new_params
 
+
 def replace_url_params(params, **kwargs):
     new_params = {}
     for param, values in params.items():
@@ -125,6 +135,7 @@ def replace_url_params(params, **kwargs):
         new_params[param] = values
 
     return new_params
+
 
 def modify_url_params(params, include=None, exclude=None, toggle=None,
                       replace=None):
@@ -140,6 +151,7 @@ def modify_url_params(params, include=None, exclude=None, toggle=None,
         new_params = replace_url_params(new_params, **replace)
 
     return new_params
+
 
 def download_string(data, filename, mimetype='text/plain'):
     mem = BytesIO()

@@ -9,8 +9,10 @@ from flask_pluginengine import PluginFlask
 import kadi.lib.constants as const
 from .config import configs
 
+
 class KadiFlask(PluginFlask, Flask):
     pass
+
 
 def create_app(flask_env=None, config_file=None):
     app = KadiFlask(__name__, instance_relative_config=False)
@@ -31,6 +33,7 @@ def create_app(flask_env=None, config_file=None):
         app.register_error_handler(Exception, lambda _: abort(500))
 
     return app
+
 
 def _load_config(app, flask_env, config_file):
     app.config.from_object(configs[flask_env])
@@ -67,6 +70,7 @@ def _load_config(app, flask_env, config_file):
             app.config['MAX_IMAGESIZE']) + const.ONE_MB
     )
 
+
 def _init_app(app):
     from kadi.lib.auth.providers import init_providers
     init_providers(app)
@@ -83,6 +87,7 @@ def _init_app(app):
     setup_revisions(Group)
     setup_revisions(File)
     setup_revisions(Record)
+
 
 def _init_extensions(app):
     from kadi.ext.assets import assets, register_bundles
@@ -102,6 +107,7 @@ def _init_extensions(app):
     moment.init_app(app)
     plugin_engine.init_app(app)
     plugin_engine.load_plugins(app)
+
 
 def _register_blueprints(app):
     from kadi.api.blueprint import api as api_bp
@@ -123,6 +129,7 @@ def _register_blueprints(app):
     app.register_blueprint(notifications_bp)
     app.register_blueprint(records_bp, url_prefix='/records')
     app.register_blueprint(settings_bp, url_prefix='/settings')
+
 
 def _setup_jinja(app):
     from kadi.lib.flask import modify_url_params, has_url_param, url_for
@@ -155,6 +162,7 @@ def _setup_jinja(app):
 
     app.jinja_env.add_extension('kadi.lib.jinja.SnippetExtension')
 
+
 def _setup_logging(app):
     formatter = logging.Formatter('%(asctime)s %(levelname)s: %(message)s'
                                   ' [in %(pathname)s:%(lineno)d]')
@@ -184,6 +192,7 @@ def _setup_logging(app):
         mail_handler.setFormatter(formatter)
         mail_handler.setLevel(logging.ERROR)
         app.logger.addHandler(mail_handler)
+
 
 def _init_celery(app):
     from kadi.ext.celery import celery

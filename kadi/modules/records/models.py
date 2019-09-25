@@ -12,8 +12,8 @@ from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.search.search import SearchableMixin
 from kadi.lib.utils import find_dict_in_list, SimpleReprMixin
 
-class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
+class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
@@ -220,8 +220,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         self.extras = extras
 
-class File(SimpleReprMixin, TimestampMixin, db.Model):
 
+class File(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         representation = ['id', 'record_id', 'user_id', 'name', 'size',
                           'mimetype', 'chunk_count', 'state']
@@ -371,8 +371,8 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         if self.state != 'deleted':
             self.state = 'inactive'
 
-class Chunk(SimpleReprMixin, db.Model):
 
+class Chunk(SimpleReprMixin, db.Model):
     class Meta:
         representation = ['id', 'file_id', 'index']
 
@@ -454,6 +454,7 @@ class Chunk(SimpleReprMixin, db.Model):
 
         return chunk
 
+
 record_collection = db.Table('record_collection',
     db.Column(
         'record_id',
@@ -468,6 +469,7 @@ record_collection = db.Table('record_collection',
         primary_key=True,
     ),
 )
+
 
 record_tag = db.Table('record_tag',
     db.Column(

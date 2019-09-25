@@ -26,8 +26,8 @@ from kadi.lib.forms import (
 )
 from kadi.lib.tags.models import Tag
 
-class BaseRecordForm(FlaskForm):
 
+class BaseRecordForm(FlaskForm):
     title = StringField(
         'Title',
         filters=[strip, normalize],
@@ -77,8 +77,8 @@ class BaseRecordForm(FlaskForm):
             self._fields['tags'].data = [tag.name for tag in
                                          record.tags.order_by('name')]
 
-class NewRecordForm(BaseRecordForm):
 
+class NewRecordForm(BaseRecordForm):
     collections = DynamicMultiSelectField(
         'Collections',
         choices=[],
@@ -91,15 +91,15 @@ class NewRecordForm(BaseRecordForm):
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Record)
 
-class EditRecordForm(BaseRecordForm):
 
+class EditRecordForm(BaseRecordForm):
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Record, self.record)
 
-class LinkObjectsForm(FlaskForm):
 
+class LinkObjectsForm(FlaskForm):
     collections = DynamicMultiSelectField(
         'Collections',
         choices=[],
@@ -119,8 +119,8 @@ class LinkObjectsForm(FlaskForm):
             return True
         return False
 
-class AddPermissionsForm(FlaskForm):
 
+class AddPermissionsForm(FlaskForm):
     users = DynamicMultiSelectField(
         'Users',
         choices=[],
@@ -145,8 +145,8 @@ class AddPermissionsForm(FlaskForm):
             return True
         return False
 
-class ChunkMetaForm(FlaskForm):
 
+class ChunkMetaForm(FlaskForm):
     file = FileField(
         validators=[DataRequired()],
     )
@@ -181,8 +181,8 @@ class ChunkMetaForm(FlaskForm):
         if index.data < 0 or index.data >= self.chunk_count:
             raise ValidationError('Out of range.')
 
-class EditFileForm(FlaskForm):
 
+class EditFileForm(FlaskForm):
     name = StringField(
         'Filename',
         filters=[strip, normalize],

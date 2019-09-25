@@ -10,9 +10,11 @@ from kadi.ext.db import db
 from kadi.modules.accounts.forms import RegistrationForm
 from kadi.modules.accounts.providers import LocalProvider
 
+
 @click.group()
 def users():
     """Utility commands for local user management."""
+
 
 @users.command()
 @with_appcontext

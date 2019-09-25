@@ -28,6 +28,7 @@ from kadi.modules.permissions.permissions import (
 )
 from kadi.modules.records.models import Record
 
+
 @bp.route('')
 @login_required
 def collections():
@@ -89,6 +90,7 @@ def collections():
         args=args,
     )
 
+
 @bp.route('/new', methods=['GET', 'POST'])
 @permission_required('create', 'collection', None)
 def new_collection():
@@ -124,6 +126,7 @@ def new_collection():
             'description': form.description.data or '',
         },
     )
+
 
 @bp.route('/<int:id>/edit', methods=['GET', 'POST'])
 @permission_required('update', 'collection', 'id')
@@ -162,6 +165,7 @@ def edit_collection(id):
         },
     )
 
+
 @bp.route('/<int:id>')
 @permission_required('read', 'collection', 'id')
 def view_collection(id):
@@ -170,6 +174,7 @@ def view_collection(id):
         'collections/view_collection.html',
         collection=collection,
     )
+
 
 @bp.route('/<int:id>/export/<export_type>')
 @permission_required('read', 'collection', 'id')
@@ -190,6 +195,7 @@ def export_collection(id, export_type):
         data=data,
     )
 
+
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
 @permission_required('link', 'collection', 'id')
 def link_objects(id):
@@ -208,6 +214,7 @@ def link_objects(id):
         form=form,
         collection=collection,
     )
+
 
 @bp.route('/<int:id>/permissions', methods=['GET', 'POST'])
 @permission_required('permissions', 'collection', 'id')
@@ -233,6 +240,7 @@ def manage_permissions(id):
         },
     )
 
+
 @bp.route('/<int:id>/revisions')
 @permission_required('read', 'collection', 'id')
 def view_revisions(id):
@@ -242,6 +250,7 @@ def view_revisions(id):
         title='Revisions',
         collection=collection,
     )
+
 
 @bp.route('/<int:collection_id>/revisions/<int:revision_id>')
 @permission_required('read', 'collection', 'collection_id')
@@ -258,6 +267,7 @@ def view_revision(collection_id, revision_id):
         collection=collection,
         revision=revision,
     )
+
 
 @bp.route('/<int:id>/delete', methods=['POST'])
 @permission_required('delete', 'collection', 'id')

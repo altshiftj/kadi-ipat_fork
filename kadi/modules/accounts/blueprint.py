@@ -3,7 +3,9 @@ from flask_login import current_user, logout_user
 
 from kadi.modules.errors.utils import json_error_response
 
+
 bp = Blueprint('accounts', __name__, template_folder='templates')
+
 
 @bp.before_app_request
 def before_app_request():
@@ -36,5 +38,6 @@ def before_app_request():
                     description='Please confirm your email address.',
                 ))
             return redirect(url_for('accounts.confirm_email'))
+
 
 from . import views

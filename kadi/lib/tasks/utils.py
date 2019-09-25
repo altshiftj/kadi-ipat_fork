@@ -10,6 +10,7 @@ from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.modules.notifications.models import Notification
 
+
 @task_prerun.connect
 def task_started(task_id=None, **kwargs):
     with celery.flask_app.app_context():
@@ -22,6 +23,7 @@ def task_started(task_id=None, **kwargs):
                 task.state = 'running'
 
             db.session.commit()
+
 
 @task_postrun.connect
 def task_finished(task_id=None, state=None, **kwargs):
@@ -40,6 +42,7 @@ def task_finished(task_id=None, state=None, **kwargs):
                     task.state = 'failure'
 
             db.session.commit()
+
 
 def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
                 notify=False):

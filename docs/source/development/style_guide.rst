@@ -19,6 +19,13 @@ Indentation
 
 4 spaces should be used per indentation level.
 
+Blank lines
+~~~~~~~~~~~
+
+Top-level functions, class definitions etc. should be separated with two blank
+lines, while method definitions inside classes should only be separated with
+a single blank line.
+
 Maximum line length
 ~~~~~~~~~~~~~~~~~~~
 
@@ -143,9 +150,9 @@ Tools
 EditorConfig
 ~~~~~~~~~~~~
 
-For general editor settings relating to coding style (also concerning other
-languages used in the application), the ``.editorconfig`` file can be used in
-combination with an editor/plugin that supports it.
+For general editor settings relating to coding style, line endings etc. (also
+concerning other languages used in the application), the ``.editorconfig`` file
+can be used in combination with an editor/plugin that supports it.
 For more information, take a look at
 `EditorConfig <https://editorconfig.org/>`__.
 

@@ -7,8 +7,8 @@ from .utils import pretty_type_name
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
 
-class ExtraSchema(KadiSchema):
 
+class ExtraSchema(KadiSchema):
     key = NonEmptyStr(required=True, filters=[strip, normalize])
 
     value = fields.Raw(missing=None, allow_none=True)
@@ -46,6 +46,7 @@ class ExtraSchema(KadiSchema):
                                   .format(pretty_type_name(value_type)),
                                   'unit')
 
+
 def _str_to_value(string, value_type):
     if string == '':
         return None
@@ -66,6 +67,7 @@ def _str_to_value(string, value_type):
         raise ValueError
     return string
 
+
 def _value_to_str(value, value_type):
     if value is None:
         return ''
@@ -81,6 +83,7 @@ def _value_to_str(value, value_type):
         value = float(value)
 
     return str(value)
+
 
 def validate_formdata(extras):
     is_valid = True
@@ -144,6 +147,7 @@ def validate_formdata(extras):
     Extras = namedtuple('Extras', ['is_valid', 'values'])
     return Extras(is_valid, validated_extras)
 
+
 def to_validated_extras(extras):
     validated_extras = []
     for extra in extras:
@@ -162,6 +166,7 @@ def to_validated_extras(extras):
         })
 
     return validated_extras
+
 
 def from_validated_extras(validated_extras):
     extras = []

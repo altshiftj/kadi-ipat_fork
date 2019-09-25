@@ -10,7 +10,9 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.records.models import Record
 
+
 api = partial(api.route, methods=['DELETE'])
+
 
 @api('/groups/<int:id>')
 @permission_required('delete', 'group', 'id')
@@ -22,6 +24,7 @@ def delete_group(id):
 
     return json_response(204)
 
+
 @api('/groups/<int:group_id>/records/<int:record_id>')
 @permission_required('link', 'group', 'group_id')
 def remove_group_record(group_id, record_id):
@@ -30,6 +33,7 @@ def remove_group_record(group_id, record_id):
 
     return remove_link(group.records, record)
 
+
 @api('/groups/<int:group_id>/collections/<int:collection_id>')
 @permission_required('link', 'group', 'group_id')
 def remove_group_collection(group_id, collection_id):
@@ -37,6 +41,7 @@ def remove_group_collection(group_id, collection_id):
     collection = Collection.query.get_active_or_404(collection_id)
 
     return remove_link(group.collections, collection)
+
 
 @api('/groups/<int:group_id>/members/<int:user_id>')
 @permission_required('members', 'group', 'group_id')

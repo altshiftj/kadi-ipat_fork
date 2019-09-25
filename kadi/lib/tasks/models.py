@@ -10,8 +10,8 @@ from kadi.lib.db import (
 )
 from kadi.lib.utils import SimpleReprMixin
 
-class Task(SimpleReprMixin, TimestampMixin, db.Model):
 
+class Task(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'name', 'state']
 

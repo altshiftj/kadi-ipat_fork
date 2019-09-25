@@ -14,7 +14,9 @@ from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
 
+
 api = partial(api.route, methods=['PATCH'])
+
 
 @api('/groups/<int:id>')
 @permission_required('update', 'group', 'id')
@@ -31,6 +33,7 @@ def edit_group(id):
 
     group = GroupSchema().dump(group)
     return json_response(200, group)
+
 
 @api('/groups/<int:group_id>/members/<int:user_id>')
 @permission_required('members', 'group', 'group_id')

@@ -8,6 +8,7 @@ from jinja2 import Template
 
 from kadi.cli.utils import echo, danger, success
 
+
 def _generate_config(template_name, _outfile=None, **kwargs):
     template_path = os.path.join(
         current_app.root_path,
@@ -32,14 +33,17 @@ def _generate_config(template_name, _outfile=None, **kwargs):
     else:
         echo('\n' + rendered_template, bold=True)
 
+
 @click.group()
 def utils():
     """Miscellaneous utility commands."""
+
 
 @utils.command()
 def secret_key():
     """Generate a random secret key."""
     echo(os.urandom(24).hex())
+
 
 @utils.command()
 @with_appcontext
@@ -48,6 +52,7 @@ def config():
     config = ['{}: {}'.format(k, v) for k, v in current_app.config.items()]
     for item in sorted(config):
         echo(item)
+
 
 @utils.command()
 @click.option(
@@ -83,6 +88,7 @@ def apache(out):
         key_file=key_file,
     )
 
+
 @utils.command()
 @click.option(
     '--out',
@@ -112,6 +118,7 @@ def uwsgi(out):
         kadi_config=kadi_config,
     )
 
+
 @utils.command()
 @click.option(
     '--out',
@@ -138,6 +145,7 @@ def celery(out):
         gid=gid,
         kadi_config=kadi_config,
     )
+
 
 @utils.command()
 @click.option(

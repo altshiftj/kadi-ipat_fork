@@ -5,6 +5,7 @@ from flask.cli import with_appcontext
 
 from kadi.ext.celery import celery as _celery
 
+
 @click.command(context_settings={
     'ignore_unknown_options': True,
     'allow_extra_args': True,

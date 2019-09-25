@@ -50,6 +50,7 @@ from kadi.modules.permissions.permissions import (
     permission_required,
 )
 
+
 @bp.route('')
 @login_required
 def records():
@@ -131,6 +132,7 @@ def records():
         args=args,
     )
 
+
 @bp.route('/new', methods=['GET', 'POST'])
 @permission_required('create', 'record', None)
 def new_record():
@@ -210,6 +212,7 @@ def new_record():
         },
     )
 
+
 @bp.route('/<int:id>/edit', methods=['GET', 'POST'])
 @permission_required('update', 'record', 'id')
 def edit_record(id):
@@ -259,6 +262,7 @@ def edit_record(id):
         },
     )
 
+
 @bp.route('/<int:id>')
 @permission_required('read', 'record', 'id')
 def view_record(id):
@@ -279,6 +283,7 @@ def view_record(id):
         },
     )
 
+
 @bp.route('/<int:id>/export/<export_type>')
 @permission_required('read', 'record', 'id')
 def export_record(id, export_type):
@@ -298,6 +303,7 @@ def export_record(id, export_type):
         data=data,
     )
 
+
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
 @permission_required('link', 'record', 'id')
 def link_objects(id):
@@ -316,6 +322,7 @@ def link_objects(id):
         form=form,
         record=record,
     )
+
 
 @bp.route('/<int:id>/permissions', methods=['GET', 'POST'])
 @permission_required('permissions', 'record', 'id')
@@ -339,6 +346,7 @@ def manage_permissions(id):
         },
     )
 
+
 @bp.route('/<int:id>/files')
 @permission_required('update', 'record', 'id')
 def manage_files(id):
@@ -358,6 +366,7 @@ def manage_files(id):
             'delete_files_endpoint': url_for('api.delete_files', id=record.id),
         },
     )
+
 
 @bp.route('/<int:id>/tools', methods=['GET', 'POST'])
 @permission_required('update', 'record', 'id')
@@ -415,6 +424,7 @@ def manage_tools(id):
         },
     )
 
+
 @bp.route('/<int:id>/revisions')
 @permission_required('read', 'record', 'id')
 def view_revisions(id):
@@ -424,6 +434,7 @@ def view_revisions(id):
         title='Revisions',
         record=record,
     )
+
 
 @bp.route('/<int:record_id>/revisions/<int:revision_id>')
 @permission_required('read', 'record', 'record_id')
@@ -441,6 +452,7 @@ def view_record_revision(record_id, revision_id):
         revision=revision,
     )
 
+
 @bp.route('/<int:record_id>/files/revisions/<int:revision_id>')
 @permission_required('read', 'record', 'record_id')
 def view_file_revision(record_id, revision_id):
@@ -457,6 +469,7 @@ def view_file_revision(record_id, revision_id):
         revision=revision,
     )
 
+
 @bp.route('/<int:id>/delete', methods=['POST'])
 @permission_required('delete', 'record', 'id')
 def delete_record(id):
@@ -467,6 +480,7 @@ def delete_record(id):
 
     flash('Record deleted successfully.', 'success')
     return redirect(url_for('records.records'))
+
 
 @bp.route('/<int:record_id>/files/<uuid:file_id>')
 @permission_required('read', 'record', 'record_id')
@@ -489,6 +503,7 @@ def view_file(record_id, file_id):
             )
         },
     )
+
 
 @bp.route('/<int:record_id>/files/<uuid:file_id>/edit',
           methods=['GET', 'POST'])
@@ -526,6 +541,7 @@ def edit_file(record_id, file_id):
         record=record,
         file=file,
     )
+
 
 @bp.route('/<int:record_id>/files/<uuid:file_id>/delete', methods=['POST'])
 @permission_required('delete', 'record', 'record_id')

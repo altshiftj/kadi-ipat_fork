@@ -19,8 +19,8 @@ from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
-class RecordSchema(KadiSchema):
 
+class RecordSchema(KadiSchema):
     id = fields.Integer(required=True)
 
     identifier = NonEmptyStr(
@@ -133,14 +133,14 @@ class RecordSchema(KadiSchema):
 
         return actions
 
-class ChunkSchema(KadiSchema):
 
+class ChunkSchema(KadiSchema):
     index = fields.Integer(dump_only=True)
 
     size = fields.Integer(dump_only=True)
 
-class FileSchema(KadiSchema):
 
+class FileSchema(KadiSchema):
     id = fields.Str(
         required=True,
         validate=ValidateUUID(version=4),

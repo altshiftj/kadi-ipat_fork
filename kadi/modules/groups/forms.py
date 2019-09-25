@@ -17,8 +17,8 @@ from kadi.lib.forms import (
     validate_identifier,
 )
 
-class BaseGroupForm(FlaskForm):
 
+class BaseGroupForm(FlaskForm):
     title = StringField(
         'Title',
         filters=[strip, normalize],
@@ -55,15 +55,15 @@ class BaseGroupForm(FlaskForm):
 
     image = FileField('Image')
 
-class NewGroupForm(BaseGroupForm):
 
+class NewGroupForm(BaseGroupForm):
     submit = SubmitField('Create group')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Group)
 
-class EditGroupForm(BaseGroupForm):
 
+class EditGroupForm(BaseGroupForm):
     def __init__(self, group, *args, **kwargs):
         self.group = group
         super().__init__(*args, obj=group, **kwargs)
@@ -75,8 +75,8 @@ class EditGroupForm(BaseGroupForm):
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Group, self.group)
 
-class LinkObjectsForm(FlaskForm):
 
+class LinkObjectsForm(FlaskForm):
     records = DynamicMultiSelectField(
         'Records',
         choices=[],
@@ -96,8 +96,8 @@ class LinkObjectsForm(FlaskForm):
             return True
         return False
 
-class AddMembersForm(FlaskForm):
 
+class AddMembersForm(FlaskForm):
     users = DynamicMultiSelectField(
         'Users',
         choices=[],

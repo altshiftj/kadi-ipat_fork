@@ -1,7 +1,7 @@
 from kadi.lib.auth.providers import AuthProviderBase
 
-class ShibProvider(AuthProviderBase):
 
+class ShibProvider(AuthProviderBase):
     class Meta:
         provider_type = 'shib'
 

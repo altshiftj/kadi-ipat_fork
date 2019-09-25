@@ -23,6 +23,7 @@ from kadi.modules.permissions.permissions import (
 )
 from kadi.modules.records.models import Record
 
+
 @bp.route('')
 @login_required
 def groups():
@@ -59,6 +60,7 @@ def groups():
         args=args,
     )
 
+
 @bp.route('/new', methods=['GET', 'POST'])
 @permission_required('create', 'group', None)
 def new_group():
@@ -93,6 +95,7 @@ def new_group():
             'description': form.description.data or '',
         },
     )
+
 
 @bp.route('/<int:id>/edit', methods=['GET', 'POST'])
 @permission_required('update', 'group', 'id')
@@ -134,6 +137,7 @@ def edit_group(id):
         },
     )
 
+
 @bp.route('/<int:id>')
 @permission_required('read', 'group', 'id')
 def view_group(id):
@@ -142,6 +146,7 @@ def view_group(id):
         'groups/view_group.html',
         group=group,
     )
+
 
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
 @permission_required('link', 'group', 'id')
@@ -161,6 +166,7 @@ def link_objects(id):
         form=form,
         group=group,
     )
+
 
 @bp.route('/<int:id>/members', methods=['GET', 'POST'])
 @permission_required('members', 'group', 'id')
@@ -183,6 +189,7 @@ def manage_members(id):
         },
     )
 
+
 @bp.route('/<int:id>/revisions')
 @permission_required('read', 'group', 'id')
 def view_revisions(id):
@@ -192,6 +199,7 @@ def view_revisions(id):
         title='Revisions',
         group=group,
     )
+
 
 @bp.route('/<int:group_id>/revisions/<int:revision_id>')
 @permission_required('read', 'group', 'group_id')
@@ -208,6 +216,7 @@ def view_revision(group_id, revision_id):
         group=group,
         revision=revision,
     )
+
 
 @bp.route('/<int:id>/delete', methods=['POST'])
 @permission_required('delete', 'group', 'id')

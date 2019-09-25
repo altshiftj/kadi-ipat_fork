@@ -15,8 +15,8 @@ from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
-class CollectionSchema(KadiSchema):
 
+class CollectionSchema(KadiSchema):
     id = fields.Integer(required=True)
 
     identifier = NonEmptyStr(

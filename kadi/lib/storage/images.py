@@ -6,9 +6,11 @@ from PIL import Image
 
 from .storage import LocalStorage
 
+
 def _create_filepath(filename):
     filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
     return os.path.join(current_app.config['UPLOADS_PATH'], filepath)
+
 
 def _create_storage(**kwargs):
     return LocalStorage(
@@ -16,9 +18,11 @@ def _create_storage(**kwargs):
         **kwargs,
     )
 
+
 def preview_thumbnail(filename):
     filepath = _create_filepath(filename)
     return send_file(filepath, mimetype='image/jpeg')
+
 
 def is_image(filename, mimetypes=None):
     if not mimetypes:
@@ -27,6 +31,7 @@ def is_image(filename, mimetypes=None):
     filepath = _create_filepath(filename)
     mimetype = magic.from_file(filepath, mime=True)
     return mimetype in mimetypes
+
 
 def create_thumbnail(src, dst=None, size=(512, 512)):
     with Image.open(src) as image:
@@ -41,6 +46,7 @@ def create_thumbnail(src, dst=None, size=(512, 512)):
         dst = dst if dst is not None else src
         image.save(dst, 'JPEG')
 
+
 def save_thumbnail(filename, file_object, max_size=None):
     try:
         filepath = _create_filepath(filename)
@@ -54,6 +60,7 @@ def save_thumbnail(filename, file_object, max_size=None):
 
     except Exception:
         return False
+
 
 def delete_thumbnail(filename):
     filepath = _create_filepath(filename)

@@ -15,7 +15,9 @@ from kadi.lib.exceptions import (
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
 
+
 logger = get_task_logger(__name__)
+
 
 @celery.task(name='kadi.records.package_files', bind=True)
 def package_files_task(self, record_id, file_ids, **kwargs):
@@ -48,6 +50,7 @@ def package_files_task(self, record_id, file_ids, **kwargs):
             db.session.commit()
             return None
 
+
 @celery.task(name='kadi.records.merge_chunks', bind=True)
 def merge_chunks_task(self, file_id, **kwargs):
     if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
@@ -77,6 +80,7 @@ def merge_chunks_task(self, file_id, **kwargs):
             task.state = 'failure'
             db.session.commit()
             return None
+
 
 @celery.task(name='kadi.records.clean_files')
 def clean_files_task(**kwargs):

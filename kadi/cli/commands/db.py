@@ -14,6 +14,7 @@ from kadi.modules.groups.groups import create_group
 from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.records import create_record
 
+
 def _setup_global_permissions(tablename):
     model = get_class_by_tablename(tablename)
 
@@ -29,10 +30,12 @@ def _setup_global_permissions(tablename):
             echo('Global permission ({}, {}) added.'
                  .format(action, tablename))
 
+
 def setup_global_permissions():
     for tablename in ['record', 'collection', 'group', 'user']:
         _setup_global_permissions(tablename)
     _db.session.commit()
+
 
 def _setup_system_roles(name, objects):
     role = Role.query.filter_by(name=name, object=None, object_id=None).first()
@@ -54,23 +57,28 @@ def _setup_system_roles(name, objects):
                 echo('Global permission ({}, {}) added to system role ({}).'
                      .format(action, tablename, name))
 
+
 def setup_system_roles():
     for name, objects in current_app.config['SYSTEM_ROLES'].items():
         _setup_system_roles(name, objects)
     _db.session.commit()
+
 
 def _init_db():
     upgrade(directory=current_app.config['MIGRATIONS_DIR'])
     setup_global_permissions()
     setup_system_roles()
 
+
 def _reset_db():
     downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
     _init_db()
 
+
 @click.group()
 def db():
     """Utility commands for database management."""
+
 
 @db.command()
 @with_appcontext
@@ -79,6 +87,7 @@ def init():
     _init_db()
 
     success('Initialization complete')
+
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
@@ -95,6 +104,7 @@ def reset(i_am_sure):
     _reset_db()
 
     success('Reset complete')
+
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)

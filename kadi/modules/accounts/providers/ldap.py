@@ -11,8 +11,8 @@ from kadi.lib.auth.ldap import (
 from kadi.modules.accounts.models import LDAPIdentity, User
 from kadi.modules.permissions.models import Role
 
-class LDAPProvider(AuthProviderBase):
 
+class LDAPProvider(AuthProviderBase):
     class Meta:
         provider_type = 'ldap'
 

@@ -22,7 +22,9 @@ from kadi.modules.records.files import (
 from kadi.modules.records.forms import ChunkMetaForm
 from kadi.modules.records.models import Chunk, File, Record
 
+
 api = partial(api.route, methods=['PUT'])
+
 
 def _chunksize_exceeded():
     chunksize = current_app.config['FILE_CHUNKSIZE']
@@ -31,6 +33,7 @@ def _chunksize_exceeded():
         description=('Maximum chunk size exceeded ({}).'
                      .format(do_filesizeformat(chunksize))),
     )
+
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')

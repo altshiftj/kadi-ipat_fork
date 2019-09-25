@@ -19,6 +19,7 @@ from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import validate_username as _validate_username
 
+
 def get_login_form(provider):
     form = None
 
@@ -36,8 +37,8 @@ def get_login_form(provider):
 
     return form
 
-class CredentialsLoginForm(FlaskForm):
 
+class CredentialsLoginForm(FlaskForm):
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -51,8 +52,8 @@ class CredentialsLoginForm(FlaskForm):
 
     submit = SubmitField('Login')
 
-class ShibLoginForm(FlaskForm):
 
+class ShibLoginForm(FlaskForm):
     institution = SelectField(
         'Institution',
         choices=[],
@@ -61,8 +62,8 @@ class ShibLoginForm(FlaskForm):
 
     submit = SubmitField('Login')
 
-class RegistrationForm(FlaskForm):
 
+class RegistrationForm(FlaskForm):
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -125,8 +126,8 @@ class RegistrationForm(FlaskForm):
         if identity is not None:
             raise ValidationError('Username is already in use.')
 
-class ResendConfirmationEmailForm(FlaskForm):
 
+class ResendConfirmationEmailForm(FlaskForm):
     email = StringField(
         'Wrong email address? Enter your new address here:',
         filters=[strip],
@@ -144,8 +145,8 @@ class ResendConfirmationEmailForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.prev_email = prev_email
 
-class RequestPasswordResetForm(FlaskForm):
 
+class RequestPasswordResetForm(FlaskForm):
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -154,8 +155,8 @@ class RequestPasswordResetForm(FlaskForm):
 
     submit = SubmitField('Submit request')
 
-class ResetPasswordForm(FlaskForm):
 
+class ResetPasswordForm(FlaskForm):
     password = PasswordField(
         'Password',
         validators=[DataRequired(), Length(min=8)],

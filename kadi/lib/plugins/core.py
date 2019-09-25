@@ -14,12 +14,14 @@ from kadi.modules.records.models import File
 from kadi.modules.records.records import create_record
 from kadi.lib.revisions.utils import revision_context
 
+
 class KadiPlugin(Plugin):
     """Kadi plugin base class.
 
     Plugins should not inherit this class directly, but rather one of the
     specific base classes.
     """
+
 
 class CalculationTool(KadiPlugin):
     """Base class for prototypical calculation tools.

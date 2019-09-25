@@ -15,6 +15,7 @@ from kadi.modules.permissions.permissions import (
 )
 from kadi.lib.tags.models import Tag
 
+
 def create_record(creator=None, identifier=None, title=None, description='',
                   extras=None, tags=None, state='active',
                   visibility='private'):
@@ -44,6 +45,7 @@ def create_record(creator=None, identifier=None, title=None, description='',
 
     return record
 
+
 def update_record(record, tags=None, **kwargs):
     update_object(record, **kwargs)
 
@@ -60,6 +62,7 @@ def update_record(record, tags=None, **kwargs):
         return False
 
     return True
+
 
 def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
                    per_page=None, records_query=None):
@@ -104,6 +107,7 @@ def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
         records = paginated_records.items
 
     return records, total_records
+
 
 def get_export_data(record, export_type, jsonify=True):
     if export_type == 'json':

@@ -9,7 +9,9 @@ from kadi.ext.db import db
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.settings.schemas import MetadataTemplateSchema
 
+
 api = partial(api.route, methods=['POST'])
+
 
 @api('/settings/metadata_templates')
 @login_required

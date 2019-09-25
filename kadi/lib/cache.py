@@ -3,12 +3,14 @@ from inspect import getcallargs
 
 from flask import current_app, g, has_request_context
 
+
 def _make_hashable(obj):
     if isinstance(obj, (list, set)):
         return tuple([_make_hashable(item) for item in obj])
     elif isinstance(obj, dict):
         return frozenset((k, _make_hashable(v)) for k, v in obj.items())
     return obj
+
 
 # The memoize_request function is based on Indicos's memoize_request function
 # which is available on the following URL:

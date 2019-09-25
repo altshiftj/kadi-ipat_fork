@@ -4,8 +4,8 @@ from marshmallow import fields, post_dump
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
-class IdentitySchema(KadiSchema):
 
+class IdentitySchema(KadiSchema):
     type = fields.Str(dump_only=True, data_key='identity_type')
 
     identity_name = fields.Method('get_identity_name')
@@ -30,8 +30,8 @@ class IdentitySchema(KadiSchema):
             return obj.email
         return None
 
-class UserSchema(KadiSchema):
 
+class UserSchema(KadiSchema):
     id = fields.Integer(required=True)
 
     about = fields.Str(dump_only=True)

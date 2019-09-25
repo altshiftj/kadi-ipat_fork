@@ -4,6 +4,7 @@ from flask import g
 
 from kadi.ext.db import db
 
+
 def get_revision_columns(model):
     cols = []
     rels = []
@@ -24,6 +25,7 @@ def get_revision_columns(model):
             cols.append(revision)
 
     return cols, rels
+
 
 @contextmanager
 def revision_context(user, autoflush=True):

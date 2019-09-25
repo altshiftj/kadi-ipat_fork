@@ -3,8 +3,8 @@ from marshmallow import fields
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.utils import pretty_type_name
 
-class ArgumentSchema(KadiSchema):
 
+class ArgumentSchema(KadiSchema):
     name = fields.Str(dump_only=True)
 
     title = fields.Str(dump_only=True)
@@ -24,8 +24,8 @@ class ArgumentSchema(KadiSchema):
     def generate_arg_type(self, obj):
         return pretty_type_name(obj.arg_type)
 
-class CalculationToolSchema(KadiSchema):
 
+class CalculationToolSchema(KadiSchema):
     name = fields.Str(dump_only=True)
 
     title = fields.Str(dump_only=True)

@@ -6,6 +6,7 @@ from flask_login import login_required
 from kadi.config import BaseConfig
 from kadi.lib.flask import url_for
 
+
 class ApiBlueprint(Blueprint):
     def route(self, rule, **options):
         def decorator(func):
@@ -31,7 +32,9 @@ class ApiBlueprint(Blueprint):
             return func
         return decorator
 
+
 api = ApiBlueprint('api', __name__)
+
 
 @api.before_app_request
 def before_app_request():
@@ -45,6 +48,7 @@ def before_app_request():
         parts = request.path[1:].split('/')
         if len(parts) > 1 and re.match('^v[0-9]+.[0-9]+$', parts[1]):
             g.api_version = parts[1][1:]
+
 
 import kadi.modules.accounts.api
 import kadi.modules.collections.api

@@ -5,8 +5,8 @@ from kadi.lib.auth.providers import AuthProviderBase
 from kadi.modules.accounts.models import LocalIdentity, User
 from kadi.modules.permissions.models import Role
 
-class LocalProvider(AuthProviderBase):
 
+class LocalProvider(AuthProviderBase):
     class Meta:
         provider_type = 'local'
 

@@ -4,8 +4,8 @@ from kadi.ext.db import db
 from kadi.lib.db import generate_constraints
 from kadi.lib.utils import SimpleReprMixin
 
-class Tag(SimpleReprMixin, db.Model):
 
+class Tag(SimpleReprMixin, db.Model):
     class Meta:
         representation = ['id', 'name']
 

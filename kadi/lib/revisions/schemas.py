@@ -9,8 +9,8 @@ from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
-class RevisionSchema(KadiSchema):
 
+class RevisionSchema(KadiSchema):
     timestamp = fields.DateTime(dump_only=True)
 
     transaction_type = fields.String(dump_only=True)
@@ -27,8 +27,8 @@ class RevisionSchema(KadiSchema):
             del data['user']
         return data
 
-class ObjectRevisionSchema(KadiSchema):
 
+class ObjectRevisionSchema(KadiSchema):
     id = fields.Integer(dump_only=True)
 
     revision = fields.Nested(RevisionSchema, dump_only=True)

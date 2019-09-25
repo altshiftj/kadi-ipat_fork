@@ -11,7 +11,9 @@ from kadi.modules.notifications.notifications import (
     dismiss_notification as _dismiss_notification,
 )
 
+
 api = partial(api.route, methods=['DELETE'])
+
 
 @api('/notifications/<int:id>')
 @login_required

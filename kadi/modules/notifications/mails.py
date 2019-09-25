@@ -4,6 +4,7 @@ from kadi.lib.mails.backend import EmailBackend
 from kadi.lib.mails.message import EmailMultiAlternatives
 from kadi.lib.tasks.utils import launch_task
 
+
 def send_mail(subject, message, to_addresses, from_address=None, cc=None,
               bcc=None, attachments=None, reply_to=None, html_message=None,
               headers=None):
@@ -28,6 +29,7 @@ def send_mail(subject, message, to_addresses, from_address=None, cc=None,
 
         return mail.send()
 
+
 def _send_mail(args=(), kwargs=None):
     kwargs = kwargs if kwargs is not None else {}
     return launch_task(
@@ -36,6 +38,7 @@ def _send_mail(args=(), kwargs=None):
         kwargs=kwargs,
         keep_result=False,
     )
+
 
 def send_email_confirmation_mail(email, name, token):
     return _send_mail(
@@ -57,6 +60,7 @@ def send_email_confirmation_mail(email, name, token):
         }
     )
 
+
 def send_password_reset_mail(email, name, token):
     return _send_mail(
         args=(
@@ -76,6 +80,7 @@ def send_password_reset_mail(email, name, token):
             )
         }
     )
+
 
 def send_feedback_mail(user, content):
     return _send_mail(

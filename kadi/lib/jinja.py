@@ -2,6 +2,7 @@ from flask import render_template
 from jinja2 import nodes
 from jinja2.ext import Extension
 
+
 class SnippetExtension(Extension):
     tags = set(['snippet'])
 
@@ -36,6 +37,7 @@ class SnippetExtension(Extension):
     def _render_snippet(self, name, kwargs, caller):
         return render_snippet(name, **kwargs)
 
+
 def render_snippet(snippet, _module=None, **kwargs):
     module = _module + '/' if _module else ''
     return render_template(
@@ -43,8 +45,10 @@ def render_snippet(snippet, _module=None, **kwargs):
         **kwargs,
     )
 
+
 def pluralize(number, singular='', plural='s'):
     return singular if number == 1 else plural
+
 
 def durationformat(seconds):
     if seconds <= 0:

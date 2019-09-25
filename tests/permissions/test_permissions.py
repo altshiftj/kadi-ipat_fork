@@ -1,6 +1,7 @@
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.permissions import has_permission
 
+
 def test_permissions(app, db, new_user):
     user = new_user()
     p = Permission.create(action='read', object='record', object_id=None)

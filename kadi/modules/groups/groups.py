@@ -15,6 +15,7 @@ from kadi.modules.permissions.permissions import (
     setup_default_object_permissions,
 )
 
+
 def create_group(creator=None, identifier=None, title=None, description='',
                  state='active', visibility='private'):
     creator = creator if creator is not None else current_user
@@ -39,6 +40,7 @@ def create_group(creator=None, identifier=None, title=None, description='',
 
     return group
 
+
 def update_group(group, **kwargs):
     update_object(group, **kwargs)
 
@@ -52,6 +54,7 @@ def update_group(group, **kwargs):
         return False
 
     return True
+
 
 def search_groups(query=None, sort=None, page=None, per_page=None,
                   groups_query=None):
@@ -83,6 +86,7 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
 
     return groups, total_groups
 
+
 def get_user_groups(user=None):
     # Group membership currently works through roles. As long as a user has any
     # role inside a group, he is a member of it (while user.groups only
@@ -95,10 +99,12 @@ def get_user_groups(user=None):
     groups = Group.query.filter(Group.id.in_(user_group_ids)).active()
     return groups
 
+
 def save_group_image(group, file_object):
     group.image_name = uuid4()
     if not save_thumbnail(str(group.image_name), file_object):
         delete_group_image(group)
+
 
 def delete_group_image(group):
     delete_thumbnail(str(group.image_name))

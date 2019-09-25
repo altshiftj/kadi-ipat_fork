@@ -15,7 +15,9 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
 
+
 api = partial(api.route, methods=['PATCH'])
+
 
 @api('/collections/<int:id>')
 @permission_required('update', 'collection', 'id')
@@ -40,6 +42,7 @@ def edit_collection(id):
     collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
 
+
 @api('/collections/<int:collection_id>/roles/users/<int:user_id>')
 @permission_required('permissions', 'collection', 'collection_id')
 def change_collection_user_role(collection_id, user_id):
@@ -50,6 +53,7 @@ def change_collection_user_role(collection_id, user_id):
     data = schema.load_or_400(request.get_json())
 
     return change_role(user, collection, data['role']['name'])
+
 
 @api('/collections/<int:collection_id>/roles/groups/<int:group_id>')
 @permission_required('permissions', 'collection', 'collection_id')

@@ -29,7 +29,9 @@ from kadi.modules.permissions.schemas import (
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
+
 api = partial(api.route, methods=['GET'])
+
 
 @api('/groups')
 @login_required
@@ -63,11 +65,13 @@ def get_groups():
 
     return json_response(200, data)
 
+
 @api('/groups/roles')
 @login_required
 def get_group_roles():
     roles = RoleSchema.dump_from_model(Group)
     return json_response(200, roles)
+
 
 @api('/groups/<int:id>')
 @permission_required('read', 'group', 'id')
@@ -75,6 +79,7 @@ def get_group(id):
     group = Group.query.get_active_or_404(id)
     group = GroupSchema().dump(group)
     return json_response(200, group)
+
 
 @api('/groups/<int:id>/records')
 @permission_required('read', 'group', 'id')
@@ -86,6 +91,7 @@ def get_group_records(id):
     records = RecordSchema(many=True, group=group).dump(records)
 
     return json_response(200, records)
+
 
 @api('/groups/<int:id>/collections')
 @permission_required('read', 'group', 'id')
@@ -102,6 +108,7 @@ def get_group_collections(id):
 
     return json_response(200, collections)
 
+
 @api('/groups/<int:id>/members')
 @permission_required('read', 'group', 'id')
 def get_group_members(id):
@@ -116,6 +123,7 @@ def get_group_members(id):
     groups = UserRoleSchema(many=True, group=group).dump_from_query(user_roles)
     return json_response(200, groups)
 
+
 @api('/groups/<int:id>/image')
 @permission_required('read', 'group', 'id')
 def preview_group_image(id):
@@ -124,6 +132,7 @@ def preview_group_image(id):
     if group.image_name:
         return preview_thumbnail(str(group.image_name))
     abort(404)
+
 
 @api('/groups/<int:id>/revisions')
 @permission_required('read', 'group', 'id')
@@ -157,6 +166,7 @@ def get_group_revisions(id):
 
     return json_response(200, data)
 
+
 @api('/groups/<int:group_id>/revisions/<int:revision_id>')
 @permission_required('read', 'group', 'group_id')
 def get_group_revision(group_id, revision_id):
@@ -175,6 +185,7 @@ def get_group_revision(group_id, revision_id):
     revision = schema.dump(revision)
 
     return json_response(200, revision)
+
 
 @api('/groups/select')
 @login_required

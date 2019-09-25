@@ -5,6 +5,7 @@ from flask import current_app, send_file
 
 from .storage import LocalStorage
 
+
 def create_filepath(filename, storage_type='local'):
     if storage_type == 'local':
         filepath = LocalStorage.filepath_from_name(
@@ -15,6 +16,7 @@ def create_filepath(filename, storage_type='local'):
         return os.path.join(current_app.config['STORAGE_PATH'], filepath)
     return filename
 
+
 def create_storage(storage_type='local', **kwargs):
     if storage_type == 'local':
         return LocalStorage(
@@ -22,6 +24,7 @@ def create_storage(storage_type='local', **kwargs):
             **kwargs,
         )
     return None
+
 
 def download_file(name, filename, mimetype, storage_type='local'):
     if storage_type == 'local':
@@ -34,11 +37,13 @@ def download_file(name, filename, mimetype, storage_type='local'):
         )
     return None
 
+
 def preview_file(filename, mimetype, storage_type='local'):
     if storage_type == 'local':
         filepath = create_filepath(filename)
         return send_file(filepath, mimetype=mimetype)
     return None
+
 
 @contextmanager
 def open_file(filename, mode='rb', storage_type='local'):

@@ -18,6 +18,7 @@ from kadi.modules.records.records import (
     get_export_data as get_record_export_data,
 )
 
+
 def create_collection(creator=None, identifier=None, title=None,
                       description='', tags=None, state='active',
                       visibility='private'):
@@ -46,6 +47,7 @@ def create_collection(creator=None, identifier=None, title=None,
 
     return collection
 
+
 def update_collection(collection, tags=None, **kwargs):
     update_object(collection, **kwargs)
 
@@ -62,6 +64,7 @@ def update_collection(collection, tags=None, **kwargs):
         return False
 
     return True
+
 
 def search_collections(query=None, sort=None, tags=None, page=None,
                        per_page=None, collections_query=None):
@@ -104,6 +107,7 @@ def search_collections(query=None, sort=None, tags=None, page=None,
         collections = paginated_collections.items
 
     return collections, total_collections
+
 
 def get_export_data(collection, export_type, jsonify=True):
     if export_type == 'json':

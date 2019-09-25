@@ -46,7 +46,9 @@ from kadi.modules.records.schemas import (
     RecordSchema,
 )
 
+
 api = partial(api.route, methods=['GET'])
+
 
 @api('/records')
 @login_required
@@ -86,11 +88,13 @@ def get_records():
 
     return json_response(200, data)
 
+
 @api('/records/roles')
 @login_required
 def get_record_roles():
     roles = RoleSchema.dump_from_model(Record)
     return json_response(200, roles)
+
 
 @api('/records/<int:id>')
 @permission_required('read', 'record', 'id')
@@ -98,6 +102,7 @@ def get_record(id):
     record = Record.query.get_active_or_404(id)
     record = RecordSchema().dump(record)
     return json_response(200, record)
+
 
 @api('/records/<int:id>/export/<export_type>')
 @permission_required('read', 'record', 'id')
@@ -112,6 +117,7 @@ def download_record_export(id, export_type):
         abort(404)
 
     return download_string(data, filename, mimetype)
+
 
 @api('/records/<int:id>/collections')
 @permission_required('read', 'record', 'id')
@@ -128,6 +134,7 @@ def get_record_collections(id):
 
     return json_response(200, collections)
 
+
 @api('/records/<int:id>/groups')
 @permission_required('read', 'record', 'id')
 def get_record_groups(id):
@@ -138,6 +145,7 @@ def get_record_groups(id):
     groups = GroupSchema(many=True, record=record).dump(groups)
 
     return json_response(200, groups)
+
 
 @api('/records/<int:id>/roles/users')
 @permission_required('read', 'record', 'id')
@@ -154,6 +162,7 @@ def get_record_user_roles(id):
     user_roles = schema.dump_from_query(user_roles)
     return json_response(200, user_roles)
 
+
 @api('/records/<int:id>/roles/groups')
 @permission_required('read', 'record', 'id')
 def get_record_group_roles(id):
@@ -168,6 +177,7 @@ def get_record_group_roles(id):
     group_roles = schema.dump_from_query(group_roles)
     return json_response(200, group_roles)
 
+
 @api('/records/<int:id>/tools')
 @permission_required('update', 'record', 'id')
 def get_calculation_tools(id):
@@ -176,6 +186,7 @@ def get_calculation_tools(id):
 
     tools = CalculationToolSchema(many=True).dump(tools)
     return json_response(200, tools)
+
 
 @api('/records/<int:id>/tools/tasks')
 @permission_required('update', 'record', 'id')
@@ -190,6 +201,7 @@ def get_calculation_tasks(id):
 
     tasks = TaskSchema(many=True, exclude=['creator']).dump(tasks)
     return json_response(200, tasks)
+
 
 @api('/records/<int:id>/revisions')
 @permission_required('read', 'record', 'id')
@@ -223,6 +235,7 @@ def get_record_revisions(id):
 
     return json_response(200, data)
 
+
 @api('/records/<int:record_id>/revisions/<int:revision_id>')
 @permission_required('read', 'record', 'record_id')
 def get_record_revision(record_id, revision_id):
@@ -242,10 +255,12 @@ def get_record_revision(record_id, revision_id):
 
     return json_response(200, revision)
 
+
 @api('/records/select')
 @login_required
 def select_records():
     return get_selected_objects(Record)
+
 
 @api('/records/<int:id>/files')
 @permission_required('read', 'record', 'id')
@@ -255,6 +270,7 @@ def get_files(id):
 
     files = FileSchema(record, many=True).dump(files)
     return json_response(200, files)
+
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('read', 'record', 'record_id')
@@ -267,6 +283,7 @@ def get_file(record_id, file_id):
 
     file = FileSchema(record).dump(file)
     return json_response(200, file)
+
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/preview')
 @permission_required('read', 'record', 'record_id')
@@ -293,6 +310,7 @@ def get_file_preview(record_id, file_id):
 
     return json_response(200, payload)
 
+
 @api('/records/<int:record_id>/files/<uuid:file_id>/preview/file')
 @permission_required('read', 'record', 'record_id')
 def preview_file(record_id, file_id):
@@ -306,6 +324,7 @@ def preview_file(record_id, file_id):
     if preview_type in ['image', 'pdf']:
         return _preview_file(str(file.id), file.magic_mimetype)
     abort(404)
+
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/download')
 @permission_required('read', 'record', 'record_id')
@@ -322,6 +341,7 @@ def download_file(record_id, file_id):
         file.mimetype,
         file.storage_type,
     )
+
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/status')
 @permission_required('update', 'record', 'record_id')
@@ -353,6 +373,7 @@ def get_upload_status(record_id, file_id):
             data['progress'] = progress
 
     return json_response(200, data)
+
 
 @api('/records/<int:id>/files/revisions')
 @permission_required('read', 'record', 'id')
@@ -387,6 +408,7 @@ def get_file_revisions(id):
     data['items'] = revisions
 
     return json_response(200, data)
+
 
 @api('/records/<int:record_id>/files/revisions/<int:revision_id>')
 @permission_required('read', 'record', 'record_id')

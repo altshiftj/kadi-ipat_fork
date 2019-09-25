@@ -4,8 +4,8 @@ from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
-class TaskSchema(KadiSchema):
 
+class TaskSchema(KadiSchema):
     id = fields.Str(dump_only=True)
 
     name = fields.Str(dump_only=True)

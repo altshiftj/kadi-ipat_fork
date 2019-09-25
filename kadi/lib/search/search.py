@@ -6,6 +6,7 @@ from kadi.ext.db import db
 from kadi.lib.db import get_column_type, is_column
 from kadi.lib.utils import rgetattr
 
+
 class SearchableMixin:
     @classmethod
     def search(cls, query, page=1, per_page=10, filter_ids=None,
@@ -88,9 +89,11 @@ class SearchableMixin:
         if hasattr(session, '_changes'):
             del session._changes
 
+
 db.event.listen(db.session, 'before_flush', SearchableMixin.before_flush)
 db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
 db.event.listen(db.session, 'after_rollback', SearchableMixin.after_rollback)
+
 
 def _convert_json(value):
     if isinstance(value, list):
@@ -105,6 +108,7 @@ def _convert_json(value):
         return results
     else:
         return str(value)
+
 
 def add_to_index(index, obj):
     body = {}
@@ -121,8 +125,10 @@ def add_to_index(index, obj):
             body[attr] = value
     es.index(index=index, id=obj.id, body=body)
 
+
 def remove_from_index(index, obj):
     es.delete(index=index, id=obj.id)
+
 
 def search_index(index, query, page=1, per_page=10, filter_ids=None):
     filter_ids = filter_ids if filter_ids is not None else []

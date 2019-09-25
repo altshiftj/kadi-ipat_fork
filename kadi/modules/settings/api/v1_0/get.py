@@ -17,7 +17,9 @@ from kadi.modules.settings.schemas import (
     MetadataTemplateSchema,
 )
 
+
 api = partial(api.route, methods=['GET'])
+
 
 @api('/settings/metadata_templates')
 @login_required
@@ -41,6 +43,7 @@ def get_metadata_templates():
     data['_actions'] = {'new_template': url_for('api.new_metadata_template')}
 
     return json_response(200, data)
+
 
 @api('/settings/metadata_templates/select')
 @login_required
@@ -70,6 +73,7 @@ def select_metadata_templates():
 
     return json_response(200, results)
 
+
 @api('/settings/metadata_templates/<int:id>')
 @login_required
 def get_metadata_template(id):
@@ -79,6 +83,7 @@ def get_metadata_template(id):
 
     template = MetadataTemplateSchema().dump(template)
     return json_response(200, template)
+
 
 @api('/settings/access_tokens')
 @login_required
@@ -101,6 +106,7 @@ def get_access_tokens():
     data['items'] = tokens
 
     return json_response(200, data)
+
 
 @api('/settings/deleted_objects')
 @login_required

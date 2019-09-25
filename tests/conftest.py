@@ -5,16 +5,19 @@ from kadi.app import create_app
 from kadi.ext.db import db as _db
 from kadi.modules.accounts.models import User
 
+
 @pytest.fixture(scope='session')
 def app():
     app = create_app(flask_env='testing')
     with app.app_context():
         yield app
 
+
 @pytest.fixture(scope='session')
 def client(app):
     client = app.test_client()
     return client
+
 
 @pytest.fixture(scope='function')
 def db(app):
@@ -25,6 +28,7 @@ def db(app):
 
     _db.session.close()
     downgrade(directory=app.config['MIGRATIONS_DIR'], revision='base')
+
 
 @pytest.fixture(scope='function')
 def new_user(db):

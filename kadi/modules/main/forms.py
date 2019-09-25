@@ -4,8 +4,8 @@ from wtforms.validators import DataRequired, Length
 
 from kadi.lib.forms import LFTextAreaField
 
-class FeedbackForm(FlaskForm):
 
+class FeedbackForm(FlaskForm):
     feedback = LFTextAreaField(
         'Feedback',
         validators=[

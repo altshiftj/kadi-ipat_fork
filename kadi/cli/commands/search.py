@@ -9,13 +9,16 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
 
+
 @click.group()
 def search():
     """Utility commands for managing the search index."""
 
+
 def _reindex(model):
     for obj in model.query:
         add_to_index(model.__tablename__, obj)
+
 
 @search.command()
 @click.option('--i-am-sure', is_flag=True)

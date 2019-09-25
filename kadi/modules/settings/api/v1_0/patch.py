@@ -10,7 +10,9 @@ from kadi.lib.db import update_object
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.settings.schemas import MetadataTemplateSchema
 
+
 api = partial(api.route, methods=['PATCH'])
+
 
 @api('/settings/metadata_templates/<int:id>')
 @login_required

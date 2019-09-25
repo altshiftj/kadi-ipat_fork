@@ -14,8 +14,8 @@ from kadi.lib.schemas import (
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.users import get_permitted_users
 
-class GroupSchema(KadiSchema):
 
+class GroupSchema(KadiSchema):
     id = fields.Integer(required=True)
 
     identifier = NonEmptyStr(

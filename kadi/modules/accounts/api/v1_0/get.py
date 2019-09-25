@@ -23,7 +23,9 @@ from kadi.modules.permissions.permissions import (
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
+
 api = partial(api.route, methods=['GET'])
+
 
 @api('/users')
 @login_required
@@ -46,6 +48,7 @@ def get_users():
 
     return json_response(200, data)
 
+
 @api('/users/<int:id>')
 @permission_required('read', 'user', 'id')
 def get_user(id):
@@ -53,12 +56,14 @@ def get_user(id):
     user = UserSchema().dump(user)
     return json_response(200, user)
 
+
 @api('/users/<int:id>/identities')
 @permission_required('read', 'user', 'id')
 def get_user_identities(id):
     user = User.query.get_or_404(id)
     identities = IdentitySchema(many=True).dump(user.identities)
     return json_response(200, identities)
+
 
 @api('/users/<int:id>/groups')
 @permission_required('read', 'user', 'id')
@@ -75,6 +80,7 @@ def get_user_groups(id):
     groups = GroupSchema(many=True).dump(groups)
     return json_response(200, groups)
 
+
 @api('/users/<int:id>/records')
 @permission_required('read', 'user', 'id')
 def get_user_records(id):
@@ -90,6 +96,7 @@ def get_user_records(id):
 
     records = RecordSchema(many=True).dump(records)
     return json_response(200, records)
+
 
 @api('/users/<int:id>/collections')
 @permission_required('read', 'user', 'id')
@@ -111,6 +118,7 @@ def get_user_collections(id):
     collections = CollectionSchema(many=True).dump(collections)
     return json_response(200, collections)
 
+
 @api('/users/<int:id>/image')
 @permission_required('read', 'user', 'id')
 def preview_user_image(id):
@@ -119,6 +127,7 @@ def preview_user_image(id):
     if user.image_name:
         return preview_thumbnail(str(user.image_name))
     abort(404)
+
 
 @api('/users/select')
 @login_required

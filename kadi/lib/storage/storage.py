@@ -12,6 +12,7 @@ from kadi.lib.exceptions import (
 )
 from kadi.lib.utils import get_truth
 
+
 class Storage(ABC):
     def __init__(self, max_size=None, **kwargs):
         self.max_size = max_size
@@ -55,6 +56,7 @@ class Storage(ABC):
     @abstractmethod
     def verify_checksum(self, filename, checksum, expected=None):
         pass
+
 
 class LocalStorage(Storage):
     def __init__(self, max_size=None, storage_path=None, buffer_size=16384,

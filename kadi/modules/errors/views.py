@@ -6,6 +6,7 @@ from .utils import get_error_message, json_error_response
 from kadi.ext.db import db
 from kadi.lib.flask import request_wants_type
 
+
 @bp.app_errorhandler(HTTPException)
 def error_response(e):
     if (request_wants_type('application/json') or
@@ -22,6 +23,7 @@ def error_response(e):
         message=get_error_message(e.code),
         description=e.description,
     ), e.code
+
 
 @bp.app_errorhandler(500)
 def internal_error(e):

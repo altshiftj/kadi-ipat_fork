@@ -6,6 +6,7 @@ from kadi.ext.db import db
 from kadi.lib.db import composite_index
 from kadi.lib.utils import SimpleReprMixin
 
+
 class Permission(SimpleReprMixin, db.Model):
     """Fine-grained permissions."""
 
@@ -75,6 +76,7 @@ class Permission(SimpleReprMixin, db.Model):
 
         db.session.add(permission)
         return permission
+
 
 class Role(SimpleReprMixin, db.Model):
     """A collection of multiple permissions."""
@@ -158,6 +160,7 @@ class Role(SimpleReprMixin, db.Model):
 
         db.session.add(role)
         return role
+
 
 role_permission = db.Table('role_permission',
     db.Column(

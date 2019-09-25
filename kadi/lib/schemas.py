@@ -13,6 +13,7 @@ from .validation import (
 from .utils import find_dict_in_list
 from kadi.modules.errors.utils import json_error_response
 
+
 class KadiSchema(Schema):
     def load_or_400(self, data):
         if data is None:
@@ -23,6 +24,7 @@ class KadiSchema(Schema):
         except ValidationError as e:
             abort(json_error_response(400, errors=e.messages))
         return data
+
 
 class KadiFieldMixin:
     def __init__(self, filters=None, **kwargs):
@@ -50,12 +52,14 @@ class KadiFieldMixin:
         except KadiValidationError as e:
             raise ValidationError(str(e))
 
+
 class NonEmptyStr(KadiFieldMixin, fields.Str):
     def _deserialize_pre_filter(self, value):
         validate_type(value, str)
         if not value.strip():
             raise ValidationError('String must not be empty.')
         return value
+
 
 class Extras(KadiFieldMixin, fields.Field):
     def _deserialize_pre_filter(self, values):
@@ -84,6 +88,7 @@ class Extras(KadiFieldMixin, fields.Field):
 
         return extras
 
+
 def validator(func):
     @wraps(func)
     def decorated_validator(*args, **kwargs):
@@ -93,6 +98,7 @@ def validator(func):
             raise ValidationError(str(e))
     return decorated_validator
 
+
 class ValidateUUID:
     def __init__(self, version=4):
         self.version = version
@@ -101,13 +107,16 @@ class ValidateUUID:
     def __call__(self, value):
         validate_uuid(value, version=self.version)
 
+
 @validator
 def validate_identifier(value):
     _validate_identifier(value)
 
+
 @validator
 def validate_mimetype(value):
     _validate_mimetype(value)
+
 
 def check_duplicate_identifier(data, model, obj):
     identifier = data.get('identifier', None)

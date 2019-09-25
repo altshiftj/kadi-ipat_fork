@@ -25,7 +25,9 @@ from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.records.records import create_record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
 
+
 api = partial(api.route, methods=['POST'])
+
 
 @api('/records')
 @permission_required('create', 'record', None)
@@ -45,6 +47,7 @@ def new_record():
     record = RecordSchema().dump(record)
     return json_response(201, record)
 
+
 @api('/records/<int:id>/restore')
 @login_required
 def restore_record(id):
@@ -59,6 +62,7 @@ def restore_record(id):
     record = RecordSchema().dump(record)
     return json_response(200, record)
 
+
 @api('/records/<int:id>/collections')
 @permission_required('link', 'record', 'id')
 def add_record_collection(id):
@@ -69,6 +73,7 @@ def add_record_collection(id):
     collection = Collection.query.get_active_or_404(data['id'])
 
     return add_link(record.collections, collection)
+
 
 @api('/records/<int:id>/groups')
 @permission_required('link', 'record', 'id')
@@ -81,6 +86,7 @@ def add_record_group(id):
 
     return add_link(record.groups, group)
 
+
 @api('/records/<int:id>/roles/users')
 @permission_required('permissions', 'record', 'id')
 def add_record_user_role(id):
@@ -92,6 +98,7 @@ def add_record_user_role(id):
 
     return add_role(user, record, data['role']['name'])
 
+
 @api('/records/<int:id>/roles/groups')
 @permission_required('permissions', 'record', 'id')
 def add_record_group_role(id):
@@ -102,6 +109,7 @@ def add_record_group_role(id):
     group = Group.query.get_active_or_404(data['group']['id'])
 
     return add_role(group, record, data['role']['name'])
+
 
 @api('/records/<int:id>/files/download')
 @permission_required('read', 'record', 'id')
@@ -137,6 +145,7 @@ def download_record_files(id):
         )
 
     return json_response(202)
+
 
 @api('/records/<int:id>/files')
 @permission_required('update', 'record', 'id')
@@ -204,6 +213,7 @@ def new_file(id):
     }
 
     return json_response(200, data)
+
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')

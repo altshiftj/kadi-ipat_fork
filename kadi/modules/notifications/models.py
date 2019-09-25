@@ -6,8 +6,8 @@ from kadi.ext.db import db
 from kadi.lib.db import composite_index
 from kadi.lib.utils import SimpleReprMixin
 
-class Notification(SimpleReprMixin, db.Model):
 
+class Notification(SimpleReprMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'name']
 

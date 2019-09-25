@@ -22,8 +22,8 @@ from kadi.lib.forms import LFTextAreaField, ValidateDate
 from kadi.modules.accounts.models import User, LocalIdentity
 from kadi.modules.settings.models import AccessToken, MetadataTemplate
 
-class EditProfileForm(FlaskForm):
 
+class EditProfileForm(FlaskForm):
     displayname = StringField(
         'Display name',
         filters=[strip, normalize],
@@ -79,8 +79,8 @@ class EditProfileForm(FlaskForm):
             self.email.render_kw = {'disabled': True}
             self.email.description = description
 
-class NewTemplateForm(FlaskForm):
 
+class NewTemplateForm(FlaskForm):
     name = StringField(
         'Name',
         filters=[strip, normalize],
@@ -93,8 +93,8 @@ class NewTemplateForm(FlaskForm):
 
     submit = SubmitField('Create template')
 
-class ChangePasswordForm(FlaskForm):
 
+class ChangePasswordForm(FlaskForm):
     password = PasswordField(
         'Current password',
         validators=[DataRequired()],
@@ -116,8 +116,8 @@ class ChangePasswordForm(FlaskForm):
 
     submit = SubmitField('Save changes')
 
-class NewAccessTokenForm(FlaskForm):
 
+class NewAccessTokenForm(FlaskForm):
     name = StringField(
         'Name',
         filters=[strip, normalize],

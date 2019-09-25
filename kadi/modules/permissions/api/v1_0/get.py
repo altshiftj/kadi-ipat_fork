@@ -10,7 +10,9 @@ from kadi.lib.flask import url_for
 from kadi.lib.utils import rgetattr
 from kadi.modules.permissions.permissions import get_action_description
 
+
 api = partial(api.route, methods=['GET'])
+
 
 @api('/permissions')
 @login_required
@@ -21,6 +23,7 @@ def permissions():
     }
     return json_response(200, endpoints)
 
+
 @api('/permissions/roles')
 @login_required
 def roles():
@@ -30,6 +33,7 @@ def roles():
         'groups': url_for('api.get_group_roles'),
     }
     return json_response(200, endpoints)
+
 
 @api('/permissions/permission_inheritance')
 @login_required

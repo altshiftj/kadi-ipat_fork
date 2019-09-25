@@ -13,8 +13,8 @@ from kadi.lib.forms import (
 )
 from kadi.lib.tags.models import Tag
 
-class BaseCollectionForm(FlaskForm):
 
+class BaseCollectionForm(FlaskForm):
     title = StringField(
         'Title',
         filters=[strip, normalize],
@@ -57,15 +57,15 @@ class BaseCollectionForm(FlaskForm):
         description='Select from existing tags or create new ones.'
     )
 
-class NewCollectionForm(BaseCollectionForm):
 
+class NewCollectionForm(BaseCollectionForm):
     submit = SubmitField('Create Collection')
 
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Collection)
 
-class EditCollectionForm(BaseCollectionForm):
 
+class EditCollectionForm(BaseCollectionForm):
     def __init__(self, collection, *args, **kwargs):
         self.collection = collection
         super().__init__(*args, obj=collection, **kwargs)
@@ -79,8 +79,8 @@ class EditCollectionForm(BaseCollectionForm):
     def validate_identifier(self, identifier):
         check_duplicate_identifier(identifier, Collection, self.collection)
 
-class LinkObjectsForm(FlaskForm):
 
+class LinkObjectsForm(FlaskForm):
     records = DynamicMultiSelectField(
         'Records',
         choices=[],
@@ -100,8 +100,8 @@ class LinkObjectsForm(FlaskForm):
             return True
         return False
 
-class AddPermissionsForm(FlaskForm):
 
+class AddPermissionsForm(FlaskForm):
     users = DynamicMultiSelectField(
         'Users',
         choices=[],

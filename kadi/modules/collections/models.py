@@ -3,8 +3,8 @@ from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.search.search import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 
-class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
+class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
@@ -151,6 +151,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     def restore(self):
         self.state = 'active'
+
 
 collection_tag = db.Table('collection_tag',
     db.Column(

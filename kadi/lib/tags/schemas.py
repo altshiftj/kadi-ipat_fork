@@ -4,8 +4,8 @@ from .models import Tag
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
 
-class TagSchema(KadiSchema):
 
+class TagSchema(KadiSchema):
     name = NonEmptyStr(
         required=True,
         filters=[lower, normalize, strip],

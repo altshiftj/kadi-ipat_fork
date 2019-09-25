@@ -4,6 +4,7 @@ from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.models import File
 
+
 def create_user_notification(notification):
     title = 'Information'
     body = notification.name
@@ -54,6 +55,7 @@ def create_user_notification(notification):
         title = "{} ({})".format(title, task.state.capitalize())
 
     return title, body
+
 
 def dismiss_notification(notification):
     if notification.name == 'task_status':

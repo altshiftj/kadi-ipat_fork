@@ -5,6 +5,7 @@ from werkzeug.datastructures import MultiDict, OrderedMultiDict
 
 from kadi.lib.utils import import_class
 
+
 class AuthProviderBase:
     class Meta:
         provider_type = None
@@ -36,6 +37,7 @@ class AuthProviderBase:
     @classmethod
     def authenticate(cls, **kwargs):
         return None
+
 
 def init_providers(app):
     app.config.setdefault('AUTH_PROVIDERS', [{'type': 'local'}])

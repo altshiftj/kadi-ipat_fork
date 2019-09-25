@@ -7,6 +7,7 @@ from webassets.filter.cleancss import CleanCSS
 from webassets.filter.cssrewrite import CSSRewrite
 from webassets.filter.sass import Sass
 
+
 # https://github.com/miracle2k/webassets/issues/508
 class _CSSRewrite(CSSRewrite):
     def rewrite_url(self, m):
@@ -17,12 +18,14 @@ class _CSSRewrite(CSSRewrite):
         else:
             return super().rewrite_url(m)
 
+
 class CleanCSSCLI(CleanCSS):
     def input(self, _in, out, **kw):
         args = [self.binary or 'cleancss']
         if self.extra_args:
             args.extend(self.extra_args)
         self.subprocess(args, out, _in)
+
 
 class NodeSass(Sass):
     name = 'node-sass'
@@ -38,15 +41,18 @@ class NodeSass(Sass):
 
         return self.subprocess(args, out, _in)
 
+
 register_filter(_CSSRewrite)
 register_filter(CleanCSSCLI)
 register_filter(NodeSass)
+
 
 css_app = Bundle(
     'css/kadi.scss',
     filters=['node-sass', 'cssrewrite', 'cleancss'],
     output='dist/bundles/app.css',
 )
+
 
 css_vendor = Bundle(
     'vendor/bootswatch.css', # Custom version without fonts from Google.
@@ -59,6 +65,7 @@ css_vendor = Bundle(
     output='dist/bundles/vendor.css',
 )
 
+
 js_app = partial(
     Bundle,
     'js/kadi.js',
@@ -67,6 +74,7 @@ js_app = partial(
     'js/plugins/*.js',
     output='dist/bundles/app.js',
 )
+
 
 js_vendor = partial(
     Bundle,
@@ -85,10 +93,12 @@ js_vendor = partial(
     output='dist/bundles/vendor.js',
 )
 
+
 def _register_bundle(assets, name, bundle):
     # Stops Flask-Assets from complaining on server reload.
     if assets._named_bundles.get(name) is None:
         assets.register(name, bundle)
+
 
 def register_bundles(app, assets):
     node_path = os.path.join(app.static_folder, 'node_modules')
@@ -113,5 +123,6 @@ def register_bundles(app, assets):
             'vue/dist/vue.min.js',
             filters='uglifyjs',
         ))
+
 
 assets = Environment()

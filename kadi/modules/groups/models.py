@@ -5,8 +5,8 @@ from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.search.search import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 
-class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
+class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
@@ -162,6 +162,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     def restore(self):
         self.state = 'active'
 
+
 group_permission = db.Table('group_permission',
     db.Column(
         'group_id',
@@ -176,6 +177,7 @@ group_permission = db.Table('group_permission',
         primary_key=True,
     ),
 )
+
 
 group_role = db.Table('group_role',
     db.Column(
@@ -192,6 +194,7 @@ group_role = db.Table('group_role',
     ),
 )
 
+
 group_record = db.Table('group_record',
     db.Column(
         'group_id',
@@ -206,6 +209,7 @@ group_record = db.Table('group_record',
         primary_key=True,
     ),
 )
+
 
 group_collection = db.Table('group_collection',
     db.Column(

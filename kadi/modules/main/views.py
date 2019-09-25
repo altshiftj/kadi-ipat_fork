@@ -13,6 +13,7 @@ from kadi.modules.permissions.permissions import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.version import __version__
 
+
 @bp.route('/')
 def index():
     if current_user.is_anonymous:
@@ -52,14 +53,17 @@ def index():
         total_groups=total_groups,
     )
 
+
 @bp.route('/about')
 def about():
     return render_template('about.html', title='About', version=__version__)
+
 
 @bp.route('/help')
 @login_required
 def help():
     return render_template('help.html', title='Help')
+
 
 @bp.route('/feedback', methods=['GET', 'POST'])
 @login_required

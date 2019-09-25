@@ -19,7 +19,9 @@ from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
+
 api = partial(api.route, methods=['POST'])
+
 
 @api('/collections')
 @permission_required('create', 'collection', None)
@@ -39,6 +41,7 @@ def new_collection():
     collection = CollectionSchema().dump(collection)
     return json_response(201, collection)
 
+
 @api('/collections/<int:id>/restore')
 @login_required
 def restore_collection(id):
@@ -53,6 +56,7 @@ def restore_collection(id):
     collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
 
+
 @api('/collections/<int:id>/records')
 @permission_required('link', 'collection', 'id')
 def add_collection_record(id):
@@ -62,6 +66,7 @@ def add_collection_record(id):
     record = Record.query.get_active_or_404(data['id'])
 
     return add_link(collection.records, record)
+
 
 @api('/collections/<int:id>/groups')
 @permission_required('link', 'collection', 'id')
@@ -73,6 +78,7 @@ def add_collection_group(id):
 
     return add_link(collection.groups, group)
 
+
 @api('/collections/<int:id>/roles/users')
 @permission_required('permissions', 'collection', 'id')
 def add_collection_user_role(id):
@@ -83,6 +89,7 @@ def add_collection_user_role(id):
     user = User.query.get_or_404(data['user']['id'])
 
     return add_role(user, collection, data['role']['name'])
+
 
 @api('/collections/<int:id>/roles/groups')
 @permission_required('permissions', 'collection', 'id')

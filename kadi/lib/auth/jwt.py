@@ -4,6 +4,7 @@ from flask import current_app
 from jwt import decode, encode
 from jwt.exceptions import InvalidTokenError
 
+
 def encode_jwt(payload, expires_in=None):
     if expires_in is not None:
         payload['exp'] = time() + expires_in
@@ -13,6 +14,7 @@ def encode_jwt(payload, expires_in=None):
         current_app.config['SECRET_KEY'],
         algorithm='HS256',
     ).decode('utf-8')
+
 
 def decode_jwt(token):
     try:

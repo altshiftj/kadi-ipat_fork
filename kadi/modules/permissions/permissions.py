@@ -12,6 +12,7 @@ from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
+
 def _get_permissions(subject, action, tablename, check_groups=True):
     """Return all permissions of a user or a group.
 
@@ -69,6 +70,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
 
     return permissions_query
 
+
 def permission_required(action, tablename, object_id_identifier,
                         status_code=403):
     """Adds more fine grained permissions to a view function beyond a user
@@ -104,6 +106,7 @@ def permission_required(action, tablename, object_id_identifier,
             return func(*args, **kwargs)
         return decorated_view
     return decorator
+
 
 # TODO: Maybe it would be better to differentiate between not having
 # permission and the object not existing (also when having global permissions).
@@ -159,6 +162,7 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
         check_groups=check_groups,
     )
     return object_instance in objects
+
 
 def get_permitted_objects(subject, action, tablename, check_groups=True,
                           is_inherited=False):
@@ -229,6 +233,7 @@ def get_permitted_objects(subject, action, tablename, check_groups=True,
 
     return objects_query
 
+
 def setup_default_object_permissions(obj, user, user_role):
     permissions = {}
     for action, _ in obj.Meta.actions:
@@ -251,6 +256,7 @@ def setup_default_object_permissions(obj, user, user_role):
         if name == user_role:
             user.roles.append(role)
 
+
 def add_role(subject, tablename, object_id, role_name):
     roles = subject.roles.filter_by(
         object=tablename,
@@ -272,6 +278,7 @@ def add_role(subject, tablename, object_id, role_name):
     subject.roles.append(role)
     return True
 
+
 def remove_role(subject, tablename, object_id):
     roles = subject.roles.filter_by(
         object=tablename,
@@ -287,6 +294,7 @@ def remove_role(subject, tablename, object_id):
         subject.roles.remove(role)
     return True
 
+
 def get_user_roles(tablename, object_id=None, user_ids=None):
     user_roles = db.session.query(User, Role) \
         .join(User.roles) \
@@ -299,6 +307,7 @@ def get_user_roles(tablename, object_id=None, user_ids=None):
         user_roles = user_roles.filter(User.id.in_(user_ids))
 
     return user_roles.order_by(User.id)
+
 
 def get_group_roles(tablename, object_id=None, group_ids=None):
     group_roles = db.session.query(Group, Role) \
@@ -313,6 +322,7 @@ def get_group_roles(tablename, object_id=None, group_ids=None):
 
     return group_roles.order_by(Group.id)
 
+
 def get_action_description(action, tablename):
     object_class = get_class_by_tablename(tablename)
     actions = rgetattr(object_class, 'Meta.actions', [])
@@ -322,6 +332,7 @@ def get_action_description(action, tablename):
             return description
 
     return None
+
 
 def get_inherited_actions(action, tablename):
     object_class = get_class_by_tablename(tablename)

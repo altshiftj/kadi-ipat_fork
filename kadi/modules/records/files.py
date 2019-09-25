@@ -13,6 +13,7 @@ from kadi.lib.storage.archives import (
 from kadi.lib.storage.files import create_filepath, create_storage
 from kadi.lib.storage.storage import LocalStorage
 
+
 def save_chunk(file, file_object, index=None, size=None, checksum=None):
     chunk = Chunk.update_or_create(file=file, index=index, size=size)
     db.session.commit()
@@ -39,6 +40,7 @@ def save_chunk(file, file_object, index=None, size=None, checksum=None):
         # Update the file's timestamp so it does not expire.
         file.last_modified = datetime.utcnow()
         db.session.commit()
+
 
 def merge_chunks(file, task=None):
     filepath = create_filepath(str(file.id))
@@ -85,6 +87,7 @@ def merge_chunks(file, task=None):
         db.session.commit()
         raise
 
+
 def delete_chunks(file):
     filepath = create_filepath(str(file.id))
     storage = create_storage()
@@ -95,6 +98,7 @@ def delete_chunks(file):
         db.session.delete(chunk)
 
     db.session.commit()
+
 
 def delete_files(files, delete_from_db=False, revision_user=None):
     try:
@@ -127,6 +131,7 @@ def delete_files(files, delete_from_db=False, revision_user=None):
 
         db.session.commit()
 
+
 def get_preview_type(file):
     preview_mimetypes = current_app.config['PREVIEW_MIMETYPES']
     for preview_type, mimetypes in preview_mimetypes.items():
@@ -135,12 +140,14 @@ def get_preview_type(file):
 
     return None
 
+
 def get_archive_contents(file):
     if file.storage_type == 'local':
         filepath = create_filepath(str(file.id))
         return _get_archive_contents(filepath, file.magic_mimetype)
 
     return []
+
 
 def package_files(record, file_ids, creator, task=None):
     files = record.active_files.filter(
@@ -185,6 +192,7 @@ def package_files(record, file_ids, creator, task=None):
 
     return None
 
+
 def check_max_record_size(record, size=0):
     max_recordsize = current_app.config['MAX_RECORDSIZE']
     if max_recordsize is not None:
@@ -198,6 +206,7 @@ def check_max_record_size(record, size=0):
             return False
 
     return True
+
 
 def check_user_quota(user, size=0):
     max_user_storage = current_app.config['MAX_USER_STORAGE']

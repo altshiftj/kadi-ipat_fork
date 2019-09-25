@@ -4,6 +4,7 @@ import tarfile
 import zipfile
 from collections import namedtuple
 
+
 def _rename_duplicate_entry(filename, index):
     path = pathlib.Path(filename)
 
@@ -18,6 +19,7 @@ def _rename_duplicate_entry(filename, index):
     )
 
     return os.path.join(base, filename)
+
 
 def _get_archive_contents(entries, depth=1):
     results = []
@@ -42,6 +44,7 @@ def _get_archive_contents(entries, depth=1):
         results.append(result)
 
     return results
+
 
 def get_archive_entry_data(entry):
     Entry = namedtuple('Entry', ['name', 'size', 'is_dir', 'depth'])
@@ -68,6 +71,7 @@ def get_archive_entry_data(entry):
 
     return None
 
+
 def get_archive_contents(filename, mimetype):
     if mimetype == 'application/zip':
         try:
@@ -89,6 +93,7 @@ def get_archive_contents(filename, mimetype):
 
     entries = _get_archive_contents(entries)
     return entries
+
 
 def create_archive(filename, entries, callback=None):
     current_size = 0

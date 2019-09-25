@@ -3,6 +3,7 @@ from collections import namedtuple
 
 from kadi.lib.exceptions import KadiArgParseError
 
+
 class ArgumentParser:
     def __init__(self):
         self.args = {}
@@ -33,6 +34,7 @@ class ArgumentParser:
 
         ParsedArgs = namedtuple('ParsedArgs', ['results', 'data', 'has_error'])
         return ParsedArgs(results, data, has_error)
+
 
 class Argument:
     def __init__(self, name, title=None, description='', required=False,

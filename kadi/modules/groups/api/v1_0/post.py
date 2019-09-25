@@ -19,7 +19,9 @@ from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
+
 api = partial(api.route, methods=['POST'])
+
 
 @api('/groups')
 @permission_required('create', 'group', None)
@@ -36,6 +38,7 @@ def new_group():
     group = GroupSchema().dump(group)
     return json_response(201, group)
 
+
 @api('/groups/<int:id>/restore')
 @login_required
 def restore_group(id):
@@ -50,6 +53,7 @@ def restore_group(id):
     group = GroupSchema().dump(group)
     return json_response(200, group)
 
+
 @api('/groups/<int:id>/records')
 @permission_required('link', 'group', 'id')
 def add_group_record(id):
@@ -60,6 +64,7 @@ def add_group_record(id):
 
     return add_link(group.records, record)
 
+
 @api('/groups/<int:id>/collections')
 @permission_required('link', 'group', 'id')
 def add_group_collection(id):
@@ -69,6 +74,7 @@ def add_group_collection(id):
     collection = Collection.query.get_active_or_404(data['id'])
 
     return add_link(group.collections, collection)
+
 
 @api('/groups/<int:id>/members')
 @permission_required('members', 'group', 'id')

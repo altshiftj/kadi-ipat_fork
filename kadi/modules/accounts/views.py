@@ -28,6 +28,7 @@ from kadi.modules.notifications.mails import (
 )
 from kadi.modules.permissions.permissions import permission_required
 
+
 @bp.route('/login')
 def login():
     if current_user.is_authenticated:
@@ -48,6 +49,7 @@ def login():
         }
     )
 
+
 @bp.route('/login/<provider>', methods=['POST'])
 def login_with_provider(provider):
     if provider not in current_app.config['AUTH_PROVIDERS']:
@@ -63,6 +65,7 @@ def login_with_provider(provider):
         return _login_ldap(form)
 
     abort(404)
+
 
 def _login_local(form):
     if form.validate_on_submit():
@@ -84,6 +87,7 @@ def _login_local(form):
         return redirect(url_for('accounts.login'))
 
     return redirect(url_for('accounts.login'))
+
 
 def _login_ldap(form):
     if form.validate_on_submit():
@@ -114,10 +118,12 @@ def _login_ldap(form):
 
     return redirect(url_for('accounts.login'))
 
+
 def _login_shib(form):
     if form.validate_on_submit():
         pass
     return redirect(url_for('accounts.login'))
+
 
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
@@ -163,6 +169,7 @@ def register():
         form=form,
     )
 
+
 @bp.route('/confirm_email', methods=['GET', 'POST'])
 @login_required
 def confirm_email():
@@ -193,6 +200,7 @@ def confirm_email():
         email=email,
     )
 
+
 @bp.route('/confirm_email/<token>')
 def confirm_email_token(token):
     if not LocalProvider.is_active():
@@ -219,6 +227,7 @@ def confirm_email_token(token):
         flash('Email confirmed successfully.', 'success')
 
     return redirect(url_for('main.index'))
+
 
 @bp.route('/request_password_reset', methods=['GET', 'POST'])
 def request_password_reset():
@@ -253,6 +262,7 @@ def request_password_reset():
         form=form,
     )
 
+
 @bp.route('/reset_password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
     if not LocalProvider.is_active():
@@ -282,10 +292,12 @@ def reset_password(token):
         form=form,
     )
 
+
 @bp.route('/logout')
 def logout():
     logout_user()
     return redirect(url_for('main.index'))
+
 
 @bp.route('/users/<int:id>')
 @permission_required('read', 'user', 'id')
@@ -295,6 +307,7 @@ def view_user(id):
         'accounts/view_user.html',
         user=user,
     )
+
 
 @bp.route('/users/<int:id>/resources')
 @permission_required('read', 'user', 'id')

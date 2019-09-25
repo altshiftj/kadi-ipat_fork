@@ -4,8 +4,8 @@ from kadi.ext.db import db
 from kadi.lib.db import generate_constraints
 from kadi.lib.utils import SimpleReprMixin
 
-class Revision(SimpleReprMixin, db.Model):
 
+class Revision(SimpleReprMixin, db.Model):
     class Meta:
         representation = ['id', 'timestamp', 'user_id', 'transaction_type']
 

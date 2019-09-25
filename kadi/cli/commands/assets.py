@@ -7,8 +7,10 @@ from flask_assets import assets, _webassets_cmd
 
 from kadi.cli.utils import danger, success
 
+
 # Add our asset commands to the Flask-Assets CLI.
 assets.help = 'Utility commands for asset management.'
+
 
 @assets.command()
 @with_appcontext

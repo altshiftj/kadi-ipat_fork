@@ -13,10 +13,12 @@ from .validation import (
 )
 from kadi.lib.conversion import lower, normalize, replace_newlines, strip
 
+
 class DynamicMultiSelectField(SelectMultipleField):
     def pre_validate(self, form):
         # Prevent 'not a valid choice' error.
         pass
+
 
 class TagsField(DynamicMultiSelectField):
     def __init__(self, *args, max=None, **kwargs):
@@ -45,11 +47,13 @@ class TagsField(DynamicMultiSelectField):
             data.append(value)
         self.data = data
 
+
 # TextArea field that converts \r\n to \n.
 class LFTextAreaField(TextAreaField):
     def process(self, *args, **kwargs):
         super().process(*args, **kwargs)
         self.data = replace_newlines(self.data)
+
 
 def validator(func):
     @wraps(func)
@@ -60,6 +64,7 @@ def validator(func):
             raise ValidationError(str(e))
     return decorated_validator
 
+
 class ValidateUUID:
     def __init__(self, version=4):
         self.version = version
@@ -67,6 +72,7 @@ class ValidateUUID:
     @validator
     def __call__(self, form, field):
         validate_uuid(field.data, version=self.version)
+
 
 class ValidateDate:
     def __init__(self, fmt='%Y-%m-%d'):
@@ -76,17 +82,21 @@ class ValidateDate:
     def __call__(self, form, field):
         validate_date(field.data, fmt=self.fmt)
 
+
 @validator
 def validate_identifier(form, field):
     _validate_identifier(field.data)
+
 
 @validator
 def validate_mimetype(form, field):
     _validate_mimetype(field.data)
 
+
 @validator
 def validate_username(form, field):
     _validate_username(field.data)
+
 
 def check_duplicate_identifier(identifier, model, obj=None):
     identifier = identifier.data

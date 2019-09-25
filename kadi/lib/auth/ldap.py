@@ -3,6 +3,7 @@ from collections import namedtuple
 import ldap3 as ldap
 from flask import current_app
 
+
 def bind(connection):
     try:
         return connection.bind()
@@ -11,11 +12,13 @@ def bind(connection):
         unbind(connection)
         return False
 
+
 def unbind(connection):
     try:
         connection.unbind()
     except Exception:
         pass
+
 
 def make_server(hosts, strategy='FIRST', active=2, exhaust=60, **kwargs):
     if not isinstance(hosts, list):
@@ -39,6 +42,7 @@ def make_server(hosts, strategy='FIRST', active=2, exhaust=60, **kwargs):
         exhaust=exhaust,
     )
 
+
 def make_connection(server, version=3, authentication='ANONYMOUS',
                     read_only=True, check_names=True, **kwargs):
     return ldap.Connection(
@@ -49,6 +53,7 @@ def make_connection(server, version=3, authentication='ANONYMOUS',
         check_names=check_names,
         **kwargs,
     )
+
 
 def search(connection, search_base, search_filter, attributes_map=None,
            keep_list_attrs=False):

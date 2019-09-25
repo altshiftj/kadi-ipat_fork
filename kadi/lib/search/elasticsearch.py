@@ -1,6 +1,7 @@
 from elasticsearch import Elasticsearch as _Elasticsearch
 from flask import _app_ctx_stack, current_app
 
+
 class Elasticsearch:
     def __init__(self, app=None):
         if app is not None:
@@ -20,5 +21,6 @@ class Elasticsearch:
                 ctx.elasticsearch = _Elasticsearch(hosts=hosts)
 
             return getattr(ctx.elasticsearch, attr)
+
 
 es = Elasticsearch()

@@ -7,6 +7,7 @@ from kadi.modules.permissions.permissions import (
     has_permission,
 )
 
+
 def get_selected_objects(model, actions, term, page, per_page=10):
     objects = []
     for action in actions:
@@ -28,6 +29,7 @@ def get_selected_objects(model, actions, term, page, per_page=10):
         .paginate(page, per_page, False)
 
     return objects
+
 
 def get_linked_objects(model, relationship, linkable_only=False):
     objects = get_permitted_objects(
@@ -53,6 +55,7 @@ def get_linked_objects(model, relationship, linkable_only=False):
 
     return objects
 
+
 def add_link(relationship, obj):
     if not has_permission(
                 current_user,
@@ -67,6 +70,7 @@ def add_link(relationship, obj):
         return True
     return False
 
+
 def remove_link(relationship, obj):
     if not has_permission(
                 current_user,
@@ -80,6 +84,7 @@ def remove_link(relationship, obj):
         relationship.remove(obj)
         return True
     return False
+
 
 def sort_objects(obj, query, criterion):
     query = query.order_by(None)

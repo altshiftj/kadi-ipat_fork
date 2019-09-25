@@ -10,6 +10,7 @@ from kadi.lib.db import get_column_type, is_many_relationship
 from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import SimpleReprMixin
 
+
 def _create_revision(obj, transaction_type):
     try:
         # This way a different user (or none) than the current one (if one
@@ -74,6 +75,7 @@ def _create_revision(obj, transaction_type):
 
     db.session.add(object_revision)
 
+
 def register_revision_listener(model):
     cols, rels = get_revision_columns(model)
     rel_keys = [rel[0] for rel in rels]
@@ -104,6 +106,7 @@ def register_revision_listener(model):
                             or attr.key in rel_keys)):
                         _create_revision(obj, 'update')
                         break
+
 
 def make_revision_model(model, classname, tablename):
     cols, rels = get_revision_columns(model)
@@ -165,6 +168,7 @@ def make_revision_model(model, classname, tablename):
             )
 
     return type(classname, (SimpleReprMixin, db.Model), class_dict)
+
 
 def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
     classname = model.__name__ + class_suffix

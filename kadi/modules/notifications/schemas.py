@@ -4,8 +4,8 @@ from .notifications import create_user_notification
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
-class NotificationSchema(KadiSchema):
 
+class NotificationSchema(KadiSchema):
     id = fields.Integer(dump_only=True)
 
     name = fields.Str(dump_only=True)

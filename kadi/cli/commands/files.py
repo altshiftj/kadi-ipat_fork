@@ -10,12 +10,15 @@ from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.models import File
 
+
 def _onerror(function, path, excinfo):
     danger('Error deleting {}: {}'.format(path, str(excinfo[1])))
+
 
 @click.group()
 def files():
     """Utility commands for local file management."""
+
 
 @files.command()
 @click.option('--i-am-sure', is_flag=True)
@@ -36,6 +39,7 @@ def remove(i_am_sure):
     shutil.rmtree(uploads_path, onerror=_onerror)
 
     success('Storage cleaned')
+
 
 @files.command()
 @with_appcontext

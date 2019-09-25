@@ -6,8 +6,8 @@ from kadi.lib.flask import url_for
 from kadi.lib.schemas import Extras, KadiSchema, NonEmptyStr
 from kadi.modules.settings.models import MetadataTemplate
 
-class AccessTokenSchema(KadiSchema):
 
+class AccessTokenSchema(KadiSchema):
     id = fields.Integer(dump_only=True)
 
     name = fields.Str(dump_only=True)
@@ -27,8 +27,8 @@ class AccessTokenSchema(KadiSchema):
 
         return actions
 
-class MetadataTemplateSchema(KadiSchema):
 
+class MetadataTemplateSchema(KadiSchema):
     id = fields.Integer(dump_only=True)
 
     name = NonEmptyStr(

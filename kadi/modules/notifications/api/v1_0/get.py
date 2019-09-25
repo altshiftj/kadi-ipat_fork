@@ -8,7 +8,9 @@ from kadi.api.utils import json_response
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.schemas import NotificationSchema
 
+
 api = partial(api.route, methods=['GET'])
+
 
 @api('/notifications')
 @login_required
@@ -18,6 +20,7 @@ def get_notifications():
         .order_by(Notification.created_at)
     notifications = NotificationSchema(many=True).dump(notifications)
     return json_response(200, notifications)
+
 
 @api('/notifications/<int:id>')
 @login_required

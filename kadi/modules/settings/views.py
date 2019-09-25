@@ -25,6 +25,7 @@ from kadi.modules.accounts.users import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.settings.models import AccessToken
 
+
 @bp.route('', methods=['GET', 'POST'])
 @login_required
 def edit_profile():
@@ -79,6 +80,7 @@ def edit_profile():
         },
     )
 
+
 @bp.route('/password', methods=['GET', 'POST'])
 @login_required
 def change_password():
@@ -100,6 +102,7 @@ def change_password():
         title='Password',
         form=form,
     )
+
 
 @bp.route('/metadata_templates', methods=['GET', 'POST'])
 @login_required
@@ -151,6 +154,7 @@ def manage_templates():
         },
     )
 
+
 @bp.route('/access_tokens', methods=['GET', 'POST'])
 @login_required
 def manage_tokens():
@@ -188,6 +192,7 @@ def manage_tokens():
             'token': token,
         },
     )
+
 
 @bp.route('/trash')
 @login_required

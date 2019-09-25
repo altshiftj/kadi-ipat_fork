@@ -9,8 +9,8 @@ from kadi.lib.auth.jwt import decode_jwt, encode_jwt
 from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
-class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
+class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     class Meta:
         representation = ['id', 'new_user_id', 'latest_identity_id']
 
@@ -200,6 +200,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
         user.new_user_id = self.id
 
+
 class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     """Base identity model.
 
@@ -239,8 +240,8 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
         'polymorphic_on': type
     }
 
-class LocalIdentity(Identity):
 
+class LocalIdentity(Identity):
     class Meta:
         representation = ['id', 'identifier']
 
@@ -361,8 +362,8 @@ class LocalIdentity(Identity):
             expires_in=const.ONE_DAY,
         )
 
-class LDAPIdentity(Identity):
 
+class LDAPIdentity(Identity):
     class Meta:
         representation = ['id', 'identifier']
 
@@ -419,8 +420,8 @@ class LDAPIdentity(Identity):
         db.session.add(ldap_identity)
         return ldap_identity
 
-class ShibIdentity(Identity):
 
+class ShibIdentity(Identity):
     class Meta:
         representation = ['id', 'identifier']
 
@@ -471,6 +472,7 @@ class ShibIdentity(Identity):
         db.session.add(shib_identity)
         return shib_identity
 
+
 user_permission = db.Table('user_permission',
     db.Column(
         'user_id',
@@ -485,6 +487,7 @@ user_permission = db.Table('user_permission',
         primary_key=True,
     ),
 )
+
 
 user_role = db.Table('user_role',
     db.Column(

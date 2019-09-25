@@ -1,6 +1,8 @@
 from kadi.app import create_app
 
+
 app = create_app()
+
 
 from kadi.ext.db import db
 from kadi.lib.revisions.models import Revision
@@ -19,6 +21,7 @@ from kadi.modules.notifications.models import Notification
 from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.settings.models import AccessToken, MetadataTemplate
+
 
 @app.shell_context_processor
 def shell_context():

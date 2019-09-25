@@ -8,7 +8,9 @@ from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
 from kadi.lib.revisions.utils import revision_context
 
+
 logger = get_task_logger(__name__)
+
 
 @celery.task(name='kadi.plugins.run_calculation', bind=True)
 def run_calculation_task(self, plugin, record_id, args, **kwargs):

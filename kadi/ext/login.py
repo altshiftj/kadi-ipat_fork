@@ -6,7 +6,9 @@ from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.settings.models import AccessToken
 
+
 login = LoginManager()
+
 
 @login.user_loader
 def load_user_from_session(id):
@@ -16,6 +18,7 @@ def load_user_from_session(id):
 
     user = User.query.get(int(id))
     return user
+
 
 @login.request_loader
 def load_user_from_request(request):
@@ -35,6 +38,7 @@ def load_user_from_request(request):
                     return User.query.get(access_token.user_id)
 
     return None
+
 
 @login.unauthorized_handler
 def unauthorized():

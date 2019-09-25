@@ -11,7 +11,9 @@ from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.records.models import File, Record
 from kadi.modules.records.schemas import FileSchema
 
+
 api = partial(api.route, methods=['POST'])
+
 
 @api('/records/<int:id>/files/edit')
 @permission_required('update', 'record', 'id')
@@ -37,6 +39,7 @@ def edit_files(id):
 
     files = FileSchema(record, many=True).dump(files)
     return json_response(200, files)
+
 
 @api('/records/<int:id>/files/delete')
 @permission_required('delete', 'record', 'id')
