@@ -38,6 +38,7 @@
         <tags-field id="{{ form.tags.id }}"
                     label="{{ form.tags.label.text }}"
                     name="{{ form.tags.name }}"
+                    description="{{ form.tags.description }}"
                     endpoint="{{ url_for('api.select_tags') }}"
                     :errors="{{ form.tags.errors or [] }}"
                     :initial="{{ form.tags.data or [] }}">

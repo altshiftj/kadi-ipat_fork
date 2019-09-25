@@ -13,7 +13,13 @@ var vm = new Vue({
     page: 1,
     perPage: 10,
     prevIndex: -1,
-    initialized: false
+    initialized: false,
+    states: {
+      pending: 1,
+      uploading: 2,
+      processing: 3,
+      active: 4
+    }
   },
   methods: {
     getUploadUrl: function(dropzoneFiles) {
@@ -35,7 +41,7 @@ var vm = new Vue({
         oldMimetype: null,
         checked: false,
         editing: false,
-        state: 'waiting',
+        state: this.states.pending,
         dropzoneFile: dropzoneFile
       };
 
@@ -72,16 +78,15 @@ var vm = new Vue({
 
     error: function(dropzoneFile, response, xhr) {
       if (xhr && xhr.status !== 0) {
-        kadi.alerts.alert(response.description, {xhr: xhr, scrollTo: false});
-        dropzoneFile.file.state = 'error';
         this.cancelUploads(dropzoneFile.file, true);
+        kadi.alerts.alert(response.description, {xhr: xhr, scrollTo: false});
       }
     },
 
     chunksUploaded: function(dropzoneFile, done) {
       const file = dropzoneFile.file;
       file.progress = 100;
-      file.state = 'processing';
+      file.state = this.states.processing;
 
       this.queuedFiles.shift();
       done();
@@ -93,8 +98,8 @@ var vm = new Vue({
       })
       .done(data => this.updateStatus(file))
       .fail(xhr => {
-        kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
         this.cancelUploads(file, true);
+        kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
       });
     },
 
@@ -109,7 +114,7 @@ var vm = new Vue({
 
       files = kadi.asList(files).slice();
       files.forEach(file => {
-        if (!force && ['uploading', 'processing'].includes(file.state)) {
+        if (!force && [this.states.uploading, this.states.processing].includes(file.state)) {
           // Do not cancel if the file is close to being finished.
           const chunks = file.dropzoneFile.upload.chunks;
           if (chunks && chunks.length < file.chunk_count) {
@@ -130,12 +135,11 @@ var vm = new Vue({
           url: file.status_endpoint,
           data: {_internal: true}
         }).done(data => {
-          file.state = data.status;
-
-          if (file.state === 'active') {
+          if (data.status === 'active') {
+            file.state = this.states.active;
             file.view_endpoint = data.file._links.view;
             this.updateFiles(data.file);
-          } else if (file.state === 'inactive') {
+          } else if (data.status === 'inactive') {
             this.cancelUploads(file, true);
             kadi.alerts.alert(data.error, {scrollTo: false});
           } else {
@@ -169,14 +173,14 @@ var vm = new Vue({
     },
 
     processNextFile: function() {
-      if (this.queuedFiles.length > 0 && this.queuedFiles[0].state !== 'uploading') {
+      if (this.queuedFiles.length > 0 && this.queuedFiles[0].state !== this.states.uploading) {
         const file = this.queuedFiles[0];
-        file.state = 'uploading';
+        file.state = this.states.uploading;
 
         $.ajax({
           url: kadi.js_resources.new_file_endoint,
           method: 'POST',
-          data: JSON.stringify(file, ['name', 'size', 'chunk_count'])
+          data: JSON.stringify(file, ['name', 'size'])
         })
         .done(data => {
           file.id = data.file.id;
@@ -186,8 +190,8 @@ var vm = new Vue({
           dropzone.dropzone.processFile(file.dropzoneFile);
         })
         .fail(xhr => {
-          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
           this.cancelUploads(file, true);
+          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
         });
       }
     },
@@ -324,19 +328,20 @@ var vm = new Vue({
   },
   computed: {
     activeFilesCount: function() {
-      return this.files.slice().reduce((acc, file) => file.state === 'active' ? acc += 1 : acc, 0);
+      return this.files.slice().reduce((acc, file) => file.state === this.states.active ? acc += 1 : acc, 0);
     },
     processingFilesCount: function() {
-      return this.files.slice().reduce((acc, file) => file.state === 'processing' ? acc += 1 : acc, 0);
+      return this.files.slice().reduce((acc, file) => file.state === this.states.processing ? acc += 1 : acc, 0);
     },
     editingFilesCount: function() {
       return this.files.slice().reduce((acc, file) => file.editing ? acc += 1 : acc, 0);
     },
     currentActiveFilesCount: function() {
-      return this.filteredFiles.slice().reduce((acc, file) => file.state === 'active' ? acc += 1 : acc, 0);
+      return this.filteredFiles.slice().reduce((acc, file) => file.state === this.states.active ? acc += 1 : acc, 0);
     },
     currentFilesize: function() {
-      return this.filteredFiles.slice().reduce((acc, file) => file.state === 'active' ? acc + file.size : acc, 0);
+      return this.filteredFiles.slice()
+             .reduce((acc, file) => file.state === this.states.active ? acc + file.size : acc, 0);
     },
     currentCheckedFiles: function() {
       return this.filteredFiles.slice().filter(file => file.checked);
@@ -357,7 +362,7 @@ var vm = new Vue({
 
         if (isChecked) {
           files.forEach(file => {
-            if (file.state === 'active') {
+            if (file.state === this.states.active) {
               file.checked = true;
             }
           });
@@ -376,7 +381,7 @@ var vm = new Vue({
         file.oldMimetype = null;
         file.editing = false;
         file.checked = false;
-        file.state = 'active';
+        file.state = this.states.active;
       });
 
       this.files = data;

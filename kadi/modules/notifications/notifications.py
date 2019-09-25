@@ -23,14 +23,14 @@ def create_user_notification(notification):
                 file = File.query.get(task.result['file_id'])
 
                 if not file:
-                    body = 'The download link has expired'
+                    body = 'The download link has expired.'
                 else:
                     body = render_template(
                         'notifications/snippets/download_ready.html',
                         file=file,
                     )
             else:
-                body = 'Error while packaging files'
+                body = 'Error while packaging files.'
 
         elif task.name == 'kadi.plugins.run_calculation':
             title = "'{}'".format(task.arguments['args'][0])
@@ -41,9 +41,12 @@ def create_user_notification(notification):
                     progress=task.progress,
                 )
             elif task.state == 'success':
-                body = 'Calculation finished successfully'
+                body = render_template(
+                    'notifications/snippets/calculation_successful.html',
+                    record=task.arguments['args'][1],
+                )
             else:
-                body = 'Error while running calculation'
+                body = 'Error while running calculation.'
 
         if task.state == 'pending':
             body = 'Waiting for available resources...'

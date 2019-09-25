@@ -19,6 +19,7 @@ kadi.alerts = new Vue({
           return;
         }
       }
+
       this.alerts.push({
         message: message,
         type: settings.type,

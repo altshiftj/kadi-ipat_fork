@@ -10,6 +10,7 @@ from kadi.lib.objects.api import add_link, add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.groups import create_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema

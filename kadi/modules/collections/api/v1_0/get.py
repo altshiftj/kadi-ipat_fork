@@ -1,6 +1,6 @@
 from functools import partial
 
-from flask import request
+from flask import abort, request
 from flask_login import current_user, login_required
 
 from kadi.api.blueprint import api

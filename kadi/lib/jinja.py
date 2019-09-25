@@ -59,7 +59,7 @@ def durationformat(seconds):
     ]
 
     result = ''
-    current_value = seconds
+    current_value = new_value = seconds
 
     for unit, factor in units:
         if factor is not None:

@@ -2,10 +2,10 @@ import math
 from collections import namedtuple
 
 from marshmallow import fields, validates_schema, ValidationError
+
 from .utils import pretty_type_name
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
-from kadi.lib.utils import pretty_type_name
 
 class ExtraSchema(KadiSchema):
 
@@ -67,7 +67,7 @@ def _str_to_value(string, value_type):
     return string
 
 def _value_to_str(value, value_type):
-    if value == None:
+    if value is None:
         return ''
 
     if value_type == 'bool':

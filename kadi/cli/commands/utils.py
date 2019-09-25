@@ -1,19 +1,12 @@
 import os
 import sys
-from getpass import getuser
 
 import click
 from flask import current_app
 from flask.cli import with_appcontext
 from jinja2 import Template
 
-from kadi.cli.utils import echo, danger
-
-def _get_user(default='kadi'):
-    try:
-        return getuser()
-    except Exception:
-        return default
+from kadi.cli.utils import echo, danger, success
 
 def _generate_config(template_name, _outfile=None, **kwargs):
     template_path = os.path.join(
@@ -35,6 +28,7 @@ def _generate_config(template_name, _outfile=None, **kwargs):
             return
 
         _outfile.write(rendered_template)
+        success("Generated '{}' successfully.".format(_outfile.name))
     else:
         echo('\n' + rendered_template, bold=True)
 
@@ -68,9 +62,15 @@ def apache(out):
     storage_path = current_app.config['STORAGE_PATH']
     uploads_path = current_app.config['UPLOADS_PATH']
 
-    server_name = click.prompt('Server name (e.g. kadi4mat.kit.edu)')
-    cert_file = click.prompt('Certificate file (e.g. /some/path/kadi.crt)')
-    key_file = click.prompt('Key file (e.g. /some/path/kadi.key)')
+    server_name = click.prompt('Server name (e.g. kadi4mat.edu)')
+    cert_file = click.prompt(
+        'Certificate file',
+        default='/etc/ssl/certs/kadi.crt',
+    )
+    key_file = click.prompt(
+        'Key file',
+        default='/etc/ssl/private/kadi.key',
+    )
 
     _generate_config(
         'kadi.conf',
@@ -94,11 +94,13 @@ def uwsgi(out):
     """Generate a basic uWSGI application server configuration."""
     kadi_root = current_app.root_path
     venv_path = sys.base_prefix
-    user = _get_user()
 
-    uid = click.prompt('User the server will run under', default=user)
-    gid = click.prompt('Group the server will run under', default=user)
-    kadi_config = click.prompt('Kadi config file (e.g. /some/path/kadi.py)')
+    uid = click.prompt('User the server will run under', default='kadi')
+    gid = click.prompt('Group the server will run under', default='www-data')
+    kadi_config = click.prompt(
+        'Kadi config file',
+        default='/opt/kadi/config/kadi.py',
+    )
 
     _generate_config(
         'kadi.ini',
@@ -120,11 +122,13 @@ def uwsgi(out):
 def celery(out):
     """Generate a basic systemd unit file for Celery."""
     kadi_bin = os.path.join(sys.base_prefix, 'bin', 'kadi')
-    user = _get_user()
 
-    uid = click.prompt('User the service will run under', default=user)
-    gid = click.prompt('Group the service will run under', default=user)
-    kadi_config = click.prompt('Kadi config file (e.g. /some/path/kadi.py)')
+    uid = click.prompt('User the service will run under', default='kadi')
+    gid = click.prompt('Group the service will run under', default='www-data')
+    kadi_config = click.prompt(
+        'Kadi config file',
+        default='/opt/kadi/config/kadi.py',
+    )
 
     _generate_config(
         'kadi-celery.service',
@@ -145,11 +149,13 @@ def celery(out):
 def celerybeat(out):
     """Generate a basic systemd unit file for Celery beat."""
     kadi_bin = os.path.join(sys.base_prefix, 'bin', 'kadi')
-    user = _get_user()
 
-    uid = click.prompt('User the service will run under', default=user)
-    gid = click.prompt('Group the service will run under', default=user)
-    kadi_config = click.prompt('Kadi config file (e.g. /some/path/kadi.py)')
+    uid = click.prompt('User the service will run under', default='kadi')
+    gid = click.prompt('Group the service will run under', default='www-data')
+    kadi_config = click.prompt(
+        'Kadi config file',
+        default='/opt/kadi/config/kadi.py',
+    )
 
     _generate_config(
         'kadi-celerybeat.service',

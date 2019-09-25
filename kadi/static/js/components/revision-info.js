@@ -60,7 +60,7 @@ Vue.component('revision-info', {
         <div class="row mt-2">
           <span class="col-lg-2">Timestamp</span>
           <div class="col-lg-10">
-            {$ moment.utc(revision.revision.timestamp).format('MMMM D, YYYY HH:mm:ss') $}
+            <local-timestamp :timestamp="revision.revision.timestamp"></local-timestamp>
             <br>
             <small class="text-muted">
               (<from-now :timestamp="revision.revision.timestamp"></from-now>)

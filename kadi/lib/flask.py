@@ -1,7 +1,7 @@
 from io import BytesIO
 
 from flask import g, request, send_file, url_for as _url_for
-from werkzeug import LocalProxy
+from werkzeug.local import LocalProxy
 
 def request_wants_type(type):
     best = request.accept_mimetypes.best_match([type, 'text/html'])

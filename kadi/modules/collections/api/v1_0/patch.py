@@ -10,6 +10,7 @@ from kadi.modules.accounts.models import User
 from kadi.modules.collections.collections import update_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema

@@ -139,7 +139,7 @@ class LocalStorage(Storage):
             with open(file_or_src, 'rb') as file:
                 self._write(dst, file, 'a')
         else:
-            self._write(dst, file, 'a')
+            self._write(dst, file_or_src, 'a')
 
     def delete(self, filename):
         filename = self._create_filename(filename)
@@ -148,7 +148,7 @@ class LocalStorage(Storage):
         except OSError:
             pass
 
-    def open(self, filename, mode):
+    def open(self, filename, mode='rb'):
         return open(filename, mode)
 
     def close(self, file):

@@ -59,11 +59,11 @@ def _load_config(app, flask_env, config_file):
         os.path.join(app.root_path, 'migrations'),
     )
 
-    # Allow for the maximum content length to be at least the maximum
-    # file/chunk size plus some additional padding (1 MB).
+    # Allow for the maximum content length to be at least the chunk size
+    # maximum image size plus some additional padding (1 MB).
     app.config.setdefault(
         'MAX_CONTENT_LENGTH',
-        max(app.config['MAX_CHUNKSIZE'],
+        max(app.config['FILE_CHUNKSIZE'],
             app.config['MAX_IMAGESIZE']) + const.ONE_MB
     )
 

@@ -19,6 +19,7 @@ from kadi.lib.storage.files import (
     preview_file as _preview_file,
 )
 from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.schemas import TaskSchema
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
@@ -176,6 +177,20 @@ def get_calculation_tools(id):
     tools = CalculationToolSchema(many=True).dump(tools)
     return json_response(200, tools)
 
+@api('/records/<int:id>/tools/tasks')
+@permission_required('update', 'record', 'id')
+def get_calculation_tasks(id):
+    record = Record.query.get_active_or_404(id)
+    tasks = Task.query.filter(
+        Task.name == 'kadi.plugins.run_calculation',
+        Task.creator == current_user,
+        Task.state == 'success',
+        Task.arguments['args'][1].astext == str(record.id),
+    ).order_by(Task.created_at.desc())
+
+    tasks = TaskSchema(many=True, exclude=['creator']).dump(tasks)
+    return json_response(200, tasks)
+
 @api('/records/<int:id>/revisions')
 @permission_required('read', 'record', 'id')
 def get_record_revisions(id):
@@ -319,7 +334,13 @@ def get_upload_status(record_id, file_id):
     if file.state == 'active':
         data['file'] = FileSchema(record).dump(file)
 
-    elif file.state in ['inactive', 'processing']:
+    elif file.state == 'uploading' and file.storage_type == 'local':
+        chunks = ChunkSchema(many=True).dump(file.active_chunks)
+        data['chunks'] = chunks
+
+    elif (file.state in ['inactive', 'processing']
+          and file.storage_type == 'local'):
+
         task = Task.query.filter(
             Task.name == 'kadi.records.merge_chunks',
             Task.result['file_id'].astext == str(file.id),
@@ -330,13 +351,6 @@ def get_upload_status(record_id, file_id):
         elif file.state == 'processing':
             progress = task.progress if task else 0
             data['progress'] = progress
-
-    elif file.state in 'uploading' and file.storage_type != 'local':
-        chunks = ChunkSchema(many=True).dump(file.active_chunks)
-        data['chunks'] = chunks
-
-    else:
-        abort(404)
 
     return json_response(200, data)
 

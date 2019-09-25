@@ -88,7 +88,10 @@ def records():
 
     tags = Tag.query \
         .join(Tag.records) \
-        .filter(Record.state == 'active') \
+        .filter(
+            Record.id.in_(records.with_entities(Record.id)),
+            Record.state == 'active',
+        ) \
         .distinct() \
         .order_by(Tag.name)
 
@@ -387,10 +390,7 @@ def manage_tools(id):
                 )
 
                 if task:
-                    flash(
-                        'Calculation task started successfully.',
-                        'success',
-                    )
+                    flash('Calculation task started successfully.', 'success')
                 else:
                     flash('Error starting calculation task.', 'danger')
 
@@ -401,9 +401,14 @@ def manage_tools(id):
         title='Tools',
         record=record,
         js_resources={
+            'record_base_url': url_for('records.records'),
+            'get_tasks_endpoint': url_for(
+                'api.get_calculation_tasks',
+                id=record.id,
+            ),
             'get_tools_endpoint': url_for(
                 'api.get_calculation_tools',
-                 id=record.id,
+                id=record.id,
             ),
             'tool': tool,
             'validated_args': validated_args,

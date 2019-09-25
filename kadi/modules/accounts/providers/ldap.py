@@ -111,6 +111,7 @@ class LDAPProvider(AuthProviderBase):
 
             unbind(connection)
 
-            return cls.UserInfo(True, ldap_info)
+            if ldap_info is not None:
+                return cls.UserInfo(True, ldap_info)
 
         return cls.UserInfo(False)

@@ -1,6 +1,8 @@
 from flask import abort, Blueprint, current_app, redirect, request, url_for
 from flask_login import current_user, logout_user
 
+from kadi.modules.errors.utils import json_error_response
+
 bp = Blueprint('accounts', __name__, template_folder='templates')
 
 @bp.before_app_request

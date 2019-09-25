@@ -17,10 +17,10 @@ def save_chunk(file, file_object, index=None, size=None, checksum=None):
     chunk = Chunk.update_or_create(file=file, index=index, size=size)
     db.session.commit()
 
-    filename = '{}-{}'.format(str(file.id), str(index))
+    filename = '{}-{}'.format(file.id, index)
     filepath = create_filepath(filename)
 
-    storage = create_storage(max_size=current_app.config['MAX_CHUNKSIZE'])
+    storage = create_storage(max_size=current_app.config['FILE_CHUNKSIZE'])
 
     try:
         storage.save(filepath, file_object)
@@ -49,7 +49,7 @@ def merge_chunks(file, task=None):
 
     try:
         for index, chunk in enumerate(chunks):
-            chunk_filepath = '{}-{}'.format(filepath, str(chunk.index))
+            chunk_filepath = '{}-{}'.format(filepath, chunk.index)
             storage.append(filepath, chunk_filepath)
 
             if task:
@@ -90,7 +90,7 @@ def delete_chunks(file):
     storage = create_storage()
 
     for chunk in file.chunks:
-        chunk_filepath = '{}-{}'.format(filepath, str(chunk.index))
+        chunk_filepath = '{}-{}'.format(filepath, chunk.index)
         storage.delete(chunk_filepath)
         db.session.delete(chunk)
 
@@ -184,3 +184,31 @@ def package_files(record, file_ids, creator, task=None):
         return archive
 
     return None
+
+def check_max_record_size(record, size=0):
+    max_recordsize = current_app.config['MAX_RECORDSIZE']
+    if max_recordsize is not None:
+        record_size = record.files \
+            .filter(File.state.in_(['active', 'processing'])) \
+            .with_entities(db.func.sum(File.size)) \
+            .scalar()
+
+        record_size = record_size if record_size is not None else 0
+        if record_size + size > max_recordsize:
+            return False
+
+    return True
+
+def check_user_quota(user, size=0):
+    max_user_storage = current_app.config['MAX_USER_STORAGE']
+    if max_user_storage is not None:
+        total_size = user.files \
+            .filter(File.state.in_(['active', 'processing'])) \
+            .with_entities(db.func.sum(File.size)) \
+            .scalar()
+
+        total_size = total_size if total_size is not None else 0
+        if total_size + size > max_user_storage:
+            return False
+
+    return True

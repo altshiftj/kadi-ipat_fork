@@ -25,7 +25,6 @@ from kadi.lib.forms import (
     validate_mimetype,
 )
 from kadi.lib.tags.models import Tag
-from kadi.modules.records.models import Record
 
 class BaseRecordForm(FlaskForm):
 
@@ -67,6 +66,7 @@ class BaseRecordForm(FlaskForm):
         'Tags',
         max=Tag.Meta.constraints['name']['length']['max'],
         choices=[],
+        description='Select from existing tags or create new ones.'
     )
 
     def __init__(self, record, *args, **kwargs):

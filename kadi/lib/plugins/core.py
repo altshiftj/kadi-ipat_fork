@@ -3,8 +3,16 @@ from contextlib import contextmanager
 from flask_pluginengine import Plugin
 from marshmallow import ValidationError
 
-from kadi.lib.storage.files import open_file as _open_file
+from kadi.ext.db import db
 from kadi.lib.extras import ExtraSchema
+from kadi.lib.storage.files import (
+    create_filepath,
+    create_storage,
+    open_file as _open_file,
+)
+from kadi.modules.records.models import File
+from kadi.modules.records.records import create_record
+from kadi.lib.revisions.utils import revision_context
 
 class KadiPlugin(Plugin):
     """Kadi plugin base class.
@@ -14,10 +22,15 @@ class KadiPlugin(Plugin):
     """
 
 class CalculationTool(KadiPlugin):
-    """Base class for calculation tools.
+    """Base class for prototypical calculation tools.
 
-    Provides some helper methods to make interacting with resources easier for
-    tools without needing to know too much about the internals.
+    Provides some helper methods to make interacting with
+    resources easier for tools without needing to know too much about the
+    internals.
+
+    Note: This is mainly to show off how future calculation tools might work
+    (as part of the whole analysis workflow) and will be replaced later on
+    (along with most other code relating to the calculation tools).
     """
 
     args = []
@@ -42,5 +55,46 @@ class CalculationTool(KadiPlugin):
         record.add_extra(extra)
         return True
 
-    def calculate(self, record, args, task=None):
+    @classmethod
+    def add_record(cls, creator=None, identifier=None, title=None,
+                   description='', tags=None, visibility='private'):
+        record = create_record(
+            creator=creator,
+            identifier=identifier,
+            title=title,
+            description=description,
+            tags=tags,
+            visibility=visibility
+        )
+
+        return record
+
+    @classmethod
+    def add_file(cls, file_object, record=None, creator=None, name=None,
+                 description=''):
+        with revision_context(None):
+            file = File.create(
+                record=record,
+                creator=creator,
+                name=name,
+                chunk_count=0,
+                description=description,
+                state='inactive',
+                size=0,
+            )
+            db.session.flush()
+
+        filepath = create_filepath(str(file.id))
+        storage = create_storage()
+
+        storage.save(filepath, file_object)
+
+        file.checksum = storage.get_checksum(filepath)
+        file.magic_mimetype = storage.get_mimetype(filepath)
+        file.size = storage.get_size(filepath)
+        file.state = 'active'
+
+        return file
+
+    def calculate(self, record, args, creator, task):
         pass

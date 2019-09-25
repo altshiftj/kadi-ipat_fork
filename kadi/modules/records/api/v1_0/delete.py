@@ -1,5 +1,7 @@
 from functools import partial
 
+from flask import abort
+
 from kadi.api.blueprint import api
 from kadi.api.utils import json_response
 from kadi.ext.db import db

@@ -45,6 +45,7 @@
         <tags-field id="{{ form.tags.id }}"
                     label="{{ form.tags.label.text }}"
                     name="{{ form.tags.name }}"
+                    description="{{ form.tags.description }}"
                     endpoint="{{ url_for('api.select_tags') }}"
                     :errors="{{ form.tags.errors or [] }}"
                     :initial="{{ form.tags.data or [] }}">
@@ -72,8 +73,7 @@
     $(() => {
       $('#delete-button').on('click', function() {
         kadi.confirm(
-          'Are you sure you want to delete this record?' +
-          `\nUploaded files will still be kept for ${kadi.js_resources.duration}.`,
+          `Are you sure you want to delete this record?\nFiles will still be kept for ${kadi.js_resources.duration}.`,
           () => {
             $(this).prop('disabled', true);
             $('#delete-record').submit();

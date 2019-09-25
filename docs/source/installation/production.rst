@@ -41,31 +41,43 @@ this:
 
   sudo apt install apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
 
-Setting up a virtual environment
---------------------------------
-
-To create a new virtual environment for the application, the following commands
-can be used:
-
-.. code-block:: bash
-
-  mkdir ~/kadi
-  virtualenv -p python3 ~/kadi
-  source ~/kadi/bin/activate
-
-This creates a new virtual environment using Python 3 in the current users home
-directory (which can of course be changed if this is not desirable).
-For all following steps the virtual environment is assumed to be active.
-
 Installing Kadi4Mat
 -------------------
 
-To install the application, the following command can be used (assuming the
-code was checked out into the ``~/kadi/src`` directory):
+Before installing the application, it is best to create a dedicated user that
+the application and all required services will run under:
 
 .. code-block:: bash
 
-  pip install ~/kadi/src
+  sudo adduser kadi --system --home /opt/kadi --ingroup www-data --shell /bin/bash
+
+As some later steps require root privileges again, all commands that require
+the newly created user are marked with **<kadi>**.
+As such, it is best to switch to the new user using a separate terminal window:
+
+.. code-block:: bash
+
+  sudo su - kadi
+
+To create and activate a new virtual environment for the application, the
+following commands can be used:
+
+.. code-block:: bash
+
+  <kadi> virtualenv -p python3 ${HOME}/venv
+  <kadi> source ${HOME}/venv/bin/activate
+
+This will create a new virtual environment using Python 3 in the new user's
+home directory.
+For all following steps requiring the newly created user, the virtual
+environment is assumed to be active.
+
+To install the application, the following command can be used (assuming the
+code was checked out into the ``${HOME}/src`` directory):
+
+.. code-block:: bash
+
+  <kadi> pip install ${HOME}/src
 
 Configuration
 -------------
@@ -96,14 +108,41 @@ It is best to delete the guest user as well that exists per default:
   sudo rabbitmqctl add_vhost kadi
   sudo rabbitmqctl set_permissions -p kadi <username> ".*" ".*" ".*"
 
+.. _production-configuration-kadi4mat:
+
 Kadi4Mat
 ~~~~~~~~
 
-While most of the application configuration has usable default values set, some
-values have to be/should be set explicitely when using a production
-environment.
-For this, a seperate configuration file (e.g. ``kadi.py``) has to be created,
-which may look like the following:
+While most of the application configuration values have usable defaults set,
+some values need to be set explicitly when using a production environment.
+For this, a separate configuration file has to be created, for example:
+
+.. code-block:: bash
+
+  <kadi> touch ${HOME}/config/kadi.py
+
+This file is important for all services that need access to the application
+configuration, but also for using the Kadi command line interface (CLI).
+The Kadi CLI offers some useful utility functions running in the context of the
+application.
+As such, it also needs access to the configuration file, which can be done
+setting the appropriate environment variable:
+
+.. code-block:: bash
+
+  <kadi> export KADI_CONFIG_FILE=${HOME}/config/kadi.py
+
+Assuming this value stays the same, the above line could also be added to
+``.profile`` or a similar configuration for convenience, so it is always
+executed when switching to the new user (together with activating the virtual
+environment for example):
+
+.. code-block:: bash
+
+  export KADI_CONFIG_FILE=${HOME}/config/kadi.py
+  test -z "$VIRTUAL_ENV" && source ${HOME}/venv/bin/activate
+
+Shown below is an example of a configuration file:
 
 .. code-block:: python3
 
@@ -111,9 +150,9 @@ which may look like the following:
 
   BROKER_URL = 'amqp://<username>:<password>@localhost:5672/kadi'
 
-  MAIL_NO_REPLY = 'no-reply@example.com'
+  MAIL_NO_REPLY = 'no-reply@kadi4mat.edu'
 
-  MAIL_ADMINS = ['admin@example.com']
+  MAIL_ADMINS = ['admin@kadi4mat.edu']
 
   MAX_FILESIZE = 100 * const.ONE_MB
   MAX_RECORDSIZE = const.ONE_GB
@@ -151,7 +190,7 @@ the server.
 
 :MAIL_ADMINS:
 
-This setting optionally allows to configure a list of email adresses, which
+This setting optionally allows to configure a list of email addresses, which
 will receive (potential) errors and exceptions per mail.
 
 :MAX_*:
@@ -184,7 +223,7 @@ up PostgresQL.
 
 :SMTP_*:
 
-These values specifiy the SMTP connection needed to send emails, most
+These values specify the SMTP connection needed to send emails, most
 importantly the ``SMTP_HOST`` and the ``SMTP_PORT``.
 If the SMTP server requires authentication, the username and password can be
 specified using ``SMTP_USERNAME`` and ``SMTP_PASSWORD``.
@@ -195,14 +234,18 @@ connection.
 
 Specifies the path that all local files of records will be stored in.
 Defaults to a local directory inside the virtual environment, specifically
-``<venv>/var/kadi.app-instance/storage``.
+``'<venv>/var/kadi.app-instance/storage'``.
+The newly created user needs the appropriate access permissions for this
+directory.
 
 :UPLOADS_PATH:
 
 Specifies the path that all general user uploads will be stored in (e.g.
 profile or group pictures).
 Defaults to a local directory inside the virtual environment, specifically
-``<venv>/var/kadi.app-instance/uploads``.
+``'<venv>/var/kadi.app-instance/uploads'``.
+The newly created user needs the appropriate access permissions for this
+directory.
 
 uWSGI
 ~~~~~
@@ -211,9 +254,9 @@ To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-  kadi utils uwsgi --out kadi.ini
+  <kadi> kadi utils uwsgi --out kadi.ini
 
-The generated configuration can be enabled like this:
+Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
@@ -227,16 +270,16 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-  kadi utils uwsgi --out kadi.conf
+  <kadi> kadi utils apache --out kadi.conf
 
 The command will ask, among others, for a certificate and a key file, used to
 encrypt the HTTP traffic using SSL/TLS.
-For testing, a self signed certificate may be used which can be generated like
-this:
+For testing or internal usage, a self signed certificate may be used which can
+be generated like this:
 
 .. code-block:: bash
 
-  sudo openssl req -x509 -nodes -newkey rsa:4096 -keyout kadi.key -out kadi.crt
+  sudo openssl req -x509 -nodes -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt
 
 .. warning::
 
@@ -249,7 +292,7 @@ Alternatively, an official certificate may be obtained from
 This is easiest done using their `Certbot <https://certbot.eff.org/>`__
 utility.
 
-Afterwards, the generated configuration can be enabled like this:
+Afterwards, once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
@@ -272,27 +315,27 @@ To generate the necessary unit file, the Kadi CLI can be used again:
 
 .. code-block:: bash
 
-  kadi utils celery --out kadi-celery.service
+  <kadi> kadi utils celery --out kadi-celery.service
 
-Celery beat, used to execute periodic tasks, needs its own unt file as well:
+Celery beat, used to execute periodic tasks, needs its own unit file as well:
 
 .. code-block:: bash
 
-  kadi utils celerybeat --out kadi-celerybeat.service
+  <kadi> kadi utils celerybeat --out kadi-celerybeat.service
 
 The services need access to the ``/var/log/celery`` directory to store logs,
-which needs to be created with the appropriate permissions:
+which has to be created with the appropriate permissions:
 
 .. code-block:: bash
 
   sudo mkdir /var/log/celery
-  sudo chown -R <user>:<group> /var/log/celery
+  sudo chown -R kadi:www-data /var/log/celery
 
-The placeholder user/group need to be set appropriately, depending on what
-values were chosen in the unit file.
+The user and group need to be set depending on what values were
+chosen in the unit file.
 
 To store temporary files, access to the ``/var/run/celery`` directory is
-needed.
+needed as well.
 Since all directories in ``/var/run/`` are ephemeral, they have to be recreated
 on each reboot.
 To do so, an appropriate configuration has to be created in
@@ -300,9 +343,16 @@ To do so, an appropriate configuration has to be created in
 
 .. code-block:: bash
 
-  echo "d /var/run/celery 0755 <user> <group>" | sudo tee /usr/lib/tmpfiles.d/celery.conf > /dev/null
+  echo "d /var/run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf > /dev/null
 
-Again, the placeholder user/group need to be set appropriately.
+Again, the user and group need to be set appropriately.
+
+Once both configurations are suitable, they can be enabled like this:
+
+.. code-block:: bash
+
+  sudo mv kadi-celery.service /etc/systemd/system/
+  sudo mv kadi-celerybeat.service /etc/systemd/system/
 
 Setting up the application
 --------------------------
@@ -312,20 +362,18 @@ installed and the database has to be initialized using the Kadi CLI:
 
 .. code-block:: bash
 
-  kadi assets setup
-  kadi db init
+  <kadi> kadi assets setup
+  <kadi> kadi db init
 
-Running the application
------------------------
-
-To activate the new services, systemd needs to reload all unit files using the
-following command:
+To let systemd know about the new services and also configure them to start
+automatically when the system boots, the following commands can be used:
 
 .. code-block:: bash
 
   sudo systemctl daemon-reload
+  sudo systemctl enable kadi-celery kadi-celerybeat
 
-Finally, all services should be restarted using:
+Finally, all new services and those that were changed have to be restarted:
 
 .. code-block:: bash
 

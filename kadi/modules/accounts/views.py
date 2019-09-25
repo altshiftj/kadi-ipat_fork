@@ -75,7 +75,7 @@ def _login_local(form):
             identity = user_info.data
 
             # Force login, even if the user is not active.
-            login_user(identity, remember=form.remember_me.data, force=True)
+            login_user(identity, force=True)
             db.session.commit()
 
             return redirect(url_for('main.index'))
@@ -104,7 +104,7 @@ def _login_ldap(form):
                 ),
             )
 
-            login_user(identity, remember=form.remember_me.data)
+            login_user(identity)
             db.session.commit()
 
             return redirect(url_for('main.index'))
@@ -169,7 +169,7 @@ def confirm_email():
     if not LocalProvider.is_active():
         abort(404)
 
-    if not current_user.needs_email_confirmation:
+    if current_user.email_confirmed:
         return redirect(url_for('main.index'))
 
     identity = current_user.identity
@@ -198,7 +198,7 @@ def confirm_email_token(token):
     if not LocalProvider.is_active():
         abort(404)
 
-    if not current_user.needs_email_confirmation:
+    if current_user.email_confirmed:
         return redirect(url_for('main.index'))
 
     payload = LocalIdentity.verify_email_confirmation_token(token)

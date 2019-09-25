@@ -7,6 +7,7 @@ from kadi.api.utils import json_response
 from kadi.ext.db import db
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.groups import update_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema

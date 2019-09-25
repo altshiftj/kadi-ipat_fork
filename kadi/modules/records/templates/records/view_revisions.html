@@ -47,7 +47,7 @@
             <template v-slot:text="props">
               <span v-if="props.revision.data.state === 'active'">
                 <span v-if="props.revision.diff.state && props.revision.diff.state.prev !== 'active'">
-                  uploaded
+                  created
                 </span>
                 <span v-if="!props.revision.diff.state">
                   updated

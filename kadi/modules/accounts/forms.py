@@ -1,6 +1,5 @@
 from flask_wtf import FlaskForm
 from wtforms import (
-    BooleanField,
     PasswordField,
     SelectField,
     StringField,
@@ -50,8 +49,6 @@ class CredentialsLoginForm(FlaskForm):
         validators=[DataRequired()],
     )
 
-    remember_me = BooleanField('Remember me')
-
     submit = SubmitField('Login')
 
 class ShibLoginForm(FlaskForm):
@@ -72,15 +69,17 @@ class RegistrationForm(FlaskForm):
         validators=[
             DataRequired(),
             Length(
-                min=LocalIdentity.Meta.constraints['username']['length']['min'],
-                max=LocalIdentity.Meta.constraints['username']['length']['max'],
+                min=LocalIdentity.Meta.constraints
+                    ['username']['length']['min'],
+                max=LocalIdentity.Meta.constraints
+                    ['username']['length']['max'],
             ),
             _validate_username,
         ],
         description=('Allowed are alphanumeric characters with single hyphens'
                      ' in between (minimum {} characters).'
                      .format(LocalIdentity.Meta.constraints
-                            ['username']['length']['min'])),
+                             ['username']['length']['min'])),
     )
 
     displayname = StringField(

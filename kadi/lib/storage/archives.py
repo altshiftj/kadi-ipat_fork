@@ -61,7 +61,7 @@ def get_archive_entry_data(entry):
         depth = len(names)
 
         if is_dir:
-            depth = depth - 1
+            depth -= 1
             name = names[-2]
 
         return Entry(name, entry.file_size, is_dir, depth)

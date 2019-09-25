@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, request
+from flask import abort, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from .blueprint import bp
@@ -50,7 +50,7 @@ def collections():
     collections = get_permitted_objects(current_user, 'read', 'collection') \
         .active()
 
-    collections, total_collections = search_collections(
+    search_results, total_collections = search_collections(
         query=query,
         sort=sort,
         tags=tags,
@@ -63,7 +63,10 @@ def collections():
 
     tags = Tag.query \
         .join(Tag.collections) \
-        .filter(Collection.state == 'active') \
+        .filter(
+            Collection.id.in_(collections.with_entities(Collection.id)),
+            Collection.state == 'active',
+        ) \
         .distinct() \
         .order_by(Tag.name)
 
@@ -78,7 +81,7 @@ def collections():
     return render_template(
         'collections/collections.html',
         title='Collections',
-        collections=collections,
+        collections=search_results,
         total_collections=total_collections,
         tags=tags,
         total_tags=total_tags,

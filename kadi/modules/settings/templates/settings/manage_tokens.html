@@ -61,14 +61,17 @@
               <span class="text-danger" v-if="token.is_expired">Expired</span>
             </div>
             <div class="col-lg-3">
-              {$ moment.utc(token.created_at).format('MMMM D, YYYY, HH:mm:ss') $}
+              <local-timestamp :timestamp="token.created_at"></local-timestamp>
+
               <br>
               <small class="text-muted">
                 (<from-now :timestamp="token.created_at"></from-now>)
               </small>
             </div>
             <div class="col-lg-3">
-              <span v-if="token.expires_at">{$ moment.utc(token.expires_at).format('MMMM D, YYYY') $}</span>
+              <div v-if="token.expires_at">
+                <local-timestamp :timestamp="token.expires_at" format="MMMM D, YYYY"></local-timestamp>
+              </div>
               <span v-if="!token.expires_at">Never</span>
             </div>
             <div class="col-lg-1 d-flex justify-content-end">

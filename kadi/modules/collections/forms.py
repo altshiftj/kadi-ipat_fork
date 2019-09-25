@@ -54,6 +54,7 @@ class BaseCollectionForm(FlaskForm):
         'Tags',
         max=Tag.Meta.constraints['name']['length']['max'],
         choices=[],
+        description='Select from existing tags or create new ones.'
     )
 
 class NewCollectionForm(BaseCollectionForm):

@@ -37,8 +37,9 @@
       <hr>
 
       {% if has_permission(current_user, 'link', 'collection', collection.id) %}
-        <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-light float-right">
-          Add record
+        <a href="{{ url_for('records.new_record', collection=collection.id) }}"
+           class="btn btn-sm btn-light float-right">
+          Add new record
         </a>
       {% endif %}
 

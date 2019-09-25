@@ -1,6 +1,8 @@
+import math
 from mimetypes import guess_type
 from uuid import uuid4
 
+from flask import current_app
 from sqlalchemy import UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.exc import IntegrityError
@@ -329,10 +331,13 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, record=None, creator=None, name=None, size=None,
-               chunk_count=None, mimetype=None, magic_mimetype=None,
-               description='', state=None, checksum=None,
-               storage_type='local'):
+    def create(cls, id=None, record=None, creator=None, name=None, size=None,
+               state=None, checksum=None, chunk_count=None, mimetype=None,
+               magic_mimetype=None, description='', storage_type='local'):
+
+        if chunk_count is None:
+            chunksize = current_app.config['FILE_CHUNKSIZE']
+            chunk_count = math.ceil(size / chunksize)
 
         mimetype = mimetype if mimetype is not None else guess_type(name)[0]
         if mimetype is None:
@@ -439,7 +444,10 @@ class Chunk(SimpleReprMixin, db.Model):
                 db.session.flush()
             except IntegrityError:
                 db.session.rollback()
-                return chunk_query.first()
+
+                chunk = chunk_query.first()
+                chunk.size = size
+                chunk.state = 'inactive'
         else:
             chunk.size = size
             chunk.state = 'inactive'

@@ -6,30 +6,28 @@ development and testing.
 
 .. include:: _dependencies.rst
 
-Setting up a virtual environment
---------------------------------
-
-To create a new virtual environment for the application, the following commands
-can be used:
-
-.. code-block:: bash
-
-  mkdir ~/.virtualenvs
-  virtualenv -p python3 ~/.virtualenvs/kadi
-  source ~/.virtualenvs/kadi/bin/activate
-
-This will create a new virtual environment using Python 3.
-For all following steps the virtual environment is assumed to be active.
-
 Installing Kadi4Mat
 -------------------
 
-To install the application, the following command can be used (assuming the
-code was checked out into the ``~/kadi/src`` directory):
+To create and activate a new virtual environment for the application, the
+following commands can be used:
 
 .. code-block:: bash
 
-  pip install -e ~/kadi/src[dev]
+  mkdir ~/kadi
+  virtualenv -p python3 ~/kadi/venv
+  source ~/kadi/venv/bin/activate
+
+This will create a new virtual environment using Python 3 in the current user's
+home directory (which can of course be changed if this is not desirable).
+For all following steps the virtual environment is assumed to be active.
+
+To install the application, the following command can be used (assuming the
+code was checked out into the ``${HOME}/kadi/src`` directory):
+
+.. code-block:: bash
+
+  pip install -e ${HOME}/kadi/src[dev]
 
 This will install the application in editable mode, which simply creates a link
 to the sources so all changes are reflected in the installed package
@@ -73,9 +71,9 @@ Kadi4Mat
 
 Some environment variables need to be set in order to use the application and
 the correct configuration.
-Those can be either set directly on the command line or in a  ``.env`` file
-(which needs to be created first) residing in the project root path (more
-details can be found in the `Flask CLI Documentation
+Those can be either set directly on the command line each time or in a ``.env``
+file (which needs to be created first) residing in the project root path (more
+details about this can be found in the `Flask CLI Documentation
 <https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
 -dotenv>`__).
 
@@ -83,7 +81,7 @@ To specify how to load the application:
 
 .. code-block:: bash
 
-  export FLASK_APP=kadi/wsgi.py
+  export FLASK_APP=${HOME}/kadi/src/kadi/wsgi.py
 
 To set the correct environment for development:
 
@@ -91,30 +89,36 @@ To set the correct environment for development:
 
   export FLASK_ENV=development
 
-To override any default configuration values use the following key, pointing to
-a configuration file (which also needs to be created first):
+To override any default configuration values:
 
 .. code-block:: bash
 
-  export KADI_CONFIG_FILE=config/config.py
+  export KADI_CONFIG_FILE=${HOME}/kadi/config/development.py
+
+The ``KADI_CONFIG_FILE`` variable needs to point to a valid configuration file
+(which also needs to be created first).
+
+Alternatively, if using an ``.env`` file instead:
+
+.. code-block:: none
+
+  FLASK_APP=${HOME}/kadi/src/kadi/wsgi.py
+  FLASK_ENV=development
+  KADI_CONFIG_FILE=${HOME}/kadi/config/development.py
 
 For the development environment all configuration values have default values
 set which correspond to the configuration values used in this documentation,
 so no further changes should be necessary.
-
-Or if using an ``.env`` file instead:
-
-.. code-block:: none
-
-  FLASK_APP=kadi/wsgi.py
-  FLASK_ENV=development
-  ADI_CONFIG_FILE=config/config.py
+See :ref:`Configuring Kadi4Mat in a Production Environment
+<production-configuration-kadi4mat>` for an example of how some configuration
+values may be overridden.
 
 Setting up the application
 --------------------------
 
 Before the application can be used, the frontend dependencies have to be
-installed and the database has to be initialized using the Kadi CLI:
+installed and the database has to be initialized using the Kadi command line
+interface (CLI):
 
 .. code-block:: bash
 
@@ -186,7 +190,8 @@ The setup is similar to before:
   sudo -u postgres createuser -P kadi_test
   sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
 
-When prompted for a password, use 'kadi_test' (for the same reason as before).
+When prompted for a password, use 'kadi_test' (again so the default
+configuration can be used).
 
 For running tests, Pytest is used which should auto discover all tests
 automatically and can be run using:

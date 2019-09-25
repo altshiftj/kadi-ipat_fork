@@ -77,6 +77,8 @@ class BaseConfig:
         }
     }
 
+    FILE_CHUNKSIZE = 10 * const.ONE_MB
+
     FILES_MAX_AGE = {
         'inactive': const.ONE_DAY,
         'uploading': const.ONE_DAY,
@@ -90,13 +92,12 @@ class BaseConfig:
 
     MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
 
-    MAX_CHUNKSIZE = 10 * const.ONE_MB
 
     MAX_FILESIZE = const.ONE_GB
 
     MAX_IMAGESIZE = 10 * const.ONE_MB
 
-    MAX_RECORDSIZE = None # Unlimited
+    MAX_RECORDSIZE = None
 
     MAX_USER_STORAGE = 10 * const.ONE_GB
 

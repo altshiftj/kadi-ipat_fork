@@ -4,7 +4,7 @@ from marshmallow.validate import Length, OneOf
 
 from .models import Collection
 from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.flask import g, url_for
+from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
     check_duplicate_identifier,
     KadiSchema,
@@ -109,7 +109,10 @@ class CollectionSchema(KadiSchema):
             'delete': url_for('api.delete_collection', id=obj.id),
             'link_record': url_for('api.add_collection_record', id=obj.id),
             'link_group': url_for('api.add_collection_group', id=obj.id),
-            'add_user_role': url_for('api.add_collection_user_role', id=obj.id),
+            'add_user_role': url_for(
+                'api.add_collection_user_role',
+                id=obj.id,
+            ),
             'add_group_role': url_for(
                 'api.add_collection_group_role',
                 id=obj.id,

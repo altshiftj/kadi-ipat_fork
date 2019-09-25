@@ -20,6 +20,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
+from kadi.modules.records.files import check_max_record_size, check_user_quota
 from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.records.records import create_record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
@@ -141,10 +142,9 @@ def download_record_files(id):
 @permission_required('update', 'record', 'id')
 def new_file(id):
     record = Record.query.get_active_or_404(id)
-    schema = FileSchema(record, exclude=['id'])
+    schema = FileSchema(record, exclude=['id', 'chunk_count'])
     data = schema.load_or_400(request.get_json())
 
-    # Check if maximum file size is exceeded.
     max_filesize = current_app.config['MAX_FILESIZE']
     if max_filesize is not None and data['size'] > max_filesize:
         return json_error_response(
@@ -153,37 +153,21 @@ def new_file(id):
                          .format(do_filesizeformat(max_filesize))),
         )
 
-    # Check if maximum record size is exceeded.
-    max_recordsize = current_app.config['MAX_RECORDSIZE']
-    if max_recordsize is not None:
-        record_size = record.files \
-            .filter(File.state.in_(['active', 'uploading', 'processing'])) \
-            .with_entities(db.func.sum(File.size)) \
-            .scalar()
+    if not check_max_record_size(record, data['size']):
+        max_recordsize = current_app.config['MAX_RECORDSIZE']
+        return json_error_response(
+            413,
+            description=('Maximum record size exceeded ({}).'
+                         .format(do_filesizeformat(max_recordsize))),
+        )
 
-        record_size = record_size if record_size is not None else 0
-        if record_size + data['size'] > max_recordsize:
-            return json_error_response(
-                413,
-                description=('Maximum record size exceeded ({}).'
-                             .format(do_filesizeformat(max_recordsize))),
-            )
-
-    # Check if user quota is exceeded.
-    max_user_storage = current_app.config['MAX_USER_STORAGE']
-    if max_user_storage is not None:
-        total_size = current_user.files \
-            .filter(File.state.in_(['active', 'uploading', 'processing'])) \
-            .with_entities(db.func.sum(File.size)) \
-            .scalar()
-
-        total_size = total_size if total_size is not None else 0
-        if total_size + data['size'] > max_user_storage:
-            return json_error_response(
-                413,
-                description=('Maximum user quota exceeded ({}).'
-                             .format(do_filesizeformat(max_user_storage))),
-            )
+    if not check_user_quota(current_user, data['size']):
+        user_quota = current_app.config['MAX_USER_STORAGE']
+        return json_error_response(
+            413,
+            description=('Maximum user quota exceeded ({}).'
+                         .format(do_filesizeformat(user_quota))),
+        )
 
     with revision_context(None):
         file = File.create(
@@ -214,7 +198,7 @@ def new_file(id):
                 record_id=record.id,
                 file_id=file.id,
             ),
-            'max_chunksize': current_app.config['MAX_CHUNKSIZE'],
+            'chunk_size': current_app.config['FILE_CHUNKSIZE'],
             'chunk_count': file.chunk_count,
         }
     }

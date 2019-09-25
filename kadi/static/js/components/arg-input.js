@@ -49,14 +49,8 @@ Vue.component('arg-input', {
                 :id="arg.name"
                 :name="arg.name"
                 v-if="arg.arg_type === 'boolean'">
-          <option value="true"
-                  :selected="data.input ? data.input === 'true' : arg.default === 'true'">
-            True
-          </option>
-          <option value="false"
-                  :selected="data.input ? data.input === 'false' : arg.default === 'false'">
-            False
-          </option>
+          <option value="true" :selected="data.input ? data.input === 'true' : arg.default === 'true'">True</option>
+          <option value="false" :selected="data.input ? data.input === 'false' : arg.default === 'false'">False</option>
         </select>
 
         <div class="invalid-feedback">{$ data.error $}</div>

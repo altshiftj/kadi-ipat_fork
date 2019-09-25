@@ -12,7 +12,8 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         searchable = ['identifier', 'title', 'plain_description']
 
-        revision = ['identifier', 'title', 'description', 'state', 'visibility']
+        revision = ['identifier', 'title', 'description', 'state',
+                    'visibility']
 
         actions = [
             ('read', 'View this group.'),

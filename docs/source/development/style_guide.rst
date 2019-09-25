@@ -3,8 +3,8 @@ Style Guide
 
 This section describes some general guidelines on coding style for different
 languages used in this project.
-Since not everything can covered for every case, it is generally recommended to
-simply take a look at existing code, since consistency is the most important
+Since not everything can be covered for every case, it is generally recommended
+to simply take a look at existing code, since consistency is the most important
 aspect (however, readability should always be considered as well).
 
 Python

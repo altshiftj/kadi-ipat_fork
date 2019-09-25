@@ -86,7 +86,7 @@ def get_user_records(id):
 
     records = user.records \
         .filter(Record.id.in_(record_ids)) \
-        .order_by(Record.identifier)
+        .order_by(Record.last_modified.desc())
 
     records = RecordSchema(many=True).dump(records)
     return json_response(200, records)
@@ -106,7 +106,7 @@ def get_user_collections(id):
 
     collections = user.collections \
         .filter(Collection.id.in_(collection_ids)) \
-        .order_by(Collection.identifier)
+        .order_by(Collection.last_modified.desc())
 
     collections = CollectionSchema(many=True).dump(collections)
     return json_response(200, collections)

@@ -14,6 +14,9 @@ celerybeat-schedule.db
 .env
 .flaskenv
 
+# IDEs
+/.idea/
+
 # Packaging
 /*.egg-info/
 /build/

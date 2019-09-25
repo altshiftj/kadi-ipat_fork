@@ -1,4 +1,4 @@
-from flask import request
+from flask import abort, request
 
 from functools import partial
 
@@ -8,6 +8,7 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.permissions import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema

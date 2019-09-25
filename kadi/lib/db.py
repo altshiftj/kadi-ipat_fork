@@ -20,8 +20,7 @@ class TimestampMixin:
 
     @staticmethod
     def before_update(mapper, connection, target):
-        # Do not include changes to relationships for now.
-        if db.session.is_modified(target, False):
+        if db.session.is_modified(target, True):
             target.last_modified = datetime.utcnow()
 
 db.event.listen(

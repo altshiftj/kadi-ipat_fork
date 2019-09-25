@@ -9,13 +9,13 @@ from kadi.lib.flask import url_for
 class ApiBlueprint(Blueprint):
     def route(self, rule, **options):
         def decorator(func):
-            API_VERSIONS = BaseConfig.API_VERSIONS
+            api_versions = BaseConfig.API_VERSIONS
 
             endpoint = options.pop('endpoint', func.__name__)
-            versions = options.pop('v', API_VERSIONS)
+            versions = options.pop('v', api_versions)
 
             for version in versions:
-                if version not in API_VERSIONS:
+                if version not in api_versions:
                     continue
 
                 self.add_url_rule(
@@ -25,7 +25,7 @@ class ApiBlueprint(Blueprint):
                     **options,
                 )
 
-                if version == API_VERSIONS[-1]:
+                if version == api_versions[-1]:
                     self.add_url_rule(rule, endpoint, func, **options)
 
             return func

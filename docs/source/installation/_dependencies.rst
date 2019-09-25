@@ -35,7 +35,7 @@ Elasticsearch
 
 `Elasticsearch <https://www.elastic.co/products/elasticsearch>`__ is the
 full-text search engine used in the application.
-Currently only Version 7 is supported, which can be installed like this:
+Currently only version 7 is supported, which can be installed like this:
 
 .. code-block:: bash
 
@@ -44,8 +44,8 @@ Currently only Version 7 is supported, which can be installed like this:
   echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
   sudo apt update && sudo apt install elasticsearch
 
-To configure Elasticsearch to start automatically when the system boots the
-following commands can be used:
+To start Elasticsearch and also configure it to start automatically when the
+system boots, the following commands can be used:
 
 .. code-block:: bash
 

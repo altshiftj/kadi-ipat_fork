@@ -13,7 +13,7 @@
     <div class="card-body">
 
       <file-dropzone csrf-token="{{ csrf_token() }}"
-                     :chunk-size="{{ config['MAX_CHUNKSIZE'] }}"
+                     :chunk-size="{{ config['FILE_CHUNKSIZE'] }}"
                      :get-upload-url="getUploadUrl"
                      @added-file="addedFile"
                      @upload-progress="uploadProgress"
@@ -90,10 +90,15 @@
 
             <small class="col-lg-1 text-muted">{$ kadi.filesizeFormat(file.size) $}</small>
 
-            <div class="col-lg-3" v-if="file.state !== 'active'">
+            <div class="col-lg-3" v-if="file.state !== states.active">
               <div class="row align-items-center">
 
                 <div class="col-lg-9">
+                  <small class="d-flex justify-content-center">
+                    <span v-if="file.state === states.pending">Pending...</span>
+                    <span v-if="file.state === states.uploading">{$ Math.ceil(file.progress) + '%' $}</span>
+                    <span v-if="file.state === states.processing">Processing...</span>
+                  </small>
                   <div class="progress border border-primary">
                     <div class="progress-bar progress-bar-striped progress-bar-animated"
                          :style="{ width: file.progress + '%' }"></div>
@@ -101,7 +106,7 @@
                 </div>
 
                 <div class="col-lg-3 d-flex justify-content-end"
-                     v-if="['waiting', 'uploading'].includes(file.state)">
+                     v-if="[states.pending, states.uploading].includes(file.state)">
                   <button class="btn btn-sm btn-light" @click="cancelUploads(file)">
                     <i class="fa fa-ban"></i>
                   </button>
@@ -110,7 +115,7 @@
               </div>
             </div>
 
-            <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === 'active'">
+            <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === states.active">
               <div class="btn-group btn-group-sm">
 
                 <button class="btn btn-light" :disabled="editingGlobal" @click="editFile(file)">
@@ -127,7 +132,7 @@
               </div>
             </div>
 
-            <div class="col-lg-1" v-if="file.state === 'active' && activeFilesCount > 1">
+            <div class="col-lg-1" v-if="file.state === states.active && activeFilesCount > 1">
               <input type="checkbox"
                      @click="checkFile(file, $event)"
                      v-model="file.checked"

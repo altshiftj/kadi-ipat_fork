@@ -73,7 +73,8 @@ def search_collections(query=None, sort=None, tags=None, page=None,
             ).active()
 
     # Sort collections by criterion.
-    collections_query = collections_query.order_by(Collection.created_at.desc())
+    collections_query = collections_query \
+        .order_by(Collection.created_at.desc())
     if not query or sort != 'relevance':
         collections_query = sort_objects(Collection, collections_query, sort)
 

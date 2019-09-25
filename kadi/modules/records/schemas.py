@@ -179,7 +179,8 @@ class FileSchema(KadiSchema):
 
     checksum = NonEmptyStr(
         filters=[strip],
-        validate=Length(max=File.Meta.constraints['checksum']['length']['max']),
+        validate=Length(max=File.Meta.constraints
+                            ['checksum']['length']['max']),
     )
 
     magic_mimetype = fields.Str(dump_only=True)

@@ -43,8 +43,8 @@ def add_link(relationship, obj):
         if _add_link(relationship, obj):
             db.session.commit()
             return json_response(201)
-        else:
-            abort(json_error_response(409, description='Link already exists.'))
+
+        abort(json_error_response(409, description='Link already exists.'))
     except KadiPermissionError as e:
         abort(json_error_response(403, description=str(e)))
 
@@ -53,8 +53,8 @@ def remove_link(relationship, obj):
         if _remove_link(relationship, obj):
             db.session.commit()
             return json_response(204)
-        else:
-            abort(json_error_response(404, description='Link does not exist.'))
+
+        abort(json_error_response(404, description='Link does not exist.'))
     except KadiPermissionError as e:
         abort(json_error_response(403, description=str(e)))
 
@@ -69,8 +69,8 @@ def add_role(subject, obj, role):
         if _add_role(subject, obj.__tablename__, obj.id, role):
             db.session.commit()
             return json_response(201)
-        else:
-            abort(json_error_response(409, description='Role already exists.'))
+
+        abort(json_error_response(409, description='Role already exists.'))
     except ValueError as e:
         abort(json_error_response(400, description=str(e)))
 
@@ -84,6 +84,7 @@ def remove_role(subject, obj):
     if _remove_role(subject, obj.__tablename__, obj.id):
         db.session.commit()
         return json_response(204)
+
     abort(json_error_response(404, description='Role does not exist.'))
 
 def change_role(subject, obj, role):
@@ -100,4 +101,5 @@ def change_role(subject, obj, role):
             return json_response(200)
         except ValueError as e:
             abort(json_error_response(400, description=str(e)))
-    abort(json_error_response(error_code, description='Role does not exist.'))
+
+    abort(json_error_response(404, description='Role does not exist.'))
