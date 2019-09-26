@@ -155,13 +155,15 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     @property
     def needs_email_confirmation(self):
         from .providers.local import LocalProvider
-        return (self.identity.type == 'local'
+        return (self.is_authenticated
+                and self.identity.type == 'local'
                 and not self.identity.email_confirmed
                 and LocalProvider.email_confirmation_required())
 
     @property
     def email_confirmed(self):
-        return (not self.identity.type == 'local'
+        return (self.is_authenticated
+                and not self.identity.type == 'local'
                 or self.identity.email_confirmed)
 
     @property

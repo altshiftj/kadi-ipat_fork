@@ -43,7 +43,7 @@ def _send_mail(args=(), kwargs=None):
 def send_email_confirmation_mail(email, name, token):
     return _send_mail(
         args=(
-            '[Kadi] Email Confirmation',
+            '[Kadi4Mat] Email Confirmation',
             render_template(
                 'notifications/mails/email_confirmation.txt',
                 name=name,
@@ -85,7 +85,7 @@ def send_password_reset_mail(email, name, token):
 def send_feedback_mail(user, content):
     return _send_mail(
         args=(
-            '[KadiMat] Feedback',
+            '[Kadi4Mat] Feedback',
             render_template(
                 'notifications/mails/feedback.txt',
                 name=user.identity.displayname,
