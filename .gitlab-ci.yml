@@ -1,8 +1,5 @@
 before_script:
   - apt-get update
-  - curl -sL https://deb.nodesource.com/setup_12.x | bash -
-  - apt-get install -y nodejs
-  - pip install -e .[dev]
 
 image: python:3.7.4-stretch
 
@@ -17,10 +14,13 @@ variables:
 stages:
   - test
 
-tests:
+run_tests:
   stage: test
 
   script:
+    - curl -sL https://deb.nodesource.com/setup_12.x | bash -
+    - apt-get install -y nodejs
+    - pip install -e .[dev]
     - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config
     - export KADI_CONFIG_FILE=/.config
     - kadi assets setup

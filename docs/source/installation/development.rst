@@ -14,9 +14,9 @@ following commands can be used:
 
 .. code-block:: bash
 
-  mkdir ~/kadi
-  virtualenv -p python3 ~/kadi/venv
-  source ~/kadi/venv/bin/activate
+  mkdir ${HOME}/kadi
+  virtualenv -p python3 ${HOME}/kadi/venv
+  source ${HOME}/kadi/venv/bin/activate
 
 This will create a new virtual environment using Python 3 in the current user's
 home directory (which can of course be changed if this is not desirable).

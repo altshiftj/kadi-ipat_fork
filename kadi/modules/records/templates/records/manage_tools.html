@@ -35,20 +35,21 @@
               </small>
             </div>
             <div class="col-lg-2">
-              <span v-if="!task.arguments.args[2]">-</span>
-              <div v-for="(value, name) in task.arguments.args[2]" v-if="task.arguments.args[2]">
+              <span v-if="Object.keys(task.arguments.args[2]).length === 0">-</span>
+              <div v-for="(value, name) in task.arguments.args[2]"
+                   v-if="Object.keys(task.arguments.args[2]).length > 0">
                 <small>{$ name $}: {$ value $}</small>
               </div>
             </div>
             <div class="col-lg-3">
-              <span v-if="!task.result.meta">-</span>
-              <div v-for="meta in task.result.meta" v-if="task.result.meta">
+              <span v-if="task.result.meta.length === 0">-</span>
+              <div v-for="meta in task.result.meta" v-if="task.result.meta.length > 0">
                 <small>{$ meta.key $}: {$ meta.value $}</small>
               </div>
             </div>
             <div class="col-lg-4" v-if="task.result.records">
-              <span v-if="!task.result.records">-</span>
-              <div v-for="record in task.result.records" v-if="task.result.records">
+              <span v-if="task.result.records.length === 0">-</span>
+              <div v-for="record in task.result.records" v-if="task.result.records.length > 0">
                 <a :href="kadi.js_resources.record_base_url + `/${record.id}`">
                   <small class="font-weight-bold">{$ record.identifier $}</small>
                 </a>

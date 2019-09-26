@@ -91,8 +91,9 @@ class BaseConfig:
 
     MAIL_ADMINS = []
 
-    MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
+    MAIL_LOG_ERRORS = False
 
+    MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
 
     MAX_FILESIZE = const.ONE_GB
 

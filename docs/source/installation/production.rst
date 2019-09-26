@@ -154,6 +154,8 @@ Shown below is an example of a configuration file:
 
   MAIL_ADMINS = ['admin@kadi4mat.edu']
 
+  MAIL_LOG_ERRORS = True
+
   MAX_FILESIZE = 100 * const.ONE_MB
   MAX_RECORDSIZE = const.ONE_GB
   MAX_USER_STORAGE = None
@@ -184,14 +186,20 @@ up RabbitMQ.
 
 :MAIL_NO_REPLY:
 
-The mail address that will be used to send no-reply emails from, defaults to
+The email address that will be used to send no-reply emails from, defaults to
 ``'no-reply@<fqdn>'``, where ``<fqdn>`` is the fully qualified domain name of
 the server.
 
 :MAIL_ADMINS:
 
 This setting optionally allows to configure a list of email addresses, which
-will receive (potential) errors and exceptions per mail.
+will receive user feedback per email as well as unexpected errors and
+exceptions (optional, see ``MAIL_LOG_ERRORS``).
+
+:MAIL_LOG_ERRORS:
+
+If this flag is set to ``True``, unexpected errors and exceptions will be sent
+per email to the recipients listed in ``MAIL_ADMINS`` (if any).
 
 :MAX_*:
 

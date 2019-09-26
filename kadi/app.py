@@ -172,7 +172,8 @@ def _setup_logging(app):
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
 
-    if not app.debug and not app.testing and app.config['MAIL_ADMINS']:
+    if (not app.debug and not app.testing and app.config['MAIL_LOG_ERRORS']
+            and app.config['MAIL_ADMINS']):
         auth = None
         secure = None
 
