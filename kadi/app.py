@@ -2,15 +2,15 @@ import logging
 import os
 from logging.handlers import SMTPHandler
 
-from flask import abort, Flask
+from flask import Flask
 from flask.logging import default_handler
-from flask_pluginengine import PluginFlask
+from flask_pluginengine import PluginFlaskMixin
 
 import kadi.lib.constants as const
 from .config import configs
 
 
-class KadiFlask(PluginFlask, Flask):
+class KadiFlask(PluginFlaskMixin, Flask):
     pass
 
 
@@ -26,11 +26,8 @@ def create_app(flask_env=None, config_file=None):
     _register_blueprints(app)
     _setup_jinja(app)
     _setup_logging(app)
+    _setup_shell_context(app)
     _init_celery(app)
-
-    if not app.debug and not app.testing:
-        # For uncaught exceptions abort with a generic HTTP 500 status code.
-        app.register_error_handler(Exception, lambda _: abort(500))
 
     return app
 
@@ -172,8 +169,7 @@ def _setup_logging(app):
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
 
-    if (not app.debug and not app.testing and app.config['MAIL_LOG_ERRORS']
-            and app.config['MAIL_ADMINS']):
+    if not app.debug and not app.testing and app.config['MAIL_ADMINS']:
         auth = None
         secure = None
 
@@ -193,6 +189,50 @@ def _setup_logging(app):
         mail_handler.setFormatter(formatter)
         mail_handler.setLevel(logging.ERROR)
         app.logger.addHandler(mail_handler)
+
+
+def _setup_shell_context(app):
+    from kadi.ext.db import db
+    from kadi.lib.revisions.models import Revision
+    from kadi.lib.tags.models import Tag
+    from kadi.lib.tasks.models import Task
+    from kadi.modules.accounts.models import (
+        Identity,
+        LDAPIdentity,
+        LocalIdentity,
+        ShibIdentity,
+        User,
+    )
+    from kadi.modules.collections.models import Collection
+    from kadi.modules.groups.models import Group
+    from kadi.modules.notifications.models import Notification
+    from kadi.modules.permissions.models import Permission, Role
+    from kadi.modules.records.models import Chunk, File, Record
+    from kadi.modules.settings.models import AccessToken, MetadataTemplate
+
+    @app.shell_context_processor
+    def shell_context():
+        return {
+            'db': db,
+            'Revision': Revision,
+            'Tag': Tag,
+            'Task': Task,
+            'Identity': Identity,
+            'LDAPIdentity': LDAPIdentity,
+            'LocalIdentity': LocalIdentity,
+            'ShibIdentity': ShibIdentity,
+            'User': User,
+            'Collection': Collection,
+            'Group': Group,
+            'Notification': Notification,
+            'Permission': Permission,
+            'Role': Role,
+            'Chunk': Chunk,
+            'File': File,
+            'Record': Record,
+            'AccessToken': AccessToken,
+            'MetadataTemplate': MetadataTemplate,
+        }
 
 
 def _init_celery(app):

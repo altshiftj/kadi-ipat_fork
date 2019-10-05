@@ -34,8 +34,8 @@ def load_user_from_request(request):
                         401,
                         description='Access Token has expired.',
                     ))
-                else:
-                    return User.query.get(access_token.user_id)
+
+                return User.query.get(access_token.user_id)
 
     return None
 

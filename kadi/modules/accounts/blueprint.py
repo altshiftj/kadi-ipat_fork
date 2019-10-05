@@ -30,13 +30,14 @@ def before_app_request():
             'static',
         ]
 
-        if (not current_user.is_active
+        if (current_user.needs_email_confirmation
                 and request.endpoint not in excluded_endpoints):
             if is_api_call:
                 abort(json_error_response(
                     401,
                     description='Please confirm your email address.',
                 ))
+
             return redirect(url_for('accounts.confirm_email'))
 
 

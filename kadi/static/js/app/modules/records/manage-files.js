@@ -191,7 +191,11 @@ var vm = new Vue({
         })
         .fail(xhr => {
           this.cancelUploads(file, true);
-          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+          if (xhr.status === 413) {
+            kadi.alerts.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
+          } else {
+            kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+          }
         });
       }
     },

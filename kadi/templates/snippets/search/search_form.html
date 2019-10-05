@@ -35,12 +35,14 @@
 
         {% set options = [
             ('relevance', 'Relevance'),
-            ('created_at', 'Created at'),
-            ('last_modified', 'Last modified'),
-            ('title_asc', 'Title ascending'),
-            ('title_desc', 'Title descending'),
-            ('identifier_asc', 'Identifier ascending'),
-            ('identifier_desc', 'Identifier descending'),
+            ('created_at_desc', 'Created at (latest first)'),
+            ('created_at_asc', 'Created at (oldest first)'),
+            ('last_modified_desc', 'Last modified (latest first)'),
+            ('last_modified_asc', 'Last modified (oldest first)'),
+            ('title_asc', 'Title (ascending)'),
+            ('title_desc', 'Title (descending)'),
+            ('identifier_asc', 'Identifier (ascending)'),
+            ('identifier_desc', 'Identifier (descending)'),
           ] %}
 
         <select id="sort" name="sort" class="custom-select" style="height: 46px">

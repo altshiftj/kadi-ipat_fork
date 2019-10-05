@@ -1,14 +1,12 @@
-from flask import flash, redirect, render_template
-from flask_login import current_user, login_required
+from flask import redirect, render_template
+from flask_login import current_user
 
 from .blueprint import bp
-from .forms import FeedbackForm
 from kadi.ext.db import db
 from kadi.lib.flask import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.groups import get_user_groups
 from kadi.modules.groups.models import Group
-from kadi.modules.notifications.mails import send_feedback_mail
 from kadi.modules.permissions.permissions import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.version import __version__
@@ -16,7 +14,7 @@ from kadi.version import __version__
 
 @bp.route('/')
 def index():
-    if current_user.is_anonymous:
+    if not current_user.is_authenticated:
         return redirect(url_for('accounts.login'))
 
     records = get_permitted_objects(current_user, 'read', 'record').active()
@@ -54,30 +52,11 @@ def index():
     )
 
 
-@bp.route('/about')
-def about():
-    return render_template('about.html', title='About', version=__version__)
-
-
 @bp.route('/help')
-@login_required
 def help():
     return render_template('help.html', title='Help')
 
 
-@bp.route('/feedback', methods=['GET', 'POST'])
-@login_required
-def feedback():
-    form = FeedbackForm()
-    if form.validate_on_submit():
-        if send_feedback_mail(current_user, form.feedback.data):
-            flash('Feedback sent successfully.', 'success')
-            return redirect(url_for('main.feedback'))
-        else:
-            flash('Error sending feedback.', 'danger')
-
-    return render_template(
-        'feedback.html',
-        title='Feedback',
-        form=form,
-    )
+@bp.route('/about')
+def about():
+    return render_template('about.html', title='About', version=__version__)

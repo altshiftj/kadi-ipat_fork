@@ -1,3 +1,0 @@
-{{ name }} / @{{ identifier }} (Account type: {{identity_type}}) sent some feedback:
-
-{{ content }}

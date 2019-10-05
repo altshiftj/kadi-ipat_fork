@@ -74,11 +74,11 @@ def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
         task_id = str(task.id) if task else str(uuid4())
         celery.send_task(name, args=args, kwargs=kwargs, task_id=task_id)
     except:
-        db.session.delete(task)
-        db.session.commit()
-
         if keep_result:
+            db.session.delete(task)
+            db.session.commit()
             return None
+
         return False
 
     if creator is not None and keep_result and notify:
@@ -91,4 +91,5 @@ def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
 
     if keep_result:
         return task
+
     return True

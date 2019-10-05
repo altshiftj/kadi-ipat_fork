@@ -1,14 +1,6 @@
 {% extends 'base.html' %}
 
 {% block content %}
-
-  <div class="alert alert-info mb-4">
-    Welcome to <strong>Kadi4Mat</strong>, the Karlsruhe Data Infrastructure for Materials Science.
-    <br>
-    Note that this instance is for experimental usage only at the moment.
-    As such, all entered data may be reset in the future.
-  </div>
-
   <div class="card-deck" id="vm" v-cloak>
     {# Info panel #}
     <div class="card mb-4">
@@ -106,7 +98,7 @@
                     <em class="text-muted">No description.</em>
                   {% endif %}
                 </div>
-                <div class="col-lg-4 d-flex justify-content-end">
+                <div class="col-lg-4 d-flex justify-content-end align-self-end">
                   <small class="text-muted">
                     Last modified {{ moment(object.last_modified).fromNow(refresh=True) }}
                   </small>

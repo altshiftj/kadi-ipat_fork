@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta
 
-from celery.utils.log import get_task_logger
 from flask import current_app
 
 from .files import delete_chunks, delete_files, merge_chunks, package_files
@@ -14,9 +13,6 @@ from kadi.lib.exceptions import (
 )
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
-
-
-logger = get_task_logger(__name__)
 
 
 @celery.task(name='kadi.records.package_files', bind=True)
@@ -44,7 +40,7 @@ def package_files_task(self, record_id, file_ids, **kwargs):
             return None
 
         except Exception as e:
-            logger.exception(e)
+            current_app.logger.exception(e)
 
             task.state = 'failure'
             db.session.commit()
@@ -75,7 +71,7 @@ def merge_chunks_task(self, file_id, **kwargs):
                               KadiChecksumMismatchError,)):
                 task.result['error'] = str(e)
             else:
-                logger.exception(e)
+                current_app.logger.exception(e)
 
             task.state = 'failure'
             db.session.commit()
@@ -96,7 +92,8 @@ def clean_files_task(**kwargs):
             File.last_modified < too_old,
             File.storage_type == 'local',
         )
-        logger.info('Deleting {} expired upload(s).'.format(files.count()))
+        current_app.logger.info('Deleting {} expired upload(s).'
+                                .format(files.count()))
 
         delete_files(files, delete_from_db=True)
 
@@ -109,8 +106,8 @@ def clean_files_task(**kwargs):
             File.last_modified < too_old,
         )
 
-        logger.info('Deleting {} expired temporary file(s).'
-                    .format(files.count()))
+        current_app.logger.info('Deleting {} expired temporary file(s).'
+                                .format(files.count()))
 
         delete_files(files, delete_from_db=True)
 
@@ -122,7 +119,8 @@ def clean_files_task(**kwargs):
             File.state == 'inactive',
             File.last_modified < too_old,
         )
-        logger.info('Deleting {} inactive file(s).'.format(files.count()))
+        current_app.logger.info('Deleting {} inactive file(s).'
+                                .format(files.count()))
 
         delete_files(files)
 
@@ -138,8 +136,8 @@ def clean_files_task(**kwargs):
                 Record.last_modified < too_old,
             )
 
-        logger.info('Deleting {} file(s) of deleted records.'
-                    .format(files.count()))
+        current_app.logger.info('Deleting {} file(s) of deleted records.'
+                                .format(files.count()))
 
         for file in files:
             # The user who recently deleted the record will also be used for
@@ -154,8 +152,8 @@ def clean_files_task(**kwargs):
             File.chunks.any(),
         )
 
-        logger.info('Deleting chunks of {} active file(s).'
-                    .format(files.count()))
+        current_app.logger.info('Deleting chunks of {} active file(s).'
+                                .format(files.count()))
 
         for file in files:
             delete_chunks(file)

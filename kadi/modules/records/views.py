@@ -373,10 +373,11 @@ def manage_files(id):
 def manage_tools(id):
     record = Record.query.get_active_or_404(id)
 
+    tools = [tool.name for tool in get_calculation_tools()]
     tool = request.form.get('_tool')
     validated_args = {}
 
-    if request.method == 'POST' and tool in get_calculation_tools(True):
+    if request.method == 'POST' and tool in tools:
         parsed_args = parse_calculation_args(tool, request.form)
 
         if parsed_args.has_error:

@@ -4,12 +4,12 @@ Vue.component('arg-input', {
     data: Object
   },
   computed: {
-    valueInfo: function() {
-      let defaultStr = this.arg.default;
+    defaultValue: function() {
+      let defaultValue = this.arg.default;
       if (Array.isArray(this.arg.default)) {
-        defaultStr = `[${this.arg.default.join(' ')}]`;
+        defaultValue = `[${this.arg.default.join(' ')}]`;
       }
-      return `(${kadi.capitalize(this.arg.arg_type)}${this.arg.default ? '; default: ' + defaultStr : ''})`;
+      return defaultValue;
     }
   },
   template: `
@@ -19,7 +19,8 @@ Vue.component('arg-input', {
           {$ arg.title $}
         </label>
         <br>
-        <small class="text-muted">{$ valueInfo $}</small>
+        <small class="text-muted">{$ kadi.capitalize(this.arg.arg_type) $}</small>
+        <small class="text-muted" v-if="defaultValue">(default: {$ defaultValue $})</small>
       </div>
 
       <div class="col-lg-10">

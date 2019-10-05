@@ -9,6 +9,11 @@ from jinja2 import Template
 from kadi.cli.utils import echo, danger, success
 
 
+DEFAULT_USER = 'kadi'
+DEFAULT_GROUP = 'www-data'
+DEFAULT_CONFIG_FILE = '/opt/kadi/config/kadi.py'
+
+
 def _generate_config(template_name, _outfile=None, **kwargs):
     template_path = os.path.join(
         current_app.root_path,
@@ -16,7 +21,6 @@ def _generate_config(template_name, _outfile=None, **kwargs):
         'templates',
         template_name,
     )
-
 
     with open(template_path) as file:
         template = Template(file.read())
@@ -68,14 +72,38 @@ def apache(out):
     uploads_path = current_app.config['UPLOADS_PATH']
 
     server_name = click.prompt('Server name (e.g. kadi4mat.edu)')
+
     cert_file = click.prompt(
         'Certificate file',
         default='/etc/ssl/certs/kadi.crt',
     )
+
     key_file = click.prompt(
         'Key file',
         default='/etc/ssl/private/kadi.key',
     )
+
+    log_dir = click.prompt(
+        'Base directory for server logs',
+        default='/var/log/apache2',
+    )
+
+    anonip_bin = None
+    if click.confirm("Anonymize IP addresses in access logs? Note that this"
+                     " will install the 'anonip' package in the current"
+                     " virtual environment if it is not installed already."):
+
+        try:
+            import anonip
+        except ImportError:
+            try:
+                from pip import main as pipmain
+            except:
+                from pip._internal import main as pipmain
+
+            pipmain(['install', 'anonip'])
+
+        anonip_bin = os.path.join(sys.base_prefix, 'bin', 'anonip')
 
     _generate_config(
         'kadi.conf',
@@ -86,6 +114,8 @@ def apache(out):
         server_name=server_name,
         cert_file=cert_file,
         key_file=key_file,
+        log_dir=log_dir,
+        anonip_bin=anonip_bin,
     )
 
 
@@ -101,11 +131,19 @@ def uwsgi(out):
     kadi_root = current_app.root_path
     venv_path = sys.base_prefix
 
-    uid = click.prompt('User the server will run under', default='kadi')
-    gid = click.prompt('Group the server will run under', default='www-data')
+    uid = click.prompt(
+        'User the server will run under',
+        default=DEFAULT_USER,
+    )
+
+    gid = click.prompt(
+        'Group the server will run under',
+        default=DEFAULT_GROUP,
+    )
+
     kadi_config = click.prompt(
         'Kadi config file',
-        default='/opt/kadi/config/kadi.py',
+        default=DEFAULT_CONFIG_FILE,
     )
 
     _generate_config(
@@ -130,11 +168,19 @@ def celery(out):
     """Generate a basic systemd unit file for Celery."""
     kadi_bin = os.path.join(sys.base_prefix, 'bin', 'kadi')
 
-    uid = click.prompt('User the service will run under', default='kadi')
-    gid = click.prompt('Group the service will run under', default='www-data')
+    uid = click.prompt(
+        'User the service will run under',
+        default=DEFAULT_USER,
+    )
+
+    gid = click.prompt(
+        'Group the service will run under',
+        default=DEFAULT_GROUP,
+    )
+
     kadi_config = click.prompt(
         'Kadi config file',
-        default='/opt/kadi/config/kadi.py',
+        default=DEFAULT_CONFIG_FILE,
     )
 
     _generate_config(
@@ -158,11 +204,19 @@ def celerybeat(out):
     """Generate a basic systemd unit file for Celery beat."""
     kadi_bin = os.path.join(sys.base_prefix, 'bin', 'kadi')
 
-    uid = click.prompt('User the service will run under', default='kadi')
-    gid = click.prompt('Group the service will run under', default='www-data')
+    uid = click.prompt(
+        'User the service will run under',
+        default=DEFAULT_USER,
+    )
+
+    gid = click.prompt(
+        'Group the service will run under',
+        default=DEFAULT_GROUP,
+    )
+
     kadi_config = click.prompt(
         'Kadi config file',
-        default='/opt/kadi/config/kadi.py',
+        default=DEFAULT_CONFIG_FILE,
     )
 
     _generate_config(

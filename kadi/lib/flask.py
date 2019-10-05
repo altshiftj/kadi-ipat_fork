@@ -1,7 +1,8 @@
 from io import BytesIO
 
-from flask import g, request, send_file, url_for as _url_for
+from flask import current_app, g, request, url_for as _url_for
 from werkzeug.local import LocalProxy
+from werkzeug.wsgi import FileWrapper
 
 
 def request_wants_type(type):
@@ -158,9 +159,17 @@ def download_string(data, filename, mimetype='text/plain'):
     mem.write(data.encode())
     mem.seek(0)
 
-    return send_file(
-        mem,
+    # https://github.com/unbit/uwsgi/issues/1126
+    file_wrapper = FileWrapper(mem)
+    headers = {
+        'Content-Disposition': 'attachment; filename="{}"'.format(filename)
+    }
+
+    response = current_app.response_class(
+        file_wrapper,
         mimetype=mimetype,
-        attachment_filename=filename,
-        as_attachment=True,
+        headers=headers,
+        direct_passthrough=True,
     )
+
+    return response

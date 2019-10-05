@@ -8,7 +8,6 @@ from kadi.modules.permissions.permissions import get_permitted_objects
 
 
 def login_user(identity, **kwargs):
-    kwargs['remember'] = True
     _login_user(identity.user, **kwargs)
     current_user.identity = identity
 

@@ -53,6 +53,7 @@ def check():
         File.state == 'active',
         File.storage_type == 'local',
     )
+
     num_files = files.count()
     echo('{} total active file(s) found'.format(files.count()))
 
@@ -70,7 +71,7 @@ def check():
                     "Checksum mismatch for file {} ('{}', {} Bytes, md5:{},"
                     " last modified {})\n"
                     .format(
-                        str(file.id),
+                        file.id,
                         file.name,
                         file.size,
                         file.checksum,
@@ -84,6 +85,7 @@ def check():
         File.state == 'processing',
         File.storage_type == 'local',
     )
+
     num_files = files.count()
     echo('{} total processing file(s) found'.format(num_files))
 
@@ -96,12 +98,12 @@ def check():
                 Task.arguments['args'][0].astext == str(file.id),
             ).first()
 
-            warning('File {} (created at {})'
-                    .format(str(file.id), file.created_at))
             warning(
-                "Task {} ('{}', {}%, created at {})\n"
+                "File {} (created at {})\nTask {} ('{}', {}%, created at {})\n"
                 .format(
-                    str(task.id),
+                    file.id,
+                    file.created_at,
+                    task.id,
                     task.state,
                     task.progress,
                     task.created_at,

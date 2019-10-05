@@ -60,6 +60,7 @@ var vm = new Vue({
     },
   },
   mounted: function() {
+    this.currentTemplate = kadi.js_resources.current_template;
     if (this.currentTemplate === null) {
       for (let i = this.extras.length; i < this.minFields; i++) {
         this.$refs.extraFields.addField();

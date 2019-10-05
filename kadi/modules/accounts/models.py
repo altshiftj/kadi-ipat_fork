@@ -155,17 +155,16 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     @property
     def needs_email_confirmation(self):
         from .providers.local import LocalProvider
-        return (self.is_authenticated
-                and self.identity.type == 'local'
+        return (self.identity.type == 'local'
                 and not self.identity.email_confirmed
                 and LocalProvider.email_confirmation_required())
 
     @property
     def email_confirmed(self):
-        return (self.is_authenticated
-                and not self.identity.type == 'local'
+        return (not self.identity.type == 'local'
                 or self.identity.email_confirmed)
 
+    # Also available for anonymous users.
     @property
     def is_active(self):
         return self.is_authenticated and not self.needs_email_confirmation
@@ -320,7 +319,7 @@ class LocalIdentity(Identity):
 
     @classmethod
     def verify_password_reset_token(cls, token):
-        return cls._verify_token(token, 'reset_password')
+        return cls._verify_token(token, 'password_reset')
 
     @classmethod
     def create(cls, user=None, username=None, email=None, displayname=None,
@@ -358,7 +357,7 @@ class LocalIdentity(Identity):
     def get_password_reset_token(self):
         return encode_jwt(
             {
-                'type': 'reset_password',
+                'type': 'password_reset',
                 'id': self.id,
             },
             expires_in=const.ONE_DAY,

@@ -8,7 +8,7 @@ from .schemas import FileSchema, RecordSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
-from kadi.lib.objects.utils import sort_objects
+from kadi.lib.objects.utils import search_objects
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
     setup_default_object_permissions,
@@ -66,47 +66,34 @@ def update_record(record, tags=None, **kwargs):
 
 def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
                    per_page=None, records_query=None):
+    per_page = per_page if per_page is not None else 10
+
     if not records_query:
         records_query = get_permitted_objects(current_user, 'read', 'record') \
             .active()
 
-    # Filter records by mimetypes.
+    # Filter by mimetypes.
     if mimetypes:
         records_query = records_query \
             .join(Record.files) \
             .filter(File.mimetype.in_(mimetypes), File.state == 'active') \
             .distinct()
 
-    # Filter records by tags.
+    # Filter by tags.
     if tags:
         records_query = records_query \
             .join(Record.tags) \
             .filter(Tag.name.in_(tags)) \
             .distinct()
 
-    # Sort records by criterion.
-    records_query = records_query.order_by(Record.created_at.desc())
-    if not query or sort != 'relevance':
-        records_query = sort_objects(Record, records_query, sort)
-
-    # Filter records by query and paginate.
-    per_page = per_page if per_page is not None else 10
-    if query:
-        ids = [obj.id for obj in records_query]
-        ids, total_records = Record.search(
-            query,
-            page=page,
-            per_page=per_page,
-            filter_ids=ids,
-            ids_only=True,
-        )
-        records = records_query.filter(Record.id.in_(ids)).all()
-    else:
-        paginated_records = records_query.paginate(page, per_page, False)
-        total_records = paginated_records.total
-        records = paginated_records.items
-
-    return records, total_records
+    return search_objects(
+        Record,
+        records_query,
+        query=query,
+        page=page,
+        per_page=per_page,
+        sort=sort,
+    )
 
 
 def get_export_data(record, export_type, jsonify=True):

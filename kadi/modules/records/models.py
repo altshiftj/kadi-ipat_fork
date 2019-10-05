@@ -337,7 +337,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
         if chunk_count is None:
             chunksize = current_app.config['FILE_CHUNKSIZE']
-            chunk_count = math.ceil(size / chunksize)
+            chunk_count = math.ceil(size / chunksize) if size > 0 else 1
 
         mimetype = mimetype if mimetype is not None else guess_type(name)[0]
         if mimetype is None:

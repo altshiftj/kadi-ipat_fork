@@ -25,12 +25,17 @@
       <a href="{{ url_for(endpoint, id=object.id) }}">
         <strong>{{ object.title }}</strong>
       </a>
+      <p>@{{ object.identifier }}</p>
     </span>
-    <br>
-    <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
-  </div>
 
-  <p>@{{ object.identifier }}</p>
+    <br>
+
+    <span class="text-right">
+      <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
+      <br>
+      <small class="text-muted">Last modified {{ moment(object.last_modified).fromNow(refresh=True) }}</small>
+    </span>
+  </div>
 
   {% if object.plain_description %}
     <span class="text-muted">{{ object.plain_description | truncate(250) }}</span>

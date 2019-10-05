@@ -8,7 +8,7 @@ from .schemas import CollectionSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
-from kadi.lib.objects.utils import sort_objects
+from kadi.lib.objects.utils import search_objects
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.permissions import (
     get_permitted_objects,
@@ -75,38 +75,21 @@ def search_collections(query=None, sort=None, tags=None, page=None,
                 'collection',
             ).active()
 
-    # Sort collections by criterion.
-    collections_query = collections_query \
-        .order_by(Collection.created_at.desc())
-    if not query or sort != 'relevance':
-        collections_query = sort_objects(Collection, collections_query, sort)
-
-    # Filter collections by tags.
+    # Filter by tags.
     if tags:
         collections_query = collections_query \
             .join(Collection.tags) \
             .filter(Tag.name.in_(tags)) \
             .distinct()
 
-    # Filter collections by query and paginate.
-    per_page = per_page if per_page is not None else 10
-    if query:
-        ids = [obj.id for obj in collections_query]
-        ids, total_collections = Collection.search(
-            query,
-            page=page,
-            per_page=per_page,
-            filter_ids=ids,
-            ids_only=True,
-        )
-        collections = collections_query.filter(Collection.id.in_(ids)).all()
-    else:
-        paginated_collections = collections_query \
-            .paginate(page, per_page, False)
-        total_collections = paginated_collections.total
-        collections = paginated_collections.items
-
-    return collections, total_collections
+    return search_objects(
+        Collection,
+        collections_query,
+        query=query,
+        page=page,
+        per_page=per_page,
+        sort=sort,
+    )
 
 
 def get_export_data(collection, export_type, jsonify=True):

@@ -73,7 +73,7 @@
                 This includes basic information, like a title, a (unique) identifier, a description and tags, but also
                 additional, arbitrary metadata that can be specific for each different kind of record.
                 This custom metadata currently consists of simple key-value pairs, where each value can be one of four
-                possible types (string, integer, float or boolean).
+                possible types (<em>string</em>, <em>integer</em>, <em>float</em> or <em>boolean</em>).
                 Additionally, a unit further specifying the metadatum can be entered when using a numeric value.
                 It is also possible to create templates for this custom metadata, as described in
                 <a href="#settings"><strong>Settings</strong></a>.
@@ -84,7 +84,7 @@
                 read it.
                 Finally, the record can be linked to one or more collections while creating it, which of course may also
                 be done later on instead.
-                This also indirectly affects the access permission of a record, which is further described in the next
+                This indirectly affects the access permission of a record, which is further described in the next
                 section.
               </p>
 
@@ -133,7 +133,7 @@
                 <dd class="col-lg-10">
                   This view provides access to calculation and analysis tools, if any of such tools are installed and
                   registered in the application, as well as an overview about previous, successful calculations.
-                  Note that this feature is only experimental at the moment and as such can be seen as a first step of
+                  Note that this feature is only experimental at the moment and therefore can be seen as a first step of
                   the future implementation of the data analysis workflow.
                   The current record, specifically its data and metadata, acts as input for such a tool, which runs some
                   calculation in the background and can add one or more metadata entries to the record as a result or
@@ -155,6 +155,8 @@
                   In particular, some actions (e.g. <em>reading</em> a record) will be inherited from linked resources.
                   The <em>Inherited Permissions</em> popover in this view contains more details about this and should be
                   considered when linking resources.
+                  Note that setting the visibility of a record to <em>public</em> won't count as granting users or
+                  groups explicit <em>read</em> permission.
                 </dd>
 
                 <dt class="col-lg-2">Permissions</dt>
@@ -188,7 +190,7 @@
               <h4 id="collections">Collections</h4>
               <p>
                 Collections are simply logical groupings of multiple records.
-                As such, they can be seen like directories containing one or more different files.
+                Therefore they can be seen like directories containing one or more different files.
                 Just like records, collections may also be linked to groups, as described later.
               </p>
 
@@ -253,8 +255,8 @@
 
               <h4 id="settings">Settings</h4>
               <p>
-                The settings allow management of everything not directly related to the actual creation and management
-                of resources.
+                The settings allow managing everything not directly related to the actual creation and management of
+                resources.
                 Similar to managing resources, there are multiple menu items to navigate to different views:
               </p>
 
@@ -280,7 +282,7 @@
 
                 <dt class="col-lg-2">Access Tokens</dt>
                 <dd class="col-lg-10">
-                  Creating an access token allows access to the REST API that Kadi4Mat provides.
+                  Creating an access token gives access to the REST API that Kadi4Mat provides.
                   This API makes it possible to programmatically interact with most of the components that can be used
                   through this web interface utilizing different HTTP request methods.
                   Since the API is only used internally so far, there is no documentation as of yet.

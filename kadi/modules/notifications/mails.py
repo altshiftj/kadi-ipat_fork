@@ -80,19 +80,3 @@ def send_password_reset_mail(email, name, token):
             )
         }
     )
-
-
-def send_feedback_mail(user, content):
-    return _send_mail(
-        args=(
-            '[Kadi4Mat] Feedback',
-            render_template(
-                'notifications/mails/feedback.txt',
-                name=user.identity.displayname,
-                identifier=user.identity.identifier,
-                identity_type=user.identity.Meta.identity_type['name'],
-                content=content,
-            ),
-            current_app.config['MAIL_ADMINS'],
-        ),
-    )

@@ -5,8 +5,8 @@ So far, dependencies have to be installed manually.
 The following sections will go through the necessary steps to install them.
 It is recommended to use APT to install packages.
 
-Python
-~~~~~~
+Python and Virtualenv
+~~~~~~~~~~~~~~~~~~~~~
 
 To run the application Python 3.5+ is required which can be installed like
 this:
@@ -22,9 +22,8 @@ The rest of the documentation assumes virtualenv is installed.
 Postgres
 ~~~~~~~~
 
-The DBMS used for the application is
-`Postgres <https://www.postgresql.org/>`__.
-Every version starting from 9.4 should work and can be installed like this:
+The RDBMS used in the application is
+`Postgres <https://www.postgresql.org/>`__, which can be installed like this:
 
 .. code-block:: bash
 

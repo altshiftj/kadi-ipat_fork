@@ -1,3 +1,4 @@
 Hello {{ name }},
 
-to confirm your email address please use the following link: {{ url_for('accounts.confirm_email_token', token=token, _external=True) }}
+to confirm your email address please paste the following link into your browser's address bar:
+{{ url_for('accounts.confirm_email_token', token=token, _external=True) }}

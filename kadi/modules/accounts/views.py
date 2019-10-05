@@ -29,6 +29,13 @@ from kadi.modules.notifications.mails import (
 from kadi.modules.permissions.permissions import permission_required
 
 
+def _send_email_confirmation_mail(email, title, token):
+    if send_email_confirmation_mail(email,title, token):
+        flash('A confirmation email has been sent.', 'success')
+    else:
+        flash('Could not send confirmation email.', 'danger')
+
+
 @bp.route('/login')
 def login():
     if current_user.is_authenticated:
@@ -147,18 +154,13 @@ def register():
                 db.session.commit()
 
                 if LocalProvider.email_confirmation_required():
-                    token = identity.get_email_confirmation_token()
-                    if send_email_confirmation_mail(
-                                identity.email,
-                                identity.title,
-                                token,
-                            ):
-                        flash('A confirmation email has been sent.', 'success')
-                    else:
-                        flash('Could not send confirmation email.', 'danger')
-                else:
-                    flash('You are now a registered user.', 'success')
+                    _send_email_confirmation_mail(
+                        identity.email,
+                        identity.title,
+                        identity.get_email_confirmation_token(),
+                    )
 
+                flash('You are now a registered user.', 'success')
                 return redirect(url_for('accounts.login'))
 
         flash('Error registering user.', 'danger')
@@ -176,7 +178,7 @@ def confirm_email():
     if not LocalProvider.is_active():
         abort(404)
 
-    if current_user.email_confirmed:
+    if not current_user.needs_email_confirmation:
         return redirect(url_for('main.index'))
 
     identity = current_user.identity
@@ -187,10 +189,7 @@ def confirm_email():
         email = form.email.data or email
         token = identity.get_email_confirmation_token(email=email)
 
-        if send_email_confirmation_mail(email, identity.title,token):
-            flash('A confirmation email has been sent.', 'success')
-        else:
-            flash('Could not send confirmation email.', 'danger')
+        _send_email_confirmation_mail(email, identity.title, token)
         return redirect(url_for('accounts.confirm_email'))
 
     return render_template(
@@ -206,7 +205,7 @@ def confirm_email_token(token):
     if not LocalProvider.is_active():
         abort(404)
 
-    if current_user.email_confirmed:
+    if current_user.is_authenticated and current_user.email_confirmed:
         return redirect(url_for('main.index'))
 
     payload = LocalIdentity.verify_email_confirmation_token(token)
@@ -229,7 +228,7 @@ def confirm_email_token(token):
     return redirect(url_for('main.index'))
 
 
-@bp.route('/request_password_reset', methods=['GET', 'POST'])
+@bp.route('/reset_password', methods=['GET', 'POST'])
 def request_password_reset():
     if not LocalProvider.is_active():
         abort(404)

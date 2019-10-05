@@ -42,12 +42,8 @@ class BaseConfig:
         },
     }
 
-    # Login
-    REMEMBER_COOKIE_DURATION = const.ONE_WEEK
-
-    REMEMBER_COOKIE_HTTPONLY = True
-
-    REMEMBER_COOKIE_REFRESH_EACH_REQUEST = True
+    # Flask
+    SESSION_COOKIE_NAME = 'kadi_session'
 
     # PluginEngine
     PLUGINENGINE_NAMESPACE = 'kadi.plugins'
@@ -75,7 +71,7 @@ class BaseConfig:
         'shib': {
             'provider': 'kadi.modules.accounts.providers.ShibProvider',
             'identity': 'kadi.modules.accounts.models.ShibIdentity',
-        }
+        },
     }
 
     FILE_CHUNKSIZE = 10 * const.ONE_MB
@@ -90,8 +86,6 @@ class BaseConfig:
     IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
 
     MAIL_ADMINS = []
-
-    MAIL_LOG_ERRORS = False
 
     MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
 
@@ -143,12 +137,9 @@ class BaseConfig:
 
 class ProductionConfig(BaseConfig):
     # Flask
-    USE_X_SENDFILE = True
-
-    # Login
-    REMEMBER_COOKIE_SECURE = True
-
     SESSION_COOKIE_SECURE = True
+
+    USE_X_SENDFILE = True
 
 
 class DevelopmentConfig(BaseConfig):
@@ -162,7 +153,13 @@ class DevelopmentConfig(BaseConfig):
     SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost:5432/kadi'
 
     # Kadi
-    AUTH_PROVIDERS = [{'type': 'local', 'allow_registration': True}]
+    AUTH_PROVIDERS = [
+        {
+            'type': 'local',
+            'allow_registration': True,
+            'email_confirmation_required': False,
+        },
+    ]
 
     SMTP_HOST = 'localhost'
 

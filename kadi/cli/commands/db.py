@@ -1,7 +1,7 @@
 import click
 from flask import current_app
 from flask.cli import with_appcontext
-from flask_migrate import downgrade, upgrade
+from flask_migrate import downgrade, upgrade as _upgrade
 
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as _db
@@ -64,8 +64,12 @@ def setup_system_roles():
     _db.session.commit()
 
 
+def _upgrade_db():
+    _upgrade(directory=current_app.config['MIGRATIONS_DIR'])
+
+
 def _init_db():
-    upgrade(directory=current_app.config['MIGRATIONS_DIR'])
+    _upgrade_db()
     setup_global_permissions()
     setup_system_roles()
 
@@ -82,10 +86,17 @@ def db():
 
 @db.command()
 @with_appcontext
+def upgrade():
+    """Upgrade the database schema."""
+    _upgrade_db()
+    success('Upgrade complete')
+
+
+@db.command()
+@with_appcontext
 def init():
     """Initialize the database."""
     _init_db()
-
     success('Initialization complete')
 
 
@@ -94,7 +105,7 @@ def init():
 @with_appcontext
 @ensure_not_prod()
 def reset(i_am_sure):
-    """Reset and initialize the database."""
+    """Reset and reinitialize the database."""
     if not i_am_sure:
         warning("This will erase all data of database '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
@@ -102,7 +113,6 @@ def reset(i_am_sure):
         return
 
     _reset_db()
-
     success('Reset complete')
 
 
@@ -201,5 +211,4 @@ def test_data(i_am_sure):
             )
 
     _db.session.commit()
-
     success('Setup complete')

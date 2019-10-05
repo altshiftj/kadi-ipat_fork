@@ -21,14 +21,16 @@ experimentalists, to the publishing of data and corresponding results.
 
 .. note::
 
-  This documentation is still a work in progress and as such does not contain
+  This documentation is still a work in progress and therefore does not contain
   everything that may be of interest yet.
-  Most notably, in the future the documentation will cover:
+  Most notably, in the future the documentation should cover:
 
-  - More development documentation (e.g. development of plugins)
-  - Documentation about all configuration values
-  - Documentation about the REST API
-  - Documentation about the code itself (API docs)
+  - More development documentation (e.g. collaborating, development of plugins,
+    ...)
+  - Administration beyond installing the application
+  - All important configuration values
+  - The HTTP API
+  - The source code itself (API docs)
 
 Table of Contents
 =================

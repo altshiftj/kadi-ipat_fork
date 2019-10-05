@@ -21,9 +21,18 @@ from kadi.ext.db import db
 from kadi.lib.extras import from_validated_extras, validate_formdata
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
+from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.users import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.settings.models import AccessToken
+
+
+def _send_email_confirmation_mail(identity):
+    token = identity.get_email_confirmation_token()
+    if send_email_confirmation_mail(identity.email, identity.title, token):
+        flash('A confirmation email has been sent.', 'success')
+    else:
+        flash('Could not send confirmation email.', 'danger')
 
 
 @bp.route('', methods=['GET', 'POST'])
@@ -33,11 +42,7 @@ def edit_profile():
     form = EditProfileForm(current_user)
 
     if request.form.get('confirm') is not None and identity.type == 'local':
-        token = identity.get_email_confirmation_token()
-        if send_email_confirmation_mail(identity.email, identity.title, token):
-            flash('A confirmation email has been sent.', 'success')
-        else:
-            flash('Could not send confirmation email.', 'danger')
+        _send_email_confirmation_mail(identity)
 
     elif request.method == 'POST':
         if form.validate():
@@ -56,6 +61,9 @@ def edit_profile():
                         email=form.email.data,
                         email_confirmed=False,
                     )
+
+                    if LocalProvider.email_confirmation_required():
+                        _send_email_confirmation_mail(identity)
 
             if form.remove_image.data:
                 delete_user_image(current_user)
@@ -149,6 +157,7 @@ def manage_templates():
         title='Templates',
         form=form,
         js_resources={
+            'current_template': current_template,
             'name': form.name.data or '',
             'extras': validated_extras.values,
         },

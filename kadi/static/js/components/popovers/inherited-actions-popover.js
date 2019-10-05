@@ -61,31 +61,29 @@ Vue.component('inherited-actions-popover', {
       </template>
 
       <template v-slot:content>
-        <div v-for="item in data">
+        <div v-for="(item, index) in data">
           <div class="mb-2">
-            Users or groups have the followings permission
+            Users or groups have the following permissions
             <span v-if="item.object === object">for this</span>
             <span v-if="item.object !== object">in a linked</span>
             <strong>{$ kadi.capitalize(item.object) $}:</strong>
           </div>
 
-          <div v-for="permission in item.permissions" class="ml-4">
-            <strong>'{$ permission.action.name $}'</strong>
+          <div v-for="permission in item.permissions">
+            <strong>{$ permission.action.name $}</strong>
             <small>({$ permission.action.description $})</small>
 
-            <div v-for="action in permission.mapping" class="ml-4">
-              ...if permission
-              <strong>'{$ action.action $}'</strong>
-              exists
-
-              <span v-if="action.object === object">in this</span>
-              <span v-if="action.object !== object">in a linked</span>
-
-              <strong>{$ kadi.capitalize(action.object) $}.</strong>
-            </div>
-
-            <br>
+            <ul>
+              <li v-for="action in permission.mapping">
+                if they have permission <strong>{$ action.action $}</strong>
+                <span v-if="action.object === object">for this</span>
+                <span v-if="action.object !== object">in a linked</span>
+                <strong>{$ kadi.capitalize(action.object) $}.</strong>
+              </li>
+            </ul>
           </div>
+
+          <hr v-if="index < data.length - 1">
         </div>
       </template>
 

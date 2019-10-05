@@ -9,9 +9,9 @@ from kadi.lib.utils import rgetattr
 
 class SearchableMixin:
     @classmethod
-    def search(cls, query, page=1, per_page=10, filter_ids=None,
-               ids_only=False):
+    def search(cls, query, page=1, per_page=10, filter_ids=None, sort=True):
         filter_ids = filter_ids if filter_ids is not None else []
+
         ids, total = search_index(
             cls.__tablename__,
             query,
@@ -20,19 +20,19 @@ class SearchableMixin:
             filter_ids=filter_ids,
         )
 
-        if ids_only:
-            return ids, total
-
         if not ids:
             return cls.query.filter(sqlalchemy.sql.false()), 0
 
-        when = []
-        for index, id in enumerate(ids):
-            when.append((id, index))
+        if sort:
+            when = []
+            for index, id in enumerate(ids):
+                when.append((id, index))
 
-        objects = cls.query. \
-            filter(cls.id.in_(ids)). \
-            order_by(db.case(when, value=cls.id))
+            objects = cls.query. \
+                filter(cls.id.in_(ids)). \
+                order_by(db.case(when, value=cls.id))
+        else:
+            objects = cls.query.filter(cls.id.in_(ids))
 
         return objects, total
 

@@ -1,5 +1,5 @@
 import click
-from flask.cli import FlaskGroup
+from flask.cli import FlaskGroup, shell_command
 
 from .commands.assets import assets
 from .commands.celery import celery
@@ -25,6 +25,7 @@ def kadi():
     """The Kadi command line interface."""
 
 
+kadi.add_command(shell_command)
 kadi.add_command(assets)
 kadi.add_command(celery)
 kadi.add_command(db)
@@ -32,3 +33,4 @@ kadi.add_command(files)
 kadi.add_command(search)
 kadi.add_command(users)
 kadi.add_command(utils)
+

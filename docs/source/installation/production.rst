@@ -8,9 +8,9 @@ This section describes how to deploy Kadi4Mat in a production environment.
   The described steps cover installing and setting up the application and it's
   dependencies.
   However, keep in mind that, once deployed, there are other aspects to
-  consider as well, most importantly securing the server(s) the application and
-  services run on (e.g. keeping packages up to date, using a firewall, ...) and
-  regularly creating backups of the database and files.
+  consider as well, most importantly securing the server and services (e.g.
+  keeping packages up to date, using a firewall, ...) and regularly creating
+  backups of the database and files.
 
 .. include:: _dependencies.rst
 
@@ -53,7 +53,8 @@ the application and all required services will run under:
 
 As some later steps require root privileges again, all commands that require
 the newly created user are marked with **<kadi>**.
-As such, it is best to switch to the new user using a separate terminal window:
+Therefore it is best to switch to the new user using a separate terminal
+window:
 
 .. code-block:: bash
 
@@ -133,9 +134,9 @@ setting the appropriate environment variable:
   <kadi> export KADI_CONFIG_FILE=${HOME}/config/kadi.py
 
 Assuming this value stays the same, the above line could also be added to
-``.profile`` or a similar configuration for convenience, so it is always
-executed when switching to the new user (together with activating the virtual
-environment for example):
+``.profile`` or a similar configuration file for convenience, so it is always
+executed when switching to the new user together with activating the virtual
+environment:
 
 .. code-block:: bash
 
@@ -153,8 +154,6 @@ Shown below is an example of a configuration file:
   MAIL_NO_REPLY = 'no-reply@kadi4mat.edu'
 
   MAIL_ADMINS = ['admin@kadi4mat.edu']
-
-  MAIL_LOG_ERRORS = True
 
   MAX_FILESIZE = 100 * const.ONE_MB
   MAX_RECORDSIZE = const.ONE_GB
@@ -192,14 +191,8 @@ the server.
 
 :MAIL_ADMINS:
 
-This setting optionally allows to configure a list of email addresses, which
-will receive user feedback per email as well as unexpected errors and
-exceptions (optional, see ``MAIL_LOG_ERRORS``).
-
-:MAIL_LOG_ERRORS:
-
-If this flag is set to ``True``, unexpected errors and exceptions will be sent
-per email to the recipients listed in ``MAIL_ADMINS`` (if any).
+This setting allows to configure a list of email addresses which will receive
+logs of unexpected errors and exceptions using Python's ``SMTPHandler``.
 
 :MAX_*:
 
@@ -264,6 +257,8 @@ To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 
   <kadi> kadi utils uwsgi --out kadi.ini
 
+The generated configuration should be rechecked as further customization may be
+necessary.
 Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
@@ -300,7 +295,9 @@ Alternatively, an official certificate may be obtained from
 This is easiest done using their `Certbot <https://certbot.eff.org/>`__
 utility.
 
-Afterwards, once the configuration is suitable, it can be enabled like this:
+The generated configuration should be rechecked as further customization may be
+necessary.
+Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
@@ -339,11 +336,11 @@ which has to be created with the appropriate permissions:
   sudo mkdir /var/log/celery
   sudo chown -R kadi:www-data /var/log/celery
 
-The user and group need to be set depending on what values were
-chosen in the unit file.
+The user and group need to be set depending on what values were chosen in the
+unit file.
 
-To store temporary files, access to the ``/var/run/celery`` directory is
-needed as well.
+To store temporary files, access to the ``/var/run/celery`` directory is needed
+as well.
 Since all directories in ``/var/run/`` are ephemeral, they have to be recreated
 on each reboot.
 To do so, an appropriate configuration has to be created in
@@ -355,12 +352,22 @@ To do so, an appropriate configuration has to be created in
 
 Again, the user and group need to be set appropriately.
 
+The generated configurations should be rechecked as further customization may
+be necessary.
 Once both configurations are suitable, they can be enabled like this:
 
 .. code-block:: bash
 
   sudo mv kadi-celery.service /etc/systemd/system/
   sudo mv kadi-celerybeat.service /etc/systemd/system/
+
+To let systemd know about the new services and also configure them to start
+automatically when the system boots, the following commands can be used:
+
+.. code-block:: bash
+
+  sudo systemctl daemon-reload
+  sudo systemctl enable kadi-celery kadi-celerybeat
 
 Setting up the application
 --------------------------
@@ -373,15 +380,7 @@ installed and the database has to be initialized using the Kadi CLI:
   <kadi> kadi assets setup
   <kadi> kadi db init
 
-To let systemd know about the new services and also configure them to start
-automatically when the system boots, the following commands can be used:
-
-.. code-block:: bash
-
-  sudo systemctl daemon-reload
-  sudo systemctl enable kadi-celery kadi-celerybeat
-
-Finally, all new services and those that were changed have to be restarted:
+Finally, all new and modified services have to be restarted:
 
 .. code-block:: bash
 
