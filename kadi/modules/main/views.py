@@ -1,9 +1,8 @@
-from flask import redirect, render_template
+from flask import render_template
 from flask_login import current_user
 
 from .blueprint import bp
 from kadi.ext.db import db
-from kadi.lib.flask import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.groups import get_user_groups
 from kadi.modules.groups.models import Group
@@ -15,7 +14,7 @@ from kadi.version import __version__
 @bp.route('/')
 def index():
     if not current_user.is_authenticated:
-        return redirect(url_for('accounts.login'))
+        return render_template('index.html')
 
     records = get_permitted_objects(current_user, 'read', 'record').active()
     collections = get_permitted_objects(current_user, 'read', 'collection') \
@@ -44,7 +43,7 @@ def index():
     groups = groups.limit(5)
 
     return render_template(
-        'index.html',
+        'home.html',
         title='Home',
         objects=objects,
         groups=groups,

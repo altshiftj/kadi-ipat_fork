@@ -167,7 +167,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     # Also available for anonymous users.
     @property
     def is_active(self):
-        return self.is_authenticated and not self.needs_email_confirmation
+        return not self.needs_email_confirmation
 
     @classmethod
     def create(cls):

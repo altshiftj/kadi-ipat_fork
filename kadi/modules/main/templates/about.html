@@ -1,10 +1,5 @@
 {% extends 'base.html' %}
 
-{% block breadcrumbs %}
-  {% snippet 'breadcrumb_home' %}
-  {% snippet 'breadcrumb', url=url_for('main.about'), title='About' %}
-{% endblock %}
-
 {% block content %}
   <div class="card">
     <div class="card-header">About Kadi4Mat</div>
@@ -40,9 +35,8 @@
         and integrating existing solutions.
         More information can be found on the
         <a href="https://www.iam.kit.edu/cms/english/Forschung_4519.php" target="_blank">
-          <strong>homepage</strong>
+          <strong>homepage of the IAM-CMS.</strong>
         </a>
-        of the IAM.
       </p>
 
       <hr>
@@ -60,13 +54,13 @@
         Germany
       </p>
 
-      <small><i class="fa fa-user"></i></small>
       <a href="https://www.iam.kit.edu/cms/english/Mitarbeiter_3844.php">
+        <small><i class="fa fa-user"></i></small>
         <strong>Michael Selzer</strong>
       </a>
       <br>
-      <small><i class="fa fa-user"></i></small>
       <a href="https://www.iam.kit.edu/cms/english/Mitarbeiter_4328.php">
+        <small><i class="fa fa-user"></i></small>
         <strong>Nico Brandt</strong>
       </a>
 
