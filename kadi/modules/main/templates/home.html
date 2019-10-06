@@ -2,6 +2,7 @@
 
 {% block content %}
   <div class="card-deck" id="vm" v-cloak>
+
     {# Info panel #}
     <div class="card mb-4">
       <div class="card-header text-white bg-primary">
@@ -52,9 +53,11 @@
         </form>
       </div>
     </div>
+
   </div>
 
   <div class="row">
+
     {# Latest updates #}
     <div class="col-lg-8">
       <div class="card">
@@ -119,6 +122,7 @@
     </div>
 
     <div class="col-lg-4">
+
       {# New resources #}
       {% set can_create_records = has_permission(current_user, 'create', 'record', None) %}
       {% set can_create_collections = has_permission(current_user, 'create', 'collection', None) %}
@@ -198,6 +202,7 @@
           {% endif %}
         </div>
       </div>
+
     </div>
 
   </div>

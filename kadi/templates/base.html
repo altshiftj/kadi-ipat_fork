@@ -177,10 +177,12 @@
 
         <div class="col-lg-8">
           <div class="container">
-            <div id="browser-warning" class="alert alert-warning hidden">
+            <div id="browser-warning" class="alert alert-warning hidden mb-4">
               <i class="fa fa-exclamation-triangle"></i>
-              Your browser is out of date. Please upgrade it or switch to
-              another browser to ensure this site works correctly.
+              <strong>Your browser is out of date.</strong>
+              Please upgrade it or switch to another browser (e.g. recent versions of
+              <a href="https://www.mozilla.org/firefox">Firefox</a> or
+              <a href="https://www.google.com/chrome">Chrome</a>) to ensure this site works correctly.
             </div>
 
             {% if self.breadcrumbs() %}
@@ -226,6 +228,7 @@
     {% block scripts %}
       <script type="text/javascript">
         try {
+          // Browsers supporting default parameters have a fairly complete support of ES6.
           new Function('(a = 0) => a');
         } catch (err) {
           $('#browser-warning').show();
