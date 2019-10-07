@@ -30,10 +30,18 @@
             <span class="col-lg-4" v-if="!editingGlobal">
               {$ `${currentActiveFilesCount} ${kadi.pluralize('File', currentActiveFilesCount)}` $}
             </span>
-            <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalFilename">
+            <input class="col-lg-4 form-control"
+                   type="text"
+                   placeholder="Filename"
+                   v-if="editingGlobal"
+                   v-model="globalFilename">
 
             <span class="col-lg-4" v-if="!editingGlobal">MIME type</span>
-            <input class="col-lg-4 form-control" type="text" v-if="editingGlobal" v-model="globalMimetype">
+            <input class="col-lg-4 form-control"
+                   type="text"
+                   placeholder="MIME type"
+                   v-if="editingGlobal"
+                   v-model="globalMimetype">
 
             <small class="col-lg-1">{$ kadi.filesizeFormat(currentFilesize) $}</small>
 
@@ -42,24 +50,24 @@
 
                 <button class="btn btn-light"
                         title="Cancel all uploads"
-                        @click="cancelUploads(queuedFiles)"
-                        v-if="queuedFiles.length > 0">
+                        v-if="queuedFiles.length > 0"
+                        @click="cancelUploads(queuedFiles)">
                   <i class="fa fa-ban"></i>
                 </button>
 
                 <button class="btn btn-light"
-                        title="Edit checked files"
-                        @click="editFiles(currentCheckedFiles)"
+                        :title="editingGlobal ? 'Save changes' : 'Edit all checked files'"
                         :disabled="currentCheckedFiles.length === 0 || editingFilesCount > 0 || requestInProgress"
-                        v-if="activeFilesCount > 1">
+                        v-if="activeFilesCount > 1"
+                        @click="editFiles(currentCheckedFiles)">
                   <i class="fa" :class="{'fa-edit': !editingGlobal, 'fa-check': editingGlobal}"></i>
                 </button>
 
                 <button class="btn btn-light"
-                        title="Delete checked files"
-                        @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, currentCheckedFiles)"
+                        title="Delete all checked files"
                         :disabled="currentCheckedFiles.length === 0 || editingGlobal || requestInProgress"
-                        v-if="activeFilesCount > 1">
+                        v-if="activeFilesCount > 1"
+                        @click="kadi.confirm('Are you sure you want to delete all checked files?', deleteFiles, currentCheckedFiles)">
                   <i class="fa fa-trash"></i>
                 </button>
 
@@ -67,7 +75,11 @@
             </div>
 
             <div class="col-lg-1">
-              <input type="checkbox" v-model="allFilesChecked" :disabled="editingGlobal" v-if="activeFilesCount > 1">
+              <input type="checkbox"
+                     :title="allFilesChecked ? 'Uncheck all files' : 'Check all files'"
+                     v-model="allFilesChecked"
+                     v-if="activeFilesCount > 1"
+                     :disabled="editingGlobal">
               <i class="fa fa-circle-notch fa-spin ml-3" v-if="queuedFiles.length > 0 || processingFilesCount > 0"></i>
             </div>
 
@@ -107,7 +119,7 @@
 
                 <div class="col-lg-3 d-flex justify-content-end"
                      v-if="[states.pending, states.uploading].includes(file.state)">
-                  <button class="btn btn-sm btn-light" @click="cancelUploads(file)">
+                  <button class="btn btn-sm btn-light" title="Cancel upload" @click="cancelUploads(file)">
                     <i class="fa fa-ban"></i>
                   </button>
                 </div>
@@ -118,14 +130,18 @@
             <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === states.active">
               <div class="btn-group btn-group-sm">
 
-                <button class="btn btn-light" :disabled="editingGlobal" @click="editFile(file)">
+                <button class="btn btn-light"
+                        :title="file.editing ? 'Save changes' : 'Edit file'"
+                        :disabled="editingGlobal"
+                        @click="editFile(file)">
                   <i class="fa fa-edit" v-if="!file.editing"></i>
                   <i class="fa fa-check" v-if="file.editing"></i>
                 </button>
 
                 <button class="btn btn-light"
-                        @click="kadi.confirm(`Are you sure you want to delete '${file.name}'?`, deleteFiles, [file])"
-                        :disabled="editingGlobal">
+                        title="Delete file"
+                        :disabled="editingGlobal"
+                        @click="kadi.confirm(`Are you sure you want to delete '${file.name}'?`, deleteFiles, [file])">
                   <i class="fa fa-trash"></i>
                 </button>
 
@@ -134,9 +150,9 @@
 
             <div class="col-lg-1" v-if="file.state === states.active && activeFilesCount > 1">
               <input type="checkbox"
-                     @click="checkFile(file, $event)"
+                     :disabled="editingGlobal"
                      v-model="file.checked"
-                     :disabled="editingGlobal">
+                     @click="checkFile(file, $event)">
             </div>
           </div>
         </li>
