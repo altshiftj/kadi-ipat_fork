@@ -13,8 +13,8 @@
     {% endif %}
   {% endif %}
 
-  <div class="d-flex justify-content-between">
-    <span>
+  <div class="row">
+    <div class="col-lg-8">
       <small>
         {% if object.visibility == 'public' %}
           <i class="fa fa-lock-open text-primary pr-1"></i>
@@ -26,19 +26,19 @@
         <strong>{{ object.title }}</strong>
       </a>
       <p>@{{ object.identifier }}</p>
-    </span>
+    </div>
 
-    <br>
-
-    <span class="text-right">
-      <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
-      <br>
-      <small class="text-muted">Last modified {{ moment(object.last_modified).fromNow(refresh=True) }}</small>
-    </span>
+    <div class="col-lg-4 d-flex justify-content-end">
+      <span class="text-right">
+        <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
+        <br>
+        <small class="text-muted">Last modified {{ moment(object.last_modified).fromNow(refresh=True) }}</small>
+      </span>
+    </div>
   </div>
 
   {% if object.plain_description %}
-    <span class="text-muted">{{ object.plain_description | truncate(250) }}</span>
+    <span class="text-muted">{{ object.plain_description | truncate(200) }}</span>
   {% else %}
     <em class="text-muted">No description.</em>
   {% endif %}

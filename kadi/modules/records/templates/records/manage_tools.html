@@ -38,17 +38,17 @@
               <span v-if="Object.keys(task.arguments.args[2]).length === 0">-</span>
               <div v-for="(value, name) in task.arguments.args[2]"
                    v-if="Object.keys(task.arguments.args[2]).length > 0">
-                <small>{$ name $}: {$ value $}</small>
+                <small><em>{$ name $}</em>: {$ value $}</small>
               </div>
             </div>
             <div class="col-lg-3">
-              <span v-if="task.result.meta.length === 0">-</span>
+              <span v-if="!task.result.meta || task.result.meta.length === 0">-</span>
               <div v-for="meta in task.result.meta" v-if="task.result.meta.length > 0">
-                <small>{$ meta.key $}: {$ meta.value $}</small>
+                <small><em>{$ meta.key $}</em>: {$ meta.value $}</small>
               </div>
             </div>
-            <div class="col-lg-4" v-if="task.result.records">
-              <span v-if="task.result.records.length === 0">-</span>
+            <div class="col-lg-4">
+              <span v-if="!task.result.records || task.result.records.length === 0">-</span>
               <div v-for="record in task.result.records" v-if="task.result.records.length > 0">
                 <a :href="kadi.js_resources.record_base_url + `/${record.id}`">
                   <small class="font-weight-bold">{$ record.identifier $}</small>
@@ -78,9 +78,15 @@
       <div class="card my-3" v-for="tool in paginatedTools">
         <submission-form selector=".submit-button">
 
-          <div class="card-header d-flex justify-content-between align-items-center">
-            {$ tool.title $}
-            <span class="text-muted">{$ tool.name $}</span>
+          <div class="card-header">
+            <div class="row">
+              <div class="col-lg-9">
+                {$ tool.title $}
+              </div>
+              <div class="col-lg-3 text-right">
+                <span class="text-muted">{$ tool.name $}</span>
+              </div>
+            </div>
           </div>
 
           <div class="card-body">{$ tool.description $}</div>

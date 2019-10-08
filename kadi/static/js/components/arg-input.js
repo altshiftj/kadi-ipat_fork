@@ -13,17 +13,18 @@ Vue.component('arg-input', {
     }
   },
   template: `
-    <div class="form-group row" :class="{'required': arg.required}">
-      <div class="col-lg-2">
+    <div class="form-group row align-items-center" :class="{'required': arg.required}">
+      <div class="col-lg-3">
         <label :for="arg.name" class="col-form-label py-0">
-          {$ arg.title $}
+          {$ arg.title $} <span class="text-muted">({$ arg.name $})</span>
         </label>
         <br>
-        <small class="text-muted">{$ kadi.capitalize(this.arg.arg_type) $}</small>
-        <small class="text-muted" v-if="defaultValue">(default: {$ defaultValue $})</small>
+        <small class="text-muted">Type: {$ kadi.capitalize(this.arg.arg_type) $}</small>
+        <br>
+        <small class="text-muted" v-if="defaultValue">Default: {$ defaultValue $}</small>
       </div>
 
-      <div class="col-lg-10">
+      <div class="col-lg-9">
         <input type="text"
                class="form-control"
                :class="{'has-error': data.error}"

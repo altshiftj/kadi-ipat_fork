@@ -2,7 +2,7 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ file.name | truncate(25, end='') }} - {{ record.title | truncate(25, end='') }} - Kadi4Mat
+  {{ file.name | truncate(50, end='') }} - {{ record.title | truncate(25, end='') }} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}
