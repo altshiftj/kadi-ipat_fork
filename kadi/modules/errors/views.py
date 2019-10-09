@@ -18,6 +18,7 @@ def error_response(e):
 
     return render_template(
         'errors/error.html',
+        title=e.code,
         status_code=e.code,
         message=get_error_message(e.code),
         description=e.description,

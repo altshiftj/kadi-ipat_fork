@@ -28,12 +28,17 @@ def run_calculation_task(self, plugin, record_id, args, **kwargs):
             with revision_context(creator):
                 result = plugin.calculate(record, args, creator, task)
 
-            task.result = result
+            if result is None:
+                task.state = 'failure'
+            else:
+                task.result = result
+
             db.session.commit()
             return True
 
         except Exception as e:
             current_app.logger.exception(e)
+            db.session.rollback()
 
             task.state = 'failure'
             db.session.commit()

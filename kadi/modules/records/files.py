@@ -193,31 +193,30 @@ def package_files(record, file_ids, creator, task=None):
     return None
 
 
-def check_max_record_size(record, size=0):
+def _get_total_file_size(files):
+    size = files \
+        .filter(File.state.in_(['active', 'processing'])) \
+        .with_entities(db.func.sum(File.size)) \
+        .scalar()
+
+    return size if size is not None else 0
+
+
+def check_max_record_size(record, additional_size=0):
     max_recordsize = current_app.config['MAX_RECORDSIZE']
     if max_recordsize is not None:
-        record_size = record.files \
-            .filter(File.state.in_(['active', 'processing'])) \
-            .with_entities(db.func.sum(File.size)) \
-            .scalar()
-
-        record_size = record_size if record_size is not None else 0
-        if record_size + size > max_recordsize:
+        record_size = _get_total_file_size(record.files)
+        if record_size + additional_size > max_recordsize:
             return False
 
     return True
 
 
-def check_user_quota(user, size=0):
+def check_user_quota(user, additional_size=0):
     max_user_storage = current_app.config['MAX_USER_STORAGE']
     if max_user_storage is not None:
-        total_size = user.files \
-            .filter(File.state.in_(['active', 'processing'])) \
-            .with_entities(db.func.sum(File.size)) \
-            .scalar()
-
-        total_size = total_size if total_size is not None else 0
-        if total_size + size > max_user_storage:
+        total_size = _get_total_file_size(user.files)
+        if total_size + additional_size > max_user_storage:
             return False
 
     return True

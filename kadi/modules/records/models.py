@@ -25,7 +25,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         actions = [
             ('read', 'View this record and its files.'),
             ('update', 'Edit this record and its files.'),
-            ('delete', 'Delete this record and its files.'),
+            ('delete', 'Delete this record.'),
             ('permissions', 'Manage permissions for this record.'),
             ('link', 'Link this record with other objects.'),
         ]

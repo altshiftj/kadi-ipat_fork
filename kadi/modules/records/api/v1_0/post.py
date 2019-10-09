@@ -28,7 +28,6 @@ from kadi.modules.records.schemas import FileSchema, RecordSchema
 
 api = partial(api.route, methods=['POST'])
 
-
 @api('/records')
 @permission_required('create', 'record', None)
 def new_record():
@@ -215,6 +214,14 @@ def new_file(id):
     return json_response(200, data)
 
 
+def _reset_file_upload(file):
+    # The finishing request can be retried as long as the upload has not
+    # expired.
+    with revision_context(None):
+        file.state = 'uploading'
+    db.session.commit()
+
+
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')
 def finish_upload(record_id, file_id):
@@ -247,16 +254,30 @@ def finish_upload(record_id, file_id):
 
     db.session.commit()
 
+    # Now that the file is being processed, we need to check again if the
+    # configured maximum sizes were not exceeded.
+    if not check_max_record_size(record):
+        max_recordsize = current_app.config['MAX_RECORDSIZE']
+        _reset_file_upload(file)
+        return json_error_response(
+            413,
+            description=('Maximum record size exceeded ({}).'
+                         .format(do_filesizeformat(max_recordsize))),
+        )
+
+    if not check_user_quota(current_user):
+        user_quota = current_app.config['MAX_USER_STORAGE']
+        _reset_file_upload(file)
+        return json_error_response(
+            413,
+            description=('Maximum user quota exceeded ({}).'
+                         .format(do_filesizeformat(user_quota))),
+        )
+
     task = launch_task('kadi.records.merge_chunks', args=(str(file.id),))
 
     if not task:
-        # The finishing request can be retried as long as the upload has not
-        # expired.
-        with revision_context(None):
-            file.state = 'uploading'
-
-        db.session.commit()
-
+        _reset_file_upload(file)
         return json_error_response(
             503,
             description='Error starting file processing task.',

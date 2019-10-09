@@ -545,7 +545,7 @@ def edit_file(record_id, file_id):
 
 
 @bp.route('/<int:record_id>/files/<uuid:file_id>/delete', methods=['POST'])
-@permission_required('delete', 'record', 'record_id')
+@permission_required('update', 'record', 'record_id')
 def delete_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)

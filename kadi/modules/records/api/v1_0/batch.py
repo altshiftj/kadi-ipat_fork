@@ -42,7 +42,7 @@ def edit_files(id):
 
 
 @api('/records/<int:id>/files/delete')
-@permission_required('delete', 'record', 'id')
+@permission_required('update', 'record', 'id')
 def delete_files(id):
     record = Record.query.get_active_or_404(id)
 

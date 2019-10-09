@@ -79,7 +79,11 @@ var vm = new Vue({
     error: function(dropzoneFile, response, xhr) {
       if (xhr && xhr.status !== 0) {
         this.cancelUploads(dropzoneFile.file, true);
-        kadi.alerts.alert(response.description, {xhr: xhr, scrollTo: false});
+        if (xhr.status === 413) {
+          kadi.alerts.alert(response.description, {type: 'info', scrollTo: false});
+        } else {
+          kadi.alerts.alert(response.description, {xhr: xhr, scrollTo: false});
+        }
       }
     },
 
@@ -99,7 +103,11 @@ var vm = new Vue({
       .done(data => this.updateStatus(file))
       .fail(xhr => {
         this.cancelUploads(file, true);
-        kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+        if (xhr.status === 413) {
+          kadi.alerts.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
+        } else {
+          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+        }
       });
     },
 
