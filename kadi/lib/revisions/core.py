@@ -11,7 +11,7 @@ from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import SimpleReprMixin
 
 
-def _create_revision(obj, transaction_type):
+def create_revision(obj, transaction_type):
     try:
         # This way a different user (or none) than the current one (if one
         # exists at all) can be specified elsewhere.
@@ -50,7 +50,7 @@ def _create_revision(obj, transaction_type):
         rel_objs = getattr(obj, rel)
 
         # SQLAlchemy will try to flush before querying relationships, but the
-        # session is already flushing.
+        # session may be flushing already.
         with db.session.no_autoflush:
             if is_many_relationship(obj.__class__, rel):
                 # For many-relationships, use a list of dictionaries.
@@ -88,11 +88,11 @@ def register_revision_listener(model):
 
         for obj in session.new:
             if isinstance(obj, model):
-                _create_revision(obj, 'create')
+                create_revision(obj, 'create')
 
         for obj in session.deleted:
             if isinstance(obj, model):
-                _create_revision(obj, 'delete')
+                create_revision(obj, 'delete')
 
         for obj in session.dirty:
             if isinstance(obj, model) and session.is_modified(obj):
@@ -104,7 +104,7 @@ def register_revision_listener(model):
                     # Only create revisions for relevant changes.
                     if (history.has_changes() and (attr.key in cols
                             or attr.key in rel_keys)):
-                        _create_revision(obj, 'update')
+                        create_revision(obj, 'update')
                         break
 
 

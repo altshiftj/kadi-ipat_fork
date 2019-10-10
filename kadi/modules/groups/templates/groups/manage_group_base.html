@@ -2,7 +2,7 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ group.title | truncate(50, end='') }} - Kadi4Mat
+  {{ group.title | truncate(50, killwords=True) }} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

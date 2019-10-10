@@ -1,3 +1,3 @@
 <li class="breadcrumb-item">
-  <a href="{{ url }}">{{ title | truncate(50, end='') }}</a>
+  <a href="{{ url }}">{{ title | truncate(100, killwords=True) }}</a>
 </li>

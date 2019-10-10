@@ -31,8 +31,8 @@ class CalculationTool(KadiPlugin):
     internals.
 
     Note: This is mainly to show off how future calculation tools might work
-    (as part of the whole analysis workflow) and will be replaced later on
-    (along with most other code relating to the calculation tools).
+    (as part of the whole analysis workflow) and will be replaced/revised later
+    on along with most other code relating to the calculation tools.
     """
 
     args = []

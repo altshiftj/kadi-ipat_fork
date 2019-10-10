@@ -38,7 +38,7 @@
   </div>
 
   {% if object.plain_description %}
-    <span class="text-muted">{{ object.plain_description | truncate(200) }}</span>
+    <span class="text-muted">{{ object.plain_description | truncate(200, killwords=True) }}</span>
   {% else %}
     <em class="text-muted">No description.</em>
   {% endif %}

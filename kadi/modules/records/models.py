@@ -195,7 +195,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         """Helper method for modifying extras.
 
         Useful as in-place modifications don't work with JSONB without using a
-        custom, mutable type. Will not trigger revisions for each modification.
+        custom, mutable type. Will not trigger automatic revisions.
 
         :param extra: The extra to add.
         :param index: The index to add the extra to or None to just append it.
