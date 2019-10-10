@@ -28,7 +28,7 @@ Vue.component('identity-popover', {
               <strong>{$ title $}</strong>
               <br>
               <p>@{$ identifier $}</p>
-              <span class="text-muted">Account type: {$ type $}</span>
+              <span class="text-muted">{$ type $} account</span>
             </span>
           </span>
         </template>

@@ -146,7 +146,7 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
     # Check default permissions.
     default_permissions = rgetattr(
         object_instance,
-        'Meta._default_permissions',
+        'Meta.default_permissions',
         {},
     )
 

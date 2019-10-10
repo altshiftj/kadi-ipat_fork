@@ -77,7 +77,7 @@ Vue.component('object-roles', {
                 <small>@{$ subject.identifier $}</small>
 
                 <small class="text-muted" v-if="subject.user">
-                  ({$ subject.user.identity.identity_name $})
+                  ({$ subject.user.identity.identity_name $} account)
                 </small>
 
                 <br>
