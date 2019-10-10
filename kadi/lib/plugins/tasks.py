@@ -9,6 +9,13 @@ from kadi.modules.records.models import Record
 from kadi.lib.revisions.utils import revision_context
 
 
+def _mark_as_failed(task):
+    db.session.rollback()
+    task.state = 'failure'
+    db.session.commit()
+    return False
+
+
 @celery.task(name='kadi.plugins.run_calculation', bind=True)
 def run_calculation_task(self, plugin, record_id, args, **kwargs):
     if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
@@ -29,17 +36,12 @@ def run_calculation_task(self, plugin, record_id, args, **kwargs):
                 result = plugin.calculate(record, args, creator, task)
 
             if result is None:
-                task.state = 'failure'
-            else:
-                task.result = result
+                return _mark_as_failed(task)
 
+            task.result = result
             db.session.commit()
             return True
 
         except Exception as e:
             current_app.logger.exception(e)
-            db.session.rollback()
-
-            task.state = 'failure'
-            db.session.commit()
-            return False
+            return _mark_as_failed(task)
