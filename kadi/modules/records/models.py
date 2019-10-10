@@ -30,14 +30,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             ('link', 'Link this record with other objects.'),
         ]
 
-        inherited_actions = [
-            ('read', [('collections', 'read'), ('groups', 'read')]),
-            ('update', [('collections', 'update')]),
-            ('delete', [('collections', 'delete')]),
-            ('permissions', [('collections', 'permissions')]),
-            ('link', [('collections', 'link')]),
-        ]
-
         default_permissions = {
             'read': {'visibility': 'public'},
         }

@@ -21,10 +21,6 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             ('link', 'Link this collection with other objects.'),
         ]
 
-        inherited_actions = [
-            ('read', [('groups', 'read')]),
-        ]
-
         default_permissions = {
             'read': {'visibility': 'public'},
         }

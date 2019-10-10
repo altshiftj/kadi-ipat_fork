@@ -53,12 +53,11 @@
 
               <h4 id="records">Records</h4>
               <p>
-                Records are the basic components of Kadi4Mat, since they contain data and connect it with
-                metadata.
-                They also act as input and output for calculations and analysis tools in the future.
+                Records are the basic components of Kadi4Mat, since they contain data and connect it with metadata.
+                They also act as input and output for calculations and analysis tools.
                 The data of a record can either consist of a single file or of multiple files (e.g. a series of multiple
                 images) all sharing the same metadata.
-                Records may also be grouped into collections or linked to groups, as described later.
+                Records can also be grouped into collections or linked to groups, as described later.
               </p>
 
               <h5 id="new-record">Creating a new record</h5>
@@ -73,33 +72,29 @@
                 <a href="#settings"><strong>Settings</strong></a>.
                 Aside from the metadata, it is possible to set the visibility of the record to either <em>private</em>
                 or <em>public</em>, the latter giving every logged in user the ability to search for the record and view
-                its contents.
-                Of course, users still won't be able to view any linked resources if they have no explicit permission to
-                read it.
+                its contents without requiring explicit permission to do so.
                 Finally, the record can be linked to one or more collections while creating it, which of course may also
                 be done later on instead.
-                This indirectly affects the access permission of a record, which is further described in the next
-                section.
               </p>
 
               <p>
                 Once the metadata of the record has been created, the actual data of the record can be uploaded and
                 managed in a separate view, which the application will redirect to.
                 Files can either be managed in bulk or individually by clicking on an already uploaded file.
-                This view is just one part of the record menu, the next section describes the purpose of the other.
+                This view is just one part of the record menu, the next section describes the purpose of the others.
               </p>
 
               <h5 id="manage-record">Managing existing records</h5>
               <p>
-                Aside from managing the files of a record, there are other views, each of which can be accessed through
-                the respective item in the navigation menu of a record.
+                Aside from managing the files of a record there are also some other views, each of which can be accessed
+                through the respective item in the navigation menu of a record.
                 The menu items are briefly described below:
               </p>
 
               <dl class="row">
                 <dt class="col-lg-2">Record</dt>
                 <dd class="col-lg-10">
-                  This view gives an overview of the whole record, including all its metadata and uploaded files, as
+                  This view gives an overview of the whole record, including all of its metadata and uploaded files, as
                   well as export and download functionality.
                   Each file also has another navigation menu similar to that of a record, accessed by clicking on the
                   respective file.
@@ -120,7 +115,8 @@
                     </dd>
                   </dl>
 
-                  Additionally, all linked collections, groups as well as user or group permissions are shown.
+                  Additionally, all linked collections, groups as well as permissions granted to individual users or
+                  whole groups of users are shown.
                 </dd>
 
                 <dt class="col-lg-2">Tools</dt>
@@ -130,7 +126,7 @@
                   The current record, specifically its data and metadata, acts as input for such a tool, which runs some
                   calculations in the background and can add one or more metadata entries to the record as a result or
                   one or more new records containing output data and metadata.
-                  Note that this feature is only experimental at the moment and therefore should be seen as only the
+                  Note that this feature is only experimental at the moment and therefore should be regarded as only the
                   first step of the future implementation of a more complex and powerful data analysis workflow.
                 </dd>
 
@@ -145,12 +141,10 @@
                 <dd class="col-lg-10">
                   In this view, a record can be linked to one or more collections and/or groups, which requires
                   permission to link in both objects that should be linked together.
-                  Linking a record can indirectly affect the access permissions for individual users or groups.
-                  In particular, some actions (e.g. <em>reading</em> a record) will be inherited from linked resources.
-                  The <em>Inherited Permissions</em> popover in this view contains more details about this and should be
-                  considered when linking resources.
-                  Note that setting the visibility of a record to <em>public</em> won't count as granting users or
-                  groups explicit <em>read</em> permission.
+                  While collections are simply logical groupings of multiple records, linking to a group affiliates a
+                  record with that group and also makes it accessible from the group overview.
+                  Of course, users still won't be able to view any linked resources if they have no explicit permission
+                  to read it.
                 </dd>
 
                 <dt class="col-lg-2">Permissions</dt>
@@ -185,7 +179,7 @@
               <p>
                 Collections are simply logical groupings of multiple records.
                 Therefore they can be seen like directories containing one or more different files.
-                Just like records, collections may also be linked to groups, as described later.
+                Just like records, collections can also be linked to groups.
               </p>
 
               <h5 id="new-collection">Creating a new collection</h5>
@@ -214,6 +208,7 @@
                 permissions instead of just individual users.
                 Other resources, namely records and collections, can also be linked to a group, to signalize affiliation
                 of certain records or collections to specific groups.
+                The linked ressources will be accessible from the group overview.
               </p>
 
               <h5 id="new-group">Creating a new group</h5>
@@ -263,14 +258,14 @@
 
                 <dt class="col-lg-2">Password</dt>
                 <dd class="col-lg-10">
-                  In this menu, local user accounts may change their password.
-                  For other types of user accounts, this menu item may be hidden.
+                  In this menu, local user accounts can change their password.
+                  For other types of user accounts, this menu item is hidden.
                 </dd>
 
                 <dt class="col-lg-2">Metadata Templates</dt>
                 <dd class="col-lg-10">
-                  In this view it is possible to create metadata templates, which can afterwards be selected when
-                  creating new records, to make entering metadata more convenient.
+                  In this view it is possible to create metadata templates, which can afterwards be used when creating
+                  new records, to make entering metadata more convenient.
                   Each template consists of a name and the actual metadata.
                 </dd>
 

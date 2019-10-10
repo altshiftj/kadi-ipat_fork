@@ -5,7 +5,7 @@ from flask_login import current_user
 
 from .models import Permission, Role
 from kadi.ext.db import db
-from kadi.lib.db import get_class_by_tablename, get_class_of_relationship
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.cache import memoize_request
 from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import rgetattr
@@ -164,8 +164,7 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
     return object_instance in objects
 
 
-def get_permitted_objects(subject, action, tablename, check_groups=True,
-                          is_inherited=False):
+def get_permitted_objects(subject, action, tablename, check_groups=True):
     # Check if the object class exists.
     object_class = get_class_by_tablename(tablename)
     if not object_class:
@@ -182,23 +181,21 @@ def get_permitted_objects(subject, action, tablename, check_groups=True,
     if permissions.filter_by(object_id=None).first():
         return object_class.query
 
-    # Get objects with fitting default permissions (only if we are not checking
-    # for inherited permissions, as those should require explicit permissions).
+    # Get objects with fitting default permissions.
     default_objects_query = None
-    if not is_inherited:
-        default_permissions = rgetattr(
-            object_class,
-            'Meta.default_permissions',
-            {},
-        )
+    default_permissions = rgetattr(
+        object_class,
+        'Meta.default_permissions',
+        {},
+    )
 
-        if action in default_permissions:
-            attrs = []
-            for attr, val in default_permissions[action].items():
-                attr = getattr(object_class, attr, None)
-                attrs.append(attr == val)
-            if attrs:
-                default_objects_query = object_class.query.filter(*attrs)
+    if action in default_permissions:
+        attrs = []
+        for attr, val in default_permissions[action].items():
+            attr = getattr(object_class, attr, None)
+            attrs.append(attr == val)
+        if attrs:
+            default_objects_query = object_class.query.filter(*attrs)
 
     # Get objects for regular permissions.
     object_ids = permissions.with_entities(Permission.object_id)
@@ -206,30 +203,6 @@ def get_permitted_objects(subject, action, tablename, check_groups=True,
 
     if default_objects_query:
         objects_query = objects_query.union(default_objects_query)
-
-    # Check inherited actions.
-    for relationship, action in get_inherited_actions(action, tablename):
-        relationship_class = get_class_of_relationship(
-            object_class,
-            relationship,
-        )
-
-        # Make sure to only check active objects for inherited permissions.
-        inherited_objects_query = get_permitted_objects(
-            subject,
-            action,
-            relationship_class.__tablename__,
-            check_groups=check_groups,
-            is_inherited=True,
-        ) \
-        .active() \
-        .with_entities(relationship_class.id)
-
-        inherited_objects_query = object_class.query \
-            .join(getattr(object_class, relationship)) \
-            .filter(relationship_class.id.in_(inherited_objects_query))
-
-        objects_query = objects_query.union(inherited_objects_query)
 
     return objects_query
 
@@ -332,14 +305,3 @@ def get_action_description(action, tablename):
             return description
 
     return None
-
-
-def get_inherited_actions(action, tablename):
-    object_class = get_class_by_tablename(tablename)
-    inherited_actions = rgetattr(object_class, 'Meta.inherited_actions', [])
-
-    for object_action, mapping in inherited_actions:
-        if object_action == action:
-            return mapping
-
-    return []

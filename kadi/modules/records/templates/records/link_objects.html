@@ -39,12 +39,7 @@
                            :multiple="true">
         </dynamic-selection>
 
-        <div class="d-flex justify-content-between">
-          {{ render_field(form.submit) }}
-          <inherited-actions-popover endpoint="{{ url_for('api.get_inherited_actions') }}"
-                                     object='record'>
-          </inherited-actions-popover>
-        </div>
+        {{ render_field(form.submit) }}
       </submission-form>
 
       <hr>
