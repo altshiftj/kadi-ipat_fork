@@ -135,7 +135,13 @@ def search_index(index, query, page=1, per_page=10, filter_ids=None):
     body = {
         'query': {
             'bool': {
-                'must': {'multi_match': {'query': query, 'fields': ['*']}},
+                'must': {
+                    'multi_match': {
+                        'query': query,
+                        'fields': ['*'],
+                        'fuzziness': 'AUTO',
+                    },
+                },
                 'filter': {'ids': {'values': filter_ids}},
             },
         },
