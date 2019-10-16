@@ -2,6 +2,7 @@ from contextlib import contextmanager
 
 from flask_pluginengine import Plugin
 from marshmallow import ValidationError
+from sqlalchemy.orm.attributes import flag_modified
 
 from kadi.ext.db import db
 from kadi.lib.extras import ExtraSchema
@@ -26,9 +27,8 @@ class KadiPlugin(Plugin):
 class CalculationTool(KadiPlugin):
     """Base class for prototypical calculation tools.
 
-    Provides some helper methods to make interacting with
-    resources easier for tools without needing to know too much about the
-    internals.
+    Provides some helper methods to make interacting with resources easier for
+    tools without needing to know too much about the internals.
 
     Note: This is mainly to show off how future calculation tools might work
     (as part of the whole analysis workflow) and will be replaced/revised later
@@ -54,7 +54,8 @@ class CalculationTool(KadiPlugin):
         except ValidationError:
             return False
 
-        record.add_extra(extra)
+        record.extras.append(extra)
+        flag_modified(record, 'extras')
         return True
 
     @classmethod
@@ -94,7 +95,9 @@ class CalculationTool(KadiPlugin):
         file.checksum = storage.get_checksum(filepath)
         file.magic_mimetype = storage.get_mimetype(filepath)
         file.size = storage.get_size(filepath)
+
         file.state = 'active'
+        db.session.flush()
 
         return file
 

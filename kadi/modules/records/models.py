@@ -183,35 +183,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     def get_extra(self, key):
         return find_dict_in_list(self.extras, 'key', key)
 
-    def add_extra(self, extra, index=None):
-        """Helper method for modifying extras.
-
-        Useful as in-place modifications don't work with JSONB without using a
-        custom, mutable type. Will not trigger automatic revisions.
-
-        :param extra: The extra to add.
-        :param index: The index to add the extra to or None to just append it.
-            Note that if an extra with the same key exists already, it will be
-            overwritten, but it's original index will remain unchanged.
-        """
-        extras = []
-        for _extra in self.extras:
-            extras.append(_extra.copy())
-
-        prev_extra = find_dict_in_list(extras, 'key', extra['key'])
-
-        if prev_extra:
-            prev_extra['value'] = extra['value']
-            prev_extra['unit'] = extra['unit']
-            prev_extra['type'] = extra['type']
-        else:
-            if index is not None:
-                extras.insert(index, extra)
-            else:
-                extras.append(extra)
-
-        self.extras = extras
-
 
 class File(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:

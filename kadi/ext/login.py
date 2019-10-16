@@ -24,9 +24,9 @@ def load_user_from_session(id):
 def load_user_from_request(request):
     auth = request.headers.get('Authorization')
     if auth:
-        auth_type, token = auth.split(None, 1)
-        if auth_type == 'Bearer':
-            access_token = AccessToken.filter_by_token(token).first()
+        parts = auth.split(None, 1)
+        if len(parts) == 2 and parts[0] == 'Bearer':
+            access_token = AccessToken.filter_by_token(parts[1]).first()
 
             if access_token:
                 if access_token.is_expired:
