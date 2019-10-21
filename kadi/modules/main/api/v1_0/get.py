@@ -3,8 +3,8 @@ from functools import partial
 from flask import request
 from flask_login import login_required
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.lib.flask import url_for
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection

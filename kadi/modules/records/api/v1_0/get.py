@@ -3,8 +3,8 @@ from functools import partial
 from flask import abort, request
 from flask_login import current_user, login_required
 
-from kadi.api.blueprint import api
-from kadi.api.utils import create_pagination_data, json_response
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import create_pagination_data, json_response
 from kadi.lib.flask import download_string, paginated_request_data, url_for
 from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
@@ -26,7 +26,7 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.permissions import (
+from kadi.modules.permissions.core import (
     get_group_roles,
     get_permitted_objects,
     get_user_roles,
@@ -37,9 +37,9 @@ from kadi.modules.permissions.schemas import (
     RoleSchema,
     UserRoleSchema,
 )
+from kadi.modules.records.core import get_export_data, search_records
 from kadi.modules.records.files import get_archive_contents, get_preview_type
 from kadi.modules.records.models import File, Record
-from kadi.modules.records.records import get_export_data, search_records
 from kadi.modules.records.schemas import (
     ChunkSchema,
     FileSchema,
@@ -53,6 +53,22 @@ api = partial(api.route, methods=['GET'])
 @api('/records')
 @login_required
 def get_records():
+    """Search for records.
+
+    :query query: Optional search query.
+    :query sort: Order of the results, one of ``relevance``,
+                 ``created_at_desc``, ``created_at_asc``,
+                 ``last_modified_desc``, ``last_modified_asc``, ``title_asc``,
+                 ``title_desc``, ``identifier_asc`` or ``identifier_desc``.
+                 Defaults to ``relevance``.
+    :query tag: Optional filtering for tags. Can be specified more than once.
+    :query mimetype: Optional filtering for mimetypes. Can be specified more
+                     than once.
+    :query page: Result page. Defaults to ``1``.
+    :query per_page: Results pet page. Defaults to ``10``.
+    :resheader Content-Type: application/json
+    :status 200: No error.
+    """
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')

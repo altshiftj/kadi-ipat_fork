@@ -1,0 +1,4 @@
+ext
+===
+
+.. automodule:: kadi.ext

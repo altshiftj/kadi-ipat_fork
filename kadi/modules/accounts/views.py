@@ -26,7 +26,7 @@ from kadi.modules.notifications.mails import (
     send_email_confirmation_mail,
     send_password_reset_mail,
 )
-from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.core import permission_required
 
 
 def _send_email_confirmation_mail(email, title, token):

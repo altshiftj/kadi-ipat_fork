@@ -71,7 +71,6 @@ js_app = partial(
     'js/kadi.js',
     'js/components/*.js',
     'js/components/*/*.js',
-    'js/plugins/*.js',
     output='dist/bundles/app.js',
 )
 

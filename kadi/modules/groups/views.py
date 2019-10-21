@@ -2,14 +2,14 @@ from flask import abort, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from .blueprint import bp
-from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
-from .groups import (
+from .core import (
     create_group,
     delete_group_image,
     save_group_image,
     search_groups,
     update_group,
 )
+from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
 from .models import Group
 from kadi.ext.db import db
 from kadi.lib.flask import paginated_request_data, url_for
@@ -17,7 +17,7 @@ from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.permissions import (
+from kadi.modules.permissions.core import (
     get_permitted_objects,
     permission_required,
 )

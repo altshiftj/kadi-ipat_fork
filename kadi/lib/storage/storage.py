@@ -76,8 +76,8 @@ class LocalStorage(Storage):
         :param filename: The name of the file.
         :param dir_len: Length of each directory.
         :param num_dirs: Number of directories.
-        :return: The file path or the original filename, if it's length is
-            smaller than or equals dir_len * num_dirs.
+        :return: The file path or the original filename, if its length is
+                 smaller than or equals dir_len * num_dirs.
         """
         if dir_len < 1 or num_dirs < 1 or len(filename) <= dir_len * num_dirs:
             return filename

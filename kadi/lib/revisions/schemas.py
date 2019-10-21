@@ -72,8 +72,9 @@ class ObjectRevisionSchema(KadiSchema):
         return None
 
     def _ordered_rel_keys(self, obj, rel):
-        """Orders the keys of JSON columns to always get predictable (and
-        therefore comparable) results.
+        """Order the keys of JSON columns.
+
+        Necessary to always get predictable (and therefore comparable) results.
         """
         values = getattr(obj, rel)
 

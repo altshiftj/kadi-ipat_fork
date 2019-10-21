@@ -43,7 +43,10 @@ class Permission(SimpleReprMixin, db.Model):
         db.Integer,
         nullable=True,
     )
-    """If not set, the permission counts for all object instances."""
+    """The object type the permission belongs to.
+
+    If not set, the permission counts for all object instances.
+    """
 
     roles = db.relationship(
         'Role',
@@ -112,9 +115,11 @@ class Role(SimpleReprMixin, db.Model):
         db.Text,
         nullable=True,
     )
-    """If not set, the role is a system role which can contain permissions
-       spanning multiple object types and instances. The object_id has to be
-       None as well in this case.
+    """The object type the role belongs to.
+
+    If not set, the role is a system role which can contain permissions
+    spanning multiple object types and instances. The object_id has to be None
+    as well in this case.
     """
 
     object_id = db.Column(

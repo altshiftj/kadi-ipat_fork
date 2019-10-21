@@ -4,27 +4,54 @@ Development
 This section describes how to get a complete working environment running for
 development and testing.
 
+.. note::
+
+  This section uses a special directory in its examples, which should make it
+  very easy to follow along with all the steps. However, this structure may of
+  course be changed if it is not desirable, as in practice a different
+  structure may be more convenient.
+
 .. include:: _dependencies.rst
 
 Installing Kadi4Mat
 -------------------
+
+The first step to installing Kadi4Mat is to get the source code using `git
+<https://git-scm.com>`__. For this, it is recommended to create a fork of the
+`main repository <https://172.22.212.80/kadi/kadi>`__ first. Afterwards, the
+code can be cloned into a local directory (note that the *<username>*
+placeholder needs to be substituted with the correct username/namespace that the
+new fork sits in):
+
+.. code-block:: bash
+
+  mkdir ${HOME}/kadi
+  git clone git@172.22.212.80:<username>/kadi.git ${HOME}/kadi/src
+
+This will copy the code into the ``kadi/src`` directory in the current user's
+home directory. To be able to get code changes from the central repository, it
+should be added as an additional remote called *upstream* for example (note
+that the default remote after cloning, pointing to the new fork, is always
+called *origin*):
+
+.. code-block:: bash
+
+  cd ${HOME}/kadi/src
+  git remote add upstream git@172.22.212.80:kadi/kadi.git
 
 To create and activate a new virtual environment for the application, the
 following commands can be used:
 
 .. code-block:: bash
 
-  mkdir ${HOME}/kadi
   virtualenv -p python3 ${HOME}/kadi/venv
   source ${HOME}/kadi/venv/bin/activate
 
 This will create and activate a new virtual environment named *venv* using
-Python 3 in the ``kadi`` directory in the current user's home directory, which
-can of course be changed if this is not desirable.
-For all following steps the virtual environment is assumed to be active.
+Python 3 as interpreter. For all following steps the virtual environment is
+assumed to be active.
 
-To install the application, the following command can be used (assuming the
-source code was checked out into the ``${HOME}/kadi/src`` directory):
+To install the application, the following command can be used:
 
 .. code-block:: bash
 
@@ -32,9 +59,8 @@ source code was checked out into the ``${HOME}/kadi/src`` directory):
 
 This will install the application in editable mode, which simply creates a link
 to the sources so all changes are reflected in the installed package
-immediately.
-Using *[dev]* includes the development dependencies (defined in ``setup.py``
-in the source code).
+immediately. Using *[dev]* includes the development dependencies (defined in
+``setup.py`` in the source code).
 
 Configuration
 -------------
@@ -56,10 +82,10 @@ of the application does not need to be changed later on.
 RabbitMQ
 ~~~~~~~~
 
-RabbitMQ uses virtual hosts to manage permissions.
-Such a virtual host has to be created first, afterwards a new user can be given
-the appropriate permissions for it.
-It is best to delete the guest user as well that exists per default:
+RabbitMQ uses virtual hosts to manage permissions. Such a virtual host has to
+be created first, afterwards a new user can be given the appropriate
+permissions for it. It is best to delete the guest user as well that exists per
+default:
 
 .. code-block:: bash
 
@@ -72,12 +98,11 @@ Kadi4Mat
 ~~~~~~~~
 
 Some environment variables need to be set in order to use the application and
-the correct configuration.
-Those can be either set directly on the command line each time or in a ``.env``
-file (which needs to be created first), preferably residing in the project root
-directory (meaning ``${HOME}/kadi/src`` when following along with the example
-directory structure).
-More details about this can be found in the `Flask CLI Documentation
+the correct configuration. Those can be either set directly on the command line
+each time or in a ``.env`` file (which needs to be created first), preferably
+residing in the project root directory (meaning ``${HOME}/kadi/src`` when
+following along with the example directory structure). More details about this
+can be found in the `Flask CLI Documentation
 <https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
 -dotenv>`__.
 
@@ -97,23 +122,22 @@ Alternatively when using the ``.env`` instead:
   FLASK_ENV=development
 
 For the development environment all configuration values have default values
-set which correspond to the configuration values used in this documentation,
-so no further changes should be necessary.
-However, if any of those values need to be changed regardless, it is best done
-using the ``KADI_CONFIG_FILE`` environment variable.
-This variable needs to point to a valid configuration python file (which also
-needs to be created first) in which the desired values can be specified.
-For example, the following can be used on the command line assuming the file
-``config/development.py`` is out configuration file:
+set which correspond to the configuration values used in this documentation, so
+no further changes should be necessary. However, if any of those values need to
+be changed regardless, it is best done using the ``KADI_CONFIG_FILE``
+environment variable. This variable needs to point to a valid configuration
+python file (which also needs to be created first) in which the desired values
+can be specified. For example, the following can be used on the command line
+assuming the file ``config/development.py`` is out configuration file:
 
 .. code-block:: bash
 
   export KADI_CONFIG_FILE=${HOME}/kadi/config/development.py
 
-Similarly, the same can be specified in the ``.env`` file instead.
-See :ref:`Configuring Kadi4Mat in a Production Environment
-<production-configuration-kadi4mat>` for an example of how some configuration
-values may be overridden.
+Similarly, the same can be specified in the ``.env`` file instead. See
+:ref:`Configuring Kadi4Mat in a Production Environment
+<installation-production-configuration-kadi4mat>` for an example of how some
+configuration values may be overridden.
 
 Setting up the application
 --------------------------
@@ -129,9 +153,9 @@ interface (CLI):
 
 Note that some commands may need access to the environment variables that were
 explained in the previous section so they actually use the correct
-configuration.
-When using the ``.env`` file, this means that the commands have to be run in
-the directory that contains this file (or in any child directory, actually).
+configuration. When using the ``.env`` file, this means that the commands have
+to be run in the directory that contains this file (or in any child directory,
+actually).
 
 The Kadi CLI also includes some other commands which may be helpful for
 development and testing. For example, the following can be used to set up some
@@ -155,18 +179,18 @@ Running the application
 -----------------------
 
 The application uses the Flask microframework which includes a lightweight
-development server.
-This server can be run using the Flask CLI (which also provides other useful
-commands for development, as well as some added by extensions, as seen in the
-`Flask CLI Documentation <https://flask.palletsprojects.com/en/1.1.x/cli/>`__):
+development server. This server can be run using the Flask CLI (which also
+provides other useful commands for development, as well as some added by
+extensions, as seen in the `Flask CLI Documentation
+<https://flask.palletsprojects.com/en/1.1.x/cli/>`__):
 
 .. code-block:: bash
 
   flask run
 
 When using the ``.env`` and the application cannot be found, make sure to run
-the command in the correct directory.
-Afterwards the application should run locally on port 5000:
+the command in the correct directory. Afterwards the application should run
+locally on port 5000:
 
 .. code-block:: bash
 
@@ -194,8 +218,8 @@ server is already configured as default when developing):
 Testing the application
 -----------------------
 
-For testing, a separate database needs to be created.
-The setup is similar to before:
+For testing, a separate database needs to be created. The setup is similar to
+before:
 
 .. code-block:: bash
 
@@ -215,17 +239,17 @@ automatically when run inside the project root directory:
 Building the documentation
 --------------------------
 
-Building the documentation requires some additional dependencies.
-Assuming those were not already installed as described in ``README.md``, they
-can also be installed using pip:
+Building the documentation requires some additional dependencies. Assuming
+those were not already installed as described in ``README.md``, they can also
+be installed using pip (which will also install more recent versions):
 
 .. code-block:: bash
 
  pip install -e ${HOME}/kadi/src[docs]
 
-The source files of the documentation can be found in ``docs``.
-Generating HTML from those files can be done like the following, assuming we
-are in the project root directory:
+The source files of the documentation can be found in ``docs``. Generating HTML
+from those files can be done like the following, assuming we are in the project
+root directory:
 
 .. code-block:: bash
 

@@ -9,7 +9,7 @@ from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.objects.utils import search_objects
 from kadi.lib.storage.images import delete_thumbnail, save_thumbnail
-from kadi.modules.permissions.permissions import (
+from kadi.modules.permissions.core import (
     get_permitted_objects,
     get_user_roles,
     setup_default_object_permissions,

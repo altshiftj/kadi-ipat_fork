@@ -2,7 +2,7 @@ from flask import abort, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from .blueprint import bp
-from .collections import (
+from .core import (
     create_collection,
     get_export_data,
     search_collections,
@@ -22,7 +22,7 @@ from kadi.lib.tags.models import Tag
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.permissions import (
+from kadi.modules.permissions.core import (
     get_permitted_objects,
     permission_required,
 )

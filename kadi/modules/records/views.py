@@ -9,6 +9,12 @@ from flask import (
 from flask_login import current_user, login_required
 
 from .blueprint import bp
+from .core import (
+    create_record,
+    get_export_data,
+    search_records,
+    update_record,
+)
 from .forms import (
     AddPermissionsForm,
     EditFileForm,
@@ -17,12 +23,6 @@ from .forms import (
     NewRecordForm,
 )
 from .models import File, Record
-from .records import (
-    create_record,
-    get_export_data,
-    search_records,
-    update_record,
-)
 from kadi.ext.db import db
 from kadi.lib.extras import (
     from_validated_extras,
@@ -44,7 +44,7 @@ from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.permissions import (
+from kadi.modules.permissions.core import (
     get_permitted_objects,
     has_permission,
     permission_required,

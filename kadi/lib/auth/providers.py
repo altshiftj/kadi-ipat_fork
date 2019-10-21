@@ -8,7 +8,11 @@ from kadi.lib.utils import import_class
 
 class AuthProviderBase:
     class Meta:
-        provider_type = None
+        provider_type = {
+            'type': None,
+            'name': None,
+        }
+
         defaults = {}
 
     class UserInfo:
@@ -18,15 +22,19 @@ class AuthProviderBase:
 
     @classmethod
     def is_active(cls):
-        return cls.Meta.provider_type in current_app.config['AUTH_PROVIDERS']
+        auth_providers = current_app.config['AUTH_PROVIDERS']
+        return cls.Meta.provider_type['type'] in auth_providers
 
     @classmethod
     def get_config(cls):
-        return current_app.config['AUTH_PROVIDERS'].get(cls.Meta.provider_type)
+        auth_providers = current_app.config['AUTH_PROVIDERS']
+        return auth_providers.get(cls.Meta.provider_type['type'])
 
     @classmethod
     def set_defaults(cls, app):
-        config = app.config['AUTH_PROVIDERS'].get(cls.Meta.provider_type)
+        auth_providers = app.config['AUTH_PROVIDERS']
+        config = auth_providers.get(cls.Meta.provider_type['type'])
+
         for key, value in cls.Meta.defaults.items():
             config.setdefault(key, value)
 
@@ -42,24 +50,25 @@ class AuthProviderBase:
 def init_providers(app):
     app.config.setdefault('AUTH_PROVIDERS', [{'type': 'local'}])
 
-    provider_types = app.config['AUTH_PROVIDER_TYPES']
-    providers = app.config['AUTH_PROVIDERS']
+    auth_provider_types = app.config['AUTH_PROVIDER_TYPES']
+    auth_providers = app.config['AUTH_PROVIDERS']
 
+    # Remake the configuration with an ordered dict and additional information.
     app.config['AUTH_PROVIDERS'] = OrderedMultiDict()
 
-    for config in providers:
+    for config in auth_providers:
         provider_type = config.get('type')
-        if provider_type not in provider_types:
+        if provider_type not in auth_provider_types:
             warnings.warn("The provider type '{}' does not exist."
                           .format(provider_type))
             continue
 
-        provider_config = provider_types[provider_type]
+        auth_classes = auth_provider_types[provider_type]
 
-        provider_class = import_class(provider_config['provider'])
+        provider_class = import_class(auth_classes['provider'])
         config['provider_class'] = provider_class
 
-        identity_class = import_class(provider_config['identity'])
+        identity_class = import_class(auth_classes['identity'])
         config['identity_class'] = identity_class
 
         app.config['AUTH_PROVIDERS'][config['type']] = MultiDict(config)

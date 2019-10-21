@@ -3,9 +3,9 @@ from functools import partial
 from flask import abort, current_app, render_template, request
 from flask_login import current_user, login_required
 
-from kadi.api.blueprint import api
-from kadi.api.utils import create_pagination_data, json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import create_pagination_data, json_response
 from kadi.lib.flask import paginated_request_data
 from kadi.lib.storage.images import preview_thumbnail
 from kadi.modules.accounts.models import User
@@ -13,10 +13,10 @@ from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
 from kadi.modules.accounts.users import get_active_users, get_permitted_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.groups.groups import get_user_groups as _get_user_groups
+from kadi.modules.groups.core import get_user_groups as _get_user_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.permissions import (
+from kadi.modules.permissions.core import (
     get_permitted_objects,
     permission_required,
 )

@@ -11,6 +11,12 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
+    """User model.
+
+    Can have multiple identities associated all pointing to the same user.
+    Every resources that a user 'owns' needs to be linked to this model.
+    """
+
     class Meta:
         representation = ['id', 'new_user_id', 'latest_identity_id']
 
@@ -243,6 +249,8 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
 
 
 class LocalIdentity(Identity):
+    """Identity model for local identities."""
+
     class Meta:
         representation = ['id', 'identifier']
 
@@ -365,6 +373,8 @@ class LocalIdentity(Identity):
 
 
 class LDAPIdentity(Identity):
+    """Identity model for LDAP identities."""
+
     class Meta:
         representation = ['id', 'identifier']
 
@@ -423,6 +433,8 @@ class LDAPIdentity(Identity):
 
 
 class ShibIdentity(Identity):
+    """Identity model for Shibboleth identities."""
+
     class Meta:
         representation = ['id', 'identifier']
 

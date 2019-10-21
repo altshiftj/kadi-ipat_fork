@@ -2,14 +2,14 @@ from functools import partial
 
 from flask import abort
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.lib.objects.api import remove_link, remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import File, Record
 
 

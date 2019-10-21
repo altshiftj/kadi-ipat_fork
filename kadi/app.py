@@ -14,13 +14,13 @@ class KadiFlask(PluginFlaskMixin, Flask):
     pass
 
 
-def create_app(flask_env=None, config_file=None):
+def create_app(flask_env=None):
     app = KadiFlask(__name__, instance_relative_config=False)
 
     if flask_env is None:
         flask_env = os.environ.get('FLASK_ENV', 'production')
 
-    _load_config(app, flask_env, config_file)
+    _load_config(app, flask_env)
     _init_app(app)
     _init_extensions(app)
     _register_blueprints(app)
@@ -32,14 +32,11 @@ def create_app(flask_env=None, config_file=None):
     return app
 
 
-def _load_config(app, flask_env, config_file):
+def _load_config(app, flask_env):
     app.config.from_object(configs[flask_env])
 
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
-
-    if config_file:
-        app.config.from_pyfile(config_file)
 
     # Set config values that depend on other config values.
     app.config['PLUGINENGINE_PLUGINS'] = app.config.get('PLUGINS', [])
@@ -107,7 +104,7 @@ def _init_extensions(app):
 
 
 def _register_blueprints(app):
-    from kadi.api.blueprint import api as api_bp
+    from kadi.lib.api.blueprint import api as api_bp
     from kadi.modules.accounts.blueprint import bp as accounts_bp
     from kadi.modules.collections.blueprint import bp as collections_bp
     from kadi.modules.errors.blueprint import bp as errors_bp
@@ -133,7 +130,7 @@ def _setup_jinja(app):
     from kadi.lib.jinja import durationformat, pluralize
     from kadi.lib.utils import pretty_type_name
     from kadi.modules.accounts.providers.local import LocalProvider
-    from kadi.modules.permissions.permissions import has_permission
+    from kadi.modules.permissions.core import has_permission
 
     # Provide access to some useful builtins in the templates.
     builtins = [abs, bool, dict, filter, float, getattr, hasattr, int,

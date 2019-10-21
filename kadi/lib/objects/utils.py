@@ -2,7 +2,7 @@ from flask_login import current_user
 
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.modules.permissions.permissions import (
+from kadi.modules.permissions.core import (
     get_permitted_objects,
     has_permission,
 )

@@ -3,18 +3,18 @@ from functools import partial
 from flask import abort, request
 from flask_login import current_user, login_required
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.lib.objects.api import add_link, add_role
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.collections import create_collection
+from kadi.modules.collections.core import create_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema

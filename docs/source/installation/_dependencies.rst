@@ -1,9 +1,9 @@
 Installing the dependencies
 ---------------------------
 
-So far, dependencies have to be installed manually.
-The following sections will go through the necessary steps to install them.
-It is recommended to use APT to install packages.
+So far, dependencies have to be installed manually. The following sections will
+go through the necessary steps to install them. It is recommended to use APT to
+install packages.
 
 Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
@@ -16,14 +16,14 @@ this:
   sudo apt install python3 virtualenv
 
 `Virtualenv <https://virtualenv.pypa.io/en/latest/>`__ is highly recommended to
-create an isolated environment for the application and its dependencies.
-The rest of the documentation assumes virtualenv is installed.
+create an isolated environment for the application and its dependencies. The
+rest of the documentation assumes virtualenv is installed.
 
 Postgres
 ~~~~~~~~
 
-The RDBMS used in the application is
-`Postgres <https://www.postgresql.org/>`__, which can be installed like this:
+The RDBMS used in the application is `Postgres
+<https://www.postgresql.org/>`__, which can be installed like this:
 
 .. code-block:: bash
 
@@ -33,8 +33,8 @@ Elasticsearch
 ~~~~~~~~~~~~~
 
 `Elasticsearch <https://www.elastic.co/products/elasticsearch>`__ is the
-full-text search engine used in the application.
-Currently only version 7 is supported, which can be installed like this:
+full-text search engine used in the application. Currently only version 7 is
+supported, which can be installed like this:
 
 .. code-block:: bash
 
@@ -55,8 +55,8 @@ RabbitMQ
 ~~~~~~~~
 
 `RabbitMQ <https://www.rabbitmq.com/>`__ is the message broker software needed
-for running asynchronous tasks with Celery (a distributed task queue)
-and can be installed like this:
+for running asynchronous tasks with Celery (a distributed task queue) and can
+be installed like this:
 
 .. code-block:: bash
 

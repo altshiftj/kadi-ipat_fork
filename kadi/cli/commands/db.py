@@ -9,10 +9,10 @@ from kadi.modules.accounts.providers import LocalProvider
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.revisions.utils import revision_context
 from kadi.lib.utils import rgetattr
-from kadi.modules.collections.collections import create_collection
-from kadi.modules.groups.groups import create_group
+from kadi.modules.collections.core import create_collection
+from kadi.modules.groups.core import create_group
 from kadi.modules.permissions.models import Permission, Role
-from kadi.modules.records.records import create_record
+from kadi.modules.records.core import create_record
 
 
 def _setup_global_permissions(tablename):

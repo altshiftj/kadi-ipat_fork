@@ -11,8 +11,8 @@ from kadi.lib.storage.files import (
     create_storage,
     open_file as _open_file,
 )
+from kadi.modules.records.core import create_record
 from kadi.modules.records.models import File
-from kadi.modules.records.records import create_record
 from kadi.lib.revisions.utils import revision_context
 
 

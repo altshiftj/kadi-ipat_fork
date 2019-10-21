@@ -26,6 +26,13 @@ def paginated_request_data(per_page=10):
 
 
 def url_for(endpoint, **kwargs):
+    """Generate an URL based on a given endpoint.
+
+    Wraps Flask's 'url_for' function with additional support for API
+    versioning. If the endpoint is an API endpoint (starting with 'api.'') and
+    the current request includes an API version, then this version will also be
+    included in the resulting URL again.
+    """
     if endpoint.startswith('api.'):
         kwargs['_external'] = True
 

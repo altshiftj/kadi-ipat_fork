@@ -3,13 +3,13 @@ from functools import partial
 from flask import abort
 from flask_login import current_user, login_required
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
 from kadi.ext.db import db
-from kadi.modules.notifications.models import Notification
-from kadi.modules.notifications.notifications import (
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
+from kadi.modules.notifications.core import (
     dismiss_notification as _dismiss_notification,
 )
+from kadi.modules.notifications.models import Notification
 
 
 api = partial(api.route, methods=['DELETE'])

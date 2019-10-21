@@ -1,3 +1,5 @@
+from kadi.version import __version__
+
 # Configuration file for the Sphinx documentation builder.
 #
 # This file only contains a selection of the most common options. For a full
@@ -18,11 +20,11 @@
 # -- Project information -----------------------------------------------------
 
 project = 'Kadi4Mat'
-copyright = '2019, KIT'
+copyright = '2019, Karlsruhe Institute of Technology'
 author = 'Nico Brandt'
 
 # The full version, including alpha/beta/rc tags
-release = '2019'
+release = __version__
 
 
 # -- General configuration ---------------------------------------------------
@@ -32,8 +34,11 @@ release = '2019'
 # ones.
 extensions = [
     'sphinx.ext.autodoc',
-    'sphinx.ext.napoleon',
+    'sphinxcontrib.autohttp.flask',
+    'docs.ext.my_autoflask',
 ]
+
+autodoc_member_order = 'bysource'
 
 # Add any paths that contain templates here, relative to this directory.
 # templates_path = ['_templates']

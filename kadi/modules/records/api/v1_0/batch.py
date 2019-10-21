@@ -2,12 +2,12 @@ from flask import request
 
 from functools import partial
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.lib.db import update_object
 from kadi.lib.utils import find_dict_in_list
-from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import File, Record
 from kadi.modules.records.schemas import FileSchema
 

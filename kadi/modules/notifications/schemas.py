@@ -1,6 +1,6 @@
 from marshmallow import fields
 
-from .notifications import create_user_notification
+from .core import create_user_notification
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 

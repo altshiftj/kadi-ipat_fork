@@ -3,8 +3,8 @@ from functools import partial
 from flask import abort
 from flask_login import current_user, login_required
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.schemas import NotificationSchema
 

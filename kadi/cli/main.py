@@ -33,4 +33,3 @@ kadi.add_command(files)
 kadi.add_command(search)
 kadi.add_command(users)
 kadi.add_command(utils)
-

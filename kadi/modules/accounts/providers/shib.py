@@ -3,7 +3,10 @@ from kadi.lib.auth.providers import AuthProviderBase
 
 class ShibProvider(AuthProviderBase):
     class Meta:
-        provider_type = 'shib'
+        provider_type = {
+            'type': 'shib',
+            'name': 'Shibboleth',
+        }
 
         defaults = {
             'title': 'Login with Shibboleth',

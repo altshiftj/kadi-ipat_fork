@@ -64,12 +64,12 @@ def generate_constraints(constraints):
 
 
 def length_constraint(col, min=None, max=None):
-    """Returns a CheckContraint instance for a column.
+    """Return a CheckConstraint instance for a column.
 
     :param col: String with the name of the column.
     :param min: Minimum length.
     :param max: Maximum length.
-    :return: CheckContraint instance.
+    :return: CheckConstraint instance.
     """
     constraint = ''
     if min is not None:
@@ -112,7 +112,7 @@ def composite_index(*cols):
 
 
 def get_class_by_tablename(tablename):
-    """Returns a class reference mapped to a table.
+    """Return a class reference mapped to a table.
 
     :param tablename: String with the name of the table.
     :return: Class reference or None.
@@ -128,6 +128,12 @@ def get_class_of_relationship(model, attr):
     return getattr(model, attr).property.mapper.class_
 
 
+def get_column_type(model, attr):
+    if is_column(model, attr):
+        return getattr(model, attr).property.columns[0].type
+    return None
+
+
 def is_column(model, attr):
     return isinstance(getattr(model, attr).property, ColumnProperty)
 
@@ -140,9 +146,3 @@ def is_many_relationship(model, attr):
     if not is_relationship(model, attr):
         return False
     return getattr(model, attr).property.uselist
-
-
-def get_column_type(model, attr):
-    if is_column(model, attr):
-        return getattr(model, attr).property.columns[0].type
-    return None

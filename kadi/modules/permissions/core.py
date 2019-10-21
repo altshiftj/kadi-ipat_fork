@@ -24,8 +24,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
 
     group_permissions_query = None
     if isinstance(subject, User) and check_groups:
-        from kadi.modules.groups.groups import get_user_groups
-
+        from kadi.modules.groups.core import get_user_groups
         group_ids = get_user_groups(subject).with_entities(Group.id)
 
         # Regular permissions.
@@ -73,9 +72,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
 
 def permission_required(action, tablename, object_id_identifier,
                         status_code=403):
-    """Adds more fine grained permissions to a view function beyond a user
-       being logged in or not.
-    """
+    """Add fine grained access management to a view function."""
     def decorator(func):
         @wraps(func)
         def decorated_view(*args, **kwargs):

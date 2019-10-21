@@ -1,6 +1,6 @@
 from marshmallow import fields
 
-from .permissions import get_action_description
+from .core import get_action_description
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema

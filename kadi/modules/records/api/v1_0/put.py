@@ -4,16 +4,16 @@ from flask import abort, current_app, request
 from flask_login import current_user
 from jinja2.filters import do_filesizeformat
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.lib.exceptions import (
     KadiChecksumMismatchError,
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
 )
 from kadi.modules.errors.utils import json_error_response
-from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.files import (
     check_max_record_size,
     check_user_quota,

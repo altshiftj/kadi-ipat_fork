@@ -2,16 +2,16 @@ from flask import request
 
 from functools import partial
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
-from kadi.modules.groups.groups import update_group
+from kadi.modules.groups.core import update_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
 
 

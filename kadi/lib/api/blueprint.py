@@ -15,9 +15,15 @@ class ApiBlueprint(Blueprint):
             endpoint = options.pop('endpoint', func.__name__)
             versions = options.pop('v', api_versions)
 
+            # Store all valid versions in the function object so we can easily
+            # access them again later.
+            func.versions = []
+
             for version in versions:
                 if version not in api_versions:
                     continue
+
+                func.versions.append(version)
 
                 self.add_url_rule(
                     'v{}{}'.format(version, rule),

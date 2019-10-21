@@ -5,12 +5,11 @@ This section describes how to deploy Kadi4Mat in a production environment.
 
 .. note::
 
-  The described steps cover installing and setting up the application and it's
-  dependencies.
-  However, keep in mind that, once deployed, there are other aspects to
-  consider as well, most importantly securing the server and services (e.g.
-  keeping packages up to date, using a firewall, ...) and regularly creating
-  backups of the database and files.
+  The described steps cover installing and setting up the application and its
+  dependencies. However, keep in mind that, once deployed, there are other
+  aspects to consider as well, most importantly securing the server and
+  services (e.g. keeping packages up to date, using a firewall, ...) and
+  regularly creating backups of the database and files.
 
 .. include:: _dependencies.rst
 
@@ -19,8 +18,7 @@ uWSGI
 
 `uWSGI <https://uwsgi-docs.readthedocs.io/en/latest/>`__ is an application
 server implementing the WSGI interface, used to serve the actual python
-application.
-It can be installed like this:
+application. It can be installed like this:
 
 .. code-block:: bash
 
@@ -33,9 +31,8 @@ Apache
 ~~~~~~
 
 The `Apache HTTP Sever <https://httpd.apache.org>`__ is used as a reverse proxy
-server in front of uWSGI, handling the actual HTTP requests.
-The server as well as all currently required modules can be installed like
-this:
+server in front of uWSGI, handling the actual HTTP requests. The server as well
+as all currently required modules can be installed like this:
 
 .. code-block:: bash
 
@@ -52,9 +49,8 @@ the application and all required services will run under:
   sudo adduser kadi --system --home /opt/kadi --ingroup www-data --shell /bin/bash
 
 As some later steps require root privileges again, all commands that require
-the newly created user are marked with **<kadi>**.
-Therefore it is best to switch to the new user using a separate terminal
-window:
+the newly created user are marked with **<kadi>**. Therefore it is best to
+switch to the new user using a separate terminal window:
 
 .. code-block:: bash
 
@@ -68,13 +64,13 @@ following commands can be used:
   <kadi> virtualenv -p python3 ${HOME}/venv
   <kadi> source ${HOME}/venv/bin/activate
 
-This will create a new virtual environment using Python 3 in the new user's
-home directory.
-For all following steps requiring the newly created user, the virtual
-environment is assumed to be active.
+This will create and activate a new virtual environment named *venv* using
+Python 3 as interpreter. For all following steps requiring the newly created
+user, the virtual environment is assumed to be active.
 
-To install the application, the following command can be used (assuming the
-code was checked out into the ``${HOME}/src`` directory):
+Since the application is not available in the Python Package Index yet, it has
+to be installed from source. To do so, the following command can be used,
+assuming the code has been checked out into the ``${HOME}/src`` directory:
 
 .. code-block:: bash
 
@@ -97,10 +93,10 @@ created:
 RabbitMQ
 ~~~~~~~~
 
-RabbitMQ uses virtual hosts to manage permissions.
-Such a virtual host has to be created first, afterwards a new user can be given
-the appropriate permissions for it.
-It is best to delete the guest user as well that exists per default:
+RabbitMQ uses virtual hosts to manage permissions. Such a virtual host has to
+be created first, afterwards a new user can be given the appropriate
+permissions for it. It is best to delete the guest user as well that exists per
+default:
 
 .. code-block:: bash
 
@@ -109,25 +105,24 @@ It is best to delete the guest user as well that exists per default:
   sudo rabbitmqctl add_vhost kadi
   sudo rabbitmqctl set_permissions -p kadi <username> ".*" ".*" ".*"
 
-.. _production-configuration-kadi4mat:
+.. _installation-production-configuration-kadi4mat:
 
 Kadi4Mat
 ~~~~~~~~
 
 While most of the application configuration values have usable defaults set,
-some values need to be set explicitly when using a production environment.
-For this, a separate configuration file has to be created, for example:
+some values need to be set explicitly when using a production environment. For
+this, a separate configuration file has to be created, for example:
 
 .. code-block:: bash
 
   <kadi> touch ${HOME}/config/kadi.py
 
 This file is important for all services that need access to the application
-configuration, but also for using the Kadi command line interface (CLI).
-The Kadi CLI offers some useful utility functions running in the context of the
-application.
-As such, it also needs access to the configuration file, which can be done
-setting the appropriate environment variable:
+configuration, but also for using the Kadi command line interface (CLI). The
+Kadi CLI offers some useful utility functions running in the context of the
+application. As such, it also needs access to the configuration file, which can
+be done setting the appropriate environment variable:
 
 .. code-block:: bash
 
@@ -176,77 +171,63 @@ Shown below is an example of a configuration file:
 The example shows the currently most important configuration values, which are
 briefly described below:
 
-:BROKER_URL:
+BROKER_URL
+  This value specifies the connection for the message broker used by Celery
+  (which is RabbitMQ in our case). The placeholder values have to be set
+  according to the values used in setting up RabbitMQ.
 
-This value specifies the connection for the message broker used by Celery
-(which is RabbitMQ in our case).
-The placeholder values have to be set according to the values used in setting
-up RabbitMQ.
+MAIL_NO_REPLY
+  The email address that will be used to send no-reply emails from, defaults to
+  ``'no-reply@<fqdn>'``, where ``<fqdn>`` is the fully qualified domain name of
+  the server.
 
-:MAIL_NO_REPLY:
+MAIL_ADMINS
+  This setting allows to configure a list of email addresses which will receive
+  logs of unexpected errors and exceptions using Python's ``SMTPHandler``.
 
-The email address that will be used to send no-reply emails from, defaults to
-``'no-reply@<fqdn>'``, where ``<fqdn>`` is the fully qualified domain name of
-the server.
+MAX_*
+  These values specify the maximum size of a single file (``MAX_FILESIZE``),
+  the maximum size of a record (``MAX_RECORDSIZE``, since a record could have
+  multiple files attached) or the maximum amount of data a single user can
+  store across all records (``MAX_USER_STORAGE``). If not set, the values
+  default to 1GB for files, 10GB for user storage and no limit for the record
+  size (achieved by using ``None`` as value). Importing the ``constants``
+  module as seen in the very first line of the example configuration allows us
+  to use some convenient constants for the file sizes as well.
 
-:MAIL_ADMINS:
+SECRET_KEY
+  The secret key is used for anything that requires encryption in the
+  application itself (e.g. the Flask session), so it should be an appropriately
+  secure value. The Kadi CLI also offers a command to generate such a secret
+  key:
 
-This setting allows to configure a list of email addresses which will receive
-logs of unexpected errors and exceptions using Python's ``SMTPHandler``.
+  .. code-block:: bash
 
-:MAX_*:
+    kadi utils secret-key
 
-These values specify the maximum size of a single file (``MAX_FILESIZE``), the
-maximum size of a record (``MAX_RECORDSIZE``, since a record could have
-multiple files attached) or the maximum amount of data a single user can store
-across all records (``MAX_USER_STORAGE``).
-If not set, the values default to 1GB for files, 10GB for user storage and no
-limit for the record size (achieved by using ``None`` as value).
-Importing the ``constants`` module as seen in the very first line of the
-example configuration allows us to use some convenient constants for the file
-sizes as well.
+SQLALCHEMY_DATABASE_URI
+  This value specifies the database connection to use. The placeholder values
+  have to be set according to the values used in setting up PostgresQL.
 
-:SECRET_KEY:
+SMTP_*
+  These values specify the SMTP connection needed to send emails, most
+  importantly the ``SMTP_HOST`` and the ``SMTP_PORT``. If the SMTP server
+  requires authentication, the username and password can be specified using
+  ``SMTP_USERNAME`` and ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled,
+  STARTTLS will be used for an encrypted SMTP connection.
 
-The secret key is used for anything that requires encryption in the application
-itself (e.g. the Flask session), so it should be a decently secure value.
-The Kadi CLI also offers a command to generate such a secret key:
+STORAGE_PATH
+  Specifies the path that all local files of records will be stored in.
+  Defaults to a local directory inside the virtual environment, specifically
+  ``'<venv>/var/kadi.app-instance/storage'``. The newly created user needs the
+  appropriate access permissions for this directory.
 
-.. code-block:: bash
-
-  kadi utils secret-key
-
-:SQLALCHEMY_DATABASE_URI:
-
-This value specifies the database connection to use.
-The placeholder values have to be set according to the values used in setting
-up PostgresQL.
-
-:SMTP_*:
-
-These values specify the SMTP connection needed to send emails, most
-importantly the ``SMTP_HOST`` and the ``SMTP_PORT``.
-If the SMTP server requires authentication, the username and password can be
-specified using ``SMTP_USERNAME`` and ``SMTP_PASSWORD``.
-If ``SMTP_USE_TLS`` is enabled, STARTTLS will be used for an encrypted SMTP
-connection.
-
-:STORAGE_PATH:
-
-Specifies the path that all local files of records will be stored in.
-Defaults to a local directory inside the virtual environment, specifically
-``'<venv>/var/kadi.app-instance/storage'``.
-The newly created user needs the appropriate access permissions for this
-directory.
-
-:UPLOADS_PATH:
-
-Specifies the path that all general user uploads will be stored in (e.g.
-profile or group pictures).
-Defaults to a local directory inside the virtual environment, specifically
-``'<venv>/var/kadi.app-instance/uploads'``.
-The newly created user needs the appropriate access permissions for this
-directory.
+UPLOADS_PATH
+  Specifies the path that all general user uploads will be stored in (e.g.
+  profile or group pictures). Defaults to a local directory inside the virtual
+  environment, specifically ``'<venv>/var/kadi.app-instance/uploads'``. The
+  newly created user needs the appropriate access permissions for this
+  directory.
 
 uWSGI
 ~~~~~
@@ -258,8 +239,7 @@ To generate a basic configuration for uWSGI, the Kadi CLI can be used:
   <kadi> kadi utils uwsgi --out kadi.ini
 
 The generated configuration should be rechecked as further customization may be
-necessary.
-Once the configuration is suitable, it can be enabled like this:
+necessary. Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
@@ -276,9 +256,8 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
   <kadi> kadi utils apache --out kadi.conf
 
 The command will ask, among others, for a certificate and a key file, used to
-encrypt the HTTP traffic using SSL/TLS.
-For testing or internal usage, a self signed certificate may be used which can
-be generated like this:
+encrypt the HTTP traffic using SSL/TLS. For testing or internal usage, a self
+signed certificate may be used which can be generated like this:
 
 .. code-block:: bash
 
@@ -290,14 +269,13 @@ be generated like this:
   application through the web browser, so for actual production use, a real
   certificate signed by a public Certificate Authority should be used.
 
-Alternatively, an official certificate may be obtained from
-`Let's Encrypt <https://letsencrypt.org/>`__ for free.
-This is easiest done using their `Certbot <https://certbot.eff.org/>`__
-utility.
+Alternatively, an official certificate may be obtained from `Let's Encrypt
+<https://letsencrypt.org/>`__ for free. This is easiest done using their
+`Certbot <https://certbot.eff.org/>`__ utility. For this to work however, the
+server has to be reachable externally on port 80.
 
 The generated configuration should be rechecked as further customization may be
-necessary.
-Once the configuration is suitable, it can be enabled like this:
+necessary. Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
@@ -315,8 +293,8 @@ Celery
 ~~~~~~
 
 To run Celery as a background service, it is recommended to set it up as a
-systemd service.
-To generate the necessary unit file, the Kadi CLI can be used again:
+systemd service. To generate the necessary unit file, the Kadi CLI can be used
+again:
 
 .. code-block:: bash
 
@@ -340,11 +318,9 @@ The user and group need to be set depending on what values were chosen in the
 unit file.
 
 To store temporary files, access to the ``/var/run/celery`` directory is needed
-as well.
-Since all directories in ``/var/run/`` are ephemeral, they have to be recreated
-on each reboot.
-To do so, an appropriate configuration has to be created in
-``/usr/lib/tmpfiles.d``:
+as well. Since all directories in ``/var/run/`` are ephemeral, they have to be
+recreated on each reboot. To do so, an appropriate configuration has to be
+created in ``/usr/lib/tmpfiles.d``:
 
 .. code-block:: bash
 
@@ -353,8 +329,8 @@ To do so, an appropriate configuration has to be created in
 Again, the user and group need to be set appropriately.
 
 The generated configurations should be rechecked as further customization may
-be necessary.
-Once both configurations are suitable, they can be enabled like this:
+be necessary. Once both configurations are suitable, they can be enabled like
+this:
 
 .. code-block:: bash
 

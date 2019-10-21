@@ -2,18 +2,18 @@ from flask import abort, request
 
 from functools import partial
 
-from kadi.api.blueprint import api
-from kadi.api.utils import json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import json_response
 from kadi.lib.db import update_object
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.permissions import permission_required
+from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
+from kadi.modules.records.core import update_record
 from kadi.modules.records.models import File, Record
-from kadi.modules.records.records import update_record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
 
 

@@ -37,10 +37,7 @@ def get_truth(a, op, b):
 
 
 def create_pagination(total, page, per_page, num_pages=10):
-    """Paginate manually in cases where Flask-SQLAlchemy's pagination cannot be
-    used.
-    """
-
+    """Create a manual pagination."""
     Pagination = namedtuple(
         'Pagination',
         ['pages', 'total_pages', 'has_next', 'has_prev'],
@@ -71,6 +68,7 @@ def rgetattr(obj, name, default=None):
 
 
 def import_class(string):
+    """Import a class given its complete import name."""
     names = string.rsplit('.', 1)
     if len(names) <= 1:
         return None

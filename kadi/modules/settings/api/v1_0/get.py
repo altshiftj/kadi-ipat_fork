@@ -4,9 +4,9 @@ from flask import request
 from flask_login import current_user, login_required
 from marshmallow.fields import DateTime
 
-from kadi.api.blueprint import api
-from kadi.api.utils import create_pagination_data, json_response
 from kadi.ext.db import db
+from kadi.lib.api.blueprint import api
+from kadi.lib.api.utils import create_pagination_data, json_response
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group

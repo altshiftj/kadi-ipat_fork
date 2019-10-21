@@ -4,9 +4,9 @@ from flask_login import current_user
 from .blueprint import bp
 from kadi.ext.db import db
 from kadi.modules.collections.models import Collection
-from kadi.modules.groups.groups import get_user_groups
+from kadi.modules.groups.core import get_user_groups
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.permissions import get_permitted_objects
+from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.version import __version__
 

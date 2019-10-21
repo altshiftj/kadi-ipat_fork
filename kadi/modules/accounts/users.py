@@ -4,7 +4,7 @@ from flask_login import current_user, login_user as _login_user
 
 from .models import User
 from kadi.lib.storage.images import delete_thumbnail, save_thumbnail
-from kadi.modules.permissions.permissions import get_permitted_objects
+from kadi.modules.permissions.core import get_permitted_objects
 
 
 def login_user(identity, **kwargs):

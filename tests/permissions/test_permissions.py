@@ -1,5 +1,5 @@
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.models import Permission
-from kadi.modules.permissions.permissions import has_permission
 
 
 def test_permissions(app, db, new_user):
