@@ -93,9 +93,6 @@ Improvements
   database queries) using an actual caching system (combined with the current
   simple memoization)
 
-- ``[Deployment]`` Figure out a good way to perform data migrations in tandem
-  with schema migrations for the database if ever necessary
-
 - ``[Docs]`` Incomplete/missing chapters in the documentation
 
   * Development: General topics (DB migrations, current frontend tooling,
@@ -240,8 +237,8 @@ Planned features
   * Institute specific things should be removed or at least made configurable
   * A suitable, permissive license needs to be specified (Apache, MIT, etc.)
 
-- ``[Deployment]`` Ability to migrate data if the database schema changes
-  considerably, instead of just the schema
+- ``[Deployment]`` Figure out a good way to perform data migrations in tandem
+  with schema migrations for the database if this becomes necessary
 
 - ``[Files]`` Custom MIME type/file type registry (based on file extensions
   and/or magic numbers)
