@@ -1,10 +1,7 @@
-before_script:
-  - apt-get update
-
-image: python:3.7.4-stretch
+image: python:3.7.5-buster
 
 services:
-  - postgres:11.4
+  - postgres:11.5
 
 variables:
   POSTGRES_DB: kadi
@@ -13,11 +10,13 @@ variables:
 
 stages:
   - test
+  - docs
 
 run_tests:
   stage: test
 
   script:
+    - apt-get update
     - curl -sL https://deb.nodesource.com/setup_12.x | bash -
     - apt-get install -y nodejs
     - pip install -e .[dev]
@@ -28,3 +27,18 @@ run_tests:
 
   tags:
     - docker
+
+build_docs:
+  stage: docs
+
+  script:
+    - pip install -e .[docs]
+    - make -C docs/ html
+    - rm -rf /kadi-docs/*
+    - cp -r docs/build/html/* /kadi-docs
+
+  tags:
+    - docker
+
+  only:
+    - master@kadi/kadi

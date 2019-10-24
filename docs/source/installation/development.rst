@@ -239,23 +239,22 @@ automatically when run inside the project root directory:
 Building the documentation
 --------------------------
 
-Building the documentation requires some additional dependencies. Assuming
-those were not already installed as described in ``README.md``, they can also
-be installed using pip (which will also install more recent versions):
+The source files of the documentation can be found in ``docs/source``.
+Generating HTML from those files requires Sphinx, which can be installed using
+the extra ``[docs]`` dependencies defined in ``setup.py``:
 
 .. code-block:: bash
 
  pip install -e ${HOME}/kadi/src[docs]
 
-The source files of the documentation can be found in ``docs``. Generating HTML
-from those files can be done like the following, assuming we are in the project
-root directory:
+Afterwards, the documentation can be built using:
 
 .. code-block:: bash
 
   make -C docs/ html
 
-The generated documentation can be found inside the ``build/html`` directory:
+The generated documentation can then be found inside the ``build/html``
+directory:
 
 .. code-block:: bash
 

@@ -1,19 +1,21 @@
 # Kadi4Mat
 
-**Kadi4Mat**, the **Karlsruhe Data Infrastructure for Materials Science**
+**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**.
 
 ## Documentation
 
-The source files of the documentation can be found in `docs`.
+The work in progress documentation can be found [here](http://172.22.212.50:8000) (only reachable internally).
 
-Generating HTML from those files requires Sphinx, which can be installed using:
+*Alternatively*, if you know what you are doing, you can build the documentation yourself.
+The source files of the documentation can be found in `docs/source`.
+Generating HTML from those files requires Sphinx, which can be installed using the extra `[docs]` dependencies defined in `setup.py`, along all other dependencies and the project itself of course (running this inside a virtual environment is recommended as always):
 
-`sudo apt install python3-sphinx python3-sphinx-rtd-theme`
+`pip install -e <src>[docs]`
 
 Afterwards, the documentation can be built using:
 
 `make -C docs/ html`
 
-The generated documentation can be found inside the `build/html` directory:
+The generated documentation can then be found inside the `build/html` directory:
 
 `firefox docs/build/html/index.html`

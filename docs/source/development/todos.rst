@@ -113,9 +113,6 @@ Improvements
   * Improve the general information/about pages to make them more
     self-contained
 
-- ``[Docs]`` Host the (HTML) documentation on a separate website, possibly
-  using a service like Read the Docs
-
 - ``[Files] [Plugins]`` More generic storage functionalities
 
   * Ability to integrate other storage systems and data sources and work on
@@ -230,12 +227,15 @@ Planned features
       able to store shared metadata (which might be a bit confusing anyway),
       depending on how the low-level access of the metadata will be implemented
 
-- ``[Deployment]`` Open source the application and package it for use in PyPI
+- ``[Deployment]`` ``[Docs]`` Open source the application and package it for
+  use in PyPI
 
   * All implemented features should be in a stable state and contain tests
-  * Everything should be properly documented
   * Institute specific things should be removed or at least made configurable
   * A suitable, permissive license needs to be specified (Apache, MIT, etc.)
+  * Everything should be properly documented
+  * A service like Read the Docs could then be used to host and automatically
+    update the documentation
 
 - ``[Deployment]`` Figure out a good way to perform data migrations in tandem
   with schema migrations for the database if this becomes necessary
