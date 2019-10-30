@@ -8,16 +8,17 @@ install packages.
 Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
 
-To run the application Python 3.5+ is required which can be installed like
-this:
+To run the application Python 3.5+ is required which should already be
+installed on Debian-based distributions. To create an isolated environment for
+the application and its dependencies, it is highly recommended to use
+`Virtualenv <https://virtualenv.pypa.io/en/latest/>`__, which can be installed
+like this:
 
 .. code-block:: bash
 
-  sudo apt install python3 virtualenv
+  sudo apt install virtualenv
 
-`Virtualenv <https://virtualenv.pypa.io/en/latest/>`__ is highly recommended to
-create an isolated environment for the application and its dependencies. The
-rest of the documentation assumes virtualenv is installed.
+The rest of the documentation assumes Virtualenv is installed.
 
 Postgres
 ~~~~~~~~

@@ -139,13 +139,13 @@ reST (reStrucuredText) style should be used, like in the following example:
 Naming Conventions
 ~~~~~~~~~~~~~~~~~~
 
-Variable names use *lower_case_with_underscores*.
+Variable names use ``lower_case_with_underscores``.
 
-Class names use *CapitalizedWords*.
+Class names use ``CapitalizedWords``.
 
-Constants use *UPPER_CASE_WITH_UNDERSCORES*.
+Constants use ``UPPER_CASE_WITH_UNDERSCORES``.
 
-Private functions or attributes use a *_single_leading_underscore*.
+Private functions or attributes use a ``_single_leading_underscore``.
 
 Using builtin names as variables names should be avoided if possible.
 

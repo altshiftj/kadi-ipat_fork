@@ -214,9 +214,11 @@
         <a class="text-white mr-4" href="{{ url_for('main.index') }}">Home</a>
         <a class="text-white mr-4" href="{{ url_for('main.about') }}">About</a>
         <a class="text-white mr-4" href="{{ url_for('main.help') }}">Help</a>
-        <a class="text-white mr-4" href="https://www.kit.edu/legals.php" target="_blank">Legals</a>
-        <a class="text-white mr-4" href="https://www.kit.edu/dataprotection.php" target="_blank">Data Protection</a>
-        <a class="text-muted float-right small" href="https://www.kit.edu">© 2019 Karlsruhe Institute of Technology</a>
+        <a class="text-white mr-4" href="{{ url_for('main.legals') }}" target="_blank">Legals</a>
+        <a class="text-white mr-4" href="{{ url_for('main.privacy_policy') }}" target="_blank">Privacy Policy</a>
+        <a class="text-muted float-right small" href="https://www.kit.edu" target="_blank">
+          © 2019 Karlsruhe Institute of Technology
+        </a>
       </div>
     </footer>
 

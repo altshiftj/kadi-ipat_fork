@@ -1,4 +1,4 @@
-from flask import render_template
+from flask import redirect, render_template
 from flask_login import current_user
 
 from .blueprint import bp
@@ -51,11 +51,21 @@ def index():
     )
 
 
+@bp.route('/about')
+def about():
+    return render_template('about.html', title='About', version=__version__)
+
+
 @bp.route('/help')
 def help():
     return render_template('help.html', title='Help')
 
 
-@bp.route('/about')
-def about():
-    return render_template('about.html', title='About', version=__version__)
+@bp.route('/legals')
+def legals():
+    return redirect('https://www.kit.edu/legals.php')
+
+
+@bp.route('/privacy_policy')
+def privacy_policy():
+    return redirect('https://www.kit.edu/dataprotection.php')

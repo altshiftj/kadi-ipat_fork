@@ -42,8 +42,8 @@ setup(
         ],
         'docs': [
             'Sphinx>=2.0.0',
-            'sphinxcontrib-httpdomain>=1.7.0',
             'sphinx-rtd-theme>=0.4.3',
+            'sphinxcontrib-httpdomain>=1.7.0',
         ],
     },
     entry_points={

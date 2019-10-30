@@ -28,7 +28,7 @@ run_tests:
   tags:
     - docker
 
-build_docs:
+deploy_docs:
   stage: docs
 
   script:

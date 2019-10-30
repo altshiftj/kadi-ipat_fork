@@ -43,7 +43,7 @@ All items belong to one or more different topics:
 The items are currently sorted alphabetically by their first topic, not
 necessarily by priority or implementation complexity. Note that some items
 require bigger changes that might affect how some other features function as
-well (e.g. the ability for low level data access or integrating user-provided
+well (e.g. the ability for low-level data access or integrating user-provided
 tools and workflows). Furthermore, some items might relate to features that are
 developed in a separate code base until those are big enough to warrant their
 own lists/documentation.
@@ -206,7 +206,7 @@ Planned features
   authorization
 
   * Allow low-level access to data using low-level authorization mechanisms
-    (e.g. normal unix permissions enhanced with ACLs)
+    using normal unix users and permissions enhanced with ACLs
   * Provide an API to query files and their basic metadata as well as their
     access permissions from the high-level layer, while also still being able
     to upload files in the high-level layer
@@ -214,12 +214,13 @@ Planned features
     layer and still use the same authorization mechanism as for files if
     possible, while also being able to create new metadata directly on the
     low-level layer
-  * This will, among others, probably require assessing the current roles of
-    the resources again:
+  * This will probably require assessing the current roles of the resources
+    again:
 
     + Users and groups would require a mapping to their respective low-level
       counterparts (the current groups might not even be necessary anymore, but
-      could be seen more like roles instead)
+      could be seen more like roles instead), with users needing a way to
+      authenticate (e.g. via password or SSH keys)
     + Collections would require a mapping to the respective directory structure
       and would need the ability to be nested (while ideally still allowing for
       additional metadata like descriptions)
