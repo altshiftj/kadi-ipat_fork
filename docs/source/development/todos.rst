@@ -113,13 +113,13 @@ Improvements
   * Improve the general information/about pages to make them more
     self-contained
 
-- ``[Files] [Plugins]`` More generic storage functionalities
+- ``[Files]`` ``[Plugins]`` More generic storage functionalities
 
   * Ability to integrate other storage systems and data sources and work on
     multiple such systems transparently
   * Custom storage systems would also be a good candidate for plugins
 
-- ``[Metadata] [Search]`` Improved metadata schema and tooling
+- ``[Metadata]`` ``[Search]`` Improved metadata schema and tooling
 
   * More flexibility might be needed, e.g. leveraging the full potential of
     JSON with nested objects (similar to namespaces in Infiles for Pace3D) and
@@ -180,9 +180,9 @@ Planned features
   * Centralized *Appstore* to easily provide or install user-provided tools
   * Possibly something similar for plugins as well (*Extension Registry*)
 
-- ``[Architecture] [Plugins]`` Develop more specific/optional functionality or
-  features that could have multiple underlying systems as plugins instead (e.g.
-  different storage backends, interfacing with third-party systems, etc.)
+- ``[Architecture]`` ``[Plugins]`` Develop more specific/optional functionality
+  or features that could have multiple underlying systems as plugins instead
+  (e.g. different storage backends, interfacing with third-party systems, etc.)
 
 - ``[Authentication]`` Integrate single sign-on and federated identity
   (allowing authentication of accounts from other identity providers) into the
@@ -202,8 +202,8 @@ Planned features
   * Would require making the basic metadata of a resource publicly accessible
   * Owners of resources could choose if access requests should be possible
 
-- ``[Authorization] [Files] [Metadata]`` Low-level data and metadata access and
-  authorization
+- ``[Authorization]`` ``[Files]`` ``[Metadata]`` Low-level data and metadata
+  access and authorization
 
   * Allow low-level access to data using low-level authorization mechanisms
     using normal unix users and permissions enhanced with ACLs
@@ -303,7 +303,12 @@ Ideas
 - ``[Deployment]`` Integrate an error monitoring system (e.g. Sentry)
 
 - ``[Files]`` Implement a custom frontend for uploading files through the web
-  interface with support for pausable/resumable uploads
+  interface
+
+  * Implement better ways to support parallel and pausable/resumable uploads
+  * Probably requires a separate model for uploads instead of just
+    distinguishing files with some state attribute (which should be cleaner
+    anyway)
 
 - ``[Other]`` Following users/subscribing to resources (integrated into the
   existing notification system)

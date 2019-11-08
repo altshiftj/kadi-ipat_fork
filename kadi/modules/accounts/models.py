@@ -14,7 +14,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     """User model.
 
     Can have multiple identities associated all pointing to the same user.
-    Every resources that a user 'owns' needs to be linked to this model.
+    Every resources that a user 'owns' should be linked to this model.
     """
 
     class Meta:
@@ -38,7 +38,6 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
             use_alter=True,
         ),
     )
-
 
     id = db.Column(
         db.Integer,
