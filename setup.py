@@ -33,6 +33,7 @@ setup(
         'psycopg2-binary>=2.7.7',
         'PyJWT>=1.7.1',
         'python-magic>=0.4.15',
+        'sentry-sdk[flask]>=0.13.2',
     ],
     extras_require={
         'dev': [

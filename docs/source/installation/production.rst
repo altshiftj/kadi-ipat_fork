@@ -148,13 +148,15 @@ Shown below is an example of a configuration file:
 
   MAIL_NO_REPLY = 'no-reply@kadi4mat.edu'
 
-  MAIL_ADMINS = ['admin@kadi4mat.edu']
+  MAIL_ERROR_LOGS = ['admin@kadi4mat.edu']
 
   MAX_FILESIZE = 100 * const.ONE_MB
   MAX_RECORDSIZE = const.ONE_GB
   MAX_USER_STORAGE = None
 
   SECRET_KEY = '<secret_key>'
+
+  SENTRY_DSN = 'http://http://<key>@localhost:9000/1'
 
   SMTP_HOST = 'smtp.example.com'
   SMTP_PORT = 25
@@ -181,9 +183,11 @@ MAIL_NO_REPLY
   ``'no-reply@<fqdn>'``, where ``<fqdn>`` is the fully qualified domain name of
   the server.
 
-MAIL_ADMINS
+MAIL_ERROR_LOGS
   This setting allows to configure a list of email addresses which will receive
-  logs of unexpected errors and exceptions using Python's ``SMTPHandler``.
+  logs of unexpected errors and exceptions using Python's ``SMTPHandler``. As
+  this will send an email for each error instance, setting up Sentry should be
+  the preferred way for error monitoring (see ``SENTRY_DSN``).
 
 MAX_*
   These values specify the maximum size of a single file (``MAX_FILESIZE``),
@@ -204,6 +208,10 @@ SECRET_KEY
   .. code-block:: bash
 
     kadi utils secret-key
+
+SENTRY_DSN
+  A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
+  <https://sentry.io/>`__ error monitoring tool with the application.
 
 SQLALCHEMY_DATABASE_URI
   This value specifies the database connection to use. The placeholder values

@@ -85,7 +85,7 @@ class BaseConfig:
 
     IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
 
-    MAIL_ADMINS = []
+    MAIL_ERROR_LOGS = []
 
     MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
 
@@ -103,6 +103,8 @@ class BaseConfig:
                     'application/x-bzip2'],
         'pdf': ['application/pdf'],
     }
+
+    SENTRY_DSN = None
 
     SMTP_HOST = None
 

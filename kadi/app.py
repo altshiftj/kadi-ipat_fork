@@ -92,6 +92,12 @@ def _init_extensions(app):
     from kadi.ext.moment import moment
     from kadi.ext.plugin_engine import plugin_engine
 
+    sentry_dsn = app.config['SENTRY_DSN']
+    if sentry_dsn:
+        import sentry_sdk
+        from sentry_sdk.integrations.flask import FlaskIntegration
+        sentry_sdk.init(dsn=sentry_dsn, integrations=[FlaskIntegration()])
+
     assets.init_app(app)
     register_bundles(app, assets)
     csrf.init_app(app)
@@ -166,7 +172,8 @@ def _setup_logging(app):
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
 
-    if not app.debug and not app.testing and app.config['MAIL_ADMINS']:
+    mail_error_logs = app.config['MAIL_ERROR_LOGS']
+    if mail_error_logs:
         auth = None
         secure = None
 
@@ -178,7 +185,7 @@ def _setup_logging(app):
         mail_handler = SMTPHandler(
             mailhost=(app.config['SMTP_HOST'], app.config['SMTP_PORT']),
             fromaddr=app.config['MAIL_NO_REPLY'],
-            toaddrs=app.config['MAIL_ADMINS'],
+            toaddrs=mail_error_logs,
             subject='[Kadi4Mat] Error Log',
             credentials=auth,
             secure=secure,
