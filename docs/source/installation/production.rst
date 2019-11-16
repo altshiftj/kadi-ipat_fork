@@ -291,11 +291,11 @@ necessary. Once the configuration is suitable, it can be enabled like this:
   sudo a2dissite 000-default
   sudo a2ensite kadi
 
-Finally, the required Apache modules have to be activated as well:
+Finally, all additionally required Apache modules have to be activated as well:
 
 .. code-block:: bash
 
-  sudo a2enmod proxy_uwsgi ssl xsendfile
+  sudo a2enmod proxy_uwsgi ssl xsendfile headers
 
 Celery
 ~~~~~~
@@ -356,12 +356,12 @@ automatically when the system boots, the following commands can be used:
 Setting up the application
 --------------------------
 
-Before the application can be used, the frontend dependencies have to be
-installed and the database has to be initialized using the Kadi CLI:
+Before the application can be used, the frontend assets have to be built and
+the database has to be initialized using the Kadi CLI again:
 
 .. code-block:: bash
 
-  <kadi> kadi assets setup
+  <kadi> kadi assets build
   <kadi> kadi db init
 
 Finally, all new and modified services have to be restarted:

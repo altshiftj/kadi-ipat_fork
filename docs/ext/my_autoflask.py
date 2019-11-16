@@ -180,7 +180,7 @@ class MyAutoflask(AutoflaskDirective):
         for method, paths, view_func, view_doc in routes:
             docstring = prepare_docstring(view_doc)
             if qref:
-                auto = self.options.get("autoquickref", False) is None
+                auto = self.options.get('autoquickref', False) is None
                 blueprint = get_blueprint(app, view_func)
                 for path in paths:
                     row = quickref_directive(method, path, docstring,

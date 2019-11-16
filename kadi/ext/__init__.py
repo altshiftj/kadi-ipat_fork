@@ -1,4 +1,4 @@
-"""This package contains code relevant for initializing Flask extensions.
+"""This package contains code relevant for Flask extensions.
 
 Some of the third-party libraries used in this project are Flask extensions,
 which are specifically made to be used inside an existing Flask application.

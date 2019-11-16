@@ -6,12 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'collections/snippets/manage_collection_menu.html' %}
 
     <div class="card-body">
-
       <submission-form>
         {{ form.csrf_token }}
 
@@ -60,16 +58,13 @@
                           endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}"
                           :roles="roles">
       </object-permissions>
-
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         roles: []

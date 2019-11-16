@@ -6,12 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'accounts/snippets/view_user_menu.html' %}
 
     <div class="card-body">
-
       <object-views id="records"
                     title="Created records"
                     placeholder="No records."
@@ -33,15 +31,6 @@
                     placeholder="No groups."
                     endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
       </object-views>
-
     </div>
-
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

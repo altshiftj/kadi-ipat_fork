@@ -1,16 +1,14 @@
 {% extends 'accounts/view_user_base.html' %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'accounts/snippets/view_user_menu.html' %}
 
     <div class="card-body">
-
       {% if user.image_name %}
         <img class="img-thumbnail float-right ml-5"
-             src="{{ url_for('api.preview_user_image', id=user.id) }}"
-             width="150">
+             width="150"
+             src="{{ url_for('api.preview_user_image', id=user.id, ts=int(user.last_modified.timestamp())) }}">
       {% endif %}
 
       <p class="h5 font-weight-bold">{{ user.identity.title }}</p>
@@ -56,9 +54,13 @@
             Edit profile
           </a>
         {% endif %}
+
         <small>
-          Member since {{ moment(user.created_at).format('MMMM D, YYYY HH:mm:ss') }}
-          <span class="text-muted">({{ moment(user.created_at).fromNow(refresh=True) }})</span>
+          Member since
+          <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
+          <span class="text-muted">
+            (<from-now timestamp="{{ user.created_at }}"></from-now>)
+          </span>
         </small>
       </div>
 
@@ -73,19 +75,11 @@
                             identifier="{{ identity.identifier }}"
                             type="{{ identity.Meta.identity_type['name'] }}"
                             url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
-                            image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}">
+                            image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
+                            timestamp="{{ int(identity.user.last_modified.timestamp()) }}">
           </identity-popover>
         {% endfor %}
       {% endif %}
-
     </div>
-
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

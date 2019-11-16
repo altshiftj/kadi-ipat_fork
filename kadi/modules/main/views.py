@@ -14,7 +14,7 @@ from kadi.version import __version__
 @bp.route('/')
 def index():
     if not current_user.is_authenticated:
-        return render_template('index.html')
+        return render_template('main/index.html')
 
     records = get_permitted_objects(current_user, 'read', 'record').active()
     collections = get_permitted_objects(current_user, 'read', 'collection') \
@@ -43,7 +43,7 @@ def index():
     groups = groups.limit(5)
 
     return render_template(
-        'home.html',
+        'main/home.html',
         title='Home',
         objects=objects,
         groups=groups,
@@ -53,12 +53,16 @@ def index():
 
 @bp.route('/about')
 def about():
-    return render_template('about.html', title='About', version=__version__)
+    return render_template(
+        'main/about.html',
+        title='About',
+        version=__version__,
+    )
 
 
 @bp.route('/help')
 def help():
-    return render_template('help.html', title='Help')
+    return render_template('main/help.html', title='Help')
 
 
 @bp.route('/legals')

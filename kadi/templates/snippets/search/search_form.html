@@ -45,7 +45,7 @@
             ('identifier_desc', 'Identifier (descending)'),
           ] %}
 
-        <select id="sort" name="sort" class="custom-select" style="height: 46px">
+        <select id="sort" name="sort" class="custom-select" style="height: 46px;">
           {% for key, value in options %}
             <option value="{{ key }}" {% if args.sort == key %} selected {% endif %}>{{ value }}</option>
           {% endfor %}

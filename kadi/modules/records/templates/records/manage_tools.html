@@ -6,12 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'records/snippets/manage_record_menu.html' %}
 
     <div class="card-body">
-
       <p>
         <strong>Successful calculations</strong>
         <span class="badge badge-pill badge-light text-muted">{$ tasks.length $}</span>
@@ -26,6 +24,7 @@
             <span class="col-lg-4">Created records</span>
           </div>
         </li>
+
         <li class="list-group-item" v-for="task in paginatedTasks">
           <div class="row align-items-center">
             <div class="col-lg-3">
@@ -34,6 +33,7 @@
                 Started at <local-timestamp :timestamp="task.created_at"></local-timestamp>
               </small>
             </div>
+
             <div class="col-lg-2">
               <span v-if="Object.keys(task.arguments.args[2]).length === 0">-</span>
               <div v-for="(value, name) in task.arguments.args[2]"
@@ -41,12 +41,14 @@
                 <small><em>{$ name $}</em>: {$ value $}</small>
               </div>
             </div>
+
             <div class="col-lg-3">
               <span v-if="!task.result.meta || task.result.meta.length === 0">-</span>
               <div v-for="meta in task.result.meta" v-if="task.result.meta.length > 0">
                 <small><em>{$ meta.key $}</em>: {$ meta.value $}</small>
               </div>
             </div>
+
             <div class="col-lg-4">
               <span v-if="!task.result.records || task.result.records.length === 0">-</span>
               <div v-for="record in task.result.records" v-if="task.result.records.length > 0">
@@ -60,7 +62,6 @@
       </ul>
 
       <em class="text-muted" v-if="tasks.length === 0 && tasksInitialized">No previous calculations.</em>
-
       <i class="fa fa-circle-notch fa-spin" v-if="!tasksInitialized"></i>
 
       <pagination-control :total="tasks.length"
@@ -77,7 +78,6 @@
 
       <div class="card my-3" v-for="tool in paginatedTools">
         <submission-form selector=".submit-button">
-
           <div class="card-header">
             <div class="row">
               <div class="col-lg-9">
@@ -97,6 +97,7 @@
                              :collapsed="tool.name !== kadi.js_resources.tool"
                              @collapse-item="$('#' + $event).collapse('toggle')"
                              v-if="tool.args.length > 0">
+
                 <strong>Arguments</strong>
               </collapse-item>
               <button class="btn btn-sm btn-primary submit-button">Start calculation</button>
@@ -106,22 +107,20 @@
                  class="collapse mt-4"
                  :class="{'show': tool.name === kadi.js_resources.tool}"
                  v-if="tool.args.length > 0">
+
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="_tool" :value="tool.name">
               <div v-for="arg in tool.args">
                 <arg-input :arg="arg"
-                           :data="tool.name === kadi.js_resources.tool
-                                  ? kadi.js_resources.validated_args[arg.name] || {} : {}">
+                           :data="tool.name === kadi.js_resources.tool ? kadi.js_resources.validated_args[arg.name] || {} : {}">
                 </arg-input>
               </div>
             </div>
           </div>
-
         </submission-form>
       </div>
 
       <em class="text-muted" v-if="tools.length === 0 && toolsInitialized">No tools available.</em>
-
       <i class="fa fa-circle-notch fa-spin" v-if="!toolsInitialized"></i>
 
       <list-control :list="tools"
@@ -131,16 +130,13 @@
                     @update-page="toolsPage = $event"
                     @filter-items="filteredTools = $event">
       </list-control>
-
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         tasks: [],
@@ -154,10 +150,10 @@
       },
       computed: {
         paginatedTasks: function() {
-          return kadi.paginateList(this.tasks, this.tasksPage, this.perPage);
+          return kadi.utils.paginateList(this.tasks, this.tasksPage, this.perPage);
         },
         paginatedTools: function() {
-          return kadi.paginateList(this.filteredTools, this.toolsPage, this.perPage);
+          return kadi.utils.paginateList(this.filteredTools, this.toolsPage, this.perPage);
         }
       },
       mounted: function() {

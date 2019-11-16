@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block vue_wrapper %}
+  <div class="card">
+    <div class="card-header">About Kadi4Mat</div>
+
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-end">
+        <a href="https://www.kit.edu" target="_blank">
+          <img class="img-fluid mb-4" src="{{ static_url('images/kit.png') }}" width="150">
+        </a>
+
+        <a href="https://www.iam.kit.edu/cms/index.php" target="_blank">
+          <img class="img-fluid mb-4" src="{{ static_url('images/iam.png') }}" width="125">
+        </a>
+      </div>
+
+      <p>
+        <strong>Kadi4Mat</strong> is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, a
+        software for managing research data which is being developed at the
+        <em>Institute of Applied Materials - Computational Materials Science (IAM-CMS)</em>
+        of the <em>Karlsruhe Institute of Technology (KIT).</em>
+      </p>
+      <p>
+        The aim of this project is to combine the ability to manage and exchange data (the <em>Repository</em>) with the
+        possibility to analyse, visualize and transform said data (the <em>Electronic Lab Notebook</em>).
+        The latter is made possible by employing a modular architecture which allows to cover the specific needs of
+        different scientists each utilizing unique workflows, while also opening the possibility to branch out into
+        other disciplines in the future.
+        Eventually, the goal is to cover the whole scientific workflow of day to day research starting from the creation
+        of data, including interfacing with devices for experimenters, up to the publishing of the data as well as
+        corresponding results.
+      </p>
+      <p>
+        Kadi4Mat is being developed as part of several research projects with the aim of using established technologies
+        and integrating existing solutions.
+        More information can be found on the
+        <a href="https://www.iam.kit.edu/cms/english/Forschung_4519.php" target="_blank">
+          <strong>homepage of the IAM-CMS.</strong>
+        </a>
+      </p>
+
+      <hr>
+
+      <h5>Contact</h5>
+      <p>
+        Institute of Applied Materials - Computational Materials Science (IAM-CMS)
+        <br>
+        Straße am Forum 7
+        <br>
+        Building 30.48
+        <br>
+        76131 Karlsruhe
+        <br>
+        Germany
+      </p>
+
+      <a href="https://www.iam.kit.edu/cms/english/Mitarbeiter_3844.php">
+        <small><i class="fa fa-user"></i></small>
+        <strong>Michael Selzer</strong>
+      </a>
+      <br>
+      <a href="https://www.iam.kit.edu/cms/english/Mitarbeiter_4328.php">
+        <small><i class="fa fa-user"></i></small>
+        <strong>Nico Brandt</strong>
+      </a>
+
+      <hr>
+
+      <h5>Feedback</h5>
+      <p>
+        Feedback should be sent to
+        <a id="feedback" href="mailto:admin@localhost.localdomain">
+          <strong class="text-primary">feedback-kadi4mat<i class="fa fa-at"></i>lists.kit.edu</strong>
+        </a>
+      </p>
+      <p>
+        Any feedback is much appreciated.
+        Especially helpful are reports about any issues or bugs that were encountered while using the application, as
+        well as any suggestions about additional features or functionality, the user interface, or anything else that
+        may be relevant.
+      </p>
+    </div>
+
+    <div class="card-footer">
+      <small class="text-muted float-right">Kadi4Mat v{{ version }}</small>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script type="text/javascript">
+    $(() => $('#feedback').attr('href', 'mailto:' + 'feedback-kadi4mat [at] lists.kit.edu'.replace(' [at] ', '@')));
+  </script>
+{% endblock %}

@@ -6,8 +6,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'records/snippets/manage_record_menu.html' %}
 
     <div class="card-body">
@@ -36,7 +35,7 @@
         <extra-fields label="Metadata"
                       :extras="extras"
                       @add-field="extras.push($event)"
-                      @remove-field="kadi.removeFromList(extras, $event)"
+                      @remove-field="kadi.utils.removeFromList(extras, $event)"
                       ref="extraFields">
         </extra-fields>
 
@@ -63,16 +62,14 @@
         {{ form.csrf_token }}
       </form>
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
     $(() => {
       $('#delete-button').on('click', function() {
-        kadi.confirm(
+        kadi.utils.confirm(
           `Are you sure you want to delete this record?\nFiles will still be kept for ${kadi.js_resources.duration}.`,
           () => {
             $(this).prop('disabled', true);
@@ -81,7 +78,7 @@
       });
     });
 
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         title: kadi.js_resources.title,

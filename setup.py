@@ -9,7 +9,7 @@ with open(os.path.join('kadi', 'version.py')) as f:
 
 setup(
     name='kadi',
-    author='Nico Brandt',
+    author='Karlsruhe Institute of Technology',
     description='Kadi4Mat',
     version=__version__,
     packages=find_packages(exclude=('tests', 'tests.*')),
@@ -19,12 +19,11 @@ setup(
         'celery>=4.3.0',
         'elasticsearch>=7.0.0,<8.0.0',
         'Flask>=1.0.2',
-        'Flask-Assets>=0.12',
         'Flask-Login>=0.4.1',
         'Flask-Migrate>=2.4.0',
-        'Flask-Moment>=0.7.0',
         'Flask-PluginEngine>=0.3.1',
         'Flask-SQLAlchemy>=2.4.0',
+        'Flask-Static-Digest>=0.1.2',
         'Flask-WTF>=0.14.2',
         'ldap3>=2.6',
         'Markdown>=3.1.1',

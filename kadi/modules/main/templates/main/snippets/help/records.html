@@ -1,0 +1,121 @@
+<h4 id="records">Records</h4>
+<p>
+  Records are the basic components of Kadi4Mat, since they contain data and connect it with metadata.
+  They also act as input and output for calculations and analysis tools.
+  The data of a record can either consist of a single file or of multiple files (e.g. a series of multiple
+  images) all sharing the same metadata.
+  Records can also be grouped into collections or linked to groups, as described later.
+</p>
+
+<h5 id="new-record">Creating a new record</h5>
+<p>
+  Creating a new record first requires entering its metadata.
+  This includes basic information, like a title, a (unique) identifier, a description and tags, but also
+  additional, arbitrary metadata that can be specific for each different kind of record.
+  This custom metadata currently consists of simple key-value pairs, where each value can be one of four
+  possible types (<em>string</em>, <em>integer</em>, <em>float</em> or <em>boolean</em>).
+  Additionally, a unit further specifying the metadatum can be entered when using a numeric value.
+  It is also possible to create templates for this custom metadata, as described in
+  <a href="#settings"><strong>Settings</strong></a>.
+  Aside from the metadata, it is possible to set the visibility of the record to either <em>private</em>
+  or <em>public</em>, the latter giving every logged in user the ability to search for the record and view
+  its contents without requiring explicit permission to do so.
+  Finally, the record can be linked to one or more collections while creating it, which of course may also
+  be done later on instead.
+</p>
+
+<p>
+  Once the metadata of the record has been created, the actual data of the record can be uploaded and
+  managed in a separate view, which the application will redirect to.
+  Files can either be managed in bulk or individually by clicking on an already uploaded file.
+  This view is just one part of the record menu, the next section describes the purpose of the others.
+</p>
+
+<h5 id="manage-record">Managing existing records</h5>
+<p>
+  Aside from managing the files of a record there are also some other views, each of which can be accessed
+  through the respective item in the navigation menu of a record.
+  The menu items are briefly described below:
+</p>
+
+<dl class="row">
+  <dt class="col-lg-2">Record</dt>
+  <dd class="col-lg-10">
+    This view gives an overview of the whole record, including all of its metadata and uploaded files, as
+    well as export and download functionality.
+    Each file also has another navigation menu similar to that of a record, accessed by clicking on the
+    respective file.
+    This menu provides the following two views:
+
+    <dl class="row mt-2">
+      <dt class="col-lg-2">File</dt>
+      <dd class="col-lg-10">
+        Shows an overview about the file with some additional information.
+        For certain file types (namely, some image types, archives and PDF files) a basic preview
+        functionality is already built-in as well.
+      </dd>
+
+      <dt class="col-lg-2">Edit</dt>
+      <dd class="col-lg-10">
+        Allows editing the basic file metadata.
+        Optionally, a description can also be specified.
+      </dd>
+    </dl>
+
+    Additionally, all linked collections, groups as well as permissions granted to individual users or
+    whole groups of users are shown.
+  </dd>
+
+  <dt class="col-lg-2">Tools</dt>
+  <dd class="col-lg-10">
+    This view provides access to calculation and analysis tools, if any of such tools are installed and
+    registered in the application, as well as an overview about one's previous, successful calculations.
+    The current record, specifically its data and metadata, acts as input for such a tool, which runs some
+    calculations in the background and can add one or more metadata entries to the record as a result or
+    one or more new records containing output data and metadata.
+    Note that this feature is only experimental at the moment and therefore should be regarded as only the
+    first step of the future implementation of a more complex and powerful data analysis workflow.
+  </dd>
+
+  <dt class="col-lg-2">Files</dt>
+  <dd class="col-lg-10">
+    The <em>Files</em> view is essential when
+    <a href="#new-record"><strong>creating a new record</strong></a>
+    for uploading the actual data but can of course also be used to manage existing data.
+  </dd>
+
+  <dt class="col-lg-2">Links</dt>
+  <dd class="col-lg-10">
+    In this view, a record can be linked to one or more collections and/or groups, which requires
+    permission to link in both objects that should be linked together.
+    While collections are simply logical groupings of multiple records, linking to a group affiliates a
+    record with that group and also makes it accessible from the group overview.
+    Of course, users still won't be able to view any linked resources if they have no explicit permission
+    to read it.
+  </dd>
+
+  <dt class="col-lg-2">Permissions</dt>
+  <dd class="col-lg-10">
+    This view allows to explicitly set access permissions for the record to individual users or groups.
+    Currently, this works through using predefined roles.
+    Details about the specific actions each role provides can be found using the <em>Role Permissions</em>
+    popover in this view.
+  </dd>
+
+  <dt class="col-lg-2">Edit</dt>
+  <dd class="col-lg-10">
+    This view allows editing the metadata of the record, which is mostly identical to creating a record.
+    The main difference is that it is also possible to delete the record.
+    While the metadata of a record can always be restored by the creator of the record, keep in mind that
+    this does not hold true for the files of the record, as described in more detail in
+    <a href="#settings"><strong>Settings</strong></a>.
+  </dd>
+
+  <dt class="col-lg-2">Revisions</dt>
+  <dd class="col-lg-10">
+    The revisions view is a special kind of view, which allows viewing a history of metadata edits as well
+    as file uploads, edits or deletions of a record.
+    Each revision is linked to the user that is responsible for the respective change.
+    Clicking on a revision shows the specific changes that led to this revision.
+  </dd>
+</dl>

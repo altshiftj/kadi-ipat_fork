@@ -1,17 +1,16 @@
 {% extends 'records/manage_file_base.html' %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'records/snippets/manage_file_menu.html' %}
 
     <div class="card-body">
-
       <div class="d-flex justify-content-between">
         <h5>
           <strong>{{ file.name }}</strong>
           <small class="text-muted">({{ file.size | filesizeformat }})</small>
         </h5>
+
         <a class="btn btn-sm btn-light"
            href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}"
            target="_blank">
@@ -51,20 +50,29 @@
                               identifier="{{ identity.identifier }}"
                               type="{{ identity.Meta.identity_type['name'] }}"
                               url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
-                              image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}">
+                              image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
+                              timestamp="{{ int(identity.user.last_modified.timestamp()) }}">
             </identity-popover>
           </span>
         {% endif %}
 
         <div>
           <small>
-            Created at {{ moment(file.created_at).format('MMMM D, YYYY HH:mm:ss') }}
-            <span class="text-muted">({{ moment(file.created_at).fromNow(refresh=True) }})</span>
+            Created at
+            <local-timestamp timestamp="{{ file.created_at }}"></local-timestamp>
+            <span class="text-muted">
+              (<from-now timestamp="{{ file.created_at }}"></from-now>)
+            </span>
           </small>
+
           <br>
+
           <small>
-            Last modified at {{ moment(file.last_modified).format('MMMM D, YYYY HH:mm:ss') }}
-            <span class="text-muted">({{ moment(file.last_modified).fromNow(refresh=True) }})</span>
+            Last modified at
+            <local-timestamp timestamp="{{ file.last_modified }}"></local-timestamp>
+            <span class="text-muted">
+              (<from-now timestamp="{{ file.last_modified }}"></from-now>)
+            </span>
           </small>
         </div>
       </div>
@@ -83,23 +91,19 @@
         </div>
 
         <div v-if="previewData.type === 'pdf'">
-          <iframe :src="previewData.data" frameborder="0" allowfullscreen class="w-100" style="height: 750px"></iframe>
+          <iframe :src="previewData.data" frameborder="0" allowfullscreen class="w-100" style="height: 750px;"></iframe>
         </div>
       </div>
 
       <em class="text-muted" v-if="!previewData && initialized">No preview.</em>
-
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
-
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         previewData: null,

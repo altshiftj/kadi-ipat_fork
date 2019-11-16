@@ -30,20 +30,29 @@
                         identifier="{{ identity.identifier }}"
                         type="{{ identity.Meta.identity_type['name'] }}"
                         url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
-                        image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}">
+                        image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
+                        timestamp="{{ int(identity.user.last_modified.timestamp()) }}">
       </identity-popover>
     </span>
   {% endif %}
 
   <div>
     <small>
-      Created at {{ moment(object.created_at).format('MMMM D, YYYY HH:mm:ss') }}
-      <span class="text-muted">({{ moment(object.created_at).fromNow(refresh=True) }})</span>
+      Created at
+      <local-timestamp timestamp="{{ object.created_at }}"></local-timestamp>
+      <span class="text-muted">
+        (<from-now timestamp="{{ object.created_at }}"></from-now>)
+      </span>
     </small>
+
     <br>
+
     <small>
-      Last modified at {{ moment(object.last_modified).format('MMMM D, YYYY HH:mm:ss') }}
-      <span class="text-muted">({{ moment(object.last_modified).fromNow(refresh=True) }})</span>
+      Last modified at
+      <local-timestamp timestamp="{{ object.last_modified }}"></local-timestamp>
+      <span class="text-muted">
+        (<from-now timestamp="{{ object.last_modified }}"></from-now>)
+      </span>
     </small>
   </div>
 </div>

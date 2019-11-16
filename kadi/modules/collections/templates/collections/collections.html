@@ -1,13 +1,10 @@
 {% extends 'collections/base.html' %}
 
 {% block content %}
-
   {% include 'snippets/search/search_form.html' %}
 
-  <div class="row" id="vm" v-cloak>
-
+  <div class="row">
     <div class="col-lg-4">
-
       {% if has_permission(current_user, 'create', 'collection', None) %}
         <a class="btn btn-lg btn-block btn-primary mb-4 d-flex justify-content-start btn-lg-text-sm"
            href="{{ url_for('collections.new_collection') }}">
@@ -37,6 +34,7 @@
             <i class="fa fa-info-circle text-muted"></i>
           </div>
         </div>
+
         <div class="card-body">
           <div class="text-muted">
             <p>
@@ -47,12 +45,10 @@
           </div>
         </div>
       </div>
-
     </div>
 
     <div class="col-lg-8">
       <div class="card">
-
         <div class="card-header">
           {{ total_collections }} collection{{ total_collections | pluralize }} found
           {% if args.query %}for '{{ args.query }}'{% endif %}
@@ -72,10 +68,8 @@
                         args=args %}
           {% endif %}
         </div>
-
       </div>
     </div>
-
   </div>
 {% endblock %}
 
@@ -83,6 +77,5 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => $('#sort').on('change', event => $('form').submit()));
-    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

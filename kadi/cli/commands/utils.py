@@ -29,11 +29,11 @@ def _generate_config(template_name, _outfile=None, **kwargs):
 
     if _outfile is not None:
         if os.path.exists(_outfile.name):
-            danger("'{}' already exists.".format(_outfile.name))
+            danger("'{}' already exists".format(_outfile.name))
             return
 
         _outfile.write(rendered_template)
-        success("Generated '{}' successfully.".format(_outfile.name))
+        success("Generated '{}' successfully".format(_outfile.name))
     else:
         echo('\n' + rendered_template, bold=True)
 

@@ -30,5 +30,5 @@ Table of Contents
 
    Installation <installation/index>
    Development <development/index>
-   HTTP API <httpapi/index>
    API reference <apiref/index>
+   HTTP API <httpapi/index>

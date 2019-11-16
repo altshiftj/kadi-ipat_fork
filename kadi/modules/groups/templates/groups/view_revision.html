@@ -6,23 +6,13 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'groups/snippets/manage_group_menu.html' %}
 
     <div class="card-body">
-
-      <revision-info endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id, _internal=True) }}">
+      <revision-info endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id,
+                                          _internal=True) }}">
       </revision-info>
-
     </div>
-
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

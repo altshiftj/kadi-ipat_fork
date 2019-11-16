@@ -1,10 +1,9 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <div class="row justify-content-center" id="vm" v-cloak>
+  <div class="row justify-content-center">
     <div class="col-lg-6">
       {% for form in forms %}
-
         <div class="card">
           <div class="card-header">
             {{ config['AUTH_PROVIDERS'][form._provider]['title'] }}
@@ -17,15 +16,7 @@
         {% if not loop.last %}
           <br>
         {% endif %}
-
       {% endfor %}
     </div>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

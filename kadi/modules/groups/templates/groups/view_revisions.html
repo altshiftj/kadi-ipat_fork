@@ -6,23 +6,12 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'groups/snippets/manage_group_menu.html' %}
 
     <div class="card-body">
-
       <revision-items endpoint="{{ url_for('api.get_group_revisions', id=group.id, _internal=True) }}">
       </revision-items>
-
     </div>
-
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

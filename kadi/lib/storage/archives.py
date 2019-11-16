@@ -99,7 +99,6 @@ def create_archive(filename, entries, callback=None):
     current_size = 0
     with zipfile.ZipFile(filename, 'w', zipfile.ZIP_DEFLATED) as archive:
         for entry in entries:
-
             entry_path = entry['path']
             entry_name = entry['name']
 

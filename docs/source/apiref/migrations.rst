@@ -1,8 +1,8 @@
 migrations
 ==========
 
-This directory is not a normal python package, but contains multiple scripts
-and configuration files relevant for running database schema migrations using
+This directory is not a python package, but contains multiple scripts and
+configuration files relevant for running database schema migrations using
 `Alembic <https://alembic.sqlalchemy.org/en/latest/>`__. Schema migrations help
 managing incremental changes to a relational database schema. This way, each
 change can be checked into version control in form of a migration script, which

@@ -6,28 +6,19 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'records/snippets/manage_record_menu.html' %}
 
     <div class="card-body">
-
       {% if revision._model_class.__tablename__ == 'record' %}
-        <revision-info endpoint="{{ url_for('api.get_record_revision', record_id=record.id, revision_id=revision.id, _internal=True) }}">
+        <revision-info endpoint="{{ url_for('api.get_record_revision', record_id=record.id, revision_id=revision.id,
+                                            _internal=True) }}">
         </revision-info>
       {% else %}
-        <revision-info endpoint="{{ url_for('api.get_file_revision', record_id=record.id, revision_id=revision.id, _internal=True) }}">
+        <revision-info endpoint="{{ url_for('api.get_file_revision', record_id=record.id, revision_id=revision.id,
+                                            _internal=True) }}">
         </revision-info>
       {% endif %}
-
     </div>
-
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block vue_wrapper %}
+  <div class="card">
+    <div class="card-header">Navigating and using Kadi4Mat</div>
+
+    <div class="card-body">
+      <div class="row">
+        <div class="col-lg-3">
+          <nav id="help-navbar" class="navbar flex-column bg-light" style="height: 600px; overflow: auto;">
+            <nav class="nav nav-pills flex-column">
+              <a class="nav-link my-1" href="#navigation">Navigation</a>
+
+              <a class="nav-link my-1" href="#records">Records</a>
+              <nav class="nav nav-pills flex-column">
+                <a class="nav-link ml-3 my-1" href="#new-record">Creating a new record</a>
+                <a class="nav-link ml-3 my-1" href="#manage-record">Managing existing records</a>
+              </nav>
+
+              <a class="nav-link my-1" href="#collections">Collections</a>
+              <nav class="nav nav-pills flex-column">
+                <a class="nav-link ml-3 my-1" href="#new-collection">Creating a new collection</a>
+                <a class="nav-link ml-3 my-1" href="#manage-collection">Managing existing collections</a>
+              </nav>
+
+              <a class="nav-link my-1" href="#groups">Groups</a>
+              <nav class="nav nav-pills flex-column">
+                <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
+                <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
+              </nav>
+
+              <a class="nav-link my-1" href="#settings">Settings</a>
+            </nav>
+          </nav>
+        </div>
+
+        <div class="col-lg-9">
+          <div data-spy="scroll" data-target="#help-navbar" data-offset="10" style="height: 600px; overflow: auto;">
+            <div class="mr-3">
+              {% include 'main/snippets/help/navigation.html' %}
+              <hr>
+              {% include 'main/snippets/help/records.html' %}
+              <hr>
+              {% include 'main/snippets/help/collections.html' %}
+              <hr>
+              {% include 'main/snippets/help/groups.html' %}
+              <hr>
+              {% include 'main/snippets/help/settings.html' %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

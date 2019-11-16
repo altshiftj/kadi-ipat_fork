@@ -6,7 +6,9 @@
       <div class="row">
         <div class="col-lg-2">
           <a href="{{ url_for(endpoint, id=object.id) }}">
-            <img class="img-thumbnail" src="{{ url_for(preview_image_endpoint, id=object.id) }}" width="100">
+            <img class="img-thumbnail"
+                 width="100"
+                 src="{{ url_for(preview_image_endpoint, id=object.id, ts=int(object.last_modified.timestamp())) }}">
           </a>
         </div>
       <div class="col-lg-10">
@@ -30,9 +32,15 @@
 
     <div class="col-lg-4 d-flex justify-content-end">
       <span class="text-right">
-        <small class="text-muted">Created {{ moment(object.created_at).fromNow(refresh=True) }}</small>
+        <small class="text-muted">
+          Created
+          <from-now timestamp="{{ object.created_at }}"></from-now>
+        </small>
         <br>
-        <small class="text-muted">Last modified {{ moment(object.last_modified).fromNow(refresh=True) }}</small>
+        <small class="text-muted">
+          Last modified
+          <from-now timestamp="{{ object.last_modified }}"></from-now>
+        </small>
       </span>
     </div>
   </div>

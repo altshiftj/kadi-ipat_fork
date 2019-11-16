@@ -38,7 +38,7 @@ def _load_config(app, flask_env):
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
-    # Set config values that depend on other config values.
+    # Set config values that depend on the application or other config values.
     app.config['PLUGINENGINE_PLUGINS'] = app.config.get('PLUGINS', [])
 
     app.config.setdefault(
@@ -52,11 +52,16 @@ def _load_config(app, flask_env):
     )
 
     app.config.setdefault(
+        'ASSETS_DIR',
+        os.path.join(app.root_path, 'assets'),
+    )
+
+    app.config.setdefault(
         'MIGRATIONS_DIR',
         os.path.join(app.root_path, 'migrations'),
     )
 
-    # Allow for the maximum content length to be at least the chunk size
+    # Allow for the maximum content length to be at least the chunk size and
     # maximum image size plus some additional padding (1 MB).
     app.config.setdefault(
         'MAX_CONTENT_LENGTH',
@@ -84,13 +89,12 @@ def _init_app(app):
 
 
 def _init_extensions(app):
-    from kadi.ext.assets import assets, register_bundles
     from kadi.ext.csrf import csrf
     from kadi.ext.db import db
     from kadi.ext.login import login
     from kadi.ext.migrate import migrate
-    from kadi.ext.moment import moment
     from kadi.ext.plugin_engine import plugin_engine
+    from kadi.ext.static_digest import static_digest
 
     sentry_dsn = app.config['SENTRY_DSN']
     if sentry_dsn:
@@ -98,15 +102,13 @@ def _init_extensions(app):
         from sentry_sdk.integrations.flask import FlaskIntegration
         sentry_sdk.init(dsn=sentry_dsn, integrations=[FlaskIntegration()])
 
-    assets.init_app(app)
-    register_bundles(app, assets)
     csrf.init_app(app)
     db.init_app(app)
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config['MIGRATIONS_DIR'])
-    moment.init_app(app)
     plugin_engine.init_app(app)
     plugin_engine.load_plugins(app)
+    static_digest.init_app(app)
 
 
 def _register_blueprints(app):
@@ -132,7 +134,12 @@ def _register_blueprints(app):
 
 
 def _setup_jinja(app):
-    from kadi.lib.flask import modify_url_params, has_url_param, url_for
+    from kadi.lib.flask import (
+        has_url_param,
+        modify_url_params,
+        static_url,
+        url_for,
+    )
     from kadi.lib.jinja import durationformat, pluralize
     from kadi.lib.utils import pretty_type_name
     from kadi.modules.accounts.providers.local import LocalProvider
@@ -150,6 +157,7 @@ def _setup_jinja(app):
         'modify_url_params': modify_url_params,
         'has_url_param': has_url_param,
         'url_for': url_for,
+        'static_url': static_url,
         'pretty_type_name': pretty_type_name,
         'registration_allowed': LocalProvider.registration_allowed,
         'has_permission': has_permission,

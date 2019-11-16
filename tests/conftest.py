@@ -8,7 +8,7 @@ from kadi.modules.accounts.models import User
 
 @pytest.fixture(scope='session')
 def app():
-    app = create_app(flask_env='testing')
+    app = create_app('testing')
     with app.app_context():
         yield app
 

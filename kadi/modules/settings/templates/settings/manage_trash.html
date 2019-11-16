@@ -6,12 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-
       <ul class="list-group" v-if="objects.length > 0">
         <li class="list-group-item bg-light py-2">
           <div class="row">
@@ -21,15 +19,19 @@
             <span class="col-lg-3">Deleted at</span>
           </div>
         </li>
+
         <li class="list-group-item py-2" v-for="object in objects">
           <div class="row align-items-center">
             <div class="col-lg-3">
               <strong>{$ object.title $}</strong>
             </div>
+
             <span class="col-lg-3">@{$ object.identifier $}</span>
+
             <div class="col-lg-1">
-              <span class="badge badge-primary">{$ kadi.capitalize(object.type) $}</span>
+              <span class="badge badge-primary">{$ kadi.utils.capitalize(object.type) $}</span>
             </div>
+
             <div class="col-lg-3">
               <local-timestamp :timestamp="object.deleted_at"></local-timestamp>
               <br>
@@ -37,6 +39,7 @@
                 (<from-now :timestamp="object.deleted_at"></from-now>)
               </small>
             </div>
+
             <div class="col-lg-2 d-flex justify-content-end">
               <div>
                 <button class="btn btn-sm btn-light"
@@ -52,7 +55,6 @@
       </ul>
 
       <em class="text-muted" v-if="objects.length === 0 && initialized">No deleted objects.</em>
-
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
       <div class="row mt-4">
@@ -64,6 +66,7 @@
                               ref="pagination">
           </dynamic-pagination>
         </div>
+
         <div class="col-lg-6 d-flex justify-content-end align-self-end">
           <small class="text-muted">
             Note: Files of deleted records can only be restored within
@@ -71,16 +74,13 @@
           </small>
         </div>
       </div>
-
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         objects: [],
@@ -95,7 +95,7 @@
           this.total = data._pagination.total_items;
         },
         restoreObject: function(object) {
-          kadi.confirm(`Are you sure you want to restore '${object.title}'?`, () => {
+          kadi.utils.confirm(`Are you sure you want to restore '${object.title}'?`, () => {
             this.$set(object, 'disabled', true);
             $.ajax({
               url: object._links.restore,

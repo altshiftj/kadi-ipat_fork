@@ -1,10 +1,11 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <div class="row justify-content-center" id="vm" v-cloak>
+  <div class="row justify-content-center">
     <div class="col-lg-6">
       <div class="card">
         <div class="card-header">Confirm your email address</div>
+
         <div class="card-body">
           <p>
             Your registered email address <strong>{{ email }}</strong> needs to be confirmed before proceeding.
@@ -22,11 +23,4 @@
       </div>
     </div>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

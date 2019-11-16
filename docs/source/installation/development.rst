@@ -142,13 +142,12 @@ configuration values may be overridden.
 Setting up the application
 --------------------------
 
-Before the application can be used, the frontend dependencies have to be
-installed and the database has to be initialized using the Kadi command line
-interface (CLI):
+Before the application can be used, the frontend assets have to be built and
+the database has to be initialized using the Kadi command line interface (CLI):
 
 .. code-block:: bash
 
-  kadi assets setup
+  kadi assets dev
   kadi db init
 
 Note that some commands may need access to the environment variables that were
@@ -188,8 +187,8 @@ extensions, as seen in the `Flask CLI Documentation
 
   flask run
 
-When using the ``.env`` and the application cannot be found, make sure to run
-the command in the correct directory. Afterwards the application should run
+When using the ``.env`` file and the application cannot be found, make sure to
+run the command in the correct directory. Afterwards the application should run
 locally on port 5000:
 
 .. code-block:: bash
@@ -206,6 +205,17 @@ when uploading files or sending emails), the following command can be used:
 This will start the normal Celery worker as well as Celery beat, which is used
 for periodic tasks (e.g. for deleting expired uploads) in a single process,
 which is convenient for development.
+
+When writing frontend code, it is recommended to run the following in a
+separate terminal:
+
+.. code-block:: bash
+
+  kadi assets watch
+
+This way, changes to existing files will be detected and the resulting bundles
+will be rebuilt automatically. When adding new files, the command might have to
+be restarted to pick it up, depending on which directory the file resides in.
 
 To test sending emails without using an actual SMTP server, the following can
 be used to simply print the emails on the terminal instead (this debugging

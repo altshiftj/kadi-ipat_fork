@@ -6,8 +6,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'records/snippets/manage_file_menu.html' %}
 
     <div class="card-body">
@@ -29,7 +28,6 @@
         {{ form.csrf_token }}
       </form>
     </div>
-
   </div>
 {% endblock %}
 
@@ -38,12 +36,11 @@
   <script type="text/javascript">
     $(() => {
       $('#delete-button').on('click', function() {
-        kadi.confirm('Are you sure you want to delete this file?', () => {
+        kadi.utils.confirm('Are you sure you want to delete this file?', () => {
           $(this).prop('disabled', true);
           $('#delete-file').submit();
         });
       });
     });
-    var vm = new Vue({el: '#vm'});
   </script>
 {% endblock %}

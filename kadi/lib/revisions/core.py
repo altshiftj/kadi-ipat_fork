@@ -80,9 +80,9 @@ def register_revision_listener(model):
     cols, rels = get_revision_columns(model)
     rel_keys = [rel[0] for rel in rels]
 
-    # The flush events are the only ones suitable here. However, if multiple
-    # flushes are issued before a commit, multiple revisions will be created
-    # (so no_autoflush should be used where appropriate).
+    # The after_flush event is the only one suitable for this task. However, if
+    # multiple flushes are issued before a commit, multiple revisions will be
+    # created, so no_autoflush should be used where appropriate.
     @db.event.listens_for(db.session, 'after_flush')
     def after_flush(session, flush_context):
 

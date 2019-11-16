@@ -1,7 +1,7 @@
 # Assets
-.webassets-cache/
 /kadi/static/dist/
-/kadi/static/node_modules
+/kadi/static/cache_manifest.json
+node_modules/
 
 # Celery
 celerybeat-schedule.db

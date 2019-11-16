@@ -6,12 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'groups/snippets/manage_group_menu.html' %}
 
     <div class="card-body">
-
       <submission-form>
         {{ form.csrf_token }}
 
@@ -55,15 +53,6 @@
                     placeholder="No collections."
                     endpoint="{{ url_for('api.get_group_collections', id=group.id, linkable=True, _internal=True) }}">
       </object-links>
-
     </div>
-
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}

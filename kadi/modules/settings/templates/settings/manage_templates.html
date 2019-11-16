@@ -6,8 +6,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
@@ -21,7 +20,7 @@
         <extra-fields label="Metadata"
                       :extras="extras"
                       @add-field="extras.push($event)"
-                      @remove-field="kadi.removeFromList(extras, $event)"
+                      @remove-field="kadi.utils.removeFromList(extras, $event)"
                       ref="extraFields">
         </extra-fields>
 
@@ -30,6 +29,7 @@
             {{ render_field(form.submit, {'class': 'btn btn-primary',
                                           ':value': "currentTemplate === null ? 'Create template' : 'Save changes'"}) }}
           </div>
+
           <button type="button"
                   class="btn btn-danger"
                   @click="newTemplate"
@@ -42,7 +42,6 @@
       <hr>
 
       <ul class="list-group mb-3" v-if="templates.length > 0">
-
         <li class="list-group-item py-2 bg-light">
           <div class="row align-items-center">
             <span class="col-lg-7">Name</span>
@@ -55,6 +54,7 @@
             <div class="col-lg-7">
               <strong>{$ template.name $}</strong>
             </div>
+
             <div class="col-lg-3">
                 <local-timestamp :timestamp="template.created_at"></local-timestamp>
                 <br>
@@ -62,6 +62,7 @@
                   (<from-now :timestamp="template.created_at"></from-now>)
                 </small>
             </div>
+
             <div class="col-lg-2 d-flex justify-content-end">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-sm btn-light"
@@ -69,6 +70,7 @@
                         :disabled="template.disabled">
                   <i class="fa fa-edit"></i>
                 </button>
+
                 <button class="btn btn-sm btn-light"
                         @click="removeTemplate(template)"
                         :disabled="template.disabled">
@@ -76,14 +78,11 @@
                 </button>
               </div>
             </div>
-
           </div>
         </li>
-
       </ul>
 
       <em class="text-muted" v-if="templates.length === 0 && initialized">No templates.</em>
-
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
       <dynamic-pagination endpoint="{{ url_for('api.get_metadata_templates') }}"
@@ -92,13 +91,10 @@
                           @update-data="updateData"
                           ref="pagination">
       </dynamic-pagination>
-
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
-  {{ render_static('js', 'js/app/modules/settings/manage-templates.js') }}
+  {{ render_js('app/settings/manage-templates.js') }}
 {% endblock %}

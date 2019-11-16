@@ -171,4 +171,4 @@ detect unused import statements, ignoring some files that we do not care about:
 
 .. code-block:: bash
 
-  find kadi -name "*.py" ! -path "kadi/static/*" ! -path "kadi/migrations/*" ! -name "blueprint.py" | xargs pylint | grep "unused-import"
+  find kadi -name "*.py" ! -path "kadi/assets/*" ! -path "kadi/static/*" ! -path "kadi/migrations/*" | xargs pylint | grep "unused-import"

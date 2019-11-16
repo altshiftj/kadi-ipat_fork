@@ -4,6 +4,8 @@ from flask import current_app, g, request, url_for as _url_for
 from werkzeug.local import LocalProxy
 from werkzeug.wsgi import FileWrapper
 
+from kadi.ext.static_digest import static_digest
+
 
 def request_wants_type(type):
     best = request.accept_mimetypes.best_match([type, 'text/html'])
@@ -41,6 +43,10 @@ def url_for(endpoint, **kwargs):
             endpoint = '{}_v{}'.format(endpoint, api_version.replace('.', '_'))
 
     return _url_for(endpoint, **kwargs)
+
+
+def static_url(filename):
+    return static_digest.static_url_for('static', filename=filename)
 
 
 def _copy_param_values(value):

@@ -1,12 +1,10 @@
 {% extends 'settings/settings_base.html' %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-
       {% if identity.type == 'local' and not identity.email_confirmed %}
         <submission-form selector=".submit-button">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -17,6 +15,7 @@
               <i class="fa fa-exclamation-circle"></i>
               Your email address has not yet been confirmed.
             </div>
+
             <button class="btn btn-sm btn-light submit-button">
               <i class="fa fa-envelope"></i>
               Confirm email address
@@ -28,7 +27,6 @@
 
       <submission-form selector=".submit-button" enctype="multipart/form-data">
         {{ form.csrf_token }}
-
         {{ render_field(form.displayname) }}
         {{ render_field(form.email) }}
         {{ render_field(form.show_email) }}
@@ -57,16 +55,13 @@
 
         {{ render_field(form.submit, {'class': 'btn btn-primary submit-button'}) }}
       </submission-form>
-
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         about: kadi.js_resources.about,

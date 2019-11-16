@@ -1,17 +1,16 @@
-{% from 'macros.html' import render_field, render_static %}
+{% from 'macros.html' import render_js, render_field %}
 
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicons/apple-touch-icon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicons/favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicons/favicon-16x16.png') }}">
-    <link rel="manifest" href="{{ url_for('static', filename='favicons/site.webmanifest') }}">
-    <link rel="mask-icon" href="{{ url_for('static', filename='favicons/safari-pinned-tab.svg') }}" color="#5bbad5">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ static_url('favicons/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ static_url('favicons/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ static_url('favicons/favicon-16x16.png') }}">
+    <link rel="manifest" href="{{ static_url('favicons/site.webmanifest') }}">
+    <link rel="mask-icon" href="{{ static_url('favicons/safari-pinned-tab.svg') }}" color="#5bbad5">
     <meta name="msapplication-TileColor" content="#00aba9">
     <meta name="theme-color" content="#ffffff">
 
@@ -21,19 +20,13 @@
       {% endblock %}
     </title>
 
-    {% assets 'css_vendor' %}
-      <link type="text/css" rel="stylesheet" href="{{ ASSET_URL }}">
-    {% endassets %}
-    {% assets 'css_app' %}
-      <link type="text/css" rel="stylesheet" href="{{ ASSET_URL }}">
-    {% endassets %}
+    <link type="text/css" rel="stylesheet" href="{{ static_url('dist/main.css') }}">
   </head>
 
   <body>
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary py-2">
-
       <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
-        <img src="{{ url_for('static', filename='images/kadi.png') }}" height="40">
+        <img src="{{ static_url('images/kadi.png') }}" height="40">
       </a>
 
       <button type="button" class="navbar-toggler" data-toggle="collapse" data-target=".navbar-collapse">
@@ -41,7 +34,6 @@
       </button>
 
       <div class="navbar-collapse collapse">
-
         <ul class="navbar-nav mr-auto">
           {% if current_user.is_active %}
             {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
@@ -51,6 +43,7 @@
         </ul>
 
         {% if current_user.is_active %}
+
           <ul class="navbar-nav mr-3">
             {% set can_create_records = has_permission(current_user, 'create', 'record', None) %}
             {% set can_create_collections = has_permission(current_user, 'create', 'collection', None) %}
@@ -92,8 +85,9 @@
               <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                 {% if current_user.image_name %}
                   <img class="rounded"
-                       src="{{ url_for('api.preview_user_image', id=current_user.id) }}?ts={{ int(current_user.last_modified.timestamp()) }}"
-                       width="30">
+                       width="30"
+                       src="{{ url_for('api.preview_user_image', id=current_user.id,
+                                       ts=int(current_user.last_modified.timestamp())) }}">
                 {% else %}
                   <i class="fa fa-user"></i>
                 {% endif %}
@@ -124,6 +118,7 @@
           </ul>
 
         {% else %}
+
           <ul class="navbar-nav">
             {% if current_user.is_authenticated %}
               {% snippet 'navbar_item', url=url_for('accounts.logout'), body='Sign out' %}
@@ -131,37 +126,38 @@
               {% snippet 'navbar_item', url=url_for('accounts.login'), body='Sign in' %}
             {% endif %}
           </ul>
+
         {% endif %}
-
       </div>
-
     </nav>
 
-    {% assets 'js_vendor' %}
-      <script type="text/javascript" src="{{ ASSET_URL }}"></script>
-    {% endassets %}
-    {{ moment.include_moment(no_js=True) }}
+    <script type="text/javascript">
+      document.addEventListener('DOMContentLoaded', function() {
+        try {
+          // Browsers supporting default parameters have a fairly complete support of ES6.
+          new Function('(a = 0) => a');
+        } catch (err) {
+          document.getElementById('browser-warning').style.display = 'block';
+        }
+      });
+    </script>
 
     <script type="text/javascript">
-      var kadi = kadi || {};
+      const kadi = {};
       kadi.js_resources = {% if js_resources %}{{ js_resources | tojson }}{% else %}{}{% endif %};
       kadi.js_resources.user_is_active = {% if current_user.is_active %}true{% else %}false{% endif %};
       kadi.js_resources.notifications_endpoint = '{{ url_for("api.get_notifications") }}';
       kadi.js_resources.csrf_token = '{{ csrf_token() }}';
     </script>
 
-    {% assets 'js_app' %}
-      <script type="text/javascript" src="{{ ASSET_URL }}"></script>
-    {% endassets %}
+    {{ render_js('main.js') }}
 
     <div class="container-fluid">
       <div class="row" style="margin-top: 90px; margin-bottom: 100px;">
-
         <div class="col-lg-2">
           <div class="container" id="notification-alerts" v-cloak>
             {% for category, message in get_flashed_messages(with_categories=true) %}
-              <notification-alert message="{{ message }}"
-                                  type="{{ category }}">
+              <notification-alert message="{{ message }}" type="{{ category }}">
               </notification-alert>
             {% endfor %}
 
@@ -169,7 +165,7 @@
               <notification-alert :message="alert.message"
                                   :type="alert.type"
                                   :timeout="alert.timeout"
-                                  @timeout="kadi.removeFromList(alerts, alert)">
+                                  @timeout="kadi.utils.removeFromList(alerts, alert)">
               </notification-alert>
             </div>
           </div>
@@ -177,12 +173,12 @@
 
         <div class="col-lg-8">
           <div class="container">
-            <div id="browser-warning" class="alert alert-warning hidden mb-4">
+            <div id="browser-warning" class="alert alert-warning mb-4" style="display: none;">
               <i class="fa fa-exclamation-triangle"></i>
               <strong>Your browser is out of date.</strong>
               Please upgrade it or switch to another browser (e.g. recent versions of
-              <a href="https://www.mozilla.org/firefox">Firefox</a> or
-              <a href="https://www.google.com/chrome">Chrome</a>) to ensure this site works correctly.
+              <a href="https://www.mozilla.org/firefox" target="_blank">Firefox</a> or
+              <a href="https://www.google.com/chrome" target="_blank">Chrome</a>) to ensure this site works correctly.
             </div>
 
             {% if self.breadcrumbs() %}
@@ -193,7 +189,11 @@
               </nav>
             {% endif %}
 
-            {% block content %}{% endblock %}
+            {% block vue_wrapper %}
+              <div id="vm" v-cloak>
+                {% block content %}{% endblock %}
+              </div>
+            {% endblock %}
           </div>
         </div>
 
@@ -205,7 +205,6 @@
             </notification-toast>
           </div>
         </div>
-
       </div>
     </div>
 
@@ -222,18 +221,12 @@
       </div>
     </footer>
 
+    {{ render_js('app/base.js') }}
+
     {% block scripts %}
       <script type="text/javascript">
-        try {
-          // Browsers supporting default parameters have a fairly complete support of ES6.
-          new Function('(a = 0) => a');
-        } catch (err) {
-          $('#browser-warning').show();
-        }
+        new Vue({el: '#vm'});
       </script>
-
-      {{ render_static('js', 'js/app/base.js') }}
     {% endblock %}
   </body>
-
 </html>

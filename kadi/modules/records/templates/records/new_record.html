@@ -6,8 +6,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     <span class="card-header">New record</span>
 
     <div class="card-body">
@@ -36,7 +35,7 @@
         <extra-fields label="Metadata"
                       :extras="extras"
                       @add-field="extras.push($event)"
-                      @remove-field="kadi.removeFromList(extras, $event)"
+                      @remove-field="kadi.utils.removeFromList(extras, $event)"
                       ref="extraFields">
 
           <template v-slot:additional>
@@ -84,14 +83,12 @@
         {{ render_field(form.submit) }}
       </submission-form>
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         title: kadi.js_resources.title,

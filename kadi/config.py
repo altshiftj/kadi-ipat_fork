@@ -6,9 +6,6 @@ import kadi.lib.constants as const
 
 
 class BaseConfig:
-    # Assets
-    CLEANCSS_EXTRA_ARGS = ['--skip-rebase']
-
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
         'max_retries': 3,
@@ -52,6 +49,9 @@ class BaseConfig:
     SQLALCHEMY_DATABASE_URI = None
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Static-Digest
+    FLASK_STATIC_DIGEST_GZIP_FILES = False
 
     # WTForms
     WTF_CSRF_TIME_LIMIT = None

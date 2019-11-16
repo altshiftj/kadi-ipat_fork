@@ -1,16 +1,17 @@
 API reference
 =============
 
-This chapter serves as an API reference for the code in Kadi4Mat, mostly
-focused on the backend code at the moment, as well as the project's general
-structure. Most content is extracted from the actual code itself, while some of
-it (especially regarding the general project structure) is contained in the
-documentation itself. Specifically, the focus lies on everything contained
-inside the ``kadi`` directory, containing the following subdirectories:
+This chapter serves as an API reference for the code in Kadi4Mat, as well as
+the project's general structure. Some content is extracted from the actual
+(backend) code itself, in case of python packages, while some of it (especially
+regarding the general project structure) is contained in the documentation
+sources instead. Specifically, the focus lies on everything contained inside
+the ``kadi`` directory, containing the following subdirectories:
 
 .. toctree::
    :maxdepth: 3
 
+   assets <assets>
    cli <cli>
    ext <ext>
    lib <lib>

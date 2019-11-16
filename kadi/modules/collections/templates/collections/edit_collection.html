@@ -6,8 +6,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'collections/snippets/manage_collection_menu.html' %}
 
     <div class="card-body">
@@ -58,23 +57,21 @@
         {{ form.csrf_token }}
       </form>
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="text/javascript">
     $(() => {
       $('#delete-button').on('click', function() {
-        kadi.confirm('Are you sure you want to delete this collection?', () => {
+        kadi.utils.confirm('Are you sure you want to delete this collection?', () => {
           $(this).prop('disabled', true);
           $('#delete-collection').submit();
         });
       });
     });
 
-    var vm = new Vue({
+    new Vue({
       el: '#vm',
       data: {
         title: kadi.js_resources.title,

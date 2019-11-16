@@ -46,6 +46,9 @@ class Revision(SimpleReprMixin, db.Model):
 
     @classmethod
     def create(cls, user=None, transaction_type=None):
-        revision = cls(user=user, transaction_type=transaction_type)
+        # Use the user_id directly, as otherwise SQLAlchemy will emit warnings
+        # when using the relationship inside the flush-event for automatic
+        # revision creation.
+        revision = cls(user_id=user.id, transaction_type=transaction_type)
         db.session.add(revision)
         return revision

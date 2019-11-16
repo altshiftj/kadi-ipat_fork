@@ -21,7 +21,7 @@ sys.path.append(os.path.abspath(os.path.join('..', 'ext')))
 
 project = 'Kadi4Mat'
 copyright = '2019, Karlsruhe Institute of Technology'
-author = 'Nico Brandt'
+author = 'Karlsruhe Institute of Technology'
 
 # The full version, including alpha/beta/rc tags
 release = __version__

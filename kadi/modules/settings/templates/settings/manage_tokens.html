@@ -6,12 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-
       <submission-form>
         {{ form.csrf_token }}
 
@@ -44,7 +42,6 @@
       <hr>
 
       <ul class="list-group mb-3" v-if="tokens.length > 0">
-
         <li class="list-group-item py-2 bg-light">
           <div class="row align-items-center">
             <div class="col-lg-5">Name</div>
@@ -60,20 +57,22 @@
               <br>
               <span class="text-danger" v-if="token.is_expired">Expired</span>
             </div>
+
             <div class="col-lg-3">
               <local-timestamp :timestamp="token.created_at"></local-timestamp>
-
               <br>
               <small class="text-muted">
                 (<from-now :timestamp="token.created_at"></from-now>)
               </small>
             </div>
+
             <div class="col-lg-3">
               <div v-if="token.expires_at">
                 <local-timestamp :timestamp="token.expires_at" format="MMMM D, YYYY"></local-timestamp>
               </div>
               <span v-if="!token.expires_at">Never</span>
             </div>
+
             <div class="col-lg-1 d-flex justify-content-end">
               <button class="btn btn-sm btn-light"
                       @click="removeToken(token)"
@@ -83,11 +82,9 @@
             </div>
           </div>
         </li>
-
       </ul>
 
       <em class="text-muted" v-if="tokens.length === 0 && initialized">No access tokens.</em>
-
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
       <dynamic-pagination endpoint="{{ url_for('api.get_access_tokens') }}"
@@ -96,13 +93,10 @@
                           @update-data="updateData"
                           ref="pagination">
       </dynamic-pagination>
-
     </div>
-
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
-  {{ render_static('js', 'js/app/modules/settings/manage-tokens.js') }}
+  {{ render_js('app/settings/manage-tokens.js') }}
 {% endblock %}

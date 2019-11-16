@@ -6,12 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card" id="vm" v-cloak>
-
+  <div class="card">
     {% include 'collections/snippets/manage_collection_menu.html' %}
 
     <div class="card-body">
-
       <submission-form>
         {{ form.csrf_token }}
 
@@ -46,24 +44,17 @@
 
       <object-links title="Records"
                     placeholder="No records."
-                    endpoint="{{ url_for('api.get_collection_records', id=collection.id, linkable=True, _internal=True) }}">
+                    endpoint="{{ url_for('api.get_collection_records', id=collection.id, linkable=True,
+                                         _internal=True) }}">
       </object-links>
 
       <hr>
 
       <object-links title="Linked groups"
                     placeholder="No groups."
-                    endpoint="{{ url_for('api.get_collection_groups', id=collection.id, linkable=True, _internal=True) }}">
+                    endpoint="{{ url_for('api.get_collection_groups', id=collection.id, linkable=True,
+                                         _internal=True) }}">
       </object-links>
-
     </div>
-
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script type="text/javascript">
-    var vm = new Vue({el: '#vm'});
-  </script>
 {% endblock %}
