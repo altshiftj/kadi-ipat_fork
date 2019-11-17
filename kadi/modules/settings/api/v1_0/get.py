@@ -6,16 +6,15 @@ from marshmallow.fields import DateTime
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
+from kadi.lib.api.models import AccessToken
+from kadi.lib.api.schemas import AccessTokenSchema
 from kadi.lib.api.utils import create_pagination_data, json_response
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
-from kadi.modules.settings.models import AccessToken, MetadataTemplate
-from kadi.modules.settings.schemas import (
-    AccessTokenSchema,
-    MetadataTemplateSchema,
-)
+from kadi.modules.settings.models import MetadataTemplate
+from kadi.modules.settings.schemas import MetadataTemplateSchema
 
 
 api = partial(api.route, methods=['GET'])

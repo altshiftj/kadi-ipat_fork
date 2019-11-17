@@ -206,6 +206,7 @@ def _setup_logging(app):
 def _setup_shell_context(app):
     from kadi.ext.db import db
     from kadi.lib.revisions.models import Revision
+    from kadi.lib.api.models import AccessToken
     from kadi.lib.tags.models import Tag
     from kadi.lib.tasks.models import Task
     from kadi.modules.accounts.models import (
@@ -220,13 +221,14 @@ def _setup_shell_context(app):
     from kadi.modules.notifications.models import Notification
     from kadi.modules.permissions.models import Permission, Role
     from kadi.modules.records.models import Chunk, File, Record
-    from kadi.modules.settings.models import AccessToken, MetadataTemplate
+    from kadi.modules.settings.models import MetadataTemplate
 
     @app.shell_context_processor
     def shell_context():
         return {
             'db': db,
             'Revision': Revision,
+            'AccessToken': AccessToken,
             'Tag': Tag,
             'Task': Task,
             'Identity': Identity,
@@ -242,7 +244,6 @@ def _setup_shell_context(app):
             'Chunk': Chunk,
             'File': File,
             'Record': Record,
-            'AccessToken': AccessToken,
             'MetadataTemplate': MetadataTemplate,
         }
 

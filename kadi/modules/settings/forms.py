@@ -17,10 +17,11 @@ from wtforms.validators import (
     ValidationError,
 )
 
+from kadi.lib.api.models import AccessToken
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.forms import LFTextAreaField, ValidateDate
 from kadi.modules.accounts.models import User, LocalIdentity
-from kadi.modules.settings.models import AccessToken, MetadataTemplate
+from kadi.modules.settings.models import MetadataTemplate
 
 
 class EditProfileForm(FlaskForm):
