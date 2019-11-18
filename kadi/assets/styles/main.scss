@@ -4,7 +4,8 @@ $web-font-path: 'data:text/css;base64,'; // Prevent loading of google fonts, we 
 @import '~bootswatch/dist/flatly/bootswatch';
 
 $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
-@import '~@fortawesome/fontawesome-free';
+@import '~@fortawesome/fontawesome-free/scss/fontawesome';
+@import '~@fortawesome/fontawesome-free/scss/regular';
 @import '~@fortawesome/fontawesome-free/scss/solid';
 
 $lato-font-path: '~lato-font/fonts';
