@@ -136,7 +136,7 @@ environment:
 .. code-block:: bash
 
   export KADI_CONFIG_FILE=${HOME}/config/kadi.py
-  test -z "$VIRTUAL_ENV" && source ${HOME}/venv/bin/activate
+  test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate
 
 Shown below is an example of a configuration file:
 

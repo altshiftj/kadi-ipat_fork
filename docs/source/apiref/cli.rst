@@ -1,4 +1,0 @@
-cli
-===
-
-.. automodule:: kadi.cli
