@@ -66,7 +66,9 @@ be installed like this:
 Node.js
 ~~~~~~~
 
-Node.js is used to manage the frontend dependencies and can be installed using:
+`Node.js <https://nodejs.org/en/>`__ is used to manage the frontend
+dependencies (or more specifically `npm <https://www.npmjs.com/>`__, which is
+bundled with Node.js) and can be installed using:
 
 .. code-block:: bash
 

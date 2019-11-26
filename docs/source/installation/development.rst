@@ -20,8 +20,8 @@ The first step to installing Kadi4Mat is to get the source code using `git
 <https://git-scm.com>`__. For this, it is recommended to create a fork of the
 `main repository <https://172.22.212.80/kadi/kadi>`__ first. Afterwards, the
 code can be cloned into a local directory (note that the *<username>*
-placeholder needs to be substituted with the correct username/namespace that the
-new fork sits in):
+placeholder needs to be substituted with the correct username/namespace that
+the new fork sits in):
 
 .. code-block:: bash
 
@@ -239,8 +239,9 @@ before:
 When prompted for a password, use 'kadi_test' (again so the default
 configuration can be used).
 
-For running tests, Pytest is used which should auto discover all tests
-automatically when run inside the project root directory:
+For running tests, `pytest <https://docs.pytest.org/en/latest/>`__ is used
+which should auto discover all tests automatically when run inside the project
+root directory:
 
 .. code-block:: bash
 
@@ -250,8 +251,9 @@ Building the documentation
 --------------------------
 
 The source files of the documentation can be found in ``docs/source``.
-Generating HTML from those files requires Sphinx, which can be installed using
-the extra ``[docs]`` dependencies defined in ``setup.py``:
+Generating HTML from those files requires `Sphinx
+<https://www.sphinx-doc.org/en/master/index.html>`__, which can be installed
+using the extra ``[docs]`` dependencies defined in ``setup.py``:
 
 .. code-block:: bash
 
@@ -269,3 +271,5 @@ directory:
 .. code-block:: bash
 
   firefox docs/build/html/index.html
+
+
