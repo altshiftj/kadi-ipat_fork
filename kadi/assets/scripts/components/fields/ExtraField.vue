@@ -115,7 +115,7 @@ export default {
         this.extra.unit.value = '';
       }
     },
-    checkUnit() {
+    checkUnit: function() {
       if (this.extra.unit.value) {
         this.showUnit = true;
       } else {

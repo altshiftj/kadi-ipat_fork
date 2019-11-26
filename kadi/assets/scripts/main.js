@@ -17,8 +17,9 @@ Vue.options.delimiters = ['{$', '$}'];
 Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 Vue.prototype.kadi = kadi;
 
+// Convenient option to add additional libraries for use in component templates.
 Vue.mixin({
-  beforeCreate() {
+  beforeCreate: function() {
     const libs = this.$options.libs;
     if (libs) {
        for (let key in libs) {
@@ -37,7 +38,7 @@ requireComponent.keys().forEach(fileName => {
   Vue.component(componentName, componentConfig.default);
 });
 
-// Global jQuery settings.
+// Global jQuery settings, might need to be overridden for certain requests.
 $.ajaxSetup({
   contentType: 'application/json',
   accepts: 'application/json',

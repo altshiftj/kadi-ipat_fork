@@ -49,7 +49,7 @@ export default {
     },
     filterQuery: {
       immediate: true,
-      handler() {
+      handler: function() {
         this.$emit('filter-items', this.filterData(this.list));
       }
     }

@@ -232,11 +232,12 @@ Planned features
   use in PyPI
 
   * All implemented features should be in a stable state and contain tests
+    where necessary
   * Institute specific things should be removed or at least made configurable
+    (or be moved inside a plugin)
   * A suitable, permissive license needs to be specified (Apache, MIT, etc.)
-  * Everything should be properly documented
-  * A service like Read the Docs could then be used to host and automatically
-    update the documentation
+  * Everything should be properly documented, a service like Read the Docs
+    could then also be used to host and automatically update the documentation
 
 - ``[Deployment]`` Figure out a good way to perform data migrations in tandem
   with schema migrations for the database if this becomes necessary

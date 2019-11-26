@@ -98,6 +98,6 @@ const utils = {
   timestamp: function(datestring) {
     return Math.floor(Date.parse(datestring) / 1000).toString();
   }
-}
+};
 
 export default utils;

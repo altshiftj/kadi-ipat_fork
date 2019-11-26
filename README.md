@@ -4,7 +4,7 @@
 
 ## Documentation
 
-The work in progress documentation can be found [here](http://172.22.212.50:8000) (only reachable internally).
+The work in progress documentation can be found [here](http://172.22.212.50) (only reachable internally, i.e. inside the subnet 172.22.212.0/24).
 
 *Alternatively*, if you know what you are doing, you can build the documentation yourself.
 The source files of the documentation can be found in `docs/source`.
