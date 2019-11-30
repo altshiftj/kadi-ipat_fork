@@ -220,7 +220,7 @@ def _setup_shell_context(app):
     from kadi.modules.groups.models import Group
     from kadi.modules.notifications.models import Notification
     from kadi.modules.permissions.models import Permission, Role
-    from kadi.modules.records.models import Chunk, File, Record
+    from kadi.modules.records.models import Chunk, File, Record, RecordLink
     from kadi.modules.settings.models import MetadataTemplate
 
     @app.shell_context_processor
@@ -244,6 +244,7 @@ def _setup_shell_context(app):
             'Chunk': Chunk,
             'File': File,
             'Record': Record,
+            'RecordLink': RecordLink,
             'MetadataTemplate': MetadataTemplate,
         }
 

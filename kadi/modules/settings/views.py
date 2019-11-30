@@ -24,7 +24,7 @@ from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.users import delete_user_image, save_user_image
-from kadi.modules.notifications.mails import send_email_confirmation_mail
+from kadi.modules.notifications.core import send_email_confirmation_mail
 
 
 def _send_email_confirmation_mail(identity):

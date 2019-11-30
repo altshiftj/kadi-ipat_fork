@@ -26,11 +26,10 @@ class KadiSchema(Schema):
         return data
 
 
-class KadiFieldMixin:
-    def __init__(self, filters=None, **kwargs):
-        super().__init__(**kwargs)
-        # Allow filters similar to forms, unfortunately only works on fields
-        # using this mixin.
+class CustomDeserializationMixin:
+    def __init__(self, *args, filters=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Allow filters similar to forms.
         self.filters = filters if filters is not None else []
 
     def _deserialize_pre_filter(self, value):
@@ -53,7 +52,7 @@ class KadiFieldMixin:
             raise ValidationError(str(e))
 
 
-class NonEmptyStr(KadiFieldMixin, fields.Str):
+class NonEmptyStr(CustomDeserializationMixin, fields.Str):
     def _deserialize_pre_filter(self, value):
         validate_type(value, str)
         if not value.strip():
@@ -61,7 +60,7 @@ class NonEmptyStr(KadiFieldMixin, fields.Str):
         return value
 
 
-class Extras(KadiFieldMixin, fields.Field):
+class Extras(CustomDeserializationMixin, fields.Field):
     def _deserialize_pre_filter(self, values):
         validate_type(values, list)
         return values
@@ -87,6 +86,14 @@ class Extras(KadiFieldMixin, fields.Field):
                 extras.append(extra)
 
         return extras
+
+
+class SortedPluck(fields.Pluck):
+    def _serialize(self, *args, **kwargs):
+        ret = super()._serialize(*args, **kwargs)
+        if isinstance(ret, list):
+            return sorted(ret)
+        return ret
 
 
 def validator(func):

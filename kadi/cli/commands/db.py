@@ -1,7 +1,7 @@
 import click
 from flask import current_app
 from flask.cli import with_appcontext
-from flask_migrate import downgrade, upgrade as _upgrade
+from flask_migrate import downgrade as _downgrade, upgrade as _upgrade
 
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as _db
@@ -68,6 +68,10 @@ def _upgrade_db():
     _upgrade(directory=current_app.config['MIGRATIONS_DIR'])
 
 
+def _downgrade_db():
+    _downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
+
+
 def _init_db():
     _upgrade_db()
     setup_global_permissions()
@@ -75,7 +79,7 @@ def _init_db():
 
 
 def _reset_db():
-    downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
+    _downgrade_db()
     _init_db()
 
 

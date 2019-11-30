@@ -9,6 +9,7 @@ from kadi.lib.schemas import (
     check_duplicate_identifier,
     KadiSchema,
     NonEmptyStr,
+    SortedPluck,
     validate_identifier,
 )
 from kadi.lib.tags.schemas import TagSchema
@@ -56,7 +57,7 @@ class CollectionSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    tags = fields.Pluck(TagSchema, 'name', many=True)
+    tags = SortedPluck(TagSchema, 'name', many=True)
 
     _links = fields.Method('generate_links')
 

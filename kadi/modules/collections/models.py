@@ -149,7 +149,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         self.state = 'active'
 
 
-collection_tag = db.Table('collection_tag',
+db.Table('collection_tag',
     db.Column(
         'collection_id',
         db.Integer,

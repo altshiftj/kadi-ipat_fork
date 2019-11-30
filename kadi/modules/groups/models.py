@@ -163,7 +163,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         self.state = 'active'
 
 
-group_permission = db.Table('group_permission',
+db.Table('group_permission',
     db.Column(
         'group_id',
         db.Integer,
@@ -179,7 +179,7 @@ group_permission = db.Table('group_permission',
 )
 
 
-group_role = db.Table('group_role',
+db.Table('group_role',
     db.Column(
         'group_id',
         db.Integer,
@@ -195,7 +195,7 @@ group_role = db.Table('group_role',
 )
 
 
-group_record = db.Table('group_record',
+db.Table('group_record',
     db.Column(
         'group_id',
         db.Integer,
@@ -211,7 +211,7 @@ group_record = db.Table('group_record',
 )
 
 
-group_collection = db.Table('group_collection',
+db.Table('group_collection',
     db.Column(
         'group_id',
         db.Integer,

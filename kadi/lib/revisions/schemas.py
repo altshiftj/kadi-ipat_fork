@@ -1,5 +1,3 @@
-from collections import OrderedDict
-
 from flask import g
 from marshmallow import fields, post_dump
 
@@ -70,21 +68,6 @@ class ObjectRevisionSchema(KadiSchema):
             return data
 
         return None
-
-    def _ordered_rel_keys(self, obj, rel):
-        """Order the keys of JSON columns.
-
-        Necessary to always get predictable (and therefore comparable) results.
-        """
-        values = getattr(obj, rel)
-
-        if isinstance(values, list):
-            data = []
-            for value in values:
-                data.append(OrderedDict(sorted(value.items())))
-            return data
-
-        return OrderedDict(sorted(values.items()))
 
     def generate_diff(self, obj):
         if self.schema:

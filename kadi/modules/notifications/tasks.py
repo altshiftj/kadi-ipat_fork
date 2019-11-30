@@ -1,6 +1,6 @@
 from flask import current_app
 
-from .mails import send_mail
+from .core import send_mail
 from kadi.ext.celery import celery
 
 

@@ -485,7 +485,7 @@ class ShibIdentity(Identity):
         return shib_identity
 
 
-user_permission = db.Table('user_permission',
+db.Table('user_permission',
     db.Column(
         'user_id',
         db.Integer,
@@ -501,7 +501,7 @@ user_permission = db.Table('user_permission',
 )
 
 
-user_role = db.Table('user_role',
+db.Table('user_role',
     db.Column(
         'user_id',
         db.Integer,

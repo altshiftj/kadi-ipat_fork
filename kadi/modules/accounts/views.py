@@ -22,7 +22,7 @@ from .users import login_user
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
-from kadi.modules.notifications.mails import (
+from kadi.modules.notifications.core import (
     send_email_confirmation_mail,
     send_password_reset_mail,
 )

@@ -1,4 +1,5 @@
 import math
+from datetime import datetime
 from mimetypes import guess_type
 from uuid import uuid4
 
@@ -145,6 +146,20 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         secondary='record_tag',
         lazy='dynamic',
         back_populates='records',
+    )
+
+    links_to = db.relationship(
+        'RecordLink',
+        lazy='dynamic',
+        back_populates='record_from',
+        foreign_keys='RecordLink.record_from_id'
+    )
+
+    linked_from = db.relationship(
+        'RecordLink',
+        lazy='dynamic',
+        back_populates='record_to',
+        foreign_keys='RecordLink.record_to_id'
     )
 
     @classmethod
@@ -385,7 +400,7 @@ class Chunk(SimpleReprMixin, db.Model):
 
     @classmethod
     def create(cls, file=None, index=None, size=None, state='inactive'):
-        chunk = Chunk(
+        chunk = cls(
             file=file,
             index=index,
             size=size,
@@ -418,7 +433,71 @@ class Chunk(SimpleReprMixin, db.Model):
         return chunk
 
 
-record_collection = db.Table('record_collection',
+class RecordLink(SimpleReprMixin, db.Model):
+    class Meta:
+        representation = ['id', 'record_from_id', 'record_to_id', 'name']
+
+    __tablename__ = 'record_link'
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    record_from_id = db.Column(
+        db.Integer,
+        db.ForeignKey('record.id'),
+        nullable=False,
+    )
+
+    record_to_id = db.Column(
+        db.Integer,
+        db.ForeignKey('record.id'),
+        nullable=False,
+    )
+
+    name = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    data = db.Column(
+        JSONB,
+        nullable=True,
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    record_from = db.relationship(
+        'Record',
+        foreign_keys=record_from_id,
+        back_populates='links_to',
+    )
+
+    record_to = db.relationship(
+        'Record',
+        foreign_keys=record_to_id,
+        back_populates='linked_from',
+    )
+
+    @classmethod
+    def create(cls, name=None, data=None, record_from=None, record_to=None):
+        record_link = cls(
+            name=name,
+            data=data,
+            record_from=record_from,
+            record_to=record_to,
+        )
+
+        db.session.add(record_link)
+        return record_link
+
+
+db.Table('record_collection',
     db.Column(
         'record_id',
         db.Integer,
@@ -434,7 +513,7 @@ record_collection = db.Table('record_collection',
 )
 
 
-record_tag = db.Table('record_tag',
+db.Table('record_tag',
     db.Column(
         'record_id',
         db.Integer,

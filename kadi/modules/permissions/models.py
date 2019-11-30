@@ -167,7 +167,7 @@ class Role(SimpleReprMixin, db.Model):
         return role
 
 
-role_permission = db.Table('role_permission',
+db.Table('role_permission',
     db.Column(
         'role_id',
         db.Integer,

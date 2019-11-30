@@ -17,7 +17,6 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
 
         constraints = {
             'name': {'length': {'max': 256}},
-            'description': {'length': {'max': 100}},
             'state': {'values': ['pending', 'running', 'revoked', 'success',
                                  'failure']},
             'progress': {'range': {'min': 0, 'max': 100}},

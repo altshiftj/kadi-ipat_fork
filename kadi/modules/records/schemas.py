@@ -11,6 +11,7 @@ from kadi.lib.schemas import (
     Extras,
     KadiSchema,
     NonEmptyStr,
+    SortedPluck,
     validate_identifier,
     validate_mimetype,
     ValidateUUID,
@@ -60,7 +61,7 @@ class RecordSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    tags = fields.Pluck(TagSchema, 'name', many=True)
+    tags = SortedPluck(TagSchema, 'name', many=True)
 
     _links = fields.Method('generate_links')
 
