@@ -369,3 +369,19 @@ Finally, all new and modified services have to be restarted:
 .. code-block:: bash
 
   sudo systemctl restart apache2 uwsgi kadi-celery kadi-celerybeat
+
+Updating the application
+------------------------
+
+When updating the application code, assets and/or database schema might have
+been changed from a previous version. Therefore, one of or all of the following
+commands may have to be run (again), aside from reinstalling the application of
+course:
+
+.. code-block:: bash
+
+  <kadi> kadi assets build
+  <kadi> kadi db upgrade
+
+Furthermore, configuration options or templates may have been changed, which
+need to be updated manually.

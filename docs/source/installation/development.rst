@@ -225,6 +225,22 @@ server is already configured as default when developing):
 
   python -m smtpd -n -c DebuggingServer localhost:8025
 
+Updating the application
+------------------------
+
+When updating the application code, dependencies, assets and/or database schema
+might have been changed from a previous version. Therefore, one of or all of
+the following commands may have to be run (again):
+
+.. code-block:: bash
+
+  pip install -e ${HOME}/kadi/src[dev]
+  kadi assets dev
+  kadi db upgrade
+
+Furthermore, configuration options or templates may have been changed, which
+need to be updated manually.
+
 Testing the application
 -----------------------
 
@@ -271,5 +287,3 @@ directory:
 .. code-block:: bash
 
   firefox docs/build/html/index.html
-
-
