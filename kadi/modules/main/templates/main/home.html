@@ -28,7 +28,6 @@
       <div class="card-header">
         <div class="row align-items-center">
           <div class="col-lg-7">Search resources</div>
-
           <div class="col-lg-5">
             <select id="search-type" class="custom-select custom-select-sm bg-light">
               <option value="records" selected>Records</option>
@@ -61,7 +60,6 @@
     <div class="col-lg-8">
       <div class="card">
         <div class="card-header">Latest updates</div>
-
         <div class="card-body">
           {% if objects.count() > 0 %}
             {% for object in objects %}
@@ -148,7 +146,6 @@
 
       <div class="card">
         <div class="card-header">My groups</div>
-
         <div class="card-body">
           {% if groups.count() > 0 %}
             {% for group in groups %}

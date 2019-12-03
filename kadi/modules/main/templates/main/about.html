@@ -1,9 +1,8 @@
 {% extends 'base.html' %}
 
-{% block vue_wrapper %}
+{% block content %}
   <div class="card">
     <div class="card-header">About Kadi4Mat</div>
-
     <div class="card-body">
       <div class="d-flex justify-content-between align-items-end">
         <a href="https://www.kit.edu" target="_blank">
@@ -69,10 +68,8 @@
 
       <h5>Feedback</h5>
       <p>
-        Feedback should be sent to
-        <a id="feedback" href="mailto:admin@localhost.localdomain">
-          <strong class="text-primary">feedback-kadi4mat<i class="fa fa-at"></i>lists.kit.edu</strong>
-        </a>
+        Feedback can be sent to
+        <email-field name="feedback-kadi4mat" domain="lists.kit.edu"></email-field>
       </p>
       <p>
         Any feedback is much appreciated.
@@ -86,10 +83,4 @@
       <small class="text-muted float-right">Kadi4Mat v{{ version }}</small>
     </div>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  <script type="text/javascript">
-    $(() => $('#feedback').attr('href', 'mailto:' + 'feedback-kadi4mat [at] lists.kit.edu'.replace(' [at] ', '@')));
-  </script>
 {% endblock %}
