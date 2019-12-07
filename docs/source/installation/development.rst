@@ -1,3 +1,5 @@
+.. _installation-development:
+
 Development
 ===========
 
@@ -6,9 +8,9 @@ development and testing.
 
 .. note::
 
-  This section uses a special directory in its examples, which should make it
-  very easy to follow along with all the steps. However, this structure may of
-  course be changed if it is not desirable, as in practice a different
+  This section uses a special directory structure in its examples, which should
+  make it very easy to follow along with all the steps. However, this structure
+  can of course be changed if it is not desirable, as in practice a different
   structure may be more convenient.
 
 .. include:: _dependencies.rst
@@ -114,7 +116,7 @@ the application and to set the correct environment for development:
   export FLASK_APP=${HOME}/kadi/src/kadi/wsgi.py
   export FLASK_ENV=development
 
-Alternatively when using the ``.env`` instead:
+Alternatively when using the ``.env`` file instead:
 
 .. code-block:: none
 
@@ -134,10 +136,10 @@ assuming the file ``config/development.py`` is out configuration file:
 
   export KADI_CONFIG_FILE=${HOME}/kadi/config/development.py
 
-Similarly, the same can be specified in the ``.env`` file instead. See
-:ref:`Configuring Kadi4Mat in a Production Environment
+Similarly, the same can be specified in the ``.env`` file instead. See how to
+:ref:`configure Kadi4Mat in a production environment
 <installation-production-configuration-kadi4mat>` for an example of how some
-configuration values may be overridden.
+configuration values can be overridden.
 
 Setting up the application
 --------------------------
@@ -206,20 +208,9 @@ This will start the normal Celery worker as well as Celery beat, which is used
 for periodic tasks (e.g. for deleting expired uploads) in a single process,
 which is convenient for development.
 
-When writing frontend code, it is recommended to run the following in a
-separate terminal:
-
-.. code-block:: bash
-
-  kadi assets watch
-
-This way, changes to existing files will be detected and the resulting bundles
-will be rebuilt automatically. When adding new files, the command might have to
-be restarted to pick it up, depending on which directory the file resides in.
-
-To test sending emails without using an actual SMTP server, the following can
-be used to simply print the emails on the terminal instead (this debugging
-server is already configured as default when developing):
+To "send" emails without using an actual SMTP server, the following can be used
+to simply print the emails on the terminal instead (this debugging server is
+already configured as default when developing):
 
 .. code-block:: bash
 

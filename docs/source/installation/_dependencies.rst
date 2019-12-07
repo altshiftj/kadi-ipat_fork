@@ -18,7 +18,7 @@ like this:
 
   sudo apt install virtualenv
 
-The rest of the documentation assumes Virtualenv is installed.
+The rest of the documentation assumes virtualenv is installed.
 
 Postgres
 ~~~~~~~~

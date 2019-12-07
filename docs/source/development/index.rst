@@ -7,5 +7,6 @@ Kadi4Mat.
 .. toctree::
    :maxdepth: 3
 
-   Style Guide <style_guide>
-   Todos <todos>
+   General development <general>
+   Style guide <style_guide>
+   Todo list <todos>

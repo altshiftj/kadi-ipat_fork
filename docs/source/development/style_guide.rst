@@ -1,4 +1,4 @@
-Style Guide
+Style guide
 ===========
 
 This section describes some general guidelines on coding style for different
