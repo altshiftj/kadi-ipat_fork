@@ -13,32 +13,31 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility', 'tags[name]']
 
-        actions = [
-            ('read', 'View this collection.'),
-            ('update', 'Edit this collection.'),
-            ('delete', 'Delete this collection.'),
-            ('permissions', 'Manage permissions for this collection.'),
-            ('link', 'Link this collection with other objects.'),
-        ]
-
-        default_permissions = {
-            'read': {'visibility': 'public'},
+        permissions = {
+            'actions': [
+                ('read', 'View this collection.'),
+                ('update', 'Edit this collection.'),
+                ('delete', 'Delete this collection.'),
+                ('permissions', 'Manage permissions for this collection.'),
+                ('link', 'Link this collection with other objects.'),
+            ],
+            'default_permissions': {
+                'read': {'visibility': 'public'},
+            },
+            'roles': [
+                ('member', ['read']),
+                ('editor', ['read', 'update', 'link']),
+                ('admin', ['read', 'update', 'link', 'permissions', 'delete']),
+            ],
+            'global_actions': [
+                ('create', 'Create collections.'),
+                ('read', 'View any collection.'),
+                ('update', 'Edit any collection.'),
+                ('delete', 'Delete any collection.'),
+                ('permissions', 'Manage permissions for any collection.'),
+                ('link', 'Link any collection with other objects.'),
+            ]
         }
-
-        roles = [
-            ('member', ['read']),
-            ('editor', ['read', 'update', 'link']),
-            ('admin', ['read', 'update', 'link', 'permissions', 'delete']),
-        ]
-
-        global_actions = [
-            ('create', 'Create collections.'),
-            ('read', 'View any collection.'),
-            ('update', 'Edit any collection.'),
-            ('delete', 'Delete any collection.'),
-            ('permissions', 'Manage permissions for any collection.'),
-            ('link', 'Link any collection with other objects.'),
-        ]
 
         constraints = {
             'identifier': {'length': {'max': 50}},

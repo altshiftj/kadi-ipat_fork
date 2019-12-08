@@ -1,4 +1,4 @@
-from flask import abort, request
+from flask import abort, g, request
 from flask_login import LoginManager
 
 from kadi.ext.csrf import csrf
@@ -12,7 +12,7 @@ login = LoginManager()
 
 @login.user_loader
 def load_user_from_session(id):
-    # Always use CSRF protection when using the session.
+    # Also use CSRF protection when using the API through the session.
     if request.path.startswith('/api'):
         csrf.protect()
 
@@ -29,12 +29,17 @@ def load_user_from_request(request):
             access_token = AccessToken.filter_by_token(parts[1]).first()
 
             if access_token:
+                # Restrict token access to only the API.
+                if not request.path.startswith('/api'):
+                    abort(json_error_response(404))
+
                 if access_token.is_expired:
                     abort(json_error_response(
                         401,
                         description='Access Token has expired.',
                     ))
 
+                g.access_token = access_token
                 return User.query.get(access_token.user_id)
 
     return None

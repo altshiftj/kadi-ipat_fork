@@ -20,9 +20,11 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     class Meta:
         representation = ['id', 'new_user_id', 'latest_identity_id']
 
-        global_actions = [
-            ('read', 'View any user.'),
-        ]
+        permissions = {
+            'global_actions': [
+                ('read', 'View any user.'),
+            ]
+        }
 
         constraints = {
             'about': {'length': {'max': 10000}},

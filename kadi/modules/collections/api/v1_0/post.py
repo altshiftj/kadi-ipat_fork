@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.objects.api import add_link, add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import create_collection
@@ -25,6 +25,7 @@ api = partial(api.route, methods=['POST'])
 
 @api('/collections')
 @permission_required('create', 'collection', None)
+@scopes_required('collection.create')
 def new_collection():
     schema = CollectionSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
@@ -44,6 +45,7 @@ def new_collection():
 
 @api('/collections/<int:id>/restore')
 @login_required
+@scopes_required()
 def restore_collection(id):
     collection = Collection.query.get(id)
 
@@ -59,6 +61,7 @@ def restore_collection(id):
 
 @api('/collections/<int:id>/records')
 @permission_required('link', 'collection', 'id')
+@scopes_required('collection.link')
 def add_collection_record(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -70,6 +73,7 @@ def add_collection_record(id):
 
 @api('/collections/<int:id>/groups')
 @permission_required('link', 'collection', 'id')
+@scopes_required('collection.link')
 def add_collection_group(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -81,6 +85,7 @@ def add_collection_group(id):
 
 @api('/collections/<int:id>/roles/users')
 @permission_required('permissions', 'collection', 'id')
+@scopes_required('collection.permissions')
 def add_collection_user_role(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -93,6 +98,7 @@ def add_collection_user_role(id):
 
 @api('/collections/<int:id>/roles/groups')
 @permission_required('permissions', 'collection', 'id')
+@scopes_required('collection.permissions')
 def add_collection_group_role(id):
     collection = Collection.query.get_active_or_404(id)
 

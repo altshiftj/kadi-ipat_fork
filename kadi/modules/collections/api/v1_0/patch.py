@@ -4,7 +4,7 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import update_collection
@@ -21,6 +21,7 @@ api = partial(api.route, methods=['PATCH'])
 
 @api('/collections/<int:id>')
 @permission_required('update', 'collection', 'id')
+@scopes_required('collection.update')
 def edit_collection(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -45,6 +46,7 @@ def edit_collection(id):
 
 @api('/collections/<int:collection_id>/roles/users/<int:user_id>')
 @permission_required('permissions', 'collection', 'collection_id')
+@scopes_required('collection.permissions')
 def change_collection_user_role(collection_id, user_id):
     collection = Collection.query.get_active_or_404(collection_id)
     user = User.query.get_or_404(user_id)
@@ -57,6 +59,7 @@ def change_collection_user_role(collection_id, user_id):
 
 @api('/collections/<int:collection_id>/roles/groups/<int:group_id>')
 @permission_required('permissions', 'collection', 'collection_id')
+@scopes_required('collection.permissions')
 def change_collection_group_role(collection_id, group_id):
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)

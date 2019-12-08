@@ -51,6 +51,13 @@ class AccessToken(SimpleReprMixin, db.Model):
         nullable=True,
     )
 
+    scopes = db.relationship(
+        'AccessTokenScope',
+        lazy='dynamic',
+        back_populates='access_token',
+        cascade='all, delete-orphan',
+    )
+
     user = db.relationship(
         'User',
         back_populates='access_tokens',
@@ -93,3 +100,47 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     def set_token(self, token):
         self.token_hash = self.hash_token(token)
+
+
+class AccessTokenScope(SimpleReprMixin, db.Model):
+    class Meta:
+        representation = ['id', 'access_token_id', 'object', 'action']
+
+    __tablename__ = 'access_token_scope'
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    access_token_id = db.Column(
+        db.Integer,
+        db.ForeignKey('access_token.id'),
+        nullable=False,
+    )
+
+    object = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    action = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    access_token = db.relationship(
+        'AccessToken',
+        back_populates='scopes',
+    )
+
+    @classmethod
+    def create(cls, access_token=None, object=None, action=None):
+        access_token_scope = cls(
+            access_token=access_token,
+            object=object,
+            action=action,
+        )
+
+        db.session.add(access_token_scope)
+        return access_token_scope

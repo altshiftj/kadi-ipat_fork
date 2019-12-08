@@ -4,7 +4,7 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.db import update_object
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
@@ -22,6 +22,7 @@ api = partial(api.route, methods=['PATCH'])
 
 @api('/records/<int:id>')
 @permission_required('update', 'record', 'id')
+@scopes_required('record.update')
 def edit_record(id):
     record = Record.query.get_active_or_404(id)
 
@@ -42,6 +43,7 @@ def edit_record(id):
 
 @api('/records/<int:record_id>/roles/users/<int:user_id>')
 @permission_required('permissions', 'record', 'record_id')
+@scopes_required('record.permissions')
 def change_record_user_role(record_id, user_id):
     record = Record.query.get_active_or_404(record_id)
     user = User.query.get_or_404(user_id)
@@ -54,6 +56,7 @@ def change_record_user_role(record_id, user_id):
 
 @api('/records/<int:record_id>/roles/groups/<int:group_id>')
 @permission_required('permissions', 'record', 'record_id')
+@scopes_required('record.permissions')
 def change_record_group_role(record_id, group_id):
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
@@ -66,6 +69,7 @@ def change_record_group_role(record_id, group_id):
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')
+@scopes_required('record.update')
 def edit_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)

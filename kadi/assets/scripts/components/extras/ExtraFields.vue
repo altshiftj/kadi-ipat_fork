@@ -2,11 +2,7 @@
   <div>
     <label class="form-control-label">{{ label }}</label>
 
-    <multi-field :items="extras"
-                 :sortable="true"
-                 @add-field="addField"
-                 @remove-field="$emit('remove-field', $event)">
-
+    <multi-field :items="extras" :sortable="true" @add-field="addField" @remove-field="$emit('remove-field', $event)">
       <template v-slot:main="props">
         <extra-field :extra="props.item"></extra-field>
       </template>

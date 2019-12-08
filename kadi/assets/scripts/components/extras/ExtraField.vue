@@ -51,10 +51,7 @@
           <div class="input-group-prepend">
             <span class="input-group-text">Unit</span>
           </div>
-          <input name="extra_unit"
-                 type="text"
-                 class="form-control"
-                 v-model="extra.unit.value">
+          <input name="extra_unit" type="text" class="form-control" v-model="extra.unit.value">
 
           <div class="input-group-append">
             <button type="button" class="btn btn-light text-muted" @click="toggleUnit(false)">

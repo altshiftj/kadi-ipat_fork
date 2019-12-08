@@ -4,7 +4,7 @@ from flask import request
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.flask import url_for
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
@@ -21,7 +21,7 @@ def get_endpoints():
         'collections': url_for('api.get_collections'),
         'groups': url_for('api.get_groups'),
         'notifications': url_for('api.get_notifications'),
-        'permissions': url_for('api.permissions'),
+        'permissions': url_for('api.get_permissions'),
         'records': url_for('api.get_records'),
         'users': url_for('api.get_users'),
     }
@@ -30,6 +30,7 @@ def get_endpoints():
 
 @api('/tags/select')
 @login_required
+@scopes_required()
 def select_tags():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')

@@ -8,7 +8,11 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.schemas import AccessTokenSchema
-from kadi.lib.api.utils import create_pagination_data, json_response
+from kadi.lib.api.utils import (
+    create_pagination_data,
+    json_response,
+    scopes_required,
+)
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
@@ -22,6 +26,7 @@ api = partial(api.route, methods=['GET'])
 
 @api('/settings/metadata_templates')
 @login_required
+@scopes_required()
 def get_metadata_templates():
     page, per_page = paginated_request_data()
 
@@ -46,6 +51,7 @@ def get_metadata_templates():
 
 @api('/settings/metadata_templates/select')
 @login_required
+@scopes_required()
 def select_metadata_templates():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
@@ -75,6 +81,7 @@ def select_metadata_templates():
 
 @api('/settings/metadata_templates/<int:id>')
 @login_required
+@scopes_required()
 def get_metadata_template(id):
     template = MetadataTemplate.query \
         .filter_by(id=id, creator=current_user) \
@@ -86,6 +93,7 @@ def get_metadata_template(id):
 
 @api('/settings/access_tokens')
 @login_required
+@scopes_required()
 def get_access_tokens():
     page, per_page = paginated_request_data()
 
@@ -109,6 +117,7 @@ def get_access_tokens():
 
 @api('/settings/deleted_objects')
 @login_required
+@scopes_required()
 def get_deleted_objects():
     page, per_page = paginated_request_data()
 

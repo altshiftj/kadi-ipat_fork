@@ -135,7 +135,8 @@ class AddPermissionsForm(FlaskForm):
 
     role = SelectField(
         'Role',
-        choices=[(r, r.capitalize()) for r, _ in Record.Meta.roles],
+        choices=[(r, r.capitalize())
+                 for r, _ in Record.Meta.permissions['roles']],
     )
 
     submit = SubmitField('Add permissions')

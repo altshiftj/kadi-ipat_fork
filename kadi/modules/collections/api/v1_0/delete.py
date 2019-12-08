@@ -2,7 +2,7 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.objects.api import remove_link, remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -16,6 +16,7 @@ api = partial(api.route, methods=['DELETE'])
 
 @api('/collections/<int:id>')
 @permission_required('delete', 'collection', 'id')
+@scopes_required('collection.delete')
 def delete_collection(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -27,6 +28,7 @@ def delete_collection(id):
 
 @api('/collections/<int:collection_id>/records/<int:record_id>')
 @permission_required('link', 'collection', 'collection_id')
+@scopes_required('collection.link')
 def remove_collection_record(collection_id, record_id):
     collection = Collection.query.get_active_or_404(collection_id)
     record = Record.query.get_active_or_404(record_id)
@@ -36,6 +38,7 @@ def remove_collection_record(collection_id, record_id):
 
 @api('/collections/<int:collection_id>/groups/<int:group_id>')
 @permission_required('link', 'collection', 'collection_id')
+@scopes_required('collection.link')
 def remove_collection_group(collection_id, group_id):
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)
@@ -45,6 +48,7 @@ def remove_collection_group(collection_id, group_id):
 
 @api('/collections/<int:collection_id>/roles/users/<int:user_id>')
 @permission_required('permissions', 'collection', 'collection_id')
+@scopes_required('collection.permissions')
 def remove_collection_user_role(collection_id, user_id):
     collection = Collection.query.get_active_or_404(collection_id)
     user = User.query.get_or_404(user_id)
@@ -54,6 +58,7 @@ def remove_collection_user_role(collection_id, user_id):
 
 @api('/collections/<int:collection_id>/roles/groups/<int:group_id>')
 @permission_required('permissions', 'collection', 'collection_id')
+@scopes_required('collection.permissions')
 def remove_collection_group_role(collection_id, group_id):
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)

@@ -106,7 +106,8 @@ class AddMembersForm(FlaskForm):
 
     role = SelectField(
         'Role',
-        choices=[(r, r.capitalize()) for r, _ in Group.Meta.roles],
+        choices=[(r, r.capitalize())
+                 for r, _ in Group.Meta.permissions['roles']],
     )
 
     submit = SubmitField('Add members')

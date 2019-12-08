@@ -87,7 +87,7 @@ export default {
   },
   computed: {
     classes: function() {
-      if (this.revision._links.view_object && !this.revision.revision.use) {
+      if (this.revision._links.view_object && !this.revision.revision.user) {
         return 'col-lg-8';
       }
       return 'col-lg-10';

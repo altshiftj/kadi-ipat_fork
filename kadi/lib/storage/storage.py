@@ -176,7 +176,7 @@ class LocalStorage(Storage):
 
         Instead of checking file extensions, gets the MIME type based on magic
         numbers inside the file's content (using libmagic), so the filename
-        passed needs to actually exist and be readable.
+        passed needs to actually exist and point to a readable file.
 
         :filename: The path of the file to get the MIME type from.
         """

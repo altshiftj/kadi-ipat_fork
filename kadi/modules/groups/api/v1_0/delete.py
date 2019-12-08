@@ -2,7 +2,7 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.objects.api import remove_link, remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -16,6 +16,7 @@ api = partial(api.route, methods=['DELETE'])
 
 @api('/groups/<int:id>')
 @permission_required('delete', 'group', 'id')
+@scopes_required('group.delete')
 def delete_group(id):
     group = Group.query.get_active_or_404(id)
 
@@ -27,6 +28,7 @@ def delete_group(id):
 
 @api('/groups/<int:group_id>/records/<int:record_id>')
 @permission_required('link', 'group', 'group_id')
+@scopes_required('group.link')
 def remove_group_record(group_id, record_id):
     group = Group.query.get_active_or_404(group_id)
     record = Record.query.get_active_or_404(record_id)
@@ -36,6 +38,7 @@ def remove_group_record(group_id, record_id):
 
 @api('/groups/<int:group_id>/collections/<int:collection_id>')
 @permission_required('link', 'group', 'group_id')
+@scopes_required('group.link')
 def remove_group_collection(group_id, collection_id):
     group = Group.query.get_active_or_404(group_id)
     collection = Collection.query.get_active_or_404(collection_id)
@@ -45,6 +48,7 @@ def remove_group_collection(group_id, collection_id):
 
 @api('/groups/<int:group_id>/members/<int:user_id>')
 @permission_required('members', 'group', 'group_id')
+@scopes_required('group.members')
 def remove_group_member(group_id, user_id):
     group = Group.query.get_active_or_404(group_id)
     user = User.query.get_or_404(user_id)

@@ -10,6 +10,7 @@ from flask import (
 from flask_login import current_user, login_required
 
 from .blueprint import bp
+from .core import create_access_token
 from .forms import (
     ChangePasswordForm,
     EditProfileForm,
@@ -177,11 +178,12 @@ def manage_tokens():
 
             token = AccessToken.new_token()
 
-            access_token = AccessToken.create(
+            access_token = create_access_token(
                 user=current_user,
                 name=form.name.data,
                 expires_at=expires_at,
-                token=token
+                token=token,
+                scopes=request.form.getlist('scopes'),
             )
             db.session.commit()
             flash('Access token created successfully.', 'success')
@@ -199,6 +201,7 @@ def manage_tokens():
         form=form,
         js_resources={
             'token': token,
+            'scopes_endpoint': url_for('api.get_scopes'),
         },
     )
 

@@ -4,7 +4,6 @@ from flask import abort
 from flask_login import current_user
 
 from .models import Permission, Role
-from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.cache import memoize_request
 from kadi.lib.flask import get_proxied_object
@@ -13,6 +12,7 @@ from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
 
+@memoize_request
 def _get_permissions(subject, action, tablename, check_groups=True):
     """Return all permissions of a user or a group.
 
@@ -27,7 +27,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
         from kadi.modules.groups.core import get_user_groups
         group_ids = get_user_groups(subject).with_entities(Group.id)
 
-        # Regular permissions.
+        # Fine grained permissions.
         group_permissions_query = subject.permissions \
             .filter(
                 Group.id.in_(group_ids),
@@ -48,7 +48,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
                 )
             )
 
-    # Regular permissions.
+    # Fine grained permissions.
     permissions_query = subject.permissions \
         .filter_by(action=action, object=tablename)
 
@@ -70,43 +70,9 @@ def _get_permissions(subject, action, tablename, check_groups=True):
     return permissions_query
 
 
-def permission_required(action, tablename, object_id_identifier,
-                        status_code=403):
-    """Add fine grained access management to a view function."""
-    def decorator(func):
-        @wraps(func)
-        def decorated_view(*args, **kwargs):
-            # Always return 404 to anonymous users.
-            if not current_user.is_authenticated:
-                abort(404)
-            if object_id_identifier:
-                if object_id_identifier not in kwargs:
-                    abort(status_code)
-                object_id = kwargs[object_id_identifier]
-            else:
-                object_id = None
-
-            object_class = get_class_by_tablename(tablename)
-            if not object_class:
-                abort(404)
-
-            if object_id is not None and not object_class.query.get(object_id):
-                abort(404)
-
-            if not has_permission(
-                        current_user,
-                        action,
-                        tablename,
-                        object_id=object_id,
-                    ):
-                abort(status_code)
-            return func(*args, **kwargs)
-        return decorated_view
-    return decorator
-
-
-# TODO: Maybe it would be better to differentiate between not having
-# permission and the object not existing (also when having global permissions).
+# TODO: Maybe it would be useful to differentiate between not having permission
+# and the object not existing (also when having global permissions), perhaps
+# using KadiPermissionError.
 @memoize_request
 def has_permission(subject, action, tablename, object_id, check_groups=True,
                    permit_self=True):
@@ -115,15 +81,15 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
     if not object_class:
         return False
 
-    # Check global actions.
     permissions = _get_permissions(
         subject,
         action,
         tablename,
         check_groups=check_groups,
     )
-    permissions = permissions.filter_by(object_id=None)
-    if permissions.first() is not None:
+
+    # Check global actions.
+    if permissions.filter_by(object_id=None).first() is not None:
         return True
 
     if object_id is None:
@@ -143,24 +109,20 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
     # Check default permissions.
     default_permissions = rgetattr(
         object_instance,
-        'Meta.default_permissions',
+        'Meta.permissions',
         {},
-    )
+    ).get('default_permissions', {})
 
     if action in default_permissions:
         for attr, val in default_permissions[action].items():
             if attr == getattr(object_class, attr, None):
                 return True
 
-    objects = get_permitted_objects(
-        subject,
-        action,
-        tablename,
-        check_groups=check_groups,
-    )
-    return object_instance in objects
+    # Finally check regular permissions.
+    return permissions.filter_by(object_id=object_id).first() is not None
 
 
+@memoize_request
 def get_permitted_objects(subject, action, tablename, check_groups=True):
     # Check if the object class exists.
     object_class = get_class_by_tablename(tablename)
@@ -174,18 +136,18 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
         check_groups=check_groups,
     )
 
-    # In case of a global permission.
+    # Check global actions.
     if permissions.filter_by(object_id=None).first():
         return object_class.query
 
     # Get objects with fitting default permissions.
-    default_objects_query = None
     default_permissions = rgetattr(
         object_class,
-        'Meta.default_permissions',
+        'Meta.permissions',
         {},
-    )
+    ).get('default_permissions', {})
 
+    default_objects_query = None
     if action in default_permissions:
         attrs = []
         for attr, val in default_permissions[action].items():
@@ -204,101 +166,33 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
     return objects_query
 
 
-def setup_default_object_permissions(obj, user, user_role):
-    permissions = {}
-    for action, _ in obj.Meta.actions:
-        permission = Permission.create(
-            action=action,
-            object=obj.__tablename__,
-            object_id=obj.id,
-        )
-        permissions[action] = permission
+def permission_required(action, tablename, object_id_identifier,
+                        status_code=403):
+    """Add fine grained access management to a view function."""
+    def decorator(func):
+        @wraps(func)
+        def decorated_view(*args, **kwargs):
+            # Always return 404 to anonymous users.
+            if not current_user.is_authenticated:
+                abort(404)
 
-    for name, actions in obj.Meta.roles:
-        role = Role.create(
-            name=name,
-            object=obj.__tablename__,
-            object_id=obj.id,
-        )
-        for action in actions:
-            role.permissions.append(permissions[action])
+            if object_id_identifier:
+                object_id = kwargs[object_id_identifier]
+            else:
+                object_id = None
 
-        if name == user_role:
-            user.roles.append(role)
+            object_class = get_class_by_tablename(tablename)
+            if object_id is not None and not object_class.query.get(object_id):
+                abort(404)
 
+            if not has_permission(
+                        current_user,
+                        action,
+                        tablename,
+                        object_id=object_id,
+                    ):
+                abort(status_code)
+            return func(*args, **kwargs)
 
-def add_role(subject, tablename, object_id, role_name):
-    roles = subject.roles.filter_by(
-        object=tablename,
-        object_id=object_id,
-    )
-
-    if roles.count() > 0:
-        return False
-
-    role = Role.query.filter_by(
-        object=tablename,
-        object_id=object_id,
-        name=role_name,
-    ).first()
-
-    if not role:
-        raise ValueError('A role with that name does not exist.')
-
-    subject.roles.append(role)
-    return True
-
-
-def remove_role(subject, tablename, object_id):
-    roles = subject.roles.filter_by(
-        object=tablename,
-        object_id=object_id,
-    )
-
-    if roles.count() == 0:
-        return False
-
-    # In certain circumstances (e.g. merging users), a user may have different
-    # roles for the same object, so just delete all.
-    for role in roles:
-        subject.roles.remove(role)
-    return True
-
-
-def get_user_roles(tablename, object_id=None, user_ids=None):
-    user_roles = db.session.query(User, Role) \
-        .join(User.roles) \
-        .filter(Role.object == tablename)
-
-    if object_id:
-        user_roles = user_roles.filter(Role.object_id == object_id)
-
-    if user_ids:
-        user_roles = user_roles.filter(User.id.in_(user_ids))
-
-    return user_roles.order_by(User.id)
-
-
-def get_group_roles(tablename, object_id=None, group_ids=None):
-    group_roles = db.session.query(Group, Role) \
-        .join(Group.roles) \
-        .filter(Role.object == tablename, Group.state == 'active')
-
-    if object_id:
-        group_roles = group_roles.filter(Role.object_id == object_id)
-
-    if group_ids:
-        group_roles = group_roles.filter(Group.id.in_(group_ids))
-
-    return group_roles.order_by(Group.id)
-
-
-def get_action_description(action, tablename):
-    object_class = get_class_by_tablename(tablename)
-    actions = rgetattr(object_class, 'Meta.actions', [])
-
-    for object_action, description in actions:
-        if object_action == action:
-            return description
-
-    return None
+        return decorated_view
+    return decorator

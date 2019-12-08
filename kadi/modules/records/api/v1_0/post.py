@@ -6,7 +6,7 @@ from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.flask import url_for
 from kadi.lib.objects.api import add_link, add_role
 from kadi.lib.revisions.utils import revision_context
@@ -30,6 +30,7 @@ api = partial(api.route, methods=['POST'])
 
 @api('/records')
 @permission_required('create', 'record', None)
+@scopes_required('record.create')
 def new_record():
     schema = RecordSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
@@ -49,6 +50,7 @@ def new_record():
 
 @api('/records/<int:id>/restore')
 @login_required
+@scopes_required()
 def restore_record(id):
     record = Record.query.get(id)
 
@@ -64,6 +66,7 @@ def restore_record(id):
 
 @api('/records/<int:id>/collections')
 @permission_required('link', 'record', 'id')
+@scopes_required('record.link')
 def add_record_collection(id):
     record = Record.query.get_active_or_404(id)
 
@@ -76,6 +79,7 @@ def add_record_collection(id):
 
 @api('/records/<int:id>/groups')
 @permission_required('link', 'record', 'id')
+@scopes_required('record.link')
 def add_record_group(id):
     record = Record.query.get_active_or_404(id)
 
@@ -88,6 +92,7 @@ def add_record_group(id):
 
 @api('/records/<int:id>/roles/users')
 @permission_required('permissions', 'record', 'id')
+@scopes_required('record.permissions')
 def add_record_user_role(id):
     record = Record.query.get_active_or_404(id)
 
@@ -100,6 +105,7 @@ def add_record_user_role(id):
 
 @api('/records/<int:id>/roles/groups')
 @permission_required('permissions', 'record', 'id')
+@scopes_required('record.permissions')
 def add_record_group_role(id):
     record = Record.query.get_active_or_404(id)
 
@@ -112,6 +118,7 @@ def add_record_group_role(id):
 
 @api('/records/<int:id>/files/download')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def download_record_files(id):
     record = Record.query.get_active_or_404(id)
 
@@ -148,6 +155,7 @@ def download_record_files(id):
 
 @api('/records/<int:id>/files')
 @permission_required('update', 'record', 'id')
+@scopes_required('record.update')
 def new_file(id):
     record = Record.query.get_active_or_404(id)
     schema = FileSchema(record, exclude=['id', 'chunk_count'])
@@ -224,6 +232,7 @@ def _reset_file_upload(file):
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')
+@scopes_required('record.update')
 def finish_upload(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)

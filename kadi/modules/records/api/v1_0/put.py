@@ -6,7 +6,7 @@ from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.exceptions import (
     KadiChecksumMismatchError,
     KadiFilesizeExceededError,
@@ -37,6 +37,7 @@ def _chunksize_exceeded():
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')
+@scopes_required('record.update')
 def upload_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)

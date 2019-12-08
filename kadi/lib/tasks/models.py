@@ -73,7 +73,13 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, creator=None, name=None, arguments=None, state='pending'):
+    def create(cls, creator=None, name=None, args_list=None, kwargs=None,
+               state='pending'):
+        arguments = {
+            'args': args_list if args_list is not None else [],
+            'kwargs': kwargs if kwargs is not None else {},
+        }
+
         task = cls(
             creator=creator,
             name=name,

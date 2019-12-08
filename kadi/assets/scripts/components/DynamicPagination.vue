@@ -1,9 +1,6 @@
 <template>
   <div>
-    <pagination-control :total="total"
-                        :per-page="perPage"
-                        @update-page="updatePage">
-
+    <pagination-control :total="total" :per-page="perPage" @update-page="updatePage">
       <template v-slot:additional>
         <i class="fa fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
       </template>
@@ -44,13 +41,13 @@ export default {
 
       this.timeoutHandle = setTimeout(() => {
         this.loading = true;
-        this.xhr = $.ajax({
+
+        $.ajax({
           url: this.endpoint,
           data: $.extend({page: this.page, per_page: this.perPage}, this.args)
         })
         .done(data => {
           this.loading = false;
-          this.xhr = null;
           this.$emit('update-data', data);
         })
         .fail(xhr => kadi.alerts.alert('Error loading data.', {xhr: xhr, scrollTo: false}));

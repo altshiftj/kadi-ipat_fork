@@ -23,32 +23,31 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         revision = ['identifier', 'title', 'description', 'extras', 'state',
                     'visibility', 'tags[name]']
 
-        actions = [
-            ('read', 'View this record and its files.'),
-            ('update', 'Edit this record and its files.'),
-            ('delete', 'Delete this record.'),
-            ('permissions', 'Manage permissions for this record.'),
-            ('link', 'Link this record with other objects.'),
-        ]
-
-        default_permissions = {
-            'read': {'visibility': 'public'},
+        permissions = {
+            'actions': [
+                ('read', 'View this record and its files.'),
+                ('update', 'Edit this record and its files.'),
+                ('delete', 'Delete this record.'),
+                ('permissions', 'Manage permissions for this record.'),
+                ('link', 'Link this record with other objects.'),
+            ],
+            'default_permissions': {
+                'read': {'visibility': 'public'},
+            },
+            'roles': [
+                ('member', ['read']),
+                ('editor', ['read', 'update', 'link']),
+                ('admin', ['read', 'update', 'link', 'permissions', 'delete']),
+            ],
+            'global_actions': [
+                ('create', 'Create records.'),
+                ('read', 'View any record and its files.'),
+                ('update', 'Edit any record and its files.'),
+                ('delete', 'Delete any record.'),
+                ('permissions', 'Manage permissions for any record.'),
+                ('link', 'Link any record with other objects.'),
+            ]
         }
-
-        roles = [
-            ('member', ['read']),
-            ('editor', ['read', 'update', 'link']),
-            ('admin', ['read', 'update', 'link', 'permissions', 'delete']),
-        ]
-
-        global_actions = [
-            ('create', 'Create records.'),
-            ('read', 'View any record and its files.'),
-            ('update', 'Edit any record and its files.'),
-            ('delete', 'Delete any record.'),
-            ('permissions', 'Manage permissions for any record.'),
-            ('link', 'Link any record with other objects.'),
-        ]
 
         constraints = {
             'identifier': {'length': {'max': 50}},

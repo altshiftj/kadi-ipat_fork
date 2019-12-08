@@ -77,6 +77,6 @@ class Tag(SimpleReprMixin, db.Model):
             for name in names:
                 # Let the caller handle integrity errors, as otherwhise a flush
                 # is issued for each check.
-                tag = cls.get_or_create(name, False)
+                tag = cls.get_or_create(name, check_integrity=False)
                 if tag not in obj.tags:
                     obj.tags.append(tag)

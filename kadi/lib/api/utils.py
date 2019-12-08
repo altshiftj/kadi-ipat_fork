@@ -1,5 +1,8 @@
-from flask import current_app, json
+from functools import wraps
 
+from flask import abort, current_app, g, json
+
+from .models import AccessTokenScope
 from kadi.lib.flask import url_for
 from kadi.lib.utils import create_pagination
 
@@ -54,3 +57,44 @@ def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
         )
 
     return data
+
+
+def scopes_required(*scopes, operator='AND'):
+    """Add required access token scopes to an API endpoint."""
+    def decorator(func):
+        @wraps(func)
+        def decorated_view(*args, **kwargs):
+            from kadi.modules.errors.utils import json_error_response
+
+            current_token = getattr(g, 'access_token', None)
+            if current_token is not None:
+                # No access through token allowed.
+                if len(scopes) == 0:
+                    abort(json_error_response(404))
+
+                # No scopes means full access.
+                if current_token.scopes.count() > 0:
+                    current_token_scopes = current_token.scopes.with_entities(
+                        AccessTokenScope.object,
+                        AccessTokenScope.action,
+                    ).all()
+
+                    required_scopes = []
+                    for scope in scopes:
+                        required_scopes.append(tuple(scope.split('.', 1)))
+
+                    valid_scopes = [scope in current_token_scopes
+                                    for scope in required_scopes]
+
+                    if (operator not in ['AND', 'OR']
+                            or (operator == 'AND' and not all(valid_scopes))
+                            or (operator == 'OR' and not any(valid_scopes))):
+                        abort(json_error_response(
+                            401,
+                            description='Access token has insufficient scope.',
+                        ))
+
+            return func(*args, **kwargs)
+
+        return decorated_view
+    return decorator

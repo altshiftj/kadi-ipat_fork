@@ -139,10 +139,7 @@
             </div>
 
             <div class="col-lg-1" v-if="file.state === states.active && activeFilesCount > 1">
-              <input type="checkbox"
-                     :disabled="editingGlobal"
-                     v-model="file.checked"
-                     @click="checkFile(file, $event)">
+              <input type="checkbox" :disabled="editingGlobal" v-model="file.checked" @click="checkFile(file, $event)">
             </div>
           </div>
         </li>

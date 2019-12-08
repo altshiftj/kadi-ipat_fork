@@ -22,10 +22,7 @@
             </a>
           </div>
 
-          <button type="button"
-                  class="btn btn-sm btn-light"
-                  @click="removeLink(object)">
-
+          <button type="button" class="btn btn-sm btn-light" @click="removeLink(object)">
             <i class="fa fa-trash"></i>
           </button>
         </div>

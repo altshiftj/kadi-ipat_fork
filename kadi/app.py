@@ -206,7 +206,7 @@ def _setup_logging(app):
 def _setup_shell_context(app):
     from kadi.ext.db import db
     from kadi.lib.revisions.models import Revision
-    from kadi.lib.api.models import AccessToken
+    from kadi.lib.api.models import AccessToken, AccessTokenScope
     from kadi.lib.tags.models import Tag
     from kadi.lib.tasks.models import Task
     from kadi.modules.accounts.models import (
@@ -229,6 +229,7 @@ def _setup_shell_context(app):
             'db': db,
             'Revision': Revision,
             'AccessToken': AccessToken,
+            'AccessTokenScope': AccessTokenScope,
             'Tag': Tag,
             'Task': Task,
             'Identity': Identity,

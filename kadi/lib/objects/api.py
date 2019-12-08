@@ -9,7 +9,7 @@ from kadi.lib.objects.utils import (
     remove_link as _remove_link,
 )
 from kadi.modules.errors.utils import json_error_response
-from kadi.modules.permissions.core import (
+from kadi.modules.permissions.utils import (
     add_role as _add_role,
     remove_role as _remove_role,
 )

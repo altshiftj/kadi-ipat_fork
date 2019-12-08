@@ -18,7 +18,8 @@ from kadi.modules.records.core import create_record
 def _setup_global_permissions(tablename):
     model = get_class_by_tablename(tablename)
 
-    for action, _ in rgetattr(model, 'Meta.global_actions', {}):
+    actions = rgetattr(model, 'Meta.permissions', {}).get('global_actions', {})
+    for action, _ in actions:
         permission = Permission.query.filter_by(
             action=action,
             object=tablename,
@@ -27,12 +28,11 @@ def _setup_global_permissions(tablename):
 
         if not permission:
             permission = Permission.create(action=action, object=tablename)
-            echo('Global permission ({}, {}) added.'
-                 .format(action, tablename))
+            echo('Global permission ({}, {}) added.'.format(action, tablename))
 
 
 def setup_global_permissions():
-    for tablename in ['record', 'collection', 'group', 'user']:
+    for tablename in _db.metadata.tables.keys():
         _setup_global_permissions(tablename)
     _db.session.commit()
 

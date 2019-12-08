@@ -42,10 +42,7 @@
           </div>
 
           <div class="col-lg-1 d-flex justify-content-end">
-            <button type="button"
-                    class="btn btn-sm btn-light"
-                    @click="removeRole(subject)">
-
+            <button type="button" class="btn btn-sm btn-light" @click="removeRole(subject)">
               <i class="fa fa-trash"></i>
             </button>
           </div>

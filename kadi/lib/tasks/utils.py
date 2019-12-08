@@ -1,8 +1,8 @@
 from uuid import uuid4
 
 from celery import states
-from celery.exceptions import NotRegistered
 from celery.signals import task_postrun, task_prerun
+from flask import current_app
 from flask_login import current_user
 
 from .models import Task
@@ -47,8 +47,8 @@ def task_finished(task_id=None, state=None, **kwargs):
 def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
                 notify=False):
     if name not in celery.tasks:
-        msg = "Task '{}' is not registered.".format(name)
-        raise NotRegistered(msg)
+        current_app.logger.error("Task '{}' is not registered.".format(name))
+        return False
 
     kwargs = kwargs if kwargs is not None else {}
     if creator is None:
@@ -56,12 +56,12 @@ def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
 
     task = None
     if keep_result:
-        arguments = {
-            'args': list(args),
-            'kwargs': kwargs,
-        }
-
-        task = Task.create(creator=creator, name=name, arguments=arguments)
+        task = Task.create(
+            creator=creator,
+            name=name,
+            args_list=list(args),
+            kwargs=kwargs,
+        )
         db.session.commit()
 
     kwargs['_meta'] = {

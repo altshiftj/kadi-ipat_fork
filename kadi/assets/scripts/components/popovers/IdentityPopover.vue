@@ -10,10 +10,7 @@
       <template v-slot:content>
         <span class="row">
           <span :class="{'col-lg-4': image}">
-            <img class="img-thumbnail rounded"
-                 :src="image + '?ts=' + timestamp"
-                 v-if="image"
-                 width="75">
+            <img class="img-thumbnail rounded" :src="image + '?ts=' + timestamp" v-if="image" width="75">
           </span>
 
           <span :class="{'col-lg-8': image, 'col-lg-12': !image}">

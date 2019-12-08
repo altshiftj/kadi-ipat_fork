@@ -5,7 +5,11 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import create_pagination_data, json_response
+from kadi.lib.api.utils import (
+    create_pagination_data,
+    json_response,
+    scopes_required,
+)
 from kadi.lib.flask import paginated_request_data
 from kadi.lib.storage.images import preview_thumbnail
 from kadi.modules.accounts.models import User
@@ -29,6 +33,7 @@ api = partial(api.route, methods=['GET'])
 
 @api('/users')
 @login_required
+@scopes_required('user.read')
 def get_users():
     page, per_page = paginated_request_data()
 
@@ -51,6 +56,7 @@ def get_users():
 
 @api('/users/<int:id>')
 @permission_required('read', 'user', 'id')
+@scopes_required('user.read')
 def get_user(id):
     user = User.query.get_or_404(id)
     user = UserSchema().dump(user)
@@ -59,6 +65,7 @@ def get_user(id):
 
 @api('/users/<int:id>/identities')
 @permission_required('read', 'user', 'id')
+@scopes_required('user.read')
 def get_user_identities(id):
     user = User.query.get_or_404(id)
     identities = IdentitySchema(many=True).dump(user.identities)
@@ -67,6 +74,7 @@ def get_user_identities(id):
 
 @api('/users/<int:id>/groups')
 @permission_required('read', 'user', 'id')
+@scopes_required('user.read')
 def get_user_groups(id):
     user = User.query.get_or_404(id)
 
@@ -83,6 +91,7 @@ def get_user_groups(id):
 
 @api('/users/<int:id>/records')
 @permission_required('read', 'user', 'id')
+@scopes_required('user.read')
 def get_user_records(id):
     user = User.query.get_or_404(id)
 
@@ -100,6 +109,7 @@ def get_user_records(id):
 
 @api('/users/<int:id>/collections')
 @permission_required('read', 'user', 'id')
+@scopes_required('user.read')
 def get_user_collections(id):
     user = User.query.get_or_404(id)
 
@@ -121,6 +131,7 @@ def get_user_collections(id):
 
 @api('/users/<int:id>/image')
 @permission_required('read', 'user', 'id')
+@scopes_required('user.read')
 def preview_user_image(id):
     user = User.query.get_or_404(id)
 
@@ -131,6 +142,7 @@ def preview_user_image(id):
 
 @api('/users/select')
 @login_required
+@scopes_required()
 def select_users():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')

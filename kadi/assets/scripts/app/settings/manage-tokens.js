@@ -14,6 +14,7 @@ new Vue({
   data: {
     token: kadi.js_resources.token,
     tokens: [],
+    scopes: {},
     total: 0,
     perPage: 10,
     initialized: false
@@ -37,9 +38,33 @@ new Vue({
           token.disabled = false;
         });
       });
+    },
+    checkAllScopes: function(model, event) {
+      for (action in this.scopes[model]) {
+        this.scopes[model][action].checked = event.target.checked;
+      }
+    },
+    allScopesChecked: function(model) {
+      for (action in this.scopes[model]) {
+        if (!this.scopes[model][action].checked) {
+          return false;
+        }
+      }
+      return true;
     }
   },
   mounted: function() {
     this.$refs.pagination.updateData();
+
+    $.ajax(kadi.js_resources.scopes_endpoint)
+    .done(data => {
+      const scopes = {};
+      for (model in data) {
+        scopes[model] = {};
+        data[model].forEach(action => scopes[model][action] = {checked: false});
+      }
+      this.scopes = scopes;
+    })
+    .fail(xhr => kadi.alerts.alert('Error loading scopes.', {xhr: xhr}));
   }
 });

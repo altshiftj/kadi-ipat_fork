@@ -4,6 +4,12 @@ from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
 
+class AccessTokenScopeSchema(KadiSchema):
+    object = fields.Str(dump_only=True)
+
+    action = fields.Str(dump_only=True)
+
+
 class AccessTokenSchema(KadiSchema):
     id = fields.Integer(dump_only=True)
 
@@ -14,6 +20,8 @@ class AccessTokenSchema(KadiSchema):
     expires_at = fields.DateTime(dump_only=True)
 
     is_expired = fields.Boolean(dump_only=True)
+
+    scopes = fields.Nested(AccessTokenScopeSchema, many=True, dump_only=True)
 
     _actions = fields.Method('generate_actions')
 

@@ -1,10 +1,6 @@
 <template>
   <span>
-    <a :class="toggleClass"
-       tabindex="0"
-       data-toggle="popover"
-       ref="popoverToggle">
-
+    <a :class="toggleClass" tabindex="0" data-toggle="popover" ref="popoverToggle">
       <slot name="toggle"></slot>
     </a>
 

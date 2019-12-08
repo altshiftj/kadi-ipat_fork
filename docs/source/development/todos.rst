@@ -54,10 +54,7 @@ Bugs and issues should not be tracked here but in the `main git repository
 Improvements
 ------------
 
-- ``[API]`` Implement scopes (related to specific actions or resources) to
-  restrict the permissions of access tokens
-
-- ``[API]`` Implement more batch operations where necessary (like e.g. deleting
+- ``[API]`` Implement more batch operations where necessary (e.g. deleting
   multiple files) in a preferably RESTful way
 
 - ``[API]`` Implement more ways to parametrize the content that is returned by

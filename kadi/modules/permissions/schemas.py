@@ -1,6 +1,6 @@
 from marshmallow import fields
 
-from .core import get_action_description
+from .utils import get_action_description
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
@@ -9,6 +9,8 @@ from kadi.modules.groups.schemas import GroupSchema
 
 class PermissionSchema(KadiSchema):
     action = fields.Str(dump_only=True)
+
+    object = fields.Str(dump_only=True)
 
     description = fields.Method('generate_description')
 
@@ -34,7 +36,7 @@ class RoleSchema(KadiSchema):
                     model.__tablename__,
                 )
             } for action in actions],
-        } for role, actions in model.Meta.roles]
+        } for role, actions in model.Meta.permissions['roles']]
 
         return cls(many=True).dump(items)
 

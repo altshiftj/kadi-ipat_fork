@@ -4,7 +4,7 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.objects.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
@@ -20,6 +20,7 @@ api = partial(api.route, methods=['PATCH'])
 
 @api('/groups/<int:id>')
 @permission_required('update', 'group', 'id')
+@scopes_required('group.update')
 def edit_group(id):
     group = Group.query.get_active_or_404(id)
 
@@ -37,6 +38,7 @@ def edit_group(id):
 
 @api('/groups/<int:group_id>/members/<int:user_id>')
 @permission_required('members', 'group', 'group_id')
+@scopes_required('group.members')
 def change_group_member(group_id, user_id):
     group = Group.query.get_active_or_404(group_id)
     user = User.query.get_or_404(user_id)

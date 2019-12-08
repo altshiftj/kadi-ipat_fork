@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.objects.api import add_link, add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -25,6 +25,7 @@ api = partial(api.route, methods=['POST'])
 
 @api('/groups')
 @permission_required('create', 'group', None)
+@scopes_required('group.create')
 def new_group():
     schema = GroupSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
@@ -41,6 +42,7 @@ def new_group():
 
 @api('/groups/<int:id>/restore')
 @login_required
+@scopes_required()
 def restore_group(id):
     group = Group.query.get(id)
 
@@ -56,6 +58,7 @@ def restore_group(id):
 
 @api('/groups/<int:id>/records')
 @permission_required('link', 'group', 'id')
+@scopes_required('group.link')
 def add_group_record(id):
     group = Group.query.get_active_or_404(id)
 
@@ -67,6 +70,7 @@ def add_group_record(id):
 
 @api('/groups/<int:id>/collections')
 @permission_required('link', 'group', 'id')
+@scopes_required('group.link')
 def add_group_collection(id):
     group = Group.query.get_active_or_404(id)
 
@@ -78,6 +82,7 @@ def add_group_collection(id):
 
 @api('/groups/<int:id>/members')
 @permission_required('members', 'group', 'id')
+@scopes_required('group.members')
 def add_group_member(id):
     group = Group.query.get_active_or_404(id)
 

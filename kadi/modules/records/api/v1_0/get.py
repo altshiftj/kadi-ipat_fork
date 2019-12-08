@@ -4,7 +4,11 @@ from flask import abort, request
 from flask_login import current_user, login_required
 
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import create_pagination_data, json_response
+from kadi.lib.api.utils import (
+    create_pagination_data,
+    json_response,
+    scopes_required,
+)
 from kadi.lib.flask import download_string, paginated_request_data, url_for
 from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
@@ -27,9 +31,7 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import (
-    get_group_roles,
     get_permitted_objects,
-    get_user_roles,
     permission_required,
 )
 from kadi.modules.permissions.schemas import (
@@ -37,6 +39,7 @@ from kadi.modules.permissions.schemas import (
     RoleSchema,
     UserRoleSchema,
 )
+from kadi.modules.permissions.utils import get_group_roles, get_user_roles
 from kadi.modules.records.core import get_export_data, search_records
 from kadi.modules.records.files import get_archive_contents, get_preview_type
 from kadi.modules.records.models import File, Record
@@ -52,6 +55,7 @@ api = partial(api.route, methods=['GET'])
 
 @api('/records')
 @login_required
+@scopes_required('record.read')
 def get_records():
     """Search for records.
 
@@ -114,6 +118,7 @@ def get_record_roles():
 
 @api('/records/<int:id>')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_record(id):
     record = Record.query.get_active_or_404(id)
     record = RecordSchema().dump(record)
@@ -122,6 +127,7 @@ def get_record(id):
 
 @api('/records/<int:id>/export/<export_type>')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def download_record_export(id, export_type):
     record = Record.query.get_active_or_404(id)
     data = get_export_data(record, export_type)
@@ -137,6 +143,7 @@ def download_record_export(id, export_type):
 
 @api('/records/<int:id>/collections')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_record_collections(id):
     record = Record.query.get_active_or_404(id)
     linkable_only = request.args.get('linkable', False, type=bool)
@@ -153,6 +160,7 @@ def get_record_collections(id):
 
 @api('/records/<int:id>/groups')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_record_groups(id):
     record = Record.query.get_active_or_404(id)
     linkable_only = request.args.get('linkable', False, type=bool)
@@ -165,6 +173,7 @@ def get_record_groups(id):
 
 @api('/records/<int:id>/roles/users')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_record_user_roles(id):
     record = Record.query.get_active_or_404(id)
 
@@ -181,6 +190,7 @@ def get_record_user_roles(id):
 
 @api('/records/<int:id>/roles/groups')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_record_group_roles(id):
     record = Record.query.get_active_or_404(id)
 
@@ -196,6 +206,7 @@ def get_record_group_roles(id):
 
 @api('/records/<int:id>/tools')
 @permission_required('update', 'record', 'id')
+@scopes_required('record.update')
 def get_calculation_tools(id):
     record = Record.query.get_active_or_404(id)
     tools = _get_calculation_tools()
@@ -206,6 +217,7 @@ def get_calculation_tools(id):
 
 @api('/records/<int:id>/tools/tasks')
 @permission_required('update', 'record', 'id')
+@scopes_required('record.update')
 def get_calculation_tasks(id):
     record = Record.query.get_active_or_404(id)
     tasks = Task.query.filter(
@@ -221,6 +233,7 @@ def get_calculation_tasks(id):
 
 @api('/records/<int:id>/revisions')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_record_revisions(id):
     record = Record.query.get_active_or_404(id)
 
@@ -254,6 +267,7 @@ def get_record_revisions(id):
 
 @api('/records/<int:record_id>/revisions/<int:revision_id>')
 @permission_required('read', 'record', 'record_id')
+@scopes_required('record.read')
 def get_record_revision(record_id, revision_id):
     record = Record.query.get_active_or_404(record_id)
     revision = Record._revision_class.query.get_or_404(revision_id)
@@ -274,12 +288,14 @@ def get_record_revision(record_id, revision_id):
 
 @api('/records/select')
 @login_required
+@scopes_required()
 def select_records():
     return get_selected_objects(Record)
 
 
 @api('/records/<int:id>/files')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_files(id):
     record = Record.query.get_active_or_404(id)
     files = record.active_files.order_by(File.created_at)
@@ -290,6 +306,7 @@ def get_files(id):
 
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('read', 'record', 'record_id')
+@scopes_required('record.read')
 def get_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -303,6 +320,7 @@ def get_file(record_id, file_id):
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/preview')
 @permission_required('read', 'record', 'record_id')
+@scopes_required('record.read')
 def get_file_preview(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -329,6 +347,7 @@ def get_file_preview(record_id, file_id):
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/preview/file')
 @permission_required('read', 'record', 'record_id')
+@scopes_required('record.read')
 def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -344,6 +363,7 @@ def preview_file(record_id, file_id):
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/download')
 @permission_required('read', 'record', 'record_id')
+@scopes_required('record.read')
 def download_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
@@ -360,7 +380,8 @@ def download_file(record_id, file_id):
 
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/status')
-@permission_required('update', 'record', 'record_id')
+@permission_required('read', 'record', 'record_id')
+@scopes_required('record.read')
 def get_upload_status(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
@@ -393,6 +414,7 @@ def get_upload_status(record_id, file_id):
 
 @api('/records/<int:id>/files/revisions')
 @permission_required('read', 'record', 'id')
+@scopes_required('record.read')
 def get_file_revisions(id):
     record = Record.query.get_active_or_404(id)
 
@@ -428,6 +450,7 @@ def get_file_revisions(id):
 
 @api('/records/<int:record_id>/files/revisions/<int:revision_id>')
 @permission_required('read', 'record', 'record_id')
+@scopes_required('record.read')
 def get_file_revision(record_id, revision_id):
     record = Record.query.get_active_or_404(record_id)
     revision = File._revision_class.query.get_or_404(revision_id)

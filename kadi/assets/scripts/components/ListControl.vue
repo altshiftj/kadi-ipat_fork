@@ -1,16 +1,12 @@
 <template>
   <div class="row justify-content-between">
     <div class="col-lg-9">
-      <pagination-control :total="total"
-                          :per-page="perPage"
-                          @update-page="updatePage">
+      <pagination-control :total="total" :per-page="perPage" @update-page="updatePage">
       </pagination-control>
     </div>
 
     <div class="col-lg-3">
-      <list-filter :list="list"
-                   :filter-props="filterProps"
-                   @filter-items="filterItems">
+      <list-filter :list="list" :filter-props="filterProps" @filter-items="filterItems">
       </list-filter>
     </div>
   </div>

@@ -10,10 +10,8 @@ from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.objects.utils import search_objects
 from kadi.lib.tags.models import Tag
-from kadi.modules.permissions.core import (
-    get_permitted_objects,
-    setup_default_object_permissions,
-)
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.utils import setup_default_object_permissions
 from kadi.modules.records.core import get_export_data as get_record_export_data
 
 

@@ -4,7 +4,11 @@ from flask import abort, request
 from flask_login import current_user, login_required
 
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import create_pagination_data, json_response
+from kadi.lib.api.utils import (
+    create_pagination_data,
+    json_response,
+    scopes_required,
+)
 from kadi.lib.flask import download_string, paginated_request_data, url_for
 from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
@@ -18,9 +22,7 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import (
-    get_group_roles,
     get_permitted_objects,
-    get_user_roles,
     permission_required,
 )
 from kadi.modules.permissions.schemas import (
@@ -28,6 +30,7 @@ from kadi.modules.permissions.schemas import (
     RoleSchema,
     UserRoleSchema,
 )
+from kadi.modules.permissions.utils import get_group_roles, get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
@@ -37,6 +40,7 @@ api = partial(api.route, methods=['GET'])
 
 @api('/collections')
 @login_required
+@scopes_required('collection.read')
 def get_collections():
     page, per_page = paginated_request_data()
 
@@ -80,6 +84,7 @@ def get_collection_roles():
 
 @api('/collections/<int:id>')
 @permission_required('read', 'collection', 'id')
+@scopes_required('collection.read')
 def get_collection(id):
     collection = Collection.query.get_active_or_404(id)
     collection = CollectionSchema().dump(collection)
@@ -88,6 +93,7 @@ def get_collection(id):
 
 @api('/collections/<int:id>/export/<export_type>')
 @permission_required('read', 'collection', 'id')
+@scopes_required('collection.read')
 def download_collection_export(id, export_type):
     collection = Collection.query.get_active_or_404(id)
     data = get_export_data(collection, export_type)
@@ -103,6 +109,7 @@ def download_collection_export(id, export_type):
 
 @api('/collections/<int:id>/records')
 @permission_required('read', 'collection', 'id')
+@scopes_required('collection.read')
 def get_collection_records(id):
     collection = Collection.query.get_active_or_404(id)
     linkable_only = request.args.get('linkable', False, type=bool)
@@ -115,6 +122,7 @@ def get_collection_records(id):
 
 @api('/collections/<int:id>/groups')
 @permission_required('read', 'collection', 'id')
+@scopes_required('collection.read')
 def get_collection_groups(id):
     collection = Collection.query.get_active_or_404(id)
     linkable_only = request.args.get('linkable', False, type=bool)
@@ -127,6 +135,7 @@ def get_collection_groups(id):
 
 @api('/collections/<int:id>/roles/users')
 @permission_required('read', 'collection', 'id')
+@scopes_required('collection.read')
 def get_collection_user_roles(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -147,6 +156,7 @@ def get_collection_user_roles(id):
 
 @api('/collections/<int:id>/roles/groups')
 @permission_required('read', 'collection', 'id')
+@scopes_required('collection.read')
 def get_collection_group_roles(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -166,6 +176,7 @@ def get_collection_group_roles(id):
 
 @api('/collections/<int:id>/revisions')
 @permission_required('read', 'collection', 'id')
+@scopes_required('collection.read')
 def get_collection_revisions(id):
     collection = Collection.query.get_active_or_404(id)
 
@@ -200,6 +211,7 @@ def get_collection_revisions(id):
 
 @api('/collections/<int:collection_id>/revisions/<int:revision_id>')
 @permission_required('read', 'collection', 'collection_id')
+@scopes_required('collection.read')
 def get_collection_revision(collection_id, revision_id):
     collection = Collection.query.get_active_or_404(collection_id)
     revision = Collection._revision_class.query.get_or_404(revision_id)
@@ -220,5 +232,6 @@ def get_collection_revision(collection_id, revision_id):
 
 @api('/collections/select')
 @login_required
+@scopes_required()
 def select_collections():
     return get_selected_objects(Collection)

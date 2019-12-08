@@ -4,7 +4,11 @@ from flask import abort, request
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import create_pagination_data, json_response
+from kadi.lib.api.utils import (
+    create_pagination_data,
+    json_response,
+    scopes_required,
+)
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
@@ -18,10 +22,8 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import search_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.core import (
-    get_user_roles,
-    permission_required,
-)
+from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.permissions.schemas import (
     RoleSchema,
     UserRoleSchema,
@@ -35,6 +37,7 @@ api = partial(api.route, methods=['GET'])
 
 @api('/groups')
 @login_required
+@scopes_required('group.read')
 def get_groups():
     page, per_page = paginated_request_data()
 
@@ -75,6 +78,7 @@ def get_group_roles():
 
 @api('/groups/<int:id>')
 @permission_required('read', 'group', 'id')
+@scopes_required('group.read')
 def get_group(id):
     group = Group.query.get_active_or_404(id)
     group = GroupSchema().dump(group)
@@ -83,6 +87,7 @@ def get_group(id):
 
 @api('/groups/<int:id>/records')
 @permission_required('read', 'group', 'id')
+@scopes_required('group.read')
 def get_group_records(id):
     group = Group.query.get_active_or_404(id)
     linkable_only = request.args.get('linkable', False, type=bool)
@@ -95,6 +100,7 @@ def get_group_records(id):
 
 @api('/groups/<int:id>/collections')
 @permission_required('read', 'group', 'id')
+@scopes_required('group.read')
 def get_group_collections(id):
     group = Group.query.get_active_or_404(id)
     linkable_only = request.args.get('linkable', False, type=bool)
@@ -111,6 +117,7 @@ def get_group_collections(id):
 
 @api('/groups/<int:id>/members')
 @permission_required('read', 'group', 'id')
+@scopes_required('group.read')
 def get_group_members(id):
     group = Group.query.get_active_or_404(id)
 
@@ -126,6 +133,7 @@ def get_group_members(id):
 
 @api('/groups/<int:id>/image')
 @permission_required('read', 'group', 'id')
+@scopes_required('group.read')
 def preview_group_image(id):
     group = Group.query.get_active_or_404(id)
 
@@ -136,6 +144,7 @@ def preview_group_image(id):
 
 @api('/groups/<int:id>/revisions')
 @permission_required('read', 'group', 'id')
+@scopes_required('group.read')
 def get_group_revisions(id):
     group = Group.query.get_active_or_404(id)
 
@@ -169,6 +178,7 @@ def get_group_revisions(id):
 
 @api('/groups/<int:group_id>/revisions/<int:revision_id>')
 @permission_required('read', 'group', 'group_id')
+@scopes_required('group.read')
 def get_group_revision(group_id, revision_id):
     group = Group.query.get_active_or_404(group_id)
     revision = Group._revision_class.query.get_or_404(revision_id)
@@ -189,5 +199,6 @@ def get_group_revision(group_id, revision_id):
 
 @api('/groups/select')
 @login_required
+@scopes_required()
 def select_groups():
     return get_selected_objects(Group)

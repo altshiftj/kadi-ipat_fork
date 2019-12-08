@@ -1,10 +1,8 @@
 import re
 
 from flask import Blueprint, g, request
-from flask_login import login_required
 
 from kadi.config import BaseConfig
-from kadi.lib.flask import url_for
 
 
 class ApiBlueprint(Blueprint):

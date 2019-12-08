@@ -15,32 +15,31 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility']
 
-        actions = [
-            ('read', 'View this group.'),
-            ('update', 'Edit this group.'),
-            ('delete', 'Delete this group.'),
-            ('members', 'Manage the members of this group.'),
-            ('link', 'Link this group with other objects.'),
-        ]
-
-        default_permissions = {
-            'read': {'visibility': 'public'},
+        permissions = {
+            'actions': [
+                ('read', 'View this group.'),
+                ('update', 'Edit this group.'),
+                ('delete', 'Delete this group.'),
+                ('members', 'Manage the members of this group.'),
+                ('link', 'Link this group with other objects.'),
+            ],
+            'default_permissions': {
+                'read': {'visibility': 'public'},
+            },
+            'roles': [
+                ('member', ['read']),
+                ('editor', ['read', 'update', 'link']),
+                ('admin', ['read', 'update', 'link', 'members', 'delete']),
+            ],
+            'global_actions': [
+                ('create', 'Create groups.'),
+                ('read', 'View any group.'),
+                ('update', 'Edit any group.'),
+                ('delete', 'Delete any group.'),
+                ('members', 'Manage members for any group.'),
+                ('link', 'Link any group with other objects.'),
+            ]
         }
-
-        roles = [
-            ('member', ['read']),
-            ('editor', ['read', 'update', 'link']),
-            ('admin', ['read', 'update', 'link', 'members', 'delete']),
-        ]
-
-        global_actions = [
-            ('create', 'Create groups.'),
-            ('read', 'View any group.'),
-            ('update', 'Edit any group.'),
-            ('delete', 'Delete any group.'),
-            ('members', 'Manage members for any group.'),
-            ('link', 'Link any group with other objects.'),
-        ]
 
         constraints = {
             'identifier': {'length': {'max': 50}},

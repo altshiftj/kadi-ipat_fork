@@ -69,7 +69,7 @@ def login_with_provider(provider):
     elif provider == 'ldap':
         return _login_ldap(form)
     elif provider == 'shib':
-        return _login_ldap(form)
+        return _login_shib(form)
 
     abort(404)
 

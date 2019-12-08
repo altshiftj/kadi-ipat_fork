@@ -46,7 +46,7 @@ for some common cases, examples are shown below:
 
   from some.module import (
       foo,
-      bar,
+      bar,  # Note the trailing comma.
   )
 
   # Function definitions
@@ -82,8 +82,8 @@ for some common cases, examples are shown below:
         ' ...string')
 
   if (foo
-          and bar     # Note the extra indentation here to make the following
-          and baz):   # line more readable.
+          and bar   # Note the extra indentation here to make the following
+          and baz): # line more readable.
       pass
 
 Imports
