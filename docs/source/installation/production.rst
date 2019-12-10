@@ -32,7 +32,7 @@ Apache
 
 The `Apache HTTP Sever <https://httpd.apache.org>`__ is used as a reverse proxy
 server in front of uWSGI, handling the actual HTTP requests. The server as well
-as all currently required modules can be installed like this:
+as all additionally required modules can be installed like this:
 
 .. code-block:: bash
 
@@ -375,7 +375,7 @@ Updating the application
 
 When updating the application code, assets and/or database schema might have
 been changed from a previous version. Therefore, one of or all of the following
-commands may have to be run (again), aside from reinstalling the application of
+commands may have to be run again, aside from reinstalling the application of
 course:
 
 .. code-block:: bash
@@ -383,5 +383,6 @@ course:
   <kadi> kadi assets build
   <kadi> kadi db upgrade
 
-Furthermore, configuration options or templates may have been changed, which
-need to be updated manually.
+Furthermore, configuration options/templates may have been changed, which need
+to be updated manually. Afterwards, each service that should pick up any code
+or configuration changes has to be restarted (or in some cases, only reloaded).
