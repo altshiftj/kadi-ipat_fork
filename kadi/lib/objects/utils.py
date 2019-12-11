@@ -90,9 +90,13 @@ def search_objects(model, query='', page=1, per_page=10, sort='_score',
     filter_ids = filter_ids if filter_ids is not None else []
 
     if sort not in ['_score', 'last_modified', '-last_modified', 'created_at',
-                    '-created_at', 'title.keyword', '-title.keyword',
-                    'identifier.keyword', '-identifier.keyword']:
+                    '-created_at', 'title', '-title', 'identifier',
+                    '-identifier']:
         sort = '_score'
+
+    # We need to use the keyword field to sort by text property.
+    if sort in ['title', '-title', 'identifier', '-identifier']:
+        sort += '.keyword'
 
     if sort == '_score' and not query:
         sort = '-last_modified'
