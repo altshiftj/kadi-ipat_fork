@@ -3,8 +3,8 @@ from flask import current_app, render_template
 from kadi.ext.db import db
 from kadi.lib.mails.backend import EmailBackend
 from kadi.lib.mails.message import EmailMultiAlternatives
+from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
-from kadi.lib.tasks.utils import launch_task
 from kadi.modules.records.models import File
 
 

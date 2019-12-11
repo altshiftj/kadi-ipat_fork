@@ -10,8 +10,8 @@ from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.flask import url_for
 from kadi.lib.objects.api import add_link, add_role
 from kadi.lib.revisions.utils import revision_context
+from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
-from kadi.lib.tasks.utils import launch_task
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema

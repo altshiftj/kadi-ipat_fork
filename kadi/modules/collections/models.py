@@ -1,6 +1,6 @@
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints, TimestampMixin
-from kadi.lib.search.search import SearchableMixin
+from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
@@ -8,7 +8,8 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
-        searchable = ['identifier', 'title', 'plain_description']
+        search_index = ['identifier', 'title', 'plain_description',
+                        'created_at', 'last_modified']
 
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility', 'tags[name]']

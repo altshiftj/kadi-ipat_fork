@@ -232,6 +232,15 @@ the following commands may have to be run again:
 Furthermore, configuration options/templates may have been changed, which need
 to be updated manually.
 
+In some cases it may also be necessary to manually rebuild the search index:
+
+.. code-block:: bash
+
+  <kadi> kadi search reindex --i-am-sure
+
+Note that this might take a while, however, the old index should still be
+searchable until the rebuild is complete.
+
 Testing the application
 -----------------------
 

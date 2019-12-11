@@ -34,15 +34,15 @@
         </div>
 
         {% set options = [
-            ('relevance', 'Relevance'),
-            ('created_at_desc', 'Created at (latest first)'),
-            ('created_at_asc', 'Created at (oldest first)'),
-            ('last_modified_desc', 'Last modified (latest first)'),
-            ('last_modified_asc', 'Last modified (oldest first)'),
-            ('title_asc', 'Title (ascending)'),
-            ('title_desc', 'Title (descending)'),
-            ('identifier_asc', 'Identifier (ascending)'),
-            ('identifier_desc', 'Identifier (descending)'),
+            ('_score', 'Relevance'),
+            ('-last_modified', 'Last modified (newest first)'),
+            ('last_modified', 'Last modified (oldest first)'),
+            ('-created_at', 'Created at (newest first)'),
+            ('created_at', 'Created at (oldest first)'),
+            ('title.keyword', 'Title (ascending)'),
+            ('-title.keyword', 'Title (descending)'),
+            ('identifier.keyword', 'Identifier (ascending)'),
+            ('-identifier.keyword', 'Identifier (descending)'),
           ] %}
 
         <select id="sort" name="sort" class="custom-select" style="height: 46px;">

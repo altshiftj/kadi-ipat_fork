@@ -42,7 +42,7 @@ def get_groups():
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
-    sort = request.args.get('sort', 'relevance')
+    sort = request.args.get('sort', '_score')
 
     groups, total_groups = search_groups(
         query=query,

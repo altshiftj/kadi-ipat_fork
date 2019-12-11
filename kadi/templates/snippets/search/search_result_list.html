@@ -8,7 +8,7 @@
           <a href="{{ url_for(endpoint, id=object.id) }}">
             <img class="img-thumbnail"
                  width="100"
-                 src="{{ url_for(preview_image_endpoint, id=object.id, ts=int(object.last_modified.timestamp())) }}">
+                 src="{{ url_for(preview_image_endpoint, id=object.id, ts=object.last_modified | timestamp) }}">
           </a>
         </div>
       <div class="col-lg-10">

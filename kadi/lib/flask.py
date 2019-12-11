@@ -20,10 +20,10 @@ def get_proxied_object(obj):
     return obj
 
 
-def paginated_request_data(per_page=10):
+def paginated_request_data():
     page = request.args.get('page', 1, type=int)
-    _per_page = request.args.get('per_page', per_page, type=int)
-    per_page = per_page if _per_page < 0 else _per_page
+    per_page = request.args.get('per_page', 10, type=int)
+    per_page = per_page if per_page >= 1 else 10
     return page, per_page
 
 

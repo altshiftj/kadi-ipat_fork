@@ -1,3 +1,5 @@
+import moment from 'moment';
+
 const utils = {
   filesizeFormat: function(bytes, binary=false) {
     const base = binary ? 1024 : 1000;
@@ -96,7 +98,7 @@ const utils = {
   },
 
   timestamp: function(datestring) {
-    return Math.floor(Date.parse(datestring) / 1000).toString();
+    return moment(Date.parse(datestring)).format('YYYYMMDDHHmmss');
   }
 };
 

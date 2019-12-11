@@ -17,7 +17,7 @@ setup(
     zip_safe=False,
     install_requires=[
         'celery>=4.3.0',
-        'elasticsearch>=7.0.0,<8.0.0',
+        'elasticsearch-dsl>=7.0.0,<8.0.0',
         'Flask>=1.0.2',
         'Flask-Login>=0.4.1',
         'Flask-Migrate>=2.4.0',

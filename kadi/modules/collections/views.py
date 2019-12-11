@@ -35,7 +35,7 @@ def collections():
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
-    sort = request.args.get('sort', 'relevance')
+    sort = request.args.get('sort', '_score')
     tags = request.args.getlist('tag')
     tag_limit = request.args.get('tag_limit', 25, type=int)
 

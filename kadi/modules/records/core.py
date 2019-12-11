@@ -9,9 +9,9 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.objects.utils import search_objects
+from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
-from kadi.lib.tags.models import Tag
 
 
 def create_record(creator=None, identifier=None, title=None, description='',
@@ -62,22 +62,18 @@ def update_record(record, tags=None, **kwargs):
     return True
 
 
-def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
-                   per_page=None, records_query=None):
-    per_page = per_page if per_page is not None else 10
-
+def search_records(query='', sort='_score', page=1, per_page=10, tags=None,
+                   mimetypes=None, records_query=None):
     if not records_query:
         records_query = get_permitted_objects(current_user, 'read', 'record') \
             .active()
 
-    # Filter by mimetypes.
     if mimetypes:
         records_query = records_query \
             .join(Record.files) \
             .filter(File.mimetype.in_(mimetypes), File.state == 'active') \
             .distinct()
 
-    # Filter by tags.
     if tags:
         records_query = records_query \
             .join(Record.tags) \
@@ -86,11 +82,11 @@ def search_records(query=None, sort=None, tags=None, mimetypes=None, page=None,
 
     return search_objects(
         Record,
-        records_query,
         query=query,
         page=page,
         per_page=per_page,
         sort=sort,
+        filter_ids=[r.id for r in records_query],
     )
 
 

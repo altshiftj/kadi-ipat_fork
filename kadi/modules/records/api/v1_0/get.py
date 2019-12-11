@@ -60,23 +60,23 @@ def get_records():
     """Search for records.
 
     :query query: Optional search query.
-    :query sort: Order of the results, one of ``relevance``,
-                 ``created_at_desc``, ``created_at_asc``,
-                 ``last_modified_desc``, ``last_modified_asc``, ``title_asc``,
-                 ``title_desc``, ``identifier_asc`` or ``identifier_desc``.
-                 Defaults to ``relevance``.
+    :query sort: Order of the results, one of ``_score``, ``last_modified``,
+                 ``-last_modified``, ``created_at``, ``-created_at``,
+                 ``title``, ``-title``, ``identifier`` or ``-identifier``.
+                 Defaults to ``_score`` if a query is given and to
+                 ``-last_modified`` otherwise.
     :query tag: Optional filtering for tags. Can be specified more than once.
     :query mimetype: Optional filtering for mimetypes. Can be specified more
                      than once.
     :query page: Result page. Defaults to ``1``.
-    :query per_page: Results pet page. Defaults to ``10``.
+    :query per_page: Results per page. Defaults to ``10``.
     :resheader Content-Type: application/json
     :status 200: No error.
     """
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
-    sort = request.args.get('sort', 'relevance')
+    sort = request.args.get('sort', '_score')
     tags = request.args.getlist('tag')
     mimetypes = request.args.getlist('mimetype')
 

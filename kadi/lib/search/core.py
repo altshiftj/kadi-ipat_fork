@@ -1,40 +1,39 @@
-import sqlalchemy
+from elasticsearch.exceptions import RequestError
+from elasticsearch_dsl import Search
+from flask import current_app
 from sqlalchemy.dialects.postgresql import JSONB
 
 from .elasticsearch import es
 from kadi.ext.db import db
 from kadi.lib.db import get_column_type, is_column
-from kadi.lib.utils import rgetattr
+from kadi.lib.utils import rgetattr, timestamp
 
 
 class SearchableMixin:
     @classmethod
-    def search(cls, query, page=1, per_page=10, filter_ids=None, sort=True):
-        filter_ids = filter_ids if filter_ids is not None else []
-
+    def search(cls, query, page=1, per_page=10, sort='_score',
+               filter_ids=None):
         ids, total = search_index(
             cls.__tablename__,
             query,
             page=page,
             per_page=per_page,
             filter_ids=filter_ids,
+            sort=sort,
         )
 
         if not ids:
-            return cls.query.filter(sqlalchemy.sql.false()), 0
+            return [], total
 
-        if sort:
-            when = []
-            for index, id in enumerate(ids):
-                when.append((id, index))
+        when = []
+        for index, id in enumerate(ids):
+            when.append((id, index))
 
-            objects = cls.query. \
-                filter(cls.id.in_(ids)). \
-                order_by(db.case(when, value=cls.id))
-        else:
-            objects = cls.query.filter(cls.id.in_(ids))
+        objects = cls.query. \
+            filter(cls.id.in_(ids)). \
+            order_by(db.case(when, value=cls.id))
 
-        return objects, total
+        return objects.all(), total
 
     @classmethod
     def before_flush(cls, session, flush_context, instances):
@@ -59,7 +58,7 @@ class SearchableMixin:
 
                     # Only reindex objects with relevant changes in the
                     # searchable attributes or in the state.
-                    attrs = rgetattr(obj, 'Meta.searchable', []) + ['state']
+                    attrs = rgetattr(obj, 'Meta.search_index', []) + ['state']
                     if history.has_changes() and attr.key in attrs:
                         if getattr(obj, 'state', 'active') == 'active':
                             if obj not in session._changes['add']:
@@ -95,6 +94,18 @@ db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
 db.event.listen(db.session, 'after_rollback', SearchableMixin.after_rollback)
 
 
+def create_index(index, use_alias=True):
+    if not es.indices.exists(index):
+        if use_alias:
+            name = '{}_{}'.format(index, timestamp())
+            body = {'aliases': {index: {}}}
+        else:
+            name = index
+            body = {}
+
+        es.indices.create(index=name, body=body)
+
+
 def _convert_json(value):
     if isinstance(value, list):
         results = []
@@ -111,8 +122,10 @@ def _convert_json(value):
 
 
 def add_to_index(index, obj):
+    create_index(index)
+
     body = {}
-    for attr in rgetattr(obj, 'Meta.searchable', []):
+    for attr in rgetattr(obj, 'Meta.search_index', []):
         # For now only simple columns are supported.
         if is_column(obj.__class__, attr):
             value = getattr(obj, attr)
@@ -123,35 +136,37 @@ def add_to_index(index, obj):
                 value = _convert_json(value)
 
             body[attr] = value
-    es.index(index=index, id=obj.id, body=body)
+
+    try:
+        es.index(index=index, id=obj.id, body=body)
+    except RequestError as e:
+        current_app.logger.exception(e)
 
 
 def remove_from_index(index, obj):
     es.delete(index=index, id=obj.id)
 
 
-def search_index(index, query, page=1, per_page=10, filter_ids=None):
-    filter_ids = filter_ids if filter_ids is not None else []
-    body = {
-        'query': {
-            'bool': {
-                'must': {
-                    'multi_match': {
-                        'query': query,
-                        'fields': ['*'],
-                        'fuzziness': 'AUTO',
-                    },
-                },
-                'filter': {'ids': {'values': filter_ids}},
-            },
-        },
-        'from': (page - 1) * per_page,
-        'size': per_page,
-    }
+def search_index(index, query, page=1, per_page=10, sort='_score',
+                 filter_ids=None):
+    search = Search(using=es, index=index)
 
-    results = es.search(index=index, body=body)
+    if query:
+        search = search.query(
+            'multi_match',
+            query=query,
+            fields=['*'],
+            fuzziness='AUTO',
+        )
 
-    hits = [int(hit['_id']) for hit in results['hits']['hits']]
-    total = results['hits']['total']['value']
+    if filter_ids is not None:
+        search = search.filter('ids', values=filter_ids)
 
-    return hits, total
+    search = search.sort(sort)
+    search = search[(page - 1) * per_page:page * per_page]
+
+    response = search.execute()
+
+    results = [result.meta.id for result in response]
+    total = response.hits.total.value
+    return results, total

@@ -141,7 +141,7 @@ def _setup_jinja(app):
         url_for,
     )
     from kadi.lib.jinja import durationformat, pluralize
-    from kadi.lib.utils import pretty_type_name
+    from kadi.lib.utils import pretty_type_name, timestamp
     from kadi.modules.accounts.providers.local import LocalProvider
     from kadi.modules.permissions.core import has_permission
 
@@ -154,11 +154,10 @@ def _setup_jinja(app):
         app.jinja_env.globals[builtin.__name__] = builtin
 
     app.jinja_env.globals.update({
-        'modify_url_params': modify_url_params,
         'has_url_param': has_url_param,
-        'url_for': url_for,
+        'modify_url_params': modify_url_params,
         'static_url': static_url,
-        'pretty_type_name': pretty_type_name,
+        'url_for': url_for,
         'registration_allowed': LocalProvider.registration_allowed,
         'has_permission': has_permission,
     })
@@ -166,6 +165,8 @@ def _setup_jinja(app):
     app.jinja_env.filters.update({
         'durationformat': durationformat,
         'pluralize': pluralize,
+        'pretty_type_name': pretty_type_name,
+        'timestamp': timestamp,
     })
 
     app.jinja_env.add_extension('kadi.lib.jinja.SnippetExtension')
@@ -205,8 +206,9 @@ def _setup_logging(app):
 
 def _setup_shell_context(app):
     from kadi.ext.db import db
-    from kadi.lib.revisions.models import Revision
     from kadi.lib.api.models import AccessToken, AccessTokenScope
+    from kadi.lib.revisions.models import Revision
+    from kadi.lib.search.elasticsearch import es
     from kadi.lib.tags.models import Tag
     from kadi.lib.tasks.models import Task
     from kadi.modules.accounts.models import (
@@ -227,9 +229,10 @@ def _setup_shell_context(app):
     def shell_context():
         return {
             'db': db,
-            'Revision': Revision,
             'AccessToken': AccessToken,
             'AccessTokenScope': AccessTokenScope,
+            'Revision': Revision,
+            'es': es,
             'Tag': Tag,
             'Task': Task,
             'Identity': Identity,

@@ -51,7 +51,7 @@
                               type="{{ identity.Meta.identity_type['name'] }}"
                               url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
                               image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
-                              timestamp="{{ int(identity.user.last_modified.timestamp()) }}">
+                              timestamp="{{ identity.user.last_modified | timestamp }}">
             </identity-popover>
           </span>
         {% endif %}

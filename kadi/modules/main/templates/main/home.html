@@ -18,7 +18,7 @@
                             type="{{ current_user.identity.Meta.identity_type['name'] }}"
                             url="{{ url_for('accounts.view_user', id=current_user.id) }}"
                             image="{% if current_user.image_name %}{{ url_for('api.preview_user_image', id=current_user.id) }}{% endif %}"
-                            timestamp="{{ int(current_user.last_modified.timestamp()) }}">
+                            timestamp="{{ current_user.last_modified | timestamp }}">
           </identity-popover>
         </p>
       </div>
@@ -177,7 +177,7 @@
                       <img class="img-thumbnail"
                            width="100"
                            src="{{ url_for('api.preview_group_image', id=group.id,
-                                           ts=int(group.last_modified.timestamp())) }}">
+                                           ts=group.last_modified | timestamp) }}">
                     {% endif %}
                   </a>
                 </div>

@@ -1,5 +1,6 @@
 import math
 import operator
+from datetime import datetime
 from importlib import import_module
 
 from collections import namedtuple
@@ -101,3 +102,9 @@ def pretty_type_name(cls_or_string):
     elif type_str == 'tuple':
         return 'tuple'
     return type_str
+
+
+def timestamp(date_time=None):
+    if date_time is None:
+        date_time = datetime.utcnow()
+    return date_time.strftime('%Y%m%d%H%M%S%f')[:-3]

@@ -2,23 +2,17 @@ import click
 from flask import current_app
 from flask.cli import with_appcontext
 
-from kadi.cli.utils import ensure_not_prod, success, warning
+from kadi.cli.utils import echo, ensure_not_prod, success, warning
+from kadi.ext.db import db
+from kadi.lib.db import get_class_by_tablename
+from kadi.lib.search.core import add_to_index, create_index
 from kadi.lib.search.elasticsearch import es
-from kadi.lib.search.search import add_to_index
-from kadi.modules.collections.models import Collection
-from kadi.modules.groups.models import Group
-from kadi.modules.records.models import Record
+from kadi.lib.utils import rgetattr, timestamp
 
 
 @click.group()
 def search():
     """Utility commands for managing the search index."""
-
-
-def _reindex(model):
-    for obj in model.query:
-        add_to_index(model.__tablename__, obj)
-
 
 @search.command()
 @click.option('--i-am-sure', is_flag=True)
@@ -32,11 +26,31 @@ def reindex(i_am_sure):
                 .format(current_app.config['ELASTICSEARCH_HOSTS']))
         return
 
-    for index in es.indices.get('*'):
-        es.indices.delete(index=index)
+    for tablename in db.metadata.tables.keys():
+        model = get_class_by_tablename(tablename)
+        if rgetattr(model, 'Meta.search_index') is None:
+            continue
 
-    _reindex(Record)
-    _reindex(Collection)
-    _reindex(Group)
+        alias = tablename
+        # Create the original index in case it does not exist yet.
+        create_index(alias)
 
-    success('Rebuild complete')
+        old_index = list(es.indices.get_alias(alias).keys())[0]
+        new_index = '{}_{}'.format(alias, timestamp())
+        create_index(new_index, use_alias=False)
+
+        echo("Creating new index '{}' for alias '{}'..."
+             .format(new_index, alias))
+        for obj in model.query:
+            add_to_index(new_index, obj)
+
+        es.indices.update_aliases({
+            'actions': [
+                {'remove': {'index': old_index, 'alias': alias}},
+                {'add': {'index': new_index, 'alias': alias}}
+            ]
+        })
+
+        es.indices.delete(old_index)
+        success("Reindexed data from index '{}' to '{}'"
+                .format(old_index, new_index))

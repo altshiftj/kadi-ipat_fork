@@ -62,8 +62,8 @@ def update_collection(collection, tags=None, **kwargs):
     return True
 
 
-def search_collections(query=None, sort=None, tags=None, page=None,
-                       per_page=None, collections_query=None):
+def search_collections(query='', sort='_score', page=1, per_page=10, tags=None,
+                       collections_query=None):
     if not collections_query:
         collections_query = get_permitted_objects(
                 current_user,
@@ -71,7 +71,6 @@ def search_collections(query=None, sort=None, tags=None, page=None,
                 'collection',
             ).active()
 
-    # Filter by tags.
     if tags:
         collections_query = collections_query \
             .join(Collection.tags) \
@@ -80,13 +79,12 @@ def search_collections(query=None, sort=None, tags=None, page=None,
 
     return search_objects(
         Collection,
-        collections_query,
         query=query,
         page=page,
         per_page=per_page,
         sort=sort,
+        filter_ids=[c.id for c in collections_query],
     )
-
 
 def get_export_data(collection, export_type, jsonify=True):
     if export_type == 'json':

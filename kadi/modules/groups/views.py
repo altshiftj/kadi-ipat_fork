@@ -30,7 +30,7 @@ def groups():
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
-    sort = request.args.get('sort', 'relevance')
+    sort = request.args.get('sort', '_score')
 
     args = {
         'page': page,

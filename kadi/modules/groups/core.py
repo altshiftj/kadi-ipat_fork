@@ -56,7 +56,7 @@ def update_group(group, **kwargs):
     return True
 
 
-def search_groups(query=None, sort=None, page=None, per_page=None,
+def search_groups(query='', sort='_score', page=1, per_page=10,
                   groups_query=None):
     if not groups_query:
         groups_query = get_permitted_objects(current_user, 'read', 'group') \
@@ -64,11 +64,11 @@ def search_groups(query=None, sort=None, page=None, per_page=None,
 
     return search_objects(
         Group,
-        groups_query,
         query=query,
         page=page,
         per_page=per_page,
         sort=sort,
+        filter_ids=[g.id for g in groups_query],
     )
 
 

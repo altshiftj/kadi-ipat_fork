@@ -85,46 +85,22 @@ def remove_link(relationship, obj):
         return True
     return False
 
+def search_objects(model, query='', page=1, per_page=10, sort='_score',
+                   filter_ids=None):
+    filter_ids = filter_ids if filter_ids is not None else []
 
-def search_objects(model, objects_query, query=None, page=None, per_page=None,
-                   sort=None):
-    # Filter and potentially sort by query.
-    if query:
-        objects_query, total = model.search(
-            query,
-            page=page,
-            per_page=per_page,
-            filter_ids=[obj.id for obj in objects_query],
-            sort=(sort == 'relevance'),
-        )
+    if sort not in ['_score', 'last_modified', '-last_modified', 'created_at',
+                    '-created_at', 'title.keyword', '-title.keyword',
+                    'identifier.keyword', '-identifier.keyword']:
+        sort = '_score'
 
-    # Sort if not done so already.
-    if not (query and sort == 'relevance'):
-        if sort == 'created_at_asc':
-            objects_query = objects_query.order_by(model.created_at.asc())
-        elif sort == 'created_at_desc':
-            objects_query = objects_query.order_by(model.created_at.desc())
-        elif sort == 'last_modified_asc':
-            objects_query = objects_query.order_by(model.last_modified.asc())
-        elif sort == 'last_modified_desc':
-            objects_query = objects_query.order_by(model.last_modified.desc())
-        elif sort == 'title_asc':
-            objects_query = objects_query.order_by(model.title.asc())
-        elif sort == 'title_desc':
-            objects_query = objects_query.order_by(model.title.desc())
-        elif sort == 'identifier_asc':
-            objects_query = objects_query.order_by(model.identifier.asc())
-        elif sort == 'identifier_desc':
-            objects_query = objects_query.order_by(model.identifier.desc())
-        else:
-            objects_query = objects_query.order_by(model.last_modified.desc())
+    if sort == '_score' and not query:
+        sort = '-last_modified'
 
-    # Paginate if necessary.
-    if not query:
-        paginated_objects = objects_query.paginate(page, per_page, False)
-        objects = paginated_objects.items
-        total = paginated_objects.total
-    else:
-        objects = objects_query.all()
-
-    return objects, total
+    return model.search(
+        query,
+        page=page,
+        per_page=per_page,
+        filter_ids=filter_ids,
+        sort=sort,
+    )

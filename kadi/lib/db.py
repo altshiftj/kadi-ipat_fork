@@ -21,7 +21,7 @@ class TimestampMixin:
 
     @staticmethod
     def before_update(mapper, connection, target):
-        if db.session.is_modified(target, True):
+        if db.session.is_modified(target, include_collections=False):
             target.last_modified = datetime.utcnow()
 
 

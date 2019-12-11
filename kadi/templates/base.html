@@ -82,7 +82,7 @@
                   <img class="rounded"
                        width="30"
                        src="{{ url_for('api.preview_user_image', id=current_user.id,
-                                       ts=int(current_user.last_modified.timestamp())) }}">
+                                       ts=current_user.last_modified | timestamp) }}">
                 {% else %}
                   <i class="fa fa-user"></i>
                 {% endif %}

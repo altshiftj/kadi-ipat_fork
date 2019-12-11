@@ -38,8 +38,8 @@ from kadi.lib.plugins.utils import (
     parse_calculation_args,
 )
 from kadi.lib.tags.models import Tag
+from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
-from kadi.lib.tasks.utils import launch_task
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -57,7 +57,7 @@ def records():
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
-    sort = request.args.get('sort', 'relevance')
+    sort = request.args.get('sort', '_score')
     tags = request.args.getlist('tag')
     tag_limit = request.args.get('tag_limit', 25, type=int)
     mimetypes = request.args.getlist('mimetype')

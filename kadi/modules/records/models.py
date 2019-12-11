@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints, TimestampMixin
-from kadi.lib.search.search import SearchableMixin
+from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import find_dict_in_list, SimpleReprMixin
 
 
@@ -18,7 +18,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
 
-        searchable = ['identifier', 'title', 'plain_description', 'extras']
+        search_index = ['identifier', 'title', 'plain_description', 'extras',
+                        'created_at', 'last_modified']
 
         revision = ['identifier', 'title', 'description', 'extras', 'state',
                     'visibility', 'tags[name]']

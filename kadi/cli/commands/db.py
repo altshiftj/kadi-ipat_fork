@@ -15,52 +15,51 @@ from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.core import create_record
 
 
-def _setup_global_permissions(tablename):
-    model = get_class_by_tablename(tablename)
-
-    actions = rgetattr(model, 'Meta.permissions', {}).get('global_actions', {})
-    for action, _ in actions:
-        permission = Permission.query.filter_by(
-            action=action,
-            object=tablename,
-            object_id=None,
-        ).first()
-
-        if not permission:
-            permission = Permission.create(action=action, object=tablename)
-            echo('Global permission ({}, {}) added.'.format(action, tablename))
-
-
 def setup_global_permissions():
     for tablename in _db.metadata.tables.keys():
-        _setup_global_permissions(tablename)
-    _db.session.commit()
+        model = get_class_by_tablename(tablename)
 
-
-def _setup_system_roles(name, objects):
-    role = Role.query.filter_by(name=name, object=None, object_id=None).first()
-
-    if not role:
-        role = Role.create(name=name)
-        echo('System role ({}) added.'.format(name))
-
-    for tablename, actions in objects.items():
-        for action in actions:
+        actions = rgetattr(model, 'Meta.permissions', {}) \
+            .get('global_actions', {})
+        for action, _ in actions:
             permission = Permission.query.filter_by(
                 action=action,
                 object=tablename,
                 object_id=None,
             ).first()
 
-            if permission not in role.permissions:
-                role.permissions.append(permission)
-                echo('Global permission ({}, {}) added to system role ({}).'
-                     .format(action, tablename, name))
+            if not permission:
+                permission = Permission.create(action=action, object=tablename)
+                echo('Global permission ({}, {}) added.'
+                     .format(action, tablename))
+
+    _db.session.commit()
 
 
 def setup_system_roles():
     for name, objects in current_app.config['SYSTEM_ROLES'].items():
-        _setup_system_roles(name, objects)
+        role = Role.query \
+            .filter_by(name=name, object=None, object_id=None) \
+            .first()
+
+        if not role:
+            role = Role.create(name=name)
+            echo('System role ({}) added.'.format(name))
+
+        for tablename, actions in objects.items():
+            for action in actions:
+                permission = Permission.query.filter_by(
+                    action=action,
+                    object=tablename,
+                    object_id=None,
+                ).first()
+
+                if permission not in role.permissions:
+                    role.permissions.append(permission)
+                    echo('Global permission ({}, {}) added to system role'
+                         ' ({}).'
+                         .format(action, tablename, name))
+
     _db.session.commit()
 
 

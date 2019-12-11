@@ -386,3 +386,13 @@ course:
 Furthermore, configuration options/templates may have been changed, which need
 to be updated manually. Afterwards, each service that should pick up any code
 or configuration changes has to be restarted (or in some cases, only reloaded).
+
+In some cases it may also be necessary to manually rebuild the search index:
+
+.. code-block:: bash
+
+  <kadi> kadi search reindex --force --i-am-sure
+
+Note that this might take a while, however, the old index should still be
+searchable until the rebuild is complete, i.e. there should be next to no
+downtime.
