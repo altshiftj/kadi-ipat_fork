@@ -115,7 +115,7 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
 
     if action in default_permissions:
         for attr, val in default_permissions[action].items():
-            if attr == getattr(object_class, attr, None):
+            if getattr(object_instance, attr, None) == val:
                 return True
 
     # Finally check regular permissions.
@@ -151,8 +151,7 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
     if action in default_permissions:
         attrs = []
         for attr, val in default_permissions[action].items():
-            attr = getattr(object_class, attr, None)
-            attrs.append(attr == val)
+            attrs.append(getattr(object_class, attr, None) == val)
         if attrs:
             default_objects_query = object_class.query.filter(*attrs)
 
