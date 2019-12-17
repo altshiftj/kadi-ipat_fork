@@ -29,8 +29,8 @@
         </slot>
 
         <slot name="user" v-bind:revision="revision">
-          <identity-popover :title="revision.revision.user.identity.title"
-                            :identifier="revision.revision.user.identity.identifier"
+          <identity-popover :displayname="revision.revision.user.identity.displayname"
+                            :username="revision.revision.user.identity.username"
                             :type="revision.revision.user.identity.identity_name"
                             :url="revision.revision.user._links.view"
                             :image="revision.revision.user._links.image"

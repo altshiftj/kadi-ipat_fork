@@ -22,7 +22,7 @@ class BaseConfig:
             'soft_time_limit': const.ONE_HOUR,
         },
         'kadi.plugins.run_calculation': {
-            'soft_time_limit': const.ONE_DAY,
+            'soft_time_limit': const.ONE_HOUR,
         },
     }
 

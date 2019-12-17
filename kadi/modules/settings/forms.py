@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from flask import current_app
 from flask_wtf import FlaskForm
 from wtforms import (
     BooleanField,
@@ -28,10 +29,6 @@ class EditProfileForm(FlaskForm):
     displayname = StringField(
         'Display name',
         filters=[strip, normalize],
-        validators=[
-            Length(max=LocalIdentity.Meta.constraints
-                       ['displayname']['length']['max']),
-        ],
     )
 
     email = StringField(
@@ -63,7 +60,7 @@ class EditProfileForm(FlaskForm):
     def __init__(self, user, *args, **kwargs):
         # Works as long as formdata and obj are not present.
         data = {
-            'displayname': user.identity.title,
+            'displayname': user.identity.displayname,
             'email': user.identity.email,
             'show_email': not user.email_is_private,
             'about': user.about,
@@ -75,10 +72,14 @@ class EditProfileForm(FlaskForm):
             description = ('Automatically set based on your {} account.'
                            .format(user.identity.Meta.identity_type['name']))
 
-            self.displayname.render_kw = {'disabled': True}
-            self.displayname.description = description
             self.email.render_kw = {'disabled': True}
             self.email.description = description
+
+        identity_class = (current_app.config['AUTH_PROVIDERS']
+                          [user.identity.type]['identity_class'])
+        validator = Length(max=identity_class.Meta.constraints['displayname']
+                               ['length']['max'])
+        self.displayname.validators.append(validator)
 
 
 class NewTemplateForm(FlaskForm):

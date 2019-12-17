@@ -145,10 +145,7 @@ class LocalStorage(Storage):
 
     def delete(self, filename):
         filename = self._create_filename(filename)
-        try:
-            os.remove(filename)
-        except OSError:
-            pass
+        os.remove(filename)
 
     def open(self, filename, mode='rb'):
         return open(filename, mode)

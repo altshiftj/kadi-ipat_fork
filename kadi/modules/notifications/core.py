@@ -43,13 +43,13 @@ def send_mail(subject, message, to_addresses, from_address=None, cc=None,
         return mail.send()
 
 
-def send_email_confirmation_mail(email, name, token):
+def send_email_confirmation_mail(email, displayname, token):
     return _launch_mail_task(
         args=(
             '[Kadi4Mat] Email Confirmation',
             render_template(
                 'notifications/mails/email_confirmation.txt',
-                name=name,
+                displayname=displayname,
                 token=token,
             ),
             [email],
@@ -57,20 +57,20 @@ def send_email_confirmation_mail(email, name, token):
         kwargs={
             'html_message': render_template(
                 'notifications/mails/email_confirmation.html',
-                name=name,
+                displayname=displayname,
                 token=token,
             )
         }
     )
 
 
-def send_password_reset_mail(email, name, token):
+def send_password_reset_mail(email, displayname, token):
     return _launch_mail_task(
         args=(
             '[Kadi4Mat] Password Reset Request',
             render_template(
                 'notifications/mails/password_reset.txt',
-                name=name,
+                displayname=displayname,
                 token=token,
             ),
             [email],
@@ -78,7 +78,7 @@ def send_password_reset_mail(email, name, token):
         kwargs={
             'html_message': render_template(
                 'notifications/mails/password_reset.html',
-                name=name,
+                displayname=displayname,
                 token=token,
             )
         }

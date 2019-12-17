@@ -2,7 +2,8 @@ import os
 import pathlib
 import tarfile
 import zipfile
-from collections import namedtuple
+
+from kadi.lib.utils import named_tuple
 
 
 def _rename_duplicate_entry(filename, index):
@@ -47,13 +48,18 @@ def _get_archive_contents(entries, depth=1):
 
 
 def get_archive_entry_data(entry):
-    Entry = namedtuple('Entry', ['name', 'size', 'is_dir', 'depth'])
-
     if isinstance(entry, tarfile.TarInfo):
         names = entry.name.split('/')
         name = names[-1]
         depth = len(names)
-        return Entry(name, entry.size, entry.isdir(), depth)
+
+        return named_tuple(
+            'Entry',
+            name=name,
+            size=entry.size,
+            is_dir=entry.isdir(),
+            depth=depth,
+        )
 
     elif isinstance(entry, zipfile.ZipInfo):
         name = entry.filename
@@ -67,7 +73,13 @@ def get_archive_entry_data(entry):
             depth -= 1
             name = names[-2]
 
-        return Entry(name, entry.file_size, is_dir, depth)
+        return named_tuple(
+            'Entry',
+            name=name,
+            size=entry.file_size,
+            is_dir=is_dir,
+            depth=depth,
+        )
 
     return None
 

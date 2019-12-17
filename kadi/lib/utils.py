@@ -1,9 +1,8 @@
 import math
 import operator
+from collections import namedtuple
 from datetime import datetime
 from importlib import import_module
-
-from collections import namedtuple
 
 
 class SimpleReprMixin:
@@ -16,6 +15,11 @@ class SimpleReprMixin:
                 getattr(self, attr),
             ) for attr in attrs),
         )
+
+
+def named_tuple(tuple_name, **kwargs):
+    NamedTuple = namedtuple(tuple_name, list(kwargs.keys()))
+    return NamedTuple(*list(kwargs.values()))
 
 
 def find_dict_in_list(list, attr, val):
@@ -39,11 +43,6 @@ def get_truth(a, op, b):
 
 def create_pagination(total, page, per_page, num_pages=10):
     """Create a manual pagination."""
-    Pagination = namedtuple(
-        'Pagination',
-        ['pages', 'total_pages', 'has_next', 'has_prev'],
-    )
-
     has_next = total > page * per_page
     has_prev = page > 1
     total_pages = math.ceil(total / per_page)
@@ -54,7 +53,13 @@ def create_pagination(total, page, per_page, num_pages=10):
         if len(pages) == num_pages:
             break
 
-    return Pagination(pages, total_pages, has_next, has_prev)
+    return named_tuple(
+        'Pagination',
+        pages=pages,
+        total_pages=total_pages,
+        has_next=has_next,
+        has_prev=has_prev,
+    )
 
 
 def rgetattr(obj, name, default=None):

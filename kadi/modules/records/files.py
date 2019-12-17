@@ -94,7 +94,10 @@ def delete_chunks(file):
 
     for chunk in file.chunks:
         chunk_filepath = '{}-{}'.format(filepath, chunk.index)
-        storage.delete(chunk_filepath)
+        try:
+            storage.delete(chunk_filepath)
+        except OSError:
+            continue
         db.session.delete(chunk)
 
     db.session.commit()
@@ -107,10 +110,11 @@ def delete_files(files, delete_from_db=False, revision_user=None):
         files = [files]
 
     for file in files:
-        # Only create a revision for the soft deletion.
-        with revision_context(revision_user):
-            file.delete()
-        db.session.commit()
+        if not delete_from_db:
+            # Only create a revision for the soft deletion.
+            with revision_context(revision_user):
+                file.delete()
+            db.session.commit()
 
         filepath = create_filepath(
             str(file.id),
@@ -118,7 +122,10 @@ def delete_files(files, delete_from_db=False, revision_user=None):
         )
 
         storage = create_storage(storage_type=file.storage_type)
-        storage.delete(filepath)
+        try:
+            storage.delete(filepath)
+        except OSError:
+            continue
 
         if file.storage_type == 'local':
             delete_chunks(file)

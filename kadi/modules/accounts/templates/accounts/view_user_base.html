@@ -2,10 +2,10 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ user.identity.title | truncate(50, killwords=True) }} - Kadi4Mat
+  {{ user.identity.displayname | truncate(50, killwords=True) }} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}
   {% snippet 'breadcrumb_home' %}
-  {% snippet 'breadcrumb', url=url_for('accounts.view_user', id=user.id), title=user.identity.title %}
+  {% snippet 'breadcrumb', url=url_for('accounts.view_user', id=user.id), title=user.identity.displayname %}
 {% endblock %}

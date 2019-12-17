@@ -13,8 +13,8 @@
       <div class="card-body pb-1">
         <p>
           Logged in as
-          <identity-popover title="{{ current_user.identity.title }}"
-                            identifier="{{ current_user.identity.identifier }}"
+          <identity-popover displayname="{{ current_user.identity.displayname }}"
+                            username="{{ current_user.identity.username }}"
                             type="{{ current_user.identity.Meta.identity_type['name'] }}"
                             url="{{ url_for('accounts.view_user', id=current_user.id) }}"
                             image="{% if current_user.image_name %}{{ url_for('api.preview_user_image', id=current_user.id) }}{% endif %}"

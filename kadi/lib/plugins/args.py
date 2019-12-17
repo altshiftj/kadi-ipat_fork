@@ -1,7 +1,7 @@
 import re
-from collections import namedtuple
 
 from kadi.lib.exceptions import KadiArgParseError
+from kadi.lib.utils import named_tuple
 
 
 class ArgumentParser:
@@ -32,8 +32,12 @@ class ArgumentParser:
 
             data[name] = results[name]['value']
 
-        ParsedArgs = namedtuple('ParsedArgs', ['results', 'data', 'has_error'])
-        return ParsedArgs(results, data, has_error)
+        return named_tuple(
+            'ParsedArgs',
+            results=results,
+            data=data,
+            has_error=has_error,
+        )
 
 
 class Argument:

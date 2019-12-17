@@ -1,9 +1,13 @@
 import warnings
 
 from flask import current_app
+from sqlalchemy.exc import IntegrityError
 from werkzeug.datastructures import MultiDict, OrderedMultiDict
 
+from kadi.ext.db import db
 from kadi.lib.utils import import_class
+from kadi.modules.accounts.models import User
+from kadi.modules.permissions.models import Role
 
 
 class AuthProviderBase:
@@ -19,6 +23,27 @@ class AuthProviderBase:
         def __init__(self, is_authenticated, data=None):
             self.is_authenticated = is_authenticated
             self.data = data
+
+    @classmethod
+    def _create_identity(cls, system_role=None, identity_model=None, **kwargs):
+        role = Role.query.filter_by(
+            name=system_role,
+            object=None,
+            object_id=None,
+        ).first()
+
+        user = User.create()
+        user.roles.append(role)
+
+        identity = identity_model.create(user=user, **kwargs)
+        try:
+            db.session.flush()
+        except IntegrityError:
+            db.session.rollback()
+            return None
+
+        user.identity = identity
+        return identity
 
     @classmethod
     def is_active(cls):
@@ -44,7 +69,7 @@ class AuthProviderBase:
 
     @classmethod
     def authenticate(cls, **kwargs):
-        return None
+        return cls.UserInfo(False)
 
 
 def init_providers(app):
@@ -53,7 +78,8 @@ def init_providers(app):
     auth_provider_types = app.config['AUTH_PROVIDER_TYPES']
     auth_providers = app.config['AUTH_PROVIDERS']
 
-    # Remake the configuration with an ordered dict and additional information.
+    # Rebuild the configuration using an ordered dict including additional
+    # data.
     app.config['AUTH_PROVIDERS'] = OrderedMultiDict()
 
     for config in auth_providers:

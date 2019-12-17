@@ -4,8 +4,8 @@
       <div class="row mb-2" v-if="revision.revision.user">
         <span class="col-lg-2">User</span>
         <div :class="{'col-lg-8': revision._links.view_object, 'col-lg-10': !revision._links.view_object}">
-          <identity-popover :title="revision.revision.user.identity.title"
-                            :identifier="revision.revision.user.identity.identifier"
+          <identity-popover :displayname="revision.revision.user.identity.displayname"
+                            :username="revision.revision.user.identity.username"
                             :type="revision.revision.user.identity.identity_name"
                             :url="revision.revision.user._links.view"
                             :image="revision.revision.user._links.image"

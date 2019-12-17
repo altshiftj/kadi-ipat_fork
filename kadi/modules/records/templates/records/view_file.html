@@ -46,8 +46,8 @@
           <span>
             Created by
             {% set identity = file.creator.identity %}
-            <identity-popover title="{{ identity.title }}"
-                              identifier="{{ identity.identifier }}"
+            <identity-popover displayname="{{ identity.displayname }}"
+                              username="{{ identity.username }}"
                               type="{{ identity.Meta.identity_type['name'] }}"
                               url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
                               image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"

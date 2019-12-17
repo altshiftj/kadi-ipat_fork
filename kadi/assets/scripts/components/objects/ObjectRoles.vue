@@ -83,8 +83,8 @@ export default {
         };
 
         if (item.user) {
-          subject.title = item.user.identity.title;
-          subject.identifier = item.user.identity.identifier;
+          subject.title = item.user.identity.displayname;
+          subject.identifier = item.user.identity.username;
           subject.view = item.user._links.view
           subject.user = item.user;
         } else {

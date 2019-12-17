@@ -3,7 +3,7 @@
     <popover-toggle trigger="hover" toggle-class="" placement="bottom">
       <template v-slot:toggle>
         <a :href="url">
-          <strong>{{ title }}</strong>
+          <strong>{{ displayname }}</strong>
         </a>
       </template>
 
@@ -14,9 +14,9 @@
           </span>
 
           <span :class="{'col-lg-8': image, 'col-lg-12': !image}">
-            <strong>{{ title }}</strong>
+            <strong>{{ displayname }}</strong>
             <br>
-            <p>@{{ identifier }}</p>
+            <p>@{{ username }}</p>
             <span class="text-muted">{{ type }} account</span>
           </span>
         </span>
@@ -28,8 +28,8 @@
 <script>
 export default {
   props: {
-    title: String,
-    identifier: String,
+    displayname: String,
+    username: String,
     type: String,
     url: String,
     timestamp: String,

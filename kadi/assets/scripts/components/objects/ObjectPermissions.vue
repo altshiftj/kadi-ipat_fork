@@ -9,8 +9,8 @@
       <li class="list-group-item py-1" v-for="subject in paginatedSubjects">
         <div class="row align-items-center">
           <div class="col-lg-8" v-if="subject.user">
-            <identity-popover :title="subject.title"
-                              :identifier="subject.identifier"
+            <identity-popover :displayname="subject.user.identity.displayname"
+                              :username="subject.user.identity.username"
                               :type="subject.user.identity.identity_name"
                               :url="subject.user._links.view"
                               :image="subject.user._links.image"
@@ -124,12 +124,10 @@ export default {
         };
 
         if (item.user) {
-          subject.id = item.user.id;
-          subject.title = item.user.identity.title;
-          subject.identifier = item.user.identity.identifier;
+          subject.title = item.user.identity.displayname;
+          subject.identifier = item.user.identity.username;
           subject.user = item.user;
         } else {
-          subject.id = item.group.id;
           subject.title = item.group.title;
           subject.identifier = item.group.identifier;
           subject.group = item.group;

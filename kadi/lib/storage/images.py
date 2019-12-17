@@ -66,5 +66,9 @@ def delete_thumbnail(filename):
     filepath = _create_filepath(filename)
     storage = _create_storage()
 
-    storage.delete(filepath)
+    try:
+        storage.delete(filepath)
+    except OSError:
+        pass
+
     storage.remove_empty_parent_dirs(filepath, num_dirs=2)

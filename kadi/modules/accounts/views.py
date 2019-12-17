@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from flask import (
     abort,
     current_app,
@@ -17,7 +19,7 @@ from .forms import (
     ResetPasswordForm,
 )
 from .models import LocalIdentity, User
-from .providers import LDAPProvider, LocalProvider
+from .providers import LDAPProvider, LocalProvider, ShibProvider
 from .users import login_user
 from kadi.ext.db import db
 from kadi.lib.db import update_object
@@ -29,8 +31,8 @@ from kadi.modules.notifications.core import (
 from kadi.modules.permissions.core import permission_required
 
 
-def _send_email_confirmation_mail(email, title, token):
-    if send_email_confirmation_mail(email,title, token):
+def _send_email_confirmation_mail(email, displayname, token):
+    if send_email_confirmation_mail(email, displayname, token):
         flash('A confirmation email has been sent.', 'success')
     else:
         flash('Could not send confirmation email.', 'danger')
@@ -57,7 +59,7 @@ def login():
     )
 
 
-@bp.route('/login/<provider>', methods=['POST'])
+@bp.route('/login/<provider>', methods=['GET', 'POST'])
 def login_with_provider(provider):
     if provider not in current_app.config['AUTH_PROVIDERS']:
         abort(404)
@@ -84,14 +86,14 @@ def _login_local(form):
         if user_info.is_authenticated:
             identity = user_info.data
 
-            # Force login, even if the user is not active.
+            # Force login, even if the user is not active (since flask_login
+            # uses the is_active property to determine valid logins).
             login_user(identity, force=True)
             db.session.commit()
 
             return redirect(url_for('main.index'))
 
         flash('Invalid credentials.', 'danger')
-        return redirect(url_for('accounts.login'))
 
     return redirect(url_for('accounts.login'))
 
@@ -109,10 +111,7 @@ def _login_ldap(form):
             identity = LDAPProvider.register(
                 username=ldap_info.username,
                 email=ldap_info.email,
-                displayname='{} {}'.format(
-                    ldap_info.firstname,
-                    ldap_info.lastname,
-                ),
+                displayname=ldap_info.displayname,
             )
 
             login_user(identity)
@@ -121,14 +120,49 @@ def _login_ldap(form):
             return redirect(url_for('main.index'))
 
         flash('Invalid credentials.', 'danger')
-        return redirect(url_for('accounts.login'))
 
     return redirect(url_for('accounts.login'))
 
 
 def _login_shib(form):
     if form.validate_on_submit():
-        pass
+        target = url_for('accounts.login_with_provider', provider='shib')
+        url = ShibProvider.get_session_initiator(form.idp.data, target)
+        return redirect(url)
+
+    elif request.method == 'GET':
+        if ShibProvider.contains_valid_idp():
+            user_info = ShibProvider.authenticate()
+
+            if user_info.is_authenticated:
+                shib_info = user_info.data
+
+                identity = ShibProvider.register(
+                    username=shib_info.username,
+                    email=shib_info.email,
+                    displayname=shib_info.displayname,
+                )
+
+                login_user(identity)
+                db.session.commit()
+
+                return redirect(url_for('main.index'))
+            else:
+                shib_meta = ShibProvider.get_metadata()
+                sp_entity_id = request.url_root[:-1] + shib_meta.sp_entity_id
+                required_attrs = ShibProvider.get_required_attributes()
+
+                return render_template(
+                    'accounts/shib_missing_attributes.html',
+                    title='Login failed',
+                    sp_entity_id=sp_entity_id,
+                    idp_entity_id=shib_meta.idp_entity_id,
+                    idp_displayname=shib_meta.idp_displayname,
+                    idp_support_contact=shib_meta.idp_support_contact,
+                    required_attrs=required_attrs,
+                    timestamp=datetime.utcnow().isoformat()
+                )
+
     return redirect(url_for('accounts.login'))
 
 
@@ -156,7 +190,7 @@ def register():
                 if LocalProvider.email_confirmation_required():
                     _send_email_confirmation_mail(
                         identity.email,
-                        identity.title,
+                        identity.displayname,
                         identity.get_email_confirmation_token(),
                     )
 
@@ -189,7 +223,7 @@ def confirm_email():
         email = form.email.data or email
         token = identity.get_email_confirmation_token(email=email)
 
-        _send_email_confirmation_mail(email, identity.title, token)
+        _send_email_confirmation_mail(email, identity.displayname, token)
         return redirect(url_for('accounts.confirm_email'))
 
     return render_template(
@@ -214,7 +248,6 @@ def confirm_email_token(token):
         return redirect(url_for('main.index'))
 
     identity = LocalIdentity.query.get(payload['id'])
-
     if identity and not identity.email_confirmed:
         update_object(
             identity,
@@ -246,7 +279,7 @@ def request_password_reset():
             token = identity.get_password_reset_token()
             if not send_password_reset_mail(
                         identity.email,
-                        identity.title,
+                        identity.displayname,
                         token,
                     ):
                 flash('Could not send password reset email.', 'danger')
@@ -294,6 +327,11 @@ def reset_password(token):
 
 @bp.route('/logout')
 def logout():
+    if current_user.is_authenticated and current_user.identity.type == 'shib':
+        logout_user()
+        url = ShibProvider.get_logout_initiator(url_for('main.index'))
+        return redirect(url)
+
     logout_user()
     return redirect(url_for('main.index'))
 

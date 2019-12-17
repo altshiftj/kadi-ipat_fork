@@ -1,5 +1,3 @@
-from collections import namedtuple
-
 import ldap3 as ldap
 from flask import current_app
 
@@ -73,16 +71,15 @@ def search(connection, search_base, search_filter, attributes_map=None,
 
     entry = connection.entries[0]
 
-    results = []
-    for ldap_attr in attributes_map.values():
+    results = {}
+    for attr, ldap_attr in attributes_map.items():
         try:
             value = entry[ldap_attr].value
             if isinstance(value, list) and not keep_list_attrs:
                 value = value[0]
 
-            results.append(value)
+            results[attr] = value
         except ldap.core.exceptions.LDAPKeyError:
-            results.append(None)
+            results[attr] = None
 
-    LDAPInfo = namedtuple('LDAPInfo', list(attributes_map.keys()))
-    return LDAPInfo(*results)
+    return results

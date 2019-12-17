@@ -30,7 +30,11 @@ from kadi.modules.notifications.core import send_email_confirmation_mail
 
 def _send_email_confirmation_mail(identity):
     token = identity.get_email_confirmation_token()
-    if send_email_confirmation_mail(identity.email, identity.title, token):
+    if send_email_confirmation_mail(
+                identity.email,
+                identity.displayname,
+                token,
+            ):
         flash('A confirmation email has been sent.', 'success')
     else:
         flash('Could not send confirmation email.', 'danger')
@@ -52,10 +56,9 @@ def edit_profile():
                 about=form.about.data,
                 email_is_private=not form.show_email.data,
             )
+            identity.displayname = form.displayname.data
 
             if identity.type == 'local':
-                identity.displayname = form.displayname.data
-
                 if identity.email != form.email.data:
                     update_object(
                         identity,

@@ -155,11 +155,14 @@ def select_users():
         identity_query = model.query \
             .filter(
                 model.user_id.in_(user_ids),
-                model.identifier.ilike('%{}%'.format(term)),
+                db.or_(
+                    model.displayname.ilike('%{}%'.format(term)),
+                    model.username.ilike('%{}%'.format(term)),
+                ),
             ) \
             .with_entities(
-                model.title.label('title'),
-                model.identifier,
+                model.displayname.label('displayname'),
+                model.username,
                 model.user_id,
                 db.literal(model.Meta.identity_type['name']).label('type'),
             )
@@ -167,18 +170,18 @@ def select_users():
 
     identities = identity_queries[0] \
         .union(*identity_queries[1:]) \
-        .order_by('title') \
+        .order_by('displayname') \
         .paginate(page, 10, False)
 
     data = {'results': []}
     for identity in identities.items:
         data['results'].append({
             'id': identity.user_id,
-            'text': '@' + identity.identifier,
+            'text': '@' + identity.username,
             'body': render_template(
                 'accounts/snippets/select_user.html',
-                title=identity.title,
-                identifier=identity.identifier,
+                displayname=identity.displayname,
+                username=identity.username,
                 type=identity.type,
             )
         })

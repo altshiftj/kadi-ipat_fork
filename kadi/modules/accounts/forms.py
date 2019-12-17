@@ -27,7 +27,7 @@ def get_login_form(provider):
         form = CredentialsLoginForm()
     elif provider == 'shib':
         form = ShibLoginForm()
-        form.institution.choices = ShibProvider.get_choices()
+        form.idp.choices = ShibProvider.get_choices()
 
     if form:
         # Prevent duplicate ids.
@@ -54,7 +54,7 @@ class CredentialsLoginForm(FlaskForm):
 
 
 class ShibLoginForm(FlaskForm):
-    institution = SelectField(
+    idp = SelectField(
         'Institution',
         choices=[],
         validators=[DataRequired()],

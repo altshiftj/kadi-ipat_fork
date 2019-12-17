@@ -1,9 +1,8 @@
 import math
-from collections import namedtuple
 
 from marshmallow import fields, validates_schema, ValidationError
 
-from .utils import pretty_type_name
+from .utils import named_tuple, pretty_type_name
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
 
@@ -144,8 +143,11 @@ def validate_formdata(extras):
 
         validated_extras.append(extras_dict)
 
-    Extras = namedtuple('Extras', ['is_valid', 'values'])
-    return Extras(is_valid, validated_extras)
+    return named_tuple(
+        'Extras',
+        is_valid=is_valid,
+        validated_extras=validated_extras,
+    )
 
 
 def to_validated_extras(extras):

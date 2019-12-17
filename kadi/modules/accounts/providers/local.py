@@ -1,9 +1,5 @@
-from sqlalchemy.exc import IntegrityError
-
-from kadi.ext.db import db
 from kadi.lib.auth.providers import AuthProviderBase
-from kadi.modules.accounts.models import LocalIdentity, User
-from kadi.modules.permissions.models import Role
+from kadi.modules.accounts.models import LocalIdentity
 
 
 class LocalProvider(AuthProviderBase):
@@ -33,45 +29,21 @@ class LocalProvider(AuthProviderBase):
     @classmethod
     def register(cls, username=None, email=None, displayname=None,
                  password=None, system_role=None, **kwargs):
-        if not cls.is_active():
-            return None
-
         config = cls.get_config()
         system_role = (system_role if system_role is not None
                        else config['default_system_role'])
 
-        role = Role.query.filter_by(
-            name=system_role,
-            object=None,
-            object_id=None,
-        ).first()
-
-        user = User.create()
-        user.roles.append(role)
-
-        identity = LocalIdentity.create(
-            user=user,
+        return cls._create_identity(
+            system_role=system_role,
+            identity_model=LocalIdentity,
             username=username,
             displayname=displayname,
             email=email,
             password=password,
         )
 
-        try:
-            db.session.flush()
-        except IntegrityError:
-            db.session.rollback()
-            return None
-
-        user.identity = identity
-
-        return identity
-
     @classmethod
     def authenticate(cls, username=None, password=None, **kwargs):
-        if not cls.is_active():
-            return None
-
         identity = LocalIdentity.query.filter_by(username=username).first()
 
         if identity and identity.check_password(password):

@@ -11,9 +11,9 @@
              src="{{ url_for('api.preview_user_image', id=user.id, ts=user.last_modified | timestamp) }}">
       {% endif %}
 
-      <p class="h5 font-weight-bold">{{ user.identity.title }}</p>
+      <p class="h5 font-weight-bold">{{ user.identity.displayname }}</p>
       <p class="mt-2">
-        @{{ user.identity.identifier}}
+        @{{ user.identity.username }}
         <span class="text-muted">({{ user.identity.Meta.identity_type['name'] }} account)</span>
       </p>
 
@@ -71,8 +71,8 @@
         {% for identity in user.identities %}
           <i class="fa fa-user"></i>
           <identity-popover class="mr-2"
-                            title="{{ identity.title }}"
-                            identifier="{{ identity.identifier }}"
+                            displayname="{{ identity.displayname }}"
+                            username="{{ identity.username }}"
                             type="{{ identity.Meta.identity_type['name'] }}"
                             url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
                             image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"

@@ -1,4 +1,4 @@
-<p>Hello {{ name }},</p>
+<p>Hello {{ displayname }},</p>
 <p>
   to confirm your email address please
   <a href="{{ url_for('accounts.confirm_email_token', token=token, _external=True) }}">click here</a>.

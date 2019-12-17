@@ -89,9 +89,9 @@
               </a>
               <div class="dropdown-menu dropdown-menu-right">
                 <div class="dropdown-header text-primary">
-                  <strong>{{ current_user.identity.title }}</strong>
+                  <strong>{{ current_user.identity.displayname }}</strong>
                   <br>
-                  @{{ current_user.identity.identifier }}
+                  @{{ current_user.identity.username }}
                 </div>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item"

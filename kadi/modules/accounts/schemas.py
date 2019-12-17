@@ -10,9 +10,9 @@ class IdentitySchema(KadiSchema):
 
     identity_name = fields.Method('get_identity_name')
 
-    title = fields.Str(dump_only=True)
+    displayname = fields.Str(dump_only=True)
 
-    identifier = fields.Str(dump_only=True)
+    username = fields.Str(dump_only=True)
 
     email = fields.Method('get_email')
 

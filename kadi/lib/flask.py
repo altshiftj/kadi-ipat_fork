@@ -9,8 +9,8 @@ from kadi.ext.static_digest import static_digest
 
 def request_wants_type(type):
     best = request.accept_mimetypes.best_match([type, 'text/html'])
-    return (best == type and request.accept_mimetypes[best]
-            > request.accept_mimetypes['text/html'])
+    return (best == type and request.accept_mimetypes[best] >
+            request.accept_mimetypes['text/html'])
 
 
 def get_proxied_object(obj):

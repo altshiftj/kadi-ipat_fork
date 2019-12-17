@@ -1,6 +1,5 @@
 from flask_login import UserMixin
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.ext.hybrid import hybrid_property
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import kadi.lib.constants as const
@@ -212,8 +211,8 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     """Base identity model.
 
-    Each subclass/specific identity needs at least a (unique) identifier, a
-    title and an email column.
+    Each subclass/specific identity needs at least a (unique) username, a
+    displayname and an email column.
     """
 
     class Meta:
@@ -253,7 +252,7 @@ class LocalIdentity(Identity):
     """Identity model for local identities."""
 
     class Meta:
-        representation = ['id', 'identifier']
+        representation = ['id', 'username', 'email']
 
         identity_type = {
             'type': 'local',
@@ -306,14 +305,6 @@ class LocalIdentity(Identity):
         default=False,
         nullable=False,
     )
-
-    @hybrid_property
-    def identifier(self):
-        return self.username
-
-    @hybrid_property
-    def title(self):
-        return self.displayname
 
     @staticmethod
     def _verify_token(token, type):
@@ -377,14 +368,20 @@ class LDAPIdentity(Identity):
     """Identity model for LDAP identities."""
 
     class Meta:
-        representation = ['id', 'identifier']
+        representation = ['id', 'username', 'email']
 
         identity_type = {
             'type': 'ldap',
             'name': 'LDAP',
         }
 
+        constraints = {
+            'displayname': {'length': {'max': 150}},
+        }
+
     __tablename__ = 'ldap_identity'
+    __table_args__ = generate_constraints(Meta.constraints)
+
     __mapper_args__ = {
         'polymorphic_identity': Meta.identity_type['type'],
     }
@@ -403,7 +400,6 @@ class LDAPIdentity(Identity):
 
     email = db.Column(
         db.Text,
-        unique=True,
         nullable=False,
     )
 
@@ -411,14 +407,6 @@ class LDAPIdentity(Identity):
         db.Text,
         nullable=False,
     )
-
-    @hybrid_property
-    def identifier(self):
-        return self.username
-
-    @hybrid_property
-    def title(self):
-        return self.displayname
 
     @classmethod
     def create(cls, user=None, username=None, email=None, displayname=None):
@@ -437,14 +425,20 @@ class ShibIdentity(Identity):
     """Identity model for Shibboleth identities."""
 
     class Meta:
-        representation = ['id', 'identifier']
+        representation = ['id', 'username', 'email']
 
         identity_type = {
             'type': 'shib',
             'name': 'Shibboleth',
         }
 
+        constraints = {
+            'displayname': {'length': {'max': 150}},
+        }
+
     __tablename__ = 'shib_identity'
+    __table_args__ = generate_constraints(Meta.constraints)
+
     __mapper_args__ = {
         'polymorphic_identity': Meta.identity_type['type'],
     }
@@ -463,24 +457,21 @@ class ShibIdentity(Identity):
 
     email = db.Column(
         db.Text,
-        unique=True,
         nullable=False,
     )
 
-    @hybrid_property
-    def identifier(self):
-        return self.username
-
-    @hybrid_property
-    def title(self):
-        return self.username
+    displayname = db.Column(
+        db.Text,
+        nullable=False,
+    )
 
     @classmethod
-    def create(cls, user=None, username=None, email=None):
+    def create(cls, user=None, username=None, email=None, displayname=None):
         shib_identity = cls(
             user=user,
             username=username,
             email=email,
+            displayname=displayname,
         )
 
         db.session.add(shib_identity)
