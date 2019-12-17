@@ -373,26 +373,49 @@ Finally, all new and modified services have to be restarted:
 Updating the application
 ------------------------
 
-When updating the application code, assets and/or database schema might have
-been changed from a previous version. Therefore, one of or all of the following
-commands may have to be run again, aside from reinstalling the application of
-course:
+.. warning::
+
+  When working with production data it is highly recommended to create backups
+  of the database and local storage paths before starting the update.
+
+When updating the application code, it is recommended to first stop the celery
+services:
+
+.. code-block:: bash
+
+  sudo systemctl stop kadi-celery kadi-celerybeat
+
+Since assets and/or the database schema might have been changed from a previous
+version, one or all of the following commands may have to be run again after
+reinstalling the updated application code:
 
 .. code-block:: bash
 
   <kadi> kadi assets build
   <kadi> kadi db upgrade
 
-Furthermore, configuration options/templates may have been changed, which need
-to be updated manually. Afterwards, each service that should pick up any code
-or configuration changes has to be restarted (or in some cases, only reloaded).
+Furthermore, configuration options or templates may have been changed, which
+need to be updated manually in any configuration file.
 
-In some cases it may also be necessary to manually rebuild the search index:
+Afterwards, the application server has to be restarted and celery can be
+started again as well:
 
 .. code-block:: bash
 
-  <kadi> kadi search reindex --force --i-am-sure
+  sudo systemctl restart uwsgi
+  sudo systemctl start kadi-celery kadi-celerybeat
 
+The web server or other services may have to be restarted as well to pick up
+any new configurations.
+
+In case of bigger database schema changes, it may also be necessary to manually
+rebuild the search index:
+
+.. code-block:: bash
+
+  <kadi> kadi search reindex --force
+
+The ``--force`` flag is needed when working inside a production environment.
 Note that this might take a while, however, the old index should still be
 searchable until the rebuild is complete, i.e. there should be next to no
-downtime.
+downtime for searching at least.

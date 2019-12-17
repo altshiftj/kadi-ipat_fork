@@ -30,12 +30,13 @@ one contains all application specific commands (see :ref:`cli
 Some (sub)commands will be identical, see the next section for an example and
 an explanation.
 
-Adding new database models
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+Adjusting or adding database models
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When adding a new model, a new migration script has to be created to update the
-database schema (see :ref:`migrations <apiref-project_structure-migrations>`).
-To automatically generate such a script, the following command can be used:
+When adding a new model or adjusting an existing one, a new migration script
+has to be created to update the database schema (see also :ref:`migrations
+<apiref-project_structure-migrations>`). To automatically generate such a
+script, the following command can be used:
 
 .. code-block:: bash
 
@@ -52,7 +53,10 @@ database can be upgraded by running either of the following commands:
 
 The second command is simply a wrapper of the upgrade command for ease of use
 in production environments, since it automatically uses the correct application
-object normally specified using ``FLASK_APP``.
+object normally specified using ``FLASK_APP`` with all it's configuration.
+
+Note that when adjusting existing models further steps may be necessary to
+potentially migrate any data as well.
 
 Frontend
 --------
@@ -82,4 +86,6 @@ specified like the following:
   npm install <library> --prefix kadi/assets
 
 This assures that the dependency will be installed in the correct directory and
-added to the existing ``package.json`` file.
+added to the existing ``package.json`` file. The same needs to be done for all
+other npm subcommands needing access to ``package.json`` or
+``package-lock.json``.

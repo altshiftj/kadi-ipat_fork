@@ -219,9 +219,10 @@ already configured as default when developing):
 Updating the application
 ------------------------
 
-When updating the application code, dependencies, assets and/or database schema
-might have been changed from a previous version. Therefore, one of or all of
-the following commands may have to be run again:
+When updating the application code the dependencies, frontend assets and/or
+database schema might have been changed from a previous version. Therefore, one
+of or all of the following commands may have to be run again, which should
+resolve the aforementioned issues respectively:
 
 .. code-block:: bash
 
@@ -229,17 +230,8 @@ the following commands may have to be run again:
   kadi assets dev
   kadi db upgrade
 
-Furthermore, configuration options/templates may have been changed, which need
-to be updated manually.
-
-In some cases it may also be necessary to manually rebuild the search index:
-
-.. code-block:: bash
-
-  <kadi> kadi search reindex --i-am-sure
-
-Note that this might take a while, however, the old index should still be
-searchable until the rebuild is complete.
+Furthermore, configuration options may have been changed, which need to be
+updated manually in any configuration file.
 
 Testing the application
 -----------------------

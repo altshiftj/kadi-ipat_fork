@@ -92,11 +92,11 @@ Improvements
 
 - ``[Docs]`` Incomplete/missing chapters in the documentation
 
-  * Development: General topics (e.g. DB migrations), collaborating (including
-    git workflows), testing (testing environment, writing tests) and eventuelly
-    plugin development
+  * Development: General topics, collaborating (including git workflows),
+    testing (testing environment, writing tests) and eventually plugin
+    development
   * Installation: Configuration values and administration beyond installing the
-    application, upgrading previous installations
+    application (e.g. backups, upgrading, ...)
   * HTTP API and API reference: Extracting all necessary docstrings once those
     have been written
 
