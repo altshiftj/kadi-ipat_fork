@@ -76,9 +76,9 @@ Best Regards</textarea>
   {{ super() }}
   <script type="text/javascript">
     $(() => {
-      const mailto = `mailto:{{ idp_support_contact }}
-                      ?subject=Attributes missing for "${encodeURIComponent('{{ sp_entity_id }}')}"
-                      &body=${encodeURIComponent($('#template').val())}`;
+      const mailto = 'mailto:{{ idp_support_contact }}' +
+                     `?subject=Attributes missing for "${encodeURIComponent('{{ sp_entity_id }}')}"` +
+                     `&body=${encodeURIComponent($('#template').val())}`;
       $('#email').attr('href', mailto);
     });
   </script>
