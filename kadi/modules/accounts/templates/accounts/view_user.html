@@ -37,7 +37,7 @@
 
       <div class="my-5">
         {% if user.about %}
-          <markdown-field input="{{ user.about }}"></markdown-field>
+          <markdown-preview input="{{ user.about }}"></markdown-preview>
         {% else %}
           <p>
             <em class="text-muted">No information provided.</em>

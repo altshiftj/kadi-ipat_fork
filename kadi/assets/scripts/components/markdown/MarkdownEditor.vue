@@ -8,7 +8,10 @@
                 :rows="rows"
                 class="form-control mono"
                 :class="{'has-error': errors.length > 0}"
-                v-model="inputModel">
+                @keydown.tab.prevent
+                @keydown.tab="insertTab"
+                v-model="inputModel"
+                ref="textarea">
       </textarea>
 
       <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
@@ -27,7 +30,7 @@
       </collapse-item>
 
       <div class="collapse mt-2" :id="id + '-preview'">
-        <markdown-field :input="input" :card-view="true"></markdown-field>
+        <markdown-preview :input="input" :card-view="true"></markdown-preview>
       </div>
     </div>
   </div>
@@ -54,6 +57,17 @@ export default {
     preview: {
       type: Boolean,
       default: true
+    }
+  },
+  methods: {
+    insertTab: function() {
+      const textarea = this.$refs.textarea;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+
+      this.inputModel = `${this.inputModel.substring(0, start)}\t${this.inputModel.substring(end)}`;
+      // Move the cursor to the correct location.
+      this.$nextTick(() => textarea.selectionEnd = start + 1);
     }
   },
   computed: {

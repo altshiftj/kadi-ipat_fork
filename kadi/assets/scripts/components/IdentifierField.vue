@@ -78,7 +78,7 @@ export default {
       const identifier = this.generateIdentifier(this.identifier);
 
       if (this.identifier !== identifier) {
-        // This prevents the cursor always jumping to the end of the input.
+        // Prevent the cursor jumping to the end of the input.
         this.$nextTick(() => this.$refs.identifier.selectionEnd = pos);
       }
       this.identifier = identifier;
