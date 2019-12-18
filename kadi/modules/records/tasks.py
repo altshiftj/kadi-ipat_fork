@@ -11,15 +11,13 @@ from kadi.lib.exceptions import (
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
 )
+from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
 
 
 @celery.task(name='kadi.records.package_files', bind=True)
-def package_files_task(self, record_id, file_ids, **kwargs):
-    if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
-        return None
-
+def _package_files_task(self, record_id, file_ids, **kwargs):
     with celery.flask_app.app_context():
         task = Task.query.get(self.request.id)
 
@@ -27,10 +25,10 @@ def package_files_task(self, record_id, file_ids, **kwargs):
             return None
 
         record = Record.query.get(record_id)
-        creator = User.query.get(kwargs['_meta']['creator'])
+        user = User.query.get(kwargs['_meta']['user'])
 
         try:
-            file = package_files(record, file_ids, creator, task=task)
+            file = package_files(record, file_ids, user, task=task)
 
             if file is not None and not task.is_revoked:
                 task.result = {'file_id': str(file.id)}
@@ -47,11 +45,18 @@ def package_files_task(self, record_id, file_ids, **kwargs):
             return None
 
 
-@celery.task(name='kadi.records.merge_chunks', bind=True)
-def merge_chunks_task(self, file_id, **kwargs):
-    if '_meta' not in kwargs or not kwargs['_meta']['keep_result']:
-        return None
+def start_package_files_task(record_id, file_ids, user):
+    return launch_task(
+        'kadi.records.package_files',
+        args=(record_id, file_ids),
+        user=user,
+        keep_result=True,
+        notify=True,
+    )
 
+
+@celery.task(name='kadi.records.merge_chunks', bind=True)
+def _merge_chunks_task(self, file_id, **kwargs):
     with celery.flask_app.app_context():
         task = Task.query.get(self.request.id)
         file = File.query.get(file_id)
@@ -78,8 +83,17 @@ def merge_chunks_task(self, file_id, **kwargs):
             return None
 
 
+def start_merge_chunks_task(file_id, user):
+    return launch_task(
+        'kadi.records.merge_chunks',
+        args=(file_id,),
+        user=user,
+        keep_result=True,
+    )
+
+
 @celery.task(name='kadi.records.clean_files')
-def clean_files_task(**kwargs):
+def _clean_files_task(**kwargs):
     with celery.flask_app.app_context():
         files_max_age = current_app.config['FILES_MAX_AGE']
 

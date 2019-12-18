@@ -24,6 +24,9 @@ class BaseConfig:
         'kadi.plugins.run_calculation': {
             'soft_time_limit': const.ONE_HOUR,
         },
+        'kadi.notifications.send_mail': {
+            'max_retries': 10,
+        },
     }
 
     CELERY_REDIRECT_STDOUTS = False

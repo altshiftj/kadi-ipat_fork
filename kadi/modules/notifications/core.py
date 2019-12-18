@@ -1,87 +1,50 @@
-from flask import current_app, render_template
+from flask import render_template
 
+from .tasks import start_send_mail_task
 from kadi.ext.db import db
-from kadi.lib.mails.backend import EmailBackend
-from kadi.lib.mails.message import EmailMultiAlternatives
-from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.models import File
 
 
-def _launch_mail_task(args=(), kwargs=None):
-    kwargs = kwargs if kwargs is not None else {}
-    return launch_task(
-        'kadi.notifications.send_mail',
-        args=args,
-        kwargs=kwargs,
-        keep_result=False,
+def send_email_confirmation_mail(email, displayname, token):
+    text_message = render_template(
+        'notifications/mails/email_confirmation.txt',
+        displayname=displayname,
+        token=token,
     )
 
+    html_message = render_template(
+        'notifications/mails/email_confirmation.html',
+        displayname=displayname,
+        token=token,
+    )
 
-def send_mail(subject, message, to_addresses, from_address=None, cc=None,
-              bcc=None, attachments=None, reply_to=None, html_message=None,
-              headers=None):
-    from_address = (from_address if from_address is not None else
-                    current_app.config['MAIL_NO_REPLY'])
-
-    with EmailBackend() as connection:
-        mail = EmailMultiAlternatives(
-            subject,
-            message,
-            to=to_addresses,
-            from_email=from_address,
-            cc=cc,
-            bcc=bcc,
-            attachments=attachments,
-            reply_to=reply_to,
-            headers=headers,
-            connection=connection,
-        )
-        if html_message:
-            mail.attach_alternative(html_message, 'text/html')
-
-        return mail.send()
-
-
-def send_email_confirmation_mail(email, displayname, token):
-    return _launch_mail_task(
-        args=(
-            '[Kadi4Mat] Email Confirmation',
-            render_template(
-                'notifications/mails/email_confirmation.txt',
-                displayname=displayname,
-                token=token,
-            ),
-            [email],
-        ),
-        kwargs={
-            'html_message': render_template(
-                'notifications/mails/email_confirmation.html',
-                displayname=displayname,
-                token=token,
-            )
-        }
+    return start_send_mail_task(
+        '[Kadi4Mat] Email Confirmation',
+        text_message,
+        [email],
+        html_message=html_message,
     )
 
 
 def send_password_reset_mail(email, displayname, token):
-    return _launch_mail_task(
-        args=(
-            '[Kadi4Mat] Password Reset Request',
-            render_template(
-                'notifications/mails/password_reset.txt',
-                displayname=displayname,
-                token=token,
-            ),
-            [email],
-        ),
-        kwargs={
-            'html_message': render_template(
-                'notifications/mails/password_reset.html',
-                displayname=displayname,
-                token=token,
-            )
-        }
+    text_message = render_template(
+        'notifications/mails/password_reset.txt',
+        displayname=displayname,
+        token=token,
+    )
+
+    html_message = render_template(
+        'notifications/mails/password_reset.html',
+        displayname=displayname,
+        token=token,
+    )
+
+    return start_send_mail_task(
+        '[Kadi4Mat] Password Reset Request',
+        text_message,
+        [email],
+        html_message=html_message,
     )
 
 

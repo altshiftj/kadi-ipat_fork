@@ -3,7 +3,6 @@ from uuid import uuid4
 from celery import states
 from celery.signals import task_postrun, task_prerun
 from flask import current_app
-from flask_login import current_user
 
 from .models import Task
 from kadi.ext.celery import celery
@@ -44,20 +43,19 @@ def task_finished(task_id=None, state=None, **kwargs):
             db.session.commit()
 
 
-def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
+def launch_task(name, args=(), kwargs=None, user=None, keep_result=False,
                 notify=False):
     if name not in celery.tasks:
         current_app.logger.error("Task '{}' is not registered.".format(name))
-        return False
+        return None if keep_result else False
 
     kwargs = kwargs if kwargs is not None else {}
-    if creator is None:
-        creator = current_user if current_user.is_authenticated else None
+    user = user if user is not None and user.is_authenticated else None
 
     task = None
-    if keep_result:
+    if user is not None and keep_result:
         task = Task.create(
-            creator=creator,
+            creator=user,
             name=name,
             args_list=list(args),
             kwargs=kwargs,
@@ -65,9 +63,9 @@ def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
         db.session.commit()
 
     kwargs['_meta'] = {
+        'user': user.id if user is not None else None,
         'keep_result': keep_result,
         'notify': notify,
-        'creator': creator.id if creator is not None else None,
     }
 
     try:
@@ -81,15 +79,12 @@ def launch_task(name, args=(), kwargs=None, creator=None, keep_result=True,
 
         return False
 
-    if creator is not None and keep_result and notify:
+    if user is not None and keep_result and notify:
         notification = Notification.create(
-            user=creator,
+            user=user,
             name='task_status',
             data={'task_id': str(task.id)},
         )
         db.session.commit()
 
-    if keep_result:
-        return task
-
-    return True
+    return task if keep_result else True

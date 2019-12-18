@@ -33,12 +33,12 @@ from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.jinja import durationformat
 from kadi.lib.objects.views import add_links, add_roles
+from kadi.lib.plugins.tasks import start_run_calculation_task
 from kadi.lib.plugins.utils import (
     get_calculation_tools,
     parse_calculation_args,
 )
 from kadi.lib.tags.models import Tag
-from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
@@ -393,10 +393,11 @@ def manage_tools(id):
             if task:
                 flash('A calculation task is already running.')
             else:
-                task = launch_task(
-                    'kadi.plugins.run_calculation',
-                    args=(tool, record.id, parsed_args.data),
-                    notify=True,
+                task = start_run_calculation_task(
+                    tool,
+                    record.id,
+                    parsed_args.data,
+                    current_user,
                 )
 
                 if task:

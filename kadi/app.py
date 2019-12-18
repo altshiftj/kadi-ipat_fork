@@ -255,18 +255,18 @@ def _setup_shell_context(app):
 
 def _init_celery(app):
     from kadi.ext.celery import celery
-    from kadi.lib.plugins.tasks import run_calculation_task
-    from kadi.modules.notifications.tasks import send_mail_task
+    from kadi.lib.plugins.tasks import _run_calculation_task
+    from kadi.modules.notifications.tasks import _send_mail_task
     from kadi.modules.records.tasks import (
-        clean_files_task,
-        merge_chunks_task,
-        package_files_task,
+        _clean_files_task,
+        _merge_chunks_task,
+        _package_files_task,
     )
 
     celery.flask_app = app
     celery.conf.update(app.config)
-    celery.tasks.register(run_calculation_task)
-    celery.tasks.register(send_mail_task)
-    celery.tasks.register(clean_files_task)
-    celery.tasks.register(merge_chunks_task)
-    celery.tasks.register(package_files_task)
+    celery.tasks.register(_run_calculation_task)
+    celery.tasks.register(_send_mail_task)
+    celery.tasks.register(_clean_files_task)
+    celery.tasks.register(_merge_chunks_task)
+    celery.tasks.register(_package_files_task)

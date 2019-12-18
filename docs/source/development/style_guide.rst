@@ -167,8 +167,9 @@ Pylint
 which is also included as a dev dependency in ``setup.py``. It can be used on
 the command line to aid with detecting common programming mistakes, even if not
 using an IDE that already does that. For example, the following can be used to
-detect unused import statements, ignoring some files that we do not care about:
+detect unused import statements (marked as W0611 in pylint) in the whole
+``kadi`` package:
 
 .. code-block:: bash
 
-  find kadi -name "*.py" ! -path "kadi/assets/*" ! -path "kadi/static/*" ! -path "kadi/migrations/*" | xargs pylint | grep "unused-import"
+  pylint --disable=all --enable=W0611 kadi

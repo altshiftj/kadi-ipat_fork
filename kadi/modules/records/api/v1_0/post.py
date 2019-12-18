@@ -10,7 +10,6 @@ from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.flask import url_for
 from kadi.lib.objects.api import add_link, add_role
 from kadi.lib.revisions.utils import revision_context
-from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -24,6 +23,10 @@ from kadi.modules.records.core import create_record
 from kadi.modules.records.files import check_max_record_size, check_user_quota
 from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
+from kadi.modules.records.tasks import (
+    start_merge_chunks_task,
+    start_package_files_task,
+)
 
 
 api = partial(api.route, methods=['POST'])
@@ -138,11 +141,7 @@ def download_record_files(id):
     data = schema.load_or_400(request.get_json())
     ids = [file['id'] for file in data]
 
-    task = launch_task(
-        'kadi.records.package_files',
-        args=(record.id, ids),
-        notify=True,
-    )
+    task = start_package_files_task(record.id, ids, current_user)
 
     if not task:
         return json_error_response(
@@ -283,7 +282,7 @@ def finish_upload(record_id, file_id):
                          .format(do_filesizeformat(user_quota))),
         )
 
-    task = launch_task('kadi.records.merge_chunks', args=(str(file.id),))
+    task = start_merge_chunks_task(str(file.id), current_user)
 
     if not task:
         _reset_file_upload(file)
