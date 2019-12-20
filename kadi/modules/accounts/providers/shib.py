@@ -46,7 +46,7 @@ class ShibProvider(AuthProviderBase):
             choices.append((idp['entity_id'], idp['name']))
 
         choices = sorted(choices, key=lambda x: x[1])
-        choices.insert(0, ('', 'Please select your institution'))
+        choices.insert(0, ('', ''))
         return choices
 
     @classmethod

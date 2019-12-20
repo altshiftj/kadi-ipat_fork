@@ -30,6 +30,7 @@ def get_login_form(provider):
         form.idp.choices = ShibProvider.get_choices()
 
     if form:
+        form._provider = provider
         # Prevent duplicate ids.
         for field in form._fields.values():
             field.id = '{}_{}'.format(field.id, provider)

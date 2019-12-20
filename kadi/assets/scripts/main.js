@@ -2,6 +2,7 @@ import jQuery from 'jquery';
 import Vue from 'vue';
 import 'bootstrap';
 import 'bootstrap-datepicker';
+import 'select2';
 
 import utils from 'scripts/lib/utils';
 import 'styles/main.scss';

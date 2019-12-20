@@ -46,7 +46,6 @@ def login():
     forms = []
     for provider in current_app.config['AUTH_PROVIDERS']:
         form = get_login_form(provider)
-        form._provider = provider
         forms.append(form)
 
     return render_template(

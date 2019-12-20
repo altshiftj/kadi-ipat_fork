@@ -16,8 +16,6 @@
 </template>
 
 <script>
-import 'select2';
-
 export default {
   props: {
     id: String,

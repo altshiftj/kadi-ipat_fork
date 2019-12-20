@@ -20,3 +20,19 @@
     </div>
   </div>
 {% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% for form in forms %}
+    {% if form._provider == 'shib' %}
+      <script type="text/javascript">
+        $(() => {
+          $('#idp_shib').select2({
+            theme: 'bootstrap4',
+            placeholder: 'Please select your institution'
+          });
+        });
+      </script>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

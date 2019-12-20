@@ -31,8 +31,6 @@
 </template>
 
 <script>
-import 'select2';
-
 export default {
   props: {
     endpoint: String,
