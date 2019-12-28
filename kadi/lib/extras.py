@@ -146,7 +146,7 @@ def validate_formdata(extras):
     return named_tuple(
         'Extras',
         is_valid=is_valid,
-        validated_extras=validated_extras,
+        values=validated_extras,
     )
 
 
