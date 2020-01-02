@@ -15,13 +15,13 @@ from kadi.version import __version__
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
-sys.path.append(os.path.abspath(os.path.join('..', 'ext')))
+sys.path.append(os.path.abspath('..'))
 
 
 # -- Project information -----------------------------------------------------
 
 project = 'Kadi4Mat'
-copyright = '2019, Karlsruhe Institute of Technology'
+copyright = '2020, Karlsruhe Institute of Technology'
 author = 'Karlsruhe Institute of Technology'
 
 # The full version, including alpha/beta/rc tags
@@ -34,8 +34,8 @@ release = __version__
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     'sphinx.ext.autodoc',
-    'sphinxcontrib.autohttp.flask',
-    'my_autoflask',
+    'sphinxcontrib.httpdomain',
+    'ext.autoflask',
 ]
 
 autodoc_member_order = 'bysource'

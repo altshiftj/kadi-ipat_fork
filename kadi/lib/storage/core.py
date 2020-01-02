@@ -67,17 +67,17 @@ class LocalStorage(Storage):
 
     @staticmethod
     def filepath_from_name(filename, dir_len=2, num_dirs=3):
-        """Create a file path from a filename.
+        r"""Create a file path from a filename.
 
         Splits up a filename 'abcdefg' into the file path 'ab/cd/ef/g',
         assuming default argument values. Useful to avoid storing lots of files
         in the same directory.
 
         :param filename: The name of the file.
-        :param dir_len: Length of each directory.
-        :param num_dirs: Number of directories.
+        :param dir_len: (optional) Length of each directory.
+        :param num_dirs: (optional) Number of directories.
         :return: The file path or the original filename, if its length is
-                 smaller than or equals dir_len * num_dirs.
+            smaller than or equals ``dir_len`` \* ``num_dirs``.
         """
         if dir_len < 1 or num_dirs < 1 or len(filename) <= dir_len * num_dirs:
             return filename
@@ -176,6 +176,7 @@ class LocalStorage(Storage):
         passed needs to actually exist and point to a readable file.
 
         :filename: The path of the file to get the MIME type from.
+        :return: The MIME type of the file.
         """
         filename = self._create_filename(filename)
         return magic.from_file(filename, mime=True)

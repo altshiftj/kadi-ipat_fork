@@ -42,49 +42,49 @@ for some common cases, examples are shown below:
 
 .. code-block:: python3
 
-  # Import statements
+    # Import statements
 
-  from some.module import (
-      foo,
-      bar,  # Note the trailing comma.
-  )
+    from some.module import (
+        foo,
+        bar,  # Note the trailing comma.
+    )
 
-  # Function definitions
+    # Function definitions
 
-  def foo(param_a, param_b,
-          param_c):
-      pass
+    def foo(param_a, param_b,
+            param_c):
+        pass
 
-  # Function calls
+    # Function calls
 
-  foo(
-    arg_a,
-    arg_b,
-    arg_c,
-  )
+    foo(
+      arg_a,
+      arg_b,
+      arg_c,
+    )
 
-  some.module.some_very_long_function(
-      'some_very_long_string')
+    some.module.some_very_long_function(
+        'some_very_long_string')
 
-  some.function() \
-    .foo() \
-    .bar()
+    some.function() \
+      .foo() \
+      .bar()
 
-  # Statements inside brackets
+    # Statements inside brackets
 
-  foo = [bar for bar in
-         [1,2,3,4,5]]
+    foo = [bar for bar in
+           [1,2,3,4,5]]
 
-  foo = (bar if bar is not None
-         else baz)
+    foo = (bar if bar is not None
+           else baz)
 
-  print('This is supposed to be a long'
-        ' ...string')
+    print('This is supposed to be a long'
+          ' ...string')
 
-  if (foo
-          and bar   # Note the extra indentation here to make the following
-          and baz): # line more readable.
-      pass
+    if (foo
+            and bar   # Note the extra indentation here to make the following
+            and baz): # line more readable.
+        pass
 
 Imports
 ~~~~~~~
@@ -119,22 +119,22 @@ reST (reStrucuredText) style should be used, like in the following example:
 
 .. code-block:: python3
 
-  """Brief description in one line (directly after the triple quotes).
+    """Brief description in one line (directly after the triple quotes).
 
-  Longer description and additional information, if needed. Otherwise, the
-  closing quotes should be put in the same line as the docstring. Here we could
-  also include an example or anything else that reST allows us to do:
+    Longer description and additional information, if needed. Otherwise, the
+    closing quotes should be put in the same line as the docstring. Here we
+    could also include an example or anything else that reST allows us to do:
 
-  .. code-block:: python3
+    .. code-block:: python3
 
-     foo(param_a, param_b)
+        foo(param_a, param_b)
 
-  :param param_a: Description of param_a.
-  :param param_b: Very long description of param_b that may take up multiple
-                  lines.
-  :return: Description of return value.
-  :raises Exception: If something bad happens.
-  """
+    :param param_a: Description of param_a.
+    :param param_b: (optional) Very long description of an optional param_b
+        that may take up multiple lines.
+    :return: Description of return value.
+    :raises Exception: If something goes wrong.
+    """
 
 Naming Conventions
 ~~~~~~~~~~~~~~~~~~

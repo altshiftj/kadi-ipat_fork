@@ -97,8 +97,10 @@ Improvements
     development
   * Installation: Configuration values and administration beyond installing the
     application (e.g. backups, upgrading, ...)
-  * HTTP API and API reference: Extracting all necessary docstrings once those
+  * API reference: Extracting all necessary docstrings once those
     have been written
+  * HTTP API: General usage, formats, etc. and extracting all necessary
+    docstrings once those have been written
 
 - ``[Docs]`` ``[Plugins]`` Information and help pages on the web interface
   itself

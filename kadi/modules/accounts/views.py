@@ -241,7 +241,7 @@ def confirm_email_token(token):
     if current_user.is_authenticated and current_user.email_confirmed:
         return redirect(url_for('main.index'))
 
-    payload = LocalIdentity.verify_email_confirmation_token(token)
+    payload = LocalIdentity.decode_email_confirmation_token(token)
     if not payload:
         flash('Token invalid or expired.', 'danger')
         return redirect(url_for('main.index'))
@@ -302,7 +302,7 @@ def reset_password(token):
     if current_user.is_authenticated:
         return redirect(url_for('main.index'))
 
-    payload = LocalIdentity.verify_password_reset_token(token)
+    payload = LocalIdentity.decode_password_reset_token(token)
     if not payload:
         flash('Token invalid or expired.', 'danger')
         return redirect(url_for('main.index'))

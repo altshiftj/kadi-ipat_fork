@@ -52,7 +52,7 @@ class BaseCollectionForm(FlaskForm):
 
     tags = TagsField(
         'Tags',
-        max=Tag.Meta.constraints['name']['length']['max'],
+        max_len=Tag.Meta.constraints['name']['length']['max'],
         choices=[],
         description='Select from existing tags or create new ones.'
     )

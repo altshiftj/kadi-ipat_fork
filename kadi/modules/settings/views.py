@@ -182,7 +182,6 @@ def manage_tokens():
             token = AccessToken.new_token()
 
             access_token = create_access_token(
-                user=current_user,
                 name=form.name.data,
                 expires_at=expires_at,
                 token=token,

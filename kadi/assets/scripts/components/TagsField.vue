@@ -25,7 +25,7 @@ export default {
     endpoint: String,
     maxLength: {
       type: Number,
-      default: 50
+      default: null
     },
     description: {
       type: String,

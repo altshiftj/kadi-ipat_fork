@@ -87,6 +87,8 @@ def remove_link(relationship, obj):
 
 def search_objects(model, query='', page=1, per_page=10, sort='_score',
                    filter_ids=None):
+    start = (page - 1) * per_page
+    end = start + per_page
     filter_ids = filter_ids if filter_ids is not None else []
 
     if sort not in ['_score', 'last_modified', '-last_modified', 'created_at',
@@ -103,8 +105,8 @@ def search_objects(model, query='', page=1, per_page=10, sort='_score',
 
     return model.search(
         query,
-        page=page,
-        per_page=per_page,
-        filter_ids=filter_ids,
+        start=start,
+        end=end,
         sort=sort,
+        filter_ids=filter_ids,
     )

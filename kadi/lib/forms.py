@@ -1,45 +1,59 @@
-from functools import wraps
-
 from wtforms import SelectMultipleField, TextAreaField
 from wtforms.validators import ValidationError
 
-from .exceptions import KadiValidationError
+from .conversion import lower, normalize, strip
 from .validation import (
     validate_date,
     validate_identifier as _validate_identifier,
     validate_mimetype as _validate_mimetype,
     validate_username as _validate_username,
     validate_uuid,
+    validator,
 )
-from kadi.lib.conversion import lower, normalize, replace_newlines, strip
 
 
 class DynamicMultiSelectField(SelectMultipleField):
+    """Custom multi select field for dynamically generated selections."""
+
     def pre_validate(self, form):
-        # Prevent 'not a valid choice' error.
+        """Does nothing to prevent 'not a valid choice' error."""
         pass
 
 
 class TagsField(DynamicMultiSelectField):
-    def __init__(self, *args, max=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.max = max
+    """Custom multi select field with support for 'tagging'.
 
-    def validate(self, *args, **kwargs):
-        super().validate(*args, **kwargs)
-        if self.max is not None:
-            for value in self.data:
-                if not value:
-                    self.errors = ['Tags must not be empty.']
-                    return False
-                elif len(value) > self.max:
-                    self.errors = ['Tags must be smaller than {} characters.'
-                                   .format(self.max)]
-                    return False
+    Tagging allows putting in custom values in a multi select field.
+
+    :param max_len: (optional) The maximum length of a tag.
+    """
+
+    def __init__(self, *args, max_len=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.max_len = max_len
+
+    def post_validate(self, *args):
+        """Validate each tag.
+
+        Does not allow empty tags and optionally checks their maximum length as
+        well.
+        """
+        for value in self.data:
+            if not value:
+                self.errors = ['Tags must not be empty.']
+                return False
+
+            if self.max_len is not None and len(value) > self.max_len:
+                self.errors = ['Tags must be smaller than {} characters.'
+                               .format(self.max_len)]
+                return False
+
         return True
 
     def process_formdata(self, valuelist):
+        """Convert each tag to lowercase and remove/normalize whitespace."""
         super().process_formdata(valuelist)
+
         data = []
         for value in self.data:
             for converter in [lower, strip, normalize]:
@@ -48,58 +62,93 @@ class TagsField(DynamicMultiSelectField):
         self.data = data
 
 
-# TextArea field that converts \r\n to \n.
 class LFTextAreaField(TextAreaField):
-    def process(self, *args, **kwargs):
-        super().process(*args, **kwargs)
-        self.data = replace_newlines(self.data)
+    r"""Custom text area field that converts *CR LF* to *LF*."""
 
+    def process_formdata(self, valuelist):
+        r"""Convert each occurence of \\r\\n to \\n."""
+        super().process_formdata(valuelist)
 
-def validator(func):
-    @wraps(func)
-    def decorated_validator(*args, **kwargs):
-        try:
-            func(*args, **kwargs)
-        except KadiValidationError as e:
-            raise ValidationError(str(e))
-    return decorated_validator
+        if self.data is not None:
+            self.data = self.data.replace('\r\n', '\n')
 
 
 class ValidateUUID:
+    """Validate a UUID of a specific version in a form field.
+
+    :param version: (optional) The UUID version.
+    """
+
     def __init__(self, version=4):
         self.version = version
 
-    @validator
+    @validator(ValidationError)
     def __call__(self, form, field):
         validate_uuid(field.data, version=self.version)
 
 
 class ValidateDate:
+    """Validate a date string in a form field.
+
+    :param fmt: (optional) The date format as specified in Python's
+        ``datetime`` module.
+    """
+
     def __init__(self, fmt='%Y-%m-%d'):
         self.fmt = fmt
 
-    @validator
+    @validator(ValidationError)
     def __call__(self, form, field):
         validate_date(field.data, fmt=self.fmt)
 
 
-@validator
+@validator(ValidationError)
 def validate_identifier(form, field):
+    """Validate an identifier in a form field.
+
+    Uses :func:`kadi.lib.validation.validate_identifier`.
+
+    :param form: The form object.
+    :param field: The field object.
+    """
     _validate_identifier(field.data)
 
 
-@validator
+@validator(ValidationError)
 def validate_mimetype(form, field):
+    """Validate a MIME type in a form field.
+
+    Uses :func:`kadi.lib.validation.validate_mimetype`.
+
+    :param form: The form object.
+    :param field: The field object.
+    """
     _validate_mimetype(field.data)
 
 
-@validator
+@validator(ValidationError)
 def validate_username(form, field):
+    """Validate a local username in a form field.
+
+    Uses :func:`kadi.lib.validation.validate_username`.
+
+    :param form: The form object.
+    :param field: The field object.
+    """
     _validate_username(field.data)
 
 
-def check_duplicate_identifier(identifier, model, obj=None):
-    identifier = identifier.data
+def check_duplicate_identifier(field, model, obj=None):
+    """Check for a duplicate identifier in a form field.
+
+    Has to be called manually after the usual validation as further arguments
+    are needed for this check.
+
+    :param field: The identifier field.
+    :param model: The model the check the identifier in.
+    :param obj: (optional) The current object if editing an existing one.
+    """
+    identifier = field.data
     if identifier is not None:
         obj_to_check = model.query.filter_by(identifier=identifier).first()
 

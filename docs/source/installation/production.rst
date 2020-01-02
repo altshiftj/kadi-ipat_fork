@@ -142,33 +142,33 @@ Shown below is an example of a configuration file:
 
 .. code-block:: python3
 
-  import kadi.lib.constants as const
+    import kadi.lib.constants as const
 
-  BROKER_URL = 'amqp://<username>:<password>@localhost:5672/kadi'
+    BROKER_URL = 'amqp://<username>:<password>@localhost:5672/kadi'
 
-  MAIL_NO_REPLY = 'no-reply@kadi4mat.edu'
+    MAIL_NO_REPLY = 'no-reply@kadi4mat.edu'
 
-  MAIL_ERROR_LOGS = ['admin@kadi4mat.edu']
+    MAIL_ERROR_LOGS = ['admin@kadi4mat.edu']
 
-  MAX_FILESIZE = 100 * const.ONE_MB
-  MAX_RECORDSIZE = const.ONE_GB
-  MAX_USER_STORAGE = None
+    MAX_FILESIZE = 100 * const.ONE_MB
+    MAX_RECORDSIZE = const.ONE_GB
+    MAX_USER_STORAGE = None
 
-  SECRET_KEY = '<secret_key>'
+    SECRET_KEY = '<secret_key>'
 
-  SENTRY_DSN = 'http://http://<key>@localhost:9000/1'
+    SENTRY_DSN = 'http://http://<key>@localhost:9000/1'
 
-  SMTP_HOST = 'smtp.example.com'
-  SMTP_PORT = 25
-  SMTP_USERNAME = '<username>'
-  SMTP_PASSWORD = '<password>'
-  SMTP_USE_TLS = True
+    SMTP_HOST = 'smtp.example.com'
+    SMTP_PORT = 25
+    SMTP_USERNAME = '<username>'
+    SMTP_PASSWORD = '<password>'
+    SMTP_USE_TLS = True
 
-  SQLALCHEMY_DATABASE_URI = 'postgresql://<username>:<password>@localhost/kadi'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://<username>:<password>@localhost/kadi'
 
-  STORAGE_PATH = '/some/path/kadi/storage'
+    STORAGE_PATH = '/some/path/kadi/storage'
 
-  UPLOADS_PATH = '/some/path/kadi/uploads'
+    UPLOADS_PATH = '/some/path/kadi/uploads'
 
 The example shows the currently most important configuration values, which are
 briefly described below:

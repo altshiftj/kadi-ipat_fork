@@ -69,13 +69,6 @@ def get_groups():
     return json_response(200, data)
 
 
-@api('/groups/roles')
-@login_required
-def get_group_roles():
-    roles = RoleSchema.dump_from_model(Group)
-    return json_response(200, roles)
-
-
 @api('/groups/<int:id>')
 @permission_required('read', 'group', 'id')
 @scopes_required('group.read')
@@ -83,6 +76,13 @@ def get_group(id):
     group = Group.query.get_active_or_404(id)
     group = GroupSchema().dump(group)
     return json_response(200, group)
+
+
+@api('/groups/roles')
+@login_required
+def get_group_roles():
+    roles = RoleSchema.dump_from_model(Group)
+    return json_response(200, roles)
 
 
 @api('/groups/<int:id>/records')

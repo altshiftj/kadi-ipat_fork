@@ -14,6 +14,7 @@ from kadi.lib.utils import rgetattr, timestamp
 def search():
     """Utility commands for managing the search index."""
 
+
 @search.command()
 @click.option('--i-am-sure', is_flag=True)
 @with_appcontext

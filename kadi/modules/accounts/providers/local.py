@@ -27,8 +27,8 @@ class LocalProvider(AuthProviderBase):
         return cls.is_active() and config['email_confirmation_required']
 
     @classmethod
-    def register(cls, username=None, email=None, displayname=None,
-                 password=None, system_role=None, **kwargs):
+    def register(cls, *, username, email, displayname, password,
+                 system_role=None, **kwargs):
         config = cls.get_config()
         system_role = (system_role if system_role is not None
                        else config['default_system_role'])
@@ -37,13 +37,13 @@ class LocalProvider(AuthProviderBase):
             system_role=system_role,
             identity_model=LocalIdentity,
             username=username,
-            displayname=displayname,
             email=email,
+            displayname=displayname,
             password=password,
         )
 
     @classmethod
-    def authenticate(cls, username=None, password=None, **kwargs):
+    def authenticate(cls, *, username, password, **kwargs):
         identity = LocalIdentity.query.filter_by(username=username).first()
 
         if identity and identity.check_password(password):

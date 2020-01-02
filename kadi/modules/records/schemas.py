@@ -1,9 +1,9 @@
-from flask import g
 from marshmallow import fields, post_dump, post_load
 from marshmallow.validate import Length, Range, OneOf
 
 from .files import get_preview_type
 from .models import File, Record
+from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
@@ -39,19 +39,20 @@ class RecordSchema(KadiSchema):
         validate=Length(max=Record.Meta.constraints['title']['length']['max']),
     )
 
-    visibility = fields.Str(
-        required=True,
-        validate=OneOf(Record.Meta.constraints['visibility']['values']),
-    )
-
     description = fields.Str(
         validate=Length(max=Record.Meta.constraints
                             ['description']['length']['max']),
     )
 
-    plain_description = fields.Str(dump_only=True)
+    visibility = fields.Str(
+        validate=OneOf(Record.Meta.constraints['visibility']['values']),
+    )
 
     extras = Extras()
+
+    tags = SortedPluck(TagSchema, 'name', many=True)
+
+    plain_description = fields.Str(dump_only=True)
 
     state = fields.Str(dump_only=True)
 
@@ -60,8 +61,6 @@ class RecordSchema(KadiSchema):
     last_modified = fields.DateTime(dump_only=True)
 
     creator = fields.Nested(UserSchema, dump_only=True)
-
-    tags = SortedPluck(TagSchema, 'name', many=True)
 
     _links = fields.Method('generate_links')
 
@@ -98,7 +97,7 @@ class RecordSchema(KadiSchema):
             'file_revisions': url_for('api.get_file_revisions', id=obj.id),
         }
 
-        if g.internal_api_call:
+        if is_internal_api_call():
             links['view'] = url_for(
                 'records.view_record',
                  id=obj.id,
@@ -166,13 +165,6 @@ class FileSchema(KadiSchema):
         ]
     )
 
-    chunk_count = fields.Integer(
-        required=True,
-        load_only=True,
-        # A chunk count of 0 is allowed in the DB, but not for file uploads.
-        validate=Range(min=1),
-    )
-
     description = fields.Str(
         validate=Length(max=File.Meta.constraints
                             ['description']['length']['max']),
@@ -234,7 +226,7 @@ class FileSchema(KadiSchema):
                 file_id=obj.id,
             )
 
-        if g.internal_api_call:
+        if is_internal_api_call():
             links['view'] = url_for(
                 'records.view_file',
                 record_id=self.record.id,

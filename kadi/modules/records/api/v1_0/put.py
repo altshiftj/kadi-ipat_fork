@@ -86,8 +86,8 @@ def upload_file(record_id, file_id):
 
     try:
         save_chunk(
-            file,
-            request.files[form.file.name],
+            file=file,
+            file_object=request.files[form.file.name],
             index=form.index.data,
             size=form.size.data,
             checksum=form.checksum.data if form.checksum.data else None,

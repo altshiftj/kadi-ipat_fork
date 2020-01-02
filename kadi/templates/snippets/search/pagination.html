@@ -2,19 +2,19 @@
   <div class="btn-group btn-group-sm">
 
     <a class="btn btn-light {% if not pagination.has_prev %}disabled{% endif %}"
-       href="{{ url_for(endpoint, **modify_url_params(args, replace={'page': args.page - 1})) }}">
+       href="{{ url_for(endpoint, **modify_query_params(args, replace={'page': args.page - 1})) }}">
       <i class="fa fa-angle-left"></i>
     </a>
 
     {% for page in pagination.pages %}
       <a class="btn btn-light {% if page == args.page %}active{% endif %}"
-         href="{{ url_for(endpoint, **modify_url_params(args, replace={'page': page})) }}">
+         href="{{ url_for(endpoint, **modify_query_params(args, replace={'page': page})) }}">
         {{ page }}
       </a>
     {% endfor %}
 
     <a class="btn btn-light {% if not pagination.has_next %}disabled{% endif %}"
-       href="{{ url_for(endpoint, **modify_url_params(args, replace={'page': args.page + 1})) }}">
+       href="{{ url_for(endpoint, **modify_query_params(args, replace={'page': args.page + 1})) }}">
       <i class="fa fa-angle-right"></i>
     </a>
 

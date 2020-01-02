@@ -20,6 +20,10 @@ api = partial(api.route, methods=['DELETE'])
 @permission_required('delete', 'record', 'id')
 @scopes_required('record.delete')
 def delete_record(id):
+    """Delete the record with ID *id*.
+
+    :status 204: Record deleted.
+    """
     record = Record.query.get_active_or_404(id)
 
     record.delete()

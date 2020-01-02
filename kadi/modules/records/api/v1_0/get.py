@@ -59,19 +59,20 @@ api = partial(api.route, methods=['GET'])
 def get_records():
     """Search for records.
 
-    :query query: Optional search query.
-    :query sort: Order of the results, one of ``_score``, ``last_modified``,
-                 ``-last_modified``, ``created_at``, ``-created_at``,
-                 ``title``, ``-title``, ``identifier`` or ``-identifier``.
-                 Defaults to ``_score`` if a query is given and to
-                 ``-last_modified`` otherwise.
-    :query tag: Optional filtering for tags. Can be specified more than once.
-    :query mimetype: Optional filtering for mimetypes. Can be specified more
-                     than once.
-    :query page: Result page. Defaults to ``1``.
-    :query per_page: Results per page. Defaults to ``10``.
-    :resheader Content-Type: application/json
-    :status 200: No error.
+    :query query: (optional) A search query.
+    :query sort: (optional) Order of the results, one of ``'_score'``,
+        ``'last_modified'``, ``'-last_modified'``, ``'created_at'``,
+        ``'-created_at'``, ``'title'``, ``'-title'``, ``'identifier'`` or
+        ``'-identifier'``. Defaults to ``'_score'`` if a query is given and to
+        ``'-last_modified'`` otherwise.
+    :query tag: (optional) Tags to filter for. Can be specified more than once
+        in which case all given tags are filtered using an *OR* operation.
+    :query mimetype: (optional) MIME types to filter for. Can be specified more
+        than once in which case all given MIME types are filtered using an *OR*
+        operation.
+    :query page: (optional) Result page. Defaults to 1.
+    :query per_page: (optional) Results per page. Defaults to 10.
+    :status 200: Return the search results.
     """
     page, per_page = paginated_request_data()
 
@@ -109,20 +110,24 @@ def get_records():
     return json_response(200, data)
 
 
+@api('/records/<int:id>')
+@permission_required('read', 'record', 'id')
+@scopes_required('record.read')
+def get_record(id):
+    """Get the record with ID *id*.
+
+    :status 200: Return the record.
+    """
+    record = Record.query.get_active_or_404(id)
+    record = RecordSchema().dump(record)
+    return json_response(200, record)
+
+
 @api('/records/roles')
 @login_required
 def get_record_roles():
     roles = RoleSchema.dump_from_model(Record)
     return json_response(200, roles)
-
-
-@api('/records/<int:id>')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read')
-def get_record(id):
-    record = Record.query.get_active_or_404(id)
-    record = RecordSchema().dump(record)
-    return json_response(200, record)
 
 
 @api('/records/<int:id>/export/<export_type>')

@@ -33,8 +33,6 @@ Furthermore, in a production environment those files will be minified as well.
 All resulting files will be put into the ``kadi/static/dist`` directory where
 they can be served directly by a web server.
 
-.. _apiref-project_structure-cli:
-
 cli
 ---
 
@@ -49,6 +47,7 @@ lib
 ---
 
 .. automodule:: kadi.lib
+   :noindex:
 
 .. _apiref-project_structure-migrations:
 

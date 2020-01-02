@@ -15,9 +15,8 @@ from kadi.modules.permissions.utils import setup_default_object_permissions
 from kadi.modules.records.core import get_export_data as get_record_export_data
 
 
-def create_collection(creator=None, identifier=None, title=None,
-                      description='', tags=None, state='active',
-                      visibility='private'):
+def create_collection(*, identifier, title, creator=None, description='',
+                      tags=None, state='active', visibility='private'):
     creator = creator if creator is not None else current_user
 
     collection = Collection.create(

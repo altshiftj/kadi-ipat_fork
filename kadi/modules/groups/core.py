@@ -16,7 +16,7 @@ from kadi.modules.permissions.utils import (
 )
 
 
-def create_group(creator=None, identifier=None, title=None, description='',
+def create_group(*, identifier, title, creator=None, description='',
                  state='active', visibility='private'):
     creator = creator if creator is not None else current_user
 

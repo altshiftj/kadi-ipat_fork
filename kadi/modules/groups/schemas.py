@@ -1,8 +1,8 @@
-from flask import g
 from marshmallow import fields, post_dump, post_load
 from marshmallow.validate import Length, OneOf
 
 from .models import Group
+from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
@@ -33,14 +33,13 @@ class GroupSchema(KadiSchema):
         validate=Length(max=Group.Meta.constraints['title']['length']['max']),
     )
 
-    visibility = fields.Str(
-        required=True,
-        validate=OneOf(Group.Meta.constraints['visibility']['values']),
-    )
-
     description = fields.Str(
         validate=Length(max=Group.Meta.constraints
                             ['description']['length']['max']),
+    )
+
+    visibility = fields.Str(
+        validate=OneOf(Group.Meta.constraints['visibility']['values']),
     )
 
     plain_description = fields.Str(dump_only=True)
@@ -88,7 +87,7 @@ class GroupSchema(KadiSchema):
         if obj.image_name:
             links['image'] = url_for('api.preview_group_image', id=obj.id)
 
-        if g.internal_api_call:
+        if is_internal_api_call():
             links['view'] = url_for(
                 'groups.view_group',
                  id=obj.id,

@@ -12,15 +12,20 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class Task(SimpleReprMixin, TimestampMixin, db.Model):
+    """Model to represent tasks."""
+
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'user_id', 'name', 'state']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         constraints = {
-            'name': {'length': {'max': 256}},
             'state': {'values': ['pending', 'running', 'revoked', 'success',
                                  'failure']},
             'progress': {'range': {'min': 0, 'max': 100}},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'task'
     __table_args__ = generate_constraints(Meta.constraints) + (
@@ -32,49 +37,96 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         primary_key=True,
         default=uuid4,
     )
+    """The ID of the task, auto incremented."""
 
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
         nullable=True,
     )
+    """The ID of the user that started the task."""
 
     name = db.Column(
         db.Text,
         nullable=False,
     )
+    """The name/type of the task."""
 
     arguments = db.Column(
         JSONB,
         nullable=False,
     )
+    """The arguments of the task.
+
+    Stored in the following form as JSON:
+
+    .. code-block:: js
+
+        {
+            "args": ["value_1"],
+            "kwargs": {
+                "arg_2": "value_2"
+            }
+        }
+    """
 
     state = db.Column(
         db.Text,
-        default='pending',
         index=True,
         nullable=False,
     )
+    """The state of the task.
+
+    One of ``'pending'``, ``'running'``, ``'revoked'``, ``'success'`` or
+    ``'failure'``.
+    """
 
     progress = db.Column(
         db.Integer,
         default=0,
         nullable=False,
     )
+    """The progress of the task.
+
+    Needs to be an integer value between 0 and 100.
+    """
 
     result = db.Column(
         JSONB,
         nullable=True,
     )
+    """Optional result of the task, depending on the type of task."""
 
     creator = db.relationship(
         'User',
         back_populates='tasks',
     )
 
+    @property
+    def is_revoked(self):
+        """Check if a task is revoked.
+
+        Will always refresh the task object to get up to date values, as
+        revoking usually happens outside the current database session context
+        (e.g. in another process).
+        """
+        db.session.refresh(self)
+        return self.state == 'revoked'
+
     @classmethod
-    def create(cls, creator=None, name=None, args_list=None, kwargs=None,
+    def create(cls, *, creator, name, args_list=None, kwargs=None,
                state='pending'):
+        """Create a new task and add it to the database session.
+
+        :param creator: The user that started the task.
+        :param name: The name/type of the task.
+        :param args_list: (optional) The positional arguments of the task as
+            list.
+        :param kwargs: (optional) The keyword arguments of the task as
+            dictionary.
+        :param state: (optional) The state of the task.
+        :return: New Task object.
+        """
         arguments = {
             'args': args_list if args_list is not None else [],
             'kwargs': kwargs if kwargs is not None else {},
@@ -90,19 +142,22 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         db.session.add(task)
         return task
 
-    @property
-    def is_revoked(self):
-        # Refresh the object to always get up to date values, as revoking might
-        # happen outside the current session context.
-        db.session.refresh(self)
-        return self.state == 'revoked'
-
     def revoke(self):
+        """Revoke a task.
+
+        Changes the task's state to ``'revoked'`` if the task is still
+        ``'pending'`` or ``'running'``.
+        """
         if self.state in ['pending', 'running']:
             self.state = 'revoked'
             db.session.commit()
 
     def update_progress(self, percent):
+        """Update a tasks progress.
+
+        :param percent: The progress in percent, which needs to be an integer
+            value between 0 and 100.
+        """
         if not self.is_revoked and 0 <= percent <= 100:
             self.progress = int(percent)
             db.session.commit()

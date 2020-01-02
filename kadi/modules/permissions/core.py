@@ -11,15 +11,8 @@ from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
-
 @memoize_request
 def _get_permissions(subject, action, tablename, check_groups=True):
-    """Return all permissions of a user or a group.
-
-    Also includes all permissions from the roles of the user or group.
-
-    :return: The permissions query which can be modified further.
-    """
     subject = get_proxied_object(subject)
 
     group_permissions_query = None
@@ -27,7 +20,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
         from kadi.modules.groups.core import get_user_groups
         group_ids = get_user_groups(subject).with_entities(Group.id)
 
-        # Fine grained permissions.
+        # Fine-grained permissions.
         group_permissions_query = subject.permissions \
             .filter(
                 Group.id.in_(group_ids),
@@ -48,7 +41,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
                 )
             )
 
-    # Fine grained permissions.
+    # Fine-grained permissions.
     permissions_query = subject.permissions \
         .filter_by(action=action, object=tablename)
 
@@ -70,12 +63,27 @@ def _get_permissions(subject, action, tablename, check_groups=True):
     return permissions_query
 
 
-# TODO: Maybe it would be useful to differentiate between not having permission
-# and the object not existing (also when having global permissions), perhaps
-# using KadiPermissionError.
 @memoize_request
 def has_permission(subject, action, tablename, object_id, check_groups=True,
                    permit_self=True):
+    """Check if a user or group has permission to perform a specific action.
+
+    Includes all fine-grained permissions as well as all permissions from the
+    roles of the user or group.
+
+    :param subject: The user or group object.
+    :param action: The action to check for.
+    :param tablename: The table name of the object to check.
+    :param object_id: The ID of a specific object or ``None`` for a global
+        permission.
+    :param check_groups: (optional) Flag indicating if the group's of a user
+        should be checked as well for their permissions.
+    :param permit_self: (optional) Flag indicating if a user should be
+        permitted to perform actions related to themselves no matter what.
+    :return: ``True`` if permission is granted, ``False`` otherwise or if the
+        object instance to check does not exist.
+    """
+
     # Check if the object class exists.
     object_class = get_class_by_tablename(tablename)
     if not object_class:
@@ -124,6 +132,19 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
 
 @memoize_request
 def get_permitted_objects(subject, action, tablename, check_groups=True):
+    """Get all objects a user or group has a specific permission for.
+
+    Includes all fine-grained permissions as well as all permissions from the
+    roles of the user or group.
+
+    :param subject: The user or group object.
+    :param action: The action to check for.
+    :param tablename: The table name of the object to check.
+    :param check_groups: (optional) Flag indicating if the group's of a user
+        should be checked as well for their permissions.
+    :return: The permitted objects as query object.
+    """
+
     # Check if the object class exists.
     object_class = get_class_by_tablename(tablename)
     if not object_class:
@@ -167,7 +188,21 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
 
 def permission_required(action, tablename, object_id_identifier,
                         status_code=403):
-    """Add fine grained access management to a view function."""
+    """Decorator to add acces restrictions to a view function.
+
+    Uses :func:`has_permission` to check for access permission. If a user is
+    not authenticated in the first place or if the object instance to check
+    does not exist, the request will automatically get aborted with a 404
+    status code.
+
+    :param action: The action to check for.
+    :param tablename: The table name of the object to check.
+    :param object_id_identifier: The name of the object_id variable to use,
+        which needs to be part of the keyword arguments of the decorated
+        function.
+    :param status_code: (optional) The status code to use if no permission was
+        granted.
+    """
     def decorator(func):
         @wraps(func)
         def decorated_view(*args, **kwargs):
@@ -191,6 +226,7 @@ def permission_required(action, tablename, object_id_identifier,
                         object_id=object_id,
                     ):
                 abort(status_code)
+
             return func(*args, **kwargs)
 
         return decorated_view

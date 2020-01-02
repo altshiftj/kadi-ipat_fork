@@ -3,11 +3,26 @@ from flask import _app_ctx_stack, current_app
 
 
 class Elasticsearch:
+    """Elasticsearch client for use in a Flask application.
+
+    Wraps the official client for ease of use in a Flask application. Uses the
+    applications configuration value ``ELASTICSEARCH_HOSTS`` to specifiy one or
+    more elasticsearch nodes to connect to.
+
+    :param app: (optional) The application object. Will only be used to call
+        :meth:`init_app`, which may also be called manually afterwards instead.
+    """
+
     def __init__(self, app=None):
         if app is not None:
             self.init_app(app)
 
     def init_app(self, app):
+        """Initialize the application's configuration.
+
+        Will initialize ``ELASTICSEARCH_HOSTS`` to ``'http://localhost:9200'``
+        if not present already in the application's configuration object.
+        """
         app.config.setdefault('ELASTICSEARCH_HOSTS', 'http://localhost:9200')
 
     def __getattr__(self, attr):

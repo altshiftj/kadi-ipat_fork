@@ -118,6 +118,10 @@ Permissions
 
 .. automodule:: kadi.modules.permissions
 
+.. automodule:: kadi.modules.permissions.core
+   :members:
+   :show-inheritance:
+
 Records
 -------
 

@@ -7,172 +7,260 @@ from werkzeug.wsgi import FileWrapper
 from kadi.ext.static_digest import static_digest
 
 
-def request_wants_type(type):
-    best = request.accept_mimetypes.best_match([type, 'text/html'])
-    return (best == type and request.accept_mimetypes[best] >
+def request_wants_type(mimetype):
+    """Check if the current request prefers a specific MIME type.
+
+    :param mimetype: The MIME type to check.
+    :return: ``True`` if the given MIME type is the best match, ``False``
+        otherwise.
+    """
+    best = request.accept_mimetypes.best_match([mimetype, 'text/html'])
+    return (best == mimetype and request.accept_mimetypes[best] >
             request.accept_mimetypes['text/html'])
 
 
 def get_proxied_object(obj):
-    """Return the actual object a context local currently points to."""
+    """Return the actual object a ``LocalProxy`` currently points to.
+
+    :param obj: The proxy object.
+    :return: The proxied object.
+    """
     if isinstance(obj, LocalProxy):
         return obj._get_current_object()
     return obj
 
 
 def paginated_request_data():
+    """Get the 'pagination' query parameters from the current request.
+
+    Convenience function to check the current request for the query parameters
+    ``'page'`` and ``'per_page'``. The former defaults to 1 while the latter
+    defaults to 10 if no or invalid values were found.
+
+    :return: A tuple in the form of (``page``, ``per_page``).
+    """
     page = request.args.get('page', 1, type=int)
+    page = page if page >= 1 else 1
+
     per_page = request.args.get('per_page', 10, type=int)
     per_page = per_page if per_page >= 1 else 10
+
     return page, per_page
 
 
-def url_for(endpoint, **kwargs):
-    """Generate an URL based on a given endpoint.
+def url_for(endpoint, **values):
+    r"""Generate an URL based on a given endpoint.
 
-    Wraps Flask's 'url_for' function with additional support for API
-    versioning. If the endpoint is an API endpoint (starting with 'api.'') and
-    the current request includes an API version, then this version will also be
-    included in the resulting URL again.
+    Wraps Flask's ``url_for`` function with additional support for API
+    versioning. If the endpoint is an API endpoint (starting with ``'api.'``)
+    and the current request includes an API version, then this version will
+    also be included in the resulting URL again. That URL will also be
+    'external', i.e. absolute.
+
+    :param endpoint: The endpoint (name of the function) of the URL.
+    :param \**values: The variable arguments of the URL rule.
+    :return: The generated URL string.
     """
     if endpoint.startswith('api.'):
-        kwargs['_external'] = True
+        values['_external'] = True
 
         api_version = getattr(g, 'api_version', None)
         if api_version is not None:
             endpoint = '{}_v{}'.format(endpoint, api_version.replace('.', '_'))
 
-    return _url_for(endpoint, **kwargs)
+    return _url_for(endpoint, **values)
 
 
 def static_url(filename):
+    """Generate a static URL with a given filename.
+
+    Wraps Flask-Static-Digest's ``static_url_for`` function with a fixed first
+    argument of ``'static'``.
+
+    :param filename: The name of the file to include in the URL.
+    :return: The generated URL string.
+    """
     return static_digest.static_url_for('static', filename=filename)
 
 
-def _copy_param_values(value):
-    if isinstance(value, list):
+def contains_query_param(query_params, key, value=None):
+    """Check if a dictionary of query parameters contains a specific key.
+
+    :param query_params: Dictionary of 'query parameters' containing either a
+        single value or a list for each key. The values themselves are not
+        restricted to strings.
+    :param key: The parameter key.
+    :param value: (optional) The parameter value to check additionally.
+    """
+    param_values = query_params.get(key)
+    if not param_values:
+        return False
+
+    if value is not None:
+        if isinstance(param_values, list):
+            return value in param_values
+        return value == param_values
+
+    return True
+
+
+def _copy_param_value(values):
+    if isinstance(values, list):
         # Creates a shallow copy of the list.
-        return value[:]
+        return values[:]
     else:
-        return value
+        return values
 
 
-def has_url_param(params, param=None, value=None):
-    values = params.get(param)
-    if values:
-        if value:
-            if isinstance(values, list):
-                return value in values
-            return value == values
-        return True
-    return False
+def _include_query_params(query_params, **kwargs):
+    for param, value in kwargs.items():
+        if param in query_params:
+            if not isinstance(query_params[param], list):
+                query_params[param] = [query_params[param]]
+
+            if not isinstance(value, list):
+                value = [value]
+
+            for val in value:
+                query_params[param].append(val)
+        else:
+            query_params[param] = value
+
+    return query_params
 
 
-def exclude_url_params(params, **kwargs):
+def _exclude_query_params(query_params, **kwargs):
     new_params = {}
-    for param, values in params.items():
+    for param, value in query_params.items():
         if param in kwargs:
-            excluded = kwargs[param]
-            # None excludes all parameter values.
-            if excluded is None:
+            excluded_value = kwargs[param]
+
+            # None excludes all values.
+            if excluded_value is None:
                 continue
 
-            if not isinstance(excluded, list):
-                excluded = [excluded]
+            if not isinstance(excluded_value, list):
+                excluded_value = [excluded_value]
 
-            if not isinstance(values, list):
-                values = [values]
+            if not isinstance(value, list):
+                value = [value]
 
             new_values = []
-            for value in values:
-                if value not in excluded:
-                    new_values.append(value)
+            for val in value:
+                if val not in excluded_value:
+                    new_values.append(val)
+
             if new_values:
                 new_params[param] = new_values
         else:
-            new_params[param] = _copy_param_values(values)
+            new_params[param] = _copy_param_value(value)
 
     return new_params
 
 
-def include_url_params(params, **kwargs):
-    new_params = {}
-    for param, values in params.items():
-        new_params[param] = _copy_param_values(values)
-
-    for param, values in kwargs.items():
-        if param in params:
-            if not isinstance(new_params[param], list):
-                new_params[param] = [new_params[param]]
-
-            if not isinstance(values, list):
-                values = [values]
-
-            for value in values:
-                new_params[param].append(value)
-        else:
-            new_params[param] = values
-
-    return new_params
-
-
-def toggle_url_params(params, **kwargs):
-    new_params = params
-    for param, values in kwargs.items():
-        if isinstance(values, list):
-            for value in values:
-                if has_url_param(params, param=param, value=value):
-                    new_params = exclude_url_params(
-                        new_params,
-                        **{param: value},
+def _toggle_query_params(query_params, **kwargs):
+    for param, value in kwargs.items():
+        if isinstance(value, list):
+            for val in value:
+                if contains_query_param(query_params, param, value=val):
+                    query_params = _exclude_query_params(
+                        query_params,
+                        **{param: val},
                     )
                 else:
-                    new_params = include_url_params(
-                        new_params,
-                        **{param: value},
+                    query_params = _include_query_params(
+                        query_params,
+                        **{param: val},
                     )
         else:
-            if has_url_param(params, param=param, value=values):
-                new_params = exclude_url_params(new_params, **{param: values})
+            if contains_query_param(query_params, param, value=value):
+                query_params = _exclude_query_params(
+                    query_params,
+                    **{param: value},
+                )
             else:
-                new_params = include_url_params(new_params, **{param: values})
+                query_params = _include_query_params(
+                    query_params,
+                    **{param: value},
+                )
 
-    return new_params
+    return query_params
 
 
-def replace_url_params(params, **kwargs):
+def _replace_query_params(query_params, **kwargs):
+    for param, value in kwargs.items():
+        if contains_query_param(query_params, param):
+            query_params[param] = value
+
+    return query_params
+
+
+def modify_query_params(query_params, include=None, exclude=None, toggle=None,
+                        replace=None):
+    """Return a modified copy of a dictionary of query parameters.
+
+    The order of the operations is 'include', 'exclude', 'toggle' and finally
+    'replace'.
+
+    :param query_params: Dictionary of 'query parameters' containing either a
+        single value or a list for each key. The values themselves are not
+        restricted to strings.
+    :param include: (optional) A dictionary mapping parameter keys to either
+        single values or lists. Each key corresponds to a new or existing
+        parameter key, while the respective values will be added to the new or
+        to the existing key of the original query parameters. Adding any values
+        to single values will create lists. Duplicate values will not be
+        filtered out.
+    :param exclude: (optional) A dictionary mapping parameter keys to either
+        a single value, a list of values or ``None``. All given values will be
+        excluded in the original query parameters. ``None`` always excludes all
+        values of the corresponding key.
+    :param toggle: (optional) A dictionary mapping parameter keys to either
+        single values or lists. For each key/value pair either an 'include' or
+        an 'exclude' operation will be done, depending on if the original query
+        parameters already contain the respective key/value pair or not.
+    :param replace: (optional)  A dictionary mapping parameter keys to either
+        single values or lists. For each key that already exists in the
+        original query parameters, the respective value(s) will be replaced
+        with the given one(s).
+    :return: A copy of the modified query parameters.
+    """
     new_params = {}
-    for param, values in params.items():
-        new_params[param] = _copy_param_values(values)
-
-    for param, values in kwargs.items():
-        new_params[param] = values
-
-    return new_params
-
-
-def modify_url_params(params, include=None, exclude=None, toggle=None,
-                      replace=None):
-    new_params = params
+    for param, value in query_params.items():
+        new_params[param] = _copy_param_value(value)
 
     if include is not None:
-        new_params = include_url_params(params, **include)
+        new_params = _include_query_params(new_params, **include)
     if exclude is not None:
-        new_params = exclude_url_params(new_params, **exclude)
+        new_params = _exclude_query_params(new_params, **exclude)
     if toggle is not None:
-        new_params = toggle_url_params(new_params, **toggle)
+        new_params = _toggle_query_params(new_params, **toggle)
     if replace is not None:
-        new_params = replace_url_params(new_params, **replace)
+        new_params = _replace_query_params(new_params, **replace)
 
     return new_params
 
 
 def download_string(data, filename, mimetype='text/plain'):
+    """Send string data as file to a client.
+
+    :param data: The string data.
+    :param filename: The name of the file.
+    :param mimetype: (optional) The MIME type of the file.
+    :return: The response object.
+    """
+
+    # uwsgi does not support file-like objects, so Flask's 'send_file'
+    # function cannot be used here as it tries to delegate to the file wrapper
+    # of the wsgi server. We can bypass that by building the response manually.
+    #
+    # See also:
+    # https://github.com/unbit/uwsgi/issues/1126
+    # https://www.pythonanywhere.com/forums/topic/13570/
     mem = BytesIO()
     mem.write(data.encode())
     mem.seek(0)
 
-    # https://github.com/unbit/uwsgi/issues/1126
     file_wrapper = FileWrapper(mem)
     headers = {
         'Content-Disposition': 'attachment; filename="{}"'.format(filename)

@@ -13,15 +13,15 @@ class ApiBlueprint(Blueprint):
             endpoint = options.pop('endpoint', func.__name__)
             versions = options.pop('v', api_versions)
 
-            # Store all valid versions in the function object so we can easily
-            # access them again later.
-            func.versions = []
+            # Store all valid versions in the function object so they can
+            # easily be accessed again when generating the documentation.
+            func._versions = []
 
             for version in versions:
                 if version not in api_versions:
                     continue
 
-                func.versions.append(version)
+                func._versions.append(version)
 
                 self.add_url_rule(
                     'v{}{}'.format(version, rule),
@@ -42,9 +42,6 @@ api = ApiBlueprint('api', __name__)
 
 @api.before_app_request
 def before_app_request():
-    g.internal_api_call = False
-    g.api_version = None
-
     if request.path.startswith('/api'):
         if request.args.get('_internal') is not None:
             g.internal_api_call = True

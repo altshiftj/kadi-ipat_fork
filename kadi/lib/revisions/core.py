@@ -12,6 +12,23 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 def create_revision(obj, transaction_type):
+    """Create a new revision for a given object.
+
+    The object needs to be initialized first using :func:`setup_revisions`.
+    Relationships will be handled the following: If it is a simple relationship
+    (i.e. no collection), a single JSON object will be used to store the
+    desired columns, where non-primitive types will be saved using their string
+    representation. For many-relationships an array of JSON objects will be
+    used instead, which will be sorted by the IDs of the objects.
+
+    The user that created the revision can be set using
+    :func:`kadi.lib.revisions.utils.revision_context`. If no user has been
+    specified this way, the current user will be used instead. If there is no
+    current, authenticated user, no revision will be created.
+
+    :param obj: The object to create a new revision for.
+    :param transaction_type: See :attr:`.Revision.transaction_type`.
+    """
     try:
         # This way a different user (or none) than the current one (if one
         # exists at all) can be specified elsewhere.
@@ -76,16 +93,15 @@ def create_revision(obj, transaction_type):
     db.session.add(object_revision)
 
 
-def register_revision_listener(model):
+def _register_revision_listener(model):
     cols, rels = get_revision_columns(model)
     rel_keys = [rel[0] for rel in rels]
 
-    # The after_flush event is the only one suitable for this task. However, if
-    # multiple flushes are issued before a commit, multiple revisions will be
-    # created, so no_autoflush should be used where appropriate.
-    @db.event.listens_for(db.session, 'after_flush')
+    # The 'after_flush' event is the only one suitable for this task. However,
+    # if multiple flushes are issued before a commit, multiple revisions will
+    # be created, so 'no_autoflush' needs to be used where appropriate.
+    @db.event.listens_for(db.session, 'after_flush', propagate=True)
     def after_flush(session, flush_context):
-
         for obj in session.new:
             if isinstance(obj, model):
                 create_revision(obj, 'create')
@@ -95,7 +111,8 @@ def register_revision_listener(model):
                 create_revision(obj, 'delete')
 
         for obj in session.dirty:
-            if isinstance(obj, model) and session.is_modified(obj):
+            if (isinstance(obj, model)
+                    and session.is_modified(obj, include_collections=True)):
                 state = db.inspect(obj)
 
                 for attr in state.attrs:
@@ -108,7 +125,7 @@ def register_revision_listener(model):
                         break
 
 
-def make_revision_model(model, classname, tablename):
+def _make_revision_model(model, classname, tablename):
     cols, rels = get_revision_columns(model)
 
     class_dict = {
@@ -171,6 +188,54 @@ def make_revision_model(model, classname, tablename):
 
 
 def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
+    """Setup revisioning for a specific model class.
+
+    Will dynamically create a new model class for the revisions (linked to the
+    given model class and to :class:`kadi.lib.revisions.models.Revision`) and
+    setup the required listener to create revisions automatically for new and
+    deleted objects or updates to revisioned columns of existing objects.
+
+    Note that the listener will get triggered after the database session is
+    flushed, which generally happens automatically whenever needed (e.g. right
+    before a commit or when loading relationships) since Flask-SQLAlchemy sets
+    ``autoflush`` to ``True`` in the session object for convenience. In cases
+    where this behaviour is not desired (e.g. multiple changes should be
+    reflected in a single revision but a flush is issued inbetween those
+    changes before actually commiting), the 'no_autoflush' context manager can
+    be used.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        with db.session.no_autoflush:
+            pass
+
+    The columns to store revisions of have to be specified in a
+    ``Meta.revision`` attribute of the inheriting class. It should be a list of
+    strings specifying the attribute names.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        class Foo:
+            class Meta:
+                revision = ['bar', 'baz[foo, bar]']
+
+
+    The columns can either be simple columns (i.e. no relationships) like the
+    first value in the list or relationships like the second value. In the
+    latter case, all columns of the relationship that should be included in the
+    revision need to be specified in square brackets, separated by comma.
+
+    :param model: The model class.
+    :param class_suffix: (optional) The suffix of the newly created revision
+        model, which will be appended to the name of the given model class.
+    :param table_suffix: (optional) The suffix of the table name of newly
+        created revision model, which will be appended to the table name of the
+        given model class' table.
+    """
     classname = model.__name__ + class_suffix
     tablename = '{}_{}'.format(model.__tablename__, table_suffix)
 
@@ -178,8 +243,8 @@ def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
     if db.metadata.tables.get(tablename) is not None:
         return
 
-    revision_model = make_revision_model(model, classname, tablename)
-    register_revision_listener(model)
+    revision_model = _make_revision_model(model, classname, tablename)
+    _register_revision_listener(model)
 
     model._revision_class = revision_model
     model.revisions = db.relationship(revision_model, lazy='dynamic')

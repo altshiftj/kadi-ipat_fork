@@ -24,8 +24,7 @@ Running them will give a list of all available subcommands. The first CLI comes
 from Flask itself (see `Command Line Interface
 <https://flask.palletsprojects.com/en/1.1.x/cli/>`__ and also `Working with the
 Shell <https://flask.palletsprojects.com/en/1.1.x/shell>`__), while the other
-one contains all application specific commands (see :ref:`cli
-<apiref-project_structure-cli>`).
+one contains all application specific commands (see :mod:`kadi.cli`).
 
 Some (sub)commands will be identical, see the next section for an example and
 an explanation.

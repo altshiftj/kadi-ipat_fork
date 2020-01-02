@@ -35,6 +35,21 @@ api = partial(api.route, methods=['POST'])
 @permission_required('create', 'record', None)
 @scopes_required('record.create')
 def new_record():
+    """Create a new record.
+
+    :reqjson string identifier: See :attr:`.Record.identifier`.
+    :reqjson string title: See :attr:`.Record.title`.
+    :reqjson string description: (optional) See :attr:`.Record.description`.
+    :reqjson string visibility: (optional) See :attr:`.Record.visibility`.
+    :reqjson array extras: (optional) See :attr:`.Record.extras`. An extra's
+        type may be inferred automatically if the supplied value is not
+        ``null``.
+    :reqjson array tags: (optional) Array of strings.
+
+    :status 201: Return the created record.
+    :status 400: Invalid request object.
+    :status 409: A conflict occured while trying to create the record.
+    """
     schema = RecordSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
 
@@ -157,7 +172,7 @@ def download_record_files(id):
 @scopes_required('record.update')
 def new_file(id):
     record = Record.query.get_active_or_404(id)
-    schema = FileSchema(record, exclude=['id', 'chunk_count'])
+    schema = FileSchema(record, exclude=['id'])
     data = schema.load_or_400(request.get_json())
 
     max_filesize = current_app.config['MAX_FILESIZE']

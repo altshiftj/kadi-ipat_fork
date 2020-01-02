@@ -5,14 +5,21 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
+    """Model to represent record collections."""
+
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         search_index = ['identifier', 'title', 'plain_description',
                         'created_at', 'last_modified']
+        """See :class:`kadi.lib.search.core.SearchableMixin`."""
 
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility', 'tags[name]']
+        """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
             'actions': [
@@ -39,6 +46,10 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any collection with other objects.'),
             ]
         }
+        """Possible permissions and roles for collections.
+
+        See :mod:`kadi.modules.permissions`.
+        """
 
         constraints = {
             'identifier': {'length': {'max': 50}},
@@ -47,6 +58,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             'state': {'values': ['active', 'deleted']},
             'visibility': {'values': ['private', 'public']},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'collection'
     __table_args__ = generate_constraints(Meta.constraints)
@@ -55,12 +67,14 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         db.Integer,
         primary_key=True,
     )
+    """The ID of the collection, auto incremented."""
 
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
         nullable=False,
     )
+    """The ID of the user that created the collection."""
 
     identifier = db.Column(
         db.Text,
@@ -68,37 +82,58 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         unique=True,
         nullable=False,
     )
+    """The unique identifier of the collection.
+
+    Restricted to a maximum length of 50 characters.
+    """
 
     title = db.Column(
         db.Text,
         nullable=False,
     )
+    """The title of the collection.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     description = db.Column(
         db.Text,
-        default='',
         nullable=False,
     )
+    """The description of the collection.
+
+    Restricted to a maximum length of 10k characters.
+    """
 
     plain_description = db.Column(
         db.Text,
-        default='',
         nullable=False,
     )
+    """The plain description of the collection.
+
+    Equal to the normal description with the difference that most markdown is
+    stripped out.
+    """
 
     state = db.Column(
         db.Text,
-        default='active',
         index=True,
         nullable=False,
     )
+    """The state of the collection.
+
+    One of ``'active'`` or ``'deleted'``.
+    """
 
     visibility = db.Column(
         db.Text,
-        default='private',
         index=True,
         nullable=False,
     )
+    """The default visibility of the collection.
+
+    One of ``'private'`` or ``'public'``.
+    """
 
     records = db.relationship(
         'Record',
@@ -127,8 +162,20 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, creator=None, identifier=None, title=None, description='',
+    def create(cls, *, creator, identifier, title, description='',
                plain_description='', state='active', visibility='private'):
+        """Create a new collection and add it to the database session.
+
+        :param creator: The user that created the collection.
+        :param identifier: The unique identifier of the collection.
+        :param title: The title of the collection.
+        :param description: (optional) The description of the collection.
+        :param plain_description: (optional) The plain description of the
+            collection.
+        :param state: (optional) The state of the collection.
+        :param visibility: (optional) The default visibility of the collection.
+        :return: New Collection object.
+        """
         collection = cls(
             creator=creator,
             identifier=identifier,
@@ -143,12 +190,15 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         return collection
 
     def delete(self):
+        """Set the collection's state to ``'deleted'``."""
         self.state = 'deleted'
 
     def restore(self):
+        """Set the collection's state to ``'active'``."""
         self.state = 'active'
 
 
+# Auxiliary table for collection tags.
 db.Table('collection_tag',
     db.Column(
         'collection_id',

@@ -1,7 +1,7 @@
-from flask import g
 from marshmallow import fields, post_dump
 
 from .utils import get_revision_columns
+from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
@@ -81,8 +81,8 @@ class ObjectRevisionSchema(KadiSchema):
             for key, value in data.items():
                 prev_value = prev_data.get(key)
 
-                # Now that everything is a string, just do a simple string
-                # comparison.
+                # A simple comparison should be sufficient after the
+                # deserialization.
                 if value != prev_value:
                     diff[key] = {
                         'new': value,
@@ -94,8 +94,9 @@ class ObjectRevisionSchema(KadiSchema):
         return None
 
     def generate_links(self, obj):
-        if (self.api_endpoint or (g.internal_api_call
-                and (self.view_endpoint or self.object_url))):
+        if (self.api_endpoint
+                or (is_internal_api_call()
+                    and (self.view_endpoint or self.object_url))):
             links = {}
 
             if self.api_endpoint:
@@ -105,7 +106,7 @@ class ObjectRevisionSchema(KadiSchema):
                     **self.endpoint_args,
                 )
 
-            if g.internal_api_call:
+            if is_internal_api_call():
                 if self.view_endpoint:
                     links['view'] = url_for(
                         self.view_endpoint,

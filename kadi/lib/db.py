@@ -7,39 +7,82 @@ from kadi.ext.db import db
 
 
 class TimestampMixin:
+    """Mixin for SQLAlchemy models to add timestamp columns."""
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow,
         nullable=False,
     )
+    """The date and time an object has been created at.
+
+    Always uses the current UTC time.
+    """
 
     last_modified = db.Column(
         db.DateTime,
         default=datetime.utcnow,
         nullable=False,
     )
+    """The date and time an object was last modified.
 
-    @staticmethod
-    def before_update(mapper, connection, target):
-        if db.session.is_modified(target, include_collections=False):
-            target.last_modified = datetime.utcnow()
+    After calling :meth:`register_timestamp_listener` this timestamp will
+    automatically get updated if any column (including multivalued
+    relationships) of the model using this mixin is updated. Always uses the
+    current UTC time as initial value.
+    """
 
+    @classmethod
+    def _before_flush_timestamp(cls, session, flush_context, instances):
+        for obj in session.dirty:
+            if (isinstance(obj, cls)
+                    and session.is_modified(obj, include_collections=True)):
+                obj.last_modified = datetime.utcnow()
 
-db.event.listen(
-    TimestampMixin,
-    'before_update',
-    TimestampMixin.before_update,
-    propagate=True,
-)
+    @classmethod
+    def register_timestamp_listener(cls):
+        """Register a listener to automatically update the timestamp.
+
+        Uses SQLAlchemy's 'before_flush' event.
+        """
+        db.event.listen(
+            db.session,
+            'before_flush',
+            cls._before_flush_timestamp,
+            propagate=True,
+        )
 
 
 def update_object(obj, **kwargs):
+    r"""Convenience function to update database objects.
+
+    Only columns (i.e. attributes) that actually exist will get updated.
+
+    :param obj: The object to update.
+    :param \**kwargs: The columns to update and their respective values.
+    """
     for key, value in kwargs.items():
         if hasattr(obj, key):
             setattr(obj, key, value)
 
 
 def generate_constraints(constraints):
+    """Generate database check constraints.
+
+    Supports check constraints of type ``'length'``, ``'range'`` and
+    ``'values'``. The constraints have to be given in the following form:
+
+    .. code-block:: python3
+
+        {
+            'col_1': {'length': {'min': 0, 'max': 10}},
+            'col_2': {'range': {'min': 0, 'max': 10}},
+            'col_3': {'values': ['val_1', 'val_2']},
+        }
+
+    :param constraints: Dictionary of constraints to generate.
+    :return: A tuple of CheckConstraint instances.
+    """
     _constraints = []
     for col, constraint in constraints.items():
         for name, args in constraint.items():
@@ -49,26 +92,24 @@ def generate_constraints(constraints):
                     min=args.get('min'),
                     max=args.get('max'),
                 ))
-            elif name == 'values':
-                _constraints.append(values_constraint(
-                    col,
-                    values=args,
-                ))
             elif name == 'range':
                 _constraints.append(range_constraint(
                     col,
                     min=args.get('min'),
                     max=args.get('max'),
                 ))
+            elif name == 'values':
+                _constraints.append(values_constraint(col, args))
+
     return tuple(_constraints)
 
 
 def length_constraint(col, min=None, max=None):
-    """Return a CheckConstraint instance for a column.
+    """Generate a length constraint for a column.
 
-    :param col: String with the name of the column.
-    :param min: Minimum length.
-    :param max: Maximum length.
+    :param col: The name of the column.
+    :param min: (optional) Minimum length.
+    :param max: (optional) Maximum length.
     :return: CheckConstraint instance.
     """
     constraint = ''
@@ -83,17 +124,14 @@ def length_constraint(col, min=None, max=None):
     return CheckConstraint(constraint, name='ck_{}_length'.format(col))
 
 
-def values_constraint(col, values=None):
-    values = values if values is not None else []
-    values = ', '.join("'{}'".format(value) for value in values)
-
-    return CheckConstraint(
-        '{col} IN ({values})'.format(col=col, values=values),
-        name='ck_{}_values'.format(col),
-    )
-
-
 def range_constraint(col, min=None, max=None):
+    """Generate a range constraint for a column.
+
+    :param col: The name of the column.
+    :param min: (optional) Minimum value.
+    :param max: (optional) Maximum value.
+    :return: CheckConstraint instance.
+    """
     constraint = ''
 
     if min is not None:
@@ -107,42 +145,96 @@ def range_constraint(col, min=None, max=None):
     return CheckConstraint(constraint, name='ck_{}_range'.format(col))
 
 
+def values_constraint(col, values):
+    """Generate a values constraint for a column.
+
+    :param col: The name of the column.
+    :param values: List of values.
+    :return: CheckConstraint instance.
+    """
+    values = values if values is not None else []
+    values = ', '.join("'{}'".format(value) for value in values)
+
+    constraint = '{} IN ({})'.format(col, values)
+    return CheckConstraint(constraint, name='ck_{}_values'.format(col))
+
+
 def composite_index(*cols):
+    r"""Generate a composite index.
+
+    :param \*cols: The names of the columns.
+    :return: Index instance.
+    """
     return Index('ix_' + '_'.join(cols), *cols)
 
 
 def get_class_by_tablename(tablename):
-    """Return a class reference mapped to a table.
+    """Get the class mapped to a table name.
 
-    :param tablename: String with the name of the table.
-    :return: Class reference or None.
+    :param tablename: Name of the table.
+    :return: The class reference or ``None`` if the table does not exist.
     """
     for model in db.Model._decl_class_registry.values():
         if (hasattr(model, '__tablename__')
                 and model.__tablename__ == tablename):
             return model
+
     return None
 
 
 def get_class_of_relationship(model, attr):
+    """Get the class of a relationship.
+
+    :param model: The model that contains the relationship.
+    :param attr: Name of the relationship.
+    :return: The class reference.
+    """
     return getattr(model, attr).property.mapper.class_
 
 
 def get_column_type(model, attr):
+    """Get the type of a column.
+
+    :param model: The model that contains the column.
+    :param attr: Name of the column.
+    :return: The type of the column or ``None`` if the attribute was not a
+        normal column (e.g. a relationship).
+    """
     if is_column(model, attr):
         return getattr(model, attr).property.columns[0].type
+
     return None
 
 
 def is_column(model, attr):
+    """Check if a models attribute is a normal column.
+
+    :param model: The model that contains the column.
+    :param attr: Name of the attribute.
+    :return: ``True`` if the attribute is a column, ``False`` otherwise.
+    """
     return isinstance(getattr(model, attr).property, ColumnProperty)
 
 
 def is_relationship(model, attr):
+    """Check if a models attribute is a relationship.
+
+    :param model: The model that contains the column.
+    :param attr: Name of the attribute.
+    :return: ``True`` if the attribute is a relationship, ``False`` otherwise.
+    """
     return isinstance(getattr(model, attr).property, RelationshipProperty)
 
 
 def is_many_relationship(model, attr):
+    """Check if a models attribute is a many-relationship.
+
+    :param model: The model that contains the column.
+    :param attr: Name of the attribute.
+    :return: ``True`` if the attribute is a many-relationship, ``False``
+        otherwise.
+    """
     if not is_relationship(model, attr):
         return False
+
     return getattr(model, attr).property.uselist

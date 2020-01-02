@@ -33,8 +33,8 @@ class LDAPProvider(AuthProviderBase):
         }
 
     @classmethod
-    def register(cls, username=None, email=None, displayname=None,
-                 system_role=None, **kwargs):
+    def register(cls, *, username, email, displayname, system_role=None,
+                 **kwargs):
         config = cls.get_config()
         identity = LDAPIdentity.query.filter_by(username=username).first()
 
@@ -58,7 +58,7 @@ class LDAPProvider(AuthProviderBase):
             )
 
     @classmethod
-    def authenticate(cls, username=None, password=None, **kwargs):
+    def authenticate(cls, *, username, password, **kwargs):
         config = cls.get_config()
         server = make_server(config.getlist('hosts'))
 

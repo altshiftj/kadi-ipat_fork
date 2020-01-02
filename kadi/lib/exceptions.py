@@ -1,7 +1,5 @@
 class KadiException(Exception):
-    def __init__(self, message, **kwargs):
-        super().__init__(message)
-        self.message = message
+    """Base exception class."""
 
 
 class KadiStorageError(KadiException):

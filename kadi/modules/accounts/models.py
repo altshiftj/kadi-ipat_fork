@@ -10,29 +10,37 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
-    """User model.
+    """Model to represent users.
 
-    Can have multiple identities associated all pointing to the same user.
-    Every resources that a user 'owns' should be linked to this model.
+    Each user can have multiple identities associated with it, all pointing to
+    the same user. In general, every resource that a user 'owns' should be
+    linked to this model.
     """
 
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'new_user_id', 'latest_identity_id']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         permissions = {
             'global_actions': [
                 ('read', 'View any user.'),
             ]
         }
+        """Possible permissions and roles for users.
+
+        See :mod:`kadi.modules.permissions`.
+        """
 
         constraints = {
             'about': {'length': {'max': 10000}},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'user'
     __table_args__ = generate_constraints(Meta.constraints) + (
-        # Defined separately so alembic does not struggle with the cyclic
-        # reference.
+        # Defined here so alembic can resolve the cyclic reference.
         db.ForeignKeyConstraint(
             ['latest_identity_id'],
             ['identity.id'],
@@ -44,34 +52,51 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         db.Integer,
         primary_key=True,
     )
+    """The ID of the user, auto incremented."""
 
     about = db.Column(
         db.Text,
         default='',
         nullable=False,
     )
+    """Additional personal information.
+
+    Restricted to a maximum length of 10k characters.
+    """
 
     image_name = db.Column(
         UUID(as_uuid=True),
         nullable=True,
     )
+    """Optional name of a user's profile image.
+
+    This name is used to build the local file path (inside ``UPLOADS_PATH``)
+    where the actual image is stored.
+    """
 
     email_is_private = db.Column(
         db.Boolean,
         default=True,
         nullable=False,
     )
+    """Flag indicating if a user's email address is private.
+
+    A private email is only visible to the user themselves, while a public one
+    is visible to every logged in user.
+    """
 
     new_user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
         nullable=True,
     )
+    """Points to a new user ID when the user was merged with another one."""
 
     latest_identity_id = db.Column(
         db.Integer,
         nullable=True,
     )
+    """Points to the ID of the latest identity the user logged in with."""
 
     new_user = db.relationship(
         'User',
@@ -160,6 +185,12 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
     @property
     def needs_email_confirmation(self):
+        """Check if a user needs email confirmation.
+
+        This is the case if their identity is of type ``'local'``, email
+        confirmation is required and the email associated with the identity is
+        not confirmed yet.
+        """
         from .providers.local import LocalProvider
         return (self.identity.type == 'local'
                 and not self.identity.email_confirmed
@@ -167,21 +198,42 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
     @property
     def email_confirmed(self):
+        """Check if a user's email is confirmed.
+
+        This is the case their is not of type ``'local'`` or in which case if
+        the email has been confirmed.
+        """
         return (not self.identity.type == 'local'
                 or self.identity.email_confirmed)
 
-    # Also available for anonymous users.
     @property
     def is_active(self):
+        """Check is a user is active.
+
+        This is the case if the user does not need email confirmation. See
+        :attr:`needs_email_confirmation`.
+        """
         return not self.needs_email_confirmation
 
     @classmethod
     def create(cls):
+        """Create a new user and add it to the database session.
+
+        :return: New User object.
+        """
         user = cls()
         db.session.add(user)
         return user
 
     def merge(self, user):
+        """Merge two users together.
+
+        Will change ownership of all identities, permissions and resources from
+        the user to be merged to the current user and set the ``new_user_id``
+        of the user to be merged accordingly.
+
+        :param user: The user to be merged into the current one.
+        """
         update_dict = {'user_id': self.id}
 
         # Note: Will only trigger bulk ORM events.
@@ -209,14 +261,17 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
 
 class Identity(SimpleReprMixin, TimestampMixin, db.Model):
-    """Base identity model.
+    """Model to represent base identities.
 
     Each subclass/specific identity needs at least a (unique) username, a
     displayname and an email column.
     """
 
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'user_id', 'type']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
     __tablename__ = 'identity'
 
@@ -224,17 +279,25 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
         db.Integer,
         primary_key=True,
     )
+    """The ID of the identity, auto incremented."""
 
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
         nullable=False,
     )
+    """The ID of the user the identity belongs to."""
 
     type = db.Column(
         db.Text,
         nullable=False,
     )
+    """The identity type.
+
+    Used by SQLAlchemy to distinguish between different identity types and to
+    automatically select from the correct identity table using joined table
+    inheritance.
+    """
 
     user = db.relationship(
         'User',
@@ -249,21 +312,26 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
 
 
 class LocalIdentity(Identity):
-    """Identity model for local identities."""
+    """Model to represent local identities."""
 
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'username', 'email']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         identity_type = {
             'type': 'local',
             'name': 'Local',
         }
+        """The type and full name of the identity."""
 
         constraints = {
             'username': {'length': {'min': 3, 'max': 50}},
             'email': {'length': {'max': 256}},
             'displayname': {'length': {'max': 150}},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'local_identity'
     __table_args__ = generate_constraints(Meta.constraints)
@@ -277,6 +345,7 @@ class LocalIdentity(Identity):
         db.ForeignKey('identity.id'),
         primary_key=True,
     )
+    """The ID of the local identity, auto incremented."""
 
     username = db.Column(
         db.Text,
@@ -284,48 +353,82 @@ class LocalIdentity(Identity):
         unique=True,
         nullable=False,
     )
+    """Unique username.
+
+    Restricted to a minimum length of 3 and a maximum length of 50 characters.
+    """
 
     email = db.Column(
         db.Text,
         nullable=False,
     )
+    """Email address.
+
+    Restricted to a maximum length of 256 characters.
+    """
 
     displayname = db.Column(
         db.Text,
         nullable=False,
     )
+    """Display name.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     password_hash = db.Column(
         db.Text,
         nullable=True,
     )
+    """Hashed password using PBKDF2 with SHA256 and a salt of 8 chars."""
 
     email_confirmed = db.Column(
         db.Boolean,
         default=False,
         nullable=False,
     )
+    """Indicates whether the user's email has been confirmed or not."""
 
     @staticmethod
-    def _verify_token(token, type):
+    def _decode_token(token, type):
         payload = decode_jwt(token)
         if payload is None or payload.get('type') != type:
             return None
+
         return payload
 
     @classmethod
-    def verify_email_confirmation_token(cls, token):
-        return cls._verify_token(token, 'email_confirmation')
+    def decode_email_confirmation_token(cls, token):
+        """Decode the given JWT of type 'email_confirmation'.
+
+        :param token: The token to decode.
+        :return: The tokens decoded payload or ``None`` if it's type or the
+            token itself is incorrect.
+        """
+        return cls._decode_token(token, 'email_confirmation')
 
     @classmethod
-    def verify_password_reset_token(cls, token):
-        return cls._verify_token(token, 'password_reset')
+    def decode_password_reset_token(cls, token):
+        """Decode the given JWT of type 'password_reset'.
+
+        :param token: The token to decode.
+        :return: The tokens decoded payload or ``None`` if it's type or the
+            token itself is incorrect.
+        """
+        return cls._decode_token(token, 'password_reset')
 
     @classmethod
-    def create(cls, user=None, username=None, email=None, displayname=None,
-               password=None):
-        displayname = displayname if displayname is not None else username
+    def create(cls, *, user, username, email, displayname, password):
+        """Create a new local identity and add it to the database session.
 
+        :param user: The user the identity should belong to.
+        :param username: The identity's unique username.
+        :param email: The identity's email.
+        :param displayname: The identity's display name.
+        :param password: The identity's password, which will be hashed securely
+            before persisting.
+        :return: New LocalIdentity object.
+        """
         local_identity = cls(
             user=user,
             username=username,
@@ -339,12 +442,32 @@ class LocalIdentity(Identity):
         return local_identity
 
     def set_password(self, password):
+        """Set an identity's password.
+
+        :param password: The password, which will be hashed securely before
+            persisting.
+        """
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
+        """Check if an identity's password matches the given password.
+
+        The given password will be hashed and checked agains the stored
+        password hash.
+
+        :param password: The password to check.
+        :return: True if the passwords match, False otherwise.
+        """
         return check_password_hash(self.password_hash, password)
 
     def get_email_confirmation_token(self, email=None):
+        """Create a new JWT of type 'email_confirmation'.
+
+        :param email: (optional) An email to include in the payload, which can
+            be used to change an identity's email on confirmation. Defaults to
+            the identity's current email.
+        :return: The encoded token.
+        """
         return encode_jwt(
             {
                 'type': 'email_confirmation',
@@ -355,6 +478,10 @@ class LocalIdentity(Identity):
         )
 
     def get_password_reset_token(self):
+        """Create a new JWT of type 'password_reset'.
+
+        :return: The encoded token.
+        """
         return encode_jwt(
             {
                 'type': 'password_reset',
@@ -365,19 +492,24 @@ class LocalIdentity(Identity):
 
 
 class LDAPIdentity(Identity):
-    """Identity model for LDAP identities."""
+    """Model to represent LDAP identities."""
 
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'username', 'email']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         identity_type = {
             'type': 'ldap',
             'name': 'LDAP',
         }
+        """The type and full name of the identity."""
 
         constraints = {
             'displayname': {'length': {'max': 150}},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'ldap_identity'
     __table_args__ = generate_constraints(Meta.constraints)
@@ -391,25 +523,41 @@ class LDAPIdentity(Identity):
         db.ForeignKey('identity.id'),
         primary_key=True,
     )
+    """The ID of the LDAP identity, auto incremented."""
 
     username = db.Column(
         db.Text,
+        index=True,
         unique=True,
         nullable=False,
     )
+    """Unique username."""
 
     email = db.Column(
         db.Text,
         nullable=False,
     )
+    """Email address."""
 
     displayname = db.Column(
         db.Text,
         nullable=False,
     )
+    """Display name.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     @classmethod
-    def create(cls, user=None, username=None, email=None, displayname=None):
+    def create(cls, *, user, username, email, displayname):
+        """Create a new LDAP identity and add it to the database session.
+
+        :param user: The user the identity should belong to.
+        :param username: The identity's unique username.
+        :param email: The identity's email.
+        :param displayname: The identity's display name.
+        :return: New LDAPIdentity object.
+        """
         ldap_identity = cls(
             user=user,
             username=username,
@@ -422,19 +570,24 @@ class LDAPIdentity(Identity):
 
 
 class ShibIdentity(Identity):
-    """Identity model for Shibboleth identities."""
+    """Model to represent Shibboleth identities."""
 
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'username', 'email']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         identity_type = {
             'type': 'shib',
             'name': 'Shibboleth',
         }
+        """The type and full name of the identity."""
 
         constraints = {
             'displayname': {'length': {'max': 150}},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'shib_identity'
     __table_args__ = generate_constraints(Meta.constraints)
@@ -448,25 +601,41 @@ class ShibIdentity(Identity):
         db.ForeignKey('identity.id'),
         primary_key=True,
     )
+    """The ID of the Shibboleth identity, auto incremented."""
 
     username = db.Column(
         db.Text,
+        index=True,
         unique=True,
         nullable=False,
     )
+    """Unique username.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     email = db.Column(
         db.Text,
         nullable=False,
     )
+    """Email address."""
 
     displayname = db.Column(
         db.Text,
         nullable=False,
     )
+    """Display name."""
 
     @classmethod
-    def create(cls, user=None, username=None, email=None, displayname=None):
+    def create(cls, *, user, username, email, displayname):
+        """Create a new Shibboleth identity and add it to the database session.
+
+        :param user: The user the identity should belong to.
+        :param username: The identity's unique username.
+        :param email: The identity's email.
+        :param displayname: The identity's display name.
+        :return: New ShibIdentity object.
+        """
         shib_identity = cls(
             user=user,
             username=username,
@@ -478,6 +647,7 @@ class ShibIdentity(Identity):
         return shib_identity
 
 
+# Auxiliary table for fine-grained user permissions.
 db.Table('user_permission',
     db.Column(
         'user_id',
@@ -494,6 +664,7 @@ db.Table('user_permission',
 )
 
 
+# Auxiliary table for user roles.
 db.Table('user_role',
     db.Column(
         'user_id',

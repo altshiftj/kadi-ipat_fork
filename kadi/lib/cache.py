@@ -13,7 +13,11 @@ def _make_hashable(obj):
 
 
 def memoize_request(func):
-    """Cache a function call's result during a request."""
+    """Decorator to cache a function call's result during a request.
+
+    Uses an in-memory dictionary as cache. The functions fully qualified name
+    and arguments will be used as key to store it's result for following calls.
+    """
     @wraps(func)
     def decorated_function(*args, **kwargs):
         if not has_request_context() or current_app.testing:

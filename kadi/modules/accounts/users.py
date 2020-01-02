@@ -12,11 +12,13 @@ def login_user(identity, **kwargs):
     current_user.identity = identity
 
 
-def get_permitted_users(permit_self=True):
-    users = get_permitted_objects(current_user, 'read', 'user')
+def get_permitted_users(user=None, permit_self=True):
+    user = user if user is not None else current_user
+    users = get_permitted_objects(user, 'read', 'user')
 
     if permit_self:
-        return users.union(User.query.filter_by(id=current_user.id))
+        return users.union(User.query.filter_by(id=user.id))
+
     return users
 
 

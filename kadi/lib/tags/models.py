@@ -6,12 +6,18 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class Tag(SimpleReprMixin, db.Model):
+    """Model to represent object tags."""
+
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'name']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         constraints = {
             'name': {'length': {'max': 50}},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'tag'
     __table_args__ = generate_constraints(Meta.constraints)
@@ -21,6 +27,7 @@ class Tag(SimpleReprMixin, db.Model):
         db.Integer,
         primary_key=True,
     )
+    """The ID of the tag, auto incremented."""
 
     name = db.Column(
         db.Text,
@@ -28,6 +35,10 @@ class Tag(SimpleReprMixin, db.Model):
         unique=True,
         nullable=False,
     )
+    """The unique name of the tag.
+
+    Restricted to a maximum length of 50 characters.
+    """
 
     records = db.relationship(
         'Record',
@@ -44,18 +55,31 @@ class Tag(SimpleReprMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, name=None):
+    def create(cls, *, name):
+        """Create a new tag and add it to the database session.
+
+        :param name: The name of the tag.
+        :return: New Tag object.
+        """
         tag = cls(name=name)
         db.session.add(tag)
         return tag
 
     @classmethod
     def get_or_create(cls, name, check_integrity=True):
+        """Return an existing tag or create one if it does not exist yet.
+
+        :param name: The name of the tag.
+        :param check_integrity: (optional) Check if a newly created tag does
+            not collide with another one created at the same time. If False,
+            the should check for integrity errors.
+        :return: New or existing Tag object.
+        """
         tag_query = cls.query.filter_by(name=name)
         tag = tag_query.first()
 
         if not tag:
-            tag = cls.create(name)
+            tag = cls.create(name=name)
 
             if check_integrity:
                 try:
@@ -68,7 +92,17 @@ class Tag(SimpleReprMixin, db.Model):
 
     @classmethod
     def tag_object(cls, obj, names):
-        # Disable autoflush to create a single revision.
+        """Tag an object with one or multiple tags.
+
+        Will create new tag objects for each tag name that does not yet exist
+        in the database.
+
+        :param obj: The object to tag.
+        :param names: A list of tag names.
+        """
+
+        # Disable autoflush to not create unnecessary revisions in case the
+        # object is revisioned.
         with db.session.no_autoflush:
             for tag in obj.tags:
                 if tag.name not in names:
@@ -76,7 +110,7 @@ class Tag(SimpleReprMixin, db.Model):
 
             for name in names:
                 # Let the caller handle integrity errors, as otherwhise a flush
-                # is issued for each check.
+                # is issued for each check (for the same reason as above).
                 tag = cls.get_or_create(name, check_integrity=False)
                 if tag not in obj.tags:
                     obj.tags.append(tag)

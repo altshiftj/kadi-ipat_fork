@@ -140,6 +140,7 @@ def test_data(i_am_sure):
     admin = LocalProvider.register(
         username='admin',
         email='admin@example.com',
+        displayname='Admin',
         password='admin123',
         system_role='admin',
     )
@@ -148,6 +149,7 @@ def test_data(i_am_sure):
     member = LocalProvider.register(
         username='member',
         email='member@example.com',
+        displayname='Member',
         password='member123',
         system_role='member',
     )
@@ -156,6 +158,7 @@ def test_data(i_am_sure):
     guest = LocalProvider.register(
         username='guest',
         email='guest@example.com',
+        displayname='Guest',
         password='guest123',
         system_role='guest',
     )
@@ -165,6 +168,7 @@ def test_data(i_am_sure):
         LocalProvider.register(
             username='user_' + str(i),
             email='user_' + str(i) + '@example.com',
+            displayname='User ' + str(i),
             password='user1234',
         )
 

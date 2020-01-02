@@ -21,8 +21,8 @@ class KadiBaseQuery(BaseQuery):
                 return item
         abort(404)
 
-    # Shortcut to filter active rows for simple queries.
     def active(self, key='state', value='active'):
+        """Shortcut to filter active rows for simple queries."""
         kwargs = {key: value}
         return self.filter_by(**kwargs)
 

@@ -11,7 +11,7 @@ from kadi.modules.notifications.models import Notification
 
 
 @task_prerun.connect
-def task_started(task_id=None, **kwargs):
+def task_started(task_id, **kwargs):
     with celery.flask_app.app_context():
         kwargs = kwargs['kwargs']
 
@@ -25,7 +25,7 @@ def task_started(task_id=None, **kwargs):
 
 
 @task_postrun.connect
-def task_finished(task_id=None, state=None, **kwargs):
+def task_finished(task_id, state, **kwargs):
     with celery.flask_app.app_context():
         kwargs = kwargs['kwargs']
 

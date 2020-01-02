@@ -117,8 +117,8 @@ class ShibProvider(AuthProviderBase):
         return attrs
 
     @classmethod
-    def register(cls, username=None, email=None, displayname=None,
-                 system_role=None, **kwargs):
+    def register(cls, *, username, email, displayname, system_role=None,
+                 **kwargs):
         config = cls.get_config()
         identity = ShibIdentity.query.filter_by(username=username).first()
 
@@ -168,4 +168,5 @@ class ShibProvider(AuthProviderBase):
             email=email,
             displayname=displayname,
         )
+
         return cls.UserInfo(True, ShibInfo)

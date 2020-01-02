@@ -7,6 +7,10 @@ from kadi.lib.flask import url_for
 from kadi.lib.utils import create_pagination
 
 
+def is_internal_api_call():
+    return getattr(g, 'internal_api_call', False)
+
+
 def json_response(status_code, body=None, headers=None):
     body = body if body is not None else {}
     headers = headers if headers is not None else {}
@@ -62,6 +66,13 @@ def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
 def scopes_required(*scopes, operator='AND'):
     """Add required access token scopes to an API endpoint."""
     def decorator(func):
+        # Store all scopes in the function object so they can easily be
+        # accessed again when generating the documentation.
+        func._scope = {
+            'scopes': scopes,
+            'operator': operator
+        }
+
         @wraps(func)
         def decorated_view(*args, **kwargs):
             from kadi.modules.errors.utils import json_error_response

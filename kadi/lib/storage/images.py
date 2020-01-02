@@ -4,12 +4,7 @@ import magic
 from flask import current_app, send_file
 from PIL import Image
 
-from .storage import LocalStorage
-
-
-def _create_filepath(filename):
-    filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
-    return os.path.join(current_app.config['UPLOADS_PATH'], filepath)
+from .core import LocalStorage
 
 
 def _create_storage(**kwargs):
@@ -17,6 +12,11 @@ def _create_storage(**kwargs):
         storage_path=current_app.config['UPLOADS_PATH'],
         **kwargs,
     )
+
+
+def _create_filepath(filename):
+    filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
+    return os.path.join(current_app.config['UPLOADS_PATH'], filepath)
 
 
 def preview_thumbnail(filename):

@@ -6,14 +6,15 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from kadi.ext.db import db
 from kadi.lib.extras import ExtraSchema
+from kadi.lib.revisions.utils import revision_context
 from kadi.lib.storage.files import (
     create_filepath,
     create_storage,
     open_file as _open_file,
 )
+from kadi.lib.utils import find_dict_in_list
 from kadi.modules.records.core import create_record
 from kadi.modules.records.models import File
-from kadi.lib.revisions.utils import revision_context
 
 
 class KadiPlugin(Plugin):
@@ -54,9 +55,12 @@ class CalculationTool(KadiPlugin):
         except ValidationError:
             return False
 
-        record.extras.append(extra)
-        flag_modified(record, 'extras')
-        return True
+        if find_dict_in_list(record.extras, 'key', extra['key']) is None:
+            record.extras.append(extra)
+            flag_modified(record, 'extras')
+            return True
+
+        return False
 
     @classmethod
     def add_record(cls, creator=None, identifier=None, title=None,

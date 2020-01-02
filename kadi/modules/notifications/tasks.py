@@ -6,15 +6,15 @@ from kadi.lib.tasks.core import launch_task
 
 
 @celery.task(name='kadi.notifications.send_mail', bind=True)
-def _send_mail_task(self, subject, message, to_addresses, from_address=None,
+def _send_mail_task(self, *, subject, message, to_addresses, from_address=None,
                     cc=None, bcc=None, attachments=None, reply_to=None,
                     html_message=None, headers=None, **kwargs):
     with celery.flask_app.app_context():
         try:
             return send_mail(
-                subject,
-                message,
-                to_addresses,
+                subject=subject,
+                message=message,
+                to_addresses=to_addresses,
                 from_address=from_address,
                 cc=cc,
                 bcc=bcc,
@@ -32,13 +32,15 @@ def _send_mail_task(self, subject, message, to_addresses, from_address=None,
             return 0
 
 
-def start_send_mail_task(subject, message, to_addresses, from_address=None,
+def start_send_mail_task(*, subject, message, to_addresses, from_address=None,
                          cc=None, bcc=None, attachments=None, reply_to=None,
                          html_message=None, headers=None):
     return launch_task(
         'kadi.notifications.send_mail',
-        args=(subject, message, to_addresses),
         kwargs={
+            'subject': subject,
+            'message': message,
+            'to_addresses': to_addresses,
             'from_address': from_address,
             'cc': cc,
             'bcc': bcc,

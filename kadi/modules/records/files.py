@@ -10,11 +10,11 @@ from kadi.lib.storage.archives import (
     create_archive,
     get_archive_contents as _get_archive_contents,
 )
+from kadi.lib.storage.core import LocalStorage
 from kadi.lib.storage.files import create_filepath, create_storage
-from kadi.lib.storage.storage import LocalStorage
 
 
-def save_chunk(file, file_object, index=None, size=None, checksum=None):
+def save_chunk(*, file, file_object, index, size, checksum=None):
     chunk = Chunk.update_or_create(file=file, index=index, size=size)
     db.session.commit()
 
@@ -62,6 +62,8 @@ def merge_chunks(file, task=None):
         with revision_context(file.creator):
             checksum = storage.get_checksum(filepath)
 
+            # Check if a checksum was provided to verify, otherwise set the
+            # missing checksum now.
             if file.checksum is not None:
                 storage.verify_checksum(
                     filepath,
@@ -80,7 +82,7 @@ def merge_chunks(file, task=None):
         db.session.commit()
 
     except Exception:
-        # Roll back to not create a revision.
+        # Roll back so the revision is not created.
         db.session.rollback()
 
         file.delete()
@@ -167,8 +169,7 @@ def package_files(record, file_ids, creator, task=None):
         record=record,
         creator=creator,
         name=record.identifier + '.zip',
-        size=0,
-        mimetype='application/zip',
+        size=total_size,
         chunk_count=0,
         state='temporary',
     )
@@ -189,9 +190,8 @@ def package_files(record, file_ids, creator, task=None):
                 return False
 
             task.update_progress(current_size / total_size * 100)
+            db.session.commit()
 
-        archive.size = current_size
-        db.session.commit()
         return True
 
     if create_archive(filepath, entries, callback):

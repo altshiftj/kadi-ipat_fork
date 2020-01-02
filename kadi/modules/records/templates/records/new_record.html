@@ -59,6 +59,7 @@
                     name="{{ form.tags.name }}"
                     description="{{ form.tags.description }}"
                     endpoint="{{ url_for('api.select_tags') }}"
+                    :max-length="{{ form.tags.max_len }}"
                     :errors="{{ form.tags.errors or [] }}"
                     :initial="{{ form.tags.data or [] }}">
         </tags-field>

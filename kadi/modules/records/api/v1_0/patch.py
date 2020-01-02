@@ -24,6 +24,21 @@ api = partial(api.route, methods=['PATCH'])
 @permission_required('update', 'record', 'id')
 @scopes_required('record.update')
 def edit_record(id):
+    """Update an existing record.
+
+    :reqjson string identifier: (optional) See :attr:`.Record.identifier`.
+    :reqjson string title: (optional) See :attr:`.Record.title`.
+    :reqjson string description: (optional) See :attr:`.Record.description`.
+    :reqjson string visibility: (optional) See :attr:`.Record.visibility`.
+    :reqjson array extras: (optional) See :attr:`.Record.extras`. An extra's
+        type may be inferred automatically if the supplied value is not
+        ``null``.
+    :reqjson array tags: (optional) Array of strings.
+
+    :status 201: Return the updated record.
+    :status 400: Invalid request object.
+    :status 409: A conflict occured while trying to update the record.
+    """
     record = Record.query.get_active_or_404(id)
 
     schema = RecordSchema(record=record, exclude=['id'], partial=True)

@@ -6,6 +6,17 @@ from kadi.ext.db import db
 
 
 def get_revision_columns(model):
+    """Parse the list of columns to revision for a specific model.
+
+    See :func:`kadi.lib.revisions.core.setup_revisions`.
+
+    :param model: The model to get the revisioned columns from.
+    :return: A tuple containing a list of the simple columns (i.e. no
+        relationships) to revision as string and a list of relationships to
+        revision. The second list itself is made of tuples consisting of the
+        name of the relationship and the list of colums to revision as strings,
+        similar to the first list.
+    """
     cols = []
     rels = []
 
@@ -17,10 +28,10 @@ def get_revision_columns(model):
             end = revision.index(']')
 
             rel = revision[:start]
-            attrs = revision[start + 1:end].split(',')
-            attrs = [attr.strip() for attr in attrs]
+            rel_cols = revision[start + 1:end].split(',')
+            rel_cols = [rel_col.strip() for rel_col in rel_cols]
 
-            rels.append((rel, attrs))
+            rels.append((rel, rel_cols))
         else:
             cols.append(revision)
 
@@ -29,6 +40,23 @@ def get_revision_columns(model):
 
 @contextmanager
 def revision_context(user, autoflush=True):
+    """Context manager to set a specific user for a revision.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        with revision_context(user):
+            pass
+
+    :param user: The user that should be treated as the creator of a revision
+        or ``None`` if no revisions should be created. See also
+        :func:`kadi.lib.revisions.core.create_revision`.
+    :param autoflush: (optional) Flag indicating if the session should be
+        flushed once the context manager exits. This basically means creating
+        the revision at that point. See also
+        :func:`kadi.lib.revisions.core.setup_revisions`.
+    """
     try:
         prev_user = g.rev_user
         had_user_context = True
@@ -41,11 +69,10 @@ def revision_context(user, autoflush=True):
         yield
     finally:
         if autoflush:
-            # Flushing here basically means creating the revision.
             db.session.flush()
 
         if had_user_context:
             g.rev_user = prev_user
         else:
-            # If no user was specified before, keep it that way.
-            del g.rev_user
+            if hasattr(g, 'rev_user'):
+                del g.rev_user

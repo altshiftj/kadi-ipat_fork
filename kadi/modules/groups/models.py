@@ -7,14 +7,21 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
+    """Model to represent user groups."""
+
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
         search_index = ['identifier', 'title', 'plain_description',
                         'created_at', 'last_modified']
+        """See :class:`kadi.lib.search.core.SearchableMixin`."""
 
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility']
+        """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
             'actions': [
@@ -41,6 +48,10 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any group with other objects.'),
             ]
         }
+        """Possible permissions and roles for groups.
+
+        See :mod:`kadi.modules.permissions`.
+        """
 
         constraints = {
             'identifier': {'length': {'max': 50}},
@@ -49,6 +60,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             'state': {'values': ['active', 'deleted']},
             'visibility': {'values': ['private', 'public']},
         }
+        """See :func:`kadi.lib.db.generate_constraints`."""
 
     __tablename__ = 'group'
     __table_args__ = generate_constraints(Meta.constraints)
@@ -57,12 +69,14 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         db.Integer,
         primary_key=True,
     )
+    """The ID of the group, auto incremented."""
 
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
         nullable=False,
     )
+    """The ID of the user that created the group."""
 
     identifier = db.Column(
         db.Text,
@@ -70,42 +84,68 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         unique=True,
         nullable=False,
     )
+    """The unique identifier of the group.
+
+    Restricted to a maximum length of 50 characters.
+    """
 
     title = db.Column(
         db.Text,
         nullable=False,
     )
+    """The title of the group.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     description = db.Column(
         db.Text,
-        default='',
         nullable=False,
     )
+    """The description of the group.
+
+    Restricted to a maximum length of 10k characters.
+    """
 
     plain_description = db.Column(
         db.Text,
-        default='',
         nullable=False,
     )
+    """The plain description of the group.
+
+    Equal to the normal description with the difference that most markdown is
+    stripped out.
+    """
 
     image_name = db.Column(
         UUID(as_uuid=True),
         nullable=True,
     )
+    """Optional name of a groups's profile image.
+
+    This name is used to build the local file path (inside ``UPLOADS_PATH``)
+    where the actual image is stored.
+    """
 
     state = db.Column(
         db.Text,
-        default='active',
         index=True,
         nullable=False,
     )
+    """The state of the group.
+
+    One of ``'active'`` or ``'deleted'``.
+    """
 
     visibility = db.Column(
         db.Text,
-        default='private',
         index=True,
         nullable=False,
     )
+    """The default visibility of the group.
+
+    One of ``'private'`` or ``'public'``.
+    """
 
     creator = db.relationship(
         'User',
@@ -141,8 +181,20 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, creator=None, identifier=None, title=None, description='',
+    def create(cls, *, creator, identifier, title, description='',
                plain_description='', state='active', visibility='private'):
+        """Create a new group and add it to the database session.
+
+        :param creator: The user that created the group.
+        :param identifier: The unique identifier of the group.
+        :param title: The title of the group.
+        :param description: (optional) The description of the group.
+        :param plain_description: (optional) The plain description of the
+            group.
+        :param state: (optional) The state of the group.
+        :param visibility: (optional) The default visibility of the group.
+        :return: New Group object.
+        """
         group = cls(
             creator=creator,
             identifier=identifier,
@@ -157,12 +209,15 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         return group
 
     def delete(self):
+        """Set the group's state to ``'deleted'``."""
         self.state = 'deleted'
 
     def restore(self):
+        """Set the group's state to ``'active'``."""
         self.state = 'active'
 
 
+# Auxiliary table for fine-grained group permissions.
 db.Table('group_permission',
     db.Column(
         'group_id',
@@ -179,6 +234,7 @@ db.Table('group_permission',
 )
 
 
+# Auxiliary table for group roles.
 db.Table('group_role',
     db.Column(
         'group_id',
@@ -195,6 +251,7 @@ db.Table('group_role',
 )
 
 
+# Auxiliary table to associate records with groups.
 db.Table('group_record',
     db.Column(
         'group_id',
@@ -211,6 +268,7 @@ db.Table('group_record',
 )
 
 
+# Auxiliary table to associate collections with groups.
 db.Table('group_collection',
     db.Column(
         'group_id',

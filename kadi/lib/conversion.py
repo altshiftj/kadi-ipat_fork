@@ -3,45 +3,86 @@ from markdown import markdown
 
 
 def strip(string):
+    """Strip all surrounding whitespaces in a string.
+
+    Wrapper for Python's ``strip`` function which allows passing ``None``.
+
+    :param string: The string to strip.
+    :return: The stripped string copy or ``None`` if the input was ``None`` as
+        well.
+    """
     if string is not None:
         string = string.strip()
+
     return string
 
 
 def normalize(string):
+    """Normalize all whitespaces in a string.
+
+    Will strip surrounding whitespaces of the copy and normalize all other
+    whitespaces to exactly one single whitespace each.
+
+    :param string: The string to normalize.
+    :return: The normalized string copy or ``None`` if the input was ``None``
+        as well.
+    """
     if string is not None:
         string = ' '.join(string.split())
+
     return string
 
 
 def lower(string):
+    """Lowercase all characters in a string.
+
+    Wrapper for Python's ``lower`` function which allows passing ``None``.
+
+    :param string: The string to lowercase.
+    :return: The lowercased string copy or ``None`` if the input was ``None``
+        as well.
+    """
     if string is not None:
         string = string.lower()
-    return string
 
-
-def replace_newlines(string, old='\r\n', new='\n'):
-    if string is not None:
-        string = string.replace(old, new)
     return string
 
 
 def strip_markdown(string):
+    """Strip a string of it's markdown directives.
+
+    May not strip all tags, since some allowed (i.e. rendered) tags are
+    not standard markdown and therefore not included in the library used to
+    render the tags here.
+
+    :param string: The string to strip.
+    :return: The stripped string copy or ``None`` if the input was ``None``
+        as well.
+    """
     if string is not None:
         # First, escape the string to preserve manually entered HTML.
         string = Markup.escape(string)
         # Second, render markdown tags.
         string = markdown(string)
         # Third, strip resulting HTML tags, newlines and normalize whitespace.
-        # May not strip all tags, since some allowed (i.e. rendered) tags are
-        # not standard markdown and therefore not included in the library.
         string = Markup.striptags(string)
         # Finally, undo the first step by unescaping.
         string = Markup.unescape(string)
+
     return string
 
 
 def to_primitive_type(value):
+    """Convert any non-primitive value to a string.
+
+    The primitive types considered here are ``str``, ``int``, ``float``,
+    ``bool``. A ``None`` value will also be returned as is.
+
+    :param value: The value to convert.
+    :return: The string representation of the value or the unmodified value if
+        it is of primitive type or ``None``.
+    """
     if value is not None and not isinstance(value, (str, int, float, bool)):
         value = str(value)
+
     return value

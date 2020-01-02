@@ -8,10 +8,17 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class Permission(SimpleReprMixin, db.Model):
-    """Fine-grained permissions."""
+    """Model representing fine-grained permissions.
+
+    Each permission is associated with a specific type of object, a related
+    action and optionally an ID referring to a specific object instance.
+    """
 
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'action', 'object', 'object_id']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
     __tablename__ = 'permission'
     __table_args__ = (
@@ -28,25 +35,28 @@ class Permission(SimpleReprMixin, db.Model):
         db.Integer,
         primary_key=True,
     )
-
-    action = db.Column(
-        db.Text,
-        nullable=False,
-    )
+    """The ID of the permission, auto incremented."""
 
     object = db.Column(
         db.Text,
         nullable=False,
     )
+    """The type of object the permission refers to."""
 
     object_id = db.Column(
         db.Integer,
         nullable=True,
     )
-    """The object type the permission belongs to.
+    """The ID of an object the permission refers to.
 
-    If not set, the permission counts for all object instances.
+    If not set the permission counts for all object instances of it's type.
     """
+
+    action = db.Column(
+        db.Text,
+        nullable=False,
+    )
+    """The action the permission refers to with respect to its object type."""
 
     roles = db.relationship(
         'Role',
@@ -70,7 +80,14 @@ class Permission(SimpleReprMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, action=None, object=None, object_id=None):
+    def create(cls, *, object, action, object_id=None):
+        """Create a new permission and add it to the database session.
+
+        :param object: The object the permission refers to.
+        :param action: The action the permission refers to.
+        :param object_id: (optional) The ID of an object.
+        :return: New Permission object.
+        """
         permission = cls(
             action=action,
             object=object,
@@ -82,16 +99,28 @@ class Permission(SimpleReprMixin, db.Model):
 
 
 class Role(SimpleReprMixin, db.Model):
-    """A collection of multiple permissions."""
+    """Model representing roles.
+
+    A role is a grouping of multiple permissions. There are two kinds of roles
+    specified through this model:
+
+    - Roles belonging to a specific object instance. Both the object and
+      object_id are set in this case and all permissions that belong to this
+      role have to refer to the same object instance.
+    - Global system roles. Both the object and object_id are not set in this
+      case and the permissions that belong to this role can refer to multiple
+      object types and instances (usually to all instances of a specific object
+      type).
+    """
 
     class Meta:
+        """Container to store meta class attributes."""
+
         representation = ['id', 'name', 'object', 'object_id']
+        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
 
     __tablename__ = 'role'
     __table_args__ = (
-        CheckConstraint('(object IS NULL AND object_id IS NULL) OR'
-                        ' (object IS NOT NULL AND object_id IS NOT NULL)',
-                        name='ck_system_role'),
         composite_index('object', 'object_id'),
         UniqueConstraint(
             'name',
@@ -99,33 +128,40 @@ class Role(SimpleReprMixin, db.Model):
             'object_id',
             name='uq_role_name_object_object_id',
         ),
+        CheckConstraint('(object IS NULL AND object_id IS NULL) OR'
+                        ' (object IS NOT NULL AND object_id IS NOT NULL)',
+                        name='ck_system_role'),
     )
 
     id = db.Column(
         db.Integer,
         primary_key=True,
     )
+    """The ID of the role, auto incremented."""
 
     name = db.Column(
         db.Text,
         nullable=False,
     )
+    """The name of the role."""
 
     object = db.Column(
         db.Text,
         nullable=True,
     )
-    """The object type the role belongs to.
+    """The type of object the permission refers to.
 
-    If not set, the role is a system role which can contain permissions
-    spanning multiple object types and instances. The object_id has to be None
-    as well in this case.
+    If not set the object_id has to be ``None`` as well.
     """
 
     object_id = db.Column(
         db.Integer,
         nullable=True,
     )
+    """The ID of an object the permission refers to.
+
+    If not set the object type has to be ``None`` as well.
+    """
 
     permissions = db.relationship(
         'Permission',
@@ -150,13 +186,20 @@ class Role(SimpleReprMixin, db.Model):
 
     @validates('permissions')
     def validate_permission(self, key, permission):
-        if self.object:
+        if self.object and self.object_id:
             assert (permission.object == self.object
                     and permission.object_id == self.object_id)
         return permission
 
     @classmethod
-    def create(cls, name=None, object=None, object_id=None):
+    def create(cls, *, name, object=None, object_id=None):
+        """Create a new role and add it to the database session.
+
+        :param name: The name of the role.
+        :param object: (optional) The object the role refers to.
+        :param object_id: (optional) The ID of an object.
+        :return: New Role object.
+        """
         role = cls(
             name=name,
             object=object,
@@ -167,6 +210,7 @@ class Role(SimpleReprMixin, db.Model):
         return role
 
 
+# Auxiliary table to group permissions into roles.
 db.Table('role_permission',
     db.Column(
         'role_id',

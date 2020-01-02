@@ -1,8 +1,8 @@
-from flask import g
 from marshmallow import fields, post_dump, post_load
 from marshmallow.validate import Length, OneOf
 
 from .models import Collection
+from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
@@ -37,15 +37,16 @@ class CollectionSchema(KadiSchema):
                             ['title']['length']['max']),
     )
 
-    visibility = fields.Str(
-        required=True,
-        validate=OneOf(Collection.Meta.constraints['visibility']['values']),
-    )
-
     description = fields.Str(
         validate=Length(max=Collection.Meta.constraints
                             ['description']['length']['max']),
     )
+
+    visibility = fields.Str(
+        validate=OneOf(Collection.Meta.constraints['visibility']['values']),
+    )
+
+    tags = SortedPluck(TagSchema, 'name', many=True)
 
     plain_description = fields.Str(dump_only=True)
 
@@ -56,8 +57,6 @@ class CollectionSchema(KadiSchema):
     state = fields.Str(dump_only=True)
 
     creator = fields.Nested(UserSchema, dump_only=True)
-
-    tags = SortedPluck(TagSchema, 'name', many=True)
 
     _links = fields.Method('generate_links')
 
@@ -95,7 +94,7 @@ class CollectionSchema(KadiSchema):
             'revisions': url_for('api.get_collection_revisions', id=obj.id),
         }
 
-        if g.internal_api_call:
+        if is_internal_api_call():
             links['view'] = url_for(
                 'collections.view_collection',
                  id=obj.id,

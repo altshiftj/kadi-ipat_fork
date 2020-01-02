@@ -3,7 +3,16 @@ from contextlib import contextmanager
 
 from flask import current_app, send_file
 
-from .storage import LocalStorage
+from .core import LocalStorage
+
+
+def create_storage(storage_type='local', **kwargs):
+    if storage_type == 'local':
+        return LocalStorage(
+            storage_path=current_app.config['STORAGE_PATH'],
+            **kwargs,
+        )
+    return None
 
 
 def create_filepath(filename, storage_type='local'):
@@ -15,15 +24,6 @@ def create_filepath(filename, storage_type='local'):
         )
         return os.path.join(current_app.config['STORAGE_PATH'], filepath)
     return filename
-
-
-def create_storage(storage_type='local', **kwargs):
-    if storage_type == 'local':
-        return LocalStorage(
-            storage_path=current_app.config['STORAGE_PATH'],
-            **kwargs,
-        )
-    return None
 
 
 def download_file(name, filename, mimetype, storage_type='local'):

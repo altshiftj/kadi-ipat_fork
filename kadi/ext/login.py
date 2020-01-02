@@ -26,7 +26,7 @@ def load_user_from_request(request):
     if auth:
         parts = auth.split(None, 1)
         if len(parts) == 2 and parts[0] == 'Bearer':
-            access_token = AccessToken.filter_by_token(parts[1]).first()
+            access_token = AccessToken.filter_by_token(parts[1])
 
             if access_token:
                 # Restrict token access to only the API.

@@ -75,13 +75,6 @@ def get_collections():
     return json_response(200, data)
 
 
-@api('/collections/roles')
-@login_required
-def get_collection_roles():
-    roles = RoleSchema.dump_from_model(Collection)
-    return json_response(200, roles)
-
-
 @api('/collections/<int:id>')
 @permission_required('read', 'collection', 'id')
 @scopes_required('collection.read')
@@ -89,6 +82,13 @@ def get_collection(id):
     collection = Collection.query.get_active_or_404(id)
     collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
+
+
+@api('/collections/roles')
+@login_required
+def get_collection_roles():
+    roles = RoleSchema.dump_from_model(Collection)
+    return json_response(200, roles)
 
 
 @api('/collections/<int:id>/export/<export_type>')

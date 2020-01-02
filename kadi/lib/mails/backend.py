@@ -1,5 +1,5 @@
 # The following code is taken almost verbatim from Django's email module which
-# is available on the following URL:
+# is available at the following URL:
 # https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
 #
 # Django is licensed under the three-clause BSD license.

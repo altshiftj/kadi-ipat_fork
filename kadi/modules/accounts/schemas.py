@@ -1,6 +1,6 @@
-from flask import g
 from marshmallow import fields, post_dump
 
+from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
@@ -56,7 +56,7 @@ class UserSchema(KadiSchema):
         if obj.image_name:
             links['image'] = url_for('api.preview_user_image', id=obj.id)
 
-        if g.internal_api_call:
+        if is_internal_api_call():
             links['view'] = url_for(
                 'accounts.view_user',
                  id=obj.id,

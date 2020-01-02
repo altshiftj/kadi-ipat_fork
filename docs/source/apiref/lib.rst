@@ -1,0 +1,102 @@
+Lib
+===
+
+Cache
+-----
+
+.. automodule:: kadi.lib.cache
+   :members:
+   :show-inheritance:
+
+Conversion
+----------
+
+.. automodule:: kadi.lib.conversion
+   :members:
+   :show-inheritance:
+
+Database
+--------
+
+.. automodule:: kadi.lib.db
+   :members:
+   :show-inheritance:
+
+Exceptions
+----------
+
+.. automodule:: kadi.lib.exceptions
+   :members:
+   :show-inheritance:
+
+Extras
+------
+
+.. automodule:: kadi.lib.extras
+   :members:
+   :show-inheritance:
+
+Flask
+-----
+
+.. automodule:: kadi.lib.flask
+   :members:
+   :show-inheritance:
+
+Forms
+-----
+
+.. automodule:: kadi.lib.forms
+   :members:
+   :show-inheritance:
+
+Jinja
+-----
+
+.. automodule:: kadi.lib.jinja
+   :members:
+   :show-inheritance:
+
+Revisions
+---------
+
+.. automodule:: kadi.lib.revisions.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.revisions.utils
+   :members:
+   :show-inheritance:
+
+Schemas
+-------
+
+.. automodule:: kadi.lib.schemas
+   :members:
+   :show-inheritance:
+
+Search
+------
+
+.. automodule:: kadi.lib.search.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.search.elasticsearch
+   :members:
+   :show-inheritance:
+
+Utils
+-----
+
+.. automodule:: kadi.lib.utils
+   :members:
+   :show-inheritance:
+
+
+Validation
+----------
+
+.. automodule:: kadi.lib.validation
+   :members:
+   :show-inheritance:

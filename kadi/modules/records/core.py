@@ -14,7 +14,7 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
 
 
-def create_record(creator=None, identifier=None, title=None, description='',
+def create_record(*, identifier, title, creator=None, description='',
                   extras=None, tags=None, state='active',
                   visibility='private'):
     creator = creator if creator is not None else current_user

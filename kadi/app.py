@@ -72,15 +72,19 @@ def _load_config(app, flask_env):
 
 def _init_app(app):
     from kadi.lib.auth.providers import init_providers
-    init_providers(app)
-
-    from kadi.lib.search.elasticsearch import es
-    es.init_app(app)
-
+    from kadi.lib.db import TimestampMixin
     from kadi.lib.revisions.core import setup_revisions
+    from kadi.lib.search.elasticsearch import es
+    from kadi.lib.search.core import SearchableMixin
     from kadi.modules.collections.models import Collection
     from kadi.modules.groups.models import Group
     from kadi.modules.records.models import File, Record
+
+    init_providers(app)
+    es.init_app(app)
+
+    TimestampMixin.register_timestamp_listener()
+    SearchableMixin.register_search_listeners()
 
     setup_revisions(Collection)
     setup_revisions(Group)
@@ -135,8 +139,8 @@ def _register_blueprints(app):
 
 def _setup_jinja(app):
     from kadi.lib.flask import (
-        has_url_param,
-        modify_url_params,
+        contains_query_param,
+        modify_query_params,
         static_url,
         url_for,
     )
@@ -154,8 +158,8 @@ def _setup_jinja(app):
         app.jinja_env.globals[builtin.__name__] = builtin
 
     app.jinja_env.globals.update({
-        'has_url_param': has_url_param,
-        'modify_url_params': modify_url_params,
+        'contains_query_param': contains_query_param,
+        'modify_query_params': modify_query_params,
         'static_url': static_url,
         'url_for': url_for,
         'registration_allowed': LocalProvider.registration_allowed,
