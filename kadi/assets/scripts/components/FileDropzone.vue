@@ -4,6 +4,25 @@
   </form>
 </template>
 
+<style lang="scss" scoped>
+@import '~dropzone/dist/dropzone';
+
+.dropzone {
+  border: 2px dashed #b5bbc2;
+  border-radius: 5px;
+  height: 75px;
+  min-height: 0px;
+  text-align: center;
+
+  .dz-message {
+    text-align: center;
+    color: #b5bbc2;
+    position: relative;
+    bottom: 25px;
+  }
+}
+</style>
+
 <script>
 import Dropzone from 'dropzone';
 

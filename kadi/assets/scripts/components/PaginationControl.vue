@@ -16,9 +16,7 @@
       <span class="input-group-text bg-light text-primary">Page</span>
     </div>
 
-    <input type="text"
-           v-model.number="inputPage"
-           style="text-align: center; width: 50px; border: 1px solid #dfdfdf; background-color: #ffffff;">
+    <input class="num-control" type="text" v-model.number="inputPage">
 
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">of {{ totalPages }}</span>
@@ -91,3 +89,12 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.num-control {
+  text-align: center;
+  width: 50px;
+  border: 1px solid #dfdfdf;
+  background-color: #ffffff;
+}
+</style>

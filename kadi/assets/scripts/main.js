@@ -13,7 +13,7 @@ window.Vue = Vue;
 kadi.utils = utils;
 
 // Global Vue settings.
-Vue.options.delimiters = ['{$', '$}'];
+Vue.options.delimiters = ['{$', '$}']; // For using Vue and Jinja in the same template.
 
 Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 Vue.prototype.kadi = kadi;
@@ -30,7 +30,7 @@ Vue.mixin({
   }
 });
 
-// For now all Vue components are registered globally.
+// All Vue components inside the 'components' directory are registered globally.
 const requireComponent = require.context('./components', true, /\.vue$/);
 
 requireComponent.keys().forEach(fileName => {

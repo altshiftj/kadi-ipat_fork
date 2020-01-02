@@ -4,12 +4,13 @@ const path = require('path');
 const VueLoaderPlugin = require('vue-loader/lib/plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
+const scriptsDir = './scripts/';
 const entry = {
-  main: './scripts/main.js'
+  main: scriptsDir + 'main.js'
 };
 
-glob.sync('./scripts/app/**/*.js').forEach(fileName => {
-  entry[fileName.substring(10, fileName.length - 3)] = fileName;
+glob.sync(scriptsDir + 'app/**/*.js').forEach(fileName => {
+  entry[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
 });
 
 module.exports = {
@@ -21,7 +22,7 @@ module.exports = {
   plugins: [
     new VueLoaderPlugin(),
     new MiniCssExtractPlugin({
-      filename: 'main.css',
+      filename: '[name].css',
     })
   ],
   resolve: {
@@ -41,7 +42,15 @@ module.exports = {
         loader: 'vue-loader'
       },
       {
+        test: /\.css$/,
+        use: ['vue-style-loader', 'css-loader']
+      },
+      {
         test: /\.scss$/,
+        use: ['vue-style-loader', 'css-loader', 'sass-loader']
+      },
+      {
+        test: /\/styles\/main\.scss$/,
         use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader']
       },
       {
