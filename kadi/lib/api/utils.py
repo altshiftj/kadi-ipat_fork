@@ -16,7 +16,7 @@ def json_response(status_code, body=None, headers=None):
     headers = headers if headers is not None else {}
 
     response = current_app.response_class(
-        response=json.dumps(body),
+        response=json.dumps(body, ensure_ascii=False),
         status=status_code,
         mimetype='application/json',
     )

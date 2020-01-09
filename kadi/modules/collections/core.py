@@ -97,7 +97,12 @@ def get_export_data(collection, export_type, jsonify=True):
             data['records'].append(record_data)
 
         if jsonify:
-            return json.dumps(data, indent=2, sort_keys=True)
+            return json.dumps(
+                data,
+                indent=2,
+                sort_keys=True,
+                ensure_ascii=False,
+            )
         return data
     else:
         return None

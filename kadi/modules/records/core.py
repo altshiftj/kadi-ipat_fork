@@ -104,7 +104,12 @@ def get_export_data(record, export_type, jsonify=True):
         data['files'] = schema.dump(record.active_files)
 
         if jsonify:
-            return json.dumps(data, indent=2, sort_keys=True)
+            return json.dumps(
+                data,
+                indent=2,
+                sort_keys=True,
+                ensure_ascii=False,
+            )
         return data
     else:
         return None
