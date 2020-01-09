@@ -43,7 +43,6 @@ class LDAPProvider(AuthProviderBase):
                 identity,
                 username=username,
                 email=email,
-                displayname=displayname,
             )
             return identity
         else:

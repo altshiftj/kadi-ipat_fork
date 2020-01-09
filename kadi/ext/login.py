@@ -29,7 +29,7 @@ def load_user_from_request(request):
             access_token = AccessToken.filter_by_token(parts[1])
 
             if access_token:
-                # Restrict token access to only the API.
+                # Restrict token access to API endpoints only.
                 if not request.path.startswith('/api'):
                     abort(json_error_response(404))
 

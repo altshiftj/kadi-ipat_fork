@@ -86,3 +86,21 @@ def to_primitive_type(value):
         value = str(value)
 
     return value
+
+
+def recode_string(value, from_encoding, to_encoding='utf-8'):
+    """Change the encoding of a string.
+
+    :param value: The string value.
+    :param from_encoding: The original encoding of the string.
+    :param to_encoding: (optional) The target encoding of the string.
+    :return: A copy of the newly encoded string or the original value if the
+        given value was not a string or the recoding failed.
+    """
+    try:
+        if isinstance(value, str):
+            value = value.encode(from_encoding).decode(to_encoding)
+    except UnicodeDecodeError:
+        pass
+
+    return value

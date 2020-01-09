@@ -1,6 +1,7 @@
 from flask import request
 
 from kadi.lib.auth.providers import AuthProviderBase
+from kadi.lib.conversion import recode_string
 from kadi.lib.db import update_object
 from kadi.lib.utils import find_dict_in_list, named_tuple
 from kadi.modules.accounts.models import ShibIdentity
@@ -15,6 +16,7 @@ class ShibProvider(AuthProviderBase):
 
         defaults = {
             'title': 'Login with Shibboleth',
+            'env_encoding': 'latin-1',
             'sp_entity_id': '/shibboleth',
             'sp_session_initiator': '/Shibboleth.sso/Login',
             'sp_logout_initiator': '/Shibboleth.sso/Logout',
@@ -31,11 +33,26 @@ class ShibProvider(AuthProviderBase):
         }
 
     @classmethod
-    def get_current_environment(cls):
+    def _get_current_environment(cls):
         try:
             return request.environ
         except Exception:
             return {}
+
+    @classmethod
+    def _get_env_var(cls, key):
+        config = cls.get_config()
+        environ = cls._get_current_environment()
+
+        value = environ.get(key)
+
+        env_encoding = config['env_encoding']
+        if env_encoding != 'utf-8':
+            # Environment variables may not be utf-8 encoded (at least those
+            # coming from Apache are not).
+            value = recode_string(value, env_encoding)
+
+        return value
 
     @classmethod
     def get_choices(cls):
@@ -69,7 +86,7 @@ class ShibProvider(AuthProviderBase):
     @classmethod
     def contains_valid_idp(cls):
         config = cls.get_config()
-        environ = cls.get_current_environment()
+        environ = cls._get_current_environment()
 
         entity_id = environ.get(config['idp_entity_id_attr'])
         if entity_id is not None:
@@ -85,12 +102,13 @@ class ShibProvider(AuthProviderBase):
     @classmethod
     def get_metadata(cls):
         config = cls.get_config()
-        environ = cls.get_current_environment()
 
         sp_entity_id = config['sp_entity_id']
-        idp_entity_id = environ.get(config['idp_entity_id_attr'])
-        idp_displayname = environ.get(config['idp_displayname_attr'])
-        idp_support_contact = environ.get(config['idp_support_contact_attr'])
+        idp_entity_id = cls._get_env_var(config['idp_entity_id_attr'])
+        idp_displayname = cls._get_env_var(config['idp_displayname_attr'])
+        idp_support_contact = cls._get_env_var(
+            config['idp_support_contact_attr'],
+        )
 
         if idp_support_contact is not None:
             parts = idp_support_contact.split(':', 1)
@@ -108,11 +126,10 @@ class ShibProvider(AuthProviderBase):
     @classmethod
     def get_required_attributes(cls):
         config = cls.get_config()
-        environ = cls.get_current_environment()
 
         attrs = {}
         for attr in ['username_attr', 'email_attr']:
-            attrs[config[attr]] = environ.get(config[attr])
+            attrs[config[attr]] = cls._get_env_var(config[attr])
 
         return attrs
 
@@ -127,7 +144,6 @@ class ShibProvider(AuthProviderBase):
                 identity,
                 username=username,
                 email=email,
-                displayname=displayname,
             )
             return identity
         else:
@@ -144,17 +160,16 @@ class ShibProvider(AuthProviderBase):
     @classmethod
     def authenticate(cls, **kwargs):
         config = cls.get_config()
-        environ = cls.get_current_environment()
 
-        username = environ.get(config['username_attr'])
-        email = environ.get(config['email_attr'])
+        username = cls._get_env_var(config['username_attr'])
+        email = cls._get_env_var(config['email_attr'])
         if username is None or email is None:
             return cls.UserInfo(False)
 
-        displayname = environ.get(config['displayname_attr'])
+        displayname = cls._get_env_var(config['displayname_attr'])
         if displayname is None:
-            firstname = environ.get(config['firstname_attr'])
-            lastname = environ.get(config['lastname_attr'])
+            firstname = cls._get_env_var(config['firstname_attr'])
+            lastname = cls._get_env_var(config['lastname_attr'])
 
             if firstname is not None and lastname is not None:
                 displayname = '{} {}'.format(firstname, lastname)
