@@ -13,6 +13,7 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
 from kadi.modules.records.core import get_export_data as get_record_export_data
+from kadi.modules.records.models import Record
 
 
 def create_collection(*, identifier, title, creator=None, description='',
@@ -85,14 +86,19 @@ def search_collections(query='', sort='_score', page=1, per_page=10, tags=None,
         filter_ids=[c.id for c in collections_query],
     )
 
+
 def get_export_data(collection, export_type, jsonify=True):
     if export_type == 'json':
         schema = CollectionSchema(exclude=['_actions', '_links', 'creator',
                                            'plain_description'])
         data = schema.dump(collection)
 
+        record_ids = get_permitted_objects(current_user, 'read', 'record') \
+            .active() \
+            .with_entities(Record.id)
+
         data['records'] = []
-        for record in collection.records:
+        for record in collection.records.filter(Record.id.in_(record_ids)):
             record_data = get_record_export_data(record, export_type, False)
             data['records'].append(record_data)
 
@@ -104,5 +110,5 @@ def get_export_data(collection, export_type, jsonify=True):
                 ensure_ascii=False,
             )
         return data
-    else:
-        return None
+
+    return None
