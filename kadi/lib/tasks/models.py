@@ -18,7 +18,7 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'user_id', 'name', 'state']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         constraints = {
             'state': {'values': ['pending', 'running', 'revoked', 'success',

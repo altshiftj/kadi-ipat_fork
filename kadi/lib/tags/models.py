@@ -12,7 +12,7 @@ class Tag(SimpleReprMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'name']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         constraints = {
             'name': {'length': {'max': 50}},

@@ -6,6 +6,8 @@ import kadi.lib.constants as const
 
 
 class BaseConfig:
+    """Base configuration container."""
+
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
         'max_retries': 3,
@@ -61,6 +63,10 @@ class BaseConfig:
 
     # Kadi
     API_VERSIONS = ['1.0']
+
+    AUTH_PROVIDERS = [
+        {'type': 'local'},
+    ]
 
     AUTH_PROVIDER_TYPES = {
         'local': {
@@ -141,6 +147,8 @@ class BaseConfig:
 
 
 class ProductionConfig(BaseConfig):
+    """Production configuration container."""
+
     # Flask
     SESSION_COOKIE_SECURE = True
 
@@ -148,6 +156,8 @@ class ProductionConfig(BaseConfig):
 
 
 class DevelopmentConfig(BaseConfig):
+    """Development configuration container."""
+
     # Celery
     BROKER_URL = 'amqp://kadi:kadi@localhost:5672/kadi'
 
@@ -162,7 +172,6 @@ class DevelopmentConfig(BaseConfig):
         {
             'type': 'local',
             'allow_registration': True,
-            'email_confirmation_required': False,
         },
     ]
 
@@ -172,6 +181,8 @@ class DevelopmentConfig(BaseConfig):
 
 
 class TestingConfig(BaseConfig):
+    """Testing configuration container."""
+
     # Flask
     SECRET_KEY = 's3cr3t'
 

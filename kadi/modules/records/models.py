@@ -21,11 +21,11 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         search_index = ['identifier', 'title', 'plain_description', 'extras',
                         'created_at', 'last_modified']
-        """See :class:`kadi.lib.search.core.SearchableMixin`."""
+        """See :class:`.SearchableMixin`."""
 
         revision = ['identifier', 'title', 'description', 'extras', 'state',
                     'visibility', 'tags[name]']
@@ -136,7 +136,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     - **key**: The key of the entry as string, which should be unique for each
       array.
-    - **value**: The value of the entry according to it's type or ``null``.
+    - **value**: The value of the entry according to its type or ``null``.
     - **type**: The type of the entry's value. Should be one of ``str``,
       ``int``, ``float`` or ``bool``.
     - **unit**: The unit of the value (e.g. ``'cm'``) or ``null``. Should only
@@ -269,7 +269,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
         representation = ['id', 'record_id', 'user_id', 'name', 'size',
                           'mimetype', 'chunk_count', 'state']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         revision = ['name', 'mimetype', 'description', 'state']
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
@@ -436,9 +436,9 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
             chunks. If not provided explicitely it will be calculated based on
             the file's size and the configured chunk size.
         :param mimetype: (optional) The mimetype of the file. Defaults to a
-            mimetype based on the file name or ``'application/octet-stream'``
+            mimetype based on the filename or ``'application/octet-stream'``
             if it can not be guessed.
-        :param magic_mimetype: The mimetype of the file based on it's content.
+        :param magic_mimetype: The mimetype of the file based on its content.
         :param description: (optional) The description of the file.
         :param storage_type: (optional) The storage type of the file.
         :return: New File object.
@@ -481,7 +481,7 @@ class Chunk(SimpleReprMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'file_id', 'index']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         constraints = {
             'state': {'values': ['inactive', 'active']},
@@ -512,7 +512,7 @@ class Chunk(SimpleReprMixin, db.Model):
         db.Integer,
         nullable=False,
     )
-    """The index of the chunk inside it's file.
+    """The index of the chunk inside its file.
 
     Must be a value >= 0.
     """
@@ -592,7 +592,7 @@ class RecordLink(SimpleReprMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'record_from_id', 'record_to_id', 'name']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
     __tablename__ = 'record_link'
 

@@ -11,11 +11,11 @@ from kadi.modules.notifications.models import Notification
 
 
 @task_prerun.connect
-def task_started(task_id, **kwargs):
+def _task_prerun(task_id, **kwargs):
     with celery.flask_app.app_context():
         kwargs = kwargs['kwargs']
 
-        if '_meta' in kwargs and kwargs['_meta']['keep_result']:
+        if '_meta' in kwargs and kwargs['_meta']['keep']:
             task = Task.query.get(task_id)
 
             if task.state == 'pending':
@@ -25,11 +25,11 @@ def task_started(task_id, **kwargs):
 
 
 @task_postrun.connect
-def task_finished(task_id, state, **kwargs):
+def _task_postrun(task_id, state, **kwargs):
     with celery.flask_app.app_context():
         kwargs = kwargs['kwargs']
 
-        if '_meta' in kwargs and kwargs['_meta']['keep_result']:
+        if '_meta' in kwargs and kwargs['_meta']['keep']:
             task = Task.query.get(task_id)
 
             if task.state == 'running':
@@ -43,17 +43,35 @@ def task_finished(task_id, state, **kwargs):
             db.session.commit()
 
 
-def launch_task(name, args=(), kwargs=None, user=None, keep_result=False,
+def launch_task(name, args=(), kwargs=None, user=None, keep=False,
                 notify=False):
+    """Launch a new Celery task by name.
+
+    :param name: The name of the task.
+    :param args: (optional) Positional arguments to pass to the task as tuple.
+    :param kwargs: (optional) Keyword arguments to pass to the task as
+        dictionary.
+    :param user: (optional) The user that started the task.
+    :param keep: (optional) Flag indicating if the task should be kept in the
+        database. See also :class:`.Task`.
+    :param notify: (optional) Flag indicating if the user that started the task
+        should be notified about its status, in which case a new instance of
+        :class:`.Notification` of type ``'task_status'`` will be created for
+        that user. This requires that a valid, authenticated user was passed
+        and ``keep`` must be ``True`` as well.
+    :return: A boolean indicating if the task was started successfully or not
+        if ``keep`` is ``False``. A new task object or ``None`` if ``keep`` is
+        ``True``.
+    """
     if name not in celery.tasks:
         current_app.logger.error("Task '{}' is not registered.".format(name))
-        return None if keep_result else False
+        return None if keep else False
 
     kwargs = kwargs if kwargs is not None else {}
     user = user if user is not None and user.is_authenticated else None
 
     task = None
-    if user is not None and keep_result:
+    if keep:
         task = Task.create(
             creator=user,
             name=name,
@@ -64,7 +82,7 @@ def launch_task(name, args=(), kwargs=None, user=None, keep_result=False,
 
     kwargs['_meta'] = {
         'user': user.id if user is not None else None,
-        'keep_result': keep_result,
+        'keep': keep,
         'notify': notify,
     }
 
@@ -72,19 +90,19 @@ def launch_task(name, args=(), kwargs=None, user=None, keep_result=False,
         task_id = str(task.id) if task else str(uuid4())
         celery.send_task(name, args=args, kwargs=kwargs, task_id=task_id)
     except:
-        if keep_result:
+        if keep:
             db.session.delete(task)
             db.session.commit()
             return None
 
         return False
 
-    if user is not None and keep_result and notify:
-        notification = Notification.create(
+    if user is not None and keep and notify:
+        Notification.create(
             user=user,
             name='task_status',
             data={'task_id': str(task.id)},
         )
         db.session.commit()
 
-    return task if keep_result else True
+    return task if keep else True

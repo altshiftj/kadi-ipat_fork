@@ -52,7 +52,7 @@ database can be upgraded by running either of the following commands:
 
 The second command is simply a wrapper of the upgrade command for ease of use
 in production environments, since it automatically uses the correct application
-object normally specified using ``FLASK_APP`` with all it's configuration.
+object normally specified using ``FLASK_APP`` with all its configuration.
 
 Note that when adjusting existing models further steps may be necessary to
 potentially migrate any data as well.

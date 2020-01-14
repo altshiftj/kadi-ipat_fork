@@ -18,10 +18,6 @@ from kadi.lib.plugins.utils import (
 )
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
-from kadi.lib.storage.files import (
-    download_file as _download_file,
-    preview_file as _preview_file,
-)
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.schemas import TaskSchema
 from kadi.modules.accounts.models import User
@@ -41,7 +37,12 @@ from kadi.modules.permissions.schemas import (
 )
 from kadi.modules.permissions.utils import get_group_roles, get_user_roles
 from kadi.modules.records.core import get_export_data, search_records
-from kadi.modules.records.files import get_archive_contents, get_preview_type
+from kadi.modules.records.files import (
+    download_file as _download_file,
+    preview_file as _preview_file,
+    get_archive_contents,
+    get_preview_type,
+)
 from kadi.modules.records.models import File, Record
 from kadi.modules.records.schemas import (
     ChunkSchema,
@@ -82,7 +83,7 @@ def get_records():
     mimetypes = request.args.getlist('mimetype')
 
     records, total_records = search_records(
-        query=query,
+        query,
         sort=sort,
         tags=tags,
         mimetypes=mimetypes,

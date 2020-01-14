@@ -5,12 +5,22 @@ from kadi.lib.schemas import KadiSchema
 
 
 class AccessTokenScopeSchema(KadiSchema):
+    """Schema to represent access token scopes.
+
+    See :class:`.AccessTokenScope`.
+    """
+
     object = fields.Str(dump_only=True)
 
     action = fields.Str(dump_only=True)
 
 
 class AccessTokenSchema(KadiSchema):
+    """Schema to represent personal API access tokens.
+
+    See :class:`.AccessToken`.
+    """
+
     id = fields.Integer(dump_only=True)
 
     name = fields.Str(dump_only=True)
@@ -23,9 +33,9 @@ class AccessTokenSchema(KadiSchema):
 
     scopes = fields.Nested(AccessTokenScopeSchema, many=True, dump_only=True)
 
-    _actions = fields.Method('generate_actions')
+    _actions = fields.Method('_generate_actions')
 
-    def generate_actions(self, obj):
+    def _generate_actions(self, obj):
         actions = {
             'remove': url_for('api.remove_access_token', id=obj.id),
         }

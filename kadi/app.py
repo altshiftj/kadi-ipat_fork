@@ -38,7 +38,8 @@ def _load_config(app, flask_env):
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
-    # Set config values that depend on the application or other config values.
+    # Set any config values that depend on the application or other config
+    # values below.
     app.config['PLUGINENGINE_PLUGINS'] = app.config.get('PLUGINS', [])
 
     app.config.setdefault(
@@ -63,19 +64,18 @@ def _load_config(app, flask_env):
 
     # Allow for the maximum content length to be at least the chunk size and
     # maximum image size plus some additional padding (1 MB).
-    app.config.setdefault(
-        'MAX_CONTENT_LENGTH',
-        max(app.config['FILE_CHUNKSIZE'],
-            app.config['MAX_IMAGESIZE']) + const.ONE_MB
-    )
+    app.config['MAX_CONTENT_LENGTH'] = max(
+        app.config['FILE_CHUNKSIZE'],
+        app.config['MAX_IMAGESIZE'],
+    ) + const.ONE_MB
 
 
 def _init_app(app):
-    from kadi.lib.auth.providers import init_providers
     from kadi.lib.db import TimestampMixin
     from kadi.lib.revisions.core import setup_revisions
     from kadi.lib.search.elasticsearch import es
     from kadi.lib.search.core import SearchableMixin
+    from kadi.modules.accounts.providers.core import init_providers
     from kadi.modules.collections.models import Collection
     from kadi.modules.groups.models import Group
     from kadi.modules.records.models import File, Record

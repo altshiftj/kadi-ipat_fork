@@ -1,17 +1,86 @@
 import os
+from contextlib import contextmanager
 from datetime import datetime
 
-from flask import current_app
+from flask import current_app, send_file
 
 from .models import Chunk, File
 from kadi.ext.db import db
 from kadi.lib.revisions.utils import revision_context
-from kadi.lib.storage.archives import (
+from kadi.lib.archives import (
     create_archive,
     get_archive_contents as _get_archive_contents,
 )
-from kadi.lib.storage.core import LocalStorage
-from kadi.lib.storage.files import create_filepath, create_storage
+from kadi.lib.storage.core import create_filepath, create_storage
+from kadi.lib.storage.local import LocalStorage
+
+
+def download_file(name, filename, mimetype, storage_type='local'):
+    """Send a file to a client as attachment.
+
+    :param name: The name of the file as sent to the client.
+    :param filename: The base name of the file to download. The complete path
+        of the file will be generated based on the given type of storage
+        provider.
+    :param mimetype: The MIME type of the file.
+    :param storage_type: (optional) The type of the file's storage.
+    :return: The response object or ``None`` if the given storage type is
+        invalid.
+    """
+    if storage_type == 'local':
+        filepath = create_filepath(filename)
+        return send_file(
+            filepath,
+            mimetype=mimetype,
+            attachment_filename=name,
+            as_attachment=True,
+        )
+
+    return None
+
+
+def preview_file(filename, mimetype, storage_type='local'):
+    """Send a file to a client.
+
+    :param filename: The base name of the file. The complete path of the file
+        will be generated based on the given type of storage provider.
+    :param mimetype: The MIME type of the file.
+    :param storage_type: (optional) The type of the file's storage.
+    :return: The response object or ``None`` if the given storage type is
+        invalid.
+    """
+    if storage_type == 'local':
+        filepath = create_filepath(filename)
+        return send_file(filepath, mimetype=mimetype)
+
+    return None
+
+
+@contextmanager
+def open_file(filename, mode='rb', storage_type='local'):
+    """Context manager to open a file.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        with open_file('test.txt') as file:
+            pass
+
+    :param filename: The name of the file. The complete path of the file will
+        be generated based on the given type of storage provider.
+    :param mode: (optional) The mode to open the file with.
+    :param storage_type: (optional) The type of the file's storage.
+    """
+    filepath = create_filepath(filename, storage_type=storage_type)
+    storage = create_storage(storage_type=storage_type)
+
+    file = storage.open(filepath, mode=mode)
+
+    try:
+        yield file
+    finally:
+        storage.close(file)
 
 
 def save_chunk(*, file, file_object, index, size, checksum=None):
@@ -52,7 +121,7 @@ def merge_chunks(file, task=None):
     try:
         for index, chunk in enumerate(chunks):
             chunk_filepath = '{}-{}'.format(filepath, chunk.index)
-            storage.append(filepath, chunk_filepath)
+            storage.save(filepath, chunk_filepath, append=True)
 
             if task:
                 task.update_progress((index + 1) / total_chunks * 100)
@@ -60,17 +129,12 @@ def merge_chunks(file, task=None):
         storage.validate_size(filepath, file.size)
 
         with revision_context(file.creator):
-            checksum = storage.get_checksum(filepath)
-
             # Check if a checksum was provided to verify, otherwise set the
             # missing checksum now.
             if file.checksum is not None:
-                storage.verify_checksum(
-                    filepath,
-                    file.checksum,
-                    checksum=checksum,
-                )
+                storage.verify_checksum(filepath, file.checksum)
             else:
+                checksum = storage.get_checksum(filepath)
                 file.checksum = checksum
 
             file.magic_mimetype = storage.get_mimetype(filepath)
@@ -96,10 +160,7 @@ def delete_chunks(file):
 
     for chunk in file.chunks:
         chunk_filepath = '{}-{}'.format(filepath, chunk.index)
-        try:
-            storage.delete(chunk_filepath)
-        except OSError:
-            continue
+        storage.delete(chunk_filepath)
         db.session.delete(chunk)
 
     db.session.commit()
@@ -118,18 +179,13 @@ def delete_files(files, delete_from_db=False, revision_user=None):
                 file.delete()
             db.session.commit()
 
-        filepath = create_filepath(
-            str(file.id),
-            storage_type=file.storage_type,
-        )
+        storage_type = file.storage_type
+        filepath = create_filepath(str(file.id), storage_type=storage_type)
+        storage = create_storage(storage_type=storage_type)
 
-        storage = create_storage(storage_type=file.storage_type)
-        try:
-            storage.delete(filepath)
-        except OSError:
-            continue
+        storage.delete(filepath)
 
-        if file.storage_type == 'local':
+        if storage_type == 'local':
             delete_chunks(file)
             LocalStorage.remove_empty_parent_dirs(filepath, num_dirs=3)
 
@@ -184,7 +240,7 @@ def package_files(record, file_ids, creator, task=None):
         'size': file.size,
     } for file in files]
 
-    def callback(current_size):
+    def callback(count, current_size):
         if task:
             if task.is_revoked:
                 return False

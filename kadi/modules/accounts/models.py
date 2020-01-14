@@ -4,8 +4,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.lib.auth.jwt import decode_jwt, encode_jwt
 from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.jwt import decode_jwt, encode_jwt
 from kadi.lib.utils import SimpleReprMixin
 
 
@@ -21,7 +21,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'new_user_id', 'latest_identity_id']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         permissions = {
             'global_actions': [
@@ -263,15 +263,16 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     """Model to represent base identities.
 
-    Each subclass/specific identity needs at least a (unique) username, a
-    displayname and an email column.
+    This model uses its :attr:`type` column to specify different types of
+    identities. Each specific identity (i.e. each subclass of this model) needs
+    at least a unique username, a displayname and an email column.
     """
 
     class Meta:
         """Container to store meta class attributes."""
 
         representation = ['id', 'user_id', 'type']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
     __tablename__ = 'identity'
 
@@ -318,7 +319,7 @@ class LocalIdentity(Identity):
         """Container to store meta class attributes."""
 
         representation = ['id', 'username', 'email']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         identity_type = {
             'type': 'local',
@@ -345,7 +346,7 @@ class LocalIdentity(Identity):
         db.ForeignKey('identity.id'),
         primary_key=True,
     )
-    """The ID of the local identity, auto incremented."""
+    """The ID of the local identity and of the associated identity."""
 
     username = db.Column(
         db.Text,
@@ -402,7 +403,7 @@ class LocalIdentity(Identity):
         """Decode the given JWT of type 'email_confirmation'.
 
         :param token: The token to decode.
-        :return: The tokens decoded payload or ``None`` if it's type or the
+        :return: The tokens decoded payload or ``None`` if its type or the
             token itself is incorrect.
         """
         return cls._decode_token(token, 'email_confirmation')
@@ -412,7 +413,7 @@ class LocalIdentity(Identity):
         """Decode the given JWT of type 'password_reset'.
 
         :param token: The token to decode.
-        :return: The tokens decoded payload or ``None`` if it's type or the
+        :return: The tokens decoded payload or ``None`` if its type or the
             token itself is incorrect.
         """
         return cls._decode_token(token, 'password_reset')
@@ -498,7 +499,7 @@ class LDAPIdentity(Identity):
         """Container to store meta class attributes."""
 
         representation = ['id', 'username', 'email']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         identity_type = {
             'type': 'ldap',
@@ -523,7 +524,7 @@ class LDAPIdentity(Identity):
         db.ForeignKey('identity.id'),
         primary_key=True,
     )
-    """The ID of the LDAP identity, auto incremented."""
+    """The ID of the LDAP identity and of the associated identity."""
 
     username = db.Column(
         db.Text,
@@ -576,7 +577,7 @@ class ShibIdentity(Identity):
         """Container to store meta class attributes."""
 
         representation = ['id', 'username', 'email']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         identity_type = {
             'type': 'shib',
@@ -601,7 +602,7 @@ class ShibIdentity(Identity):
         db.ForeignKey('identity.id'),
         primary_key=True,
     )
-    """The ID of the Shibboleth identity, auto incremented."""
+    """The ID of the Shibboleth identity and of the associated identity."""
 
     username = db.Column(
         db.Text,

@@ -16,6 +16,11 @@ from kadi.modules.accounts.users import get_permitted_users
 
 
 class GroupSchema(KadiSchema):
+    """Schema to represent groups.
+
+    See :class:`.Group`.
+    """
+
     id = fields.Integer(required=True)
 
     identifier = NonEmptyStr(
@@ -52,9 +57,9 @@ class GroupSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    _links = fields.Method('generate_links')
+    _links = fields.Method('_generate_links')
 
-    _actions = fields.Method('generate_actions')
+    _actions = fields.Method('_generate_actions')
 
     def __init__(self, group=None, record=None, collection=None, **kwargs):
         super().__init__(**kwargs)
@@ -64,18 +69,18 @@ class GroupSchema(KadiSchema):
         self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_load
-    def post_load(self, data, **kwargs):
+    def _post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Group, self.group)
         return data
 
     @post_dump
-    def post_dump(self, data, **kwargs):
+    def _post_dump(self, data, **kwargs):
         if ('creator' in data and data['creator']['id']
                 not in self.permitted_users):
             del data['creator']
         return data
 
-    def generate_links(self, obj):
+    def _generate_links(self, obj):
         links = {
             'self': url_for('api.get_group', id=obj.id),
             'records': url_for('api.get_group_records', id=obj.id),
@@ -96,7 +101,7 @@ class GroupSchema(KadiSchema):
 
         return links
 
-    def generate_actions(self, obj):
+    def _generate_actions(self, obj):
         actions = {
             'edit': url_for('api.edit_group', id=obj.id),
             'delete': url_for('api.delete_group', id=obj.id),

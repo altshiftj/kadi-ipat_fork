@@ -49,7 +49,7 @@ def lower(string):
 
 
 def strip_markdown(string):
-    """Strip a string of it's markdown directives.
+    """Strip a string of its markdown directives.
 
     May not strip all tags, since some allowed (i.e. rendered) tags are
     not standard markdown and therefore not included in the library used to

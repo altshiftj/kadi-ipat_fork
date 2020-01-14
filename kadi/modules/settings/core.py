@@ -7,7 +7,7 @@ from kadi.modules.permissions.utils import get_permission_scopes
 
 def create_access_token(*, name, user=None, expires_at=None, token=None,
                         scopes=None):
-    """Create a new access token including it's scopes.
+    """Create a new access token including its scopes.
 
     :param user: User the access token belongs to.
     :param name: Name of the access token.
@@ -15,7 +15,7 @@ def create_access_token(*, name, user=None, expires_at=None, token=None,
     :param token: (optional) The actual token. Defaults to a token created by
         :meth:`.AccessToken.new_token`.
     :param scopes: (optional) List of scopes in the form of
-        ``<object>.<action>'``.
+        ``'<object>.<action>'``.
     :return: New AccessToken instance.
     """
     user = user if user is not None else current_user

@@ -8,7 +8,7 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.objects.utils import search_objects
-from kadi.lib.storage.images import delete_thumbnail, save_thumbnail
+from kadi.lib.storage.local import delete_thumbnail, save_as_thumbnail
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import (
     get_user_roles,
@@ -56,7 +56,7 @@ def update_group(group, **kwargs):
     return True
 
 
-def search_groups(query='', sort='_score', page=1, per_page=10,
+def search_groups(query, sort='_score', page=1, per_page=10,
                   groups_query=None):
     if not groups_query:
         groups_query = get_permitted_objects(current_user, 'read', 'group') \
@@ -87,7 +87,7 @@ def get_user_groups(user=None):
 
 def save_group_image(group, file_object):
     group.image_name = uuid4()
-    if not save_thumbnail(str(group.image_name), file_object):
+    if not save_as_thumbnail(str(group.image_name), file_object):
         delete_group_image(group)
 
 

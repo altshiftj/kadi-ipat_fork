@@ -49,7 +49,7 @@ the application and all required services will run under:
   sudo adduser kadi --system --home /opt/kadi --ingroup www-data --shell /bin/bash
 
 As some later steps require root privileges again, all commands that require
-the newly created user are marked with **<kadi>**. Therefore it is best to
+the newly created user are prefixed with ``kadi $``. Therefore it is best to
 switch to the new user using a separate terminal window:
 
 .. code-block:: bash
@@ -61,8 +61,8 @@ following commands can be used:
 
 .. code-block:: bash
 
-  <kadi> virtualenv -p python3 ${HOME}/venv
-  <kadi> source ${HOME}/venv/bin/activate
+  kadi $ virtualenv -p python3 ${HOME}/venv
+  kadi $ source ${HOME}/venv/bin/activate
 
 This will create and activate a new virtual environment named *venv* using
 Python 3 as interpreter. For all following steps requiring the newly created
@@ -74,7 +74,7 @@ assuming the code has been checked out into the ``${HOME}/src`` directory:
 
 .. code-block:: bash
 
-  <kadi> pip install ${HOME}/src
+  kadi $ pip install ${HOME}/src
 
 Configuration
 -------------
@@ -116,7 +116,8 @@ this, a separate configuration file has to be created, for example:
 
 .. code-block:: bash
 
-  <kadi> touch ${HOME}/config/kadi.py
+  kadi $ touch ${HOME}/config/kadi.py
+  kadi $ chmod 640 ${HOME}/config/kadi.py
 
 This file is important for all services that need access to the application
 configuration, but also for using the Kadi command line interface (CLI). The
@@ -126,7 +127,7 @@ be done setting the appropriate environment variable:
 
 .. code-block:: bash
 
-  <kadi> export KADI_CONFIG_FILE=${HOME}/config/kadi.py
+  kadi $ export KADI_CONFIG_FILE=${HOME}/config/kadi.py
 
 Assuming this value stays the same, the above line could also be added to
 ``.profile`` or a similar configuration file for convenience, so it is always
@@ -166,9 +167,9 @@ Shown below is an example of a configuration file:
 
     SQLALCHEMY_DATABASE_URI = 'postgresql://<username>:<password>@localhost/kadi'
 
-    STORAGE_PATH = '/some/path/kadi/storage'
+    STORAGE_PATH = '/opt/kadi/storage'
 
-    UPLOADS_PATH = '/some/path/kadi/uploads'
+    UPLOADS_PATH = '/opt/kadi/uploads'
 
 The example shows the currently most important configuration values, which are
 briefly described below:
@@ -227,15 +228,24 @@ SMTP_*
 STORAGE_PATH
   Specifies the path that all local files of records will be stored in.
   Defaults to a local directory inside the virtual environment, specifically
-  ``'<venv>/var/kadi.app-instance/storage'``. The newly created user needs the
-  appropriate access permissions for this directory.
+  ``'<venv>/var/kadi.app-instance/storage'``. Permissions for this directory
+  need to be set accordingly:
+
+  .. code-block:: bash
+
+    kadi $ chown kadi:www-data /opt/kadi/storage
+    kadi $ chmod 750 /opt/kadi/storage
 
 UPLOADS_PATH
   Specifies the path that all general user uploads will be stored in (e.g.
   profile or group pictures). Defaults to a local directory inside the virtual
-  environment, specifically ``'<venv>/var/kadi.app-instance/uploads'``. The
-  newly created user needs the appropriate access permissions for this
-  directory.
+  environment, specifically ``'<venv>/var/kadi.app-instance/uploads'``.
+  Permissions for this directory need to be set accordingly:
+
+  .. code-block:: bash
+
+    kadi $ chown kadi:www-data /opt/kadi/uploads
+    kadi $ chmod 750 /opt/kadi/uploads
 
 uWSGI
 ~~~~~
@@ -244,7 +254,7 @@ To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-  <kadi> kadi utils uwsgi --out kadi.ini
+  kadi $ kadi utils uwsgi --out kadi.ini
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:
@@ -261,7 +271,7 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-  <kadi> kadi utils apache --out kadi.conf
+  kadi $ kadi utils apache --out kadi.conf
 
 The command will ask, among others, for a certificate and a key file, used to
 encrypt the HTTP traffic using SSL/TLS. For testing or internal usage, a self
@@ -306,13 +316,13 @@ again:
 
 .. code-block:: bash
 
-  <kadi> kadi utils celery --out kadi-celery.service
+  kadi $ kadi utils celery --out kadi-celery.service
 
 Celery beat, used to execute periodic tasks, needs its own unit file as well:
 
 .. code-block:: bash
 
-  <kadi> kadi utils celerybeat --out kadi-celerybeat.service
+  kadi $ kadi utils celerybeat --out kadi-celerybeat.service
 
 The services need access to the ``/var/log/celery`` directory to store logs,
 which has to be created with the appropriate permissions:
@@ -361,8 +371,8 @@ the database has to be initialized using the Kadi CLI again:
 
 .. code-block:: bash
 
-  <kadi> kadi assets build
-  <kadi> kadi db init
+  kadi $ kadi assets build
+  kadi $ kadi db init
 
 Finally, all new and modified services have to be restarted:
 
@@ -376,7 +386,7 @@ Updating the application
 .. warning::
 
   When working with production data it is highly recommended to create backups
-  of the database and local storage paths before starting the update.
+  of the database and local storage/uploads paths before starting the update.
 
 When updating the application code, it is recommended to first stop the celery
 services:
@@ -391,8 +401,9 @@ reinstalling the updated application code:
 
 .. code-block:: bash
 
-  <kadi> kadi assets build
-  <kadi> kadi db upgrade
+  kadi $ pip install ${HOME}/src
+  kadi $ kadi assets build
+  kadi $ kadi db upgrade
 
 Furthermore, configuration options or templates may have been changed, which
 need to be updated manually in any configuration file.
@@ -413,7 +424,7 @@ rebuild the search index:
 
 .. code-block:: bash
 
-  <kadi> kadi search reindex --force
+  kadi $ kadi search reindex --force
 
 The ``--force`` flag is needed when working inside a production environment.
 Note that this might take a while, however, the old index should still be

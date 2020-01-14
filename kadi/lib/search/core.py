@@ -196,7 +196,7 @@ def add_to_index(index, obj):
     converted to strings before indexing.
 
     :param index: The name of the search index.
-    :param obj: The object to index, which needs to specify it's columns that
+    :param obj: The object to index, which needs to specify its columns that
         should be indexed, see :class:`SearchableMixin`. It also needs an
         ``id`` attribute, which will be used as the ID of the indexed document
         (as string).
@@ -246,6 +246,7 @@ def _mapping_exists(index):
         return True
 
     return False
+
 
 def search_index(index, query, start=0, end=10, sort='_score',
                  filter_ids=None):

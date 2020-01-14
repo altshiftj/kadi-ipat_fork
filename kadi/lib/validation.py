@@ -10,8 +10,8 @@ from .utils import pretty_type_name
 def validator(exception_class):
     """Decorator to wrap a validation function.
 
-    Handles errors of type :class:`kadi.lib.exceptions.KadiValidationError` and
-    reraises another customizable exception using the same message.
+    Handles errors of type :class:`.KadiValidationError` and reraises another
+    customizable exception using the same message.
 
     :param exception_class: The exception to raise in case of validation
         failure.

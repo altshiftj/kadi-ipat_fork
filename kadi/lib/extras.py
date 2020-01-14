@@ -58,7 +58,7 @@ class ExtraSchema(KadiSchema):
                     'value',
                 )
 
-            if (unit is not None and type_value not in ['int', 'float']):
+            if unit is not None and type_value not in ['int', 'float']:
                 raise ValidationError('Cannot be used together with {}.'
                                       .format(pretty_type_name(type_value)),
                                       'unit')

@@ -29,9 +29,21 @@ def setup_default_object_permissions(obj, user, user_role):
             user.roles.append(role)
 
 
-def add_role(subject, tablename, object_id, role_name):
+def add_role(subject, object_name, object_id, role_name):
+    """Add an existing role to a user or group.
+
+    See also :class:`.Role`.
+
+    :param subject: The user or group.
+    :param object_name: The type of object the role refers to.
+    :param object_id: The ID of the object.
+    :param role_name: The name of the role.
+    :return: ``True`` if the role was added successfully, ``False`` if the
+        subject already has a role related to the given object.
+    :raises ValueError: If no role with the given arguments exists.
+    """
     roles = subject.roles.filter_by(
-        object=tablename,
+        object=object_name,
         object_id=object_id,
     )
 
@@ -39,38 +51,52 @@ def add_role(subject, tablename, object_id, role_name):
         return False
 
     role = Role.query.filter_by(
-        object=tablename,
+        object=object_name,
         object_id=object_id,
         name=role_name,
     ).first()
 
     if not role:
-        raise ValueError('A role with that name does not exist.')
+        raise ValueError()
 
     subject.roles.append(role)
     return True
 
 
-def remove_role(subject, tablename, object_id):
+def remove_role(subject, object_name, object_id):
+    """Remove an existing role of a user or group.
+
+    Generally, only one role should exist per object instance which is why no
+    role name needs to be given. As in certain circumstances (e.g. merging two
+    users) a subject may have different roles, all roles related to the given
+    object will be removed.
+
+    See also :class:`.Role`.
+
+    :param subject: The user or group.
+    :param object_name: The type of object the role refers to.
+    :param object_id: The ID of the object.
+    :return: ``True`` if the role was removed successfully, ``False`` if there
+        was no role to remove.
+    """
     roles = subject.roles.filter_by(
-        object=tablename,
+        object=object_name,
         object_id=object_id,
     )
 
     if roles.count() == 0:
         return False
 
-    # In certain circumstances (e.g. merging users), a user may have different
-    # roles for the same object, so just delete all.
     for role in roles:
         subject.roles.remove(role)
+
     return True
 
 
-def get_user_roles(tablename, object_id=None, user_ids=None):
+def get_user_roles(object_name, object_id=None, user_ids=None):
     user_roles = db.session.query(User, Role) \
         .join(User.roles) \
-        .filter(Role.object == tablename)
+        .filter(Role.object == object_name)
 
     if object_id:
         user_roles = user_roles.filter(Role.object_id == object_id)
@@ -81,10 +107,10 @@ def get_user_roles(tablename, object_id=None, user_ids=None):
     return user_roles.order_by(User.id)
 
 
-def get_group_roles(tablename, object_id=None, group_ids=None):
+def get_group_roles(object_name, object_id=None, group_ids=None):
     group_roles = db.session.query(Group, Role) \
         .join(Group.roles) \
-        .filter(Role.object == tablename, Group.state == 'active')
+        .filter(Role.object == object_name, Group.state == 'active')
 
     if object_id:
         group_roles = group_roles.filter(Role.object_id == object_id)

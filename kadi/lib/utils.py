@@ -142,7 +142,7 @@ def rgetattr(obj, name, default=None):
 
 
 def get_class_by_name(name):
-    """Get a class given it's name.
+    """Get a class given its name.
 
     :param name: The complete name of the class in the form of
         ``'foo.bar.Baz'``.

@@ -6,32 +6,42 @@ from kadi.lib.schemas import KadiSchema
 
 
 class IdentitySchema(KadiSchema):
+    """Schema to represent identities.
+
+    See :class:`.Identity`.
+    """
+
     type = fields.Str(dump_only=True, data_key='identity_type')
 
-    identity_name = fields.Method('get_identity_name')
+    identity_name = fields.Method('_get_identity_name')
 
     displayname = fields.Str(dump_only=True)
 
     username = fields.Str(dump_only=True)
 
-    email = fields.Method('get_email')
+    email = fields.Method('_get_email')
 
     @post_dump
-    def post_dump(self, data, **kwargs):
+    def _post_dump(self, data, **kwargs):
         if 'email' in data and data['email'] is None:
             del data['email']
         return data
 
-    def get_identity_name(self, obj):
+    def _get_identity_name(self, obj):
         return obj.Meta.identity_type['name']
 
-    def get_email(self, obj):
+    def _get_email(self, obj):
         if not obj.user.email_is_private:
             return obj.email
         return None
 
 
 class UserSchema(KadiSchema):
+    """Schema to represent users.
+
+    See :class:`.User`.
+    """
+
     id = fields.Integer(required=True)
 
     about = fields.Str(dump_only=True)
@@ -42,9 +52,9 @@ class UserSchema(KadiSchema):
 
     identity = fields.Nested(IdentitySchema, dump_only=True)
 
-    _links = fields.Method('generate_links')
+    _links = fields.Method('_generate_links')
 
-    def generate_links(self, obj):
+    def _generate_links(self, obj):
         links = {
             'self': url_for('api.get_user', id=obj.id),
             'identities': url_for('api.get_user_identities', id=obj.id),

@@ -6,7 +6,7 @@ from jinja2.ext import Extension
 class SnippetExtension(Extension):
     """Jinja extension to pass variables to HTML snippets.
 
-    See :func:`render_snippet` for an explanation of the arguments.
+    See :func:`render_snippet` for an explanation of the parameters.
 
     **Example:**
 

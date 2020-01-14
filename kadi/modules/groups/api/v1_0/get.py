@@ -14,7 +14,7 @@ from kadi.lib.objects.api import get_selected_objects
 from kadi.lib.objects.utils import get_linked_objects
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
-from kadi.lib.storage.images import preview_thumbnail
+from kadi.lib.storage.local import preview_thumbnail
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
@@ -45,7 +45,7 @@ def get_groups():
     sort = request.args.get('sort', '_score')
 
     groups, total_groups = search_groups(
-        query=query,
+        query,
         sort=sort,
         page=page,
         per_page=per_page,

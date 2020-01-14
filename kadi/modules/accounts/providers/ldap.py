@@ -1,12 +1,6 @@
-from kadi.lib.auth.ldap import (
-    bind,
-    make_connection,
-    make_server,
-    search,
-    unbind,
-)
-from kadi.lib.auth.providers import AuthProviderBase
+from .core import AuthProviderBase
 from kadi.lib.db import update_object
+from kadi.lib.ldap import bind, make_connection, make_server, search, unbind
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import LDAPIdentity
 
@@ -21,7 +15,6 @@ class LDAPProvider(AuthProviderBase):
         defaults = {
             'title': 'Login with LDAP',
             'hosts': [],
-            'auth_method': 'SIMPLE',
             'version': 3,
             'users_dn': '',
             'username_attr': 'uid',
@@ -69,9 +62,9 @@ class LDAPProvider(AuthProviderBase):
 
         connection = make_connection(
             server,
+            version=config['version'],
             user=user,
             password=password,
-            authentication=config['auth_method'],
         )
 
         if bind(connection):
@@ -109,12 +102,12 @@ class LDAPProvider(AuthProviderBase):
             if displayname is None:
                 displayname = username
 
-            LDAPInfo = named_tuple(
+            ldap_info = named_tuple(
                 'LDAPInfo',
                 username=username,
                 email=email,
                 displayname=displayname,
             )
-            return cls.UserInfo(True, LDAPInfo)
+            return cls.UserInfo(True, ldap_info)
 
         return cls.UserInfo(False)

@@ -19,9 +19,9 @@ class ArgumentSchema(KadiSchema):
 
     nargs = fields.Integer(dump_only=True)
 
-    arg_type = fields.Method('generate_arg_type')
+    arg_type = fields.Method('_generate_arg_type')
 
-    def generate_arg_type(self, obj):
+    def _generate_arg_type(self, obj):
         return pretty_type_name(obj.arg_type)
 
 

@@ -1,6 +1,28 @@
 Lib
 ===
 
+API
+---
+
+.. automodule:: kadi.lib.api.blueprint
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.api.schemas
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.api.utils
+   :members:
+   :show-inheritance:
+
+Archives
+--------
+
+.. automodule:: kadi.lib.archives
+   :members:
+   :show-inheritance:
+
 Cache
 -----
 
@@ -57,10 +79,50 @@ Jinja
    :members:
    :show-inheritance:
 
+JWT
+---
+
+.. automodule:: kadi.lib.jwt
+   :members:
+   :show-inheritance:
+
+LDAP
+----
+
+.. automodule:: kadi.lib.ldap
+   :members:
+   :show-inheritance:
+
+Mails
+-----
+
+.. automodule:: kadi.lib.mails.utils
+   :members:
+   :show-inheritance:
+
+Objects
+-------
+
+.. automodule:: kadi.lib.objects.api
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.objects.utils
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.objects.views
+   :members:
+   :show-inheritance:
+
 Revisions
 ---------
 
 .. automodule:: kadi.lib.revisions.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.revisions.schemas
    :members:
    :show-inheritance:
 
@@ -83,6 +145,35 @@ Search
    :show-inheritance:
 
 .. automodule:: kadi.lib.search.elasticsearch
+   :members:
+   :show-inheritance:
+
+Storage
+-------
+
+.. automodule:: kadi.lib.storage.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.storage.local
+   :members:
+   :show-inheritance:
+
+Tags
+----
+
+.. automodule:: kadi.lib.tags.schemas
+   :members:
+   :show-inheritance:
+
+Tasks
+-----
+
+.. automodule:: kadi.lib.tasks.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.tasks.schemas
    :members:
    :show-inheritance:
 

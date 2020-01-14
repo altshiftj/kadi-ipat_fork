@@ -5,8 +5,47 @@ from flask import Blueprint, g, request
 from kadi.config import BaseConfig
 
 
-class ApiBlueprint(Blueprint):
+class APIBlueprint(Blueprint):
+    """Custom Flask blueprint with support for API versioning."""
+
     def route(self, rule, **options):
+        r"""Decorator to register a view function for a given URL rule.
+
+        Adds a new option ``v`` to Flask's ``route`` decorator, allowing to set
+        an API endpoint to one or multiple specific API versions.
+
+        **Example:**
+
+        .. code-block:: python3
+
+            @route('/records', v=['1.0', '2.0'])
+            def get_records():
+                pass
+
+        The specified API version has to be valid, i.e. is has to be listed in
+        the ``API_VERSIONS`` value in the application's configuration. If no
+        versions are given, the endpoint defaults to all versions given in
+        ``API_VERSIONS``, i.e. if an endpoint did not change between versions
+        it does not have to be modified or duplicated. In any case, the
+        'normal' endpoint without any version will be created as well, pointing
+        to the same function as the endpoint with the 'latest' version.
+
+        For example, the above code would lead to the following endpoints and
+        URLs (assuming an URL prefix of ``'/api'``), where the last two
+        endpoints would point to the same function:
+
+        - api.get_records_v1_0 -> /api/v1.0/records
+        - api.get_records_v2_0 -> /api/v2.0/records
+        - api.get_records -> /api/records
+
+        :param rule: The URL rule as string.
+        :param endpoint: (optional) The endpoint for the registered URL rule.
+            Defaults to the name of the function with the version appended, if
+            present.
+        :param v: (optional) A list of strings specifying the API versions.
+        :param \**options: Additional options to be forwarded to the underlying
+            rule system of Flask.
+        """
         def decorator(func):
             api_versions = BaseConfig.API_VERSIONS
 
@@ -37,11 +76,11 @@ class ApiBlueprint(Blueprint):
         return decorator
 
 
-api = ApiBlueprint('api', __name__)
+api = APIBlueprint('api', __name__)
 
 
 @api.before_app_request
-def before_app_request():
+def _before_app_request():
     if request.path.startswith('/api'):
         if request.args.get('_internal') is not None:
             g.internal_api_call = True

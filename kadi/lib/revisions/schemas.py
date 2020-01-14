@@ -9,6 +9,11 @@ from kadi.modules.accounts.users import get_permitted_users
 
 
 class RevisionSchema(KadiSchema):
+    """Schema to represent general revisions.
+
+    See :class:`.Revision`.
+    """
+
     timestamp = fields.DateTime(dump_only=True)
 
     transaction_type = fields.String(dump_only=True)
@@ -20,24 +25,29 @@ class RevisionSchema(KadiSchema):
         self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_dump
-    def post_dump(self, data, **kwargs):
+    def _post_dump(self, data, **kwargs):
         if 'user' in data and data['user']['id'] not in self.permitted_users:
             del data['user']
         return data
 
 
 class ObjectRevisionSchema(KadiSchema):
+    """Schema to represent specific object revisions.
+
+    See :class:`.Revision`.
+    """
+
     id = fields.Integer(dump_only=True)
 
     revision = fields.Nested(RevisionSchema, dump_only=True)
 
-    object_id = fields.Method('generate_object_id')
+    object_id = fields.Method('_generate_object_id')
 
-    data = fields.Method('generate_data')
+    data = fields.Method('_generate_data')
 
-    diff = fields.Method('generate_diff')
+    diff = fields.Method('_generate_diff')
 
-    _links = fields.Method('generate_links')
+    _links = fields.Method('_generate_links')
 
     def __init__(self, schema=None, api_endpoint=None, view_endpoint=None,
                  endpoint_args=None, object_url=None, **kwargs):
@@ -49,7 +59,7 @@ class ObjectRevisionSchema(KadiSchema):
         self.object_url = object_url
 
     @post_dump
-    def post_dump(self, data, **kwargs):
+    def _post_dump(self, data, **kwargs):
         if 'data' in data and data['data'] is None:
             del data['data']
         if 'diff' in data and data['diff'] is None:
@@ -58,10 +68,10 @@ class ObjectRevisionSchema(KadiSchema):
             del data['_links']
         return data
 
-    def generate_object_id(self, obj):
+    def _generate_object_id(self, obj):
         return getattr(obj, obj._model_class.__tablename__ + '_id')
 
-    def generate_data(self, obj):
+    def _generate_data(self, obj):
         if self.schema:
             cols, rels = get_revision_columns(obj._model_class)
             data = self.schema(only=cols + [rel[0] for rel in rels]).dump(obj)
@@ -69,7 +79,7 @@ class ObjectRevisionSchema(KadiSchema):
 
         return None
 
-    def generate_diff(self, obj):
+    def _generate_diff(self, obj):
         if self.schema:
             cols, rels = get_revision_columns(obj._model_class)
             schema = self.schema(only=cols + [rel[0] for rel in rels])
@@ -93,7 +103,7 @@ class ObjectRevisionSchema(KadiSchema):
 
         return None
 
-    def generate_links(self, obj):
+    def _generate_links(self, obj):
         if (self.api_endpoint
                 or (is_internal_api_call()
                     and (self.view_endpoint or self.object_url))):

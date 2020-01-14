@@ -8,10 +8,27 @@ from kadi.lib.utils import create_pagination
 
 
 def is_internal_api_call():
+    """Check if the current API request is an 'internal' one.
+
+    Such requests may be used to return additional data from API endpoints
+    that's only relevant for internal usage, mostly when using the API through
+    a client's web browser. A request is marked as internal if it includes a
+    query parameter ``_internal`` with any value (e.g.
+    ``'https://...?_internal=true'``).
+
+    :return: ``True`` if the request is internal, ``False`` otherwise.
+    """
     return getattr(g, 'internal_api_call', False)
 
 
 def json_response(status_code, body=None, headers=None):
+    """Return a JSON response to a client.
+
+    :param status_code: The status code of the response.
+    :param body: (optional) The request body as dictionary.
+    :param headers: (optional) A list of additional response headers.
+    :return: The JSON response.
+    """
     body = body if body is not None else {}
     headers = headers if headers is not None else {}
 
@@ -27,8 +44,45 @@ def json_response(status_code, body=None, headers=None):
     return response
 
 
-def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
-    pagination = create_pagination(total_items, page, per_page)
+def create_pagination_data(total, page, per_page, endpoint, **kwargs):
+    r"""Create pagination information for use in a JSON response.
+
+    Since the pagination data will include links to the current, next and
+    previous 'pages', the necessary information to build said links needs to be
+    given as well, i.e. the endpoint and its corresponding URL parameters.
+
+    :param total: The total amount of items.
+    :param page: The current page.
+    :param per_page: Items per page.
+    :param endpoint: The endpoint of the current request to build links to the
+        current, next and previous page.
+    :param \**kwargs: (optional) Additional keyword arguments to build the
+        links with.
+    :return: The pagination information as dictionary in the following form:
+
+        .. code-block:: python3
+
+            {
+                'items': [],
+                '_pagination': {
+                    'page': 2,
+                    'per_page': 10,
+                    'total_pages': 3,
+                    'total_items': 25,
+                    '_links': {
+                        'prev': 'https://...?page=1&...',
+                        'self': 'https://...?page=2&...',
+                        'next': 'https://...?page=3&...',
+                    },
+                },
+            }
+
+        The list of items is initially empty and can be filled afterwards with
+        whatever data should be returned. Note that the links to the previous
+        and next pages are only present if the respective page actually exists.
+
+    """
+    pagination = create_pagination(total, page, per_page)
 
     url_args = {
         'endpoint': endpoint,
@@ -42,10 +96,10 @@ def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
             'page': page,
             'per_page': per_page,
             'total_pages': pagination.total_pages,
-            'total_items': total_items,
+            'total_items': total,
             '_links': {
                 'self': url_for(page=page, **url_args),
-            }
+            },
         },
     }
 
@@ -64,7 +118,22 @@ def create_pagination_data(total_items, page, per_page, endpoint, **kwargs):
 
 
 def scopes_required(*scopes, operator='AND'):
-    """Add required access token scopes to an API endpoint."""
+    r"""Decorator to add required access token scopes to an API endpoint.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        @route('/records')
+        @scopes_required('record.read')
+        def get_records():
+            pass
+
+    :param \*scopes: List of scopes in the form of ``'<object>.<action>'``.
+        See :class:`.AccessTokenScope`.
+    :param operator: (optional) The operator the given scopes should be
+        combined with. One of ``'AND'`` or ``'OR'``.
+    """
     def decorator(func):
         # Store all scopes in the function object so they can easily be
         # accessed again when generating the documentation.

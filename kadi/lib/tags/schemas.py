@@ -6,6 +6,11 @@ from kadi.lib.schemas import KadiSchema, NonEmptyStr
 
 
 class TagSchema(KadiSchema):
+    """Schema to represent tags.
+
+    See :class:`.Tag`.
+    """
+
     name = NonEmptyStr(
         required=True,
         filters=[lower, normalize, strip],

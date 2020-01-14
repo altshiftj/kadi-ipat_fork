@@ -1,4 +1,4 @@
-from kadi.lib.auth.providers import AuthProviderBase
+from .core import AuthProviderBase
 from kadi.modules.accounts.models import LocalIdentity
 
 

@@ -7,8 +7,9 @@ Welcome to Kadi4Mat's documentation!
 
 **Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**,
 which is being developed at the `Institute of Applied Materials - Computational
-Materials Science (IAM-CMS) <https://www.kit.edu>`__ of the `Karlsruhe
-Institute of Technology (KIT) <https://www.iam.kit.edu/cms/index.php>`__.
+Materials Science (IAM-CMS) <https://www.kit.edu/english/index.php>`__ of the
+`Karlsruhe Institute of Technology (KIT)
+<https://www.iam.kit.edu/cms/english/index.php>`__.
 
 The aim of this project is to combine the ability to manage and exchange data
 (the *Repository*) with the possibility to analyse, visualize and transform

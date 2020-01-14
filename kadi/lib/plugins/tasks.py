@@ -50,6 +50,6 @@ def start_run_calculation_task(plugin, record_id, args, user):
         'kadi.plugins.run_calculation',
         args=(plugin, record_id, args),
         user=user,
-        keep_result=True,
+        keep=True,
         notify=True,
     )

@@ -1,6 +1,6 @@
 from flask import request
 
-from kadi.lib.auth.providers import AuthProviderBase
+from .core import AuthProviderBase
 from kadi.lib.conversion import recode_string
 from kadi.lib.db import update_object
 from kadi.lib.utils import find_dict_in_list, named_tuple
@@ -177,11 +177,11 @@ class ShibProvider(AuthProviderBase):
         if displayname is None:
             displayname = username
 
-        ShibInfo = named_tuple(
+        shib_info = named_tuple(
             'ShibInfo',
             username=username,
             email=email,
             displayname=displayname,
         )
 
-        return cls.UserInfo(True, ShibInfo)
+        return cls.UserInfo(True, shib_info)

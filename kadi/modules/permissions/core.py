@@ -12,7 +12,7 @@ from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
 @memoize_request
-def _get_permissions(subject, action, tablename, check_groups=True):
+def _get_permissions(subject, action, object_name, check_groups=True):
     subject = get_proxied_object(subject)
 
     group_permissions_query = None
@@ -25,7 +25,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
             .filter(
                 Group.id.in_(group_ids),
                 Permission.action == action,
-                Permission.object == tablename,
+                Permission.object == object_name,
             )
 
         # Role permissions.
@@ -37,13 +37,13 @@ def _get_permissions(subject, action, tablename, check_groups=True):
                 .filter(
                     Group.id.in_(group_ids),
                     Permission.action == action,
-                    Permission.object == tablename,
+                    Permission.object == object_name,
                 )
             )
 
     # Fine-grained permissions.
     permissions_query = subject.permissions \
-        .filter_by(action=action, object=tablename)
+        .filter_by(action=action, object=object_name)
 
     # Role permissions.
     permissions_query = permissions_query.union(
@@ -52,7 +52,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
                 .join(Role.permissions) \
                 .filter(
                     Permission.action == action,
-                    Permission.object == tablename,
+                    Permission.object == object_name,
                     subject.__class__.id == subject.id,
                 )
         )
@@ -64,7 +64,7 @@ def _get_permissions(subject, action, tablename, check_groups=True):
 
 
 @memoize_request
-def has_permission(subject, action, tablename, object_id, check_groups=True,
+def has_permission(subject, action, object_name, object_id, check_groups=True,
                    permit_self=True):
     """Check if a user or group has permission to perform a specific action.
 
@@ -73,7 +73,7 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
 
     :param subject: The user or group object.
     :param action: The action to check for.
-    :param tablename: The table name of the object to check.
+    :param object_name: The type of object.
     :param object_id: The ID of a specific object or ``None`` for a global
         permission.
     :param check_groups: (optional) Flag indicating if the group's of a user
@@ -85,14 +85,14 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
     """
 
     # Check if the object class exists.
-    object_class = get_class_by_tablename(tablename)
+    object_class = get_class_by_tablename(object_name)
     if not object_class:
         return False
 
     permissions = _get_permissions(
         subject,
         action,
-        tablename,
+        object_name,
         check_groups=check_groups,
     )
 
@@ -110,7 +110,7 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
 
     # Check if a user needs permissions for 'himself'.
     subject = get_proxied_object(subject)
-    if (permit_self and isinstance(subject, User) and tablename == 'user'
+    if (permit_self and isinstance(subject, User) and object_name == 'user'
             and subject.id == object_id):
         return True
 
@@ -131,7 +131,7 @@ def has_permission(subject, action, tablename, object_id, check_groups=True,
 
 
 @memoize_request
-def get_permitted_objects(subject, action, tablename, check_groups=True):
+def get_permitted_objects(subject, action, object_name, check_groups=True):
     """Get all objects a user or group has a specific permission for.
 
     Includes all fine-grained permissions as well as all permissions from the
@@ -139,21 +139,21 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
 
     :param subject: The user or group object.
     :param action: The action to check for.
-    :param tablename: The table name of the object to check.
+    :param object_name: The type of object.
     :param check_groups: (optional) Flag indicating if the group's of a user
         should be checked as well for their permissions.
     :return: The permitted objects as query object.
     """
 
     # Check if the object class exists.
-    object_class = get_class_by_tablename(tablename)
+    object_class = get_class_by_tablename(object_name)
     if not object_class:
         return None
 
     permissions = _get_permissions(
         subject,
         action,
-        tablename,
+        object_name,
         check_groups=check_groups,
     )
 
@@ -186,7 +186,7 @@ def get_permitted_objects(subject, action, tablename, check_groups=True):
     return objects_query
 
 
-def permission_required(action, tablename, object_id_identifier,
+def permission_required(action, object_name, object_id_identifier,
                         status_code=403):
     """Decorator to add acces restrictions to a view function.
 
@@ -196,7 +196,7 @@ def permission_required(action, tablename, object_id_identifier,
     status code.
 
     :param action: The action to check for.
-    :param tablename: The table name of the object to check.
+    :param object_name: The type of object.
     :param object_id_identifier: The name of the object_id variable to use,
         which needs to be part of the keyword arguments of the decorated
         function.
@@ -215,14 +215,14 @@ def permission_required(action, tablename, object_id_identifier,
             else:
                 object_id = None
 
-            object_class = get_class_by_tablename(tablename)
+            object_class = get_class_by_tablename(object_name)
             if object_id is not None and not object_class.query.get(object_id):
                 abort(404)
 
             if not has_permission(
                         current_user,
                         action,
-                        tablename,
+                        object_name,
                         object_id=object_id,
                     ):
                 abort(status_code)

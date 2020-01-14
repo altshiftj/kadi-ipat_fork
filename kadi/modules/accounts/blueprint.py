@@ -8,7 +8,7 @@ bp = Blueprint('accounts', __name__, template_folder='templates')
 
 
 @bp.before_app_request
-def before_app_request():
+def _before_app_request():
     if current_user.is_authenticated:
         is_api_call = request.path.startswith('/api')
 

@@ -62,7 +62,7 @@ def update_collection(collection, tags=None, **kwargs):
     return True
 
 
-def search_collections(query='', sort='_score', page=1, per_page=10, tags=None,
+def search_collections(query, sort='_score', page=1, per_page=10, tags=None,
                        collections_query=None):
     if not collections_query:
         collections_query = get_permitted_objects(

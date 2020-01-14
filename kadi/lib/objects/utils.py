@@ -1,6 +1,5 @@
 from flask_login import current_user
 
-from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.permissions.core import (
     get_permitted_objects,
@@ -8,85 +7,117 @@ from kadi.modules.permissions.core import (
 )
 
 
-def get_selected_objects(model, actions, term, page, per_page=10):
-    objects = []
-    for action in actions:
-        objects_query = get_permitted_objects(
-            current_user,
-            action,
-            model.__tablename__,
-        ).active()
+def add_link(relationship, obj, user=None):
+    """Convenience function to link two objects together.
 
-        if objects_query:
-            objects.append(objects_query)
+    :param relationship: The many-to-many relationship to append the object to.
+        Should be an instance of ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
+    :param obj: The object to link, an instance of :class:`.Record`,
+        :class:`.Collection` or :class:`.Group`.
+    :param user: (optional) The user performing the operation. Defaults to the
+        current user.
+    :return: ``True`` if the link was established successfully, ``False`` if
+        the link already exists.
+    :raises KadiPermissionError: If the user performing the operation does not
+        have the necessary permission.
+    """
+    user = user if user is not None else current_user
 
-    objects = objects[0].intersect(*objects[1:]) \
-        .filter(db.or_(
-            model.title.ilike('%{}%'.format(term)),
-            model.identifier.ilike('%{}%'.format(term)),
-        )) \
-        .order_by(model.title) \
-        .paginate(page, per_page, False)
-
-    return objects
-
-
-def get_linked_objects(model, relationship, linkable_only=False):
-    objects = get_permitted_objects(
-        current_user,
-        'read',
-        model.__tablename__,
-    ) \
-    .active() \
-    .with_entities(model.id)
-
-    if linkable_only:
-        objects = get_permitted_objects(
-                current_user,
-                'link',
-                model.__tablename__,
-            ) \
-            .with_entities(model.id) \
-            .intersect(objects)
-
-    objects = relationship \
-        .filter(model.id.in_(objects), model.state == 'active') \
-        .order_by(model.title)
-
-    return objects
-
-
-def add_link(relationship, obj):
-    if not has_permission(
-                current_user,
-                'link',
-                obj.__tablename__,
-                obj.id,
-            ):
+    if not has_permission(user, 'link', obj.__tablename__, obj.id):
         raise KadiPermissionError('No permission to link object.')
 
     if obj not in relationship:
         relationship.append(obj)
         return True
+
     return False
 
 
-def remove_link(relationship, obj):
-    if not has_permission(
-                current_user,
-                'link',
-                obj.__tablename__,
-                obj.id,
-            ):
+def remove_link(relationship, obj, user=None):
+    """Convenience function to remove the link between two objects.
+
+    :param relationship: The many-to-many relationship to remove the object
+        from. Should be an instance of
+        ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
+    :param obj: The object to remove, an instance of :class:`.Record`,
+        :class:`.Collection` or :class:`.Group`.
+    :param user: (optional) The user performing the operation. Defaults to the
+        current user.
+    :return: ``True`` if the link was removed successfully, ``False`` if the
+        link does not exist.
+    :raises KadiPermissionError: If the user performing the operation does not
+        have the necessary permission.
+    """
+    user = user if user is not None else current_user
+
+    if not has_permission(user, 'link', obj.__tablename__, obj.id):
         raise KadiPermissionError('No permission to unlink object.')
 
     if obj in relationship:
         relationship.remove(obj)
         return True
+
     return False
 
-def search_objects(model, query='', page=1, per_page=10, sort='_score',
+
+def get_linked_objects(model, relationship, linkable_only=False, user=None):
+    """Convenience function to get all linked objects that a user can access.
+
+    In this context having access to an object means having read permission for
+    that object.
+
+    :param model: The model of which to get the links from, one of
+        :class:`.Record`, :class:`.Collection` or :class:`.Group`.
+    :param relationship: The many-to-many relationship that represents the
+        linked objects to get. Should be an instance of
+        ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
+    :param linkable_only: (optional) If ``True``, only objects that the user
+        also has the permission to link will be returned.
+    :param user: (optional) The user that will be checked for access
+        permission. Defaults to the current user.
+    :return: The resulting SQLAlchemy query of the linked objects, ordered by
+        their title.
+    """
+    user = user if user is not None else current_user
+
+    objects_query = get_permitted_objects(user, 'read', model.__tablename__) \
+        .active() \
+        .with_entities(model.id)
+
+    if linkable_only:
+        objects_query = get_permitted_objects(
+                user,
+                'link',
+                model.__tablename__,
+            ) \
+            .with_entities(model.id) \
+            .intersect(objects_query)
+
+    objects_query = relationship \
+        .filter(model.id.in_(objects_query), model.state == 'active') \
+        .order_by(model.title)
+
+    return objects_query
+
+
+def search_objects(model, query, page=1, per_page=10, sort='_score',
                    filter_ids=None):
+    """Convenience function to query the search index for a specific model.
+
+    Uses :meth:`.SearchableMixin.search` for the given model.
+
+    :param model: The model to query, one of :class:`.Record`,
+        :class:`.Collection` or :class:`.Group`.
+    :param query: The search query.
+    :param page: (optional) The current page.
+    :param per_page: (optional) Search results per page.
+    :param sort: (optional) The name of a field to sort on (note that not
+        all field types are sortable).
+    :param filter_ids: (optional) A list of IDs to restrict the search
+        results to.
+    :return: A tuple containing a list of the search results and the total
+        amount of hits.
+    """
     start = (page - 1) * per_page
     end = start + per_page
     filter_ids = filter_ids if filter_ids is not None else []

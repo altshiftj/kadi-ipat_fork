@@ -14,7 +14,7 @@ class AccessToken(SimpleReprMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'user_id', 'name']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         constraints = {
             'name': {'length': {'max': 150}},
@@ -149,13 +149,21 @@ class AccessToken(SimpleReprMixin, db.Model):
 
 
 class AccessTokenScope(SimpleReprMixin, db.Model):
-    """Model to represent access token scopes to restrict a token's actions."""
+    """Model to represent access token scopes.
+
+    Scopes can restrict a token's permissions by being associated with specific
+    objects and actions. The possible scopes are currently tied to permissions
+    (see :func:`kadi.modules.permissions.utils.get_permission_scopes`).
+    However, scopes do not have to be restricted to this, as the only
+    requirement for them to work is for any view function to correctly register
+    them (see :func:`kadi.lib.api.utils.scopes_required`).
+    """
 
     class Meta:
         """Container to store meta class attributes."""
 
         representation = ['id', 'access_token_id', 'object', 'action']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
     __tablename__ = 'access_token_scope'
 

@@ -46,11 +46,11 @@ def setup_system_roles():
             role = Role.create(name=name)
             echo('System role ({}) added.'.format(name))
 
-        for tablename, actions in objects.items():
+        for object_name, actions in objects.items():
             for action in actions:
                 permission = Permission.query.filter_by(
                     action=action,
-                    object=tablename,
+                    object=object_name,
                     object_id=None,
                 ).first()
 
@@ -58,7 +58,7 @@ def setup_system_roles():
                     role.permissions.append(permission)
                     echo('Global permission ({}, {}) added to system role'
                          ' ({}).'
-                         .format(action, tablename, name))
+                         .format(action, object_name, name))
 
     _db.session.commit()
 

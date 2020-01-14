@@ -14,7 +14,7 @@ class Notification(SimpleReprMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'user_id', 'name']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
     __tablename__ = 'notification'
     __table_args__ = (
@@ -38,13 +38,13 @@ class Notification(SimpleReprMixin, db.Model):
         db.Text,
         nullable=False,
     )
-    """The name/type of notification."""
+    """The name/type of the notification."""
 
     data = db.Column(
         JSONB,
         nullable=True,
     )
-    """The data of the notification, depending on it's type."""
+    """The data of the notification, depending on its type."""
 
     created_at = db.Column(
         db.DateTime,

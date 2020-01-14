@@ -18,7 +18,7 @@ class Permission(SimpleReprMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'action', 'object', 'object_id']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
     __tablename__ = 'permission'
     __table_args__ = (
@@ -41,7 +41,11 @@ class Permission(SimpleReprMixin, db.Model):
         db.Text,
         nullable=False,
     )
-    """The type of object the permission refers to."""
+    """The type of object the permission refers to.
+
+    Currently always refers to a specific model, in which case the object type
+    is equal to that model's table name.
+    """
 
     object_id = db.Column(
         db.Integer,
@@ -49,7 +53,7 @@ class Permission(SimpleReprMixin, db.Model):
     )
     """The ID of an object the permission refers to.
 
-    If not set the permission counts for all object instances of it's type.
+    If not set, the permission counts for all object instances of its type.
     """
 
     action = db.Column(
@@ -104,20 +108,20 @@ class Role(SimpleReprMixin, db.Model):
     A role is a grouping of multiple permissions. There are two kinds of roles
     specified through this model:
 
-    - Roles belonging to a specific object instance. Both the object and
-      object_id are set in this case and all permissions that belong to this
-      role have to refer to the same object instance.
-    - Global system roles. Both the object and object_id are not set in this
-      case and the permissions that belong to this role can refer to multiple
-      object types and instances (usually to all instances of a specific object
-      type).
+    - Roles belonging to a specific object instance. Both its :attr:`object`
+      and :attr:`object_id` are set in this case and all permissions that
+      belong to this role have to refer to the same object instance.
+    - Global system roles. Both the :attr:`object` and :attr:`object_id` are
+      not set in this case and the permissions that belong to this role can
+      refer to multiple object types and instances (usually to all instances of
+      a specific object type).
     """
 
     class Meta:
         """Container to store meta class attributes."""
 
         representation = ['id', 'name', 'object', 'object_id']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
     __tablename__ = 'role'
     __table_args__ = (
@@ -149,18 +153,20 @@ class Role(SimpleReprMixin, db.Model):
         db.Text,
         nullable=True,
     )
-    """The type of object the permission refers to.
+    """The type of object the role refers to.
 
-    If not set the object_id has to be ``None`` as well.
+    Currently always refers to a specific model, in which case the object type
+    is equal to that model's table name. If not set, :attr:`object_id` has to
+    be ``None`` as well.
     """
 
     object_id = db.Column(
         db.Integer,
         nullable=True,
     )
-    """The ID of an object the permission refers to.
+    """The ID of an object the role refers to.
 
-    If not set the object type has to be ``None`` as well.
+    If not set, the :attr:`object` has to be ``None`` as well.
     """
 
     permissions = db.relationship(

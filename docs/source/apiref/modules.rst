@@ -15,8 +15,7 @@ api
     for backwards incompatible changes once the first public version of the API
     has been released, which should generally be avoided if possible. However,
     the basic infrastructure to make versioning specific endpoints easier is
-    implemented nonetheless and can be found in ``blueprint.py`` inside
-    :mod:`kadi.lib.api`.
+    implemented nonetheless in :class:`.APIBlueprint`.
 
     Each subdirectory contains the actual implementation of the API endpoints.
     For the sake of clarity, the code is split into multiple modules, each one

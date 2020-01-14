@@ -31,11 +31,14 @@ def create():
         default=LocalProvider.Meta.defaults['default_system_role'],
     )
 
-    form = RegistrationForm(meta={'csrf': False}, data={
-        'username': username,
-        'email': email,
-        'displayname': displayname,
-    })
+    form = RegistrationForm(
+        meta={'csrf': False},
+        data={
+            'username': username,
+            'email': email,
+            'displayname': displayname,
+        },
+    )
 
     del form.password
     del form.password2

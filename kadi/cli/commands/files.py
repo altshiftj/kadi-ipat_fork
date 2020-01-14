@@ -5,7 +5,7 @@ from flask import current_app
 from flask.cli import with_appcontext
 
 from kadi.cli.utils import echo, ensure_not_prod, danger, success, warning
-from kadi.lib.storage.files import create_filepath, create_storage
+from kadi.lib.storage.core import create_filepath, create_storage
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.models import File

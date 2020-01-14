@@ -1,0 +1,198 @@
+import warnings
+from abc import ABC, abstractmethod
+
+from flask import current_app
+from sqlalchemy.exc import IntegrityError
+from werkzeug.datastructures import MultiDict, OrderedMultiDict
+
+from kadi.ext.db import db
+from kadi.lib.utils import get_class_by_name
+from kadi.modules.accounts.models import User
+from kadi.modules.permissions.models import Role
+
+
+class AuthProviderBase(ABC):
+    """Base class for authentication providers.
+
+    Each provider should override :meth:`register` and :meth:`authenticate` and
+    specify its meta attributes in :class:`Meta`. The function
+    :func:`init_providers` should be called beforehand to initialize an
+    application's configuration for use with the registered authentication
+    providers.
+    """
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        provider_type = {
+            'type': None,
+            'name': None,
+        }
+        """The type and full name of a provider."""
+
+        defaults = {}
+        """The default configuration values of a provider."""
+
+    class UserInfo:
+        """Wrapper class to store user information.
+
+        Should be returned by :meth:`authenticate`.
+
+        :param is_authenticated: Flag to indicate if the represented user is
+            authenticated or not.
+        :param data: (optional) The wrapped user data. This should generally be
+            an object-like type representing the user information or the actual
+            user.
+        """
+        def __init__(self, is_authenticated, data=None):
+            self.is_authenticated = is_authenticated
+            self.data = data
+
+    @classmethod
+    def _create_identity(cls, *, system_role, identity_model, **kwargs):
+        role = Role.query.filter_by(
+            name=system_role,
+            object=None,
+            object_id=None,
+        ).first()
+
+        user = User.create()
+        user.roles.append(role)
+
+        identity = identity_model.create(user=user, **kwargs)
+        try:
+            db.session.flush()
+        except IntegrityError:
+            db.session.rollback()
+            return None
+
+        user.identity = identity
+        return identity
+
+    @classmethod
+    def _set_defaults(cls, app):
+        auth_providers = app.config['AUTH_PROVIDERS']
+        config = auth_providers.get(cls.Meta.provider_type['type'])
+
+        for key, value in cls.Meta.defaults.items():
+            config.setdefault(key, value)
+
+    @classmethod
+    def is_active(cls):
+        """Check if a provider is registered in the application.
+
+        :return: ``True`` if the provider is registered/active, ``False``
+            otherwise.
+        """
+        auth_providers = current_app.config['AUTH_PROVIDERS']
+        return cls.Meta.provider_type['type'] in auth_providers
+
+    @classmethod
+    def get_config(cls):
+        """Get a provider's config from the current application object.
+
+        :return: The provider's configuration dictionary.
+        """
+        auth_providers = current_app.config['AUTH_PROVIDERS']
+        return auth_providers.get(cls.Meta.provider_type['type'])
+
+    @classmethod
+    @abstractmethod
+    def register(cls, **kwargs):
+        r"""Create a new user using a specific provider.
+
+        :param \**kwargs: The keyword arguments needed to register a new user,
+            depending on the requirements of each provider.
+        :return: An identity object subclassing :class:`.Identity`.
+        """
+        raise NotImplementedError()
+
+    @classmethod
+    @abstractmethod
+    def authenticate(cls, **kwargs):
+        r"""Authenticate a user using a specific provider.
+
+        :param \**kwargs: The keyword arguments needed to authenticate a user,
+            depending on the requirements of each provider.
+        :return: A :class:`UserInfo` object.
+        """
+        raise NotImplementedError()
+
+
+def init_providers(app):
+    """Initialize all authentication providers for use in an application.
+
+    This function will make use of and modify the following configuration
+    values in an application's configuration object (so all necessary state
+    will be stored in the application object itself):
+
+    - ``AUTH_PROVIDER_TYPES``: A dictionary specifying all valid authentication
+      provider types (see :class:`AuthProviderBase`) and corresponding identity
+      models (see :class:`.Identity`) in an application. Example as defined in
+      :class:`.BaseConfig`:
+
+      .. code-block:: python3
+
+        AUTH_PROVIDER_TYPES = {
+            'local': {
+                'provider': 'kadi.modules.accounts.providers.LocalProvider',
+                'identity': 'kadi.modules.accounts.models.LocalIdentity',
+            },
+            'ldap': {
+                'provider': 'kadi.modules.accounts.providers.LDAPProvider',
+                'identity': 'kadi.modules.accounts.models.LDAPIdentity',
+            },
+            'shib': {
+                'provider': 'kadi.modules.accounts.providers.ShibProvider',
+                'identity': 'kadi.modules.accounts.models.ShibIdentity',
+            },
+        }
+
+    - ``AUTH_PROVIDERS``: A list of dictionaries specyfing the registered
+      provider types to use in an application. Each dictionary has to specify
+      the provider type to use as well as any configuration that should be
+      overridden from the provider's defaults. Example as defined in
+      :class:`.BaseConfig`, specifying a single ``'local'`` provider:
+
+      .. code-block:: python3
+
+        AUTH_PROVIDERS = [
+            {'type': 'local'},
+        ]
+
+      Since the example above does not contain any further configuration
+      values, all default values of the respective provider will be used
+      instead (see :attr:`AuthProviderBase.Meta.defaults`). This will also be
+      reflected in the above dictionary, which will be updated with the
+      corresponding key/value pairs. Additionally, each provider dictionary
+      will contain references to the provider and identity classes as specified
+      in ``AUTH_PROVIDER_TYPES`` for convenient access, using the keys
+      ``'provider_class'`` and ``'identity_class'`` respectively.
+
+    :param app: The application object.
+    """
+    auth_providers = app.config['AUTH_PROVIDERS']
+    auth_provider_types = app.config['AUTH_PROVIDER_TYPES']
+
+    # Rebuild the configuration using an ordered dict including additional
+    # data.
+    app.config['AUTH_PROVIDERS'] = OrderedMultiDict()
+
+    for config in auth_providers:
+        provider_type = config.get('type')
+        if provider_type not in auth_provider_types:
+            warnings.warn("The provider type '{}' does not exist."
+                          .format(provider_type))
+            continue
+
+        auth_classes = auth_provider_types[provider_type]
+
+        provider_class = get_class_by_name(auth_classes['provider'])
+        config['provider_class'] = provider_class
+
+        identity_class = get_class_by_name(auth_classes['identity'])
+        config['identity_class'] = identity_class
+
+        app.config['AUTH_PROVIDERS'][config['type']] = MultiDict(config)
+
+        provider_class._set_defaults(app)

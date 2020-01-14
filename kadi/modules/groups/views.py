@@ -42,7 +42,7 @@ def groups():
     groups = get_permitted_objects(current_user, 'read', 'group').active()
 
     groups, total_groups = search_groups(
-        query=query,
+        query,
         sort=sort,
         page=page,
         per_page=per_page,

@@ -50,7 +50,7 @@ def start_package_files_task(record_id, file_ids, user):
         'kadi.records.package_files',
         args=(record_id, file_ids),
         user=user,
-        keep_result=True,
+        keep=True,
         notify=True,
     )
 
@@ -88,7 +88,7 @@ def start_merge_chunks_task(file_id, user):
         'kadi.records.merge_chunks',
         args=(file_id,),
         user=user,
-        keep_result=True,
+        keep=True,
     )
 
 

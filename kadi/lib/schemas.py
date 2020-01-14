@@ -77,7 +77,7 @@ class NonEmptyStr(CustomFieldMixin, fields.Str):
 class Extras(CustomFieldMixin, fields.Field):
     """Convenienve field to (de)serialize record extra metadata.
 
-    Mainly uses :class:`kadi.lib.extras.ExtraSchema` for deserialization. See
+    Mainly uses :class:`.ExtraSchema` for deserialization. See
     also :attr:`.Record.extras`.
     """
 
@@ -103,7 +103,7 @@ class Extras(CustomFieldMixin, fields.Field):
 
 
 class SortedPluck(CustomFieldMixin, fields.Pluck):
-    """Pluck field that sorts it's serialized output.
+    """Pluck field that sorts its serialized output.
 
     Only applies sorting if the output is a list. The list entries have to be
     sortable.

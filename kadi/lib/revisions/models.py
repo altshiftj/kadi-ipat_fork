@@ -8,16 +8,15 @@ from kadi.lib.utils import SimpleReprMixin
 class Revision(SimpleReprMixin, db.Model):
     """Model to represent general revision metadata.
 
-    The specific revision models linked to this model are created dynamically
-    instead, based on the columns of the models to store revisions of. See
-    :func:`kadi.lib.revisions.core.setup_revisions`.
+    The actual revision models are created dynamically instead and linked to
+    this model. See :func:`kadi.lib.revisions.core.setup_revisions`.
     """
 
     class Meta:
         """Container to store meta class attributes."""
 
         representation = ['id', 'timestamp', 'user_id', 'transaction_type']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         constraints = {
             'transaction_type': {'values': ['create', 'update', 'delete']},

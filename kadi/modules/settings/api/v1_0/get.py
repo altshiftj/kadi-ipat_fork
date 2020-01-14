@@ -123,7 +123,7 @@ def get_deleted_objects():
 
     object_queries = []
     for model in [Record, Collection, Group]:
-        object_query = model.query \
+        objects_query = model.query \
             .filter(
                 model.user_id == current_user.id,
                 model.state == 'deleted',
@@ -135,7 +135,7 @@ def get_deleted_objects():
                 model.last_modified.label('deleted_at'),
                 db.literal(model.__tablename__).label('type'),
             )
-        object_queries.append(object_query)
+        object_queries.append(objects_query)
 
     objects = object_queries[0] \
         .union(*object_queries[1:]) \

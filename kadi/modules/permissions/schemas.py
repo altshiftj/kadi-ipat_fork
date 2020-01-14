@@ -8,19 +8,29 @@ from kadi.modules.groups.schemas import GroupSchema
 
 
 class PermissionSchema(KadiSchema):
+    """Schema to represent permissions.
+
+    See :class:`.Permission`.
+    """
+
     action = fields.Str(dump_only=True)
 
     object = fields.Str(dump_only=True)
 
-    description = fields.Method('generate_description')
+    description = fields.Method('_generate_description')
 
-    def generate_description(self, obj):
+    def _generate_description(self, obj):
         if isinstance(obj, dict):
             return obj['description']
         return get_action_description(obj.action, obj.object)
 
 
 class RoleSchema(KadiSchema):
+    """Schema to represent roles.
+
+    See :class:`.Role`.
+    """
+
     name = fields.Str(required=True)
 
     permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
@@ -42,11 +52,13 @@ class RoleSchema(KadiSchema):
 
 
 class UserRoleSchema(KadiSchema):
+    """Schema to represent a user's roles."""
+
     user = fields.Nested(UserSchema, required=True)
 
     role = fields.Nested(RoleSchema, required=True)
 
-    _actions = fields.Method('generate_actions')
+    _actions = fields.Method('_generate_actions')
 
     def __init__(self, record=None, collection=None, group=None, **kwargs):
         super().__init__(**kwargs)
@@ -62,7 +74,7 @@ class UserRoleSchema(KadiSchema):
 
         return self.dump(items)
 
-    def generate_actions(self, obj):
+    def _generate_actions(self, obj):
         actions = {}
 
         if self.record:
@@ -123,11 +135,13 @@ class UserRoleSchema(KadiSchema):
 
 
 class GroupRoleSchema(KadiSchema):
+    """Schema to represent a groups's roles."""
+
     group = fields.Nested(GroupSchema, required=True)
 
     role = fields.Nested(RoleSchema, required=True)
 
-    _actions = fields.Method('generate_actions')
+    _actions = fields.Method('_generate_actions')
 
     def __init__(self, record=None, collection=None, **kwargs):
         super().__init__(**kwargs)
@@ -142,7 +156,7 @@ class GroupRoleSchema(KadiSchema):
 
         return self.dump(items)
 
-    def generate_actions(self, obj):
+    def _generate_actions(self, obj):
         actions = {}
 
         if self.record:

@@ -12,7 +12,7 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'user_id', 'name']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         constraints = {
             'name': {'length': {'max': 150}},

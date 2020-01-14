@@ -191,9 +191,9 @@ def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
     """Setup revisioning for a specific model class.
 
     Will dynamically create a new model class for the revisions (linked to the
-    given model class and to :class:`kadi.lib.revisions.models.Revision`) and
-    setup the required listener to create revisions automatically for new and
-    deleted objects or updates to revisioned columns of existing objects.
+    given model class and to :class:`.Revision`) and setup the required
+    listener to create revisions automatically for new and deleted objects or
+    updates to revisioned columns of existing objects.
 
     Note that the listener will get triggered after the database session is
     flushed, which generally happens automatically whenever needed (e.g. right

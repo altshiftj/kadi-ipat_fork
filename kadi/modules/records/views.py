@@ -77,7 +77,7 @@ def records():
     records = get_permitted_objects(current_user, 'read', 'record').active()
 
     search_results, total_records = search_records(
-        query=query,
+        query,
         sort=sort,
         tags=tags,
         mimetypes=mimetypes,

@@ -11,11 +11,11 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         """Container to store meta class attributes."""
 
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
-        """See :class:`kadi.lib.utils.SimpleReprMixin`."""
+        """See :class:`.SimpleReprMixin`."""
 
         search_index = ['identifier', 'title', 'plain_description',
                         'created_at', 'last_modified']
-        """See :class:`kadi.lib.search.core.SearchableMixin`."""
+        """See :class:`.SearchableMixin`."""
 
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility', 'tags[name]']

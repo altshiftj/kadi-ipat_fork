@@ -121,7 +121,7 @@ class AutoflaskBase(_AutoflaskBase):
 
         return routes
 
-    def make_rst(self):
+    def make_rst(self, **kwargs):
         app = import_object(self.arguments[0])
 
         autoquickref = self.options.get('autoquickref', False) is None
@@ -237,7 +237,7 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
       'unversioned' endpoints (which automatically point to the latest version)
       will be taken instead.
     - ``:package:`` Limits the documented endpoints to those in the specified
-      package and it's subpackages.
+      package and its subpackages.
     - ``:methods:`` Limits the documented endpoints by specified HTTP methods.
       Multiple methods can be given separated by commas.
 

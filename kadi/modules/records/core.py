@@ -62,7 +62,7 @@ def update_record(record, tags=None, **kwargs):
     return True
 
 
-def search_records(query='', sort='_score', page=1, per_page=10, tags=None,
+def search_records(query, sort='_score', page=1, per_page=10, tags=None,
                    mimetypes=None, records_query=None):
     if not records_query:
         records_query = get_permitted_objects(current_user, 'read', 'record') \

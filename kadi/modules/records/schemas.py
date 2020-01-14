@@ -22,6 +22,11 @@ from kadi.modules.accounts.users import get_permitted_users
 
 
 class RecordSchema(KadiSchema):
+    """Schema to represent records.
+
+    See :class:`.Record`.
+    """
+
     id = fields.Integer(required=True)
 
     identifier = NonEmptyStr(
@@ -62,9 +67,9 @@ class RecordSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    _links = fields.Method('generate_links')
+    _links = fields.Method('_generate_links')
 
-    _actions = fields.Method('generate_actions')
+    _actions = fields.Method('_generate_actions')
 
     def __init__(self, record=None, collection=None, group=None, **kwargs):
         super().__init__(**kwargs)
@@ -74,18 +79,18 @@ class RecordSchema(KadiSchema):
         self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_load
-    def post_load(self, data, **kwargs):
+    def _post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Record, self.record)
         return data
 
     @post_dump
-    def post_dump(self, data, **kwargs):
+    def _post_dump(self, data, **kwargs):
         if ('creator' in data and data['creator']['id']
                 not in self.permitted_users):
             del data['creator']
         return data
 
-    def generate_links(self, obj):
+    def _generate_links(self, obj):
         links = {
             'self': url_for('api.get_record', id=obj.id),
             'files': url_for('api.get_files', id=obj.id),
@@ -106,7 +111,7 @@ class RecordSchema(KadiSchema):
 
         return links
 
-    def generate_actions(self, obj):
+    def _generate_actions(self, obj):
         actions = {
             'edit': url_for('api.edit_record', id=obj.id),
             'delete': url_for('api.delete_record', id=obj.id),
@@ -134,13 +139,12 @@ class RecordSchema(KadiSchema):
         return actions
 
 
-class ChunkSchema(KadiSchema):
-    index = fields.Integer(dump_only=True)
-
-    size = fields.Integer(dump_only=True)
-
-
 class FileSchema(KadiSchema):
+    """Schema to represent files.
+
+    See :class:`.File`.
+    """
+
     id = fields.Str(
         required=True,
         validate=ValidateUUID(version=4),
@@ -188,9 +192,9 @@ class FileSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    _links = fields.Method('generate_links')
+    _links = fields.Method('_generate_links')
 
-    _actions = fields.Method('generate_actions')
+    _actions = fields.Method('_generate_actions')
 
     def __init__(self, record, **kwargs):
         super().__init__(**kwargs)
@@ -204,7 +208,7 @@ class FileSchema(KadiSchema):
             del data['creator']
         return data
 
-    def generate_links(self, obj):
+    def _generate_links(self, obj):
         links = {
             'self': url_for(
                 'api.get_file',
@@ -236,7 +240,7 @@ class FileSchema(KadiSchema):
 
         return links
 
-    def generate_actions(self, obj):
+    def _generate_actions(self, obj):
         actions = {
             'delete': url_for(
                 'api.delete_file',
@@ -251,3 +255,14 @@ class FileSchema(KadiSchema):
         }
 
         return actions
+
+
+class ChunkSchema(KadiSchema):
+    """Schema to represent chunks.
+
+    See :class:`.Chunk`.
+    """
+
+    index = fields.Integer(dump_only=True)
+
+    size = fields.Integer(dump_only=True)

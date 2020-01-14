@@ -52,7 +52,7 @@ def collections():
         .active()
 
     search_results, total_collections = search_collections(
-        query=query,
+        query,
         sort=sort,
         tags=tags,
         page=page,

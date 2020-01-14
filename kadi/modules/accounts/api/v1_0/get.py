@@ -11,7 +11,7 @@ from kadi.lib.api.utils import (
     scopes_required,
 )
 from kadi.lib.flask import paginated_request_data
-from kadi.lib.storage.images import preview_thumbnail
+from kadi.lib.storage.local import preview_thumbnail
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
 from kadi.modules.accounts.users import get_active_users, get_permitted_users
