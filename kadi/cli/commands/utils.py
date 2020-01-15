@@ -70,8 +70,7 @@ def apache(out):
     kadi_root = current_app.root_path
     storage_path = current_app.config['STORAGE_PATH']
     uploads_path = current_app.config['UPLOADS_PATH']
-
-    server_name = click.prompt('Server name (e.g. kadi4mat.edu)')
+    server_name = current_app.config['SERVER_NAME']
 
     cert_file = click.prompt(
         'Certificate file',

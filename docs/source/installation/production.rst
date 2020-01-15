@@ -119,11 +119,14 @@ this, a separate configuration file has to be created, for example:
   kadi $ touch ${HOME}/config/kadi.py
   kadi $ chmod 640 ${HOME}/config/kadi.py
 
-This file is important for all services that need access to the application
-configuration, but also for using the Kadi command line interface (CLI). The
-Kadi CLI offers some useful utility functions running in the context of the
-application. As such, it also needs access to the configuration file, which can
-be done setting the appropriate environment variable:
+This file can be treated like a normal Python file, i.e. calculating values or
+importing other modules will work, however, the syntactical rules and
+formatting of Python also applies. It is important for all services that need
+access to the application configuration, but also for using the Kadi command
+line interface (CLI). The Kadi CLI offers some useful utility functions running
+in the context of the application. As such, it also needs access to the
+configuration file, which can be done setting the appropriate environment
+variable:
 
 .. code-block:: bash
 
@@ -158,6 +161,8 @@ Shown below is an example of a configuration file:
     SECRET_KEY = '<secret_key>'
 
     SENTRY_DSN = 'http://http://<key>@localhost:9000/1'
+
+    SERVER_NAME = 'kadi4mat.edu'
 
     SMTP_HOST = 'smtp.example.com'
     SMTP_PORT = 25
@@ -213,6 +218,9 @@ SECRET_KEY
 SENTRY_DSN
   A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
   <https://sentry.io/>`__ error monitoring tool with the application.
+
+SERVER_NAME
+  The host (and optionally, port) the application is bound to.
 
 SQLALCHEMY_DATABASE_URI
   This value specifies the database connection to use. The placeholder values

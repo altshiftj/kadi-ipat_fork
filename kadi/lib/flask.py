@@ -54,8 +54,12 @@ def url_for(endpoint, **values):
     Wraps Flask's ``url_for`` function with additional support for API
     versioning. If the endpoint is an API endpoint (starting with ``'api.'``)
     and the current request includes an API version, then this version will
-    also be included in the resulting URL again. That URL will also be
+    also be included in the resulting URL again. Such URLs will also always be
     'external', i.e. absolute.
+
+    Note that setting ``SERVER_NAME`` to an appropriate value in the
+    application's configuration object is necessary to use this function
+    outside of a request context.
 
     :param endpoint: The endpoint (name of the function) of the URL.
     :param \**values: The variable arguments of the URL rule.
