@@ -72,6 +72,8 @@ class BaseRecordForm(FlaskForm):
     def __init__(self, record, *args, **kwargs):
         self.record = record
         super().__init__(*args, obj=record, **kwargs)
+        # Permit the record being None, as this base form is not exclusively
+        # used for editing existing records where one always has to be given.
         if record is not None and not self.is_submitted():
             # Pre populate using only the tag names.
             self._fields['tags'].data = [tag.name for tag in

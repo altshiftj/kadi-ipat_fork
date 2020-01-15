@@ -141,9 +141,9 @@ def new_record():
     linked_collection = request.args.get('collection', None, type=int)
     copied_record = request.args.get('record', None, type=int)
 
+    record = None
     extras = []
     collections = []
-    record = None
 
     if linked_collection is not None:
         linked_collection = Collection.query.get(linked_collection)
@@ -165,6 +165,7 @@ def new_record():
                     'record',
                     copied_record.id,
                 ):
+            record = copied_record
             extras = to_validated_extras(copied_record.extras)
             # These collections take precedence over the collection parameter.
             collections = copied_record.collections
