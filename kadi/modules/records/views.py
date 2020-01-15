@@ -138,25 +138,36 @@ def records():
 def new_record():
     # These request parameters allow it to directly link a record with a
     # collection or copy a record's metadata.
-    record = request.args.get('record', None, type=int)
-    record = Record.query.get(record) if record is not None else None
-    collection = request.args.get('collection', None, type=int)
-    collection = (Collection.query.get(collection)
-                  if collection is not None else None)
+    linked_collection = request.args.get('collection', None, type=int)
+    copied_record = request.args.get('record', None, type=int)
 
     extras = []
     collections = []
+    record = None
 
-    if collection is not None:
-        collections = [collection]
+    if linked_collection is not None:
+        linked_collection = Collection.query.get(linked_collection)
+        # Checking for read permission is enough, as the objects won't be
+        # linked anyway if the user has no permission to do so.
+        if linked_collection is not None and has_permission(
+                    current_user,
+                    'read',
+                    'collection',
+                    linked_collection.id,
+                ):
+            collections = [linked_collection]
 
-    if record is not None:
-        if has_permission(current_user, 'read', 'record', record.id):
-            extras = to_validated_extras(record.extras)
+    if copied_record is not None:
+        copied_record = Record.query.get(copied_record)
+        if copied_record is not None and has_permission(
+                    current_user,
+                    'read',
+                    'record',
+                    copied_record.id,
+                ):
+            extras = to_validated_extras(copied_record.extras)
             # These collections take precedence over the collection parameter.
-            collections = record.collections
-        else:
-            record = None
+            collections = copied_record.collections
 
     form = NewRecordForm(record)
 
@@ -173,7 +184,6 @@ def new_record():
             Collection.id.in_(form.collections.data))
 
         if form.validate() and validated_extras.is_valid:
-
             record = create_record(
                 identifier=form.identifier.data,
                 title=form.title.data,
@@ -196,7 +206,8 @@ def new_record():
 
         flash('Error creating record.', 'danger')
 
-    # Prepopulate using either the copied record or the form data.
+    # Prepopulate using either the the form data (if the form was submitted)
+    # or alternatively the specified copied record or linked collection.
     collections = [{'text': '@' + c.identifier, 'value': c.id}
                    for c in collections]
 
