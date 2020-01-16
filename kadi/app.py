@@ -15,6 +15,13 @@ class KadiFlask(PluginFlaskMixin, Flask):
 
 
 def create_app(flask_env=None):
+    """Create a new Flask application object.
+
+    :param flask_env: (optional) The environment the application should run in.
+        One of ``'development'``, ``'production'`` or ``'testing'``. Defaults
+        to ``'production'``.
+    :return: The new application object.
+    """
     app = KadiFlask(__name__, instance_relative_config=False)
 
     if flask_env is None:
@@ -38,8 +45,8 @@ def _load_config(app, flask_env):
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
-    # Set any config values that depend on the application or other config
-    # values below.
+    # The configuration values set below depend on the application or other
+    # configuration values, hence why they are set here.
     app.config['PLUGINENGINE_PLUGINS'] = app.config.get('PLUGINS', [])
 
     app.config.setdefault(
@@ -83,6 +90,7 @@ def _init_app(app):
     init_providers(app)
     es.init_app(app)
 
+    # Make sure to register these handlers in the correct order.
     TimestampMixin.register_timestamp_listener()
     SearchableMixin.register_search_listeners()
 
@@ -181,7 +189,7 @@ def _setup_logging(app):
                                   ' [in %(pathname)s:%(lineno)d]')
 
     # Flasks default handler is a StreamHandler writing to the stream specified
-    # by the WSGI server or stderr outside of a request.
+    # by the WSGI server or to stderr outside of a request.
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
 
@@ -230,7 +238,9 @@ def _setup_shell_context(app):
     from kadi.modules.settings.models import MetadataTemplate
 
     @app.shell_context_processor
-    def shell_context():
+    def _shell_context():
+        # The listed objects will be automatically accessible when running
+        # 'flask shell' or 'kadi shell' without having to import them.
         return {
             'db': db,
             'AccessToken': AccessToken,
@@ -267,8 +277,11 @@ def _init_celery(app):
         _package_files_task,
     )
 
+    # Save the application object on the main Celery object so we can manually
+    # push an application context in tasks.
     celery.flask_app = app
     celery.conf.update(app.config)
+
     celery.tasks.register(_run_calculation_task)
     celery.tasks.register(_send_mail_task)
     celery.tasks.register(_clean_files_task)

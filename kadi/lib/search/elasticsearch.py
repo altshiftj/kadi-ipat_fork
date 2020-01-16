@@ -21,7 +21,9 @@ class Elasticsearch:
         """Initialize the application's configuration.
 
         Will initialize ``ELASTICSEARCH_HOSTS`` to ``'http://localhost:9200'``
-        if not present already in the application's configuration object.
+        if not present already in the application's configuration.
+
+        :param app: The application object.
         """
         app.config.setdefault('ELASTICSEARCH_HOSTS', 'http://localhost:9200')
 

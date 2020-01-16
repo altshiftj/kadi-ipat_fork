@@ -89,9 +89,13 @@ def get_group_roles():
 @scopes_required('group.read')
 def get_group_records(id):
     group = Group.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get('linkable', False, type=bool)
 
-    records = get_linked_objects(Record, group.records, linkable_only)
+    records = get_linked_objects(
+        Record,
+        group.records,
+        linkable_only=linkable,
+    )
     records = RecordSchema(many=True, group=group).dump(records)
 
     return json_response(200, records)
@@ -102,12 +106,12 @@ def get_group_records(id):
 @scopes_required('group.read')
 def get_group_collections(id):
     group = Group.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get('linkable', False, type=bool)
 
     collections = get_linked_objects(
         Collection,
         group.collections,
-        linkable_only,
+        linkable_only=linkable,
     )
     collections = CollectionSchema(many=True, group=group).dump(collections)
 

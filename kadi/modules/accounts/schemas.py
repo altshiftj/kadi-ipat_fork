@@ -13,11 +13,11 @@ class IdentitySchema(KadiSchema):
 
     type = fields.Str(dump_only=True, data_key='identity_type')
 
-    identity_name = fields.Method('_get_identity_name')
-
     displayname = fields.Str(dump_only=True)
 
     username = fields.Str(dump_only=True)
+
+    identity_name = fields.Method('_get_identity_name')
 
     email = fields.Method('_get_email')
 
@@ -25,6 +25,7 @@ class IdentitySchema(KadiSchema):
     def _post_dump(self, data, **kwargs):
         if 'email' in data and data['email'] is None:
             del data['email']
+
         return data
 
     def _get_identity_name(self, obj):
@@ -33,6 +34,7 @@ class IdentitySchema(KadiSchema):
     def _get_email(self, obj):
         if not obj.user.email_is_private:
             return obj.email
+
         return None
 
 

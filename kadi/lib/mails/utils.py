@@ -14,7 +14,7 @@ def send_mail(*, subject, message, to_addresses, from_address=None, cc=None,
     :param to_addresses: A list of recipient addresses.
     :param from_address: (optional) The sender's email address. Defaults to the
         address set in ``MAIL_NO_REPLY`` in the current application's
-        configuration object.
+        configuration.
     :param cc: (optional) A list of recipient addresses used in the 'CC' header
         when sending the email.
     :param bcc: (optional) A list of recipient addresses used in the 'BCC'

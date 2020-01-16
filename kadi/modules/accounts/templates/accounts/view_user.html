@@ -66,18 +66,14 @@
 
       {% if user.identities.count() > 1 %}
         <hr>
-        <span class="mr-2">All identities:</span>
-
+        <strong>Also known as:</strong>
         {% for identity in user.identities %}
-          <i class="fa fa-user"></i>
-          <identity-popover class="mr-2"
-                            displayname="{{ identity.displayname }}"
-                            username="{{ identity.username }}"
-                            type="{{ identity.Meta.identity_type['name'] }}"
-                            url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
-                            image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
-                            timestamp="{{ identity.user.last_modified | timestamp }}">
-          </identity-popover>
+          {% if identity != user.identity %}
+            <br>
+            {{ identity.displayname }}
+            @{{ identity.username }}
+            <span class="text-muted">({{ identity.Meta.identity_type['name'] }} account)</span>
+          {% endif %}
         {% endfor %}
       {% endif %}
     </div>

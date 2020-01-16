@@ -15,7 +15,12 @@ from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.core import create_record
 
 
-def setup_global_permissions():
+@click.group()
+def db():
+    """Utility commands for database management."""
+
+
+def _setup_global_permissions():
     for tablename in _db.metadata.tables.keys():
         model = get_class_by_tablename(tablename)
 
@@ -36,7 +41,7 @@ def setup_global_permissions():
     _db.session.commit()
 
 
-def setup_system_roles():
+def _setup_system_roles():
     for name, objects in current_app.config['SYSTEM_ROLES'].items():
         role = Role.query \
             .filter_by(name=name, object=None, object_id=None) \
@@ -73,18 +78,13 @@ def _downgrade_db():
 
 def _init_db():
     _upgrade_db()
-    setup_global_permissions()
-    setup_system_roles()
+    _setup_global_permissions()
+    _setup_system_roles()
 
 
 def _reset_db():
     _downgrade_db()
     _init_db()
-
-
-@click.group()
-def db():
-    """Utility commands for database management."""
 
 
 @db.command()

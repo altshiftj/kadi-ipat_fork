@@ -8,14 +8,20 @@ from kadi.modules.accounts.models import ShibIdentity
 
 
 class ShibProvider(AuthProviderBase):
+    """Shibboleth authentication provider."""
+
     class Meta:
+        """Container to store meta class attributes."""
+
         provider_type = {
             'type': 'shib',
             'name': 'Shibboleth',
         }
+        """The type and full name of the provider."""
 
         defaults = {
             'title': 'Login with Shibboleth',
+            'default_system_role': 'member',
             'env_encoding': 'latin-1',
             'sp_entity_id': '/shibboleth',
             'sp_session_initiator': '/Shibboleth.sso/Login',
@@ -28,9 +34,14 @@ class ShibProvider(AuthProviderBase):
             'displayname_attr': 'displayName',
             'firstname_attr': 'givenName',
             'lastname_attr': 'sn',
-            'default_system_role': 'member',
             'idps': [],
         }
+        """The default configuration values of the provider.
+
+        The configured identity providers (``'idps'``) can be given as a list
+        of dictionaries, each dictionary containing the entity ID
+        (``'entity_id'``) and display name (``'name'``) of the provider.
+        """
 
     @classmethod
     def _get_current_environment(cls):
@@ -48,14 +59,26 @@ class ShibProvider(AuthProviderBase):
 
         env_encoding = config['env_encoding']
         if env_encoding != 'utf-8':
-            # Environment variables may not be utf-8 encoded (at least those
-            # coming from Apache are not).
+            # Environment variables may not always be utf-8 encoded (at least
+            # those coming from Apache seem to be not).
             value = recode_string(value, env_encoding)
 
         return value
 
     @classmethod
     def get_choices(cls):
+        """Get all configured identity providers for use in a selection.
+
+        :return: A list of tuples, each tuple containing the entity ID and
+            display name of the identity provider, sorted by display name. The
+            first entry in the list represents the empty default choice in a
+            selection where both values are set to an empty string. If this
+            provider is not registered in the application, the returned list
+            will only contain the default choice.
+        """
+        if not cls.is_registered():
+            return [('', '')]
+
         config = cls.get_config()
 
         choices = []
@@ -68,6 +91,21 @@ class ShibProvider(AuthProviderBase):
 
     @classmethod
     def get_session_initiator(cls, entity_id, target):
+        """Get the configured Shibboleth session initiator.
+
+        The session initiator is simply an URL consisting of the configured
+        login endpoint of the service provider and containing the given
+        arguments, the ``entity_id`` and ``target`` URL, as query parameters.
+
+        :param entity_id: The entity ID of the identity provider to use for
+            login.
+        :param target: The URL to redirect to after logging in successfully.
+        :return: The generated session initiator URL. If this provider is not
+            registered in the application, an empty string will be returned.
+        """
+        if not cls.is_registered():
+            return ''
+
         config = cls.get_config()
         sp_session_initiator = config['sp_session_initiator']
 
@@ -77,6 +115,20 @@ class ShibProvider(AuthProviderBase):
 
     @classmethod
     def get_logout_initiator(cls, target):
+        """Get the configured Shibboleth local logout initiator.
+
+        The local logout initiator is simply an URL consisting of the
+        configured logout endpoint of the service provider and containing the
+        given argument, the ``target`` URL, as query parameter.
+
+        :param target: The URL to redirect to after loggout in successfully.
+        :return: The generated local logout initiator URL. If this provider is
+            not registered in the application, an empty string will be
+            returned.
+        """
+        if not cls.is_registered():
+            return ''
+
         config = cls.get_config()
         sp_logout_initiator = config['sp_logout_initiator']
 
@@ -85,6 +137,20 @@ class ShibProvider(AuthProviderBase):
 
     @classmethod
     def contains_valid_idp(cls):
+        """Check if the Shibboleth session contains a valid identity provider.
+
+        In this case, valid means that the entity ID of an identity provider is
+        contained in the configured list of identity providers. This requires
+        the entity ID to check to be available as an environment variable, so a
+        valid Shibboleth session is required.
+
+        :return: ``True`` if the identity provider is valid, ``False`` if it is
+            not or if there is no valid Shibboleth session or if this provider
+            is not registered in the application.
+        """
+        if not cls.is_registered():
+            return False
+
         config = cls.get_config()
         environ = cls._get_current_environment()
 
@@ -101,6 +167,20 @@ class ShibProvider(AuthProviderBase):
 
     @classmethod
     def get_metadata(cls):
+        """Get the metadata of the Shibboleth session.
+
+        :return: An object containing the entity ID of the service provider,
+            the entity ID of the identity provider, its displayname and its
+            support contact email address as attributes ``sp_entity_id``,
+            ``idp_entity_id``, ``idp_displayname`` and ``idp_support_contact``
+            respectively.  This requires those attributes to be available as an
+            environment variables, so a valid Shibboleth session is required.
+            If this provider is not registered in the application, ``None``
+            will be returned.
+        """
+        if not cls.is_registered():
+            return None
+
         config = cls.get_config()
 
         sp_entity_id = config['sp_entity_id']
@@ -111,6 +191,8 @@ class ShibProvider(AuthProviderBase):
         )
 
         if idp_support_contact is not None:
+            # The contact email address is generally specified as a 'mailto:'
+            # attribute, so we extract the actual email address.
             parts = idp_support_contact.split(':', 1)
             if len(parts) > 1:
                 idp_support_contact = parts[1]
@@ -125,6 +207,21 @@ class ShibProvider(AuthProviderBase):
 
     @classmethod
     def get_required_attributes(cls):
+        """Get all attributes required for successful authentication.
+
+        Currently, the only required attributes are the user's unique name and
+        email address.
+
+        :return: A dictionary containing the required keys to get as
+            environment variables and their respective values. If the identity
+            provider did not provide an attribute, the value will be ``None``
+            for the respective key or for all of them if no valid Shibboleth
+            session exists. If this provider is not registered in the
+            application, ``None`` will be returned.
+        """
+        if not cls.is_registered():
+            return None
+
         config = cls.get_config()
 
         attrs = {}
@@ -136,6 +233,19 @@ class ShibProvider(AuthProviderBase):
     @classmethod
     def register(cls, *, username, email, displayname, system_role=None,
                  **kwargs):
+        """Register a new Shibboleth user.
+
+        If an identity with the given ``username`` already exists, that
+        identity will be updated with the given ``username`` and ``email``.
+
+        :param username: The user's unique name.
+        :param email: The user's email address.
+        :param displayname: The users's display name.
+        :param system_role: (optional) The user's system role. Defaults to
+            ``'member'``.
+        :return: A new :class:`.ShibIdentity` object linked with a new user
+            or an existing, updated :class:`.ShibIdentity`.
+        """
         config = cls.get_config()
         identity = ShibIdentity.query.filter_by(username=username).first()
 
@@ -159,6 +269,17 @@ class ShibProvider(AuthProviderBase):
 
     @classmethod
     def authenticate(cls, **kwargs):
+        """Authenticate a Shibboleth user.
+
+        No arguments need to be given, as the necessary user attributes need
+        to be available as environment variables if a valid Shibboleth session
+        exists.
+
+        :return: An instance of :class:`.UserInfo`. In case the authentication
+            is successful, the contained data is an object containing the
+            username, email and display name of the user as attributes
+            ``username``, ``email`` and ``displayname`` respectively.
+        """
         config = cls.get_config()
 
         username = cls._get_env_var(config['username_attr'])

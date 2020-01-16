@@ -174,7 +174,7 @@ def delete_files(files, delete_from_db=False, revision_user=None):
 
     for file in files:
         if not delete_from_db:
-            # Only create a revision for the soft deletion.
+            # Only create a revision in case we do a soft deletion.
             with revision_context(revision_user):
                 file.delete()
             db.session.commit()

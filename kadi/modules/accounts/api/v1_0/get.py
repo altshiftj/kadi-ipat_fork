@@ -1,7 +1,7 @@
 from functools import partial
 
 from flask import abort, current_app, render_template, request
-from flask_login import current_user, login_required
+from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -12,14 +12,13 @@ from kadi.lib.api.utils import (
 )
 from kadi.lib.flask import paginated_request_data
 from kadi.lib.storage.local import preview_thumbnail
-from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import Identity, User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import get_user_groups as _get_user_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
@@ -31,8 +30,15 @@ api = partial(api.route, methods=['GET'])
 @login_required
 @scopes_required('user.read')
 def get_users():
+    """Get all users.
+
+    This endpoint supports pagination.
+
+    :status 200: Return the users, ordered by their ID.
+    """
     page, per_page = paginated_request_data()
 
+    # Get only users that were not merged.
     users = User.query.filter(User.new_user_id == None) \
         .order_by(User.id) \
         .paginate(page, per_page, False)
@@ -44,7 +50,8 @@ def get_users():
         'api.get_users',
     )
 
-    users = UserSchema(many=True).dump(users.items)
+    schema = UserSchema(many=True)
+    users = schema.dump(users.items)
     data['items'] = users
 
     return json_response(200, data)
@@ -54,8 +61,17 @@ def get_users():
 @login_required
 @scopes_required('user.read')
 def get_user(id):
+    """Get the user with the given ID.
+
+    :status 200: Return the user.
+    """
     user = User.query.get_or_404(id)
-    user = UserSchema().dump(user)
+    if user.is_merged:
+        abort(404)
+
+    schema = UserSchema()
+    user = schema.dump(user)
+
     return json_response(200, user)
 
 
@@ -63,8 +79,19 @@ def get_user(id):
 @login_required
 @scopes_required('user.read')
 def get_user_identities(id):
+    """Get all identities of a user.
+
+    :status 200: Return the identities, ordered by type.
+    """
     user = User.query.get_or_404(id)
-    identities = IdentitySchema(many=True).dump(user.identities)
+    if user.is_merged:
+        abort(404)
+
+    identities = user.identities.order_by(Identity.type)
+
+    schema = IdentitySchema(many=True)
+    identities = schema.dump(identities)
+
     return json_response(200, identities)
 
 
@@ -72,16 +99,19 @@ def get_user_identities(id):
 @login_required
 @scopes_required('user.read')
 def get_user_groups(id):
+    """Get all groups a user is a member of.
+
+    :status 200: Return the groups, ordered by identifier.
+    """
     user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
 
-    group_ids = get_permitted_objects(current_user, 'read', 'group') \
-        .with_entities(Group.id)
+    groups = _get_user_groups(user).order_by(Group.identifier)
 
-    groups = _get_user_groups(user) \
-        .filter(Group.id.in_(group_ids)) \
-        .order_by(Group.identifier)
+    schema = GroupSchema(many=True)
+    groups = schema.dump(groups)
 
-    groups = GroupSchema(many=True).dump(groups)
     return json_response(200, groups)
 
 
@@ -89,17 +119,19 @@ def get_user_groups(id):
 @login_required
 @scopes_required('user.read')
 def get_user_records(id):
+    """Get all created records of a user.
+
+    :status 200: Return the records, ordered by identifier.
+    """
     user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
 
-    record_ids = get_permitted_objects(current_user, 'read', 'record') \
-        .active() \
-        .with_entities(Record.id)
+    records = user.records.active().order_by(Record.identifier)
 
-    records = user.records \
-        .filter(Record.id.in_(record_ids)) \
-        .order_by(Record.last_modified.desc())
+    schema = RecordSchema(many=True)
+    records = schema.dump(records)
 
-    records = RecordSchema(many=True).dump(records)
     return json_response(200, records)
 
 
@@ -107,21 +139,19 @@ def get_user_records(id):
 @login_required
 @scopes_required('user.read')
 def get_user_collections(id):
+    """Get all created collections of a user.
+
+    :status 200: Return the collections, ordered by identifier.
+    """
     user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
 
-    collection_ids = get_permitted_objects(
-            current_user,
-            'read',
-            'collection',
-        ) \
-        .active() \
-        .with_entities(Collection.id)
+    collections = user.collections.active().order_by(Collection.identifier)
 
-    collections = user.collections \
-        .filter(Collection.id.in_(collection_ids)) \
-        .order_by(Collection.last_modified.desc())
+    schema = CollectionSchema(many=True)
+    collections = schema.dump(collections)
 
-    collections = CollectionSchema(many=True).dump(collections)
     return json_response(200, collections)
 
 
@@ -129,7 +159,14 @@ def get_user_collections(id):
 @login_required
 @scopes_required('user.read')
 def preview_user_image(id):
+    """Get a user's profile image.
+
+    :status 200: Return the image.
+    """
     user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
+
     if user.image_name:
         return preview_thumbnail(str(user.image_name))
 
@@ -140,6 +177,12 @@ def preview_user_image(id):
 @login_required
 @scopes_required()
 def select_users():
+    """Search users in a dynamic selections.
+
+    Similar to :func:`kadi.lib.object.api.get_selected_objects` but
+    specifically for users having different identities. Does not support the
+    **action[]** query parameter.
+    """
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 

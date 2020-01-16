@@ -114,7 +114,7 @@ def get_records():
 @permission_required('read', 'record', 'id')
 @scopes_required('record.read')
 def get_record(id):
-    """Get the record with ID *id*.
+    """Get the record with the given ID.
 
     :status 200: Return the record.
     """
@@ -151,12 +151,12 @@ def download_record_export(id, export_type):
 @scopes_required('record.read')
 def get_record_collections(id):
     record = Record.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get('linkable', False, type=bool)
 
     collections = get_linked_objects(
         Collection,
         record.collections,
-        linkable_only,
+        linkable_only=linkable,
     )
     collections = CollectionSchema(many=True, record=record).dump(collections)
 
@@ -168,9 +168,13 @@ def get_record_collections(id):
 @scopes_required('record.read')
 def get_record_groups(id):
     record = Record.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get('linkable', False, type=bool)
 
-    groups = get_linked_objects(Group, record.groups, linkable_only)
+    groups = get_linked_objects(
+        Group,
+        record.groups,
+        linkable_only=linkable,
+    )
     groups = GroupSchema(many=True, record=record).dump(groups)
 
     return json_response(200, groups)

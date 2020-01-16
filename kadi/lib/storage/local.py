@@ -1,5 +1,4 @@
 import os
-import stat
 import hashlib
 
 import magic
@@ -118,10 +117,6 @@ class LocalStorage(BaseStorage):
     def save(self, dst, file_or_src, append=False):
         """Save a file or file-like object in a specific location.
 
-        In case an existing file should be copied, i.e. if ``file_or_src`` is a
-        string, the existing file's ownership and permissions will be copied
-        over to the new file if possible.
-
         :param dst: The destination of the new file.
         :param file_or_src: A file-like object to save or the name of an
             existing file to copy instead.
@@ -134,16 +129,8 @@ class LocalStorage(BaseStorage):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
 
         if isinstance(file_or_src, str):
-            st = os.stat(file_or_src)
-
             with open(file_or_src, 'rb') as file:
                 self._copy_file_content(dst, file, mode)
-
-                try:
-                    os.chown(dst, st[stat.ST_UID], st[stat.ST_GID])
-                    os.chmod(dst, st[stat.ST_MODE])
-                except PermissionError:
-                    pass
         else:
             self._copy_file_content(dst, file_or_src, mode)
 

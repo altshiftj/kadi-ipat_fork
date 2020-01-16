@@ -15,10 +15,13 @@ class AuthProviderBase(ABC):
     """Base class for authentication providers.
 
     Each provider should override :meth:`register` and :meth:`authenticate` and
-    specify its meta attributes in :class:`Meta`. The function
-    :func:`init_providers` should be called beforehand to initialize an
-    application's configuration for use with the registered authentication
-    providers.
+    specify its meta attributes in :class:`Meta`. Those methods should return
+    an identity object subclassing :class:`.Identity` or a :class:`UserInfo`
+    object respectively.
+
+    The function :func:`init_providers` needs to be called beforehand to
+    initialize the application's configuration for use with the registered
+    authentication providers.
     """
 
     class Meta:
@@ -31,7 +34,11 @@ class AuthProviderBase(ABC):
         """The type and full name of a provider."""
 
         defaults = {}
-        """The default configuration values of a provider."""
+        """The default configuration values of a provider.
+
+        Each provider should at least specify a ``title`` alongside all other
+        provider-specific configuration.
+        """
 
     class UserInfo:
         """Wrapper class to store user information.
@@ -78,11 +85,10 @@ class AuthProviderBase(ABC):
             config.setdefault(key, value)
 
     @classmethod
-    def is_active(cls):
+    def is_registered(cls):
         """Check if a provider is registered in the application.
 
-        :return: ``True`` if the provider is registered/active, ``False``
-            otherwise.
+        :return: ``True`` if the provider is registered, ``False`` otherwise.
         """
         auth_providers = current_app.config['AUTH_PROVIDERS']
         return cls.Meta.provider_type['type'] in auth_providers
@@ -99,37 +105,25 @@ class AuthProviderBase(ABC):
     @classmethod
     @abstractmethod
     def register(cls, **kwargs):
-        r"""Create a new user using a specific provider.
-
-        :param \**kwargs: The keyword arguments needed to register a new user,
-            depending on the requirements of each provider.
-        :return: An identity object subclassing :class:`.Identity`.
-        """
         raise NotImplementedError()
 
     @classmethod
     @abstractmethod
     def authenticate(cls, **kwargs):
-        r"""Authenticate a user using a specific provider.
-
-        :param \**kwargs: The keyword arguments needed to authenticate a user,
-            depending on the requirements of each provider.
-        :return: A :class:`UserInfo` object.
-        """
         raise NotImplementedError()
 
 
 def init_providers(app):
-    """Initialize all authentication providers for use in an application.
+    """Initialize all authentication providers for use in the application.
 
     This function will make use of and modify the following configuration
-    values in an application's configuration object (so all necessary state
-    will be stored in the application object itself):
+    values in the application's configuration (so all necessary state will be
+    stored in the application configuration object itself):
 
     - ``AUTH_PROVIDER_TYPES``: A dictionary specifying all valid authentication
-      provider types (see :class:`AuthProviderBase`) and corresponding identity
-      models (see :class:`.Identity`) in an application. Example as defined in
-      :class:`.BaseConfig`:
+      provider types, including their provider, model and form class for
+      logging in. An example as defined in the application's base
+      configuration:
 
       .. code-block:: python3
 
@@ -137,22 +131,26 @@ def init_providers(app):
             'local': {
                 'provider': 'kadi.modules.accounts.providers.LocalProvider',
                 'identity': 'kadi.modules.accounts.models.LocalIdentity',
+                'form': 'kadi.modules.accounts.forms.CredentialsLoginForm',
             },
             'ldap': {
                 'provider': 'kadi.modules.accounts.providers.LDAPProvider',
                 'identity': 'kadi.modules.accounts.models.LDAPIdentity',
+                'form': 'kadi.modules.accounts.forms.CredentialsLoginForm',
             },
             'shib': {
                 'provider': 'kadi.modules.accounts.providers.ShibProvider',
                 'identity': 'kadi.modules.accounts.models.ShibIdentity',
+                'form': 'kadi.modules.accounts.forms.ShibLoginForm',
             },
         }
 
     - ``AUTH_PROVIDERS``: A list of dictionaries specyfing the registered
-      provider types to use in an application. Each dictionary has to specify
+      provider types to use in the application. Each dictionary has to specify
       the provider type to use as well as any configuration that should be
-      overridden from the provider's defaults. Example as defined in
-      :class:`.BaseConfig`, specifying a single ``'local'`` provider:
+      overridden from the provider's defaults. Example as defined in the
+      application's base configuration, specifying a single ``'local'``
+      provider with default configuration:
 
       .. code-block:: python3
 
@@ -192,6 +190,9 @@ def init_providers(app):
 
         identity_class = get_class_by_name(auth_classes['identity'])
         config['identity_class'] = identity_class
+
+        form_class = get_class_by_name(auth_classes['form'])
+        config['form_class'] = form_class
 
         app.config['AUTH_PROVIDERS'][config['type']] = MultiDict(config)
 

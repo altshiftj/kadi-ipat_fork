@@ -3,32 +3,64 @@ from kadi.modules.accounts.models import LocalIdentity
 
 
 class LocalProvider(AuthProviderBase):
+    """Local authentication provider."""
+
     class Meta:
+        """Container to store meta class attributes."""
+
         provider_type = {
             'type': 'local',
             'name': 'Local',
         }
+        """The type and full name of the provider."""
 
         defaults = {
             'title': 'Login with credentials',
+            'default_system_role': 'member',
             'allow_registration': False,
             'email_confirmation_required': False,
-            'default_system_role': 'member',
         }
+        """The default configuration values of the provider."""
 
     @classmethod
     def registration_allowed(cls):
+        """Check if this provider allows registration of new users.
+
+        :return: ``True`` if registration is allowed, ``False`` if not or if
+            this provider is not registered in the application.
+        """
+        if not cls.is_registered():
+            return False
+
         config = cls.get_config()
-        return cls.is_active() and config['allow_registration']
+        return config['allow_registration']
 
     @classmethod
     def email_confirmation_required(cls):
+        """Check if this provider requires email confirmation.
+
+        :return: ``True`` if email confirmation is required, ``False`` if not
+            or if this provider is not registered in the application.
+        """
+        if not cls.is_registered():
+            return False
+
         config = cls.get_config()
-        return cls.is_active() and config['email_confirmation_required']
+        return config['email_confirmation_required']
 
     @classmethod
     def register(cls, *, username, email, displayname, password,
                  system_role=None, **kwargs):
+        """Register a new local user.
+
+        :param username: The user's unique name.
+        :param email: The user's email address.
+        :param displayname: The users's display name.
+        :param password: The users's password.
+        :param system_role: (optional) The user's system role. Defaults to
+            ``'member'``.
+        :return: A new :class:`.LocalIdentity` object linked with a new user.
+        """
         config = cls.get_config()
         system_role = (system_role if system_role is not None
                        else config['default_system_role'])
@@ -44,6 +76,16 @@ class LocalProvider(AuthProviderBase):
 
     @classmethod
     def authenticate(cls, *, username, password, **kwargs):
+        """Authenticate a local user.
+
+        :param username: The user's unique name to search in the local
+            database.
+        :param password: The user's password to call
+            :meth:`.LocalIdentity.check_password` with.
+        :return: An instance of :class:`.UserInfo`. In case the authentication
+            is successful, the contained data is the user's existing
+            :class:`.LocalIdentity`.
+        """
         identity = LocalIdentity.query.filter_by(username=username).first()
 
         if identity and identity.check_password(password):

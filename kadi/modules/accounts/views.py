@@ -13,10 +13,10 @@ from flask_login import current_user, login_required, logout_user
 from .blueprint import bp
 from .core import login_user
 from .forms import (
+    EmailConfirmationForm,
     get_login_form,
     RegistrationForm,
     RequestPasswordResetForm,
-    ResendConfirmationEmailForm,
     ResetPasswordForm,
 )
 from .models import LocalIdentity, User
@@ -30,15 +30,12 @@ from kadi.modules.notifications.mails import (
 )
 
 
-def _send_email_confirmation_mail(email, displayname, token):
-    if send_email_confirmation_mail(email, displayname, token):
-        flash('A confirmation email has been sent.', 'success')
-    else:
-        flash('Could not send confirmation email.', 'danger')
-
-
 @bp.route('/login')
 def login():
+    """Select an authentication provider for logging in.
+
+    See :func:`login_with_provider`.
+    """
     if current_user.is_authenticated:
         return redirect(url_for('main.index'))
 
@@ -59,6 +56,14 @@ def login():
 
 @bp.route('/login/<provider>', methods=['GET', 'POST'])
 def login_with_provider(provider):
+    """Login with a specific authentication provider.
+
+    :param provider: An authentication provider as specificed in
+        ``AUTH_PROVIDER_TYPES`` in the application's configuration.
+    """
+    if current_user.is_authenticated:
+        return redirect(url_for('main.index'))
+
     if provider not in current_app.config['AUTH_PROVIDERS']:
         abort(404)
 
@@ -84,9 +89,7 @@ def _login_local(form):
         if user_info.is_authenticated:
             identity = user_info.data
 
-            # Force login, even if the user is not active (since flask_login
-            # uses the is_active property to determine valid logins).
-            login_user(identity, force=True)
+            login_user(identity)
             db.session.commit()
 
             return redirect(url_for('main.index'))
@@ -164,8 +167,16 @@ def _login_shib(form):
     return redirect(url_for('accounts.login'))
 
 
+def _send_email_confirmation_mail(email, displayname, token):
+    if send_email_confirmation_mail(email, displayname, token):
+        flash('A confirmation email has been sent.', 'success')
+    else:
+        flash('Could not send confirmation email.', 'danger')
+
+
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
+    """Register a new local user."""
     if not LocalProvider.registration_allowed():
         abort(404)
 
@@ -206,8 +217,9 @@ def register():
 
 @bp.route('/confirm_email', methods=['GET', 'POST'])
 @login_required
-def confirm_email():
-    if not LocalProvider.is_active():
+def request_email_confirmation():
+    """Request a confirmation for a local user's email address."""
+    if not LocalProvider.is_registered():
         abort(404)
 
     if not current_user.needs_email_confirmation:
@@ -216,16 +228,16 @@ def confirm_email():
     identity = current_user.identity
     email = identity.email
 
-    form = ResendConfirmationEmailForm(prev_email=email)
+    form = EmailConfirmationForm()
     if form.validate_on_submit():
         email = form.email.data or email
         token = identity.get_email_confirmation_token(email=email)
 
         _send_email_confirmation_mail(email, identity.displayname, token)
-        return redirect(url_for('accounts.confirm_email'))
+        return redirect(url_for('accounts.request_email_confirmation'))
 
     return render_template(
-        'accounts/confirm_email.html',
+        'accounts/request_email_confirmation.html',
         title='Email confirmation',
         form=form,
         email=email,
@@ -233,8 +245,12 @@ def confirm_email():
 
 
 @bp.route('/confirm_email/<token>')
-def confirm_email_token(token):
-    if not LocalProvider.is_active():
+def confirm_email(token):
+    """Confirm a local user's email address.
+
+    :param token: A JWT obtained from :func:`request_email_confirmation`.
+    """
+    if not LocalProvider.is_registered():
         abort(404)
 
     if current_user.is_authenticated and current_user.email_confirmed:
@@ -261,7 +277,8 @@ def confirm_email_token(token):
 
 @bp.route('/reset_password', methods=['GET', 'POST'])
 def request_password_reset():
-    if not LocalProvider.is_active():
+    """Request a reset for a local user's password."""
+    if not LocalProvider.is_registered():
         abort(404)
 
     if current_user.is_authenticated:
@@ -295,7 +312,11 @@ def request_password_reset():
 
 @bp.route('/reset_password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
-    if not LocalProvider.is_active():
+    """Reset a local user's password.
+
+    :param token: A JWT obtained from :func:`request_password_reset`.
+    """
+    if not LocalProvider.is_registered():
         abort(404)
 
     if current_user.is_authenticated:
@@ -306,10 +327,9 @@ def reset_password(token):
         flash('Token invalid or expired.', 'danger')
         return redirect(url_for('main.index'))
 
-    identity = LocalIdentity.query.get(payload['id'])
     form = ResetPasswordForm()
-
     if form.validate_on_submit():
+        identity = LocalIdentity.query.get(payload['id'])
         identity.set_password(form.password.data)
         db.session.commit()
 
@@ -325,6 +345,7 @@ def reset_password(token):
 
 @bp.route('/logout')
 def logout():
+    """Log a user out of the application, removing their session."""
     if current_user.is_authenticated and current_user.identity.type == 'shib':
         logout_user()
         url = ShibProvider.get_logout_initiator(url_for('main.index'))
@@ -337,7 +358,14 @@ def logout():
 @bp.route('/users/<int:id>')
 @login_required
 def view_user(id):
+    """View the profile of a user with the given ID.
+
+    :param id: The ID of the user.
+    """
     user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
+
     return render_template(
         'accounts/view_user.html',
         user=user,
@@ -347,7 +375,14 @@ def view_user(id):
 @bp.route('/users/<int:id>/resources')
 @login_required
 def view_resources(id):
+    """View the resources of a user with the given ID.
+
+    :param id: The ID of the user.
+    """
     user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
+
     return render_template(
         'accounts/view_resources.html',
         title='Resources',

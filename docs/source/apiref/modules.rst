@@ -34,7 +34,7 @@ blueprint.py
     A `Blueprint <https://flask.palletsprojects.com/en/1.1.x/blueprints/>`__ is
     a concept of the Flask web framework to group routes, templates and static
     files together to aid with organization and reusability. Each blueprint has
-    to be registered on the application and can have its own URL prefix (e.g.
+    to be registered in the application and can have its own URL prefix (e.g.
     /records), template folder, etc.
 
 core.py
@@ -85,7 +85,33 @@ views.py
 Accounts
 --------
 
-.. automodule:: kadi.modules.accounts
+.. automodule:: kadi.modules.accounts.providers.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.providers.ldap
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.providers.local
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.providers.shib
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.forms
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.schemas
+   :members:
+   :show-inheritance:
 
 Collections
 -----------

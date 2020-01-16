@@ -8,7 +8,7 @@ regarding the general project structure) is contained in the documentation
 sources instead.
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 1
 
    Project structure <project_structure>
    Modules <modules>

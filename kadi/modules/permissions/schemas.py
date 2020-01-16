@@ -22,6 +22,7 @@ class PermissionSchema(KadiSchema):
     def _generate_description(self, obj):
         if isinstance(obj, dict):
             return obj['description']
+
         return get_action_description(obj.action, obj.object)
 
 

@@ -5,7 +5,7 @@ This chapter covers various information about developing/contributing to
 Kadi4Mat.
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 2
 
    General development <general>
    Style guide <style_guide>

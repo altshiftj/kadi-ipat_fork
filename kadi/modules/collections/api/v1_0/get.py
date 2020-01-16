@@ -111,9 +111,13 @@ def download_collection_export(id, export_type):
 @scopes_required('collection.read')
 def get_collection_records(id):
     collection = Collection.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get('linkable', False, type=bool)
 
-    records = get_linked_objects(Record, collection.records, linkable_only)
+    records = get_linked_objects(
+        Record,
+        collection.records,
+        linkable_only=linkable,
+    )
     records = RecordSchema(many=True, collection=collection).dump(records)
 
     return json_response(200, records)
@@ -124,9 +128,13 @@ def get_collection_records(id):
 @scopes_required('collection.read')
 def get_collection_groups(id):
     collection = Collection.query.get_active_or_404(id)
-    linkable_only = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get('linkable', False, type=bool)
 
-    groups = get_linked_objects(Group, collection.groups, linkable_only)
+    groups = get_linked_objects(
+        Group,
+        collection.groups,
+        linkable_only=linkable,
+    )
     groups = GroupSchema(many=True, collection=collection).dump(groups)
 
     return json_response(200, groups)

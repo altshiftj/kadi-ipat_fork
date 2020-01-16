@@ -6,14 +6,20 @@ from kadi.modules.accounts.models import LDAPIdentity
 
 
 class LDAPProvider(AuthProviderBase):
+    """LDAP authentication provider."""
+
     class Meta:
+        """Container to store meta class attributes."""
+
         provider_type = {
             'type': 'ldap',
             'name': 'LDAP',
         }
+        """The type and full name of the provider."""
 
         defaults = {
             'title': 'Login with LDAP',
+            'default_system_role': 'member',
             'hosts': [],
             'version': 3,
             'users_dn': '',
@@ -22,12 +28,25 @@ class LDAPProvider(AuthProviderBase):
             'displayname_attr': 'displayName',
             'firstname_attr': 'givenName',
             'lastname_attr': 'sn',
-            'default_system_role': 'member',
         }
+        """The default configuration values of the provider."""
 
     @classmethod
     def register(cls, *, username, email, displayname, system_role=None,
                  **kwargs):
+        """Register a new LDAP user.
+
+        If an identity with the given ``username`` already exists, that
+        identity will be updated with the given ``username`` and ``email``.
+
+        :param username: The user's unique name.
+        :param email: The user's email address.
+        :param displayname: The users's display name.
+        :param system_role: (optional) The user's system role. Defaults to
+            ``'member'``.
+        :return: A new :class:`.LDAPIdentity` object linked with a new user
+            or an existing, updated :class:`.LDAPIdentity`.
+        """
         config = cls.get_config()
         identity = LDAPIdentity.query.filter_by(username=username).first()
 
@@ -51,6 +70,17 @@ class LDAPProvider(AuthProviderBase):
 
     @classmethod
     def authenticate(cls, *, username, password, **kwargs):
+        """Authenticate an LDAP user.
+
+        :param username: The user's unique name to use for binding to the LDAP
+            server and for searching their entry in the database.
+        :param password: The user's password to use for binding to the LDAP
+            server.
+        :return: An instance of :class:`.UserInfo`. In case the authentication
+            is successful, the contained data is an object containing the
+            username, email and display name of the user as attributes
+            ``username``, ``email`` and ``displayname`` respectively.
+        """
         config = cls.get_config()
         server = make_server(config.getlist('hosts'))
 

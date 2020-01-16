@@ -16,23 +16,25 @@ from kadi.modules.permissions.utils import (
 )
 
 
-def get_selected_objects(model, per_page=10):
+def get_selected_objects(model, per_page=10, user=None):
     """Convenience function to search objects for use in dynamic selections.
 
     Used in conjunction with 'Select2' to dynamically populate and search
     through dropdown menus.
 
-    The following URL parameters are supported:
+    The following URL query parameters are supported:
 
     - **page**: The current page.
     - **term**: The search term. Will be used to search the title and
       identifier of the object (case insensitive).
     - **action[]**: One or multiple actions to restrict the returned objects to
-      specific permissions of the current user, see :class:`.Permission`.
+      specific permissions of the given user, see :class:`.Permission`.
 
     :param model: The model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param per_page: (optional) The amount of results to return.
+    :param user: (optional) The user performing the search. Defaults to the
+        current user.
     :return: A JSON response containing the results in the following form,
         assuming the search results consist of a single :class:`.Record`:
 
@@ -51,6 +53,8 @@ def get_selected_objects(model, per_page=10):
                 }
             }
     """
+    user = user if user is not None else current_user
+
     page = request.args.get('page', 1, type=int)
     page = page if page >= 1 else 1
     term = request.args.get('term', '')
@@ -59,7 +63,7 @@ def get_selected_objects(model, per_page=10):
     object_queries = []
     for action in actions:
         objects_query = get_permitted_objects(
-            current_user,
+            user,
             action,
             model.__tablename__,
         ).active()

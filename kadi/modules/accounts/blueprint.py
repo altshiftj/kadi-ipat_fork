@@ -12,6 +12,7 @@ def _before_app_request():
     if current_user.is_authenticated:
         is_api_call = request.path.startswith('/api')
 
+        # Check if the current identity of a user is still registered.
         if (current_user.identity.type not in
                 current_app.config['AUTH_PROVIDERS']):
             logout_user()
@@ -21,12 +22,16 @@ def _before_app_request():
 
             return redirect(url_for('main.index'))
 
+        # The listed endpoints should still work even if the current user does
+        # require email confirmation.
         excluded_endpoints = [
+            'accounts.request_email_confirmation',
             'accounts.confirm_email',
-            'accounts.confirm_email_token',
             'accounts.logout',
             'main.about',
             'main.help',
+            'main.legals',
+            'main.privacy_policy',
             'static',
         ]
 
@@ -38,7 +43,7 @@ def _before_app_request():
                     description='Please confirm your email address.',
                 ))
 
-            return redirect(url_for('accounts.confirm_email'))
+            return redirect(url_for('accounts.request_email_confirmation'))
 
 
 from . import views

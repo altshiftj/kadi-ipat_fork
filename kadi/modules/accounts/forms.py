@@ -1,3 +1,4 @@
+from flask import current_app
 from flask_wtf import FlaskForm
 from wtforms import (
     PasswordField,
@@ -21,18 +22,28 @@ from kadi.lib.forms import validate_username as _validate_username
 
 
 def get_login_form(provider):
+    """Get a login form based on a given authentication provider.
+
+    All fields and labels will have the given provider's type appended to their
+    IDs in the form of ``<field_id>_<provider>``, so rendering multiple forms
+    on a single page does not lead to issues because of duplicate IDs.
+
+    :param provider: An authentication provider as specificed in
+        ``AUTH_PROVIDER_TYPES`` in the application's configuration.
+    :return: The login form.
+    """
     form = None
+    auth_providers = current_app.config['AUTH_PROVIDERS']
 
-    if provider in ['local', 'ldap']:
-        form = CredentialsLoginForm()
-    elif provider == 'shib':
-        form = ShibLoginForm()
-        form.idp.choices = ShibProvider.get_choices()
+    if provider in auth_providers:
+        form = auth_providers[provider]['form_class']()
 
-    if form:
+        # Save the provider on the form so it can be easily referenced in a
+        # template.
         form._provider = provider
-        # Prevent duplicate ids.
+
         for field in form._fields.values():
+            # Prevent duplicate ids.
             field.id = '{}_{}'.format(field.id, provider)
             field.label.field_id = field.id
 
@@ -40,6 +51,8 @@ def get_login_form(provider):
 
 
 class CredentialsLoginForm(FlaskForm):
+    """A general login form using a username and a password."""
+
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -55,6 +68,12 @@ class CredentialsLoginForm(FlaskForm):
 
 
 class ShibLoginForm(FlaskForm):
+    """A login form for use in Shibboleth.
+
+    The form uses a selection field which has to be populated with the entity
+    IDs and display names of all valid identity providers.
+    """
+
     idp = SelectField(
         'Institution',
         choices=[],
@@ -63,8 +82,14 @@ class ShibLoginForm(FlaskForm):
 
     submit = SubmitField('Login')
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.idp.choices = ShibProvider.get_choices()
+
 
 class RegistrationForm(FlaskForm):
+    """A form for use in registering new local users."""
+
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -124,11 +149,18 @@ class RegistrationForm(FlaskForm):
         identity = LocalIdentity.query \
             .filter_by(username=username.data) \
             .first()
+
         if identity is not None:
             raise ValidationError('Username is already in use.')
 
 
-class ResendConfirmationEmailForm(FlaskForm):
+class EmailConfirmationForm(FlaskForm):
+    """A form for use in mandatory email confirmation for local users.
+
+    Offers an optional email field to let a user change their current email
+    address.
+    """
+
     email = StringField(
         'Wrong email address? Enter your new address here:',
         filters=[strip],
@@ -142,12 +174,10 @@ class ResendConfirmationEmailForm(FlaskForm):
 
     submit = SubmitField('Resend')
 
-    def __init__(self, *args, prev_email=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.prev_email = prev_email
-
 
 class RequestPasswordResetForm(FlaskForm):
+    """A form for use in requesting a password reset for local users."""
+
     username = StringField(
         'Username',
         filters=[lower, strip],
@@ -158,6 +188,8 @@ class RequestPasswordResetForm(FlaskForm):
 
 
 class ResetPasswordForm(FlaskForm):
+    """A form for use in changing a local user's password."""
+
     password = PasswordField(
         'Password',
         validators=[DataRequired(), Length(min=8)],

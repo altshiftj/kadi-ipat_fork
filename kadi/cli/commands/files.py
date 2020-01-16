@@ -11,13 +11,13 @@ from kadi.lib.tasks.models import Task
 from kadi.modules.records.models import File
 
 
-def _onerror(function, path, excinfo):
-    danger('Error deleting {}: {}'.format(path, str(excinfo[1])))
-
-
 @click.group()
 def files():
     """Utility commands for local file management."""
+
+
+def _onerror(function, path, excinfo):
+    danger('Error deleting {}: {}'.format(path, str(excinfo[1])))
 
 
 @files.command()

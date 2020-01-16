@@ -74,11 +74,11 @@ def search_groups(query, sort='_score', page=1, per_page=10,
 
 
 def get_user_groups(user=None):
+    user = user if user is not None else current_user
+
     # Group membership currently works through roles. As long as a user has any
     # role inside a group, he is a member of it (while user.groups only
     # contains groups that the user created themselves).
-    user = user if user is not None else current_user
-
     user_roles_query = get_user_roles('group').filter(User.id == user.id)
     user_group_ids = [role.object_id for _, role in user_roles_query]
 

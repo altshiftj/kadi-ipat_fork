@@ -1,21 +1,46 @@
 from uuid import uuid4
 
-from flask_login import current_user, login_user as _login_user
+from flask_login import login_user as _login_user
 
 from kadi.lib.storage.local import delete_thumbnail, save_as_thumbnail
 
 
 def login_user(identity, **kwargs):
-    _login_user(identity.user, **kwargs)
-    current_user.identity = identity
+    r"""Login a user.
+
+    Wraps Flask-Login's ``login_user`` function but also makes sure to update
+    the user's current identity.
+
+    :param identity: The identity to log in with.
+    """
+    user = identity.user
+
+    _login_user(user, force=True)
+    user.identity = identity
 
 
 def save_user_image(user, file_object):
+    """Set an image file as a user's profile image.
+
+    Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a
+    thumbnail of the given image. If the image cannot be saved,
+    :func:`delete_user_image` will be called.
+
+    :param user: The user to set the new profile image for.
+    :param file_object: The image file.
+    """
     user.image_name = uuid4()
     if not save_as_thumbnail(str(user.image_name), file_object):
         delete_user_image(user)
 
 
 def delete_user_image(user):
+    """Delete a user's profile image.
+
+    Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual
+    thumbnail file.
+
+    :param user: The user whose profile image should be deleted.
+    """
     delete_thumbnail(str(user.image_name))
     user.image_name = None

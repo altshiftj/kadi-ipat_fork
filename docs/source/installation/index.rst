@@ -7,7 +7,7 @@ tested under Debian 9 (Stretch) and Debian 10 (Buster), however other
 Debian-based distributions like Ubuntu should work as well.
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 2
 
    Development <development>
    Production <production>

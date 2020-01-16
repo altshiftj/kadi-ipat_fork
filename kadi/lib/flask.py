@@ -27,6 +27,7 @@ def get_proxied_object(obj):
     """
     if isinstance(obj, LocalProxy):
         return obj._get_current_object()
+
     return obj
 
 
@@ -58,8 +59,8 @@ def url_for(endpoint, **values):
     'external', i.e. absolute.
 
     Note that setting ``SERVER_NAME`` to an appropriate value in the
-    application's configuration object is necessary to use this function
-    outside of a request context.
+    application's configuration is necessary to use this function outside of a
+    request context.
 
     :param endpoint: The endpoint (name of the function) of the URL.
     :param \**values: The variable arguments of the URL rule.

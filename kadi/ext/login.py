@@ -11,7 +11,7 @@ login = LoginManager()
 
 
 @login.user_loader
-def load_user_from_session(id):
+def _load_user_from_session(id):
     # Also use CSRF protection when using the API through the session.
     if request.path.startswith('/api'):
         csrf.protect()
@@ -21,7 +21,7 @@ def load_user_from_session(id):
 
 
 @login.request_loader
-def load_user_from_request(request):
+def _load_user_from_request(request):
     auth = request.headers.get('Authorization')
     if auth:
         parts = auth.split(None, 1)
@@ -46,5 +46,5 @@ def load_user_from_request(request):
 
 
 @login.unauthorized_handler
-def unauthorized():
+def _unauthorized():
     abort(404)

@@ -76,15 +76,14 @@ Improvements
 
 - ``[Authorization]`` Remove the ability to set global access permissions by
   e.g. setting the appropriate visibility of a resource, but perhaps provide
-  some alternative way to make some resources public (e.g. for the demo
-  resources)
+  some alternative way to make resources public (e.g. for the demo resources)
 
 - ``[Authorization]`` Improve access management
 
   * Make roles configurable (if sensible, when considering only *rwx*
-    permissions static roles make more sense, if at all)
+    permissions with static roles make more sense, if at all)
   * Ability to assign fine-grained permissions in addition to roles
-  * Easier way to grant access to sub-resources (i.e. collections)
+  * Easier way to grant access to sub-resources (i.e. records ind collections)
 
 - ``[Deployment]`` Caching of expensive operations (e.g frequent and complex
   database queries) using an actual caching system (combined with the current
@@ -97,18 +96,19 @@ Improvements
     development
   * Installation: Configuration values and administration beyond installing the
     application (e.g. backups, upgrading, ...)
-  * API reference: Extracting all necessary docstrings once those
-    have been written
-  * HTTP API: General usage, formats, etc. and extracting all necessary
-    docstrings once those have been written
+  * API reference: Extracting all necessary docstrings once those have been
+    written
+  * HTTP API: General usage, formats, common responses (e.g. for insufficient
+    permissions) etc. and extracting all necessary docstrings once those have
+    been written
 
-- ``[Docs]`` ``[Plugins]`` Information and help pages on the web interface
-  itself
+- ``[Docs]`` ``[Plugins]`` Information, help pages and guides
 
-  * Improve the help page/user guide with more details, the HTTP API (or at
-    least a link to this documentation) and examples and make it more flexible
-    so optional features provided through plugins can extend it with their
-    respective documentation as well
+  * Improve the help page/user guide with more details (e.g. an FAQ), the HTTP
+    API (or at least a link to this documentation) and examples and make it
+    more flexible, so optional features provided through plugins can extend it
+    with their respective documentation as well
+  * Add more help texts/examples to things like forms
   * Improve the general information/about pages to make them more
     self-contained
 
@@ -121,8 +121,7 @@ Improvements
 - ``[Metadata]`` ``[Search]`` Improved metadata schema and tooling
 
   * More flexibility might be needed, e.g. leveraging the full potential of
-    JSON with nested objects (similar to namespaces in Infiles for Pace3D) and
-    lists (at least)
+    JSON with nested objects and lists
   * Keys and values need to be in a consistent format to be able to compare
     values, searching for specific keys or values (e.g. value ranges), etc. (a
     first step here has been done already by allowing units for values, however
@@ -136,16 +135,10 @@ Improvements
 
   * Improve the current revision system so *every* database change (including
     more complex relationships) can be tracked if necessary
-  * Extend the system to allow for file revisions as well
+  * Possibly extend the system to allow for actual file revisions as well
   * For resource where revisions are not strictly necessary (or there is no
-    legal requirement) allow users to manually trigger revisions/tag specific
-    versions
-
-- ``[Other]`` Code documentation
-
-  * Docstrings for all packages, modules, classes, functions and wherever
-    else necessary
-  * Simple explanatory comments in the code where necessary
+    legal requirement) allow users to manually trigger revisions or tag
+    specific versions
 
 - ``[Other]`` Write more tests
 
@@ -160,7 +153,7 @@ Improvements
 
   * Implement hooks for plugins to extend or override core functionality,
     templates, database models, etc. by extending the current plugin engine or
-    replace it with something more powerful
+    replacing it with something more powerful
 
 - ``[UI]`` Improve the way forms are generated and handled
 
@@ -173,7 +166,7 @@ Planned features
 
 - ``[Architecture]`` Decentralized peer-to-peer infrastructure
 
-  * Connecting multiple instances of the applications (e.g. by using some
+  * Connecting multiple application instances (e.g. by using some
     central registry) to allow easier collaborating and transparent data
     exchange
   * Centralized *Appstore* to easily provide or install user-provided tools
@@ -182,11 +175,6 @@ Planned features
 - ``[Architecture]`` ``[Plugins]`` Develop more specific/optional functionality
   or features that could have multiple underlying systems as plugins instead
   (e.g. different storage backends, interfacing with third-party systems, etc.)
-
-- ``[Authentication]`` Integrate single sign-on and federated identity
-  (allowing authentication of accounts from other identity providers) into the
-  current authentication infrastructure using Shibboleth (using the official
-  service provider running inside Apache)
 
 - ``[Authorization]`` User affiliations/attributes
 
@@ -238,9 +226,6 @@ Planned features
   * Everything should be properly documented, a service like Read the Docs
     could then also be used to host and automatically update the documentation
 
-- ``[Deployment]`` Figure out a good way to perform data migrations in tandem
-  with schema migrations for the database if this becomes necessary
-
 - ``[Files]`` Custom MIME type/file type registry (based on file extensions
   and/or magic numbers)
 
@@ -253,8 +238,9 @@ Planned features
 
 - ``[Other]`` Quality management/peer review system for resources
 
-  * Manually using user ratings and comments
-  * Basic quality control should be automated in some way
+  * Manually using user ratings or comments and letting users set the review
+    status
+  * Basic quality control should be automated in some way if possible
 
 - ``[Plugins]`` Provide a project template for easier development of plugins
 
@@ -280,12 +266,14 @@ Planned features
 - ``[Workflow]`` Develop a generic interface to be able to directly use devices
   like laboratory equipment
 
-- ``[Workflow]`` Integrate an existing workflow engine
+- ``[Workflow]`` Integrate an external workflow engine
 
   * Ability to define workflows using the web interface to make use of
     user-provided tools, interface with devices, etc. in an automated manner
-  * Logging each step for reproducibility, debugging purposes, etc. while
-    also being to adjust steps or take additional notes along the way
+  * Running the workflow using an external workflow engine
+  * Reporting the result of each step back to the web application for
+    reproducibility, debugging purposes, etc. while also being able to adjust
+    steps or take additional notes along the way
 
 Ideas
 -----
@@ -298,9 +286,7 @@ Ideas
   GitHub, etc.)
 
 - ``[Authorization]`` Temporary access links for specific resources (with
-  configurable duration)
-
-- ``[Deployment]`` Integrate an error monitoring system (e.g. Sentry)
+  configurable duration and the possibility of revoking them)
 
 - ``[Files]`` Implement a custom frontend for uploading files through the web
   interface
@@ -323,14 +309,14 @@ Ideas
   'workflow' starts with a collection as base resource
 
 - ``[Other]`` Real time updates for e.g. notifications using WebSockets or some
-  equivalent technology
+  similar technology
 
 - ``[Other]`` Simple integration of third-party services like (e.g. ORCID,
   GitHub, etc.) by letting users at least link to their existing accounts,
   repositories
 
-- ``[Other]`` Clean up the migration scripts before the application reaches
-  a stable version since the schema will probably change significantly again
+- ``[Other]`` Squash/clean up the schema/data migration scripts before the
+  application eaches a stable version
 
 - ``[Other]`` Offline access
 
@@ -345,8 +331,7 @@ Ideas
 
   * Instead of server-side rendering, everything could be done on the client
     side while only interacting with the server through the HTTP API
-  * This could also be implemented as a single-page application (SPA) using
-    more appropriate/modern frontend tooling
+  * This could also be implemented as a single-page application (SPA)
 
 - ``[UI]`` Optimized UI for smaller displays (tablets, smartphones, etc.)
 
@@ -357,5 +342,5 @@ Ideas
 
 - ``[UI]`` Quality of life changes for improved/more efficient usability
 
-  * More templates (similar to the metadata)
+  * More templates (similar to the extra metadata templates)
   * More autocomplete functionality/suggestions (similar to tags)

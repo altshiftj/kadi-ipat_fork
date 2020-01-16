@@ -1,3 +1,4 @@
+from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy.dialects.postgresql import UUID
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -12,9 +13,9 @@ from kadi.lib.utils import SimpleReprMixin
 class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     """Model to represent users.
 
-    Each user can have multiple identities associated with it, all pointing to
-    the same user. In general, every resource that a user 'owns' should be
-    linked to this model.
+    In general, every resource that a user 'owns' should be linked to this
+    model. Each user can also potentially have multiple identities associated
+    with it, all pointing to the same user.
     """
 
     class Meta:
@@ -177,33 +178,37 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     def needs_email_confirmation(self):
         """Check if a user needs email confirmation.
 
-        This is the case if their identity is of type ``'local'``, email
-        confirmation is required and the email associated with the identity is
-        not confirmed yet.
+        Note that ``False`` will also be returned if the
+        :class:`.LocalProvider` is not registered in the application.
         """
         from .providers.local import LocalProvider
-        return (self.identity.type == 'local'
+        return (not self.is_merged
+                and self.identity.type == 'local'
                 and not self.identity.email_confirmed
                 and LocalProvider.email_confirmation_required())
 
     @property
     def email_confirmed(self):
-        """Check if a user's email is confirmed.
-
-        This is the case their is not of type ``'local'`` or in which case if
-        the email has been confirmed.
-        """
+        """Check if a user's email is confirmed."""
         return (not self.identity.type == 'local'
                 or self.identity.email_confirmed)
+
+    @property
+    def is_merged(self):
+        """Check if a user was merged."""
+        return self.new_user_id is not None
 
     @property
     def is_active(self):
         """Check is a user is active.
 
-        This is the case if the user does not need email confirmation. See
-        :attr:`needs_email_confirmation`.
+        A user is active if their authentication provider is registerd, the
+        user was not merged and does not need email confirmation. See also
+        :attr:`is_merged` and :attr:`needs_email_confirmation`.
         """
-        return not self.needs_email_confirmation
+        return (self.identity.type in current_app.config['AUTH_PROVIDERS']
+                and not self.is_merged
+                and not self.needs_email_confirmation)
 
     @classmethod
     def create(cls):
@@ -234,6 +239,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         user.groups.update(update_dict)
         user.tasks.update(update_dict)
         user.notifications.update(update_dict)
+        user.access_tokens.update(update_dict)
         user.metadata_templates.update(update_dict)
         user.revisions.update(update_dict)
 
@@ -443,7 +449,7 @@ class LocalIdentity(Identity):
     def check_password(self, password):
         """Check if an identity's password matches the given password.
 
-        The given password will be hashed and checked agains the stored
+        The given password will be hashed and checked against the stored
         password hash.
 
         :param password: The password to check.

@@ -6,7 +6,7 @@ import kadi.lib.constants as const
 
 
 class BaseConfig:
-    """Base configuration container."""
+    """Base configuration."""
 
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
@@ -76,14 +76,17 @@ class BaseConfig:
         'local': {
             'provider': 'kadi.modules.accounts.providers.LocalProvider',
             'identity': 'kadi.modules.accounts.models.LocalIdentity',
+            'form': 'kadi.modules.accounts.forms.CredentialsLoginForm',
         },
         'ldap': {
             'provider': 'kadi.modules.accounts.providers.LDAPProvider',
             'identity': 'kadi.modules.accounts.models.LDAPIdentity',
+            'form': 'kadi.modules.accounts.forms.CredentialsLoginForm',
         },
         'shib': {
             'provider': 'kadi.modules.accounts.providers.ShibProvider',
             'identity': 'kadi.modules.accounts.models.ShibIdentity',
+            'form': 'kadi.modules.accounts.forms.ShibLoginForm',
         },
     }
 
@@ -149,7 +152,7 @@ class BaseConfig:
 
 
 class ProductionConfig(BaseConfig):
-    """Production configuration container."""
+    """Production configuration."""
 
     # Flask
     PREFERRED_URL_SCHEME = 'https'
@@ -160,7 +163,7 @@ class ProductionConfig(BaseConfig):
 
 
 class DevelopmentConfig(BaseConfig):
-    """Development configuration container."""
+    """Development configuration."""
 
     # Celery
     BROKER_URL = 'amqp://kadi:kadi@localhost:5672/kadi'
@@ -187,7 +190,7 @@ class DevelopmentConfig(BaseConfig):
 
 
 class TestingConfig(BaseConfig):
-    """Testing configuration container."""
+    """Testing configuration."""
 
     # Flask
     SECRET_KEY = 's3cr3t'

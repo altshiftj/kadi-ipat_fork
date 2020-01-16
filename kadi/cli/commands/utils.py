@@ -14,6 +14,26 @@ DEFAULT_GROUP = 'www-data'
 DEFAULT_CONFIG_FILE = '/opt/kadi/config/kadi.py'
 
 
+@click.group()
+def utils():
+    """Miscellaneous utility commands."""
+
+
+@utils.command()
+def secret_key():
+    """Generate a random secret key."""
+    echo(os.urandom(24).hex())
+
+
+@utils.command()
+@with_appcontext
+def config():
+    """Print the current app configuration."""
+    config = ['{}: {}'.format(k, v) for k, v in current_app.config.items()]
+    for item in sorted(config):
+        echo(item)
+
+
 def _generate_config(template_name, _outfile=None, **kwargs):
     template_path = os.path.join(
         current_app.root_path,
@@ -36,26 +56,6 @@ def _generate_config(template_name, _outfile=None, **kwargs):
         success("Generated '{}' successfully".format(_outfile.name))
     else:
         echo('\n' + rendered_template, bold=True)
-
-
-@click.group()
-def utils():
-    """Miscellaneous utility commands."""
-
-
-@utils.command()
-def secret_key():
-    """Generate a random secret key."""
-    echo(os.urandom(24).hex())
-
-
-@utils.command()
-@with_appcontext
-def config():
-    """Print the current app configuration."""
-    config = ['{}: {}'.format(k, v) for k, v in current_app.config.items()]
-    for item in sorted(config):
-        echo(item)
 
 
 @utils.command()

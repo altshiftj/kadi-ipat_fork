@@ -4,20 +4,20 @@ import click
 from flask import current_app
 
 
-def echo(msg, fg=None, bold=False):
-    click.secho(msg, fg=fg, bold=bold)
+def echo(msg, **kwargs):
+    click.secho(msg, **kwargs)
 
 
-def warning(msg, bold=False):
-    echo(msg, fg='yellow', bold=bold)
+def warning(msg, **kwargs):
+    echo(msg, fg='yellow', **kwargs)
 
 
-def danger(msg, bold=False):
-    echo(msg, fg='red', bold=bold)
+def danger(msg, **kwargs):
+    echo(msg, fg='red', **kwargs)
 
 
-def success(msg, bold=False):
-    echo(msg, fg='green', bold=bold)
+def success(msg, **kwargs):
+    echo(msg, fg='green', **kwargs)
 
 
 def ensure_not_prod(allow_force=False):

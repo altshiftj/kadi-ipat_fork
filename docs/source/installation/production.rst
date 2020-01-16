@@ -30,9 +30,9 @@ is built in a modular way.
 Apache
 ~~~~~~
 
-The `Apache HTTP Sever <https://httpd.apache.org>`__ is used as a reverse proxy
-server in front of uWSGI, handling the actual HTTP requests. The server as well
-as all additionally required modules can be installed like this:
+The `Apache HTTP Server <https://httpd.apache.org>`__ is used as a reverse
+proxy server in front of uWSGI, handling the actual HTTP requests. The server
+as well as all additionally required modules can be installed like this:
 
 .. code-block:: bash
 

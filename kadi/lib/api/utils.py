@@ -189,7 +189,7 @@ def scopes_required(*scopes, operator='AND'):
             if current_token is not None:
                 # No access through token allowed.
                 if len(scopes) == 0:
-                    abort(json_error_response(404))
+                    abort(404)
 
                 # No scopes means full access.
                 if current_token.scopes.count() > 0:

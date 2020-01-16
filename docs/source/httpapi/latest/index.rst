@@ -5,6 +5,7 @@ This section documents the latest version of the HTTP API, currently being
 version ``1.0``.
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 1
 
    Records <records>
+   Users <users>
