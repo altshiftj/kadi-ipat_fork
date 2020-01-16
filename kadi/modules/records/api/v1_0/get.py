@@ -21,7 +21,6 @@ from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.schemas import TaskSchema
 from kadi.modules.accounts.models import User
-from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -183,14 +182,13 @@ def get_record_groups(id):
 def get_record_user_roles(id):
     record = Record.query.get_active_or_404(id)
 
-    user_ids = get_permitted_users() \
+    user_roles_query = get_user_roles('record', object_id=id) \
         .filter(User.id != record.creator.id) \
-        .with_entities(User.id)
+        .order_by(User.id)
 
-    user_roles = get_user_roles('record', object_id=id, user_ids=user_ids)
+    schema = UserRoleSchema(record=record)
+    user_roles = schema.dump_from_query(user_roles_query)
 
-    schema = UserRoleSchema(many=True, record=record)
-    user_roles = schema.dump_from_query(user_roles)
     return json_response(200, user_roles)
 
 
@@ -203,10 +201,15 @@ def get_record_group_roles(id):
     group_ids = get_permitted_objects(current_user, 'read', 'group') \
         .with_entities(Group.id)
 
-    group_roles = get_group_roles('record', object_id=id, group_ids=group_ids)
+    group_roles_query = get_group_roles(
+        'record',
+        object_id=id,
+        filter_ids=group_ids,
+    ).order_by(Group.id)
 
-    schema = GroupRoleSchema(many=True, record=record)
-    group_roles = schema.dump_from_query(group_roles)
+    schema = GroupRoleSchema(record=record)
+    group_roles = schema.dump_from_query(group_roles_query)
+
     return json_response(200, group_roles)
 
 

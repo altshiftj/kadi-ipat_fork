@@ -34,10 +34,8 @@
                             :type="revision.revision.user.identity.identity_name"
                             :url="revision.revision.user._links.view"
                             :image="revision.revision.user._links.image"
-                            :timestamp="kadi.utils.timestamp(revision.revision.user.last_modified)"
-                            v-if="revision.revision.user">
+                            :timestamp="kadi.utils.timestamp(revision.revision.user.last_modified)">
           </identity-popover>
-          <em v-if="!revision.revision.user">User</em>
         </slot>
 
         <slot name="text" v-bind:revision="revision">

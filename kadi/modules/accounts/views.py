@@ -11,6 +11,7 @@ from flask import (
 from flask_login import current_user, login_required, logout_user
 
 from .blueprint import bp
+from .core import login_user
 from .forms import (
     get_login_form,
     RegistrationForm,
@@ -20,7 +21,6 @@ from .forms import (
 )
 from .models import LocalIdentity, User
 from .providers import LDAPProvider, LocalProvider, ShibProvider
-from .users import login_user
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
@@ -28,7 +28,6 @@ from kadi.modules.notifications.mails import (
     send_email_confirmation_mail,
     send_password_reset_mail,
 )
-from kadi.modules.permissions.core import permission_required
 
 
 def _send_email_confirmation_mail(email, displayname, token):
@@ -336,7 +335,7 @@ def logout():
 
 
 @bp.route('/users/<int:id>')
-@permission_required('read', 'user', 'id')
+@login_required
 def view_user(id):
     user = User.query.get_or_404(id)
     return render_template(
@@ -346,7 +345,7 @@ def view_user(id):
 
 
 @bp.route('/users/<int:id>/resources')
-@permission_required('read', 'user', 'id')
+@login_required
 def view_resources(id):
     user = User.query.get_or_404(id)
     return render_template(

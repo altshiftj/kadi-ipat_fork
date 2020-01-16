@@ -1,4 +1,4 @@
-from marshmallow import fields, post_dump, post_load
+from marshmallow import fields, post_load
 from marshmallow.validate import Length, OneOf
 
 from .models import Collection
@@ -14,7 +14,6 @@ from kadi.lib.schemas import (
 )
 from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.accounts.schemas import UserSchema
-from kadi.modules.accounts.users import get_permitted_users
 
 
 class CollectionSchema(KadiSchema):
@@ -72,18 +71,10 @@ class CollectionSchema(KadiSchema):
         self.collection = collection
         self.record = record
         self.group = group
-        self.permitted_users = [u.id for u in get_permitted_users()]
 
     @post_load
     def _post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Collection, self.collection)
-        return data
-
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if ('creator' in data and data['creator']['id']
-                not in self.permitted_users):
-            del data['creator']
         return data
 
     def _generate_links(self, obj):

@@ -15,7 +15,6 @@ from kadi.lib.objects.utils import get_linked_objects
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.modules.accounts.models import User
-from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.core import get_export_data, search_collections
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -139,18 +138,13 @@ def get_collection_groups(id):
 def get_collection_user_roles(id):
     collection = Collection.query.get_active_or_404(id)
 
-    user_ids = get_permitted_users() \
+    user_roles_query = get_user_roles('collection', object_id=id) \
         .filter(User.id != collection.creator.id) \
-        .with_entities(User.id)
+        .order_by(User.id)
 
-    user_roles = get_user_roles(
-        'collection',
-        object_id=id,
-        user_ids=user_ids,
-    )
+    schema = UserRoleSchema(collection=collection)
+    user_roles = schema.dump_from_query(user_roles_query)
 
-    schema = UserRoleSchema(many=True, collection=collection)
-    user_roles = schema.dump_from_query(user_roles)
     return json_response(200, user_roles)
 
 
@@ -163,14 +157,15 @@ def get_collection_group_roles(id):
     group_ids = get_permitted_objects(current_user, 'read', 'group') \
         .with_entities(Group.id)
 
-    group_roles = get_group_roles(
+    group_roles_query = get_group_roles(
         'collection',
         object_id=id,
-        group_ids=group_ids,
-    )
+        filter_ids=group_ids,
+    ).order_by(Group.id)
 
-    schema = GroupRoleSchema(many=True, collection=collection)
-    user_roles = schema.dump_from_query(group_roles)
+    schema = GroupRoleSchema(collection=collection)
+    user_roles = schema.dump_from_query(group_roles_query)
+
     return json_response(200, user_roles)
 
 

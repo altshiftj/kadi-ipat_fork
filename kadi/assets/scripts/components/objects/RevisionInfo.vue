@@ -1,7 +1,7 @@
 <template>
   <div>
     <div v-if="initialized">
-      <div class="row mb-2" v-if="revision.revision.user">
+      <div class="row">
         <span class="col-lg-2">User</span>
         <div :class="{'col-lg-8': revision._links.view_object, 'col-lg-10': !revision._links.view_object}">
           <identity-popover :displayname="revision.revision.user.identity.displayname"
@@ -17,12 +17,9 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row mt-2">
         <span class="col-lg-2">Object ID</span>
-        <div :class="classes">{{ revision.object_id }}</div>
-        <div class="col-lg-2 d-flex justify-content-end" v-if="revision._links.view_object && !revision.revision.user">
-          <a class="btn btn-sm btn-light" :href="revision._links.view_object">View object</a>
-        </div>
+        <span class="col-lg-10">{{ revision.object_id }}</span>
       </div>
 
       <div class="row mt-2">
@@ -84,14 +81,6 @@ export default {
   },
   props: {
     endpoint: String
-  },
-  computed: {
-    classes: function() {
-      if (this.revision._links.view_object && !this.revision.revision.user) {
-        return 'col-lg-8';
-      }
-      return 'col-lg-10';
-    }
   },
   mounted: function() {
     $.ajax(this.endpoint)

@@ -23,16 +23,6 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         representation = ['id', 'new_user_id', 'latest_identity_id']
         """See :class:`.SimpleReprMixin`."""
 
-        permissions = {
-            'global_actions': [
-                ('read', 'View any user.'),
-            ]
-        }
-        """Possible permissions and roles for users.
-
-        See :mod:`kadi.modules.permissions`.
-        """
-
         constraints = {
             'about': {'length': {'max': 10000}},
         }

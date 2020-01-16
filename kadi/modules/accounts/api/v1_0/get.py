@@ -14,16 +14,12 @@ from kadi.lib.flask import paginated_request_data
 from kadi.lib.storage.local import preview_thumbnail
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
-from kadi.modules.accounts.users import get_active_users, get_permitted_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import get_user_groups as _get_user_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.core import (
-    get_permitted_objects,
-    permission_required,
-)
+from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
@@ -37,7 +33,7 @@ api = partial(api.route, methods=['GET'])
 def get_users():
     page, per_page = paginated_request_data()
 
-    users = get_active_users() \
+    users = User.query.filter(User.new_user_id == None) \
         .order_by(User.id) \
         .paginate(page, per_page, False)
 
@@ -55,7 +51,7 @@ def get_users():
 
 
 @api('/users/<int:id>')
-@permission_required('read', 'user', 'id')
+@login_required
 @scopes_required('user.read')
 def get_user(id):
     user = User.query.get_or_404(id)
@@ -64,7 +60,7 @@ def get_user(id):
 
 
 @api('/users/<int:id>/identities')
-@permission_required('read', 'user', 'id')
+@login_required
 @scopes_required('user.read')
 def get_user_identities(id):
     user = User.query.get_or_404(id)
@@ -73,7 +69,7 @@ def get_user_identities(id):
 
 
 @api('/users/<int:id>/groups')
-@permission_required('read', 'user', 'id')
+@login_required
 @scopes_required('user.read')
 def get_user_groups(id):
     user = User.query.get_or_404(id)
@@ -90,7 +86,7 @@ def get_user_groups(id):
 
 
 @api('/users/<int:id>/records')
-@permission_required('read', 'user', 'id')
+@login_required
 @scopes_required('user.read')
 def get_user_records(id):
     user = User.query.get_or_404(id)
@@ -108,7 +104,7 @@ def get_user_records(id):
 
 
 @api('/users/<int:id>/collections')
-@permission_required('read', 'user', 'id')
+@login_required
 @scopes_required('user.read')
 def get_user_collections(id):
     user = User.query.get_or_404(id)
@@ -130,13 +126,13 @@ def get_user_collections(id):
 
 
 @api('/users/<int:id>/image')
-@permission_required('read', 'user', 'id')
+@login_required
 @scopes_required('user.read')
 def preview_user_image(id):
     user = User.query.get_or_404(id)
-
     if user.image_name:
         return preview_thumbnail(str(user.image_name))
+
     abort(404)
 
 
@@ -147,14 +143,11 @@ def select_users():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 
-    user_ids = get_permitted_users().with_entities(User.id)
-
     identity_queries = []
     for provider_config in current_app.config['AUTH_PROVIDERS'].values():
         model = provider_config['identity_class']
         identity_query = model.query \
             .filter(
-                model.user_id.in_(user_ids),
                 db.or_(
                     model.displayname.ilike('%{}%'.format(term)),
                     model.username.ilike('%{}%'.format(term)),

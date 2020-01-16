@@ -10,6 +10,7 @@ from kadi.lib.api.models import AccessToken
 from kadi.lib.api.schemas import AccessTokenSchema
 from kadi.lib.api.utils import (
     create_pagination_data,
+    get_scopes,
     json_response,
     scopes_required,
 )
@@ -113,6 +114,13 @@ def get_access_tokens():
     data['items'] = tokens
 
     return json_response(200, data)
+
+
+@api('/settings/access_token_scopes')
+@login_required
+def get_access_token_scopes():
+    scopes = get_scopes()
+    return json_response(200, scopes)
 
 
 @api('/settings/deleted_objects')

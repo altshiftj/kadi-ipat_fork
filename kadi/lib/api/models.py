@@ -152,11 +152,12 @@ class AccessTokenScope(SimpleReprMixin, db.Model):
     """Model to represent access token scopes.
 
     Scopes can restrict a token's permissions by being associated with specific
-    objects and actions. The possible scopes are currently tied to permissions
-    (see :func:`kadi.modules.permissions.utils.get_permission_scopes`).
-    However, scopes do not have to be restricted to this, as the only
-    requirement for them to work is for any view function to correctly register
-    them (see :func:`kadi.lib.api.utils.scopes_required`).
+    objects and actions. The possible scopes are currently combined from the
+    ones set explicitly in ``API_SCOPES`` in the application's configuration
+    and from the possible permissions of the different models/objects.
+
+    Scopes can be easily applied to API endpoints using
+    :func:`kadi.lib.api.utils.scopes_required`.
     """
 
     class Meta:
@@ -190,7 +191,7 @@ class AccessTokenScope(SimpleReprMixin, db.Model):
         db.Text,
         nullable=False,
     )
-    """The action the scope allows to do related to some object."""
+    """The action the scope allows to do related to its object."""
 
     access_token = db.relationship(
         'AccessToken',

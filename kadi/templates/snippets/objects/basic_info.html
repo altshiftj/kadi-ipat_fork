@@ -22,19 +22,17 @@
 <br>
 
 <div class="d-flex justify-content-between align-items-end">
-  {% if has_permission(current_user, 'read', 'user', object.creator.id) or current_user == object.creator %}
-    <span>
-      Created by
-      {% set identity = object.creator.identity %}
-      <identity-popover displayname="{{ identity.displayname }}"
-                        username="{{ identity.username }}"
-                        type="{{ identity.Meta.identity_type['name'] }}"
-                        url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
-                        image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
-                        timestamp="{{ identity.user.last_modified | timestamp }}">
-      </identity-popover>
-    </span>
-  {% endif %}
+  <div>
+    Created by
+    {% set identity = object.creator.identity %}
+    <identity-popover displayname="{{ identity.displayname }}"
+                      username="{{ identity.username }}"
+                      type="{{ identity.Meta.identity_type['name'] }}"
+                      url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
+                      image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
+                      timestamp="{{ identity.user.last_modified | timestamp }}">
+    </identity-popover>
+  </div>
 
   <div>
     <small>

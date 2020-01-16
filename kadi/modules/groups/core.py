@@ -9,6 +9,7 @@ from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.objects.utils import search_objects
 from kadi.lib.storage.local import delete_thumbnail, save_as_thumbnail
+from kadi.modules.accounts.models import User
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import (
     get_user_roles,
@@ -78,11 +79,11 @@ def get_user_groups(user=None):
     # contains groups that the user created themselves).
     user = user if user is not None else current_user
 
-    user_roles = get_user_roles('group', user_ids=[user.id])
-    user_group_ids = [role.object_id for _, role in user_roles]
+    user_roles_query = get_user_roles('group').filter(User.id == user.id)
+    user_group_ids = [role.object_id for _, role in user_roles_query]
 
-    groups = Group.query.filter(Group.id.in_(user_group_ids)).active()
-    return groups
+    groups_query = Group.query.filter(Group.id.in_(user_group_ids)).active()
+    return groups_query
 
 
 def save_group_image(group, file_object):

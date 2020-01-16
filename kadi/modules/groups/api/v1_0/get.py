@@ -16,7 +16,6 @@ from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.storage.local import preview_thumbnail
 from kadi.modules.accounts.models import User
-from kadi.modules.accounts.users import get_permitted_users
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import search_groups
@@ -121,14 +120,14 @@ def get_group_collections(id):
 def get_group_members(id):
     group = Group.query.get_active_or_404(id)
 
-    user_ids = get_permitted_users() \
+    members_query = get_user_roles('group', object_id=id) \
         .filter(User.id != group.creator.id) \
-        .with_entities(User.id)
+        .order_by(User.id)
 
-    user_roles = get_user_roles('group', object_id=id, user_ids=user_ids)
+    schema = UserRoleSchema(group=group)
+    members = schema.dump_from_query(members_query)
 
-    groups = UserRoleSchema(many=True, group=group).dump_from_query(user_roles)
-    return json_response(200, groups)
+    return json_response(200, members)
 
 
 @api('/groups/<int:id>/image')

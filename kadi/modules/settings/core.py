@@ -1,8 +1,8 @@
 from flask_login import current_user
 
 from kadi.ext.db import db
+from kadi.lib.api.utils import get_scopes
 from kadi.lib.api.models import AccessToken, AccessTokenScope
-from kadi.modules.permissions.utils import get_permission_scopes
 
 
 def create_access_token(*, name, user=None, expires_at=None, token=None,
@@ -29,18 +29,19 @@ def create_access_token(*, name, user=None, expires_at=None, token=None,
     )
     db.session.flush()
 
+    api_scopes = get_scopes()
+
     for scope in scopes:
         parts = scope.split('.', 1)
         if len(parts) != 2:
             continue
 
-        tablename, action = parts
-        permission_scopes = get_permission_scopes(tablename)
+        object_name, action = parts
 
-        if action in permission_scopes:
+        if action in api_scopes.get(object_name, []):
             access_token_scope = AccessTokenScope.create(
                 access_token=access_token,
-                object=tablename,
+                object=object_name,
                 action=action,
             )
 

@@ -23,8 +23,8 @@ from kadi.lib.api.models import AccessToken
 from kadi.lib.extras import from_validated_extras, validate_formdata
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
+from kadi.modules.accounts.core import delete_user_image, save_user_image
 from kadi.modules.accounts.providers import LocalProvider
-from kadi.modules.accounts.users import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 
 
@@ -203,7 +203,7 @@ def manage_tokens():
         form=form,
         js_resources={
             'token': token,
-            'scopes_endpoint': url_for('api.get_scopes'),
+            'scopes_endpoint': url_for('api.get_access_token_scopes'),
         },
     )
 

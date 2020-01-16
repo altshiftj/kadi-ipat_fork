@@ -5,7 +5,6 @@ from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
-from kadi.modules.accounts.users import get_permitted_users
 
 
 class RevisionSchema(KadiSchema):
@@ -19,16 +18,6 @@ class RevisionSchema(KadiSchema):
     transaction_type = fields.String(dump_only=True)
 
     user = fields.Nested(UserSchema, dump_only=True)
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.permitted_users = [u.id for u in get_permitted_users()]
-
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if 'user' in data and data['user']['id'] not in self.permitted_users:
-            del data['user']
-        return data
 
 
 class ObjectRevisionSchema(KadiSchema):
@@ -66,6 +55,7 @@ class ObjectRevisionSchema(KadiSchema):
             del data['diff']
         if '_links' in data and data['_links'] is None:
             del data['_links']
+
         return data
 
     def _generate_object_id(self, obj):
@@ -129,4 +119,5 @@ class ObjectRevisionSchema(KadiSchema):
                     links['view_object'] = self.object_url
 
             return links
+
         return None

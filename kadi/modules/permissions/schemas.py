@@ -72,7 +72,7 @@ class UserRoleSchema(KadiSchema):
             'role': role,
         } for user, role in query]
 
-        return self.dump(items)
+        return self.dump(items, many=True)
 
     def _generate_actions(self, obj):
         actions = {}
@@ -154,7 +154,7 @@ class GroupRoleSchema(KadiSchema):
             'role': role,
         } for group, role in query]
 
-        return self.dump(items)
+        return self.dump(items, many=True)
 
     def _generate_actions(self, obj):
         actions = {}

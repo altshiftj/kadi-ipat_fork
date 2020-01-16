@@ -93,32 +93,30 @@ def remove_role(subject, object_name, object_id):
     return True
 
 
-def get_user_roles(object_name, object_id=None, user_ids=None):
-    user_roles = db.session.query(User, Role) \
+def get_user_roles(object_name, object_id=None):
+    user_roles_query = db.session.query(User, Role) \
         .join(User.roles) \
         .filter(Role.object == object_name)
 
     if object_id:
-        user_roles = user_roles.filter(Role.object_id == object_id)
+        user_roles_query = user_roles_query.filter(Role.object_id == object_id)
 
-    if user_ids:
-        user_roles = user_roles.filter(User.id.in_(user_ids))
-
-    return user_roles.order_by(User.id)
+    return user_roles_query
 
 
-def get_group_roles(object_name, object_id=None, group_ids=None):
-    group_roles = db.session.query(Group, Role) \
+def get_group_roles(object_name, object_id=None, filter_ids=None):
+    group_roles_query = db.session.query(Group, Role) \
         .join(Group.roles) \
         .filter(Role.object == object_name, Group.state == 'active')
 
     if object_id:
-        group_roles = group_roles.filter(Role.object_id == object_id)
+        group_roles_query = group_roles_query \
+            .filter(Role.object_id == object_id)
 
-    if group_ids:
-        group_roles = group_roles.filter(Group.id.in_(group_ids))
+    if filter_ids:
+        group_roles_query = group_roles_query.filter(Group.id.in_(filter_ids))
 
-    return group_roles.order_by(Group.id)
+    return group_roles_query
 
 
 def get_action_description(action, tablename):
@@ -130,21 +128,3 @@ def get_action_description(action, tablename):
             return description
 
     return None
-
-
-def get_permission_scopes(tablename):
-    object_class = get_class_by_tablename(tablename)
-    actions = rgetattr(object_class, 'Meta.permissions', {}).get('actions', [])
-
-    global_actions = rgetattr(
-        object_class,
-        'Meta.permissions',
-        {},
-    ).get('global_actions', [])
-
-    scopes = []
-    for action, _ in actions + global_actions:
-        if action not in scopes:
-            scopes.append(action)
-
-    return scopes

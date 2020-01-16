@@ -62,6 +62,10 @@ class BaseConfig:
     WTF_CSRF_TIME_LIMIT = None
 
     # Kadi
+    API_SCOPES = {
+        'user': ['read']
+    }
+
     API_VERSIONS = ['1.0']
 
     AUTH_PROVIDERS = [
@@ -134,13 +138,11 @@ class BaseConfig:
             'collection': ['create', 'read', 'update', 'link', 'permissions',
                            'delete'],
             'group': ['create', 'read', 'update', 'link', 'members', 'delete'],
-            'user': ['read'],
         },
         'member': {
             'record': ['create'],
             'collection': ['create'],
             'group': ['create'],
-            'user': ['read'],
         },
         'guest': {},
     }

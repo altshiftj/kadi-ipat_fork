@@ -27,7 +27,13 @@ def upgrade():
 
 
 def downgrade():
-    op.execute("UPDATE file SET magic_mimetype='application/octet-stream' WHERE magic_mimetype IS NULL")
+    op.execute(
+        """
+        UPDATE file
+        SET magic_mimetype='application/octet-stream'
+        WHERE magic_mimetype IS NULL
+        """
+    )
     op.alter_column('file', 'magic_mimetype', existing_type=sa.TEXT(), nullable=False)
 
     op.create_check_constraint('ck_name_length', 'task', "char_length(name) >= 0 AND char_length(name) <= 256")

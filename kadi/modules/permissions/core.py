@@ -18,12 +18,12 @@ def _get_permissions(subject, action, object_name, check_groups=True):
     group_permissions_query = None
     if isinstance(subject, User) and check_groups:
         from kadi.modules.groups.core import get_user_groups
-        group_ids = get_user_groups(subject).with_entities(Group.id)
+        group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
         # Fine-grained permissions.
         group_permissions_query = subject.permissions \
             .filter(
-                Group.id.in_(group_ids),
+                Group.id.in_(group_ids_query),
                 Permission.action == action,
                 Permission.object == object_name,
             )
@@ -35,7 +35,7 @@ def _get_permissions(subject, action, object_name, check_groups=True):
                 .join(Group.roles) \
                 .join(Role.permissions) \
                 .filter(
-                    Group.id.in_(group_ids),
+                    Group.id.in_(group_ids_query),
                     Permission.action == action,
                     Permission.object == object_name,
                 )
@@ -64,8 +64,7 @@ def _get_permissions(subject, action, object_name, check_groups=True):
 
 
 @memoize_request
-def has_permission(subject, action, object_name, object_id, check_groups=True,
-                   permit_self=True):
+def has_permission(subject, action, object_name, object_id, check_groups=True):
     """Check if a user or group has permission to perform a specific action.
 
     Includes all fine-grained permissions as well as all permissions from the
@@ -78,8 +77,6 @@ def has_permission(subject, action, object_name, object_id, check_groups=True,
         permission.
     :param check_groups: (optional) Flag indicating if the group's of a user
         should be checked as well for their permissions.
-    :param permit_self: (optional) Flag indicating if a user should be
-        permitted to perform actions related to themselves no matter what.
     :return: ``True`` if permission is granted, ``False`` otherwise or if the
         object instance to check does not exist.
     """
@@ -107,12 +104,6 @@ def has_permission(subject, action, object_name, object_id, check_groups=True,
     object_instance = object_class.query.get(object_id)
     if not object_instance:
         return False
-
-    # Check if a user needs permissions for 'himself'.
-    subject = get_proxied_object(subject)
-    if (permit_self and isinstance(subject, User) and object_name == 'user'
-            and subject.id == object_id):
-        return True
 
     # Check default permissions.
     default_permissions = rgetattr(

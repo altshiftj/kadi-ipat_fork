@@ -3,8 +3,10 @@ from functools import wraps
 from flask import abort, current_app, g, json
 
 from .models import AccessTokenScope
+from kadi.ext.db import db
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.flask import url_for
-from kadi.lib.utils import create_pagination
+from kadi.lib.utils import create_pagination, rgetattr
 
 
 def is_internal_api_call():
@@ -117,6 +119,42 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
     return data
 
 
+def get_scopes():
+    """Get all possible access token scopes.
+
+    See :class:`.AccessTokenScope`.
+
+    :return: A dictionary mapping a scope's object to its respective actions.
+    """
+    api_scopes = {}
+
+    for tablename in db.metadata.tables.keys():
+        model = get_class_by_tablename(tablename)
+
+        actions = rgetattr(
+            model,
+            'Meta.permissions',
+            {},
+        ).get('actions', [])
+
+        global_actions = rgetattr(
+            model,
+            'Meta.permissions',
+            {},
+        ).get('global_actions', [])
+
+        permission_scopes = []
+        for action, _ in actions + global_actions:
+            if action not in permission_scopes:
+                permission_scopes.append(action)
+
+        if permission_scopes:
+            api_scopes[tablename] = permission_scopes
+
+    api_scopes.update(current_app.config['API_SCOPES'])
+    return api_scopes
+
+
 def scopes_required(*scopes, operator='AND'):
     r"""Decorator to add required access token scopes to an API endpoint.
 
@@ -130,7 +168,8 @@ def scopes_required(*scopes, operator='AND'):
             pass
 
     :param \*scopes: List of scopes in the form of ``'<object>.<action>'``.
-        See :class:`.AccessTokenScope`.
+        See :class:`.AccessTokenScope`. If no scopes are given access through
+        a token is not allowed.
     :param operator: (optional) The operator the given scopes should be
         combined with. One of ``'AND'`` or ``'OR'``.
     """
