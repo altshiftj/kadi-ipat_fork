@@ -48,10 +48,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any group with other objects.'),
             ]
         }
-        """Possible permissions and roles for groups.
-
-        See :mod:`kadi.modules.permissions`.
-        """
+        """Possible permissions and roles for groups."""
 
         constraints = {
             'identifier': {'length': {'max': 50}},
@@ -193,7 +190,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             group.
         :param state: (optional) The state of the group.
         :param visibility: (optional) The default visibility of the group.
-        :return: New Group object.
+        :return: The new Group object.
         """
         group = cls(
             creator=creator,

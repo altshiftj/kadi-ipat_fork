@@ -22,6 +22,18 @@ api = partial(api.route, methods=['PATCH'])
 @permission_required('update', 'group', 'id')
 @scopes_required('group.update')
 def edit_group(id):
+    """Update an existing group.
+
+    :reqjson string identifier: (optional) See :attr:`.Group.identifier`.
+    :reqjson string title: (optional) See :attr:`.Group.title`.
+    :reqjson string description: (optional) See :attr:`.Group.description`.
+    :reqjson string visibility: (optional) See :attr:`.Group.visibility`.
+    :reqjson array tags: (optional) Array of strings.
+
+    :status 201: Return the updated group.
+    :status 400: Invalid request object.
+    :status 409: A conflict occured while trying to update the group.
+    """
     group = Group.query.get_active_or_404(id)
 
     schema = GroupSchema(group=group, exclude=['id'], partial=True)

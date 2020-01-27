@@ -28,6 +28,11 @@ from kadi.lib.tags.models import Tag
 
 
 class BaseRecordForm(FlaskForm):
+    """Base form class for creating or updating records.
+
+    :param record: A record used for prefilling the form. May be ``None``.
+    """
+
     title = StringField(
         'Title',
         filters=[strip, normalize],
@@ -72,15 +77,15 @@ class BaseRecordForm(FlaskForm):
     def __init__(self, record, *args, **kwargs):
         self.record = record
         super().__init__(*args, obj=record, **kwargs)
-        # Permit the record being None, as this base form is not exclusively
-        # used for editing existing records where one always has to be given.
         if record is not None and not self.is_submitted():
-            # Pre populate using only the tag names.
+            # Prepopulate the tags field using the tag names.
             self._fields['tags'].data = [tag.name for tag in
                                          record.tags.order_by('name')]
 
 
 class NewRecordForm(BaseRecordForm):
+    """A form for use in creating new records."""
+
     collections = DynamicMultiSelectField(
         'Collections',
         choices=[],
@@ -95,6 +100,8 @@ class NewRecordForm(BaseRecordForm):
 
 
 class EditRecordForm(BaseRecordForm):
+    """A form for use in editing existing records."""
+
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
@@ -102,6 +109,8 @@ class EditRecordForm(BaseRecordForm):
 
 
 class LinkObjectsForm(FlaskForm):
+    """A form for use in linking records with collections or groups."""
+
     collections = DynamicMultiSelectField(
         'Collections',
         choices=[],
@@ -116,13 +125,18 @@ class LinkObjectsForm(FlaskForm):
 
     submit = SubmitField('Link objects')
 
-    def validate(self):
-        if self.collections.data or self.groups.data:
+    def validate(self, *args, **kwargs):
+        success = super().validate(*args, **kwargs)
+
+        if success and (self.collections.data or self.groups.data):
             return True
+
         return False
 
 
 class AddPermissionsForm(FlaskForm):
+    """A form for use in adding user or group roles to a record."""
+
     users = DynamicMultiSelectField(
         'Users',
         choices=[],
@@ -143,19 +157,23 @@ class AddPermissionsForm(FlaskForm):
 
     submit = SubmitField('Add permissions')
 
-    def validate(self):
-        if self.users.data or self.groups.data:
+    def validate(self, *args, **kwargs):
+        success = super().validate(*args, **kwargs)
+
+        if success and (self.users.data or self.groups.data):
             return True
+
         return False
 
 
 class ChunkMetaForm(FlaskForm):
+    """A form for use in uploading file chunks."""
+
     file = FileField(
         validators=[DataRequired()],
     )
 
     index = IntegerField(
-        # Use the same message as Marshmallow's required validation.
         validators=[InputRequired('Missing data for required field.')]
     )
 
@@ -186,6 +204,8 @@ class ChunkMetaForm(FlaskForm):
 
 
 class EditFileForm(FlaskForm):
+    """A form for use in editing file metadata."""
+
     name = StringField(
         'Filename',
         filters=[strip, normalize],

@@ -4,6 +4,17 @@ from .tasks import start_send_mail_task
 
 
 def send_email_confirmation_mail(email, displayname, token):
+    """Send an email confirmation mail in a background task.
+
+    Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send
+    the mail.
+
+    :param email: The recipient address.
+    :param displayname: The display name of the user.
+    :param token: A JWT returned by
+        :meth:`.LocalIdentity.get_email_confirmation_token`.
+    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    """
     text_message = render_template(
         'notifications/mails/email_confirmation.txt',
         displayname=displayname,
@@ -25,6 +36,17 @@ def send_email_confirmation_mail(email, displayname, token):
 
 
 def send_password_reset_mail(email, displayname, token):
+    """Send a password reset mail in a background task.
+
+    Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send
+    the mail.
+
+    :param email: The recipient address.
+    :param displayname: The display name of the user.
+    :param token: A JWT returned by
+        :meth:`.LocalIdentity.get_password_reset_token`.
+    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    """
     text_message = render_template(
         'notifications/mails/password_reset.txt',
         displayname=displayname,

@@ -59,7 +59,7 @@ class Tag(SimpleReprMixin, db.Model):
         """Create a new tag and add it to the database session.
 
         :param name: The name of the tag.
-        :return: New Tag object.
+        :return: The new Tag object.
         """
         tag = cls(name=name)
         db.session.add(tag)
@@ -94,15 +94,16 @@ class Tag(SimpleReprMixin, db.Model):
     def tag_object(cls, obj, names):
         """Tag an object with one or multiple tags.
 
-        Will create new tag objects for each tag name that does not yet exist
-        in the database.
+        The given object needs a ``tags`` relationship. Will create a new tag
+        object for each tag name that does not yet exist in the database and
+        remove tags from the given object that are not in the given list.
 
         :param obj: The object to tag.
         :param names: A list of tag names.
         """
 
-        # Disable autoflush to not create unnecessary revisions in case the
-        # object is revisioned.
+        # Disable autoflush to not create unnecessary revisions for each tag in
+        # case the object is revisioned.
         with db.session.no_autoflush:
             for tag in obj.tags:
                 if tag.name not in names:

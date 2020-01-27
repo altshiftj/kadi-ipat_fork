@@ -234,6 +234,9 @@ def preview_thumbnail(filename):
 def save_as_thumbnail(filename, file, image_size=(512, 512)):
     """Save an image file as a thumbnail.
 
+    Will use the local path set in ``UPLOADS_PATH`` in the application's
+    configuration as base storage path.
+
     :param filename: The name of the file.
     :param file: The image file.
     :param image_size: (optional) The size of the thumbnail.
@@ -270,6 +273,8 @@ def save_as_thumbnail(filename, file, image_size=(512, 512)):
 
 def delete_thumbnail(filename):
     """Delete a saved thumbnail file.
+
+    This is the inverse operation of :func:`save_as_thumbnail`.
 
     :param filename: The name of the file.
     """

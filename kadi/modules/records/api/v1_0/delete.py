@@ -22,6 +22,8 @@ api = partial(api.route, methods=['DELETE'])
 def delete_record(id):
     """Delete the record with the given ID.
 
+    The record will simply be marked as deleted. See :attr:`.Record.state`.
+
     :status 204: Record deleted.
     """
     record = Record.query.get_active_or_404(id)

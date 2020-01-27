@@ -20,7 +20,7 @@ def get_selected_objects(model, per_page=10, user=None):
     """Convenience function to search objects for use in dynamic selections.
 
     Used in conjunction with 'Select2' to dynamically populate and search
-    through dropdown menus.
+    through dropdown menus or similar fields.
 
     The following URL query parameters are supported:
 

@@ -18,10 +18,15 @@ api = partial(api.route, methods=['DELETE'])
 @api('/notifications/<int:id>')
 @login_required
 def dismiss_notification(id):
+    """Dismiss the personal notification with the given ID.
+
+    :status 204: Notification dismissed.
+    """
     notification = Notification.query.get(id)
     if notification.user != current_user:
         abort(404)
 
-    _dismiss_notification(notification)
+    _dismiss_notification(notification, revoke_tasks=True)
     db.session.commit()
+
     return json_response(204)

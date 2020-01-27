@@ -18,6 +18,23 @@ from kadi.modules.records.models import Record
 
 def create_collection(*, identifier, title, creator=None, description='',
                       tags=None, state='active', visibility='private'):
+    """Convenience function to create a new collection.
+
+    Uses :meth:`.Collection.create` to create the collection and also sets up
+    the permissions of the given user as 'admin' of the collection using
+    :func:`kadi.modules.permissions.utils.setup_default_object_permissions`.
+
+    :param identifier: See :attr:`.Collection.identifier`.
+    :param title: See :attr:`.Collection.title`.
+    :param creator: (optional) The user that created the collection. Defaults
+        to the current user.
+    :param description: (optional) See :attr:`.Collection.description`.
+    :param tags: (optional) A list of tag names to tag the collection with. See
+        :meth:`.Tag.tag_object`.
+    :param state: (optional) See :attr:`.Collection.state`.
+    :param visibility: (optional) See :attr:`.Collection.visibility`.
+    :return: The created collection.
+    """
     creator = creator if creator is not None else current_user
 
     collection = Collection.create(
@@ -45,6 +62,16 @@ def create_collection(*, identifier, title, creator=None, description='',
 
 
 def update_collection(collection, tags=None, **kwargs):
+    r"""Convenience function to update an existing collection.
+
+    :param collection: The collection to update.
+    :param tags: (optional) A list of tag names to tag the collection with. See
+        :meth:`.Tag.tag_object`.
+    :param \**kwargs: Keyword arguments that will be passed to
+        :func:`kadi.lib.db.update_object`.
+    :return: ``True`` if the collection was updated successfully, ``False``
+        otherwise.
+    """
     update_object(collection, **kwargs)
 
     if 'description' in kwargs:
@@ -62,8 +89,23 @@ def update_collection(collection, tags=None, **kwargs):
     return True
 
 
-def search_collections(query, sort='_score', page=1, per_page=10, tags=None,
+def search_collections(query, page=1, per_page=10, sort='_score', tags=None,
                        collections_query=None):
+    """Convenience function to search for and filter collections.
+
+    :param query: The search query.
+    :param page: (optional) The current page.
+    :param per_page: (optional) Search results per page.
+    :param sort: (optional) The name of a field to sort on.
+    :param tags: (optional) A list of tag names to filter the collections
+        with before searching. All given tags are filtered using an *OR*
+        operation.
+    :param collections_query: (optional) The base query to filter tags and
+        search results with. Defaults to a query containing all collections
+        the current user has read permission for.
+    :return: The search results as returned by
+        :func:`kadi.lib.objects.utils.search_objects`.
+    """
     if not collections_query:
         collections_query = get_permitted_objects(
                 current_user,
@@ -74,8 +116,7 @@ def search_collections(query, sort='_score', page=1, per_page=10, tags=None,
     if tags:
         collections_query = collections_query \
             .join(Collection.tags) \
-            .filter(Tag.name.in_(tags)) \
-            .distinct()
+            .filter(Tag.name.in_(tags))
 
     return search_objects(
         Collection,
@@ -87,7 +128,14 @@ def search_collections(query, sort='_score', page=1, per_page=10, tags=None,
     )
 
 
-def get_export_data(collection, export_type, jsonify=True):
+def get_export_data(collection, export_type):
+    """Export the (meta)data of a collection and its records in a given format.
+
+    :param collection: The collection to export.
+    :param export_type: The export format. Currently only ``'json'``.
+    :return: The exported data or ``None`` if an invalid export format was
+        given.
+    """
     if export_type == 'json':
         schema = CollectionSchema(exclude=['_actions', '_links', 'creator',
                                            'plain_description'])
@@ -102,13 +150,11 @@ def get_export_data(collection, export_type, jsonify=True):
             record_data = get_record_export_data(record, export_type, False)
             data['records'].append(record_data)
 
-        if jsonify:
-            return json.dumps(
-                data,
-                indent=2,
-                sort_keys=True,
-                ensure_ascii=False,
-            )
-        return data
+        return json.dumps(
+            data,
+            indent=2,
+            sort_keys=True,
+            ensure_ascii=False,
+        )
 
     return None

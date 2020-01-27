@@ -214,7 +214,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     def create(cls):
         """Create a new user and add it to the database session.
 
-        :return: New User object.
+        :return: The new User object.
         """
         user = cls()
         db.session.add(user)
@@ -424,7 +424,7 @@ class LocalIdentity(Identity):
         :param displayname: The identity's display name.
         :param password: The identity's password, which will be hashed securely
             before persisting.
-        :return: New LocalIdentity object.
+        :return: The new LocalIdentity object.
         """
         local_identity = cls(
             user=user,
@@ -553,7 +553,7 @@ class LDAPIdentity(Identity):
         :param username: The identity's unique username.
         :param email: The identity's email.
         :param displayname: The identity's display name.
-        :return: New LDAPIdentity object.
+        :return: The new LDAPIdentity object.
         """
         ldap_identity = cls(
             user=user,
@@ -631,7 +631,7 @@ class ShibIdentity(Identity):
         :param username: The identity's unique username.
         :param email: The identity's email.
         :param displayname: The identity's display name.
-        :return: New ShibIdentity object.
+        :return: The new ShibIdentity object.
         """
         shib_identity = cls(
             user=user,

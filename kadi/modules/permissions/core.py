@@ -82,8 +82,8 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
     """
 
     # Check if the object class exists.
-    object_class = get_class_by_tablename(object_name)
-    if not object_class:
+    model = get_class_by_tablename(object_name)
+    if not model:
         return False
 
     permissions = _get_permissions(
@@ -101,16 +101,13 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
         return False
 
     # Check if the object instance exists.
-    object_instance = object_class.query.get(object_id)
+    object_instance = model.query.get(object_id)
     if not object_instance:
         return False
 
     # Check default permissions.
-    default_permissions = rgetattr(
-        object_instance,
-        'Meta.permissions',
-        {},
-    ).get('default_permissions', {})
+    default_permissions = rgetattr(object_instance, 'Meta.permissions', {}) \
+        .get('default_permissions', {})
 
     if action in default_permissions:
         for attr, val in default_permissions[action].items():
@@ -137,8 +134,8 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
     """
 
     # Check if the object class exists.
-    object_class = get_class_by_tablename(object_name)
-    if not object_class:
+    model = get_class_by_tablename(object_name)
+    if not model:
         return None
 
     permissions = _get_permissions(
@@ -150,26 +147,23 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
 
     # Check global actions.
     if permissions.filter_by(object_id=None).first():
-        return object_class.query
+        return model.query
 
     # Get objects with fitting default permissions.
-    default_permissions = rgetattr(
-        object_class,
-        'Meta.permissions',
-        {},
-    ).get('default_permissions', {})
+    default_permissions = rgetattr(model, 'Meta.permissions', {}) \
+        .get('default_permissions', {})
 
     default_objects_query = None
     if action in default_permissions:
         attrs = []
         for attr, val in default_permissions[action].items():
-            attrs.append(getattr(object_class, attr, None) == val)
+            attrs.append(getattr(model, attr, None) == val)
         if attrs:
-            default_objects_query = object_class.query.filter(*attrs)
+            default_objects_query = model.query.filter(*attrs)
 
     # Get objects for regular permissions.
     object_ids = permissions.with_entities(Permission.object_id)
-    objects_query = object_class.query.filter(object_class.id.in_(object_ids))
+    objects_query = model.query.filter(model.id.in_(object_ids))
 
     if default_objects_query:
         objects_query = objects_query.union(default_objects_query)
@@ -179,7 +173,7 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
 
 def permission_required(action, object_name, object_id_identifier,
                         status_code=403):
-    """Decorator to add acces restrictions to a view function.
+    """Decorator to add access restrictions to a view function.
 
     Uses :func:`has_permission` to check for access permission. If a user is
     not authenticated in the first place or if the object instance to check
@@ -206,8 +200,8 @@ def permission_required(action, object_name, object_id_identifier,
             else:
                 object_id = None
 
-            object_class = get_class_by_tablename(object_name)
-            if object_id is not None and not object_class.query.get(object_id):
+            model = get_class_by_tablename(object_name)
+            if object_id is not None and not model.query.get(object_id):
                 abort(404)
 
             if not has_permission(

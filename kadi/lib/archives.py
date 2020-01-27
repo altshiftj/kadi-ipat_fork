@@ -75,7 +75,8 @@ def get_archive_contents(filename, mimetype):
     :param mimetype: The MIME type of the archive. One of
         ``'application/zip'``, ``'application/gzip'``, ``'application/x-tar'``
         or ``'application/x-bzip2'``.
-    :return: A list of archive entries in the following form:
+    :return: An empty list if the contents could not be obtained or a list of
+        archive entries in the following form:
 
         .. code-block:: python3
 
@@ -126,7 +127,7 @@ def _rename_duplicate_entry(filename, index):
 
 
 def create_archive(filename, entries, callback=None):
-    """Create an archive containing specific files.
+    """Create a ZIP archive containing specific files.
 
     Files with a duplicate name will be renamed to ``'<basename>
     (<index>)<extension>'``. The index starts at 2 and will be incremented for

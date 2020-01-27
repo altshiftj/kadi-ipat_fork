@@ -27,11 +27,9 @@ def _setup_global_permissions():
         actions = rgetattr(model, 'Meta.permissions', {}) \
             .get('global_actions', {})
         for action, _ in actions:
-            permission = Permission.query.filter_by(
-                action=action,
-                object=tablename,
-                object_id=None,
-            ).first()
+            permission = Permission.query \
+                .filter_by(action=action, object=tablename, object_id=None) \
+                .first()
 
             if not permission:
                 permission = Permission.create(action=action, object=tablename)

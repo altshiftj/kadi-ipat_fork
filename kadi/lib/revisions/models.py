@@ -67,7 +67,7 @@ class Revision(SimpleReprMixin, db.Model):
 
         :param user: The user that triggered the revision.
         :param transaction_type: The transaction type of the revision.
-        :return: New Revision object.
+        :return: The new Revision object.
         """
 
         # Use the user_id directly, as otherwise SQLAlchemy will emit warnings

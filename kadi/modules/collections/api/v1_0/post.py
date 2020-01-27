@@ -27,6 +27,19 @@ api = partial(api.route, methods=['POST'])
 @permission_required('create', 'collection', None)
 @scopes_required('collection.create')
 def new_collection():
+    """Create a new collection.
+
+    :reqjson string identifier: See :attr:`.Collection.identifier`.
+    :reqjson string title: See :attr:`.Collection.title`.
+    :reqjson string description: (optional) See
+        :attr:`.Collection.description`.
+    :reqjson string visibility: (optional) See :attr:`.Collection.visibility`.
+    :reqjson array tags: (optional) Array of strings.
+
+    :status 201: Return the created collection.
+    :status 400: Invalid request object.
+    :status 409: A conflict occured while trying to create the collection.
+    """
     schema = CollectionSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
 

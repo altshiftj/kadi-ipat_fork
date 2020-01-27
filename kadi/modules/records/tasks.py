@@ -11,6 +11,7 @@ from kadi.lib.exceptions import (
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
 )
+from kadi.lib.revisions.models import Revision
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
@@ -46,6 +47,18 @@ def _package_files_task(self, record_id, file_ids, **kwargs):
 
 
 def start_package_files_task(record_id, file_ids, user):
+    """Package multiple local files together in a background task.
+
+    Uses :func:`kadi.modules.records.files.package_files`.
+
+    The created task will be kept in the database and the user that started the
+    task will get notified about its current status as well.
+
+    :param record_id: The ID of the record the files belong to.
+    :param file_ids: A list of file IDs to package.
+    :param user: The user that started the task.
+    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    """
     return launch_task(
         'kadi.records.package_files',
         args=(record_id, file_ids),
@@ -84,6 +97,16 @@ def _merge_chunks_task(self, file_id, **kwargs):
 
 
 def start_merge_chunks_task(file_id, user):
+    """Merge the uploaded chunks of a local file in a background task.
+
+    Uses :func:`kadi.modules.records.files.merge_chunks`.
+
+    The created task will be kept in the database.
+
+    :param file_id: The ID of the :class:`.File` that the chunks belong to.
+    :param user: The user that started the task.
+    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    """
     return launch_task(
         'kadi.records.merge_chunks',
         args=(file_id,),
@@ -156,8 +179,12 @@ def _clean_files_task(**kwargs):
         for file in files:
             # The user who recently deleted the record will also be used for
             # the file deletion revisions.
-            revision = file.record.revisions.filter_by(state='deleted')[-1]
-            delete_files(file, revision_user=revision.revision.user)
+            record_revision = file.record.revisions \
+                .filter_by(state='deleted') \
+                .join(Revision) \
+                .order_by(Revision.timestamp)[-1]
+
+            delete_files(file, revision_user=record_revision.revision.user)
 
         # Delete chunks of uploaded files.
         files = File.query.filter(

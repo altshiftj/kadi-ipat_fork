@@ -17,6 +17,24 @@ from kadi.modules.permissions.utils import setup_default_object_permissions
 def create_record(*, identifier, title, creator=None, description='',
                   extras=None, tags=None, state='active',
                   visibility='private'):
+    """Convenience function to create a new record.
+
+    Uses :meth:`.Record.create` to create the record and also sets up the
+    permissions of the given user as 'admin' of the record using
+    :func:`kadi.modules.permissions.utils.setup_default_object_permissions`.
+
+    :param identifier: See :attr:`.Record.identifier`.
+    :param title: See :attr:`.Record.title`.
+    :param creator: (optional) The user that created the record. Defaults to
+        the current user.
+    :param description: (optional) See :attr:`.Record.description`.
+    :param extras: (optional) See :attr:`.Record.extras`.
+    :param tags: (optional) A list of tag names to tag the record with. See
+        :meth:`.Tag.tag_object`.
+    :param state: (optional) See :attr:`.Record.state`.
+    :param visibility: (optional) See :attr:`.Record.visibility`.
+    :return: The created record.
+    """
     creator = creator if creator is not None else current_user
 
     record = Record.create(
@@ -45,6 +63,16 @@ def create_record(*, identifier, title, creator=None, description='',
 
 
 def update_record(record, tags=None, **kwargs):
+    r"""Convenience function to update an existing record.
+
+    :param record: The record to update.
+    :param tags: (optional) A list of tag names to tag the record with. See
+        :meth:`.Tag.tag_object`.
+    :param \**kwargs: Keyword arguments that will be passed to
+        :func:`kadi.lib.db.update_object`.
+    :return: ``True`` if the record was updated successfully, ``False``
+        otherwise.
+    """
     update_object(record, **kwargs)
 
     if 'description' in kwargs:
@@ -62,8 +90,22 @@ def update_record(record, tags=None, **kwargs):
     return True
 
 
-def search_records(query, sort='_score', page=1, per_page=10, tags=None,
+def search_records(query, page=1, per_page=10, sort='_score', tags=None,
                    mimetypes=None, records_query=None):
+    """Convenience function to search for and filter records.
+
+    :param query: The search query.
+    :param page: (optional) The current page.
+    :param per_page: (optional) Search results per page.
+    :param sort: (optional) The name of a field to sort on.
+    :param tags: (optional) A list of tag names to filter the records with
+        before searching. All given tags are filtered using an *OR* operation.
+    :param records_query: (optional) The base query to filter tags and search
+        results with. Defaults to a query containing all records the current
+        user has read permission for.
+    :return: The search results as returned by
+        :func:`kadi.lib.objects.utils.search_objects`.
+    """
     if not records_query:
         records_query = get_permitted_objects(current_user, 'read', 'record') \
             .active()
@@ -71,14 +113,12 @@ def search_records(query, sort='_score', page=1, per_page=10, tags=None,
     if mimetypes:
         records_query = records_query \
             .join(Record.files) \
-            .filter(File.mimetype.in_(mimetypes), File.state == 'active') \
-            .distinct()
+            .filter(File.mimetype.in_(mimetypes), File.state == 'active')
 
     if tags:
         records_query = records_query \
             .join(Record.tags) \
-            .filter(Tag.name.in_(tags)) \
-            .distinct()
+            .filter(Tag.name.in_(tags))
 
     return search_objects(
         Record,
@@ -90,7 +130,14 @@ def search_records(query, sort='_score', page=1, per_page=10, tags=None,
     )
 
 
-def get_export_data(record, export_type, jsonify=True):
+def get_export_data(record, export_type):
+    """Export the (meta)data of a record and its files in a given format.
+
+    :param record: The record to export.
+    :param export_type: The export format. Currently only ``'json'``.
+    :return: The exported data or ``None`` if an invalid export format was
+        given.
+    """
     if export_type == 'json':
         schema = RecordSchema(exclude=['_actions', '_links', 'creator',
                                        'plain_description'])
@@ -103,13 +150,11 @@ def get_export_data(record, export_type, jsonify=True):
         )
         data['files'] = schema.dump(record.active_files)
 
-        if jsonify:
-            return json.dumps(
-                data,
-                indent=2,
-                sort_keys=True,
-                ensure_ascii=False,
-            )
-        return data
-    else:
-        return None
+        return json.dumps(
+            data,
+            indent=2,
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+
+    return None

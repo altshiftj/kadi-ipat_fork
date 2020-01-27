@@ -18,6 +18,13 @@ api = partial(api.route, methods=['DELETE'])
 @permission_required('delete', 'collection', 'id')
 @scopes_required('collection.delete')
 def delete_collection(id):
+    """Delete the collection with the given ID.
+
+    The collection will simply be marked as deleted. See
+    :attr:`.Collection.state`.
+
+    :status 204: Collection deleted.
+    """
     collection = Collection.query.get_active_or_404(id)
 
     collection.delete()

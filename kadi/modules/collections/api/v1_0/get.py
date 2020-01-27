@@ -41,6 +41,20 @@ api = partial(api.route, methods=['GET'])
 @login_required
 @scopes_required('collection.read')
 def get_collections():
+    """Search and filter for collections.
+
+    This endpoint supports pagination.
+
+    :query query: (optional) A search query.
+    :query sort: (optional) Order of the results, one of ``'_score'``,
+        ``'last_modified'``, ``'-last_modified'``, ``'created_at'``,
+        ``'-created_at'``, ``'title'``, ``'-title'``, ``'identifier'`` or
+        ``'-identifier'``. Defaults to ``'_score'`` if a query is given and to
+        ``'-last_modified'`` otherwise.
+    :query tag: (optional) Tags to filter for. Can be specified more than once
+        in which case all given tags are filtered using an *OR* operation.
+    :status 200: Return the search results.
+    """
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
@@ -78,6 +92,10 @@ def get_collections():
 @permission_required('read', 'collection', 'id')
 @scopes_required('collection.read')
 def get_collection(id):
+    """Get the collection with the given ID.
+
+    :status 200: Return the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
     collection = CollectionSchema().dump(collection)
     return json_response(200, collection)
@@ -165,11 +183,9 @@ def get_collection_group_roles(id):
     group_ids = get_permitted_objects(current_user, 'read', 'group') \
         .with_entities(Group.id)
 
-    group_roles_query = get_group_roles(
-        'collection',
-        object_id=id,
-        filter_ids=group_ids,
-    ).order_by(Group.id)
+    group_roles_query = get_group_roles('collection', object_id=id) \
+        .filter(Group.id.in_(group_ids)) \
+        .order_by(Group.id)
 
     schema = GroupRoleSchema(collection=collection)
     user_roles = schema.dump_from_query(group_roles_query)
@@ -187,7 +203,6 @@ def get_collection_revisions(id):
 
     revisions = collection.revisions \
         .join(Revision) \
-        .distinct() \
         .order_by(Revision.timestamp.desc()) \
         .paginate(page, per_page, False)
 

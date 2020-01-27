@@ -125,7 +125,7 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         :param kwargs: (optional) The keyword arguments of the task as
             dictionary.
         :param state: (optional) The state of the task.
-        :return: New Task object.
+        :return: The new Task object.
         """
         arguments = {
             'args': args_list if args_list is not None else [],
@@ -150,6 +150,9 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         """
         if self.state in ['pending', 'running']:
             self.state = 'revoked'
+
+            # This is only for convenience for calculation tools, will propably
+            # be removed later.
             db.session.commit()
 
     def update_progress(self, percent):
@@ -160,4 +163,7 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         """
         if not self.is_revoked and 0 <= percent <= 100:
             self.progress = int(percent)
+
+            # This is only for convenience for calculation tools, will propably
+            # be removed later.
             db.session.commit()

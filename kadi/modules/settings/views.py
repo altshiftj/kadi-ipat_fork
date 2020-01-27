@@ -43,6 +43,7 @@ def _send_email_confirmation_mail(identity):
 @bp.route('', methods=['GET', 'POST'])
 @login_required
 def edit_profile():
+    """Page for a user to edit their profile."""
     identity = current_user.identity
     form = EditProfileForm(current_user)
 
@@ -96,6 +97,7 @@ def edit_profile():
 @bp.route('/password', methods=['GET', 'POST'])
 @login_required
 def change_password():
+    """Page for a local user to change their password."""
     identity = current_user.identity
     if identity.type != 'local':
         abort(404)
@@ -119,6 +121,7 @@ def change_password():
 @bp.route('/metadata_templates', methods=['GET', 'POST'])
 @login_required
 def manage_templates():
+    """Page for a user to manage their extra record metadata templates."""
     form = NewTemplateForm()
 
     current_template = request.form.get('current_template', None, type=int)
@@ -171,6 +174,7 @@ def manage_templates():
 @bp.route('/access_tokens', methods=['GET', 'POST'])
 @login_required
 def manage_tokens():
+    """Page for a user to manage their API access tokens."""
     token = None
     form = NewAccessTokenForm()
 
@@ -211,6 +215,7 @@ def manage_tokens():
 @bp.route('/trash')
 @login_required
 def manage_trash():
+    """Page for a user to manage their deleted resources."""
     return render_template(
         'settings/manage_trash.html',
         title='Trash',

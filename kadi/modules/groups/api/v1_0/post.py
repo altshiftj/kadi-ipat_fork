@@ -27,6 +27,18 @@ api = partial(api.route, methods=['POST'])
 @permission_required('create', 'group', None)
 @scopes_required('group.create')
 def new_group():
+    """Create a new group.
+
+    :reqjson string identifier: See :attr:`.Group.identifier`.
+    :reqjson string title: See :attr:`.Group.title`.
+    :reqjson string description: (optional) See :attr:`.Group.description`.
+    :reqjson string visibility: (optional) See :attr:`.Group.visibility`.
+    :reqjson array tags: (optional) Array of strings.
+
+    :status 201: Return the created group.
+    :status 400: Invalid request object.
+    :status 409: A conflict occured while trying to create the group.
+    """
     schema = GroupSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
 

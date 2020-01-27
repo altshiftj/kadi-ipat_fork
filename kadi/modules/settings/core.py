@@ -7,16 +7,19 @@ from kadi.lib.api.models import AccessToken, AccessTokenScope
 
 def create_access_token(*, name, user=None, expires_at=None, token=None,
                         scopes=None):
-    """Create a new access token including its scopes.
+    """Convenience function tc reate a new access token including its scopes.
 
-    :param user: User the access token belongs to.
-    :param name: Name of the access token.
-    :param expires_at: (optional) Expiration date of the access token.
+    Uses :meth:`.AccessToken.create` to create the access token and also
+    creates and links all given scopes.
+
+    :param user: The user the access token belongs to.
+    :param name: The name of the access token.
+    :param expires_at: (optional) The xxpiration date of the access token.
     :param token: (optional) The actual token. Defaults to a token created by
         :meth:`.AccessToken.new_token`.
     :param scopes: (optional) List of scopes in the form of
         ``'<object>.<action>'``.
-    :return: New AccessToken instance.
+    :return: The created access token.
     """
     user = user if user is not None else current_user
     scopes = scopes if scopes is not None else []

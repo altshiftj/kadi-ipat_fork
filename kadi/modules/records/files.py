@@ -18,7 +18,7 @@ from kadi.lib.storage.local import LocalStorage
 def download_file(name, filename, mimetype, storage_type='local'):
     """Send a file to a client as attachment.
 
-    :param name: The name of the file as sent to the client.
+    :param name: The name of the file as it will be sent to the client.
     :param filename: The base name of the file to download. The complete path
         of the file will be generated based on the given type of storage
         provider.
@@ -27,8 +27,9 @@ def download_file(name, filename, mimetype, storage_type='local'):
     :return: The response object or ``None`` if the given storage type is
         invalid.
     """
+    filepath = create_filepath(filename, storage_type=storage_type)
+
     if storage_type == 'local':
-        filepath = create_filepath(filename)
         return send_file(
             filepath,
             mimetype=mimetype,
@@ -49,8 +50,9 @@ def preview_file(filename, mimetype, storage_type='local'):
     :return: The response object or ``None`` if the given storage type is
         invalid.
     """
+    filepath = create_filepath(filename, storage_type=storage_type)
+
     if storage_type == 'local':
-        filepath = create_filepath(filename)
         return send_file(filepath, mimetype=mimetype)
 
     return None
@@ -83,7 +85,158 @@ def open_file(filename, mode='rb', storage_type='local'):
         storage.close(file)
 
 
+def delete_files(files, delete_from_db=False, revision_user=None):
+    """Delete multiple files from storage.
+
+    In case of local files this function will also delete all of their chunks.
+
+    :param files: A single :class:`.File` or a list thereof.
+    :param delete_from_db: (optional) A flag indicating if the file should be
+        deleted from the database as well, instead of just doing a soft
+        deletion (i.e. setting the file's state to ``'deleted'``). Note that
+        this will fail if there are any references to this file in the database
+        still.
+    :param revision_user: (optional) Can be used to set the user that should be
+        used for the revision of the file if doing a soft deletion.
+    """
+    try:
+        iter(files)
+    except TypeError:
+        files = [files]
+
+    for file in files:
+        if not delete_from_db:
+            # Only create a revision in case we do a soft deletion.
+            with revision_context(revision_user):
+                file.delete()
+
+            db.session.commit()
+
+        storage_type = file.storage_type
+        filepath = create_filepath(str(file.id), storage_type=storage_type)
+        storage = create_storage(storage_type=storage_type)
+
+        storage.delete(filepath)
+
+        if storage_type == 'local':
+            delete_chunks(file)
+            LocalStorage.remove_empty_parent_dirs(filepath, num_dirs=3)
+
+        if delete_from_db:
+            db.session.delete(file)
+        else:
+            file.state = 'deleted'
+
+        db.session.commit()
+
+
+def get_preview_type(file):
+    """Get the preview type of a file.
+
+    Will use the file's actual MIME type (i.e. :attr:`.File.magic_mimetype`)
+    and check the preview types set in ``PREVIEW_MIMETYPES`` in the
+    application's configuration.
+
+    :param file: The :class:`.File` to get the preview type of.
+    :return: The preview type or ``None`` if no preview type exists.
+    """
+    preview_mimetypes = current_app.config['PREVIEW_MIMETYPES']
+
+    for preview_type, mimetypes in preview_mimetypes.items():
+        if file.magic_mimetype in mimetypes:
+            return preview_type
+
+    return None
+
+
+def get_archive_contents(file):
+    """Get information about the contents contained in an archive.
+
+    Uses :func:`kadi.lib.archives.get_archive_contents`.
+
+    :param file: The :class:`.File` to get the preview type of.
+    :return: The list of archive contents or an empty list if the contents
+        could not be obtained.
+    """
+    if file.storage_type == 'local':
+        filepath = create_filepath(str(file.id))
+        return _get_archive_contents(filepath, file.magic_mimetype)
+
+    return []
+
+
+def _get_total_file_size(files):
+    size = files \
+        .filter(File.state.in_(['active', 'processing'])) \
+        .with_entities(db.func.sum(File.size)) \
+        .scalar()
+
+    return size if size is not None else 0
+
+
+def check_max_record_size(record, additional_size=0):
+    """Check if the total file size of a record is exceeded.
+
+    Uses ``MAX_RECORDSIZE`` configured in the application's configuration as
+    maximum size.
+
+    :param record: The record to check.
+    :param additional_size: (optional) Additional size to add to the current
+        size.
+    :return: ``True`` if the size is exceeded, ``False`` otherwise.
+    """
+    max_recordsize = current_app.config['MAX_RECORDSIZE']
+    if max_recordsize is not None:
+        record_size = _get_total_file_size(record.files)
+
+        if record_size + additional_size > max_recordsize:
+            return False
+
+    return True
+
+
+def check_user_quota(user, additional_size=0):
+    """Check if the total file size a user can create is exceeded.
+
+    Uses ``MAX_USER_STORAGE`` configured in the application's configuration as
+    maximum size.
+
+    :param user: The user to check.
+    :param additional_size: (optional) Additional size to add to the current
+        size.
+    :return: ``True`` if the size is exceeded, ``False`` otherwise.
+    """
+    max_user_storage = current_app.config['MAX_USER_STORAGE']
+    if max_user_storage is not None:
+        total_size = _get_total_file_size(user.files)
+
+        if total_size + additional_size > max_user_storage:
+            return False
+
+    return True
+
+
 def save_chunk(*, file, file_object, index, size, checksum=None):
+    """Save an uploaded chunk of a local file.
+
+    Each chunk uses the UUID of the given file (see :attr:`.File.id`) combined
+    with its index as base name in the form of ``'<uuid>-<index>'``. The
+    complete path of the file will then be generated appending
+    ``'STORAGE_PATH'`` as configured in the application's configuration.
+
+    :param file: The :class:`.File` the chunk belongs to.
+    :param file_object: The actual file object.
+    :param index: The index of the chunk.
+    :param size: The size of the chunk in bytes.
+    :param checksum: (optional) The MD5 checksum of the chunk. If given, will
+        used to verify the checksum after saving the chunk.
+    :raises KadiFilesizeExceededError: If the chunk exceeds the chunk size
+        configured in ``FILE_CHUNKSIZE`` in the application's configuration.
+    :raises KadiFilesizeMismatchError: If the file size does not match the
+        provided size.
+    :raises KadiChecksumMismatchError: If the calculated checksum does not
+        match the provided one.
+    """
     chunk = Chunk.update_or_create(file=file, index=index, size=size)
     db.session.commit()
 
@@ -112,6 +265,19 @@ def save_chunk(*, file, file_object, index, size, checksum=None):
 
 
 def merge_chunks(file, task=None):
+    """Merge the uploaded chunks of a local file.
+
+    :param file: The :class:`.File` the chunks belong to.
+    :param task: (optional) A :class:`.Task` object that can be provided if
+        this function is executed in a task. In that case, the progress of the
+        given task will be updated.
+    :raises KadiFilesizeExceededError: If the chunk exceeds the file size
+        configured in ``MAX_FILESIZE`` in the application's configuration.
+    :raises KadiFilesizeMismatchError: If the actual file size does not match
+        the size of the file object.
+    :raises KadiChecksumMismatchError: If the actual checksum does not match
+        the checksum of the file object.
+    """
     filepath = create_filepath(str(file.id))
     storage = create_storage(max_size=current_app.config['MAX_FILESIZE'])
 
@@ -125,6 +291,7 @@ def merge_chunks(file, task=None):
 
             if task:
                 task.update_progress((index + 1) / total_chunks * 100)
+                db.session.commit()
 
         storage.validate_size(filepath, file.size)
 
@@ -146,7 +313,7 @@ def merge_chunks(file, task=None):
         db.session.commit()
 
     except Exception:
-        # Roll back so the revision is not created.
+        # Roll back so no revision will be created.
         db.session.rollback()
 
         file.delete()
@@ -155,6 +322,12 @@ def merge_chunks(file, task=None):
 
 
 def delete_chunks(file):
+    """Delete all chunks of a local file.
+
+    The chunks will be deleted from both the database and local storage.
+
+    :param file: The :class:`.File` the chunks belong to.
+    """
     filepath = create_filepath(str(file.id))
     storage = create_storage()
 
@@ -166,55 +339,18 @@ def delete_chunks(file):
     db.session.commit()
 
 
-def delete_files(files, delete_from_db=False, revision_user=None):
-    try:
-        iter(files)
-    except TypeError:
-        files = [files]
-
-    for file in files:
-        if not delete_from_db:
-            # Only create a revision in case we do a soft deletion.
-            with revision_context(revision_user):
-                file.delete()
-            db.session.commit()
-
-        storage_type = file.storage_type
-        filepath = create_filepath(str(file.id), storage_type=storage_type)
-        storage = create_storage(storage_type=storage_type)
-
-        storage.delete(filepath)
-
-        if storage_type == 'local':
-            delete_chunks(file)
-            LocalStorage.remove_empty_parent_dirs(filepath, num_dirs=3)
-
-        if delete_from_db:
-            db.session.delete(file)
-        else:
-            file.state = 'deleted'
-
-        db.session.commit()
-
-
-def get_preview_type(file):
-    preview_mimetypes = current_app.config['PREVIEW_MIMETYPES']
-    for preview_type, mimetypes in preview_mimetypes.items():
-        if file.magic_mimetype in mimetypes:
-            return preview_type
-
-    return None
-
-
-def get_archive_contents(file):
-    if file.storage_type == 'local':
-        filepath = create_filepath(str(file.id))
-        return _get_archive_contents(filepath, file.magic_mimetype)
-
-    return []
-
-
 def package_files(record, file_ids, creator, task=None):
+    """Package multiple local files together in a ZIP archive.
+
+    Uses :func:`kadi.lib.archives.create_archive`.
+
+    :param record: The record the files belong to.
+    :param file_ids: A list of file IDs to package.
+    :param creator: The user that will be set as the creator of the archive.
+    :param task: (optional) A :class:`.Task` object that can be provided if
+        this function is executed in a task. In that case, the progress of the
+        given task will be updated.
+    """
     files = record.active_files.filter(
         File.id.in_(file_ids),
         File.storage_type == 'local',
@@ -254,32 +390,3 @@ def package_files(record, file_ids, creator, task=None):
         return archive
 
     return None
-
-
-def _get_total_file_size(files):
-    size = files \
-        .filter(File.state.in_(['active', 'processing'])) \
-        .with_entities(db.func.sum(File.size)) \
-        .scalar()
-
-    return size if size is not None else 0
-
-
-def check_max_record_size(record, additional_size=0):
-    max_recordsize = current_app.config['MAX_RECORDSIZE']
-    if max_recordsize is not None:
-        record_size = _get_total_file_size(record.files)
-        if record_size + additional_size > max_recordsize:
-            return False
-
-    return True
-
-
-def check_user_quota(user, additional_size=0):
-    max_user_storage = current_app.config['MAX_USER_STORAGE']
-    if max_user_storage is not None:
-        total_size = _get_total_file_size(user.files)
-        if total_size + additional_size > max_user_storage:
-            return False
-
-    return True

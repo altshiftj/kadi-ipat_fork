@@ -75,8 +75,7 @@ def get_linked_objects(model, relationship, linkable_only=False, user=None):
         also has the permission to link will be returned.
     :param user: (optional) The user that will be checked for access
         permission. Defaults to the current user.
-    :return: The resulting SQLAlchemy query of the linked objects, ordered by
-        their title.
+    :return: The resulting query of the linked objects, ordered by their title.
     """
     user = user if user is not None else current_user
 
@@ -111,8 +110,7 @@ def search_objects(model, query, page=1, per_page=10, sort='_score',
     :param query: The search query.
     :param page: (optional) The current page.
     :param per_page: (optional) Search results per page.
-    :param sort: (optional) The name of a field to sort on (note that not
-        all field types are sortable).
+    :param sort: (optional) The name of a field to sort on.
     :param filter_ids: (optional) A list of IDs to restrict the search
         results to.
     :return: A tuple containing a list of the search results and the total

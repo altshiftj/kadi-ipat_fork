@@ -9,6 +9,10 @@ def send_mail(*, subject, message, to_addresses, from_address=None, cc=None,
               headers=None):
     """Send an email to one or multiple recipients.
 
+    Uses the configuration values ``SMTP_HOST``, ``SMTP_PORT``,
+    ``SMTP_USERNAME``, ``SMTP_PASSWORD``, ``SMTP_TIMEOUT`` and ``SMTP_USE_TLS``
+    set in the application's configuration for the connection.
+
     :param subject: The subject of the email.
     :param message: The plain text body of the email.
     :param to_addresses: A list of recipient addresses.

@@ -17,6 +17,7 @@ api = partial(api.route, methods=['GET'])
 @api('')
 @login_required
 def get_endpoints():
+    """Get the base API endpoint that might be relevant for a client."""
     endpoints = {
         'collections': url_for('api.get_collections'),
         'groups': url_for('api.get_groups'),
@@ -25,6 +26,7 @@ def get_endpoints():
         'records': url_for('api.get_records'),
         'users': url_for('api.get_users'),
     }
+
     return json_response(200, endpoints)
 
 
@@ -32,6 +34,12 @@ def get_endpoints():
 @login_required
 @scopes_required()
 def select_tags():
+    """Search tags in a dynamic selections.
+
+    Similar to :func:`kadi.lib.object.api.get_selected_objects` but
+    specifically for tags of records and collections. Does not support the
+    **action[]** query parameter.
+    """
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 
@@ -39,8 +47,7 @@ def select_tags():
     for model in [Record, Collection]:
         tags_query = Tag.query \
             .join(model.tags) \
-            .filter(model.state == 'active') \
-            .distinct()
+            .filter(model.state == 'active')
 
         queries.append(tags_query)
 

@@ -46,10 +46,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any collection with other objects.'),
             ]
         }
-        """Possible permissions and roles for collections.
-
-        See :mod:`kadi.modules.permissions`.
-        """
+        """Possible permissions and roles for collections."""
 
         constraints = {
             'identifier': {'length': {'max': 50}},
@@ -174,7 +171,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             collection.
         :param state: (optional) The state of the collection.
         :param visibility: (optional) The default visibility of the collection.
-        :return: New Collection object.
+        :return: The new Collection object.
         """
         collection = cls(
             creator=creator,

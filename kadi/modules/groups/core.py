@@ -19,6 +19,21 @@ from kadi.modules.permissions.utils import (
 
 def create_group(*, identifier, title, creator=None, description='',
                  state='active', visibility='private'):
+    """Convenience function to create a new group.
+
+    Uses :meth:`.Group.create` to create the group and also sets up the
+    permissions of the given user as 'admin' of the group using
+    :func:`kadi.modules.permissions.utils.setup_default_object_permissions`.
+
+    :param identifier: See :attr:`.Group.identifier`.
+    :param title: See :attr:`.Group.title`.
+    :param creator: (optional) The user that created the group. Defaults to the
+        current user.
+    :param description: (optional) See :attr:`.Group.description`.
+    :param state: (optional) See :attr:`.Group.state`.
+    :param visibility: (optional) See :attr:`.Group.visibility`.
+    :return: The created group.
+    """
     creator = creator if creator is not None else current_user
 
     group = Group.create(
@@ -43,6 +58,14 @@ def create_group(*, identifier, title, creator=None, description='',
 
 
 def update_group(group, **kwargs):
+    r"""Convenience function to update an existing group.
+
+    :param group: The group to update.
+    :param \**kwargs: Keyword arguments that will be passed to
+        :func:`kadi.lib.db.update_object`.
+    :return: ``True`` if the group was updated successfully, ``False``
+        otherwise.
+    """
     update_object(group, **kwargs)
 
     if 'description' in kwargs:
@@ -57,8 +80,20 @@ def update_group(group, **kwargs):
     return True
 
 
-def search_groups(query, sort='_score', page=1, per_page=10,
+def search_groups(query, page=1, per_page=10, sort='_score',
                   groups_query=None):
+    """Convenience function to search for and filter groups.
+
+    :param query: The search query.
+    :param page: (optional) The current page.
+    :param per_page: (optional) Search results per page.
+    :param sort: (optional) The name of a field to sort on.
+    :param groups_query: (optional) The base query to filter the search results
+        with. Defaults to a query containing all groups the current user has
+        read permission for.
+    :return: The search results as returned by
+        :func:`kadi.lib.objects.utils.search_objects`.
+    """
     if not groups_query:
         groups_query = get_permitted_objects(current_user, 'read', 'group') \
             .active()
@@ -74,11 +109,17 @@ def search_groups(query, sort='_score', page=1, per_page=10,
 
 
 def get_user_groups(user=None):
+    """Get all groups a user is a member of.
+
+    Group membership currently works through roles. As long as a user has any
+    role inside a group, he is a member of it.
+
+    :param user: (optional) The user to get the groups for. Defaults to the
+        current user.
+    :return: The groups of the given user as query.
+    """
     user = user if user is not None else current_user
 
-    # Group membership currently works through roles. As long as a user has any
-    # role inside a group, he is a member of it (while user.groups only
-    # contains groups that the user created themselves).
     user_roles_query = get_user_roles('group').filter(User.id == user.id)
     user_group_ids = [role.object_id for _, role in user_roles_query]
 
@@ -87,11 +128,27 @@ def get_user_groups(user=None):
 
 
 def save_group_image(group, file_object):
+    """Set an image file as a groups's profile image.
+
+    Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a
+    thumbnail of the given image. If the image cannot be saved,
+    :func:`delete_group_image` will be called.
+
+    :param group: The group to set the new profile image for.
+    :param file_object: The image file.
+    """
     group.image_name = uuid4()
     if not save_as_thumbnail(str(group.image_name), file_object):
         delete_group_image(group)
 
 
 def delete_group_image(group):
+    """Delete a groups's profile image.
+
+    Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual
+    thumbnail file.
+
+    :param group: The group of which the profile image should be deleted.
+    """
     delete_thumbnail(str(group.image_name))
     group.image_name = None

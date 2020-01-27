@@ -38,6 +38,18 @@ api = partial(api.route, methods=['GET'])
 @login_required
 @scopes_required('group.read')
 def get_groups():
+    """Search and filter for groups.
+
+    This endpoint supports pagination.
+
+    :query query: (optional) A search query.
+    :query sort: (optional) Order of the results, one of ``'_score'``,
+        ``'last_modified'``, ``'-last_modified'``, ``'created_at'``,
+        ``'-created_at'``, ``'title'``, ``'-title'``, ``'identifier'`` or
+        ``'-identifier'``. Defaults to ``'_score'`` if a query is given and to
+        ``'-last_modified'`` otherwise.
+    :status 200: Return the search results.
+    """
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
@@ -72,6 +84,10 @@ def get_groups():
 @permission_required('read', 'group', 'id')
 @scopes_required('group.read')
 def get_group(id):
+    """Get the group with the given ID.
+
+    :status 200: Return the group.
+    """
     group = Group.query.get_active_or_404(id)
     group = GroupSchema().dump(group)
     return json_response(200, group)

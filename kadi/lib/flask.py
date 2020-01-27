@@ -222,8 +222,8 @@ def modify_query_params(query_params, include=None, exclude=None, toggle=None,
         values of the corresponding key.
     :param toggle: (optional) A dictionary mapping parameter keys to either
         single values or lists. For each key/value pair either an 'include' or
-        an 'exclude' operation will be done, depending on if the original query
-        parameters already contain the respective key/value pair or not.
+        an 'exclude' operation will be done, depending on wether the original
+        query parameters already contain the respective key/value pair or not.
     :param replace: (optional)  A dictionary mapping parameter keys to either
         single values or lists. For each key that already exists in the
         original query parameters, the respective value(s) will be replaced

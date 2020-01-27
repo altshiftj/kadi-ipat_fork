@@ -13,6 +13,10 @@ from kadi.version import __version__
 
 @bp.route('/')
 def index():
+    """The index/home page.
+
+    Will change depending on wether the current user is authenticated or not.
+    """
     if not current_user.is_authenticated:
         return render_template('main/index.html')
 
@@ -53,6 +57,7 @@ def index():
 
 @bp.route('/about')
 def about():
+    """The about page."""
     return render_template(
         'main/about.html',
         title='About',
@@ -62,14 +67,17 @@ def about():
 
 @bp.route('/help')
 def help():
+    """The help page."""
     return render_template('main/help.html', title='Help')
 
 
 @bp.route('/legals')
 def legals():
+    """The legals page."""
     return render_template('main/legals.html', title='Legals')
 
 
 @bp.route('/privacy_policy')
 def privacy_policy():
+    """The privacy policy page. """
     return render_template('main/privacy_policy.html', title='Privacy Policy')

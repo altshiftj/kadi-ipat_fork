@@ -154,7 +154,7 @@ def _setup_jinja(app):
     )
     from kadi.lib.jinja import durationformat, pluralize
     from kadi.lib.utils import pretty_type_name, timestamp
-    from kadi.modules.accounts.providers.local import LocalProvider
+    from kadi.modules.accounts.providers import LocalProvider
     from kadi.modules.permissions.core import has_permission
 
     # Provide access to some useful builtins in the templates.

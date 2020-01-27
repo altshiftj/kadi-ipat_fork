@@ -128,8 +128,7 @@ Improvements
     those are arbitrary again and subject to inconsistencies)
   * Different aspects of the application (internal representation,
     export/interoperability, publishing, different disciplines, etc.) will most
-    likely require different schemas, possibly with ways to convert between
-    them
+    likely require different schemas with ways to convert to and from them
 
 - ``[Other]`` Revised revision system (audit trails)
 
@@ -220,8 +219,8 @@ Planned features
 
   * All implemented features should be in a stable state and contain tests
     where necessary
-  * Institute specific things should be removed or at least made configurable
-    (or be moved inside a plugin)
+  * Institute specific things (e.g. the legals and privacy policy pages) should
+    be moved inside a plugin for internal usage
   * A suitable, permissive license needs to be specified (Apache, MIT, etc.)
   * Everything should be properly documented, a service like Read the Docs
     could then also be used to host and automatically update the documentation

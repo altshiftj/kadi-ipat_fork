@@ -6,6 +6,13 @@ from kadi.modules.records.models import File
 
 
 def create_user_notification(notification):
+    """Create a notification suitable for presenting it to a client.
+
+    :param notification: A :class:`.Notification` object, currently only of
+        type ``'task_status'``.
+    :return: A tuple containing the title and the HTML body of the
+        notification.
+    """
     title = 'Information'
     body = notification.name
 
@@ -17,7 +24,7 @@ def create_user_notification(notification):
 
             if task.state == 'running':
                 body = render_template(
-                    'notifications/snippets/packaging_files.html',
+                    'notifications/snippets/packaging_files_running.html',
                     progress=task.progress,
                 )
             elif task.state == 'success':
@@ -27,7 +34,7 @@ def create_user_notification(notification):
                     body = 'The download link has expired.'
                 else:
                     body = render_template(
-                        'notifications/snippets/download_ready.html',
+                        'notifications/snippets/packaging_files_success.html',
                         file=file,
                     )
             else:
@@ -43,7 +50,7 @@ def create_user_notification(notification):
                 )
             elif task.state == 'success':
                 body = render_template(
-                    'notifications/snippets/calculation_successful.html',
+                    'notifications/snippets/calculation_success.html',
                     record=task.arguments['args'][1],
                 )
             else:
@@ -57,11 +64,16 @@ def create_user_notification(notification):
     return title, body
 
 
-def dismiss_notification(notification):
-    if notification.name == 'task_status':
+def dismiss_notification(notification, revoke_tasks=True):
+    """Dismiss a notification.
+
+    :param notification: The :class:`.Notification` to dismiss.
+    :param revoke_tasks: (optional) If ``True`` and if the given notification
+        is of type ``'task_status'``, the respective task will be revoked as
+        well.
+    """
+    if revoke_tasks and notification.name == 'task_status':
         task = Task.query.get(notification.data['task_id'])
-        if task.name in ['kadi.records.package_files',
-                         'kadi.plugins.run_calculation']:
-            task.revoke()
+        task.revoke()
 
     db.session.delete(notification)

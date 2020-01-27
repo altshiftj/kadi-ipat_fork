@@ -8,4 +8,8 @@ version ``1.0``.
    :maxdepth: 1
 
    Records <records>
+   Collections <collections>
+   Groups <groups>
    Users <users>
+   Notifications <notifications>
+   Permissions <permissions>

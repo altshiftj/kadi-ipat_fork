@@ -32,6 +32,10 @@ from kadi.modules.records.models import Record
 @bp.route('')
 @login_required
 def collections():
+    """Collection overview page.
+
+    Allows users to search and filter for collections or create new ones.
+    """
     page, per_page = paginated_request_data()
 
     query = request.args.get('query', '')
@@ -68,8 +72,8 @@ def collections():
             Collection.id.in_(collections.with_entities(Collection.id)),
             Collection.state == 'active',
         ) \
-        .distinct() \
-        .order_by(Tag.name)
+        .order_by(Tag.name) \
+        .distinct()
 
     total_tags = tags.count()
 
@@ -94,6 +98,8 @@ def collections():
 @bp.route('/new', methods=['GET', 'POST'])
 @permission_required('create', 'collection', None)
 def new_collection():
+    """Page to create a new collection."""
+
     form = NewCollectionForm()
 
     if request.method == 'POST':
@@ -131,6 +137,10 @@ def new_collection():
 @bp.route('/<int:id>/edit', methods=['GET', 'POST'])
 @permission_required('update', 'collection', 'id')
 def edit_collection(id):
+    """Page to edit an existing collection with the given ID.
+
+    :param id: The ID of the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
     form = EditCollectionForm(collection)
 
@@ -169,6 +179,10 @@ def edit_collection(id):
 @bp.route('/<int:id>')
 @permission_required('read', 'collection', 'id')
 def view_collection(id):
+    """Page to view the collection with the given ID.
+
+    :param id: The ID of the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
     return render_template(
         'collections/view_collection.html',
@@ -179,13 +193,20 @@ def view_collection(id):
 @bp.route('/<int:id>/export/<export_type>')
 @permission_required('read', 'collection', 'id')
 def export_collection(id, export_type):
+    """Page to view the exported data of a collection with the given ID.
+
+    :param id: The ID of the collection.
+    :param export_type: The export format. See
+        :func:`kadi.modules.collections.core.get_export_data`.
+    """
     collection = Collection.query.get_active_or_404(id)
-    data = get_export_data(collection, export_type)
 
     if export_type == 'json':
         title = 'JSON Export'
     else:
         abort(404)
+
+    data = get_export_data(collection, export_type)
 
     return render_template(
         'collections/export_collection.html',
@@ -199,6 +220,10 @@ def export_collection(id, export_type):
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
 @permission_required('link', 'collection', 'id')
 def link_objects(id):
+    """Page to link the collection with the given ID to other objects.
+
+    :param id: The ID of the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
 
     form = LinkObjectsForm()
@@ -219,6 +244,10 @@ def link_objects(id):
 @bp.route('/<int:id>/permissions', methods=['GET', 'POST'])
 @permission_required('permissions', 'collection', 'id')
 def manage_permissions(id):
+    """Page to manage access permissions of the collection with the given ID.
+
+    :param id: The ID of the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
 
     form = AddPermissionsForm()
@@ -244,6 +273,10 @@ def manage_permissions(id):
 @bp.route('/<int:id>/revisions')
 @permission_required('read', 'collection', 'id')
 def view_revisions(id):
+    """Page to view the revisions of the collection with the given ID.
+
+    :param id: The ID of the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
     return render_template(
         'collections/view_revisions.html',
@@ -255,6 +288,11 @@ def view_revisions(id):
 @bp.route('/<int:collection_id>/revisions/<int:revision_id>')
 @permission_required('read', 'collection', 'collection_id')
 def view_revision(collection_id, revision_id):
+    """Page to view a specific revision of the collection with the given ID.
+
+    :param collection_id: The ID of the collection.
+    :param revision_id: The ID of the collection revision.
+    """
     collection = Collection.query.get_active_or_404(collection_id)
     revision = Collection._revision_class.query.get_or_404(revision_id)
 
@@ -272,6 +310,13 @@ def view_revision(collection_id, revision_id):
 @bp.route('/<int:id>/delete', methods=['POST'])
 @permission_required('delete', 'collection', 'id')
 def delete_collection(id):
+    """Convenience endpoint to delete an existing collection.
+
+    For use in an HTML form. Does basically the same as the corresponding API
+    endpoint.
+
+    :param id: The ID of the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
 
     collection.delete()

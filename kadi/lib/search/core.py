@@ -40,8 +40,7 @@ class SearchableMixin:
         :param query: The search query.
         :param start: (optional) The start index of the results to return.
         :param end: (optional) The end index of the results to return.
-        :param sort: (optional) The name of a field to sort on (note that not
-            all field types are sortable).
+        :param sort: (optional) The name of a field to sort on.
         :param filter_ids: (optional) A list of IDs to restrict the search
             results to.
         :return: A tuple containing a list of the search results and the total

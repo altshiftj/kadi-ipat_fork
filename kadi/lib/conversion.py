@@ -51,8 +51,8 @@ def lower(string):
 def strip_markdown(string):
     """Strip a string of its markdown directives.
 
-    May not strip all tags, since some allowed (i.e. rendered) tags are
-    not standard markdown and therefore not included in the library used to
+    May not strip all tags, since some allowed (i.e. rendered) tags may not be
+    standard markdown and are therefore not included in the library used to
     render the tags here.
 
     :param string: The string to strip.

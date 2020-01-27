@@ -19,6 +19,8 @@ from kadi.lib.forms import (
 
 
 class BaseGroupForm(FlaskForm):
+    """Base form class for creating or updating groups."""
+
     title = StringField(
         'Title',
         filters=[strip, normalize],
@@ -57,6 +59,8 @@ class BaseGroupForm(FlaskForm):
 
 
 class NewGroupForm(BaseGroupForm):
+    """A form for use in creating new groups."""
+
     submit = SubmitField('Create group')
 
     def validate_identifier(self, identifier):
@@ -64,6 +68,11 @@ class NewGroupForm(BaseGroupForm):
 
 
 class EditGroupForm(BaseGroupForm):
+    """A form for use in editing existing groups.
+
+    :param group: The group to edit, used for prefilling the form.
+    """
+
     def __init__(self, group, *args, **kwargs):
         self.group = group
         super().__init__(*args, obj=group, **kwargs)
@@ -77,6 +86,8 @@ class EditGroupForm(BaseGroupForm):
 
 
 class LinkObjectsForm(FlaskForm):
+    """A form for use in linking groups with records or collections."""
+
     records = DynamicMultiSelectField(
         'Records',
         choices=[],
@@ -91,13 +102,18 @@ class LinkObjectsForm(FlaskForm):
 
     submit = SubmitField('Link objects')
 
-    def validate(self):
-        if self.records.data or self.collections.data:
+    def validate(self, *args, **kwargs):
+        success = super().validate(*args, **kwargs)
+
+        if success and (self.records.data or self.collections.data):
             return True
+
         return False
 
 
 class AddMembersForm(FlaskForm):
+    """A form for use in adding members (i.e. user roles) to a group."""
+
     users = DynamicMultiSelectField(
         'Users',
         choices=[],
@@ -112,7 +128,10 @@ class AddMembersForm(FlaskForm):
 
     submit = SubmitField('Add members')
 
-    def validate(self):
-        if self.users.data:
+    def validate(self, *args, **kwargs):
+        success = super().validate(*args, **kwargs)
+
+        if success and self.users.data:
             return True
+
         return False

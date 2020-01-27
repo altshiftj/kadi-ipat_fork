@@ -41,8 +41,9 @@ script, the following command can be used:
 
   flask db migrate -m "Add some new table"
 
-The resulting code should be checked and adjusted accordingly. Afterwards, the
-database can be upgraded by running either of the following commands:
+The resulting code of the migration script should be checked and adjusted
+accordingly. Afterwards, the database can be upgraded by running either of the
+following commands:
 
 .. code-block:: bash
 

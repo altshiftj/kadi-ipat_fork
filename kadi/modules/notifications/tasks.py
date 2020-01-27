@@ -35,6 +35,19 @@ def _send_mail_task(self, *, subject, message, to_addresses, from_address=None,
 def start_send_mail_task(*, subject, message, to_addresses, from_address=None,
                          cc=None, bcc=None, attachments=None, reply_to=None,
                          html_message=None, headers=None):
+    """Send a mail in a background task.
+
+    See :func:`kadi.lib.mails.utils.send_mail` for the possible parameters.
+
+    In case the connection to the mail server fails, the task will be retried
+    every 60 seconds until a maximum defined in ``CELERY_ANNOTATIONS`` in the
+    application's configuration is reached. Other errors will cause the task to
+    fail, however.
+
+    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+        Note that the task being sent successfully does not mean that the email
+        will be sent successfully as well.
+    """
     return launch_task(
         'kadi.notifications.send_mail',
         kwargs={

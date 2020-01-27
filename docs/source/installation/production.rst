@@ -245,9 +245,9 @@ STORAGE_PATH
     kadi $ chmod 750 /opt/kadi/storage
 
 UPLOADS_PATH
-  Specifies the path that all general user uploads will be stored in (e.g.
-  profile or group pictures). Defaults to a local directory inside the virtual
-  environment, specifically ``'<venv>/var/kadi.app-instance/uploads'``.
+  Specifies the local path that all general user uploads will be stored in
+  (e.g. profile or group pictures). Defaults to a local directory inside the
+  virtual environment, specifically ``'<venv>/var/kadi.app-instance/uploads'``.
   Permissions for this directory need to be set accordingly:
 
   .. code-block:: bash

@@ -15,6 +15,8 @@ from kadi.lib.tags.models import Tag
 
 
 class BaseCollectionForm(FlaskForm):
+    """Base form class for creating or updating collections."""
+
     title = StringField(
         'Title',
         filters=[strip, normalize],
@@ -59,6 +61,8 @@ class BaseCollectionForm(FlaskForm):
 
 
 class NewCollectionForm(BaseCollectionForm):
+    """A form for use in creating new collections."""
+
     submit = SubmitField('Create Collection')
 
     def validate_identifier(self, identifier):
@@ -66,11 +70,16 @@ class NewCollectionForm(BaseCollectionForm):
 
 
 class EditCollectionForm(BaseCollectionForm):
+    """A form for use in editing existing collections.
+
+    :param collection: The collection to edit, used for prefilling the form.
+    """
+
     def __init__(self, collection, *args, **kwargs):
         self.collection = collection
         super().__init__(*args, obj=collection, **kwargs)
         if not self.is_submitted():
-            # Pre populate using only the tag names.
+            # Prepopulate the tags field using the tag names.
             self._fields['tags'].data = [tag.name for tag in
                                          collection.tags.order_by('name')]
 
@@ -81,6 +90,8 @@ class EditCollectionForm(BaseCollectionForm):
 
 
 class LinkObjectsForm(FlaskForm):
+    """A form for use in linking collections with records or groups."""
+
     records = DynamicMultiSelectField(
         'Records',
         choices=[],
@@ -95,13 +106,18 @@ class LinkObjectsForm(FlaskForm):
 
     submit = SubmitField('Link objects')
 
-    def validate(self):
-        if self.records.data or self.groups.data:
+    def validate(self, *args, **kwargs):
+        success = super().validate(*args, **kwargs)
+
+        if success and (self.records.data or self.groups.data):
             return True
+
         return False
 
 
 class AddPermissionsForm(FlaskForm):
+    """A form for use in adding user or group roles to a collection."""
+
     users = DynamicMultiSelectField(
         'Users',
         choices=[],
@@ -122,7 +138,10 @@ class AddPermissionsForm(FlaskForm):
 
     submit = SubmitField('Add permissions')
 
-    def validate(self):
-        if self.users.data or self.groups.data:
+    def validate(self, *args, **kwargs):
+        success = super().validate(*args, **kwargs)
+
+        if success and (self.users.data or self.groups.data):
             return True
+
         return False

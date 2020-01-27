@@ -32,7 +32,7 @@ from kadi.modules.notifications.mails import (
 
 @bp.route('/login')
 def login():
-    """Select an authentication provider for logging in.
+    """Page to select an authentication provider to log in with.
 
     See :func:`login_with_provider`.
     """
@@ -56,7 +56,7 @@ def login():
 
 @bp.route('/login/<provider>', methods=['GET', 'POST'])
 def login_with_provider(provider):
-    """Login with a specific authentication provider.
+    """Page to log in with a specific authentication provider.
 
     :param provider: An authentication provider as specificed in
         ``AUTH_PROVIDER_TYPES`` in the application's configuration.
@@ -176,7 +176,7 @@ def _send_email_confirmation_mail(email, displayname, token):
 
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
-    """Register a new local user."""
+    """Page to register a new local user."""
     if not LocalProvider.registration_allowed():
         abort(404)
 
@@ -218,7 +218,7 @@ def register():
 @bp.route('/confirm_email', methods=['GET', 'POST'])
 @login_required
 def request_email_confirmation():
-    """Request a confirmation for a local user's email address."""
+    """Page to request a confirmation for a local user's email address."""
     if not LocalProvider.is_registered():
         abort(404)
 
@@ -246,7 +246,7 @@ def request_email_confirmation():
 
 @bp.route('/confirm_email/<token>')
 def confirm_email(token):
-    """Confirm a local user's email address.
+    """Page ot confirm a local user's email address.
 
     :param token: A JWT obtained from :func:`request_email_confirmation`.
     """
@@ -277,7 +277,7 @@ def confirm_email(token):
 
 @bp.route('/reset_password', methods=['GET', 'POST'])
 def request_password_reset():
-    """Request a reset for a local user's password."""
+    """Page to request a reset for a local user's password."""
     if not LocalProvider.is_registered():
         abort(404)
 
@@ -312,7 +312,7 @@ def request_password_reset():
 
 @bp.route('/reset_password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
-    """Reset a local user's password.
+    """Page to reset a local user's password.
 
     :param token: A JWT obtained from :func:`request_password_reset`.
     """
@@ -345,7 +345,7 @@ def reset_password(token):
 
 @bp.route('/logout')
 def logout():
-    """Log a user out of the application, removing their session."""
+    """Endpoint to log a user out of the application."""
     if current_user.is_authenticated and current_user.identity.type == 'shib':
         logout_user()
         url = ShibProvider.get_logout_initiator(url_for('main.index'))
@@ -358,7 +358,7 @@ def logout():
 @bp.route('/users/<int:id>')
 @login_required
 def view_user(id):
-    """View the profile of a user with the given ID.
+    """Page to view the profile of a user with the given ID.
 
     :param id: The ID of the user.
     """
@@ -375,7 +375,7 @@ def view_user(id):
 @bp.route('/users/<int:id>/resources')
 @login_required
 def view_resources(id):
-    """View the resources of a user with the given ID.
+    """Page to view the resources of a user with the given ID.
 
     :param id: The ID of the user.
     """

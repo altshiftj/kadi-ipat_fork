@@ -23,6 +23,19 @@ api = partial(api.route, methods=['PATCH'])
 @permission_required('update', 'collection', 'id')
 @scopes_required('collection.update')
 def edit_collection(id):
+    """Update an existing collection.
+
+    :reqjson string identifier: (optional) See :attr:`.Collection.identifier`.
+    :reqjson string title: (optional) See :attr:`.Collection.title`.
+    :reqjson string description: (optional) See
+        :attr:`.Collection.description`.
+    :reqjson string visibility: (optional) See :attr:`.Collection.visibility`.
+    :reqjson array tags: (optional) Array of strings.
+
+    :status 201: Return the updated collection.
+    :status 400: Invalid request object.
+    :status 409: A conflict occured while trying to update the collection.
+    """
     collection = Collection.query.get_active_or_404(id)
 
     schema = CollectionSchema(

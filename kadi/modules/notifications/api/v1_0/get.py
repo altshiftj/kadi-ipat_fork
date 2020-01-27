@@ -15,19 +15,32 @@ api = partial(api.route, methods=['GET'])
 @api('/notifications')
 @login_required
 def get_notifications():
+    """Get all personal notifications.
+
+    :status 200: Return the notifications.
+    """
     notifications = Notification.query \
         .filter(Notification.user == current_user) \
         .order_by(Notification.created_at)
-    notifications = NotificationSchema(many=True).dump(notifications)
+
+    schema = NotificationSchema(many=True)
+    notifications = schema.dump(notifications)
+
     return json_response(200, notifications)
 
 
 @api('/notifications/<int:id>')
 @login_required
 def get_notification(id):
+    """Get the personal notification with the given ID.
+
+    :status 200: Return the notification.
+    """
     notification = Notification.query.get_or_404(id)
     if notification.user != current_user:
         abort(404)
 
-    notification = NotificationSchema().dump(notification)
+    schema = NotificationSchema()
+    notification = schema.dump(notification)
+
     return json_response(200, notification)

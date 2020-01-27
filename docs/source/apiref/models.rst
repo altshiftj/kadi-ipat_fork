@@ -1,11 +1,9 @@
 Models
 ======
 
-This project uses `SQLAlchemy <https://www.sqlalchemy.org>`__ as it’s ORM, as
-already described in the previous section, so all database models have
-corresponding python classes. The models can be found either in :mod:`kadi.lib`
-or inside their respective module inside :mod:`kadi.modules`, depending on how
-general the model is, but always in a ``models.py`` file.
+This section describes all database models found in the application. Since this
+application uses `SQLAlchemy <https://www.sqlalchemy.org>`__ as it’s ORM, all
+database models have corresponding python classes.
 
 General
 -------

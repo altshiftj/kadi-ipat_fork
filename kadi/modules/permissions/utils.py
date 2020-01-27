@@ -6,7 +6,17 @@ from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
 
-def setup_default_object_permissions(obj, user, user_role):
+def setup_default_object_permissions(obj, user, role_name):
+    """Setup the default permissions of an object for a user.
+
+    Will create all possible permissions (with the corresponding actions) and
+    roles for the object first.
+
+    :param obj: The object that the user should get the permissions for.
+    :param user: The user that should get the permissions.
+    :param role_name: The name of the role the user should receive, which has
+        to be one of the possible roles of the given object.
+    """
     permissions = {}
     for action, _ in obj.Meta.permissions['actions']:
         permission = Permission.create(
@@ -25,14 +35,12 @@ def setup_default_object_permissions(obj, user, user_role):
         for action in actions:
             role.permissions.append(permissions[action])
 
-        if name == user_role:
+        if name == role_name:
             user.roles.append(role)
 
 
 def add_role(subject, object_name, object_id, role_name):
     """Add an existing role to a user or group.
-
-    See also :class:`.Role`.
 
     :param subject: The user or group.
     :param object_name: The type of object the role refers to.
@@ -71,8 +79,6 @@ def remove_role(subject, object_name, object_id):
     users) a subject may have different roles, all roles related to the given
     object will be removed.
 
-    See also :class:`.Role`.
-
     :param subject: The user or group.
     :param object_name: The type of object the role refers to.
     :param object_id: The ID of the object.
@@ -94,6 +100,13 @@ def remove_role(subject, object_name, object_id):
 
 
 def get_user_roles(object_name, object_id=None):
+    """Get all users and roles for a specific object or object type.
+
+    :param object_name: The type of the object.
+    :param object_id: (optional) The ID of a specific object.
+    :return: The users and corresponding roles of the object(s) as query
+        object.
+    """
     user_roles_query = db.session.query(User, Role) \
         .join(User.roles) \
         .filter(Role.object == object_name)
@@ -104,7 +117,14 @@ def get_user_roles(object_name, object_id=None):
     return user_roles_query
 
 
-def get_group_roles(object_name, object_id=None, filter_ids=None):
+def get_group_roles(object_name, object_id=None):
+    """Get all groups and roles for a specific object or object type.
+
+    :param object_name: The type of the object.
+    :param object_id: (optional) The ID of a specific object.
+    :return: The groups and corresponding roles of the object(s) as query
+        object.
+    """
     group_roles_query = db.session.query(Group, Role) \
         .join(Group.roles) \
         .filter(Role.object == object_name, Group.state == 'active')
@@ -113,15 +133,19 @@ def get_group_roles(object_name, object_id=None, filter_ids=None):
         group_roles_query = group_roles_query \
             .filter(Role.object_id == object_id)
 
-    if filter_ids:
-        group_roles_query = group_roles_query.filter(Group.id.in_(filter_ids))
-
     return group_roles_query
 
 
-def get_action_description(action, tablename):
-    object_class = get_class_by_tablename(tablename)
-    actions = rgetattr(object_class, 'Meta.permissions', {}).get('actions', [])
+def get_action_description(action, object_name):
+    """Get the description of an action corresponding to a specific permission.
+
+    :param action: The name of the action.
+    :param object_name: The type of the object.
+    :return: The description or ``None`` if no suitable action or no model
+        correspondong to the object type could be found.
+    """
+    model = get_class_by_tablename(object_name)
+    actions = rgetattr(model, 'Meta.permissions', {}).get('actions', [])
 
     for object_action, description in actions:
         if object_action == action:

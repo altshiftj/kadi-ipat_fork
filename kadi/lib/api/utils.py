@@ -131,17 +131,9 @@ def get_scopes():
     for tablename in db.metadata.tables.keys():
         model = get_class_by_tablename(tablename)
 
-        actions = rgetattr(
-            model,
-            'Meta.permissions',
-            {},
-        ).get('actions', [])
-
-        global_actions = rgetattr(
-            model,
-            'Meta.permissions',
-            {},
-        ).get('global_actions', [])
+        actions = rgetattr(model, 'Meta.permissions', {}).get('actions', [])
+        global_actions = rgetattr(model, 'Meta.permissions', {}) \
+            .get('global_actions', [])
 
         permission_scopes = []
         for action, _ in actions + global_actions:

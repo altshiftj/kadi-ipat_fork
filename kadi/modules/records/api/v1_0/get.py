@@ -57,7 +57,9 @@ api = partial(api.route, methods=['GET'])
 @login_required
 @scopes_required('record.read')
 def get_records():
-    """Search for records.
+    """Search and filter for records.
+
+    This endpoint supports pagination.
 
     :query query: (optional) A search query.
     :query sort: (optional) Order of the results, one of ``'_score'``,
@@ -70,8 +72,6 @@ def get_records():
     :query mimetype: (optional) MIME types to filter for. Can be specified more
         than once in which case all given MIME types are filtered using an *OR*
         operation.
-    :query page: (optional) Result page. Defaults to 1.
-    :query per_page: (optional) Results per page. Defaults to 10.
     :status 200: Return the search results.
     """
     page, per_page = paginated_request_data()
@@ -205,11 +205,9 @@ def get_record_group_roles(id):
     group_ids = get_permitted_objects(current_user, 'read', 'group') \
         .with_entities(Group.id)
 
-    group_roles_query = get_group_roles(
-        'record',
-        object_id=id,
-        filter_ids=group_ids,
-    ).order_by(Group.id)
+    group_roles_query = get_group_roles('record', object_id=id) \
+        .filter(Group.id.in_(group_ids)) \
+        .order_by(Group.id)
 
     schema = GroupRoleSchema(record=record)
     group_roles = schema.dump_from_query(group_roles_query)

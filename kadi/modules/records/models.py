@@ -56,10 +56,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any record with other objects.'),
             ]
         }
-        """Possible permissions and roles for records.
-
-        See :mod:`kadi.modules.permissions`.
-        """
+        """Possible permissions and roles for records."""
 
         constraints = {
             'identifier': {'length': {'max': 50}},
@@ -229,7 +226,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         :param extras: (optional) The extra metadata of the record.
         :param state: (optional) The state of the record.
         :param visibility: (optional) The default visibility of the record.
-        :return: New Record object.
+        :return: The new Record object.
         """
         extras = extras if extras is not None else []
 
@@ -295,11 +292,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         primary_key=True,
         default=uuid4,
     )
-    """The UUID of the file.
-
-    This UUID is also used to build the local file path (inside
-    ``STORAGE_PATH``) where the actual file is stored.
-    """
+    """The UUID of the file."""
 
     record_id = db.Column(
         db.Integer,
@@ -441,7 +434,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         :param magic_mimetype: The mimetype of the file based on its content.
         :param description: (optional) The description of the file.
         :param storage_type: (optional) The storage type of the file.
-        :return: New File object.
+        :return: The new File object.
         """
         if chunk_count is None:
             chunksize = current_app.config['FILE_CHUNKSIZE']
@@ -549,7 +542,7 @@ class Chunk(SimpleReprMixin, db.Model):
         :param file: The file the chunk belongs to.
         :param index: The index of the chunk.
         :param size: The size of the chunk in bytes.
-        :return: New Chunk object.
+        :return: The new Chunk object.
         """
         chunk = cls(file=file, index=index, size=size)
         db.session.add(chunk)
@@ -655,7 +648,7 @@ class RecordLink(SimpleReprMixin, db.Model):
         :param record_from: The record the link points from.
         :param record_to: The record the link points to.
         :param data: (optional) Metadata to add to the link.
-        :return: New RecordLink object.
+        :return: The new RecordLink object.
         """
         record_link = cls(
             name=name,

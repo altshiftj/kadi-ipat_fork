@@ -26,6 +26,11 @@ from kadi.modules.settings.models import MetadataTemplate
 
 
 class EditProfileForm(FlaskForm):
+    """A form for use in editing a user's profile information.
+
+    :param user: The user to prepopulate the fields with.
+    """
+
     displayname = StringField(
         'Display name',
         filters=[strip, normalize],
@@ -58,7 +63,7 @@ class EditProfileForm(FlaskForm):
     submit = SubmitField('Save changes')
 
     def __init__(self, user, *args, **kwargs):
-        # Works as long as formdata and obj are not present.
+        # Prepopulate using the user data if the form was not submitted.
         data = {
             'displayname': user.identity.displayname,
             'email': user.identity.email,
@@ -68,7 +73,7 @@ class EditProfileForm(FlaskForm):
 
         super().__init__(*args, data=data, **kwargs)
 
-        if user.identity.type in ['ldap', 'shib']:
+        if user.identity.type != 'local':
             description = ('Automatically set based on your {} account.'
                            .format(user.identity.Meta.identity_type['name']))
 
@@ -83,6 +88,8 @@ class EditProfileForm(FlaskForm):
 
 
 class NewTemplateForm(FlaskForm):
+    """A form for use in creating new extra record metadata templates."""
+
     name = StringField(
         'Name',
         filters=[strip, normalize],
@@ -97,6 +104,8 @@ class NewTemplateForm(FlaskForm):
 
 
 class ChangePasswordForm(FlaskForm):
+    """A form for use in changing a local user's password."""
+
     password = PasswordField(
         'Current password',
         validators=[DataRequired()],
@@ -120,6 +129,8 @@ class ChangePasswordForm(FlaskForm):
 
 
 class NewAccessTokenForm(FlaskForm):
+    """A form for use in creating new acces tokens."""
+
     name = StringField(
         'Name',
         filters=[strip, normalize],

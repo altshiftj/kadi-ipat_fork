@@ -7,7 +7,7 @@ from kadi.lib.flask import request_wants_type
 
 
 @bp.app_errorhandler(HTTPException)
-def error_response(e):
+def _app_errorhandler(e):
     if (request_wants_type('application/json') or
             request.path.startswith('/api')):
         return json_error_response(
