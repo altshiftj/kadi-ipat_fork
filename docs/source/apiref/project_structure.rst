@@ -5,6 +5,8 @@ This section is intended to give a brief overview about the general structure
 of the project. Specifically, the focus lies on everything contained inside the
 ``kadi`` directory.
 
+.. _apiref-project_structure-assets:
+
 assets
 ------
 
@@ -32,6 +34,8 @@ JavaScript or CSS files will be compiled into code executable by the browser.
 Furthermore, in a production environment those files will be minified as well.
 All resulting files will be put into the ``kadi/static/dist`` directory where
 they can be served directly by a web server.
+
+.. _apiref-project_structure-cli:
 
 cli
 ---

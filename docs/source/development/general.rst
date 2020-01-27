@@ -24,7 +24,8 @@ Running them will give a list of all available subcommands. The first CLI comes
 from Flask itself (see `Command Line Interface
 <https://flask.palletsprojects.com/en/1.1.x/cli/>`__ and also `Working with the
 Shell <https://flask.palletsprojects.com/en/1.1.x/shell>`__), while the other
-one contains all application specific commands (see :mod:`kadi.cli`).
+one contains all application specific commands (see also
+:ref:`cli <apiref-project_structure-cli>`).
 
 Some (sub)commands will be identical, see the next section for an example and
 an explanation.
@@ -88,4 +89,5 @@ specified like the following:
 This assures that the dependency will be installed in the correct directory and
 added to the existing ``package.json`` file. The same needs to be done for all
 other npm subcommands needing access to ``package.json`` or
-``package-lock.json``.
+``package-lock.json``
+(see also :ref:`assets <apiref-project_structure-assets>`).
