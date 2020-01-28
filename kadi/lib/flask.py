@@ -98,7 +98,7 @@ def contains_query_param(query_params, key, value=None):
     :param value: (optional) The parameter value to check additionally.
     """
     param_values = query_params.get(key)
-    if not param_values:
+    if param_values is None:
         return False
 
     if value is not None:
