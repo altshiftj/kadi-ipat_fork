@@ -116,6 +116,10 @@ Records
    :members:
    :show-inheritance:
 
+.. automodule:: kadi.modules.records.extras
+   :members:
+   :show-inheritance:
+
 .. automodule:: kadi.modules.records.files
    :members:
    :show-inheritance:

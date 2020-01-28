@@ -8,7 +8,6 @@ from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
     check_duplicate_identifier,
-    Extras,
     KadiSchema,
     NonEmptyStr,
     SortedPluck,
@@ -18,6 +17,7 @@ from kadi.lib.schemas import (
 )
 from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.accounts.schemas import UserSchema
+from kadi.modules.records.extras import Extras
 
 
 class RecordSchema(KadiSchema):

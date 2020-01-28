@@ -56,13 +56,6 @@ Exceptions
    :members:
    :show-inheritance:
 
-Extras
-------
-
-.. automodule:: kadi.lib.extras
-   :members:
-   :show-inheritance:
-
 Flask
 -----
 

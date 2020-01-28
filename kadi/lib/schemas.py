@@ -1,11 +1,9 @@
 from flask import abort
 from marshmallow import fields, Schema, ValidationError
 
-from .exceptions import KadiValidationError
 from .validation import (
     validate_identifier as _validate_identifier,
     validate_mimetype as _validate_mimetype,
-    validate_type,
     validate_uuid,
     validator,
 )
@@ -72,34 +70,6 @@ class NonEmptyStr(CustomFieldMixin, fields.Str):
             raise ValidationError('String must not be empty.')
 
         return self.apply_filters(output)
-
-
-class Extras(CustomFieldMixin, fields.Field):
-    """Convenienve field to (de)serialize record extra metadata.
-
-    Mainly uses :class:`.ExtraSchema` for deserialization. See
-    also :attr:`.Record.extras`.
-    """
-
-    def _deserialize(self, value, *args, **kwargs):
-        from .extras import ExtraSchema
-
-        try:
-            validate_type(value, list)
-        except KadiValidationError as e:
-            raise ValidationError(str(e))
-
-        errors = {}
-        for index, extra in enumerate(value):
-            try:
-                validate_type(extra, dict)
-            except KadiValidationError as e:
-                errors[index] = [str(e)]
-
-        if errors:
-            raise ValidationError(errors)
-
-        return ExtraSchema(many=True).load(value)
 
 
 class SortedPluck(CustomFieldMixin, fields.Pluck):

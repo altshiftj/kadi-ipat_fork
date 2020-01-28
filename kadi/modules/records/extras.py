@@ -1,8 +1,10 @@
 from marshmallow import fields, validates_schema, ValidationError
 
-from .conversion import normalize, strip
-from .schemas import KadiSchema, NonEmptyStr
-from .utils import is_special_float, named_tuple, pretty_type_name
+from kadi.lib.conversion import normalize, strip
+from kadi.lib.exceptions import KadiValidationError
+from kadi.lib.schemas import CustomFieldMixin, KadiSchema, NonEmptyStr
+from kadi.lib.utils import is_special_float, named_tuple, pretty_type_name
+from kadi.lib.validation import validate_type
 
 
 class ExtraSchema(KadiSchema):
@@ -21,8 +23,8 @@ class ExtraSchema(KadiSchema):
 
     type = NonEmptyStr(filters=[strip])
 
-    @validates_schema(pass_many=True)
-    def validate_schema(self, data, **kwargs):
+    @validates_schema()
+    def _validates_schema(self, data, **kwargs):
         if not isinstance(data, list):
             data = [data]
 
@@ -64,6 +66,32 @@ class ExtraSchema(KadiSchema):
                                       'unit')
 
 
+class Extras(CustomFieldMixin, fields.Field):
+    """Convenienve field to (de)serialize extra record metadata.
+
+    Mainly uses :class:`ExtraSchema` for deserialization. See also
+    :attr:`.Record.extras`.
+    """
+
+    def _deserialize(self, value, *args, **kwargs):
+        try:
+            validate_type(value, list)
+        except KadiValidationError as e:
+            raise ValidationError(str(e))
+
+        errors = {}
+        for index, extra in enumerate(value):
+            try:
+                validate_type(extra, dict)
+            except KadiValidationError as e:
+                errors[index] = [str(e)]
+
+        if errors:
+            raise ValidationError(errors)
+
+        return ExtraSchema(many=True).load(value)
+
+
 def _str_to_value(string, type_value):
     if string == '':
         return None
@@ -86,26 +114,11 @@ def _str_to_value(string, type_value):
     return string
 
 
-def _value_to_str(value, type_value):
-    if value is None:
-        return ''
-
-    if type_value == 'bool':
-        if value == True:
-            return 'true'
-        elif value == False:
-            return 'false'
-
-    if type_value == 'float':
-        # Use the scientific notation by converting to float first.
-        value = float(value)
-
-    return str(value)
-
-
 def validate_formdata(formdata):
     """Validate form data of extra record metadata.
 
+    Form data needs some special handling, mainly since everything is a string.
+    For general validation of extras, :class:`ExtraSchema` is more suitable.
     See also :attr:`.Record.extras`.
 
     :param formdata: Iterable of tuples with the extras as strings in the form
@@ -182,6 +195,23 @@ def validate_formdata(formdata):
         is_valid=is_valid,
         values=validated_extras,
     )
+
+
+def _value_to_str(value, type_value):
+    if value is None:
+        return ''
+
+    if type_value == 'bool':
+        if value == True:
+            return 'true'
+        elif value == False:
+            return 'false'
+
+    if type_value == 'float':
+        # Use the scientific notation by converting to float first.
+        value = float(value)
+
+    return str(value)
 
 
 def from_validated_extras(validated_extras):

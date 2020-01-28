@@ -3,7 +3,8 @@ from marshmallow.validate import Length
 
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.flask import url_for
-from kadi.lib.schemas import Extras, KadiSchema, NonEmptyStr
+from kadi.lib.schemas import KadiSchema, NonEmptyStr
+from kadi.modules.records.extras import Extras
 from kadi.modules.settings.models import MetadataTemplate
 
 

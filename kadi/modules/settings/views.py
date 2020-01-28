@@ -20,12 +20,15 @@ from .forms import (
 from .models import MetadataTemplate
 from kadi.ext.db import db
 from kadi.lib.api.models import AccessToken
-from kadi.lib.extras import from_validated_extras, validate_formdata
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.accounts.core import delete_user_image, save_user_image
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.notifications.mails import send_email_confirmation_mail
+from kadi.modules.records.extras import (
+    from_validated_extras,
+    validate_formdata,
+)
 
 
 def _send_email_confirmation_mail(identity):

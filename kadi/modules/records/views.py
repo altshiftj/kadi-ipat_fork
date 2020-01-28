@@ -15,6 +15,11 @@ from .core import (
     search_records,
     update_record,
 )
+from .extras import (
+    from_validated_extras,
+    to_validated_extras,
+    validate_formdata,
+)
 from .forms import (
     AddPermissionsForm,
     EditFileForm,
@@ -24,11 +29,6 @@ from .forms import (
 )
 from .models import File, Record
 from kadi.ext.db import db
-from kadi.lib.extras import (
-    from_validated_extras,
-    to_validated_extras,
-    validate_formdata,
-)
 from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.format import durationformat

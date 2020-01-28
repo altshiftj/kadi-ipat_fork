@@ -5,11 +5,11 @@ from marshmallow import ValidationError
 from sqlalchemy.orm.attributes import flag_modified
 
 from kadi.ext.db import db
-from kadi.lib.extras import ExtraSchema
 from kadi.lib.revisions.utils import revision_context
 from kadi.lib.storage.core import create_filepath, create_storage
 from kadi.lib.utils import find_dict_in_list
 from kadi.modules.records.core import create_record
+from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.files import open_file as _open_file
 from kadi.modules.records.models import File
 
@@ -30,8 +30,7 @@ class CalculationTool(KadiPlugin):
 
     Note: This is mainly to show off how future calculation tools might work
     (as part of the whole analysis workflow) and will be replaced/revised later
-    on along with most other code in this package relating to the calculation
-    tools.
+    on along with most other code relating to the calculation tools.
     """
 
     args = []
