@@ -19,30 +19,29 @@ def _mark_as_failed(task):
 
 @celery.task(name='kadi.plugins.run_calculation', bind=True)
 def _run_calculation_task(self, plugin, record_id, args, **kwargs):
-    with celery.flask_app.app_context():
-        task = Task.query.get(self.request.id)
+    task = Task.query.get(self.request.id)
 
-        if task.is_revoked:
-            return False
+    if task.is_revoked:
+        return False
 
-        user = User.query.get(kwargs['_meta']['user'])
-        plugin = plugin_engine.get_plugin(plugin)
-        record = Record.query.get(record_id)
+    user = User.query.get(kwargs['_meta']['user'])
+    plugin = plugin_engine.get_plugin(plugin)
+    record = Record.query.get(record_id)
 
-        try:
-            with revision_context(user):
-                result = plugin.calculate(record, args, user, task)
+    try:
+        with revision_context(user):
+            result = plugin.calculate(record, args, user, task)
 
-            if result is None:
-                return _mark_as_failed(task)
-
-            task.result = result
-            db.session.commit()
-            return True
-
-        except Exception as e:
-            current_app.logger.exception(e)
+        if result is None:
             return _mark_as_failed(task)
+
+        task.result = result
+        db.session.commit()
+        return True
+
+    except Exception as e:
+        current_app.logger.exception(e)
+        return _mark_as_failed(task)
 
 
 def start_run_calculation_task(plugin, record_id, args, user):

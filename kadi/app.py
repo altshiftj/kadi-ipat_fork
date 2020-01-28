@@ -279,10 +279,17 @@ def _init_celery(app):
         _package_files_task,
     )
 
-    # Save the application object on the main Celery object so we can manually
-    # push an application context in tasks.
-    celery.flask_app = app
     celery.conf.update(app.config)
+
+    TaskBase = celery.Task
+
+    # This way each task will automatically run in its own application context.
+    class ContextTask(TaskBase):
+        def __call__(self, *args, **kwargs):
+            with app.app_context():
+                return TaskBase.__call__(self, *args, **kwargs)
+
+    celery.Task = ContextTask
 
     celery.tasks.register(_run_calculation_task)
     celery.tasks.register(_send_mail_task)

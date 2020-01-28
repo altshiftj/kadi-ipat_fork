@@ -19,31 +19,30 @@ from kadi.modules.accounts.models import User
 
 @celery.task(name='kadi.records.package_files', bind=True)
 def _package_files_task(self, record_id, file_ids, **kwargs):
-    with celery.flask_app.app_context():
-        task = Task.query.get(self.request.id)
+    task = Task.query.get(self.request.id)
 
-        if task.is_revoked:
-            return None
+    if task.is_revoked:
+        return None
 
-        record = Record.query.get(record_id)
-        user = User.query.get(kwargs['_meta']['user'])
+    record = Record.query.get(record_id)
+    user = User.query.get(kwargs['_meta']['user'])
 
-        try:
-            file = package_files(record, file_ids, user, task=task)
+    try:
+        file = package_files(record, file_ids, user, task=task)
 
-            if file is not None and not task.is_revoked:
-                task.result = {'file_id': str(file.id)}
-                db.session.commit()
-                return str(file.id)
-
-            return None
-
-        except Exception as e:
-            current_app.logger.exception(e)
-
-            task.state = 'failure'
+        if file is not None and not task.is_revoked:
+            task.result = {'file_id': str(file.id)}
             db.session.commit()
-            return None
+            return str(file.id)
+
+        return None
+
+    except Exception as e:
+        current_app.logger.exception(e)
+
+        task.state = 'failure'
+        db.session.commit()
+        return None
 
 
 def start_package_files_task(record_id, file_ids, user):
@@ -70,30 +69,29 @@ def start_package_files_task(record_id, file_ids, user):
 
 @celery.task(name='kadi.records.merge_chunks', bind=True)
 def _merge_chunks_task(self, file_id, **kwargs):
-    with celery.flask_app.app_context():
-        task = Task.query.get(self.request.id)
-        file = File.query.get(file_id)
+    task = Task.query.get(self.request.id)
+    file = File.query.get(file_id)
 
-        try:
-            merge_chunks(file, task=task)
-            return str(file.id)
+    try:
+        merge_chunks(file, task=task)
+        return str(file.id)
 
-        except Exception as e:
-            task.result = {
-                'file_id': str(file.id),
-                'error': 'Internal server error.',
-            }
+    except Exception as e:
+        task.result = {
+            'file_id': str(file.id),
+            'error': 'Internal server error.',
+        }
 
-            if isinstance(e, (KadiFilesizeExceededError,
-                              KadiFilesizeMismatchError,
-                              KadiChecksumMismatchError,)):
-                task.result['error'] = str(e)
-            else:
-                current_app.logger.exception(e)
+        if isinstance(e, (KadiFilesizeExceededError,
+                          KadiFilesizeMismatchError,
+                          KadiChecksumMismatchError,)):
+            task.result['error'] = str(e)
+        else:
+            current_app.logger.exception(e)
 
-            task.state = 'failure'
-            db.session.commit()
-            return None
+        task.state = 'failure'
+        db.session.commit()
+        return None
 
 
 def start_merge_chunks_task(file_id, user):
@@ -117,84 +115,83 @@ def start_merge_chunks_task(file_id, user):
 
 @celery.task(name='kadi.records.clean_files')
 def _clean_files_task(**kwargs):
-    with celery.flask_app.app_context():
-        files_max_age = current_app.config['FILES_MAX_AGE']
+    files_max_age = current_app.config['FILES_MAX_AGE']
 
-        # Delete expired uploads.
-        max_age = files_max_age['uploading']
-        too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    # Delete expired uploads.
+    max_age = files_max_age['uploading']
+    too_old = datetime.utcnow() - timedelta(seconds=max_age)
 
-        files = File.query.filter(
-            File.state == 'uploading',
-            File.last_modified < too_old,
-            File.storage_type == 'local',
-        )
-        current_app.logger.info('Deleting {} expired upload(s).'
-                                .format(files.count()))
+    files = File.query.filter(
+        File.state == 'uploading',
+        File.last_modified < too_old,
+        File.storage_type == 'local',
+    )
+    current_app.logger.info('Deleting {} expired upload(s).'
+                            .format(files.count()))
 
-        delete_files(files, delete_from_db=True)
+    delete_files(files, delete_from_db=True)
 
-        # Delete expired temporary files.
-        max_age = files_max_age['temporary']
-        too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    # Delete expired temporary files.
+    max_age = files_max_age['temporary']
+    too_old = datetime.utcnow() - timedelta(seconds=max_age)
 
-        files = File.query.filter(
-            File.state == 'temporary',
-            File.last_modified < too_old,
-        )
+    files = File.query.filter(
+        File.state == 'temporary',
+        File.last_modified < too_old,
+    )
 
-        current_app.logger.info('Deleting {} expired temporary file(s).'
-                                .format(files.count()))
+    current_app.logger.info('Deleting {} expired temporary file(s).'
+                            .format(files.count()))
 
-        delete_files(files, delete_from_db=True)
+    delete_files(files, delete_from_db=True)
 
-        # Delete inactive files.
-        max_age = files_max_age['inactive']
-        too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    # Delete inactive files.
+    max_age = files_max_age['inactive']
+    too_old = datetime.utcnow() - timedelta(seconds=max_age)
 
-        files = File.query.filter(
-            File.state == 'inactive',
-            File.last_modified < too_old,
-        )
-        current_app.logger.info('Deleting {} inactive file(s).'
-                                .format(files.count()))
+    files = File.query.filter(
+        File.state == 'inactive',
+        File.last_modified < too_old,
+    )
+    current_app.logger.info('Deleting {} inactive file(s).'
+                            .format(files.count()))
 
-        delete_files(files)
+    delete_files(files)
 
-        # Delete files of deleted records.
-        max_age = files_max_age['record_deleted']
-        too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    # Delete files of deleted records.
+    max_age = files_max_age['record_deleted']
+    too_old = datetime.utcnow() - timedelta(seconds=max_age)
 
-        files = File.query \
-            .join(Record.files) \
-            .filter(
-                Record.state == 'deleted',
-                File.state != 'deleted',
-                Record.last_modified < too_old,
-            )
-
-        current_app.logger.info('Deleting {} file(s) of deleted records.'
-                                .format(files.count()))
-
-        for file in files:
-            # The user who recently deleted the record will also be used for
-            # the file deletion revisions.
-            record_revision = file.record.revisions \
-                .filter_by(state='deleted') \
-                .join(Revision) \
-                .order_by(Revision.timestamp)[-1]
-
-            delete_files(file, revision_user=record_revision.revision.user)
-
-        # Delete chunks of uploaded files.
-        files = File.query.filter(
-            File.state == 'active',
-            File.storage_type == 'local',
-            File.chunks.any(),
+    files = File.query \
+        .join(Record.files) \
+        .filter(
+            Record.state == 'deleted',
+            File.state != 'deleted',
+            Record.last_modified < too_old,
         )
 
-        current_app.logger.info('Deleting chunks of {} active file(s).'
-                                .format(files.count()))
+    current_app.logger.info('Deleting {} file(s) of deleted records.'
+                            .format(files.count()))
 
-        for file in files:
-            delete_chunks(file)
+    for file in files:
+        # The user who recently deleted the record will also be used for
+        # the file deletion revisions.
+        record_revision = file.record.revisions \
+            .filter_by(state='deleted') \
+            .join(Revision) \
+            .order_by(Revision.timestamp)[-1]
+
+        delete_files(file, revision_user=record_revision.revision.user)
+
+    # Delete chunks of uploaded files.
+    files = File.query.filter(
+        File.state == 'active',
+        File.storage_type == 'local',
+        File.chunks.any(),
+    )
+
+    current_app.logger.info('Deleting chunks of {} active file(s).'
+                            .format(files.count()))
+
+    for file in files:
+        delete_chunks(file)

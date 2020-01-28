@@ -12,35 +12,33 @@ from kadi.modules.notifications.models import Notification
 
 @task_prerun.connect
 def _task_prerun(task_id, **kwargs):
-    with celery.flask_app.app_context():
-        kwargs = kwargs['kwargs']
+    kwargs = kwargs['kwargs']
 
-        if '_meta' in kwargs and kwargs['_meta']['keep']:
-            task = Task.query.get(task_id)
+    if '_meta' in kwargs and kwargs['_meta']['keep']:
+        task = Task.query.get(task_id)
 
-            if task.state == 'pending':
-                task.state = 'running'
+        if task.state == 'pending':
+            task.state = 'running'
 
-            db.session.commit()
+        db.session.commit()
 
 
 @task_postrun.connect
 def _task_postrun(task_id, state, **kwargs):
-    with celery.flask_app.app_context():
-        kwargs = kwargs['kwargs']
+    kwargs = kwargs['kwargs']
 
-        if '_meta' in kwargs and kwargs['_meta']['keep']:
-            task = Task.query.get(task_id)
+    if '_meta' in kwargs and kwargs['_meta']['keep']:
+        task = Task.query.get(task_id)
 
-            if task.state == 'running':
-                if state == states.SUCCESS:
-                    task.state = 'success'
-                elif state == states.REVOKED:
-                    task.state = 'revoked'
-                else:
-                    task.state = 'failure'
+        if task.state == 'running':
+            if state == states.SUCCESS:
+                task.state = 'success'
+            elif state == states.REVOKED:
+                task.state = 'revoked'
+            else:
+                task.state = 'failure'
 
-            db.session.commit()
+        db.session.commit()
 
 
 def launch_task(name, args=(), kwargs=None, user=None, keep=False,

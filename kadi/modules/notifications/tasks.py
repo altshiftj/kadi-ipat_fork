@@ -9,27 +9,26 @@ from kadi.lib.tasks.core import launch_task
 def _send_mail_task(self, *, subject, message, to_addresses, from_address=None,
                     cc=None, bcc=None, attachments=None, reply_to=None,
                     html_message=None, headers=None, **kwargs):
-    with celery.flask_app.app_context():
-        try:
-            return send_mail(
-                subject=subject,
-                message=message,
-                to_addresses=to_addresses,
-                from_address=from_address,
-                cc=cc,
-                bcc=bcc,
-                attachments=attachments,
-                reply_to=reply_to,
-                html_message=html_message,
-                headers=headers,
-            )
+    try:
+        return send_mail(
+            subject=subject,
+            message=message,
+            to_addresses=to_addresses,
+            from_address=from_address,
+            cc=cc,
+            bcc=bcc,
+            attachments=attachments,
+            reply_to=reply_to,
+            html_message=html_message,
+            headers=headers,
+        )
 
-        except ConnectionRefusedError as e:
-            self.retry(countdown=60, exc=e)
+    except ConnectionRefusedError as e:
+        self.retry(countdown=60, exc=e)
 
-        except Exception as e:
-            current_app.logger.exception(e)
-            return 0
+    except Exception as e:
+        current_app.logger.exception(e)
+        return 0
 
 
 def start_send_mail_task(*, subject, message, to_addresses, from_address=None,
