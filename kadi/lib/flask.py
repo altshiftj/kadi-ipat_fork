@@ -97,13 +97,14 @@ def contains_query_param(query_params, key, value=None):
     :param key: The parameter key.
     :param value: (optional) The parameter value to check additionally.
     """
-    param_values = query_params.get(key)
-    if param_values is None:
+    param_values = query_params.get(key, [])
+    if param_values == []:
         return False
 
     if value is not None:
         if isinstance(param_values, list):
             return value in param_values
+
         return value == param_values
 
     return True

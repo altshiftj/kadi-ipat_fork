@@ -284,6 +284,8 @@ def _init_celery(app):
     TaskBase = celery.Task
 
     # This way each task will automatically run in its own application context.
+    # Note that this does not necessarily hold true for any pre- or postrun
+    # handlers.
     class ContextTask(TaskBase):
         def __call__(self, *args, **kwargs):
             with app.app_context():
