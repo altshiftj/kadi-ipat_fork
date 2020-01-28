@@ -70,6 +70,13 @@ Flask
    :members:
    :show-inheritance:
 
+Format
+------
+
+.. automodule:: kadi.lib.format
+   :members:
+   :show-inheritance:
+
 Forms
 -----
 

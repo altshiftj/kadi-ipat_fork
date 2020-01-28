@@ -31,7 +31,7 @@ from kadi.lib.extras import (
 )
 from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
-from kadi.lib.jinja import durationformat
+from kadi.lib.format import durationformat
 from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.plugins.tasks import start_run_calculation_task
 from kadi.lib.plugins.utils import (

@@ -152,7 +152,7 @@ def _setup_jinja(app):
         static_url,
         url_for,
     )
-    from kadi.lib.jinja import durationformat, pluralize
+    from kadi.lib.format import durationformat, pluralize
     from kadi.lib.utils import pretty_type_name, timestamp
     from kadi.modules.accounts.providers import LocalProvider
     from kadi.modules.permissions.core import has_permission
