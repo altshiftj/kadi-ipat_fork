@@ -1,6 +1,6 @@
 from elasticsearch import Elasticsearch as _Elasticsearch
+from elasticsearch.exceptions import ImproperlyConfigured
 from flask import _app_ctx_stack, current_app
-
 
 class Elasticsearch:
     """Elasticsearch client for use in a Flask application.
@@ -32,10 +32,17 @@ class Elasticsearch:
         if ctx is not None:
             if not hasattr(ctx, 'elasticsearch'):
                 hosts = current_app.config['ELASTICSEARCH_HOSTS']
+
                 if isinstance(hosts, str):
                     hosts = [hosts]
+                elif not hosts:
+                    # Allow using any falsy value in the config.
+                    hosts = []
 
-                ctx.elasticsearch = _Elasticsearch(hosts=hosts)
+                try:
+                    ctx.elasticsearch = _Elasticsearch(hosts=hosts)
+                except ImproperlyConfigured:
+                    raise RuntimeError('Elasticsearch is currently disabled.')
 
             return getattr(ctx.elasticsearch, attr)
 

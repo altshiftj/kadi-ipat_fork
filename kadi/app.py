@@ -90,9 +90,11 @@ def _init_app(app):
     init_providers(app)
     es.init_app(app)
 
-    # Make sure to register these handlers in the correct order.
     TimestampMixin.register_timestamp_listener()
-    SearchableMixin.register_search_listeners()
+
+    if not app.testing:
+        # Do not try to update the search index while testing.
+        SearchableMixin.register_search_listeners()
 
     setup_revisions(Collection)
     setup_revisions(Group)

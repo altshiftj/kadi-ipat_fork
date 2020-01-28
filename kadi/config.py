@@ -192,6 +192,9 @@ class DevelopmentConfig(BaseConfig):
 class TestingConfig(BaseConfig):
     """Testing configuration."""
 
+    # Elasticsearch
+    ELASTICSEARCH_HOSTS = None
+
     # Flask
     SECRET_KEY = 's3cr3t'
 
