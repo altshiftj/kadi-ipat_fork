@@ -156,18 +156,18 @@ EditorConfig
 ~~~~~~~~~~~~
 
 For general editor settings relating to coding style, line endings etc. (also
-concerning other languages used in the application), the ``.editorconfig`` file
-can be used in combination with an editor/plugin that supports it. For more
-information, take a look at `EditorConfig <https://editorconfig.org/>`__.
+concerning other languages used in the application), the :file:`.editorconfig`
+file can be used in combination with an editor/plugin that supports it. For
+more information, take a look at `EditorConfig <https://editorconfig.org/>`__.
 
 Pylint
 ~~~~~~
 
 `Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python,
-which is also included as a dev dependency in ``setup.py``. It can be used on
-the command line to aid with detecting common programming mistakes, even if not
-using an IDE that already does that. For example, the following can be used to
-detect unused import statements (marked as W0611 in pylint) in the whole
+which is also included as a dev dependency in :file:`setup.py`. It can be used
+on the command line to aid with detecting common programming mistakes, even if
+not using an IDE that already does that. For example, the following can be used
+to detect unused import statements (marked as W0611 in pylint) in the whole
 ``kadi`` package:
 
 .. code-block:: bash

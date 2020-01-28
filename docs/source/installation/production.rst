@@ -121,7 +121,7 @@ this, a separate configuration file has to be created, for example:
 
 This file can be treated like a normal Python file, i.e. calculating values or
 importing other modules will work, however, the syntactical rules and
-formatting of Python also applies. It is important for all services that need
+formatting of Python also apply. It is important for all services that need
 access to the application configuration, but also for using the Kadi command
 line interface (CLI). The Kadi CLI offers some useful utility functions running
 in the context of the application. As such, it also needs access to the
@@ -133,9 +133,9 @@ variable:
   kadi $ export KADI_CONFIG_FILE=${HOME}/config/kadi.py
 
 Assuming this value stays the same, the above line could also be added to
-``.profile`` or a similar configuration file for convenience, so it is always
-executed when switching to the new user together with activating the virtual
-environment:
+:file:`.profile` or a similar configuration file for convenience, so it is
+always executed when switching to the new user together with activating the
+virtual environment:
 
 .. code-block:: bash
 

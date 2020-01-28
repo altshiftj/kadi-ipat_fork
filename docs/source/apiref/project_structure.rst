@@ -27,13 +27,13 @@ Those can be either normal CSS files or ``.scss`` files using the `Sass
 
 The configuration files are used to install all needed frontend dependencies
 and to compile and bundle the sources. The dependencies are listed in
-``package.json``, which is used by `npm <https://www.npmjs.com>`__, while the
-compilation is done using `webpack <https://webpack.js.org/>`__ as specified in
-``webpack.config.js``. Essentially, all files that or not either plain
-JavaScript or CSS files will be compiled into code executable by the browser.
-Furthermore, in a production environment those files will be minified as well.
-All resulting files will be put into the ``kadi/static/dist`` directory where
-they can be served directly by a web server.
+:file:`package.json`, which is used by `npm <https://www.npmjs.com>`__, while
+the compilation is done using `webpack <https://webpack.js.org/>`__ as
+specified in :file:`webpack.config.js`. Essentially, all files that or not
+either plain JavaScript or CSS files will be compiled into code executable by
+the browser. Furthermore, in a production environment those files will be
+minified as well. All resulting files will be put into the ``kadi/static/dist``
+directory where they can be served directly by a web server.
 
 .. _apiref-project_structure-cli:
 
@@ -44,20 +44,21 @@ This directory is a python package that contains code relevant for the command
 line interface. The command line interface provides multiple tools inside
 different subcommands that can be utilized by using the ``kadi`` command, which
 is available after installing the package. This is done by using the
-``console_scripts`` entry point defined in ``setup.py`` as provided by
+``console_scripts`` entry point defined in :file:`setup.py` as provided by
 setuptools. For building the actual interface, the `Click
 <https://click.palletsprojects.com/en/7.x/>`__ library is used.
 
 ext
 ---
 
-This directory is a python package that contains code relevant for Flask
-extensions uesd in the application. Such extensions are specifically made to be
-used inside an existing Flask application. They are often just wrappers over
-other libraries, making the integration into a web application context easier.
-For each extension, a global object is created that can be used throughout the
-application. This is made possible by storing all configuration values needed
-for an extension to do its work in the current application object.
+This directory is a python package that contains code relevant for all
+extensions used in the application. Most of them are Flask extensions, which
+are specifically made to be used inside an existing Flask application. They are
+often just wrappers over other libraries, making the integration into a web
+application context easier. For each extension, a global object is created that
+can be used throughout the application. Generally, this is made possible by
+storing all configuration values needed for an extension to do its work in the
+current application object.
 
 lib
 ---

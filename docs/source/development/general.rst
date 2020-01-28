@@ -87,7 +87,7 @@ specified like the following:
   npm install <library> --prefix kadi/assets
 
 This assures that the dependency will be installed in the correct directory and
-added to the existing ``package.json`` file. The same needs to be done for all
-other npm subcommands needing access to ``package.json`` or
-``package-lock.json``
-(see also :ref:`assets <apiref-project_structure-assets>`).
+added to the existing :file:`package.json` file. The same needs to be done for
+all other npm subcommands needing access to :file:`package.json` or
+:file:`package-lock.json` (see also :ref:`assets
+<apiref-project_structure-assets>`).

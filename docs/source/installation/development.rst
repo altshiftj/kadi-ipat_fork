@@ -62,7 +62,7 @@ To install the application, the following command can be used:
 This will install the application in editable mode, which simply creates a link
 to the sources so all changes are reflected in the installed package
 immediately. Using *[dev]* includes the development dependencies (defined in
-``setup.py`` in the source code).
+:file:`setup.py` in the source code).
 
 Configuration
 -------------
@@ -101,10 +101,10 @@ Kadi4Mat
 
 Some environment variables need to be set in order to use the application and
 the correct configuration. Those can be either set directly on the command line
-each time or in a ``.env`` file (which needs to be created first), preferably
-residing in the project root directory (meaning ``${HOME}/kadi/src`` when
-following along with the example directory structure). More details about this
-can be found in the `Flask CLI Documentation
+each time or in a :file:`.env` file (which needs to be created first),
+preferably residing in the project root directory (meaning ``${HOME}/kadi/src``
+when following along with the example directory structure). More details about
+this can be found in the `Flask CLI Documentation
 <https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
 -dotenv>`__.
 
@@ -116,7 +116,7 @@ the application and to set the correct environment for development:
   export FLASK_APP=${HOME}/kadi/src/kadi/wsgi.py
   export FLASK_ENV=development
 
-Alternatively when using the ``.env`` file instead:
+Alternatively when using the :file:`.env` file instead:
 
 .. code-block:: none
 
@@ -129,15 +129,18 @@ no further changes should be necessary. However, if any of those values need to
 be changed regardless, it is best done using the ``KADI_CONFIG_FILE``
 environment variable. This variable needs to point to a valid configuration
 python file (which also needs to be created first) in which the desired values
-can be specified. For example, the following can be used on the command line
-assuming the file ``config/development.py`` is out configuration file:
+can be specified. This file can be treated like a normal Python file, i.e.
+calculating values or importing other modules will work, however, the
+syntactical rules and formatting of Python also apply. For example, the
+following can be used on the command line assuming the file
+:file:`config/development.py` is our configuration file:
 
 .. code-block:: bash
 
   export KADI_CONFIG_FILE=${HOME}/kadi/config/development.py
 
-Similarly, the same can be specified in the ``.env`` file instead. See how to
-:ref:`configure Kadi4Mat in a production environment
+Similarly, the same can be specified in the :file:`.env` file instead. See how
+to :ref:`configure Kadi4Mat in a production environment
 <installation-production-configuration-kadi4mat>` for an example of how some
 configuration values can be overridden.
 
@@ -154,9 +157,9 @@ the database has to be initialized using the Kadi command line interface (CLI):
 
 Note that some commands may need access to the environment variables that were
 explained in the previous section so they actually use the correct
-configuration. When using the ``.env`` file, this means that the commands have
-to be run in the directory that contains this file (or in any child directory,
-actually).
+configuration. When using the :file:`.env` file, this means that the commands
+have to be run in the directory that contains this file (or in any child
+directory, actually).
 
 The Kadi CLI also includes some other commands which may be helpful for
 development and testing. For example, the following can be used to set up some
@@ -189,9 +192,9 @@ extensions, as seen in the `Flask CLI Documentation
 
   flask run
 
-When using the ``.env`` file and the application cannot be found, make sure to
-run the command in the correct directory. Afterwards the application should run
-locally on port 5000:
+When using the :file:`.env` file and the application cannot be found, make sure
+to run the command in the correct directory. Afterwards the application should
+run locally on port 5000:
 
 .. code-block:: bash
 
@@ -261,7 +264,7 @@ Building the documentation
 The source files of the documentation can be found in ``docs/source``.
 Generating HTML from those files requires `Sphinx
 <https://www.sphinx-doc.org/en/master/index.html>`__, which can be installed
-using the extra ``[docs]`` dependencies defined in ``setup.py``:
+using the extra ``[docs]`` dependencies defined in :file:`setup.py`:
 
 .. code-block:: bash
 
