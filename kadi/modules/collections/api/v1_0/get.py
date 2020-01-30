@@ -183,6 +183,7 @@ def get_collection_group_roles(id):
     group_ids = get_permitted_objects(current_user, 'read', 'group') \
         .with_entities(Group.id)
 
+    # Already filtered for active groups.
     group_roles_query = get_group_roles('collection', object_id=id) \
         .filter(Group.id.in_(group_ids)) \
         .order_by(Group.id)

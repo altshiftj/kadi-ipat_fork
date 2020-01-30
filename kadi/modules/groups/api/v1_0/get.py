@@ -140,12 +140,12 @@ def get_group_collections(id):
 def get_group_members(id):
     group = Group.query.get_active_or_404(id)
 
-    members_query = get_user_roles('group', object_id=id) \
+    user_roles_query = get_user_roles('group', object_id=id) \
         .filter(User.id != group.creator.id) \
         .order_by(User.id)
 
     schema = UserRoleSchema(group=group)
-    members = schema.dump_from_query(members_query)
+    members = schema.dump_from_query(user_roles_query)
 
     return json_response(200, members)
 

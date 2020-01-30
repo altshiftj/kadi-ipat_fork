@@ -1,7 +1,7 @@
 from functools import partial
 
 from flask import abort, current_app, render_template, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -19,6 +19,7 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import get_user_groups as _get_user_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
+from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
@@ -107,7 +108,13 @@ def get_user_groups(id):
     if user.is_merged:
         abort(404)
 
-    groups = _get_user_groups(user).order_by(Group.identifier)
+    group_ids = get_permitted_objects(current_user, 'read', 'group') \
+        .with_entities(Group.id)
+
+    # Already filtered for active groups.
+    groups = _get_user_groups(user) \
+        .filter(Group.id.in_(group_ids)) \
+        .order_by(Group.identifier)
 
     schema = GroupSchema(many=True)
     groups = schema.dump(groups)
@@ -127,7 +134,13 @@ def get_user_records(id):
     if user.is_merged:
         abort(404)
 
-    records = user.records.active().order_by(Record.identifier)
+    record_ids = get_permitted_objects(current_user, 'read', 'record') \
+        .active() \
+        .with_entities(Record.id)
+
+    records = user.records \
+        .filter(Record.id.in_(record_ids)) \
+        .order_by(Record.identifier)
 
     schema = RecordSchema(many=True)
     records = schema.dump(records)
@@ -147,7 +160,17 @@ def get_user_collections(id):
     if user.is_merged:
         abort(404)
 
-    collections = user.collections.active().order_by(Collection.identifier)
+    collection_ids = get_permitted_objects(
+            current_user,
+            'read',
+            'collection',
+        ) \
+        .active() \
+        .with_entities(Collection.id)
+
+    collections = user.collections \
+        .filter(Collection.id.in_(collection_ids)) \
+        .order_by(Collection.identifier)
 
     schema = CollectionSchema(many=True)
     collections = schema.dump(collections)
