@@ -1,0 +1,68 @@
+<div class="list-group list-group-flush">
+  {% if objects %}
+
+    {% for object in objects %}
+      <a href="{{ url_for(view_endpoint, id=object.id) }}" class="list-group-item list-group-item-action text-primary">
+        {% set has_preview = preview_image and getattr(object, preview_image_attr, None) %}
+
+        {% if preview_image %}
+          {% if has_preview %}
+            <div class="row">
+              <div class="col-lg-2">
+                  <img class="img-thumbnail"
+                       width="100"
+                       src="{{ url_for(preview_image_endpoint, id=object.id, ts=object.last_modified | timestamp) }}">
+              </div>
+            <div class="col-lg-10">
+          {% endif %}
+        {% endif %}
+
+        <div class="row">
+          <div class="col-lg-7">
+            <small>
+              {% if object.visibility == 'public' %}
+                <i class="fa fa-lock-open pr-1"></i>
+              {% else %}
+                <i class="fa fa-lock pr-1"></i>
+              {% endif %}
+            </small>
+            <strong>{{ object.title }}</strong>
+            <p>@{{ object.identifier }}</p>
+          </div>
+
+          <div class="col-lg-5 d-flex justify-content-end">
+            <span class="text-right">
+              <small class="text-muted">
+                Created
+                <from-now timestamp="{{ object.created_at }}"></from-now>
+              </small>
+              <br>
+              <small class="text-muted">
+                Last modified
+                <from-now timestamp="{{ object.last_modified }}"></from-now>
+              </small>
+            </span>
+          </div>
+        </div>
+
+        {% if object.plain_description %}
+          <span class="text-muted">{{ object.plain_description | truncate(200, killwords=True) }}</span>
+        {% else %}
+          <em class="text-muted">No description.</em>
+        {% endif %}
+
+        {% if has_preview %}
+            </div>
+          </div>
+        {% endif %}
+      </a>
+    {% endfor %}
+
+  {% else %}
+
+    <div class="list-group-item">
+      <em class="text-muted">No results found.</em>
+    </div>
+
+  {% endif %}
+</div>

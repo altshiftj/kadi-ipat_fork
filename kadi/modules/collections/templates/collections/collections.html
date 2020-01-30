@@ -1,7 +1,7 @@
 {% extends 'collections/base.html' %}
 
 {% block content %}
-  {% include 'snippets/search/search_form.html' %}
+  {% include 'snippets/search/form.html' %}
 
   <div class="row">
     <div class="col-lg-4">
@@ -15,7 +15,7 @@
         </a>
       {% endif %}
 
-      {% snippet 'search/filter_item',
+      {% snippet 'search/filter',
         id='tags',
         title='Filter tags',
         placeholder="No tags.",
@@ -25,7 +25,7 @@
         values=tags,
         limit=25,
         total=total_tags,
-        args=args %}
+        query_params=query_params %}
 
       <div class="card">
         <div class="card-header">
@@ -51,21 +51,22 @@
       <div class="card">
         <div class="card-header">
           {{ total_collections }} collection{{ total_collections | pluralize }} found
-          {% if args.query %}for '{{ args.query }}'{% endif %}
+          {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 
-        <div class="card-body">
-          {% snippet 'search/search_result_list',
+        <div class="card-body p-0">
+          {% snippet 'search/results',
                       objects=collections,
-                      endpoint='collections.view_collection',
+                      view_endpoint='collections.view_collection',
                       preview_image=false %}
 
-          {% if total_collections > args.per_page %}
-            <hr>
-            {% snippet 'search/pagination',
-                        endpoint='collections.collections',
-                        pagination=pagination,
-                        args=args %}
+          {% if total_collections > query_params.per_page %}
+            <div class="py-3">
+              {% snippet 'search/pagination',
+                          pagination=pagination,
+                          endpoint='collections.collections',
+                          query_params=query_params %}
+            </div>
           {% endif %}
         </div>
       </div>

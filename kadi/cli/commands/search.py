@@ -5,9 +5,10 @@ from flask.cli import with_appcontext
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.format import timestamp
 from kadi.lib.search.core import add_to_index, create_index
 from kadi.lib.search.elasticsearch import es
-from kadi.lib.utils import rgetattr, timestamp
+from kadi.lib.utils import rgetattr
 
 
 @click.group()

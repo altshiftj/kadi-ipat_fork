@@ -1,7 +1,7 @@
 {% extends 'groups/base.html' %}
 
 {% block content %}
-  {% include 'snippets/search/search_form.html' %}
+  {% include 'snippets/search/form.html' %}
 
   <div class="row">
     <div class="col-lg-4">
@@ -42,23 +42,24 @@
       <div class="card">
         <div class="card-header">
           {{ total_groups }} group{{ total_groups | pluralize }} found
-          {% if args.query %}for '{{ args.query }}'{% endif %}
+          {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 
-        <div class="card-body">
-          {% snippet 'search/search_result_list',
+        <div class="card-body p-0">
+          {% snippet 'search/results',
                       objects=groups,
-                      endpoint='groups.view_group',
+                      view_endpoint='groups.view_group',
                       preview_image=true,
                       preview_image_attr='image_name',
                       preview_image_endpoint='api.preview_group_image' %}
 
-          {% if total_groups > args.per_page%}
-            <hr>
-            {% snippet 'search/pagination',
-                        endpoint='groups.groups',
-                        pagination=pagination,
-                        args=args %}
+          {% if total_groups > query_params.per_page%}
+            <div class="py-3">
+              {% snippet 'search/pagination',
+                          pagination=pagination,
+                          endpoint='groups.groups',
+                          query_params=query_params %}
+            </div>
           {% endif %}
         </div>
       </div>

@@ -4,7 +4,7 @@ from datetime import datetime
 from functools import wraps
 
 from .exceptions import KadiValidationError
-from .utils import pretty_type_name
+from .format import pretty_type_name
 
 
 def validator(exception_class):

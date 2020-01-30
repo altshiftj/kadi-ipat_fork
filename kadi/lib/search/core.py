@@ -6,7 +6,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from .elasticsearch import es
 from kadi.ext.db import db
 from kadi.lib.db import get_column_type, is_column
-from kadi.lib.utils import rgetattr, timestamp
+from kadi.lib.format import timestamp
+from kadi.lib.utils import rgetattr
 
 
 class SearchableMixin:

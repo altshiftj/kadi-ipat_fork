@@ -43,7 +43,7 @@ def collections():
     tags = request.args.getlist('tag')
     tag_limit = request.args.get('tag_limit', 25, type=int)
 
-    args = {
+    query_params = {
         'page': page,
         'per_page': per_page,
         'query': query,
@@ -91,7 +91,7 @@ def collections():
         tags=tags,
         total_tags=total_tags,
         pagination=pagination,
-        args=args,
+        query_params=query_params,
     )
 
 

@@ -1,12 +1,4 @@
-def pluralize(number, singular='', plural='s'):
-    """Return a substring to pluralize another string based on a number.
-
-    :param number: The number to check for pluralization.
-    :param singular: (optional) The value to append in the 'singular' case.
-    :param plural: (optional) The value to append in the 'plural' case.
-    :return: The substring to append.
-    """
-    return singular if number == 1 else plural
+from datetime import datetime
 
 
 def durationformat(seconds):
@@ -56,3 +48,53 @@ def durationformat(seconds):
         current_value = new_value
 
     return result
+
+
+def pluralize(number, singular='', plural='s'):
+    """Return a substring to pluralize another string based on a number.
+
+    :param number: The number to check for pluralization.
+    :param singular: (optional) The value to append in the 'singular' case.
+    :param plural: (optional) The value to append in the 'plural' case.
+    :return: The substring to append.
+    """
+    return singular if number == 1 else plural
+
+
+def pretty_type_name(cls_or_string):
+    """Return a prettier type name based on a builtin type or a string.
+
+    :param cls_or_string: A class reference of some builtin type (e.g. ``str``)
+        or a corresponding string (e.g. ``'str'``).
+    :return: The pretty type name.
+    """
+    type_str = cls_or_string
+    if not isinstance(type_str, str):
+        type_str = type_str.__name__
+
+    if type_str == 'str':
+        return 'string'
+    elif type_str == 'int':
+        return 'integer'
+    elif type_str == 'bool':
+        return 'boolean'
+    elif type_str == 'dict':
+        return 'dictionary'
+
+    return type_str
+
+
+def timestamp(date_time=None):
+    """Build a timestamp from a specific date and time.
+
+    The timestamp will be in the form of '%Y%m%d%H%M%S%f' with the last
+    three numbers (i.e. the microseconds) cut off.
+
+    :param date_time: (optional) A datetime object as specified in Python's
+        ``datetime`` module. Defaults to the current time in UTC.
+    :return: The timestamp as string.
+    """
+    if date_time is None:
+        date_time = datetime.utcnow()
+
+    return date_time.strftime('%Y%m%d%H%M%S%f')[:-3]

@@ -1,7 +1,7 @@
 {% extends 'records/base.html' %}
 
 {% block content %}
-  {% include 'snippets/search/search_form.html' %}
+  {% include 'snippets/search/form.html' %}
 
   <div class="row">
     <div class="col-lg-4">
@@ -15,7 +15,7 @@
         </a>
       {% endif %}
 
-      {% snippet 'search/filter_item',
+      {% snippet 'search/filter',
         id='tags',
         title='Filter tags',
         placeholder="No tags.",
@@ -25,9 +25,9 @@
         values=tags,
         limit=25,
         total=total_tags,
-        args=args %}
+        query_params=query_params %}
 
-      {% snippet 'search/filter_item',
+      {% snippet 'search/filter',
         id='mimetypes',
         title='Filter MIME types',
         placeholder="No MIME types.",
@@ -37,7 +37,7 @@
         values=mimetypes,
         limit=25,
         total=total_mimetypes,
-        args=args %}
+        query_params=query_params %}
 
       <div class="card">
         <div class="card-header">
@@ -64,21 +64,22 @@
       <div class="card">
         <div class="card-header">
           {{ total_records }} record{{ total_records | pluralize }} found
-          {% if args.query %}for '{{ args.query }}'{% endif %}
+          {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 
-        <div class="card-body">
-          {% snippet 'search/search_result_list',
+        <div class="card-body p-0">
+          {% snippet 'search/results',
                       objects=records,
-                      endpoint='records.view_record',
+                      view_endpoint='records.view_record',
                       preview_image=False %}
 
-          {% if total_records > args.per_page %}
-            <hr>
-            {% snippet 'search/pagination',
-                       endpoint='records.records',
-                       pagination=pagination,
-                       args=args %}
+          {% if total_records > query_params.per_page %}
+            <div class="py-3">
+              {% snippet 'search/pagination',
+                         pagination=pagination,
+                         endpoint='records.records',
+                         query_params=query_params %}
+           </div>
           {% endif %}
         </div>
       </div>

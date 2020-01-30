@@ -7,23 +7,23 @@
         {{ title }}
       </collapse-item>
     </div>
-    {% if contains_query_param(args, param) %}
-      <a href="{{ url_for(endpoint, **modify_query_params(args, exclude={'page': None}, replace={param: None})) }}">
+    {% if contains_query_param(query_params, param) %}
+      <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={param: None})) }}">
         <i class="fa fa-times text-primary"></i>
       </a>
     {% endif %}
   </div>
 
   <div class="collapse {% if request.args %}show{% endif %}" id="{{ id }}">
-    <ul class="list-group list-group-flush">
-      <li class="list-group-item text-justify">
+    <div class="list-group list-group-flush">
+      <div class="list-group-item">
         {% if len(values) > 0 %}
           {% for value in values %}
-            {% set active = contains_query_param(args, param, value=value) %}
+            {% set active = contains_query_param(query_params, param, value=value) %}
 
             <h5 class="inline">
               <a class="badge {% if active %}badge-primary{% else %}badge-light border border-muted{% endif %} font-weight-normal my-1 mx-1"
-                 href="{{ url_for(endpoint, **modify_query_params(args, exclude={'page': None}, toggle={param: value})) }}"
+                 href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
                  title="{{ value }}">
                   {{ value | truncate(25, killwords=True) }}
               </a>
@@ -32,19 +32,19 @@
         {% else %}
           <em class="text-muted">{{ placeholder }}</em>
         {% endif %}
-      </li>
+      </div>
 
       {% if len(values) > limit %}
-        <a href="{{ url_for(endpoint, **modify_query_params(args, exclude={'page': None}, replace={limit_param: limit})) }}"
+        <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: limit})) }}"
            class="list-group-item list-group-item-action py-2">
           <span class="text-muted">Show less</span>
         </a>
       {% elif total > limit %}
-        <a href="{{ url_for(endpoint, **modify_query_params(args, exclude={'page': None}, replace={limit_param: 0})) }}"
+        <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: 0})) }}"
            class="list-group-item list-group-item-action py-2">
           <span class="text-muted">Show all</span>
         </a>
       {% endif %}
-    </ul>
+    </div>
   </div>
 </div>

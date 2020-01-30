@@ -147,7 +147,7 @@
     {{ render_js('main.js') }}
 
     <div class="container-fluid">
-      <div class="row" style="margin-top: 90px; margin-bottom: 100px;">
+      <div class="row" style="margin-top: 90px; margin-bottom: 64px;">
         {# Left side panel for short-lived alerts. #}
         <div class="col-lg-2">
           <div class="container" id="notification-alerts" v-cloak>
@@ -187,8 +187,8 @@
               </nav>
             {% endif %}
 
-            {# As most pages use Vue, the wrapper below is inserted into every page. In case this is not needed/wanted,
-               the content_wrapper block can be used instead. #}
+            {# As most pages use Vue, the wrapper below is inserted into every page. In cases where this is not
+               needed/wanted, the content_wrapper block can be used instead. #}
             {% block content_wrapper %}
               <div id="vm" v-cloak>
                 {% block content %}{% endblock %}

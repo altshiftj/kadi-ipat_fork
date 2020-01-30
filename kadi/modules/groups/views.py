@@ -36,7 +36,7 @@ def groups():
     query = request.args.get('query', '')
     sort = request.args.get('sort', '_score')
 
-    args = {
+    query_params = {
         'page': page,
         'per_page': per_page,
         'query': query,
@@ -61,7 +61,7 @@ def groups():
         groups=groups,
         total_groups=total_groups,
         pagination=pagination,
-        args=args,
+        query_params=query_params,
     )
 
 

@@ -1,7 +1,6 @@
 import math
 import operator
 from collections import namedtuple
-from datetime import datetime
 from importlib import import_module
 
 
@@ -158,44 +157,6 @@ def get_class_by_name(name):
         return None
 
     return getattr(mod, names[1], None)
-
-
-def pretty_type_name(cls_or_string):
-    """Return a prettier type name based on a builtin type or a string.
-
-    :param cls_or_string: A class reference of some builtin type (e.g. ``str``)
-        or a corresponding string (e.g. ``'str'``).
-    :return: The pretty type name.
-    """
-    type_str = cls_or_string
-    if not isinstance(type_str, str):
-        type_str = type_str.__name__
-
-    if type_str == 'str':
-        return 'string'
-    elif type_str == 'int':
-        return 'integer'
-    elif type_str == 'bool':
-        return 'boolean'
-    elif type_str == 'dict':
-        return 'dictionary'
-
-    return type_str
-
-
-def timestamp(date_time=None):
-    """Build a timestamp from a specific date and time.
-
-    The timestamp will be in the form of '%Y%m%d%H%M%S%f' with the last
-    three numbers (i.e. the microseconds) cut off.
-
-    :param date_time: (optional) A datetime object as specified in Python's
-        ``datetime`` module. Defaults to the current time in UTC.
-    :return: The timestamp as string.
-    """
-    if date_time is None:
-        date_time = datetime.utcnow()
-    return date_time.strftime('%Y%m%d%H%M%S%f')[:-3]
 
 
 def is_special_float(value):

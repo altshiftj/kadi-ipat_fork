@@ -1,7 +1,7 @@
 from marshmallow import fields
 
+from kadi.lib.format import pretty_type_name
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.utils import pretty_type_name
 
 
 class ArgumentSchema(KadiSchema):

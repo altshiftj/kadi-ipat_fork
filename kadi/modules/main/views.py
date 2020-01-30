@@ -42,7 +42,7 @@ def index():
         .order_by(db.desc('last_modified')) \
         .limit(5)
 
-    groups = get_user_groups().order_by(Group.last_modified.desc())
+    groups = get_user_groups().order_by(Group.created_at.desc())
     total_groups = groups.count()
     groups = groups.limit(5)
 

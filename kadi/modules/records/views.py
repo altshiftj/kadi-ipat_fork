@@ -67,7 +67,7 @@ def records():
     mimetypes = request.args.getlist('mimetype')
     mimetype_limit = request.args.get('mimetype_limit', 25, type=int)
 
-    args = {
+    query_params = {
         'page': page,
         'per_page': per_page,
         'query': query,
@@ -133,7 +133,7 @@ def records():
         tags=tags,
         total_tags=total_tags,
         pagination=pagination,
-        args=args,
+        query_params=query_params,
     )
 
 

@@ -188,8 +188,12 @@ def _setup_jinja(app):
         static_url,
         url_for,
     )
-    from kadi.lib.format import durationformat, pluralize
-    from kadi.lib.utils import pretty_type_name, timestamp
+    from kadi.lib.format import (
+        durationformat,
+        pluralize,
+        pretty_type_name,
+        timestamp,
+    )
     from kadi.modules.accounts.providers import LocalProvider
     from kadi.modules.permissions.core import has_permission
     from kadi.plugins.utils import template_hook

@@ -2,8 +2,9 @@ from marshmallow import fields, validates_schema, ValidationError
 
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.exceptions import KadiValidationError
+from kadi.lib.format import pretty_type_name
 from kadi.lib.schemas import CustomFieldMixin, KadiSchema, NonEmptyStr
-from kadi.lib.utils import is_special_float, named_tuple, pretty_type_name
+from kadi.lib.utils import is_special_float, named_tuple
 from kadi.lib.validation import validate_type
 
 
