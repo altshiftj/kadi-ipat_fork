@@ -11,3 +11,4 @@ the project's general structure.
    Models <models>
    Lib <lib>
    Modules <modules>
+   Plugins <plugins>

@@ -22,12 +22,12 @@ def client(app):
 @pytest.fixture(scope='function')
 def db(app):
     # Use the migrations for testing as well.
-    upgrade(directory=app.config['MIGRATIONS_DIR'])
+    upgrade(directory=app.config['MIGRATIONS_PATH'])
 
     yield _db
 
     _db.session.close()
-    downgrade(directory=app.config['MIGRATIONS_DIR'], revision='base')
+    downgrade(directory=app.config['MIGRATIONS_PATH'], revision='base')
 
 
 @pytest.fixture(scope='function')

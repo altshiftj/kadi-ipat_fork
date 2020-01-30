@@ -1,13 +1,7 @@
-import logging
 import os
-from logging.handlers import SMTPHandler
 
 from flask import Flask
-from flask.logging import default_handler
 from flask_pluginengine import PluginFlaskMixin
-
-import kadi.lib.constants as const
-from .config import configs
 
 
 class KadiFlask(PluginFlaskMixin, Flask):
@@ -30,16 +24,20 @@ def create_app(flask_env=None):
     _load_config(app, flask_env)
     _init_app(app)
     _init_extensions(app)
+    _init_plugins(app)
+    _init_celery(app)
     _register_blueprints(app)
     _setup_jinja(app)
     _setup_logging(app)
     _setup_shell_context(app)
-    _init_celery(app)
 
     return app
 
 
 def _load_config(app, flask_env):
+    import kadi.lib.constants as const
+    from .config import configs
+
     app.config.from_object(configs[flask_env])
 
     if os.environ.get('KADI_CONFIG_FILE'):
@@ -47,34 +45,22 @@ def _load_config(app, flask_env):
 
     # The configuration values set below depend on the application or other
     # configuration values, hence why they are set here.
-    app.config['PLUGINENGINE_PLUGINS'] = app.config.get('PLUGINS', [])
+    storage_path = os.path.join(app.instance_path, 'storage')
+    app.config.setdefault('STORAGE_PATH', storage_path)
 
-    app.config.setdefault(
-        'STORAGE_PATH',
-        os.path.join(app.instance_path, 'storage'),
-    )
+    uploads_path = os.path.join(app.instance_path, 'uploads')
+    app.config.setdefault('UPLOADS_PATH', uploads_path)
 
-    app.config.setdefault(
-        'UPLOADS_PATH',
-        os.path.join(app.instance_path, 'uploads'),
-    )
+    assets_path = os.path.join(app.root_path, 'assets')
+    app.config.setdefault('ASSETS_PATH', assets_path)
 
-    app.config.setdefault(
-        'ASSETS_DIR',
-        os.path.join(app.root_path, 'assets'),
-    )
-
-    app.config.setdefault(
-        'MIGRATIONS_DIR',
-        os.path.join(app.root_path, 'migrations'),
-    )
+    migrations_path = os.path.join(app.root_path, 'migrations')
+    app.config.setdefault('MIGRATIONS_PATH', migrations_path)
 
     # Allow for the maximum content length to be at least the chunk size and
     # maximum image size plus some additional padding (1 MB).
-    app.config['MAX_CONTENT_LENGTH'] = max(
-        app.config['FILE_CHUNKSIZE'],
-        app.config['MAX_IMAGESIZE'],
-    ) + const.ONE_MB
+    max_size = max(app.config['FILE_CHUNKSIZE'], app.config['MAX_IMAGESIZE'])
+    app.config['MAX_CONTENT_LENGTH'] = max_size + const.ONE_MB
 
 
 def _init_app(app):
@@ -119,10 +105,55 @@ def _init_extensions(app):
     csrf.init_app(app)
     db.init_app(app)
     login.init_app(app)
-    migrate.init_app(app, db, directory=app.config['MIGRATIONS_DIR'])
+    migrate.init_app(app, db, directory=app.config['MIGRATIONS_PATH'])
     plugin_engine.init_app(app)
     plugin_engine.load_plugins(app)
     static_digest.init_app(app)
+
+
+def _init_plugins(app):
+    from pluggy import PluginManager
+
+    from kadi.plugins import hookspecs
+
+    plugin_manager = PluginManager('kadi')
+    plugin_manager.add_hookspecs(hookspecs)
+
+    for plugin in app.config['PLUGINS']:
+        plugin_manager.load_setuptools_entrypoints('kadi_plugins', name=plugin)
+
+    app.plugin_manager = plugin_manager
+
+
+def _init_celery(app):
+    from kadi.ext.celery import celery
+    from kadi.lib.plugins.tasks import _run_calculation_task
+    from kadi.modules.notifications.tasks import _send_mail_task
+    from kadi.modules.records.tasks import (
+        _clean_files_task,
+        _merge_chunks_task,
+        _package_files_task,
+    )
+
+    celery.conf.update(app.config)
+
+    TaskBase = celery.Task
+
+    # This way each task will automatically run in its own application context.
+    # Note that this does not necessarily hold true for any pre- or postrun
+    # handlers.
+    class ContextTask(TaskBase):
+        def __call__(self, *args, **kwargs):
+            with app.app_context():
+                return TaskBase.__call__(self, *args, **kwargs)
+
+    celery.Task = ContextTask
+
+    celery.tasks.register(_run_calculation_task)
+    celery.tasks.register(_send_mail_task)
+    celery.tasks.register(_clean_files_task)
+    celery.tasks.register(_merge_chunks_task)
+    celery.tasks.register(_package_files_task)
 
 
 def _register_blueprints(app):
@@ -146,6 +177,9 @@ def _register_blueprints(app):
     app.register_blueprint(records_bp, url_prefix='/records')
     app.register_blueprint(settings_bp, url_prefix='/settings')
 
+    # Register plugin blueprints.
+    app.plugin_manager.hook.kadi_register_blueprints(app=app)
+
 
 def _setup_jinja(app):
     from kadi.lib.flask import (
@@ -158,6 +192,7 @@ def _setup_jinja(app):
     from kadi.lib.utils import pretty_type_name, timestamp
     from kadi.modules.accounts.providers import LocalProvider
     from kadi.modules.permissions.core import has_permission
+    from kadi.plugins.utils import template_hook
 
     # Provide access to some useful builtins in the templates.
     builtins = [abs, bool, dict, filter, float, getattr, hasattr, int,
@@ -174,6 +209,7 @@ def _setup_jinja(app):
         'url_for': url_for,
         'registration_allowed': LocalProvider.registration_allowed,
         'has_permission': has_permission,
+        'template_hook': template_hook,
     })
 
     app.jinja_env.filters.update({
@@ -187,6 +223,11 @@ def _setup_jinja(app):
 
 
 def _setup_logging(app):
+    import logging
+    from logging.handlers import SMTPHandler
+
+    from flask.logging import default_handler
+
     formatter = logging.Formatter('%(asctime)s %(levelname)s: %(message)s'
                                   ' [in %(pathname)s:%(lineno)d]')
 
@@ -267,34 +308,3 @@ def _setup_shell_context(app):
             'RecordLink': RecordLink,
             'MetadataTemplate': MetadataTemplate,
         }
-
-
-def _init_celery(app):
-    from kadi.ext.celery import celery
-    from kadi.lib.plugins.tasks import _run_calculation_task
-    from kadi.modules.notifications.tasks import _send_mail_task
-    from kadi.modules.records.tasks import (
-        _clean_files_task,
-        _merge_chunks_task,
-        _package_files_task,
-    )
-
-    celery.conf.update(app.config)
-
-    TaskBase = celery.Task
-
-    # This way each task will automatically run in its own application context.
-    # Note that this does not necessarily hold true for any pre- or postrun
-    # handlers.
-    class ContextTask(TaskBase):
-        def __call__(self, *args, **kwargs):
-            with app.app_context():
-                return TaskBase.__call__(self, *args, **kwargs)
-
-    celery.Task = ContextTask
-
-    celery.tasks.register(_run_calculation_task)
-    celery.tasks.register(_send_mail_task)
-    celery.tasks.register(_clean_files_task)
-    celery.tasks.register(_merge_chunks_task)
-    celery.tasks.register(_package_files_task)

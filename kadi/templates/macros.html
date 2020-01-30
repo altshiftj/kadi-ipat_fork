@@ -1,8 +1,10 @@
+{# Render a JS script tag using a static file from 'dist' as source. #}
 {% macro render_js(filename) %}
   <script type="text/javascript" src="{{ static_url('dist/' + filename) }}"></script>
 {% endmacro %}
 
 
+{# Render a form field including a dictionary of optional attributes. #}
 {% macro render_field(field, attrs=None) %}
   {% set attrs = attrs if attrs is not none else {} %}
 

@@ -2,6 +2,7 @@ from flask import abort, Blueprint, current_app, redirect, request, url_for
 from flask_login import current_user, logout_user
 
 from kadi.modules.errors.utils import json_error_response
+from kadi.plugins.utils import run_hook
 
 
 bp = Blueprint('accounts', __name__, template_folder='templates')
@@ -30,10 +31,11 @@ def _before_app_request():
             'accounts.logout',
             'main.about',
             'main.help',
-            'main.legals',
-            'main.privacy_policy',
             'static',
         ]
+
+        excluded_endpoints += run_hook(
+            'kadi_email_confirmation_excluded_endpoints')
 
         if (current_user.needs_email_confirmation
                 and request.endpoint not in excluded_endpoints):

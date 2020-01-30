@@ -79,7 +79,7 @@ be restarted to pick them up, depending on which directory the files reside in.
 Adding new dependencies
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-When adding new frontend dependencies using npm, the corrent prefix needs to be
+When adding new frontend dependencies using npm, the correct prefix needs to be
 specified like the following:
 
 .. code-block:: bash
@@ -91,3 +91,29 @@ added to the existing :file:`package.json` file. The same needs to be done for
 all other npm subcommands needing access to :file:`package.json` or
 :file:`package-lock.json` (see also :ref:`assets
 <apiref-project_structure-assets>`).
+
+Tools
+-----
+
+EditorConfig
+~~~~~~~~~~~~
+
+For general editor settings related to coding style, line endings etc. (also
+concerning other languages used in the application), the :file:`.editorconfig`
+file can be used in combination with an editor/plugin that supports it. For
+more information, take a look at `EditorConfig <https://editorconfig.org/>`__.
+See also the :ref:`Style guide <development-style_guide>`.
+
+Pylint
+~~~~~~
+
+`Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python,
+which is also included as a dev dependency in :file:`setup.py`. It can be used
+on the command line to aid with detecting common programming mistakes, even if
+not using an IDE that already does that. For example, the following can be used
+to detect unused import statements (marked as W0611 in pylint) in the whole
+``kadi`` package:
+
+.. code-block:: bash
+
+  pylint --disable=all --enable=W0611 kadi

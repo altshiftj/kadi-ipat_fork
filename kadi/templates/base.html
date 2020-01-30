@@ -19,6 +19,7 @@
   </head>
 
   <body>
+    {# The navigation bar, which will change depending if the current user is authenticated and active or not. #}
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary py-2">
       <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
         <img src="{{ static_url('images/kadi.png') }}" height="40">
@@ -94,16 +95,13 @@
                   @{{ current_user.identity.username }}
                 </div>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item"
-                   href="{{ url_for('accounts.view_user', id=current_user.id) }}">
+                <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">
                   Profile
                 </a>
-                <a class="dropdown-item"
-                   href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
+                <a class="dropdown-item" href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
                   Resources
                 </a>
-                <a class="dropdown-item"
-                   href="{{ url_for('settings.edit_profile') }}">
+                <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">
                   Settings
                 </a>
                 <div class="dropdown-divider"></div>
@@ -126,10 +124,10 @@
       </div>
     </nav>
 
+    {# Browsers supporting default parameters have a fairly complete support of ES6. #}
     <script type="text/javascript">
       document.addEventListener('DOMContentLoaded', function() {
         try {
-          // Browsers supporting default parameters have a fairly complete support of ES6.
           new Function('(a = 0) => a');
         } catch (err) {
           document.getElementById('browser-warning').style.display = 'block';
@@ -137,6 +135,7 @@
       });
     </script>
 
+    {# Central way to pass variables directly into templates from the backend. #}
     <script type="text/javascript">
       const kadi = {};
       kadi.js_resources = {% if js_resources %}{{ js_resources | tojson }}{% else %}{}{% endif %};
@@ -149,6 +148,7 @@
 
     <div class="container-fluid">
       <div class="row" style="margin-top: 90px; margin-bottom: 100px;">
+        {# Left side panel for short-lived alerts. #}
         <div class="col-lg-2">
           <div class="container" id="notification-alerts" v-cloak>
             {% for category, message in get_flashed_messages(with_categories=true) %}
@@ -166,8 +166,10 @@
           </div>
         </div>
 
+        {# Main content panel. #}
         <div class="col-lg-8">
           <div class="container">
+            {# Older browsers not implementing ES6 are currently not supported. #}
             <div id="browser-warning" class="alert alert-warning mb-4" style="display: none;">
               <i class="fa fa-exclamation-triangle"></i>
               <strong>Your browser is out of date.</strong>
@@ -176,6 +178,7 @@
               <a href="https://www.google.com/chrome" target="_blank">Chrome</a>) to ensure this site works correctly.
             </div>
 
+            {# Only show breadcrumbs if the respective block is overridden in a template. #}
             {% if self.breadcrumbs() %}
               <nav id="breadcrumbs" class="mb-4">
                 <ol class="breadcrumb custom-breadcrumb">
@@ -184,7 +187,9 @@
               </nav>
             {% endif %}
 
-            {% block vue_wrapper %}
+            {# As most pages use Vue, the wrapper below is inserted into every page. In case this is not needed/wanted,
+               the content_wrapper block can be used instead. #}
+            {% block content_wrapper %}
               <div id="vm" v-cloak>
                 {% block content %}{% endblock %}
               </div>
@@ -192,6 +197,7 @@
           </div>
         </div>
 
+        {# Right side panel for persistent notifications. #}
         <div class="col-lg-2">
           <div class="container" id="notification-toasts" v-cloak>
             <notification-toast :notification="n" v-for="n in notifications" :key="n.id">
@@ -201,13 +207,17 @@
       </div>
     </div>
 
+    {# The navigation footer. #}
     <footer class="footer bg-primary">
       <div class="container-fluid">
+        {{ template_hook('kadi_template_base_footer_nav_before') }}
+
         <a class="text-white mr-4" href="{{ url_for('main.index') }}">Home</a>
         <a class="text-white mr-4" href="{{ url_for('main.about') }}">About</a>
         <a class="text-white mr-4" href="{{ url_for('main.help') }}">Help</a>
-        <a class="text-white mr-4" href="{{ url_for('main.legals') }}">Legals</a>
-        <a class="text-white mr-4" href="{{ url_for('main.privacy_policy') }}">Privacy Policy</a>
+
+        {{ template_hook('kadi_template_base_footer_nav_after') }}
+
         <a class="text-muted float-right small" href="https://www.kit.edu/english/index.php" target="_blank">
           © 2020 Karlsruhe Institute of Technology
         </a>
@@ -216,10 +226,15 @@
 
     {{ render_js('app/base.js') }}
 
+    {# Page specific scripts. #}
     {% block scripts %}
-      <script type="text/javascript">
-        new Vue({el: '#vm'});
-      </script>
+      {# If using the content_wrapper block we do not need the following script. As the content block won't be defined
+         as well in this case, we can disable the script automatically like this. #}
+      {% if self.content() %}
+        <script type="text/javascript">
+          new Vue({el: '#vm'});
+        </script>
+      {% endif %}
     {% endblock %}
   </body>
 </html>

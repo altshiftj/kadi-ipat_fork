@@ -224,8 +224,8 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         """Merge two users together.
 
         Will change ownership of all identities, permissions and resources from
-        the user to be merged to the current user and set the ``new_user_id``
-        of the user to be merged accordingly.
+        the user to be merged to the current user and set the
+        :attr:`User.new_user_id` of the user to be merged accordingly.
 
         :param user: The user to be merged into the current one.
         """

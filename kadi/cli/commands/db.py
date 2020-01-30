@@ -67,11 +67,14 @@ def _setup_system_roles():
 
 
 def _upgrade_db():
-    _upgrade(directory=current_app.config['MIGRATIONS_DIR'])
+    _upgrade(directory=current_app.config['MIGRATIONS_PATH'])
 
 
 def _downgrade_db():
-    _downgrade(directory=current_app.config['MIGRATIONS_DIR'], revision='base')
+    _downgrade(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision='base',
+    )
 
 
 def _init_db():

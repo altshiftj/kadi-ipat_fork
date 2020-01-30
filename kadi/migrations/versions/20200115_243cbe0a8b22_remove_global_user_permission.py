@@ -40,9 +40,8 @@ def _insert_role_permission(role_name):
     op.execute(
         """
         INSERT INTO role_permission (role_id, permission_id)
-        SELECT
-            role.id as role_id,
-            permission.id as permission_id
+        SELECT role.id as role_id,
+               permission.id as permission_id
         FROM role, permission
         WHERE role.name='{role_name}' AND role.object IS NULL AND role.object_id IS NULL
           AND permission.action='read' AND permission.object='user' AND permission.object_id IS NULL

@@ -29,6 +29,7 @@ setup(
         'Markdown>=3.1.1',
         'marshmallow>=3.0.1',
         'Pillow>=5.4.1',
+        'pluggy>=0.13.1',
         'psycopg2-binary>=2.7.7',
         'PyJWT>=1.7.1',
         'python-magic>=0.4.15',

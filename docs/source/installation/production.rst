@@ -176,13 +176,13 @@ Shown below is an example of a configuration file:
 
     UPLOADS_PATH = '/opt/kadi/uploads'
 
-The example shows the currently most important configuration values, which are
-briefly described below:
+The example shows the most important configuration values, which are briefly
+described below:
 
 BROKER_URL
   This value specifies the connection for the message broker used by Celery
   (which is RabbitMQ in our case). The placeholder values have to be set
-  according to the values used in setting up RabbitMQ.
+  according to the values used for setting up RabbitMQ.
 
 MAIL_NO_REPLY
   The email address that will be used to send no-reply emails from, defaults to
@@ -224,7 +224,7 @@ SERVER_NAME
 
 SQLALCHEMY_DATABASE_URI
   This value specifies the database connection to use. The placeholder values
-  have to be set according to the values used in setting up PostgresQL.
+  have to be set according to the values used for setting up PostgresQL.
 
 SMTP_*
   These values specify the SMTP connection needed to send emails, most

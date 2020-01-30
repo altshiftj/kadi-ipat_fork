@@ -1,11 +1,12 @@
+.. _development-style_guide:
+
 Style guide
 ===========
 
-This section describes some general guidelines on coding style for different
-languages used in this project. Since not everything can be covered for every
-case, it is generally recommended to simply take a look at existing code, since
-consistency is the most important aspect (however, readability should always be
-considered as well).
+This section describes some general guidelines on coding style in this project,
+currently only for Python for different. Since not everything can be covered
+for every case, it is generally recommended to simply take a look at existing
+code, since consistency is one of the most important aspects.
 
 Python
 ------
@@ -148,28 +149,3 @@ Constants use ``UPPER_CASE_WITH_UNDERSCORES``.
 Private functions or attributes use a ``_single_leading_underscore``.
 
 Using builtin names as variables names should be avoided if possible.
-
-Tools
------
-
-EditorConfig
-~~~~~~~~~~~~
-
-For general editor settings relating to coding style, line endings etc. (also
-concerning other languages used in the application), the :file:`.editorconfig`
-file can be used in combination with an editor/plugin that supports it. For
-more information, take a look at `EditorConfig <https://editorconfig.org/>`__.
-
-Pylint
-~~~~~~
-
-`Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python,
-which is also included as a dev dependency in :file:`setup.py`. It can be used
-on the command line to aid with detecting common programming mistakes, even if
-not using an IDE that already does that. For example, the following can be used
-to detect unused import statements (marked as W0611 in pylint) in the whole
-``kadi`` package:
-
-.. code-block:: bash
-
-  pylint --disable=all --enable=W0611 kadi

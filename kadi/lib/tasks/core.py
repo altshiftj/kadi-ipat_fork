@@ -19,8 +19,7 @@ def _task_prerun(task_id, **kwargs):
 
         if task.state == 'pending':
             task.state = 'running'
-
-        db.session.commit()
+            db.session.commit()
 
 
 @task_postrun.connect
@@ -38,7 +37,7 @@ def _task_postrun(task_id, state, **kwargs):
             else:
                 task.state = 'failure'
 
-        db.session.commit()
+            db.session.commit()
 
 
 def launch_task(name, args=(), kwargs=None, user=None, keep=False,

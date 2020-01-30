@@ -18,7 +18,7 @@ def index():
     Will change depending on wether the current user is authenticated or not.
     """
     if not current_user.is_authenticated:
-        return render_template('main/index.html')
+        return render_template('main/index.html', version=__version__)
 
     records = get_permitted_objects(current_user, 'read', 'record').active()
     collections = get_permitted_objects(current_user, 'read', 'collection') \
@@ -69,15 +69,3 @@ def about():
 def help():
     """The help page."""
     return render_template('main/help.html', title='Help')
-
-
-@bp.route('/legals')
-def legals():
-    """The legals page."""
-    return render_template('main/legals.html', title='Legals')
-
-
-@bp.route('/privacy_policy')
-def privacy_policy():
-    """The privacy policy page. """
-    return render_template('main/privacy_policy.html', title='Privacy Policy')

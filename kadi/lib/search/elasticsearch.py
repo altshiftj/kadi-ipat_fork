@@ -42,7 +42,7 @@ class Elasticsearch:
                 try:
                     ctx.elasticsearch = _Elasticsearch(hosts=hosts)
                 except ImproperlyConfigured:
-                    raise RuntimeError('Elasticsearch is currently disabled.')
+                    raise RuntimeError('Elasticsearch is disabled.')
 
             return getattr(ctx.elasticsearch, attr)
 

@@ -8,5 +8,6 @@ Kadi4Mat.
    :maxdepth: 2
 
    General development <general>
+   Plugins <plugins>
    Style guide <style_guide>
    Todo list <todos>

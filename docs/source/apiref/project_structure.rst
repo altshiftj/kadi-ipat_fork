@@ -90,10 +90,17 @@ modules
 -------
 
 This directory is a python package that structures code and templates relating
-to the same view or resource into different *modules*. This is not to be
-confused with python modules, i.e. a single files containing python code.
+together into different *modules*. This is not to be confused with python
+modules, i.e. a single files containing python code.
 
 See also :ref:`Modules <apiref-modules>`.
+
+plugins
+-------
+
+This directory is a python package that contains code used for writing plugins.
+
+See also :ref:`Plugins <apiref-plugins>`.
 
 static
 ------

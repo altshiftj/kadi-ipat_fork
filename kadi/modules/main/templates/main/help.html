@@ -1,41 +1,57 @@
 {% extends 'base.html' %}
 
-{% block vue_wrapper %}
+{% block content %}
   <div class="card">
-    <div class="card-header">Navigating and using Kadi4Mat</div>
-    <div class="card-body">
+    <div class="card-header">Help</div>
+    <div class="card-body p-0">
       <div class="row">
         <div class="col-lg-3">
-          <nav id="help-navbar" class="navbar flex-column bg-light" style="height: 600px; overflow: auto;">
+          <nav id="help-navbar" class="navbar flex-column" style="height: 600px; overflow: auto;">
             <nav class="nav nav-pills flex-column">
-              <a class="nav-link my-1" href="#navigation">Navigation</a>
+              {{ template_hook('kadi_template_help_nav_before') }}
 
-              <a class="nav-link my-1" href="#records">Records</a>
+              <a class="nav-link my-1" href="#navigation">
+                <strong>Navigation</strong>
+              </a>
+
+              <a class="nav-link my-1" href="#records">
+                <strong>Records</strong>
+              </a>
               <nav class="nav nav-pills flex-column">
                 <a class="nav-link ml-3 my-1" href="#new-record">Creating a new record</a>
                 <a class="nav-link ml-3 my-1" href="#manage-record">Managing existing records</a>
               </nav>
 
-              <a class="nav-link my-1" href="#collections">Collections</a>
+              <a class="nav-link my-1" href="#collections">
+                <strong>Collections</strong>
+              </a>
               <nav class="nav nav-pills flex-column">
                 <a class="nav-link ml-3 my-1" href="#new-collection">Creating a new collection</a>
                 <a class="nav-link ml-3 my-1" href="#manage-collection">Managing existing collections</a>
               </nav>
 
-              <a class="nav-link my-1" href="#groups">Groups</a>
+              <a class="nav-link my-1" href="#groups">
+                <strong>Groups</strong>
+              </a>
               <nav class="nav nav-pills flex-column">
                 <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
                 <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
               </nav>
 
-              <a class="nav-link my-1" href="#settings">Settings</a>
+              <a class="nav-link my-1" href="#settings">
+                <strong>Settings</strong>
+              </a>
+
+              {{ template_hook('kadi_template_help_nav_after') }}
             </nav>
           </nav>
         </div>
 
         <div class="col-lg-9">
-          <div data-spy="scroll" data-target="#help-navbar" data-offset="10" style="height: 600px; overflow: auto;">
-            <div class="mr-3">
+          <div data-spy="scroll" data-target="#help-navbar" data-offset="20" style="height: 600px; overflow: auto;">
+            <div class="mr-3 mt-3">
+              {{ template_hook('kadi_template_help_content_before') }}
+
               {% include 'main/snippets/help/navigation.html' %}
               <hr>
               {% include 'main/snippets/help/records.html' %}
@@ -45,6 +61,8 @@
               {% include 'main/snippets/help/groups.html' %}
               <hr>
               {% include 'main/snippets/help/settings.html' %}
+
+              {{ template_hook('kadi_template_help_content_after') }}
             </div>
           </div>
         </div>
@@ -52,5 +70,3 @@
     </div>
   </div>
 {% endblock %}
-
-{% block scripts %}{% endblock %}

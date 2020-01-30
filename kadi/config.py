@@ -120,6 +120,8 @@ class BaseConfig:
         'pdf': ['application/pdf'],
     }
 
+    PLUGINS = []
+
     SENTRY_DSN = None
 
     SMTP_HOST = None

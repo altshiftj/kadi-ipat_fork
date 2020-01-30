@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block vue_wrapper %}
+{% block content_wrapper %}
   <div class="card bg-primary text-white py-3">
     <div class="card-body">
       <div class="row align-items-center">
@@ -21,13 +21,12 @@
   </div>
 
   <div class="card mt-4">
-    <div class="card-body my-4">
+    <div class="card-body my-3">
       <div class="row align-items-center">
         <div class="col-lg-6 px-5">
-          <strong>Kadi4Mat</strong> is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, a
-          software for managing research data which is being developed at the
-          <em>Institute of Applied Materials - Computational Materials Science (IAM-CMS)</em>
-          of the <em>Karlsruhe Institute of Technology (KIT).</em>
+          Welcome to <strong>Kadi4Mat</strong>.
+          Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, a software for managing
+          research data with the aim of combining new concepts with established technologies and existing solutions.
         </div>
 
         <div class="col-lg-6 px-5">
@@ -40,7 +39,7 @@
       </div>
     </div>
 
-    <div class="card-footer py-4">
+    <div class="card-footer py-3">
       <div class="row justify-content-end">
         <div class="col-lg-3">
           <a href="{{ url_for('accounts.login') }}" class="btn btn-block btn-primary">
@@ -52,5 +51,3 @@
     </div>
   </div>
 {% endblock %}
-
-{% block scripts %}{% endblock %}

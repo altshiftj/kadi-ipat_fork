@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
+  {{ template_hook('kadi_template_home_before') }}
+
   <div class="card-deck">
     <div class="card mb-4">
       <div class="card-header text-white bg-primary">
@@ -12,7 +14,7 @@
 
       <div class="card-body pb-1">
         <p>
-          Logged in as
+          Welcome to <strong>Kadi4Mat</strong>. You are currently logged in as
           <identity-popover displayname="{{ current_user.identity.displayname }}"
                             username="{{ current_user.identity.username }}"
                             type="{{ current_user.identity.Meta.identity_type['name'] }}"

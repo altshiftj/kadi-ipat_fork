@@ -22,7 +22,7 @@ def _npm(cmd):
         danger("'npm' not found in PATH, maybe Node.js is not installed?")
         sys.exit()
 
-    npm_prefix = ['--prefix', current_app.config['ASSETS_DIR']]
+    npm_prefix = ['--prefix', current_app.config['ASSETS_PATH']]
     subprocess.check_call(['npm'] + cmd.split() + npm_prefix)
 
 

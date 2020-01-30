@@ -206,3 +206,20 @@ def is_special_float(value):
         otherwise.
     """
     return math.isnan(value) or math.isinf(value)
+
+
+def flatten_list(value):
+    """Flatten a list of lists.
+
+    :param value: The list to flatten.
+    :return: A flattened copy of the list.
+    """
+    result = []
+
+    for item in value:
+        if isinstance(item, list):
+            result += flatten_list(item)
+        else:
+            result.append(item)
+
+    return result
