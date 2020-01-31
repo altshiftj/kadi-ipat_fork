@@ -1,7 +1,6 @@
 <h4 id="settings">Settings</h4>
 <p>
-  The settings allow managing everything not directly related to the actual creation and management of
-  resources.
+  The settings allow managing everything not directly related to the actual creation and management of resources.
   Similar to managing resources, there are multiple menu items to navigate to different views:
 </p>
 
@@ -20,16 +19,16 @@
 
   <dt class="col-lg-2">Metadata Templates</dt>
   <dd class="col-lg-10">
-    In this view it is possible to create metadata templates, which can afterwards be used when creating
-    new records, to make entering metadata more convenient.
+    In this view it is possible to create metadata templates, which can afterwards be used when creating new records, to
+    make entering metadata more convenient.
     Each template consists of a name and the actual metadata.
   </dd>
 
   <dt class="col-lg-2">Access Tokens</dt>
   <dd class="col-lg-10">
     Creating an access token gives access to the REST API that Kadi4Mat provides.
-    This API makes it possible to programmatically interact with most of the components that can be used
-    through this web interface utilizing different HTTP request methods.
+    This API makes it possible to programmatically interact with most of the components that can be used through this
+    web interface utilizing different HTTP request methods.
     Since the API is only used internally so far, there is no documentation as of yet.
     However, if you know what you are doing, feel free to experiment with it (all API endpoints start with
     <em>{{ url_for('api.get_endpoints') }}</em>).
@@ -37,9 +36,8 @@
 
   <dt class="col-lg-2">Trash</dt>
   <dd class="col-lg-10">
-    This is where deleted resources can be found and also restored (except for the files of a record,
-    which currently will be removed after {{ config['FILES_MAX_AGE']['record_deleted'] | durationformat }}
-    of being marked as deleted).
+    This is where deleted resources can be found and also restored (except for the files of a record, which currently
+    will be removed after {{ config['FILES_MAX_AGE']['record_deleted'] | durationformat }} of being marked as deleted).
     Note that only the creator of a resource can restore it.
   </dd>
 </dl>
