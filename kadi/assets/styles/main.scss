@@ -176,6 +176,55 @@ input[type='checkbox'] {
   white-space: pre-wrap;
 }
 
+/* Logo animation */
+
+@keyframes kadi-logo-color {
+  0% {
+    fill: auto;
+  }
+  10% {
+    fill: #6cc9bc;
+  }
+  100% {
+    fill: auto;
+  }
+}
+
+.kadi-logo {
+  animation: kadi-logo-color;
+  animation-duration: 1.5s;
+  animation-iteration-count: infinite;
+
+  &:hover {
+    fill: #6cc9bc;
+    transition: all 0.1s ease;
+  }
+
+  &#kadi-logo-one {
+    animation-delay: 0s;
+  }
+
+  &#kadi-logo-two {
+    animation-delay: 0.1s;
+  }
+
+  &#kadi-logo-three {
+    animation-delay: 0.2s;
+  }
+
+  &#kadi-logo-four {
+    animation-delay: 0.3s;
+  }
+
+  &#kadi-logo-five {
+    animation-delay: 0.4s;
+  }
+
+  &#kadi-logo-six {
+    animation-delay: 0.5s;
+  }
+}
+
 /* Bootstrap-Datepicker */
 
 .datepicker {

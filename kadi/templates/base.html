@@ -22,7 +22,7 @@
     {# The navigation bar, which will change depending if the current user is authenticated and active or not. #}
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary py-2">
       <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
-        <img src="{{ static_url('images/kadi.png') }}" height="40">
+        {% include 'snippets/logo.html' %}
       </a>
 
       <button type="button" class="navbar-toggler" data-toggle="collapse" data-target=".navbar-collapse">

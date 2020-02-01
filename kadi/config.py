@@ -175,6 +175,8 @@ class DevelopmentConfig(BaseConfig):
 
     SERVER_NAME = 'localhost:5000'
 
+    SESSION_COOKIE_DOMAIN = False
+
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost:5432/kadi'
 
@@ -200,11 +202,11 @@ class TestingConfig(BaseConfig):
     # Flask
     SECRET_KEY = 's3cr3t'
 
+    SERVER_NAME = 'localhost'
+
     SESSION_COOKIE_DOMAIN = False
 
     TESTING = True
-
-    SERVER_NAME = 'localhost'
 
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = \

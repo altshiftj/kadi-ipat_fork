@@ -1,5 +1,5 @@
 <template>
-  <span>
+  <span class="vue-comp-container">
     <popover-toggle trigger="hover" toggle-class="" placement="bottom">
       <template v-slot:toggle>
         <a :href="url">
@@ -40,3 +40,9 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+  .vue-comp-container {
+    margin-right: -3px;
+  }
+</style>

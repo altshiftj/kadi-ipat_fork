@@ -14,14 +14,14 @@
 
       <div class="card-body pb-1">
         <p>
-          Welcome to <strong>Kadi4Mat</strong>. You are currently logged in as
+          Welcome to <strong>Kadi4Mat</strong>! You are currently logged in as
           <identity-popover displayname="{{ current_user.identity.displayname }}"
                             username="{{ current_user.identity.username }}"
                             type="{{ current_user.identity.Meta.identity_type['name'] }}"
                             url="{{ url_for('accounts.view_user', id=current_user.id) }}"
                             image="{% if current_user.image_name %}{{ url_for('api.preview_user_image', id=current_user.id) }}{% endif %}"
                             timestamp="{{ current_user.last_modified | timestamp }}">
-          </identity-popover>
+          </identity-popover>.
         </p>
       </div>
     </div>
@@ -88,10 +88,8 @@
                       <p>@{{ object.identifier }}</p>
                     </div>
 
-                    <div class="col-lg-5 d-flex justify-content-end">
-                      <span class="text-right">
-                        <span class="badge badge-primary">{{ object.type | capitalize }}</span>
-                      </span>
+                    <div class="col-lg-5">
+                      <span class="badge badge-primary float-right">{{ object.type | capitalize }}</span>
                     </div>
                   </div>
 

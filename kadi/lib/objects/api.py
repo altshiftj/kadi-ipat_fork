@@ -86,7 +86,7 @@ def get_selected_objects(model, per_page=10, user=None):
             'id': obj.id,
             'text': '@' + obj.identifier,
             'body': render_template(
-                'snippets/objects/select_object.html',
+                'snippets/objects/select.html',
                 obj=obj,
             )
         })

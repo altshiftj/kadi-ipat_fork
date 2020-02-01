@@ -1,20 +1,18 @@
 {% extends 'base.html' %}
 
 {% block content_wrapper %}
-  <div class="card bg-primary text-white py-3">
-    <div class="card-body">
+  <div class="card bg-primary text-white">
+    <div class="card-body p-0">
       <div class="row align-items-center">
-        <div class="col-lg-6 d-flex justify-content-center">
-          <img src="{{ static_url('images/kadi.png') }}" height="75">
+        <div class="col-lg-8">
+          <img class="img-fluid" width="650" src="{{ static_url('images/kadi_bg.png') }}">
         </div>
 
-        <div class="col-lg-6">
-          <span>
-            <h3>
-              <strong>Karlsruhe Data Infrastructure</strong>
-            </h3>
-            <h4>for Materials Science</h4>
-          </span>
+        <div class="col-lg-4">
+          <div>
+            <h4><strong>Karlsruhe Data Infrastructure</strong></h4>
+            <h5>for Materials Science</h5>
+          </div>
         </div>
       </div>
     </div>
@@ -23,13 +21,13 @@
   <div class="card mt-4">
     <div class="card-body my-3">
       <div class="row align-items-center">
-        <div class="col-lg-6 px-5">
+        <div class="col-lg-8 px-5">
           Welcome to <strong>Kadi4Mat</strong>.
           Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, a software for managing
           research data with the aim of combining new concepts with established technologies and existing solutions.
         </div>
 
-        <div class="col-lg-6 px-5">
+        <div class="col-lg-4 pl-5">
           <a href="{{ url_for('main.about') }}" class="btn btn-block btn-light">About Kadi4Mat</a>
           <a href="{{ url_for('main.help') }}" class="btn btn-block btn-light">
             <i class="fa fa-question-circle"></i>
@@ -41,7 +39,7 @@
 
     <div class="card-footer py-3">
       <div class="row justify-content-end">
-        <div class="col-lg-3">
+        <div class="col-lg-4 pl-5">
           <a href="{{ url_for('accounts.login') }}" class="btn btn-block btn-primary">
             <i class="fa fa-sign-in-alt"></i>
             Sign in

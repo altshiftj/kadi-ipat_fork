@@ -1,5 +1,5 @@
 <template>
-  <span>
+  <span class="vue-comp-container">
     <a :class="toggleClass" tabindex="0" data-toggle="popover" ref="popoverToggle">
       <slot name="toggle"></slot>
     </a>
@@ -73,3 +73,9 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+  .vue-comp-container {
+    margin-right: -3px;
+  }
+</style>

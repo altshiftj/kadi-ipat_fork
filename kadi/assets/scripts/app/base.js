@@ -1,5 +1,17 @@
 import Visibility from 'visibilityjs';
 
+$(() => {
+  $('.kadi-logo').one('animationiteration webkitAnimationIteration', function() {
+    $(this).css('animation', 'none');
+  });
+
+  if (kadi.js_resources.user_is_active) {
+    $('#nav-search-type').on('change', event => {
+      $('#nav-search-form').prop('action', `/${event.target.value}`)
+    });
+  }
+});
+
 kadi.alerts = new Vue({
   el: '#notification-alerts',
   data: {
@@ -36,12 +48,6 @@ kadi.alerts = new Vue({
 });
 
 if (kadi.js_resources.user_is_active) {
-  $(() => {
-    $('#nav-search-type').on('change', event => {
-      $('#nav-search-form').prop('action', `/${event.target.value}`)
-    });
-  });
-
   kadi.notifications = new Vue({
     el: '#notification-toasts',
     data: {
