@@ -6,6 +6,7 @@
       <div class="input-group input-group-sm">
         <input :id="id"
                :name="name"
+               type="text"
                required="required"
                v-model="identifier"
                class="form-control"
