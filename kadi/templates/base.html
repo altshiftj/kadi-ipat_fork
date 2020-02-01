@@ -65,10 +65,10 @@
             {% endif %}
           </ul>
 
-          <form id="nav-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
+          <form id="base-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
             <div class="input-group input-group-sm">
-              <input id="query" name="query" value="" class="form-control bg-primary" placeholder="Search">
-              <select id="nav-search-type" class="custom-select bg-primary" style="max-width: 110px;">
+              <input type="text" name="query" value="" class="form-control bg-primary" placeholder="Search">
+              <select id="base-search-type" class="custom-select bg-primary" style="max-width: 110px;">
                 <option value="records" selected>Records</option>
                 <option value="collections">Collections</option>
                 <option value="groups">Groups</option>

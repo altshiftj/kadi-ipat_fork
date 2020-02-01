@@ -1,24 +1,25 @@
 <template>
-  <span class="vue-comp-container">
-    <a :class="toggleClass" tabindex="0" data-toggle="popover" ref="popoverToggle">
-      <slot name="toggle"></slot>
-    </a>
+  <!-- Prevent newlines from getting rendered as space. -->
+  <span><!--
+ --><a :class="toggleClass" tabindex="0" data-toggle="popover" ref="popoverToggle"><!--
+   --><slot name="toggle"></slot><!--
+ --></a><!--
 
-    <span class="hidden" ref="popoverContent">
-      <slot name="content"></slot>
-    </span>
+ --><span class="hidden" ref="popoverContent"><!--
+   --><slot name="content"></slot><!--
+ --></span><!--
 
-    <span class="hidden" ref="popoverTitle">
-      <slot name="title">
-        <span class="d-flex justify-content-between align-items-center" v-if="title || trigger === 'click'">
-          <strong>{{ title }}</strong>
-          <button :id="closePopoverId" class="btn btn-link text-muted p-0" v-if="trigger === 'click'">
-            <i class="fa fa-times"></i>
-          </button>
-        </span>
-      </slot>
-    </span>
-  </span>
+ --><span class="hidden" ref="popoverTitle"><!--
+   --><slot name="title"><!--
+     --><span class="d-flex justify-content-between align-items-center" v-if="title || trigger === 'click'"><!--
+       --><strong>{{ title }}</strong><!--
+       --><button :id="closePopoverId" class="btn btn-link text-muted p-0" v-if="trigger === 'click'"><!--
+         --><i class="fa fa-times"></i><!--
+       --></button><!--
+     --></span><!--
+   --></slot><!--
+ --></span><!--
+--></span>
 </template>
 
 <script>
@@ -73,9 +74,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-  .vue-comp-container {
-    margin-right: -3px;
-  }
-</style>

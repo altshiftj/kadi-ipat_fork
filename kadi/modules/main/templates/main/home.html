@@ -31,7 +31,7 @@
         <div class="row align-items-center">
           <div class="col-lg-7">Search resources</div>
           <div class="col-lg-5">
-            <select id="search-type" class="custom-select custom-select-sm bg-light">
+            <select id="home-search-type" class="custom-select custom-select-sm bg-light">
               <option value="records" selected>Records</option>
               <option value="collections">Collections</option>
               <option value="groups">Groups</option>
@@ -41,10 +41,10 @@
       </div>
 
       <div class="card-body pb-1">
-        <form id="search-form" action="{{ url_for('records.records') }}" method="get">
+        <form id="home-search-form" action="{{ url_for('records.records') }}" method="get">
           <div class="form-group">
             <div class="input-group">
-              <input id="query" name="query" class="form-control" placeholder="Search">
+              <input type="text" name="query" value="" class="form-control" placeholder="Search">
 
               <div class="input-group-append">
                 <button class="input-group-text btn" type="submit">
@@ -213,8 +213,8 @@
   {{ super() }}
   <script type="text/javascript">
     $(() => {
-      $('#search-type').on('change', event => {
-        $('#search-form').prop('action', `/${event.target.value}`);
+      $('#home-search-type').on('change', event => {
+        $('#home-search-form').prop('action', `/${event.target.value}`);
       });
     });
   </script>

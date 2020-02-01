@@ -1,10 +1,11 @@
 <template>
-  <a class="vue-comp-container" ref="mailto" href="mailto:admin@localhost.localdomain">
-    <strong v-if="title">{{ title }}</strong>
-    <strong class="text-primary" v-if="!title">
-      {{ name }}<i class="fa fa-at"></i>{{ domain }}
-    </strong>
-  </a>
+  <!-- Prevent newlines from getting rendered as space. -->
+  <a ref="mailto" href="mailto:admin@localhost.localdomain"><!--
+ --><strong v-if="title">{{ title }}</strong><!--
+ --><strong class="text-primary" v-if="!title"><!--
+   -->{{ name }}<i class="fa fa-at"></i>{{ domain }}<!--
+ --></strong><!--
+--></a>
 </template>
 
 <script>
@@ -22,9 +23,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-  .vue-comp-container {
-    margin-right: -3px;
-  }
-</style>
