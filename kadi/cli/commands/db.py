@@ -92,6 +92,7 @@ def _reset_db():
 @with_appcontext
 def upgrade():
     """Upgrade the database schema."""
+
     _upgrade_db()
     success('Upgrade complete')
 
@@ -100,6 +101,7 @@ def upgrade():
 @with_appcontext
 def init():
     """Initialize the database."""
+
     _init_db()
     success('Initialization complete')
 
@@ -110,6 +112,7 @@ def init():
 @ensure_not_prod()
 def reset(i_am_sure):
     """Reset and reinitialize the database."""
+
     if not i_am_sure:
         warning("This will erase all data of database '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
@@ -126,6 +129,7 @@ def reset(i_am_sure):
 @ensure_not_prod()
 def test_data(i_am_sure):
     """Reset the database and setup sample test data."""
+
     if not i_am_sure:
         warning("This will erase all data of database '{}' and replace it with"
                 " sample data. If you are sure you want to do this, use the"

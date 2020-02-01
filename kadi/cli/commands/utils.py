@@ -22,6 +22,7 @@ def utils():
 @utils.command()
 def secret_key():
     """Generate a random secret key."""
+
     echo(os.urandom(24).hex())
 
 
@@ -29,6 +30,7 @@ def secret_key():
 @with_appcontext
 def config():
     """Print the current app configuration."""
+
     config = ['{}: {}'.format(k, v) for k, v in current_app.config.items()]
     for item in sorted(config):
         echo(item)
@@ -67,10 +69,8 @@ def _generate_config(template_name, _outfile=None, **kwargs):
 @with_appcontext
 def apache(out):
     """Generate a basic Apache web server configuration."""
-    kadi_root = current_app.root_path
-    storage_path = current_app.config['STORAGE_PATH']
-    uploads_path = current_app.config['UPLOADS_PATH']
-    server_name = current_app.config['SERVER_NAME']
+
+    root_path = click.prompt('Root installation path', default='/opt/kadi')
 
     cert_file = click.prompt(
         'Certificate file',
@@ -107,10 +107,9 @@ def apache(out):
     _generate_config(
         'kadi.conf',
         _outfile=out,
-        kadi_root=kadi_root,
-        storage_path=storage_path,
-        uploads_path=uploads_path,
-        server_name=server_name,
+        kadi_root=current_app.root_path,
+        server_name=current_app.config['SERVER_NAME'],
+        root_path=root_path,
         cert_file=cert_file,
         key_file=key_file,
         log_dir=log_dir,
@@ -127,8 +126,6 @@ def apache(out):
 @with_appcontext
 def uwsgi(out):
     """Generate a basic uWSGI application server configuration."""
-    kadi_root = current_app.root_path
-    venv_path = sys.base_prefix
 
     uid = click.prompt(
         'User the server will run under',
@@ -148,8 +145,8 @@ def uwsgi(out):
     _generate_config(
         'kadi.ini',
         _outfile=out,
-        kadi_root=kadi_root,
-        venv_path=venv_path,
+        kadi_root=current_app.root_path,
+        venv_path=sys.base_prefix,
         uid=uid,
         gid=gid,
         kadi_config=kadi_config,
@@ -165,7 +162,6 @@ def uwsgi(out):
 @with_appcontext
 def celery(out):
     """Generate a basic systemd unit file for Celery."""
-    kadi_bin = os.path.join(sys.base_prefix, 'bin', 'kadi')
 
     uid = click.prompt(
         'User the service will run under',
@@ -185,7 +181,7 @@ def celery(out):
     _generate_config(
         'kadi-celery.service',
         _outfile=out,
-        kadi_bin=kadi_bin,
+        kadi_bin=os.path.join(sys.base_prefix, 'bin', 'kadi'),
         uid=uid,
         gid=gid,
         kadi_config=kadi_config,
@@ -201,7 +197,6 @@ def celery(out):
 @with_appcontext
 def celerybeat(out):
     """Generate a basic systemd unit file for Celery beat."""
-    kadi_bin = os.path.join(sys.base_prefix, 'bin', 'kadi')
 
     uid = click.prompt(
         'User the service will run under',
@@ -221,7 +216,7 @@ def celerybeat(out):
     _generate_config(
         'kadi-celerybeat.service',
         _outfile=out,
-        kadi_bin=kadi_bin,
+        kadi_bin=os.path.join(sys.base_prefix, 'bin', 'kadi'),
         uid=uid,
         gid=gid,
         kadi_config=kadi_config,

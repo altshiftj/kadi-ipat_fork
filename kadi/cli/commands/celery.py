@@ -14,5 +14,6 @@ from kadi.ext.celery import celery as _celery
 @with_appcontext
 def celery(ctx):
     """Manage celery."""
+
     cmd = CeleryCommand(_celery)
     cmd.execute_from_commandline(['kadi celery'] + ctx.args)

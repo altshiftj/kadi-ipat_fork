@@ -56,6 +56,7 @@ def _clean_assets():
 @with_appcontext
 def build():
     """Install frontend dependencies and build assets for production."""
+
     _clean_assets()
     _npm('install')
     _npm('run build')
@@ -68,6 +69,7 @@ def build():
 @with_appcontext
 def dev():
     """Install frontend dependencies and build assets for development."""
+
     _clean_assets()
     _npm('install')
     _npm('run dev')
@@ -79,6 +81,7 @@ def dev():
 @with_appcontext
 def clean():
     """Clean built assets."""
+
     _clean_assets()
     success('Assets cleaned successfully')
 
@@ -87,4 +90,5 @@ def clean():
 @with_appcontext
 def watch():
     """Build assets for development and watch them for changes."""
+
     _npm('run watch')
