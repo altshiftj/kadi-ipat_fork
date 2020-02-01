@@ -36,7 +36,6 @@ export default {
     id: String,
     name: String,
     errors: Array,
-    initialValue: String,
     description: {
       type: String,
       default: ''
@@ -57,9 +56,6 @@ export default {
         case 4: return {color: 'success', progress: 100, text: 'Very good'};
       }
     }
-  },
-  mounted: function() {
-    this.password = this.initialValue;
   }
 };
 </script>
