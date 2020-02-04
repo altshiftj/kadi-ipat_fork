@@ -94,7 +94,7 @@ class BaseConfig:
 
     FILES_MAX_AGE = {
         'inactive': const.ONE_DAY,
-        'uploading': 12 * const.ONE_HOUR,
+        'uploading': const.ONE_HOUR,
         'temporary': 12 * const.ONE_HOUR,
         'record_deleted': const.ONE_WEEK,
     }
