@@ -183,7 +183,7 @@ class ShibProvider(AuthProviderBase):
 
         config = cls.get_config()
 
-        sp_entity_id = config['sp_entity_id']
+        sp_entity_id = request.url_root[:-1] + config['sp_entity_id']
         idp_entity_id = cls._get_env_var(config['idp_entity_id_attr'])
         idp_displayname = cls._get_env_var(config['idp_displayname_attr'])
         idp_support_contact = cls._get_env_var(
