@@ -130,26 +130,26 @@ def search_records(query, page=1, per_page=10, sort='_score', tags=None,
     )
 
 
-def get_export_data(record, export_type):
+def get_export_data(record, export_type=None):
     """Export the (meta)data of a record and its files in a given format.
 
     :param record: The record to export.
-    :param export_type: The export format. Currently only ``'json'``.
-    :return: The exported data or ``None`` if an invalid export format was
-        given.
+    :param export_type: (optional) The export format, currently only
+        ``'json'``. If not given, defaults to the 'raw' serialized data.
+    :return: The exported data.
     """
+    schema = RecordSchema(exclude=['_actions', '_links', 'creator',
+                                   'plain_description'])
+    data = schema.dump(record)
+
+    schema = FileSchema(
+        record,
+        many=True,
+        exclude=['_actions', '_links', 'creator'],
+    )
+    data['files'] = schema.dump(record.active_files)
+
     if export_type == 'json':
-        schema = RecordSchema(exclude=['_actions', '_links', 'creator',
-                                       'plain_description'])
-        data = schema.dump(record)
-
-        schema = FileSchema(
-            record,
-            many=True,
-            exclude=['_actions', '_links', 'creator'],
-        )
-        data['files'] = schema.dump(record.active_files)
-
         return json.dumps(
             data,
             indent=2,
@@ -157,4 +157,4 @@ def get_export_data(record, export_type):
             ensure_ascii=False,
         )
 
-    return None
+    return data

@@ -128,28 +128,28 @@ def search_collections(query, page=1, per_page=10, sort='_score', tags=None,
     )
 
 
-def get_export_data(collection, export_type):
+def get_export_data(collection, export_type=None):
     """Export the (meta)data of a collection and its records in a given format.
 
     :param collection: The collection to export.
-    :param export_type: The export format. Currently only ``'json'``.
-    :return: The exported data or ``None`` if an invalid export format was
-        given.
+    :param export_type: (optional) The export format, currently only
+        ``'json'``. If not given, defaults to the 'raw' serialized data.
+    :return: The exported data.
     """
+    schema = CollectionSchema(exclude=['_actions', '_links', 'creator',
+                                       'plain_description'])
+    data = schema.dump(collection)
+
+    record_ids = get_permitted_objects(current_user, 'read', 'record') \
+        .active() \
+        .with_entities(Record.id)
+
+    data['records'] = []
+    for record in collection.records.filter(Record.id.in_(record_ids)):
+        record_data = get_record_export_data(record)
+        data['records'].append(record_data)
+
     if export_type == 'json':
-        schema = CollectionSchema(exclude=['_actions', '_links', 'creator',
-                                           'plain_description'])
-        data = schema.dump(collection)
-
-        record_ids = get_permitted_objects(current_user, 'read', 'record') \
-            .active() \
-            .with_entities(Record.id)
-
-        data['records'] = []
-        for record in collection.records.filter(Record.id.in_(record_ids)):
-            record_data = get_record_export_data(record, export_type, False)
-            data['records'].append(record_data)
-
         return json.dumps(
             data,
             indent=2,
@@ -157,4 +157,4 @@ def get_export_data(collection, export_type):
             ensure_ascii=False,
         )
 
-    return None
+    return data
