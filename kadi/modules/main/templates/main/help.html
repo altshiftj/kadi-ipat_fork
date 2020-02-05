@@ -3,67 +3,65 @@
 {% block content %}
   <div class="card">
     <div class="card-header">Help</div>
-    <div class="card-body p-0">
-      <div class="row">
-        <div class="col-lg-3">
-          <nav id="help-navbar" class="navbar flex-column bg-light" style="height: 600px; overflow: auto;">
+    <div class="row">
+      <div class="d-none d-lg-block col-lg-4 col-xl-3">
+        <nav id="help-navbar" class="navbar flex-column bg-light" style="height: 600px; overflow: auto;">
+          <nav class="nav nav-pills flex-column">
+            {{ template_hook('kadi_template_help_nav_before') }}
+
+            <a class="nav-link my-1" href="#navigation">
+              <strong>Navigation</strong>
+            </a>
+
+            <a class="nav-link my-1" href="#records">
+              <strong>Records</strong>
+            </a>
             <nav class="nav nav-pills flex-column">
-              {{ template_hook('kadi_template_help_nav_before') }}
-
-              <a class="nav-link my-1" href="#navigation">
-                <strong>Navigation</strong>
-              </a>
-
-              <a class="nav-link my-1" href="#records">
-                <strong>Records</strong>
-              </a>
-              <nav class="nav nav-pills flex-column">
-                <a class="nav-link ml-3 my-1" href="#new-record">Creating a new record</a>
-                <a class="nav-link ml-3 my-1" href="#manage-record">Managing existing records</a>
-              </nav>
-
-              <a class="nav-link my-1" href="#collections">
-                <strong>Collections</strong>
-              </a>
-              <nav class="nav nav-pills flex-column">
-                <a class="nav-link ml-3 my-1" href="#new-collection">Creating a new collection</a>
-                <a class="nav-link ml-3 my-1" href="#manage-collection">Managing existing collections</a>
-              </nav>
-
-              <a class="nav-link my-1" href="#groups">
-                <strong>Groups</strong>
-              </a>
-              <nav class="nav nav-pills flex-column">
-                <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
-                <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
-              </nav>
-
-              <a class="nav-link my-1" href="#settings">
-                <strong>Settings</strong>
-              </a>
-
-              {{ template_hook('kadi_template_help_nav_after') }}
+              <a class="nav-link ml-3 my-1" href="#new-record">Creating a new record</a>
+              <a class="nav-link ml-3 my-1" href="#manage-record">Managing existing records</a>
             </nav>
+
+            <a class="nav-link my-1" href="#collections">
+              <strong>Collections</strong>
+            </a>
+            <nav class="nav nav-pills flex-column">
+              <a class="nav-link ml-3 my-1" href="#new-collection">Creating a new collection</a>
+              <a class="nav-link ml-3 my-1" href="#manage-collection">Managing existing collections</a>
+            </nav>
+
+            <a class="nav-link my-1" href="#groups">
+              <strong>Groups</strong>
+            </a>
+            <nav class="nav nav-pills flex-column">
+              <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
+              <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
+            </nav>
+
+            <a class="nav-link my-1" href="#settings">
+              <strong>Settings</strong>
+            </a>
+
+            {{ template_hook('kadi_template_help_nav_after') }}
           </nav>
-        </div>
+        </nav>
+      </div>
 
-        <div class="col-lg-9">
-          <div data-spy="scroll" data-target="#help-navbar" data-offset="20" style="height: 600px; overflow: auto;">
-            <div class="mr-3 mt-3">
-              {{ template_hook('kadi_template_help_content_before') }}
+      <div class="col-12 col-lg-8 col-xl-9">
+        <div data-spy="scroll" data-target="#help-navbar" data-offset="20" style="height: 600px; overflow: auto;">
+          <div class="mx-3 mt-3 ml-lg-0">
+            {{ template_hook('kadi_template_help_content_before') }}
 
-              {% include 'main/snippets/help/navigation.html' %}
-              <hr>
-              {% include 'main/snippets/help/records.html' %}
-              <hr>
-              {% include 'main/snippets/help/collections.html' %}
-              <hr>
-              {% include 'main/snippets/help/groups.html' %}
-              <hr>
-              {% include 'main/snippets/help/settings.html' %}
+            {% include 'main/snippets/help/navigation.html' %}
+            <hr>
+            {% include 'main/snippets/help/records.html' %}
+            <hr>
+            {% include 'main/snippets/help/collections.html' %}
+            <hr>
+            {% include 'main/snippets/help/groups.html' %}
+            <hr>
+            {% include 'main/snippets/help/settings.html' %}
 
-              {{ template_hook('kadi_template_help_content_after') }}
-            </div>
+            {{ template_hook('kadi_template_help_content_after') }}
           </div>
         </div>
       </div>

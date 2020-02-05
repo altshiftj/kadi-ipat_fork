@@ -1,9 +1,5 @@
 <small>
-  {% if obj.visibility == 'public' %}
-    <i class="fa fa-lock-open pr-1"></i>
-  {% else %}
-    <i class="fa fa-lock pr-1"></i>
-  {% endif %}
+  {% snippet 'objects/visibility', object=obj %}
 </small>
 <strong>{{ obj.title }}</strong>
 <br>

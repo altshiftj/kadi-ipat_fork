@@ -40,7 +40,7 @@
               </small>
             </div>
 
-            <div class="col-lg-2 d-flex justify-content-end">
+            <div class="col-lg-2 d-lg-flex justify-content-end">
               <div>
                 <button class="btn btn-sm btn-light"
                         @click="restoreObject(object)"
@@ -57,8 +57,8 @@
       <em class="text-muted" v-if="objects.length === 0 && initialized">No deleted objects.</em>
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
-      <div class="row mt-4">
-        <div class="col-lg-6">
+      <div class="row mt-lg-4">
+        <div class="col-lg-6 order-2 order-lg-1">
           <dynamic-pagination endpoint="{{ url_for('api.get_deleted_objects') }}"
                               :total="total"
                               :per-page="perPage"
@@ -67,7 +67,7 @@
           </dynamic-pagination>
         </div>
 
-        <div class="col-lg-6 d-flex justify-content-end align-self-end">
+        <div class="col-lg-6 order-1 order-lg-2 d-lg-flex justify-content-end align-self-end mb-2 mb-lg-0">
           <small class="text-muted">
             Note: Files of deleted records can only be restored within
             {{ config['FILES_MAX_AGE']['record_deleted'] | durationformat }}.

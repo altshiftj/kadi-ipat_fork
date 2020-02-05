@@ -29,13 +29,38 @@ a {
   }
 }
 
+body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 html {
-  position: relative;
-  min-height: 100%;
+  height: 100%;
 }
 
 input[type='checkbox'] {
   vertical-align: middle;
+}
+
+main {
+  flex: 1;
+  margin-top: 24px;
+
+  @include media-breakpoint-up(md) {
+    margin-top: 90px;
+  }
+}
+
+#navbar {
+  z-index: 1052;
+
+  @include media-breakpoint-up(md) {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+  }
 }
 
 .bg-light {
@@ -107,15 +132,6 @@ input[type='checkbox'] {
   background-color: #fbe9eb;
 }
 
-.footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: 40px;
-  line-height: 40px;
-  background-color: #e9ecef;
-}
-
 .form-group.required label:after {
   content: '*';
   color: red;
@@ -156,6 +172,20 @@ input[type='checkbox'] {
 
 .invalid-feedback {
   display: block;
+}
+
+// Seems to fix a weird rendering issue happening on Chrome on some mobile devices.
+.list-group-flush {
+  .list-group-item {
+    border-right-width: 0;
+    border-left-width: 0;
+    border-bottom-width: 0;
+    @include border-radius(0);
+
+    &:last-child {
+      border-bottom-width: $list-group-border-width;
+    }
+  }
 }
 
 .mono {

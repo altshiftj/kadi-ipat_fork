@@ -1,9 +1,7 @@
 <form action="" method="get" class="mb-4">
   <div class="row">
-
     <div class="col-lg-8">
-
-      <div class="form-group mb-0">
+      <div class="form-group mb-4 mb-lg-0">
         <div class="input-group input-group-lg">
           <input type="text" name="query" value="{{ query_params.query }}" class="form-control" placeholder="Search">
           <div class="input-group-append">
@@ -23,11 +21,9 @@
           {% endif %}
         {% endif %}
       {% endfor %}
-
     </div>
 
     <div class="col-lg-4">
-
       <div class="input-group">
         <div class="input-group-prepend">
           <label class="input-group-text" for="sort">Sort by</label>
@@ -51,8 +47,6 @@
           {% endfor %}
         </select>
       </div>
-
     </div>
-
   </div>
 </form>

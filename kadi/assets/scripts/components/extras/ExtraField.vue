@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="row">
-      <div class="col-lg-4">
+      <div class="col-xl-4">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">Key</span>
@@ -14,7 +14,7 @@
         </div>
       </div>
 
-      <div :class="{'col-lg-4': showUnit, 'col-lg-6': !showUnit}">
+      <div :class="{'col-xl-4': showUnit, 'col-xl-6': !showUnit}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">Value</span>
@@ -46,7 +46,7 @@
         </div>
       </div>
 
-      <div class="col-lg-2" v-show="showUnit">
+      <div class="col-xl-2" v-show="showUnit">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">Unit</span>
@@ -61,7 +61,7 @@
         </div>
       </div>
 
-      <div class="col-lg-2">
+      <div class="col-xl-2">
         <select name="extra_type"
                 class="custom-select custom-select-sm"
                 v-model="extra.type.value"
@@ -92,7 +92,7 @@ export default {
     }
   },
   props: {
-    // Mutating attributes of a prop is generally discouraged, but much easier in this case.
+    // Mutating attributes of a prop is generally discouraged, but is much easier in this case.
     extra: Object
   },
   methods: {

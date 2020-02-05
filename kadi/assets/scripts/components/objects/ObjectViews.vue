@@ -16,7 +16,7 @@
                    :src="object._links.image + '?ts=' + kadi.utils.timestamp(object.last_modified)">
 
               <small>
-                <i class="fa pr-1" :class="{'fa-lock': object.visibility === 'private',
+                <i class="fa mr-1" :class="{'fa-lock': object.visibility === 'private',
                                             'fa-lock-open': object.visibility === 'public'}">
                 </i>
               </small>

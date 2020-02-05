@@ -16,10 +16,10 @@
       <ul class="list-group">
         <li class="list-group-item bg-light py-2">
           <div class="row">
-            <span class="col-lg-6">
+            <span class="col-6">
               <strong>Attribute</strong>
             </span>
-            <span class="col-lg-6">
+            <span class="col-6">
               <strong>Provided value</strong>
             </span>
           </div>
@@ -27,8 +27,8 @@
         {% for attr, val in required_attrs.items() %}
           <li class="list-group-item py-2">
             <div class="row">
-              <span class="col-lg-6">{{ attr }}</span>
-              <span class="col-lg-6">{{ val if val is not none else '-' }}</span>
+              <span class="col-6">{{ attr }}</span>
+              <span class="col-6">{{ val if val is not none else '-' }}</span>
             </div>
           </li>
         {% endfor %}
@@ -37,9 +37,10 @@
       <hr>
 
       <p>
-        Please contact your home organization's help desk at <strong>{{ idp_support_contact }}</strong> and request
-        release for the missing attributes. To do this, click on the button below. This will open your mail program with
-        the needed technical information to resolve this issue. You can add additional information and review the email
+        Please contact your home organization's help desk at
+        <a href="mailto:{{ idp_support_contact }}"><strong>{{ idp_support_contact }}</strong></a> and request release
+        for the missing attributes. To do this, click on the button below. This will open your mail program with the
+        needed technical information to resolve this issue. You can add additional information and review the email
         before sending it. Alternatively, you can manually copy and paste the text from the following template:
       </p>
 

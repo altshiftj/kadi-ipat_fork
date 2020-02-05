@@ -19,10 +19,7 @@
           </tr>
         </tbody>
       </table>
-
-      <p>
-        <small>Note: For security reasons HTML tags are disabled.</small>
-      </p>
+      <small>Note: For security reasons HTML tags are disabled.</small>
     </template>
   </popover-toggle>
 </template>

@@ -3,17 +3,17 @@
     <div ref="items">
       <div class="form-group" v-for="item in items">
         <div class="row">
-          <div class="col-lg-11">
+          <div class="col-md-11">
             <slot name="main" v-bind:item="item"></slot>
           </div>
 
-          <div class="col-lg-1 text-right">
+          <div class="col-md-1 text-md-right mt-2 mt-md-0">
             <div class="row h-100 align-items-center">
-              <div class="col-lg-6">
+              <div class="col-6">
                 <i class="fa fa-sort sort-handle text-primary" v-if="sortable"></i>
               </div>
 
-              <div class="col-lg-6" :class="{'offset-lg-3': !sortable}">
+              <div class="col-6 d-flex d-md-block justify-content-end" :class="{'offset-3': !sortable}">
                 <button type="button" class="btn btn-link text-muted p-0" @click="removeField(item)">
                   <i class="fa fa-times"></i>
                 </button>
@@ -25,14 +25,14 @@
     </div>
 
     <div class="row">
-      <div class="col-lg-3">
+      <div class="col-md-3">
         <button type="button" class="btn btn-link text-muted p-0 mb-4" @click="addField">
           <i class="fa fa-plus-square"></i>
           {{ label }}
         </button>
       </div>
 
-      <div class="col-lg-9">
+      <div class="col-md-9">
         <slot name="additional"></slot>
       </div>
     </div>

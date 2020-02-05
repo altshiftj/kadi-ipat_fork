@@ -27,7 +27,7 @@
         total=total_tags,
         query_params=query_params %}
 
-      <div class="card">
+      <div class="card mb-4 mb-lg-0">
         <div class="card-header">
           <div class="d-flex justify-content-between align-items-center">
             Information
@@ -54,21 +54,19 @@
           {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 
-        <div class="card-body p-0">
-          {% snippet 'search/results',
-                      objects=collections,
-                      view_endpoint='collections.view_collection',
-                      preview_image=false %}
+        {% snippet 'search/results',
+                    objects=collections,
+                    view_endpoint='collections.view_collection',
+                    preview_image=false %}
 
-          {% if total_collections > query_params.per_page %}
-            <div class="py-3">
-              {% snippet 'search/pagination',
-                          pagination=pagination,
-                          endpoint='collections.collections',
-                          query_params=query_params %}
-            </div>
-          {% endif %}
-        </div>
+        {% if total_collections > query_params.per_page %}
+          <div class="my-3">
+            {% snippet 'search/pagination',
+                        pagination=pagination,
+                        endpoint='collections.collections',
+                        query_params=query_params %}
+          </div>
+        {% endif %}
       </div>
     </div>
   </div>

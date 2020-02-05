@@ -25,7 +25,7 @@
               <a class="badge {% if active %}badge-primary{% else %}badge-light border border-muted{% endif %} font-weight-normal my-1 mx-1"
                  href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
                  title="{{ value }}">
-                  {{ value | truncate(25, killwords=True) }}
+                  {{ value | truncate(20, killwords=True) }}
               </a>
             </h5>
           {% endfor %}

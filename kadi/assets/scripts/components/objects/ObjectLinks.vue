@@ -7,11 +7,11 @@
 
     <ul class="list-group mb-3" v-if="objects.length > 0">
       <li class="list-group-item py-1" v-for="object in paginatedObjects">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-sm-flex justify-content-between align-items-center">
           <div>
             <a :href="object._links.view">
               <small>
-                <i class="fa pr-1"
+                <i class="fa mr-1"
                    :class="{'fa-lock': object.visibility === 'private',
                             'fa-lock-open': object.visibility === 'public'}">
                 </i>

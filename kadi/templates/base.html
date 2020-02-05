@@ -19,38 +19,37 @@
   </head>
 
   <body>
-    {# The navigation bar, which will change depending if the current user is authenticated and active or not. #}
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary py-2">
-      <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}">
-        {% include 'snippets/logo.html' %}
-      </a>
+    <header>
+      {# The navigation bar, which will change depending on wether the current user is authenticated and active or
+         not. #}
+      <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row py-2">
+        <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="Home">
+          {% include 'snippets/logo.html' %}
+        </a>
 
-      <button type="button" class="navbar-toggler" data-toggle="collapse" data-target=".navbar-collapse">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+        <div class="navbar-nav-scroll">
+          <ul class="navbar-nav">
+            {% if current_user.is_active %}
+              {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
+              {% snippet 'navbar_item', url=url_for('collections.collections'), body='Collections' %}
+              {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
+            {% endif %}
+          </ul>
+        </div>
 
-      <div class="navbar-collapse collapse">
-        <ul class="navbar-nav mr-auto">
+        <ul class="navbar-nav ml-md-auto ">
           {% if current_user.is_active %}
-            {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
-            {% snippet 'navbar_item', url=url_for('collections.collections'), body='Collections' %}
-            {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
-          {% endif %}
-        </ul>
-
-        {% if current_user.is_active %}
-
-          <ul class="navbar-nav mr-3">
             {% set can_create_records = has_permission(current_user, 'create', 'record', None) %}
             {% set can_create_collections = has_permission(current_user, 'create', 'collection', None) %}
             {% set can_create_groups = has_permission(current_user, 'create', 'group', None) %}
 
-            {% if can_create_records or can_create_collections or can_create_groups %}
-              <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+            <li class="nav-item dropdown mr-3 align-self-center">
+              {% if can_create_records or can_create_collections or can_create_groups %}
+                <a class="nav-item nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                   <i class="fa fa-plus-square"></i>
                 </a>
-                <div class="dropdown-menu dropdown-menu-right">
+
+                <div class="dropdown-menu dropdown-menu-left">
                   {% if can_create_records %}
                     <a class="dropdown-item" href="{{ url_for('records.new_record') }}">Record</a>
                   {% endif %}
@@ -61,24 +60,22 @@
                     <a class="dropdown-item" href="{{ url_for('groups.new_group') }}">Group</a>
                   {% endif %}
                 </div>
-              </li>
-            {% endif %}
-          </ul>
+              {% endif %}
+            </li>
 
-          <form id="base-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
-            <div class="input-group input-group-sm">
-              <input type="text" name="query" value="" class="form-control bg-primary" placeholder="Search">
-              <select id="base-search-type" class="custom-select bg-primary" style="max-width: 110px;">
-                <option value="records" selected>Records</option>
-                <option value="collections">Collections</option>
-                <option value="groups">Groups</option>
-              </select>
-            </div>
-          </form>
+            <form id="base-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
+              <div class="input-group input-group-sm">
+                <input type="text" name="query" value="" class="form-control bg-primary" placeholder="Search">
+                <select id="base-search-type" class="custom-select bg-primary" style="max-width: 110px;">
+                  <option value="records" selected>Records</option>
+                  <option value="collections">Collections</option>
+                  <option value="groups">Groups</option>
+                </select>
+              </div>
+            </form>
 
-          <ul class="navbar-nav">
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+              <a class="nav-item nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                 {% if current_user.image_name %}
                   <img class="rounded"
                        width="30"
@@ -108,108 +105,113 @@
                 <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">Sign out</a>
               </div>
             </li>
-          </ul>
 
-        {% else %}
+          {% else %}
 
-          <ul class="navbar-nav">
-            {% if current_user.is_authenticated %}
-              {% snippet 'navbar_item', url=url_for('accounts.logout'), body='Sign out' %}
-            {% else %}
-              {% snippet 'navbar_item', url=url_for('accounts.login'), body='Sign in' %}
-            {% endif %}
-          </ul>
+            <li class="nav-item">
+              <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                  {% snippet 'navbar_item', url=url_for('accounts.logout'), body='Sign out' %}
+                {% else %}
+                  {% snippet 'navbar_item', url=url_for('accounts.login'), body='Sign in' %}
+                {% endif %}
+              </ul>
+            </li>
 
-        {% endif %}
-      </div>
-    </nav>
+          {% endif %}
+        </ul>
+      </nav>
+    </header>
 
-    {# Browsers supporting default parameters have a fairly complete support of ES6. #}
-    <script type="text/javascript">
-      document.addEventListener('DOMContentLoaded', function() {
-        try {
-          new Function('(a = 0) => a');
-        } catch (err) {
-          document.getElementById('browser-warning').style.display = 'block';
-        }
-      });
-    </script>
+    <main>
+      {# Browsers supporting default parameters have a fairly complete support of ES6. #}
+      <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+          try {
+            new Function('(a = 0) => a');
+          } catch (err) {
+            document.getElementById('browser-warning').style.display = 'block';
+          }
+        });
+      </script>
 
-    {# Central way to pass variables directly into templates from the backend. #}
-    <script type="text/javascript">
-      const kadi = {};
-      kadi.js_resources = {% if js_resources %}{{ js_resources | tojson }}{% else %}{}{% endif %};
-      kadi.js_resources.user_is_active = {% if current_user.is_active %}true{% else %}false{% endif %};
-      kadi.js_resources.notifications_endpoint = '{{ url_for("api.get_notifications") }}';
-      kadi.js_resources.csrf_token = '{{ csrf_token() }}';
-    </script>
+      {# Uniform way to easily pass variables directly into templates from the backend. #}
+      <script type="text/javascript">
+        const kadi = {};
+        kadi.js_resources = {% if js_resources %}{{ js_resources | tojson }}{% else %}{}{% endif %};
+        kadi.js_resources.user_is_active = {% if current_user.is_active %}true{% else %}false{% endif %};
+        kadi.js_resources.notifications_endpoint = '{{ url_for("api.get_notifications") }}';
+        kadi.js_resources.csrf_token = '{{ csrf_token() }}';
+      </script>
 
-    {{ render_js('main.js') }}
+      {{ render_js('main.js') }}
 
-    <div class="container-fluid">
-      <div class="row" style="margin-top: 90px; margin-bottom: 64px;">
-        {# Left side panel for short-lived alerts. #}
-        <div class="col-lg-2">
-          <div class="container" id="notification-alerts" v-cloak>
-            {% for category, message in get_flashed_messages(with_categories=true) %}
-              <notification-alert message="{{ message }}" type="{{ category }}">
-              </notification-alert>
-            {% endfor %}
+      <div class="container-fluid mb-4">
+        <div class="row">
+          {# Left side panel for short-lived alerts. #}
+          <div class="col-lg-2 order-1 order-lg-1">
+            <div id="notification-alerts" class="container" v-cloak>
+              {% for category, message in get_flashed_messages(with_categories=true) %}
+                <notification-alert message="{{ message }}" type="{{ category }}" class="mb-4">
+                </notification-alert>
+              {% endfor %}
 
-            <div v-for="alert in alerts">
-              <notification-alert :message="alert.message"
-                                  :type="alert.type"
-                                  :timeout="alert.timeout"
-                                  @timeout="kadi.utils.removeFromList(alerts, alert)">
-              </notification-alert>
-            </div>
-          </div>
-        </div>
-
-        {# Main content panel. #}
-        <div class="col-lg-8">
-          <div class="container">
-            {# Older browsers not implementing ES6 are currently not supported. #}
-            <div id="browser-warning" class="alert alert-warning mb-4" style="display: none;">
-              <i class="fa fa-exclamation-triangle"></i>
-              <strong>Your browser is out of date.</strong>
-              Please upgrade it or switch to another browser (e.g. recent versions of
-              <a href="https://www.mozilla.org/firefox" target="_blank">Firefox</a> or
-              <a href="https://www.google.com/chrome" target="_blank">Chrome</a>) to ensure this site works correctly.
-            </div>
-
-            {# Only show breadcrumbs if the respective block is overridden in a template. #}
-            {% if self.breadcrumbs() %}
-              <nav id="breadcrumbs" class="mb-4">
-                <ol class="breadcrumb custom-breadcrumb">
-                  {% block breadcrumbs %}{% endblock %}
-                </ol>
-              </nav>
-            {% endif %}
-
-            {# As most pages use Vue, the wrapper below is inserted into every page. In cases where this is not
-               needed/wanted, the content_wrapper block can be used instead. #}
-            {% block content_wrapper %}
-              <div id="vm" v-cloak>
-                {% block content %}{% endblock %}
+              <div v-for="alert in alerts">
+                <notification-alert :message="alert.message"
+                                    :type="alert.type"
+                                    :timeout="alert.timeout"
+                                    @timeout="kadi.utils.removeFromList(alerts, alert)"
+                                    class="mb-4">
+                </notification-alert>
               </div>
-            {% endblock %}
+            </div>
           </div>
-        </div>
 
-        {# Right side panel for persistent notifications. #}
-        <div class="col-lg-2">
-          <div class="container" id="notification-toasts" v-cloak>
-            <notification-toast :notification="n" v-for="n in notifications" :key="n.id">
-            </notification-toast>
+          {# Main content panel. #}
+          <div class="col-lg-8 order-3 order-lg-2">
+            <div class="container">
+              {# Older browsers not implementing ES6 are currently not supported. #}
+              <div id="browser-warning" class="alert alert-warning mb-4" style="display: none;">
+                <i class="fa fa-exclamation-triangle"></i>
+                <strong>Your browser is out of date.</strong>
+                Please upgrade it or switch to another browser (e.g. recent versions of
+                <a href="https://www.mozilla.org/firefox" target="_blank">Firefox</a> or
+                <a href="https://www.google.com/chrome" target="_blank">Chrome</a>) to ensure this site works correctly.
+              </div>
+
+              {# Only show breadcrumbs if the respective block is overridden in a template. #}
+              {% if self.breadcrumbs() %}
+                <nav id="breadcrumbs" class="mb-4">
+                  <ol class="breadcrumb custom-breadcrumb">
+                    {% block breadcrumbs %}{% endblock %}
+                  </ol>
+                </nav>
+              {% endif %}
+
+              {# As most pages use Vue, the wrapper below is inserted into every page. In cases where this is not
+                 needed/wanted, the content_wrapper block can be used instead. #}
+              {% block content_wrapper %}
+                <div id="vm" v-cloak>
+                  {% block content %}{% endblock %}
+                </div>
+              {% endblock %}
+            </div>
+          </div>
+
+          {# Right side panel for persistent notifications. #}
+          <div class="col-lg-2 order-2 order-lg-3">
+            <div id="notification-toasts" class="container" v-cloak>
+              <notification-toast :notification="n" v-for="n in notifications" :key="n.id" class="mb-4">
+              </notification-toast>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
 
     {# The navigation footer. #}
-    <footer class="footer bg-primary">
-      <div class="container-fluid">
+    <footer class="footer bg-primary d-flex align-items-center">
+      <div class="container-fluid py-2">
         {{ template_hook('kadi_template_base_footer_nav_before') }}
 
         <a class="text-white mr-4" href="{{ url_for('main.index') }}">Home</a>
@@ -218,8 +220,8 @@
 
         {{ template_hook('kadi_template_base_footer_nav_after') }}
 
-        <a class="text-muted float-right small" href="https://www.kit.edu/english/index.php" target="_blank">
-          © 2020 Karlsruhe Institute of Technology
+        <a class="text-muted float-right" href="https://www.kit.edu/english/index.php" target="_blank">
+          <small>© 2020 Karlsruhe Institute of Technology</small>
         </a>
       </div>
     </footer>

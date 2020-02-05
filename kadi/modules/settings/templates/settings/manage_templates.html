@@ -10,7 +10,7 @@
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-      <submission-form>
+      <submission-form ref="form">
         {{ form.csrf_token }}
 
         <input type="hidden" name="current_template" :value="currentTemplate" v-if="currentTemplate !== null">
@@ -44,18 +44,18 @@
       <ul class="list-group mb-3" v-if="templates.length > 0">
         <li class="list-group-item py-2 bg-light">
           <div class="row align-items-center">
-            <span class="col-lg-7">Name</span>
-            <span class="col-lg-3">Created at</span>
+            <span class="col-md-7">Name</span>
+            <span class="col-md-3">Created at</span>
           </div>
         </li>
 
         <li class="list-group-item" v-for="template in templates">
           <div class="row align-items-center">
-            <div class="col-lg-7">
+            <div class="col-md-7">
               <strong>{$ template.name $}</strong>
             </div>
 
-            <div class="col-lg-3">
+            <div class="col-md-3">
                 <local-timestamp :timestamp="template.created_at"></local-timestamp>
                 <br>
                 <small class="text-muted">
@@ -63,7 +63,7 @@
                 </small>
             </div>
 
-            <div class="col-lg-2 d-flex justify-content-end">
+            <div class="col-md-2 d-md-flex justify-content-end">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-sm btn-light"
                         @click="loadTemplate(template)"

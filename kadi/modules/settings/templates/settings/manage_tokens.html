@@ -26,13 +26,14 @@
 
         <div id="scopes" class="collapse hide mb-2">
           <p class="text-muted">Scopes can restrict a token's access to specific resources or actions.</p>
-          <div class="d-flex justify-content-between">
-            <div v-for="(actions, model) in scopes">
+          <div class="d-sm-flex justify-content-between">
+            <div v-for="(actions, model) in scopes" class="mt-4 mt-sm-0">
               <p>
                 <input :id="model"
                        type="checkbox"
                        @click="checkAllScopes(model, $event)"
                        :checked="allScopesChecked(model)">
+
                 <label :for="model">
                   <strong>{$ kadi.utils.capitalize(model) $}</strong>
                 </label>
@@ -40,10 +41,11 @@
 
               <div v-for="(obj, action) in actions">
                 <input :id="`${model}.${action}`"
-                type="checkbox"
-                name="scopes"
-                v-model="obj.checked"
-                :value="`${model}.${action}`">
+                       type="checkbox"
+                       name="scopes"
+                       v-model="obj.checked"
+                       :value="`${model}.${action}`">
+
                 <label :for="`${model}.${action}`">{$ action $}</label>
               </div>
             </div>
@@ -76,22 +78,22 @@
       <ul class="list-group mb-3" v-if="tokens.length > 0">
         <li class="list-group-item py-2 bg-light">
           <div class="row align-items-center">
-            <div class="col-lg-2">Name</div>
-            <div class="col-lg-3">Created at</div>
-            <div class="col-lg-2">Expires at</div>
-            <div class="col-lg-4">Scopes</div>
+            <div class="col-md-2">Name</div>
+            <div class="col-md-3">Created at</div>
+            <div class="col-md-2">Expires at</div>
+            <div class="col-md-4">Scopes</div>
           </div>
         </li>
 
         <li class="list-group-item" v-for="token in tokens">
           <div class="row align-items-center">
-            <div class="col-lg-2">
+            <div class="col-md-2">
               <strong :class="{'crossed': token.is_expired}">{$ token.name $}</strong>
               <br>
               <span class="text-danger" v-if="token.is_expired">Expired</span>
             </div>
 
-            <div class="col-lg-3">
+            <div class="col-md-3">
               <local-timestamp :timestamp="token.created_at"></local-timestamp>
               <br>
               <small class="text-muted">
@@ -99,14 +101,14 @@
               </small>
             </div>
 
-            <div class="col-lg-2">
+            <div class="col-md-2">
               <div v-if="token.expires_at">
                 <local-timestamp :timestamp="token.expires_at" format="MMMM D, YYYY"></local-timestamp>
               </div>
               <span v-if="!token.expires_at">Never</span>
             </div>
 
-            <div class="col-lg-4">
+            <div class="col-md-4">
               <div v-if="token.scopes.length > 0">
                 <span v-for="(scope, index) in token.scopes">
                   {$ `${scope.object}.${scope.action}` $}<span v-if="index < token.scopes.length - 1">,</span>
@@ -115,10 +117,11 @@
               <span v-if="token.scopes.length === 0">Full access</span>
             </div>
 
-            <div class="col-lg-1 d-flex justify-content-end">
+            <div class="col-md-1 d-md-flex justify-content-end">
               <button class="btn btn-sm btn-light"
                       @click="removeToken(token)"
                       :disabled="token.disabled">
+
                 <i class="fa fa-trash"></i>
               </button>
             </div>

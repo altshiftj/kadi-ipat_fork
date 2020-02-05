@@ -1,11 +1,11 @@
 <template>
   <div class="row justify-content-between">
-    <div class="col-lg-9">
+    <div class="col-md-6 mb-3 mb-md-0" v-show="total > perPage">
       <pagination-control :total="total" :per-page="perPage" @update-page="updatePage">
       </pagination-control>
     </div>
 
-    <div class="col-lg-3">
+    <div class="col-md-6">
       <list-filter :list="list" :filter-props="filterProps" @filter-items="filterItems">
       </list-filter>
     </div>

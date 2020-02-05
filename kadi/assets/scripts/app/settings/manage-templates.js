@@ -25,6 +25,7 @@ new Vue({
         this.name = data.name;
         this.extras = [];
         data.data.forEach(item => this.$refs.extraFields.addField(item.key, item.value, item.unit, item.type));
+        this.$nextTick(() => this.$refs.form.$el.scrollIntoView(true));
       })
       .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr}));
     },

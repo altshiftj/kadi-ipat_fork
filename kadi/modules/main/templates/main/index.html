@@ -2,17 +2,15 @@
 
 {% block content_wrapper %}
   <div class="card bg-primary text-white">
-    <div class="card-body p-0">
-      <div class="row align-items-center">
-        <div class="col-lg-8">
-          <img class="img-fluid" width="650" src="{{ static_url('images/kadi_bg.png') }}">
-        </div>
+    <div class="row align-items-center">
+      <div class="col-lg-8 d-none d-lg-block">
+        <img class="img-fluid" width="650" src="{{ static_url('images/kadi_bg.png') }}">
+      </div>
 
-        <div class="col-lg-4">
-          <div>
-            <h4><strong>Karlsruhe Data Infrastructure</strong></h4>
-            <h5>for Materials Science</h5>
-          </div>
+      <div class="col-lg-4 m-3 m-lg-0 text-center text-lg-left">
+        <div>
+          <h4><strong>Karlsruhe Data Infrastructure</strong></h4>
+          <h5>for Materials Science</h5>
         </div>
       </div>
     </div>
@@ -27,7 +25,7 @@
           research data with the aim of combining new concepts with established technologies and existing solutions.
         </div>
 
-        <div class="col-lg-4 pl-5">
+        <div class="col-lg-4 mt-3 mt-lg-0">
           <a href="{{ url_for('main.about') }}" class="btn btn-block btn-light">About Kadi4Mat</a>
           <a href="{{ url_for('main.help') }}" class="btn btn-block btn-light">
             <i class="fa fa-question-circle"></i>
@@ -39,7 +37,7 @@
 
     <div class="card-footer py-3">
       <div class="row justify-content-end">
-        <div class="col-lg-4 pl-5">
+        <div class="col-lg-4">
           <a href="{{ url_for('accounts.login') }}" class="btn btn-block btn-primary">
             <i class="fa fa-sign-in-alt"></i>
             Sign in

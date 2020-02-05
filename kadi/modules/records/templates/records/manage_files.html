@@ -22,27 +22,27 @@
       <ul class="list-group mt-3" v-if="files.length > 0">
         <li class="list-group-item bg-light py-2">
           <div class="row align-items-center">
-            <span class="col-lg-4" v-if="!editingGlobal">
+            <span class="col-md-4" v-if="!editingGlobal">
               {$ `${currentActiveFilesCount} ${kadi.utils.pluralize('File', currentActiveFilesCount)}` $}
             </span>
 
-            <input class="col-lg-4 form-control"
+            <input class="col-md-4 form-control"
                    type="text"
                    placeholder="Filename"
                    v-if="editingGlobal"
                    v-model="globalFilename">
 
-            <span class="col-lg-4" v-if="!editingGlobal">MIME type</span>
+            <span class="col-md-4" v-if="!editingGlobal">MIME type</span>
 
-            <input class="col-lg-4 form-control"
+            <input class="col-md-4 form-control"
                    type="text"
                    placeholder="MIME type"
                    v-if="editingGlobal"
                    v-model="globalMimetype">
 
-            <small class="col-lg-1">{$ kadi.utils.filesizeFormat(currentFilesize) $}</small>
+            <small class="col-md-1">{$ kadi.utils.filesizeFormat(currentFilesize) $}</small>
 
-            <div class="col-lg-2 d-flex justify-content-end">
+            <div class="col-md-2 d-lg-flex justify-content-end">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-light"
                         title="Cancel all uploads"
@@ -69,34 +69,35 @@
               </div>
             </div>
 
-            <div class="col-lg-1">
+            <div class="col-md-1">
               <input type="checkbox"
                      :title="allFilesChecked ? 'Uncheck all files' : 'Check all files'"
                      v-model="allFilesChecked"
                      v-if="activeFilesCount > 1"
                      :disabled="editingGlobal">
-              <i class="fa fa-circle-notch fa-spin ml-3" v-if="queuedFiles.length > 0 || processingFilesCount > 0"></i>
+              <i class="fa fa-circle-notch fa-spin ml-xl-3" v-if="queuedFiles.length > 0 || processingFilesCount > 0">
+              </i>
             </div>
           </div>
         </li>
 
         <li class="list-group-item py-2" v-for="file in paginatedFiles">
           <div class="row align-items-center">
-            <div class="col-lg-4" v-if="!file.editing">
+            <div class="col-md-4" v-if="!file.editing">
               <a :href="file.view_endpoint" v-if="file.view_endpoint !== null">
                 <strong>{$ file.name $}</strong>
               </a>
               <span v-if="file.view_endpoint === null">{$ file.name $}</span>
             </div>
 
-            <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.name">
-            <span class="col-lg-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
-            <input class="col-lg-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
-            <small class="col-lg-1 text-muted">{$ kadi.utils.filesizeFormat(file.size) $}</small>
+            <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.name">
+            <span class="col-md-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
+            <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
+            <small class="col-md-1 text-muted">{$ kadi.utils.filesizeFormat(file.size) $}</small>
 
-            <div class="col-lg-3" v-if="file.state !== states.active">
+            <div class="col-md-3" v-if="file.state !== states.active">
               <div class="row align-items-center">
-                <div class="col-lg-9">
+                <div class="col-9">
                   <small class="d-flex justify-content-center">
                     <span v-if="file.state === states.pending">Pending...</span>
                     <span v-if="file.state === states.uploading">{$ Math.ceil(file.progress) + '%' $}</span>
@@ -110,7 +111,7 @@
                   </div>
                 </div>
 
-                <div class="col-lg-3 d-flex justify-content-end"
+                <div class="col-3 d-flex justify-content-end"
                      v-if="[states.pending, states.uploading].includes(file.state)">
                   <button class="btn btn-sm btn-light" title="Cancel upload" @click="cancelUploads(file)">
                     <i class="fa fa-ban"></i>
@@ -119,7 +120,7 @@
               </div>
             </div>
 
-            <div class="col-lg-2 d-flex justify-content-end" v-if="file.state === states.active">
+            <div class="col-md-2 d-lg-flex justify-content-end" v-if="file.state === states.active">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-light"
                         :title="file.editing ? 'Save changes' : 'Edit file'"
@@ -138,7 +139,7 @@
               </div>
             </div>
 
-            <div class="col-lg-1" v-if="file.state === states.active && activeFilesCount > 1">
+            <div class="col-md-1" v-if="file.state === states.active && activeFilesCount > 1">
               <input type="checkbox" :disabled="editingGlobal" v-model="file.checked" @click="checkFile(file, $event)">
             </div>
           </div>

@@ -1,8 +1,8 @@
 <template>
   <div class="form-group row required">
-    <label class="col-lg-1 col-form-label col-form-label-sm" :for="id">{{ label }}</label>
+    <label class="col-xl-1 col-form-label col-form-label-sm" :for="id">{{ label }}</label>
 
-    <div class="col-lg-11">
+    <div class="col-xl-11">
       <div class="input-group input-group-sm">
         <input :id="id"
                :name="name"

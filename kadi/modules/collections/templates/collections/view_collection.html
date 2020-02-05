@@ -5,7 +5,7 @@
     {% include 'collections/snippets/manage_collection_menu.html' %}
 
     <div class="card-body">
-      <div class="float-right">
+      <div class="float-md-right mb-3 mb-md-0">
         <div class="btn-group">
           <button type="button" class="btn btn-sm btn-light text-left dropdown-toggle" data-toggle="dropdown">
             Export
@@ -28,7 +28,10 @@
         {% for tag in collection.tags.order_by('name') %}
           <h5 class="inline">
             <a href="{{ url_for('collections.collections', tag=tag.name) }}"
-               class="badge badge-light border border-muted font-weight-normal my-1 mx-1">{{ tag.name }}</a>
+               class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
+               title="{{ tag.name }}">
+                 {{ tag.name | truncate(20, killwords=True) }}
+            </a>
           </h5>
         {% endfor %}
       {% endif %}

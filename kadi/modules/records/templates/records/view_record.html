@@ -5,7 +5,7 @@
     {% include 'records/snippets/manage_record_menu.html' %}
 
     <div class="card-body">
-      <div class="float-right">
+      <div class="float-md-right mb-3 mb-md-0">
         <div class="btn-group">
           <button type="button" class="btn btn-sm btn-light text-left dropdown-toggle" data-toggle="dropdown">
             Export
@@ -32,7 +32,10 @@
         {% for tag in record.tags.order_by('name') %}
           <h5 class="inline">
             <a href="{{ url_for('records.records', tag=tag.name) }}"
-               class="badge badge-light border border-muted font-weight-normal my-1 mx-1">{{ tag.name }}</a>
+               class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
+               title="{{ tag.name }}">
+                  {{ tag.name | truncate(20, killwords=True) }}
+            </a>
           </h5>
         {% endfor %}
       {% endif %}
@@ -57,7 +60,7 @@
                 {% else %}
                   {{ extra.value if extra.value is not none else '-' }}
                 {% endif %}
-                <em class="ml-3">{{ extra.unit if extra.unit is not none else '' }}</em>
+                <em class="ml-2">{{ extra.unit if extra.unit is not none else '' }}</em>
               </span>
 
               <div class="col-lg-1 text-muted">
@@ -86,7 +89,7 @@
             <span class="col-lg-4">MIME type</span>
             <small class="col-lg-2">{$ kadi.utils.filesizeFormat(totalFilesize) $}</small>
 
-            <div class="col-lg-1 d-flex justify-content-end" v-if="files.length > 1">
+            <div class="col-lg-1 d-lg-flex justify-content-end" v-if="files.length > 1">
               <button class="btn btn-sm btn-light"
                       :disabled="checkedFiles.length <= 1 || requestInProgress"
                       @click="downloadFiles(checkedFiles)">
@@ -94,7 +97,7 @@
               </button>
             </div>
 
-            <div class="col-lg-1 d-flex justify-content-end">
+            <div class="col-lg-1 d-lg-flex justify-content-end">
               <input type="checkbox" v-model="allFilesChecked" v-if="files.length > 1">
             </div>
           </div>
@@ -111,13 +114,13 @@
             <span class="col-lg-4 text-muted">{$ file.mimetype $}</span>
             <small class="col-lg-2 text-muted">{$ kadi.utils.filesizeFormat(file.size) $}</small>
 
-            <div class="col-lg-1 d-flex justify-content-end">
+            <div class="col-lg-1 d-lg-flex justify-content-end">
               <a class="btn btn-sm btn-light" :href="file._links.download" target="_blank">
                 <i class="fa fa-download"></i>
               </a>
             </div>
 
-            <div class="col-lg-1 d-flex justify-content-end">
+            <div class="col-lg-1 d-lg-flex justify-content-end">
               <input type="checkbox" @click="checkFile(file, $event)" v-model="file.checked" v-if="files.length > 1">
             </div>
           </div>

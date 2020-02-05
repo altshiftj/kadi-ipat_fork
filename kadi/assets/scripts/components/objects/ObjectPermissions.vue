@@ -8,7 +8,7 @@
     <ul class="list-group mb-3" v-if="paginatedSubjects.length > 0">
       <li class="list-group-item py-1" v-for="subject in paginatedSubjects">
         <div class="row align-items-center">
-          <div class="col-lg-8" v-if="subject.user">
+          <div class="col-md-8" v-if="subject.user">
             <identity-popover :displayname="subject.user.identity.displayname"
                               :username="subject.user.identity.username"
                               :type="subject.user.identity.identity_name"
@@ -18,10 +18,10 @@
             </identity-popover>
           </div>
 
-          <div class="col-lg-8" v-if="subject.group">
+          <div class="col-md-8" v-if="subject.group">
             <a :href="subject.group._links.view">
               <small>
-                <i class="fa pr-1" :class="{'fa-lock': subject.group.visibility === 'private',
+                <i class="fa mr-1" :class="{'fa-lock': subject.group.visibility === 'private',
                                             'fa-lock-open': subject.group.visibility === 'public'}">
                 </i>
               </small>
@@ -31,7 +31,7 @@
             </a>
           </div>
 
-          <div class="col-lg-3">
+          <div class="col-md-3">
             <select class="custom-select custom-select-sm role-select"
                     v-model="subject.role"
                     :disabled="subject.updating"
@@ -41,7 +41,7 @@
             </select>
           </div>
 
-          <div class="col-lg-1 d-flex justify-content-end">
+          <div class="col-md-1 d-md-flex justify-content-end">
             <button type="button" class="btn btn-sm btn-light" @click="removeRole(subject)">
               <i class="fa fa-trash"></i>
             </button>
