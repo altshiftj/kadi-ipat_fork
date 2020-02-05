@@ -1,11 +1,11 @@
 <template>
-  <div class="row justify-content-between">
-    <div class="col-md-6 mb-3 mb-md-0" v-show="total > perPage">
+  <div class="row">
+    <div class="col-md-8 mb-3 mb-md-0" v-show="hasPagination">
       <pagination-control :total="total" :per-page="perPage" @update-page="updatePage">
       </pagination-control>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-4" :class="{'offset-md-8': !hasPagination}">
       <list-filter :list="list" :filter-props="filterProps" @filter-items="filterItems">
       </list-filter>
     </div>
@@ -21,6 +21,11 @@ export default {
     perPage: {
       type: Number,
       default: 10
+    }
+  },
+  computed: {
+    hasPagination: function() {
+      return this.total > this.perPage;
     }
   },
   methods: {
