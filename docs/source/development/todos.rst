@@ -10,8 +10,7 @@ This section is mainly comprised of multiple lists:
 2) Planned features where no substantial work has been done yet or concepts
    still need to be developed.
 
-3) Ideas that could be implemented in the future as well as nice to have
-   features.
+3) Ideas and nice-to-have features that could be considered in the longer term.
 
 All items belong to one or more different topics:
 
@@ -301,8 +300,8 @@ Ideas
 - ``[Other]`` Builtin messaging functionality (integrated into the existing
   notification system)
 
-- ``[Other]`` Split the code base into general functionality (Kadi) and more
-  specific functionality (e.g. Kadi4Mat)
+- ``[Other]`` ``[Plugins]`` Split the code base into general functionality
+  (Kadi) and more specific functionality (Kadi4X)
 
 - ``[Other]`` Instead of being able to create records or collections, each
   'workflow' starts with a collection as base resource
@@ -323,6 +322,11 @@ Ideas
     mechanisms once connection is established again (e.g. in laboratories
     without internet access)
 
+- ``[Other]`` Type hinting
+
+  * Start to integrate type hints consistently across all code
+  * Use some static type checker tool like mypy
+
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
 
@@ -330,7 +334,7 @@ Ideas
 
   * Instead of server-side rendering, everything could be done on the client
     side while only interacting with the server through the HTTP API
-  * This could also be implemented as a single-page application (SPA)
+  * This could then also be implemented as a single-page application (SPA)
 
 - ``[UI]`` Optimized UI for smaller displays (tablets, smartphones, etc.)
 
