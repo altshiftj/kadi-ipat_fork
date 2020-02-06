@@ -1,29 +1,17 @@
 import contextlib
 import os
-import sys
 import shutil
-import subprocess
 
-import click
 from flask import current_app
 from flask_static_digest.digester import clean as _clean, compile as _compile
-from flask.cli import with_appcontext
 
-from kadi.cli.utils import danger, success
+from kadi.cli.main import kadi
+from kadi.cli.utils import run_npm, success
 
 
-@click.group()
+@kadi.group()
 def assets():
     """Utility commands for asset management."""
-
-
-def _npm(cmd):
-    if not shutil.which('npm'):
-        danger("'npm' not found in PATH, maybe Node.js is not installed?")
-        sys.exit()
-
-    npm_prefix = ['--prefix', current_app.config['ASSETS_PATH']]
-    subprocess.check_call(['npm'] + cmd.split() + npm_prefix)
 
 
 def _compile_assets():
@@ -46,6 +34,8 @@ def _clean_assets():
                 current_app.config.get('FLASK_STATIC_DIGEST_GZIP_FILES'),
             )
 
+
+def _clean_dist():
     shutil.rmtree(
         os.path.join(current_app.static_folder, 'dist'),
         ignore_errors=True,
@@ -53,42 +43,45 @@ def _clean_assets():
 
 
 @assets.command()
-@with_appcontext
 def build():
-    """Install frontend dependencies and build assets for production."""
+    """Build assets for production."""
 
+    _clean_dist()
     _clean_assets()
-    _npm('install')
-    _npm('run build')
+
+    run_npm(['install'])
+    run_npm(['run', 'build'])
+
     _compile_assets()
 
     success('Assets built successfully')
 
 
 @assets.command()
-@with_appcontext
 def dev():
-    """Install frontend dependencies and build assets for development."""
+    """Build assets for development."""
 
-    _clean_assets()
-    _npm('install')
-    _npm('run dev')
+    _clean_dist()
+
+    run_npm(['install'])
+    run_npm(['run', 'dev'])
 
     success('Assets built successfully')
 
 
 @assets.command()
-@with_appcontext
-def clean():
-    """Clean built assets."""
-
-    _clean_assets()
-    success('Assets cleaned successfully')
-
-
-@assets.command()
-@with_appcontext
 def watch():
     """Build assets for development and watch them for changes."""
 
-    _npm('run watch')
+    run_npm(['install'])
+    run_npm(['run', 'watch'])
+
+
+@assets.command()
+def clean():
+    """Clean built assets."""
+
+    _clean_dist()
+    _clean_assets()
+
+    success('Assets cleaned successfully')

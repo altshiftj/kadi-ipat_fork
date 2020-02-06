@@ -123,9 +123,10 @@ This file can be treated like a normal Python file, i.e. calculating values or
 importing other modules will work, however, the syntactical rules and
 formatting of Python also apply. It is important for all services that need
 access to the application configuration, but also for using the Kadi command
-line interface (CLI). The Kadi CLI offers some useful utility functions running
-in the context of the application. As such, it also needs access to the
-configuration file, which can be done setting the appropriate environment
+line interface (CLI). The Kadi CLI offers some useful tools and utility
+functions running in the context of the application (see also :ref:`Command
+line interfaces <development-general-cli>`). As such, it also needs access to
+the configuration file, which can be done setting the appropriate environment
 variable:
 
 .. code-block:: bash
@@ -382,6 +383,8 @@ the database has to be initialized using the Kadi CLI again:
   kadi $ kadi assets build
   kadi $ kadi db init
 
+The first command will also install all required frontend dependencies.
+
 Finally, all new and modified services have to be restarted:
 
 .. code-block:: bash
@@ -403,9 +406,9 @@ services:
 
   sudo systemctl stop kadi-celery kadi-celerybeat
 
-Since assets and/or the database schema might have been changed from a previous
-version, one or all of the following commands may have to be run again after
-reinstalling the updated application code:
+Since frontend dependencies/assets and/or the database schema might have been
+changed from a previous version, one or all of the following commands may have
+to be run again after reinstalling the updated application code:
 
 .. code-block:: bash
 
@@ -413,8 +416,9 @@ reinstalling the updated application code:
   kadi $ kadi assets build
   kadi $ kadi db upgrade
 
-Furthermore, configuration options or templates may have been changed, which
-need to be updated manually in any configuration file.
+Note that any plugins that might have changed will need to be updated and
+reinstalled separately. Furthermore, configuration options or templates may
+have been changed, which need to be updated manually in any configuration file.
 
 Afterwards, the application server has to be restarted and celery can be
 started again as well:

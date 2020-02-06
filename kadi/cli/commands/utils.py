@@ -3,9 +3,9 @@ import sys
 
 import click
 from flask import current_app
-from flask.cli import with_appcontext
 from jinja2 import Template
 
+from kadi.cli.main import kadi
 from kadi.cli.utils import echo, danger, success
 
 
@@ -14,7 +14,7 @@ DEFAULT_GROUP = 'www-data'
 DEFAULT_CONFIG_FILE = '/opt/kadi/config/kadi.py'
 
 
-@click.group()
+@kadi.group()
 def utils():
     """Miscellaneous utility commands."""
 
@@ -27,7 +27,6 @@ def secret_key():
 
 
 @utils.command()
-@with_appcontext
 def config():
     """Print the current app configuration."""
 
@@ -66,7 +65,6 @@ def _generate_config(template_name, _outfile=None, **kwargs):
     type=click.File(mode='w'),
     help='Output file (e.g. kadi.conf).',
 )
-@with_appcontext
 def apache(out):
     """Generate a basic Apache web server configuration."""
 
@@ -123,7 +121,6 @@ def apache(out):
     type=click.File(mode='w'),
     help='Output file (e.g. kadi.ini).',
 )
-@with_appcontext
 def uwsgi(out):
     """Generate a basic uWSGI application server configuration."""
 
@@ -159,7 +156,6 @@ def uwsgi(out):
     type=click.File(mode='w'),
     help='Output file (e.g. kadi-celery.service).',
 )
-@with_appcontext
 def celery(out):
     """Generate a basic systemd unit file for Celery."""
 
@@ -194,7 +190,6 @@ def celery(out):
     type=click.File(mode='w'),
     help='Output file (e.g. kadi-celerybeat.service).',
 )
-@with_appcontext
 def celerybeat(out):
     """Generate a basic systemd unit file for Celery beat."""
 

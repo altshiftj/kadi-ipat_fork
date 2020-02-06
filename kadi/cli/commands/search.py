@@ -1,7 +1,7 @@
 import click
 from flask import current_app
-from flask.cli import with_appcontext
 
+from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
@@ -11,14 +11,13 @@ from kadi.lib.search.elasticsearch import es
 from kadi.lib.utils import rgetattr
 
 
-@click.group()
+@kadi.group()
 def search():
     """Utility commands for managing the search index."""
 
 
 @search.command()
 @click.option('--i-am-sure', is_flag=True)
-@with_appcontext
 @ensure_not_prod(True)
 def reindex(i_am_sure):
     """Rebuild the search index."""

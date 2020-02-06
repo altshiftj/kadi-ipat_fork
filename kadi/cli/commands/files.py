@@ -2,8 +2,8 @@ import shutil
 
 import click
 from flask import current_app
-from flask.cli import with_appcontext
 
+from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, danger, success, warning
 from kadi.lib.storage.core import create_filepath, create_storage
 from kadi.lib.exceptions import KadiChecksumMismatchError
@@ -11,7 +11,7 @@ from kadi.lib.tasks.models import Task
 from kadi.modules.records.models import File
 
 
-@click.group()
+@kadi.group()
 def files():
     """Utility commands for local file management."""
 
@@ -22,7 +22,6 @@ def _onerror(function, path, excinfo):
 
 @files.command()
 @click.option('--i-am-sure', is_flag=True)
-@with_appcontext
 @ensure_not_prod()
 def remove(i_am_sure):
     """Remove all files in the configured local storage paths."""
@@ -43,7 +42,6 @@ def remove(i_am_sure):
 
 
 @files.command()
-@with_appcontext
 def check():
     """Check all files in the configured local storage paths.
 

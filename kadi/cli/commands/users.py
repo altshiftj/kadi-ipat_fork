@@ -3,21 +3,20 @@ from random import SystemRandom
 
 import click
 from flask import current_app
-from flask.cli import with_appcontext
 
+from kadi.cli.main import kadi
 from kadi.cli.utils import echo, danger, success
 from kadi.ext.db import db
 from kadi.modules.accounts.forms import RegistrationForm
 from kadi.modules.accounts.providers import LocalProvider
 
 
-@click.group()
+@kadi.group()
 def users():
     """Utility commands for local user management."""
 
 
 @users.command()
-@with_appcontext
 def create():
     """Create a new local user."""
 

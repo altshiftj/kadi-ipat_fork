@@ -1,8 +1,8 @@
 import click
 from flask import current_app
-from flask.cli import with_appcontext
 from flask_migrate import downgrade as _downgrade, upgrade as _upgrade
 
+from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as _db
 from kadi.modules.accounts.providers import LocalProvider
@@ -15,7 +15,7 @@ from kadi.modules.permissions.models import Permission, Role
 from kadi.modules.records.core import create_record
 
 
-@click.group()
+@kadi.group()
 def db():
     """Utility commands for database management."""
 
@@ -89,7 +89,6 @@ def _reset_db():
 
 
 @db.command()
-@with_appcontext
 def upgrade():
     """Upgrade the database schema."""
 
@@ -98,7 +97,6 @@ def upgrade():
 
 
 @db.command()
-@with_appcontext
 def init():
     """Initialize the database."""
 
@@ -108,7 +106,6 @@ def init():
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
-@with_appcontext
 @ensure_not_prod()
 def reset(i_am_sure):
     """Reset and reinitialize the database."""
@@ -125,7 +122,6 @@ def reset(i_am_sure):
 
 @db.command()
 @click.option('--i-am-sure', is_flag=True)
-@with_appcontext
 @ensure_not_prod()
 def test_data(i_am_sure):
     """Reset the database and setup sample test data."""
@@ -141,7 +137,7 @@ def test_data(i_am_sure):
 
     echo('Setting up sample data...')
 
-    # Admin (can do anything)
+    # Set up an admin that can do anything.
     admin = LocalProvider.register(
         username='admin',
         email='admin@example.com',
@@ -150,7 +146,7 @@ def test_data(i_am_sure):
         system_role='admin',
     )
 
-    # Normal member (can create new resources)
+    # Set up a normal user that can create new resources.
     member = LocalProvider.register(
         username='member',
         email='member@example.com',
@@ -159,7 +155,7 @@ def test_data(i_am_sure):
         system_role='member',
     )
 
-    # Guest (read only access)
+    # Setup a guest user with read only access.
     guest = LocalProvider.register(
         username='guest',
         email='guest@example.com',
@@ -168,7 +164,7 @@ def test_data(i_am_sure):
         system_role='guest',
     )
 
-    # Local sample users
+    # Setup local sample users.
     for i in range(1, 31):
         LocalProvider.register(
             username='user_' + str(i),
@@ -177,7 +173,7 @@ def test_data(i_am_sure):
             password='user1234',
         )
 
-    # Sample resources
+    # Setup sample resources.
     with revision_context(member.user):
         for i in range(1, 31):
             create_record(

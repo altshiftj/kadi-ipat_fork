@@ -96,6 +96,9 @@ default:
   sudo rabbitmqctl add_vhost kadi
   sudo rabbitmqctl set_permissions -p kadi kadi ".*" ".*" ".*"
 
+
+.. _installation-development-configuration-kadi4mat:
+
 Kadi4Mat
 ~~~~~~~~
 
@@ -104,7 +107,7 @@ the correct configuration. Those can be either set directly on the command line
 each time or in a :file:`.env` file (which needs to be created first),
 preferably residing in the project root directory (meaning ``${HOME}/kadi/src``
 when following along with the example directory structure). More details about
-this can be found in the `Flask CLI Documentation
+this can be found in the `Flask Documentation
 <https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
 -dotenv>`__.
 
@@ -155,21 +158,25 @@ the database has to be initialized using the Kadi command line interface (CLI):
   kadi assets dev
   kadi db init
 
-Note that some commands may need access to the environment variables that were
-explained in the previous section so they actually use the correct
-configuration. When using the :file:`.env` file, this means that the commands
-have to be run in the directory that contains this file (or in any child
+The first command will also install all required frontend dependencies.
+
+The Kadi CLI offers some useful tools and utility functions running in the
+context of the application (see also :ref:`Command line interfaces
+<development-general-cli>`). As such, it also needs access to the correct
+configuration specified by the environment variables explained in the previous
+section. When using the :file:`.env` file instead, this means that the commands
+have to be run inside the directory that contains this file (or in any child
 directory, actually).
 
-The Kadi CLI also includes some other commands which may be helpful for
-development and testing. For example, the following can be used to set up some
-initial local dummy users and data:
+Another useful command when setting up the appliction for the first time is the
+following one, which can be used to set up some initial local dummy users and
+resources:
 
 .. code-block:: bash
 
   kadi db test-data
 
-The three main users useful for testing are:
+The three main dummy users useful for testing are:
 
 ========   =========   =================================
 Username   Password    System Role
@@ -182,11 +189,8 @@ guest      guest123    Guest  (Read only access)
 Running the application
 -----------------------
 
-The application uses the Flask microframework which includes a lightweight
-development server. This server can be run using the Flask CLI (which also
-provides other useful commands for development, as well as some added by
-extensions, as seen in the `Flask CLI Documentation
-<https://flask.palletsprojects.com/en/1.1.x/cli/>`__):
+Flask includes a lightweight development server, which can be run using the
+Flask CLI (see also :ref:`Command line interfaces <development-general-cli>`):
 
 .. code-block:: bash
 
@@ -222,10 +226,10 @@ already configured as default when developing):
 Updating the application
 ------------------------
 
-When updating the application code the dependencies, frontend assets and/or
-database schema might have been changed from a previous version. Therefore, one
-of or all of the following commands may have to be run again, which should
-resolve the aforementioned issues respectively:
+When updating the application code, the backend dependencies, the frontend
+dependencies/assets and/or the database schema might have been changed from a
+previous version. Therefore, one of or all of the following commands may have
+to be run again, which should resolve the aforementioned issues respectively:
 
 .. code-block:: bash
 
@@ -233,8 +237,16 @@ resolve the aforementioned issues respectively:
   kadi assets dev
   kadi db upgrade
 
-Furthermore, configuration options may have been changed, which need to be
-updated manually in any configuration file.
+Note that any plugins that might have new dependencies will need to be updated
+separately. Furthermore, configuration options may have been changed, which
+need to be updated manually in any configuration file.
+
+In case of bigger database schema changes, it may also be useful to manually
+rebuild the search index:
+
+.. code-block:: bash
+
+  kadi search reindex
 
 Testing the application
 -----------------------

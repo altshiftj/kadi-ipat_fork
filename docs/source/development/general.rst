@@ -8,12 +8,14 @@ for either backend or frontend. Before reading, make sure you have a working
 Backend
 -------
 
+.. _development-general-cli:
+
 Command line interfaces
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-There are actually two command line interfaces for running different utility
-functions useful for development, generating configuration, etc. These can be
-used running the following commands (again with an active virtual environment):
+There are two command line interfaces for running different tools or utility
+functions. These can be used running the following commands (again with an
+active virtual environment):
 
 .. code-block:: bash
 
@@ -23,12 +25,18 @@ used running the following commands (again with an active virtual environment):
 Running them will give a list of all available subcommands. The first CLI comes
 from Flask itself (see `Command Line Interface
 <https://flask.palletsprojects.com/en/1.1.x/cli/>`__ and also `Working with the
-Shell <https://flask.palletsprojects.com/en/1.1.x/shell>`__), while the other
-one contains all application specific commands (see also
-:ref:`cli <apiref-project_structure-cli>`).
+Shell <https://flask.palletsprojects.com/en/1.1.x/shell/>`__) and also includes
+commands added by Flask extensions, while the Kadi CLI contains all
+application-specific commands (see also :ref:`cli
+<apiref-project_structure-cli>`).
 
-Some (sub)commands will be identical, see the next section for an example and
-an explanation.
+The Kadi CLI also ensures that each command runs inside an application context,
+i.e. all commands will have access to the application's configuration, which
+can be modified as usual by changing the environment or overriding default
+configuration values (see :ref:`Configuring Kadi4Mat
+<installation-development-configuration-kadi4mat>`). For this reason, some
+(sub)commands are simply wrappers over existing ones, making their use easier
+in certain scenarios or environments.
 
 Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,24 +51,33 @@ script, the following command can be used:
   flask db migrate -m "Add some new table"
 
 The resulting code of the migration script should be checked and adjusted
-accordingly. Afterwards, the database can be upgraded by running either of the
-following commands:
+accordingly. Afterwards, the database can be upgraded by running the following
+command:
 
 .. code-block:: bash
 
   flask db upgrade
-  # or
-  kadi db upgrade
-
-The second command is simply a wrapper of the upgrade command for ease of use
-in production environments, since it automatically uses the correct application
-object normally specified using ``FLASK_APP`` with all its configuration.
 
 Note that when adjusting existing models further steps may be necessary to
-potentially migrate any data as well.
+potentially migrate any existing data as well.
 
 Frontend
 --------
+
+Using npm
+~~~~~~~~~
+
+When using npm, e.g. for installing new packages, it is recommended to use the
+npm wrapper provided by the Kadi CLI:
+
+.. code-block:: bash
+
+  kadi npm install <library>
+
+This is just a convenience command which ensures that the correct prefix is
+being used for the directory the assets reside in, i.e. all subcommands needing
+access to things like the :file:`package.json` file should then work without
+telling them where to find it.
 
 Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
@@ -75,22 +92,6 @@ separate terminal:
 This way, changes to existing files will be detected and the resulting bundles
 will be rebuilt automatically. When adding new files, the command might have to
 be restarted to pick them up, depending on which directory the files reside in.
-
-Adding new dependencies
-~~~~~~~~~~~~~~~~~~~~~~~
-
-When adding new frontend dependencies using npm, the correct prefix needs to be
-specified like the following:
-
-.. code-block:: bash
-
-  npm install <library> --prefix kadi/assets
-
-This assures that the dependency will be installed in the correct directory and
-added to the existing :file:`package.json` file. The same needs to be done for
-all other npm subcommands needing access to :file:`package.json` or
-:file:`package-lock.json` (see also :ref:`assets
-<apiref-project_structure-assets>`).
 
 Tools
 -----

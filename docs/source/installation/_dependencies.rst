@@ -8,11 +8,12 @@ install packages.
 Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
 
-To run the application Python 3.5+ is required which should already be
-installed on Debian-based distributions. To create an isolated environment for
-the application and its dependencies, it is highly recommended to use
-`Virtualenv <https://virtualenv.pypa.io/en/latest/>`__, which can be installed
-like this:
+As the backend code of the application is based on `Flask
+<https://flask.palletsprojects.com/en/1.1.x/>`__ and multiple other Python
+libraries, installing Python 3.5+ is required (which should already be the case
+on Debian-based distributions). To create an isolated environment for the
+application and its dependencies, it is highly recommended to use `Virtualenv
+<https://virtualenv.pypa.io/en/latest/>`__, which can be installed like this:
 
 .. code-block:: bash
 
