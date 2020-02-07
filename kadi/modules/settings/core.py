@@ -42,7 +42,7 @@ def create_access_token(*, name, user=None, expires_at=None, token=None,
         object_name, action = parts
 
         if action in api_scopes.get(object_name, []):
-            access_token_scope = AccessTokenScope.create(
+            AccessTokenScope.create(
                 access_token=access_token,
                 object=object_name,
                 action=action,

@@ -105,11 +105,13 @@ class AuthProviderBase(ABC):
     @classmethod
     @abstractmethod
     def register(cls, **kwargs):
+        # pylint: disable=missing-function-docstring
         raise NotImplementedError()
 
     @classmethod
     @abstractmethod
     def authenticate(cls, **kwargs):
+        # pylint: disable=missing-function-docstring
         raise NotImplementedError()
 
 

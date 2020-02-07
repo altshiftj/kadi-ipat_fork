@@ -20,7 +20,7 @@ def _get_archive_entry_data(entry):
             depth=depth,
         )
 
-    elif isinstance(entry, zipfile.ZipInfo):
+    if isinstance(entry, zipfile.ZipInfo):
         name = entry.filename
         is_dir = name.endswith('/')
 

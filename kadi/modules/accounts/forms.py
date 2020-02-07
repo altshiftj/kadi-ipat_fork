@@ -15,10 +15,11 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from .models import LocalIdentity
-from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import validate_username as _validate_username
+
+from .models import LocalIdentity
+from .providers.shib import ShibProvider
 
 
 def get_login_form(provider):
@@ -146,6 +147,7 @@ class RegistrationForm(FlaskForm):
     submit = SubmitField('Register')
 
     def validate_username(self, username):
+        # pylint: disable=missing-function-docstring
         identity = LocalIdentity.query \
             .filter_by(username=username.data) \
             .first()

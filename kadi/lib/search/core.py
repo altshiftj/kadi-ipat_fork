@@ -3,11 +3,12 @@ from elasticsearch_dsl import Search
 from flask import current_app
 from sqlalchemy.dialects.postgresql import JSONB
 
-from .elasticsearch import es
 from kadi.ext.db import db
 from kadi.lib.db import get_column_type, is_column
 from kadi.lib.format import timestamp
 from kadi.lib.utils import rgetattr
+
+from .elasticsearch import es
 
 
 class SearchableMixin:
@@ -175,13 +176,14 @@ def _convert_json(value):
         for val in value:
             results.append(_convert_json(val))
         return results
-    elif isinstance(value, dict):
+
+    if isinstance(value, dict):
         results = {}
         for key, val in value.items():
             results[key] = _convert_json(val)
         return results
-    else:
-        return str(value)
+
+    return str(value)
 
 
 def add_to_index(index, obj):

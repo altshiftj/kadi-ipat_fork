@@ -1,7 +1,6 @@
 from marshmallow import fields, post_load
 from marshmallow.validate import Length, OneOf
 
-from .models import Collection
 from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
@@ -14,6 +13,8 @@ from kadi.lib.schemas import (
 )
 from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.accounts.schemas import UserSchema
+
+from .models import Collection
 
 
 class CollectionSchema(KadiSchema):

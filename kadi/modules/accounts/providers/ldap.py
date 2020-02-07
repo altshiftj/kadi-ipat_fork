@@ -1,8 +1,9 @@
-from .core import AuthProviderBase
 from kadi.lib.db import update_object
 from kadi.lib.ldap import bind, make_connection, make_server, search, unbind
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import LDAPIdentity
+
+from .core import AuthProviderBase
 
 
 class LDAPProvider(AuthProviderBase):
@@ -47,6 +48,7 @@ class LDAPProvider(AuthProviderBase):
         :return: A new :class:`.LDAPIdentity` object linked with a new user
             or an existing, updated :class:`.LDAPIdentity`.
         """
+        # pylint: disable=arguments-differ
         config = cls.get_config()
         identity = LDAPIdentity.query.filter_by(username=username).first()
 
@@ -57,16 +59,16 @@ class LDAPProvider(AuthProviderBase):
                 email=email,
             )
             return identity
-        else:
-            system_role = (system_role if system_role is not None
-                           else config['default_system_role'])
-            return cls._create_identity(
-                system_role=system_role,
-                identity_model=LDAPIdentity,
-                username=username,
-                email=email,
-                displayname=displayname,
-            )
+
+        system_role = (system_role if system_role is not None
+                       else config['default_system_role'])
+        return cls._create_identity(
+            system_role=system_role,
+            identity_model=LDAPIdentity,
+            username=username,
+            email=email,
+            displayname=displayname,
+        )
 
     @classmethod
     def authenticate(cls, *, username, password, **kwargs):
@@ -81,6 +83,7 @@ class LDAPProvider(AuthProviderBase):
             username, email and display name of the user as attributes
             ``username``, ``email`` and ``displayname`` respectively.
         """
+        # pylint: disable=arguments-differ
         config = cls.get_config()
         server = make_server(config.getlist('hosts'))
 

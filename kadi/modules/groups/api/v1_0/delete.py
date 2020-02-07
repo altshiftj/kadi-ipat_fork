@@ -1,3 +1,5 @@
+# pylint: disable=missing-function-docstring
+
 from functools import partial
 
 from kadi.ext.db import db

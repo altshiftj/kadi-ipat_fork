@@ -3,7 +3,6 @@ from uuid import uuid4
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
-from .models import Group
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
@@ -15,6 +14,8 @@ from kadi.modules.permissions.utils import (
     get_user_roles,
     setup_default_object_permissions,
 )
+
+from .models import Group
 
 
 def create_group(*, identifier, title, creator=None, description='',

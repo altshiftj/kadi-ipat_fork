@@ -3,8 +3,6 @@ import json
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
-from .models import Collection
-from .schemas import CollectionSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
@@ -14,6 +12,9 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
 from kadi.modules.records.core import get_export_data as get_record_export_data
 from kadi.modules.records.models import Record
+
+from .models import Collection
+from .schemas import CollectionSchema
 
 
 def create_collection(*, identifier, title, creator=None, description='',

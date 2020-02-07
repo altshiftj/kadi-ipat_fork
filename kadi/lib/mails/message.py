@@ -1,3 +1,5 @@
+# pylint: skip-file
+
 # The following code is taken almost verbatim from Django's email module which
 # is available at the following URL:
 # https://github.com/django/django/tree/stable/2.2.x/django/core/mail/

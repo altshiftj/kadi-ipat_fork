@@ -12,6 +12,5 @@ from kadi.ext.celery import celery as _celery
 @click.pass_context
 def celery(ctx):
     """Celery wrapper command."""
-
     cmd = CeleryCommand(_celery)
     cmd.execute_from_commandline(['kadi celery'] + ctx.args)

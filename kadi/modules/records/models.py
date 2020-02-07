@@ -245,8 +245,10 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         return record
 
     def get_files(self):
-        # Only here as a convenience method for calculation tools, will
-        # propably be removed later.
+        # pylint: disable=missing-function-docstring
+
+        # Note: This function is only for convenience for calculation tools and
+        # can most likely be removed later.
         return self.active_files.all()
 
     def delete(self):

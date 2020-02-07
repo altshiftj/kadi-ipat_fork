@@ -25,7 +25,6 @@ def _onerror(function, path, excinfo):
 @ensure_not_prod()
 def remove(i_am_sure):
     """Remove all files in the configured local storage paths."""
-
     storage_path = current_app.config['STORAGE_PATH']
     uploads_path = current_app.config['UPLOADS_PATH']
 

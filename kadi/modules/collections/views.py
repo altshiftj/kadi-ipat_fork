@@ -1,6 +1,19 @@
 from flask import abort, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
+from kadi.ext.db import db
+from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.objects.views import add_links, add_roles
+from kadi.lib.tags.models import Tag
+from kadi.lib.utils import create_pagination
+from kadi.modules.accounts.models import User
+from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import (
+    get_permitted_objects,
+    permission_required,
+)
+from kadi.modules.records.models import Record
+
 from .blueprint import bp
 from .core import (
     create_collection,
@@ -15,18 +28,6 @@ from .forms import (
     NewCollectionForm,
 )
 from .models import Collection
-from kadi.ext.db import db
-from kadi.lib.flask import paginated_request_data, url_for
-from kadi.lib.objects.views import add_links, add_roles
-from kadi.lib.tags.models import Tag
-from kadi.lib.utils import create_pagination
-from kadi.modules.accounts.models import User
-from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import (
-    get_permitted_objects,
-    permission_required,
-)
-from kadi.modules.records.models import Record
 
 
 @bp.route('')
@@ -99,7 +100,6 @@ def collections():
 @permission_required('create', 'collection', None)
 def new_collection():
     """Page to create a new collection."""
-
     form = NewCollectionForm()
 
     if request.method == 'POST':

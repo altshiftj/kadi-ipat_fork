@@ -90,11 +90,11 @@ def _before_app_request():
             g.api_version = parts[1][1:]
 
 
-import kadi.modules.accounts.api
-import kadi.modules.collections.api
-import kadi.modules.groups.api
-import kadi.modules.main.api
-import kadi.modules.notifications.api
-import kadi.modules.permissions.api
-import kadi.modules.records.api
-import kadi.modules.settings.api
+import kadi.modules.accounts.api # pylint: disable=unused-import
+import kadi.modules.collections.api # pylint: disable=unused-import
+import kadi.modules.groups.api # pylint: disable=unused-import
+import kadi.modules.main.api # pylint: disable=unused-import
+import kadi.modules.notifications.api # pylint: disable=unused-import
+import kadi.modules.permissions.api # pylint: disable=unused-import
+import kadi.modules.records.api # pylint: disable=unused-import
+import kadi.modules.settings.api # pylint: disable=unused-import

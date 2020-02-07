@@ -11,12 +11,12 @@ login = LoginManager()
 
 
 @login.user_loader
-def _load_user_from_session(id):
+def _load_user_from_session(user_id):
     # Also use CSRF protection when using the API through the session.
     if request.path.startswith('/api'):
         csrf.protect()
 
-    user = User.query.get(int(id))
+    user = User.query.get(int(user_id))
     return user
 
 

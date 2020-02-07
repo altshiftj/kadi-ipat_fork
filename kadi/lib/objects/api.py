@@ -173,7 +173,7 @@ def add_role(subject, obj, role_name):
             description='A role for that object already exists.',
         ))
 
-    except ValueError as e:
+    except ValueError:
         abort(json_error_response(
             400,
             description='A role with that name does not exist.',
@@ -235,7 +235,7 @@ def change_role(subject, obj, role_name):
             db.session.commit()
             return json_response(201)
 
-        except ValueError as e:
+        except ValueError:
             abort(json_error_response(
                 400,
                 description='A role with that name does not exist.',

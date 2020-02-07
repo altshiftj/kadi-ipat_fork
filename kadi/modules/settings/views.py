@@ -9,15 +9,6 @@ from flask import (
 )
 from flask_login import current_user, login_required
 
-from .blueprint import bp
-from .core import create_access_token
-from .forms import (
-    ChangePasswordForm,
-    EditProfileForm,
-    NewAccessTokenForm,
-    NewTemplateForm,
-)
-from .models import MetadataTemplate
 from kadi.ext.db import db
 from kadi.lib.api.models import AccessToken
 from kadi.lib.db import update_object
@@ -29,6 +20,16 @@ from kadi.modules.records.extras import (
     from_validated_extras,
     validate_formdata,
 )
+
+from .blueprint import bp
+from .core import create_access_token
+from .forms import (
+    ChangePasswordForm,
+    EditProfileForm,
+    NewAccessTokenForm,
+    NewTemplateForm,
+)
+from .models import MetadataTemplate
 
 
 def _send_email_confirmation_mail(identity):
@@ -83,8 +84,8 @@ def edit_profile():
             db.session.commit()
             flash('Changes saved successfully.', 'success')
             return redirect(url_for('settings.edit_profile'))
-        else:
-            flash('Error updating profile.', 'danger')
+
+        flash('Error updating profile.', 'danger')
 
     return render_template(
         'settings/edit_profile.html',
@@ -188,7 +189,7 @@ def manage_tokens():
 
             token = AccessToken.new_token()
 
-            access_token = create_access_token(
+            create_access_token(
                 name=form.name.data,
                 expires_at=expires_at,
                 token=token,

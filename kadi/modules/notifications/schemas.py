@@ -1,8 +1,9 @@
 from marshmallow import fields
 
-from .core import create_user_notification
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
+
+from .core import create_user_notification
 
 
 class NotificationSchema(KadiSchema):

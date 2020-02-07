@@ -1,13 +1,16 @@
 from elasticsearch import Elasticsearch as _Elasticsearch
 from elasticsearch.exceptions import ImproperlyConfigured
 from flask import _app_ctx_stack, current_app
+from flask.globals import _app_ctx_err_msg
+
 
 class Elasticsearch:
     """Elasticsearch client for use in a Flask application.
 
-    Wraps the official client for ease of use in a Flask application. Uses the
-    application's configuration value ``ELASTICSEARCH_HOSTS`` to specifiy one
-    or more elasticsearch nodes to connect to.
+    Wraps the official client for ease of use in a Flask application. Requires
+    an application context, as it uses the application's configuration value
+    ``ELASTICSEARCH_HOSTS`` to specifiy one or more elasticsearch nodes to
+    connect to.
 
     :param app: (optional) The application object. Will only be used to call
         :meth:`init_app`, which may also be called manually afterwards instead.
@@ -45,6 +48,8 @@ class Elasticsearch:
                     raise RuntimeError('Elasticsearch is disabled.')
 
             return getattr(ctx.elasticsearch, attr)
+
+        raise RuntimeError(_app_ctx_err_msg)
 
 
 es = Elasticsearch()

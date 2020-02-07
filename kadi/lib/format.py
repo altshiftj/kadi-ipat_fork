@@ -74,11 +74,11 @@ def pretty_type_name(cls_or_string):
 
     if type_str == 'str':
         return 'string'
-    elif type_str == 'int':
+    if type_str == 'int':
         return 'integer'
-    elif type_str == 'bool':
+    if type_str == 'bool':
         return 'boolean'
-    elif type_str == 'dict':
+    if type_str == 'dict':
         return 'dictionary'
 
     return type_str

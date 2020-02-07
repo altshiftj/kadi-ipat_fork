@@ -1,3 +1,5 @@
+# pylint: skip-file
+
 from contextlib import contextmanager
 
 from flask_pluginengine import Plugin
@@ -15,11 +17,7 @@ from kadi.modules.records.models import File
 
 
 class KadiPlugin(Plugin):
-    """Kadi plugin base class.
-
-    Plugins should not inherit this class directly, but rather one of the
-    specific base classes.
-    """
+    pass
 
 
 class CalculationTool(KadiPlugin):
@@ -30,7 +28,8 @@ class CalculationTool(KadiPlugin):
 
     Note: This is mainly to show off how future calculation tools might work
     (as part of the whole analysis workflow) and will be replaced/revised later
-    on along with most other code relating to the calculation tools.
+    on along with most other code relating to the calculation tools and the
+    plugin system used for them.
     """
 
     args = []

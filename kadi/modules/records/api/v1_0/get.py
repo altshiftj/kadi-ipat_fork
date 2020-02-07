@@ -1,3 +1,5 @@
+# pylint: disable=missing-function-docstring
+
 from functools import partial
 
 from flask import abort, request
@@ -29,12 +31,12 @@ from kadi.modules.permissions.core import (
     get_permitted_objects,
     permission_required,
 )
-from kadi.modules.permissions.schemas import (
-    GroupRoleSchema,
-    RoleSchema,
-    UserRoleSchema,
+from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
+from kadi.modules.permissions.utils import (
+    get_group_roles,
+    get_object_roles,
+    get_user_roles,
 )
-from kadi.modules.permissions.utils import get_group_roles, get_user_roles
 from kadi.modules.records.core import get_export_data, search_records
 from kadi.modules.records.files import (
     download_file as _download_file,
@@ -126,7 +128,7 @@ def get_record(id):
 @api('/records/roles')
 @login_required
 def get_record_roles():
-    roles = RoleSchema.dump_from_model(Record)
+    roles = get_object_roles('record')
     return json_response(200, roles)
 
 
@@ -220,7 +222,7 @@ def get_record_group_roles(id):
 @permission_required('update', 'record', 'id')
 @scopes_required('record.update')
 def get_calculation_tools(id):
-    record = Record.query.get_active_or_404(id)
+    Record.query.get_active_or_404(id)
     tools = _get_calculation_tools()
 
     tools = CalculationToolSchema(many=True).dump(tools)

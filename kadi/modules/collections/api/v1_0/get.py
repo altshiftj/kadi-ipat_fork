@@ -1,3 +1,5 @@
+# pylint: disable=missing-function-docstring
+
 from functools import partial
 
 from flask import abort, request
@@ -24,12 +26,12 @@ from kadi.modules.permissions.core import (
     get_permitted_objects,
     permission_required,
 )
-from kadi.modules.permissions.schemas import (
-    GroupRoleSchema,
-    RoleSchema,
-    UserRoleSchema,
+from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
+from kadi.modules.permissions.utils import (
+    get_group_roles,
+    get_object_roles,
+    get_user_roles,
 )
-from kadi.modules.permissions.utils import get_group_roles, get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
@@ -104,7 +106,7 @@ def get_collection(id):
 @api('/collections/roles')
 @login_required
 def get_collection_roles():
-    roles = RoleSchema.dump_from_model(Collection)
+    roles = get_object_roles('collection')
     return json_response(200, roles)
 
 

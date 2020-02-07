@@ -2,7 +2,6 @@ from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length
 
-from .models import Collection
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
@@ -12,6 +11,8 @@ from kadi.lib.forms import (
     validate_identifier,
 )
 from kadi.lib.tags.models import Tag
+
+from .models import Collection
 
 
 class BaseCollectionForm(FlaskForm):
@@ -66,6 +67,7 @@ class NewCollectionForm(BaseCollectionForm):
     submit = SubmitField('Create Collection')
 
     def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
         check_duplicate_identifier(identifier, Collection)
 
 
@@ -86,6 +88,7 @@ class EditCollectionForm(BaseCollectionForm):
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
         check_duplicate_identifier(identifier, Collection, self.collection)
 
 
@@ -106,8 +109,8 @@ class LinkObjectsForm(FlaskForm):
 
     submit = SubmitField('Link objects')
 
-    def validate(self, *args, **kwargs):
-        success = super().validate(*args, **kwargs)
+    def validate(self):
+        success = super().validate()
 
         if success and (self.records.data or self.groups.data):
             return True
@@ -138,8 +141,8 @@ class AddPermissionsForm(FlaskForm):
 
     submit = SubmitField('Add permissions')
 
-    def validate(self, *args, **kwargs):
-        success = super().validate(*args, **kwargs)
+    def validate(self):
+        success = super().validate()
 
         if success and (self.users.data or self.groups.data):
             return True

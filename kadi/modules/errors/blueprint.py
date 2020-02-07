@@ -4,4 +4,4 @@ from flask import Blueprint
 bp = Blueprint('errors', __name__, template_folder='templates')
 
 
-from . import views
+from . import views # pylint: disable=unused-import

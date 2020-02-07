@@ -1,8 +1,9 @@
 from marshmallow.validate import Length
 
-from .models import Tag
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
+
+from .models import Tag
 
 
 class TagSchema(KadiSchema):

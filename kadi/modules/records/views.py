@@ -8,26 +8,6 @@ from flask import (
 )
 from flask_login import current_user, login_required
 
-from .blueprint import bp
-from .core import (
-    create_record,
-    get_export_data,
-    search_records,
-    update_record,
-)
-from .extras import (
-    from_validated_extras,
-    to_validated_extras,
-    validate_formdata,
-)
-from .forms import (
-    AddPermissionsForm,
-    EditFileForm,
-    EditRecordForm,
-    LinkObjectsForm,
-    NewRecordForm,
-)
-from .models import File, Record
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
@@ -49,6 +29,27 @@ from kadi.modules.permissions.core import (
     has_permission,
     permission_required,
 )
+
+from .blueprint import bp
+from .core import (
+    create_record,
+    get_export_data,
+    search_records,
+    update_record,
+)
+from .extras import (
+    from_validated_extras,
+    to_validated_extras,
+    validate_formdata,
+)
+from .forms import (
+    AddPermissionsForm,
+    EditFileForm,
+    EditRecordForm,
+    LinkObjectsForm,
+    NewRecordForm,
+)
+from .models import File, Record
 
 
 @bp.route('')

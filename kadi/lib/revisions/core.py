@@ -2,13 +2,14 @@ from flask import g
 from flask_login import current_user
 from sqlalchemy.dialects.postgresql import JSONB
 
-from .models import Revision
-from .utils import get_revision_columns
 from kadi.ext.db import db
 from kadi.lib.conversion import to_primitive_type
 from kadi.lib.db import get_column_type, is_many_relationship
 from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import SimpleReprMixin
+
+from .models import Revision
+from .utils import get_revision_columns
 
 
 def create_revision(obj, transaction_type):
@@ -101,7 +102,7 @@ def _register_revision_listener(model):
     # if multiple flushes are issued before a commit, multiple revisions will
     # be created, so 'no_autoflush' needs to be used where appropriate.
     @db.event.listens_for(db.session, 'after_flush', propagate=True)
-    def after_flush(session, flush_context):
+    def _after_flush(session, flush_context):
         for obj in session.new:
             if isinstance(obj, model):
                 create_revision(obj, 'create')

@@ -66,8 +66,8 @@ def ensure_not_prod(allow_force=False):
             func = click.option(
                 '--force',
                 is_flag=True,
-                help='Force this command to run even if inside a production '
-                     'environment.',
+                help='Force this command to run even if inside a production'
+                     ' environment.',
             )(func)
 
         @wraps(func)
@@ -78,13 +78,13 @@ def ensure_not_prod(allow_force=False):
                     if force:
                         func(*args, **kwargs)
                     else:
-                        warning('You are working inside a production '
-                                'environment and running this command could '
-                                'be dangerous. If you want to run it '
-                                'regardless, use the flag --force.')
+                        warning('You are working inside a production'
+                                ' environment and running this command could'
+                                ' be dangerous. If you want to run it'
+                                ' regardless, use the flag --force.')
                 else:
-                    danger('This command cannot be used when working inside a '
-                           'production environment.')
+                    danger('This command cannot be used when working inside a'
+                           ' production environment.')
             else:
                 func(*args, **kwargs)
 

@@ -2,11 +2,12 @@ from functools import wraps
 
 from flask import abort, current_app, g, json
 
-from .models import AccessTokenScope
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.flask import url_for
 from kadi.lib.utils import create_pagination, rgetattr
+
+from .models import AccessTokenScope
 
 
 def is_internal_api_call():

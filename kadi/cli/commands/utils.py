@@ -22,14 +22,12 @@ def utils():
 @utils.command()
 def secret_key():
     """Generate a random secret key."""
-
     echo(os.urandom(24).hex())
 
 
 @utils.command()
 def config():
     """Print the current app configuration."""
-
     config = ['{}: {}'.format(k, v) for k, v in current_app.config.items()]
     for item in sorted(config):
         echo(item)
@@ -67,7 +65,6 @@ def _generate_config(template_name, _outfile=None, **kwargs):
 )
 def apache(out):
     """Generate a basic Apache web server configuration."""
-
     root_path = click.prompt('Root installation path', default='/opt/kadi')
 
     cert_file = click.prompt(
@@ -91,7 +88,7 @@ def apache(out):
                      " virtual environment if it is not installed already."):
 
         try:
-            import anonip
+            import anonip # pylint: disable=unused-import
         except ImportError:
             try:
                 from pip import main as pipmain
@@ -123,7 +120,6 @@ def apache(out):
 )
 def uwsgi(out):
     """Generate a basic uWSGI application server configuration."""
-
     uid = click.prompt(
         'User the server will run under',
         default=DEFAULT_USER,
@@ -158,7 +154,6 @@ def uwsgi(out):
 )
 def celery(out):
     """Generate a basic systemd unit file for Celery."""
-
     uid = click.prompt(
         'User the service will run under',
         default=DEFAULT_USER,
@@ -192,7 +187,6 @@ def celery(out):
 )
 def celerybeat(out):
     """Generate a basic systemd unit file for Celery beat."""
-
     uid = click.prompt(
         'User the service will run under',
         default=DEFAULT_USER,

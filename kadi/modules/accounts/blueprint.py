@@ -48,4 +48,4 @@ def _before_app_request():
             return redirect(url_for('accounts.request_email_confirmation'))
 
 
-from . import views
+from . import views # pylint: disable=unused-import

@@ -1,6 +1,8 @@
-from flask import request
+# pylint: disable=missing-function-docstring
 
 from functools import partial
+
+from flask import request
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api

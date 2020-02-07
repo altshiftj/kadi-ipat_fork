@@ -1,8 +1,9 @@
+# pylint: skip-file
+
 import re
 
 from kadi.lib.exceptions import KadiArgParseError
 from kadi.lib.utils import named_tuple
-
 
 class ArgumentParser:
     def __init__(self):

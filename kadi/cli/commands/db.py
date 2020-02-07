@@ -91,7 +91,6 @@ def _reset_db():
 @db.command()
 def upgrade():
     """Upgrade the database schema."""
-
     _upgrade_db()
     success('Upgrade complete')
 
@@ -99,7 +98,6 @@ def upgrade():
 @db.command()
 def init():
     """Initialize the database."""
-
     _init_db()
     success('Initialization complete')
 
@@ -109,7 +107,6 @@ def init():
 @ensure_not_prod()
 def reset(i_am_sure):
     """Reset and reinitialize the database."""
-
     if not i_am_sure:
         warning("This will erase all data of database '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
@@ -125,7 +122,6 @@ def reset(i_am_sure):
 @ensure_not_prod()
 def test_data(i_am_sure):
     """Reset the database and setup sample test data."""
-
     if not i_am_sure:
         warning("This will erase all data of database '{}' and replace it with"
                 " sample data. If you are sure you want to do this, use the"
@@ -138,7 +134,7 @@ def test_data(i_am_sure):
     echo('Setting up sample data...')
 
     # Set up an admin that can do anything.
-    admin = LocalProvider.register(
+    LocalProvider.register(
         username='admin',
         email='admin@example.com',
         displayname='Admin',
@@ -156,7 +152,7 @@ def test_data(i_am_sure):
     )
 
     # Setup a guest user with read only access.
-    guest = LocalProvider.register(
+    LocalProvider.register(
         username='guest',
         email='guest@example.com',
         displayname='Guest',

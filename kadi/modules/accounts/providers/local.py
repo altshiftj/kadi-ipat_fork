@@ -1,5 +1,6 @@
-from .core import AuthProviderBase
 from kadi.modules.accounts.models import LocalIdentity
+
+from .core import AuthProviderBase
 
 
 class LocalProvider(AuthProviderBase):
@@ -61,6 +62,7 @@ class LocalProvider(AuthProviderBase):
             ``'member'``.
         :return: A new :class:`.LocalIdentity` object linked with a new user.
         """
+        # pylint: disable=arguments-differ
         config = cls.get_config()
         system_role = (system_role if system_role is not None
                        else config['default_system_role'])
@@ -86,6 +88,7 @@ class LocalProvider(AuthProviderBase):
             is successful, the contained data is the user's existing
             :class:`.LocalIdentity`.
         """
+        # pylint: disable=arguments-differ
         identity = LocalIdentity.query.filter_by(username=username).first()
 
         if identity and identity.check_password(password):

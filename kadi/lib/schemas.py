@@ -1,13 +1,14 @@
 from flask import abort
 from marshmallow import fields, Schema, ValidationError
 
+from kadi.modules.errors.utils import json_error_response
+
 from .validation import (
     validate_identifier as _validate_identifier,
     validate_mimetype as _validate_mimetype,
     validate_uuid,
     validator,
 )
-from kadi.modules.errors.utils import json_error_response
 
 
 class KadiSchema(Schema):
@@ -35,11 +36,11 @@ class KadiSchema(Schema):
         return data
 
 
-class CustomFieldMixin:
-    """Mixin for custom schema fields.
+class NonEmptyStr(fields.Str):
+    """String field that does not allow empty or whitespace only strings.
 
-    Allows to set custom filter functions to further convert the output after
-    (de)serialization.
+    Additionally allows to set custom filter functions that can be used to
+    further convert the output for deserialization.
 
     :param filters: (optional) List of filter/conversion functions.
     """
@@ -48,39 +49,27 @@ class CustomFieldMixin:
         super().__init__(*args, **kwargs)
         self.filters = filters if filters is not None else []
 
-    def apply_filters(self, value):
-        """Apply all custom filters of a field on a value.
-
-        :param value: The value to apply the filters on.
-        :return: The converted value.
-        """
-        for _filter in self.filters:
-            value = _filter(value)
-
-        return value
-
-
-class NonEmptyStr(CustomFieldMixin, fields.Str):
-    """String field that does not allow empty or whitespace only strings."""
-
-    def _deserialize(self, *args, **kwargs):
-        output = super()._deserialize(*args, **kwargs)
+    def _deserialize(self, value, attr, data, **kwargs):
+        output = super()._deserialize(value, attr, data, **kwargs)
 
         if not output.strip():
             raise ValidationError('String must not be empty.')
 
-        return self.apply_filters(output)
+        for _filter in self.filters:
+            output = _filter(output)
+
+        return output
 
 
-class SortedPluck(CustomFieldMixin, fields.Pluck):
+class SortedPluck(fields.Pluck):
     """Pluck field that sorts its serialized output.
 
     Only applies sorting if the output is a list. The list entries have to be
     sortable.
     """
 
-    def _serialize(self, *args, **kwargs):
-        output = super()._serialize(*args, **kwargs)
+    def _serialize(self, nested_obj, attr, obj, **kwargs):
+        output = super()._serialize(nested_obj, attr, obj, **kwargs)
 
         if isinstance(output, list):
             return sorted(output)

@@ -17,7 +17,6 @@ class DynamicMultiSelectField(SelectMultipleField):
 
     def pre_validate(self, form):
         """Does nothing to prevent 'not a valid choice' error."""
-        pass
 
 
 class TagsField(DynamicMultiSelectField):
@@ -32,7 +31,7 @@ class TagsField(DynamicMultiSelectField):
         super().__init__(*args, **kwargs)
         self.max_len = max_len
 
-    def post_validate(self, *args):
+    def post_validate(self, form, validation_stopped):
         """Validate each tag.
 
         Does not allow empty tags and optionally checks their maximum length as

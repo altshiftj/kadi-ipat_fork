@@ -12,4 +12,3 @@ from kadi.cli.utils import run_npm
 def npm(ctx):
     """npm wrapper command."""
     run_npm(ctx.args)
-

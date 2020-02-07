@@ -1,10 +1,11 @@
 from flask import request
 
-from .core import AuthProviderBase
 from kadi.lib.conversion import recode_string
 from kadi.lib.db import update_object
 from kadi.lib.utils import find_dict_in_list, named_tuple
 from kadi.modules.accounts.models import ShibIdentity
+
+from .core import AuthProviderBase
 
 
 class ShibProvider(AuthProviderBase):
@@ -246,6 +247,7 @@ class ShibProvider(AuthProviderBase):
         :return: A new :class:`.ShibIdentity` object linked with a new user
             or an existing, updated :class:`.ShibIdentity`.
         """
+        # pylint: disable=arguments-differ
         config = cls.get_config()
         identity = ShibIdentity.query.filter_by(username=username).first()
 
@@ -256,16 +258,16 @@ class ShibProvider(AuthProviderBase):
                 email=email,
             )
             return identity
-        else:
-            system_role = (system_role if system_role is not None
-                           else config['default_system_role'])
-            return cls._create_identity(
-                system_role=system_role,
-                identity_model=ShibIdentity,
-                username=username,
-                email=email,
-                displayname=displayname,
-            )
+
+        system_role = (system_role if system_role is not None
+                       else config['default_system_role'])
+        return cls._create_identity(
+            system_role=system_role,
+            identity_model=ShibIdentity,
+            username=username,
+            email=email,
+            displayname=displayname,
+        )
 
     @classmethod
     def authenticate(cls, **kwargs):
@@ -280,6 +282,7 @@ class ShibProvider(AuthProviderBase):
             username, email and display name of the user as attributes
             ``username``, ``email`` and ``displayname`` respectively.
         """
+        # pylint: disable=arguments-differ
         config = cls.get_config()
 
         username = cls._get_env_var(config['username_attr'])

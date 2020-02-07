@@ -1,9 +1,10 @@
-from .models import Permission, Role
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+
+from .models import Permission, Role
 
 
 def setup_default_object_permissions(obj, user, role_name):
@@ -136,11 +137,44 @@ def get_group_roles(object_name, object_id=None):
     return group_roles_query
 
 
+def get_object_roles(object_name):
+    """Get all possible roles and corresponding permissions of an object type.
+
+    :param object_name: The type of the object.
+    :return: A list of dictionaries in the following form:
+
+        .. code-block:: python3
+
+            [
+                {
+                    'name': 'admin',
+                    'permissions': [
+                        {
+                            'action': 'read,
+                            'description': 'Read this resource.',
+                        }
+                    ]
+                }
+            ]
+    """
+    model = get_class_by_tablename(object_name)
+
+    roles = [{
+        'name': role,
+        'permissions': [{
+            'action': action,
+            'description': get_action_description(action, object_name)
+        } for action in actions],
+    } for role, actions in model.Meta.permissions['roles']]
+
+    return roles
+
+
 def get_action_description(action, object_name):
     """Get the description of an action corresponding to a specific permission.
 
     :param action: The name of the action.
-    :param object_name: The type of the object.
+    :param object_name: The type of the object the action belongs to.
     :return: The description or ``None`` if no suitable action or no model
         correspondong to the object type could be found.
     """

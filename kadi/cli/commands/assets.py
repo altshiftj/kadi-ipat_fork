@@ -45,7 +45,6 @@ def _clean_dist():
 @assets.command()
 def build():
     """Build assets for production."""
-
     _clean_dist()
     _clean_assets()
 
@@ -60,7 +59,6 @@ def build():
 @assets.command()
 def dev():
     """Build assets for development."""
-
     _clean_dist()
 
     run_npm(['install'])
@@ -72,7 +70,6 @@ def dev():
 @assets.command()
 def watch():
     """Build assets for development and watch them for changes."""
-
     run_npm(['install'])
     run_npm(['run', 'watch'])
 
@@ -80,7 +77,6 @@ def watch():
 @assets.command()
 def clean():
     """Clean built assets."""
-
     _clean_dist()
     _clean_assets()
 

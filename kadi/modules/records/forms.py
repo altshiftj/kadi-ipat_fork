@@ -14,7 +14,6 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from .models import Chunk, File, Record
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
@@ -25,6 +24,8 @@ from kadi.lib.forms import (
     validate_mimetype,
 )
 from kadi.lib.tags.models import Tag
+
+from .models import Chunk, File, Record
 
 
 class BaseRecordForm(FlaskForm):
@@ -96,6 +97,7 @@ class NewRecordForm(BaseRecordForm):
     submit = SubmitField('Create record')
 
     def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
         check_duplicate_identifier(identifier, Record)
 
 
@@ -105,6 +107,7 @@ class EditRecordForm(BaseRecordForm):
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
         check_duplicate_identifier(identifier, Record, self.record)
 
 
@@ -125,8 +128,8 @@ class LinkObjectsForm(FlaskForm):
 
     submit = SubmitField('Link objects')
 
-    def validate(self, *args, **kwargs):
-        success = super().validate(*args, **kwargs)
+    def validate(self):
+        success = super().validate()
 
         if success and (self.collections.data or self.groups.data):
             return True
@@ -157,8 +160,8 @@ class AddPermissionsForm(FlaskForm):
 
     submit = SubmitField('Add permissions')
 
-    def validate(self, *args, **kwargs):
-        success = super().validate(*args, **kwargs)
+    def validate(self):
+        success = super().validate()
 
         if success and (self.users.data or self.groups.data):
             return True
@@ -199,6 +202,7 @@ class ChunkMetaForm(FlaskForm):
         super().__init__(*args, **kwargs)
 
     def validate_index(self, index):
+        # pylint: disable=missing-function-docstring
         if index.data < 0 or index.data >= self.chunk_count:
             raise ValidationError('Out of range.')
 

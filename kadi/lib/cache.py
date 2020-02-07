@@ -1,5 +1,5 @@
 from functools import wraps
-from inspect import getcallargs
+from inspect import signature
 
 from flask import current_app, g, has_request_context
 
@@ -7,8 +7,10 @@ from flask import current_app, g, has_request_context
 def _make_hashable(obj):
     if isinstance(obj, (list, set)):
         return tuple([_make_hashable(item) for item in obj])
-    elif isinstance(obj, dict):
+
+    if isinstance(obj, dict):
         return frozenset((k, _make_hashable(v)) for k, v in obj.items())
+
     return obj
 
 
@@ -28,14 +30,13 @@ def memoize_request(func):
         except AttributeError:
             g.memoize_cache = cache = {}
 
-        key = (
-            func.__module__,
-            func.__name__,
-            _make_hashable(getcallargs(func, *args, **kwargs)),
-        )
+        bound = signature(func).bind(*args, **kwargs)
+        arguments = _make_hashable(dict(bound.arguments))
+        key = (func.__module__, func.__name__, arguments)
 
         if key not in cache:
             cache[key] = func(*args, **kwargs)
+
         return cache[key]
 
     return decorated_function

@@ -10,6 +10,14 @@ from flask import (
 )
 from flask_login import current_user, login_required, logout_user
 
+from kadi.ext.db import db
+from kadi.lib.db import update_object
+from kadi.lib.flask import url_for
+from kadi.modules.notifications.mails import (
+    send_email_confirmation_mail,
+    send_password_reset_mail,
+)
+
 from .blueprint import bp
 from .core import login_user
 from .forms import (
@@ -21,13 +29,6 @@ from .forms import (
 )
 from .models import LocalIdentity, User
 from .providers import LDAPProvider, LocalProvider, ShibProvider
-from kadi.ext.db import db
-from kadi.lib.db import update_object
-from kadi.lib.flask import url_for
-from kadi.modules.notifications.mails import (
-    send_email_confirmation_mail,
-    send_password_reset_mail,
-)
 
 
 @bp.route('/login')
@@ -71,9 +72,9 @@ def login_with_provider(provider):
 
     if provider == 'local':
         return _login_local(form)
-    elif provider == 'ldap':
+    if provider == 'ldap':
         return _login_ldap(form)
-    elif provider == 'shib':
+    if provider == 'shib':
         return _login_shib(form)
 
     abort(404)
@@ -131,7 +132,7 @@ def _login_shib(form):
         url = ShibProvider.get_session_initiator(form.idp.data, target)
         return redirect(url)
 
-    elif request.method == 'GET':
+    if request.method == 'GET':
         if ShibProvider.contains_valid_idp():
             user_info = ShibProvider.authenticate()
 
@@ -148,20 +149,20 @@ def _login_shib(form):
                 db.session.commit()
 
                 return redirect(url_for('main.index'))
-            else:
-                shib_meta = ShibProvider.get_metadata()
-                required_attrs = ShibProvider.get_required_attributes()
 
-                return render_template(
-                    'accounts/shib_missing_attributes.html',
-                    title='Login failed',
-                    sp_entity_id=shib_meta.sp_entity_id,
-                    idp_entity_id=shib_meta.idp_entity_id,
-                    idp_displayname=shib_meta.idp_displayname,
-                    idp_support_contact=shib_meta.idp_support_contact,
-                    required_attrs=required_attrs,
-                    timestamp=datetime.utcnow().isoformat(),
-                )
+            shib_meta = ShibProvider.get_metadata()
+            required_attrs = ShibProvider.get_required_attributes()
+
+            return render_template(
+                'accounts/shib_missing_attributes.html',
+                title='Login failed',
+                sp_entity_id=shib_meta.sp_entity_id,
+                idp_entity_id=shib_meta.idp_entity_id,
+                idp_displayname=shib_meta.idp_displayname,
+                idp_support_contact=shib_meta.idp_support_contact,
+                required_attrs=required_attrs,
+                timestamp=datetime.utcnow().isoformat(),
+            )
 
         flash('Invalid identity provider.', 'danger')
         url = ShibProvider.get_logout_initiator(url_for('accounts.login'))

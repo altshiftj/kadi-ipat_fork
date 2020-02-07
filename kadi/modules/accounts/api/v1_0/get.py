@@ -80,7 +80,7 @@ def get_user(id):
 @login_required
 @scopes_required('user.read')
 def get_user_identities(id):
-    """Get all identities of a user.
+    """Get all identities of the user with the given ID.
 
     :status 200: Return the identities, ordered by type.
     """
@@ -100,7 +100,7 @@ def get_user_identities(id):
 @login_required
 @scopes_required('user.read')
 def get_user_groups(id):
-    """Get all groups a user is a member of.
+    """Get all groups the user with the given ID is a member of.
 
     :status 200: Return the groups, ordered by identifier.
     """
@@ -126,7 +126,7 @@ def get_user_groups(id):
 @login_required
 @scopes_required('user.read')
 def get_user_records(id):
-    """Get all created records of a user.
+    """Get all created records of the user with the given ID.
 
     :status 200: Return the records, ordered by identifier.
     """
@@ -152,7 +152,7 @@ def get_user_records(id):
 @login_required
 @scopes_required('user.read')
 def get_user_collections(id):
-    """Get all created collections of a user.
+    """Get all created collections of the user with the given ID.
 
     :status 200: Return the collections, ordered by identifier.
     """
@@ -182,7 +182,7 @@ def get_user_collections(id):
 @login_required
 @scopes_required('user.read')
 def preview_user_image(id):
-    """Get a user's profile image.
+    """Get the profile image of the user with the given ID.
 
     :status 200: Return the image.
     """

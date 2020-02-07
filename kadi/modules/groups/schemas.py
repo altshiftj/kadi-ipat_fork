@@ -1,7 +1,6 @@
 from marshmallow import fields, post_load
 from marshmallow.validate import Length, OneOf
 
-from .models import Group
 from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
@@ -12,6 +11,8 @@ from kadi.lib.schemas import (
     validate_identifier,
 )
 from kadi.modules.accounts.schemas import UserSchema
+
+from .models import Group
 
 
 class GroupSchema(KadiSchema):

@@ -19,7 +19,6 @@ def users():
 @users.command()
 def create():
     """Create a new local user."""
-
     username = click.prompt('Username')
     email = click.prompt('Email')
     displayname = click.prompt('Display name', default=username)

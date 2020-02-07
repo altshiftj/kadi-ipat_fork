@@ -1,10 +1,11 @@
 from marshmallow import fields, post_dump
 
-from .utils import get_revision_columns
 from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
+
+from .utils import get_revision_columns
 
 
 class RevisionSchema(KadiSchema):

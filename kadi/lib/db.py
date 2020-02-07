@@ -83,64 +83,64 @@ def generate_constraints(constraints):
     :param constraints: Dictionary of constraints to generate.
     :return: A tuple of CheckConstraint instances.
     """
-    _constraints = []
+    results = []
     for col, constraint in constraints.items():
         for name, args in constraint.items():
             if name == 'length':
-                _constraints.append(length_constraint(
+                results.append(length_constraint(
                     col,
-                    min=args.get('min'),
-                    max=args.get('max'),
+                    min_value=args.get('min'),
+                    max_value=args.get('max'),
                 ))
             elif name == 'range':
-                _constraints.append(range_constraint(
+                results.append(range_constraint(
                     col,
-                    min=args.get('min'),
-                    max=args.get('max'),
+                    min_value=args.get('min'),
+                    max_value=args.get('max'),
                 ))
             elif name == 'values':
-                _constraints.append(values_constraint(col, args))
+                results.append(values_constraint(col, args))
 
-    return tuple(_constraints)
+    return tuple(results)
 
 
-def length_constraint(col, min=None, max=None):
+def length_constraint(col, min_value=None, max_value=None):
     """Generate a length constraint for a column.
 
     :param col: The name of the column.
-    :param min: (optional) Minimum length.
-    :param max: (optional) Maximum length.
+    :param min_value: (optional) Minimum length.
+    :param max_value: (optional) Maximum length.
     :return: CheckConstraint instance.
     """
     constraint = ''
-    if min is not None:
-        constraint += 'char_length({}) >= {}'.format(col, min)
+    if min_value is not None:
+        constraint += 'char_length({}) >= {}'.format(col, min_value)
 
-    if max is not None:
-        if min is not None:
+    if max_value is not None:
+        if min_value is not None:
             constraint += ' AND '
-        constraint += 'char_length({}) <= {}'.format(col, max)
+        constraint += 'char_length({}) <= {}'.format(col, max_value)
 
     return CheckConstraint(constraint, name='ck_{}_length'.format(col))
 
 
-def range_constraint(col, min=None, max=None):
+def range_constraint(col, min_value=None, max_value=None):
     """Generate a range constraint for a column.
 
     :param col: The name of the column.
-    :param min: (optional) Minimum value.
-    :param max: (optional) Maximum value.
+    :param min_value: (optional) Minimum value.
+    :param max_value: (optional) Maximum value.
     :return: CheckConstraint instance.
     """
     constraint = ''
 
-    if min is not None:
-        constraint += '{} >= {}'.format(col, min)
+    if min_value is not None:
+        constraint += '{} >= {}'.format(col, min_value)
 
-    if max is not None:
-        if min is not None:
+    if max_value is not None:
+        if min_value is not None:
             constraint += ' AND '
-        constraint += '{} <= {}'.format(col, max)
+        constraint += '{} <= {}'.format(col, max_value)
 
     return CheckConstraint(constraint, name='ck_{}_range'.format(col))
 

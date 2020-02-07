@@ -191,10 +191,11 @@ class Role(SimpleReprMixin, db.Model):
     )
 
     @validates('permissions')
-    def validate_permission(self, key, permission):
+    def _validate_permission(self, key, permission):
         if self.object and self.object_id:
             assert (permission.object == self.object
                     and permission.object_id == self.object_id)
+
         return permission
 
     @classmethod

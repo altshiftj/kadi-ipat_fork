@@ -114,8 +114,8 @@ def _copy_param_value(values):
     if isinstance(values, list):
         # Creates a shallow copy of the list.
         return values[:]
-    else:
-        return values
+
+    return values
 
 
 def _include_query_params(query_params, **kwargs):

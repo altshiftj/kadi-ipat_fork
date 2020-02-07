@@ -1,3 +1,5 @@
+# pylint: skip-file
+
 from marshmallow import fields
 
 from kadi.lib.format import pretty_type_name

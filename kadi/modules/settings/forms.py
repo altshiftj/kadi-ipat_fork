@@ -148,6 +148,7 @@ class NewAccessTokenForm(FlaskForm):
     submit = SubmitField('Create token')
 
     def validate_expires_at(self, expires_at):
+        # pylint: disable=missing-function-docstring
         if expires_at.data is not None:
             expires_at = datetime.strptime(expires_at.data, '%B %d, %Y')
             if expires_at < datetime.utcnow():

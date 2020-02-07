@@ -4,7 +4,6 @@ from datetime import datetime
 
 from flask import current_app, send_file
 
-from .models import Chunk, File
 from kadi.ext.db import db
 from kadi.lib.revisions.utils import revision_context
 from kadi.lib.archives import (
@@ -13,6 +12,35 @@ from kadi.lib.archives import (
 )
 from kadi.lib.storage.core import create_filepath, create_storage
 from kadi.lib.storage.local import LocalStorage
+
+from .models import Chunk, File
+
+
+@contextmanager
+def open_file(filename, mode='rb', storage_type='local'):
+    """Context manager to open a file.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        with open_file('test.txt') as file:
+            pass
+
+    :param filename: The name of the file. The complete path of the file will
+        be generated based on the given type of storage provider.
+    :param mode: (optional) The mode to open the file with.
+    :param storage_type: (optional) The type of the file's storage.
+    """
+    filepath = create_filepath(filename, storage_type=storage_type)
+    storage = create_storage(storage_type=storage_type)
+
+    file = storage.open(filepath, mode=mode)
+
+    try:
+        yield file
+    finally:
+        storage.close(file)
 
 
 def download_file(name, filename, mimetype, storage_type='local'):
@@ -56,33 +84,6 @@ def preview_file(filename, mimetype, storage_type='local'):
         return send_file(filepath, mimetype=mimetype)
 
     return None
-
-
-@contextmanager
-def open_file(filename, mode='rb', storage_type='local'):
-    """Context manager to open a file.
-
-    **Example:**
-
-    .. code-block:: python3
-
-        with open_file('test.txt') as file:
-            pass
-
-    :param filename: The name of the file. The complete path of the file will
-        be generated based on the given type of storage provider.
-    :param mode: (optional) The mode to open the file with.
-    :param storage_type: (optional) The type of the file's storage.
-    """
-    filepath = create_filepath(filename, storage_type=storage_type)
-    storage = create_storage(storage_type=storage_type)
-
-    file = storage.open(filepath, mode=mode)
-
-    try:
-        yield file
-    finally:
-        storage.close(file)
 
 
 def delete_files(files, delete_from_db=False, revision_user=None):

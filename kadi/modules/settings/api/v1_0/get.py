@@ -1,6 +1,8 @@
+# pylint: disable=missing-function-docstring
+
 from functools import partial
 
-from flask import request
+from flask import abort, request
 from flask_login import current_user, login_required
 from marshmallow.fields import DateTime
 
@@ -31,8 +33,7 @@ api = partial(api.route, methods=['GET'])
 def get_metadata_templates():
     page, per_page = paginated_request_data()
 
-    templates = MetadataTemplate.query \
-        .filter_by(creator=current_user) \
+    templates = current_user.metadata_templates \
         .order_by(MetadataTemplate.created_at.desc()) \
         .paginate(page, per_page, False)
 
@@ -57,11 +58,8 @@ def select_metadata_templates():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 
-    templates = MetadataTemplate.query \
-        .filter(
-            MetadataTemplate.creator == current_user,
-            MetadataTemplate.name.ilike('%{}%'.format(term)),
-        ) \
+    templates = current_user.metadata_templates \
+        .filter(MetadataTemplate.name.ilike('%{}%'.format(term))) \
         .order_by(MetadataTemplate.name) \
         .paginate(page, 10, False)
 
@@ -84,9 +82,9 @@ def select_metadata_templates():
 @login_required
 @scopes_required()
 def get_metadata_template(id):
-    template = MetadataTemplate.query \
-        .filter_by(id=id, creator=current_user) \
-        .first_or_404()
+    template = MetadataTemplate.query.get_or_404(id)
+    if template.creator != current_user:
+        abort(404)
 
     template = MetadataTemplateSchema().dump(template)
     return json_response(200, template)
@@ -98,8 +96,7 @@ def get_metadata_template(id):
 def get_access_tokens():
     page, per_page = paginated_request_data()
 
-    tokens = AccessToken.query \
-        .filter_by(user=current_user) \
+    tokens = current_user.access_tokens \
         .order_by(AccessToken.created_at.desc()) \
         .paginate(page, per_page, False)
 

@@ -3,7 +3,7 @@ from marshmallow import fields, validates_schema, ValidationError
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.format import pretty_type_name
-from kadi.lib.schemas import CustomFieldMixin, KadiSchema, NonEmptyStr
+from kadi.lib.schemas import KadiSchema, NonEmptyStr
 from kadi.lib.utils import is_special_float, named_tuple
 from kadi.lib.validation import validate_type
 
@@ -67,14 +67,14 @@ class ExtraSchema(KadiSchema):
                                       'unit')
 
 
-class Extras(CustomFieldMixin, fields.Field):
+class Extras(fields.Field):
     """Convenienve field to (de)serialize extra record metadata.
 
     Mainly uses :class:`ExtraSchema` for deserialization. See also
     :attr:`.Record.extras`.
     """
 
-    def _deserialize(self, value, *args, **kwargs):
+    def _deserialize(self, value, attr, data, **kwargs):
         try:
             validate_type(value, list)
         except KadiValidationError as e:
@@ -99,17 +99,21 @@ def _str_to_value(string, type_value):
 
     if type_value == 'int':
         return int(string)
-    elif type_value == 'float':
+
+    if type_value == 'float':
         value = float(string)
         # Do not allow special float values.
         if is_special_float(value):
             raise ValueError
+
         return value
-    elif type_value == 'bool':
+
+    if type_value == 'bool':
         if string == 'true':
             return True
-        elif string == 'false':
+        if string == 'false':
             return False
+
         raise ValueError
 
     return string
@@ -133,10 +137,10 @@ def validate_formdata(formdata):
 
                 [
                     {
-                        'key': {'value': key, 'errors': []},
-                        'value': {'value': value, 'errors': []},
-                        'unit': {'value': unit, 'errors': []},
-                        'type': {'value': type_value, 'errors': []},
+                        'key': {'value': 'foo', 'errors': []},
+                        'value': {'value': '1', 'errors': []},
+                        'unit': {'value': '', 'errors': []},
+                        'type': {'value': 'int', 'errors': []},
                     }
                 ]
 
@@ -178,6 +182,7 @@ def validate_formdata(formdata):
             extras_dict['type']['value'] = 'str'
             extras_dict['type']['errors'].append('Invalid type.')
             is_valid = False
+
         elif value:
             try:
                 _str_to_value(value, type_value)
@@ -205,7 +210,8 @@ def _value_to_str(value, type_value):
     if type_value == 'bool':
         if value == True:
             return 'true'
-        elif value == False:
+
+        if value == False:
             return 'false'
 
     if type_value == 'float':

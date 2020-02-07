@@ -1,9 +1,10 @@
 from flask import render_template, request
 from werkzeug.exceptions import HTTPException
 
+from kadi.lib.flask import request_wants_type
+
 from .blueprint import bp
 from .utils import get_error_message, json_error_response
-from kadi.lib.flask import request_wants_type
 
 
 @bp.app_errorhandler(HTTPException)

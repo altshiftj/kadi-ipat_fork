@@ -1,3 +1,5 @@
+# pylint: disable=missing-function-docstring
+
 from functools import partial
 
 from flask import abort, current_app, request
@@ -93,13 +95,16 @@ def upload_file(record_id, file_id):
             checksum=form.checksum.data if form.checksum.data else None,
         )
         return json_response(200)
+
     except KadiFilesizeExceededError:
         return _chunksize_exceeded()
+
     except KadiFilesizeMismatchError:
         return json_error_response(
             400,
             description='Chunk does not match supplied size.',
         )
+
     except KadiChecksumMismatchError:
         return json_error_response(
             400,

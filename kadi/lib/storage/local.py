@@ -6,13 +6,14 @@ from flask import current_app, send_file
 from jinja2.filters import do_filesizeformat
 from PIL import Image
 
-from .core import BaseStorage
 from kadi.lib.exceptions import (
     KadiChecksumMismatchError,
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
 )
 from kadi.lib.utils import get_truth
+
+from .core import BaseStorage
 
 
 class LocalStorage(BaseStorage):

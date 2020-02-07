@@ -1,6 +1,9 @@
+# pylint: skip-file
+
+from kadi.ext.plugin_engine import plugin_engine
+
 from .args import ArgumentParser
 from .core import CalculationTool
-from kadi.ext.plugin_engine import plugin_engine
 
 
 def _get_plugins(base):

@@ -5,7 +5,7 @@ from flask_pluginengine import PluginFlaskMixin
 
 
 class KadiFlask(PluginFlaskMixin, Flask):
-    pass
+    """Main application class."""
 
 
 def create_app(flask_env=None):
@@ -36,6 +36,7 @@ def create_app(flask_env=None):
 
 def _load_config(app, flask_env):
     import kadi.lib.constants as const
+
     from .config import configs
 
     app.config.from_object(configs[flask_env])
@@ -139,10 +140,13 @@ def _init_celery(app):
 
     TaskBase = celery.Task
 
-    # This way each task will automatically run in its own application context.
-    # Note that this does not necessarily hold true for any pre- or postrun
-    # handlers.
     class ContextTask(TaskBase):
+        """Wrapper for tasks to run inside their own application context.
+
+        Wraps Celery's default Task class. Note that any pre- or postrun
+        handlers might not necessarily run inside this application context as
+        well.
+        """
         def __call__(self, *args, **kwargs):
             with app.app_context():
                 return TaskBase.__call__(self, *args, **kwargs)

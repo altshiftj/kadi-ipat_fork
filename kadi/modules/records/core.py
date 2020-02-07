@@ -3,8 +3,6 @@ import json
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
-from .models import File, Record
-from .schemas import FileSchema, RecordSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
@@ -12,6 +10,9 @@ from kadi.lib.objects.utils import search_objects
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
+
+from .models import File, Record
+from .schemas import FileSchema, RecordSchema
 
 
 def create_record(*, identifier, title, creator=None, description='',

@@ -2,8 +2,6 @@ from datetime import datetime, timedelta
 
 from flask import current_app
 
-from .files import delete_chunks, delete_files, merge_chunks, package_files
-from .models import File, Record
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.exceptions import (
@@ -15,6 +13,9 @@ from kadi.lib.revisions.models import Revision
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
+
+from .files import delete_chunks, delete_files, merge_chunks, package_files
+from .models import File, Record
 
 
 @celery.task(name='kadi.records.package_files', bind=True)

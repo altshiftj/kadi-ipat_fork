@@ -38,5 +38,3 @@ def get_roles():
     }
 
     return json_response(200, endpoints)
-
-

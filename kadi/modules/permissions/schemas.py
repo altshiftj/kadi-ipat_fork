@@ -1,10 +1,11 @@
 from marshmallow import fields
 
-from .utils import get_action_description
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.groups.schemas import GroupSchema
+
+from .utils import get_action_description
 
 
 class PermissionSchema(KadiSchema):
@@ -36,21 +37,6 @@ class RoleSchema(KadiSchema):
 
     permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 
-    @classmethod
-    def dump_from_model(cls, model):
-        items = [{
-            'name': role,
-            'permissions': [{
-                'action': action,
-                'description': get_action_description(
-                    action,
-                    model.__tablename__,
-                )
-            } for action in actions],
-        } for role, actions in model.Meta.permissions['roles']]
-
-        return cls(many=True).dump(items)
-
 
 class UserRoleSchema(KadiSchema):
     """Schema to represent a user's roles."""
@@ -68,6 +54,12 @@ class UserRoleSchema(KadiSchema):
         self.group = group
 
     def dump_from_query(self, query):
+        """Serialize a query consisting of user roles using this schema.
+
+        :param query: A query yielding tuples each containing a user and a
+            corresponding role.
+        :return: The serialized query.
+        """
         items = [{
             'user': user,
             'role': role,
@@ -150,6 +142,12 @@ class GroupRoleSchema(KadiSchema):
         self.collection = collection
 
     def dump_from_query(self, query):
+        """Serialize a query consisting of group roles using this schema.
+
+        :param query: A query yielding tuples each containing a group and a
+            corresponding role.
+        :return: The serialized query.
+        """
         items = [{
             'group': group,
             'role': role,

@@ -10,6 +10,8 @@ class BaseStorage(ABC):
         accept.
     """
 
+    # pylint: disable=missing-function-docstring
+
     def __init__(self, max_size=None, **kwargs):
         self.max_size = max_size
 

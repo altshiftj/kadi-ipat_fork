@@ -8,7 +8,6 @@ from wtforms import (
 )
 from wtforms.validators import DataRequired, Length
 
-from .models import Group
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
@@ -16,6 +15,8 @@ from kadi.lib.forms import (
     LFTextAreaField,
     validate_identifier,
 )
+
+from .models import Group
 
 
 class BaseGroupForm(FlaskForm):
@@ -64,6 +65,7 @@ class NewGroupForm(BaseGroupForm):
     submit = SubmitField('Create group')
 
     def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
         check_duplicate_identifier(identifier, Group)
 
 
@@ -82,6 +84,7 @@ class EditGroupForm(BaseGroupForm):
     submit = SubmitField('Save changes')
 
     def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
         check_duplicate_identifier(identifier, Group, self.group)
 
 
@@ -102,8 +105,8 @@ class LinkObjectsForm(FlaskForm):
 
     submit = SubmitField('Link objects')
 
-    def validate(self, *args, **kwargs):
-        success = super().validate(*args, **kwargs)
+    def validate(self):
+        success = super().validate()
 
         if success and (self.records.data or self.collections.data):
             return True
@@ -128,8 +131,8 @@ class AddMembersForm(FlaskForm):
 
     submit = SubmitField('Add members')
 
-    def validate(self, *args, **kwargs):
-        success = super().validate(*args, **kwargs)
+    def validate(self):
+        success = super().validate()
 
         if success and self.users.data:
             return True

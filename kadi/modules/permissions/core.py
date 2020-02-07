@@ -3,13 +3,15 @@ from functools import wraps
 from flask import abort
 from flask_login import current_user
 
-from .models import Permission, Role
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.cache import memoize_request
 from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+
+from .models import Permission, Role
+
 
 @memoize_request
 def _get_permissions(subject, action, object_name, check_groups=True):

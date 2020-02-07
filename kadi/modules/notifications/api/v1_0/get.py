@@ -19,8 +19,7 @@ def get_notifications():
 
     :status 200: Return the notifications.
     """
-    notifications = Notification.query \
-        .filter(Notification.user == current_user) \
+    notifications = current_user.notifications \
         .order_by(Notification.created_at)
 
     schema = NotificationSchema(many=True)

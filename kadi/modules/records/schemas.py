@@ -1,8 +1,6 @@
 from marshmallow import fields, post_load
 from marshmallow.validate import Length, Range, OneOf
 
-from .files import get_preview_type
-from .models import File, Record
 from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
@@ -18,6 +16,9 @@ from kadi.lib.schemas import (
 from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import Extras
+
+from .files import get_preview_type
+from .models import File, Record
 
 
 class RecordSchema(KadiSchema):

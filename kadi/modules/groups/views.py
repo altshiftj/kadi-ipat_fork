@@ -1,16 +1,6 @@
 from flask import abort, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
-from .blueprint import bp
-from .core import (
-    create_group,
-    delete_group_image,
-    save_group_image,
-    search_groups,
-    update_group,
-)
-from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
-from .models import Group
 from kadi.ext.db import db
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.objects.views import add_links, add_roles
@@ -22,6 +12,17 @@ from kadi.modules.permissions.core import (
     permission_required,
 )
 from kadi.modules.records.models import Record
+
+from .blueprint import bp
+from .core import (
+    create_group,
+    delete_group_image,
+    save_group_image,
+    search_groups,
+    update_group,
+)
+from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
+from .models import Group
 
 
 @bp.route('')
@@ -69,7 +70,6 @@ def groups():
 @permission_required('create', 'group', None)
 def new_group():
     """Page to create a new group."""
-
     form = NewGroupForm()
 
     if request.method == 'POST':
