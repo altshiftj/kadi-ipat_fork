@@ -12,29 +12,33 @@ stages:
   - test
   - docs
 
-run_tests:
+run_pylint:
   stage: test
+  allow_failure: true
+  tags:
+    - docker
+  script:
+    - pip install -e .[dev]
+    - pylint kadi --disable=fixme
 
+run_pytest:
+  stage: test
+  tags:
+    - docker
   script:
     - pip install -e .[dev]
     - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config
     - export KADI_CONFIG_FILE=/.config
     - pytest
 
-  tags:
-    - docker
-
 deploy_docs:
   stage: docs
-
+  tags:
+    - docker
+  only:
+    - master@kadi/kadi
   script:
     - pip install -e .[docs]
     - make -C docs/ html
     - rm -rf /kadi-docs/*
     - cp -r docs/build/html/* /kadi-docs
-
-  tags:
-    - docker
-
-  only:
-    - master@kadi/kadi
