@@ -56,6 +56,7 @@ main {
   z-index: 1052;
 
   @include media-breakpoint-up(md) {
+    max-height: 66px;
     position: fixed;
     top: 0;
     right: 0;

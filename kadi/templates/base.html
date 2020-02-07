@@ -22,34 +22,32 @@
     <header>
       {# The navigation bar, which will change depending on wether the current user is authenticated and active or
          not. #}
-      <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row py-2">
+      <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
         <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="Home">
           {% include 'snippets/logo.html' %}
         </a>
 
-        <div class="navbar-nav-scroll">
-          <ul class="navbar-nav">
-            {% if current_user.is_active %}
-              {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
-              {% snippet 'navbar_item', url=url_for('collections.collections'), body='Collections' %}
-              {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
-            {% endif %}
-          </ul>
-        </div>
+        <ul class="navbar-nav d-flex flex-wrap">
+          {% if current_user.is_active %}
+            {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
+            {% snippet 'navbar_item', url=url_for('collections.collections'), body='Collections' %}
+            {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
+          {% endif %}
+        </ul>
 
-        <ul class="navbar-nav ml-md-auto ">
+        <ul class="navbar-nav ml-md-auto">
           {% if current_user.is_active %}
             {% set can_create_records = has_permission(current_user, 'create', 'record', None) %}
             {% set can_create_collections = has_permission(current_user, 'create', 'collection', None) %}
             {% set can_create_groups = has_permission(current_user, 'create', 'group', None) %}
 
-            <li class="nav-item dropdown mr-3 align-self-center">
+            <li class="nav-item dropdown align-self-center mr-3 mr-md-1 mr-xl-3">
               {% if can_create_records or can_create_collections or can_create_groups %}
-                <a class="nav-item nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                   <i class="fa fa-plus-square"></i>
                 </a>
 
-                <div class="dropdown-menu dropdown-menu-left">
+                <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left">
                   {% if can_create_records %}
                     <a class="dropdown-item" href="{{ url_for('records.new_record') }}">Record</a>
                   {% endif %}
@@ -63,7 +61,10 @@
               {% endif %}
             </li>
 
-            <form id="base-search-form" class="form-inline mr-4" action="{{ url_for('records.records') }}" method="get">
+            <form id="base-search-form"
+                  class="form-inline mr-4 d-flex d-md-none d-xl-flex"
+                  action="{{ url_for('records.records') }}"
+                  method="get">
               <div class="input-group input-group-sm">
                 <input type="text" name="query" value="" class="form-control bg-primary" placeholder="Search">
                 <select id="base-search-type" class="custom-select bg-primary" style="max-width: 110px;">
@@ -75,7 +76,7 @@
             </form>
 
             <li class="nav-item dropdown">
-              <a class="nav-item nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+              <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                 {% if current_user.image_name %}
                   <img class="rounded"
                        width="30"
@@ -108,15 +109,11 @@
 
           {% else %}
 
-            <li class="nav-item">
-              <ul class="navbar-nav">
-                {% if current_user.is_authenticated %}
-                  {% snippet 'navbar_item', url=url_for('accounts.logout'), body='Sign out' %}
-                {% else %}
-                  {% snippet 'navbar_item', url=url_for('accounts.login'), body='Sign in' %}
-                {% endif %}
-              </ul>
-            </li>
+            {% if current_user.is_authenticated %}
+              {% snippet 'navbar_item', url=url_for('accounts.logout'), body='Sign out' %}
+            {% else %}
+              {% snippet 'navbar_item', url=url_for('accounts.login'), body='Sign in' %}
+            {% endif %}
 
           {% endif %}
         </ul>
