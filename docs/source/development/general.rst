@@ -1,17 +1,14 @@
 General development
 ===================
 
-This section describes some generally useful information when writing new code
-for either backend or frontend. Before reading, make sure you have a working
-:ref:`development environment <installation-development>`.
-
-Backend
--------
+This section describes some generally useful information for development.
+Before reading, make sure you have a working :ref:`development environment
+<installation-development>`.
 
 .. _development-general-cli:
 
 Command line interfaces
-~~~~~~~~~~~~~~~~~~~~~~~
+-----------------------
 
 There are two command line interfaces for running different tools or utility
 functions. These can be used running the following commands (again with an
@@ -37,6 +34,9 @@ configuration values (see :ref:`Configuring Kadi4Mat
 <installation-development-configuration-kadi4mat>`). For this reason, some
 (sub)commands are simply wrappers over existing ones, making their use easier
 in certain scenarios or environments.
+
+Backend
+-------
 
 Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,11 +110,26 @@ Pylint
 
 `Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python,
 which is also included as a dev dependency in :file:`setup.py`. It can be used
-on the command line to aid with detecting common programming mistakes, even if
-not using an IDE that already does that. For example, the following can be used
-to detect unused import statements (marked as W0611 in pylint) in the whole
-``kadi`` package:
+on the command line to aid with detecting some common programming or style
+guide mistakes, even if not using an IDE that already does that. It can be used
+for the whole ``kadi`` package by running the following:
 
 .. code-block:: bash
 
-  pylint --disable=all --enable=W0611 kadi
+  pylint kadi --disable=fixme
+
+Pylint will use the configuration specified in the :file:`.pylintrc` file in
+the application's root directory. The most interesting value in there is the
+``disable`` key found in the ``[MESSAGES CONTROL]`` section, which suppresses
+some messages that we generally propably do not need to care about. This list
+can be extended as seen in the example call above, which would exclude all
+messages about 'TODO'-comments. The inverse operation can be achieved by using
+the ``--enable`` option.
+
+Some modules also contain code that should never be checked for certain things.
+Using certain comments, one can instruct Pylint to skip such code, e.g. the
+following line will not raise a message for an unused import statement:
+
+.. code-block:: python3
+
+  import something # pylint: disable=unused-import

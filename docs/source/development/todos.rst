@@ -149,9 +149,8 @@ Improvements
 
 - ``[Plugins]`` Improve the current plugin system
 
-  * Implement hooks for plugins to extend or override core functionality,
-    templates, database models, etc. by extending the current plugin engine or
-    replacing it with something more powerful
+  * Implement more hooks for plugins to extend or override core functionality,
+    templates, database models, etc.
 
 - ``[UI]`` Improve the way forms are generated and handled
 

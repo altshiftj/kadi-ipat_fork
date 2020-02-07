@@ -4,9 +4,9 @@ Style guide
 ===========
 
 This section describes some general guidelines on coding style in this project,
-currently only for Python for different. Since not everything can be covered
-for every case, it is generally recommended to simply take a look at existing
-code, since consistency is one of the most important aspects.
+currently only for Python. Since not everything can be covered for every case,
+it is generally recommended to simply take a look at existing code, since
+consistency is one of the most important aspects.
 
 Python
 ------
@@ -46,64 +46,80 @@ for some common cases, examples are shown below:
     # Import statements
 
     from some.module import (
-        foo,
-        bar,  # Note the trailing comma.
+        some_very_long_module_name,
+        foo,                        # Note the trailing comma.
     )
 
     # Function definitions
 
-    def foo(param_a, param_b,
-            param_c):
+    def foo(some_very_long_param_name, foo,
+            bar):
         pass
 
     # Function calls
 
     foo(
-      arg_a,
-      arg_b,
-      arg_c,
+      some_very_long_arg_name,
+      foo,
+      bar,
     )
 
-    some.module.some_very_long_function(
+    some_very_long_function_name(
         'some_very_long_string')
 
-    some.function() \
+    some_very_long_function_name() \
       .foo() \
       .bar()
 
     # Statements inside brackets
 
-    foo = [bar for bar in
+    foo = [bar for baz in
            [1,2,3,4,5]]
 
-    foo = (bar if bar is not None
+    foo = (foo if bar is not None
            else baz)
 
     print('This is supposed to be a long'
           ' ...string')
 
-    if (foo
-            and bar   # Note the extra indentation here to make the following
-            and baz): # line more readable.
+    if (some_very_long_variable_name
+            and foo                  # Note the extra indentation here to
+            and bar):                # make the following line more readable.
         pass
 
 Imports
 ~~~~~~~
 
-Imports are grouped into three groups, in order:
+Imports are grouped into four groups, in order:
 
 * Python standard library
 * Third party libraries
+* Current project
 * Local imports
 
-Within those groups, imports and imported names are ordered alphabetically.
+Within those groups, non-specific and specific imports (using ``from``) are
+grouped as well, with the first group preceding the second one. A simple
+example could be the following:
+
+.. code-block:: python3
+
+    import re
+    import os
+    from functools import wraps
+    from sys import path
+
+    import flask
+
+    from kadi.lib.db import foo
+    from kadi.lib.utils import bar
+
+    from .utils import baz
 
 Quotes
 ~~~~~~
 
-Single quotes should be used for everything.
-Only if single quotes are part of the string itself, double quotes should be
-used instead.
+Single quotes should be used for everything. Only if single quotes are part of
+the string itself, double quotes should be used instead.
 
 Comments/Docstrings
 ~~~~~~~~~~~~~~~~~~~

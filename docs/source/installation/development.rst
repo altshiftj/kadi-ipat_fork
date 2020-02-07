@@ -67,6 +67,8 @@ immediately. Using *[dev]* includes the development dependencies (defined in
 Configuration
 -------------
 
+.. _installation-development-configuration-postgres:
+
 Postgres
 ~~~~~~~~
 
@@ -247,50 +249,3 @@ rebuild the search index:
 .. code-block:: bash
 
   kadi search reindex
-
-Testing the application
------------------------
-
-For testing, a separate database needs to be created. The setup is similar to
-before:
-
-.. code-block:: bash
-
-  sudo -u postgres createuser -P kadi_test
-  sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
-
-When prompted for a password, use 'kadi_test' (again so the default
-configuration can be used).
-
-For running tests, `pytest <https://docs.pytest.org/en/latest/>`__ is used
-which should auto discover all tests automatically when run inside the project
-root directory:
-
-.. code-block:: bash
-
-  pytest
-
-Building the documentation
---------------------------
-
-The source files of the documentation can be found in ``docs/source``.
-Generating HTML from those files requires `Sphinx
-<https://www.sphinx-doc.org/en/master/index.html>`__, which can be installed
-using the extra ``[docs]`` dependencies defined in :file:`setup.py`:
-
-.. code-block:: bash
-
- pip install -e ${HOME}/kadi/src[docs]
-
-Afterwards, the documentation can be built using:
-
-.. code-block:: bash
-
-  make -C docs/ html
-
-The generated documentation can then be found inside the ``build/html``
-directory:
-
-.. code-block:: bash
-
-  firefox docs/build/html/index.html
