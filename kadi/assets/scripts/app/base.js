@@ -12,7 +12,7 @@ $(() => {
   }
 });
 
-kadi.alerts = new Vue({
+const notificationAlerts = new Vue({
   el: '#notification-alerts',
   data: {
     alerts: []
@@ -47,8 +47,10 @@ kadi.alerts = new Vue({
   }
 });
 
+kadi.alert = notificationAlerts.alert;
+
 if (kadi.js_resources.user_is_active) {
-  kadi.notifications = new Vue({
+  const notificationToasts = new Vue({
     el: '#notification-toasts',
     data: {
       notifications: []
@@ -75,4 +77,6 @@ if (kadi.js_resources.user_is_active) {
       this.getNotifications(false);
     }
   });
+
+  kadi.getNotifications = notificationToasts.getNotifications;
 }

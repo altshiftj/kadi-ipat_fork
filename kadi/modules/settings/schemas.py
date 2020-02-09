@@ -5,7 +5,8 @@ from kadi.lib.conversion import normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
 from kadi.modules.records.extras import Extras
-from kadi.modules.settings.models import MetadataTemplate
+
+from .models import MetadataTemplate
 
 
 class MetadataTemplateSchema(KadiSchema):
@@ -33,6 +34,13 @@ class MetadataTemplateSchema(KadiSchema):
 
     _actions = fields.Method('_generate_actions')
 
+    def _generate_links(self, obj):
+        links = {
+            'self': url_for('api.get_metadata_template', id=obj.id),
+        }
+
+        return links
+
     def _generate_actions(self, obj):
         actions = {
             'edit': url_for('api.edit_metadata_template', id=obj.id),
@@ -40,10 +48,3 @@ class MetadataTemplateSchema(KadiSchema):
         }
 
         return actions
-
-    def _generate_links(self, obj):
-        links = {
-            'self': url_for('api.get_metadata_template', id=obj.id),
-        }
-
-        return links

@@ -90,18 +90,20 @@ export default {
         method: 'PATCH',
         data: JSON.stringify({role: {name: subject.role}})
       })
-      .fail(xhr => kadi.alerts.alert('Error changing role.', {xhr: xhr}))
+      .fail(xhr => kadi.alert('Error changing role.', {xhr: xhr}))
       .always(() => subject.updating = false);
     },
     removeRole: function(subject) {
-      kadi.utils.confirm(`Are you sure you want to remove '${subject.title}'?`, () => {
-        $.ajax({
-          url: subject.removeEndpoint,
-          method: 'DELETE'
-        })
-        .done(() => kadi.utils.removeFromList(this.subjects, subject))
-        .fail(xhr => kadi.alerts.alert('Error removing role.', {xhr: xhr}));
-      });
+      if (!confirm(`Are you sure you want to remove '${subject.title}'?`)) {
+        return;
+      }
+
+      $.ajax({
+        url: subject.removeEndpoint,
+        method: 'DELETE'
+      })
+      .done(() => kadi.utils.removeFromList(this.subjects, subject))
+      .fail(xhr => kadi.alert('Error removing role.', {xhr: xhr}));
     }
   },
   computed: {
@@ -136,7 +138,7 @@ export default {
         this.subjects.push(subject);
       });
       this.initialized_ = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading permissions.', {xhr: xhr}));
+    }).fail(xhr => kadi.alert('Error loading permissions.', {xhr: xhr}));
   }
 };
 </script>

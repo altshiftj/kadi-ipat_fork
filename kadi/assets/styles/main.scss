@@ -285,11 +285,18 @@ main {
     border: 1px solid #ced4da;
     border-radius: 0.25rem;
     width: 100%;
+    height: $input-height !important;
 
     .has-error + & {
       border: 1px solid red;
       border-radius: 0.25rem;
       width: 100%;
+    }
+  }
+
+  .select2-selection--single {
+    .select2-selection__placeholder {
+      margin-left: 5px;
     }
   }
 

@@ -63,7 +63,7 @@
     <div class="col-lg-8">
       <div class="card">
         <div class="card-header">
-          {{ total_records }} record{{ total_records | pluralize }} found
+          {{ total_records }} {{ 'record' | pluralize(total_records) }} found
           {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 

@@ -211,7 +211,7 @@ def manage_tokens():
         form=form,
         js_resources={
             'token': token,
-            'scopes_endpoint': url_for('api.get_access_token_scopes'),
+            'get_scopes_endpoint': url_for('api.get_access_token_scopes'),
         },
     )
 

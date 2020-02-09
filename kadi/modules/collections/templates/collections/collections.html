@@ -50,7 +50,7 @@
     <div class="col-lg-8">
       <div class="card">
         <div class="card-header">
-          {{ total_collections }} collection{{ total_collections | pluralize }} found
+          {{ total_collections }} {{ 'collection' | pluralize(total_collections) }} found
           {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 

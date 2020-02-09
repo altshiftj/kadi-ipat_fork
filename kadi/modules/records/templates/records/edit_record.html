@@ -70,12 +70,11 @@
   <script type="text/javascript">
     $(() => {
       $('#delete-button').on('click', function() {
-        kadi.utils.confirm(
-          `Are you sure you want to delete this record?\nFiles will still be kept for ${kadi.js_resources.duration}.`,
-          () => {
-            $(this).prop('disabled', true);
-            $('#delete-record').submit();
-          });
+        if (confirm(`Are you sure you want to delete this record?` +
+                    `\nFiles of this record will still be kept for ${kadi.js_resources.duration}.`)) {
+          $(this).prop('disabled', true);
+          $('#delete-record').submit();
+        }
       });
     });
 

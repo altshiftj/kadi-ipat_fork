@@ -52,7 +52,7 @@
             <div class="col-lg-4">
               <span v-if="!task.result.records || task.result.records.length === 0">-</span>
               <div v-for="record in task.result.records" v-if="task.result.records.length > 0">
-                <a :href="kadi.js_resources.record_base_url + `/${record.id}`">
+                <a :href="`${kadi.js_resources.record_base_url}/${record.id}`">
                   <small class="font-weight-bold">{$ record.identifier $}</small>
                 </a>
               </div>
@@ -162,14 +162,14 @@
           this.tasks = data;
           this.tasksInitialized = true;
         })
-        .fail(xhr => kadi.alerts.alert('Error loading previous calculations.', {xhr: xhr}));
+        .fail(xhr => kadi.alert('Error loading previous calculations.', {xhr: xhr}));
 
         $.ajax(kadi.js_resources.get_tools_endpoint)
         .done(data => {
           this.tools = data;
           this.toolsInitialized = true;
         })
-        .fail(xhr => kadi.alerts.alert('Error loading tools.', {xhr: xhr}));
+        .fail(xhr => kadi.alert('Error loading tools.', {xhr: xhr}));
       }
     });
   </script>

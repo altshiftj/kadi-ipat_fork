@@ -50,15 +50,17 @@ def durationformat(seconds):
     return result
 
 
-def pluralize(number, singular='', plural='s'):
-    """Return a substring to pluralize another string based on a number.
+def pluralize(string, number, singular='', plural='s'):
+    """Pluralize a string based on a number of items.
 
-    :param number: The number to check for pluralization.
-    :param singular: (optional) The value to append in the 'singular' case.
-    :param plural: (optional) The value to append in the 'plural' case.
-    :return: The substring to append.
+    :param string: The string to pluralize.
+    :param number: The number of items to check for pluralization.
+    :param singular: (optional) The string to append in the 'singular' case.
+    :param plural: (optional) The string to append in the 'plural' case.
+    :return: The pluralized string.
     """
-    return singular if number == 1 else plural
+    suffix = singular if number == 1 else plural
+    return string + suffix
 
 
 def pretty_type_name(cls_or_string):

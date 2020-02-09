@@ -2,8 +2,7 @@
   <div class="form-group">
     <label class="form-control-label" :for="id">{{ label }}</label>
 
-    <select class="form-control"
-            :class="{'has-error': errors.length > 0}"
+    <select :class="{'has-error': errors.length > 0}"
             :id="id"
             :name="name"
             ref="select"

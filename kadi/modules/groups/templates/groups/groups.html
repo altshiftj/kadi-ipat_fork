@@ -41,7 +41,7 @@
     <div class="col-lg-8">
       <div class="card">
         <div class="card-header">
-          {{ total_groups }} group{{ total_groups | pluralize }} found
+          {{ total_groups }} {{ 'group' | pluralize(total_groups) }} found
           {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 

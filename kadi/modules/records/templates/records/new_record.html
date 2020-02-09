@@ -39,7 +39,7 @@
 
           <template v-slot:additional>
             <div class="row">
-              <div class="offset-lg-6 col-lg-6">
+              <div class="offset-md-6 col-md-6 mb-4 mb-md-0">
                 <dynamic-selection endpoint="{{ url_for('api.select_metadata_templates') }}"
                                    placeholder="Select a metadata template"
                                    no-results="No templates found"
@@ -102,7 +102,7 @@
             this.extras = [];
             data.data.forEach(item => this.$refs.extraFields.addField(item.key, item.value, item.unit, item.type));
           })
-          .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr, type: 'danger'}));
+          .fail(xhr => kadi.alert('Error loading template.', {xhr: xhr}));
         }
       },
       mounted: function() {

@@ -50,7 +50,7 @@ export default {
           this.loading = false;
           this.$emit('update-data', data);
         })
-        .fail(xhr => kadi.alerts.alert('Error loading data.', {xhr: xhr, scrollTo: false}));
+        .fail(xhr => kadi.alert('Error loading data.', {xhr: xhr, scrollTo: false}));
       }, 750);
     }
   }

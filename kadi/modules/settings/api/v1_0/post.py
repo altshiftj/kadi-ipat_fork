@@ -19,7 +19,7 @@ api = partial(api.route, methods=['POST'])
 @login_required
 @scopes_required()
 def new_metadata_template():
-    schema = MetadataTemplateSchema(exclude=['id'])
+    schema = MetadataTemplateSchema()
     data = schema.load_or_400(request.get_json())
 
     template = MetadataTemplate.create(creator=current_user, **data)

@@ -1,6 +1,7 @@
 import moment from 'moment';
 
 const utils = {
+  /** Wrap a value inside a list if the given value is not a list already. */
   asList: function(list) {
     if (!Array.isArray(list)) {
       list = [list];
@@ -8,6 +9,7 @@ const utils = {
     return list;
   },
 
+  /** Capitalize a string. */
   capitalize: function(string) {
     if (string.length === 0) {
       return string;
@@ -15,12 +17,14 @@ const utils = {
     return string.charAt(0).toUpperCase() + string.slice(1);
   },
 
+  /** Wrapper of the window confirm function for inline usage. */
   confirm: function(text, callback, ...args) {
     if (confirm(text)) {
       callback(...args);
     }
   },
 
+  /** Get a human readable file size from a given amount of bytes. */
   filesizeFormat: function(bytes, binary=false) {
     const base = binary ? 1024 : 1000;
     const prefixes = [
@@ -49,6 +53,7 @@ const utils = {
     }
   },
 
+  /** Get a nested property of an object given a string specifying the property separated by dots. */
   getProp: function(object, property) {
     const props = property.split('.');
     let result = object;
@@ -59,6 +64,7 @@ const utils = {
     return result;
   },
 
+  /** Insert a string at a given position inside another string. */
   insertString: function(string, index, toInsert) {
     if (index > 0) {
       return `${string.slice(0, index)}${toInsert}${string.slice(index)}`;
@@ -66,20 +72,20 @@ const utils = {
     return toInsert + string;
   },
 
+  /** Paginate a list given a page and the amount of items per page. */
   paginateList: function(list, page, perPage) {
     const start = (page - 1) * perPage;
     const end = start + perPage;
     return list.slice(start, end);
   },
 
-
+  /** Pluralize a string based on a number of items. */
   pluralize: function(string, number, singular='', plural='s') {
-    if (number === 1) {
-      return string + singular;
-    }
-    return string + plural;
+    const suffix = number === 1 ? singular : plural;
+    return string + suffix;
   },
 
+  /** Remove all occurences of a given item from a list. */
   removeFromList: function(list, item) {
     let index = list.indexOf(item);
     while (index >= 0) {
@@ -88,10 +94,12 @@ const utils = {
     }
   },
 
+  /** Build a timestamp from a given valid date string. */
   timestamp: function(datestring) {
     return moment(Date.parse(datestring)).format('YYYYMMDDHHmmss');
   },
 
+  /** Truncate a string by a given length. */
   truncate: function(string, length) {
     const originalLength = string.length;
     string = string.substring(0, length);

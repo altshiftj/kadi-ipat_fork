@@ -92,7 +92,7 @@ export default {
     }
   },
   props: {
-    // Mutating attributes of a prop is generally discouraged, but is much easier in this case.
+    // Mutating attributes of a prop is generally discouraged, but propably harmless and much easier in this case.
     extra: Object
   },
   methods: {

@@ -7,10 +7,10 @@ import 'select2';
 import utils from 'scripts/lib/utils';
 import 'styles/main.scss';
 
-// Globally accessible objects for templates and dependent libraries.
+// Globally accessible objects for ease of use in templates and dependent libraries.
+kadi.utils = utils;
 window.$ = window.jQuery = jQuery;
 window.Vue = Vue;
-kadi.utils = utils;
 
 // Global Vue settings.
 Vue.options.delimiters = ['{$', '$}']; // For using Vue and Jinja in the same template.

@@ -24,7 +24,7 @@ def edit_metadata_template(id):
     if template.creator != current_user:
         abort(404)
 
-    schema = MetadataTemplateSchema(exclude=['id'], partial=True)
+    schema = MetadataTemplateSchema(partial=True)
     data = schema.load_or_400(request.get_json())
 
     update_object(template, **data)

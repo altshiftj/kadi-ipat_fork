@@ -51,6 +51,18 @@ def get_metadata_templates():
     return json_response(200, data)
 
 
+@api('/settings/metadata_templates/<int:id>')
+@login_required
+@scopes_required()
+def get_metadata_template(id):
+    template = MetadataTemplate.query.get_or_404(id)
+    if template.creator != current_user:
+        abort(404)
+
+    template = MetadataTemplateSchema().dump(template)
+    return json_response(200, template)
+
+
 @api('/settings/metadata_templates/select')
 @login_required
 @scopes_required()
@@ -78,18 +90,6 @@ def select_metadata_templates():
     return json_response(200, results)
 
 
-@api('/settings/metadata_templates/<int:id>')
-@login_required
-@scopes_required()
-def get_metadata_template(id):
-    template = MetadataTemplate.query.get_or_404(id)
-    if template.creator != current_user:
-        abort(404)
-
-    template = MetadataTemplateSchema().dump(template)
-    return json_response(200, template)
-
-
 @api('/settings/access_tokens')
 @login_required
 @scopes_required()
@@ -115,6 +115,7 @@ def get_access_tokens():
 
 @api('/settings/access_token_scopes')
 @login_required
+@scopes_required()
 def get_access_token_scopes():
     scopes = get_scopes()
     return json_response(200, scopes)

@@ -67,10 +67,10 @@
   <script type="text/javascript">
     $(() => {
       $('#delete-button').on('click', function() {
-        kadi.utils.confirm('Are you sure you want to delete this group?', () => {
+        if (confirm('Are you sure you want to delete this group?')) {
           $(this).prop('disabled', true);
           $('#delete-group').submit();
-        });
+        }
       });
     });
 

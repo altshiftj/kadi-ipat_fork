@@ -27,26 +27,28 @@ new Vue({
         data.data.forEach(item => this.$refs.extraFields.addField(item.key, item.value, item.unit, item.type));
         this.$nextTick(() => this.$refs.form.$el.scrollIntoView(true));
       })
-      .fail(xhr => kadi.alerts.alert('Error loading template.', {xhr: xhr}));
+      .fail(xhr => kadi.alert('Error loading template.', {xhr: xhr}));
     },
 
     removeTemplate: function(template) {
-      kadi.utils.confirm(`Are you sure you want to remove '${template.name}'?`, () => {
-        this.$set(template, 'disabled', true);
-        $.ajax({
-          url: template._actions.remove,
-          method: 'DELETE'
-        })
-        .done(() => {
-          this.$refs.pagination.updateData();
-          if (template.id === this.currentTemplate) {
-            this.newTemplate();
-          }
-        })
-        .fail(xhr => {
-          kadi.alerts.alert('Error removing template.', {xhr: xhr});
-          template.disabled = false;
-        });
+      if (!confirm(`Are you sure you want to remove '${template.name}'?`)) {
+        return;
+      }
+
+      this.$set(template, 'disabled', true);
+      $.ajax({
+        url: template._actions.remove,
+        method: 'DELETE'
+      })
+      .done(() => {
+        this.$refs.pagination.updateData();
+        if (template.id === this.currentTemplate) {
+          this.newTemplate();
+        }
+      })
+      .fail(xhr => {
+        kadi.alert('Error removing template.', {xhr: xhr});
+        template.disabled = false;
       });
     },
 

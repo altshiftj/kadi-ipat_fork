@@ -1,18 +1,16 @@
 <template>
-  <div class="form-group">
+  <div :class="{'form-group': isField}">
     <label class="form-control-label" :for="id" v-if="isField">{{ label }}</label>
 
     <div v-if="isField">
-      <select class="form-control"
-              :class="{'has-error': errors.length > 0}"
+      <select :class="{'has-error': errors.length > 0}"
               :id="id"
               :name="name"
               multiple
               ref="select"
               v-if="multiple">
       </select>
-      <select class="form-control"
-              :class="{'has-error': errors.length > 0}"
+      <select :class="{'has-error': errors.length > 0}"
               :id="id"
               :name="name"
               ref="select"
@@ -21,8 +19,8 @@
     </div>
 
     <div v-if="!isField">
-      <select class="form-control" multiple ref="select" v-if="multiple"></select>
-      <select class="form-control" ref="select" v-if="!multiple"></select>
+      <select multiple ref="select" v-if="multiple"></select>
+      <select ref="select" v-if="!multiple"></select>
     </div>
 
     <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>

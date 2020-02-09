@@ -33,12 +33,12 @@ new Vue({
         method: 'POST',
         data: JSON.stringify(files, ['id'])
       })
-      .done(() => kadi.notifications.getNotifications())
+      .done(() => kadi.getNotifications())
       .fail(xhr => {
         if (xhr.status === 429) {
-          kadi.alerts.alert(xhr.responseJSON.description, {type: 'info'});
+          kadi.alert(xhr.responseJSON.description, {type: 'info'});
         } else {
-          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr});
+          kadi.alert(xhr.responseJSON.description, {xhr: xhr});
         }
       }).always(() => this.requestInProgress = false);
     }
@@ -80,6 +80,6 @@ new Vue({
       this.files = data;
       this.initialized = true;
     })
-    .fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr}));
+    .fail(xhr => kadi.alert('Error loading files.', {xhr: xhr}));
   }
 });

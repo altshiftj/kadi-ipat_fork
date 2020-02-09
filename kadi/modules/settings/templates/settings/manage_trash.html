@@ -95,17 +95,19 @@
           this.total = data._pagination.total_items;
         },
         restoreObject: function(object) {
-          kadi.utils.confirm(`Are you sure you want to restore '${object.title}'?`, () => {
-            this.$set(object, 'disabled', true);
-            $.ajax({
-              url: object._links.restore,
-              method: 'POST'
-            })
-            .done(() => this.$refs.pagination.updateData())
-            .fail(xhr => {
-              kadi.alerts.alert('Error restoring object.', {xhr: xhr});
-              object.disabled = false;
-            });
+          if (!confirm(`Are you sure you want to restore '${object.title}'?`)) {
+            return;
+          }
+
+          this.$set(object, 'disabled', true);
+          $.ajax({
+            url: object._links.restore,
+            method: 'POST'
+          })
+          .done(() => this.$refs.pagination.updateData())
+          .fail(xhr => {
+            kadi.alert('Error restoring object.', {xhr: xhr});
+            object.disabled = false;
           });
         }
       },

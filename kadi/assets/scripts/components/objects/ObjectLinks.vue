@@ -62,14 +62,16 @@ export default {
   },
   methods: {
     removeLink: function(object) {
-      kadi.utils.confirm(`Are you sure you want to remove '${object.title}'?`, () => {
-        $.ajax({
-          url: object._actions.remove_link,
-          method: 'DELETE'
-        }).done(() => {
-          kadi.utils.removeFromList(this.objects, object);
-        }).fail(xhr => kadi.alerts.alert('Error removing link.', {xhr: xhr}));
-      });
+      if (!confirm(`Are you sure you want to remove '${object.title}'?`)) {
+        return;
+      }
+
+      $.ajax({
+        url: object._actions.remove_link,
+        method: 'DELETE'
+      }).done(() => {
+        kadi.utils.removeFromList(this.objects, object);
+      }).fail(xhr => kadi.alert('Error removing link.', {xhr: xhr}));
     }
   },
   computed: {
@@ -81,7 +83,7 @@ export default {
     $.ajax(this.endpoint).done(data => {
       this.objects = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alerts.alert('Error loading objects.', {xhr: xhr}));
+    }).fail(xhr => kadi.alert('Error loading objects.', {xhr: xhr}));
   }
 };
 </script>

@@ -15,7 +15,7 @@ api = partial(api.route, methods=['GET'])
 @api('/notifications')
 @login_required
 def get_notifications():
-    """Get all personal notifications.
+    """Get all notifications of the current user.
 
     :status 200: Return the notifications.
     """
@@ -31,7 +31,7 @@ def get_notifications():
 @api('/notifications/<int:id>')
 @login_required
 def get_notification(id):
-    """Get the personal notification with the given ID.
+    """Get the notification of the current user with the given ID.
 
     :status 200: Return the notification.
     """

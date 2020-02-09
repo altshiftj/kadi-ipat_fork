@@ -80,9 +80,9 @@ new Vue({
       if (xhr && xhr.status !== 0) {
         this.cancelUploads(dropzoneFile.file, true);
         if (xhr.status === 413) {
-          kadi.alerts.alert(response.description, {type: 'info', scrollTo: false});
+          kadi.alert(response.description, {type: 'info', scrollTo: false});
         } else {
-          kadi.alerts.alert(response.description, {xhr: xhr, scrollTo: false});
+          kadi.alert(response.description, {xhr: xhr, scrollTo: false});
         }
       }
     },
@@ -104,9 +104,9 @@ new Vue({
       .fail(xhr => {
         this.cancelUploads(file, true);
         if (xhr.status === 413) {
-          kadi.alerts.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
+          kadi.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
         } else {
-          kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+          kadi.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
         }
       });
     },
@@ -149,7 +149,7 @@ new Vue({
             this.updateFiles(data.file);
           } else if (data.status === 'inactive') {
             this.cancelUploads(file, true);
-            kadi.alerts.alert(data.error, {scrollTo: false});
+            kadi.alert(data.error, {scrollTo: false});
           } else {
             if (interval < 30000) {
               interval += 1000;
@@ -157,7 +157,7 @@ new Vue({
             setTimeout(_updateStatus, interval);
           }
         })
-        .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false}));
+        .fail(xhr => kadi.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false}));
       };
 
       _updateStatus();
@@ -200,9 +200,9 @@ new Vue({
         .fail(xhr => {
           this.cancelUploads(file, true);
           if (xhr.status === 413) {
-            kadi.alerts.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
+            kadi.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
           } else {
-            kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+            kadi.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
           }
         });
       }
@@ -231,7 +231,7 @@ new Vue({
           }
         });
       })
-      .fail(xhr => kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr}))
+      .fail(xhr => kadi.alert(xhr.responseJSON.description, {xhr: xhr}))
       .always(() => this.requestInProgress = false);
     },
 
@@ -251,9 +251,9 @@ new Vue({
           .done(data => this.updateFiles(data))
           .fail(xhr => {
             if (xhr.status === 400) {
-              kadi.alerts.alert('Invalid name and/or MIME type.');
+              kadi.alert('Invalid name and/or MIME type.');
             } else {
-              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr});
+              kadi.alert(xhr.responseJSON.description, {xhr: xhr});
             }
             file.name = file.oldName;
             file.mimetype = file.oldMimetype;
@@ -311,9 +311,9 @@ new Vue({
           .done(data => this.updateFiles(data))
           .fail(xhr => {
             if (xhr.status === 400) {
-              kadi.alerts.alert('Invalid name and/or MIME type.');
+              kadi.alert('Invalid name and/or MIME type.');
             } else {
-              kadi.alerts.alert(xhr.responseJSON.description, {xhr: xhr});
+              kadi.alert(xhr.responseJSON.description, {xhr: xhr});
             }
           })
           .always(() => this.requestInProgress = false);
@@ -399,7 +399,7 @@ new Vue({
       this.files = data;
       this.initialized = true;
     })
-    .fail(xhr => kadi.alerts.alert('Error loading files.', {xhr: xhr}));
+    .fail(xhr => kadi.alert('Error loading files.', {xhr: xhr}));
 
     window.onbeforeunload = () => {
       if (this.isProcessing) {

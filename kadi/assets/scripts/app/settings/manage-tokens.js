@@ -26,17 +26,19 @@ new Vue({
       this.total = data._pagination.total_items;
     },
     removeToken: function(token) {
-      kadi.utils.confirm(`Are you sure you want to remove '${token.name}'?`, () => {
-        this.$set(token, 'disabled', true);
-        $.ajax({
-          url: token._actions.remove,
-          method: 'DELETE',
-        })
-        .done(() => this.$refs.pagination.updateData())
-        .fail(xhr => {
-          kadi.alerts.alert('Error removing access token.', {xhr: xhr});
-          token.disabled = false;
-        });
+      if (!confirm(`Are you sure you want to remove '${token.name}'?`)) {
+        return;
+      }
+
+      this.$set(token, 'disabled', true);
+      $.ajax({
+        url: token._actions.remove,
+        method: 'DELETE',
+      })
+      .done(() => this.$refs.pagination.updateData())
+      .fail(xhr => {
+        kadi.alert('Error removing access token.', {xhr: xhr});
+        token.disabled = false;
       });
     },
     checkAllScopes: function(model, event) {
@@ -56,7 +58,7 @@ new Vue({
   mounted: function() {
     this.$refs.pagination.updateData();
 
-    $.ajax(kadi.js_resources.scopes_endpoint)
+    $.ajax(kadi.js_resources.get_scopes_endpoint)
     .done(data => {
       const scopes = {};
       for (model in data) {
@@ -65,6 +67,6 @@ new Vue({
       }
       this.scopes = scopes;
     })
-    .fail(xhr => kadi.alerts.alert('Error loading scopes.', {xhr: xhr}));
+    .fail(xhr => kadi.alert('Error loading scopes.', {xhr: xhr}));
   }
 });

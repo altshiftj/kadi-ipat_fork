@@ -55,18 +55,17 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False,
     :param notify: (optional) Flag indicating if the user that started the task
         should be notified about its status, in which case a new instance of
         :class:`.Notification` of type ``'task_status'`` will be created for
-        that user. This requires that a valid, authenticated user was passed
-        and ``keep`` must be ``True`` as well.
+        that user. This requires that a valid user is passed and ``keep`` must
+        be ``True`` as well.
     :return: A boolean indicating if the task was sent successfully or not if
         ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if
         ``keep`` is ``True``.
     """
+    kwargs = kwargs if kwargs is not None else {}
+
     if name not in celery.tasks:
         current_app.logger.error("Task '{}' is not registered.".format(name))
         return None if keep else False
-
-    kwargs = kwargs if kwargs is not None else {}
-    user = user if user is not None and user.is_authenticated else None
 
     task = None
     if keep:
