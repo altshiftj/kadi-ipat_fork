@@ -160,6 +160,12 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         back_populates='user',
     )
 
+    workflows = db.relationship(
+        'Workflow',
+        lazy='dynamic',
+        back_populates='creator',
+    )
+
     permissions = db.relationship(
         'Permission',
         secondary='user_permission',

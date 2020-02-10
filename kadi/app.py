@@ -170,6 +170,12 @@ def _register_blueprints(app):
     from kadi.modules.notifications.blueprint import bp as notifications_bp
     from kadi.modules.records.blueprint import bp as records_bp
     from kadi.modules.settings.blueprint import bp as settings_bp
+    from kadi.modules.workflows.blueprint import bp as workflows_bp
+
+    # Experimental features still in development.
+    if app.env == 'development':
+        import kadi.modules.workflows.api # pylint: disable=unused-import
+        app.register_blueprint(workflows_bp, url_prefix='/workflows')
 
     app.register_blueprint(api_bp, url_prefix='/api')
     app.register_blueprint(accounts_bp)
@@ -287,6 +293,7 @@ def _setup_shell_context(app):
     from kadi.modules.permissions.models import Permission, Role
     from kadi.modules.records.models import Chunk, File, Record, RecordLink
     from kadi.modules.settings.models import MetadataTemplate
+    from kadi.modules.workflows.models import Workflow
 
     @app.shell_context_processor
     def _shell_context():
@@ -315,4 +322,5 @@ def _setup_shell_context(app):
             'Record': Record,
             'RecordLink': RecordLink,
             'MetadataTemplate': MetadataTemplate,
+            'Workflow': Workflow,
         }

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block breadcrumbs %}
+  {% snippet 'breadcrumb_home' %}
+  {% snippet 'breadcrumb', url=url_for('workflows.workflows'), title='Workflows' %}
+{% endblock %}
