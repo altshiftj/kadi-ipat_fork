@@ -265,6 +265,10 @@ main {
 
 /* Select2 */
 
+.form-control.select2-hidden-accessible {
+  top: 135px;
+}
+
 .select2 {
   width: 100% !important;
 }
@@ -285,7 +289,6 @@ main {
     border: 1px solid #ced4da;
     border-radius: 0.25rem;
     width: 100%;
-    height: $input-height !important;
 
     .has-error + & {
       border: 1px solid red;
@@ -310,10 +313,6 @@ main {
               box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
     }
   }
-}
-
-.form-control.select2-hidden-accessible {
-  top: 135px;
 }
 
 /* Vue */
