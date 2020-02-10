@@ -53,6 +53,8 @@ class BaseConfig:
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = None
 
+    SQLALCHEMY_ENGINE_OPTIONS = {'pool_pre_ping': True}
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Static-Digest
