@@ -25,6 +25,7 @@ def remove_metadata_template(id):
 
     db.session.delete(template)
     db.session.commit()
+
     return json_response(204)
 
 
@@ -38,4 +39,5 @@ def remove_access_token(id):
 
     db.session.delete(token)
     db.session.commit()
+
     return json_response(204)

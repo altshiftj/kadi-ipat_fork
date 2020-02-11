@@ -40,7 +40,9 @@ def edit_files(id):
 
     db.session.commit()
 
-    files = FileSchema(record, many=True).dump(files)
+    schema = FileSchema(record, many=True)
+    files = schema.dump(files)
+
     return json_response(200, files)
 
 

@@ -44,7 +44,9 @@ def get_metadata_templates():
         'api.get_metadata_templates',
     )
 
-    templates = MetadataTemplateSchema(many=True).dump(templates.items)
+    schema = MetadataTemplateSchema(many=True)
+    templates = schema.dump(templates.items)
+
     data['items'] = templates
     data['_actions'] = {'new_template': url_for('api.new_metadata_template')}
 
@@ -59,7 +61,9 @@ def get_metadata_template(id):
     if template.creator != current_user:
         abort(404)
 
-    template = MetadataTemplateSchema().dump(template)
+    schema = MetadataTemplateSchema()
+    template = schema.dump(template)
+
     return json_response(200, template)
 
 
@@ -107,7 +111,8 @@ def get_access_tokens():
         'api.get_access_tokens',
     )
 
-    tokens = AccessTokenSchema(many=True).dump(tokens.items)
+    schema = AccessTokenSchema(many=True)
+    tokens = schema.dump(tokens.items)
     data['items'] = tokens
 
     return json_response(200, data)

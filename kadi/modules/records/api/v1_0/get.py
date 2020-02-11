@@ -103,7 +103,8 @@ def get_records():
         mimetype=mimetypes,
     )
 
-    records = RecordSchema(many=True).dump(records)
+    schema = RecordSchema(many=True)
+    records = schema.dump(records)
 
     data['items'] = records
     data['_links'] = {'roles': url_for('api.get_record_roles')}
@@ -121,7 +122,10 @@ def get_record(id):
     :status 200: Return the record.
     """
     record = Record.query.get_active_or_404(id)
-    record = RecordSchema().dump(record)
+
+    schema = RecordSchema()
+    record = schema.dump(record)
+
     return json_response(200, record)
 
 
@@ -160,7 +164,9 @@ def get_record_collections(id):
         record.collections,
         linkable_only=linkable,
     )
-    collections = CollectionSchema(many=True, record=record).dump(collections)
+
+    schema = CollectionSchema(many=True, record=record)
+    collections = schema.dump(collections)
 
     return json_response(200, collections)
 
@@ -177,7 +183,9 @@ def get_record_groups(id):
         record.groups,
         linkable_only=linkable,
     )
-    groups = GroupSchema(many=True, record=record).dump(groups)
+
+    schema = GroupSchema(many=True, record=record)
+    groups = schema.dump(groups)
 
     return json_response(200, groups)
 
@@ -225,7 +233,9 @@ def get_calculation_tools(id):
     Record.query.get_active_or_404(id)
     tools = _get_calculation_tools()
 
-    tools = CalculationToolSchema(many=True).dump(tools)
+    schema = CalculationToolSchema(many=True)
+    tools = schema.dump(tools)
+
     return json_response(200, tools)
 
 
@@ -241,7 +251,9 @@ def get_calculation_tasks(id):
         Task.arguments['args'][1].astext == str(record.id),
     ).order_by(Task.created_at.desc())
 
-    tasks = TaskSchema(many=True, exclude=['creator']).dump(tasks)
+    schema = TaskSchema(many=True, exclude=['creator'])
+    tasks = schema.dump(tasks)
+
     return json_response(200, tasks)
 
 
@@ -314,7 +326,9 @@ def get_files(id):
     record = Record.query.get_active_or_404(id)
     files = record.active_files.order_by(File.created_at)
 
-    files = FileSchema(record, many=True).dump(files)
+    schema = FileSchema(record, many=True)
+    files = schema.dump(files)
+
     return json_response(200, files)
 
 
@@ -328,7 +342,9 @@ def get_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    file = FileSchema(record).dump(file)
+    schema = FileSchema(record)
+    file = schema.dump(file)
+
     return json_response(200, file)
 
 
@@ -403,11 +419,12 @@ def get_upload_status(record_id, file_id):
     data = {'status': file.state}
 
     if file.state == 'active':
-        data['file'] = FileSchema(record).dump(file)
+        schema = FileSchema(record)
+        data['file'] = schema.dump(file)
 
     elif file.state == 'uploading' and file.storage_type == 'local':
-        chunks = ChunkSchema(many=True).dump(file.active_chunks)
-        data['chunks'] = chunks
+        schema = ChunkSchema(many=True)
+        data['chunks'] = schema.dump(file.active_chunks)
 
     elif (file.state in ['inactive', 'processing']
           and file.storage_type == 'local'):
@@ -419,6 +436,7 @@ def get_upload_status(record_id, file_id):
 
         if file.state == 'inactive' and task:
             data['error'] = task.result['error']
+
         elif file.state == 'processing':
             progress = task.progress if task else 0
             data['progress'] = progress

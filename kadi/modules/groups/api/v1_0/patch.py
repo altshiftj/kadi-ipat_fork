@@ -46,7 +46,9 @@ def edit_group(id):
 
     db.session.commit()
 
-    group = GroupSchema().dump(group)
+    schema = GroupSchema()
+    group = schema.dump(group)
+
     return json_response(200, group)
 
 

@@ -50,7 +50,9 @@ def new_group():
 
     db.session.commit()
 
-    group = GroupSchema().dump(group)
+    schema = GroupSchema()
+    group = schema.dump(group)
+
     return json_response(201, group)
 
 
@@ -66,7 +68,9 @@ def restore_group(id):
     group.restore()
     db.session.commit()
 
-    group = GroupSchema().dump(group)
+    schema = GroupSchema()
+    group = schema.dump(group)
+
     return json_response(200, group)
 
 
@@ -76,9 +80,10 @@ def restore_group(id):
 def add_group_record(id):
     group = Group.query.get_active_or_404(id)
 
-    data = RecordSchema(only=['id']).load_or_400(request.get_json())
-    record = Record.query.get_active_or_404(data['id'])
+    schema = RecordSchema(only=['id'])
+    data = schema.load_or_400(request.get_json())
 
+    record = Record.query.get_active_or_404(data['id'])
     return add_link(group.records, record)
 
 
@@ -102,6 +107,6 @@ def add_group_member(id):
 
     schema = UserRoleSchema(only=['user.id', 'role.name'])
     data = schema.load_or_400(request.get_json())
-    user = User.query.get_or_404(data['user']['id'])
 
+    user = User.query.get_or_404(data['user']['id'])
     return add_role(user, group, data['role']['name'])

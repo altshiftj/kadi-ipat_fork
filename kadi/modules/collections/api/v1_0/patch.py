@@ -55,7 +55,9 @@ def edit_collection(id):
 
     db.session.commit()
 
-    collection = CollectionSchema().dump(collection)
+    schema = CollectionSchema()
+    collection = schema.dump(collection)
+
     return json_response(200, collection)
 
 

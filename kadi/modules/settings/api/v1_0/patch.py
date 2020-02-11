@@ -30,5 +30,7 @@ def edit_metadata_template(id):
     update_object(template, **data)
     db.session.commit()
 
-    template = MetadataTemplateSchema().dump(template)
+    schema = MetadataTemplateSchema()
+    template = schema.dump(template)
+
     return json_response(200, template)

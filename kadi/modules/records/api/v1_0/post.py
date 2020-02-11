@@ -64,7 +64,9 @@ def new_record():
 
     db.session.commit()
 
-    record = RecordSchema().dump(record)
+    schema = RecordSchema()
+    record = schema.dump(record)
+
     return json_response(201, record)
 
 
@@ -80,7 +82,9 @@ def restore_record(id):
     record.restore()
     db.session.commit()
 
-    record = RecordSchema().dump(record)
+    schema = RecordSchema()
+    record = schema.dump(record)
+
     return json_response(200, record)
 
 
@@ -92,8 +96,8 @@ def add_record_collection(id):
 
     schema = CollectionSchema(only=['id'])
     data = schema.load_or_400(request.get_json())
-    collection = Collection.query.get_active_or_404(data['id'])
 
+    collection = Collection.query.get_active_or_404(data['id'])
     return add_link(record.collections, collection)
 
 
@@ -105,8 +109,8 @@ def add_record_group(id):
 
     schema = GroupSchema(only=['id'])
     data = schema.load_or_400(request.get_json())
-    group = Group.query.get_active_or_404(data['id'])
 
+    group = Group.query.get_active_or_404(data['id'])
     return add_link(record.groups, group)
 
 
@@ -118,8 +122,8 @@ def add_record_user_role(id):
 
     schema = UserRoleSchema(only=['user.id', 'role.name'])
     data = schema.load_or_400(request.get_json())
-    user = User.query.get_or_404(data['user']['id'])
 
+    user = User.query.get_or_404(data['user']['id'])
     return add_role(user, record, data['role']['name'])
 
 
@@ -131,8 +135,8 @@ def add_record_group_role(id):
 
     schema = GroupRoleSchema(only=['group.id', 'role.name'])
     data = schema.load_or_400(request.get_json())
-    group = Group.query.get_active_or_404(data['group']['id'])
 
+    group = Group.query.get_active_or_404(data['group']['id'])
     return add_role(group, record, data['role']['name'])
 
 
@@ -243,6 +247,7 @@ def _reset_file_upload(file):
     # expired.
     with revision_context(None):
         file.state = 'uploading'
+
     db.session.commit()
 
 
@@ -279,8 +284,8 @@ def finish_upload(record_id, file_id):
 
     db.session.commit()
 
-    # Now that the file is being processed, we need to check again if the
-    # configured maximum sizes were not exceeded.
+    # Now that the file is being processed (and counts towards the total), we
+    # need to check again if the configured maximum sizes are not exceeded.
     if not check_max_record_size(record):
         max_recordsize = current_app.config['MAX_RECORDSIZE']
         _reset_file_upload(file)

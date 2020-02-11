@@ -52,8 +52,10 @@ class ObjectRevisionSchema(KadiSchema):
     def _post_dump(self, data, **kwargs):
         if 'data' in data and data['data'] is None:
             del data['data']
+
         if 'diff' in data and data['diff'] is None:
             del data['diff']
+
         if '_links' in data and data['_links'] is None:
             del data['_links']
 
@@ -65,8 +67,8 @@ class ObjectRevisionSchema(KadiSchema):
     def _generate_data(self, obj):
         if self.schema:
             cols, rels = get_revision_columns(obj._model_class)
-            data = self.schema(only=cols + [rel[0] for rel in rels]).dump(obj)
-            return data
+            schema = self.schema(only=cols + [rel[0] for rel in rels])
+            return schema.dump(obj)
 
         return None
 

@@ -25,5 +25,5 @@ def new_workflow():
     workflow = Workflow.create(creator=current_user, **data)
     db.session.commit()
 
-    workflow = WorkflowSchema().dump(workflow)
+    workflow = schema.dump(workflow)
     return json_response(201, workflow)

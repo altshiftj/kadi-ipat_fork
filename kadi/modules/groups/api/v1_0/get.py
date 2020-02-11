@@ -70,7 +70,8 @@ def get_groups():
         sort=sort,
     )
 
-    groups = GroupSchema(many=True).dump(groups)
+    schema = GroupSchema(many=True)
+    groups = schema.dump(groups)
 
     data['items'] = groups
     data['_links'] = {'roles': url_for('api.get_group_roles')}
@@ -88,7 +89,10 @@ def get_group(id):
     :status 200: Return the group.
     """
     group = Group.query.get_active_or_404(id)
-    group = GroupSchema().dump(group)
+
+    schema = GroupSchema()
+    group = schema.dump(group)
+
     return json_response(200, group)
 
 
@@ -111,7 +115,9 @@ def get_group_records(id):
         group.records,
         linkable_only=linkable,
     )
-    records = RecordSchema(many=True, group=group).dump(records)
+
+    schemas = RecordSchema(many=True, group=group)
+    records = schemas.dump(records)
 
     return json_response(200, records)
 
@@ -128,7 +134,9 @@ def get_group_collections(id):
         group.collections,
         linkable_only=linkable,
     )
-    collections = CollectionSchema(many=True, group=group).dump(collections)
+
+    schema = CollectionSchema(many=True, group=group)
+    collections = schema.dump(collections)
 
     return json_response(200, collections)
 
@@ -157,6 +165,7 @@ def preview_group_image(id):
 
     if group.image_name:
         return preview_thumbnail(str(group.image_name))
+
     abort(404)
 
 

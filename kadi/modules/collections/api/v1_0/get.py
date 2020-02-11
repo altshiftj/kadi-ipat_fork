@@ -81,7 +81,8 @@ def get_collections():
         tag=tags,
     )
 
-    collections = CollectionSchema(many=True).dump(collections)
+    schema = CollectionSchema(many=True)
+    collections = schema.dump(collections)
 
     data['items'] = collections
     data['_links'] = {'roles': url_for('api.get_collection_roles')}
@@ -99,7 +100,10 @@ def get_collection(id):
     :status 200: Return the collection.
     """
     collection = Collection.query.get_active_or_404(id)
-    collection = CollectionSchema().dump(collection)
+
+    schema = CollectionSchema()
+    collection = schema.dump(collection)
+
     return json_response(200, collection)
 
 
@@ -138,7 +142,9 @@ def get_collection_records(id):
         collection.records,
         linkable_only=linkable,
     )
-    records = RecordSchema(many=True, collection=collection).dump(records)
+
+    schema = RecordSchema(many=True, collection=collection)
+    records = schema.dump(records)
 
     return json_response(200, records)
 
@@ -155,7 +161,9 @@ def get_collection_groups(id):
         collection.groups,
         linkable_only=linkable,
     )
-    groups = GroupSchema(many=True, collection=collection).dump(groups)
+
+    schema = GroupSchema(many=True, collection=collection)
+    groups = schema.dump(groups)
 
     return json_response(200, groups)
 

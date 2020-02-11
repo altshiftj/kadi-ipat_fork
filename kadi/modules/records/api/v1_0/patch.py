@@ -54,7 +54,9 @@ def edit_record(id):
 
     db.session.commit()
 
-    record = RecordSchema().dump(record)
+    schema = RecordSchema()
+    record = schema.dump(record)
+
     return json_response(200, record)
 
 
@@ -104,5 +106,7 @@ def edit_file(record_id, file_id):
     update_object(file, **data)
     db.session.commit()
 
-    file = FileSchema(record).dump(file)
+    schema = FileSchema(record)
+    file = schema.dump(file)
+
     return json_response(200, file)

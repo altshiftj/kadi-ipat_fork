@@ -24,4 +24,5 @@ def remove_workflow(id):
 
     db.session.delete(workflow)
     db.session.commit()
+
     return json_response(204)

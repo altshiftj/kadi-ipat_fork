@@ -23,7 +23,9 @@ def get_workflow(id):
     if workflow.creator != current_user:
         abort(404)
 
-    workflow = WorkflowSchema().dump(workflow)
+    schema = WorkflowSchema()
+    workflow = schema.dump(workflow)
+
     return json_response(200, workflow)
 
 

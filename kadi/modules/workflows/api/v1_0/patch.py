@@ -30,5 +30,7 @@ def edit_workflow(id):
     update_object(workflow, **data)
     db.session.commit()
 
-    workflow = WorkflowSchema().dump(workflow)
+    schema = WorkflowSchema()
+    workflow = schema.dump(workflow)
+
     return json_response(200, workflow)

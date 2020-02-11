@@ -54,7 +54,9 @@ def new_collection():
 
     db.session.commit()
 
-    collection = CollectionSchema().dump(collection)
+    schema = CollectionSchema()
+    collection = schema.dump(collection)
+
     return json_response(201, collection)
 
 
@@ -70,7 +72,9 @@ def restore_collection(id):
     collection.restore()
     db.session.commit()
 
-    collection = CollectionSchema().dump(collection)
+    schema = CollectionSchema()
+    collection = schema.dump(collection)
+
     return json_response(200, collection)
 
 
@@ -80,9 +84,10 @@ def restore_collection(id):
 def add_collection_record(id):
     collection = Collection.query.get_active_or_404(id)
 
-    data = RecordSchema(only=['id']).load_or_400(request.get_json())
-    record = Record.query.get_active_or_404(data['id'])
+    schema = RecordSchema(only=['id'])
+    data = schema.load_or_400(request.get_json())
 
+    record = Record.query.get_active_or_404(data['id'])
     return add_link(collection.records, record)
 
 
@@ -92,9 +97,10 @@ def add_collection_record(id):
 def add_collection_group(id):
     collection = Collection.query.get_active_or_404(id)
 
-    data = GroupSchema(only=['id']).load_or_400(request.get_json())
-    group = Group.query.get_active_or_404(data['id'])
+    schema = GroupSchema(only=['id'])
+    data = schema.load_or_400(request.get_json())
 
+    group = Group.query.get_active_or_404(data['id'])
     return add_link(collection.groups, group)
 
 
@@ -106,8 +112,8 @@ def add_collection_user_role(id):
 
     schema = UserRoleSchema(only=['user.id', 'role.name'])
     data = schema.load_or_400(request.get_json())
-    user = User.query.get_or_404(data['user']['id'])
 
+    user = User.query.get_or_404(data['user']['id'])
     return add_role(user, collection, data['role']['name'])
 
 
@@ -119,6 +125,6 @@ def add_collection_group_role(id):
 
     schema = GroupRoleSchema(only=['group.id', 'role.name'])
     data = schema.load_or_400(request.get_json())
-    group = Group.query.get_active_or_404(data['group']['id'])
 
+    group = Group.query.get_active_or_404(data['group']['id'])
     return add_role(group, collection, data['role']['name'])

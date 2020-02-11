@@ -237,7 +237,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         """
         update_dict = {'user_id': self.id}
 
-        # Note: Will only trigger bulk ORM events.
+        # Note that this will only trigger bulk ORM events.
         user.identities.update(update_dict)
         user.records.update(update_dict)
         user.files.update(update_dict)

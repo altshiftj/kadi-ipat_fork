@@ -25,5 +25,5 @@ def new_metadata_template():
     template = MetadataTemplate.create(creator=current_user, **data)
     db.session.commit()
 
-    template = MetadataTemplateSchema().dump(template)
+    template = schema.dump(template)
     return json_response(201, template)
