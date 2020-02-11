@@ -1,4 +1,3 @@
-from kadi.lib.db import update_object
 from kadi.lib.ldap import bind, make_connection, make_server, search, unbind
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import LDAPIdentity
@@ -53,11 +52,7 @@ class LDAPProvider(AuthProviderBase):
         identity = LDAPIdentity.query.filter_by(username=username).first()
 
         if identity:
-            update_object(
-                identity,
-                username=username,
-                email=email,
-            )
+            identity.email = email
             return identity
 
         system_role = (system_role if system_role is not None

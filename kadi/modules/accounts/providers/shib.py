@@ -1,7 +1,6 @@
 from flask import request
 
 from kadi.lib.conversion import recode_string
-from kadi.lib.db import update_object
 from kadi.lib.utils import find_dict_in_list, named_tuple
 from kadi.modules.accounts.models import ShibIdentity
 
@@ -252,11 +251,7 @@ class ShibProvider(AuthProviderBase):
         identity = ShibIdentity.query.filter_by(username=username).first()
 
         if identity:
-            update_object(
-                identity,
-                username=username,
-                email=email,
-            )
+            identity.email = email
             return identity
 
         system_role = (system_role if system_role is not None
