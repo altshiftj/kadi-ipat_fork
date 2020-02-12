@@ -387,7 +387,8 @@ def preview_file(record_id, file_id):
 
     preview_type = get_preview_type(file)
     if preview_type in ['image', 'pdf']:
-        return _preview_file(str(file.id), file.magic_mimetype)
+        return _preview_file(file)
+
     abort(404)
 
 
@@ -401,12 +402,7 @@ def download_file(record_id, file_id):
     if file.record != record or file.state not in ['active', 'temporary']:
         abort(404)
 
-    return _download_file(
-        file.name,
-        str(file.id),
-        file.mimetype,
-        file.storage_type,
-    )
+    return _download_file(file)
 
 
 @api('/records/<int:record_id>/files/<uuid:file_id>/status')

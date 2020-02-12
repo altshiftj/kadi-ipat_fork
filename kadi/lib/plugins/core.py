@@ -37,11 +37,7 @@ class CalculationTool(KadiPlugin):
     @classmethod
     @contextmanager
     def open_file(cls, file, mode='rb'):
-        with _open_file(
-                    str(file.id),
-                    mode=mode,
-                    storage_type=file.storage_type,
-                ) as file:
+        with _open_file(file, mode=mode) as file:
             yield file
 
     @classmethod

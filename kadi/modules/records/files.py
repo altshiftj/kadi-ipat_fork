@@ -17,71 +17,73 @@ from .models import Chunk, File
 
 
 @contextmanager
-def open_file(filename, mode='rb', storage_type='local'):
-    """Context manager to open a file.
+def open_file(file, mode='rb'):
+    """Context manager that yields an open file.
+
+    Note that files should generally be treated as read-only, as changing them
+    directly will not be reflected in the database.
 
     **Example:**
 
     .. code-block:: python3
 
-        with open_file('test.txt') as file:
+        with open_file(file) as file_object:
             pass
 
-    :param filename: The name of the file. The complete path of the file will
-        be generated based on the given type of storage provider.
+    :param file: The :class:`.File` to open.
     :param mode: (optional) The mode to open the file with.
-    :param storage_type: (optional) The type of the file's storage.
     """
-    filepath = create_filepath(filename, storage_type=storage_type)
+    storage_type = file.storage_type
+
+    filepath = create_filepath(str(file.id), storage_type=storage_type)
     storage = create_storage(storage_type=storage_type)
 
-    file = storage.open(filepath, mode=mode)
+    file_object = storage.open(filepath, mode=mode)
 
     try:
-        yield file
+        yield file_object
     finally:
-        storage.close(file)
+        storage.close(file_object)
 
 
-def download_file(name, filename, mimetype, storage_type='local'):
-    """Send a file to a client as attachment.
+def download_file(file):
+    """Send a file to a client as attachment for download.
 
-    :param name: The name of the file as it will be sent to the client.
-    :param filename: The base name of the file to download. The complete path
-        of the file will be generated based on the given type of storage
-        provider.
-    :param mimetype: The MIME type of the file.
-    :param storage_type: (optional) The type of the file's storage.
-    :return: The response object or ``None`` if the given storage type is
-        invalid.
+    :param file: The :class:`.File` to download.
+    :return: The response object or ``None`` if the given file has an
+        incompatible storage type.
     """
-    filepath = create_filepath(filename, storage_type=storage_type)
+    storage_type = file.storage_type
+    filepath = create_filepath(str(file.id), storage_type=storage_type)
 
     if storage_type == 'local':
         return send_file(
             filepath,
-            mimetype=mimetype,
-            attachment_filename=name,
+            mimetype=file.mimetype,
+            attachment_filename=file.name,
             as_attachment=True,
         )
 
     return None
 
 
-def preview_file(filename, mimetype, storage_type='local'):
+def preview_file(file):
     """Send a file to a client.
 
-    :param filename: The base name of the file. The complete path of the file
-        will be generated based on the given type of storage provider.
-    :param mimetype: The MIME type of the file.
-    :param storage_type: (optional) The type of the file's storage.
-    :return: The response object or ``None`` if the given storage type is
-        invalid.
+    Mostly useful to directly preview files using the browser. Note that this
+    can potentially pose a security risk, so this should only be used for files
+    that are safe for displaying. Uses the content-based MIME type of the file
+    to set the content type of the response (see :attr:`.File.magic_mimetype`).
+
+    :param file: The :class:`.File` to send to the client.
+    :return: The response object or ``None`` if the given file has an
+        incompatible storage type.
     """
-    filepath = create_filepath(filename, storage_type=storage_type)
+    storage_type = file.storage_type
+    filepath = create_filepath(str(file.id), storage_type=storage_type)
 
     if storage_type == 'local':
-        return send_file(filepath, mimetype=mimetype)
+        return send_file(filepath, mimetype=file.magic_mimetype)
 
     return None
 
@@ -134,9 +136,8 @@ def delete_files(files, delete_from_db=False, revision_user=None):
 def get_preview_type(file):
     """Get the preview type of a file.
 
-    Will use the file's actual MIME type (i.e. :attr:`.File.magic_mimetype`)
-    and check the preview types set in ``PREVIEW_MIMETYPES`` in the
-    application's configuration.
+    Uses the content-based MIME type of the file to get the corresponding
+    preview type if one exists (see :attr:`.File.magic_mimetype`).
 
     :param file: The :class:`.File` to get the preview type of.
     :return: The preview type or ``None`` if no preview type exists.
@@ -153,17 +154,19 @@ def get_preview_type(file):
 def get_archive_contents(file):
     """Get information about the contents contained in an archive.
 
-    Uses :func:`kadi.lib.archives.get_archive_contents`.
+    Uses :func:`kadi.lib.archives.get_archive_contents`. Also uses the
+    content-based MIME type of the file to specify the type of archive (see
+    :attr:`.File.magic_mimetype`).
 
     :param file: The :class:`.File` to get the preview type of.
-    :return: The list of archive contents or an empty list if the contents
-        could not be obtained.
+    :return: The list of archive contents or ``None`` if the given file has an
+        incompatible storage type.
     """
     if file.storage_type == 'local':
         filepath = create_filepath(str(file.id))
         return _get_archive_contents(filepath, file.magic_mimetype)
 
-    return []
+    return None
 
 
 def _get_total_file_size(files):

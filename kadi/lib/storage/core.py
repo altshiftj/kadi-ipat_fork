@@ -76,7 +76,8 @@ def create_filepath(filename, storage_type='local'):
         internal, unique ID suitable for an actual file name (e.g. a UUID like
         in :attr:`.File.id`).
     :param storage_type: (optional) The type of the file's storage.
-    :return: The created file path.
+    :return: The created file path  or ``None`` if the given storage type is
+        invalid.
     """
     from .local import LocalStorage
 
@@ -88,4 +89,4 @@ def create_filepath(filename, storage_type='local'):
         )
         return os.path.join(current_app.config['STORAGE_PATH'], filepath)
 
-    return filename
+    return None
