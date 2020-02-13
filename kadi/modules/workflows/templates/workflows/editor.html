@@ -6,19 +6,22 @@
 {% endblock %}
 
 {% block content_wrapper %}
-  <div class="card bg-light" style="height: 80vh;">
+  <div class="card bg-light">
     <div id="vm">
       <div class="card-header" v-cloak>
         <div class="row" v-if="!loadingWorkflow">
           <div class="col-5">
             <div  v-if="!currentWorkflow">
-              <span class="text-primary">{$ name $}</span>
+              <span class="text-primary">{$ name || '-' $}</span>
               <br>
               <small class="text-muted">(Unsaved)</small>
             </div>
 
-            <div v-if="currentWorkflow">
-              <span class="text-primary">{$ currentWorkflow.name $}</span>
+            <div v-if="currentWorkflow" class="text-primary">
+              <tooltip-item title="Unsaved changes." container="#vm" v-if="unsavedChanges">
+                <i class="fa fa-exclamation-triangle"></i>
+              </tooltip-item>
+              {$ currentWorkflow.name $}
               <br>
               <small class="text-muted">
                 Created at
@@ -33,12 +36,17 @@
           </div>
 
           <div class="col-7">
-            <input id="name" type="text" class="form-control form-control-sm text-primary mb-2" v-model="name">
+            <input id="name"
+                   type="text"
+                   class="form-control form-control-sm text-primary mb-2"
+                   v-model="name"
+                   @input="unsavedChanges = true">
+
             <div class="d-flex justify-content-between">
               <div>
                 <button class="btn btn-sm btn-light text-primary"
                         :disabled="requestInProgress"
-                        @click="newWorkflow">
+                        @click="discardChanges">
 
                   <i class="fa fa-plus-square"></i>
                   New
@@ -52,14 +60,14 @@
                 </button>
                 <button class="btn btn-sm btn-light text-primary"
                         :disabled="requestInProgress"
-                        @click="saveWorkflow">
+                        @click="saveChanges(false)">
 
                   <i class="fa fa-save"></i>
                   Save
                 </button>
                 <button class="btn btn-sm btn-light text-primary"
                         :disabled="requestInProgress || !currentWorkflow"
-                        @click="saveWorkflowCopy">
+                        @click="saveChanges(true)">
 
                   <i class="far fa-save"></i>
                   Save as copy
@@ -104,7 +112,9 @@
       </div>
     </div>
 
-    <div id="editor"></div>
+    <div style="height: 75vh;">
+      <div id="editor"></div>
+    </div>
   </div>
 {% endblock %}
 

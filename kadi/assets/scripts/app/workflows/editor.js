@@ -12,23 +12,13 @@ const editor = new Rete.NodeEditor('kadi@0.1.0', container);
 
 editor.use(AreaPlugin);
 editor.use(ConnectionPlugin);
-editor.use(ContextMenuPlugin); // TODO: Check if mutating the prop can be fixed with a custom Menu component
+// TODO: Check if directly mutating the prop can be fixed using a custom Menu component.
+editor.use(ContextMenuPlugin);
 editor.use(VueRenderPlugin);
 
 editor.view.resize();
 
-async function loadFromJSON(data) {
-  await editor.fromJSON(data);
-  editor.view.resize();
-  AreaPlugin.zoomAt(editor);
-}
-
 /* Workflow editor menu */
-
-// TODO
-// Detect changes to name or workflow (and warn of destructive operations)
-// Error handling and form validation
-// Keyboard shortcuts?
 
 new Vue({
   el: '#vm',
@@ -37,67 +27,83 @@ new Vue({
     currentWorkflow: null,
     loadingWorkflow: false,
     requestInProgress: false,
+    unsavedChanges: false
   },
   methods: {
     resetEditor: function() {
       editor.clear();
       this.currentWorkflow = null;
-      this.name = 'Untitled Workflow';
+      this.unsavedChanges = false;
+      this.name = 'Untitled workflow';
     },
-    postNewWorkflow: function() {
-      $.ajax({
-        url: kadi.js_resources.new_workflow_endpoint,
-        method: 'POST',
-        data: JSON.stringify({name: this.name, data: editor.toJSON()})
-      })
-      .done(data => {
-        this.updateCurrentWorkflow(data);
-        this.requestInProgress = false;
-        kadi.alert('Workflow saved successfully.', {type: 'success'})
-      })
-    },
+
     updateCurrentWorkflow: function(workflow) {
       this.currentWorkflow = workflow;
+      this.unsavedChanges = false;
       this.name = workflow.name;
     },
-    newWorkflow: function() {
-      if (confirm('Are you sure you want to discard all current changes?')) {
-        this.resetEditor();
+
+    discardChanges: function() {
+      if (this.unsavedChanges && !confirm('Are you sure you want to discard all current changes?')) {
+        return;
       }
+
+      this.resetEditor();
     },
-    saveWorkflow: function() {
+
+    saveChanges: function(asCopy=false) {
       this.requestInProgress = true;
 
-      if (this.currentWorkflow) {
-        $.ajax({
-          url: this.currentWorkflow._actions.edit,
-          method: 'PATCH',
-          data: JSON.stringify({name: this.name, data: editor.toJSON()})
-        })
-        .done(data => {
-          this.updateCurrentWorkflow(data);
-          this.requestInProgress = false;
-          kadi.alert('Workflow updated successfully.', {type: 'success'});
-        })
-        .fail(xhr => kadi.alert('Error updating workflow.', {xhr: xhr}));
-      } else {
-        this.postNewWorkflow();
+      let msg = '';
+      const settings = {
+        data: JSON.stringify({name: this.name, data: editor.toJSON()})
       }
+
+      if (this.currentWorkflow !== null && !asCopy) {
+        msg = 'Workflow updated successfully.';
+        settings.url = this.currentWorkflow._actions.edit;
+        settings.method = 'PATCH';
+      } else {
+        msg = 'Workflow saved successfully.';
+        settings.url = kadi.js_resources.new_workflow_endpoint;
+        settings.method = 'POST';
+      }
+
+      $.ajax(settings)
+      .done(data => {
+        this.updateCurrentWorkflow(data);
+        kadi.alert(msg, {type: 'success'})
+      })
+      .fail(xhr => {
+        if (xhr.status === 400) {
+          kadi.alert('Invalid name or workflow data.');
+        } else {
+          kadi.alert('Error saving workflow.', {xhr});
+        }
+      })
+      .always(() => this.requestInProgress = false);
     },
-    saveWorkflowCopy: function() {
-      this.requestInProgress = true;
-      this.postNewWorkflow();
-    },
+
     loadWorkflow: function(endpoint) {
       this.loadingWorkflow = false;
 
       $.ajax(endpoint)
       .done(data => {
-        loadFromJSON(data.data);
-        this.updateCurrentWorkflow(data);
+        editor.fromJSON(data.data)
+        .then(success => {
+          if (!success) {
+            kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
+          }
+        })
+        .catch(() => kadi.alert('Error parsing workflow data.'))
+        .finally(() => {
+          AreaPlugin.zoomAt(editor);
+          this.updateCurrentWorkflow(data);
+        });
       })
-      .fail(xhr => kadi.alert('Error loading workflow.', {xhr: xhr}));
+      .fail(xhr => kadi.alert('Error loading workflow.', {xhr}));
     },
+
     deleteWorkflow: function() {
       const msg = `Are you sure you want to delete '${this.currentWorkflow.name}'?`;
       if (!confirm(msg)) {
@@ -105,22 +111,35 @@ new Vue({
       }
 
       this.requestInProgress = true;
+
       $.ajax({
         url: this.currentWorkflow._actions.remove,
         method: 'DELETE',
       })
       .done(() => {
         this.resetEditor();
-        this.requestInProgress = false;
-        kadi.alert('Workflow deleted successfully.', {type: 'success'});
+        kadi.alert('Workflow deleted successfully.', {type: 'info'});
       })
-      .fail(xhr => kadi.alert('Error removing workflow.', {xhr: xhr}));
+      .fail(xhr => kadi.alert('Error deleting workflow.', {xhr}))
+      .always(() => this.requestInProgress = false);
     },
+
     zoomAtWorkflow: function() {
       AreaPlugin.zoomAt(editor);
-    },
+    }
   },
   mounted: function() {
     this.resetEditor();
+
+    // TODO: Needs another event when changing controls (could propably be done easiest in a custom node).
+    editor.on('nodecreated noderemoved connectioncreated connectionremoved nodetranslated', () => {
+      this.unsavedChanges = true;
+    })
+
+    window.onbeforeunload = () => {
+      if (this.unsavedChanges) {
+        return '';
+      }
+    }
   }
 });
