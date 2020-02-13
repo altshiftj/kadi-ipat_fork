@@ -57,14 +57,18 @@
           </div>
         {% endif %}
 
-        <div class="col-8 d-flex justify-content-end">
-          <small>
-            Member since
-            <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
-            <span class="text-muted">
-              (<from-now timestamp="{{ user.created_at }}"></from-now>)
-            </span>
-          </small>
+        {% if current_user.id == user.id %}
+          <div class="col-8 d-flex justify-content-end">
+        {% else %}
+          <div class="col-12">
+        {% endif %}
+            <small>
+              Member since
+              <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
+              <span class="text-muted">
+                (<from-now timestamp="{{ user.created_at }}"></from-now>)
+              </span>
+            </small>
         </div>
       </div>
 
