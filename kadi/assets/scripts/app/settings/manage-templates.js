@@ -27,7 +27,7 @@ new Vue({
         data.data.forEach(item => this.$refs.extraFields.addField(item.key, item.value, item.unit, item.type));
         this.$nextTick(() => this.$refs.form.$el.scrollIntoView(true));
       })
-      .fail(xhr => kadi.alert('Error loading template.', {xhr: xhr}));
+      .fail(xhr => kadi.alert('Error loading template.', {xhr}));
     },
 
     removeTemplate: function(template) {
@@ -47,7 +47,7 @@ new Vue({
         }
       })
       .fail(xhr => {
-        kadi.alert('Error removing template.', {xhr: xhr});
+        kadi.alert('Error removing template.', {xhr});
         template.disabled = false;
       });
     },

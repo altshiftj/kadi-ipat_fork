@@ -97,7 +97,7 @@ export default {
         this.subjects.push(subject);
       });
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading roles.', {xhr: xhr}));
+    }).fail(xhr => kadi.alert('Error loading roles.', {xhr}));
   }
 };
 </script>

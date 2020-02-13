@@ -114,7 +114,7 @@
           this.initialized = true;
         }).fail(xhr => {
           if (xhr.status !== 404) {
-            kadi.alert('Error loading file preview.', {xhr: xhr})
+            kadi.alert('Error loading file preview.', {xhr})
           } else {
             this.initialized = true;
           }

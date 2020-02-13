@@ -88,7 +88,7 @@ export default {
       this.revision = data;
       this.initialized = true;
     })
-    .fail(xhr => kadi.alert('Error loading revision.', {xhr: xhr}));
+    .fail(xhr => kadi.alert('Error loading revision.', {xhr}));
   }
 };
 </script>

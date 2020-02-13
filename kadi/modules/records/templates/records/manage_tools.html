@@ -162,14 +162,14 @@
           this.tasks = data;
           this.tasksInitialized = true;
         })
-        .fail(xhr => kadi.alert('Error loading previous calculations.', {xhr: xhr}));
+        .fail(xhr => kadi.alert('Error loading previous calculations.', {xhr}));
 
         $.ajax(kadi.js_resources.get_tools_endpoint)
         .done(data => {
           this.tools = data;
           this.toolsInitialized = true;
         })
-        .fail(xhr => kadi.alert('Error loading tools.', {xhr: xhr}));
+        .fail(xhr => kadi.alert('Error loading tools.', {xhr}));
       }
     });
   </script>

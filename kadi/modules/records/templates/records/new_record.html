@@ -102,7 +102,7 @@
             this.extras = [];
             data.data.forEach(item => this.$refs.extraFields.addField(item.key, item.value, item.unit, item.type));
           })
-          .fail(xhr => kadi.alert('Error loading template.', {xhr: xhr}));
+          .fail(xhr => kadi.alert('Error loading template.', {xhr}));
         }
       },
       mounted: function() {

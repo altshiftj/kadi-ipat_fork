@@ -37,7 +37,7 @@ new Vue({
       })
       .done(() => this.$refs.pagination.updateData())
       .fail(xhr => {
-        kadi.alert('Error removing access token.', {xhr: xhr});
+        kadi.alert('Error removing access token.', {xhr});
         token.disabled = false;
       });
     },
@@ -67,6 +67,6 @@ new Vue({
       }
       this.scopes = scopes;
     })
-    .fail(xhr => kadi.alert('Error loading scopes.', {xhr: xhr}));
+    .fail(xhr => kadi.alert('Error loading scopes.', {xhr}));
   }
 });

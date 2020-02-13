@@ -53,7 +53,7 @@
       mounted: function() {
         $.ajax(kadi.js_resources.get_group_roles_endpoint)
         .done(data => this.roles = data)
-        .fail(xhr => kadi.alert('Error loading roles.', {xhr: xhr}));
+        .fail(xhr => kadi.alert('Error loading roles.', {xhr}));
       }
     });
   </script>

@@ -407,7 +407,7 @@ def manage_files(id):
                 id=record.id,
                 _internal=True,
             ),
-            'new_file_endoint': url_for('api.new_file', id=record.id),
+            'new_file_endpoint': url_for('api.new_file', id=record.id),
             'edit_files_endpoint': url_for('api.edit_files', id=record.id),
             'delete_files_endpoint': url_for('api.delete_files', id=record.id),
         },

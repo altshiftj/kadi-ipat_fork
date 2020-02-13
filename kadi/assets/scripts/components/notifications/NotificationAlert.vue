@@ -11,9 +11,9 @@
 export default {
   data: function() {
     return {
+      color: null,
       icon: null,
-      visible: true,
-      color: null
+      visible: true
     }
   },
   props: {
@@ -29,10 +29,7 @@ export default {
   },
   mounted: function() {
     if (this.timeout !== null) {
-      setTimeout(() => {
-        this.visible = false;
-        this.$emit('timeout');
-      }, this.timeout);
+      setTimeout(() => this.visible = false, this.timeout);
     }
 
     this.color = this.type;

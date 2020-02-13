@@ -154,11 +154,7 @@
               {% endfor %}
 
               <div v-for="alert in alerts">
-                <notification-alert :message="alert.message"
-                                    :type="alert.type"
-                                    :timeout="alert.timeout"
-                                    @timeout="kadi.utils.removeFromList(alerts, alert)"
-                                    class="mb-4">
+                <notification-alert :message="alert.message" :type="alert.type" :timeout="alert.timeout" class="mb-4">
                 </notification-alert>
               </div>
             </div>

@@ -38,7 +38,7 @@ new Vue({
         if (xhr.status === 429) {
           kadi.alert(xhr.responseJSON.description, {type: 'info'});
         } else {
-          kadi.alert(xhr.responseJSON.description, {xhr: xhr});
+          kadi.alert(xhr.responseJSON.description, {xhr});
         }
       }).always(() => this.requestInProgress = false);
     }
@@ -80,6 +80,6 @@ new Vue({
       this.files = data;
       this.initialized = true;
     })
-    .fail(xhr => kadi.alert('Error loading files.', {xhr: xhr}));
+    .fail(xhr => kadi.alert('Error loading files.', {xhr}));
   }
 });

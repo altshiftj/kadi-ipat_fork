@@ -90,7 +90,7 @@ export default {
         method: 'PATCH',
         data: JSON.stringify({role: {name: subject.role}})
       })
-      .fail(xhr => kadi.alert('Error changing role.', {xhr: xhr}))
+      .fail(xhr => kadi.alert('Error changing role.', {xhr}))
       .always(() => subject.updating = false);
     },
     removeRole: function(subject) {
@@ -103,7 +103,7 @@ export default {
         method: 'DELETE'
       })
       .done(() => kadi.utils.removeFromList(this.subjects, subject))
-      .fail(xhr => kadi.alert('Error removing role.', {xhr: xhr}));
+      .fail(xhr => kadi.alert('Error removing role.', {xhr}));
     }
   },
   computed: {
@@ -138,7 +138,7 @@ export default {
         this.subjects.push(subject);
       });
       this.initialized_ = true;
-    }).fail(xhr => kadi.alert('Error loading permissions.', {xhr: xhr}));
+    }).fail(xhr => kadi.alert('Error loading permissions.', {xhr}));
   }
 };
 </script>

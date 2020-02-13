@@ -186,7 +186,7 @@ new Vue({
         file.state = this.states.uploading;
 
         $.ajax({
-          url: kadi.js_resources.new_file_endoint,
+          url: kadi.js_resources.new_file_endpoint,
           method: 'POST',
           data: JSON.stringify(file, ['name', 'size'])
         })
@@ -231,7 +231,7 @@ new Vue({
           }
         });
       })
-      .fail(xhr => kadi.alert(xhr.responseJSON.description, {xhr: xhr}))
+      .fail(xhr => kadi.alert(xhr.responseJSON.description, {xhr}))
       .always(() => this.requestInProgress = false);
     },
 
@@ -253,7 +253,7 @@ new Vue({
             if (xhr.status === 400) {
               kadi.alert('Invalid name and/or MIME type.');
             } else {
-              kadi.alert(xhr.responseJSON.description, {xhr: xhr});
+              kadi.alert(xhr.responseJSON.description, {xhr});
             }
             file.name = file.oldName;
             file.mimetype = file.oldMimetype;
@@ -313,7 +313,7 @@ new Vue({
             if (xhr.status === 400) {
               kadi.alert('Invalid name and/or MIME type.');
             } else {
-              kadi.alert(xhr.responseJSON.description, {xhr: xhr});
+              kadi.alert(xhr.responseJSON.description, {xhr});
             }
           })
           .always(() => this.requestInProgress = false);
@@ -399,7 +399,7 @@ new Vue({
       this.files = data;
       this.initialized = true;
     })
-    .fail(xhr => kadi.alert('Error loading files.', {xhr: xhr}));
+    .fail(xhr => kadi.alert('Error loading files.', {xhr}));
 
     window.onbeforeunload = () => {
       if (this.isProcessing) {

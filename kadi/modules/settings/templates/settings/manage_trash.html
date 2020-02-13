@@ -106,7 +106,7 @@
           })
           .done(() => this.$refs.pagination.updateData())
           .fail(xhr => {
-            kadi.alert('Error restoring object.', {xhr: xhr});
+            kadi.alert('Error restoring object.', {xhr});
             object.disabled = false;
           });
         }

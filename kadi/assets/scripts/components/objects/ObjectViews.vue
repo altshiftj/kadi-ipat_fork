@@ -79,7 +79,7 @@ export default {
     .done(data => {
       this.objects = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading objects.', {xhr: xhr}));
+    }).fail(xhr => kadi.alert('Error loading objects.', {xhr}));
   },
 };
 </script>

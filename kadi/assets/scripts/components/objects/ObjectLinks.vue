@@ -71,7 +71,7 @@ export default {
         method: 'DELETE'
       }).done(() => {
         kadi.utils.removeFromList(this.objects, object);
-      }).fail(xhr => kadi.alert('Error removing link.', {xhr: xhr}));
+      }).fail(xhr => kadi.alert('Error removing link.', {xhr}));
     }
   },
   computed: {
@@ -83,7 +83,7 @@ export default {
     $.ajax(this.endpoint).done(data => {
       this.objects = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading objects.', {xhr: xhr}));
+    }).fail(xhr => kadi.alert('Error loading objects.', {xhr}));
   }
 };
 </script>
