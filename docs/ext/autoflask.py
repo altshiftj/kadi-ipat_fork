@@ -1,3 +1,33 @@
+# Copyright 2020 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+
+import itertools
+import re
+
+from docutils.parsers.rst import directives
+from sphinxcontrib.autohttp.common import import_object
+from sphinxcontrib.autohttp.flask import AutoflaskDirective
+from sphinxcontrib.autohttp.flask_base import (
+    AutoflaskBase as _AutoflaskBase,
+    get_routes,
+    prepare_docstring,
+)
+
+from kadi.config import BaseConfig
+
+
 # The following codes are slightly modified versions of httpdomain's
 # 'autoflask' directive and helper functions, which are available at the
 # following URL:
@@ -30,21 +60,6 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 # =====================================================================
-
-
-import itertools
-import re
-
-from docutils.parsers.rst import directives
-from sphinxcontrib.autohttp.common import import_object
-from sphinxcontrib.autohttp.flask import AutoflaskDirective
-from sphinxcontrib.autohttp.flask_base import (
-    AutoflaskBase as _AutoflaskBase,
-    get_routes,
-    prepare_docstring,
-)
-
-from kadi.config import BaseConfig
 
 
 def http_directive(method, path, docstring, versions, scope_meta):
