@@ -45,9 +45,13 @@ class LDAPProvider(AuthProviderBase):
         :param system_role: (optional) The user's system role. Defaults to
             ``'member'``.
         :return: A new :class:`.LDAPIdentity` object linked with a new user
-            or an existing, updated :class:`.LDAPIdentity`.
+            or an existing, updated :class:`.LDAPIdentity`. Returns ``None`` if
+            this provider is not registered in the application.
         """
         # pylint: disable=arguments-differ
+        if not cls.is_registered():
+            return None
+
         config = cls.get_config()
         identity = LDAPIdentity.query.filter_by(username=username).first()
 
@@ -73,12 +77,16 @@ class LDAPProvider(AuthProviderBase):
             server and for searching their entry in the database.
         :param password: The user's password to use for binding to the LDAP
             server.
-        :return: An instance of :class:`.UserInfo`. In case the authentication
-            is successful, the contained data is an object containing the
+        :return: An instance of :class:`.UserInfo` or ``None`` if this provider
+            is not registered in the application. In case the authentication is
+            successful, the contained data is an object containing the
             username, email and display name of the user as attributes
             ``username``, ``email`` and ``displayname`` respectively.
         """
         # pylint: disable=arguments-differ
+        if not cls.is_registered():
+            return None
+
         config = cls.get_config()
         server = make_server(config.getlist('hosts'))
 

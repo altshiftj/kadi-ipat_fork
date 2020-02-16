@@ -1,4 +1,5 @@
 import string
+import sys
 from random import SystemRandom
 
 import click
@@ -19,6 +20,10 @@ def users():
 @users.command()
 def create():
     """Create a new local user."""
+    if not LocalProvider.is_registered():
+        danger('Local provider not registered in the application.')
+        sys.exit(1)
+
     username = click.prompt('Username')
     email = click.prompt('Email')
     displayname = click.prompt('Display name', default=username)
@@ -48,7 +53,8 @@ def create():
 
         for error in form.errors.get('email', []):
             danger('[Email] ' + error)
-        return
+
+        sys.exit(1)
 
     alphanum = string.ascii_letters + string.digits
     password = ''.join(SystemRandom().choice(alphanum) for _ in range(16))

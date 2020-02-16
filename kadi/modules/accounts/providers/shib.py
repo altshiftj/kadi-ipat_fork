@@ -244,9 +244,13 @@ class ShibProvider(AuthProviderBase):
         :param system_role: (optional) The user's system role. Defaults to
             ``'member'``.
         :return: A new :class:`.ShibIdentity` object linked with a new user
-            or an existing, updated :class:`.ShibIdentity`.
+            or an existing, updated :class:`.ShibIdentity`. Returns ``None`` if
+            this provider is not registered in the application
         """
         # pylint: disable=arguments-differ
+        if not cls.is_registered():
+            return None
+
         config = cls.get_config()
         identity = ShibIdentity.query.filter_by(username=username).first()
 
@@ -272,12 +276,16 @@ class ShibProvider(AuthProviderBase):
         to be available as environment variables if a valid Shibboleth session
         exists.
 
-        :return: An instance of :class:`.UserInfo`. In case the authentication
-            is successful, the contained data is an object containing the
+        :return: An instance of :class:`.UserInfo` or ``None`` if this provider
+            is not registered in the application. In case the authentication is
+            successful, the contained data is an object containing the
             username, email and display name of the user as attributes
             ``username``, ``email`` and ``displayname`` respectively.
         """
         # pylint: disable=arguments-differ
+        if not cls.is_registered():
+            return None
+
         config = cls.get_config()
 
         username = cls._get_env_var(config['username_attr'])

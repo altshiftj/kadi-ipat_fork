@@ -60,9 +60,13 @@ class LocalProvider(AuthProviderBase):
         :param password: The users's password.
         :param system_role: (optional) The user's system role. Defaults to
             ``'member'``.
-        :return: A new :class:`.LocalIdentity` object linked with a new user.
+        :return: A new :class:`.LocalIdentity` object linked with a new user or
+            ``None`` if this provider is not registered in the application.
         """
         # pylint: disable=arguments-differ
+        if not cls.is_registered():
+            return None
+
         config = cls.get_config()
         system_role = (system_role if system_role is not None
                        else config['default_system_role'])
@@ -84,11 +88,15 @@ class LocalProvider(AuthProviderBase):
             database.
         :param password: The user's password to call
             :meth:`.LocalIdentity.check_password` with.
-        :return: An instance of :class:`.UserInfo`. In case the authentication
-            is successful, the contained data is the user's existing
+        :return: An instance of :class:`.UserInfo` or ``None`` if this provider
+            is not registered in the application. In case the authentication is
+            successful, the contained data is the user's existing
             :class:`.LocalIdentity`.
         """
         # pylint: disable=arguments-differ
+        if not cls.is_registered():
+            return None
+
         identity = LocalIdentity.query.filter_by(username=username).first()
 
         if identity and identity.check_password(password):
