@@ -156,6 +156,14 @@ Improvements
     including templates, database models, tasks, etc.
   * Add a way to configure installed plugins similar to the main application
 
+- ``[Search]`` ``[Metadata]`` Improve the current search system
+
+  * Make the current search more customizable, as much as the database/metadata
+    schema allows (combining search terms conditionally, excluding search
+    terms, searching specific fields)
+  * Make use of customizable Elasticsearch mappings to allow for more
+    flexibility
+
 - ``[UI]`` Improve the way forms are generated and handled
 
   * Both static and dynamic forms (i.e. server- and client-rendered) should be
