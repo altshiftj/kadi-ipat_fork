@@ -3,7 +3,9 @@
 Todos
 =====
 
-This section is mainly comprised of multiple lists:
+This section contains all planned features or ideas that can or should be
+implemented in the future. The features are grouped into the three following
+lists:
 
 1) Improvements and changes to the existing code or to existing features.
 
@@ -63,100 +65,112 @@ Improvements
   the current pagination (instead of fetching all data and filtering using
   JavaScript)
 
-- ``[API]`` Allow API access for other applications and possibly other grant
-  types as well (e.g. using OAuth2)
+- ``[API]`` Allow API access for third party applications using OAuth2 (and
+  possibly other grant types as well)
 
 - ``[API]`` Continue developing the API Library, found in a `separate git
   repository <https://172.22.212.80/kadi/kadi-api>`__
 
   * Clean up and document the code, give users better error messages, etc.
   * Implement all missing endpoints
-  * Provide a CLI to allow easier interfacing with other languages
+  * Possibly provide a CLI to allow easier interfacing with other languages
 
-- ``[Authorization]`` Remove the ability to set global access permissions by
-  e.g. setting the appropriate visibility of a resource, but perhaps provide
-  some alternative way to make resources public (e.g. for the demo resources)
+- ``[Architecture]`` ``[Plugins]`` Move more specific or optional functionality
+  into plugins
+
+  * This should also be considered for every system/features that can be
+    swapped out with a plugin
+  * Possibly provide a meta package containing all first-party plugins that
+    should be publicly accessible
+
+- ``[Authorization]`` Remove the current way global access permissions are
+  handled (e.g. by setting the visibility of a resource), but perhaps provide
+  some alternative way to make resources public (e.g. for public demo
+  resources)
 
 - ``[Authorization]`` Improve access management
 
-  * Make roles configurable (if sensible, when considering only *rwx*
-    permissions with static roles make more sense, if at all)
+  * Make roles configurable if necessary (when considering only *rwx*
+    permissions, then static roles make more sense, if at all)
   * Ability to assign fine-grained permissions in addition to roles
-  * Easier way to grant access to sub-resources (i.e. records ind collections)
+  * Easier way to grant access to sub-resources (e.g. records inside
+    collections)
 
 - ``[Deployment]`` Caching of expensive operations (e.g frequent and complex
-  database queries) using an actual caching system (combined with the current
-  simple memoization)
+  database queries) using an actual caching system, combined with the current
+  simple memoization
 
 - ``[Docs]`` Incomplete/missing chapters in the documentation
 
-  * Development: General topics, collaborating (including git workflows),
-    testing (testing environment, writing tests) and eventually plugin
-    development
+  * Development: Testing and plugin development
   * Installation: Configuration values and administration beyond installing the
     application (e.g. backups, upgrading, ...)
   * API reference: Extracting all necessary docstrings once those have been
     written
   * HTTP API: General usage, formats, common responses (e.g. for insufficient
-    permissions) etc. and extracting all necessary docstrings once those have
-    been written
-
-- ``[Docs]`` ``[Plugins]`` Information, help pages and guides
-
-  * Improve the help page/user guide with more details (e.g. an FAQ), the HTTP
-    API (or at least a link to this documentation) and examples and make it
-    more flexible, so optional features provided through plugins can extend it
-    with their respective documentation as well
-  * Add more help texts/examples to things like forms
-  * Improve the general information/about pages to make them more
-    self-contained
+    permissions) and extracting all necessary docstrings once those have been
+    written
 
 - ``[Files]`` ``[Plugins]`` More generic storage functionalities
 
-  * Ability to integrate other storage systems and data sources and work on
-    multiple such systems transparently
-  * Custom storage systems would also be a good candidate for plugins
+  * Ability to integrate other storage systems and data sources as plugins and
+    simultaneously using multiple storage backends transparently
 
 - ``[Metadata]`` ``[Search]`` Improved metadata schema and tooling
 
   * More flexibility might be needed, e.g. leveraging the full potential of
     JSON with nested objects and lists
-  * Keys and values need to be in a consistent format to be able to compare
-    values, searching for specific keys or values (e.g. value ranges), etc. (a
-    first step here has been done already by allowing units for values, however
-    those are arbitrary again and subject to inconsistencies)
+  * Keys and values need to be in a preferably consistent format to be able to
+    compare values, searching for specific keys or values (e.g. value ranges),
+    etc. (a first step here has been done already by allowing units for values,
+    however those are arbitrary again and subject to inconsistencies)
   * Different aspects of the application (internal representation,
     export/interoperability, publishing, different disciplines, etc.) will most
     likely require different schemas with ways to convert to and from them
 
 - ``[Other]`` Revised revision system (audit trails)
 
-  * Improve the current revision system so *every* database change (including
+  * Improve the current revision system to make it less error prone, possibly
+    by creating revisions explicitly
+  * Improve the current revision system so every database change (including
     more complex relationships) can be tracked if necessary
-  * Possibly extend the system to allow for actual file revisions as well
+  * Possibly extend the current system to allow for actual file revisions as
+    well
   * For resource where revisions are not strictly necessary (or there is no
     legal requirement) allow users to manually trigger revisions or tag
     specific versions
 
-- ``[Other]`` Write more tests
+- ``[Other]`` Improve the current testing infrastructure
 
-  * Focus on integration and system tests (which should also help in
-    identifying tightly coupled code), mocking all systems for which it makes
-    sense
-  * Automate the tests with continuous integration tools
-  * Additional test to consider: CLI, (data or schema) migrations, frontend
-    code, UI (testing different browsers via browser automation)
+  * Add more fixtures and mocks of all necessary systems to make writing future
+    tests as easy as possible
+  * Focus on integration and system tests of the backend, which should also
+    help in identifying tightly coupled code
+  * In the future, further things that could be tested are: frontend code, CLI,
+    (data or schema) migrations, UI (testing different browsers via browser
+    automation)
 
 - ``[Plugins]`` Improve the current plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
-    templates, database models, etc.
+    including templates, database models, tasks, etc.
+  * Add a way to configure installed plugins similar to the main application
 
 - ``[UI]`` Improve the way forms are generated and handled
 
-  * Both static and dynamic forms (e.g. for custom metadata) should be
+  * Both static and dynamic forms (i.e. server- and client-rendered) should be
     generated in a more consistent way if possible
-  * For improved usability, forms should also be validated on the client side
+  * For improved usability, forms could also be additionally validated on the
+    client-side
+
+- ``[UI]`` ``[Plugins]`` Improve the file preview in the web interface
+
+  * Ideas for additional preview types: Markdown, Jupyter notebook, text data
+    (generic text data and tabular data), audio/video
+  * Preview types should be configurable (e.g. specifying the max preview size
+    of a text file)
+  * For some formats, care needs to be taken to not expose users to XSS attacks
+  * Each preview should probably be implemented as a plugin
 
 Planned features
 ----------------
@@ -164,42 +178,38 @@ Planned features
 - ``[Architecture]`` Decentralized peer-to-peer infrastructure
 
   * Connecting multiple application instances (e.g. by using some
-    central registry) to allow easier collaborating and transparent data
+    central registry) to allow for easier collaborating and transparent data
     exchange
   * Centralized *Appstore* to easily provide or install user-provided tools
   * Possibly something similar for plugins as well (*Extension Registry*)
 
-- ``[Architecture]`` ``[Plugins]`` Develop more specific/optional functionality
-  or features that could have multiple underlying systems as plugins instead
-  (e.g. different storage backends, interfacing with third-party systems, etc.)
+- ``[Authorization]`` User affiliations
 
-- ``[Authorization]`` User affiliations/attributes
-
-  * Either configurable or set automatically depending on the authentication
-    mechanism (e.g. LDAP or Shibboleth)
-  * Mapping of affiliations and attributes to specific permissions or
-    roles/groups (also configurable)
+  * Either configurable by users or set automatically depending on the
+    authentication mechanism (e.g. LDAP or Shibboleth)
+  * Configurable mapping of affiliations and attributes to specific permissions
+    or roles/groups
 
 - ``[Authorization]`` Access requests
 
   * Give users the ability to request access to resources
-  * Would require making the basic metadata of a resource publicly accessible
-  * Owners of resources could choose if access requests should be possible
+  * Would require making the basic metadata of a resource publicly accessible,
+    which should be configurable per resource
 
-- ``[Authorization]`` ``[Files]`` ``[Metadata]`` Low-level data and metadata
-  access and authorization
+- ``[Authorization]`` ``[Files]`` ``[Metadata]`` Low-level data/metadata access
+  and authorization
 
   * Allow low-level access to data using low-level authorization mechanisms
-    using normal unix users and permissions enhanced with ACLs
+    (e.g. unix users and permissions enhanced with ACLs)
   * Provide an API to query files and their basic metadata as well as their
     access permissions from the high-level layer, while also still being able
-    to upload files in the high-level layer
+    to use it to upload files and edit metadata
   * Provide a way to access metadata stored in the database from the low-level
     layer and still use the same authorization mechanism as for files if
     possible, while also being able to create new metadata directly on the
     low-level layer
-  * This will probably require assessing the current roles of the resources
-    again:
+  * This will probably also require assessing the current roles of the
+    resources again:
 
     + Users and groups would require a mapping to their respective low-level
       counterparts (the current groups might not even be necessary anymore, but
@@ -209,29 +219,20 @@ Planned features
       and would need the ability to be nested (while ideally still allowing for
       additional metadata like descriptions)
     + Records might be required to be limited to one file each instead of being
-      able to store shared metadata (which might be a bit confusing anyway),
-      depending on how the low-level access of the metadata will be implemented
+      able to store shared metadata, depending on how the low-level access of
+      the metadata can be implemented
 
-- ``[Deployment]`` ``[Docs]`` Open source the application and package it for
-  use in PyPI
+- ``[Files]`` Custom MIME type registry
 
-  * All implemented features should be in a stable state and contain tests
-    where necessary
-  * Institute specific things (e.g. the legals and privacy policy pages) should
-    be moved inside a plugin for internal usage
-  * A suitable, permissive license needs to be specified (Apache, MIT, etc.)
-  * Everything should be properly documented, a service like Read the Docs
-    could then also be used to host and automatically update the documentation
-
-- ``[Files]`` Custom MIME type/file type registry (based on file extensions
-  and/or magic numbers)
+  * Either globally or configurable by users
+  * Either based on file extensions and/or magic numbers
 
 - ``[Other]`` Localization
 
-  * Preparing all code (backend/frontend code, templates, libraries) for
-    translating strings
-  * Actually translating all strings while making sure the UI does not break
+  * Preparing all string in the code (backend/frontend code, templates,
+    libraries) for translating
   * Adapting time and date formats based on the user's locale/timezone
+  * Actually translating all strings while making sure the UI does not break
 
 - ``[Other]`` Quality management/peer review system for resources
 
@@ -251,19 +252,18 @@ Planned features
     by associating users with workflows etc.)
   * Ability to set arbitrary licenses for data (e.g. creative commons, open
     source licenses)
+  * Could make use of an existing system designed for long-term storage and
+    just provide a custom view on top of that
 
 - ``[Workflow]`` Integrate user-provided tools
 
   * General types of tools that should be integrated: analysis, visualization
     and transformation tools
-  * Tools need to run inside a sandbox environment while still being able to
-    access all required input data and create new output data, connected to the
-    respective input
+  * Tools need to run inside a sandbox environment (possibly on another device
+    than the application) while still being able to access all required input
+    data and create new output data, connected to the respective input
 
-- ``[Workflow]`` Develop a generic interface to be able to directly use devices
-  like laboratory equipment
-
-- ``[Workflow]`` Integrate an external workflow engine
+- ``[Workflow]`` Integrate user-specific workflows
 
   * Ability to define workflows using the web interface to make use of
     user-provided tools, interface with devices, etc. in an automated manner
@@ -272,6 +272,9 @@ Planned features
     reproducibility, debugging purposes, etc. while also being able to adjust
     steps or take additional notes along the way
 
+- ``[Workflow]`` Develop a generic interface to be able to directly use devices
+  like laboratory equipment
+
 Ideas
 -----
 
@@ -279,19 +282,15 @@ Ideas
   providing an HTTP API and using a single authorization service (and possibly
   other shared services)
 
-- ``[Authentication]`` Integrate third-party authentication (e.g. ORCID,
-  GitHub, etc.)
+- ``[Authentication]`` Integrate third-party services for authentication or
+  other things (ORCID, GitHub, etc.)
 
-- ``[Authorization]`` Temporary access links for specific resources (with
-  configurable duration and the possibility of revoking them)
+- ``[Authorization]`` Temporary access links for specific resources, giving
+  external users access (with configurable duration and the possibility of
+  revoking them)
 
-- ``[Files]`` Implement a custom frontend for uploading files through the web
-  interface
-
-  * Implement better ways to support parallel and pausable/resumable uploads
-  * Probably requires a separate model for uploads instead of just
-    distinguishing files with some state attribute (which should be cleaner
-    anyway)
+- ``[Files]`` Implement a custom, more powerful frontend for uploading files
+  through the web interface
 
 - ``[Other]`` Following users/subscribing to resources (integrated into the
   existing notification system)
@@ -302,28 +301,18 @@ Ideas
 - ``[Other]`` ``[Plugins]`` Split the code base into general functionality
   (Kadi) and more specific functionality (Kadi4X)
 
-- ``[Other]`` Instead of being able to create records or collections, each
-  'workflow' starts with a collection as base resource
-
-- ``[Other]`` Real time updates for e.g. notifications using WebSockets or some
+- ``[Other]`` Real time updates for notifications using WebSockets or some
   similar technology
-
-- ``[Other]`` Simple integration of third-party services like (e.g. ORCID,
-  GitHub, etc.) by letting users at least link to their existing accounts,
-  repositories
-
-- ``[Other]`` Squash/clean up the schema/data migration scripts before the
-  application eaches a stable version
 
 - ``[Other]`` Offline access
 
-  * Provide local/offline access to the application with synchronization
+  * Provide a local/offline version of the application with synchronization
     mechanisms once connection is established again (e.g. in laboratories
-    without internet access)
+    without internet or even network access)
 
 - ``[Other]`` Type hinting
 
-  * Start to integrate type hints consistently across all code
+  * Start to use type hints consistently across all backend code
   * Use some static type checker tool like mypy
 
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
@@ -331,18 +320,27 @@ Ideas
 
 - ``[UI]`` Decouple frontend code from backend code
 
-  * Instead of server-side rendering, everything could be done on the client
-    side while only interacting with the server through the HTTP API
+  * Instead of server-side rendering, everything could be done on the
+    client-side while only interacting with the server through the HTTP API
   * This could then also be implemented as a single-page application (SPA)
 
-- ``[UI]`` Optimized UI for smaller displays (tablets, smartphones, etc.)
+- ``[UI]`` Optimized UI for smaller displays
 
-- ``[UI]`` Android and iOS apps (could simply be a wrapper of the normal
-  browser interface)
+- ``[UI]`` Android and iOS apps
+
+  * At the start, this could simply be a native wrapper of the existing web
+    interface
 
 - ``[UI]`` Support for older browsers not supporting ES6
 
-- ``[UI]`` Quality of life changes for improved/more efficient usability
+  * Would at least require transpiling all frontend code (in- and outside of
+    templates)
+
+- ``[UI]`` Various quality of life changes for improved/more efficient
+  usability
 
   * More templates (similar to the extra metadata templates)
   * More autocomplete functionality/suggestions (similar to tags)
+  * More help texts inside the application itself
+  * Instead of being able to create records or collections, each new workflow
+    could start with a collection as base resource
