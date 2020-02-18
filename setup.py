@@ -49,6 +49,7 @@ setup(
         'PyJWT>=1.7.1',
         'python-magic>=0.4.15',
         'sentry-sdk[flask]>=0.13.2',
+        'Werkzeug[watchdog]>=0.15',
     ],
     extras_require={
         'dev': [

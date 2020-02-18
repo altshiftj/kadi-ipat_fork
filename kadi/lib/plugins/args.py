@@ -15,6 +15,7 @@
 
 # pylint: skip-file
 
+
 import re
 
 from kadi.lib.exceptions import KadiArgParseError

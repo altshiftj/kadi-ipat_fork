@@ -15,6 +15,7 @@
 
 # pylint: skip-file
 
+
 from contextlib import contextmanager
 
 from flask_pluginengine import Plugin

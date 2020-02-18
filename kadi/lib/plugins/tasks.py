@@ -15,6 +15,7 @@
 
 # pylint: skip-file
 
+
 from flask import current_app
 
 from kadi.ext.celery import celery

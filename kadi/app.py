@@ -84,12 +84,12 @@ def _init_app(app):
     from kadi.lib.revisions.core import setup_revisions
     from kadi.lib.search.elasticsearch import es
     from kadi.lib.search.core import SearchableMixin
-    from kadi.modules.accounts.providers.core import init_providers
+    from kadi.modules.accounts.providers.core import init_auth_providers
     from kadi.modules.collections.models import Collection
     from kadi.modules.groups.models import Group
     from kadi.modules.records.models import File, Record
 
-    init_providers(app)
+    init_auth_providers(app)
     es.init_app(app)
 
     TimestampMixin.register_timestamp_listener()
@@ -142,6 +142,9 @@ def _init_plugins(app):
 
 
 def _init_celery(app):
+    # Note: This will initialize Celery for use in both the application and the
+    # actual worker processes to start and execute tasks respectively.
+
     from kadi.ext.celery import celery
     from kadi.lib.plugins.tasks import _run_calculation_task
     from kadi.modules.notifications.tasks import _send_mail_task

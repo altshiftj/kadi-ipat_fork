@@ -34,7 +34,7 @@ class AuthProviderBase(ABC):
     an identity object subclassing :class:`.Identity` or a :class:`UserInfo`
     object respectively.
 
-    The function :func:`init_providers` needs to be called beforehand to
+    The function :func:`init_auth_providers` needs to be called beforehand to
     initialize the application's configuration for use with the registered
     authentication providers.
     """
@@ -130,7 +130,7 @@ class AuthProviderBase(ABC):
         raise NotImplementedError()
 
 
-def init_providers(app):
+def init_auth_providers(app):
     """Initialize all authentication providers for use in the application.
 
     This function will make use of and modify the following configuration

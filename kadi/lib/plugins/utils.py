@@ -15,6 +15,7 @@
 
 # pylint: skip-file
 
+
 from kadi.ext.plugin_engine import plugin_engine
 
 from .args import ArgumentParser
