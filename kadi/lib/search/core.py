@@ -257,14 +257,6 @@ def remove_from_index(index, obj):
         return False
 
 
-def _mapping_exists(index):
-    if (es.indices.exists(index)
-            and list(es.indices.get_mapping(index).values())[0]['mappings']):
-        return True
-
-    return False
-
-
 def search_index(index, query, start=0, end=10, sort='_score',
                  filter_ids=None):
     """Query a specific search index.
@@ -283,7 +275,8 @@ def search_index(index, query, start=0, end=10, sort='_score',
 
     # Check if the index and mapping exists, as those are created dynamically
     # only after the first object has been indexed.
-    if not _mapping_exists(index):
+    if not (es.indices.exists(index)
+            and list(es.indices.get_mapping(index).values())[0]['mappings']):
         return [], 0
 
     search = Search(using=es, index=index)

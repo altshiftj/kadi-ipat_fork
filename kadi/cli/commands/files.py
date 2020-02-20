@@ -38,8 +38,12 @@ def _onerror(function, path, excinfo):
 @files.command()
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
-def remove(i_am_sure):
-    """Remove all files in the configured local storage paths."""
+def clean(i_am_sure):
+    """Remove all files in the configured local storage paths.
+
+    Besides the record files stored in STORAGE_PATH, this command will also
+    delete all general user uploads stored in UPLOADS_PATH.
+    """
     storage_path = current_app.config['STORAGE_PATH']
     uploads_path = current_app.config['UPLOADS_PATH']
 
@@ -56,70 +60,73 @@ def remove(i_am_sure):
 
 
 @files.command()
-def check():
-    """Check all files in the configured local storage paths.
+def verify():
+    """Verify all files in the configured local storage path.
 
-    Will verify the integrity of all active files by verifying their checksum
-    and also check the status of tasks of processing files.
+    Will check the integrity of all active files stored in STORAGE_PATH by
+    verifying their checksums and also check the status of tasks of processing
+    files, i.e. files whose chunks are yet to be merged.
     """
-    files = File.query.filter(
+    active_files = File.query.filter(
         File.state == 'active',
         File.storage_type == 'local',
     )
 
-    num_files = files.count()
-    echo('{} total active file(s) found'.format(files.count()))
+    num_files = active_files.count()
+    echo('{} total active file(s) found.'.format(num_files))
 
     if num_files > 0:
         echo('Verifying integrity...')
 
         storage = create_storage()
-        for file in files:
+        for file in active_files:
             filepath = create_filepath(str(file.id))
 
             try:
                 storage.verify_checksum(filepath, file.checksum)
             except KadiChecksumMismatchError:
                 danger(
-                    "Checksum mismatch for file {} ('{}', {} Bytes, md5:{},"
-                    " last modified {})\n"
+                    "Checksum mismatch for file {id} ('{name}', {size} Bytes,"
+                    " md5:{checksum}, last modified on {last_modified})\n"
                     .format(
-                        file.id,
-                        file.name,
-                        file.size,
-                        file.checksum,
-                        file.last_modified,
+                        id=file.id,
+                        name=file.name,
+                        size=file.size,
+                        checksum=file.checksum,
+                        last_modified=file.last_modified,
                     )
                 )
 
     success('Done\n')
 
-    files = File.query.filter(
+    processing_files = File.query.filter(
         File.state == 'processing',
         File.storage_type == 'local',
     )
 
-    num_files = files.count()
-    echo('{} total processing file(s) found'.format(num_files))
+    num_files = processing_files.count()
+    echo('{} total processing file(s) found.'.format(num_files))
 
     if num_files > 0:
         echo('Checking tasks...')
 
-        for file in files:
+        for file in processing_files:
             task = Task.query.filter(
                 Task.name == 'kadi.records.merge_chunks',
                 Task.arguments['args'][0].astext == str(file.id),
             ).first()
 
             warning(
-                "File {} (created at {})\nTask {} ('{}', {}%, created at {})\n"
+                "File {file_id} (created at {file_created_at})\n"
+                "Task {task_id} ('{task_state}', {task_progress}%, created at"
+                " {task_created_at})\n"
                 .format(
-                    file.id,
-                    file.created_at,
-                    task.id,
-                    task.state,
-                    task.progress,
-                    task.created_at,
+                    file_id=file.id,
+                    file_created_at=file.created_at,
+                    task_id=task.id,
+                    task_state=task.state,
+                    task_progress=task.progress,
+                    task_created_at=task.created_at,
                 )
             )
 

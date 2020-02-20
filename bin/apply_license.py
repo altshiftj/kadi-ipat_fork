@@ -124,7 +124,7 @@ def apply_license(path, dry_run):
 
                 if not (line_f == (line_header + '\n')):
                     if dry_run:
-                        echo("No license header found in '{}'".format(file))
+                        echo("No license header found in '{}'.".format(file))
                         break
 
                     f.seek(0)
@@ -142,7 +142,7 @@ def apply_license(path, dry_run):
                     f.write(file_content)
                     f.truncate()
 
-                    success("Applied license header to '{}'".format(file))
+                    success("Applied license header to '{}'.".format(file))
                     break
 
 

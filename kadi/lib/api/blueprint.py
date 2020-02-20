@@ -37,7 +37,7 @@ class APIBlueprint(Blueprint):
             def get_records():
                 pass
 
-        The specified API version has to be valid, i.e. is has to be listed in
+        The specified API version has to be valid, i.e. it has to be listed in
         the ``API_VERSIONS`` value in the application's configuration. If no
         versions are given, the endpoint defaults to all versions given in
         ``API_VERSIONS``, i.e. if an endpoint did not change between versions

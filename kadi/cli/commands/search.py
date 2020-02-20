@@ -57,13 +57,15 @@ def reindex(i_am_sure):
 
         echo("Creating new index '{}' for alias '{}'..."
              .format(new_index, alias))
+
         for obj in model.query:
             add_to_index(new_index, obj)
 
+        # Point the alias to the new index.
         es.indices.update_aliases({
             'actions': [
                 {'remove': {'index': old_index, 'alias': alias}},
-                {'add': {'index': new_index, 'alias': alias}}
+                {'add': {'index': new_index, 'alias': alias}},
             ]
         })
 
