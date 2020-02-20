@@ -283,8 +283,8 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
   kadi $ kadi utils apache --out kadi.conf
 
 The command will ask, among others, for a certificate and a key file, used to
-encrypt the HTTP traffic using SSL/TLS. For testing or internal usage, a self
-signed certificate may be used which can be generated like this:
+encrypt the HTTP traffic using SSL/TLS (HTTPS). For testing or internal usage,
+a self signed certificate may be used which can be generated like this:
 
 .. code-block:: bash
 

@@ -4,9 +4,9 @@ Style guide
 ===========
 
 This section describes some general guidelines on coding style in this project,
-currently only for Python. Since not everything can be covered for every case,
-it is generally recommended to simply take a look at existing code, since
-consistency is one of the most important aspects.
+currently only for Python. Since not every stylistic choice can be listed for
+every case (and often depends on context), it is generally recommended to
+simply take a look at existing code, since consistency is even more important.
 
 Python
 ------

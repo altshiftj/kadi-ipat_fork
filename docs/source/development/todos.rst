@@ -75,13 +75,14 @@ Improvements
   * Implement all missing endpoints
   * Possibly provide a CLI to allow easier interfacing with other languages
 
-- ``[Architecture]`` ``[Plugins]`` Move more specific or optional functionality
-  into plugins
+- ``[Authentication]`` ``[Plugins]`` More generic authentication system
 
-  * This should also be considered for every system/features that can be
-    swapped out with a plugin
-  * Possibly provide a meta package containing all first-party plugins that
-    should be publicly accessible
+  * Ability to integrate other authentication systems as plugins
+  * Each authentication provider should handle its login, logout,
+    templates/forms and possibly registration or additional endpoints (e.g.
+    resetting a local user's password) completely by themselves, instead of the
+    application (including providing suitable identity models)
+  * The current generic user model probably needs to be adapted as well
 
 - ``[Authorization]`` Remove the current way global access permissions are
   handled (e.g. by setting the visibility of a resource), but perhaps provide
@@ -91,7 +92,7 @@ Improvements
 - ``[Authorization]`` Improve access management
 
   * Make roles configurable if necessary (when considering only *rwx*
-    permissions, then static roles make more sense, if at all)
+    permissions static roles make more sense, if at all)
   * Ability to assign fine-grained permissions in addition to roles
   * Easier way to grant access to sub-resources (e.g. records inside
     collections)
@@ -102,22 +103,32 @@ Improvements
 
 - ``[Docs]`` Incomplete/missing chapters in the documentation
 
-  * Development: Testing and plugin development
   * Installation: Configuration values and administration beyond installing the
-    application (e.g. backups, upgrading, ...)
+    application (including the CLI and other provided tooling), especially for
+    production environments (e.g. basic security considerations, possible
+    backup strategies, ...)
+  * Development: Developing tests and plugins, other general topics
   * API reference: Extracting all necessary docstrings once those have been
-    written
+    written for backend and possibly also frontend code (maybe using JSDoc
+    which can also be integrated with Sphinx)
   * HTTP API: General usage, formats, common responses (e.g. for insufficient
     permissions) and extracting all necessary docstrings once those have been
     written
 
 - ``[Files]`` ``[Plugins]`` More generic storage functionalities
 
-  * Ability to integrate other storage systems and data sources as plugins and
-    simultaneously using multiple storage backends transparently
+  * Ability to integrate other storage systems as plugins (e.g. putting a
+    file on some cloud storage after it has been uploaded) and simultaneously
+    using multiple such storage backends transparently
+  * Ability to simply link files to external storage
+  * The current file models and the generic storage provider probably need to
+    be revised again to allow for more flexibility
 
 - ``[Metadata]`` ``[Search]`` Improved metadata schema and tooling
 
+  * The schema should be kept generic, while still making sure different
+    disciplines (with initial focus on materials science) can work with it
+    efficiently
   * More flexibility might be needed, e.g. leveraging the full potential of
     JSON with nested objects and lists
   * Keys and values need to be in a preferably consistent format to be able to
@@ -126,7 +137,7 @@ Improvements
     however those are arbitrary again and subject to inconsistencies)
   * Different aspects of the application (internal representation,
     export/interoperability, publishing, different disciplines, etc.) will most
-    likely require different schemas with ways to convert to and from them
+    likely require different schemas with ways to convert between them
 
 - ``[Other]`` Revised revision system (audit trails)
 
@@ -136,7 +147,7 @@ Improvements
     more complex relationships) can be tracked if necessary
   * Possibly extend the current system to allow for actual file revisions as
     well
-  * For resource where revisions are not strictly necessary (or there is no
+  * For resources where revisions are not strictly necessary (or there is no
     legal requirement) allow users to manually trigger revisions or tag
     specific versions
 
@@ -150,10 +161,18 @@ Improvements
     (data or schema) migrations, UI (testing different browsers via browser
     automation)
 
+- ``[Other]`` Improve the current logging configuration
+
+  * Provide a central config file to configure logging levels, formats, files
+    etc. (at least for all systems directly used in the application)
+  * Provide a separate log file for security-related events (e.g. failed user
+    authentication), which can then also be used to automatically block IP
+    addresses that show malicious behavior
+
 - ``[Plugins]`` Improve the current plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
-    including templates, database models, tasks, etc.
+    including templates, frontend assets, database models, tasks, CLI, etc.
   * Add a way to configure installed plugins similar to the main application
 
 - ``[Search]`` ``[Metadata]`` Improve the current search system
@@ -173,12 +192,14 @@ Improvements
 
 - ``[UI]`` ``[Plugins]`` Improve the file preview in the web interface
 
-  * Ideas for additional preview types: Markdown, Jupyter notebook, text data
-    (generic text data and tabular data), audio/video
+  * Ideas for additional preview types: markdown, Jupyter notebook, text data
+    (txt/csv/...), audio/video
   * Preview types should be configurable (e.g. specifying the max preview size
-    of a text file)
+    of a text file) and probably need to be mapped to user-provided MIME types
+    as well (e.g. to distinguish markdown files from normal text files)
   * For some formats, care needs to be taken to not expose users to XSS attacks
-  * Each preview should probably be implemented as a plugin
+  * Each preview should probably be implemented as a plugin providing suitable
+    frontend and/or backend components needed for the preview
 
 Planned features
 ----------------
@@ -190,6 +211,12 @@ Planned features
     exchange
   * Centralized *Appstore* to easily provide or install user-provided tools
   * Possibly something similar for plugins as well (*Extension Registry*)
+
+- ``[Architecture]`` ``[Plugins]`` Provide a meta package containing all
+  (publicly accessible) first-party plugins
+
+  * This especially would make sense once more features have been implemented
+    as plugins or split from the current core functionality
 
 - ``[Authorization]`` User affiliations
 
@@ -235,12 +262,14 @@ Planned features
   * Either globally or configurable by users
   * Either based on file extensions and/or magic numbers
 
-- ``[Other]`` Localization
+- ``[Other]`` ``[Plugins]`` Localization
 
   * Preparing all string in the code (backend/frontend code, templates,
     libraries) for translating
   * Adapting time and date formats based on the user's locale/timezone
-  * Actually translating all strings while making sure the UI does not break
+  * Actually translating all strings (for starters, probably german and
+    english) while making sure the UI does not break
+  * Allow for plugins to specifiy their own translations
 
 - ``[Other]`` Quality management/peer review system for resources
 
@@ -265,23 +294,31 @@ Planned features
 
 - ``[Workflow]`` Integrate user-provided tools
 
-  * General types of tools that should be integrated: analysis, visualization
-    and transformation tools
-  * Tools need to run inside a sandbox environment (possibly on another device
-    than the application) while still being able to access all required input
-    data and create new output data, connected to the respective input
+  * Tools need to be able to access all required input data and create new
+    output data connected to the respective input through an API (e.g. the
+    current HTTP API, automatically using a short lived access token with
+    minimal amount of required scopes)
+  * Tools need to run inside some container for security and also portability
+    reasons for tools requiring some specific environments or dependencies
+    (e.g. using Docker, where each tool can be defined with suitable
+    Dockerfiles and communicate with other systems or containers through the
+    network or share data using volumes)
+  * The required metadata for each tool, most importantly its parameters, needs
+    to be specifiable by the user who provides such a tool in the first place
+  * Tools could either offer their own (HTTP-)API, making their direct
+    invocation and data exchange possible, or indirectly through some kind of
+    manager like for the automated workflows
+
+- ``[Workflow]`` Develop a generic interface to be able to integrate different
+  devices like laboratory equipment
 
 - ``[Workflow]`` Integrate user-specific workflows
 
   * Ability to define workflows using the web interface to make use of
     user-provided tools, interface with devices, etc. in an automated manner
-  * Running the workflow using an external workflow engine
-  * Reporting the result of each step back to the web application for
-    reproducibility, debugging purposes, etc. while also being able to adjust
-    steps or take additional notes along the way
-
-- ``[Workflow]`` Develop a generic interface to be able to directly use devices
-  like laboratory equipment
+  * Running the workflow using an external workflow manager/engine through a
+    suitable API, also offering the ability to query the status/results of each
+    step (and possibly offer user interactions)
 
 Ideas
 -----
@@ -292,6 +329,9 @@ Ideas
 
 - ``[Authentication]`` Integrate third-party services for authentication or
   other things (ORCID, GitHub, etc.)
+
+- ``[Authentication]`` Provide the ability for administrators to manually
+  activate user accounts
 
 - ``[Authorization]`` Temporary access links for specific resources, giving
   external users access (with configurable duration and the possibility of
@@ -343,6 +383,9 @@ Ideas
 
   * Would at least require transpiling all frontend code (in- and outside of
     templates)
+
+- ``[UI]`` Provide an administrator view to manage/configure different aspects
+  of the application directly from the frontend
 
 - ``[UI]`` Various quality of life changes for improved/more efficient
   usability
