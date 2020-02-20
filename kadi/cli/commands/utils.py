@@ -80,16 +80,24 @@ def _generate_config(template_name, _outfile=None, **kwargs):
 )
 def apache(out):
     """Generate a basic Apache web server configuration."""
-    root_path = click.prompt('Root installation path', default='/opt/kadi')
+    root_path = click.prompt(
+        'Root installation path',
+        default='/opt/kadi',
+    )
 
     cert_file = click.prompt(
-        'Certificate file',
+        'SSL/TLS certificate file',
         default='/etc/ssl/certs/kadi.crt',
     )
 
     key_file = click.prompt(
-        'Key file',
+        'SSL/TLS key file',
         default='/etc/ssl/private/kadi.key',
+    )
+
+    chain_file = click.prompt(
+        'SSL/TLS intermediate certificates chain file (optional)',
+        default='',
     )
 
     log_dir = click.prompt(
@@ -122,6 +130,7 @@ def apache(out):
         root_path=root_path,
         cert_file=cert_file,
         key_file=key_file,
+        chain_file=chain_file,
         log_dir=log_dir,
         anonip_bin=anonip_bin,
     )
