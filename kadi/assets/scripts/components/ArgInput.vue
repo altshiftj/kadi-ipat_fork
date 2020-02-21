@@ -15,7 +15,7 @@
 <template>
   <div class="form-group row align-items-center" :class="{'required': arg.required}">
     <div class="col-lg-3">
-      <label :for="arg.name" class="col-form-label py-0">
+      <label class="col-form-label py-0">
         {{ arg.title }} <span class="text-muted">({{ arg.name }})</span>
       </label>
       <br>
@@ -28,7 +28,6 @@
       <input type="text"
              class="form-control"
              :class="{'has-error': data.error}"
-             :id="arg.name"
              :name="arg.name"
              :value="data.input || ''"
              :required="arg.required"
@@ -36,7 +35,6 @@
 
       <select class="custom-select"
               :class="{'has-error': data.error}"
-              :id="arg.name"
               :name="arg.name"
               v-if="arg.one_of && arg.arg_type !== 'boolean'">
 
@@ -49,7 +47,6 @@
 
       <select class="custom-select"
               :class="{'has-error': data.error}"
-              :id="arg.name"
               :name="arg.name"
               v-if="arg.arg_type === 'boolean'">
 
