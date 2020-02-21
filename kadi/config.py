@@ -75,6 +75,20 @@ class BaseConfig:
     # Static-Digest
     FLASK_STATIC_DIGEST_GZIP_FILES = False
 
+    # Talisman
+    FLASK_TALISMAN_OPTIONS = {
+        'content_security_policy': {
+            'default-src': "'self'",
+            'script-src': ["'self'", "'unsafe-eval'"],
+            'img-src': ["'self'", 'data:'],
+            'style-src': ["'self'", "'unsafe-inline'", 'data:'],
+        },
+        'content_security_policy_nonce_in': 'script-src',
+        'force_https': False,
+        'frame_options': None,
+        'session_cookie_secure': False,
+    }
+
     # WTForms
     WTF_CSRF_TIME_LIMIT = None
 

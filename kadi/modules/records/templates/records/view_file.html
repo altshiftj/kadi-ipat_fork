@@ -114,7 +114,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script type="text/javascript">
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
     new Vue({
       el: '#vm',
       data: {

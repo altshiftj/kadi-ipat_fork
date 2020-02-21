@@ -213,7 +213,7 @@
 
 {% block scripts %}
   {{ super() }}
-  <script type="text/javascript">
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
     $(() => {
       $('#home-search-type').on('change', event => {
         $('#home-search-form').prop('action', `/${event.target.value}`);

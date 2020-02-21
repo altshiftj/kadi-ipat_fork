@@ -169,6 +169,11 @@ Improvements
     authentication), which can then also be used to automatically block IP
     addresses that show malicious behavior
 
+ - ``[Other]`` Allow for a more strict content security policy
+
+  * This would require rewriting/restructuring different aspects of the
+    frontend assets pipeline, the assets themselves and also templates
+
 - ``[Plugins]`` Improve the current plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,

@@ -39,7 +39,7 @@
   {{ super() }}
   {% for form in forms %}
     {% if form._provider == 'shib' %}
-      <script type="text/javascript">
+      <script type="application/javascript" nonce="{{ csp_nonce() }}">
         $(() => {
           $('#idp_shib').select2({
             theme: 'bootstrap4',

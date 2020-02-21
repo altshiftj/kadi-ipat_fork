@@ -76,7 +76,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script type="text/javascript">
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
     $(() => {
       $('#delete-button').on('click', function() {
         if (confirm('Are you sure you want to delete this collection?')) {

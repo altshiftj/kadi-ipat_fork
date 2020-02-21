@@ -111,6 +111,7 @@ def _init_extensions(app):
     from kadi.ext.migrate import migrate
     from kadi.ext.plugin_engine import plugin_engine
     from kadi.ext.static_digest import static_digest
+    from kadi.ext.talisman import talisman
 
     sentry_dsn = app.config['SENTRY_DSN']
     if sentry_dsn:
@@ -125,6 +126,7 @@ def _init_extensions(app):
     plugin_engine.init_app(app)
     plugin_engine.load_plugins(app)
     static_digest.init_app(app)
+    talisman.init_app(app, **app.config['FLASK_TALISMAN_OPTIONS'])
 
 
 def _init_plugins(app):
