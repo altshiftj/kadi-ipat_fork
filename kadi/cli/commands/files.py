@@ -39,7 +39,7 @@ def _onerror(function, path, excinfo):
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
 def clean(i_am_sure):
-    """Remove all files in the configured local storage paths.
+    """Remove all files in the configured local storage path.
 
     Besides the record files stored in STORAGE_PATH, this command will also
     delete all general user uploads stored in UPLOADS_PATH.

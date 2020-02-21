@@ -210,7 +210,8 @@ Planned features
     central registry) to allow for easier collaborating and transparent data
     exchange
   * Centralized *Appstore* to easily provide or install user-provided tools
-  * Possibly something similar for plugins as well (*Extension Registry*)
+  * Possibly something similar for plugins as well (*Extension Registry*),
+    which could even be installed on a per-user basis if somehow feasible
 
 - ``[Architecture]`` ``[Plugins]`` Provide a meta package containing all
   (publicly accessible) first-party plugins
@@ -271,6 +272,15 @@ Planned features
     english) while making sure the UI does not break
   * Allow for plugins to specifiy their own translations
 
+- ``[Other]`` ``[Plugins]`` Allow custom record types
+
+  * The current record model is very generic, more specific record types (e.g.
+    for normal data, software or even devices) could offer more specific first
+    class metadata
+  * The current record model can be used as a base record, containing all
+    generic metadata and things like files, links, relations, etc.
+  * Each record type could be implemented as part of one or multiple plugins
+
 - ``[Other]`` Quality management/peer review system for resources
 
   * Manually using user ratings or comments and letting users set the review
@@ -319,6 +329,13 @@ Planned features
   * Running the workflow using an external workflow manager/engine through a
     suitable API, also offering the ability to query the status/results of each
     step (and possibly offer user interactions)
+
+- ``[Other]`` Implement a mechanism for limiting request rates
+
+  * Could be implemented easily using an existing library like Flask-Limiter,
+    but will require extensive testing and configuration
+  * This might also require an additional, fast caching system as backend to
+    store request information (e.g. memcached or redis)
 
 Ideas
 -----

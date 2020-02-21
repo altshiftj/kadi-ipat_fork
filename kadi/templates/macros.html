@@ -18,7 +18,8 @@
 {% endmacro %}
 
 
-{# Render a form field including a dictionary of optional attributes. #}
+{# Render a form field including a dictionary of optional attributes to be applied on the field input. Note that only
+   some less common fields that need special handling might not get rendered correctly. #}
 {% macro render_field(field, attrs=None) %}
   {% set attrs = attrs if attrs is not none else {} %}
 
@@ -65,7 +66,7 @@
       {% set attrs = dict(class=classes, **attrs) %}
     {% endif %}
 
-    <div class="form-group {% if field.flags.required %}required{% endif %}">
+    <div class="form-group{% if field.flags.required %} required{% endif %}">
       {{ field.label(class='form-control-label') }}
       {{ field(**attrs) }}
 
