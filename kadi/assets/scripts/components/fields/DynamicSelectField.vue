@@ -13,32 +13,21 @@
    - limitations under the License. -->
 
 <template>
-  <div :class="{'form-group': isField}">
-    <label class="form-control-label" :for="id" v-if="isField">{{ label }}</label>
+  <div>
+    <base-field :field="field" v-if="field !== null">
+      <template>
+        <select :id="field.id"
+                :name="field.name"
+                :class="{'has-error': field.errors.length > 0}"
+                :multiple="multiple"
+                ref="select">
+        </select>
+      </template>
+    </base-field>
 
-    <div v-if="isField">
-      <select :class="{'has-error': errors.length > 0}"
-              :id="id"
-              :name="name"
-              multiple
-              ref="select"
-              v-if="multiple">
-      </select>
-      <select :class="{'has-error': errors.length > 0}"
-              :id="id"
-              :name="name"
-              ref="select"
-              v-if="!multiple">
-      </select>
+    <div v-if="field === null">
+      <select :multiple="multiple" ref="select"></select>
     </div>
-
-    <div v-if="!isField">
-      <select multiple ref="select" v-if="multiple"></select>
-      <select ref="select" v-if="!multiple"></select>
-    </div>
-
-    <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
-    <small class="form-text text-muted" v-if="errors.length === 0">{{ description }}</small>
   </div>
 </template>
 
@@ -46,44 +35,23 @@
 export default {
   props: {
     endpoint: String,
-    multiple: Boolean,
-    isField: {
+    multiple: {
       type: Boolean,
       default: false
     },
-    id: {
-      type: String,
-      default: ''
-    },
-    label: {
-      type: String,
-      default: ''
-    },
-    name: {
-      type: String,
-      default: ''
-    },
-    errors: {
-      type: Array,
-      default: () => []
-    },
-    description: {
-      type: String,
-      default: ''
+    field: {
+      type: Object,
+      default: null
     },
     placeholder: {
       type: String,
       default: 'Search'
     },
-    noResults: {
-      type: String,
-      default: 'No results found'
-    },
-    params: {
+    requestParams: {
       type: Object,
       default: () => {}
     },
-    initial: {
+    initialValues: {
       type: Array,
       default: () => [],
     }
@@ -98,9 +66,6 @@ export default {
         }
         return $(data.body);
       },
-      language: {
-        noResults: params => this.noResults
-      },
       ajax: {
         url: this.endpoint,
         delay: 100,
@@ -108,13 +73,13 @@ export default {
           return $.extend({
             page: params.page || 1,
             term: params.term
-          }, this.params);
+          }, this.requestParams);
         }
       }
     });
 
-    this.initial.forEach(option => {
-      select.append(new Option(option.text, option.value, true, true)).trigger('change');
+    this.initialValues.forEach(option => {
+      select.append(new Option(option.text, option.id, true, true)).trigger('change');
     });
 
     select.on('select2:select', event => this.$emit('select', event.params.data));

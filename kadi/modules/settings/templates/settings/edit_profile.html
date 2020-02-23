@@ -20,54 +20,46 @@
 
     <div class="card-body">
       {% if identity.type == 'local' and not identity.email_confirmed %}
-        <submission-form selector=".submit-button">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="confirm">
+        <submission-form selector="#confirm_email">
+          {{ render_csrf() }}
+
+          <input type="hidden" name="confirm_email">
 
           <div class="alert alert-light border border-muted d-md-flex justify-content-between align-items-center">
-            <div>
+            <span>
               <i class="fa fa-exclamation-circle"></i>
               Your email address has not yet been confirmed.
-            </div>
-
-            <button class="btn btn-sm btn-light submit-button">
+            </span>
+            <button id="confirm_email" class="btn btn-sm btn-light">
               <i class="fa fa-envelope"></i>
               Confirm email address
             </button>
           </div>
         </submission-form>
-        <br>
       {% endif %}
 
-      <submission-form selector=".submit-button" enctype="multipart/form-data">
-        {{ form.csrf_token }}
-        {{ render_field(form.displayname) }}
-        {{ render_field(form.email) }}
-        {{ render_field(form.show_email) }}
+      <submission-form enctype="multipart/form-data">
+        {{ render_csrf() }}
 
-        <markdown-editor id="{{ form.about.id }}"
-                         label="{{ form.about.label.text }}"
-                         name="{{ form.about.name }}"
-                         :errors="{{ form.about.errors or [] }}"
-                         :include-result="true"
-                         :input.sync="about">
-        </markdown-editor>
+        <text-field :field="{{ json_field(form.displayname) }}"></text-field>
 
-        <file-input label="{{ form.image.label.text }}"
-                    name="{{ form.image.name }}"
-                    id="{{ form.image.id }}"
+        <text-field :field="{{ json_field(form.email) }}" {% if identity.type != 'local' %}:disabled="true"{% endif %}>
+        </text-field>
+
+        <checkbox-field :field="{{ json_field(form.show_email) }}"></checkbox-field>
+        <markdown-editor :field="{{ json_field(form.about) }}"></markdown-editor>
+
+        <file-field :field="{{ json_field(form.image) }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
-                    :errors="{{ form.image.errors or [] }}"
                     :max-size="{{ config['MAX_IMAGESIZE'] }}"
                     :disabled="removeImage">
-        </file-input>
+        </file-field>
 
         {% if current_user.image_name %}
-          {{ render_field(form.remove_image, {'v-model': 'removeImage'}) }}
-          <br>
+          <checkbox-field :field="{{ json_field(form.remove_image) }}" @change="removeImage = $event"></checkbox-field>
         {% endif %}
 
-        {{ render_field(form.submit, {'class': 'btn btn-primary submit-button'}) }}
+        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
     </div>
   </div>
@@ -78,7 +70,6 @@
     new Vue({
       el: '#vm',
       data: {
-        about: kadi.js_resources.about,
         removeImage: false
       }
     });

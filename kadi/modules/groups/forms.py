@@ -108,13 +108,11 @@ class LinkObjectsForm(FlaskForm):
 
     records = DynamicMultiSelectField(
         'Records',
-        choices=[],
         coerce=int,
     )
 
     collections = DynamicMultiSelectField(
         'Collections',
-        choices=[],
         coerce=int,
     )
 
@@ -134,7 +132,6 @@ class AddMembersForm(FlaskForm):
 
     users = DynamicMultiSelectField(
         'Users',
-        choices=[],
         coerce=int,
     )
 

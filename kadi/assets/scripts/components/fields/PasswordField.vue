@@ -13,27 +13,30 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-group required">
-    <label class="form-control-label" :for="id">{{ label }}</label>
-    <input :id="id"
-           :name="name"
-           type="password"
-           required="required"
-           v-model="password"
-           class="form-control"
-           :class="{'has-error': errors.length > 0}">
+  <base-field :field="field">
+    <template>
+      <input type="password"
+             class="form-control"
+             :id="field.id"
+             :name="field.name"
+             :required="field.validation.required"
+             :disabled="disabled"
+             :class="{'has-error': field.errors.length > 0}"
+             v-model="input"
+             @input="$emit('input', input)">
 
-    <div class="progress border mt-1" style="height: 5px;">
-      <div class="progress-bar text-dark"
-           :class="'bg-' + strength.color"
-           :style="{ width: strength.progress + '%' }">
+      <div v-if="strengthBar">
+        <div class="progress border mt-1" style="height: 5px;">
+          <div class="progress-bar text-dark"
+               :class="'bg-' + strength.color"
+               :style="{ width: strength.progress + '%' }">
+          </div>
+        </div>
+
+        <small class="float-right" :class="'text-' + strength.color">{{ strength.text }}</small>
       </div>
-    </div>
-
-    <small class="float-right" :class="'text-' + strength.color">{{ strength.text }}</small>
-    <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
-    <small class="form-text text-muted" v-if="errors.length === 0">{{ description }}</small>
-  </div>
+    </template>
+  </base-field>
 </template>
 
 <script>
@@ -42,26 +45,27 @@ import zxcvbn from 'zxcvbn';
 export default {
   data: function() {
     return {
-      password: ''
+      input: '',
     }
   },
   props: {
-    label: String,
-    id: String,
-    name: String,
-    errors: Array,
-    description: {
-      type: String,
-      default: ''
+    field: Object,
+    disabled: {
+      type: Boolean,
+      default: false
+    },
+    strengthBar: {
+      type: Boolean,
+      default: false,
     }
   },
   computed: {
     strength: function() {
-      if (this.password.length === 0) {
+      if (this.input.length === 0) {
         return {color: 'danger', progress: 0, text: ''};
       }
 
-      const score = zxcvbn(this.password).score;
+      const score = zxcvbn(this.input).score;
       switch(score) {
         case 0: return {color: 'danger', progress: 20, text: 'Very weak'};
         case 1: return {color: 'danger', progress: 40, text: 'Weak'};

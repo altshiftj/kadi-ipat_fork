@@ -13,15 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <div class="card" v-if="cardView">
-      <div class="card-body">
-        <span v-html="renderedMD"></span>
-      </div>
-    </div>
-
-    <span v-html="renderedMD" v-if="!cardView"></span>
-  </div>
+  <span v-html="result"></span>
 </template>
 
 <script>
@@ -33,20 +25,16 @@ import markdownitSup from 'markdown-it-sup';
 export default {
   data: function() {
     return {
-      md: null,
-      renderedMD: ''
+      renderer: null,
+      result: ''
     }
   },
   props: {
-    input: String,
-    cardView: {
-      type: Boolean,
-      default: false
-    }
+    input: String
   },
   methods: {
     render: function() {
-      this.renderedMD = this.md.render(this.input);
+      this.result = this.renderer.render(this.input);
     },
     renderToken(token, attrs=[], closingTag='>') {
       let result = '<' + token.tag;
@@ -61,19 +49,19 @@ export default {
     }
   },
   mounted: function() {
-    this.md = markdownit()
+    this.renderer = markdownit()
       .use(markdownitFootnote)
       .use(markdownitSub)
       .use(markdownitSup);
 
     // Customize some of the rendering rules.
-    this.md.renderer.rules.table_open = (tokens, idx) => {
+    this.renderer.renderer.rules.table_open = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['class', 'table table-striped']]);
     };
-    this.md.renderer.rules.link_open = (tokens, idx) => {
+    this.renderer.renderer.rules.link_open = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['style', 'color: #1e8cbe']]);
     };
-    this.md.renderer.rules.image = (tokens, idx) => {
+    this.renderer.renderer.rules.image = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['class', 'img-fluid']], '/>');
     };
 

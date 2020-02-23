@@ -36,10 +36,11 @@ export default {
   },
   methods: {
     addField: function(key='', value='', unit='', type='str') {
+      // Make sure to convert possible null values beforehand, as some bound inputs won't update correctly otherwise.
       let extra = {
         key: {value: key, errors: []},
-        value: {value: value, errors: []},
-        unit: {value: unit, errors: []},
+        value: {value: value === null ? '' : value, errors: []},
+        unit: {value: unit === null ? '' : unit, errors: []},
         type: {value: type, errors: []}
       };
 

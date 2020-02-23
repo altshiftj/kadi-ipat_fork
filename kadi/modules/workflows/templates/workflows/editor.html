@@ -115,12 +115,10 @@
             </button>
           </div>
           <div class="col-sm-10">
-            <dynamic-selection endpoint="{{ url_for('api.select_workflows') }}"
-                               placeholder="Select a workflow"
-                               no-results="No workflows found"
-                               :multiple="false"
-                               @select="loadWorkflow($event.endpoint)">
-            </dynamic-selection>
+            <dynamic-select-field endpoint="{{ url_for('api.select_workflows') }}"
+                                  placeholder="Select a workflow"
+                                  @select="loadWorkflow($event.endpoint)">
+            </dynamic-select-field>
           </div>
         </div>
       </div>

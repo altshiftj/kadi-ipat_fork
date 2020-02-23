@@ -12,9 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
 
-from wtforms import SelectMultipleField, TextAreaField
-from wtforms.validators import ValidationError
+from jinja2 import Markup
+from wtforms import (
+    BooleanField,
+    FileField,
+    SelectField,
+    SelectMultipleField,
+    TextAreaField,
+)
+from wtforms.validators import Length, ValidationError
 
 from .conversion import lower, normalize, strip
 from .validation import (
@@ -30,8 +38,12 @@ from .validation import (
 class DynamicMultiSelectField(SelectMultipleField):
     """Custom multi select field for dynamically generated selections."""
 
+    def __init__(self, *args, **kwargs):
+        kwargs.pop('choices', None)
+        super().__init__(*args, choices=[], **kwargs)
+
     def pre_validate(self, form):
-        """Does nothing to prevent 'not a valid choice' error."""
+        """Does nothing since the choices are populated dynamically."""
 
 
 class TagsField(DynamicMultiSelectField):
@@ -39,7 +51,7 @@ class TagsField(DynamicMultiSelectField):
 
     Tagging allows putting in custom values in a multi select field.
 
-    :param max_len: (optional) The maximum length of a tag.
+    :param max_len: (optional) The maximum length of each tag.
     """
 
     def __init__(self, *args, max_len=None, **kwargs):
@@ -168,3 +180,51 @@ def check_duplicate_identifier(field, model, obj=None):
 
         if obj_to_check and (not obj or obj.identifier != identifier):
             raise ValidationError('Identifier is already in use.')
+
+
+def json_field(field):
+    """Convert a form field into JSON.
+
+    Especially useful to easily pass the attributes of a form field directly
+    into a dynamically client-side rendered field component.
+
+    :param field: The form field.
+    :return: The converted form field as HTML-escaped JSON string.
+    """
+    data = {
+        'id': field.id,
+        'name': field.name,
+        'label': field.label.text,
+        'description': field.description,
+        'errors': field.errors or [],
+        'data': field.data,
+    }
+
+    # Some fields seem to coerce None into a string for some reason.
+    if not field.data or field.data == 'None':
+        if isinstance(field, SelectMultipleField):
+            data['data'] = []
+        elif isinstance(field, BooleanField):
+            data['data'] = False
+        else:
+            data['data'] = ''
+
+    # File inputs cannot be prepopulated anyway.
+    if isinstance(field, FileField):
+        data['data'] = None
+
+    validation = {
+        'required': field.flags.required,
+    }
+
+    for validator in field.validators:
+        if isinstance(validator, Length):
+            validation['min'] = validator.min
+            validation['max'] = validator.max
+
+    data['validation'] = validation
+
+    if isinstance(field, SelectField):
+        data['choices'] = field.choices
+
+    return Markup.escape(json.dumps(data))

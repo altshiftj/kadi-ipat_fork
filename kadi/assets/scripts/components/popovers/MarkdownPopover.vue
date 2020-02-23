@@ -21,7 +21,7 @@
 
     <template v-slot:toggle>
       <i class="fa fa-info-circle"></i>
-      Markdown cheat sheet
+      Markdown reference
     </template>
 
     <template v-slot:content>

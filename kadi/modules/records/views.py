@@ -157,42 +157,50 @@ def records():
 @permission_required('create', 'record', None)
 def new_record():
     """Page to create a new record."""
+    permitted_collections = get_permitted_objects(
+            current_user,
+            'read',
+            'collection',
+        ).active()
 
-    # These request parameters allow it to directly link a record with a
-    # collection or copy a record's metadata.
-    linked_collection = request.args.get('collection', None, type=int)
-    copied_record = request.args.get('record', None, type=int)
-
-    record = None
+    base_record = None
+    linked_collections = []
     extras = []
-    collections = []
 
-    if linked_collection is not None:
-        linked_collection = Collection.query.get(linked_collection)
-        # Checking for read permission is enough, as the objects won't be
-        # linked anyway if the user has no permission to do so.
-        if linked_collection is not None and has_permission(
-                    current_user,
-                    'read',
-                    'collection',
-                    linked_collection.id,
-                ):
-            collections = [linked_collection]
+    if request.method == 'GET':
+        # These request parameters allow to directly link a record with a
+        # collection or copy a record's metadata.
+        linked_collection = request.args.get('collection', None, type=int)
+        copied_record = request.args.get('record', None, type=int)
 
-    if copied_record is not None:
-        copied_record = Record.query.get(copied_record)
-        if copied_record is not None and has_permission(
-                    current_user,
-                    'read',
-                    'record',
-                    copied_record.id,
-                ):
-            record = copied_record
-            extras = to_validated_extras(copied_record.extras)
-            # These collections take precedence over the collection parameter.
-            collections = copied_record.collections
+        if linked_collection is not None:
+            linked_collection = permitted_collections \
+                .filter_by(id=linked_collection) \
+                .first()
 
-    form = NewRecordForm(record)
+            if linked_collection is not None:
+                linked_collections = [linked_collection]
+
+        if copied_record is not None:
+            copied_record = Record.query.get(copied_record)
+            if copied_record is not None and has_permission(
+                        current_user,
+                        'read',
+                        'record',
+                        copied_record.id,
+                    ):
+                base_record = copied_record
+                extras = to_validated_extras(copied_record.extras)
+
+                copied_record_collection_ids = copied_record.collections \
+                    .with_entities(Collection.id)
+
+                # These collections take precedence over the collection
+                # parameter.
+                linked_collections = permitted_collections.filter(
+                    Collection.id.in_(copied_record_collection_ids))
+
+    form = NewRecordForm(base_record)
 
     if request.method == 'POST':
         validated_extras = validate_formdata(zip(
@@ -203,7 +211,7 @@ def new_record():
         ))
 
         extras = validated_extras.values
-        collections = Collection.query.filter(
+        linked_collections = permitted_collections.filter(
             Collection.id.in_(form.collections.data))
 
         if form.validate() and validated_extras.is_valid:
@@ -231,17 +239,15 @@ def new_record():
 
     # Prepopulate using either the form data (if the form was submitted) or
     # alternatively the specified copied record or linked collection.
-    collections = [{'text': '@' + c.identifier, 'value': c.id}
-                   for c in collections]
+    linked_collections = [{'id': c.id, 'text': '@' + c.identifier}
+                           for c in linked_collections]
 
     return render_template(
         'records/new_record.html',
         title='New record',
         form=form,
-        collections=collections,
+        linked_collections=linked_collections,
         js_resources={
-            'title': form.title.data or '',
-            'description': form.description.data or '',
             'extras': extras,
         },
     )
@@ -292,11 +298,9 @@ def edit_record(id):
         form=form,
         record=record,
         js_resources={
-            'title': form.title.data,
-            'description': form.description.data,
             'extras': extras,
-            'duration': durationformat(current_app.config
-                                       ['FILES_MAX_AGE']['record_deleted']),
+            'file_duration': durationformat(
+                current_app.config['FILES_MAX_AGE']['record_deleted']),
         },
     )
 

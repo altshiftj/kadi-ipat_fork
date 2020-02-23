@@ -12,17 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-$(() => {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
-  $('#expires_at').datepicker({
-    format: 'MM dd, yyyy',
-    autoclose: true,
-    startDate: tomorrow
-  });
-});
-
 new Vue({
   el: '#vm',
   data: {
@@ -72,15 +61,21 @@ new Vue({
   mounted: function() {
     this.$refs.pagination.updateData();
 
-    $.ajax(kadi.js_resources.get_scopes_endpoint)
-    .done(data => {
-      const scopes = {};
-      for (model in data) {
-        scopes[model] = {};
-        data[model].forEach(action => scopes[model][action] = {checked: false});
-      }
-      this.scopes = scopes;
-    })
-    .fail(xhr => kadi.alert('Error loading scopes.', {xhr}));
+    const access_token_scopes = kadi.js_resources.access_token_scopes;
+    const current_scopes = kadi.js_resources.current_scopes;
+    const scopes = {};
+
+    for (model in access_token_scopes) {
+      scopes[model] = {};
+
+      access_token_scopes[model].forEach(action => {
+        let checked = false;
+        if (current_scopes.includes(`${model}.${action}`)) {
+          checked = true;
+        }
+        scopes[model][action] = {checked};
+      });
+    }
+    this.scopes = scopes;
   }
 });

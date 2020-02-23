@@ -122,7 +122,8 @@
                  :class="{'show': tool.name === kadi.js_resources.tool}"
                  v-if="tool.args.length > 0">
 
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              {{ render_csrf() }}
+
               <input type="hidden" name="_tool" :value="tool.name">
               <div v-for="arg in tool.args">
                 <arg-input :arg="arg"

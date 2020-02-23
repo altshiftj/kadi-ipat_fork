@@ -28,9 +28,10 @@
           <hr>
 
           <submission-form>
-            {{ form.csrf_token }}
-            {{ render_field(form.email) }}
-            {{ render_field(form.submit) }}
+            {{ render_csrf() }}
+
+            <text-field :field="{{ json_field(form.email) }}"></text-field>
+            <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
           </submission-form>
         </div>
       </div>

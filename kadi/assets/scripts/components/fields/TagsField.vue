@@ -13,44 +13,28 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-group">
-    <label class="form-control-label" :for="id">{{ label }}</label>
-
-    <select :class="{'has-error': errors.length > 0}"
-            :id="id"
-            :name="name"
+  <base-field :field="field">
+    <select :id="field.id"
+            :name="field.name"
+            :class="{'has-error': field.errors.length > 0}"
             ref="select"
             multiple>
     </select>
-
-    <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
-    <small class="form-text text-muted" v-if="errors.length === 0">{{ description }}</small>
-  </div>
+  </base-field>
 </template>
 
 <script>
 export default {
   props: {
-    id: String,
-    label: String,
-    name: String,
-    errors: Array,
+    field: Object,
     endpoint: String,
     maxLength: {
       type: Number,
       default: null
     },
-    description: {
-      type: String,
-      default: ''
-    },
     placeholder: {
       type: String,
       default: 'Enter or search tags'
-    },
-    initial: {
-      type: Array,
-      default: () => [],
     }
   },
   mounted: function() {
@@ -71,7 +55,7 @@ export default {
       }
     });
 
-    this.initial.forEach(value => {
+    this.field.data.forEach(value => {
       select.append(new Option(value, value, true, true)).trigger('change');
     });
   }

@@ -71,7 +71,6 @@ class BaseCollectionForm(FlaskForm):
     tags = TagsField(
         'Tags',
         max_len=Tag.Meta.constraints['name']['length']['max'],
-        choices=[],
         description='Select from existing tags or create new ones.'
     )
 
@@ -112,13 +111,11 @@ class LinkObjectsForm(FlaskForm):
 
     records = DynamicMultiSelectField(
         'Records',
-        choices=[],
         coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
-        choices=[],
         coerce=int,
     )
 
@@ -138,13 +135,11 @@ class AddPermissionsForm(FlaskForm):
 
     users = DynamicMultiSelectField(
         'Users',
-        choices=[],
         coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
-        choices=[],
         coerce=int,
     )
 

@@ -41,7 +41,7 @@
     <div class="row">
       <div class="col-md-3">
         <button type="button" class="btn btn-link text-muted p-0 mb-4" @click="addField">
-          <i class="fa fa-plus-square"></i>
+          <i class="fa fa-plus mr-1"></i>
           {{ label }}
         </button>
       </div>

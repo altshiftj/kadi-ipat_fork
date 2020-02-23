@@ -15,36 +15,41 @@
 <template>
   <div>
     <div class="form-group mb-0">
-      <label class="form-control-label" :for="id">{{ label }}</label>
+      <label class="form-control-label" :for="field.id">{{ field.label }}</label>
 
-      <textarea :id="id"
-                :name="name"
+      <textarea :id="field.id"
+                :name="field.name"
                 :rows="rows"
                 class="form-control mono"
-                :class="{'has-error': errors.length > 0}"
+                :class="{'has-error': field.errors.length > 0}"
                 @keydown.tab.prevent
                 @keydown.tab="insertTab"
-                v-model="inputModel"
+                v-model="input"
+                @input="$emit('input', input)"
                 ref="textarea">
       </textarea>
 
-      <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
+      <div v-for="error in field.errors" class="invalid-feedback">{{ error }}</div>
       <div class="d-flex justify-content-between">
         <small class="form-text text-muted">This field supports Markdown syntax.</small>
         <markdown-popover class="mt-2"></markdown-popover>
       </div>
     </div>
 
-    <div class="mb-4" v-if="preview">
-      <collapse-item :id="id + '-preview'"
+    <div class="mb-4">
+      <collapse-item :id="field.id + '-preview'"
                      :collapsed="true"
                      @collapse-item="$('#' + $event).collapse('toggle')"
                      class="text-muted">
         Preview markdown
       </collapse-item>
 
-      <div class="collapse mt-2" :id="id + '-preview'">
-        <markdown-preview :input="input" :card-view="true"></markdown-preview>
+      <div class="collapse mt-2" :id="field.id + '-preview'">
+        <div class="card">
+          <div class="card-body">
+            <markdown-preview :input="input"></markdown-preview>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -54,23 +59,14 @@
 export default {
   data: function() {
     return {
-      editIdentifier: false,
-      identifier: ''
+      input: ''
     }
   },
   props: {
-    id: String,
-    label: String,
-    name: String,
-    input: String,
-    errors: Array,
+    field: Object,
     rows: {
       type: Number,
       default: 5
-    },
-    preview: {
-      type: Boolean,
-      default: true
     }
   },
   methods: {
@@ -79,20 +75,14 @@ export default {
       const start = textarea.selectionStart;
       const end = textarea.selectionEnd;
 
-      this.inputModel = `${this.inputModel.substring(0, start)}\t${this.inputModel.substring(end)}`;
+      this.input = `${this.input.substring(0, start)}\t${this.input.substring(end)}`;
       // Move the cursor to the correct location.
       this.$nextTick(() => textarea.selectionEnd = start + 1);
     }
   },
-  computed: {
-    inputModel: {
-      get: function() {
-        return this.input;
-      },
-      set: function(value) {
-        this.$emit('update:input', value);
-      }
-    }
+  mounted: function() {
+    this.input = this.field.data;
+    this.$emit('input', this.input);
   }
 };
 </script>

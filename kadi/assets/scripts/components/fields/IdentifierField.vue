@@ -13,25 +13,24 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-group row required">
-    <label class="col-xl-1 col-form-label col-form-label-sm" :for="id">{{ label }}</label>
-
-    <div class="col-xl-11">
-      <div class="input-group input-group-sm">
-        <input :id="id"
-               :name="name"
-               type="text"
-               required="required"
+  <base-field :field="field">
+    <template>
+      <div class="input-group">
+        <input type="text"
+               class="form-control form-control-sm"
+               :id="field.id"
+               :name="field.name"
+               :required="field.validation.required"
+               :class="{'has-error': field.errors.length > 0}"
                v-model="identifier"
-               class="form-control"
-               :class="{'has-error': errors.length > 0}"
                :readonly="!editIdentifier"
                ref="identifier">
 
         <div class="input-group-append">
           <button type="button"
                   class="input-group-text btn"
-                  :class="{'has-error': errors.length > 0}"
+                  :class="{'has-error': field.errors.length > 0}"
+                  :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
                   @click="toggleEdit">
 
             <i class="fa fa-edit" v-if="!editIdentifier"></i>
@@ -39,33 +38,21 @@
           </button>
         </div>
       </div>
-
-      <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
-      <small class="form-text text-muted" v-if="errors.length === 0">{{ description }}</small>
-    </div>
-  </div>
+    </template>
+  </base-field>
 </template>
 
 <script>
 export default {
   data: function() {
     return {
-      editIdentifier: false,
-      identifier: ''
+      identifier: '',
+      editIdentifier: false
     }
   },
   props: {
+    field: Object,
     input: String,
-    label: String,
-    id: String,
-    name: String,
-    errors: Array,
-    maxLength: Number,
-    initialValue: String,
-    description: {
-      type: String,
-      default: ''
-    }
   },
   methods: {
     toggleEdit: function() {
@@ -78,7 +65,7 @@ export default {
       let value = input.replace(/[^a-zA-Z0-9-_ ]+/g, '');
       value = value.replace(/[ ]+/g, '-');
       value = value.toLowerCase();
-      value = value.substr(0, this.maxLength);
+      value = value.substr(0, this.field.validation.max);
       return value;
     }
   },
@@ -100,10 +87,10 @@ export default {
     }
   },
   mounted: function() {
-    if (this.initialValue !== '') {
+    if (this.field.data !== '') {
       this.editIdentifier = true;
     }
-    this.identifier = this.initialValue;
+    this.identifier = this.field.data;
   }
 };
 </script>

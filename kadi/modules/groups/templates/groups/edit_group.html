@@ -25,45 +25,26 @@
 
     <div class="card-body">
       <submission-form enctype="multipart/form-data">
-        {{ form.csrf_token }}
-        {{ render_field(form.title, {'v-model': 'title'}) }}
+        {{ render_csrf() }}
 
-        <identifier-field id="{{ form.identifier.id }}"
-                          label="{{ form.identifier.label.text }}"
-                          name="{{ form.identifier.name }}"
-                          description="{{ form.identifier.description }}"
-                          initial-value="{{ form.identifier.data or '' }}"
-                          :input="title"
-                          :errors="{{ form.identifier.errors or [] }}"
-                          :max-length="50">
-        </identifier-field>
+        <text-field :field="{{ json_field(form.title) }}" @input="title = $event"></text-field>
+        <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
+        <markdown-editor :field="{{ json_field(form.description) }}"></markdown-editor>
+        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
-        <markdown-editor id="{{ form.description.id }}"
-                         label="{{ form.description.label.text }}"
-                         name="{{ form.description.name }}"
-                         :errors="{{ form.description.errors or [] }}"
-                         :include-result="true"
-                         :input.sync="description">
-        </markdown-editor>
-
-        {{ render_field(form.visibility) }}
-
-        <file-input label="{{ form.image.label.text }}"
-                    name="{{ form.image.name }}"
-                    id="{{ form.image.id }}"
+        <file-field :field="{{ json_field(form.image) }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
-                    :errors="{{ form.image.errors or [] }}"
                     :max-size="{{ config['MAX_IMAGESIZE'] }}"
                     :disabled="removeImage">
-        </file-input>
+        </file-field>
 
         {% if group.image_name %}
-          {{ render_field(form.remove_image, {'v-model': 'removeImage'}) }}
-          <br>
+          <checkbox-field :field="{{ json_field(form.remove_image) }}" @change="removeImage = $event"></checkbox-field>
         {% endif %}
 
         <div class="d-flex justify-content-between">
-          {{ render_field(form.submit) }}
+          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+
           {% if has_permission(current_user, 'delete', 'group', group.id) %}
             <button id="delete-button" type="button" class="btn btn-danger">Delete group</button>
           {% endif %}
@@ -71,7 +52,7 @@
       </submission-form>
 
       <form id="delete-group" action="{{ url_for('groups.delete_group', id=group.id) }}" method="post">
-        {{ form.csrf_token }}
+        {{ render_csrf() }}
       </form>
     </div>
   </div>
@@ -91,8 +72,7 @@
     new Vue({
       el: '#vm',
       data: {
-        title: kadi.js_resources.title,
-        description: kadi.js_resources.description,
+        title: '',
         removeImage: false
       }
     });

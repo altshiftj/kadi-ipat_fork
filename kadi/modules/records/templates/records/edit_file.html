@@ -25,13 +25,14 @@
 
     <div class="card-body">
       <submission-form>
-        {{ form.csrf_token }}
-        {{ render_field(form.name) }}
-        {{ render_field(form.mimetype) }}
-        {{ render_field(form.description) }}
+        {{ render_csrf() }}
+
+        <text-field :field="{{ json_field(form.name) }}"></text-field>
+        <text-field :field="{{ json_field(form.mimetype) }}"></text-field>
+        <textarea-field :field="{{ json_field(form.description) }}"></textarea-field>
 
         <div class="d-flex justify-content-between">
-          {{ render_field(form.submit) }}
+          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
           <button id="delete-button" type="button" class="btn btn-danger">Delete file</button>
         </div>
       </submission-form>
@@ -39,7 +40,7 @@
       <form id="delete-file"
             action="{{ url_for('records.delete_file', record_id=record.id, file_id=file.id) }}"
             method="post">
-        {{ form.csrf_token }}
+        {{ render_csrf() }}
       </form>
     </div>
   </div>

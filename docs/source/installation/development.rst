@@ -183,7 +183,7 @@ The three main dummy users useful for testing are:
 ========   =========   =================================
 Username   Password    System Role
 ========   =========   =================================
-admin      admin123    Admin  (Can do anything)
+admin      admin123    Admin  (Can modify any resource)
 member     member123   Member (Can create new resources)
 guest      guest123    Guest  (Read only access)
 ========   =========   =================================

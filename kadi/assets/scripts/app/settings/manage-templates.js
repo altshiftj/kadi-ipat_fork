@@ -15,7 +15,6 @@
 new Vue({
   el: '#vm',
   data: {
-    name: kadi.js_resources.name,
     extras: kadi.js_resources.extras,
     currentTemplate: null,
     minFields: 3,
@@ -32,13 +31,14 @@ new Vue({
     },
 
     loadTemplate: function(template) {
-      this.currentTemplate = template.id;
-
       $.ajax(template._links.self)
       .done(data => {
-        this.name = data.name;
+        this.currentTemplate = template.id;
+        this.$refs.name.input = data.name;
+        this.$refs.submit.label = 'Save changes';
+
         this.extras = [];
-        data.data.forEach(item => this.$refs.extraFields.addField(item.key, item.value, item.unit, item.type));
+        data.data.forEach(item => this.$refs.extras.addField(item.key, item.value, item.unit, item.type));
         this.$nextTick(() => this.$refs.form.$el.scrollIntoView(true));
       })
       .fail(xhr => kadi.alert('Error loading template.', {xhr}));
@@ -67,12 +67,14 @@ new Vue({
     },
 
     newTemplate: function() {
-      // Avoids the HTML validation error since the field is required.
-      this.name = ' ';
       this.currentTemplate = null;
+      // Avoids showing the validation error in the HTML since the field is required.
+      this.$refs.name.input = ' ';
+      this.$refs.submit.label = 'Create template';
+
       this.extras = [];
       for (let i = 0; i < this.minFields; i++) {
-        this.$refs.extraFields.addField();
+        this.$refs.extras.addField();
       }
     },
   },
@@ -80,8 +82,10 @@ new Vue({
     this.currentTemplate = kadi.js_resources.current_template;
     if (this.currentTemplate === null) {
       for (let i = this.extras.length; i < this.minFields; i++) {
-        this.$refs.extraFields.addField();
+        this.$refs.extras.addField();
       }
+    } else {
+      this.$refs.submit.label = 'Save changes';
     }
 
     this.$refs.pagination.updateData();

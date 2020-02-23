@@ -25,48 +25,29 @@
 
     <div class="card-body">
       <submission-form>
-        {{ form.csrf_token }}
-        {{ render_field(form.title, {'v-model': 'title'}) }}
+        {{ render_csrf() }}
 
-        <identifier-field id="{{ form.identifier.id }}"
-                          label="{{ form.identifier.label.text }}"
-                          name="{{ form.identifier.name }}"
-                          description="{{ form.identifier.description }}"
-                          initial-value="{{ form.identifier.data or '' }}"
-                          :input="title"
-                          :errors="{{ form.identifier.errors or [] }}"
-                          :max-length="50">
-        </identifier-field>
-
-        <markdown-editor id="{{ form.description.id }}"
-                         label="{{ form.description.label.text }}"
-                         name="{{ form.description.name }}"
-                         :errors="{{ form.description.errors or [] }}"
-                         :include-result="true"
-                         :input.sync="description">
-        </markdown-editor>
+        <text-field :field="{{ json_field(form.title) }}" @input="title = $event"></text-field>
+        <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
+        <markdown-editor :field="{{ json_field(form.description) }}"></markdown-editor>
 
         <extra-fields label="Metadata"
                       :extras="extras"
                       @add-field="extras.push($event)"
                       @remove-field="kadi.utils.removeFromList(extras, $event)"
-                      ref="extraFields">
+                      ref="extras">
         </extra-fields>
 
-        {{ render_field(form.visibility) }}
+        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
-        <tags-field id="{{ form.tags.id }}"
-                    label="{{ form.tags.label.text }}"
-                    name="{{ form.tags.name }}"
-                    description="{{ form.tags.description }}"
-                    endpoint="{{ url_for('api.select_tags') }}"
+        <tags-field :field="{{ json_field(form.tags) }}"
                     :max-length="{{ form.tags.max_len }}"
-                    :errors="{{ form.tags.errors or [] }}"
-                    :initial="{{ form.tags.data or [] }}">
+                    endpoint="{{ url_for('api.select_tags') }}">
         </tags-field>
 
         <div class="d-flex justify-content-between">
-          {{ render_field(form.submit) }}
+          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+
           {% if has_permission(current_user, 'delete', 'record', record.id) %}
             <button id="delete-button" type="button" class="btn btn-danger">Delete record</button>
           {% endif %}
@@ -74,7 +55,7 @@
       </submission-form>
 
       <form id="delete-record" action="{{ url_for('records.delete_record', id=record.id) }}" method="post">
-        {{ form.csrf_token }}
+        {{ render_csrf() }}
       </form>
     </div>
   </div>
@@ -85,7 +66,7 @@
     $(() => {
       $('#delete-button').on('click', function() {
         if (confirm(`Are you sure you want to delete this record?` +
-                    `\nFiles of this record will still be kept for ${kadi.js_resources.duration}.`)) {
+                    `\nFiles of this record will still be kept for ${kadi.js_resources.file_duration}.`)) {
           $(this).prop('disabled', true);
           $('#delete-record').submit();
         }
@@ -95,14 +76,13 @@
     new Vue({
       el: '#vm',
       data: {
-        title: kadi.js_resources.title,
-        description: kadi.js_resources.description,
+        title: '',
         extras: kadi.js_resources.extras
       },
       mounted: function() {
         if (this.extras.length === 0) {
           for (let i = this.extras.length; i < 3; i++) {
-            this.$refs.extraFields.addField();
+            this.$refs.extras.addField();
           }
         }
       }

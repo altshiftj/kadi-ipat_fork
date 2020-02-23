@@ -44,7 +44,7 @@ def json_response(status_code, body=None, headers=None):
 
     :param status_code: The status code of the response.
     :param body: (optional) The request body as dictionary.
-    :param headers: (optional) A list of additional response headers.
+    :param headers: (optional) A dictionary of additional response headers.
     :return: The JSON response.
     """
     body = body if body is not None else {}
@@ -135,7 +135,7 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
     return data
 
 
-def get_scopes():
+def get_access_token_scopes():
     """Get all possible access token scopes.
 
     See :class:`.AccessTokenScope`.

@@ -111,10 +111,6 @@ def new_group():
         'groups/new_group.html',
         title='New Group',
         form=form,
-        js_resources={
-            'title': form.title.data or '',
-            'description': form.description.data or '',
-        },
     )
 
 
@@ -156,10 +152,6 @@ def edit_group(id):
         title='Edit',
         form=form,
         group=group,
-        js_resources={
-            'title': form.title.data,
-            'description': form.description.data,
-        },
     )
 
 

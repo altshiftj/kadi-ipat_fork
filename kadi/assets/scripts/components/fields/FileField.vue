@@ -14,33 +14,30 @@
 
 <template>
   <div>
-    <label :for="id">{{ label }}</label>
+    <label class="form-control-label" :for="field.id">{{ field.label }}</label>
 
-    <div class="form-group mb-3">
+    <div class="form-group" :class="{'required': field.validation.required}">
       <div class="input-group">
         <div class="custom-file">
           <input type="file"
                  class="custom-file-input"
-                 :name="name"
-                 :id="id"
+                 :id="field.id"
+                 :name="field.name"
+                 :required="field.validation.required"
                  :accept="mimetypes"
-                 :multiple="multiple"
+                 :disabled="disabled"
                  @change="previewFile"
-                 ref="files"
-                 :disabled="disabled">
+                 ref="files">
 
-          <label class="custom-file-label"
-                :id="id + '-label'"
-                :class="{'has-error': errors.length > 0 || errorMessage}">
+          <label class="custom-file-label" :class="{'has-error': field.errors.length > 0 || errorMessage}">
             {{ message }}
           </label>
         </div>
-
-        <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
-        <div v-if="errorMessage" class="invalid-feedback">{{ errorMessage }}</div>
       </div>
 
-      <small class="form-text text-muted" v-if="errors.length === 0 && !errorMessage">{{ helpText }}</small>
+      <div v-for="error in field.errors" class="invalid-feedback">{{ error }}</div>
+      <div class="invalid-feedback">{{ errorMessage }}</div>
+      <small class="form-text text-muted" v-if="field.errors.length === 0 && !errorMessage">{{ description }}</small>
     </div>
   </div>
 </template>
@@ -49,24 +46,18 @@
 export default {
   data: function() {
     return {
-      message: 'Browse...',
+      defaultMessage: 'No file selected',
+      message: '',
       errorMessage: null
     }
   },
   props: {
-    label: String,
-    name: String,
-    id: String,
+    field: Object,
     mimetypes: Array,
-    errors: Array,
     maxSize: Number,
     type: {
       type: String,
       default: 'image'
-    },
-    multiple: {
-      type: Boolean,
-      default: false
     },
     disabled: {
       type: Boolean,
@@ -75,25 +66,15 @@ export default {
   },
   methods: {
     clearFiles: function() {
-      this.message = 'Browse...';
+      this.message = this.defaultMessage;
       this.$refs.files.value = '';
     },
     previewFile: function(event) {
-      let files = event.target.files;
-      if (files.length > 1) {
-        this.message = files.length + ' files selected';
-      } else {
-        this.message = files[0].name;
-      }
+      let file = event.target.files[0];
+      this.message = file.name;
 
       if (this.maxSize > 0) {
-        let size = 0;
-        files = Array.prototype.slice.call(files);
-        files.forEach(file => {
-          size += file.size;
-        });
-
-        if (size > this.maxSize) {
+        if (file.size > this.maxSize) {
           this.errorMessage = 'File exceeds the maximum size.';
           this.clearFiles();
         } else {
@@ -103,19 +84,24 @@ export default {
     },
   },
   computed: {
-    helpText: function() {
+    description: function() {
+      let text = '';
       if (this.type === 'image') {
-        return `Allowed are JPEG or PNG images with a maximum size of ${kadi.utils.filesizeFormat(this.maxSize)}.`;
+        text = 'Allowed are JPEG or PNG images';
       }
-      return '';
+      return `${text} (${kadi.utils.filesizeFormat(this.maxSize)} max).`;
     }
   },
   watch: {
     disabled: function() {
       if (this.disabled) {
         this.clearFiles();
+        this.errorMessage = null;
       }
     }
+  },
+  mounted: function() {
+    this.message = this.defaultMessage;
   }
 };
 </script>

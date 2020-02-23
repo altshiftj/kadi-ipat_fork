@@ -134,6 +134,24 @@ def _str_to_value(string, type_value):
     return string
 
 
+def _value_to_str(value, type_value):
+    if value is None:
+        return ''
+
+    if type_value == 'bool':
+        if value == True:
+            return 'true'
+
+        if value == False:
+            return 'false'
+
+    if type_value == 'float':
+        # Use the scientific notation by converting to float first.
+        value = float(value)
+
+    return str(value)
+
+
 def validate_formdata(formdata):
     """Validate form data of extra record metadata.
 
@@ -167,6 +185,7 @@ def validate_formdata(formdata):
     is_valid = True
     validated_extras = []
     prev_keys = set()
+
 
     for key, value, unit, type_value in formdata:
         key = normalize(key.strip())
@@ -216,24 +235,6 @@ def validate_formdata(formdata):
         is_valid=is_valid,
         values=validated_extras,
     )
-
-
-def _value_to_str(value, type_value):
-    if value is None:
-        return ''
-
-    if type_value == 'bool':
-        if value == True:
-            return 'true'
-
-        if value == False:
-            return 'false'
-
-    if type_value == 'float':
-        # Use the scientific notation by converting to float first.
-        value = float(value)
-
-    return str(value)
 
 
 def from_validated_extras(validated_extras):

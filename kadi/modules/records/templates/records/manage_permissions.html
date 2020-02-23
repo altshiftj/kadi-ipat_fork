@@ -27,32 +27,22 @@
       <submission-form>
         {{ form.csrf_token }}
 
-        <dynamic-selection endpoint="{{ url_for('api.select_users') }}"
-                           placeholder="Search for users"
-                           no-results="No users found"
-                           id="{{ form.users.id }}"
-                           label="{{ form.users.label.text }}"
-                           name="{{ form.users.name }}"
-                           :is-field="true"
-                           :errors="{{ form.users.errors or [] }}"
-                           :multiple="true">
-        </dynamic-selection>
+        <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
+                              :multiple="true"
+                              :field="{{ json_field(form.users) }}"
+                              placeholder="Search for users">
+        </dynamic-select-field>
 
-        <dynamic-selection endpoint="{{ url_for('api.select_groups') }}"
-                           placeholder="Search for groups"
-                           no-results="No groups found"
-                           id="{{ form.groups.id }}"
-                           label="{{ form.groups.label.text }}"
-                           name="{{ form.groups.name }}"
-                           :is-field="true"
-                           :errors="{{ form.groups.errors or [] }}"
-                           :multiple="true">
-        </dynamic-selection>
+        <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
+                              :multiple="true"
+                              :field="{{ json_field(form.groups) }}"
+                              placeholder="Search for groups">
+        </dynamic-select-field>
 
-        {{ render_field(form.role) }}
+        <select-field :field="{{ json_field(form.role) }}"></select-field>
 
         <div class="d-flex justify-content-between">
-          {{ render_field(form.submit) }}
+          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
           <roles-popover :roles="roles"></roles-popover>
         </div>
       </submission-form>

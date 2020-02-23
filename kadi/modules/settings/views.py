@@ -26,6 +26,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.models import AccessToken
+from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
 from kadi.modules.accounts.core import delete_user_image, save_user_image
@@ -66,7 +67,10 @@ def edit_profile():
     identity = current_user.identity
     form = EditProfileForm(current_user)
 
-    if request.form.get('confirm') is not None and identity.type == 'local':
+    if (request.form.get('confirm_email') is not None
+            and identity.type == 'local'
+            and not identity.email_confirmed):
+
         _send_email_confirmation_mail(identity)
 
     elif request.method == 'POST':
@@ -107,9 +111,6 @@ def edit_profile():
         title='Profile',
         form=form,
         identity=identity,
-        js_resources={
-            'about': form.about.data,
-        },
     )
 
 
@@ -141,16 +142,15 @@ def change_password():
 @login_required
 def manage_templates():
     """Page for a user to manage their extra record metadata templates."""
-    form = NewTemplateForm()
-
     current_template = request.form.get('current_template', None, type=int)
-
     validated_extras = validate_formdata(zip(
         request.form.getlist('extra_key'),
         request.form.getlist('extra_value'),
         request.form.getlist('extra_unit'),
         request.form.getlist('extra_type'),
     ))
+
+    form = NewTemplateForm()
 
     if request.method == 'POST':
         if form.validate() and validated_extras.is_valid:
@@ -184,7 +184,6 @@ def manage_templates():
         form=form,
         js_resources={
             'current_template': current_template,
-            'name': form.name.data or '',
             'extras': validated_extras.values,
         },
     )
@@ -196,6 +195,7 @@ def manage_tokens():
     """Page for a user to manage their API access tokens."""
     token = None
     form = NewAccessTokenForm()
+    current_scopes = request.form.getlist('scopes')
 
     if request.method == 'POST':
         if form.validate():
@@ -208,15 +208,16 @@ def manage_tokens():
                 name=form.name.data,
                 expires_at=expires_at,
                 token=token,
-                scopes=request.form.getlist('scopes'),
+                scopes=current_scopes,
             )
             db.session.commit()
             flash('Access token created successfully.', 'success')
 
-            # Manually clear those fields, as redirecting would also clear the
+            # Manually clear all fields, as redirecting would also clear the
             # new token value.
             form.name.data = ''
             form.expires_at.data = ''
+            current_scopes = []
         else:
             flash('Error creating access token.', 'danger')
 
@@ -226,7 +227,8 @@ def manage_tokens():
         form=form,
         js_resources={
             'token': token,
-            'get_scopes_endpoint': url_for('api.get_access_token_scopes'),
+            'current_scopes': current_scopes,
+            'access_token_scopes': get_access_token_scopes(),
         },
     )
 

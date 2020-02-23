@@ -25,11 +25,11 @@
 
     <div class="card-body">
       <submission-form>
-        {{ form.csrf_token }}
+        {{ render_csrf() }}
 
         <div class="row">
-          <div class="col-lg-8">{{ render_field(form.name) }}</div>
-          <div class="col-lg-4">{{ render_field(form.expires_at) }}</div>
+          <text-field class="col-lg-8" :field="{{ json_field(form.name) }}"></text-field>
+          <date-field class="col-lg-4" :field="{{ json_field(form.expires_at) }}"></date-field>
         </div>
 
         <div class="mb-3">
@@ -66,7 +66,7 @@
           </div>
         </div>
 
-        {{ render_field(form.submit) }}
+        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
 
       <div v-if="token">

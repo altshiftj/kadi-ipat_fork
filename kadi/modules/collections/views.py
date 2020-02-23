@@ -142,10 +142,6 @@ def new_collection():
         'collections/new_collection.html',
         title='New collection',
         form=form,
-        js_resources={
-            'title': form.title.data or '',
-            'description': form.description.data or '',
-        },
     )
 
 
@@ -184,10 +180,6 @@ def edit_collection(id):
         title='Edit',
         form=form,
         collection=collection,
-        js_resources={
-            'title': form.title.data,
-            'description': form.description.data,
-        },
     )
 
 

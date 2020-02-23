@@ -129,6 +129,7 @@ class RegistrationForm(FlaskForm):
         'Display name',
         filters=[strip, normalize],
         validators=[
+            DataRequired(),
             Length(max=LocalIdentity.Meta.constraints
                        ['displayname']['length']['max']),
         ],

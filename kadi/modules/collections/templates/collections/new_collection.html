@@ -24,40 +24,19 @@
     <span class="card-header">New collection</span>
     <div class="card-body">
       <submission-form>
-        {{ form.csrf_token }}
-        {{ render_field(form.title, {'v-model': 'input'}) }}
+        {{ render_csrf() }}
 
-        <identifier-field id="{{ form.identifier.id }}"
-                          label="{{ form.identifier.label.text }}"
-                          name="{{ form.identifier.name }}"
-                          description="{{ form.identifier.description }}"
-                          initial-value="{{ form.identifier.data or '' }}"
-                          :input="input"
-                          :errors="{{ form.identifier.errors or [] }}"
-                          :max-length="50">
-        </identifier-field>
+        <text-field :field="{{ json_field(form.title) }}" @input="title = $event"></text-field>
+        <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
+        <markdown-editor :field="{{ json_field(form.description) }}"></markdown-editor>
+        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
-        <markdown-editor id="{{ form.description.id }}"
-                         label="{{ form.description.label.text }}"
-                         name="{{ form.description.name }}"
-                         :errors="{{ form.description.errors or [] }}"
-                         :include-result="true"
-                         :input.sync="description">
-        </markdown-editor>
-
-        {{ render_field(form.visibility) }}
-
-        <tags-field id="{{ form.tags.id }}"
-                    label="{{ form.tags.label.text }}"
-                    name="{{ form.tags.name }}"
-                    description="{{ form.tags.description }}"
-                    endpoint="{{ url_for('api.select_tags') }}"
+        <tags-field :field="{{ json_field(form.tags) }}"
                     :max-length="{{ form.tags.max_len }}"
-                    :errors="{{ form.tags.errors or [] }}"
-                    :initial="{{ form.tags.data or [] }}">
+                    endpoint="{{ url_for('api.select_tags') }}">
         </tags-field>
 
-        {{ render_field(form.submit) }}
+        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
     </div>
   </div>
@@ -68,8 +47,7 @@
     new Vue({
       el: '#vm',
       data: {
-        input: kadi.js_resources.title,
-        description: kadi.js_resources.description
+        title: ''
       }
     });
   </script>

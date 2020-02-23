@@ -13,8 +13,9 @@
  # limitations under the License. #}
 
 <submission-form action="{{ url_for('accounts.login_with_provider', provider=form._provider) }}"
-                 :selector="kadi.js_resources.selectors">
-  {{ form.csrf_token }}
-  {{ render_field(form.idp) }}
-  {{ render_field(form.submit) }}
+                 selector="#{{ form.submit.id }}">
+  {{ render_csrf() }}
+
+  <select-field :field="{{ json_field(form.idp) }}"></select-field>
+  <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 </submission-form>

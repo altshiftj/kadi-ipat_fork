@@ -25,23 +25,22 @@
 
     <div class="card-body">
       <submission-form ref="form">
-        {{ form.csrf_token }}
+        {{ render_csrf() }}
 
         <input type="hidden" name="current_template" :value="currentTemplate" v-if="currentTemplate !== null">
 
-        {{ render_field(form.name, {'v-model': 'name'}) }}
+        <text-field :field="{{ json_field(form.name) }}" ref="name"></text-field>
 
         <extra-fields label="Metadata"
                       :extras="extras"
                       @add-field="extras.push($event)"
                       @remove-field="kadi.utils.removeFromList(extras, $event)"
-                      ref="extraFields">
+                      ref="extras">
         </extra-fields>
 
         <div class="d-flex justify-content-between">
           <div>
-            {{ render_field(form.submit, {'class': 'btn btn-primary',
-                                          ':value': "currentTemplate === null ? 'Create template' : 'Save changes'"}) }}
+            <submit-field :field="{{ json_field(form.submit) }}" ref="submit"></submit-field>
           </div>
 
           <button type="button"

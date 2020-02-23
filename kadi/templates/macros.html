@@ -12,72 +12,12 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{# Render a JS script tag using a static file from 'dist' as source. #}
-{% macro render_js(filename) %}
-  <script type="application/javascript" src="{{ static_url('dist/' + filename) }}"></script>
+{# Render a hidden input field for use in forms containing the current CSRF token. #}
+{% macro render_csrf() %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% endmacro %}
 
-
-{# Render a form field including a dictionary of optional attributes to be applied on the field input. Note that only
-   some less common fields that need special handling might not get rendered correctly. #}
-{% macro render_field(field, attrs=None) %}
-  {% set attrs = attrs if attrs is not none else {} %}
-
-  {% if field.type == 'SubmitField' %}
-
-    {% if 'class' not in attrs %}
-      {% set attrs = dict(class='btn btn-primary', **attrs) %}
-    {% endif %}
-
-    {{ field(**attrs) }}
-
-  {% elif field.type == 'BooleanField' %}
-
-    {% if 'class' in attrs %}
-      {% if attrs.update({'class': 'form-check-input ' + attrs['class']}) %}{% endif %}
-    {% else %}
-      {% set attrs = dict(class='form-check-input', **attrs) %}
-    {% endif %}
-
-    <div class="form-check form-check-inline mb-3">
-      {{ field(**attrs) }}
-      {{ field.label(class='form-check-label') }}
-    </div>
-    <br>
-
-  {% else %}
-
-    {% if field.flags.required %}
-      {% set attrs = dict(required=True, **attrs) %}
-    {% endif %}
-
-    {% set classes = 'form-control' %}
-    {% if field.errors %}
-      {% set classes = classes + ' has-error' %}
-    {% endif %}
-
-    {% if field.type == 'SelectField' %}
-      {% set classes = classes + ' custom-select' %}
-    {% endif %}
-
-    {% if 'class' in attrs %}
-      {% if attrs.update({'class': classes + ' ' + attrs['class']}) %}{% endif %}
-    {% else %}
-      {% set attrs = dict(class=classes, **attrs) %}
-    {% endif %}
-
-    <div class="form-group{% if field.flags.required %} required{% endif %}">
-      {{ field.label(class='form-control-label') }}
-      {{ field(**attrs) }}
-
-      {% if field.errors %}
-        {% for error in field.errors %}
-          <div class="invalid-feedback">{{ error }}</div>
-        {% endfor %}
-      {% elif field.description %}
-        <small class="form-text text-muted">{{ field.description }}</small>
-      {% endif %}
-    </div>
-
-  {% endif %}
+{# Render a script tag of type 'application/javascript' using a static file from 'dist' as source. #}
+{% macro render_js(filename) %}
+  <script type="application/javascript" src="{{ static_url('dist/' + filename) }}"></script>
 {% endmacro %}

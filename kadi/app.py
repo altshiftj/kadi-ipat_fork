@@ -224,6 +224,7 @@ def _setup_jinja(app):
         pretty_type_name,
         timestamp,
     )
+    from kadi.lib.forms import json_field
     from kadi.modules.accounts.providers import LocalProvider
     from kadi.modules.permissions.core import has_permission
     from kadi.plugins.utils import template_hook
@@ -244,6 +245,7 @@ def _setup_jinja(app):
         'registration_allowed': LocalProvider.registration_allowed,
         'has_permission': has_permission,
         'template_hook': template_hook,
+        'json_field': json_field,
     })
 
     app.jinja_env.filters.update({

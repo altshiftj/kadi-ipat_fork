@@ -25,33 +25,23 @@
 
     <div class="card-body">
       <submission-form>
-        {{ form.csrf_token }}
+        {{ render_csrf() }}
 
-        <dynamic-selection endpoint="{{ url_for('api.select_records') }}"
-                           placeholder="Search for records"
-                           no-results="No records found"
-                           id="{{ form.records.id }}"
-                           label="{{ form.records.label.text }}"
-                           name="{{ form.records.name }}"
-                           :params="{action: ['read', 'link']}"
-                           :is-field="true"
-                           :errors="{{ form.records.errors or [] }}"
-                           :multiple="true">
-        </dynamic-selection>
+        <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
+                              :multiple="true"
+                              :field="{{ json_field(form.records) }}"
+                              placeholder="Search for records"
+                              :request-params="{action: ['read', 'link']}">
+        </dynamic-select-field>
 
-        <dynamic-selection endpoint="{{ url_for('api.select_collections') }}"
-                           placeholder="Search for collections"
-                           no-results="No collections found"
-                           id="{{ form.collections.id }}"
-                           label="{{ form.collections.label.text }}"
-                           name="{{ form.collections.name }}"
-                           :params="{action: ['read', 'link']}"
-                           :is-field="true"
-                           :errors="{{ form.collections.errors or [] }}"
-                           :multiple="true">
-        </dynamic-selection>
+        <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
+                              :multiple="true"
+                              :field="{{ json_field(form.collections) }}"
+                              placeholder="Search for collections"
+                              :request-params="{action: ['read', 'link']}">
+        </dynamic-select-field>
 
-        {{ render_field(form.submit) }}
+        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
 
       <hr>

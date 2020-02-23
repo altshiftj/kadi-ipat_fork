@@ -49,6 +49,7 @@ class EditProfileForm(FlaskForm):
     displayname = StringField(
         'Display name',
         filters=[strip, normalize],
+        validators=[DataRequired()],
     )
 
     email = StringField(
@@ -91,8 +92,6 @@ class EditProfileForm(FlaskForm):
         if user.identity.type != 'local':
             description = ('Automatically set based on your {} account.'
                            .format(user.identity.Meta.identity_type['name']))
-
-            self.email.render_kw = {'disabled': True}
             self.email.description = description
 
         identity_class = (current_app.config['AUTH_PROVIDERS']

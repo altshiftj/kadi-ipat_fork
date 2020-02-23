@@ -80,14 +80,13 @@ class BaseRecordForm(FlaskForm):
         choices=[(v, v.capitalize()) for v in
                  Record.Meta.constraints['visibility']['values']],
         description=('Public visibility makes the content of this record'
-                     ' visible to every logged in user.')
+                     ' visible to every logged in user.'),
     )
 
     tags = TagsField(
         'Tags',
+        description='Select from existing tags or create new ones.',
         max_len=Tag.Meta.constraints['name']['length']['max'],
-        choices=[],
-        description='Select from existing tags or create new ones.'
     )
 
     def __init__(self, record, *args, **kwargs):
@@ -104,7 +103,6 @@ class NewRecordForm(BaseRecordForm):
 
     collections = DynamicMultiSelectField(
         'Collections',
-        choices=[],
         coerce=int,
         description='Link this record with one or multiple collections.',
     )
@@ -131,13 +129,11 @@ class LinkObjectsForm(FlaskForm):
 
     collections = DynamicMultiSelectField(
         'Collections',
-        choices=[],
         coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
-        choices=[],
         coerce=int,
     )
 
@@ -157,13 +153,11 @@ class AddPermissionsForm(FlaskForm):
 
     users = DynamicMultiSelectField(
         'Users',
-        choices=[],
         coerce=int,
     )
 
     groups = DynamicMultiSelectField(
         'Groups',
-        choices=[],
         coerce=int,
     )
 

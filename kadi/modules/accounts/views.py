@@ -64,9 +64,6 @@ def login():
         'accounts/login.html',
         title='Login',
         forms=forms,
-        js_resources={
-            'selectors': ','.join(['#' + form.submit.id for form in forms]),
-        }
     )
 
 
