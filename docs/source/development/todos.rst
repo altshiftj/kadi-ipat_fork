@@ -12,7 +12,8 @@ lists:
 2) Planned features where no substantial work has been done yet or concepts
    still need to be developed.
 
-3) Ideas and nice-to-have features that could be considered in the longer term.
+3) Ideas and nice-to-have features/improvements to the general code base that
+   could be considered in the longer term.
 
 All items belong to one or more different topics:
 
@@ -139,12 +140,12 @@ Improvements
     export/interoperability, publishing, different disciplines, etc.) will most
     likely require different schemas with ways to convert between them
 
-- ``[Other]`` Revised revision system (audit trails)
+- ``[Other]`` Revised revision system
 
   * Improve the current revision system to make it less error prone, possibly
     by creating revisions explicitly
-  * Improve the current revision system so every database change (including
-    more complex relationships) can be tracked if necessary
+  * Allow every database change to be tracked if necessary (including more
+    complex relationships)
   * Possibly extend the current system to allow for actual file revisions as
     well
   * For resources where revisions are not strictly necessary (or there is no
@@ -179,19 +180,21 @@ Improvements
   * Implement more hooks for plugins to extend or override core functionality,
     including templates, frontend assets, database models, tasks, CLI, etc.
   * Add a way to configure installed plugins similar to the main application
+    configuration
 
 - ``[Search]`` ``[Metadata]`` Improve the current search system
 
   * Make the current search more customizable, as much as the database/metadata
     schema allows (combining search terms conditionally, excluding search
-    terms, searching specific fields)
+    terms, searching specific fields and field types)
   * Make use of customizable Elasticsearch mappings to allow for more
     flexibility
+  * Allow searching multiple indices at once in a unified search interface
 
 - ``[UI]`` Improve the way forms are generated and handled
 
-  * Both static and dynamic forms (i.e. server- and client-rendered) should be
-    generated in a more consistent way if possible
+  * Form fields should be generated in a more consistent and generic way if
+    possible, including (dynamic) custom fields
   * For improved usability, forms could also be additionally validated on the
     client-side
 
@@ -292,11 +295,13 @@ Planned features
     status
   * Basic quality control should be automated in some way if possible
 
+- ``[Other]`` Ability to save resource as drafts
+
 - ``[Plugins]`` Provide a project template for easier development of plugins
 
 - ``[Publishing]`` Ability to publish data
 
-  * Registering published datasets with a persistent identifier (e.g. a  DOI)
+  * Registering published datasets with a persistent identifier (e.g. a DOI)
     and versioning changes to such datasets
   * Allow users to at least set embargos on their publications, possibly other
     authorization mechanisms as well
