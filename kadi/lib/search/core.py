@@ -18,7 +18,6 @@ from elasticsearch_dsl import Search
 from flask import current_app
 
 from kadi.ext.db import db
-from kadi.lib.db import get_class_by_tablename
 from kadi.lib.format import timestamp
 from kadi.lib.utils import get_class_by_name
 
@@ -292,7 +291,6 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
         for highlighting.
     :return: A response object as returned by the Elasticsearch DSL.
     """
-
     search = Search(using=es, index=index)
 
     if query:
@@ -317,17 +315,3 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
     search = search[start:end]
 
     return search.execute()
-
-
-def create_indices(app):
-    """Create the Elasticsearch indices of all models that support searching.
-
-    See also :class:`.SearchableMixin`.
-
-    :param app: The application object.
-    """
-    with app.app_context():
-        for tablename in db.metadata.tables.keys():
-            model = get_class_by_tablename(tablename)
-            if model is not None and issubclass(model, SearchableMixin):
-                create_index(model)

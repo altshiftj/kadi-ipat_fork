@@ -152,13 +152,15 @@ configuration values can be overridden.
 Setting up the application
 --------------------------
 
-Before the application can be used, the frontend assets have to be built and
-the database has to be initialized using the Kadi command line interface (CLI):
+Before the application can be used, the frontend assets have to be built, the
+database has to be initialized and the search indices have to be created using
+the Kadi command line interface (CLI):
 
 .. code-block:: bash
 
   kadi assets dev
   kadi db init
+  kadi search init
 
 The first command will also install all required frontend dependencies.
 

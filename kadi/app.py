@@ -52,7 +52,7 @@ from kadi.lib.forms import json_field
 from kadi.lib.plugins.tasks import _run_calculation_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
-from kadi.lib.search.core import create_indices, SearchableMixin
+from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
@@ -157,7 +157,6 @@ def _init_app(app):
 
     es.init_app(app)
     if app.config['ELASTICSEARCH_HOSTS']:
-        create_indices(app)
         SearchableMixin.register_search_listeners()
 
 

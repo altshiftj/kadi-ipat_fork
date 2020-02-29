@@ -375,13 +375,15 @@ automatically when the system boots, the following commands can be used:
 Setting up the application
 --------------------------
 
-Before the application can be used, the frontend assets have to be built and
-the database has to be initialized using the Kadi CLI again:
+Before the application can be used, the frontend assets have to be built, the
+database has to be initialized and the search indices have to be created using
+the Kadi CLI again:
 
 .. code-block:: bash
 
   kadi $ kadi assets build
   kadi $ kadi db init
+  kadi $ kadi search init
 
 The first command will also install all required frontend dependencies.
 
@@ -441,4 +443,4 @@ rebuild the search index:
 The ``--force`` flag is needed when working inside a production environment.
 Note that this might take a while, however, the old index should still be
 searchable until the rebuild is complete, i.e. there should be next to no
-downtime for searching at least.
+downtime for searching.
