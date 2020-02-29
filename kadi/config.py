@@ -95,7 +95,7 @@ class BaseConfig:
 
     # Kadi
     API_SCOPES = {
-        'user': ['read']
+        'user': ['read'],
     }
 
     API_VERSIONS = ['1.0']

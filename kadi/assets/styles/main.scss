@@ -33,7 +33,7 @@ $lato-font-path: '~lato-font/fonts';
 @import '~@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4';
 
 a {
-  color: #2c3e50;
+  color: $primary;
   text-decoration: none;
   background-color: transparent;
 
@@ -159,6 +159,10 @@ main {
 
 .hidden {
   display: none;
+}
+
+.highlight {
+  color: $primary;
 }
 
 .inline {

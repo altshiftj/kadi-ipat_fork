@@ -16,7 +16,7 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ file.name | truncate(50, killwords=True) }} - {{ record.title | truncate(50, killwords=True) }} - Kadi4Mat
+  {{ file.name | truncate(50, True) }} - {{ record.title | truncate(50, True) }} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

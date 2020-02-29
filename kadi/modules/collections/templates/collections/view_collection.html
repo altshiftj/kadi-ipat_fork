@@ -44,7 +44,7 @@
             <a href="{{ url_for('collections.collections', tag=tag.name) }}"
                class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
                title="{{ tag.name }}">
-                 {{ tag.name | truncate(20, killwords=True) }}
+                 {{ tag.name | truncate(20, True) }}
             </a>
           </h5>
         {% endfor %}

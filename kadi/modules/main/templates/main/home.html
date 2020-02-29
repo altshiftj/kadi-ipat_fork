@@ -105,7 +105,7 @@
                 <div class="row">
                   <div class="col-8">
                     {% if object.plain_description %}
-                      <span class="text-muted">{{ object.plain_description | truncate(150, killwords=True) }}</span>
+                      <span class="text-muted">{{ object.plain_description | truncate(150, True) }}</span>
                     {% else %}
                       <em class="text-muted">No description.</em>
                     {% endif %}

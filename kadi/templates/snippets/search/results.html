@@ -41,24 +41,28 @@
           </div>
 
           <div class="col-sm-5 d-sm-flex justify-content-end">
-            <p>
-              <span class="text-right">
-                <small class="text-muted">
-                  Created
-                  <from-now timestamp="{{ object.created_at }}"></from-now>
-                </small>
-                <br>
-                <small class="text-muted">
-                  Last modified
-                  <from-now timestamp="{{ object.last_modified }}"></from-now>
-                </small>
-              </span>
-            </p>
+            <div class="text-right">
+              <small class="text-muted">
+                Created
+                <from-now timestamp="{{ object.created_at }}"></from-now>
+              </small>
+              <br>
+              <small class="text-muted">
+                Last modified
+                <from-now timestamp="{{ object.last_modified }}"></from-now>
+              </small>
+            </div>
           </div>
         </div>
 
         {% if object.plain_description %}
-          <span class="text-muted">{{ object.plain_description | truncate(200, killwords=True) }}</span>
+          <span class="text-muted">
+            {% if 'plain_description' in object._highlights %}
+              {{ object._highlights['plain_description'] | safe }}
+            {% else %}
+              {{ object.plain_description | truncate(300, True) }}
+            {% endif %}
+          </span>
         {% else %}
           <em class="text-muted">No description.</em>
         {% endif %}

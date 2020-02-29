@@ -188,7 +188,8 @@ Improvements
     schema allows (combining search terms conditionally, excluding search
     terms, searching specific fields and field types)
   * Make use of customizable Elasticsearch mappings to allow for more
-    flexibility
+    flexibility (e.g. by using the Persistence API offered by the Elasticsearch
+    DSL)
   * Allow searching multiple indices at once in a unified search interface
 
 - ``[UI]`` Improve the way forms are generated and handled
@@ -355,7 +356,7 @@ Ideas
   other shared services)
 
 - ``[Authentication]`` Integrate third-party services for authentication or
-  other things (ORCID, GitHub, etc.)
+  simply linking to third party accounts (ORCID, GitHub, etc.)
 
 - ``[Authentication]`` Provide the ability for administrators to manually
   activate user accounts

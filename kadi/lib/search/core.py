@@ -48,42 +48,64 @@ class SearchableMixin:
     """
 
     @classmethod
-    def search(cls, query, start=0, end=10, sort='_score', filter_ids=None):
+    def search(cls, query, start=0, end=10, sort='_score', filter_ids=None,
+               highlight_fields=None, highlight_options=None):
         """Query the search index corresponding to this model.
 
-        Uses :func:`search_index`, but returns a list of the actual objects
-        instead of just their IDs.
+        Uses :func:`search_index`, but returns the actual results instead of
+        the raw search response.
 
         :param query: The search query.
-        :param start: (optional) The start index of the results to return.
-        :param end: (optional) The end index of the results to return.
-        :param sort: (optional) The name of a field to sort on.
-        :param filter_ids: (optional) A list of IDs to restrict the search
-            results to.
+        :param start: (optional) See :func:`search_index`.
+        :param end: (optional) See :func:`search_index`.
+        :param sort: (optional) See :func:`search_index`.
+        :param filter_ids: (optional) See :func:`search_index`.
+        :param highlight_fields: (optional) If given, each result will have an
+            additional ``_highlights`` attribute containing a dictionary
+            mapping fields containing a highlight to a list of all highlighted
+            fragments for that field. See also :func:`search_index`.
+        :param highlight_options: (optional) See :func:`search_index`.
         :return: A tuple containing a list of the search results and the total
             amount of hits.
         """
-        ids, total = search_index(
+        response = search_index(
             cls.__tablename__,
             query,
             start=start,
             end=end,
             sort=sort,
             filter_ids=filter_ids,
+            highlight_fields=highlight_fields,
+            highlight_options=highlight_options,
         )
 
-        if not ids:
-            return [], total
+        hits = {int(hit.meta.id): hit for hit in response.hits}
+        ids = list(hits.keys())
+
+        if not hits:
+            return [], 0
 
         when = []
         for index, id in enumerate(ids):
             when.append((id, index))
 
-        objects = cls.query. \
-            filter(cls.id.in_(ids)). \
-            order_by(db.case(when, value=cls.id))
+        results = cls.query \
+            .filter(cls.id.in_(ids)) \
+            .order_by(db.case(when, value=cls.id)) \
+            .all()
 
-        return objects.all(), total
+        if highlight_fields is not None:
+            for result in results:
+                hit = hits[result.id]
+                result._highlights = {}
+
+                if hasattr(hit.meta, 'highlight'):
+                    for field, fragments in \
+                            hit.meta.highlight.to_dict().items():
+                        result._highlights[field] = fragments
+
+        return results, response.hits.total.value
+
 
     @classmethod
     def _before_flush_search(cls, session, flush_context, instances):
@@ -257,8 +279,8 @@ def remove_from_index(index, obj):
         return False
 
 
-def search_index(index, query, start=0, end=10, sort='_score',
-                 filter_ids=None):
+def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
+                 highlight_fields=None, highlight_options=None):
     """Query a specific search index.
 
     :param index: The name of the search index.
@@ -269,8 +291,11 @@ def search_index(index, query, start=0, end=10, sort='_score',
         field types are sortable).
     :param filter_ids: (optional) A list of IDs to restrict the search results
         to.
-    :return: A tuple containing a list of the search results, specifically,
-        only their IDs as string, and the total amount of hits.
+    :param highlight_fields: (optional) A list of fields to highlight. No
+        fields will be highlighted if not specified.
+    :param highlight_options: (optional) A dictionary containing options used
+        for highlighting.
+    :return: A response object as returned by the Elasticsearch DSL.
     """
 
     # Check if the index and mapping exists, as those are created dynamically
@@ -292,11 +317,14 @@ def search_index(index, query, start=0, end=10, sort='_score',
     if filter_ids is not None:
         search = search.filter('ids', values=filter_ids)
 
+    if highlight_fields:
+        for field in highlight_fields:
+            search = search.highlight(field)
+
+        if highlight_options:
+            search = search.highlight_options(**highlight_options)
+
     search = search.sort(sort)
     search = search[start:end]
 
-    response = search.execute()
-
-    results = [result.meta.id for result in response]
-    total = response.hits.total.value
-    return results, total
+    return search.execute()

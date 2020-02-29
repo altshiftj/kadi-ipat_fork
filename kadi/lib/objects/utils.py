@@ -125,9 +125,8 @@ def search_objects(model, query, page=1, per_page=10, sort='_score',
     :param query: The search query.
     :param page: (optional) The current page.
     :param per_page: (optional) Search results per page.
-    :param sort: (optional) The name of a field to sort on.
-    :param filter_ids: (optional) A list of IDs to restrict the search
-        results to.
+    :param sort: (optional) See :meth:`.SearchableMixin.search`.
+    :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
     :return: A tuple containing a list of the search results and the total
         amount of hits.
     """
@@ -135,6 +134,7 @@ def search_objects(model, query, page=1, per_page=10, sort='_score',
     end = start + per_page
     filter_ids = filter_ids if filter_ids is not None else []
 
+    # Assuming all models index those fields and they are sortable.
     if sort not in ['_score', 'last_modified', '-last_modified', 'created_at',
                     '-created_at', 'title', '-title', 'identifier',
                     '-identifier']:
@@ -147,10 +147,27 @@ def search_objects(model, query, page=1, per_page=10, sort='_score',
     if sort == '_score' and not query:
         sort = '-last_modified'
 
-    return model.search(
+    results, total = model.search(
         query,
         start=start,
         end=end,
         sort=sort,
         filter_ids=filter_ids,
+        highlight_fields=['plain_description'],
+        highlight_options={
+            'encoder': 'html',
+            'pre_tags': '<span class="highlight">',
+            'post_tags': '</span>',
+            'fragment_size': 150,
+            'number_of_fragments': 2,
+        }
     )
+
+    for result in results:
+        if 'plain_description' in result._highlights:
+            fragments = result._highlights['plain_description']
+            text = ' ... '.join(fragments)
+            text = text + '...' if text[-1] != '.' else text
+            result._highlights['plain_description'] = text
+
+    return results, total
