@@ -155,7 +155,7 @@ def create_archive(filename, entries, callback=None):
     :param callback: (optional) A callback function that will be called after
         each entry that is written to the archive. The function will be called
         with the current number of packaged files and the current size of the
-        archive. The callback has to return a boolean indicating if the
+        archive. The callback has to return a boolean indicating wether the
         packaging process should continue (``True``) or not (``False``).
     :return: ``True`` if the archive was created successfully, ``False``
         otherwise.

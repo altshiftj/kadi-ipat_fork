@@ -106,19 +106,23 @@ def update_collection(collection, tags=None, **kwargs):
 
 
 def search_collections(query, page=1, per_page=10, sort='_score', tags=None,
-                       collections_query=None):
+                      highlight=False, collections_query=None):
     """Convenience function to search for and filter collections.
 
-    :param query: The search query.
-    :param page: (optional) The current page.
-    :param per_page: (optional) Search results per page.
-    :param sort: (optional) The name of a field to sort on.
-    :param tags: (optional) A list of tag names to filter the collections
-        with before searching. All given tags are filtered using an *OR*
-        operation.
-    :param collections_query: (optional) The base query to filter tags and
-        search results with. Defaults to a query containing all collections
-        the current user has read permission for.
+    Uses :func:`kadi.lib.objects.utils.search_objects`.
+
+    :param query: See :func:`kadi.lib.objects.utils.search_objects`.
+    :param page: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param per_page: (optional) See
+        :func:`kadi.lib.objects.utils.search_objects`.
+    :param sort: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param highlight: (optional) See
+        :func:`kadi.lib.objects.utils.search_objects`.
+    :param tags: (optional) A list of tag names to filter the collections with
+        before searching. All given tags are filtered using an *OR* operation.
+    :param collections_query: (optional) The base query to filter the search
+        results with. Defaults to a query containing all collections the
+        current user has permission to read.
     :return: The search results as returned by
         :func:`kadi.lib.objects.utils.search_objects`.
     """
@@ -141,6 +145,7 @@ def search_collections(query, page=1, per_page=10, sort='_score', tags=None,
         per_page=per_page,
         sort=sort,
         filter_ids=[c.id for c in collections_query],
+        highlight=highlight,
     )
 
 

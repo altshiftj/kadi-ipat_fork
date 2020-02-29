@@ -128,7 +128,7 @@ def contains_query_param(query_params, key, value=None):
 def _copy_param_value(values):
     if isinstance(values, list):
         # Creates a shallow copy of the list.
-        return values[:]
+        return list(values)
 
     return values
 

@@ -106,19 +106,27 @@ def update_record(record, tags=None, **kwargs):
     return True
 
 
-def search_records(query, page=1, per_page=10, sort='_score', tags=None,
-                   mimetypes=None, records_query=None):
+def search_records(query, page=1, per_page=10, sort='_score', highlight=False,
+                   tags=None, mimetypes=None, records_query=None):
     """Convenience function to search for and filter records.
 
-    :param query: The search query.
-    :param page: (optional) The current page.
-    :param per_page: (optional) Search results per page.
-    :param sort: (optional) The name of a field to sort on.
+    Uses :func:`kadi.lib.objects.utils.search_objects`.
+
+    :param query: See :func:`kadi.lib.objects.utils.search_objects`.
+    :param page: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param per_page: (optional) See
+        :func:`kadi.lib.objects.utils.search_objects`.
+    :param sort: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param highlight: (optional) See
+        :func:`kadi.lib.objects.utils.search_objects`.
     :param tags: (optional) A list of tag names to filter the records with
         before searching. All given tags are filtered using an *OR* operation.
-    :param records_query: (optional) The base query to filter tags and search
+    :param mimetypes: (optional) A list of MIME types to filter the records
+        with before searching based on a record's files. All given MIME types
+        are filtered using an *OR* operation.
+    :param records_query: (optional) The base query to filter the search
         results with. Defaults to a query containing all records the current
-        user has read permission for.
+        user has permission to read.
     :return: The search results as returned by
         :func:`kadi.lib.objects.utils.search_objects`.
     """
@@ -143,6 +151,7 @@ def search_records(query, page=1, per_page=10, sort='_score', tags=None,
         per_page=per_page,
         sort=sort,
         filter_ids=[r.id for r in records_query],
+        highlight=highlight,
     )
 
 

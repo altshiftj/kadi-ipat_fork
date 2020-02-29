@@ -78,6 +78,7 @@ def collections():
         page=page,
         per_page=per_page,
         collections_query=collections,
+        highlight=True,
     )
 
     pagination = create_pagination(total_collections, page, per_page)

@@ -104,6 +104,7 @@ def records():
         page=page,
         per_page=per_page,
         records_query=records,
+        highlight=True,
     )
     pagination = create_pagination(total_records, page, per_page)
 

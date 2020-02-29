@@ -16,22 +16,30 @@
 from elasticsearch.exceptions import NotFoundError, RequestError
 from elasticsearch_dsl import Search
 from flask import current_app
-from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db import get_column_type, is_column
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.format import timestamp
-from kadi.lib.utils import rgetattr
+from kadi.lib.utils import get_class_by_name
 
 from .elasticsearch import es
 
 
-class SearchableMixin:
-    """Mixin for SQLALchemy models to index columns for searching.
+class MappingMixin:
+    """Mixin for custom search mappings."""
 
-    The columns to index have to be specified in a ``Meta.search_index``
-    attribute of the inheriting class. It should be a list of strings
-    specifying the attribute names.
+    @classmethod
+    def get_attributes(cls):
+        """Get a list of all attributes from a mapping class."""
+        properties = cls._doc_type.mapping.properties
+        return list(properties._params['properties'].keys())
+
+
+class SearchableMixin:
+    """Mixin for SQLALchemy models to add support for searching.
+
+    The columns to index have to be specified in a mapping class, which has to
+    be configured with its fully qualified name using ``Meta.mapping_class``.
 
     **Example:**
 
@@ -39,13 +47,18 @@ class SearchableMixin:
 
         class Foo:
             class Meta:
-                search_index = ['bar', 'baz']
+                mapping_class = 'kadi.modules.record.mapping.RecordMapping'
 
-    After calling :meth:`register_search_listeners` the search index will
+    After calling :meth:`register_search_listeners`, the search index will
     automatically get updated whenever an object is created or deleted or if
     any of the indexed columns (or the ``state`` column, if present) are
     updated using :func:`add_to_index` and :func:`remove_from_index`.
     """
+
+    @classmethod
+    def get_mapping_class(cls):
+        """Convenience method to get the mapping class of a model."""
+        return get_class_by_name(cls.Meta.mapping_class)
 
     @classmethod
     def search(cls, query, start=0, end=10, sort='_score', filter_ids=None,
@@ -55,7 +68,7 @@ class SearchableMixin:
         Uses :func:`search_index`, but returns the actual results instead of
         the raw search response.
 
-        :param query: The search query.
+        :param query: See :func:`search_index`.
         :param start: (optional) See :func:`search_index`.
         :param end: (optional) See :func:`search_index`.
         :param sort: (optional) See :func:`search_index`.
@@ -79,11 +92,11 @@ class SearchableMixin:
             highlight_options=highlight_options,
         )
 
+        if not response.hits:
+            return [], 0
+
         hits = {int(hit.meta.id): hit for hit in response.hits}
         ids = list(hits.keys())
-
-        if not hits:
-            return [], 0
 
         when = []
         for index, id in enumerate(ids):
@@ -106,21 +119,19 @@ class SearchableMixin:
 
         return results, response.hits.total.value
 
-
     @classmethod
     def _before_flush_search(cls, session, flush_context, instances):
         if not hasattr(session, '_changes'):
-            session._changes = {
-                'add': [],
-                'remove': [],
-            }
+            session._changes = {'add': [], 'remove': []}
 
         for obj in session.new:
             if isinstance(obj, cls):
                 session._changes['add'].append(obj)
+
         for obj in session.deleted:
             if isinstance(obj, cls):
                 session._changes['remove'].append(obj)
+
         for obj in session.dirty:
             if (isinstance(obj, cls)
                     and session.is_modified(obj, include_collections=True)):
@@ -130,8 +141,10 @@ class SearchableMixin:
                     history = attr.load_history()
 
                     # Only reindex objects with relevant changes in the
-                    # searchable attributes or in the state.
-                    attrs = rgetattr(obj, 'Meta.search_index', []) + ['state']
+                    # searchable attributes or in the state (if present).
+                    attrs = obj.get_mapping_class().get_attributes()
+                    attrs.append('state')
+
                     if history.has_changes() and attr.key in attrs:
                         if getattr(obj, 'state', 'active') == 'active':
                             if obj not in session._changes['add']:
@@ -151,9 +164,11 @@ class SearchableMixin:
     def _after_commit_search(cls, session):
         if hasattr(session, '_changes'):
             for obj in session._changes['add']:
-                add_to_index(obj.__tablename__, obj)
+                add_to_index(obj)
+
             for obj in session._changes['remove']:
-                remove_from_index(obj.__tablename__, obj)
+                remove_from_index(obj)
+
             del session._changes
 
     @classmethod
@@ -163,7 +178,7 @@ class SearchableMixin:
 
     @classmethod
     def register_search_listeners(cls):
-        """Register a listener to automatically update the search index.
+        """Register listeners to automatically update the search index.
 
         Uses SQLAlchemy's 'before_flush', 'after_commit' and 'after_rollback'
         events.
@@ -188,95 +203,75 @@ class SearchableMixin:
         )
 
 
-def create_index(name, use_alias=True):
+def create_index(model, force=False):
     """Create a new elasticsearch index if it does not exist yet.
 
-    :param name: The name of the index.
-    :param use_alias: (optional) Flag indicating if the given name should be
-        treated as an alias. This makes it easier to switch out indices later
-        by simply changing what the alias points to. The actual name of the
-        index will be in the form of ``'<name>_<timestamp>'``.
+    :param model: The model to create the index of. See also
+        :class:`.SearchableMixin`.
+    :param force: (optional) Flag indicating wether a new index should be
+        created even if one already exists.
+    :return: The name of the newly created index or ``None`` if no new index
+        was created.
     """
-    if not es.indices.exists(name):
-        if use_alias:
-            body = {'aliases': {name: {}}}
-            name = '{}_{}'.format(name, timestamp())
-        else:
-            body = {}
+    if not es.indices.exists(model.__tablename__) or force:
+        index = '{}_{}'.format(model.__tablename__, timestamp())
 
-        es.indices.create(index=name, body=body)
+        mapping_class = model.get_mapping_class()
+        mapping_class.init(index=index)
 
+        return index
 
-def _convert_json(value):
-    if isinstance(value, list):
-        results = []
-        for val in value:
-            results.append(_convert_json(val))
-        return results
-
-    if isinstance(value, dict):
-        results = {}
-        for key, val in value.items():
-            results[key] = _convert_json(val)
-        return results
-
-    return str(value)
+    return None
 
 
-def add_to_index(index, obj):
-    """Add an object to a specific search index.
+def add_to_index(obj, index=None):
+    """Add an object to its corresponding search index.
 
-    If the specified index does not exist yet, it will be created using
-    :func:`create_index` with an alias of the given index name.
-
-    At the moment, only simple columns (i.e. no relationships) are supported.
-    JSON columns will work if their structure is always the same. However, at
-    the moment all values (also those nested inside arrays or objects) will be
-    converted to strings before indexing.
-
-    :param index: The name of the search index.
-    :param obj: The object to index, which needs to specify its columns that
-        should be indexed, see :class:`SearchableMixin`. It also needs an
-        ``id`` attribute, which will be used as the ID of the indexed document
-        (as string).
+    :param obj: The object to index. See also :class:`.SearchableMixin`.
+    :param index: (optional): The name of an index that should be used instead
+        of the one corresponding to the given object.
     :return: ``True`` if the object was indexed successfully, ``False``
         otherwise.
     """
-    create_index(index)
+    index = index if index is not None else obj.__tablename__
+    mapping_class = obj.get_mapping_class()
 
-    body = {}
-    for attr in rgetattr(obj, 'Meta.search_index', []):
-        if is_column(obj.__class__, attr):
-            value = getattr(obj, attr)
+    document = mapping_class()
+    document.meta.id = obj.id
 
-            # Convert all JSON values to string for now as their types might
-            # differ, which will not work once the search schema is set.
-            if isinstance(get_column_type(obj.__class__, attr), JSONB):
-                value = _convert_json(value)
-
-            body[attr] = value
+    for attr in mapping_class.get_attributes():
+        if hasattr(obj, attr):
+            setattr(document, attr, getattr(obj, attr))
 
     try:
-        es.index(index=index, id=obj.id, body=body)
-        return True
+        document.save(index=index)
     except RequestError as e:
         current_app.logger.exception(e)
         return False
 
+    return True
 
-def remove_from_index(index, obj):
-    """Remove an object from a specific search index.
 
-    :param index: The name of the search index.
-    :param obj: The object to remove from the index.
+def remove_from_index(obj, index=None):
+    """Remove an object from its corresponding search index.
+
+    :param obj: The object to remove from the index. See also
+        :class:`.SearchableMixin`.
+    :param index: (optional): The name of an index that should be used instead
+        of the one corresponding to the given object.
     :return: ``True`` if the object was removed successfully, ``False``
         otherwise.
     """
+    index = index if index is not None else obj.__tablename__
+    mapping_class = obj.get_mapping_class()
+
     try:
-        es.delete(index=index, id=obj.id)
-        return True
+        document = mapping_class.get(index=index, id=obj.id)
     except NotFoundError:
         return False
+
+    document.delete()
+    return True
 
 
 def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
@@ -297,12 +292,6 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
         for highlighting.
     :return: A response object as returned by the Elasticsearch DSL.
     """
-
-    # Check if the index and mapping exists, as those are created dynamically
-    # only after the first object has been indexed.
-    if not (es.indices.exists(index)
-            and list(es.indices.get_mapping(index).values())[0]['mappings']):
-        return [], 0
 
     search = Search(using=es, index=index)
 
@@ -328,3 +317,17 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
     search = search[start:end]
 
     return search.execute()
+
+
+def create_indices(app):
+    """Create the Elasticsearch indices of all models that support searching.
+
+    See also :class:`.SearchableMixin`.
+
+    :param app: The application object.
+    """
+    with app.app_context():
+        for tablename in db.metadata.tables.keys():
+            model = get_class_by_tablename(tablename)
+            if model is not None and issubclass(model, SearchableMixin):
+                create_index(model)

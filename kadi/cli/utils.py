@@ -73,7 +73,7 @@ def ensure_not_prod(allow_force=False):
     working inside a production environment. The environment that is checked is
     the one the current app is configured with.
 
-    :param allow_force: (optional) A flag indicating wether the command can be
+    :param allow_force: (optional) Flag indicating wether the command can be
         forced to run regardless using the ``--force`` flag.
     """
     def decorator(func):

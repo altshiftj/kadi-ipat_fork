@@ -67,6 +67,7 @@ def groups():
         page=page,
         per_page=per_page,
         groups_query=groups,
+        highlight=True,
     )
 
     pagination = create_pagination(total_groups, page, per_page)

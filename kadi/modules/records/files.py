@@ -109,8 +109,8 @@ def delete_files(files, delete_from_db=False, revision_user=None):
     In case of local files this function will also delete all of their chunks.
 
     :param files: A single :class:`.File` or a list thereof.
-    :param delete_from_db: (optional) A flag indicating if the file should be
-        deleted from the database as well, instead of just doing a soft
+    :param delete_from_db: (optional) A flag indicating wether the file should
+        be deleted from the database as well, instead of just doing a soft
         deletion (i.e. setting the file's state to ``'deleted'``). Note that
         this will fail if there are any references to this file in the database
         still.

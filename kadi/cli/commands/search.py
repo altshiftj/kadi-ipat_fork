@@ -20,10 +20,8 @@ from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.format import timestamp
-from kadi.lib.search.core import add_to_index, create_index
+from kadi.lib.search.core import add_to_index, create_index, SearchableMixin
 from kadi.lib.search.elasticsearch import es
-from kadi.lib.utils import rgetattr
 
 
 @kadi.group()
@@ -44,22 +42,20 @@ def reindex(i_am_sure):
 
     for tablename in db.metadata.tables.keys():
         model = get_class_by_tablename(tablename)
-        if rgetattr(model, 'Meta.search_index') is None:
+
+        if model is None or not issubclass(model, SearchableMixin):
             continue
 
         alias = tablename
-        # Create the original index in case it does not exist yet.
-        create_index(alias)
 
         old_index = list(es.indices.get_alias(alias).keys())[0]
-        new_index = '{}_{}'.format(alias, timestamp())
-        create_index(new_index, use_alias=False)
+        new_index = create_index(model, force=True)
 
-        echo("Creating new index '{}' for alias '{}'..."
+        echo("Populating new index '{}' for alias '{}'..."
              .format(new_index, alias))
 
         for obj in model.query:
-            add_to_index(new_index, obj)
+            add_to_index(obj, index=new_index)
 
         # Point the alias to the new index.
         es.indices.update_aliases({
@@ -70,5 +66,5 @@ def reindex(i_am_sure):
         })
 
         es.indices.delete(old_index)
-        success("Reindexed data from index '{}' to '{}'"
-                .format(old_index, new_index))
+        success("Moved alias '{}' from old index '{}' to new index '{}'"
+                .format(alias, old_index, new_index))

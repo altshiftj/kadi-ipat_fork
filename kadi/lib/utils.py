@@ -112,9 +112,9 @@ def create_pagination(total, page, per_page, num_pages=10):
 
         - **pages**: List of pages (integers) in the pagination.
         - **total_pages**: Total amount of pages.
-        - **has_next**: Flag indicating if there is another page after the
+        - **has_next**: Flag indicating wether there is another page after the
           current one.
-        - **has_prev**: Flag indicating if there is another page before the
+        - **has_prev**: Flag indicating wether there is another page before the
           current one.
     """
     has_next = total > page * per_page

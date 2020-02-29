@@ -85,7 +85,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         default=True,
         nullable=False,
     )
-    """Flag indicating if a user's email address is private.
+    """Flag indicating wether a user's email address is private.
 
     A private email is only visible to the user themselves, while a public one
     is visible to every logged in user.

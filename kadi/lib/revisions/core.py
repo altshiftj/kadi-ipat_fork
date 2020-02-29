@@ -19,9 +19,13 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
 from kadi.lib.conversion import to_primitive_type
-from kadi.lib.db import get_column_type, is_many_relationship
+from kadi.lib.db import (
+    get_class_by_tablename,
+    get_column_type,
+    is_many_relationship,
+)
 from kadi.lib.flask import get_proxied_object
-from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import rgetattr, SimpleReprMixin
 
 from .models import Revision
 from .utils import get_revision_columns
@@ -203,55 +207,7 @@ def _make_revision_model(model, classname, tablename):
     return type(classname, (SimpleReprMixin, db.Model), class_dict)
 
 
-def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
-    """Setup revisioning for a specific model class.
-
-    Will dynamically create a new model class for the revisions (linked to the
-    given model class and to :class:`.Revision`) and setup the required
-    listener to create revisions automatically for new and deleted objects or
-    updates to revisioned columns of existing objects.
-
-    Note that the listener will get triggered after the database session is
-    flushed, which generally happens automatically whenever needed (e.g. right
-    before a commit or when loading relationships) since Flask-SQLAlchemy sets
-    ``autoflush`` to ``True`` in the session object for convenience. In cases
-    where this behaviour is not desired (e.g. multiple changes should be
-    reflected in a single revision but a flush is issued inbetween those
-    changes before actually commiting), the 'no_autoflush' context manager can
-    be used.
-
-    **Example:**
-
-    .. code-block:: python3
-
-        with db.session.no_autoflush:
-            pass
-
-    The columns to store revisions of have to be specified in a
-    ``Meta.revision`` attribute of the inheriting class. It should be a list of
-    strings specifying the attribute names.
-
-    **Example:**
-
-    .. code-block:: python3
-
-        class Foo:
-            class Meta:
-                revision = ['bar', 'baz[foo, bar]']
-
-
-    The columns can either be simple columns (i.e. no relationships) like the
-    first value in the list or relationships like the second value. In the
-    latter case, all columns of the relationship that should be included in the
-    revision need to be specified in square brackets, separated by comma.
-
-    :param model: The model class.
-    :param class_suffix: (optional) The suffix of the newly created revision
-        model, which will be appended to the name of the given model class.
-    :param table_suffix: (optional) The suffix of the table name of newly
-        created revision model, which will be appended to the table name of the
-        given model class' table.
-    """
+def _setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
     classname = model.__name__ + class_suffix
     tablename = '{}_{}'.format(model.__tablename__, table_suffix)
 
@@ -264,3 +220,56 @@ def setup_revisions(model, class_suffix='Revision', table_suffix='revision'):
 
     model._revision_class = revision_model
     model.revisions = db.relationship(revision_model, lazy='dynamic')
+
+
+def setup_revisions():
+    """Setup revisioning for all models that support it.
+
+    The columns to store revisions of have to be specified in a
+    ``Meta.revision`` attribute of each model. It should be a list of strings
+    specifying the attribute names.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        class Foo:
+            class Meta:
+                revision = ['bar', 'baz[foo, bar]']
+
+    The columns can either be simple columns, like the first value in the list,
+    or relationships like the second value. For the latter, all columns of the
+    relationship that should be included in the revision need to be specified
+    in square brackets, separated by commas.
+
+    For each model, a new model class for the revisions will be created
+    dynamically, linked to the original model class and to :class:`.Revision`.
+    The revision model class will also be stored on the original model as
+    ``_revision_class``.
+
+    To automatically create new revisions on changes, a listener will also be
+    registered. Note that this listener will get triggered after the database
+    session is flushed, which generally happens automatically whenever needed
+    (e.g. right before a commit or when loading relationships) since
+    Flask-SQLAlchemy sets ``autoflush`` to ``True`` in the session object for
+    convenience. In cases where this behaviour is not desired (e.g. multiple
+    changes should be reflected in a single revision, but a flush is issued
+    inbetween those changes before actually committing), the 'no_autoflush'
+    context manager can be used.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        with db.session.no_autoflush:
+            pass
+    """
+
+    # Make a copy, since the dictionary might get modified while iterating.
+    tablenames = list(db.metadata.tables.keys())
+
+    for tablename in tablenames:
+        model = get_class_by_tablename(tablename)
+
+        if rgetattr(model, 'Meta.revision', None) is not None:
+            _setup_revisions(model)

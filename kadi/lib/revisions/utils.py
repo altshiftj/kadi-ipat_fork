@@ -67,7 +67,7 @@ def revision_context(user, autoflush=True):
     :param user: The user that should be treated as the creator of a revision
         or ``None`` if no revisions should be created. See also
         :func:`kadi.lib.revisions.core.create_revision`.
-    :param autoflush: (optional) Flag indicating if the session should be
+    :param autoflush: (optional) Flag indicating wether the session should be
         flushed once the context manager exits. This basically means creating
         the revision at that point. See also
         :func:`kadi.lib.revisions.core.setup_revisions`.

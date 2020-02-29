@@ -115,18 +115,20 @@ def get_linked_objects(model, relationship, linkable_only=False, user=None):
 
 
 def search_objects(model, query, page=1, per_page=10, sort='_score',
-                   filter_ids=None):
+                   filter_ids=None, highlight=False):
     """Convenience function to query the search index for a specific model.
 
     Uses :meth:`.SearchableMixin.search` for the given model.
 
     :param model: The model to query, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
-    :param query: The search query.
+    :param query: See :meth:`.SearchableMixin.search`.
     :param page: (optional) The current page.
     :param per_page: (optional) Search results per page.
     :param sort: (optional) See :meth:`.SearchableMixin.search`.
     :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
+    :param highlight: (optional) Flag indicating wether any fields should be
+        highlighted or not.
     :return: A tuple containing a list of the search results and the total
         amount of hits.
     """
@@ -147,27 +149,39 @@ def search_objects(model, query, page=1, per_page=10, sort='_score',
     if sort == '_score' and not query:
         sort = '-last_modified'
 
+    highlight_kwargs = {}
+    if highlight:
+        highlight_kwargs = {
+            'highlight_fields': ['plain_description'],
+            'highlight_options': {
+                'encoder': 'html',
+                'pre_tags': '<span class="highlight">',
+                'post_tags': '</span>',
+                'fragment_size': 150,
+                'number_of_fragments': 2,
+            }
+        }
+
     results, total = model.search(
         query,
         start=start,
         end=end,
         sort=sort,
         filter_ids=filter_ids,
-        highlight_fields=['plain_description'],
-        highlight_options={
-            'encoder': 'html',
-            'pre_tags': '<span class="highlight">',
-            'post_tags': '</span>',
-            'fragment_size': 150,
-            'number_of_fragments': 2,
-        }
+        **highlight_kwargs,
     )
 
-    for result in results:
-        if 'plain_description' in result._highlights:
-            fragments = result._highlights['plain_description']
-            text = ' ... '.join(fragments)
-            text = text + '...' if text[-1] != '.' else text
-            result._highlights['plain_description'] = text
+    if highlight:
+        for result in results:
+            if 'plain_description' in result._highlights:
+                fragments = result._highlights['plain_description']
+                text = ' ... '.join(fragments)
+
+                # Should be correct in most cases, even though it does not
+                # consider the length of the highlighting tags.
+                if text[-1] != '.' and len(fragments[-1]) > 150:
+                    text += '...'
+
+                result._highlights['plain_description'] = text
 
     return results, total

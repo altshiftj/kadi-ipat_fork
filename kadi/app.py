@@ -13,10 +13,85 @@
 # limitations under the License.
 
 
+import logging
 import os
+from logging.handlers import SMTPHandler
 
+import sentry_sdk
 from flask import Flask
+from flask.logging import default_handler
 from flask_pluginengine import PluginFlaskMixin
+from pluggy import PluginManager
+from sentry_sdk.integrations.flask import FlaskIntegration
+
+import kadi.lib.constants as const
+from kadi.ext.celery import celery
+from kadi.ext.csrf import csrf
+from kadi.ext.db import db
+from kadi.ext.login import login
+from kadi.ext.migrate import migrate
+from kadi.ext.plugin_engine import plugin_engine
+from kadi.ext.static_digest import static_digest
+from kadi.ext.talisman import talisman
+from kadi.lib.api.blueprint import api as api_bp
+from kadi.lib.api.models import AccessToken, AccessTokenScope
+from kadi.lib.db import TimestampMixin
+from kadi.lib.flask import (
+    contains_query_param,
+    modify_query_params,
+    static_url,
+    url_for,
+)
+from kadi.lib.format import (
+    durationformat,
+    pluralize,
+    pretty_type_name,
+    timestamp,
+)
+from kadi.lib.forms import json_field
+from kadi.lib.plugins.tasks import _run_calculation_task
+from kadi.lib.revisions.core import setup_revisions
+from kadi.lib.revisions.models import Revision
+from kadi.lib.search.core import create_indices, SearchableMixin
+from kadi.lib.search.elasticsearch import es
+from kadi.lib.tags.models import Tag
+from kadi.lib.tasks.models import Task
+from kadi.modules.accounts.blueprint import bp as accounts_bp
+from kadi.modules.accounts.models import (
+    Identity,
+    LDAPIdentity,
+    LocalIdentity,
+    ShibIdentity,
+    User,
+)
+from kadi.modules.accounts.providers import LocalProvider
+from kadi.modules.accounts.providers.core import init_auth_providers
+from kadi.modules.collections.blueprint import bp as collections_bp
+from kadi.modules.collections.models import Collection
+from kadi.modules.errors.blueprint import bp as errors_bp
+from kadi.modules.groups.blueprint import bp as groups_bp
+from kadi.modules.groups.models import Group
+from kadi.modules.main.blueprint import bp as main_bp
+from kadi.modules.notifications.blueprint import bp as notifications_bp
+from kadi.modules.notifications.models import Notification
+from kadi.modules.notifications.tasks import _send_mail_task
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.models import Permission, Role
+from kadi.modules.records.blueprint import bp as records_bp
+from kadi.modules.records.models import Chunk, File, Record, RecordLink
+from kadi.modules.records.tasks import (
+    _clean_files_task,
+    _merge_chunks_task,
+    _package_files_task,
+)
+from kadi.modules.settings.blueprint import bp as settings_bp
+from kadi.modules.settings.models import MetadataTemplate
+from kadi.modules.workflows.blueprint import bp as workflows_bp
+from kadi.modules.workflows.models import Workflow
+from kadi.plugins import hookspecs
+from kadi.plugins.utils import template_hook
+
+from .config import configs
 
 
 class KadiFlask(PluginFlaskMixin, Flask):
@@ -50,10 +125,6 @@ def create_app(flask_env=None):
 
 
 def _load_config(app, flask_env):
-    import kadi.lib.constants as const
-
-    from .config import configs
-
     app.config.from_object(configs[flask_env])
 
     if os.environ.get('KADI_CONFIG_FILE'):
@@ -80,45 +151,17 @@ def _load_config(app, flask_env):
 
 
 def _init_app(app):
-    from kadi.lib.db import TimestampMixin
-    from kadi.lib.revisions.core import setup_revisions
-    from kadi.lib.search.elasticsearch import es
-    from kadi.lib.search.core import SearchableMixin
-    from kadi.modules.accounts.providers.core import init_auth_providers
-    from kadi.modules.collections.models import Collection
-    from kadi.modules.groups.models import Group
-    from kadi.modules.records.models import File, Record
-
+    setup_revisions()
     init_auth_providers(app)
-    es.init_app(app)
-
     TimestampMixin.register_timestamp_listener()
 
-    if not app.testing:
-        # Do not try to update the search index while testing.
+    es.init_app(app)
+    if app.config['ELASTICSEARCH_HOSTS']:
+        create_indices(app)
         SearchableMixin.register_search_listeners()
-
-    setup_revisions(Collection)
-    setup_revisions(Group)
-    setup_revisions(File)
-    setup_revisions(Record)
 
 
 def _init_extensions(app):
-    from kadi.ext.csrf import csrf
-    from kadi.ext.db import db
-    from kadi.ext.login import login
-    from kadi.ext.migrate import migrate
-    from kadi.ext.plugin_engine import plugin_engine
-    from kadi.ext.static_digest import static_digest
-    from kadi.ext.talisman import talisman
-
-    sentry_dsn = app.config['SENTRY_DSN']
-    if sentry_dsn:
-        import sentry_sdk
-        from sentry_sdk.integrations.flask import FlaskIntegration
-        sentry_sdk.init(dsn=sentry_dsn, integrations=[FlaskIntegration()])
-
     csrf.init_app(app)
     db.init_app(app)
     login.init_app(app)
@@ -128,12 +171,12 @@ def _init_extensions(app):
     static_digest.init_app(app)
     talisman.init_app(app, **app.config['FLASK_TALISMAN_OPTIONS'])
 
+    sentry_dsn = app.config['SENTRY_DSN']
+    if sentry_dsn:
+        sentry_sdk.init(dsn=sentry_dsn, integrations=[FlaskIntegration()])
+
 
 def _init_plugins(app):
-    from pluggy import PluginManager
-
-    from kadi.plugins import hookspecs
-
     plugin_manager = PluginManager('kadi')
     plugin_manager.add_hookspecs(hookspecs)
 
@@ -144,17 +187,9 @@ def _init_plugins(app):
 
 
 def _init_celery(app):
-    # Note: This will initialize Celery for use in both the application and the
-    # actual worker processes to start and execute tasks respectively.
-
-    from kadi.ext.celery import celery
-    from kadi.lib.plugins.tasks import _run_calculation_task
-    from kadi.modules.notifications.tasks import _send_mail_task
-    from kadi.modules.records.tasks import (
-        _clean_files_task,
-        _merge_chunks_task,
-        _package_files_task,
-    )
+    # Note: This function will initialize Celery for use in both the
+    # application and the actual worker processes to start and execute tasks
+    # respectively.
 
     celery.conf.update(app.config)
 
@@ -181,22 +216,6 @@ def _init_celery(app):
 
 
 def _register_blueprints(app):
-    from kadi.lib.api.blueprint import api as api_bp
-    from kadi.modules.accounts.blueprint import bp as accounts_bp
-    from kadi.modules.collections.blueprint import bp as collections_bp
-    from kadi.modules.errors.blueprint import bp as errors_bp
-    from kadi.modules.groups.blueprint import bp as groups_bp
-    from kadi.modules.main.blueprint import bp as main_bp
-    from kadi.modules.notifications.blueprint import bp as notifications_bp
-    from kadi.modules.records.blueprint import bp as records_bp
-    from kadi.modules.settings.blueprint import bp as settings_bp
-    from kadi.modules.workflows.blueprint import bp as workflows_bp
-
-    # Experimental features still in development.
-    if app.env == 'development':
-        import kadi.modules.workflows.api # pylint: disable=unused-import
-        app.register_blueprint(workflows_bp, url_prefix='/workflows')
-
     app.register_blueprint(api_bp, url_prefix='/api')
     app.register_blueprint(accounts_bp)
     app.register_blueprint(collections_bp, url_prefix='/collections')
@@ -210,25 +229,13 @@ def _register_blueprints(app):
     # Register plugin blueprints.
     app.plugin_manager.hook.kadi_register_blueprints(app=app)
 
+    # Experimental features still in development.
+    if app.env == 'development':
+        import kadi.modules.workflows.api # pylint: disable=unused-import
+        app.register_blueprint(workflows_bp, url_prefix='/workflows')
+
 
 def _setup_jinja(app):
-    from kadi.lib.flask import (
-        contains_query_param,
-        modify_query_params,
-        static_url,
-        url_for,
-    )
-    from kadi.lib.format import (
-        durationformat,
-        pluralize,
-        pretty_type_name,
-        timestamp,
-    )
-    from kadi.lib.forms import json_field
-    from kadi.modules.accounts.providers import LocalProvider
-    from kadi.modules.permissions.core import has_permission
-    from kadi.plugins.utils import template_hook
-
     # Provide access to some useful builtins in the templates.
     builtins = [abs, bool, dict, filter, float, getattr, hasattr, int,
                 isinstance, len, list, max, min, repr, setattr, sorted, str,
@@ -259,11 +266,6 @@ def _setup_jinja(app):
 
 
 def _setup_logging(app):
-    import logging
-    from logging.handlers import SMTPHandler
-
-    from flask.logging import default_handler
-
     formatter = logging.Formatter('%(asctime)s %(levelname)s: %(message)s'
                                   ' [in %(pathname)s:%(lineno)d]')
 
@@ -296,27 +298,6 @@ def _setup_logging(app):
 
 
 def _setup_shell_context(app):
-    from kadi.ext.db import db
-    from kadi.lib.api.models import AccessToken, AccessTokenScope
-    from kadi.lib.revisions.models import Revision
-    from kadi.lib.search.elasticsearch import es
-    from kadi.lib.tags.models import Tag
-    from kadi.lib.tasks.models import Task
-    from kadi.modules.accounts.models import (
-        Identity,
-        LDAPIdentity,
-        LocalIdentity,
-        ShibIdentity,
-        User,
-    )
-    from kadi.modules.collections.models import Collection
-    from kadi.modules.groups.models import Group
-    from kadi.modules.notifications.models import Notification
-    from kadi.modules.permissions.models import Permission, Role
-    from kadi.modules.records.models import Chunk, File, Record, RecordLink
-    from kadi.modules.settings.models import MetadataTemplate
-    from kadi.modules.workflows.models import Workflow
-
     @app.shell_context_processor
     def _shell_context():
         # The listed objects will be automatically accessible when running

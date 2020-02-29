@@ -187,10 +187,8 @@ Improvements
   * Make the current search more customizable, as much as the database/metadata
     schema allows (combining search terms conditionally, excluding search
     terms, searching specific fields and field types)
-  * Make use of customizable Elasticsearch mappings to allow for more
-    flexibility (e.g. by using the Persistence API offered by the Elasticsearch
-    DSL)
-  * Allow searching multiple indices at once in a unified search interface
+  * Possibly allow searching multiple indices at once in a unified search
+    interface
 
 - ``[UI]`` Improve the way forms are generated and handled
 

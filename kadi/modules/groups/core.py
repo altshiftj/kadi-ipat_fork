@@ -96,17 +96,22 @@ def update_group(group, **kwargs):
     return True
 
 
-def search_groups(query, page=1, per_page=10, sort='_score',
+def search_groups(query, page=1, per_page=10, sort='_score', highlight=False,
                   groups_query=None):
     """Convenience function to search for and filter groups.
 
-    :param query: The search query.
-    :param page: (optional) The current page.
-    :param per_page: (optional) Search results per page.
-    :param sort: (optional) The name of a field to sort on.
+    Uses :func:`kadi.lib.objects.utils.search_objects`.
+
+    :param query: See :func:`kadi.lib.objects.utils.search_objects`.
+    :param page: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param per_page: (optional) See
+        :func:`kadi.lib.objects.utils.search_objects`.
+    :param sort: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param highlight: (optional) See
+        :func:`kadi.lib.objects.utils.search_objects`.
     :param groups_query: (optional) The base query to filter the search results
         with. Defaults to a query containing all groups the current user has
-        read permission for.
+        permission to read.
     :return: The search results as returned by
         :func:`kadi.lib.objects.utils.search_objects`.
     """
@@ -121,6 +126,7 @@ def search_groups(query, page=1, per_page=10, sort='_score',
         per_page=per_page,
         sort=sort,
         filter_ids=[g.id for g in groups_query],
+        highlight=highlight,
     )
 
 
