@@ -18,8 +18,6 @@ from elasticsearch_dsl import Date, Document, Keyword, Text
 from kadi.lib.search.core import MappingMixin
 from kadi.lib.search.elasticsearch import es
 
-from .models import Group
-
 
 class GroupMapping(Document, MappingMixin):
     """Search mapping for groups.
@@ -29,10 +27,6 @@ class GroupMapping(Document, MappingMixin):
 
     class Index:
         """Container for index metadata."""
-
-        aliases = {
-            Group.__tablename__: {},
-        }
 
         using = es
 

@@ -18,8 +18,6 @@ from elasticsearch_dsl import Date, Document, Keyword, Text
 from kadi.lib.search.core import MappingMixin
 from kadi.lib.search.elasticsearch import es
 
-from .models import Collection
-
 
 class CollectionMapping(Document, MappingMixin):
     """Search mapping for collections.
@@ -29,10 +27,6 @@ class CollectionMapping(Document, MappingMixin):
 
     class Index:
         """Container for index metadata."""
-
-        aliases = {
-            Collection.__tablename__: {},
-        }
 
         using = es
 

@@ -104,7 +104,7 @@ def pretty_type_name(cls_or_string):
 def timestamp(date_time=None):
     """Build a timestamp from a specific date and time.
 
-    The timestamp will be in the form of '%Y%m%d%H%M%S%f' with the last
+    The timestamp will be in the form of ``'%Y%m%d%H%M%S%f'`` with the last
     three numbers (i.e. the microseconds) cut off.
 
     :param date_time: (optional) A datetime object as specified in Python's

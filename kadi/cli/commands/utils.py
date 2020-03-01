@@ -48,7 +48,7 @@ def config():
         echo(item)
 
 
-def _generate_config(template_name, _outfile=None, **kwargs):
+def _generate_config(template_name, outfile=None, **kwargs):
     template_path = os.path.join(
         current_app.root_path,
         'cli',
@@ -61,13 +61,15 @@ def _generate_config(template_name, _outfile=None, **kwargs):
 
     rendered_template = template.render(**kwargs)
 
-    if _outfile is not None:
-        if os.path.exists(_outfile.name):
-            danger("'{}' already exists".format(_outfile.name))
+    if outfile is not None:
+        if os.path.exists(outfile.name):
+            danger("'{}' already exists.".format(outfile.name))
             sys.exit(1)
 
-        _outfile.write(rendered_template)
-        success("Generated '{}' successfully".format(_outfile.name))
+        outfile.write(rendered_template)
+        outfile.write('\n')
+
+        success("File '{}' generated successfully.".format(outfile.name))
     else:
         echo('\n' + rendered_template, bold=True)
 
@@ -124,7 +126,7 @@ def apache(out):
 
     _generate_config(
         'kadi.conf',
-        _outfile=out,
+        outfile=out,
         kadi_root=current_app.root_path,
         server_name=current_app.config['SERVER_NAME'],
         root_path=root_path,
@@ -161,7 +163,7 @@ def uwsgi(out):
 
     _generate_config(
         'kadi.ini',
-        _outfile=out,
+        outfile=out,
         kadi_root=current_app.root_path,
         venv_path=sys.base_prefix,
         uid=uid,
@@ -195,7 +197,7 @@ def celery(out):
 
     _generate_config(
         'kadi-celery.service',
-        _outfile=out,
+        outfile=out,
         kadi_bin=os.path.join(sys.base_prefix, 'bin', 'kadi'),
         uid=uid,
         gid=gid,
@@ -228,7 +230,7 @@ def celerybeat(out):
 
     _generate_config(
         'kadi-celerybeat.service',
-        _outfile=out,
+        outfile=out,
         kadi_bin=os.path.join(sys.base_prefix, 'bin', 'kadi'),
         uid=uid,
         gid=gid,

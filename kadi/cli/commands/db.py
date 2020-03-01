@@ -107,14 +107,16 @@ def _reset_db():
 def upgrade():
     """Upgrade the database schema."""
     _upgrade_db()
-    success('Upgrade complete')
+
+    success('Upgrade completed successfully.')
 
 
 @db.command()
 def init():
     """Initialize the database."""
     _init_db()
-    success('Initialization complete')
+
+    success('Initialization completed successfully.')
 
 
 @db.command()
@@ -129,7 +131,8 @@ def reset(i_am_sure):
         return
 
     _reset_db()
-    success('Reset complete')
+
+    success('Reset completed successfully.')
 
 
 @db.command()
@@ -230,4 +233,5 @@ def test_data(i_am_sure):
             )
 
     _db.session.commit()
-    success('Setup complete')
+
+    success('Setup completed successfully.')

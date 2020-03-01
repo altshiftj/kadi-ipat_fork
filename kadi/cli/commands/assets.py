@@ -68,7 +68,7 @@ def build():
 
     _compile_assets()
 
-    success('Assets built successfully')
+    success('Assets built successfully.')
 
 
 @assets.command()
@@ -79,7 +79,7 @@ def dev():
     run_npm(['install'])
     run_npm(['run', 'dev'])
 
-    success('Assets built successfully')
+    success('Assets built successfully.')
 
 
 @assets.command()
@@ -95,4 +95,4 @@ def clean():
     _clean_dist()
     _clean_assets()
 
-    success('Assets cleaned successfully')
+    success('Assets cleaned successfully.')

@@ -91,7 +91,7 @@ def create():
         if click.confirm('Do you want to create this user?'):
             db.session.commit()
 
-            success('User created successfully\n')
-            echo('Generated password: ' + password)
+            success('User created successfully.\n')
+            echo('Initial password: ' + password)
     else:
-        danger('Error creating user')
+        danger('Error creating user.')

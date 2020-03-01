@@ -56,7 +56,7 @@ def clean(i_am_sure):
     shutil.rmtree(storage_path, onerror=_onerror)
     shutil.rmtree(uploads_path, onerror=_onerror)
 
-    success('Storage cleaned')
+    success('Storage cleaned successfully.')
 
 
 @files.command()
@@ -97,7 +97,7 @@ def verify():
                     )
                 )
 
-    success('Done\n')
+    success('Finished checking integrity.\n')
 
     processing_files = File.query.filter(
         File.state == 'processing',
@@ -130,4 +130,4 @@ def verify():
                 )
             )
 
-    success('Done')
+    success('Finished checking processing files.')

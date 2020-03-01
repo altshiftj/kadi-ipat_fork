@@ -33,18 +33,32 @@ def search():
     """Utility commands for managing the search index."""
 
 
-def _create_indices():
-    for tablename in db.metadata.tables.keys():
-        model = get_class_by_tablename(tablename)
-        if model is not None and issubclass(model, SearchableMixin):
-            create_index(model)
-
-
 @search.command()
 def init():
     """Create all search indices."""
-    _create_indices()
+    for tablename in db.metadata.tables.keys():
+        model = get_class_by_tablename(tablename)
+
+        if model is not None and issubclass(model, SearchableMixin):
+            create_index(model)
+
     success('Search indices created successfully.')
+
+
+@search.command()
+@click.option('--i-am-sure', is_flag=True)
+@ensure_not_prod()
+def clean(i_am_sure):
+    """Remove all search indices."""
+    if not i_am_sure:
+        warning("This will remove all search indices of instance(s) '{}'. If"
+                " you are sure you want to do this, use the flag --i-am-sure."
+                .format(current_app.config['ELASTICSEARCH_HOSTS']))
+        return
+
+    es.indices.delete('*')
+
+    success('Search indices removed successfully.')
 
 
 @search.command()
@@ -58,26 +72,26 @@ def reindex(i_am_sure):
                 .format(current_app.config['ELASTICSEARCH_HOSTS']))
         return
 
-    _create_indices()
-
     for tablename in db.metadata.tables.keys():
         model = get_class_by_tablename(tablename)
 
         if model is None or not issubclass(model, SearchableMixin):
             continue
 
+        # Make sure the initial index exists, even if it might be empty first.
+        create_index(model)
+
         alias = tablename
 
         old_index = list(es.indices.get_alias(alias).keys())[0]
         new_index = create_index(model, force=True)
 
-        echo("Populating new index '{}' for alias '{}'..."
-             .format(new_index, alias))
+        echo("Populating new index '{}'...".format(new_index))
 
         for obj in model.query:
             add_to_index(obj, index=new_index)
 
-        # Point the alias to the new index.
+        # Switch the alias to only point to the new index.
         es.indices.update_aliases({
             'actions': [
                 {'remove': {'index': old_index, 'alias': alias}},
@@ -85,6 +99,8 @@ def reindex(i_am_sure):
             ]
         })
 
+        # Now the old index can be safely deleted.
         es.indices.delete(old_index)
+
         success("Moved alias '{}' from old index '{}' to new index '{}'"
                 .format(alias, old_index, new_index))

@@ -205,18 +205,29 @@ class SearchableMixin:
 def create_index(model, force=False):
     """Create a new elasticsearch index if it does not exist yet.
 
+    The name of the index will be in the form of ``'<tablename>_<timestamp>'``,
+    where ``<tablename>`` depends on the given model. An alias ``<tablename>``
+    pointing to the actual index will also be created automatically if it does
+    not exist yet.
+
     :param model: The model to create the index of. See also
         :class:`.SearchableMixin`.
     :param force: (optional) Flag indicating wether a new index should be
-        created even if one already exists.
+        created even if one already exists. Note that if an alias already
+        exists it will not be updated automatically to point to the new index.
     :return: The name of the newly created index or ``None`` if no new index
         was created.
     """
-    if not es.indices.exists(model.__tablename__) or force:
+    alias_exists = es.indices.exists(model.__tablename__)
+
+    if not alias_exists or force:
         index = '{}_{}'.format(model.__tablename__, timestamp())
 
         mapping_class = model.get_mapping_class()
         mapping_class.init(index=index)
+
+        if not alias_exists:
+            es.indices.put_alias(index=index, name=model.__tablename__)
 
         return index
 
@@ -228,7 +239,8 @@ def add_to_index(obj, index=None):
 
     :param obj: The object to index. See also :class:`.SearchableMixin`.
     :param index: (optional): The name of an index that should be used instead
-        of the one corresponding to the given object.
+        of the alias corresponding to the given object. See also
+        :func:`create_index`.
     :return: ``True`` if the object was indexed successfully, ``False``
         otherwise.
     """
@@ -257,7 +269,8 @@ def remove_from_index(obj, index=None):
     :param obj: The object to remove from the index. See also
         :class:`.SearchableMixin`.
     :param index: (optional): The name of an index that should be used instead
-        of the one corresponding to the given object.
+        of the alias corresponding to the given object. See also
+        :func:`create_index`.
     :return: ``True`` if the object was removed successfully, ``False``
         otherwise.
     """

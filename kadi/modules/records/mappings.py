@@ -18,8 +18,6 @@ from elasticsearch_dsl import Date, Document, InnerDoc, Keyword, Object, Text
 from kadi.lib.search.core import MappingMixin
 from kadi.lib.search.elasticsearch import es
 
-from .models import Record
-
 
 class ExtrasMapping(InnerDoc):
     """Search mapping for extra record metadata.
@@ -44,10 +42,6 @@ class RecordMapping(Document, MappingMixin):
 
     class Index:
         """Container for index metadata."""
-
-        aliases = {
-            Record.__tablename__: {},
-        }
 
         using = es
 
