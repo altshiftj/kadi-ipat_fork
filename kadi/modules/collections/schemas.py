@@ -16,7 +16,6 @@
 from marshmallow import fields, post_load
 from marshmallow.validate import Length, OneOf
 
-from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
@@ -106,7 +105,7 @@ class CollectionSchema(KadiSchema):
             'revisions': url_for('api.get_collection_revisions', id=obj.id),
         }
 
-        if is_internal_api_call():
+        if self._internal:
             links['view'] = url_for(
                 'collections.view_collection',
                  id=obj.id,

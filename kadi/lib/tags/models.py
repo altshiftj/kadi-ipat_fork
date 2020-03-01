@@ -86,8 +86,8 @@ class Tag(SimpleReprMixin, db.Model):
 
         :param name: The name of the tag.
         :param check_integrity: (optional) Check if a newly created tag does
-            not collide with another one created at the same time. If False,
-            the should check for integrity errors.
+            not collide with another one created at the same time. If
+            ``False``, the caller should check for integrity errors instead.
         :return: New or existing Tag object.
         """
         tag_query = cls.query.filter_by(name=name)

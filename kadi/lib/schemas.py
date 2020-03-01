@@ -16,6 +16,7 @@
 from flask import abort
 from marshmallow import fields, Schema, ValidationError
 
+from kadi.lib.api.utils import is_internal_api_call
 from kadi.modules.errors.utils import json_error_response
 
 from .validation import (
@@ -27,7 +28,20 @@ from .validation import (
 
 
 class KadiSchema(Schema):
-    """Base class for all schemas."""
+    """Base class for all schemas.
+
+    :param _internal: (optional) Flag indicating wether additional data that's
+        only relevant for internal usage should be included when serializing
+        objects. If ``False``, the value returned by
+        :func:`kadi.lib.api.utils.is_internal_api_call` will be taken instead.
+    """
+
+    def __init__(self, *args, _internal=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._internal = _internal
+
+        if not self._internal and is_internal_api_call():
+            self._internal = True
 
     def load_or_400(self, data):
         """Try to deserialize the given input.
@@ -37,7 +51,7 @@ class KadiSchema(Schema):
         current request with status code 400 and the corresponding error
         response as JSON.
 
-        :param data: The input to deserialize
+        :param data: The input to deserialize.
         :return: The deserialized input.
         """
         if data is None:

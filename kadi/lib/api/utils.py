@@ -28,11 +28,10 @@ from .models import AccessTokenScope
 def is_internal_api_call():
     """Check if the current API request is an 'internal' one.
 
-    Such requests may be used to return additional data from API endpoints
-    that's only relevant for internal usage, mostly when using the API through
-    a client's web browser. A request is marked as internal if it includes a
-    query parameter ``_internal`` with any value (e.g.
-    ``'https://...?_internal=true'``).
+    A request is marked as internal if it includes a query parameter
+    ``_internal`` with any value (e.g. ``'https://...?_internal=true'``). Note
+    that this does not mean that the request is actually internal, i.e. it is
+    still not safe to include any sensitive information in a response.
 
     :return: ``True`` if the request is internal, ``False`` otherwise.
     """

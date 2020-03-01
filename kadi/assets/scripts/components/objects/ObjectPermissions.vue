@@ -23,13 +23,7 @@
       <li class="list-group-item py-1" v-for="subject in paginatedSubjects">
         <div class="row align-items-center">
           <div class="col-md-8" v-if="subject.user">
-            <identity-popover :displayname="subject.user.identity.displayname"
-                              :username="subject.user.identity.username"
-                              :type="subject.user.identity.identity_name"
-                              :url="subject.user._links.view"
-                              :image="subject.user._links.image"
-                              :timestamp="kadi.utils.timestamp(subject.user.last_modified)">
-            </identity-popover>
+            <identity-popover :user="subject.user"></identity-popover>
           </div>
 
           <div class="col-md-8" v-if="subject.group">

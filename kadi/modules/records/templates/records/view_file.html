@@ -58,14 +58,7 @@
       <div class="d-md-flex justify-content-between align-items-end">
         <div class="mb-3 mb-md-0">
           Created by
-          {% set identity = file.creator.identity %}
-          <identity-popover displayname="{{ identity.displayname }}"
-                            username="{{ identity.username }}"
-                            type="{{ identity.Meta.identity_type['name'] }}"
-                            url="{{ url_for('accounts.view_user', id=identity.user.id) }}"
-                            image="{% if identity.user.image_name %}{{ url_for('api.preview_user_image', id=identity.user.id) }}{% endif %}"
-                            timestamp="{{ identity.user.last_modified | timestamp }}">
-          </identity-popover>
+          <identity-popover :user="{{ json_user(file.creator) }}"></identity-popover>
         </div>
 
         <div>

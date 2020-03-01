@@ -37,6 +37,10 @@ Accounts
    :members:
    :show-inheritance:
 
+.. automodule:: kadi.modules.accounts.utils
+   :members:
+   :show-inheritance:
+
 Collections
 -----------
 

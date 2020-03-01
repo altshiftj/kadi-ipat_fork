@@ -18,13 +18,7 @@
       <div class="row">
         <span class="col-sm-2">User</span>
         <div :class="{'col-sm-8': revision._links.view_object, 'col-sm-10': !revision._links.view_object}">
-          <identity-popover :displayname="revision.revision.user.identity.displayname"
-                            :username="revision.revision.user.identity.username"
-                            :type="revision.revision.user.identity.identity_name"
-                            :url="revision.revision.user._links.view"
-                            :image="revision.revision.user._links.image"
-                            :timestamp="kadi.utils.timestamp(revision.revision.user.last_modified)">
-          </identity-popover>
+          <identity-popover :user="revision.revision.user"></identity-popover>
         </div>
         <div class="col-sm-2 d-sm-flex justify-content-end" v-if="revision._links.view_object">
           <a class="btn btn-sm btn-light" :href="revision._links.view_object">View object</a>

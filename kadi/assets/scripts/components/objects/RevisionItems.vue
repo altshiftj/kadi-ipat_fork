@@ -43,13 +43,7 @@
         </slot>
 
         <slot name="user" v-bind:revision="revision">
-          <identity-popover :displayname="revision.revision.user.identity.displayname"
-                            :username="revision.revision.user.identity.username"
-                            :type="revision.revision.user.identity.identity_name"
-                            :url="revision.revision.user._links.view"
-                            :image="revision.revision.user._links.image"
-                            :timestamp="kadi.utils.timestamp(revision.revision.user.last_modified)">
-          </identity-popover>
+          <identity-popover :user="revision.revision.user"></identity-popover>
         </slot>
 
         <slot name="text" v-bind:revision="revision">

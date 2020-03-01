@@ -81,8 +81,9 @@ Improvements
   * Ability to integrate other authentication systems as plugins
   * Each authentication provider should handle its login, logout,
     templates/forms and possibly registration or additional endpoints (e.g.
-    resetting a local user's password) completely by themselves, instead of the
-    application (including providing suitable identity models)
+    resetting a local user's password, email confirmation related things)
+    completely by themselves, instead of the application (including providing
+    suitable identity models)
   * The current generic user model probably needs to be adapted as well
 
 - ``[Authorization]`` Remove the current way global access permissions are
@@ -143,7 +144,7 @@ Improvements
 - ``[Other]`` Revised revision system
 
   * Improve the current revision system to make it less error prone, possibly
-    by creating revisions explicitly
+    by always creating revisions explicitly
   * Allow every database change to be tracked if necessary (including more
     complex relationships)
   * Possibly extend the current system to allow for actual file revisions as

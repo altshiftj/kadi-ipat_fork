@@ -29,13 +29,7 @@
       <div class="card-body pb-1">
         <p>
           Welcome to <strong>Kadi4Mat</strong>! You are currently logged in as
-          <identity-popover displayname="{{ current_user.identity.displayname }}"
-                            username="{{ current_user.identity.username }}"
-                            type="{{ current_user.identity.Meta.identity_type['name'] }}"
-                            url="{{ url_for('accounts.view_user', id=current_user.id) }}"
-                            image="{% if current_user.image_name %}{{ url_for('api.preview_user_image', id=current_user.id) }}{% endif %}"
-                            timestamp="{{ current_user.last_modified | timestamp }}">
-          </identity-popover>.
+          <identity-popover :user="{{ json_user(current_user) }}"></identity-popover>.
         </p>
       </div>
     </div>

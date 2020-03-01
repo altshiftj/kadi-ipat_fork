@@ -16,7 +16,6 @@
 from marshmallow import fields, post_load
 from marshmallow.validate import Length, OneOf
 
-from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
@@ -99,7 +98,7 @@ class GroupSchema(KadiSchema):
         if obj.image_name:
             links['image'] = url_for('api.preview_group_image', id=obj.id)
 
-        if is_internal_api_call():
+        if self._internal:
             links['view'] = url_for(
                 'groups.view_group',
                  id=obj.id,

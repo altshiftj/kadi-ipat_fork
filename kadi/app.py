@@ -66,6 +66,7 @@ from kadi.modules.accounts.models import (
 )
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import init_auth_providers
+from kadi.modules.accounts.utils import json_user
 from kadi.modules.collections.blueprint import bp as collections_bp
 from kadi.modules.collections.models import Collection
 from kadi.modules.errors.blueprint import bp as errors_bp
@@ -207,11 +208,11 @@ def _init_celery(app):
 
     celery.Task = ContextTask
 
-    celery.tasks.register(_run_calculation_task)
-    celery.tasks.register(_send_mail_task)
     celery.tasks.register(_clean_files_task)
     celery.tasks.register(_merge_chunks_task)
     celery.tasks.register(_package_files_task)
+    celery.tasks.register(_run_calculation_task)
+    celery.tasks.register(_send_mail_task)
 
 
 def _register_blueprints(app):
@@ -245,13 +246,14 @@ def _setup_jinja(app):
 
     app.jinja_env.globals.update({
         'contains_query_param': contains_query_param,
-        'modify_query_params': modify_query_params,
-        'static_url': static_url,
-        'url_for': url_for,
-        'registration_allowed': LocalProvider.registration_allowed,
         'has_permission': has_permission,
-        'template_hook': template_hook,
         'json_field': json_field,
+        'json_user': json_user,
+        'modify_query_params': modify_query_params,
+        'registration_allowed': LocalProvider.registration_allowed,
+        'static_url': static_url,
+        'template_hook': template_hook,
+        'url_for': url_for,
     })
 
     app.jinja_env.filters.update({
@@ -303,26 +305,26 @@ def _setup_shell_context(app):
         # 'flask shell' or 'kadi shell' without having to import them.
         return {
             'db': db,
+            'es': es,
             'AccessToken': AccessToken,
             'AccessTokenScope': AccessTokenScope,
-            'Revision': Revision,
-            'es': es,
-            'Tag': Tag,
-            'Task': Task,
+            'Chunk': Chunk,
+            'Collection': Collection,
+            'File': File,
+            'Group': Group,
             'Identity': Identity,
             'LDAPIdentity': LDAPIdentity,
             'LocalIdentity': LocalIdentity,
-            'ShibIdentity': ShibIdentity,
-            'User': User,
-            'Collection': Collection,
-            'Group': Group,
+            'MetadataTemplate': MetadataTemplate,
             'Notification': Notification,
             'Permission': Permission,
-            'Role': Role,
-            'Chunk': Chunk,
-            'File': File,
             'Record': Record,
             'RecordLink': RecordLink,
-            'MetadataTemplate': MetadataTemplate,
+            'Revision': Revision,
+            'Role': Role,
+            'ShibIdentity': ShibIdentity,
+            'Tag': Tag,
+            'Task': Task,
+            'User': User,
             'Workflow': Workflow,
         }

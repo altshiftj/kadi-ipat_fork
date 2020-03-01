@@ -15,7 +15,6 @@
 
 from marshmallow import fields, post_dump
 
-from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.schemas import UserSchema
@@ -112,8 +111,7 @@ class ObjectRevisionSchema(KadiSchema):
         return None
 
     def _generate_links(self, obj):
-        if (self.api_endpoint
-                or (is_internal_api_call()
+        if (self.api_endpoint or (self._internal
                     and (self.view_endpoint or self.object_url))):
             links = {}
 
@@ -124,7 +122,7 @@ class ObjectRevisionSchema(KadiSchema):
                     **self.endpoint_args,
                 )
 
-            if is_internal_api_call():
+            if self._internal:
                 if self.view_endpoint:
                     links['view'] = url_for(
                         self.view_endpoint,

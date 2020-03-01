@@ -16,7 +16,6 @@
 from marshmallow import fields, post_load
 from marshmallow.validate import Length, Range, OneOf
 
-from kadi.lib.api.utils import is_internal_api_call
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
@@ -109,7 +108,7 @@ class RecordSchema(KadiSchema):
             'file_revisions': url_for('api.get_file_revisions', id=obj.id),
         }
 
-        if is_internal_api_call():
+        if self._internal:
             links['view'] = url_for(
                 'records.view_record',
                  id=obj.id,
@@ -229,7 +228,7 @@ class FileSchema(KadiSchema):
                 file_id=obj.id,
             )
 
-        if is_internal_api_call():
+        if self._internal:
             links['view'] = url_for(
                 'records.view_file',
                 record_id=self.record.id,
