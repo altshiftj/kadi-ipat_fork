@@ -23,8 +23,7 @@
                :placeholder="placeholder"
                :rows="rows"
                :class="{'has-error': field.errors.length > 0}"
-               v-model="input"
-               @input="$emit('input', input)">
+               v-model="input">
       </textarea>
     </template>
   </base-field>
@@ -52,9 +51,13 @@ export default {
       default: 3
     }
   },
+  watch: {
+    input: function() {
+      this.$emit('input', this.input);
+    }
+  },
   mounted: function() {
     this.input = this.field.data;
-    this.$emit('input', this.input);
   }
 };
 </script>

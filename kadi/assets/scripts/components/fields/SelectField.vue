@@ -21,8 +21,7 @@
               :required="field.validation.required"
               :disabled="disabled"
               :class="{'has-error': field.errors.length > 0}"
-              v-model="input"
-              @change="$emit('input', input)">
+              v-model="input">
 
         <option v-for="choice in field.choices" :value="choice[0]">
           {{ choice[1] }}
@@ -46,6 +45,11 @@ export default {
       default: false
     }
   },
+  watch: {
+    input: function() {
+      this.$emit('change', this.input);
+    }
+  },
   mounted: function() {
     let initial = this.field.data;
     if (!initial && this.field.choices.length > 0) {
@@ -53,7 +57,6 @@ export default {
     }
 
     this.input = initial;
-    this.$emit('input', this.input);
   }
 };
 </script>

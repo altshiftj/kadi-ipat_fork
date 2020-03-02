@@ -23,8 +23,7 @@
              :disabled="disabled"
              :placeholder="placeholder"
              :class="{'has-error': field.errors.length > 0}"
-             v-model="input"
-             @input="$emit('input', input)">
+             v-model="input">
 
     </template>
   </base-field>
@@ -48,9 +47,13 @@ export default {
       default: ''
     },
   },
+  watch: {
+    input: function() {
+      this.$emit('input', this.input);
+    }
+  },
   mounted: function() {
     this.input = this.field.data;
-    this.$emit('input', this.input);
   }
 };
 </script>

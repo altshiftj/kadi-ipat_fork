@@ -20,8 +20,7 @@
              :id="field.id"
              :name="field.name"
              :disabled="disabled"
-             v-model="input"
-             @change="$emit('change', input)">
+             v-model="input">
 
       <label class="form-check-label" :for="field.id">{{ field.label }}</label>
     </div>
@@ -43,9 +42,13 @@ export default {
       default: false
     }
   },
+  watch: {
+    input: function() {
+      this.$emit('change', this.input);
+    }
+  },
   mounted: function() {
     this.input = this.field.data;
-    this.$emit('change', this.input);
   }
 };
 </script>

@@ -22,8 +22,7 @@
              :required="field.validation.required"
              :disabled="disabled"
              :class="{'has-error': field.errors.length > 0}"
-             v-model="input"
-             @input="$emit('input', input)">
+             v-model="input">
 
       <div v-if="strengthBar">
         <div class="progress border mt-1" style="height: 5px;">
@@ -57,6 +56,11 @@ export default {
     strengthBar: {
       type: Boolean,
       default: false,
+    }
+  },
+  watch: {
+    input: function() {
+      this.$emit('input', this.input);
     }
   },
   computed: {

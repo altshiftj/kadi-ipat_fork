@@ -25,7 +25,6 @@
                 @keydown.tab.prevent
                 @keydown.tab="insertTab"
                 v-model="input"
-                @input="$emit('input', input)"
                 ref="textarea">
       </textarea>
 
@@ -80,9 +79,13 @@ export default {
       this.$nextTick(() => textarea.selectionEnd = start + 1);
     }
   },
+  watch: {
+    input: function() {
+      this.$emit('input', this.input);
+    }
+  },
   mounted: function() {
     this.input = this.field.data;
-    this.$emit('input', this.input);
   }
 };
 </script>
