@@ -16,10 +16,9 @@
 from elasticsearch_dsl import Date, Document, InnerDoc, Keyword, Object, Text
 
 from kadi.lib.search.core import MappingMixin
-from kadi.lib.search.elasticsearch import es
 
 
-class ExtrasMapping(InnerDoc):
+class ExtraMapping(InnerDoc):
     """Search mapping for extra record metadata.
 
     See :attr:`.Record.extras`.
@@ -40,18 +39,13 @@ class RecordMapping(Document, MappingMixin):
     See :class:`.Record`.
     """
 
-    class Index:
-        """Container for index metadata."""
-
-        using = es
-
     identifier = Text(required=True, fields={'keyword': Keyword()})
 
     title = Text(required=True, fields={'keyword': Keyword()})
 
     plain_description = Text(required=True)
 
-    extras = Object(ExtrasMapping)
+    extras = Object(ExtraMapping)
 
     created_at = Date(required=True, default_timezone='UTC')
 

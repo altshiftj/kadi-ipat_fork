@@ -218,16 +218,17 @@ def create_index(model, force=False):
     :return: The name of the newly created index or ``None`` if no new index
         was created.
     """
-    alias_exists = es.indices.exists(model.__tablename__)
+    alias = model.__tablename__
+    alias_exists = es.indices.exists(alias)
 
     if not alias_exists or force:
-        index = '{}_{}'.format(model.__tablename__, timestamp())
+        index = '{}_{}'.format(alias, timestamp())
 
         mapping_class = model.get_mapping_class()
-        mapping_class.init(index=index)
+        mapping_class.init(using=es, index=index)
 
         if not alias_exists:
-            es.indices.put_alias(index=index, name=model.__tablename__)
+            es.indices.put_alias(index=index, name=alias)
 
         return index
 
@@ -255,7 +256,7 @@ def add_to_index(obj, index=None):
             setattr(document, attr, getattr(obj, attr))
 
     try:
-        document.save(index=index)
+        document.save(using=es, index=index)
     except RequestError as e:
         current_app.logger.exception(e)
         return False
@@ -278,11 +279,11 @@ def remove_from_index(obj, index=None):
     mapping_class = obj.get_mapping_class()
 
     try:
-        document = mapping_class.get(index=index, id=obj.id)
+        document = mapping_class.get(using=es, index=index, id=obj.id)
     except NotFoundError:
         return False
 
-    document.delete()
+    document.delete(using=es)
     return True
 
 

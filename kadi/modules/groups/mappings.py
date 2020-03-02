@@ -16,7 +16,6 @@
 from elasticsearch_dsl import Date, Document, Keyword, Text
 
 from kadi.lib.search.core import MappingMixin
-from kadi.lib.search.elasticsearch import es
 
 
 class GroupMapping(Document, MappingMixin):
@@ -24,11 +23,6 @@ class GroupMapping(Document, MappingMixin):
 
     See :class:`.Group`.
     """
-
-    class Index:
-        """Container for index metadata."""
-
-        using = es
 
     identifier = Text(required=True, fields={'keyword': Keyword()})
 
