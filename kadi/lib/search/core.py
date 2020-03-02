@@ -203,7 +203,7 @@ class SearchableMixin:
 
 
 def create_index(model, force=False):
-    """Create a new elasticsearch index if it does not exist yet.
+    """Create a new search index if it does not exist yet.
 
     The name of the index will be in the form of ``'<tablename>_<timestamp>'``,
     where ``<tablename>`` depends on the given model. An alias ``<tablename>``

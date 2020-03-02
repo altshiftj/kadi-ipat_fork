@@ -24,7 +24,7 @@ class Elasticsearch:
 
     Wraps the official client for ease of use in a Flask application. Requires
     an application context, as it uses the application's configuration value
-    ``ELASTICSEARCH_HOSTS`` to specifiy one or more elasticsearch nodes to
+    ``ELASTICSEARCH_HOSTS`` to specifiy one or more Elasticsearch nodes to
     connect to.
 
     :param app: (optional) The application object. Will only be used to call
