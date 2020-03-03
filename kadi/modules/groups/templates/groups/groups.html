@@ -15,7 +15,7 @@
 {% extends 'groups/base.html' %}
 
 {% block content %}
-  {% include 'snippets/search/form.html' %}
+  {% include 'snippets/resources/search/form.html' %}
 
   <div class="row">
     <div class="col-lg-4">
@@ -59,8 +59,8 @@
           {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 
-        {% snippet 'search/results',
-                    objects=groups,
+        {% snippet 'resources/search/results',
+                    resources=groups,
                     view_endpoint='groups.view_group',
                     preview_image=true,
                     preview_image_attr='image_name',
@@ -68,7 +68,7 @@
 
         {% if total_groups > query_params.per_page%}
           <div class="my-3">
-            {% snippet 'search/pagination',
+            {% snippet 'resources/search/pagination',
                         pagination=pagination,
                         endpoint='groups.groups',
                         query_params=query_params %}

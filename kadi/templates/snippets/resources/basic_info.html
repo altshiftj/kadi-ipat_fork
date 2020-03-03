@@ -13,16 +13,16 @@
  # limitations under the License. #}
 
 <p>
-  {% snippet 'objects/visibility', object=object %}
-  <span class="h5 font-weight-bold">{{ object.title }}</span>
+  {% snippet 'resources/visibility', resource=resource %}
+  <span class="h5 font-weight-bold">{{ resource.title }}</span>
 </p>
-<p>@{{ object.identifier }}</p>
+<p>@{{ resource.identifier }}</p>
 
 <br>
 
 <div class="my-5">
-  {% if object.description %}
-    <markdown-preview input="{{ object.description }}"></markdown-preview>
+  {% if resource.description %}
+    <markdown-preview input="{{ resource.description }}"></markdown-preview>
   {% else %}
     <p>
       <em class="text-muted">No description.</em>
@@ -35,15 +35,15 @@
 <div class="d-md-flex justify-content-between align-items-end">
   <div class="mb-3 mb-md-0">
     Created by
-    <identity-popover :user="{{ json_user(object.creator) }}"></identity-popover>
+    <identity-popover :user="{{ json_user(resource.creator) }}"></identity-popover>
   </div>
 
   <div>
     <small>
       Created at
-      <local-timestamp timestamp="{{ object.created_at }}"></local-timestamp>
+      <local-timestamp timestamp="{{ resource.created_at }}"></local-timestamp>
       <span class="text-muted">
-        (<from-now timestamp="{{ object.created_at }}"></from-now>)
+        (<from-now timestamp="{{ resource.created_at }}"></from-now>)
       </span>
     </small>
 
@@ -51,9 +51,9 @@
 
     <small>
       Last modified at
-      <local-timestamp timestamp="{{ object.last_modified }}"></local-timestamp>
+      <local-timestamp timestamp="{{ resource.last_modified }}"></local-timestamp>
       <span class="text-muted">
-        (<from-now timestamp="{{ object.last_modified }}"></from-now>)
+        (<from-now timestamp="{{ resource.last_modified }}"></from-now>)
       </span>
     </small>
   </div>

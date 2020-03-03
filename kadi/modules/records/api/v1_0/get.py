@@ -28,12 +28,12 @@ from kadi.lib.api.utils import (
     scopes_required,
 )
 from kadi.lib.flask import download_string, paginated_request_data, url_for
-from kadi.lib.objects.api import get_selected_objects
-from kadi.lib.objects.utils import get_linked_objects
 from kadi.lib.plugins.schemas import CalculationToolSchema
 from kadi.lib.plugins.utils import (
     get_calculation_tools as _get_calculation_tools,
 )
+from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
@@ -175,13 +175,13 @@ def get_record_collections(id):
     record = Record.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
 
-    collections = get_linked_objects(
+    collections = get_linked_resources(
         Collection,
         record.collections,
         linkable_only=linkable,
     )
 
-    schema = CollectionSchema(many=True, record=record)
+    schema = CollectionSchema(many=True, linked_record=record)
     collections = schema.dump(collections)
 
     return json_response(200, collections)
@@ -194,13 +194,13 @@ def get_record_groups(id):
     record = Record.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
 
-    groups = get_linked_objects(
+    groups = get_linked_resources(
         Group,
         record.groups,
         linkable_only=linkable,
     )
 
-    schema = GroupSchema(many=True, record=record)
+    schema = GroupSchema(many=True, linked_record=record)
     groups = schema.dump(groups)
 
     return json_response(200, groups)
@@ -332,7 +332,7 @@ def get_record_revision(record_id, revision_id):
 @login_required
 @scopes_required()
 def select_records():
-    return get_selected_objects(Record)
+    return get_selected_resources(Record)
 
 
 @api('/records/<int:id>/files')
@@ -342,7 +342,7 @@ def get_files(id):
     record = Record.query.get_active_or_404(id)
     files = record.active_files.order_by(File.created_at)
 
-    schema = FileSchema(record, many=True)
+    schema = FileSchema(many=True)
     files = schema.dump(files)
 
     return json_response(200, files)
@@ -358,7 +358,7 @@ def get_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    schema = FileSchema(record)
+    schema = FileSchema()
     file = schema.dump(file)
 
     return json_response(200, file)
@@ -428,10 +428,13 @@ def get_upload_status(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
 
+    if file.record != record:
+        abort(404)
+
     data = {'status': file.state}
 
     if file.state == 'active':
-        schema = FileSchema(record)
+        schema = FileSchema()
         data['file'] = schema.dump(file)
 
     elif file.state == 'uploading' and file.storage_type == 'local':
@@ -481,7 +484,7 @@ def get_file_revisions(id):
 
     schema = ObjectRevisionSchema(
         many=True,
-        schema=partial(FileSchema, record),
+        schema=FileSchema,
         api_endpoint='api.get_file_revision',
         view_endpoint='records.view_file_revision',
         endpoint_args={'record_id': record.id},
@@ -502,23 +505,23 @@ def get_file_revision(record_id, revision_id):
     if record.id != revision.file.record_id:
         abort(404)
 
+    view_file_url = None
     file = File.query.get(revision.file.id)
+
     if file.state == 'active':
-        object_url = url_for(
+        view_file_url = url_for(
             'records.view_file',
             record_id=record.id,
             file_id=file.id,
             _external=True,
         )
-    else:
-        object_url = None
 
     schema = ObjectRevisionSchema(
-        schema=partial(FileSchema, record),
+        schema=FileSchema,
         api_endpoint='api.get_file_revision',
         view_endpoint='records.view_file_revision',
         endpoint_args={'record_id': record.id},
-        object_url=object_url,
+        view_object_url=view_file_url,
     )
     revision = schema.dump(revision)
 

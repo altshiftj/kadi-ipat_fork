@@ -43,11 +43,11 @@
 
       <hr>
 
-      <object-permissions title="Members"
-                          placeholder="No members."
-                          endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
-                          :roles="roles">
-      </object-permissions>
+      <resource-permissions title="Members"
+                            placeholder="No members."
+                            endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
+                            :roles="roles">
+      </resource-permissions>
     </div>
   </div>
 {% endblock %}

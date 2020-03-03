@@ -18,7 +18,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.flask import paginated_request_data, url_for
-from kadi.lib.objects.views import add_links, add_roles
+from kadi.lib.resources.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -172,8 +172,8 @@ def view_group(id):
 
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
 @permission_required('link', 'group', 'id')
-def link_objects(id):
-    """Page to link the group with the given ID to other objects.
+def link_resources(id):
+    """Page to link the group with the given ID to other resources.
 
     :param id: The ID of the group.
     """
@@ -187,7 +187,7 @@ def link_objects(id):
         flash('Changes saved successfully.', 'success')
 
     return render_template(
-        'groups/link_objects.html',
+        'groups/link_resources.html',
         title='Links',
         form=form,
         group=group,

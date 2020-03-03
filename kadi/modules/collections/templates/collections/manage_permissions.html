@@ -49,19 +49,19 @@
 
       <hr>
 
-      <object-permissions title="User roles"
-                          placeholder="No users."
-                          endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}"
-                          :roles="roles">
-      </object-permissions>
+      <resource-permissions title="User roles"
+                            placeholder="No users."
+                            endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}"
+                            :roles="roles">
+      </resource-permissions>
 
       <hr>
 
-      <object-permissions title="Group roles"
-                          placeholder="No groups."
-                          endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}"
-                          :roles="roles">
-      </object-permissions>
+      <resource-permissions title="Group roles"
+                            placeholder="No groups."
+                            endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}"
+                            :roles="roles">
+      </resource-permissions>
     </div>
   </div>
 {% endblock %}

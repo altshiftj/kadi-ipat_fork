@@ -16,41 +16,41 @@
   <div>
     <p>
       <strong>{{ title }}</strong>
-      <span class="badge badge-pill badge-light text-muted">{{ objects.length }}</span>
+      <span class="badge badge-pill badge-light text-muted">{{ resources.length }}</span>
     </p>
 
-    <ul class="list-group mb-3" v-if="objects.length > 0">
-      <li class="list-group-item py-1" v-for="object in paginatedObjects">
+    <ul class="list-group mb-3" v-if="resources.length > 0">
+      <li class="list-group-item py-1" v-for="resource in paginatedResources">
         <div class="d-sm-flex justify-content-between align-items-center">
           <div>
-            <a :href="object._links.view">
+            <a :href="resource._links.view">
               <small>
                 <i class="fa mr-1"
-                   :class="{'fa-lock': object.visibility === 'private',
-                            'fa-lock-open': object.visibility === 'public'}">
+                   :class="{'fa-lock': resource.visibility === 'private',
+                            'fa-lock-open': resource.visibility === 'public'}">
                 </i>
               </small>
-              <strong>{{ object.title }}</strong>
+              <strong>{{ resource.title }}</strong>
               <br>
-              <small>@{{ object.identifier }}</small>
+              <small>@{{ resource.identifier }}</small>
             </a>
           </div>
 
-          <button type="button" class="btn btn-sm btn-light" @click="removeLink(object)">
+          <button type="button" class="btn btn-sm btn-light" @click="removeLink(resource)">
             <i class="fa fa-trash"></i>
           </button>
         </div>
       </li>
     </ul>
 
-    <em class="text-muted" v-if="objects.length === 0 && initialized">{{ placeholder }}</em>
+    <em class="text-muted" v-if="resources.length === 0 && initialized">{{ placeholder }}</em>
     <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
-    <list-control :list="objects"
-                  :total="filteredObjects.length"
+    <list-control :list="resources"
+                  :total="filteredResources.length"
                   :filter-props="['title', 'identifier']"
                   @update-page="page = $event"
-                  @filter-items="filteredObjects = $event">
+                  @filter-items="filteredResources = $event">
     </list-control>
   </div>
 </template>
@@ -59,8 +59,8 @@
 export default {
   data: function() {
     return {
-      objects: [],
-      filteredObjects: [],
+      resources: [],
+      filteredResources: [],
       page: 1,
       initialized: false
     }
@@ -75,29 +75,29 @@ export default {
     }
   },
   methods: {
-    removeLink: function(object) {
-      if (!confirm(`Are you sure you want to remove '${object.title}'?`)) {
+    removeLink: function(resource) {
+      if (!confirm(`Are you sure you want to remove '${resource.title}'?`)) {
         return;
       }
 
       $.ajax({
-        url: object._actions.remove_link,
+        url: resource._actions.remove_link,
         method: 'DELETE'
       }).done(() => {
-        kadi.utils.removeFromList(this.objects, object);
+        kadi.utils.removeFromList(this.resources, resource);
       }).fail(xhr => kadi.alert('Error removing link.', {xhr}));
     }
   },
   computed: {
-    paginatedObjects: function() {
-      return kadi.utils.paginateList(this.filteredObjects, this.page, this.perPage);
+    paginatedResources: function() {
+      return kadi.utils.paginateList(this.filteredResources, this.page, this.perPage);
     }
   },
   mounted: function() {
     $.ajax(this.endpoint).done(data => {
-      this.objects = data;
+      this.resources = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading objects.', {xhr}));
+    }).fail(xhr => kadi.alert('Error loading resources.', {xhr}));
   }
 };
 </script>

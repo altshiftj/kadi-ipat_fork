@@ -20,7 +20,7 @@
 
     {% if has_permission(current_user, 'link', 'collection', collection.id) %}
       {% snippet 'nav_item',
-                 url=url_for('collections.link_objects', id=collection.id),
+                 url=url_for('collections.link_resources', id=collection.id),
                  body='<i class="fa fa-link"></i> Links' %}
     {% endif %}
 

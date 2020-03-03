@@ -27,12 +27,12 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.format import durationformat
-from kadi.lib.objects.views import add_links, add_roles
 from kadi.lib.plugins.tasks import start_run_calculation_task
 from kadi.lib.plugins.utils import (
     get_calculation_tools,
     parse_calculation_args,
 )
+from kadi.lib.resources.views import add_links, add_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
@@ -360,8 +360,8 @@ def export_record(id, export_type):
 
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
 @permission_required('link', 'record', 'id')
-def link_objects(id):
-    """Page to link the record with the given ID to other objects.
+def link_resources(id):
+    """Page to link the record with the given ID to other resources.
 
     :param id: The ID of the record.
     """
@@ -375,7 +375,7 @@ def link_objects(id):
         flash('Changes saved successfully.', 'success')
 
     return render_template(
-        'records/link_objects.html',
+        'records/link_resources.html',
         title='Links',
         form=form,
         record=record,

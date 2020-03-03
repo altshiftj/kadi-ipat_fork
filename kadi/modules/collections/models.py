@@ -41,7 +41,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('update', 'Edit this collection.'),
                 ('delete', 'Delete this collection.'),
                 ('permissions', 'Manage permissions for this collection.'),
-                ('link', 'Link this collection with other objects.'),
+                ('link', 'Link this collection with other resources.'),
             ],
             'default_permissions': {
                 'read': {'visibility': 'public'},
@@ -57,7 +57,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('update', 'Edit any collection.'),
                 ('delete', 'Delete any collection.'),
                 ('permissions', 'Manage permissions for any collection.'),
-                ('link', 'Link any collection with other objects.'),
+                ('link', 'Link any collection with other resources.'),
             ]
         }
         """Possible permissions and roles for collections."""

@@ -71,35 +71,35 @@
       <div class="card">
         <div class="card-header">Latest updates</div>
         <div class="list-group list-group-flush">
-          {% if objects.count() > 0 %}
+          {% if resources.count() > 0 %}
 
-            {% for object in objects %}
-              {% if object.type == 'record' %}
-                <a href="{{ url_for('records.view_record', id=object.id) }}"
+            {% for resource in resources %}
+              {% if resource.type == 'record' %}
+                <a href="{{ url_for('records.view_record', id=resource.id) }}"
                    class="list-group-item list-group-item-action text-primary">
-              {% elif object.type == 'collection' %}
-                <a href="{{ url_for('collections.view_collection', id=object.id) }}"
+              {% elif resource.type == 'collection' %}
+                <a href="{{ url_for('collections.view_collection', id=resource.id) }}"
                    class="list-group-item list-group-item-action text-primary">
               {% endif %}
 
                 <div class="row">
                   <div class="col-8">
                     <small>
-                      {% snippet 'objects/visibility', object=object %}
+                      {% snippet 'resources/visibility', resource=resource %}
                     </small>
-                    <strong>{{ object.title }}</strong>
-                    <p>@{{ object.identifier }}</p>
+                    <strong>{{ resource.title }}</strong>
+                    <p>@{{ resource.identifier }}</p>
                   </div>
 
                   <div class="col-4">
-                    <span class="badge badge-primary float-right">{{ object.type | capitalize }}</span>
+                    <span class="badge badge-primary float-right">{{ resource.type | capitalize }}</span>
                   </div>
                 </div>
 
                 <div class="row">
                   <div class="col-8">
-                    {% if object.plain_description %}
-                      <span class="text-muted">{{ object.plain_description | truncate(150, True) }}</span>
+                    {% if resource.plain_description %}
+                      <span class="text-muted">{{ resource.plain_description | truncate(150, True) }}</span>
                     {% else %}
                       <em class="text-muted">No description.</em>
                     {% endif %}
@@ -108,7 +108,7 @@
                   <div class="col-4 d-flex justify-content-end align-self-end">
                     <small class="text-muted">
                       Last modified
-                      <from-now timestamp="{{ object.last_modified }}"></from-now>
+                      <from-now timestamp="{{ resource.last_modified }}"></from-now>
                     </small>
                   </div>
                 </div>
@@ -162,7 +162,7 @@
                 <div class="row">
                   <div class="col-8">
                     <small>
-                      {% snippet 'objects/visibility', object=group %}
+                      {% snippet 'resources/visibility', resource=group %}
                     </small>
                     <strong>{{ group.title }}</strong>
                     <p>@{{ group.identifier }}</p>

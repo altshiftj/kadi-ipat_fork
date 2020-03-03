@@ -20,7 +20,7 @@
 
     {% if has_permission(current_user, 'link', 'group', group.id) %}
       {% snippet 'nav_item',
-                 url=url_for('groups.link_objects', id=group.id),
+                 url=url_for('groups.link_resources', id=group.id),
                  body='<i class="fa fa-link"></i> Links' %}
     {% endif %}
 

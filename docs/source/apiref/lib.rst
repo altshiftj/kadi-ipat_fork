@@ -105,18 +105,18 @@ Mails
    :members:
    :show-inheritance:
 
-Objects
--------
+Resources
+---------
 
-.. automodule:: kadi.lib.objects.api
+.. automodule:: kadi.lib.resources.api
    :members:
    :show-inheritance:
 
-.. automodule:: kadi.lib.objects.utils
+.. automodule:: kadi.lib.resources.utils
    :members:
    :show-inheritance:
 
-.. automodule:: kadi.lib.objects.views
+.. automodule:: kadi.lib.resources.views
    :members:
    :show-inheritance:
 

@@ -14,41 +14,42 @@
 
 
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.objects.utils import add_link
 from kadi.modules.accounts.models import User
 from kadi.modules.permissions.utils import add_role
 
+from .utils import add_link
 
-def add_links(model, relationship, object_ids):
-    """Convenience function to link multiple objects together.
+
+def add_links(model, relationship, resource_ids):
+    """Convenience function to link multiple resources together.
 
     For use in view functions offering bulk operations (e.g. by using a form
     allowing multiple selections).
 
-    Uses :func:`kadi.lib.objects.utils.add_link` but silently ignores any
+    Uses :func:`kadi.lib.resources.utils.add_link` but silently ignores any
     errors.
 
-    :param model: The model of which the object's to append are instances of,
+    :param model: The model of which the resources to append are instances of,
         one of :class:`.Record`, :class:`.Collection` or :class:`.Group`.
-    :param relationship: The many-to-many relationship to append the new object
-        to. Should be an instance of
+    :param relationship: The many-to-many relationship to append the new
+        resources to. Should be an instance of
         ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
-    :param object_ids: A list of object IDs that should be linked referring to
-        instances of the given model.
+    :param resource_ids: A list of resource IDs that should be linked referring
+        to instances of the given model.
     """
-    objects = model.query.filter(
-        model.id.in_(object_ids),
+    resources = model.query.filter(
+        model.id.in_(resource_ids),
         model.state == 'active',
     )
 
-    for obj in objects:
+    for resource in resources:
         try:
-            add_link(relationship, obj)
+            add_link(relationship, resource)
         except KadiPermissionError:
             pass
 
 
-def add_roles(model, subject_ids, obj, role_name):
+def add_roles(model, subject_ids, resource, role_name):
     """Covenience function to add an existing role to multiple users or groups.
 
     For use in view functions offering bulk operations (e.g. by using a form
@@ -60,14 +61,19 @@ def add_roles(model, subject_ids, obj, role_name):
     :param model: The model of the subject, one of :class:`.User` or
         :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be added to.
-    :param obj: The object the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+    :param resource: The resource the role refers to, an instance of
+        :class:`.Record`, :class:`.Collection` or :class:`.Group`.
     :param role_name: The name of the role to add.
     """
     subjects = model.query.filter(model.id.in_(subject_ids))
     for subject in subjects:
-        if model != User or subject != obj.creator:
+        if model != User or subject != resource.creator:
             try:
-                add_role(subject, obj.__tablename__, obj.id, role_name)
+                add_role(
+                    subject,
+                    resource.__tablename__,
+                    resource.id,
+                    role_name,
+                )
             except ValueError:
                 pass

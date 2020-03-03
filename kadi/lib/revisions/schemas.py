@@ -39,6 +39,17 @@ class ObjectRevisionSchema(KadiSchema):
     """Schema to represent specific object revisions.
 
     See :class:`.Revision`.
+
+    :param schema: (optional) The schema to represent the revisioned object
+        with.
+    :param api_endpoint: (optional) An API endpoint to get the current object
+        revision.
+    :param view_endpoint: (optional) An endpoint to view the current object
+        revision.
+    :param endpoint_args: (optional) Additional keyword arguments to append to
+        the API and/or view endpoints when building the corresponding URL.
+    :param view_object_url: (optional) A URL to view the actual object the
+        current revision refers to.
     """
 
     id = fields.Integer(dump_only=True)
@@ -54,13 +65,13 @@ class ObjectRevisionSchema(KadiSchema):
     _links = fields.Method('_generate_links')
 
     def __init__(self, schema=None, api_endpoint=None, view_endpoint=None,
-                 endpoint_args=None, object_url=None, **kwargs):
+                 endpoint_args=None, view_object_url=None, **kwargs):
         super().__init__(**kwargs)
         self.schema = schema
         self.api_endpoint = api_endpoint
         self.view_endpoint = view_endpoint
         self.endpoint_args = endpoint_args if endpoint_args is not None else {}
-        self.object_url = object_url
+        self.view_object_url = view_object_url
 
     @post_dump
     def _post_dump(self, data, **kwargs):
@@ -112,7 +123,7 @@ class ObjectRevisionSchema(KadiSchema):
 
     def _generate_links(self, obj):
         if (self.api_endpoint or (self._internal
-                    and (self.view_endpoint or self.object_url))):
+                    and (self.view_endpoint or self.view_object_url))):
             links = {}
 
             if self.api_endpoint:
@@ -131,8 +142,8 @@ class ObjectRevisionSchema(KadiSchema):
                         **self.endpoint_args,
                     )
 
-                if self.object_url:
-                    links['view_object'] = self.object_url
+                if self.view_object_url:
+                    links['view_object'] = self.view_object_url
 
             return links
 

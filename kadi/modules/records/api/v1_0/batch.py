@@ -40,7 +40,6 @@ def edit_files(id):
     record = Record.query.get_active_or_404(id)
 
     schema = FileSchema(
-        record,
         many=True,
         only=['id', 'name', 'mimetype', 'description'],
         partial=['name', 'mimetype', 'description'],
@@ -56,7 +55,7 @@ def edit_files(id):
 
     db.session.commit()
 
-    schema = FileSchema(record, many=True)
+    schema = FileSchema(many=True)
     files = schema.dump(files)
 
     return json_response(200, files)
@@ -68,7 +67,7 @@ def edit_files(id):
 def delete_files(id):
     record = Record.query.get_active_or_404(id)
 
-    schema = FileSchema(record, many=True, only=['id'])
+    schema = FileSchema(many=True, only=['id'])
     data = schema.load_or_400(request.get_json())
 
     ids = [file['id'] for file in data]

@@ -23,7 +23,7 @@ from flask import request
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.utils import json_response, scopes_required
-from kadi.lib.objects.api import change_role
+from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import update_collection
 from kadi.modules.collections.models import Collection
@@ -57,7 +57,7 @@ def edit_collection(id):
     collection = Collection.query.get_active_or_404(id)
 
     schema = CollectionSchema(
-        collection=collection,
+        previous_collection=collection,
         exclude=['id'],
         partial=True,
     )

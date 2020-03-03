@@ -133,15 +133,15 @@ def get_access_tokens():
     return json_response(200, data)
 
 
-@api('/settings/deleted_objects')
+@api('/settings/deleted_resources')
 @login_required
 @scopes_required()
-def get_deleted_objects():
+def get_deleted_resources():
     page, per_page = paginated_request_data()
 
-    object_queries = []
+    queries = []
     for model in [Record, Collection, Group]:
-        objects_query = model.query \
+        resources_query = model.query \
             .filter(
                 model.user_id == current_user.id,
                 model.state == 'deleted',
@@ -153,32 +153,32 @@ def get_deleted_objects():
                 model.last_modified.label('deleted_at'),
                 db.literal(model.__tablename__).label('type'),
             )
-        object_queries.append(objects_query)
+        queries.append(resources_query)
 
-    objects = object_queries[0] \
-        .union(*object_queries[1:]) \
+    resources = queries[0] \
+        .union(*queries[1:]) \
         .order_by(db.desc('deleted_at')) \
         .paginate(page, per_page, False)
 
     data = create_pagination_data(
-        objects.total,
+        resources.total,
         page,
         per_page,
-        'api.get_deleted_objects',
+        'api.get_deleted_resources',
     )
 
     date_field = DateTime()
-    for obj in objects.items:
+    for resource in resources.items:
         # Probably not worth it to create a separate schema for this.
         item = {
-            'id': obj.id,
-            'title': obj.title,
-            'identifier': obj.identifier,
-            'type': obj.type,
-            'deleted_at': date_field.serialize('deleted_at', obj),
+            'id': resource.id,
+            'title': resource.title,
+            'identifier': resource.identifier,
+            'type': resource.type,
+            'deleted_at': date_field.serialize('deleted_at', resource),
             '_links': {'restore': url_for(
-                'api.restore_' + obj.type,
-                id=obj.id,
+                'api.restore_' + resource.type,
+                id=resource.id,
             )},
         }
 

@@ -16,33 +16,33 @@
   <div>
     <p>
       <strong>{{ title }}</strong>
-      <span class="badge badge-pill badge-light text-muted">{{ objects.length }}</span>
+      <span class="badge badge-pill badge-light text-muted">{{ resources.length }}</span>
     </p>
 
     <div class="card-columns">
-      <div v-for="object in paginatedObjects">
-        <a :href="object._links.view">
+      <div v-for="resource in paginatedResources">
+        <a :href="resource._links.view">
           <div class="card mb-3">
             <div class="card-body py-2">
               <img class="img-thumbnail float-right mb-2"
                    width="75"
-                   v-if="object._links.image"
-                   :src="object._links.image + '?ts=' + kadi.utils.timestamp(object.last_modified)">
+                   v-if="resource._links.image"
+                   :src="resource._links.image + '?ts=' + kadi.utils.timestamp(resource.last_modified)">
 
               <small>
-                <i class="fa mr-1" :class="{'fa-lock': object.visibility === 'private',
-                                            'fa-lock-open': object.visibility === 'public'}">
+                <i class="fa mr-1" :class="{'fa-lock': resource.visibility === 'private',
+                                            'fa-lock-open': resource.visibility === 'public'}">
                 </i>
               </small>
 
-              <strong>{{ object.title }}</strong>
+              <strong>{{ resource.title }}</strong>
               <br>
-              <small>@{{ object.identifier }}</small>
+              <small>@{{ resource.identifier }}</small>
               <br>
-              <small class="text-muted" v-if="object.plain_description">
-                {{ kadi.utils.truncate(object.plain_description, 200) }}
+              <small class="text-muted" v-if="resource.plain_description">
+                {{ kadi.utils.truncate(resource.plain_description, 200) }}
               </small>
-              <small class="text-muted" v-if="!object.plain_description">
+              <small class="text-muted" v-if="!resource.plain_description">
                 <em>No description.</em>
               </small>
             </div>
@@ -51,15 +51,15 @@
       </div>
     </div>
 
-    <em class="text-muted" v-if="filteredObjects.length === 0 && initialized">{{ placeholder }}</em>
+    <em class="text-muted" v-if="filteredResources.length === 0 && initialized">{{ placeholder }}</em>
     <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
-    <list-control :list="objects"
-                  :total="filteredObjects.length"
+    <list-control :list="resources"
+                  :total="filteredResources.length"
                   :filter-props="['title', 'identifier', 'plain_description']"
                   :per-page="perPage"
                   @update-page="page = $event"
-                  @filter-items="filteredObjects = $event">
+                  @filter-items="filteredResources = $event">
     </list-control>
   </div>
 </template>
@@ -68,8 +68,8 @@
 export default {
   data: function() {
     return {
-      objects: [],
-      filteredObjects: [],
+      resources: [],
+      filteredResources: [],
       page: 1,
       initialized: false
     }
@@ -84,16 +84,16 @@ export default {
     }
   },
   computed: {
-    paginatedObjects: function() {
-      return kadi.utils.paginateList(this.filteredObjects, this.page, this.perPage);
+    paginatedResources: function() {
+      return kadi.utils.paginateList(this.filteredResources, this.page, this.perPage);
     }
   },
   mounted: function() {
     $.ajax(this.endpoint)
     .done(data => {
-      this.objects = data;
+      this.resources = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading objects.', {xhr}));
+    }).fail(xhr => kadi.alert('Error loading resources.', {xhr}));
   },
 };
 </script>

@@ -15,7 +15,7 @@
 {% extends 'records/base.html' %}
 
 {% block content %}
-  {% include 'snippets/search/form.html' %}
+  {% include 'snippets/resources/search/form.html' %}
 
   <div class="row">
     <div class="col-lg-4">
@@ -29,7 +29,7 @@
         </a>
       {% endif %}
 
-      {% snippet 'search/filter',
+      {% snippet 'resources/search/filter',
         id='tags',
         title='Filter tags',
         placeholder="No tags.",
@@ -41,7 +41,7 @@
         total=total_tags,
         query_params=query_params %}
 
-      {% snippet 'search/filter',
+      {% snippet 'resources/search/filter',
         id='mimetypes',
         title='Filter MIME types',
         placeholder="No MIME types.",
@@ -81,14 +81,14 @@
           {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
         </div>
 
-        {% snippet 'search/results',
-                    objects=records,
+        {% snippet 'resources/search/results',
+                    resources=records,
                     view_endpoint='records.view_record',
                     preview_image=False %}
 
         {% if total_records > query_params.per_page %}
           <div class="my-3">
-            {% snippet 'search/pagination',
+            {% snippet 'resources/search/pagination',
                        pagination=pagination,
                        endpoint='records.records',
                        query_params=query_params %}

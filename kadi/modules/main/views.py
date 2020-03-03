@@ -40,10 +40,9 @@ def index():
     collections = get_permitted_objects(current_user, 'read', 'collection') \
         .active()
 
-    object_queries = [(Record, records), (Collection, collections)]
     queries = []
-    for model, query in object_queries:
-        objects_query = query.with_entities(
+    for model, query in [(Record, records), (Collection, collections)]:
+        ressources_query = query.with_entities(
             model.id,
             model.title,
             model.identifier,
@@ -52,9 +51,9 @@ def index():
             model.last_modified.label('last_modified'),
             db.literal(model.__tablename__).label('type'),
         )
-        queries.append(objects_query)
+        queries.append(ressources_query)
 
-    objects = queries[0].union(*queries[1:]) \
+    resources = queries[0].union(*queries[1:]) \
         .order_by(db.desc('last_modified')) \
         .limit(5)
 
@@ -65,7 +64,7 @@ def index():
     return render_template(
         'main/home.html',
         title='Home',
-        objects=objects,
+        resources=resources,
         groups=groups,
         total_groups=total_groups,
     )

@@ -51,7 +51,7 @@ def get_endpoints():
 def select_tags():
     """Search tags in a dynamic selections.
 
-    Similar to :func:`kadi.lib.object.api.get_selected_objects` but
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources` but
     specifically for tags of records and collections. Does not support the
     **action[]** query parameter.
     """

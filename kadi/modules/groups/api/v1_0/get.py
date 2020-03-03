@@ -28,8 +28,8 @@ from kadi.lib.api.utils import (
     scopes_required,
 )
 from kadi.lib.flask import paginated_request_data, url_for
-from kadi.lib.objects.api import get_selected_objects
-from kadi.lib.objects.utils import get_linked_objects
+from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.storage.local import preview_thumbnail
@@ -126,13 +126,13 @@ def get_group_records(id):
     group = Group.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
 
-    records = get_linked_objects(
+    records = get_linked_resources(
         Record,
         group.records,
         linkable_only=linkable,
     )
 
-    schemas = RecordSchema(many=True, group=group)
+    schemas = RecordSchema(many=True, linked_group=group)
     records = schemas.dump(records)
 
     return json_response(200, records)
@@ -145,13 +145,13 @@ def get_group_collections(id):
     group = Group.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
 
-    collections = get_linked_objects(
+    collections = get_linked_resources(
         Collection,
         group.collections,
         linkable_only=linkable,
     )
 
-    schema = CollectionSchema(many=True, group=group)
+    schema = CollectionSchema(many=True, linked_group=group)
     collections = schema.dump(collections)
 
     return json_response(200, collections)
@@ -244,4 +244,4 @@ def get_group_revision(group_id, revision_id):
 @login_required
 @scopes_required()
 def select_groups():
-    return get_selected_objects(Group)
+    return get_selected_resources(Group)

@@ -25,28 +25,28 @@
              src="{{ url_for('api.preview_group_image', id=group.id, ts=group.last_modified | timestamp) }}">
       {% endif %}
 
-      {% snippet 'objects/basic_info', object=group %}
+      {% snippet 'resources/basic_info', resource=group %}
 
       <hr>
 
-      <object-roles title="Members"
-                    placeholder="No members."
-                    endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}">
-      </object-roles>
+      <resource-roles title="Members"
+                      placeholder="No members."
+                      endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}">
+      </resource-roles>
 
       <hr>
 
-      <object-views title="Linked records"
-                    placeholder="No records."
-                    endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}">
-      </object-views>
+      <resource-views title="Linked records"
+                      placeholder="No records."
+                      endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}">
+      </resource-views>
 
       <hr>
 
-      <object-views title="Linked collections"
-                    placeholder="No collections."
-                    endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}">
-      </object-views>
+      <resource-views title="Linked collections"
+                      placeholder="No collections."
+                      endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}">
+      </resource-views>
     </div>
   </div>
 {% endblock %}

@@ -24,7 +24,7 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.db import update_object
-from kadi.lib.objects.api import change_role
+from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
@@ -59,7 +59,7 @@ def edit_record(id):
     """
     record = Record.query.get_active_or_404(id)
 
-    schema = RecordSchema(record=record, exclude=['id'], partial=True)
+    schema = RecordSchema(previous_record=record, exclude=['id'], partial=True)
     data = schema.load_or_400(request.get_json())
 
     if 'tags' in data:
@@ -112,17 +112,13 @@ def edit_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    schema = FileSchema(
-        record,
-        only=['name', 'mimetype', 'description'],
-        partial=True,
-    )
+    schema = FileSchema(only=['name', 'mimetype', 'description'], partial=True)
     data = schema.load_or_400(request.get_json())
 
     update_object(file, **data)
     db.session.commit()
 
-    schema = FileSchema(record)
+    schema = FileSchema()
     file = schema.dump(file)
 
     return json_response(200, file)

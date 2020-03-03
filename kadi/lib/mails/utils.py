@@ -41,7 +41,7 @@ def send_mail(*, subject, message, to_addresses, from_address=None, cc=None,
     :param attachments: (optional) A list of attachments to put on the message.
         The list has to consist of triples in the form of
         ``(filename, content, mimetype)``. The content can either be a string
-        or bytes objects, while the MIME will be guessed based on the given
+        or bytes object, while the MIME type will be guessed based on the given
         filename if omitted (i.e. set to ``None``).
     :param reply_to: (optional)  A list of recipient addresses used in the
         'Reply-To' header when sending the email.

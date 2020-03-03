@@ -21,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
-from kadi.lib.objects.utils import search_objects
+from kadi.lib.resources.utils import search_resources
 from kadi.lib.storage.local import delete_thumbnail, save_as_thumbnail
 from kadi.modules.accounts.models import User
 from kadi.modules.permissions.core import get_permitted_objects
@@ -100,26 +100,28 @@ def search_groups(query, page=1, per_page=10, sort='_score', highlight=False,
                   groups_query=None):
     """Convenience function to search for and filter groups.
 
-    Uses :func:`kadi.lib.objects.utils.search_objects`.
+    Uses :func:`kadi.lib.resources.utils.search_resources`.
 
-    :param query: See :func:`kadi.lib.objects.utils.search_objects`.
-    :param page: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param query: See :func:`kadi.lib.resources.utils.search_resources`.
+    :param page: (optional) See
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See
-        :func:`kadi.lib.objects.utils.search_objects`.
-    :param sort: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+        :func:`kadi.lib.resources.utils.search_resources`.
+    :param sort: (optional) See
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param highlight: (optional) See
-        :func:`kadi.lib.objects.utils.search_objects`.
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param groups_query: (optional) The base query to filter the search results
         with. Defaults to a query containing all groups the current user has
         permission to read.
     :return: The search results as returned by
-        :func:`kadi.lib.objects.utils.search_objects`.
+        :func:`kadi.lib.resources.utils.search_resources`.
     """
     if not groups_query:
         groups_query = get_permitted_objects(current_user, 'read', 'group') \
             .active()
 
-    return search_objects(
+    return search_resources(
         Group,
         query=query,
         page=page,

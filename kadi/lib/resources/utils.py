@@ -22,12 +22,13 @@ from kadi.modules.permissions.core import (
 )
 
 
-def add_link(relationship, obj, user=None):
-    """Convenience function to link two objects together.
+def add_link(relationship, resource, user=None):
+    """Convenience function to link two resources together.
 
-    :param relationship: The many-to-many relationship to append the object to.
-        Should be an instance of ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
-    :param obj: The object to link, an instance of :class:`.Record`,
+    :param relationship: The many-to-many relationship to append the resource
+        to. Should be an instance of
+        ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
+    :param resource: The resource to link, an instance of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param user: (optional) The user performing the operation. Defaults to the
         current user.
@@ -38,23 +39,23 @@ def add_link(relationship, obj, user=None):
     """
     user = user if user is not None else current_user
 
-    if not has_permission(user, 'link', obj.__tablename__, obj.id):
-        raise KadiPermissionError('No permission to link object.')
+    if not has_permission(user, 'link', resource.__tablename__, resource.id):
+        raise KadiPermissionError('No permission to link resource.')
 
-    if obj not in relationship:
-        relationship.append(obj)
+    if resource not in relationship:
+        relationship.append(resource)
         return True
 
     return False
 
 
-def remove_link(relationship, obj, user=None):
-    """Convenience function to remove the link between two objects.
+def remove_link(relationship, resource, user=None):
+    """Convenience function to remove the link between two resources.
 
-    :param relationship: The many-to-many relationship to remove the object
+    :param relationship: The many-to-many relationship to remove the resource
         from. Should be an instance of
         ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
-    :param obj: The object to remove, an instance of :class:`.Record`,
+    :param resource: The resource to remove, an instance of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param user: (optional) The user performing the operation. Defaults to the
         current user.
@@ -65,62 +66,64 @@ def remove_link(relationship, obj, user=None):
     """
     user = user if user is not None else current_user
 
-    if not has_permission(user, 'link', obj.__tablename__, obj.id):
-        raise KadiPermissionError('No permission to unlink object.')
+    if not has_permission(user, 'link', resource.__tablename__, resource.id):
+        raise KadiPermissionError('No permission to unlink resource.')
 
-    if obj in relationship:
-        relationship.remove(obj)
+    if resource in relationship:
+        relationship.remove(resource)
         return True
 
     return False
 
 
-def get_linked_objects(model, relationship, linkable_only=False, user=None):
-    """Convenience function to get all linked objects that a user can access.
+def get_linked_resources(model, relationship, linkable_only=False, user=None):
+    """Convenience function to get all linked resources that a user can access.
 
-    In this context having access to an object means having read permission for
-    that object.
+    In this context having access to a resource means having read permission
+    for that resource.
 
-    :param model: The model of which to get the links from, one of
+    :param model: The resource model of which to get the links from, one of
         :class:`.Record`, :class:`.Collection` or :class:`.Group`.
     :param relationship: The many-to-many relationship that represents the
-        linked objects to get. Should be an instance of
+        linked resources to get. Should be an instance of
         ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
-    :param linkable_only: (optional) If ``True``, only objects that the user
+    :param linkable_only: (optional) If ``True``, only resources that the user
         also has the permission to link will be returned.
     :param user: (optional) The user that will be checked for access
         permission. Defaults to the current user.
-    :return: The resulting query of the linked objects, ordered by their title.
+    :return: The resulting query of the linked resources, ordered by their
+        title.
     """
     user = user if user is not None else current_user
+    object_name = model.__tablename__
 
-    objects_query = get_permitted_objects(user, 'read', model.__tablename__) \
+    resources_query = get_permitted_objects(user, 'read', object_name) \
         .active() \
         .with_entities(model.id)
 
     if linkable_only:
-        objects_query = get_permitted_objects(
+        resources_query = get_permitted_objects(
                 user,
                 'link',
-                model.__tablename__,
+                object_name,
             ) \
             .with_entities(model.id) \
-            .intersect(objects_query)
+            .intersect(resources_query)
 
-    objects_query = relationship \
-        .filter(model.id.in_(objects_query), model.state == 'active') \
+    resources_query = relationship \
+        .filter(model.id.in_(resources_query), model.state == 'active') \
         .order_by(model.title)
 
-    return objects_query
+    return resources_query
 
 
-def search_objects(model, query, page=1, per_page=10, sort='_score',
-                   filter_ids=None, highlight=False):
+def search_resources(model, query, page=1, per_page=10, sort='_score',
+                     filter_ids=None, highlight=False):
     """Convenience function to query the search index for a specific model.
 
     Uses :meth:`.SearchableMixin.search` for the given model.
 
-    :param model: The model to query, one of :class:`.Record`,
+    :param model: The resource model to query, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param query: See :meth:`.SearchableMixin.search`.
     :param page: (optional) The current page.

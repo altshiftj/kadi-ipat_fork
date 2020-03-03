@@ -119,7 +119,7 @@ class LinkObjectsForm(FlaskForm):
         coerce=int,
     )
 
-    submit = SubmitField('Link objects')
+    submit = SubmitField('Link resources')
 
     def validate(self):
         success = super().validate()

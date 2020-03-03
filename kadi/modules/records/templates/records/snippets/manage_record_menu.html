@@ -30,7 +30,7 @@
 
     {% if has_permission(current_user, 'link', 'record', record.id) %}
       {% snippet 'nav_item',
-                 url=url_for('records.link_objects', id=record.id),
+                 url=url_for('records.link_resources', id=record.id),
                  body='<i class="fa fa-link"></i> Links' %}
     {% endif %}
 

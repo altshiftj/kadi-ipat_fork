@@ -53,6 +53,3 @@ class CalculationToolSchema(KadiSchema):
     version = fields.Str(dump_only=True)
 
     args = fields.Nested(ArgumentSchema, many=True, dump_only=True)
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)

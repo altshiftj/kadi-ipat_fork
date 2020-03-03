@@ -54,7 +54,15 @@ class RoleSchema(KadiSchema):
 
 
 class UserRoleSchema(KadiSchema):
-    """Schema to represent a user's roles."""
+    """Schema to represent user roles.
+
+    :param record: (optional) A record that the current user role refers to.
+        Will be used to build endpoints for corresponding actions.
+    :param collection: (optional) A collection that the current user role
+        refers to. Will be used to build endpoints for corresponding actions.
+    :param group: (optional) A group that the current user role refers to. Will
+        be used to build endpoints for corresponding actions.
+    """
 
     user = fields.Nested(UserSchema, required=True)
 
@@ -75,15 +83,18 @@ class UserRoleSchema(KadiSchema):
             corresponding role.
         :return: The serialized query.
         """
-        items = [{
+        user_roles = [{
             'user': user,
             'role': role,
         } for user, role in query]
 
-        return self.dump(items, many=True)
+        return self.dump(user_roles, many=True)
 
     def _generate_actions(self, obj):
         actions = {}
+
+        if not isinstance(obj, dict):
+            return actions
 
         if self.record:
             actions['add_role'] = url_for(
@@ -143,7 +154,13 @@ class UserRoleSchema(KadiSchema):
 
 
 class GroupRoleSchema(KadiSchema):
-    """Schema to represent a groups's roles."""
+    """Schema to represent group roles.
+
+    :param record: (optional) A record that the current group role refers to.
+        Will be used to build endpoints for corresponding actions.
+    :param collection: (optional) A collection that the current group role
+        refers to. Will be used to build endpoints for corresponding actions.
+    """
 
     group = fields.Nested(GroupSchema, required=True)
 
@@ -163,15 +180,18 @@ class GroupRoleSchema(KadiSchema):
             corresponding role.
         :return: The serialized query.
         """
-        items = [{
+        group_roles = [{
             'group': group,
             'role': role,
         } for group, role in query]
 
-        return self.dump(items, many=True)
+        return self.dump(group_roles, many=True)
 
     def _generate_actions(self, obj):
         actions = {}
+
+        if not isinstance(obj, dict):
+            return actions
 
         if self.record:
             actions['add_role'] = url_for(

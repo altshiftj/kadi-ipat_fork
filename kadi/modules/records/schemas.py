@@ -39,6 +39,15 @@ class RecordSchema(KadiSchema):
     """Schema to represent records.
 
     See :class:`.Record`.
+
+    :param previous_record: (optional) A record whose identifier should be
+        excluded when checking for duplicates while deserializing.
+    :param linked_collection: (optional) A collection that is linked to each
+        record that should be serialized. Will be used to build endpoints for
+        corresponding actions.
+    :param linked_group: (optional) A group that is linked to each record that
+        should be serialized. Will be used to build endpoints for corresponding
+        actions.
     """
 
     id = fields.Integer(required=True)
@@ -85,15 +94,16 @@ class RecordSchema(KadiSchema):
 
     _actions = fields.Method('_generate_actions')
 
-    def __init__(self, record=None, collection=None, group=None, **kwargs):
+    def __init__(self, previous_record=None, linked_collection=None,
+                 linked_group=None, **kwargs):
         super().__init__(**kwargs)
-        self.record = record
-        self.collection = collection
-        self.group = group
+        self.previous_record = previous_record
+        self.linked_collection = linked_collection
+        self.linked_group = linked_group
 
     @post_load
     def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Record, self.record)
+        check_duplicate_identifier(data, Record, self.previous_record)
         return data
 
     def _generate_links(self, obj):
@@ -128,17 +138,17 @@ class RecordSchema(KadiSchema):
             'add_group_role': url_for('api.add_record_group_role', id=obj.id),
         }
 
-        if self.collection:
+        if self.linked_collection:
             actions['remove_link'] = url_for(
                 'api.remove_collection_record',
-                collection_id=self.collection.id,
+                collection_id=self.linked_collection.id,
                 record_id=obj.id,
             )
 
-        if self.group:
+        if self.linked_group:
             actions['remove_link'] = url_for(
                 'api.remove_group_record',
-                group_id=self.group.id,
+                group_id=self.linked_group.id,
                 record_id=obj.id,
             )
 
@@ -202,21 +212,17 @@ class FileSchema(KadiSchema):
 
     _actions = fields.Method('_generate_actions')
 
-    def __init__(self, record, **kwargs):
-        super().__init__(**kwargs)
-        self.record = record
-
     def _generate_links(self, obj):
         links = {
             'self': url_for(
                 'api.get_file',
-                record_id=self.record.id,
+                record_id=obj.record.id,
                 file_id=obj.id,
             ),
             'record': url_for('api.get_record', id=obj.record_id),
             'download': url_for(
                 'api.download_file',
-                record_id=self.record.id,
+                record_id=obj.record.id,
                 file_id=obj.id,
             ),
         }
@@ -224,14 +230,14 @@ class FileSchema(KadiSchema):
         if get_preview_type(obj):
             links['preview'] = url_for(
                 'api.get_file_preview',
-                record_id=self.record.id,
+                record_id=obj.record.id,
                 file_id=obj.id,
             )
 
         if self._internal:
             links['view'] = url_for(
                 'records.view_file',
-                record_id=self.record.id,
+                record_id=obj.record.id,
                 file_id=obj.id,
                 _external=True,
             )
@@ -242,12 +248,12 @@ class FileSchema(KadiSchema):
         actions = {
             'delete': url_for(
                 'api.delete_file',
-                record_id=self.record.id,
+                record_id=obj.record.id,
                 file_id=obj.id,
             ),
             'edit': url_for(
                 'api.edit_file',
-                record_id=self.record.id,
+                record_id=obj.record.id,
                 file_id=obj.id,
             ),
         }

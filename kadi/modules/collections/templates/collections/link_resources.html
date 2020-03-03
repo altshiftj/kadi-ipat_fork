@@ -12,25 +12,25 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'records/manage_record_base.html' %}
+{% extends 'collections/manage_collection_base.html' %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('records.link_objects', id=record.id), title='Links' %}
+  {% snippet 'breadcrumb', url=url_for('collections.link_resources', id=collection.id), title='Links' %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'records/snippets/manage_record_menu.html' %}
+    {% include 'collections/snippets/manage_collection_menu.html' %}
 
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}
 
-        <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
+        <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
                               :multiple="true"
-                              :field="{{ json_field(form.collections) }}"
-                              placeholder="Search for collections"
+                              :field="{{ json_field(form.records) }}"
+                              placeholder="Search for records"
                               :request-params="{action: ['read', 'link']}">
         </dynamic-select-field>
 
@@ -46,17 +46,19 @@
 
       <hr>
 
-      <object-links title="Collections"
-                    placeholder="No collections."
-                    endpoint="{{ url_for('api.get_record_collections', id=record.id, linkable=True, _internal=True) }}">
-      </object-links>
+      <resource-links title="Records"
+                      placeholder="No records."
+                      endpoint="{{ url_for('api.get_collection_records', id=collection.id, linkable=True,
+                                           _internal=True) }}">
+      </resource-links>
 
       <hr>
 
-      <object-links title="Linked groups"
-                    placeholder="No groups."
-                    endpoint="{{ url_for('api.get_record_groups', id=record.id, linkable=True, _internal=True) }}">
-      </object-links>
+      <resource-links title="Linked groups"
+                      placeholder="No groups."
+                      endpoint="{{ url_for('api.get_collection_groups', id=collection.id, linkable=True,
+                                           _internal=True) }}">
+      </resource-links>
     </div>
   </div>
 {% endblock %}

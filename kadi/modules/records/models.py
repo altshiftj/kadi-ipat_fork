@@ -51,7 +51,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('update', 'Edit this record and its files.'),
                 ('delete', 'Delete this record.'),
                 ('permissions', 'Manage permissions for this record.'),
-                ('link', 'Link this record with other objects.'),
+                ('link', 'Link this record with other resources.'),
             ],
             'default_permissions': {
                 'read': {'visibility': 'public'},
@@ -67,7 +67,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('update', 'Edit any record and its files.'),
                 ('delete', 'Delete any record.'),
                 ('permissions', 'Manage permissions for any record.'),
-                ('link', 'Link any record with other objects.'),
+                ('link', 'Link any record with other resources.'),
             ]
         }
         """Possible permissions and roles for records."""

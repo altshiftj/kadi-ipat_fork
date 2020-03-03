@@ -21,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
-from kadi.lib.objects.utils import search_objects
+from kadi.lib.resources.utils import search_resources
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
@@ -110,15 +110,17 @@ def search_records(query, page=1, per_page=10, sort='_score', highlight=False,
                    tags=None, mimetypes=None, records_query=None):
     """Convenience function to search for and filter records.
 
-    Uses :func:`kadi.lib.objects.utils.search_objects`.
+    Uses :func:`kadi.lib.resources.utils.search_resources`.
 
-    :param query: See :func:`kadi.lib.objects.utils.search_objects`.
-    :param page: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+    :param query: See :func:`kadi.lib.resources.utils.search_resources`.
+    :param page: (optional) See
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See
-        :func:`kadi.lib.objects.utils.search_objects`.
-    :param sort: (optional) See :func:`kadi.lib.objects.utils.search_objects`.
+        :func:`kadi.lib.resources.utils.search_resources`.
+    :param sort: (optional) See
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param highlight: (optional) See
-        :func:`kadi.lib.objects.utils.search_objects`.
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param tags: (optional) A list of tag names to filter the records with
         before searching. All given tags are filtered using an *OR* operation.
     :param mimetypes: (optional) A list of MIME types to filter the records
@@ -128,7 +130,7 @@ def search_records(query, page=1, per_page=10, sort='_score', highlight=False,
         results with. Defaults to a query containing all records the current
         user has permission to read.
     :return: The search results as returned by
-        :func:`kadi.lib.objects.utils.search_objects`.
+        :func:`kadi.lib.resources.utils.search_resources`.
     """
     if not records_query:
         records_query = get_permitted_objects(current_user, 'read', 'record') \
@@ -144,7 +146,7 @@ def search_records(query, page=1, per_page=10, sort='_score', highlight=False,
             .join(Record.tags) \
             .filter(Tag.name.in_(tags))
 
-    return search_objects(
+    return search_resources(
         Record,
         query=query,
         page=page,
@@ -167,11 +169,7 @@ def get_export_data(record, export_type=None):
                                    'plain_description'])
     data = schema.dump(record)
 
-    schema = FileSchema(
-        record,
-        many=True,
-        exclude=['_actions', '_links', 'creator'],
-    )
+    schema = FileSchema(many=True, exclude=['_actions', '_links', 'creator'])
     data['files'] = schema.dump(record.active_files)
 
     if export_type == 'json':

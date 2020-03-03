@@ -86,9 +86,9 @@ def validate_uuid(uuid_string, version=4):
 def validate_identifier(value):
     """Validate the format of an 'identifier'.
 
-    Identifiers are used in multiple objects (e.g. records) to give them a
-    unique identification. An identifier is restricted to alphanumeric
-    characters, hyphens and underscores.
+    Identifiers are used in multiple objects and resources (e.g. records) to
+    give them a unique identification. An identifier is restricted to
+    alphanumeric characters, hyphens and underscores.
 
     :param value: The identifier string.
     :raises KadiValidationError: If the validation fails.

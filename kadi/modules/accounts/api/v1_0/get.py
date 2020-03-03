@@ -217,17 +217,17 @@ def preview_user_image(id):
 def select_users():
     """Search users in a dynamic selections.
 
-    Similar to :func:`kadi.lib.object.api.get_selected_objects` but
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources` but
     specifically for users having different identities. Does not support the
     **action[]** query parameter.
     """
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
 
-    identity_queries = []
+    queries = []
     for provider_config in current_app.config['AUTH_PROVIDERS'].values():
         model = provider_config['identity_class']
-        identity_query = model.query \
+        identities_query = model.query \
             .filter(
                 db.or_(
                     model.displayname.ilike('%{}%'.format(term)),
@@ -240,10 +240,10 @@ def select_users():
                 model.user_id,
                 db.literal(model.Meta.identity_type['name']).label('type'),
             )
-        identity_queries.append(identity_query)
+        queries.append(identities_query)
 
-    identities = identity_queries[0] \
-        .union(*identity_queries[1:]) \
+    identities = queries[0] \
+        .union(*queries[1:]) \
         .order_by('displayname') \
         .paginate(page, 10, False)
 

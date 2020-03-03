@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('groups.link_objects', id=group.id), title='Links' %}
+  {% snippet 'breadcrumb', url=url_for('groups.link_resources', id=group.id), title='Links' %}
 {% endblock %}
 
 {% block content %}
@@ -46,17 +46,17 @@
 
       <hr>
 
-      <object-links title="Linked records"
-                    placeholder="No records."
-                    endpoint="{{ url_for('api.get_group_records', id=group.id, linkable=True, _internal=True) }}">
-      </object-links>
+      <resource-links title="Linked records"
+                      placeholder="No records."
+                      endpoint="{{ url_for('api.get_group_records', id=group.id, linkable=True, _internal=True) }}">
+      </resource-links>
 
       <hr>
 
-      <object-links title="Linked collections"
-                    placeholder="No collections."
-                    endpoint="{{ url_for('api.get_group_collections', id=group.id, linkable=True, _internal=True) }}">
-      </object-links>
+      <resource-links title="Linked collections"
+                      placeholder="No collections."
+                      endpoint="{{ url_for('api.get_group_collections', id=group.id, linkable=True, _internal=True) }}">
+      </resource-links>
     </div>
   </div>
 {% endblock %}

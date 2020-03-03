@@ -18,7 +18,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.flask import paginated_request_data, url_for
-from kadi.lib.objects.views import add_links, add_roles
+from kadi.lib.resources.views import add_links, add_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
@@ -227,8 +227,8 @@ def export_collection(id, export_type):
 
 @bp.route('/<int:id>/links', methods=['GET', 'POST'])
 @permission_required('link', 'collection', 'id')
-def link_objects(id):
-    """Page to link the collection with the given ID to other objects.
+def link_resources(id):
+    """Page to link the collection with the given ID to other resources.
 
     :param id: The ID of the collection.
     """
@@ -242,7 +242,7 @@ def link_objects(id):
         flash('Changes saved successfully.', 'success')
 
     return render_template(
-        'collections/link_objects.html',
+        'collections/link_resources.html',
         title='Links',
         form=form,
         collection=collection,

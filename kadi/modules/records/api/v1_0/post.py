@@ -26,7 +26,7 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.utils import json_response, scopes_required
 from kadi.lib.flask import url_for
-from kadi.lib.objects.api import add_link, add_role
+from kadi.lib.resources.api import add_link, add_role
 from kadi.lib.revisions.utils import revision_context
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
@@ -174,7 +174,7 @@ def download_record_files(id):
             description='A packaging task is already running.',
         )
 
-    schema = FileSchema(record, many=True, only=['id'])
+    schema = FileSchema(many=True, only=['id'])
     data = schema.load_or_400(request.get_json())
     ids = [file['id'] for file in data]
 
@@ -194,7 +194,7 @@ def download_record_files(id):
 @scopes_required('record.update')
 def new_file(id):
     record = Record.query.get_active_or_404(id)
-    schema = FileSchema(record, exclude=['id'])
+    schema = FileSchema(exclude=['id'])
     data = schema.load_or_400(request.get_json())
 
     max_filesize = current_app.config['MAX_FILESIZE']
@@ -231,7 +231,7 @@ def new_file(id):
 
     db.session.commit()
 
-    schema = FileSchema(record, exclude=['_actions', '_links'])
+    schema = FileSchema(exclude=['_actions', '_links'])
     data = {
         'file': schema.dump(file),
         'upload': {

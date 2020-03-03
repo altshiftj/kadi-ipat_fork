@@ -137,7 +137,7 @@ class LinkObjectsForm(FlaskForm):
         coerce=int,
     )
 
-    submit = SubmitField('Link objects')
+    submit = SubmitField('Link resources')
 
     def validate(self):
         success = super().validate()
@@ -179,7 +179,11 @@ class AddPermissionsForm(FlaskForm):
 
 
 class ChunkMetaForm(FlaskForm):
-    """A form for use in uploading file chunks."""
+    """A form for use in uploading file chunks.
+
+    :param chunk_count: The total amount of chunks that the file this chunk is
+        part of has. Will be used to validate the chunk's index.
+    """
 
     file = FileField(
         validators=[DataRequired()],

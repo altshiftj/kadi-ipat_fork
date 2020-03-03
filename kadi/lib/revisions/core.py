@@ -147,12 +147,13 @@ def _register_revision_listener(model):
 
 def _make_revision_model(model, classname, tablename):
     cols, rels = get_revision_columns(model)
+    model_tablename = model.__tablename__
 
     class_dict = {
         '__tablename__': tablename,
 
         'Meta': type('Meta', (), {
-            'representation': (['revision_id', model.__tablename__ + '_id']
+            'representation': (['revision_id', model_tablename + '_id']
                                + cols),
         }),
 
@@ -163,9 +164,9 @@ def _make_revision_model(model, classname, tablename):
             primary_key=True,
         ),
 
-        model.__tablename__ + '_id': db.Column(
+        model_tablename + '_id': db.Column(
             get_column_type(model, 'id'),
-            db.ForeignKey(model.__tablename__ + '.id'),
+            db.ForeignKey(model_tablename + '.id'),
             nullable=False,
         ),
 
@@ -181,7 +182,7 @@ def _make_revision_model(model, classname, tablename):
             nullable=True,
         ),
 
-        model.__tablename__: db.relationship(model.__name__),
+        model_tablename: db.relationship(model.__name__),
 
         'revision': db.relationship('Revision'),
 

@@ -35,6 +35,15 @@ class CollectionSchema(KadiSchema):
     """Schema to represent collections.
 
     See :class:`.Collection`.
+
+    :param previous_collection: (optional) A collection whose identifier should
+        be excluded when checking for duplicates while deserializing.
+    :param linked_record: (optional) A record that is linked to each collection
+        that should be serialized. Will be used to build endpoints for
+        corresponding actions.
+    :param linked_group: (optional) A group that is linked to each collection
+        that should be serialized. Will be used to build endpoints for
+        corresponding actions.
     """
 
     id = fields.Integer(required=True)
@@ -81,15 +90,16 @@ class CollectionSchema(KadiSchema):
 
     _actions = fields.Method('_generate_actions')
 
-    def __init__(self, collection=None, record=None, group=None, **kwargs):
+    def __init__(self, previous_collection=None, linked_record=None,
+                 linked_group=None, **kwargs):
         super().__init__(**kwargs)
-        self.collection = collection
-        self.record = record
-        self.group = group
+        self.previous_collection = previous_collection
+        self.linked_record = linked_record
+        self.linked_group = linked_group
 
     @post_load
     def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Collection, self.collection)
+        check_duplicate_identifier(data, Collection, self.previous_collection)
         return data
 
     def _generate_links(self, obj):
@@ -130,17 +140,17 @@ class CollectionSchema(KadiSchema):
             ),
         }
 
-        if self.record:
+        if self.linked_record:
             actions['remove_link'] = url_for(
                 'api.remove_record_collection',
-                record_id=self.record.id,
+                record_id=self.linked_record.id,
                 collection_id=obj.id,
             )
 
-        if self.group:
+        if self.linked_group:
             actions['remove_link'] = url_for(
                 'api.remove_group_collection',
-                group_id=self.group.id,
+                group_id=self.linked_group.id,
                 collection_id=obj.id,
             )
 

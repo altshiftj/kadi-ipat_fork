@@ -38,7 +38,7 @@
         </a>
       </div>
 
-      {% snippet 'objects/basic_info', object=record %}
+      {% snippet 'resources/basic_info', resource=record %}
 
       {% if record.tags.count() > 0 %}
         <hr>
@@ -154,31 +154,31 @@
 
       <hr>
 
-      <object-views title="Collections"
-                    placeholder="No collections."
-                    endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}">
-      </object-views>
+      <resource-views title="Collections"
+                      placeholder="No collections."
+                      endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}">
+      </resource-views>
 
       <hr>
 
-      <object-views title="Linked groups"
-                    placeholder="No groups."
-                    endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}">
-      </object-views>
+      <resource-views title="Linked groups"
+                      placeholder="No groups."
+                      endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}">
+      </resource-views>
 
       <hr>
 
-      <object-roles title="User roles"
-                    placeholder="No users."
-                    endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}">
-      </object-roles>
+      <resource-roles title="User roles"
+                      placeholder="No users."
+                      endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}">
+      </resource-roles>
 
       <hr>
 
-      <object-roles title="Group roles"
-                    placeholder="No groups."
-                    endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}">
-      </object-roles>
+      <resource-roles title="Group roles"
+                      placeholder="No groups."
+                      endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}">
+      </resource-roles>
     </div>
   </div>
 {% endblock %}

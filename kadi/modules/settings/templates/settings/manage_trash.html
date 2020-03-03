@@ -24,7 +24,7 @@
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-      <ul class="list-group" v-if="objects.length > 0">
+      <ul class="list-group" v-if="resources.length > 0">
         <li class="list-group-item bg-light py-2">
           <div class="row">
             <span class="col-lg-3">Title</span>
@@ -34,31 +34,31 @@
           </div>
         </li>
 
-        <li class="list-group-item py-2" v-for="object in objects">
+        <li class="list-group-item py-2" v-for="resource in resources">
           <div class="row align-items-center">
             <div class="col-lg-3">
-              <strong>{$ object.title $}</strong>
+              <strong>{$ resource.title $}</strong>
             </div>
 
-            <span class="col-lg-3">@{$ object.identifier $}</span>
+            <span class="col-lg-3">@{$ resource.identifier $}</span>
 
             <div class="col-lg-1">
-              <span class="badge badge-primary">{$ kadi.utils.capitalize(object.type) $}</span>
+              <span class="badge badge-primary">{$ kadi.utils.capitalize(resource.type) $}</span>
             </div>
 
             <div class="col-lg-3">
-              <local-timestamp :timestamp="object.deleted_at"></local-timestamp>
+              <local-timestamp :timestamp="resource.deleted_at"></local-timestamp>
               <br>
               <small class="text-muted">
-                (<from-now :timestamp="object.deleted_at"></from-now>)
+                (<from-now :timestamp="resource.deleted_at"></from-now>)
               </small>
             </div>
 
             <div class="col-lg-2 d-lg-flex justify-content-end">
               <div>
                 <button class="btn btn-sm btn-light"
-                        @click="restoreObject(object)"
-                        :disabled="object.disabled">
+                        @click="restoreResource(resource)"
+                        :disabled="resource.disabled">
                   <i class="fa fa-trash-restore"></i>
                   Restore
                 </button>
@@ -68,12 +68,12 @@
         </li>
       </ul>
 
-      <em class="text-muted" v-if="objects.length === 0 && initialized">No deleted objects.</em>
+      <em class="text-muted" v-if="resources.length === 0 && initialized">No deleted resources.</em>
       <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
 
       <div class="row mt-lg-4">
         <div class="col-lg-6 order-2 order-lg-1">
-          <dynamic-pagination endpoint="{{ url_for('api.get_deleted_objects') }}"
+          <dynamic-pagination endpoint="{{ url_for('api.get_deleted_resources') }}"
                               :total="total"
                               :per-page="perPage"
                               @update-data="updateData"
@@ -97,7 +97,7 @@
     new Vue({
       el: '#vm',
       data: {
-        objects: [],
+        resources: [],
         total: 0,
         perPage: 10,
         initialized: false
@@ -105,23 +105,23 @@
       methods: {
         updateData: function(data) {
           this.initialized = true;
-          this.objects = data.items;
+          this.resources = data.items;
           this.total = data._pagination.total_items;
         },
-        restoreObject: function(object) {
-          if (!confirm(`Are you sure you want to restore '${object.title}'?`)) {
+        restoreResource: function(resource) {
+          if (!confirm(`Are you sure you want to restore '${resource.title}'?`)) {
             return;
           }
 
-          this.$set(object, 'disabled', true);
+          this.$set(resource, 'disabled', true);
           $.ajax({
-            url: object._links.restore,
+            url: resource._links.restore,
             method: 'POST'
           })
           .done(() => this.$refs.pagination.updateData())
           .fail(xhr => {
-            kadi.alert('Error restoring object.', {xhr});
-            object.disabled = false;
+            kadi.alert('Error restoring resource.', {xhr});
+            resource.disabled = false;
           });
         }
       },
