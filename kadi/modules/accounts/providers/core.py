@@ -82,6 +82,7 @@ class AuthProviderBase(ABC):
         user.roles.append(role)
 
         identity = identity_model.create(user=user, **kwargs)
+
         try:
             db.session.flush()
         except IntegrityError:

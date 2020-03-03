@@ -128,12 +128,15 @@ def _login_ldap(form):
                 displayname=ldap_info.displayname,
             )
 
-            login_user(identity)
-            db.session.commit()
+            if identity:
+                login_user(identity)
+                db.session.commit()
+                return redirect(url_for('main.index'))
 
-            return redirect(url_for('main.index'))
+            flash('Error registering user.', 'danger')
 
-        flash('Invalid credentials.', 'danger')
+        else:
+            flash('Invalid credentials.', 'danger')
 
     return redirect(url_for('accounts.login'))
 
@@ -157,28 +160,32 @@ def _login_shib(form):
                     displayname=shib_info.displayname,
                 )
 
-                login_user(identity)
-                db.session.commit()
+                if identity:
+                    login_user(identity)
+                    db.session.commit()
+                    return redirect(url_for('main.index'))
 
-                return redirect(url_for('main.index'))
+                flash('Error registering user.', 'danger')
 
-            shib_meta = ShibProvider.get_metadata()
-            required_attrs = ShibProvider.get_required_attributes()
+            else:
+                shib_meta = ShibProvider.get_metadata()
+                required_attrs = ShibProvider.get_required_attributes()
 
-            return render_template(
-                'accounts/shib_missing_attributes.html',
-                title='Login failed',
-                sp_entity_id=shib_meta.sp_entity_id,
-                idp_entity_id=shib_meta.idp_entity_id,
-                idp_displayname=shib_meta.idp_displayname,
-                idp_support_contact=shib_meta.idp_support_contact,
-                required_attrs=required_attrs,
-                timestamp=datetime.utcnow().isoformat(),
-            )
+                return render_template(
+                    'accounts/shib_missing_attributes.html',
+                    title='Login failed',
+                    sp_entity_id=shib_meta.sp_entity_id,
+                    idp_entity_id=shib_meta.idp_entity_id,
+                    idp_displayname=shib_meta.idp_displayname,
+                    idp_support_contact=shib_meta.idp_support_contact,
+                    required_attrs=required_attrs,
+                    timestamp=datetime.utcnow().isoformat(),
+                )
 
-        flash('Invalid identity provider.', 'danger')
-        url = ShibProvider.get_logout_initiator(url_for('accounts.login'))
-        return redirect(url)
+        else:
+            flash('Invalid identity provider.', 'danger')
+            url = ShibProvider.get_logout_initiator(url_for('accounts.login'))
+            return redirect(url)
 
     return redirect(url_for('accounts.login'))
 
