@@ -390,6 +390,14 @@ Ideas
   * Start to use type hints consistently across all backend code
   * Use some static type checker tool like mypy
 
+- ``[Other]`` Improved installation process
+
+  * Many steps necessary for installation (both for development and production
+    environments) could be automated using scripts or even better a setup
+    wizard, prompting for input where necessary
+  * At least for development, a simple Dockerfile could be provided to quickly
+    get an installation up and running
+
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
 

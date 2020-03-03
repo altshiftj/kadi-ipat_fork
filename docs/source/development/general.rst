@@ -1,14 +1,17 @@
-General development
-===================
+General
+=======
 
 This section describes some generally useful information for development.
 Before reading, make sure you have a working :ref:`development environment
 <installation-development>`.
 
+Tools
+-----
+
 .. _development-general-cli:
 
 Command line interfaces
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 There are two command line interfaces for running different tools or utility
 functions. These can be used running the following commands (again with an
@@ -34,6 +37,61 @@ configuration values (see :ref:`Configuring Kadi4Mat
 <installation-development-configuration-kadi4mat>`). For this reason, some
 (sub)commands are simply wrappers over existing ones, making their use easier
 in certain scenarios or environments.
+
+.. _development-tools-editorconfig:
+
+Scripts
+~~~~~~~
+
+Some additional utility scripts that are not part of the CLI can be found in
+the :file:`bin` directory in the project root. Generally, each script should
+offer a helpful description when running it with ``--help``, for example:
+
+.. code-block:: bash
+
+  bin/apply_license.py --help
+
+Note that running a script might also require having an active virtual
+environment.
+
+EditorConfig
+~~~~~~~~~~~~
+
+For general editor settings related to coding style, line endings etc. (also
+concerning other languages used in the application), the :file:`.editorconfig`
+file can be used in combination with an editor/plugin that supports it. For
+more information, take a look at the `EditorConfig
+<https://editorconfig.org/>`__ documentation. Also take a look at the
+:ref:`Style guide <development-style_guide>`.
+
+Pylint
+~~~~~~
+
+`Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python,
+which is also included as a dev dependency in :file:`setup.py`. It can be used
+on the command line to aid with detecting some common programming or style
+guide mistakes, even if not using an IDE that already does that. It can be used
+for the whole ``kadi`` package by running the following:
+
+.. code-block:: bash
+
+  pylint kadi --disable=fixme
+
+Pylint will use the configuration specified in the :file:`.pylintrc` file in
+the application's root directory. The most interesting value in there is the
+``disable`` key found in the ``[MESSAGES CONTROL]`` section, which suppresses
+some messages that we generally propably do not need to care about. This list
+can be extended as seen in the example call above, which would exclude all
+messages about 'TODO'-comments. The inverse operation can be achieved by using
+the ``--enable`` option.
+
+Some modules also contain code that should never be checked for certain things.
+Using certain comments, one can instruct Pylint to skip such code, e.g. the
+following line will not raise a message for an unused import statement:
+
+.. code-block:: python3
+
+  import something # pylint: disable=unused-import
 
 Backend
 -------
@@ -92,44 +150,3 @@ separate terminal:
 This way, changes to existing files will be detected and the resulting bundles
 will be rebuilt automatically. When adding new files, the command might have to
 be restarted to pick them up, depending on which directory the files reside in.
-
-Tools
------
-
-EditorConfig
-~~~~~~~~~~~~
-
-For general editor settings related to coding style, line endings etc. (also
-concerning other languages used in the application), the :file:`.editorconfig`
-file can be used in combination with an editor/plugin that supports it. For
-more information, take a look at `EditorConfig <https://editorconfig.org/>`__.
-See also the :ref:`Style guide <development-style_guide>`.
-
-Pylint
-~~~~~~
-
-`Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python,
-which is also included as a dev dependency in :file:`setup.py`. It can be used
-on the command line to aid with detecting some common programming or style
-guide mistakes, even if not using an IDE that already does that. It can be used
-for the whole ``kadi`` package by running the following:
-
-.. code-block:: bash
-
-  pylint kadi --disable=fixme
-
-Pylint will use the configuration specified in the :file:`.pylintrc` file in
-the application's root directory. The most interesting value in there is the
-``disable`` key found in the ``[MESSAGES CONTROL]`` section, which suppresses
-some messages that we generally propably do not need to care about. This list
-can be extended as seen in the example call above, which would exclude all
-messages about 'TODO'-comments. The inverse operation can be achieved by using
-the ``--enable`` option.
-
-Some modules also contain code that should never be checked for certain things.
-Using certain comments, one can instruct Pylint to skip such code, e.g. the
-following line will not raise a message for an unused import statement:
-
-.. code-block:: python3
-
-  import something # pylint: disable=unused-import

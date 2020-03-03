@@ -4,9 +4,13 @@ Style guide
 ===========
 
 This section describes some general guidelines on coding style in this project,
-currently only for Python. Since not every stylistic choice can be listed for
-every case (and often depends on context), it is generally recommended to
-simply take a look at existing code, since consistency is even more important.
+currently only for Python and JavaScript. Since not every stylistic choice can
+be listed for every language and case (and often also depends on context), it
+is generally recommended to simply take a look at existing code, since
+consistency is the most important aspect.
+
+See also :ref:`EditorConfig <development-tools-editorconfig>` for an overview
+of some common configuration options for use in text editors and IDEs.
 
 Python
 ------
@@ -47,7 +51,7 @@ for some common cases, examples are shown below:
 
     from some.module import (
         some_very_long_module_name,
-        foo,                        # Note the trailing comma.
+        foo, # Note the trailing comma.
     )
 
     # Function definitions
@@ -83,8 +87,8 @@ for some common cases, examples are shown below:
           ' ...string')
 
     if (some_very_long_variable_name
-            and foo                  # Note the extra indentation here to
-            and bar):                # make the following line more readable.
+            and foo   # Note the extra indentation here to
+            and bar): # make the following line more readable.
         pass
 
 Imports
@@ -124,10 +128,10 @@ the string itself, double quotes should be used instead.
 Comments/Docstrings
 ~~~~~~~~~~~~~~~~~~~
 
-For simple comments (block or inline comments), hashes (#) with an extra space
-next to them should be used. Generelly each comment should be above the line
-that should be commented. However, putting it in the same line might be more
-appropriate in some cases. Furthermore, comments should generally be whole
+For simple comments (block or inline comments), hashes (``#``) with an extra
+space next to them should be used. Generelly each comment should be above the
+line that should be commented. However, putting it in the same line might be
+more appropriate in some cases. Furthermore, comments should generally be whole
 sentences.
 
 For conventions about docstrings in general, take a look at `PEP 257
@@ -156,7 +160,7 @@ reST (reStrucuredText) style should be used, like in the following example:
 Naming Conventions
 ~~~~~~~~~~~~~~~~~~
 
-Variable names use ``lower_case_with_underscores``.
+Variable names use ``snake_case``.
 
 Class names use ``CapitalizedWords``.
 
@@ -165,3 +169,45 @@ Constants use ``UPPER_CASE_WITH_UNDERSCORES``.
 Private functions or attributes use a ``_single_leading_underscore``.
 
 Using builtin names as variables names should be avoided if possible.
+
+JavaScript
+----------
+
+The JavaScript style guide does not follow any existing guide and there are
+generally as many rules to follow as for Python. Some of the most important
+aspects are listed below.
+
+Indentation
+~~~~~~~~~~~
+
+2 spaces should be used per indentation level.
+
+Maximum line length
+~~~~~~~~~~~~~~~~~~~
+
+The maximum line length should be 120 characters.
+
+Quotes
+~~~~~~
+
+Single quotes should be used for everything. Only if single quotes are part of
+the string itself, double quotes should be used instead.
+
+Comments/Docstrings
+~~~~~~~~~~~~~~~~~~~
+
+For simple comments (block or inline comments), double slahes (``//``) with an
+extra space next to them should be used. Generelly each comment should be above
+the line that should be commented. However, putting it in the same line might
+be more appropriate in some cases. Furthermore, comments should generally be
+whole sentences.
+
+Docstrings should generally follow the `JSDoc <https://jsdoc.app/>`__ format.
+
+Naming Conventions
+~~~~~~~~~~~~~~~~~~
+
+Variable names generally use ``camelCase``. In some cases where the line
+between frontend and backend is blurred, ``snake_case`` can be fine too.
+
+Class names use ``CapitalizedWords``.

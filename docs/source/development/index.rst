@@ -7,7 +7,7 @@ Kadi4Mat.
 .. toctree::
    :maxdepth: 2
 
-   General development <general>
+   General <general>
    Testing <testing>
    Documentation <documentation>
    Plugins <plugins>
