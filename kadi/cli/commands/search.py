@@ -65,7 +65,11 @@ def clean(i_am_sure):
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod(True)
 def reindex(i_am_sure):
-    """Rebuild the search index."""
+    """Rebuild the search index.
+
+    This will create a new index (possibly with an updated mapping), populate
+    it and switch it with the current one afterwards.
+    """
     if not i_am_sure:
         warning("This will rebuild all search indices of instance(s) '{}'. If"
                 " you are sure you want to do this, use the flag --i-am-sure."

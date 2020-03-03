@@ -91,7 +91,7 @@ class SearchableMixin:
             highlight_options=highlight_options,
         )
 
-        if not response.hits:
+        if response is None or not response.hits:
             return [], 0
 
         hits = {int(hit.meta.id): hit for hit in response.hits}
@@ -303,7 +303,8 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
         fields will be highlighted if not specified.
     :param highlight_options: (optional) A dictionary containing options used
         for highlighting.
-    :return: A response object as returned by the Elasticsearch DSL.
+    :return: A response object as returned by the Elasticsearch DSL or ``None``
+        if the request returned an error.
     """
     search = Search(using=es, index=index)
 
@@ -328,4 +329,10 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
     search = search.sort(sort)
     search = search[start:end]
 
-    return search.execute()
+    try:
+        response = search.execute()
+    except RequestError as e:
+        current_app.logger.exception(e)
+        return None
+
+    return response

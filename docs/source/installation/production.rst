@@ -418,12 +418,24 @@ to be run again after reinstalling the updated application code:
   kadi $ kadi assets build
   kadi $ kadi db upgrade
 
+In case there are changes in the search mappings, it may also be necessary to
+manually rebuild the search index:
+
+.. code-block:: bash
+
+  kadi $ kadi search reindex --force
+
+The ``--force`` flag is needed here when working inside a production
+environment. The command will create a new index using the updated search
+mappings and also repopulate it. Until then, the old search index should still
+be usable.
+
 Note that any plugins that might have changed will need to be updated and
 reinstalled separately. Furthermore, configuration options or templates may
 have been changed, which need to be updated manually in any configuration file.
 
-Afterwards, the application server has to be restarted and celery can be
-started again as well:
+Afterwards, the application server can be restarted and Celery can be started
+again as well:
 
 .. code-block:: bash
 
@@ -431,16 +443,4 @@ started again as well:
   sudo systemctl start kadi-celery kadi-celerybeat
 
 The web server or other services may have to be restarted as well to pick up
-any new configurations.
-
-In case of bigger database schema changes, it may also be necessary to manually
-rebuild the search index:
-
-.. code-block:: bash
-
-  kadi $ kadi search reindex --force
-
-The ``--force`` flag is needed when working inside a production environment.
-Note that this might take a while, however, the old index should still be
-searchable until the rebuild is complete, i.e. there should be next to no
-downtime for searching.
+any new configuration files.

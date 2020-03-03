@@ -241,13 +241,16 @@ to be run again, which should resolve the aforementioned issues respectively:
   kadi assets dev
   kadi db upgrade
 
-Note that any plugins that might have new dependencies will need to be updated
-separately. Furthermore, configuration options may have been changed, which
-need to be updated manually in any configuration file.
-
-In case of bigger database schema changes, it may also be useful to manually
-rebuild the search index:
+In case there are changes in the search mappings, it may also be necessary to
+manually rebuild the search index:
 
 .. code-block:: bash
 
   kadi search reindex
+
+The command will create a new index using the updated search mappings and also
+repopulate it. Until then, the old search index should still be usable.
+
+Note that any plugins that might have new dependencies will need to be updated
+separately. Furthermore, configuration options may have been changed, which
+need to be updated manually in any configuration file.
