@@ -55,6 +55,24 @@ def setup_default_object_permissions(obj, user, role_name):
             user.roles.append(role)
 
 
+def setup_global_permissions(object_name):
+    """Setup all permissions corresponding to global actions of an object.
+
+    :param object_name: The type of object the permissions should be created
+        for.
+    """
+    model = get_class_by_tablename(object_name)
+
+    actions = rgetattr(model, 'Meta.permissions', {}).get('global_actions', {})
+    for action, _ in actions:
+        permission = Permission.query \
+            .filter_by(action=action, object=object_name, object_id=None) \
+            .first()
+
+        if not permission:
+            permission = Permission.create(action=action, object=object_name)
+
+
 def add_role(subject, object_name, object_id, role_name):
     """Add an existing role to a user or group.
 

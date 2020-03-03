@@ -15,18 +15,17 @@
 
 import click
 from flask import current_app
-from flask_migrate import downgrade as _downgrade, upgrade as _upgrade
+from flask_migrate import downgrade as downgrade_db, upgrade as upgrade_db
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
-from kadi.ext.db import db as _db
-from kadi.modules.accounts.providers import LocalProvider
-from kadi.lib.db import get_class_by_tablename
+from kadi.ext.db import db as database
 from kadi.lib.revisions.utils import revision_context
-from kadi.lib.utils import rgetattr
+from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
 from kadi.modules.permissions.models import Permission, Role
+from kadi.modules.permissions.utils import setup_global_permissions
 from kadi.modules.records.core import create_record
 
 
@@ -35,78 +34,42 @@ def db():
     """Utility commands for database management."""
 
 
-def _setup_global_permissions():
-    for tablename in _db.metadata.tables.keys():
-        model = get_class_by_tablename(tablename)
+def _initialize_db():
+    echo('Initializing database...')
 
-        actions = rgetattr(model, 'Meta.permissions', {}) \
-            .get('global_actions', {})
-        for action, _ in actions:
-            permission = Permission.query \
-                .filter_by(action=action, object=tablename, object_id=None) \
-                .first()
+    for tablename in database.metadata.tables.keys():
+        setup_global_permissions(tablename)
 
-            if not permission:
-                permission = Permission.create(action=action, object=tablename)
-                echo('Global permission ({}, {}) added.'
-                     .format(action, tablename))
+    database.session.commit()
 
-    _db.session.commit()
-
-
-def _setup_system_roles():
-    for name, objects in current_app.config['SYSTEM_ROLES'].items():
+    # Setup system roles.
+    for role_name, objects in current_app.config['SYSTEM_ROLES'].items():
         role = Role.query \
-            .filter_by(name=name, object=None, object_id=None) \
+            .filter_by(name=role_name, object=None, object_id=None) \
             .first()
 
         if not role:
-            role = Role.create(name=name)
-            echo('System role ({}) added.'.format(name))
+            role = Role.create(name=role_name)
 
-        for object_name, actions in objects.items():
-            for action in actions:
-                permission = Permission.query.filter_by(
-                    action=action,
-                    object=object_name,
-                    object_id=None,
-                ).first()
+            for object_name, global_actions in objects.items():
+                for action in global_actions:
+                    permission = Permission.query.filter_by(
+                        action=action,
+                        object=object_name,
+                        object_id=None,
+                    ).first()
 
-                if permission not in role.permissions:
                     role.permissions.append(permission)
-                    echo('Global permission ({}, {}) added to system role'
-                         ' ({}).'
-                         .format(action, object_name, name))
 
-    _db.session.commit()
+            echo("Added system role '{}'.".format(role_name))
 
-
-def _upgrade_db():
-    _upgrade(directory=current_app.config['MIGRATIONS_PATH'])
-
-
-def _downgrade_db():
-    _downgrade(
-        directory=current_app.config['MIGRATIONS_PATH'],
-        revision='base',
-    )
-
-
-def _init_db():
-    _upgrade_db()
-    _setup_global_permissions()
-    _setup_system_roles()
-
-
-def _reset_db():
-    _downgrade_db()
-    _init_db()
+    database.session.commit()
 
 
 @db.command()
 def upgrade():
     """Upgrade the database schema."""
-    _upgrade_db()
+    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
 
     success('Upgrade completed successfully.')
 
@@ -114,7 +77,10 @@ def upgrade():
 @db.command()
 def init():
     """Initialize the database."""
-    _init_db()
+    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
+    echo()
+
+    _initialize_db()
 
     success('Initialization completed successfully.')
 
@@ -123,14 +89,21 @@ def init():
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
 def reset(i_am_sure):
-    """Reset and reinitialize the database."""
+    """Reset and initialize the database."""
     if not i_am_sure:
         warning("This will erase all data of database '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
                 .format(current_app.config['SQLALCHEMY_DATABASE_URI']))
         return
 
-    _reset_db()
+    downgrade_db(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision='base',
+    )
+    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
+    echo()
+
+    _initialize_db()
 
     success('Reset completed successfully.')
 
@@ -139,7 +112,7 @@ def reset(i_am_sure):
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
 def test_data(i_am_sure):
-    """Reset the database and setup sample test data."""
+    """Reset the database and setup sample data."""
     if not i_am_sure:
         warning("This will erase all data of database '{}' and replace it with"
                 " sample data. If you are sure you want to do this, use the"
@@ -147,9 +120,15 @@ def test_data(i_am_sure):
                 .format(current_app.config['SQLALCHEMY_DATABASE_URI']))
         return
 
-    _reset_db()
+    downgrade_db(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision='base',
+    )
+    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
+    echo()
 
-    echo('Setting up sample data...')
+    _initialize_db()
+    echo('\nSetting up sample data...')
 
     # Set up an admin that can do anything.
     LocalProvider.register(
@@ -178,7 +157,7 @@ def test_data(i_am_sure):
         system_role='guest',
     )
 
-    # Setup local sample users.
+    # Setup some more local sample users (with the default system role).
     for i in range(1, 31):
         LocalProvider.register(
             username='user_' + str(i),
@@ -232,6 +211,6 @@ def test_data(i_am_sure):
                 visibility='private' if i <= 15 else 'public',
             )
 
-    _db.session.commit()
+    database.session.commit()
 
     success('Setup completed successfully.')

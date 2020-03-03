@@ -70,7 +70,10 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any record with other resources.'),
             ]
         }
-        """Possible permissions and roles for records."""
+        """Possible permissions and roles for records.
+
+        See also :mod:`kadi.modules.permissions`.
+        """
 
         constraints = {
             'identifier': {'length': {'max': 50}},

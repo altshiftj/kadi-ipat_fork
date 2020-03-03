@@ -62,7 +62,10 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any group with other resources.'),
             ]
         }
-        """Possible permissions and roles for groups."""
+        """Possible permissions and roles for groups.
+
+        See also :mod:`kadi.modules.permissions`.
+        """
 
         constraints = {
             'identifier': {'length': {'max': 50}},

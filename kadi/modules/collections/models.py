@@ -60,7 +60,10 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('link', 'Link any collection with other resources.'),
             ]
         }
-        """Possible permissions and roles for collections."""
+        """Possible permissions and roles for collections.
+
+        See also :mod:`kadi.modules.permissions`.
+        """
 
         constraints = {
             'identifier': {'length': {'max': 50}},

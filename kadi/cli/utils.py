@@ -22,45 +22,45 @@ import click
 from flask import current_app
 
 
-def echo(msg, **kwargs):
+def echo(msg='', **kwargs):
     r"""Print a styled message to a file or stdout.
 
     Wraps Click's ``secho`` function.
 
-    :param msg: The message to print.
+    :param msg: (optional) The message to print.
     :param \**kwargs: Additional keyword arguments to pass to ``secho``.
     """
     click.secho(msg, **kwargs)
 
 
-def warning(msg, **kwargs):
+def warning(msg='', **kwargs):
     r"""Print a warning message to a file or stdout.
 
     Uses :func:`echo` with a fixed yellow foreground color.
 
-    :param msg: The message to print.
+    :param msg: (optional) The message to print.
     :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
     """
     echo(msg, fg='yellow', **kwargs)
 
 
-def danger(msg, **kwargs):
+def danger(msg='', **kwargs):
     r"""Print an error message to a file or stdout.
 
     Uses :func:`echo` with a fixed red foreground color.
 
-    :param msg: The message to print.
+    :param msg: (optional) The message to print.
     :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
     """
     echo(msg, fg='red', **kwargs)
 
 
-def success(msg, **kwargs):
+def success(msg='', **kwargs):
     r"""Print a success message to a file or stdout.
 
     Uses :func:`echo` with a fixed green foreground color.
 
-    :param msg: The message to print.
+    :param msg: (optional) The message to print.
     :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
     """
     echo(msg, fg='green', **kwargs)
