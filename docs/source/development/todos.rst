@@ -119,14 +119,15 @@ Improvements
 
 - ``[Files]`` ``[Plugins]`` More generic storage functionalities
 
-  * Ability to integrate other storage systems as plugins (e.g. putting a
-    file on some cloud storage after it has been uploaded) and simultaneously
-    using multiple such storage backends transparently
-  * Ability to simply link files to external storage
+  * Ability to integrate other storage backends/systems as plugins (e.g.
+    putting a file on some cloud storage or an external repository after it has
+    been uploaded) and simultaneously using multiple such storage backends
+    transparently
+  * Ability to also simply link files to external storage
   * The current file models and the generic storage provider probably need to
     be revised again to allow for more flexibility
 
-- ``[Metadata]`` ``[Search]`` Improved metadata schema and tooling
+- ``[Metadata]`` Improved metadata schema and tooling
 
   * The schema should be kept generic, while still making sure different
     disciplines (with initial focus on materials science) can work with it
@@ -134,9 +135,9 @@ Improvements
   * More flexibility might be needed, e.g. leveraging the full potential of
     JSON with nested objects and lists
   * Keys and values need to be in a preferably consistent format to be able to
-    compare values, searching for specific keys or values (e.g. value ranges),
-    etc. (a first step here has been done already by allowing units for values,
-    however those are arbitrary again and subject to inconsistencies)
+    e.g. compare values (a first step here has been done already by allowing to
+    specify units for values, however those are arbitrary again and subject to
+    inconsistencies)
   * Different aspects of the application (internal representation,
     export/interoperability, publishing, different disciplines, etc.) will most
     likely require different schemas with ways to convert between them
@@ -176,6 +177,14 @@ Improvements
   * This would require rewriting/restructuring different aspects of the
     frontend assets pipeline, the assets themselves and also templates
 
+ - ``[Other]`` ``[API]`` ``[Plugins]`` Improved export functionality for
+   interoperability
+
+  * Provide more ways to export and/or package data and metadata, e.g. OAI-PMH
+    interfaces, Bagit, Frictionless Data, etc.
+  * Most of these export providers could be good candidates to be developed as
+    plugins
+
 - ``[Plugins]`` Improve the current plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
@@ -186,8 +195,8 @@ Improvements
 - ``[Search]`` ``[Metadata]`` Improve the current search system
 
   * Make the current search more customizable, as much as the database/metadata
-    schema allows (combining search terms conditionally, excluding search
-    terms, searching specific fields and field types)
+    schema and the search mappings allow (combining search terms conditionally,
+    excluding search terms, searching specific fields and field types)
   * Possibly allow searching multiple indices at once in a unified search
     interface
 
@@ -200,8 +209,8 @@ Improvements
 
 - ``[UI]`` ``[Plugins]`` Improve the file preview in the web interface
 
-  * Ideas for additional preview types: markdown, Jupyter notebook, text data
-    (txt/csv/...), audio/video
+  * Ideas for additional preview types: Markdown, Jupyter notebook, tabular
+    data (e.g. csv), other text data, audio/video
   * Preview types should be configurable (e.g. specifying the max preview size
     of a text file) and probably need to be mapped to user-provided MIME types
     as well (e.g. to distinguish markdown files from normal text files)
@@ -266,7 +275,7 @@ Planned features
       able to store shared metadata, depending on how the low-level access of
       the metadata can be implemented
 
-- ``[Files]`` Custom MIME type registry
+- ``[Files]`` Custom data type/MIME type registry
 
   * Either globally or configurable by users
   * Either based on file extensions and/or magic numbers
@@ -295,8 +304,6 @@ Planned features
     status
   * Basic quality control should be automated in some way if possible
 
-- ``[Other]`` Ability to save resource as drafts
-
 - ``[Plugins]`` Provide a project template for easier development of plugins
 
 - ``[Publishing]`` Ability to publish data
@@ -305,12 +312,23 @@ Planned features
     and versioning changes to such datasets
   * Allow users to at least set embargos on their publications, possibly other
     authorization mechanisms as well
+  * Enrich landing pages of public, published datasets with structured, linked
+    data (e.g. using JSON-LD)
   * Ability to clearly indicate authorship (could also be partially automated
     by associating users with workflows etc.)
   * Ability to set arbitrary licenses for data (e.g. creative commons, open
     source licenses)
-  * Could make use of an existing system designed for long-term storage and
-    just provide a custom view on top of that
+  * Could make use of an existing system designed for long-term storage (as
+    well as for registering a DOI etc.) and just provide a custom view on top
+    of that
+
+- ``[UI]`` Quality of life changes for improved/more efficient usability
+
+  * More templates (similar to the extra metadata templates)
+  * More autocomplete functionality/suggestions (similar to tags)
+  * More help texts inside the application itself
+  * Instead of being able to create records or collections, each new workflow
+    could start with a collection as base resource
 
 - ``[Workflow]`` Integrate user-provided tools
 
@@ -339,13 +357,6 @@ Planned features
   * Running the workflow using an external workflow manager/engine through a
     suitable API, also offering the ability to query the status/results of each
     step (and possibly offer user interactions)
-
-- ``[Other]`` Implement a mechanism for limiting request rates
-
-  * Could be implemented easily using an existing library like Flask-Limiter,
-    but will require extensive testing and configuration
-  * This might also require an additional, fast caching system as backend to
-    store request information (e.g. memcached or redis)
 
 Ideas
 -----
@@ -398,6 +409,15 @@ Ideas
   * At least for development, a simple Dockerfile could be provided to quickly
     get an installation up and running
 
+- ``[Other]`` Ability to save resource as drafts
+
+- ``[Other]`` Implement a mechanism for limiting request rates
+
+  * Could be implemented using an existing library like Flask-Limiter, but will
+    require extensive testing and configuration
+  * This might also require an additional, fast caching system as backend to
+    store request information (e.g. memcached or redis)
+
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
 
@@ -421,12 +441,3 @@ Ideas
 
 - ``[UI]`` Provide an administrator view to manage/configure different aspects
   of the application directly from the frontend
-
-- ``[UI]`` Various quality of life changes for improved/more efficient
-  usability
-
-  * More templates (similar to the extra metadata templates)
-  * More autocomplete functionality/suggestions (similar to tags)
-  * More help texts inside the application itself
-  * Instead of being able to create records or collections, each new workflow
-    could start with a collection as base resource

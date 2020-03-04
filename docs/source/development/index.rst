@@ -12,4 +12,4 @@ Kadi4Mat.
    Documentation <documentation>
    Plugins <plugins>
    Style guide <style_guide>
-   Todo list <todos>
+   Todos <todos>
