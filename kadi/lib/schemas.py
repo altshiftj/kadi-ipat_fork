@@ -16,7 +16,7 @@
 from flask import abort
 from marshmallow import fields, Schema, ValidationError
 
-from kadi.lib.api.utils import is_internal_api_call
+from kadi.lib.api.utils import is_internal_api_request
 from kadi.modules.errors.utils import json_error_response
 
 from .validation import (
@@ -33,14 +33,15 @@ class KadiSchema(Schema):
     :param _internal: (optional) Flag indicating wether additional data that's
         only relevant for internal usage should be included when serializing
         objects. If ``False``, the value returned by
-        :func:`kadi.lib.api.utils.is_internal_api_call` will be taken instead.
+        :func:`kadi.lib.api.utils.is_internal_api_request` will be taken
+        instead.
     """
 
     def __init__(self, *args, _internal=False, **kwargs):
         super().__init__(*args, **kwargs)
         self._internal = _internal
 
-        if not self._internal and is_internal_api_call():
+        if not self._internal and is_internal_api_request():
             self._internal = True
 
     def load_or_400(self, data):

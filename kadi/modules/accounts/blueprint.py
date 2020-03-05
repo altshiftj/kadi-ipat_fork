@@ -16,6 +16,7 @@
 from flask import abort, Blueprint, current_app, redirect, request, url_for
 from flask_login import current_user, logout_user
 
+from kadi.lib.api.utils import is_api_request
 from kadi.modules.errors.utils import json_error_response
 from kadi.plugins.utils import run_hook
 
@@ -26,14 +27,12 @@ bp = Blueprint('accounts', __name__, template_folder='templates')
 @bp.before_app_request
 def _before_app_request():
     if current_user.is_authenticated:
-        is_api_call = request.path.startswith('/api')
-
         # Check if the current identity of a user is still registered.
         if (current_user.identity.type not in
                 current_app.config['AUTH_PROVIDERS']):
             logout_user()
 
-            if is_api_call:
+            if is_api_request():
                 abort(401)
 
             return redirect(url_for('main.index'))
@@ -54,7 +53,7 @@ def _before_app_request():
 
         if (current_user.needs_email_confirmation
                 and request.endpoint not in excluded_endpoints):
-            if is_api_call:
+            if is_api_request():
                 abort(json_error_response(
                     401,
                     description='Please confirm your email address.',

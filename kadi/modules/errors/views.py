@@ -13,10 +13,11 @@
 # limitations under the License.
 
 
-from flask import current_app, render_template, request
+from flask import current_app, render_template
 from werkzeug.exceptions import HTTPException
 
 from kadi.ext.talisman import talisman
+from kadi.lib.api.utils import is_api_request
 from kadi.lib.flask import request_wants_type
 
 from .blueprint import bp
@@ -31,8 +32,7 @@ def _app_errorhandler(e):
     talisman._make_nonce()
     talisman._force_https()
 
-    if (request_wants_type('application/json') or
-            request.path.startswith('/api')):
+    if is_api_request() or request_wants_type('application/json'):
         response = json_error_response(
             e.code,
             message=get_error_message(e.code),

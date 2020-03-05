@@ -13,29 +13,81 @@
 # limitations under the License.
 
 
+import re
 from functools import wraps
 
-from flask import abort, current_app, g, json
+from flask import abort, current_app, g, json, request
 
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.flask import url_for
 from kadi.lib.utils import create_pagination, rgetattr
 
-from .models import AccessTokenScope
+from .models import AccessToken, AccessTokenScope
 
 
-def is_internal_api_call():
+def is_api_request():
+    """Check if the current request is an API request.
+
+    A request is an API request if the path of the current request path starts
+    with ``'/api'``.
+
+    :return: ``True`` if the request is an API request, ``False`` otherwise.
+    """
+    return re.match('^\\/api($|\\/.*)$', request.path)
+
+
+def is_internal_api_request():
     """Check if the current API request is an 'internal' one.
 
-    A request is marked as internal if it includes a query parameter
+    An API request is marked as internal if it includes a query parameter
     ``_internal`` with any value (e.g. ``'https://...?_internal=true'``). Note
     that this does not mean that the request is actually internal, i.e. it is
     still not safe to include any sensitive information in a response.
 
     :return: ``True`` if the request is internal, ``False`` otherwise.
     """
-    return getattr(g, 'internal_api_call', False)
+    return is_api_request() and request.args.get('_internal') is not None
+
+
+def get_api_version():
+    """Get the API version from the current request.
+
+    The API version will be parsed from the current request path.
+
+    :return: The current API version or ``None`` if the current request is not
+        an API request or no valid version is found.
+    """
+    if is_api_request():
+        api_versions = current_app.config['API_VERSIONS']
+
+        parts = request.path[1:].split('/')
+        if len(parts) > 1 and re.match('^v[0-9]+.[0-9]+$', parts[1]):
+            api_version = parts[1][1:]
+
+            if api_version in api_versions:
+                return api_version
+
+    return None
+
+
+def get_api_access_token():
+    """Get a personal API access token from the current request.
+
+    The API version will be parsed from the current request path.
+
+    :return: The current personal access token object or ``None`` if the
+        current request is not an API request or no valid token is found.
+    """
+    if is_api_request():
+        auth_header = request.headers.get('Authorization')
+        if not auth_header:
+            return None
+
+        parts = auth_header.split(None, 1)
+        if len(parts) == 2 and parts[0] == 'Bearer':
+            return AccessToken.filter_by_token(parts[1])
+
+    return None
 
 
 def json_response(status_code, body=None, headers=None):
@@ -99,6 +151,8 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
         and next pages are only present if the respective page actually exists.
 
     """
+    from kadi.lib.flask import url_for
+
     pagination = create_pagination(total, page, per_page)
 
     url_args = {
@@ -174,9 +228,9 @@ def scopes_required(*scopes, operator='AND'):
         def get_records():
             pass
 
-    :param \*scopes: List of scopes in the form of ``'<object>.<action>'``.
-        See :class:`.AccessTokenScope`. If no scopes are given access through
-        a token is not allowed.
+    :param \*scopes: One or multiple scopes in the form of
+        ``'<object>.<action>'``. See :class:`.AccessTokenScope`. If no scopes
+        are given, access through a token is not allowed.
     :param operator: (optional) The operator the given scopes should be
         combined with. One of ``'AND'`` or ``'OR'``.
     """

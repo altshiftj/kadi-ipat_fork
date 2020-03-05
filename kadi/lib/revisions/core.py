@@ -50,8 +50,6 @@ def create_revision(obj, transaction_type):
     :param transaction_type: See :attr:`.Revision.transaction_type`.
     """
     try:
-        # This way a different user (or none) than the current one (if one
-        # exists at all) can be specified elsewhere.
         user = g.rev_user
     except AttributeError:
         user = get_proxied_object(current_user)

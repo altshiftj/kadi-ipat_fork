@@ -13,9 +13,7 @@
 # limitations under the License.
 
 
-import re
-
-from flask import Blueprint, g, request
+from flask import Blueprint
 
 from kadi.config import BaseConfig
 
@@ -62,6 +60,8 @@ class APIBlueprint(Blueprint):
             rule system of Flask.
         """
         def decorator(func):
+            # Since we are working outside of an application context here, this
+            # is the only way to access the application's configuration.
             api_versions = BaseConfig.API_VERSIONS
 
             endpoint = options.pop('endpoint', func.__name__)
@@ -92,17 +92,6 @@ class APIBlueprint(Blueprint):
 
 
 api = APIBlueprint('api', __name__)
-
-
-@api.before_app_request
-def _before_app_request():
-    if request.path.startswith('/api'):
-        if request.args.get('_internal') is not None:
-            g.internal_api_call = True
-
-        parts = request.path[1:].split('/')
-        if len(parts) > 1 and re.match('^v[0-9]+.[0-9]+$', parts[1]):
-            g.api_version = parts[1][1:]
 
 
 import kadi.modules.accounts.api # pylint: disable=unused-import
