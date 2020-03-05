@@ -13,10 +13,25 @@
 # limitations under the License.
 
 
-from flask import Blueprint
+from flask import Blueprint, current_app, request
+
+from kadi.lib.api.utils import is_api_request
+from kadi.lib.flask import get_locale
 
 
 bp = Blueprint('main', __name__, template_folder='templates')
+
+
+@bp.after_app_request
+def _after_app_request(response):
+    if not is_api_request() and request.endpoint != 'static':
+        response.set_cookie(
+            'locale',
+            value=get_locale(),
+            **current_app.config['LOCALE_COOKIE_OPTIONS'],
+        )
+
+    return response
 
 
 from . import views # pylint: disable=unused-import

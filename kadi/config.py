@@ -133,6 +133,17 @@ class BaseConfig:
 
     IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
 
+    LOCALES = {
+        'de': 'German',
+        'en': 'English',
+    }
+
+    LOCALE_COOKIE_OPTIONS = {
+        'max_age': 365 * const.ONE_DAY,
+    }
+
+    LOCALE_DEFAULT = 'en'
+
     MAIL_ERROR_LOGS = []
 
     MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()

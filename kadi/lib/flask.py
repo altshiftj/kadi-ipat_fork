@@ -298,3 +298,29 @@ def download_string(data, filename, mimetype='text/plain'):
     )
 
     return response
+
+
+def get_locale():
+    """Get the current locale.
+
+    The ``lc`` query parameter of the current request will take precedence,
+    followed by a cookie (``locale``) and finally the ``Accept-Language``
+    header of the current request. The chosen locale has to be configured in
+    the application's configuration in ``LOCALES``.
+
+    :return: The current locale string as IETF language tag. If no valid locale
+        could be found, ``LOCALE_DEFAULT`` will be returned.
+    """
+    locales = list(current_app.config['LOCALES'].keys())
+
+    if request.args.get('lc'):
+        locale = request.args.get('lc')
+    elif request.cookies.get('locale'):
+        locale = request.cookies.get('locale')
+    else:
+        locale = request.accept_languages.best_match(locales)
+
+    if locale in locales:
+        return locale
+
+    return current_app.config['LOCALE_DEFAULT']
