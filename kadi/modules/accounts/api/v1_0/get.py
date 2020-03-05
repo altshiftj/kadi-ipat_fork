@@ -113,7 +113,7 @@ def get_user_identities(id):
 
 @api('/users/<int:id>/groups')
 @login_required
-@scopes_required('user.read')
+@scopes_required('user.read', 'group.read')
 def get_user_groups(id):
     """Get all groups the user with the given ID is a member of.
 
@@ -139,7 +139,7 @@ def get_user_groups(id):
 
 @api('/users/<int:id>/records')
 @login_required
-@scopes_required('user.read')
+@scopes_required('user.read', 'record.read')
 def get_user_records(id):
     """Get all created records of the user with the given ID.
 
@@ -165,7 +165,7 @@ def get_user_records(id):
 
 @api('/users/<int:id>/collections')
 @login_required
-@scopes_required('user.read')
+@scopes_required('user.read', 'collection.read')
 def get_user_collections(id):
     """Get all created collections of the user with the given ID.
 

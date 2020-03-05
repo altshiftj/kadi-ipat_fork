@@ -121,7 +121,7 @@ def get_group_roles():
 
 @api('/groups/<int:id>/records')
 @permission_required('read', 'group', 'id')
-@scopes_required('group.read')
+@scopes_required('group.read', 'record.read')
 def get_group_records(id):
     group = Group.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
@@ -140,7 +140,7 @@ def get_group_records(id):
 
 @api('/groups/<int:id>/collections')
 @permission_required('read', 'group', 'id')
-@scopes_required('group.read')
+@scopes_required('group.read', 'collection.read')
 def get_group_collections(id):
     group = Group.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
@@ -159,7 +159,7 @@ def get_group_collections(id):
 
 @api('/groups/<int:id>/members')
 @permission_required('read', 'group', 'id')
-@scopes_required('group.read')
+@scopes_required('group.read', 'user.read')
 def get_group_members(id):
     group = Group.query.get_active_or_404(id)
 

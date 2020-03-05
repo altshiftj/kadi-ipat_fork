@@ -170,7 +170,7 @@ def download_record_export(id, export_type):
 
 @api('/records/<int:id>/collections')
 @permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@scopes_required('record.read', 'collection.read')
 def get_record_collections(id):
     record = Record.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
@@ -189,7 +189,7 @@ def get_record_collections(id):
 
 @api('/records/<int:id>/groups')
 @permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@scopes_required('record.read', 'group.read')
 def get_record_groups(id):
     record = Record.query.get_active_or_404(id)
     linkable = request.args.get('linkable', False, type=bool)
@@ -208,7 +208,7 @@ def get_record_groups(id):
 
 @api('/records/<int:id>/roles/users')
 @permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@scopes_required('record.read', 'user.read')
 def get_record_user_roles(id):
     record = Record.query.get_active_or_404(id)
 
@@ -224,7 +224,7 @@ def get_record_user_roles(id):
 
 @api('/records/<int:id>/roles/groups')
 @permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@scopes_required('record.read', 'group.read')
 def get_record_group_roles(id):
     record = Record.query.get_active_or_404(id)
 
