@@ -1,0 +1,142 @@
+# Translations template for Kadi4Mat.
+# Copyright (C) 2020 Karlsruhe Institute of Technology
+# This file is distributed under the same license as the Kadi4Mat project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2020.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Kadi4Mat VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2020-03-06 21:44+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.8.0\n"
+
+#: kadi/modules/main/templates/main/home.html:31
+#: kadi/modules/main/templates/main/index.html:37
+msgid "Welcome to"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:32
+msgid "You are currently logged in as"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:41
+msgid "Search resources"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:60 kadi/templates/base.html:87
+msgid "Search"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:77
+msgid "Latest updates"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:109
+msgid "No description"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:115
+msgid "Last modified"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:126
+msgid "No resources"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:142
+msgid "Create new"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:160
+msgid "My groups"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:176
+msgid "Created"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:196
+msgid "View all"
+msgstr ""
+
+#: kadi/modules/main/templates/main/home.html:203
+msgid "No groups"
+msgstr ""
+
+#: kadi/modules/main/templates/main/index.html:26
+#: kadi/modules/main/templates/main/index.html:38
+msgid "Karlsruhe Data Infrastructure"
+msgstr ""
+
+#: kadi/modules/main/templates/main/index.html:27
+#: kadi/modules/main/templates/main/index.html:38
+msgid "for Materials Science"
+msgstr ""
+
+#: kadi/modules/main/templates/main/index.html:37
+msgid "is the"
+msgstr ""
+
+#: kadi/modules/main/templates/main/index.html:39
+msgid ""
+"a software for managing research data with the aim of combining new "
+"concepts with established technologies and existing solutions."
+msgstr ""
+
+#: kadi/modules/main/templates/main/index.html:44 kadi/templates/base.html:232
+msgid "About"
+msgstr ""
+
+#: kadi/modules/main/templates/main/index.html:48 kadi/templates/base.html:235
+msgid "Help"
+msgstr ""
+
+#: kadi/modules/main/templates/main/index.html:59 kadi/templates/base.html:136
+msgid "Sign in"
+msgstr ""
+
+#: kadi/templates/base.html:116
+msgid "Profile"
+msgstr ""
+
+#: kadi/templates/base.html:119
+msgid "My Resources"
+msgstr ""
+
+#: kadi/templates/base.html:122
+msgid "Settings"
+msgstr ""
+
+#: kadi/templates/base.html:126 kadi/templates/base.html:134
+msgid "Sign out"
+msgstr ""
+
+#: kadi/templates/base.html:191
+msgid "Your browser is out of date."
+msgstr ""
+
+#: kadi/templates/base.html:192
+msgid ""
+"Please upgrade it or switch to another browser to ensure this site works "
+"correctly."
+msgstr ""
+
+#: kadi/templates/base.html:244
+msgid "Language"
+msgstr ""
+
+#: kadi/templates/base.html:249
+msgid "Select a language"
+msgstr ""
+
+#: kadi/templates/base.html:265
+msgid "Karlsruhe Institute of Technology"
+msgstr ""
+

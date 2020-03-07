@@ -28,7 +28,8 @@
 
       <div class="card-body pb-1">
         <p>
-          Welcome to <strong>Kadi4Mat</strong>! You are currently logged in as
+          {% trans %}Welcome to{% endtrans %} <strong>Kadi4Mat</strong>!
+          {% trans %}You are currently logged in as{% endtrans %}
           <identity-popover :user="{{ json_user(current_user) }}"></identity-popover>.
         </p>
       </div>
@@ -37,7 +38,7 @@
     <div class="card mb-4">
       <div class="card-header">
         <div class="row align-items-center">
-          <div class="col-lg-7">Search resources</div>
+          <div class="col-lg-7">{% trans %}Search resources{% endtrans %}</div>
           <div class="col-lg-5">
             <select id="home-search-type" class="custom-select custom-select-sm bg-light">
               <option value="records" selected>Records</option>
@@ -52,7 +53,11 @@
         <form id="home-search-form" action="{{ url_for('records.records') }}" method="get">
           <div class="form-group">
             <div class="input-group">
-              <input type="text" name="query" value="" class="form-control" placeholder="Search">
+              <input type="text"
+                     name="query"
+                     value=""
+                     class="form-control"
+                     placeholder="{% trans %}Search{% endtrans %}">
 
               <div class="input-group-append">
                 <button class="input-group-text btn" type="submit">
@@ -69,7 +74,7 @@
   <div class="row">
     <div class="col-lg-8 order-2 order-lg-1">
       <div class="card">
-        <div class="card-header">Latest updates</div>
+        <div class="card-header">{% trans %}Latest updates{% endtrans %}</div>
         <div class="list-group list-group-flush">
           {% if resources.count() > 0 %}
 
@@ -101,13 +106,13 @@
                     {% if resource.plain_description %}
                       <span class="text-muted">{{ resource.plain_description | truncate(150, True) }}</span>
                     {% else %}
-                      <em class="text-muted">No description.</em>
+                      <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
                     {% endif %}
                   </div>
 
                   <div class="col-4 d-flex justify-content-end align-self-end">
                     <small class="text-muted">
-                      Last modified
+                      {% trans %}Last modified{% endtrans %}
                       <from-now timestamp="{{ resource.last_modified }}"></from-now>
                     </small>
                   </div>
@@ -118,7 +123,7 @@
           {% else %}
 
             <div class="list-group-item">
-              <em class="text-muted">No resources.</em>
+              <em class="text-muted">{% trans %}No resources{% endtrans %}.</em>
             </div>
 
           {% endif %}
@@ -134,7 +139,7 @@
       {% if can_create_records or can_create_collections or can_create_groups %}
         <div class="btn-group w-100 mb-4">
           <button type="button" class="btn btn-lg-text-sm btn-primary text-left dropdown-toggle" data-toggle="dropdown">
-            <i class="fa fa-plus-square"></i> Create new
+            <i class="fa fa-plus-square"></i> {% trans %}Create new{% endtrans %}
           </button>
 
           <div class="dropdown-menu">
@@ -152,7 +157,7 @@
       {% endif %}
 
       <div class="card">
-        <div class="card-header">My groups</div>
+        <div class="card-header">{% trans %}My groups{% endtrans %}</div>
         <div class="list-group list-group-flush">
           {% if groups.count() > 0 %}
 
@@ -168,7 +173,7 @@
                     <p>@{{ group.identifier }}</p>
 
                     <small class="text-muted">
-                      Created
+                      {% trans %}Created{% endtrans %}
                       <from-now timestamp="{{ group.created_at }}"></from-now>
                     </small>
                   </div>
@@ -188,14 +193,14 @@
             {% if total_groups > 5 %}
               <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}"
                  class="list-group-item list-group-item-action">
-                <span class="text-muted">View all</span>
+                <span class="text-muted">{% trans %}View all{% endtrans %}</span>
               </a>
             {% endif %}
 
           {% else %}
 
             <div class="list-group-item">
-              <em class="text-muted">No groups.</em>
+              <em class="text-muted">{% trans %}No groups{% endtrans %}.</em>
             </div>
 
           {% endif %}

@@ -25,6 +25,7 @@ from pluggy import PluginManager
 from sentry_sdk.integrations.flask import FlaskIntegration
 
 import kadi.lib.constants as const
+from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
 from kadi.ext.db import db
@@ -38,6 +39,7 @@ from kadi.lib.api.models import AccessToken, AccessTokenScope
 from kadi.lib.db import TimestampMixin
 from kadi.lib.flask import (
     contains_query_param,
+    get_locale,
     modify_query_params,
     static_url,
     url_for,
@@ -145,6 +147,10 @@ def _load_config(app, flask_env):
     migrations_path = os.path.join(app.root_path, 'migrations')
     app.config.setdefault('MIGRATIONS_PATH', migrations_path)
 
+    translations_path = os.path.join(app.root_path, 'translations')
+    app.config.setdefault('TRANSLATIONS_PATH', translations_path)
+    app.config['BABEL_TRANSLATION_DIRECTORIES'] = translations_path
+
     # Allow for the maximum content length to be at least the chunk size and
     # maximum image size plus some additional padding (1 MB).
     max_size = max(app.config['FILE_CHUNKSIZE'], app.config['MAX_IMAGESIZE'])
@@ -162,6 +168,7 @@ def _init_app(app):
 
 
 def _init_extensions(app):
+    babel.init_app(app)
     csrf.init_app(app)
     db.init_app(app)
     login.init_app(app)
@@ -246,6 +253,7 @@ def _setup_jinja(app):
 
     app.jinja_env.globals.update({
         'contains_query_param': contains_query_param,
+        'get_locale': get_locale,
         'has_permission': has_permission,
         'json_field': json_field,
         'json_user': json_user,

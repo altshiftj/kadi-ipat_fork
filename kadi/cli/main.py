@@ -51,6 +51,7 @@ from .commands.assets import assets # pylint: disable=unused-import
 from .commands.celery import celery # pylint: disable=unused-import
 from .commands.db import db # pylint: disable=unused-import
 from .commands.files import files # pylint: disable=unused-import
+from .commands.i18n import i18n # pylint: disable=unused-import
 from .commands.npm import npm # pylint: disable=unused-import
 from .commands.search import search # pylint: disable=unused-import
 from .commands.users import users # pylint: disable=unused-import

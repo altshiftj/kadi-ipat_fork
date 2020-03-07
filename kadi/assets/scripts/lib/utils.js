@@ -14,7 +14,7 @@
 
 import moment from 'moment';
 
-const utils = {
+export default {
   /** Wrap a value inside a list if the given value is not a list already. */
   asList: function(list) {
     if (!Array.isArray(list)) {
@@ -124,5 +124,3 @@ const utils = {
     return string;
   }
 };
-
-export default utils;

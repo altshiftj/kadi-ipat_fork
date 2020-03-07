@@ -20,3 +20,6 @@ max_line_length = 79
 [*.{js,html,vue}]
 indent_size = 2
 max_line_length = 120
+
+[*.po]
+max_line_length = 80

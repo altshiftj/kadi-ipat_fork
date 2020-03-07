@@ -172,13 +172,13 @@ Improvements
     authentication), which can then also be used to automatically block IP
     addresses that show malicious behavior
 
- - ``[Other]`` Allow for a more strict content security policy
+- ``[Other]`` Allow for a more strict content security policy
 
   * This would require rewriting/restructuring different aspects of the
     frontend assets pipeline, the assets themselves and also templates
 
- - ``[Other]`` ``[API]`` ``[Plugins]`` Improved export functionality for
-   interoperability
+- ``[Other]`` ``[API]`` ``[Plugins]`` Improved export functionality for
+  interoperability
 
   * Provide more ways to export and/or package data and metadata, e.g. OAI-PMH
     interfaces, Bagit, Frictionless Data, etc.
@@ -280,13 +280,11 @@ Planned features
   * Either globally or configurable by users
   * Either based on file extensions and/or magic numbers
 
-- ``[Other]`` ``[Plugins]`` Localization
+- ``[Other]`` ``[Plugins]`` Improved internationalization and localization
 
-  * Preparing all string in the code (backend/frontend code, templates,
-    libraries) for translating
-  * Adapting time and date formats based on the user's locale/timezone
-  * Actually translating all strings (for starters, probably german and
-    english) while making sure the UI does not break
+  * Unify translations of frontend and backend
+  * Preparing all missing strings in the code for translating
+  * Actually translating all strings while making sure the UI does not break
   * Allow for plugins to specifiy their own translations
 
 - ``[Other]`` ``[Plugins]`` Allow custom record types

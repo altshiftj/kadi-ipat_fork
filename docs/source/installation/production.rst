@@ -1,7 +1,9 @@
 Production
 ==========
 
-This section describes how to deploy Kadi4Mat in a production environment.
+This section describes how to deploy Kadi4Mat in a production environment. Note
+that since the application is not available in the Python Package Index yet, it
+has to be installed from source (leading to some additional, manual steps).
 
 .. note::
 
@@ -68,9 +70,9 @@ This will create and activate a new virtual environment named *venv* using
 Python 3 as interpreter. For all following steps requiring the newly created
 user, the virtual environment is assumed to be active.
 
-Since the application is not available in the Python Package Index yet, it has
-to be installed from source. To do so, the following command can be used,
-assuming the code has been checked out into the ``${HOME}/src`` directory:
+Since the application has to be installed from source, the following command
+has to be used, assuming the code has been checked out into the ``${HOME}/src``
+directory:
 
 .. code-block:: bash
 
@@ -375,15 +377,15 @@ automatically when the system boots, the following commands can be used:
 Setting up the application
 --------------------------
 
-Before the application can be used, the frontend assets have to be built, the
-database has to be initialized and the search indices have to be created using
-the Kadi CLI again:
+Before the application can be used, some initialization steps have to be done
+using the Kadi CLI again:
 
 .. code-block:: bash
 
-  kadi $ kadi assets build
-  kadi $ kadi db init
-  kadi $ kadi search init
+  kadi assets build # Build the frontend assets
+  kadi db init      # Initialize the database
+  kadi search init  # Initialize the search indices
+  kadi i18n compile # Compile the backend translations
 
 The first command will also install all required frontend dependencies.
 
@@ -396,11 +398,6 @@ Finally, all new and modified services have to be restarted:
 Updating the application
 ------------------------
 
-.. warning::
-
-  When working with production data it is highly recommended to create backups
-  of the database and local storage/uploads paths before starting the update.
-
 When updating the application code, it is recommended to first stop the celery
 services:
 
@@ -408,15 +405,15 @@ services:
 
   sudo systemctl stop kadi-celery kadi-celerybeat
 
-Since frontend dependencies/assets and/or the database schema might have been
-changed from a previous version, one or all of the following commands may have
-to be run again after reinstalling the updated application code:
+When updating the application code, the following commands may have to be run
+(again) after reinstalling the updated application code:
 
 .. code-block:: bash
 
-  kadi $ pip install ${HOME}/src
-  kadi $ kadi assets build
-  kadi $ kadi db upgrade
+  kadi $ pip install ${HOME}/src # Reinstall the application code
+  kadi $ kadi assets build       # Rebuild the frontend assets
+  kadi $ kadi db upgrade         # Upgrade the database schema
+  kadi $ kadi i18n compile       # Recompile the backend translations
 
 In case there are changes in the search mappings, it may also be necessary to
 manually rebuild the search index:

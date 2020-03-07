@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span>{{ moment.utc(timestamp).local().format(format) }}</span>
+  <span>{{ moment.utc(timestamp).local().locale(kadi.js_resources.locale).format(this.format) }}</span>
 </template>
 
 <script>
@@ -24,7 +24,7 @@ export default {
     timestamp: String,
     format: {
       type: String,
-      default: 'MMMM D, YYYY, HH:mm:ss'
+      default: 'LLL'
     }
   },
   libs: {

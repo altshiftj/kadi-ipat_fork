@@ -1,0 +1,148 @@
+# German translations for Kadi4Mat.
+# Copyright (C) 2020 Karlsruhe Institute of Technology
+# This file is distributed under the same license as the Kadi4Mat project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2020.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Kadi4Mat VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2020-03-06 21:44+0100\n"
+"PO-Revision-Date: 2020-03-05 20:13+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de\n"
+"Language-Team: de <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.8.0\n"
+
+#: kadi/modules/main/templates/main/home.html:31
+#: kadi/modules/main/templates/main/index.html:37
+msgid "Welcome to"
+msgstr "Willkommen bei"
+
+#: kadi/modules/main/templates/main/home.html:32
+msgid "You are currently logged in as"
+msgstr "Sie sind momentan eingeloggt als"
+
+#: kadi/modules/main/templates/main/home.html:41
+msgid "Search resources"
+msgstr "Suche Ressourcen"
+
+#: kadi/modules/main/templates/main/home.html:60 kadi/templates/base.html:87
+msgid "Search"
+msgstr "Suche"
+
+#: kadi/modules/main/templates/main/home.html:77
+msgid "Latest updates"
+msgstr "Neueste Updates"
+
+#: kadi/modules/main/templates/main/home.html:109
+msgid "No description"
+msgstr "Keine Beschreibung"
+
+#: kadi/modules/main/templates/main/home.html:115
+msgid "Last modified"
+msgstr "Zuletzt geändert"
+
+#: kadi/modules/main/templates/main/home.html:126
+msgid "No resources"
+msgstr "Keine Ressourcen"
+
+#: kadi/modules/main/templates/main/home.html:142
+msgid "Create new"
+msgstr "Neu erstellen"
+
+#: kadi/modules/main/templates/main/home.html:160
+msgid "My groups"
+msgstr "Meine Gruppen"
+
+#: kadi/modules/main/templates/main/home.html:176
+msgid "Created"
+msgstr "Erstellt"
+
+#: kadi/modules/main/templates/main/home.html:196
+msgid "View all"
+msgstr "Alle anzeigen"
+
+#: kadi/modules/main/templates/main/home.html:203
+msgid "No groups"
+msgstr "Keine Gruppen"
+
+#: kadi/modules/main/templates/main/index.html:26
+#: kadi/modules/main/templates/main/index.html:38
+msgid "Karlsruhe Data Infrastructure"
+msgstr "Karlsruher Dateninfrastruktur"
+
+#: kadi/modules/main/templates/main/index.html:27
+#: kadi/modules/main/templates/main/index.html:38
+msgid "for Materials Science"
+msgstr "für die Materialwissenschaften"
+
+#: kadi/modules/main/templates/main/index.html:37
+msgid "is the"
+msgstr "ist die"
+
+#: kadi/modules/main/templates/main/index.html:39
+msgid ""
+"a software for managing research data with the aim of combining new "
+"concepts with established technologies and existing solutions."
+msgstr ""
+"eine Software zur Verwaltung von Forschungsdaten mit dem Ziel, neue "
+"Konzepte mit etablierten Technologien und bestehenden Lösungen zu "
+"kombinieren."
+
+#: kadi/modules/main/templates/main/index.html:44 kadi/templates/base.html:232
+msgid "About"
+msgstr "Über"
+
+#: kadi/modules/main/templates/main/index.html:48 kadi/templates/base.html:235
+msgid "Help"
+msgstr "Hilfe"
+
+#: kadi/modules/main/templates/main/index.html:59 kadi/templates/base.html:136
+msgid "Sign in"
+msgstr "Einloggen"
+
+#: kadi/templates/base.html:116
+msgid "Profile"
+msgstr "Profil"
+
+#: kadi/templates/base.html:119
+msgid "My Resources"
+msgstr "Meine Ressourcen"
+
+#: kadi/templates/base.html:122
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: kadi/templates/base.html:126 kadi/templates/base.html:134
+msgid "Sign out"
+msgstr "Ausloggen"
+
+#: kadi/templates/base.html:191
+msgid "Your browser is out of date."
+msgstr "Ihr Browser ist nicht mehr aktuell."
+
+#: kadi/templates/base.html:192
+msgid ""
+"Please upgrade it or switch to another browser to ensure this site works "
+"correctly."
+msgstr ""
+"Bitte aktualisieren Sie diesen oder benutzen Sie einen anderen Browser um "
+"sicherzustellen, dass diese Website korrekt funktioniert."
+
+#: kadi/templates/base.html:244
+msgid "Language"
+msgstr "Sprache"
+
+#: kadi/templates/base.html:249
+msgid "Select a language"
+msgstr "Wählen Sie eine Sprache"
+
+#: kadi/templates/base.html:265
+msgid "Karlsruhe Institute of Technology"
+msgstr "Karlsruher Institut für Technologie"
+

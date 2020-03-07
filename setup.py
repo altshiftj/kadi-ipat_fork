@@ -34,6 +34,7 @@ setup(
         'celery>=4.3.0',
         'elasticsearch-dsl>=7.0.0,<8.0.0',
         'Flask>=1.0.2',
+        'Flask-Babel>=1.0.0',
         'Flask-Login>=0.4.1',
         'Flask-Migrate>=2.4.0',
         'Flask-PluginEngine>=0.3.1',

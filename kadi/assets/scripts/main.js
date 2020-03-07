@@ -12,25 +12,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import i18next from 'i18next';
 import jQuery from 'jquery';
 import Vue from 'vue';
 import 'bootstrap';
 import 'bootstrap-datepicker';
 import 'select2';
 
+import translations from 'translations/all';
 import utils from 'scripts/lib/utils';
 import 'styles/main.scss';
 
 // Globally accessible objects for ease of use in templates and dependent libraries.
-kadi.utils = utils;
+window.kadi = kadi || {};
+window.kadi.utils = utils;
 window.$ = window.jQuery = jQuery;
 window.Vue = Vue;
+window.i18n = i18next;
 
 // Global Vue settings.
 Vue.options.delimiters = ['{$', '$}']; // For using Vue and Jinja in the same template.
 
 Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 Vue.prototype.kadi = kadi;
+Vue.prototype.i18n = i18next;
 
 // Convenient option to add additional libraries for use in component templates.
 Vue.mixin({
@@ -64,7 +69,6 @@ $.ajaxSetup({
 
 // Global Bootstrap settings.
 let whiteList = $.fn.popover.Constructor.Default.whiteList;
-
 whiteList.table = [];
 whiteList.thead = [];
 whiteList.tbody = [];
@@ -72,3 +76,10 @@ whiteList.tr = [];
 whiteList.th = [];
 whiteList.td = [];
 whiteList.button = [];
+
+// Global i18n settings.
+i18next.init({
+  lng: kadi.js_resources.locale,
+  resources: translations,
+  whitelist: Object.keys(translations)
+});

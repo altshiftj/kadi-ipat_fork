@@ -34,7 +34,7 @@ export default {
   },
   methods: {
     updateTimestamp: function() {
-      this.fromNow = moment.utc(this.timestamp).fromNow();
+      this.fromNow = moment.utc(this.timestamp).locale(kadi.js_resources.locale).fromNow();
     }
   },
   watch: {

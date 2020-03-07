@@ -134,7 +134,7 @@ class BaseConfig:
     IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
 
     LOCALES = {
-        'de': 'German',
+        'de': 'Deutsch (beta)',
         'en': 'English',
     }
 

@@ -14,7 +14,7 @@
 
 <template>
   <form :id="id" class="dropzone dz-clickable">
-    <div class="dz-message" data-dz-message>Drop files here or click to upload.</div>
+    <div class="dz-message" data-dz-message>{{ i18n.t('dropzone') }}</div>
   </form>
 </template>
 

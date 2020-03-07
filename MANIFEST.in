@@ -5,8 +5,9 @@ graft kadi/assets
 graft kadi/migrations
 graft kadi/static
 graft kadi/templates
+graft kadi/translations
 
-global-exclude *.pyc __pycache__
+global-exclude *.pyc __pycache__ *.mo
 
 prune kadi/static/dist
 prune kadi/static/cache_manifest.json

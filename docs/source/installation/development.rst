@@ -152,15 +152,15 @@ configuration values can be overridden.
 Setting up the application
 --------------------------
 
-Before the application can be used, the frontend assets have to be built, the
-database has to be initialized and the search indices have to be created using
-the Kadi command line interface (CLI):
+Before the application can be used, some initialization steps have to be done
+using the Kadi command line interface (CLI):
 
 .. code-block:: bash
 
-  kadi assets dev
-  kadi db init
-  kadi search init
+  kadi assets dev   # Build the frontend assets
+  kadi db init      # Initialize the database
+  kadi search init  # Initialize the search indices
+  kadi i18n compile # Compile the backend translations
 
 The first command will also install all required frontend dependencies.
 
@@ -230,16 +230,14 @@ already configured as default when developing):
 Updating the application
 ------------------------
 
-When updating the application code, the backend dependencies, the frontend
-dependencies/assets and/or the database schema might have been changed from a
-previous version. Therefore, one of or all of the following commands may have
-to be run again, which should resolve the aforementioned issues respectively:
+When updating the application code, the following commands may have to be run
+(again):
 
 .. code-block:: bash
 
-  pip install -e ${HOME}/kadi/src[dev]
-  kadi assets dev
-  kadi db upgrade
+  pip install -e ${HOME}/kadi/src[dev] # Install new dependencies
+  kadi assets dev                      # Rebuild the frontend assets
+  kadi db upgrade                      # Upgrade the database schema
 
 In case there are changes in the search mappings, it may also be necessary to
 manually rebuild the search index:
@@ -250,6 +248,13 @@ manually rebuild the search index:
 
 The command will create a new index using the updated search mappings and also
 repopulate it. Until then, the old search index should still be usable.
+
+In case the backend translations were updated, the following command has to be
+run again as well:
+
+.. code-block:: bash
+
+  kadi i18n compile
 
 Note that any plugins that might have new dependencies will need to be updated
 separately. Furthermore, configuration options may have been changed, which

@@ -29,7 +29,7 @@ new Vue({
       this.total = data._pagination.total_items;
     },
     removeToken: function(token) {
-      if (!confirm(`Are you sure you want to remove '${token.name}'?`)) {
+      if (!confirm(i18n.t('removeWarning', {identifier: token.name}))) {
         return;
       }
 
