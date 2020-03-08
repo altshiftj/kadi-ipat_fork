@@ -24,8 +24,7 @@ from kadi.lib.revisions.utils import revision_context
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
-from kadi.modules.permissions.models import Permission, Role
-from kadi.modules.permissions.utils import setup_global_permissions
+from kadi.modules.permissions.utils import setup_system_role
 from kadi.modules.records.core import create_record
 
 
@@ -37,31 +36,11 @@ def db():
 def _initialize_db():
     echo('Initializing database...')
 
-    for tablename in database.metadata.tables.keys():
-        setup_global_permissions(tablename)
+    for role_name in current_app.config['SYSTEM_ROLES']:
+        role = setup_system_role(role_name)
 
-    database.session.commit()
-
-    # Setup system roles.
-    for role_name, objects in current_app.config['SYSTEM_ROLES'].items():
-        role = Role.query \
-            .filter_by(name=role_name, object=None, object_id=None) \
-            .first()
-
-        if not role:
-            role = Role.create(name=role_name)
-
-            for object_name, global_actions in objects.items():
-                for action in global_actions:
-                    permission = Permission.query.filter_by(
-                        action=action,
-                        object=object_name,
-                        object_id=None,
-                    ).first()
-
-                    role.permissions.append(permission)
-
-            echo("Added system role '{}'.".format(role_name))
+        if role is not None:
+            echo("Initialized system role '{}'.".format(role_name))
 
     database.session.commit()
 

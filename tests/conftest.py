@@ -13,49 +13,63 @@
 # limitations under the License.
 
 
-from flask_migrate import downgrade, upgrade
+from uuid import uuid4
+
 import pytest
 
 from kadi.app import create_app
-from kadi.ext.db import db as _db
-from kadi.modules.accounts.models import User
+from kadi.ext.db import db
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture
 def app():
+    """Create a new application for testing.
+
+    This fixture will also push a new application context and create all
+    database tables. Once finished, the application context and all database
+    tables will be dropped.
+    """
     app = create_app('testing')
+
     with app.app_context():
+        db.create_all()
+
         yield app
 
+        db.session.close()
 
-@pytest.fixture(scope='session')
+        tables = list(db.metadata.tables.keys())
+        tables = ','.join(['"{}"'.format(table) for table in tables])
+        # Force drop all tables regardless of any constraints.
+        db.engine.execute('DROP TABLE {} CASCADE'.format(tables))
+
+
+@pytest.fixture
 def client(app):
+    """Create a new client for testing requests.
+
+    Depends on the :func:`app` fixture.
+    """
     client = app.test_client()
     return client
 
 
-@pytest.fixture(scope='function')
-def db(app):
-    # Use the migrations for testing as well.
-    upgrade(directory=app.config['MIGRATIONS_PATH'])
+@pytest.fixture
+def new_resource(app):
+    """Create a new resource with the minimum required attributes.
 
-    yield _db
-
-    _db.session.close()
-    downgrade(directory=app.config['MIGRATIONS_PATH'], revision='base')
-
-
-@pytest.fixture(scope='function')
-def new_user(db):
-    created_users = []
-
-    def _new_user(**kwargs):
-        user = User.create(**kwargs)
+    Depends on the :func:`app` fixture.
+    """
+    def _new_resource(factory, creator, **kwargs):
+        identifier = str(uuid4())
+        resource = factory(
+            creator=creator,
+            identifier=identifier,
+            title=identifier,
+            **kwargs
+        )
         db.session.commit()
-        created_users.append(user)
-        return user
 
-    yield _new_user
+        return resource
 
-    for user in created_users:
-        db.session.delete(user)
+    return _new_resource

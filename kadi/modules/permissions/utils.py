@@ -13,6 +13,8 @@
 # limitations under the License.
 
 
+from flask import current_app
+
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
@@ -55,22 +57,58 @@ def setup_default_object_permissions(obj, user, role_name):
             user.roles.append(role)
 
 
-def setup_global_permissions(object_name):
-    """Setup all permissions corresponding to global actions of an object.
+def setup_system_role(role_name):
+    """Setup a system role with corresponding global permissions.
 
-    :param object_name: The type of object the permissions should be created
-        for.
+    Will create the given system role as defined in ``SYSTEM_ROLES`` in the
+    application's configuration as well as all corresponding global permissions
+    of the listed objects, if the specified object and actions are valid.
+
+    :param role_name: The name of the system role to initialize.
+    :return: The created (or possibly already existing) role object or ``None``
+        if the given role is invalid.
     """
-    model = get_class_by_tablename(object_name)
+    system_roles = current_app.config['SYSTEM_ROLES']
 
-    actions = rgetattr(model, 'Meta.permissions', {}).get('global_actions', {})
-    for action, _ in actions:
-        permission = Permission.query \
-            .filter_by(action=action, object=object_name, object_id=None) \
-            .first()
+    if role_name not in system_roles:
+        return None
 
-        if not permission:
-            permission = Permission.create(action=action, object=object_name)
+    role = Role.query \
+        .filter_by(name=role_name, object=None, object_id=None) \
+        .first()
+
+    if role is None:
+        role = Role.create(name=role_name)
+
+    for object_name, global_actions in system_roles[role_name].items():
+        model = get_class_by_tablename(object_name)
+
+        if model is not None:
+            model_actions = rgetattr(model, 'Meta.permissions', {}) \
+                .get('global_actions', [])
+            model_actions = [action_description[0] for action_description in
+                             model_actions]
+
+            for action in global_actions:
+                if action in model_actions:
+                    permission = Permission.query \
+                        .filter_by(
+                            action=action,
+                            object=object_name,
+                            object_id=None,
+                        ) \
+                        .first()
+
+                    if permission is None:
+                        permission = Permission.create(
+                            action=action,
+                            object=object_name,
+                        )
+
+                    if permission not in role.permissions:
+                        role.permissions.append(permission)
+
+    return role
 
 
 def add_role(subject, object_name, object_id, role_name):
