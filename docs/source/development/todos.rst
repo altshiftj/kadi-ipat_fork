@@ -91,13 +91,13 @@ Improvements
   some alternative way to make resources public (e.g. for public demo
   resources)
 
-- ``[Authorization]`` Improve access management
+- ``[Authorization]`` Improved access management
 
   * Make roles configurable if necessary (when considering only *rwx*
-    permissions static roles make more sense, if at all)
+    permissions, static roles probably make more sense)
   * Ability to assign fine-grained permissions in addition to roles
   * Easier way to grant access to sub-resources (e.g. records inside
-    collections)
+    collections, nested collections, ...)
 
 - ``[Deployment]`` Caching of expensive operations (e.g frequent and complex
   database queries) using an actual caching system, combined with the current
@@ -154,7 +154,7 @@ Improvements
     legal requirement) allow users to manually trigger revisions or tag
     specific versions
 
-- ``[Other]`` Improve the current testing infrastructure
+- ``[Other]`` Improved testing infrastructure
 
   * Add more fixtures and mocks of all necessary systems to make writing future
     tests as easy as possible
@@ -164,7 +164,7 @@ Improvements
     (data or schema) migrations, UI (testing different browsers via browser
     automation)
 
-- ``[Other]`` Improve the current logging configuration
+- ``[Other]`` Improved logging configuration
 
   * Provide a central config file to configure logging levels, formats, files
     etc. (at least for all systems directly used in the application)
@@ -185,14 +185,14 @@ Improvements
   * Most of these export providers could be good candidates to be developed as
     plugins
 
-- ``[Plugins]`` Improve the current plugin system
+- ``[Plugins]`` Improved plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
     including templates, frontend assets, database models, tasks, CLI, etc.
   * Add a way to configure installed plugins similar to the main application
     configuration
 
-- ``[Search]`` ``[Metadata]`` Improve the current search system
+- ``[Search]`` ``[Metadata]`` Improved search system
 
   * Make the current search more customizable, as much as the database/metadata
     schema and the search mappings allow (combining search terms conditionally,
@@ -200,14 +200,14 @@ Improvements
   * Possibly allow searching multiple indices at once in a unified search
     interface
 
-- ``[UI]`` Improve the way forms are generated and handled
+- ``[UI]`` Improved form generation and handling
 
   * Form fields should be generated in a more consistent and generic way if
     possible, including (dynamic) custom fields
   * For improved usability, forms could also be additionally validated on the
     client-side
 
-- ``[UI]`` ``[Plugins]`` Improve the file preview in the web interface
+- ``[UI]`` ``[Plugins]`` Improved file preview in the web interface
 
   * Ideas for additional preview types: Markdown, Jupyter notebook, tabular
     data (e.g. csv), other text data, audio/video
@@ -218,6 +218,13 @@ Improvements
   * Each preview should probably be implemented as a plugin providing suitable
     frontend and/or backend components needed for the preview
 
+- ``[UI]`` Improved homepage
+
+  * Give users a better overview about current updates as well as suggestions
+    and guides about possible
+  * This of course depends on other features (e.g. project views) and can be
+    adapted over time
+
 Planned features
 ----------------
 
@@ -226,8 +233,11 @@ Planned features
   * Connecting multiple application instances (e.g. by using some
     central registry) to allow for easier collaborating and transparent data
     exchange
-  * Centralized *Appstore* to easily provide or install user-provided tools
-  * Possibly something similar for plugins as well (*Extension Registry*),
+
+- ``[Architecture]`` ``[Plugins]`` Appstore for tools and possibly plugins
+
+  * Centralized "Appstore" to easily provide or install user-provided tools
+  * Possibly something similar for plugins as well ("Extension Registry"),
     which could even be installed on a per-user basis if somehow feasible
 
 - ``[Architecture]`` ``[Plugins]`` Provide a meta package containing all
@@ -253,7 +263,7 @@ Planned features
   and authorization
 
   * Allow low-level access to data using low-level authorization mechanisms
-    (e.g. unix users and permissions enhanced with ACLs)
+    (e.g. unix user and group permissions enhanced with ACLs)
   * Provide an API to query files and their basic metadata as well as their
     access permissions from the high-level layer, while also still being able
     to use it to upload files and edit metadata
@@ -264,21 +274,29 @@ Planned features
   * This will probably also require assessing the current roles of the
     resources again:
 
-    + Users and groups would require a mapping to their respective low-level
+    + Users and groups would need to correspond to their respective low-level
       counterparts (the current groups might not even be necessary anymore, but
       could be seen more like roles instead), with users needing a way to
       authenticate (e.g. via password or SSH keys)
-    + Collections would require a mapping to the respective directory structure
-      and would need the ability to be nested (while ideally still allowing for
-      additional metadata like descriptions)
+    + Collections should correspond to the respective directory while ideally
+      still allowing for additional metadata
     + Records might be required to be limited to one file each instead of being
       able to store shared metadata, depending on how the low-level access of
       the metadata can be implemented
 
+- ``[Deployment]`` Package the application for use in PyPI, once a first stable
+  version should be released
+
+  * Add some custom build steps for building the package to reduce manual
+    setup after installation (e.g. building assets and translations)
+  * Add utility scripts and corresponding documentation to establish a
+    well-defined release process
+
 - ``[Files]`` Custom data type/MIME type registry
 
+  * A central place to register well-known MIME types, either based on file
+    extensions and/or magic numbers
   * Either globally or configurable by users
-  * Either based on file extensions and/or magic numbers
 
 - ``[Other]`` ``[Plugins]`` Improved internationalization and localization
 
@@ -301,6 +319,22 @@ Planned features
   * Manually using user ratings or comments and letting users set the review
     status
   * Basic quality control should be automated in some way if possible
+
+- ``[Other]`` Add project views
+
+  * Project views are simply logical groupings of different resources (users,
+    groups, records, ...)
+  * This would offer better organization to users and could be shown e.g. on
+    the homepage to get an overview about any new updates
+
+- ``[Other]`` Allow nesting of collections
+
+  * Nesting of collections would more closely represent an actual directory
+    structure that people might be used to and help with organizing resources
+  * This can also be a preparation for allowing low-level access to resources
+  * Collections could also be renamed to 'Folders', if deemed more appropriate
+  * All listed changes should be done in such a way so migrating the old
+    collection structure to the new one is possible
 
 - ``[Plugins]`` Provide a project template for easier development of plugins
 

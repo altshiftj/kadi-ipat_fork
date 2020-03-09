@@ -3,6 +3,14 @@ Documentation
 
 This section describes different aspects about the application's documentation.
 
+Documenting source code
+-----------------------
+
+Generally, all code should be documented using docstrings in a format suitable
+for extraction. Please refer to the :ref:`Style guide
+<development-style_guide>` for information about using docstrings in different
+languages.
+
 Building the documentation
 --------------------------
 

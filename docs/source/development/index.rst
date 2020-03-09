@@ -10,6 +10,7 @@ Kadi4Mat.
    General <general>
    Testing <testing>
    Documentation <documentation>
-   Plugins <plugins>
    Style guide <style_guide>
+   Translations <translations>
+   Plugins <plugins>
    Todos <todos>

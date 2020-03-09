@@ -36,6 +36,7 @@ def app():
 
         yield app
 
+        # Close the session explicitely, otherwise the database can hang.
         db.session.close()
 
         tables = list(db.metadata.tables.keys())
