@@ -133,6 +133,9 @@ def _load_config(app, flask_env):
     if os.environ.get('KADI_CONFIG_FILE'):
         app.config.from_envvar('KADI_CONFIG_FILE')
 
+    # Flask only sets this automatically when using an environment variable.
+    app.config['ENV'] = flask_env
+
     # The configuration values set below depend on the application or other
     # configuration values, hence why they are set here.
     storage_path = os.path.join(app.instance_path, 'storage')
@@ -237,7 +240,7 @@ def _register_blueprints(app):
     app.plugin_manager.hook.kadi_register_blueprints(app=app)
 
     # Experimental features still in development.
-    if app.env == 'development':
+    if app.env != 'production':
         import kadi.modules.workflows.api # pylint: disable=unused-import
         app.register_blueprint(workflows_bp, url_prefix='/workflows')
 

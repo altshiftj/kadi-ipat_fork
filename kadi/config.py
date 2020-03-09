@@ -68,7 +68,9 @@ class BaseConfig:
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = None
 
-    SQLALCHEMY_ENGINE_OPTIONS = {'pool_pre_ping': True}
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        'pool_pre_ping': True,
+    }
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
@@ -138,10 +140,6 @@ class BaseConfig:
         'en': 'English',
     }
 
-    LOCALE_COOKIE_OPTIONS = {
-        'max_age': 365 * const.ONE_DAY,
-    }
-
     LOCALE_DEFAULT = 'en'
 
     MAIL_ERROR_LOGS = []
@@ -200,6 +198,8 @@ class ProductionConfig(BaseConfig):
     """Production configuration."""
 
     # Flask
+    FLASK_SKIP_DOTENV = True
+
     PREFERRED_URL_SCHEME = 'https'
 
     SESSION_COOKIE_SECURE = True
@@ -243,6 +243,8 @@ class TestingConfig(BaseConfig):
     ELASTICSEARCH_HOSTS = None
 
     # Flask
+    FLASK_SKIP_DOTENV = True
+
     SECRET_KEY = 's3cr3t'
 
     SERVER_NAME = 'localhost'
