@@ -23,7 +23,8 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response, scopes_required
+from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import json_response
 from kadi.lib.resources.api import add_link, add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import create_collection

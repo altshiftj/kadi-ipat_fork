@@ -13,6 +13,10 @@ API
    :members:
    :show-inheritance:
 
+.. automodule:: kadi.lib.api.core
+   :members:
+   :show-inheritance:
+
 .. automodule:: kadi.lib.api.schemas
    :members:
    :show-inheritance:

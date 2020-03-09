@@ -21,6 +21,11 @@ the implementation did not change between versions, are shown below the
 respective endpoint as ``Versions``. The latest version is always marked as
 such, which at the moment will always be version ``1.0``.
 
+Endpoints can also require for the access token to have one or multiple
+different scopes. Scopes can restrict a token's permissions by being associated
+with specific objects and actions. In case of multiple scopes, either all of
+them or at least one of them can be required.
+
 .. toctree::
    :maxdepth: 2
 

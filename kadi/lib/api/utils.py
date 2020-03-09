@@ -14,15 +14,12 @@
 
 
 import re
-from functools import wraps
 
-from flask import abort, current_app, g, json, request
+from flask import current_app, json, request
 
-from kadi.ext.db import db
-from kadi.lib.db import get_class_by_tablename
-from kadi.lib.utils import create_pagination, rgetattr
+from kadi.lib.utils import create_pagination
 
-from .models import AccessToken, AccessTokenScope
+from .models import AccessToken
 
 
 def is_api_request():
@@ -33,7 +30,7 @@ def is_api_request():
 
     :return: ``True`` if the request is an API request, ``False`` otherwise.
     """
-    return re.match('^\\/api($|\\/.*)$', request.path)
+    return re.match('^\\/api($|\\/.*)$', request.path) is not None
 
 
 def is_internal_api_request():
@@ -186,95 +183,3 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
         )
 
     return data
-
-
-def get_access_token_scopes():
-    """Get all possible access token scopes.
-
-    See :class:`.AccessTokenScope`.
-
-    :return: A dictionary mapping a scope's object to its respective actions.
-    """
-    api_scopes = {}
-
-    for tablename in db.metadata.tables.keys():
-        model = get_class_by_tablename(tablename)
-
-        actions = rgetattr(model, 'Meta.permissions', {}).get('actions', [])
-        global_actions = rgetattr(model, 'Meta.permissions', {}) \
-            .get('global_actions', [])
-
-        permission_scopes = []
-        for action, _ in actions + global_actions:
-            if action not in permission_scopes:
-                permission_scopes.append(action)
-
-        if permission_scopes:
-            api_scopes[tablename] = permission_scopes
-
-    api_scopes.update(current_app.config['API_SCOPES'])
-    return api_scopes
-
-
-def scopes_required(*scopes, operator='AND'):
-    r"""Decorator to add required access token scopes to an API endpoint.
-
-    **Example:**
-
-    .. code-block:: python3
-
-        @route('/records')
-        @scopes_required('record.read')
-        def get_records():
-            pass
-
-    :param \*scopes: One or multiple scopes in the form of
-        ``'<object>.<action>'``. See :class:`.AccessTokenScope`. If no scopes
-        are given, access through a token is not allowed.
-    :param operator: (optional) The operator the given scopes should be
-        combined with. One of ``'AND'`` or ``'OR'``.
-    """
-    def decorator(func):
-        # Store all scopes in the function object so they can easily be
-        # accessed again when generating the documentation.
-        func._scope = {
-            'scopes': scopes,
-            'operator': operator
-        }
-
-        @wraps(func)
-        def decorated_view(*args, **kwargs):
-            from kadi.modules.errors.utils import json_error_response
-
-            current_token = getattr(g, 'access_token', None)
-            if current_token is not None:
-                # No access through token allowed.
-                if len(scopes) == 0:
-                    abort(404)
-
-                # No scopes means full access.
-                if current_token.scopes.count() > 0:
-                    current_token_scopes = current_token.scopes.with_entities(
-                        AccessTokenScope.object,
-                        AccessTokenScope.action,
-                    ).all()
-
-                    required_scopes = []
-                    for scope in scopes:
-                        required_scopes.append(tuple(scope.split('.', 1)))
-
-                    valid_scopes = [scope in current_token_scopes
-                                    for scope in required_scopes]
-
-                    if (operator not in ['AND', 'OR']
-                            or (operator == 'AND' and not all(valid_scopes))
-                            or (operator == 'OR' and not any(valid_scopes))):
-                        abort(json_error_response(
-                            401,
-                            description='Access token has insufficient scope.',
-                        ))
-
-            return func(*args, **kwargs)
-
-        return decorated_view
-    return decorator

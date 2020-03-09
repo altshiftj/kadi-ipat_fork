@@ -308,8 +308,8 @@ Planned features
 - ``[Other]`` ``[Plugins]`` Allow custom record types
 
   * The current record model is very generic, more specific record types (e.g.
-    for normal data, software or even devices) could offer more specific first
-    class metadata
+    for generic data or discipline-specific data, software or even devices)
+    could offer more specific first class metadata
   * The current record model can be used as a base record, containing all
     generic metadata and things like files, links, relations, etc.
   * Each record type could be implemented as part of one or multiple plugins

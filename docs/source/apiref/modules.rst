@@ -170,10 +170,6 @@ Settings
 
 .. automodule:: kadi.modules.settings
 
-.. automodule:: kadi.modules.settings.core
-   :members:
-   :show-inheritance:
-
 .. automodule:: kadi.modules.settings.forms
    :members:
    :show-inheritance:

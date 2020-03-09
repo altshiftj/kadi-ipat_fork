@@ -23,7 +23,8 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response, scopes_required
+from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import json_response
 from kadi.lib.db import update_object
 from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema

@@ -20,11 +20,8 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import (
-    create_pagination_data,
-    json_response,
-    scopes_required,
-)
+from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import create_pagination_data, json_response
 from kadi.lib.flask import paginated_request_data
 from kadi.lib.storage.local import preview_thumbnail
 from kadi.modules.accounts.models import Identity, User
