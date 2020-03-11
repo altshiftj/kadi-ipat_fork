@@ -226,6 +226,11 @@ def _init_celery(app):
 
 
 def _register_blueprints(app):
+    # Experimental features still in development.
+    if app.env != 'production':
+        import kadi.modules.workflows.api # pylint: disable=unused-import
+        app.register_blueprint(workflows_bp, url_prefix='/workflows')
+
     app.register_blueprint(api_bp, url_prefix='/api')
     app.register_blueprint(accounts_bp)
     app.register_blueprint(collections_bp, url_prefix='/collections')
@@ -238,11 +243,6 @@ def _register_blueprints(app):
 
     # Register plugin blueprints.
     app.plugin_manager.hook.kadi_register_blueprints(app=app)
-
-    # Experimental features still in development.
-    if app.env != 'production':
-        import kadi.modules.workflows.api # pylint: disable=unused-import
-        app.register_blueprint(workflows_bp, url_prefix='/workflows')
 
 
 def _setup_jinja(app):
