@@ -18,49 +18,22 @@
 
 import pytest
 
-from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
-from kadi.modules.accounts.models import User
-from kadi.modules.collections.core import create_collection
 from kadi.modules.collections.models import Collection
-from kadi.modules.groups.core import create_group
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import has_permission, get_permitted_objects
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.utils import (
-    add_role,
-    remove_role,
-    setup_system_role,
-)
-from kadi.modules.records.core import create_record
+from kadi.modules.permissions.utils import add_role, remove_role
 from kadi.modules.records.models import Record
 
 
-MODELS = [
-    (Collection, create_collection),
-    (Group, create_group),
-    (Record, create_record),
-]
+MODELS = [Collection, Group, Record]
 
 
-def test_system_role_permissions(app):
+def test_system_role_permissions(app, db, new_user):
     system_roles = app.config['SYSTEM_ROLES']
 
     for role_name in system_roles:
-        setup_system_role(role_name)
-
-    user = User.create()
-    db.session.commit()
-
-    for role_name in system_roles:
-        role = Role.query \
-            .filter_by(name=role_name, object=None, object_id=None) \
-            .first()
-
-        # Check if the system role exists.
-        assert role is not None
-
-        user.roles.append(role)
+        user = new_user(system_role=role_name)
         db.session.commit()
 
         # Check if the user has only the correct global permissions.
@@ -81,18 +54,15 @@ def test_system_role_permissions(app):
                 else:
                     assert not user_has_permission
 
-        user.roles.remove(role)
-        db.session.commit()
 
-
-@pytest.mark.parametrize('model,factory', MODELS)
-def test_default_resource_creator_permissions(app, new_resource, model,
-                                              factory):
+@pytest.mark.parametrize('model', MODELS)
+def test_default_resource_creator_permissions(db, new_resource, new_user,
+                                              model):
     object_name = model.__tablename__
     permissions = model.Meta.permissions
 
-    creator = User.create()
-    resource = new_resource(factory, creator)
+    creator = new_user()
+    resource = new_resource(model, creator)
     db.session.commit()
 
     # Check if the creator has permissions (or a suitable role) allowing him to
@@ -115,14 +85,14 @@ def test_default_resource_creator_permissions(app, new_resource, model,
         assert resource in permitted_objects
 
 
-@pytest.mark.parametrize('model,factory', MODELS)
-def test_resource_user_role_permissions(app, new_resource, model, factory):
+@pytest.mark.parametrize('model', MODELS)
+def test_resource_user_role_permissions(db, new_resource, new_user, model):
     object_name = model.__tablename__
     permissions = model.Meta.permissions
 
-    creator = User.create()
-    user = User.create()
-    resource = new_resource(factory, creator)
+    creator = new_user()
+    user = new_user()
+    resource = new_resource(model, creator)
     db.session.commit()
 
     for role_name, role_actions in permissions['roles']:
@@ -152,40 +122,22 @@ def test_resource_user_role_permissions(app, new_resource, model, factory):
 
         remove_role(user, object_name, resource.id)
 
-        # Check if all permissions are revoked.
-        for action, _ in permissions['actions']:
-            user_has_permission = has_permission(
-                user,
-                action,
-                object_name,
-                resource.id,
-            )
 
-            permitted_objects = get_permitted_objects(
-                user,
-                action,
-                object_name,
-            )
-
-            assert not user_has_permission
-            assert resource not in permitted_objects
-
-
-@pytest.mark.parametrize('model,factory', MODELS)
-def test_default_permissions(app, new_resource, model, factory):
+@pytest.mark.parametrize('model', MODELS)
+def test_default_permissions(db, new_resource, new_user, model):
     object_name = model.__tablename__
     permissions = model.Meta.permissions
 
-    creator = User.create()
-    user = User.create()
+    creator = new_user()
+    user = new_user()
     db.session.commit()
 
     default_permissions = permissions.get('default_permissions', {})
     for default_action, attrs in default_permissions.items():
-        # Check if only the correct permissions are granted if the correct
-        # attribute values are set.
+        # Check if only the correct permissions are granted if the
+        # corresponding attribute values are set.
         for attr, value in attrs.items():
-            resource = new_resource(factory, creator, **{attr: value})
+            resource = new_resource(model, creator, **{attr: value})
             db.session.commit()
 
             for action, _ in permissions['actions']:

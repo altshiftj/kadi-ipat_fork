@@ -191,7 +191,7 @@ def manage_templates():
 @bp.route('/access_tokens', methods=['GET', 'POST'])
 @login_required
 def manage_tokens():
-    """Page for a user to manage their API access tokens."""
+    """Page for a user to manage their personal API access tokens."""
     token = None
     form = NewAccessTokenForm()
     current_scopes = request.form.getlist('scopes')

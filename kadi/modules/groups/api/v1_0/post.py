@@ -77,7 +77,7 @@ def new_group():
 @login_required
 @scopes_required()
 def restore_group(id):
-    group = Group.query.get(id)
+    group = Group.query.get_or_404(id)
 
     if group.state != 'deleted' or current_user != group.creator:
         abort(404)

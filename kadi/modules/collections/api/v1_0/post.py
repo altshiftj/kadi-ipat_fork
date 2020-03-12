@@ -81,7 +81,7 @@ def new_collection():
 @login_required
 @scopes_required()
 def restore_collection(id):
-    collection = Collection.query.get(id)
+    collection = Collection.query.get_or_404(id)
 
     if collection.state != 'deleted' or current_user != collection.creator:
         abort(404)

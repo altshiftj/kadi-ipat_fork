@@ -60,16 +60,14 @@ class APIBlueprint(Blueprint):
             rule system of Flask.
         """
         def decorator(func):
+            func._versions = []
+
             # Since we are working outside of an application context here, this
             # is the only way to access the application's configuration.
             api_versions = BaseConfig.API_VERSIONS
 
             endpoint = options.pop('endpoint', func.__name__)
             versions = options.pop('v', api_versions)
-
-            # Store all valid versions in the function object so they can
-            # easily be accessed again when generating the documentation.
-            func._versions = []
 
             for version in versions:
                 if version not in api_versions:
@@ -94,11 +92,14 @@ class APIBlueprint(Blueprint):
 api = APIBlueprint('api', __name__)
 
 
-import kadi.modules.accounts.api # pylint: disable=unused-import
-import kadi.modules.collections.api # pylint: disable=unused-import
-import kadi.modules.groups.api # pylint: disable=unused-import
-import kadi.modules.main.api # pylint: disable=unused-import
-import kadi.modules.notifications.api # pylint: disable=unused-import
-import kadi.modules.permissions.api # pylint: disable=unused-import
-import kadi.modules.records.api # pylint: disable=unused-import
-import kadi.modules.settings.api # pylint: disable=unused-import
+# pylint: disable=unused-import
+
+
+import kadi.modules.accounts.api
+import kadi.modules.collections.api
+import kadi.modules.groups.api
+import kadi.modules.main.api
+import kadi.modules.notifications.api
+import kadi.modules.permissions.api
+import kadi.modules.records.api
+import kadi.modules.settings.api

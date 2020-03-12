@@ -47,12 +47,15 @@ kadi.add_command(routes_command)
 kadi.add_command(shell_command)
 
 
-from .commands.assets import assets # pylint: disable=unused-import
-from .commands.celery import celery # pylint: disable=unused-import
-from .commands.db import db # pylint: disable=unused-import
-from .commands.files import files # pylint: disable=unused-import
-from .commands.i18n import i18n # pylint: disable=unused-import
-from .commands.npm import npm # pylint: disable=unused-import
-from .commands.search import search # pylint: disable=unused-import
-from .commands.users import users # pylint: disable=unused-import
-from .commands.utils import utils # pylint: disable=unused-import
+# pylint: disable=unused-import
+
+
+from .commands.assets import assets
+from .commands.celery import celery
+from .commands.db import db
+from .commands.files import files
+from .commands.i18n import i18n
+from .commands.npm import npm
+from .commands.search import search
+from .commands.users import users
+from .commands.utils import utils

@@ -20,7 +20,7 @@ from kadi.lib.schemas import KadiSchema
 
 
 class AccessTokenScopeSchema(KadiSchema):
-    """Schema to represent access token scopes.
+    """Schema to represent scopes of personal API access tokens.
 
     See :class:`.AccessTokenScope`.
     """

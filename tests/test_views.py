@@ -26,10 +26,22 @@ def _get_cookie(client, name):
 
 def test_homepage(app, client):
     response = client.get('/')
-    session_cookie = _get_cookie(client, app.config['SESSION_COOKIE_NAME'])
 
     assert response.status_code == 200
     assert response.content_type == 'text/html; charset=utf-8'
+
+
+def test_error_page(client):
+    response = client.get('/404')
+
+    assert response.status_code == 404
+    assert response.content_type == 'text/html; charset=utf-8'
+
+
+def test_session_cookie(app, client):
+    client.get('/')
+    session_cookie = _get_cookie(client, app.config['SESSION_COOKIE_NAME'])
+
     assert session_cookie is not None
 
 

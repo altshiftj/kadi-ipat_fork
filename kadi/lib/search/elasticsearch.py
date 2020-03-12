@@ -53,8 +53,6 @@ class Elasticsearch:
 
                 if isinstance(hosts, str):
                     hosts = [hosts]
-                # Allow using any falsy value in the config to disable
-                # searching.
                 elif not hosts:
                     hosts = []
 

@@ -206,17 +206,24 @@ def permission_required(action, object_name, object_id_identifier,
         granted.
     """
     def decorator(func):
+        func._permission = {
+            'action': action,
+            'object_name': object_name,
+            'object_id_identifier': object_id_identifier,
+            'status_code': status_code,
+        }
+
         @wraps(func)
         def decorated_view(*args, **kwargs):
             # Always return 404 to anonymous users.
             if not current_user.is_authenticated:
                 abort(404)
 
+            object_id = None
             if object_id_identifier:
                 object_id = kwargs[object_id_identifier]
-            else:
-                object_id = None
 
+            # Always return 404 if the object does not exist.
             model = get_class_by_tablename(object_name)
             if object_id is not None and not model.query.get(object_id):
                 abort(404)

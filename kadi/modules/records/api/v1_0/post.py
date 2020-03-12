@@ -91,7 +91,7 @@ def new_record():
 @login_required
 @scopes_required()
 def restore_record(id):
-    record = Record.query.get(id)
+    record = Record.query.get_or_404(id)
 
     if record.state != 'deleted' or current_user != record.creator:
         abort(404)

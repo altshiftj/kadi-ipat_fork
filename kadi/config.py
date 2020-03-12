@@ -257,6 +257,9 @@ class TestingConfig(BaseConfig):
     SQLALCHEMY_DATABASE_URI = \
         'postgresql://kadi_test:kadi_test@localhost:5432/kadi_test'
 
+    # WTForms
+    WTF_CSRF_ENABLED = False
+
 
 configs = {
     'production': ProductionConfig,

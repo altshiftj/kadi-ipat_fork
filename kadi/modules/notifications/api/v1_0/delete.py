@@ -37,7 +37,7 @@ def dismiss_notification(id):
 
     :status 204: Notification dismissed.
     """
-    notification = Notification.query.get(id)
+    notification = Notification.query.get_or_404(id)
     if notification.user != current_user:
         abort(404)
 

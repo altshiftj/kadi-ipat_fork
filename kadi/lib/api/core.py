@@ -27,7 +27,7 @@ from .models import AccessToken, AccessTokenScope
 
 def create_access_token(*, name, user=None, expires_at=None, token=None,
                         scopes=None):
-    """Convenience function tc reate a new access token including its scopes.
+    """Convenience function to create a new access token including its scopes.
 
     Uses :meth:`.AccessToken.create` to create the access token and also
     creates and links all given scopes.
@@ -121,11 +121,9 @@ def scopes_required(*scopes, operator='AND'):
         combined with. One of ``'AND'`` or ``'OR'``.
     """
     def decorator(func):
-        # Store all scopes in the function object so they can easily be
-        # accessed again when generating the documentation.
         func._scope = {
             'scopes': scopes,
-            'operator': operator
+            'operator': operator,
         }
 
         @wraps(func)

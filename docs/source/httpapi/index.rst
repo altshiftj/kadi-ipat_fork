@@ -5,10 +5,10 @@ This chapter covers the HTTP API provided by Kadi4Mat. This API makes it
 possible to programmatically interact with most of the components that can be
 used through the web interface utilizing different HTTP request methods but is
 also used internally in different places. Access to the API (outside of the
-browser when already having a valid session by being logged in) requires an
-access token, which can be created using the web interface and has to be
-included as bearer token in an ``Authorization`` header for each request like
-the following: ``Authorization: Bearer <token>``.
+browser when already having a valid session by being logged in) requires a
+personal access token, which can be created using the web interface and has to
+be included as bearer token in an ``Authorization`` header for each request
+like the following: ``Authorization: Bearer <token>``.
 
 All API endpoints start with ``/api`` or with an optional version, e.g.
 ``/api/v1.0``. The latter specifies a specific API version that should be used,
