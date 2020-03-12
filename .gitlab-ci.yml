@@ -19,7 +19,7 @@ run_pylint:
     - docker
   script:
     - pip install -e .[dev]
-    - pylint kadi --disable=fixme
+    - pylint kadi tests --disable=fixme
 
 run_pytest:
   stage: test
