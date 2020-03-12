@@ -13,6 +13,7 @@
 # limitations under the License.
 
 
+import os
 import socket
 
 from celery.schedules import crontab
@@ -102,6 +103,8 @@ class BaseConfig:
 
     API_VERSIONS = ['1.0']
 
+    ASSETS_PATH = os.path.join('{root_path}', 'assets')
+
     AUTH_PROVIDERS = [
         {'type': 'local'},
     ]
@@ -154,6 +157,8 @@ class BaseConfig:
 
     MAX_USER_STORAGE = 10 * const.ONE_GB
 
+    MIGRATIONS_PATH = os.path.join('{root_path}', 'migrations')
+
     PREVIEW_MIMETYPES = {
         'image': ['image/jpeg', 'image/png'],
         'archive': ['application/zip', 'application/gzip', 'application/x-tar',
@@ -177,6 +182,8 @@ class BaseConfig:
 
     SMTP_USERNAME = None
 
+    STORAGE_PATH = os.path.join('{instance_path}', 'storage')
+
     SYSTEM_ROLES = {
         'admin': {
             'record': ['create', 'read', 'update', 'link', 'permissions',
@@ -192,6 +199,10 @@ class BaseConfig:
         },
         'guest': {},
     }
+
+    TRANSLATIONS_PATH = os.path.join('{root_path}', 'translations')
+
+    UPLOADS_PATH = os.path.join('{instance_path}', 'uploads')
 
 
 class ProductionConfig(BaseConfig):
@@ -259,6 +270,11 @@ class TestingConfig(BaseConfig):
 
     # WTForms
     WTF_CSRF_ENABLED = False
+
+    # Kadi
+    STORAGE_PATH = None
+
+    UPLOADS_PATH = None
 
 
 configs = {

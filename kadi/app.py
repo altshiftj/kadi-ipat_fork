@@ -136,28 +136,22 @@ def _load_config(app, flask_env):
     # Flask only sets this automatically when using an environment variable.
     app.config['ENV'] = flask_env
 
-    # The configuration values set below depend on the application or other
-    # configuration values, hence why they are set here.
-    storage_path = os.path.join(app.instance_path, 'storage')
-    app.config.setdefault('STORAGE_PATH', storage_path)
+    interpolations = {
+        'instance_path': app.instance_path,
+        'root_path': app.root_path,
+    }
 
-    uploads_path = os.path.join(app.instance_path, 'uploads')
-    app.config.setdefault('UPLOADS_PATH', uploads_path)
-
-    assets_path = os.path.join(app.root_path, 'assets')
-    app.config.setdefault('ASSETS_PATH', assets_path)
-
-    migrations_path = os.path.join(app.root_path, 'migrations')
-    app.config.setdefault('MIGRATIONS_PATH', migrations_path)
-
-    translations_path = os.path.join(app.root_path, 'translations')
-    app.config.setdefault('TRANSLATIONS_PATH', translations_path)
-    app.config['BABEL_TRANSLATION_DIRECTORIES'] = translations_path
+    for key, value in app.config.items():
+        if isinstance(value, str):
+            app.config[key] = value.format(**interpolations)
 
     # Allow for the maximum content length to be at least the chunk size and
     # maximum image size plus some additional padding (1 MB).
     max_size = max(app.config['FILE_CHUNKSIZE'], app.config['MAX_IMAGESIZE'])
     app.config['MAX_CONTENT_LENGTH'] = max_size + const.ONE_MB
+
+    translations_path = app.config['TRANSLATIONS_PATH']
+    app.config['BABEL_TRANSLATION_DIRECTORIES'] = translations_path
 
 
 def _init_app(app):

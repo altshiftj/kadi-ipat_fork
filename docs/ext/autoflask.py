@@ -62,15 +62,15 @@ from kadi.config import BaseConfig
 # =====================================================================
 
 
-def http_directive(method, path, docstring, versions, scope_meta):
+def http_directive(method, paths, docstring, versions, scope_meta):
     method = method.lower().strip()
     if isinstance(docstring, str):
         docstring = docstring.splitlines()
 
     yield ''
-    paths = [path] if isinstance(path, str) else path
+    paths = [paths] if isinstance(paths, str) else paths
     for path in paths:
-        yield '.. http:{method}:: {path}'.format(**locals())
+        yield '.. http:{}:: {}'.format(method, path)
 
     yield ''
     versions = [str(v) + ' (latest)' if v == BaseConfig.API_VERSIONS[-1]
@@ -180,7 +180,7 @@ class AutoflaskBase(_AutoflaskBase):
 
         for method, paths, endpoint in routes:
             try:
-                blueprint, _, endpoint_internal = endpoint.rpartition('.')
+                blueprint, _, _ = endpoint.rpartition('.')
                 if self.blueprints and blueprint not in self.blueprints:
                     continue
                 if blueprint in self.undoc_blueprints:
@@ -265,7 +265,6 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
        :package: kadi.modules.records.api
        :methods: get, post
     """
-    pass
 
 
 Autoflask.option_spec['version'] = directives.unchanged

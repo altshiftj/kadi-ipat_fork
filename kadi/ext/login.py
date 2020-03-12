@@ -50,9 +50,8 @@ def _load_user_from_request(request):
                 description='Access Token has expired.',
             ))
 
-        # Store the access token for the current request (or more precisely,
-        # for as long as the the current application context is active), so it
-        # does not need to be queried again.
+        # Store the access token for the current request so it does not need to
+        # be queried again.
         g.access_token = access_token
         return access_token.user
 

@@ -38,7 +38,10 @@ export default {
     }
   },
 
-  /** Get a human readable file size from a given amount of bytes. */
+  /**
+   * Get a human readable file size from a given amount of bytes.
+   * Works the same as Jinja's 'filesizeformat' filter.
+   */
   filesizeFormat: function(bytes, binary=false) {
     const base = binary ? 1024 : 1000;
     const prefixes = [
@@ -52,18 +55,16 @@ export default {
     if (bytes === 1) {
       return '1 Byte';
     } else if (bytes < base) {
-      return bytes + ' Bytes';
+      return `${bytes} Bytes`;
     } else {
       let unit = 0;
-      let num = 0;
       for (let i = 0; i < prefixes.length; i++) {
         unit = Math.pow(base, i + 2);
         if (bytes < unit) {
-          num = Number(base * bytes / unit);
-          return `${num.toFixed(1)} ${prefixes[i]}`;
+          return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[i]}`;
         }
       }
-      return `${num.toFixed(1)} ${prefixes[prefixes.length - 1]}`;
+      return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[prefixes.length - 1]}`;
     }
   },
 
