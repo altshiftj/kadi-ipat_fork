@@ -62,21 +62,13 @@ def db(_db, monkeypatch):
 
 @pytest.fixture
 def new_user(app, db, new_resource, login=False):
-    """Fixture to create a new local user.
-
-    Attributes default to:
-
-        * username:    'user_<count>' (<count> will reset to 0 for each test)
-        * email:       '<username>@example.com'
-        * password:    '<username>'
-        * displayname: '<username>'
-        * system_role: default role of local authentication provider
-    """
+    """Fixture to create a new local user."""
     user_count = 0
 
     def _new_user(username=None, email=None, password=None, displayname=None,
                   system_role=None):
         nonlocal user_count
+        user_count += 1
 
         username = (username if username is not None else
                     'user_{}'.format(str(user_count)))
@@ -85,7 +77,6 @@ def new_user(app, db, new_resource, login=False):
         password = password if password is not None else username
         displayname = displayname if displayname is not None else username
 
-        user_count += 1
 
         identity = LocalProvider.register(
             username=username,
@@ -103,12 +94,10 @@ def new_user(app, db, new_resource, login=False):
 
 @pytest.fixture
 def new_resource(app, db):
-    """Fixture to create a new resource (record, collection or group).
+    """Fixture to create a new resource.
 
-    Required attributes default to:
-
-        * identifier: '<count>' (<count> will reset to 0 for each test)
-        * title:      '<identifier>'
+    Resources are currently restricted to objects of type :class:`.Record`,
+    :class:`.Collection` or :class:`.Group`.
     """
     factories = {
         'collection': create_collection,
@@ -120,9 +109,9 @@ def new_resource(app, db):
 
     def _new_resource(model, creator, **kwargs):
         nonlocal resource_count
+        resource_count += 1
 
         identifier = str(resource_count)
-        resource_count += 1
 
         resource = factories[model.__tablename__](
             creator=creator,

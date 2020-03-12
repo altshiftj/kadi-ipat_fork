@@ -22,12 +22,15 @@ from kadi.lib.api.models import AccessToken, AccessTokenScope
 from kadi.modules.accounts.api.v1_0.get import get_user
 
 
+CONTENT_TYPE = 'application/json'
+
+
 def test_api_access_token(api_client, new_access_token, new_user):
     response = api_client().get('/api')
 
     # Check that access is denied when not using a token.
     assert response.status_code == 404
-    assert response.content_type == 'application/json'
+    assert response.content_type == CONTENT_TYPE
 
     user = new_user()
     token = new_access_token(user)
@@ -35,7 +38,7 @@ def test_api_access_token(api_client, new_access_token, new_user):
     response = api_client(token).get('/api')
 
     assert response.status_code == 200
-    assert response.content_type == 'application/json'
+    assert response.content_type == CONTENT_TYPE
 
 
 def test_api_access_token_scope(api_client, db, new_access_token, new_user):
@@ -57,7 +60,7 @@ def test_api_access_token_scope(api_client, db, new_access_token, new_user):
 
     # Check that a token with a wrong scope does not work.
     assert response.status_code == 401
-    assert response.content_type == 'application/json'
+    assert response.content_type == CONTENT_TYPE
 
     token = new_access_token(user, scopes=get_user._scope['scopes'])
 
@@ -65,7 +68,7 @@ def test_api_access_token_scope(api_client, db, new_access_token, new_user):
 
     # Check that setting the scope explicitely works.
     assert response.status_code == 200
-    assert response.content_type == 'application/json'
+    assert response.content_type == CONTENT_TYPE
     assert response.get_json()['id'] == user.id
 
     token = new_access_token(user)
@@ -74,7 +77,7 @@ def test_api_access_token_scope(api_client, db, new_access_token, new_user):
 
     # Check that a token with full access works.
     assert response.status_code == 200
-    assert response.content_type == 'application/json'
+    assert response.content_type == CONTENT_TYPE
     assert response.get_json()['id'] == user.id
 
 
@@ -85,4 +88,4 @@ def test_api_error_response(api_client, new_access_token, new_user):
     response = api_client(token).get('/api/404')
 
     assert response.status_code == 404
-    assert response.content_type == 'application/json'
+    assert response.content_type == CONTENT_TYPE

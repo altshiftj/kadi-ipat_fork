@@ -16,6 +16,9 @@
 # pylint: disable=missing-function-docstring
 
 
+CONTENT_TYPE = 'text/html; charset=utf-8'
+
+
 def _get_cookie(client, name):
     for cookie in client.cookie_jar:
         if cookie.name == name:
@@ -28,14 +31,14 @@ def test_homepage(app, client):
     response = client.get('/')
 
     assert response.status_code == 200
-    assert response.content_type == 'text/html; charset=utf-8'
+    assert response.content_type == CONTENT_TYPE
 
 
 def test_error_page(client):
     response = client.get('/404')
 
     assert response.status_code == 404
-    assert response.content_type == 'text/html; charset=utf-8'
+    assert response.content_type == CONTENT_TYPE
 
 
 def test_session_cookie(app, client):

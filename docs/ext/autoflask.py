@@ -241,6 +241,7 @@ class AutoflaskBase(_AutoflaskBase):
 
             yield (method, paths, view_func, view_doc)
 
+
 class Autoflask(AutoflaskBase, AutoflaskDirective):
     """Modified ``autoflask`` directive.
 
