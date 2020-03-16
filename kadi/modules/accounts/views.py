@@ -34,7 +34,6 @@ from kadi.modules.notifications.mails import (
 )
 
 from .blueprint import bp
-from .core import login_user
 from .forms import (
     EmailConfirmationForm,
     get_login_form,
@@ -44,6 +43,7 @@ from .forms import (
 )
 from .models import LocalIdentity, User
 from .providers import LDAPProvider, LocalProvider, ShibProvider
+from .utils import login_user
 
 
 @bp.route('/login')
@@ -408,6 +408,6 @@ def view_resources(id):
 
     return render_template(
         'accounts/view_resources.html',
-        title='Resources',
+        title='My resources',
         user=user,
     )

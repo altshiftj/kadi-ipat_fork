@@ -41,6 +41,7 @@ def validator(exception_class):
                 raise exception_class(str(e))
 
         return decorated_validator
+
     return decorator
 
 

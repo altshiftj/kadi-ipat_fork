@@ -18,8 +18,8 @@ from flask_login import current_user
 
 from kadi.ext.db import db
 from kadi.modules.collections.models import Collection
-from kadi.modules.groups.core import get_user_groups
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.version import __version__

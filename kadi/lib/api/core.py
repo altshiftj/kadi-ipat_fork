@@ -161,4 +161,5 @@ def scopes_required(*scopes, operator='AND'):
             return func(*args, **kwargs)
 
         return decorated_view
+
     return decorator

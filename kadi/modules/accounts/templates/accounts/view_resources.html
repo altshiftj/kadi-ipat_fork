@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('accounts.view_resources', id=user.id), title='Resources' %}
+  {% snippet 'breadcrumb', url=url_for('accounts.view_resources', id=user.id), title='My resources' %}
 {% endblock %}
 
 {% block content %}

@@ -29,8 +29,8 @@ from kadi.lib.api.core import create_access_token, get_access_token_scopes
 from kadi.lib.api.models import AccessToken
 from kadi.lib.db import update_object
 from kadi.lib.flask import url_for
-from kadi.modules.accounts.core import delete_user_image, save_user_image
 from kadi.modules.accounts.providers import LocalProvider
+from kadi.modules.accounts.utils import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.records.extras import (
     from_validated_extras,

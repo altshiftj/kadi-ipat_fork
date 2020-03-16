@@ -27,7 +27,7 @@ class BaseStorage(ABC):
 
     # pylint: disable=missing-function-docstring
 
-    def __init__(self, max_size=None, **kwargs):
+    def __init__(self, max_size=None):
         self.max_size = max_size
 
     @abstractmethod

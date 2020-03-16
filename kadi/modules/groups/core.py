@@ -13,8 +13,6 @@
 # limitations under the License.
 
 
-from uuid import uuid4
-
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -22,13 +20,8 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
-from kadi.lib.storage.local import delete_thumbnail, save_as_thumbnail
-from kadi.modules.accounts.models import User
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import (
-    get_user_roles,
-    setup_default_object_permissions,
-)
+from kadi.modules.permissions.utils import setup_default_object_permissions
 
 from .models import Group
 
@@ -130,49 +123,3 @@ def search_groups(query, page=1, per_page=10, sort='_score', highlight=False,
         filter_ids=[g.id for g in groups_query],
         highlight=highlight,
     )
-
-
-def get_user_groups(user=None):
-    """Get all groups a user is a member of.
-
-    Group membership currently works through roles. As long as a user has any
-    role inside a group, he is a member of it.
-
-    :param user: (optional) The user to get the groups for. Defaults to the
-        current user.
-    :return: The groups of the given user as query.
-    """
-    user = user if user is not None else current_user
-
-    user_roles_query = get_user_roles('group').filter(User.id == user.id)
-    user_group_ids = [role.object_id for _, role in user_roles_query]
-
-    groups_query = Group.query.filter(Group.id.in_(user_group_ids)).active()
-    return groups_query
-
-
-def save_group_image(group, file_object):
-    """Set an image file as a groups's profile image.
-
-    Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a
-    thumbnail of the given image. If the image cannot be saved,
-    :func:`delete_group_image` will be called.
-
-    :param group: The group to set the new profile image for.
-    :param file_object: The image file.
-    """
-    group.image_name = uuid4()
-    if not save_as_thumbnail(str(group.image_name), file_object):
-        delete_group_image(group)
-
-
-def delete_group_image(group):
-    """Delete a groups's profile image.
-
-    Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual
-    thumbnail file.
-
-    :param group: The group of which the profile image should be deleted.
-    """
-    delete_thumbnail(str(group.image_name))
-    group.image_name = None

@@ -100,7 +100,7 @@ def _merge_chunks_task(self, file_id, **kwargs):
 
         if isinstance(e, (KadiFilesizeExceededError,
                           KadiFilesizeMismatchError,
-                          KadiChecksumMismatchError,)):
+                          KadiChecksumMismatchError)):
             task.result['error'] = str(e)
         else:
             current_app.logger.exception(e)

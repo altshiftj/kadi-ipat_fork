@@ -28,9 +28,9 @@ from kadi.modules.accounts.models import Identity, User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.groups.core import get_user_groups as _get_user_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
+from kadi.modules.groups.utils import get_user_groups as _get_user_groups
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema

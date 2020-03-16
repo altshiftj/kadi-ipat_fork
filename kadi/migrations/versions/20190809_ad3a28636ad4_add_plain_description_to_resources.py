@@ -1,4 +1,4 @@
-"""Add plain description to objects
+"""Add plain description to resources
 
 Revision ID: ad3a28636ad4
 Revises: 2750f5bb73db

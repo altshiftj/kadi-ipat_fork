@@ -78,7 +78,7 @@ def ensure_not_prod(allow_force=False):
     """
     def decorator(func):
         if allow_force:
-            func = click.option(
+            click.option(
                 '--force',
                 is_flag=True,
                 help='Force this command to run even if inside a production'
@@ -104,6 +104,7 @@ def ensure_not_prod(allow_force=False):
                 func(*args, **kwargs)
 
         return decorated_command
+
     return decorator
 
 

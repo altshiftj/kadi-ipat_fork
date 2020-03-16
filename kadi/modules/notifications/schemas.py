@@ -18,7 +18,7 @@ from marshmallow import fields
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
 
-from .core import create_user_notification
+from .core import create_notification
 
 
 class NotificationSchema(KadiSchema):
@@ -40,7 +40,7 @@ class NotificationSchema(KadiSchema):
     _actions = fields.Method('_generate_actions')
 
     def _generate_data(self, obj):
-        title, body = create_user_notification(obj)
+        title, body = create_notification(obj)
         return {
             'title': title,
             'body': body,

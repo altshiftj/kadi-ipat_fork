@@ -29,15 +29,10 @@ from kadi.modules.permissions.core import (
 from kadi.modules.records.models import Record
 
 from .blueprint import bp
-from .core import (
-    create_group,
-    delete_group_image,
-    save_group_image,
-    search_groups,
-    update_group,
-)
+from .core import create_group, search_groups, update_group
 from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
 from .models import Group
+from .utils import delete_group_image, save_group_image
 
 
 @bp.route('')

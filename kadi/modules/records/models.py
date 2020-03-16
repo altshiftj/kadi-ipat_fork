@@ -177,10 +177,29 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     One of ``'private'`` or ``'public'``.
     """
 
+    creator = db.relationship(
+        'User',
+        back_populates='records',
+    )
+
     files = db.relationship(
         'File',
         lazy='dynamic',
         back_populates='record',
+    )
+
+    links_to = db.relationship(
+        'RecordLink',
+        lazy='dynamic',
+        back_populates='record_from',
+        foreign_keys='RecordLink.record_from_id'
+    )
+
+    linked_from = db.relationship(
+        'RecordLink',
+        lazy='dynamic',
+        back_populates='record_to',
+        foreign_keys='RecordLink.record_to_id'
     )
 
     collections = db.relationship(
@@ -197,30 +216,11 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         back_populates='records',
     )
 
-    creator = db.relationship(
-        'User',
-        back_populates='records',
-    )
-
     tags = db.relationship(
         'Tag',
         secondary='record_tag',
         lazy='dynamic',
         back_populates='records',
-    )
-
-    links_to = db.relationship(
-        'RecordLink',
-        lazy='dynamic',
-        back_populates='record_from',
-        foreign_keys='RecordLink.record_from_id'
-    )
-
-    linked_from = db.relationship(
-        'RecordLink',
-        lazy='dynamic',
-        back_populates='record_to',
-        foreign_keys='RecordLink.record_to_id'
     )
 
     @property
@@ -411,10 +411,9 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     Currently only ``'local'``.
     """
 
-    chunks = db.relationship(
-        'Chunk',
-        lazy='dynamic',
-        back_populates='file',
+    creator = db.relationship(
+        'User',
+        back_populates='files',
     )
 
     record = db.relationship(
@@ -422,9 +421,10 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         back_populates='files',
     )
 
-    creator = db.relationship(
-        'User',
-        back_populates='files',
+    chunks = db.relationship(
+        'Chunk',
+        lazy='dynamic',
+        back_populates='file',
     )
 
     @property

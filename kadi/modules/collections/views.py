@@ -30,12 +30,7 @@ from kadi.modules.permissions.core import (
 from kadi.modules.records.models import Record
 
 from .blueprint import bp
-from .core import (
-    create_collection,
-    get_export_data,
-    search_collections,
-    update_collection,
-)
+from .core import create_collection, search_collections, update_collection
 from .forms import (
     AddPermissionsForm,
     EditCollectionForm,
@@ -43,6 +38,7 @@ from .forms import (
     NewCollectionForm,
 )
 from .models import Collection
+from .utils import get_export_data
 
 
 @bp.route('')

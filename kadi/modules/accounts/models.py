@@ -104,11 +104,6 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     )
     """Points to the ID of the latest identity the user logged in with."""
 
-    new_user = db.relationship(
-        'User',
-        foreign_keys='User.new_user_id',
-    )
-
     identity = db.relationship(
         'Identity',
         foreign_keys='User.latest_identity_id',

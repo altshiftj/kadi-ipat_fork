@@ -46,12 +46,7 @@ from kadi.modules.permissions.core import (
 )
 
 from .blueprint import bp
-from .core import (
-    create_record,
-    get_export_data,
-    search_records,
-    update_record,
-)
+from .core import create_record, search_records, update_record
 from .extras import (
     from_validated_extras,
     to_validated_extras,
@@ -65,6 +60,7 @@ from .forms import (
     NewRecordForm,
 )
 from .models import File, Record
+from .utils import get_export_data
 
 
 @bp.route('')

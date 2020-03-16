@@ -24,6 +24,7 @@ from kadi.lib.flask import get_proxied_object
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.utils import get_user_groups
 
 from .models import Permission, Role
 
@@ -34,7 +35,6 @@ def _get_permissions(subject, action, object_name, check_groups=True):
 
     group_permissions_query = None
     if isinstance(subject, User) and check_groups:
-        from kadi.modules.groups.core import get_user_groups
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
         # Fine-grained permissions.
@@ -239,4 +239,5 @@ def permission_required(action, object_name, object_id_identifier,
             return func(*args, **kwargs)
 
         return decorated_view
+
     return decorator

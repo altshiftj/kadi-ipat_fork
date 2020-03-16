@@ -20,12 +20,10 @@
   <div class="row">
     <div class="col-lg-4">
       {% if has_permission(current_user, 'create', 'record', None) %}
-        <a class="btn btn-lg btn-block btn-primary mb-4 d-flex justify-content-start btn-lg-text-sm"
+        <a class="btn btn-lg btn-lg-text-sm btn-primary d-flex align-items-center mb-4"
            href="{{ url_for('records.new_record') }}">
-          <div class="align-self-center">
-            <i class="fa fa-plus-square"></i>
+            <i class="fa fa-plus-square mr-2"></i>
             Create new record
-          </div>
         </a>
       {% endif %}
 

@@ -30,14 +30,12 @@ MODELS = [Collection, Group, Record]
 
 
 def test_system_role_permissions(app, db, new_user):
-    system_roles = app.config['SYSTEM_ROLES']
-
-    for role_name in system_roles:
+    for role_name, permissions in app.config['SYSTEM_ROLES'].items():
         user = new_user(system_role=role_name)
         db.session.commit()
 
         # Check if the user has only the correct global permissions.
-        for object_name, global_actions in system_roles[role_name].items():
+        for object_name, global_actions in permissions.items():
             model = get_class_by_tablename(object_name)
             permissions = model.Meta.permissions
 

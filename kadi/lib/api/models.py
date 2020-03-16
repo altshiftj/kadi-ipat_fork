@@ -81,6 +81,11 @@ class AccessToken(SimpleReprMixin, db.Model):
     )
     """The optional date and time the token expires in."""
 
+    user = db.relationship(
+        'User',
+        back_populates='access_tokens',
+    )
+
     scopes = db.relationship(
         'AccessTokenScope',
         lazy='dynamic',
@@ -88,16 +93,12 @@ class AccessToken(SimpleReprMixin, db.Model):
         cascade='all, delete-orphan',
     )
 
-    user = db.relationship(
-        'User',
-        back_populates='access_tokens',
-    )
-
     @property
     def is_expired(self):
         """Check if a token is expired."""
         if self.expires_at:
             return self.expires_at < datetime.utcnow()
+
         return False
 
     @staticmethod

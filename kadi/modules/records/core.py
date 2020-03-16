@@ -13,8 +13,6 @@
 # limitations under the License.
 
 
-import json
-
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -27,7 +25,6 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
 
 from .models import File, Record
-from .schemas import FileSchema, RecordSchema
 
 
 def create_record(*, identifier, title, creator=None, description='',
@@ -155,29 +152,3 @@ def search_records(query, page=1, per_page=10, sort='_score', highlight=False,
         filter_ids=[r.id for r in records_query],
         highlight=highlight,
     )
-
-
-def get_export_data(record, export_type=None):
-    """Export the (meta)data of a record and its files in a given format.
-
-    :param record: The record to export.
-    :param export_type: (optional) The export format, currently only
-        ``'json'``. If not given, defaults to the 'raw' serialized data.
-    :return: The exported data.
-    """
-    schema = RecordSchema(exclude=['_actions', '_links', 'creator',
-                                   'plain_description'])
-    data = schema.dump(record)
-
-    schema = FileSchema(many=True, exclude=['_actions', '_links', 'creator'])
-    data['files'] = schema.dump(record.active_files)
-
-    if export_type == 'json':
-        return json.dumps(
-            data,
-            indent=2,
-            sort_keys=True,
-            ensure_ascii=False,
-        )
-
-    return data

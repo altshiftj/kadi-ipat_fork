@@ -30,9 +30,10 @@ from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.core import get_export_data, search_collections
+from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.collections.utils import get_export_data
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import (

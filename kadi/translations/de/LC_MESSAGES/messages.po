@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-03-06 21:44+0100\n"
+"POT-Creation-Date: 2020-03-16 16:41+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -111,7 +111,7 @@ msgid "Profile"
 msgstr "Profil"
 
 #: kadi/templates/base.html:119
-msgid "My Resources"
+msgid "My resources"
 msgstr "Meine Ressourcen"
 
 #: kadi/templates/base.html:122
@@ -131,8 +131,8 @@ msgid ""
 "Please upgrade it or switch to another browser to ensure this site works "
 "correctly."
 msgstr ""
-"Bitte aktualisieren Sie diesen oder benutzen Sie einen anderen Browser um "
-"sicherzustellen, dass diese Website korrekt funktioniert."
+"Bitte aktualisieren Sie diesen oder benutzen Sie einen anderen Browser um"
+" sicherzustellen, dass diese Website korrekt funktioniert."
 
 #: kadi/templates/base.html:244
 msgid "Language"
@@ -145,4 +145,3 @@ msgstr "Wählen Sie eine Sprache"
 #: kadi/templates/base.html:265
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
-

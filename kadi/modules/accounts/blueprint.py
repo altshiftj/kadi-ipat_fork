@@ -27,9 +27,10 @@ bp = Blueprint('accounts', __name__, template_folder='templates')
 @bp.before_app_request
 def _before_app_request():
     if current_user.is_authenticated:
-        # Check if the current identity of a user is still registered.
-        if (current_user.identity.type not in
-                current_app.config['AUTH_PROVIDERS']):
+        auth_providers = current_app.config['AUTH_PROVIDERS']
+
+        if (current_user.identity.type not in auth_providers
+                or current_user.is_merged):
             logout_user()
 
             if is_api_request():

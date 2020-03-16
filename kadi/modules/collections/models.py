@@ -149,6 +149,11 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     One of ``'private'`` or ``'public'``.
     """
 
+    creator = db.relationship(
+        'User',
+        back_populates='collections',
+    )
+
     records = db.relationship(
         'Record',
         secondary='record_collection',
@@ -160,11 +165,6 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         'Group',
         secondary='group_collection',
         lazy='dynamic',
-        back_populates='collections',
-    )
-
-    creator = db.relationship(
-        'User',
         back_populates='collections',
     )
 

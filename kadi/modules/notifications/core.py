@@ -20,7 +20,7 @@ from kadi.lib.tasks.models import Task
 from kadi.modules.records.models import File
 
 
-def create_user_notification(notification):
+def create_notification(notification):
     """Create a notification suitable for presenting it to a client.
 
     :param notification: A :class:`.Notification` object, currently only of

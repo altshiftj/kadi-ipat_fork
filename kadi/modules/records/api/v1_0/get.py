@@ -50,7 +50,7 @@ from kadi.modules.permissions.utils import (
     get_object_roles,
     get_user_roles,
 )
-from kadi.modules.records.core import get_export_data, search_records
+from kadi.modules.records.core import search_records
 from kadi.modules.records.files import (
     download_file as _download_file,
     preview_file as _preview_file,
@@ -63,6 +63,7 @@ from kadi.modules.records.schemas import (
     FileSchema,
     RecordSchema,
 )
+from kadi.modules.records.utils import get_export_data
 
 
 api = partial(api.route, methods=['GET'])
