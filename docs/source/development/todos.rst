@@ -357,10 +357,10 @@ Planned features
 - ``[UI]`` Quality of life changes for improved/more efficient usability
 
   * More templates (similar to the extra metadata templates)
-  * More autocomplete functionality/suggestions (similar to tags)
+  * More autocomplete functionality/suggestions (e.g. similar to tags)
   * More help texts inside the application itself
-  * Instead of being able to create records or collections, each new workflow
-    could start with a collection as base resource
+  * Using a recommender system could help with some of the above steps or be
+    used to suggest similar resources
 
 - ``[Workflow]`` Integrate user-provided tools
 
@@ -449,6 +449,14 @@ Ideas
     require extensive testing and configuration
   * This might also require an additional, fast caching system as backend to
     store request information (e.g. memcached or redis)
+
+- ``[Other]`` Live editing of files
+
+  * Aside from file previews, some file types could be edited directly using
+    the web interface
+  * This will require suitable frontend editors as well as backend components
+    to save any changes to a file
+  * File revisions should probably be implemented before that
 
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
