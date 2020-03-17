@@ -327,15 +327,6 @@ Planned features
   * This would offer better organization to users and could be shown e.g. on
     the homepage to get an overview about any new updates
 
-- ``[Other]`` Allow nesting of collections
-
-  * Nesting of collections would more closely represent an actual directory
-    structure that people might be used to and help with organizing resources
-  * This can also be a preparation for allowing low-level access to resources
-  * Collections could also be renamed to 'Folders', if deemed more appropriate
-  * All listed changes should be done in such a way so migrating the old
-    collection structure to the new one is possible
-
 - ``[Plugins]`` Provide a project template for easier development of plugins
 
 - ``[Publishing]`` Ability to publish data

@@ -90,6 +90,13 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     )
     """The ID of the user that created the collection."""
 
+    parent_id = db.Column(
+        db.Integer,
+        db.ForeignKey('collection.id'),
+        nullable=True,
+    )
+    """The ID of the parent collection."""
+
     identifier = db.Column(
         db.Text,
         index=True,
@@ -152,6 +159,18 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     creator = db.relationship(
         'User',
         back_populates='collections',
+    )
+
+    parent = db.relationship(
+        'Collection',
+        remote_side=[id],
+        back_populates='children',
+    )
+
+    children = db.relationship(
+        'Collection',
+        lazy='dynamic',
+        back_populates='parent',
     )
 
     records = db.relationship(
