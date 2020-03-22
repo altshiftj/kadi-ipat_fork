@@ -7,8 +7,7 @@ established technologies and existing solutions.
 ## Documentation
 
 The work in progress documentation can be found [here](http://172.22.212.50)
-(only reachable internally at the moment, i.e. inside the subnet
-172.22.212.0/24).
+(only reachable internally at the moment).
 
 *Alternatively*, if you know what you are doing, you can build the
 documentation yourself. The source files of the documentation can be found in

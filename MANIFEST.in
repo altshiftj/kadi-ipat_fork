@@ -1,7 +1,7 @@
 recursive-include kadi *.html *.txt
 
-grafi kadi/cli/templates
 graft kadi/assets
+grafi kadi/cli/templates
 graft kadi/migrations
 graft kadi/static
 graft kadi/templates
@@ -9,6 +9,6 @@ graft kadi/translations
 
 global-exclude *.pyc __pycache__ *.mo
 
-prune kadi/static/dist
 prune kadi/static/cache_manifest.json
+prune kadi/static/dist
 prune kadi/assets/node_modules
