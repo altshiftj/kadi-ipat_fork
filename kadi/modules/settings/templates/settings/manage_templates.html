@@ -24,23 +24,26 @@
     {% include 'settings/snippets/settings_menu.html' %}
 
     <div class="card-body">
-      <submission-form ref="form">
+      <submission-form ref="form" selector=".submit-button">
         {{ render_csrf() }}
 
-        <input type="hidden" name="current_template" :value="currentTemplate" v-if="currentTemplate !== null">
+        <input type="hidden" name="current_template" :value="currentTemplate" v-if="submitCurrentTemplate">
 
         <text-field :field="{{ json_field(form.name) }}" ref="name"></text-field>
-
-        <extra-fields label="Metadata"
-                      :extras="extras"
-                      @add-field="extras.push($event)"
-                      @remove-field="kadi.utils.removeFromList(extras, $event)"
-                      ref="extras">
-        </extra-fields>
+        <extra-metadata label="Values" ref="extras"></extra-metadata>
 
         <div class="d-flex justify-content-between">
           <div>
-            <submit-field :field="{{ json_field(form.submit) }}" ref="submit"></submit-field>
+            <submit-field :field="{{ json_field(form.submit_create) }}"
+                          class="submit-button"
+                          v-if="currentTemplate === null">
+            </submit-field>
+
+            <div class="btn-group" v-if="currentTemplate !== null">
+              <submit-field :field="{{ json_field(form.submit_update) }}" class="submit-button"></submit-field>
+              <button-field :field="{{ json_field(form.submit_copy) }}" class="submit-button" @click="saveAsCopy">
+              </button-field>
+            </div>
           </div>
 
           <button type="button"

@@ -15,7 +15,7 @@
 
 import re
 
-from flask import current_app, json, request
+from flask import current_app, has_request_context, json, request
 
 from kadi.lib.utils import create_pagination
 
@@ -28,9 +28,11 @@ def is_api_request():
     A request is an API request if the path of the current request path starts
     with ``'/api'``.
 
-    :return: ``True`` if the request is an API request, ``False`` otherwise.
+    :return: ``True`` if the request is an API request, ``False`` otherwise or
+        if no request context currently exists
     """
-    return re.match('^\\/api($|\\/.*)$', request.path) is not None
+    return (has_request_context()
+            and re.match('^\\/api($|\\/.*)$', request.path) is not None)
 
 
 def is_internal_api_request():

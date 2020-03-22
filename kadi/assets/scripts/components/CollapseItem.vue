@@ -15,7 +15,7 @@
 <template>
   <a data-toggle="collapse" :href="id" @click="collapseItem">
     <i class="fa" :class="iconClass"></i>
-    <slot></slot>
+    <slot>{{ collapseText }}</slot>
   </a>
 </template>
 
@@ -23,13 +23,13 @@
 export default {
   data: function() {
     return {
-      collapsed_: false,
+      isCollapsed_: false,
       cooldownHandle: null
     }
   },
   props: {
     id: String,
-    collapsed: {
+    isCollapsed: {
       type: Boolean,
       default: false
     },
@@ -45,8 +45,12 @@ export default {
   methods: {
     collapseItem: function() {
       if (this.cooldownHandle === null) {
-        this.$emit('collapse-item', this.id);
-        this.collapsed_ = !this.collapsed_;
+        this.isCollapsed_ = !this.isCollapsed_;
+        this.$emit('collapse-item', this.isCollapsed_);
+
+        // Modifying the parent like this is not very pretty, but much easier in this case.
+        $('#' + this.id).collapse('toggle');
+
         this.cooldownHandle = setTimeout(() => {
           this.cooldownHandle = null;
         }, 400);
@@ -56,14 +60,17 @@ export default {
   computed: {
     iconClass: function() {
       const base = 'fa-';
-      if (this.collapsed_) {
+      if (this.isCollapsed_) {
         return base + this.showIcon;
       }
       return base + this.hideIcon;
+    },
+    collapseText: function() {
+      return this.isCollapsed_ ? 'Show' : 'Hide';
     }
   },
   mounted: function() {
-    this.collapsed_ = this.collapsed;
+    this.isCollapsed_ = this.isCollapsed;
   }
 };
 </script>

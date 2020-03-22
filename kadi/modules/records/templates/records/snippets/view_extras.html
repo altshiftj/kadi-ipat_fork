@@ -1,0 +1,42 @@
+<ul class="list-group">
+  {% set depth = depth or 0 %}
+
+  {% for extra in extras %}
+    <li class="list-group-item py-2 pl-2 pr-0 no-border-right {% if depth % 2 == 1 %}bg-light{% endif %}">
+      {% if extra.type in ['dict', 'list'] %}
+
+        <div class="d-md-flex justify-content-between">
+          <div {% if len(extra.value) > 0 %}class="mb-2"{% endif %}>{{ extra.key }}</div>
+          <div class="text-muted pr-2 {% if inside_list %}mb-2{% endif %}">
+            <small>{{ extra.type | pretty_type_name | capitalize }}</small>
+          </div>
+        </div>
+        {% snippet 'view_extras', _module='records', extras=extra.value, inside_list=extra.type == 'list',
+           depth=depth + 1 %}
+
+      {% else %}
+
+        <div class="row">
+          {% if not inside_list %}
+            <span class="col-md-5">{{ extra.key }}</span>
+          {% endif %}
+
+          <span class="{% if not inside_list %}col-md-6{% else %}col-md-11{% endif %}">
+            {% if extra.type == 'float' and extra.value is not none %}
+              {# Use the scientific notation by converting to float. #}
+              {{ float(extra.value) }}
+            {% else %}
+              {{ extra.value if extra.value is not none else '-' }}
+            {% endif %}
+            <span class="text-muted">{{ extra.unit if extra.unit is not none else '' }}</span>
+          </span>
+
+          <div class="col-md-1 text-muted d-md-flex justify-content-end">
+            <small class="pr-2">{{ extra.type | pretty_type_name | capitalize }}</small>
+          </div>
+        </div>
+
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

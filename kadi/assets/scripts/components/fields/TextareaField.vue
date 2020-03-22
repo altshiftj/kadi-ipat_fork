@@ -14,18 +14,16 @@
 
 <template>
   <base-field :field="field">
-    <template>
-      <textarea class="form-control"
-               :id="field.id"
-               :name="field.name"
-               :required="field.validation.required"
-               :disabled="disabled"
-               :placeholder="placeholder"
-               :rows="rows"
-               :class="{'has-error': field.errors.length > 0}"
-               v-model="input">
-      </textarea>
-    </template>
+    <textarea class="form-control"
+             :id="field.id"
+             :name="field.name"
+             :required="field.validation.required"
+             :disabled="disabled"
+             :placeholder="placeholder"
+             :rows="rows"
+             :class="{'has-error': field.errors.length > 0}"
+             v-model="input">
+    </textarea>
   </base-field>
 </template>
 

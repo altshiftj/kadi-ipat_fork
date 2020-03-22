@@ -60,9 +60,7 @@ def new_record():
     :reqjson string title: See :attr:`.Record.title`.
     :reqjson string description: (optional) See :attr:`.Record.description`.
     :reqjson string visibility: (optional) See :attr:`.Record.visibility`.
-    :reqjson array extras: (optional) See :attr:`.Record.extras`. An extra's
-        type may be inferred automatically if the supplied value is not
-        ``null``.
+    :reqjson array extras: (optional) See :attr:`.Record.extras`.
     :reqjson array tags: (optional) Array of strings.
 
     :status 201: Return the created record.

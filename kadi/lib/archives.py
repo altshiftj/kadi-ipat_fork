@@ -64,8 +64,9 @@ def _get_archive_contents(entries, depth=1):
         entry = entries.pop(0)
         data = _get_archive_entry_data(entry)
 
-        # Put the entry back and break the recursion.
+        # Check if we stepped outside the current nested entry.
         if data.depth < depth:
+            # Put the entry back so we can process it again.
             entries.insert(0, entry)
             break
 

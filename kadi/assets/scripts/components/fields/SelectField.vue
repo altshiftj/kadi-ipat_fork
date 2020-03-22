@@ -14,20 +14,18 @@
 
 <template>
   <base-field :field="field">
-    <template>
-      <select class="form-control custom-select"
-              :id="field.id"
-              :name="field.name"
-              :required="field.validation.required"
-              :disabled="disabled"
-              :class="{'has-error': field.errors.length > 0}"
-              v-model="input">
+    <select class="form-control custom-select"
+            :id="field.id"
+            :name="field.name"
+            :required="field.validation.required"
+            :disabled="disabled"
+            :class="{'has-error': field.errors.length > 0}"
+            v-model="input">
 
-        <option v-for="choice in field.choices" :value="choice[0]">
-          {{ choice[1] }}
-        </option>
-      </select>
-    </template>
+      <option v-for="choice in field.choices" :value="choice[0]">
+        {{ choice[1] }}
+      </option>
+    </select>
   </base-field>
 </template>
 

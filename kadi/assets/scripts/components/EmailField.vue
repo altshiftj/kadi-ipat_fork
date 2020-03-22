@@ -16,7 +16,7 @@
   <!-- Prevent newlines from getting rendered as space. -->
   <a ref="mailto" href="mailto:admin@localhost.localdomain"><!--
  --><strong v-if="title">{{ title }}</strong><!--
- --><strong class="text-primary" v-if="!title"><!--
+ --><strong v-if="!title"><!--
    -->{{ name }}<i class="fa fa-at"></i>{{ domain }}<!--
  --></strong><!--
 --></a>

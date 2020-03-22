@@ -14,27 +14,25 @@
 
 <template>
   <base-field :field="field">
-    <template>
-      <input type="password"
-             class="form-control"
-             :id="field.id"
-             :name="field.name"
-             :required="field.validation.required"
-             :disabled="disabled"
-             :class="{'has-error': field.errors.length > 0}"
-             v-model="input">
+    <input type="password"
+           class="form-control"
+           :id="field.id"
+           :name="field.name"
+           :required="field.validation.required"
+           :disabled="disabled"
+           :class="{'has-error': field.errors.length > 0}"
+           v-model="input">
 
-      <div v-if="strengthBar">
-        <div class="progress border mt-1" style="height: 5px;">
-          <div class="progress-bar text-dark"
-               :class="'bg-' + strength.color"
-               :style="{ width: strength.progress + '%' }">
-          </div>
+    <div v-if="strengthBar">
+      <div class="progress border mt-1" style="height: 5px;">
+        <div class="progress-bar text-dark"
+             :class="'bg-' + strength.color"
+             :style="{ width: strength.progress + '%' }">
         </div>
-
-        <small class="float-right" :class="'text-' + strength.color">{{ strength.text }}</small>
       </div>
-    </template>
+
+      <small class="float-right" :class="'text-' + strength.color">{{ strength.text }}</small>
+    </div>
   </base-field>
 </template>
 

@@ -15,14 +15,12 @@
 <template>
   <div>
     <base-field :field="field" v-if="field !== null">
-      <template>
-        <select :id="field.id"
-                :name="field.name"
-                :class="{'has-error': field.errors.length > 0}"
-                :multiple="multiple"
-                ref="select">
-        </select>
-      </template>
+      <select :id="field.id"
+              :name="field.name"
+              :class="{'has-error': field.errors.length > 0}"
+              :multiple="multiple"
+              ref="select">
+      </select>
     </base-field>
 
     <div v-if="field === null">

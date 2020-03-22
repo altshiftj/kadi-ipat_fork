@@ -29,15 +29,8 @@
 
         <text-field :field="{{ json_field(form.title) }}" @input="title = $event"></text-field>
         <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
-        <markdown-editor :field="{{ json_field(form.description) }}"></markdown-editor>
-
-        <extra-fields label="Metadata"
-                      :extras="extras"
-                      @add-field="extras.push($event)"
-                      @remove-field="kadi.utils.removeFromList(extras, $event)"
-                      ref="extras">
-        </extra-fields>
-
+        <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
+        <extra-metadata ref="extras"></extra-metadata>
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
         <tags-field :field="{{ json_field(form.tags) }}"
@@ -80,10 +73,13 @@
         extras: kadi.js_resources.extras
       },
       mounted: function() {
-        if (this.extras.length === 0) {
-          for (let i = this.extras.length; i < 3; i++) {
-            this.$refs.extras.addField();
+        const numExtras = this.extras.values.length;
+        if (numExtras === 0) {
+          for (let i = numExtras; i < 3; i++) {
+            this.$refs.extras.addExtra();
           }
+        } else {
+          this.$refs.extras.addExtras(this.extras.values, this.extras.is_formdata);
         }
       }
     });

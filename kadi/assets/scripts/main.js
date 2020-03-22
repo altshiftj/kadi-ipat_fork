@@ -69,13 +69,16 @@ $.ajaxSetup({
 
 // Global Bootstrap settings.
 let whiteList = $.fn.popover.Constructor.Default.whiteList;
-whiteList.table = [];
-whiteList.thead = [];
-whiteList.tbody = [];
-whiteList.tr = [];
-whiteList.th = [];
-whiteList.td = [];
 whiteList.button = [];
+whiteList.dd = [];
+whiteList.dl = [];
+whiteList.dt = [];
+whiteList.table = [];
+whiteList.tbody = [];
+whiteList.td = [];
+whiteList.th = [];
+whiteList.thead = [];
+whiteList.tr = [];
 
 // Global i18n settings.
 i18next.init({

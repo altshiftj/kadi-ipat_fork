@@ -14,31 +14,29 @@
 
 <template>
   <base-field :field="field">
-    <template>
-      <div class="input-group">
-        <input type="text"
-               class="form-control form-control-sm"
-               :id="field.id"
-               :name="field.name"
-               :required="field.validation.required"
-               :class="{'has-error': field.errors.length > 0}"
-               v-model="identifier"
-               :readonly="!editIdentifier"
-               ref="identifier">
+    <div class="input-group">
+      <input type="text"
+             class="form-control form-control-sm"
+             :id="field.id"
+             :name="field.name"
+             :required="field.validation.required"
+             :class="{'has-error': field.errors.length > 0}"
+             v-model="identifier"
+             :readonly="!editIdentifier"
+             ref="identifier">
 
-        <div class="input-group-append">
-          <button type="button"
-                  class="input-group-text btn"
-                  :class="{'has-error': field.errors.length > 0}"
-                  :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
-                  @click="toggleEdit">
+      <div class="input-group-append">
+        <button type="button"
+                class="input-group-text btn"
+                :class="{'has-error': field.errors.length > 0}"
+                :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
+                @click="toggleEdit">
 
-            <i class="fa fa-edit" v-if="!editIdentifier"></i>
-            <i class="fa fa-undo" v-if="editIdentifier"></i>
-          </button>
-        </div>
+          <i class="fa fa-edit" v-if="!editIdentifier"></i>
+          <i class="fa fa-undo" v-if="editIdentifier"></i>
+        </button>
       </div>
-    </template>
+    </div>
   </base-field>
 </template>
 

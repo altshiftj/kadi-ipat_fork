@@ -29,7 +29,7 @@
 
         <text-field :field="{{ json_field(form.title) }}" @input="title = $event"></text-field>
         <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
-        <markdown-editor :field="{{ json_field(form.description) }}"></markdown-editor>
+        <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
         <file-field :field="{{ json_field(form.image) }}"

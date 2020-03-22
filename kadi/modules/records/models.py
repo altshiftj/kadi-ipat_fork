@@ -145,16 +145,20 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     )
     """The extra metadata of the record.
 
-    The extras are stored in JSON format as an array of objects. Each object
-    has the following properties:
+    The extras are stored in JSON format as an array of (possibly nested)
+    objects. Each object has the following properties:
 
-    - **key**: The key of the entry as string, which should be unique for each
-      array.
-    - **value**: The value of the entry according to its type or ``null``.
-    - **type**: The type of the entry's value. Should be one of ``str``,
-      ``int``, ``float`` or ``bool``.
-    - **unit**: The unit of the value (e.g. ``'cm'``) or ``null``. Should only
-      be used together with ``int`` or ``float`` values.
+    - **type**: The type of the extra, which is always present and is one of
+      ``str``, ``int``, ``float``, ``bool``, ``dict`` or ``list``. Dictionaries
+      and lists allow for nested values, the only difference is that list
+      values have no keys.
+    - **key**: The key of the extra as string, which needs to be unique inside
+      each array and needs to be always present, except for list values.
+    - **value**: The optional value of the extra according to its type.
+      Defaults to ``null`` for simple values and an empty array for nested
+      types.
+    - **unit**: The optional unit of the value, which is only present when the
+      type is one of ``int`` or ``float``. Defaults to ``null``.
     """
 
     state = db.Column(
@@ -480,7 +484,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         return file
 
     def delete(self):
-        """Set a file's state to ``'inactive'``, i.e. it is to be deleted."""
+        """Set a file's state to ``'inactive'``."""
         if self.state != 'deleted':
             self.state = 'inactive'
 

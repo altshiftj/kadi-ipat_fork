@@ -36,7 +36,7 @@ export default {
     filterProps: Array
   },
   methods: {
-    filterData: function() {
+    getFilteredItems: function() {
       const filterQuery = this.filterQuery.toLowerCase().trim();
       if (filterQuery === '') {
         return this.list;
@@ -59,12 +59,12 @@ export default {
   },
   watch: {
     list: function() {
-      this.$emit('filter-items', this.filterData(this.list));
+      this.$emit('filter-items', this.getFilteredItems());
     },
     filterQuery: {
       immediate: true,
       handler: function() {
-        this.$emit('filter-items', this.filterData(this.list));
+        this.$emit('filter-items', this.getFilteredItems());
       }
     }
   }

@@ -14,7 +14,7 @@
 
 <template>
   <popover-toggle title="Markdown cheat sheet"
-                  toggle-class="btn btn-sm btn-light text-muted"
+                  toggle-class="btn btn-sm btn-light text-primary"
                   width="500px"
                   placement="left"
                   trigger="click">

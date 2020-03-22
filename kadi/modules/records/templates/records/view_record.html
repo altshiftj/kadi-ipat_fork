@@ -48,7 +48,7 @@
             <a href="{{ url_for('records.records', tag=tag.name) }}"
                class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
                title="{{ tag.name }}">
-                  {{ tag.name | truncate(20, True) }}
+                {{ tag.name | truncate(20, True) }}
             </a>
           </h5>
         {% endfor %}
@@ -61,31 +61,9 @@
         <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
       </p>
 
-      <ul class="list-group">
-        {% for extra in record.extras %}
-          <li class="list-group-item py-2">
-            <div class="row">
-              <span class="col-lg-6">{{ extra.key }}</span>
-
-              <span class="col-lg-5">
-                {% if extra.type == 'float' and extra.value is not none %}
-                  {# Use the scientific notation by converting to float. #}
-                  {{ float(extra.value) }}
-                {% else %}
-                  {{ extra.value if extra.value is not none else '-' }}
-                {% endif %}
-                <em class="ml-2">{{ extra.unit if extra.unit is not none else '' }}</em>
-              </span>
-
-              <div class="col-lg-1 text-muted">
-                <small>({{ extra.type | pretty_type_name | capitalize }})</small>
-              </div>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
-
-      {% if not record.extras %}
+      {% if record.extras %}
+        {% snippet 'view_extras', _module='records', extras=record.extras %}
+      {% else %}
         <em class="text-muted">No extra metadata.</em>
       {% endif %}
 

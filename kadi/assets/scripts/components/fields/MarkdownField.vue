@@ -36,10 +36,7 @@
     </div>
 
     <div class="mb-4">
-      <collapse-item :id="field.id + '-preview'"
-                     :collapsed="true"
-                     @collapse-item="$('#' + $event).collapse('toggle')"
-                     class="text-muted">
+      <collapse-item :id="field.id + '-preview'" :is-collapsed="true" class="text-muted">
         Preview markdown
       </collapse-item>
 

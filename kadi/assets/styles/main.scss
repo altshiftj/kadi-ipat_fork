@@ -12,21 +12,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-$web-font-path: 'data:text/css;base64,'; // Prevent loading external fonts, we import our own instead.
-@import '~bootswatch/dist/flatly/variables';
-
+$fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
+$lato-font-path: '~lato-font/fonts';
 $success: #009682;
+$web-font-path: 'data:text/css;base64,'; // Prevent loading external fonts, we import our own instead.
+
+@import '~bootswatch/dist/flatly/variables';
 @import '~bootstrap/scss/bootstrap';
 @import '~bootswatch/dist/flatly/bootswatch';
 
-$fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 @import '~@fortawesome/fontawesome-free/scss/fontawesome';
 @import '~@fortawesome/fontawesome-free/scss/regular';
 @import '~@fortawesome/fontawesome-free/scss/solid';
 
-$lato-font-path: '~lato-font/fonts';
 @import '~lato-font/scss/public-api';
-
 @include lato-include-font('normal');
 @include lato-include-font('bold');
 
@@ -212,6 +211,12 @@ main {
 .mono {
   font-family: monospace, monospace;
   font-size: 10pt;
+}
+
+.no-border-right {
+  border-right: 0;
+  border-bottom-right-radius: 0;
+  border-top-right-radius: 0;
 }
 
 .popover {

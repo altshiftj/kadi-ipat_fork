@@ -16,9 +16,7 @@
   <div class="toast" data-autohide="false" ref="notification" style="min-width: 100%;">
     <div class="toast-header bg-primary">
       <span class="mr-auto">{{ notification.data.title }}</span>
-      <button type="button" class="ml-2 close" data-dismiss="toast" @click="dismiss(notification)">
-        &times;
-      </button>
+      <button type="button" class="ml-2 close" data-dismiss="toast" @click="dismiss(notification)">&times;</button>
     </div>
 
     <div class="toast-body">

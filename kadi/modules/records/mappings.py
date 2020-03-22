@@ -13,24 +13,9 @@
 # limitations under the License.
 
 
-from elasticsearch_dsl import Date, Document, InnerDoc, Keyword, Object, Text
+from elasticsearch_dsl import Date, Document, Keyword, Text
 
 from kadi.lib.search.core import MappingMixin
-
-
-class ExtraMapping(InnerDoc):
-    """Search mapping for extra record metadata.
-
-    See :attr:`.Record.extras`.
-    """
-
-    key = Text(required=True)
-
-    type = Text(required=True)
-
-    unit = Text()
-
-    value = Text() # Has to be always text for now, as the types can differ.
 
 
 class RecordMapping(Document, MappingMixin):
@@ -44,8 +29,6 @@ class RecordMapping(Document, MappingMixin):
     title = Text(required=True, fields={'keyword': Keyword()})
 
     plain_description = Text(required=True)
-
-    extras = Object(ExtraMapping)
 
     created_at = Date(required=True, default_timezone='UTC')
 

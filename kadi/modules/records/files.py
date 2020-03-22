@@ -27,6 +27,7 @@ from kadi.lib.archives import (
 )
 from kadi.lib.storage.core import create_filepath, create_storage
 from kadi.lib.storage.local import LocalStorage
+from kadi.lib.utils import is_iterable
 
 from .models import Chunk, File
 
@@ -108,7 +109,7 @@ def delete_files(files, delete_from_db=False, revision_user=None):
 
     In case of local files this function will also delete all of their chunks.
 
-    :param files: A single :class:`.File` or a list thereof.
+    :param files: A single :class:`.File` or an iterable of files.
     :param delete_from_db: (optional) A flag indicating wether the file should
         be deleted from the database as well, instead of just doing a soft
         deletion (i.e. setting the file's state to ``'deleted'``). Note that
@@ -117,9 +118,7 @@ def delete_files(files, delete_from_db=False, revision_user=None):
     :param revision_user: (optional) Can be used to set the user that should be
         used for the revision of the file if doing a soft deletion.
     """
-    try:
-        iter(files)
-    except TypeError:
+    if not is_iterable(files):
         files = [files]
 
     for file in files:

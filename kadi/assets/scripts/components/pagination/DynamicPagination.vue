@@ -15,9 +15,7 @@
 <template>
   <div>
     <pagination-control :total="total" :per-page="perPage" @update-page="updatePage">
-      <template v-slot:additional>
-        <i class="fa fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
-      </template>
+      <i class="fa fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
     </pagination-control>
   </div>
 </template>
@@ -49,22 +47,20 @@ export default {
       this.updateData();
     },
     updateData: function() {
+      this.loading = true;
+
       if (this.timeoutHandle !== null) {
         clearTimeout(this.timeoutHandle);
       }
 
       this.timeoutHandle = setTimeout(() => {
-        this.loading = true;
-
         $.ajax({
           url: this.endpoint,
           data: $.extend({page: this.page, per_page: this.perPage}, this.args)
         })
-        .done(data => {
-          this.loading = false;
-          this.$emit('update-data', data);
-        })
-        .fail(xhr => kadi.alert('Error loading data.', {xhr: xhr, scrollTo: false}));
+        .done(data => this.$emit('update-data', data))
+        .fail(xhr => kadi.alert('Error loading data.', {xhr: xhr, scrollTo: false}))
+        .always(() => this.loading = false);
       }, 750);
     }
   }

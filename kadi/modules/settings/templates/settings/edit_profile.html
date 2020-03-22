@@ -47,7 +47,7 @@
         </text-field>
 
         <checkbox-field :field="{{ json_field(form.show_email) }}"></checkbox-field>
-        <markdown-editor :field="{{ json_field(form.about) }}"></markdown-editor>
+        <markdown-field :field="{{ json_field(form.about) }}"></markdown-field>
 
         <file-field :field="{{ json_field(form.image) }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"

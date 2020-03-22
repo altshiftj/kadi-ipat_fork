@@ -108,8 +108,7 @@
           <div class="card-footer">
             <div class="d-flex justify-content-between align-items-center">
               <collapse-item :id="tool.name + '_args'"
-                             :collapsed="tool.name !== kadi.js_resources.tool"
-                             @collapse-item="$('#' + $event).collapse('toggle')"
+                             :is-collapsed="tool.name !== kadi.js_resources.tool"
                              v-if="tool.args.length > 0">
 
                 <strong>Arguments</strong>

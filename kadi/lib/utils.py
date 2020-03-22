@@ -199,3 +199,21 @@ def flatten_list(value):
             result.append(item)
 
     return result
+
+
+def is_iterable(value, include_string=False):
+    """Check if a value is an iterable.
+
+    :param value: The value to check.
+    :param include_string: (optional) Flag indicating wether a string value
+        should be treated as a valid iterable or not.
+    :return: ``True`` if the value is iterable, ``False`` otherwise.
+    """
+    if not include_string and isinstance(value, str):
+        return False
+
+    try:
+        iter(value)
+        return True
+    except TypeError:
+        return False

@@ -32,17 +32,14 @@ from kadi.lib.flask import url_for
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image, save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
-from kadi.modules.records.extras import (
-    from_validated_extras,
-    validate_formdata,
-)
+from kadi.modules.records.extras import parse_extra_formdata
 
 from .blueprint import bp
 from .forms import (
     ChangePasswordForm,
     EditProfileForm,
+    ManageTemplateForm,
     NewAccessTokenForm,
-    NewTemplateForm,
 )
 from .models import MetadataTemplate
 
@@ -141,25 +138,22 @@ def change_password():
 @login_required
 def manage_templates():
     """Page for a user to manage their extra record metadata templates."""
+    form = ManageTemplateForm()
     current_template = request.form.get('current_template', None, type=int)
-    validated_extras = validate_formdata(zip(
-        request.form.getlist('extra_key'),
-        request.form.getlist('extra_value'),
-        request.form.getlist('extra_unit'),
-        request.form.getlist('extra_type'),
-    ))
-
-    form = NewTemplateForm()
+    extra_metadata = {'values': [], 'is_formdata': True}
 
     if request.method == 'POST':
-        if form.validate() and validated_extras.is_valid:
+        parsed_extras = parse_extra_formdata()
+        extra_metadata['values'] = parsed_extras.formdata
+
+        if form.validate() and parsed_extras.is_valid:
             if current_template is not None:
                 template = MetadataTemplate.query.get(current_template)
                 if template and template.creator == current_user:
                     update_object(
                         template,
                         name=form.name.data,
-                        data=from_validated_extras(validated_extras.values),
+                        data=parsed_extras.values,
                     )
                     db.session.commit()
                     flash('Template updated successfully.', 'success')
@@ -169,7 +163,7 @@ def manage_templates():
                 template = MetadataTemplate.create(
                     creator=current_user,
                     name=form.name.data,
-                    data=from_validated_extras(validated_extras.values),
+                    data=parsed_extras.values,
                 )
                 db.session.commit()
                 flash('Template created successfully.', 'success')
@@ -183,7 +177,7 @@ def manage_templates():
         form=form,
         js_resources={
             'current_template': current_template,
-            'extras': validated_extras.values,
+            'extras': extra_metadata,
         },
     )
 

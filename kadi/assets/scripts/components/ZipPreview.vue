@@ -26,10 +26,7 @@
       </div>
 
       <div v-if="entry.is_dir">
-        <collapse-item :id="prefix + index"
-                       show-icon="folder"
-                       hide-icon="folder-open"
-                       @collapse-item="$('#' + $event).collapse('toggle')">
+        <collapse-item :id="prefix + index" show-icon="folder" hide-icon="folder-open">
           <strong>{{ entry.name }}</strong>
         </collapse-item>
 

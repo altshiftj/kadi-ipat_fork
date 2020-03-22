@@ -101,7 +101,7 @@ class EditProfileForm(FlaskForm):
         self.displayname.validators.append(validator)
 
 
-class NewTemplateForm(FlaskForm):
+class ManageTemplateForm(FlaskForm):
     """A form for use in creating new extra record metadata templates."""
 
     name = StringField(
@@ -114,7 +114,11 @@ class NewTemplateForm(FlaskForm):
         ],
     )
 
-    submit = SubmitField('Create template')
+    submit_create = SubmitField('Create template')
+
+    submit_update = SubmitField('Save changes')
+
+    submit_copy = SubmitField('Save as copy')
 
 
 class ChangePasswordForm(FlaskForm):

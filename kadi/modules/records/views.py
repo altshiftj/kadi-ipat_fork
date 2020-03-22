@@ -47,11 +47,7 @@ from kadi.modules.permissions.core import (
 
 from .blueprint import bp
 from .core import create_record, search_records, update_record
-from .extras import (
-    from_validated_extras,
-    to_validated_extras,
-    validate_formdata,
-)
+from .extras import parse_extra_formdata
 from .forms import (
     AddPermissionsForm,
     EditFileForm,
@@ -154,15 +150,16 @@ def records():
 @permission_required('create', 'record', None)
 def new_record():
     """Page to create a new record."""
+
+    base_record = None
+    linked_collections = []
+    extra_metadata = {'values': [], 'is_formdata': True}
+
     permitted_collections = get_permitted_objects(
             current_user,
             'read',
             'collection',
         ).active()
-
-    base_record = None
-    linked_collections = []
-    extras = []
 
     if request.method == 'GET':
         # These request parameters allow to directly link a record with a
@@ -186,12 +183,14 @@ def new_record():
                         'record',
                         copied_record.id,
                     ):
+                extra_metadata = {
+                    'value': copied_record.extras,
+                    'is_formdata': False,
+                }
                 base_record = copied_record
-                extras = to_validated_extras(copied_record.extras)
 
                 copied_record_collection_ids = copied_record.collections \
                     .with_entities(Collection.id)
-
                 # These collections take precedence over the collection
                 # parameter.
                 linked_collections = permitted_collections.filter(
@@ -200,24 +199,19 @@ def new_record():
     form = NewRecordForm(base_record)
 
     if request.method == 'POST':
-        validated_extras = validate_formdata(zip(
-            request.form.getlist('extra_key'),
-            request.form.getlist('extra_value'),
-            request.form.getlist('extra_unit'),
-            request.form.getlist('extra_type'),
-        ))
+        parsed_extras = parse_extra_formdata()
+        extra_metadata['values'] = parsed_extras.formdata
 
-        extras = validated_extras.values
         linked_collections = permitted_collections.filter(
             Collection.id.in_(form.collections.data))
 
-        if form.validate() and validated_extras.is_valid:
+        if form.validate() and parsed_extras.is_valid:
             record = create_record(
                 identifier=form.identifier.data,
                 title=form.title.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
-                extras=from_validated_extras(extras),
+                extras=parsed_extras.values,
                 tags=form.tags.data,
             )
 
@@ -245,7 +239,7 @@ def new_record():
         form=form,
         linked_collections=linked_collections,
         js_resources={
-            'extras': extras,
+            'extras': extra_metadata,
         },
     )
 
@@ -259,27 +253,23 @@ def edit_record(id):
     """
     record = Record.query.get_active_or_404(id)
     form = EditRecordForm(record)
-
-    extras = to_validated_extras(record.extras)
+    extra_metadata = {'values': record.extras, 'is_formdata': False}
 
     if request.method == 'POST':
-        validated_extras = validate_formdata(zip(
-            request.form.getlist('extra_key'),
-            request.form.getlist('extra_value'),
-            request.form.getlist('extra_unit'),
-            request.form.getlist('extra_type'),
-        ))
+        parsed_extras = parse_extra_formdata()
+        extra_metadata = {
+            'values': parsed_extras.formdata,
+            'is_formdata': True,
+        }
 
-        extras = validated_extras.values
-
-        if form.validate() and validated_extras.is_valid:
+        if form.validate() and parsed_extras.is_valid:
             if update_record(
                         record,
                         title=form.title.data,
                         identifier=form.identifier.data,
                         description=form.description.data,
                         visibility=form.visibility.data,
-                        extras=from_validated_extras(extras),
+                        extras=parsed_extras.values,
                         tags=form.tags.data,
                     ):
                 db.session.commit()
@@ -295,7 +285,7 @@ def edit_record(id):
         form=form,
         record=record,
         js_resources={
-            'extras': extras,
+            'extras': extra_metadata,
             'file_duration': durationformat(
                 current_app.config['FILES_MAX_AGE']['record_deleted']),
         },

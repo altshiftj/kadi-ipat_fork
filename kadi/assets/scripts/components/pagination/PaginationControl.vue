@@ -48,9 +48,18 @@
       </button>
     </div>
 
-    <slot name="additional"></slot>
+    <slot></slot>
   </div>
 </template>
+
+<style scoped>
+.num-control {
+  text-align: center;
+  width: 50px;
+  border: 1px solid #dfdfdf;
+  background-color: #ffffff;
+}
+</style>
 
 <script>
 export default {
@@ -103,12 +112,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-.num-control {
-  text-align: center;
-  width: 50px;
-  border: 1px solid #dfdfdf;
-  background-color: #ffffff;
-}
-</style>

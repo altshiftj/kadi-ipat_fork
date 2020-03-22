@@ -14,18 +14,15 @@
 
 <template>
   <base-field :field="field">
-    <template>
-      <input type="text"
-             class="form-control"
-             :id="field.id"
-             :name="field.name"
-             :required="field.validation.required"
-             :disabled="disabled"
-             :class="{'has-error': field.errors.length > 0}"
-             v-model="input"
-             ref="input">
-
-    </template>
+    <input type="text"
+           class="form-control"
+           :id="field.id"
+           :name="field.name"
+           :required="field.validation.required"
+           :disabled="disabled"
+           :class="{'has-error': field.errors.length > 0}"
+           v-model="input"
+           ref="input">
   </base-field>
 </template>
 

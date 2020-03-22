@@ -79,7 +79,7 @@ def pluralize(string, number, singular='', plural='s'):
 
 
 def pretty_type_name(cls_or_string):
-    """Return a prettier type name based on a builtin type or a string.
+    """Return a pretty type name based on a builtin type or a string.
 
     :param cls_or_string: A class reference of some builtin type (e.g. ``str``)
         or a corresponding string (e.g. ``'str'``).

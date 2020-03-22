@@ -27,10 +27,6 @@ Accounts
    :members:
    :show-inheritance:
 
-.. automodule:: kadi.modules.accounts.core
-   :members:
-   :show-inheritance:
-
 .. automodule:: kadi.modules.accounts.forms
    :members:
    :show-inheritance:

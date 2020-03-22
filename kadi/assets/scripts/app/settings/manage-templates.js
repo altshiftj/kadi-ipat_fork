@@ -16,8 +16,8 @@ new Vue({
   el: '#vm',
   data: {
     extras: kadi.js_resources.extras,
-    currentTemplate: null,
-    minFields: 3,
+    currentTemplate: kadi.js_resources.current_template,
+    submitCurrentTemplate: false,
     templates: [],
     total: 0,
     perPage: 10,
@@ -34,11 +34,12 @@ new Vue({
       $.ajax(template._links.self)
       .done(data => {
         this.currentTemplate = template.id;
+        this.submitCurrentTemplate = true;
         this.$refs.name.input = data.name;
-        this.$refs.submit.label = 'Save changes';
 
-        this.extras = [];
-        data.data.forEach(item => this.$refs.extras.addField(item.key, item.value, item.unit, item.type));
+        this.$refs.extras.removeExtras();
+        this.$refs.extras.addExtras(data.data);
+
         this.$nextTick(() => this.$refs.form.$el.scrollIntoView(true));
       })
       .fail(xhr => kadi.alert('Error loading template.', {xhr}));
@@ -50,6 +51,7 @@ new Vue({
       }
 
       this.$set(template, 'disabled', true);
+
       $.ajax({
         url: template._actions.remove,
         method: 'DELETE'
@@ -68,24 +70,29 @@ new Vue({
 
     newTemplate: function() {
       this.currentTemplate = null;
+      this.submitCurrentTemplate = false;
       // Avoids showing the validation error in the HTML since the field is required.
       this.$refs.name.input = ' ';
-      this.$refs.submit.label = 'Create template';
 
-      this.extras = [];
-      for (let i = 0; i < this.minFields; i++) {
-        this.$refs.extras.addField();
+      this.$refs.extras.removeExtras();
+      for (let i = 0; i < 3; i++) {
+        this.$refs.extras.addExtra();
       }
     },
+
+    saveAsCopy: function() {
+      this.submitCurrentTemplate = false;
+      this.$nextTick(() => $(this.$refs.form.$el).trigger('submit'));
+    }
   },
   mounted: function() {
-    this.currentTemplate = kadi.js_resources.current_template;
-    if (this.currentTemplate === null) {
-      for (let i = this.extras.length; i < this.minFields; i++) {
-        this.$refs.extras.addField();
+    const numExtras = this.extras.values.length;
+    if (numExtras === 0) {
+      for (let i = numExtras; i < 3; i++) {
+        this.$refs.extras.addExtra();
       }
     } else {
-      this.$refs.submit.label = 'Save changes';
+      this.$refs.extras.addExtras(this.extras.values, this.extras.is_formdata);
     }
 
     this.$refs.pagination.updateData();

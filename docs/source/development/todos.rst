@@ -132,8 +132,6 @@ Improvements
   * The schema should be kept generic, while still making sure different
     disciplines (with initial focus on materials science) can work with it
     efficiently
-  * More flexibility might be needed, e.g. leveraging the full potential of
-    JSON with nested objects and lists
   * Keys and values need to be in a preferably consistent format to be able to
     e.g. compare values (a first step here has been done already by allowing to
     specify units for values, however those are arbitrary again and subject to
