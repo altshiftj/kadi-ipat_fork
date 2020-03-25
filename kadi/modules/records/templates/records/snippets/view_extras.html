@@ -6,7 +6,9 @@
       {% if extra.type in ['dict', 'list'] %}
 
         <div class="d-md-flex justify-content-between">
-          <div {% if len(extra.value) > 0 %}class="mb-2"{% endif %}>{{ extra.key }}</div>
+          <div {% if len(extra.value) > 0 %}class="mb-2"{% endif %}>
+            <strong>{{ extra.key }}</strong>
+          </div>
           <div class="text-muted pr-2 {% if inside_list %}mb-2{% endif %}">
             <small>{{ extra.type | pretty_type_name | capitalize }}</small>
           </div>

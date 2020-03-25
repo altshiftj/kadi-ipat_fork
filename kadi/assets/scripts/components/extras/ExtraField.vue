@@ -24,13 +24,14 @@
                  type="text"
                  class="form-control"
                  v-model="extra.key.value"
-                 :class="{'has-error': extra.key.errors.length > 0}"
-                 :readonly="nestedType === 'list'">
+                 :class="{'has-error': extra.key.errors.length > 0, 'font-weight-bold': isNestedType}"
+                 :readonly="nestedType === 'list'"
+                 :tabindex="nestedType === 'list' ? -1 : 0">
         </div>
         <div class="invalid-feedback" v-for="error in extra.key.errors">{{ error }}</div>
       </div>
 
-      <div class="mb-1 mb-xl-0" :class="{'col-xl-3': unitActive, 'col-xl-5': !unitActive}">
+      <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">Value</span>
@@ -42,13 +43,15 @@
                  v-model="isNestedType ? '' : extra.value.value"
                  :class="{'has-error': extra.value.errors.length > 0}"
                  :readonly="isNestedType"
+                 :tabindex="isNestedType ? -1 : 0"
                  v-if="extra.type.value !== 'bool'">
 
-          <div class="input-group-append" v-if="['int', 'float'].includes(extra.type.value) && !unitActive">
+          <div class="input-group-append" v-if="['int', 'float'].includes(extra.type.value) && !showUnit">
             <button type="button"
                     class="btn btn-light text-muted"
+                    tabindex="-1"
                     :class="{'has-error': extra.value.errors.length > 0}"
-                    @click="showUnit(true)">
+                    @click="toggleUnit(true)">
               <i class="fa fa-plus"></i>
             </button>
           </div>
@@ -57,7 +60,6 @@
                   class="custom-select"
                   v-model="extra.value.value"
                   :class="{'has-error': extra.value.errors.length > 0}"
-                  :readonly="isNestedType"
                   v-if="extra.type.value === 'bool'">
 
             <option value=""></option>
@@ -68,7 +70,7 @@
         <div class="invalid-feedback" v-for="error in extra.value.errors">{{ error }}</div>
       </div>
 
-      <div class="col-xl-2 mb-1 mb-xl-0" v-show="unitActive">
+      <div class="col-xl-2 mb-1 mb-xl-0" v-show="showUnit">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">Unit</span>
@@ -79,7 +81,7 @@
                  v-model="extra.unit.value">
 
           <div class="input-group-append">
-            <button type="button" class="btn btn-light text-muted" @click="showUnit(false)">
+            <button type="button" class="btn btn-light text-muted" tabindex="-1" @click="toggleUnit(false)">
               <i class="fa fa-times"></i>
             </button>
           </div>
@@ -90,9 +92,9 @@
       <div class="col-xl-2 mb-1 mb-xl-0">
         <select name="extra_type"
                 class="custom-select custom-select-sm"
+                tabindex="-1"
                 v-model="extra.type.value"
                 :class="{'has-error': extra.type.errors.length > 0}"
-                :readonly="isNestedType"
                 @change="changeType">
 
           <option value="str">String</option>
@@ -112,7 +114,7 @@
           <span class="btn btn-sm btn-light text-primary no-hover sort-handle">
             <i class="fa fa-sort"></i>
           </span>
-          <button type="button" class="btn btn-sm btn-light text-primary" @click="$emit('remove-extra')">
+          <button type="button" class="btn btn-sm btn-light text-primary" tabindex="-1" @click="$emit('remove-extra')">
             <i class="fa fa-times"></i>
           </button>
         </div>
@@ -136,7 +138,7 @@
 export default {
   data: function() {
     return {
-      unitActive: false,
+      showUnit: false,
       prevType: null
     }
   },
@@ -154,30 +156,30 @@ export default {
   methods: {
     changeType: function() {
       const newType = this.extra.type.value;
-
+      // Nested values are hard-coded to use an empty string as model anyway.
       if (newType === 'bool' || ['bool', 'dict', 'list'].includes(this.prevType)) {
         this.extra.value.value = '';
       }
-      if (['dict', 'list'].includes(newType)) {
-        this.$emit('add-nested-value');
+      if (!['int', 'float'].includes(newType)) {
+        this.toggleUnit(false);
       }
-      if (['str', 'bool', 'dict', 'list'].includes(newType)) {
-        this.showUnit(false);
+      if (this.isNestedType) {
+        this.$emit('init-nested-value');
       }
 
       this.prevType = newType;
     },
-    showUnit: function(show) {
-      this.unitActive = show;
-      if (!this.unitActive) {
+    toggleUnit: function(showUnit) {
+      this.showUnit = showUnit;
+      if (!this.showUnit) {
         this.extra.unit.value = '';
       }
     },
     checkUnit: function() {
       if (this.extra.unit.value) {
-        this.showUnit(true);
+        this.toggleUnit(true);
       } else {
-        this.showUnit(false);
+        this.toggleUnit(false);
       }
     }
   },
@@ -190,12 +192,14 @@ export default {
     extra: {
       handler: function() {
         this.checkUnit();
+        this.prevType = this.extra.type.value;
       },
       deep: true
     }
   },
   mounted: function() {
     this.checkUnit();
+    this.prevType = this.extra.type.value;
   }
 };
 </script>

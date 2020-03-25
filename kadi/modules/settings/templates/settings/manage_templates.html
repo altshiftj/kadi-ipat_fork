@@ -32,14 +32,14 @@
         <text-field :field="{{ json_field(form.name) }}" ref="name"></text-field>
         <extra-metadata label="Values" ref="extras"></extra-metadata>
 
-        <div class="d-flex justify-content-between">
-          <div>
+        <div class="d-md-flex justify-content-between">
+          <div class="mb-2 mb-md-0">
             <submit-field :field="{{ json_field(form.submit_create) }}"
                           class="submit-button"
                           v-if="currentTemplate === null">
             </submit-field>
 
-            <div class="btn-group" v-if="currentTemplate !== null">
+            <div v-if="currentTemplate !== null">
               <submit-field :field="{{ json_field(form.submit_update) }}" class="submit-button"></submit-field>
               <button-field :field="{{ json_field(form.submit_copy) }}" class="submit-button" @click="saveAsCopy">
               </button-field>

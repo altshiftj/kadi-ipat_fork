@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <form :action="action" :method="method" :enctype="enctype" :class="classes" ref="form">
+  <form :action="action" :method="method" :enctype="enctype" ref="form">
     <slot></slot>
   </form>
 </template>
@@ -36,10 +36,6 @@ export default {
     enctype: {
       type: String,
       default: 'application/x-www-form-urlencoded'
-    },
-    classes: {
-      type: String,
-      default: ''
     }
   },
   mounted: function() {

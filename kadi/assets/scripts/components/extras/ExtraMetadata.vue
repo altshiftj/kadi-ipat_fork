@@ -26,7 +26,7 @@
             These entries can be used to add additional, arbitrary metadata to a record. Each entry has at least a
             unique key, a type and a corresponding value. The following types can be used:
           </p>
-          <dl class="row">
+          <dl class="row mb-0">
             <dt class="col-4"><strong>String</strong></dt>
             <dd class="col-8">A single text value.</dd>
 
@@ -60,7 +60,7 @@
       </popover-toggle>
     </div>
 
-    <collapse-item :id="id" v-if="nestedType" class="text-muted"></collapse-item>
+    <collapse-item :id="id" v-if="nestedType" class="text-muted" tabindex="-1"></collapse-item>
 
     <div :class="{'collapse show mt-2': nestedType}" :id="id">
       <div ref="extras">
@@ -70,7 +70,7 @@
                          :nested-type="nestedType"
                          :depth="depth"
                          @remove-extra="removeExtra(extra)"
-                         @add-nested-value="addNestedValue(extra)">
+                         @init-nested-value="initNestedValue(extra)">
             </extra-field>
           </div>
         </draggable>
@@ -78,7 +78,7 @@
 
       <div class="row">
         <div class="col-sm-3 mb-2 mb-sm-0">
-          <button type="button" class="btn btn-link text-muted p-0" @click="addExtra()">
+          <button type="button" class="btn btn-link text-muted p-0" tabindex="-1" @click="addExtra()">
             <i class="fa fa-plus mr-1"></i>
             Add field
           </button>
@@ -168,7 +168,7 @@ export default {
       // Yes, this actually works and does not modify the prop directly.
       this.extras.length = 0;
     },
-    addNestedValue: function(extra) {
+    initNestedValue: function(extra) {
       extra.value.value = [this.getExtraFormdata()];
     }
   }

@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <button class="btn" :class="classes" ref="trigger" @click="copy">
+  <button class="btn" ref="trigger" @click="copy">
     <slot>
       <i class="fas fa-copy"></i>
     </slot>
@@ -27,10 +27,6 @@ export default {
     tooltip: {
       type: Boolean,
       default: true
-    },
-    classes: {
-      type: String,
-      default: ''
     }
   },
   methods: {

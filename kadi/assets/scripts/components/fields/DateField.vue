@@ -16,6 +16,7 @@
   <base-field :field="field">
     <input type="text"
            class="form-control"
+           autocomplete="off"
            :id="field.id"
            :name="field.name"
            :required="field.validation.required"
