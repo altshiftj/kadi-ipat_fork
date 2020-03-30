@@ -103,49 +103,6 @@ def preview_file(file):
     return None
 
 
-def delete_files(files, delete_from_db=False, revision_user=None):
-    """Delete multiple files from storage.
-
-    In case of local files this function will also delete all of their chunks.
-
-    :param files: A single :class:`.File` or an iterable of files.
-    :param delete_from_db: (optional) A flag indicating wether the file should
-        be deleted from the database as well, instead of just doing a soft
-        deletion (i.e. setting the file's state to ``'deleted'``). Note that
-        this will fail if there are any references to this file in the database
-        still.
-    :param revision_user: (optional) Can be used to set the user that should be
-        used for the revision of the file if doing a soft deletion.
-    """
-    if not is_iterable(files):
-        files = [files]
-
-    for file in files:
-        if not delete_from_db:
-            # Only create a revision in case we do a soft deletion.
-            with revision_context(revision_user):
-                file.delete()
-
-            db.session.commit()
-
-        storage_type = file.storage_type
-        filepath = create_filepath(str(file.id), storage_type=storage_type)
-        storage = create_storage(storage_type=storage_type)
-
-        storage.delete(filepath)
-
-        if storage_type == 'local':
-            delete_chunks(file)
-            LocalStorage.remove_empty_parent_dirs(filepath, num_dirs=3)
-
-        if delete_from_db:
-            db.session.delete(file)
-        else:
-            file.state = 'deleted'
-
-        db.session.commit()
-
-
 def get_preview_type(file):
     """Get the preview type of a file.
 
@@ -338,6 +295,50 @@ def merge_chunks(file, task=None):
         raise
 
 
+def delete_files(files, delete_from_db=False, revision_user=None):
+    """Delete multiple files from storage.
+
+    In case of local files this function will also delete all of their chunks.
+
+    :param files: A single :class:`.File` or an iterable of files.
+    :param delete_from_db: (optional) A flag indicating wether the file should
+        be deleted from the database as well, instead of just doing a soft
+        deletion (i.e. setting the file's state to ``'deleted'``). Note that
+        this will fail if there are any references to this file in the database
+        still.
+    :param revision_user: (optional) Can be used to set the user that should be
+        used for the revision of the file if doing a soft deletion.
+    """
+    if not is_iterable(files):
+        files = [files]
+
+    for file in files:
+        if not delete_from_db:
+            # Only create a revision in case we do a soft deletion.
+            with revision_context(revision_user):
+                file.delete()
+
+            db.session.commit()
+
+        storage_type = file.storage_type
+        filepath = create_filepath(str(file.id), storage_type=storage_type)
+        storage = create_storage(storage_type=storage_type)
+
+        storage.delete(filepath)
+
+        if storage_type == 'local':
+            delete_chunks(file)
+            LocalStorage.remove_empty_parent_dirs(filepath, num_dirs=3)
+
+        with revision_context(None):
+            if delete_from_db:
+                db.session.delete(file)
+            else:
+                file.state = 'deleted'
+
+        db.session.commit()
+
+
 def delete_chunks(file):
     """Delete all chunks of a local file.
 
@@ -374,15 +375,16 @@ def package_files(record, file_ids, creator, task=None):
     )
     total_size = files.with_entities(db.func.sum(File.size)).scalar()
 
-    archive = File.create(
-        record=record,
-        creator=creator,
-        name=record.identifier + '.zip',
-        size=total_size,
-        chunk_count=0,
-        state='temporary',
-    )
-    db.session.commit()
+    with revision_context(None):
+        archive = File.create(
+            record=record,
+            creator=creator,
+            name=record.identifier + '.zip',
+            size=total_size,
+            chunk_count=0,
+            state='temporary',
+        )
+        db.session.commit()
 
     filepath = create_filepath(str(archive.id))
     os.makedirs(os.path.dirname(filepath), exist_ok=True)

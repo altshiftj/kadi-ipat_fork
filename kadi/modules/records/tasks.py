@@ -135,23 +135,20 @@ def _clean_files_task(**kwargs):
     files_max_age = current_app.config['FILES_MAX_AGE']
 
     # Delete expired uploads.
-    max_age = files_max_age['uploading']
-    too_old = utcnow() - timedelta(seconds=max_age)
-
+    too_old = utcnow() - timedelta(seconds=files_max_age['uploading'])
     files = File.query.filter(
         File.state == 'uploading',
         File.last_modified < too_old,
         File.storage_type == 'local',
     )
+
     current_app.logger.info('Deleting {} expired upload(s).'
                             .format(files.count()))
 
     delete_files(files, delete_from_db=True)
 
     # Delete expired temporary files.
-    max_age = files_max_age['temporary']
-    too_old = utcnow() - timedelta(seconds=max_age)
-
+    too_old = utcnow() - timedelta(seconds=files_max_age['temporary'])
     files = File.query.filter(
         File.state == 'temporary',
         File.last_modified < too_old,
@@ -163,22 +160,19 @@ def _clean_files_task(**kwargs):
     delete_files(files, delete_from_db=True)
 
     # Delete inactive files.
-    max_age = files_max_age['inactive']
-    too_old = utcnow() - timedelta(seconds=max_age)
-
+    too_old = utcnow() - timedelta(seconds=files_max_age['inactive'])
     files = File.query.filter(
         File.state == 'inactive',
         File.last_modified < too_old,
     )
+
     current_app.logger.info('Deleting {} inactive file(s).'
                             .format(files.count()))
 
     delete_files(files)
 
     # Delete files of deleted records.
-    max_age = files_max_age['record_deleted']
-    too_old = utcnow() - timedelta(seconds=max_age)
-
+    too_old = utcnow() - timedelta(seconds=files_max_age['record_deleted'])
     files = File.query \
         .join(Record.files) \
         .filter(
