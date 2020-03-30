@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span>{{ moment.utc(timestamp).local().locale(kadi.js_resources.locale).format(this.format) }}</span>
+  <span>{{ moment.utc(timestamp).local().locale(this.locale).format('LL LTS') }}</span>
 </template>
 
 <script>
@@ -22,9 +22,9 @@ import moment from 'moment';
 export default {
   props: {
     timestamp: String,
-    format: {
+    locale: {
       type: String,
-      default: 'LLL'
+      default: kadi.js_resources.locale
     }
   },
   libs: {

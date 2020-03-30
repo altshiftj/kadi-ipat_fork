@@ -44,7 +44,7 @@
                  :class="{'has-error': extra.value.errors.length > 0}"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
-                 v-if="extra.type.value !== 'bool'">
+                 v-if="!['bool', 'date'].includes(extra.type.value)">
 
           <div class="input-group-append" v-if="['int', 'float'].includes(extra.type.value) && !showUnit">
             <button type="button"
@@ -66,6 +66,13 @@
             <option value="true">True</option>
             <option value="false">False</option>
           </select>
+
+          <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
+          <date-time-picker :class="{'has-error': extra.value.errors.length > 0}"
+                            :initial-value="extra.value.value"
+                            @alt-input="extra.value.value = $event"
+                            v-if="extra.type.value === 'date'">
+          </date-time-picker>
         </div>
         <div class="invalid-feedback" v-for="error in extra.value.errors">{{ error }}</div>
       </div>
@@ -101,6 +108,7 @@
           <option value="int">Integer</option>
           <option value="float">Float</option>
           <option value="bool">Boolean</option>
+          <option value="date">Date</option>
           <option value="dict">Dictionary</option>
           <option value="list">List</option>
         </select>
@@ -157,7 +165,7 @@ export default {
     changeType: function() {
       const newType = this.extra.type.value;
       // Nested values are hard-coded to use an empty string as model anyway.
-      if (newType === 'bool' || ['bool', 'dict', 'list'].includes(this.prevType)) {
+      if (['bool', 'date'].includes(newType) || ['bool', 'date', 'dict', 'list'].includes(this.prevType)) {
         this.extra.value.value = '';
       }
       if (!['int', 'float'].includes(newType)) {

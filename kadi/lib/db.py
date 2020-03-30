@@ -13,20 +13,47 @@
 # limitations under the License.
 
 
-from datetime import datetime
+from datetime import timezone
 
 from sqlalchemy.schema import CheckConstraint, Index
 from sqlalchemy.orm.properties import ColumnProperty, RelationshipProperty
 
 from kadi.ext.db import db
+from kadi.lib.utils import utcnow
+
+
+class UTCDateTime(db.TypeDecorator):
+    """Custom timezone aware DateTime type using UTC.
+
+    As dates are currently saved without timezone information (and always
+    interpreted as UTC), the timezone information has to be removed from
+    datetime objects before persisting, as otherwise they are converted to
+    local time. When retrieving the value, the timezone will be added back in.
+    """
+
+    impl = db.DateTime
+
+    def process_bind_param(self, value, dialect):
+        """Convert to UTC and then remove the timezone."""
+        if value is None:
+            return value
+
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+    def process_result_value(self, value, dialect):
+        """Replace the missing timezone with UTC."""
+        if value is None:
+            return value
+
+        return value.replace(tzinfo=timezone.utc)
 
 
 class TimestampMixin:
     """Mixin for SQLAlchemy models to add timestamp columns."""
 
     created_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
+        UTCDateTime,
+        default=utcnow,
         nullable=False,
     )
     """The date and time an object has been created at.
@@ -35,8 +62,8 @@ class TimestampMixin:
     """
 
     last_modified = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
+        UTCDateTime,
+        default=utcnow,
         nullable=False,
     )
     """The date and time an object was last modified.
@@ -52,7 +79,7 @@ class TimestampMixin:
         for obj in session.dirty:
             if (isinstance(obj, cls)
                     and session.is_modified(obj, include_collections=True)):
-                obj.last_modified = datetime.utcnow()
+                obj.last_modified = utcnow()
 
     @classmethod
     def register_timestamp_listener(cls):

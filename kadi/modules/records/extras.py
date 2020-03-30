@@ -13,8 +13,11 @@
 # limitations under the License.
 
 
+from datetime import datetime, timezone
+
 from flask import request
 from marshmallow import fields, validates_schema, ValidationError
+from marshmallow.fields import DateTime
 
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.format import pretty_type_name
@@ -73,8 +76,8 @@ class ExtraSchema(KadiSchema):
             if key in prev_keys:
                 self._validation_error('Duplicate value.', index, field='key')
 
-            if type_value not in ['str', 'int', 'float', 'bool', 'dict',
-                                  'list']:
+            if type_value not in ['str', 'int', 'float', 'bool', 'date',
+                                  'dict', 'list']:
                 self._validation_error('Invalid value.', index, field='type')
             else:
                 if type_value in ['dict', 'list']:
@@ -98,17 +101,32 @@ class ExtraSchema(KadiSchema):
                         # index chain for nested values.
                         self._validation_error(messages, index)
 
-                # Special float values are checked, in case the schema is used
-                # directly with dictionaries.
-                elif (value is not None and type(value).__name__ != type_value
-                        or (type_value == 'float'
-                            and is_special_float(value))):
+                elif value is not None:
+                    validation_error = False
+                    if type_value == 'date':
+                        try:
+                            # Also allow using datetime objects directly.
+                            if not isinstance(value, datetime):
+                                value = DateTime().deserialize(value)
 
-                    self._validation_error(
-                        'Not a valid {}.'.format(type_value),
-                        index,
-                        field='value',
-                    )
+                            # Convert all times to UTC.
+                            value = value.astimezone(timezone.utc)
+                            extra['value'] = value.isoformat()
+                        except ValidationError:
+                            validation_error = True
+
+                    # Do not allow special float values.
+                    elif (type(value).__name__ != type_value
+                            or (type_value == 'float'
+                                and is_special_float(value))):
+                        validation_error = True
+
+                    if validation_error:
+                        self._validation_error(
+                            'Not a valid {}.'.format(type_value),
+                            index,
+                            field='value',
+                        )
 
             if key:
                 prev_keys.add(key)
@@ -147,6 +165,10 @@ def _str_to_value(string, type_value):
             return False
 
         raise ValueError
+
+    if type_value == 'date':
+        date = datetime.strptime(string, '%Y-%m-%dT%H:%M:%S.%fZ')
+        return date.replace(tzinfo=timezone.utc).isoformat()
 
     return string
 
@@ -235,7 +257,8 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False,
             extra['key']['errors'].append('Duplicate value.')
             is_valid = False
 
-        if type_value not in ['str', 'int', 'float', 'bool', 'dict', 'list']:
+        if type_value not in ['str', 'int', 'float', 'bool', 'date', 'dict',
+                              'list']:
             extra['type']['value'] = 'str'
             extra['type']['errors'].append('Invalid value.')
             is_valid = False
@@ -257,6 +280,12 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False,
                         'Not a valid {}.'.format(pretty_type_name(type_value)),
                     )
                     is_valid = False
+
+                    # All other values should be kept since maybe it was just
+                    # the type that was wrongly selected.
+                    if type_value in ['bool', 'date']:
+                        value = ''
+
                     extra['value']['value'] = value
 
         if key:

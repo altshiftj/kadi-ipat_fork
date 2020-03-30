@@ -15,7 +15,6 @@
 
 import os
 from contextlib import contextmanager
-from datetime import datetime
 
 from flask import current_app, send_file
 
@@ -27,7 +26,7 @@ from kadi.lib.archives import (
 )
 from kadi.lib.storage.core import create_filepath, create_storage
 from kadi.lib.storage.local import LocalStorage
-from kadi.lib.utils import is_iterable
+from kadi.lib.utils import is_iterable, utcnow
 
 from .models import Chunk, File
 
@@ -278,7 +277,7 @@ def save_chunk(*, file, file_object, index, size, checksum=None):
 
     finally:
         # Update the file's timestamp so it does not expire.
-        file.last_modified = datetime.utcnow()
+        file.last_modified = utcnow()
         db.session.commit()
 
 

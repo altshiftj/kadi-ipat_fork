@@ -13,11 +13,9 @@
 # limitations under the License.
 
 
-from datetime import datetime
-
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints
-from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.db import generate_constraints, UTCDateTime
+from kadi.lib.utils import SimpleReprMixin, utcnow
 
 
 class Revision(SimpleReprMixin, db.Model):
@@ -49,8 +47,8 @@ class Revision(SimpleReprMixin, db.Model):
     """The ID of the revision, auto incremented."""
 
     timestamp = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
+        UTCDateTime,
+        default=utcnow,
         nullable=False,
     )
     """The timestamp of the revision."""

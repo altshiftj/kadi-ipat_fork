@@ -15,11 +15,9 @@
 
 import re
 import uuid
-from datetime import datetime
 from functools import wraps
 
 from .exceptions import KadiValidationError
-from .format import pretty_type_name
 
 
 def validator(exception_class):
@@ -43,32 +41,6 @@ def validator(exception_class):
         return decorated_validator
 
     return decorator
-
-
-def validate_type(value, type_value):
-    """Validate a value against a specific type.
-
-    :param value: The value to validate.
-    :param type_value: The type to check.
-    :raises KadiValidationError: If the validation fails.
-    """
-    if not isinstance(value, type_value):
-        raise KadiValidationError('Not a valid {}.'
-                                  .format(pretty_type_name(type_value)))
-
-
-def validate_date(date, fmt='%Y-%m-%d'):
-    """Validate a string agains a specific date format.
-
-    :param date: The date string.
-    :param fmt: (optional) The date format as specified in Python's
-        ``datetime`` module.
-    :raises KadiValidationError: If the validation fails.
-    """
-    try:
-        datetime.strptime(date, fmt)
-    except ValueError:
-        raise KadiValidationError('Not a valid date.')
 
 
 def validate_uuid(uuid_string, version=4):

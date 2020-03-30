@@ -29,27 +29,26 @@
           <dl class="row mb-0">
             <dt class="col-4"><strong>String</strong></dt>
             <dd class="col-8">A single text value.</dd>
-
             <dt class="col-4"><strong>Integer</strong></dt>
             <dd class="col-8">
               A single integer value. Integer values can optionally have a unit further describing it.
             </dd>
-
             <dt class="col-4"><strong>Float</strong></dt>
             <dd class="col-8">
               A single floating point value. Float values can optionally have a unit further describing it.
             </dd>
-
             <dt class="col-4"><strong>Boolean</strong></dt>
             <dd class="col-8">
               A single boolean value which can either be True or False.
             </dd>
-
+            <dt class="col-4"><strong>Date</strong></dt>
+            <dd class="col-8">
+              A date and time value which is selected from a date picker.
+            </dd>
             <dt class="col-4"><strong>Dictionary</strong></dt>
             <dd class="col-8">
               A nested value which can be used to combine multiple values ​​under a single key.
             </dd>
-
             <dt class="col-4"><strong>List</strong></dt>
             <dd class="col-8">
               A nested value which is similar to dictionaries with the difference that none of the values ​​in a list has

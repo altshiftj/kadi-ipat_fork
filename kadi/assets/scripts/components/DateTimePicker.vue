@@ -1,0 +1,127 @@
+<!-- Copyright 2020 Karlsruhe Institute of Technology
+   -
+   - Licensed under the Apache License, Version 2.0 (the "License");
+   - you may not use this file except in compliance with the License.
+   - You may obtain a copy of the License at
+   -
+   -     http://www.apache.org/licenses/LICENSE-2.0
+   -
+   - Unless required by applicable law or agreed to in writing, software
+   - distributed under the License is distributed on an "AS IS" BASIS,
+   - WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   - See the License for the specific language governing permissions and
+   - limitations under the License. -->
+
+<template>
+  <input type="text" class="form-control time-picker-input" v-model="input" ref="input">
+</template>
+
+<style lang="scss">
+@import '~flatpickr/dist/flatpickr.css';
+
+.flatpickr-day {
+  &.selected, &.selected:hover {
+    background: #2c3e50;
+    border-color: #2c3e50;
+  }
+}
+
+.flatpickr-input {
+  background-color: white !important;
+}
+
+.flatpickr-months {
+  margin-top: 7px;
+  font-size: 10pt;
+
+  .flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg {
+    fill: #2c3e50;
+  }
+
+  .flatpickr-current-month .numInputWrapper {
+    padding-left: 5px;
+
+    .arrowUp, .arrowDown {
+      display: none;
+    }
+  }
+}
+
+.flatpickr-time .numInputWrapper {
+  .arrowUp, .arrowDown {
+    width: 20px;
+    padding-left: 5px;
+  }
+}
+</style>
+
+<script>
+import moment from 'moment';
+import flatpickr from 'flatpickr';
+import { German } from 'flatpickr/dist/l10n/de.js'
+
+export default {
+  data: function() {
+    return {
+      input: '',
+      altInput: '',
+      picker: null
+    }
+  },
+  props: {
+    name: String,
+    initialValue: {
+      type: String,
+      default: ''
+    },
+    locale: {
+      type: String,
+      default: kadi.js_resources.locale
+    }
+  },
+  methods: {
+    formatDate: function(date) {
+      return moment(date).locale(this.locale).format('LL LTS');
+    }
+  },
+  watch: {
+    input: function() {
+      this.$emit('input', this.input);
+    },
+    altInput: function() {
+      this.$emit('alt-input', this.altInput);
+    }
+  },
+  mounted: function() {
+    this.picker = flatpickr(this.$refs.input, {
+      animate: false,
+      closeOnSelect: true,
+      defaultHour: 0,
+      disableMobile: true,
+      enableSeconds: true,
+      enableTime: true,
+      locale: this.locale,
+      minuteIncrement: 1,
+      monthSelectorType: 'static',
+      secondIncrement: 1,
+      formatDate: date => {
+        return this.formatDate(date);
+      },
+      onChange: dates => {
+        if (dates.length > 0) {
+          this.altInput = dates[0].toISOString();
+        } else {
+          this.altInput = '';
+        }
+      }
+    });
+
+    const momentDate = moment(this.initialValue, moment.ISO_8601, true);
+    if (momentDate.isValid()) {
+      this.input = this.formatDate(momentDate);
+      this.altInput = momentDate.toISOString();
+      this.picker.setDate(momentDate.toDate(), true);
+    }
+  }
+};
+</script>

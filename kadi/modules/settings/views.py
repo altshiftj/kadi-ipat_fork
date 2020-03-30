@@ -13,8 +13,6 @@
 # limitations under the License.
 
 
-from datetime import datetime
-
 from flask import (
     abort,
     flash,
@@ -192,14 +190,11 @@ def manage_tokens():
 
     if request.method == 'POST':
         if form.validate():
-            expires_at = (datetime.strptime(form.expires_at.data, '%B %d, %Y')
-                          if form.expires_at.data else None)
-
             token = AccessToken.new_token()
 
             create_access_token(
                 name=form.name.data,
-                expires_at=expires_at,
+                expires_at=form.expires_at.data,
                 token=token,
                 scopes=current_scopes,
             )
@@ -208,8 +203,7 @@ def manage_tokens():
 
             # Manually clear all fields, as redirecting would also clear the
             # new token value.
-            form.name.data = ''
-            form.expires_at.data = ''
+            form.name.data = form.expires_at.data = ''
             current_scopes = []
         else:
             flash('Error creating access token.', 'danger')

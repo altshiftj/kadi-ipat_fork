@@ -14,12 +14,11 @@
 
 
 import os
-from datetime import datetime
 from hashlib import sha256
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints
-from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.db import generate_constraints, UTCDateTime
+from kadi.lib.utils import SimpleReprMixin, utcnow
 
 
 class AccessToken(SimpleReprMixin, db.Model):
@@ -69,14 +68,14 @@ class AccessToken(SimpleReprMixin, db.Model):
     """The hashed access token."""
 
     created_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
+        UTCDateTime,
+        default=utcnow,
         nullable=False,
     )
     """The date and time the token was created at."""
 
     expires_at = db.Column(
-        db.DateTime,
+        UTCDateTime,
         nullable=True,
     )
     """The optional date and time the token expires in."""
@@ -97,7 +96,7 @@ class AccessToken(SimpleReprMixin, db.Model):
     def is_expired(self):
         """Check if a token is expired."""
         if self.expires_at:
-            return self.expires_at < datetime.utcnow()
+            return self.expires_at < utcnow()
 
         return False
 

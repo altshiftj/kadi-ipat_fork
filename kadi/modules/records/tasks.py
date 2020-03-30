@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from flask import current_app
 
@@ -27,6 +27,7 @@ from kadi.lib.exceptions import (
 from kadi.lib.revisions.models import Revision
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
+from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import User
 
 from .files import delete_chunks, delete_files, merge_chunks, package_files
@@ -135,7 +136,7 @@ def _clean_files_task(**kwargs):
 
     # Delete expired uploads.
     max_age = files_max_age['uploading']
-    too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    too_old = utcnow() - timedelta(seconds=max_age)
 
     files = File.query.filter(
         File.state == 'uploading',
@@ -149,7 +150,7 @@ def _clean_files_task(**kwargs):
 
     # Delete expired temporary files.
     max_age = files_max_age['temporary']
-    too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    too_old = utcnow() - timedelta(seconds=max_age)
 
     files = File.query.filter(
         File.state == 'temporary',
@@ -163,7 +164,7 @@ def _clean_files_task(**kwargs):
 
     # Delete inactive files.
     max_age = files_max_age['inactive']
-    too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    too_old = utcnow() - timedelta(seconds=max_age)
 
     files = File.query.filter(
         File.state == 'inactive',
@@ -176,7 +177,7 @@ def _clean_files_task(**kwargs):
 
     # Delete files of deleted records.
     max_age = files_max_age['record_deleted']
-    too_old = datetime.utcnow() - timedelta(seconds=max_age)
+    too_old = utcnow() - timedelta(seconds=max_age)
 
     files = File.query \
         .join(Record.files) \

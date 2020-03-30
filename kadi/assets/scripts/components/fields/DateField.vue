@@ -14,16 +14,14 @@
 
 <template>
   <base-field :field="field">
-    <input type="text"
-           class="form-control"
-           autocomplete="off"
-           :id="field.id"
-           :name="field.name"
-           :required="field.validation.required"
-           :disabled="disabled"
-           :class="{'has-error': field.errors.length > 0}"
-           v-model="input"
-           ref="input">
+    <input type="hidden" :name="field.name" :value="altInput">
+    <date-time-picker :id="field.id"
+                      :required="field.validation.required"
+                      :class="{'has-error': field.errors.length > 0}"
+                      :initial-value="field.data"
+                      @input="$emit('input', $event)"
+                      @alt-input="updateAltInput">
+    </date-time-picker>
   </base-field>
 </template>
 
@@ -31,49 +29,17 @@
 export default {
   data: function() {
     return {
-      input: '',
+      altInput: ''
     }
   },
   props: {
-    field: Object,
-    disabled: {
-      type: Boolean,
-      default: false
-    },
-    format: {
-      type: String,
-      default: 'MM dd, yyyy'
-    },
-    orientation: {
-      type: String,
-      default: 'bottom'
-    },
-    startDate: {
-      type: Date,
-      default: null
-    }
+    field: Object
   },
-  watch: {
-    input: function() {
-      this.$emit('input', this.input);
+  methods: {
+    updateAltInput: function(altInput) {
+      this.altInput = altInput;
+      this.$emit('alt-input', this.altInput);
     }
-  },
-  mounted: function() {
-    this.input = this.field.data;
-
-    let startDate = this.startDate;
-    if (startDate === null) {
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      startDate = tomorrow;
-    }
-
-    $(this.$refs.input).datepicker({
-      format: this.format,
-      orientation: this.orientation,
-      startDate: startDate,
-      autoclose: true
-    });
   }
 };
 </script>

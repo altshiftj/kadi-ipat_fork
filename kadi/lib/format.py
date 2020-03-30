@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-from datetime import datetime
+from kadi.lib.utils import utcnow
 
 
 def durationformat(seconds):
@@ -79,10 +79,10 @@ def pluralize(string, number, singular='', plural='s'):
 
 
 def pretty_type_name(cls_or_string):
-    """Return a pretty type name based on a builtin type or a string.
+    """Return a pretty type name based on a class or a string.
 
-    :param cls_or_string: A class reference of some builtin type (e.g. ``str``)
-        or a corresponding string (e.g. ``'str'``).
+    :param cls_or_string: A class reference (e.g. ``str``) or a corresponding
+        string (e.g. ``'str'``).
     :return: The pretty type name.
     """
     type_str = cls_or_string
@@ -112,6 +112,6 @@ def timestamp(date_time=None):
     :return: The timestamp as string.
     """
     if date_time is None:
-        date_time = datetime.utcnow()
+        date_time = utcnow()
 
     return date_time.strftime('%Y%m%d%H%M%S%f')[:-3]

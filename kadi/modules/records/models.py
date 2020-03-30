@@ -14,7 +14,6 @@
 
 
 import math
-from datetime import datetime
 from mimetypes import guess_type
 from uuid import uuid4
 
@@ -24,9 +23,9 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.db import generate_constraints, TimestampMixin, UTCDateTime
 from kadi.lib.search.core import SearchableMixin
-from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import SimpleReprMixin, utcnow
 
 
 class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
@@ -644,8 +643,8 @@ class RecordLink(SimpleReprMixin, db.Model):
     """Optional metadata of the link, depending on the type of link."""
 
     created_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
+        UTCDateTime,
+        default=utcnow,
         nullable=False,
     )
     """The creation date and time of the link."""

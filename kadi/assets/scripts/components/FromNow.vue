@@ -30,11 +30,15 @@ export default {
     interval: {
       type: Number,
       default: 60000
+    },
+    locale: {
+      type: String,
+      default: kadi.js_resources.locale
     }
   },
   methods: {
     updateTimestamp: function() {
-      this.fromNow = moment.utc(this.timestamp).locale(kadi.js_resources.locale).fromNow();
+      this.fromNow = moment.utc(this.timestamp).locale(this.locale).fromNow();
     }
   },
   watch: {

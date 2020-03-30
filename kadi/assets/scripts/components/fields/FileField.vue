@@ -55,10 +55,6 @@ export default {
     field: Object,
     mimetypes: Array,
     maxSize: Number,
-    type: {
-      type: String,
-      default: 'image'
-    },
     disabled: {
       type: Boolean,
       default: false
@@ -85,11 +81,7 @@ export default {
   },
   computed: {
     description: function() {
-      let text = '';
-      if (this.type === 'image') {
-        text = 'Allowed are JPEG or PNG images';
-      }
-      return `${text} (${kadi.utils.filesizeFormat(this.maxSize)} max).`;
+      return `Maximum permitted file size: ${kadi.utils.filesizeFormat(this.maxSize)}`;
     }
   },
   watch: {

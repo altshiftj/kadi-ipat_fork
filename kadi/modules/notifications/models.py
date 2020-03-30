@@ -13,13 +13,11 @@
 # limitations under the License.
 
 
-from datetime import datetime
-
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db import composite_index
-from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.db import composite_index, UTCDateTime
+from kadi.lib.utils import SimpleReprMixin, utcnow
 
 
 class Notification(SimpleReprMixin, db.Model):
@@ -62,8 +60,8 @@ class Notification(SimpleReprMixin, db.Model):
     """The data of the notification, depending on its type."""
 
     created_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
+        UTCDateTime,
+        default=utcnow,
         nullable=False,
     )
     """The date and time the notification was created at."""

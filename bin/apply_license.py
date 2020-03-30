@@ -24,6 +24,7 @@ from itertools import zip_longest
 import click
 
 from kadi.cli.utils import echo, success
+from kadi.lib.utils import utcnow
 
 
 LICENSE = """{comment_start}Copyright {year} Karlsruhe Institute of Technology
@@ -90,7 +91,7 @@ def apply_license(path, dry_run):
     recursively for suitable file types to apply the header on. The supported
     file types are: *.py, *.js, *.scss, *.vue and *.html.
     """
-    year = datetime.utcnow().year
+    current_year = utcnow().year
 
     if os.path.isfile(path):
         files = [path]
@@ -111,7 +112,7 @@ def apply_license(path, dry_run):
             config = FILE_TYPE_CONFIG[file_type]
 
             header = LICENSE.format(
-                year=year,
+                year=current_year,
                 comment_start=config['comment_start'],
                 comment_middle=config['comment_middle'],
                 comment_end=config['comment_end'],

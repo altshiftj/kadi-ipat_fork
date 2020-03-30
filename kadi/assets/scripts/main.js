@@ -16,7 +16,6 @@ import i18next from 'i18next';
 import jQuery from 'jquery';
 import Vue from 'vue';
 import 'bootstrap';
-import 'bootstrap-datepicker';
 import 'select2';
 
 import translations from 'translations/all';
@@ -24,7 +23,7 @@ import utils from 'scripts/lib/utils';
 import 'styles/main.scss';
 
 // Globally accessible objects for ease of use in templates and dependent libraries.
-window.kadi = kadi || {};
+window.kadi = kadi;
 window.kadi.utils = utils;
 window.$ = window.jQuery = jQuery;
 window.Vue = Vue;

@@ -13,20 +13,21 @@
 # limitations under the License.
 
 import json
+from datetime import timezone
 
 from jinja2 import Markup
 from wtforms import (
     BooleanField,
+    DateTimeField,
     FileField,
     SelectField,
     SelectMultipleField,
     TextAreaField,
 )
-from wtforms.validators import Length, ValidationError
+from wtforms.validators import Length, StopValidation
 
 from .conversion import lower, normalize, strip
 from .validation import (
-    validate_date,
     validate_identifier as _validate_identifier,
     validate_mimetype as _validate_mimetype,
     validate_username as _validate_username,
@@ -99,6 +100,21 @@ class LFTextAreaField(TextAreaField):
             self.data = self.data.replace('\r\n', '\n')
 
 
+class ISODateTimeField(DateTimeField):
+    """Custom datetime field that uses the ISO 8601 UTC format as default."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs['format'] = '%Y-%m-%dT%H:%M:%S.%fZ'
+        super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        """Replace the missing timezone with UTC if possible."""
+        super().process_formdata(valuelist)
+
+        if self.data is not None:
+            self.data = self.data.replace(tzinfo=timezone.utc)
+
+
 class ValidateUUID:
     """Validate a UUID of a specific version in a form field.
 
@@ -108,27 +124,12 @@ class ValidateUUID:
     def __init__(self, version=4):
         self.version = version
 
-    @validator(ValidationError)
+    @validator(StopValidation)
     def __call__(self, form, field):
         validate_uuid(field.data, version=self.version)
 
 
-class ValidateDate:
-    """Validate a date string in a form field.
-
-    :param fmt: (optional) The date format as specified in Python's
-        ``datetime`` module.
-    """
-
-    def __init__(self, fmt='%Y-%m-%d'):
-        self.fmt = fmt
-
-    @validator(ValidationError)
-    def __call__(self, form, field):
-        validate_date(field.data, fmt=self.fmt)
-
-
-@validator(ValidationError)
+@validator(StopValidation)
 def validate_identifier(form, field):
     """Validate an identifier in a form field.
 
@@ -140,7 +141,7 @@ def validate_identifier(form, field):
     _validate_identifier(field.data)
 
 
-@validator(ValidationError)
+@validator(StopValidation)
 def validate_mimetype(form, field):
     """Validate a MIME type in a form field.
 
@@ -152,7 +153,7 @@ def validate_mimetype(form, field):
     _validate_mimetype(field.data)
 
 
-@validator(ValidationError)
+@validator(StopValidation)
 def validate_username(form, field):
     """Validate a local username in a form field.
 
@@ -179,7 +180,7 @@ def check_duplicate_identifier(field, model, obj=None):
         obj_to_check = model.query.filter_by(identifier=identifier).first()
 
         if obj_to_check and (not obj or obj.identifier != identifier):
-            raise ValidationError('Identifier is already in use.')
+            raise StopValidation('Identifier is already in use.')
 
 
 def json_field(field):
@@ -208,10 +209,11 @@ def json_field(field):
             data['data'] = False
         else:
             data['data'] = ''
-
-    # File inputs cannot be prepopulated anyway.
-    if isinstance(field, FileField):
-        data['data'] = None
+    else:
+        if isinstance(field, FileField):
+            data['data'] = ''
+        elif isinstance(field, ISODateTimeField):
+            data['data'] = field.data.isoformat()
 
     validation = {
         'required': field.flags.required,

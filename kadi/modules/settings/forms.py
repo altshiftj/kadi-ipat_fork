@@ -13,8 +13,6 @@
 # limitations under the License.
 
 
-from datetime import datetime
-
 from flask import current_app
 from flask_wtf import FlaskForm
 from wtforms import (
@@ -30,12 +28,11 @@ from wtforms.validators import (
     EqualTo,
     Length,
     Optional,
-    ValidationError,
 )
 
 from kadi.lib.api.models import AccessToken
 from kadi.lib.conversion import normalize, strip
-from kadi.lib.forms import LFTextAreaField, ValidateDate
+from kadi.lib.forms import ISODateTimeField, LFTextAreaField
 from kadi.modules.accounts.models import User, LocalIdentity
 from kadi.modules.settings.models import MetadataTemplate
 
@@ -158,16 +155,9 @@ class NewAccessTokenForm(FlaskForm):
         ],
     )
 
-    expires_at = StringField(
+    expires_at = ISODateTimeField(
         'Expires at',
-        validators=[Optional(), ValidateDate(fmt='%B %d, %Y')],
+        validators=[Optional()],
     )
 
     submit = SubmitField('Create token')
-
-    def validate_expires_at(self, expires_at):
-        # pylint: disable=missing-function-docstring
-        if expires_at.data is not None:
-            expires_at = datetime.strptime(expires_at.data, '%B %d, %Y')
-            if expires_at < datetime.utcnow():
-                raise ValidationError('Date must be in the future.')

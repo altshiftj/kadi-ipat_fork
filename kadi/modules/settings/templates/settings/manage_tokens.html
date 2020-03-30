@@ -93,8 +93,8 @@
           <div class="row align-items-center">
             <div class="col-md-2">Name</div>
             <div class="col-md-3">Created at</div>
-            <div class="col-md-2">Expires at</div>
-            <div class="col-md-4">Scopes</div>
+            <div class="col-md-3">Expires at</div>
+            <div class="col-md-3">Scopes</div>
           </div>
         </li>
 
@@ -114,14 +114,14 @@
               </small>
             </div>
 
-            <div class="col-md-2">
+            <div class="col-md-3">
               <div v-if="token.expires_at">
                 <local-timestamp :timestamp="token.expires_at" format="LL"></local-timestamp>
               </div>
               <span v-if="!token.expires_at">Never</span>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
               <div v-if="token.scopes.length > 0">
                 <span v-for="(scope, index) in token.scopes">
                   {$ `${scope.object}.${scope.action}` $}<span v-if="index < token.scopes.length - 1">,</span>

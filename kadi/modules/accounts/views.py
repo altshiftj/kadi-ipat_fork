@@ -13,8 +13,6 @@
 # limitations under the License.
 
 
-from datetime import datetime
-
 from flask import (
     abort,
     current_app,
@@ -32,6 +30,7 @@ from kadi.modules.notifications.mails import (
     send_email_confirmation_mail,
     send_password_reset_mail,
 )
+from kadi.lib.utils import utcnow
 
 from .blueprint import bp
 from .forms import (
@@ -179,7 +178,7 @@ def _login_shib(form):
                     idp_displayname=shib_meta.idp_displayname,
                     idp_support_contact=shib_meta.idp_support_contact,
                     required_attrs=required_attrs,
-                    timestamp=datetime.utcnow().isoformat(),
+                    timestamp=utcnow().isoformat(),
                 )
 
         else:

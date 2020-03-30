@@ -16,6 +16,7 @@
 import math
 import operator
 from collections import namedtuple
+from datetime import datetime, timezone
 from importlib import import_module
 
 
@@ -217,3 +218,11 @@ def is_iterable(value, include_string=False):
         return True
     except TypeError:
         return False
+
+
+def utcnow():
+    """Create a timezone aware datetime object of the current time in UTC.
+
+    :return: A datetime object as specified in Python's ``datetime`` module.
+    """
+    return datetime.now(timezone.utc)
