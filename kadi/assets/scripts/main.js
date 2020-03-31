@@ -16,7 +16,7 @@ import i18next from 'i18next';
 import jQuery from 'jquery';
 import Vue from 'vue';
 import 'bootstrap';
-import 'select2';
+import 'select2/dist/js/select2.full.js';
 
 import translations from 'translations/all';
 import utils from 'scripts/lib/utils';
@@ -28,6 +28,22 @@ window.kadi.utils = utils;
 window.$ = window.jQuery = jQuery;
 window.Vue = Vue;
 window.i18n = i18next;
+
+// Global i18n settings.
+i18next.init({
+  lng: kadi.js_resources.locale,
+  resources: translations,
+  whitelist: Object.keys(translations)
+});
+
+// Global jQuery settings, might need to be overridden for certain requests.
+$.ajaxSetup({
+  contentType: 'application/json',
+  accepts: 'application/json',
+  headers: {
+    'X-CSRF-TOKEN': kadi.js_resources.csrf_token
+  }
+});
 
 // Global Vue settings.
 Vue.options.delimiters = ['{$', '$}']; // For using Vue and Jinja in the same template.
@@ -57,15 +73,6 @@ requireComponent.keys().forEach(fileName => {
   Vue.component(componentName, componentConfig.default);
 });
 
-// Global jQuery settings, might need to be overridden for certain requests.
-$.ajaxSetup({
-  contentType: 'application/json',
-  accepts: 'application/json',
-  headers: {
-    'X-CSRF-TOKEN': kadi.js_resources.csrf_token
-  }
-});
-
 // Global Bootstrap settings.
 let whiteList = $.fn.popover.Constructor.Default.whiteList;
 whiteList.button = [];
@@ -79,9 +86,5 @@ whiteList.th = [];
 whiteList.thead = [];
 whiteList.tr = [];
 
-// Global i18n settings.
-i18next.init({
-  lng: kadi.js_resources.locale,
-  resources: translations,
-  whitelist: Object.keys(translations)
-});
+// Global Select2 settings.
+$.fn.select2.defaults.set('theme', 'bootstrap4');

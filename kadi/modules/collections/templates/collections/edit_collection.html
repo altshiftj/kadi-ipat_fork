@@ -32,9 +32,9 @@
         <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
-        <tags-field :field="{{ json_field(form.tags) }}"
-                    :max-length="{{ form.tags.max_len }}"
-                    endpoint="{{ url_for('api.select_tags') }}">
+        <tags-field endpoint="{{ url_for('api.select_tags') }}"
+                    :field="{{ json_field(form.tags) }}"
+                    :max-input-length="{{ form.tags.max_len }}">
         </tags-field>
 
         <div class="d-flex justify-content-between">

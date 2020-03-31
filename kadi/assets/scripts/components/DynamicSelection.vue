@@ -1,0 +1,80 @@
+<!-- Copyright 2020 Karlsruhe Institute of Technology
+   -
+   - Licensed under the Apache License, Version 2.0 (the "License");
+   - you may not use this file except in compliance with the License.
+   - You may obtain a copy of the License at
+   -
+   -     http://www.apache.org/licenses/LICENSE-2.0
+   -
+   - Unless required by applicable law or agreed to in writing, software
+   - distributed under the License is distributed on an "AS IS" BASIS,
+   - WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   - See the License for the specific language governing permissions and
+   - limitations under the License. -->
+
+<template>
+  <select ref="select"></select>
+</template>
+
+<script>
+export default {
+  props: {
+    endpoint: String,
+    requestParams: {
+      type: Object,
+      default: () => {}
+    },
+    containerClasses: {
+      type: String,
+      default: ''
+    },
+    placeholder: {
+      type: String,
+      default: ''
+    },
+    tags: {
+      type: Boolean,
+      default: false
+    },
+    maxInputLength: {
+      type: Number,
+      default: null
+    },
+    initialValues: {
+      type: Array,
+      default: () => [],
+    }
+  },
+  mounted: function() {
+    const select = $(this.$refs.select).select2({
+      containerCssClass: this.containerClasses,
+      placeholder: this.placeholder,
+      tags: this.tags,
+      maximumInputLength: this.maxInputLength,
+      templateResult: data => {
+        if (!data.id || !data.body) {
+          return data.text;
+        }
+        return $(data.body);
+      },
+      ajax: {
+        url: this.endpoint,
+        delay: 100,
+        data: params => {
+          return $.extend({
+            page: params.page || 1,
+            term: params.term
+          }, this.requestParams);
+        }
+      }
+    });
+
+    this.initialValues.forEach(option => {
+      select.append(new Option(option.text, option.id, true, true)).trigger('change');
+    });
+
+    select.on('select2:select', event => this.$emit('select', event.params.data));
+  }
+};
+</script>
+

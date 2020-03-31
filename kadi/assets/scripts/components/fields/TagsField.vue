@@ -14,50 +14,47 @@
 
 <template>
   <base-field :field="field">
-    <select :id="field.id"
-            :name="field.name"
-            :class="{'has-error': field.errors.length > 0}"
-            ref="select"
-            multiple>
-    </select>
+    <dynamic-selection :endpoint="endpoint"
+                       :placeholder="placeholder"
+                       :max-input-length="maxInputLength"
+                       :initial-values="initialValues"
+                       :tags="true"
+                       :id="field.id"
+                       :name="field.name"
+                       :required="field.validation.required"
+                       :disabled="disabled"
+                       :multiple="true"
+                       :class="{'has-error': field.errors.length > 0}"
+                       @select="$emit('select', $event)">
+    </dynamic-selection>
   </base-field>
 </template>
 
 <script>
 export default {
+  data: function() {
+    return {
+      initialValues: []
+    }
+  },
   props: {
     field: Object,
     endpoint: String,
-    maxLength: {
-      type: Number,
-      default: null
+    disabled: {
+      type: Boolean,
+      default: false
     },
     placeholder: {
       type: String,
-      default: 'Enter or search tags'
+      default: 'Enter or search for tags'
+    },
+    maxInputLength: {
+      type: Number,
+      default: null
     }
   },
-  mounted: function() {
-    const select = $(this.$refs.select).select2({
-      theme: 'bootstrap4',
-      placeholder: this.placeholder,
-      tags: true,
-      maximumInputLength: this.maxLength,
-      ajax: {
-        url: this.endpoint,
-        delay: 100,
-        data: params => {
-          return {
-            page: params.page || 1,
-            term: params.term
-          };
-        }
-      }
-    });
-
-    this.field.data.forEach(value => {
-      select.append(new Option(value, value, true, true)).trigger('change');
-    });
+  beforeMount: function() {
+    this.field.data.forEach(value => this.initialValues.push({text: value, id: value}));
   }
 };
 </script>

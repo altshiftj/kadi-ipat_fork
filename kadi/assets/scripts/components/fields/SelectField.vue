@@ -20,7 +20,8 @@
             :required="field.validation.required"
             :disabled="disabled"
             :class="{'has-error': field.errors.length > 0}"
-            v-model="input">
+            v-model="input"
+            ref="select">
 
       <option v-for="choice in field.choices" :value="choice[0]">
         {{ choice[1] }}
@@ -41,20 +42,34 @@ export default {
     disabled: {
       type: Boolean,
       default: false
+    },
+    enableSearch: {
+      type: Boolean,
+      default: false
+    },
+    searchPlaceholder: {
+      type: String,
+      default: ''
     }
   },
   watch: {
     input: function() {
-      this.$emit('change', this.input);
+      this.$emit('select', this.input);
     }
   },
-  mounted: function() {
-    let initial = this.field.data;
-    if (!initial && this.field.choices.length > 0) {
-      initial = this.field.choices[0][0];
+  beforeMount: function() {
+    let initialValue = this.field.data;
+    if (!initialValue && this.field.choices.length > 0) {
+      initialValue = this.field.choices[0][0];
     }
-
-    this.input = initial;
+    this.input = initialValue;
+  },
+  mounted: function() {
+    if (this.enableSearch) {
+      $(this.$refs.select).select2({
+        placeholder: this.searchPlaceholder
+      });
+    }
   }
 };
 </script>

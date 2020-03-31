@@ -32,30 +32,31 @@
 
         <extra-metadata ref="extras">
           <div class="row">
-            <div class="offset-md-6 col-md-6 mb-4 mb-md-0">
-              <dynamic-select-field endpoint="{{ url_for('api.select_metadata_templates') }}"
-                                    placeholder="Select a metadata template"
-                                    @select="loadTemplate($event.endpoint)">
-              </dynamic-select-field>
+            <div class="offset-md-7 col-md-5 mb-4 mb-md-0">
+              <dynamic-selection endpoint="{{ url_for('api.select_metadata_templates') }}"
+                                 placeholder="Select a metadata template"
+                                 container-classes="select2-sm"
+                                 @select="loadTemplate($event.endpoint)">
+              </dynamic-selection>
             </div>
           </div>
         </extra-metadata>
 
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
-        <tags-field :field="{{ json_field(form.tags) }}"
-                    :max-length="{{ form.tags.max_len }}"
-                    endpoint="{{ url_for('api.select_tags') }}">
+        <tags-field endpoint="{{ url_for('api.select_tags') }}"
+                    :field="{{ json_field(form.tags) }}"
+                    :max-input-length="{{ form.tags.max_len }}">
         </tags-field>
 
         <hr>
 
         <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
-                              :multiple="true"
-                              :field="{{ json_field(form.collections) }}"
                               placeholder="Search for collections"
+                              :field="{{ json_field(form.collections) }}"
                               :request-params="{action: ['read', 'link']}"
-                              :initial-values="{{ linked_collections }}">
+                              :initial-values="{{ linked_collections }}"
+                              :multiple="true">
         </dynamic-select-field>
 
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>

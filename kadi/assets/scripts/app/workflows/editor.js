@@ -38,6 +38,7 @@ new Vue({
   el: '#vm',
   data: {
     name: '',
+    unsavedChangesMsg: 'Are you sure you want to discard all current changes?',
     currentWorkflow: null,
     loadingWorkflow: false,
     requestInProgress: false,
@@ -58,7 +59,7 @@ new Vue({
     },
 
     discardChanges: function() {
-      if (this.unsavedChanges && !confirm('Are you sure you want to discard all current changes?')) {
+      if (this.unsavedChanges && !confirm(this.unsavedChangesMsg)) {
         return;
       }
 
@@ -99,6 +100,10 @@ new Vue({
     },
 
     loadWorkflow: function(endpoint) {
+      if (this.unsavedChanges && !confirm(this.unsavedChangesMsg)) {
+        return;
+      }
+
       this.loadingWorkflow = false;
 
       $.ajax(endpoint)

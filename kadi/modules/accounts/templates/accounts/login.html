@@ -34,19 +34,3 @@
     </div>
   </div>
 {% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  {% for form in forms %}
-    {% if form._provider == 'shib' %}
-      <script type="application/javascript" nonce="{{ csp_nonce() }}">
-        $(() => {
-          $('#idp_shib').select2({
-            theme: 'bootstrap4',
-            placeholder: 'Please select your institution'
-          });
-        });
-      </script>
-    {% endif %}
-  {% endfor %}
-{% endblock %}

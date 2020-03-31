@@ -16,6 +16,9 @@
                  selector="#{{ form.submit.id }}">
   {{ render_csrf() }}
 
-  <select-field :field="{{ json_field(form.idp) }}"></select-field>
+  <select-field :field="{{ json_field(form.idp) }}"
+                :enable-search="true"
+                search-placeholder="Please select your institution">
+  </select-field>
   <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 </submission-form>

@@ -13,74 +13,47 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <base-field :field="field" v-if="field !== null">
-      <select :id="field.id"
-              :name="field.name"
-              :class="{'has-error': field.errors.length > 0}"
-              :multiple="multiple"
-              ref="select">
-      </select>
-    </base-field>
-
-    <div v-if="field === null">
-      <select :multiple="multiple" ref="select"></select>
-    </div>
-  </div>
+  <base-field :field="field" v-if="field !== null">
+    <dynamic-selection :endpoint="endpoint"
+                       :request-params="requestParams"
+                       :placeholder="placeholder"
+                       :initial-values="initialValues"
+                       :multiple="multiple"
+                       :id="field.id"
+                       :name="field.name"
+                       :required="field.validation.required"
+                       :disabled="disabled"
+                       :class="{'has-error': field.errors.length > 0}"
+                       @select="$emit('select', $event)">
+    </dynamic-selection>
+  </base-field>
 </template>
 
 <script>
 export default {
   props: {
+    field: Object,
     endpoint: String,
-    multiple: {
+    disabled: {
       type: Boolean,
       default: false
-    },
-    field: {
-      type: Object,
-      default: null
-    },
-    placeholder: {
-      type: String,
-      default: 'Search'
     },
     requestParams: {
       type: Object,
       default: () => {}
     },
+    placeholder: {
+      type: String,
+      default: 'Search'
+    },
     initialValues: {
       type: Array,
       default: () => [],
+    },
+    multiple: {
+      type: Boolean,
+      default: false
     }
-  },
-  mounted: function() {
-    const select = $(this.$refs.select).select2({
-      theme: 'bootstrap4',
-      placeholder: this.placeholder,
-      templateResult: data => {
-        if (!data.id || !data.body) {
-          return data.text;
-        }
-        return $(data.body);
-      },
-      ajax: {
-        url: this.endpoint,
-        delay: 100,
-        data: params => {
-          return $.extend({
-            page: params.page || 1,
-            term: params.term
-          }, this.requestParams);
-        }
-      }
-    });
-
-    this.initialValues.forEach(option => {
-      select.append(new Option(option.text, option.id, true, true)).trigger('change');
-    });
-
-    select.on('select2:select', event => this.$emit('select', event.params.data));
   }
 };
 </script>

@@ -28,15 +28,15 @@
         {{ render_csrf() }}
 
         <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                              :multiple="true"
+                              placeholder="Search for users"
                               :field="{{ json_field(form.users) }}"
-                              placeholder="Search for users">
+                              :multiple="true">
         </dynamic-select-field>
 
         <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                              :multiple="true"
+                              placeholder="Search for groups"
                               :field="{{ json_field(form.groups) }}"
-                              placeholder="Search for groups">
+                              :multiple="true">
         </dynamic-select-field>
 
         <select-field :field="{{ json_field(form.role) }}"></select-field>

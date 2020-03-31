@@ -86,6 +86,7 @@ class TagsField(DynamicMultiSelectField):
             for converter in [lower, strip, normalize]:
                 value = converter(value)
             data.append(value)
+
         self.data = data
 
 

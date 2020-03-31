@@ -28,17 +28,17 @@
         {{ render_csrf() }}
 
         <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
-                              :multiple="true"
-                              :field="{{ json_field(form.collections) }}"
                               placeholder="Search for collections"
-                              :request-params="{action: ['read', 'link']}">
+                              :field="{{ json_field(form.collections) }}"
+                              :request-params="{action: ['read', 'link']}"
+                              :multiple="true">
         </dynamic-select-field>
 
         <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                              :multiple="true"
-                              :field="{{ json_field(form.groups) }}"
                               placeholder="Search for groups"
-                              :request-params="{action: ['read', 'link']}">
+                              :field="{{ json_field(form.groups) }}"
+                              :request-params="{action: ['read', 'link']}"
+                              :multiple="true">
         </dynamic-select-field>
 
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
