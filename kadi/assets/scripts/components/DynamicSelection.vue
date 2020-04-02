@@ -74,6 +74,9 @@ export default {
     });
 
     select.on('select2:select', event => this.$emit('select', event.params.data));
+  },
+  beforeDestroy: function() {
+    $(this.$refs.select).select2('destroy');
   }
 };
 </script>

@@ -15,7 +15,7 @@
 <template>
   <!-- Prevent newlines from getting rendered as space. -->
   <span><!--
- --><a :class="toggleClass" tabindex="0" data-toggle="popover" ref="popoverToggle" style="cursor: pointer;"><!--
+ --><a :class="toggleClass" tabindex="0" data-toggle="popover" ref="toggle" style="cursor: pointer;"><!--
    --><slot name="toggle"></slot><!--
  --></a><!--
 
@@ -71,7 +71,7 @@ export default {
   mounted: function() {
     const vm = this;
 
-    $(vm.$refs.popoverToggle).popover({
+    $(vm.$refs.toggle).popover({
       container: this.container,
       placement: this.placement,
       trigger: this.trigger,
@@ -83,8 +83,11 @@ export default {
     });
 
     if (this.trigger === 'click') {
-      $(document).on('click', '#' + vm.closePopoverId, () => $(vm.$refs.popoverToggle).popover('hide'));
+      $(document).on('click', '#' + vm.closePopoverId, () => $(vm.$refs.toggle).popover('hide'));
     }
+  },
+  beforeDestroy: function() {
+    $(vm.$refs.toggle).popover('dispose');
   }
 };
 </script>

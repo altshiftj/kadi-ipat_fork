@@ -43,8 +43,10 @@ export default {
     }
   },
   mounted: function() {
-    const toast = $(this.$refs.notification);
-    toast.toast('show');
+    $(this.$refs.notification).toast('show');
+  },
+  beforeDestroy: function() {
+    $(this.$refs.notification).toast('dispose');
   }
 };
 </script>

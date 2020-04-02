@@ -23,11 +23,7 @@
 <script>
 export default {
   props: {
-    content: String,
-    tooltip: {
-      type: Boolean,
-      default: true
-    }
+    content: String
   },
   methods: {
     copy: function() {
@@ -41,9 +37,10 @@ export default {
     }
   },
   mounted: function() {
-    if (this.tooltip) {
-      $(this.$refs.trigger).tooltip({title: 'Copy to clipboard'});
-    }
+    $(this.$refs.trigger).tooltip({title: 'Copy to clipboard'});
+  },
+  beforeDestroy: function() {
+    $(this.$refs.trigger).tooltip('dispose');
   }
 };
 </script>

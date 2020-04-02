@@ -70,6 +70,9 @@ export default {
         placeholder: this.searchPlaceholder
       });
     }
+  },
+  beforeDestroy: function() {
+    $(this.$refs.select).select2('destroy');
   }
 };
 </script>

@@ -71,6 +71,9 @@ export default {
   },
   mounted: function() {
     this.isCollapsed_ = this.isCollapsed;
+  },
+  beforeDestroy: function() {
+    $('#' + this.id).collapse('dispose');
   }
 };
 </script>

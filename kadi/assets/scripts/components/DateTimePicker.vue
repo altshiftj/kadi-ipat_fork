@@ -122,6 +122,9 @@ export default {
       this.altInput = momentDate.toISOString();
       this.picker.setDate(momentDate.toDate(), true);
     }
+  },
+  beforeDestroy: function() {
+    this.picker.destroy();
   }
 };
 </script>

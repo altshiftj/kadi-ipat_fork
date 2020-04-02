@@ -37,6 +37,9 @@ export default {
       placement: this.placement,
       title: this.title
     });
+  },
+  beforeDestroy: function() {
+    $(this.$refs.tooltip).tooltip('dispose');
   }
 };
 </script>
