@@ -27,6 +27,8 @@ from kadi.lib.db import generate_constraints, TimestampMixin, UTCDateTime
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin, utcnow
 
+from .extras import ExtrasJSONB
+
 
 class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     """Model to represent records."""
@@ -139,7 +141,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     """
 
     extras = db.Column(
-        JSONB,
+        ExtrasJSONB,
         nullable=False,
     )
     """The extra metadata of the record.

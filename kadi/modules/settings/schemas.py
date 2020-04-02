@@ -19,7 +19,7 @@ from marshmallow.validate import Length
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
-from kadi.modules.records.extras import Extras
+from kadi.modules.records.extras import ExtraMetadata
 
 from .models import MetadataTemplate
 
@@ -39,7 +39,7 @@ class MetadataTemplateSchema(KadiSchema):
                              ['name']['length']['max'])],
     )
 
-    data = Extras()
+    data = ExtraMetadata()
 
     created_at = fields.DateTime(dump_only=True)
 

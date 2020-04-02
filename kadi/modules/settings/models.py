@@ -13,11 +13,11 @@
 # limitations under the License.
 
 
-from sqlalchemy.dialects.postgresql import JSONB
-
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints, TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
+
+from kadi.modules.records.extras import ExtrasJSONB
 
 
 class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
@@ -60,7 +60,7 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
     """
 
     data = db.Column(
-        JSONB,
+        ExtrasJSONB,
         nullable=False,
     )
     """The data of the template.

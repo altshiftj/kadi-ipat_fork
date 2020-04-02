@@ -29,7 +29,7 @@ from kadi.lib.schemas import (
 )
 from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.accounts.schemas import UserSchema
-from kadi.modules.records.extras import Extras
+from kadi.modules.records.extras import ExtraMetadata
 
 from .files import get_preview_type
 from .models import File, Record
@@ -76,7 +76,7 @@ class RecordSchema(KadiSchema):
         validate=OneOf(Record.Meta.constraints['visibility']['values']),
     )
 
-    extras = Extras()
+    extras = ExtraMetadata()
 
     tags = SortedPluck(TagSchema, 'name', many=True)
 

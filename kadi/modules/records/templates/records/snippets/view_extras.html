@@ -25,10 +25,7 @@
 
           <span class="{% if not inside_list %}col-md-6{% else %}col-md-11{% endif %}">
             {% if extra.value is not none %}
-              {% if extra.type == 'float' %}
-                {# Use the scientific notation by converting to float. #}
-                {{ float(extra.value) }}
-              {% elif extra.type == 'date' %}
+              {% if extra.type == 'date' %}
                 <local-timestamp timestamp="{{ extra.value }}"></local-timestamp>
               {% else %}
                 {{ extra.value }}

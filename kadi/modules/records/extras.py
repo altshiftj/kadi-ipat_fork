@@ -18,11 +18,49 @@ from datetime import datetime, timezone
 from flask import request
 from marshmallow import fields, validates_schema, ValidationError
 from marshmallow.fields import DateTime
+from sqlalchemy.dialects.postgresql import JSONB
 
+from kadi.ext.db import db
 from kadi.lib.conversion import normalize, strip
 from kadi.lib.format import pretty_type_name
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
 from kadi.lib.utils import is_iterable, is_special_float, named_tuple
+
+
+class ExtrasJSONB(db.TypeDecorator):
+    """Custom JSON type for extra record metadata.
+
+    Converts float values to float explicitely, as very large float values
+    would otherwise be interpreted as integers. See also
+    :attr:`.Record.extras`.
+    """
+
+    impl = JSONB
+
+    def process_result_value(self, value, dialect):
+        """Convert float values recursively."""
+        if value is None:
+            return value
+
+        for extra in value:
+            if extra['type'] in ['dict', 'list']:
+                self.process_result_value(extra['value'], dialect)
+
+            elif extra['type'] == 'float' and extra['value']:
+                extra['value'] = float(extra['value'])
+
+        return value
+
+
+class ExtraMetadata(fields.Field):
+    """Convenienve field to (de)serialize extra record metadata.
+
+    Uses :class:`ExtraSchema` for deserialization. See also
+    :attr:`.Record.extras`.
+    """
+
+    def _deserialize(self, value, attr, data, **kwargs):
+        return ExtraSchema(many=True).load(value)
 
 
 class ExtraSchema(KadiSchema):
@@ -130,17 +168,6 @@ class ExtraSchema(KadiSchema):
 
             if key:
                 prev_keys.add(key)
-
-
-class Extras(fields.Field):
-    """Convenienve field to (de)serialize extra record metadata.
-
-    Uses :class:`ExtraSchema` for deserialization. See also
-    :attr:`.Record.extras`.
-    """
-
-    def _deserialize(self, value, attr, data, **kwargs):
-        return ExtraSchema(many=True).load(value)
 
 
 def _str_to_value(string, type_value):

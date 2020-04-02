@@ -83,6 +83,7 @@ disable=attribute-defined-outside-init,
         too-many-locals,
         too-many-nested-blocks,
         too-many-return-statements,
+        too-many-statements,
         unused-argument,
         wrong-import-position,
 
