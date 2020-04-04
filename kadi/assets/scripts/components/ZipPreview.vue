@@ -26,14 +26,11 @@
       </div>
 
       <div v-if="entry.is_dir">
-        <collapse-item :id="prefix + index" show-icon="folder" hide-icon="folder-open">
+        <collapse-item :id="prefix + index" show-icon-class="fa fa-folder" hide-icon-class="fa fa-folder-open">
           <strong>{{ entry.name }}</strong>
         </collapse-item>
 
-        <zip-preview class="collapse show"
-                     :id="prefix + index"
-                     :entries="entry.files"
-                     :prefix="prefix + index + '_'">
+        <zip-preview class="collapse show" :id="prefix + index" :entries="entry.files" :prefix="prefix + index + '_'">
         </zip-preview>
       </div>
     </li>

@@ -30,9 +30,16 @@
         <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
         <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
 
-        <extra-metadata ref="extras">
+        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
+
+        <tags-field endpoint="{{ url_for('api.select_tags') }}"
+                    :field="{{ json_field(form.tags) }}"
+                    :max-input-length="{{ form.tags.max_len }}">
+        </tags-field>
+
+        <metadata-editor ref="editor">
           <div class="row">
-            <div class="offset-md-7 col-md-5 mb-4 mb-md-0">
+            <div class="offset-xl-7 col-xl-5 mb-4 mb-xl-0">
               <dynamic-selection endpoint="{{ url_for('api.select_metadata_templates') }}"
                                  placeholder="Select a metadata template"
                                  container-classes="select2-sm"
@@ -40,14 +47,7 @@
               </dynamic-selection>
             </div>
           </div>
-        </extra-metadata>
-
-        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
-
-        <tags-field endpoint="{{ url_for('api.select_tags') }}"
-                    :field="{{ json_field(form.tags) }}"
-                    :max-input-length="{{ form.tags.max_len }}">
-        </tags-field>
+        </metadata-editor>
 
         <hr>
 
@@ -77,20 +77,20 @@
         loadTemplate: function(endpoint) {
           $.ajax(endpoint)
           .done(data => {
-            this.$refs.extras.removeExtras();
-            this.$refs.extras.addExtras(data.data);
+            this.$refs.editor.removeExtras();
+            this.$refs.editor.addExtras(data.data);
           })
           .fail(xhr => kadi.alert('Error loading template.', {xhr}));
         }
       },
       mounted: function() {
-        const numExtras = this.extras.values.length;
+        const numExtras = this.extras.length;
         if (numExtras === 0) {
           for (let i = numExtras; i < 3; i++) {
-            this.$refs.extras.addExtra();
+            this.$refs.editor.addExtra();
           }
         } else {
-          this.$refs.extras.addExtras(this.extras.values, this.extras.is_formdata);
+          this.$refs.editor.addExtras(this.extras);
         }
       }
     });

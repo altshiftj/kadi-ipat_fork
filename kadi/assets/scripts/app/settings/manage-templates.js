@@ -37,8 +37,8 @@ new Vue({
         this.submitCurrentTemplate = true;
         this.$refs.name.input = data.name;
 
-        this.$refs.extras.removeExtras();
-        this.$refs.extras.addExtras(data.data);
+        this.$refs.editor.removeExtras();
+        this.$refs.editor.addExtras(data.data);
 
         this.$nextTick(() => this.$refs.form.$el.scrollIntoView(true));
       })
@@ -74,9 +74,9 @@ new Vue({
       // Avoids showing the validation error in the HTML since the field is required.
       this.$refs.name.input = ' ';
 
-      this.$refs.extras.removeExtras();
+      this.$refs.editor.removeExtras();
       for (let i = 0; i < 3; i++) {
-        this.$refs.extras.addExtra();
+        this.$refs.editor.addExtra();
       }
     },
 
@@ -86,13 +86,13 @@ new Vue({
     }
   },
   mounted: function() {
-    const numExtras = this.extras.values.length;
+    const numExtras = this.extras.length;
     if (numExtras === 0) {
       for (let i = numExtras; i < 3; i++) {
-        this.$refs.extras.addExtra();
+        this.$refs.editor.addExtra();
       }
     } else {
-      this.$refs.extras.addExtras(this.extras.values, this.extras.is_formdata);
+      this.$refs.editor.addExtras(this.extras);
     }
 
     this.$refs.pagination.updateData();

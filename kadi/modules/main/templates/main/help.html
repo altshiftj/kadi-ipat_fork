@@ -19,7 +19,7 @@
     <div class="card-header">Help</div>
     <div class="row">
       <div class="d-none d-lg-block col-lg-4 col-xl-3">
-        <nav id="help-navbar" class="navbar flex-column bg-light" style="height: 600px; overflow: auto;">
+        <nav id="help-navbar" class="navbar flex-column bg-light overflow-auto" style="height: 600px;">
           <nav class="nav nav-pills flex-column">
             {{ template_hook('kadi_template_help_nav_before') }}
 
@@ -61,7 +61,7 @@
       </div>
 
       <div class="col-12 col-lg-8 col-xl-9">
-        <div data-spy="scroll" data-target="#help-navbar" data-offset="20" style="height: 600px; overflow: auto;">
+        <div class="overflow-auto" data-spy="scroll" data-target="#help-navbar" data-offset="20" style="height: 600px;">
           <div class="mx-3 mt-3 ml-lg-0">
             {{ template_hook('kadi_template_help_content_before') }}
 

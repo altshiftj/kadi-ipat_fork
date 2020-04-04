@@ -152,8 +152,8 @@ def new_record():
     """Page to create a new record."""
 
     base_record = None
+    extra_metadata = []
     linked_collections = []
-    extra_metadata = {'values': [], 'is_formdata': True}
 
     permitted_collections = get_permitted_objects(
             current_user,
@@ -183,10 +183,7 @@ def new_record():
                         'record',
                         copied_record.id,
                     ):
-                extra_metadata = {
-                    'value': copied_record.extras,
-                    'is_formdata': False,
-                }
+                extra_metadata = copied_record.extras
                 base_record = copied_record
 
                 copied_record_collection_ids = copied_record.collections \
@@ -200,7 +197,7 @@ def new_record():
 
     if request.method == 'POST':
         parsed_extras = parse_extra_formdata()
-        extra_metadata['values'] = parsed_extras.formdata
+        extra_metadata = parsed_extras.formdata
 
         linked_collections = permitted_collections.filter(
             Collection.id.in_(form.collections.data))
@@ -253,14 +250,11 @@ def edit_record(id):
     """
     record = Record.query.get_active_or_404(id)
     form = EditRecordForm(record)
-    extra_metadata = {'values': record.extras, 'is_formdata': False}
+    extra_metadata = record.extras
 
     if request.method == 'POST':
         parsed_extras = parse_extra_formdata()
-        extra_metadata = {
-            'values': parsed_extras.formdata,
-            'is_formdata': True,
-        }
+        extra_metadata = parsed_extras.formdata
 
         if form.validate() and parsed_extras.is_valid:
             if update_record(

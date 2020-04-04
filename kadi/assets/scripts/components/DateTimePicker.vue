@@ -21,8 +21,8 @@
 
 .flatpickr-day {
   &.selected, &.selected:hover {
-    background: #2c3e50;
-    border-color: #2c3e50;
+    background: #2c3e50 !important;
+    border-color: #2c3e50 !important;
   }
 }
 

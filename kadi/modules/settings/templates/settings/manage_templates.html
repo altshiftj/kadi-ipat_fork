@@ -30,7 +30,7 @@
         <input type="hidden" name="current_template" :value="currentTemplate" v-if="submitCurrentTemplate">
 
         <text-field :field="{{ json_field(form.name) }}" ref="name"></text-field>
-        <extra-metadata label="Values" ref="extras"></extra-metadata>
+        <metadata-editor label="Values" ref="editor"></metadata-editor>
 
         <div class="d-md-flex justify-content-between">
           <div class="mb-2 mb-md-0">

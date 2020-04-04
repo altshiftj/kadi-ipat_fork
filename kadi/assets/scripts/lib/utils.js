@@ -101,7 +101,7 @@ export default {
   },
 
   /** Generate a random alphanumeric string with a given length. */
-  randAlnum: function(length=10) {
+  randomAlnum: function(length=16) {
      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
      let result = '';

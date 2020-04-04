@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <a data-toggle="collapse" :href="id" @click="collapseItem">
-    <i class="fa" :class="iconClass"></i>
+  <a tabindex="-1" data-toggle="collapse" :href="id" @click="collapseItem">
+    <i :class="iconClass"></i>
     <slot>{{ collapseText }}</slot>
   </a>
 </template>
@@ -33,20 +33,20 @@ export default {
       type: Boolean,
       default: false
     },
-    showIcon: {
+    showIconClass: {
       type: String,
-      default: 'chevron-down'
+      default: 'fa fa-chevron-down'
     },
-    hideIcon: {
+    hideIconClass: {
       type: String,
-      default: 'chevron-up'
+      default: 'fa fa-chevron-up'
     }
   },
   methods: {
     collapseItem: function() {
       if (this.cooldownHandle === null) {
         this.isCollapsed_ = !this.isCollapsed_;
-        this.$emit('collapse-item', this.isCollapsed_);
+        this.$emit('collapse', this.isCollapsed_);
 
         // Modifying the parent like this is not very pretty, but much easier in this case.
         $('#' + this.id).collapse('toggle');
@@ -59,11 +59,7 @@ export default {
   },
   computed: {
     iconClass: function() {
-      const base = 'fa-';
-      if (this.isCollapsed_) {
-        return base + this.showIcon;
-      }
-      return base + this.hideIcon;
+      return this.isCollapsed_ ? this.showIconClass : this.hideIconClass;
     },
     collapseText: function() {
       return this.isCollapsed_ ? 'Show' : 'Hide';

@@ -138,11 +138,11 @@ def manage_templates():
     """Page for a user to manage their extra record metadata templates."""
     form = ManageTemplateForm()
     current_template = request.form.get('current_template', None, type=int)
-    extra_metadata = {'values': [], 'is_formdata': True}
+    extra_metadata = []
 
     if request.method == 'POST':
         parsed_extras = parse_extra_formdata()
-        extra_metadata['values'] = parsed_extras.formdata
+        extra_metadata = parsed_extras.formdata
 
         if form.validate() and parsed_extras.is_valid:
             if current_template is not None:

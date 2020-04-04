@@ -212,10 +212,8 @@ main {
   font-size: 10pt;
 }
 
-.no-border-right {
-  border-right: 0;
-  border-bottom-right-radius: 0;
-  border-top-right-radius: 0;
+.pointer {
+  cursor: pointer;
 }
 
 .popover {

@@ -1,29 +1,35 @@
-<ul class="list-group">
-  {% set depth = depth or 0 %}
+{% set depth = depth or 0 %}
 
+<ul class="list-group mb-2">
   {% for extra in extras %}
-    <li class="list-group-item py-2 pl-2 pr-0 no-border-right {% if depth % 2 == 1 %}bg-light{% endif %}">
+    <li class="list-group-item py-2 pl-3 pr-0"
+        style="margin-right: -1px; {% if depth % 2 == 1 %}background-color: #f2f2f2;{% endif %}">
+
       {% if extra.type in ['dict', 'list'] %}
 
-        <div class="d-md-flex justify-content-between">
-          <div {% if len(extra.value) > 0 %}class="mb-2"{% endif %}>
-            <strong>{{ extra.key }}</strong>
+        <div class="row align-items-center {% if len(extra.value) > 0 %}mb-2{% endif %}">
+          <div class="col-md-5">
+            <strong>{{ extra.key or '({})'.format(loop.index) }}</strong>
           </div>
-          <div class="text-muted pr-2 {% if inside_list %}mb-2{% endif %}">
-            <small>{{ extra.type | pretty_type_name | capitalize }}</small>
+
+          <div class="col-md-7 text-muted d-md-flex justify-content-end">
+            <small class="mr-2">{{ extra.type | pretty_type_name | capitalize }}</small>
           </div>
         </div>
-        {% snippet 'view_extras', _module='records', extras=extra.value, inside_list=extra.type == 'list',
-           depth=depth + 1 %}
+
+        {% if len(extra.value) > 0 %}
+          {% snippet 'view_extras', _module='records', extras=extra.value, inside_list=extra.type == 'list',
+             depth=depth + 1 %}
+        {% endif %}
 
       {% else %}
 
-        <div class="row">
-          {% if not inside_list %}
-            <span class="col-md-5">{{ extra.key }}</span>
-          {% endif %}
+        <div class="row align-items-center">
+          <div class="col-md-5">
+            {{ extra.key or '({})'.format(loop.index) }}
+          </div>
 
-          <span class="{% if not inside_list %}col-md-6{% else %}col-md-11{% endif %}">
+          <div class="col-md-6">
             {% if extra.value is not none %}
               {% if extra.type == 'date' %}
                 <local-timestamp timestamp="{{ extra.value }}"></local-timestamp>
@@ -34,14 +40,15 @@
               <em>None</em>
             {% endif %}
             <span class="text-muted">{{ extra.unit if extra.unit is not none else '' }}</span>
-          </span>
+          </div>
 
           <div class="col-md-1 text-muted d-md-flex justify-content-end">
-            <small class="pr-2">{{ extra.type | pretty_type_name | capitalize }}</small>
+            <small class="mr-2">{{ extra.type | pretty_type_name | capitalize }}</small>
           </div>
         </div>
 
       {% endif %}
+
     </li>
   {% endfor %}
 </ul>

@@ -30,13 +30,14 @@
         <text-field :field="{{ json_field(form.title) }}" @input="title = $event"></text-field>
         <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
         <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
-        <extra-metadata ref="extras"></extra-metadata>
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
         <tags-field endpoint="{{ url_for('api.select_tags') }}"
                     :field="{{ json_field(form.tags) }}"
                     :max-input-length="{{ form.tags.max_len }}">
         </tags-field>
+
+        <metadata-editor ref="editor"></metadata-editor>
 
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
@@ -73,13 +74,13 @@
         extras: kadi.js_resources.extras
       },
       mounted: function() {
-        const numExtras = this.extras.values.length;
+        const numExtras = this.extras.length;
         if (numExtras === 0) {
           for (let i = numExtras; i < 3; i++) {
-            this.$refs.extras.addExtra();
+            this.$refs.editor.addExtra();
           }
         } else {
-          this.$refs.extras.addExtras(this.extras.values, this.extras.is_formdata);
+          this.$refs.editor.addExtras(this.extras);
         }
       }
     });
