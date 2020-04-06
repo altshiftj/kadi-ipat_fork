@@ -36,21 +36,25 @@ def create_index(model, force=False):
         created even if one already exists. Note that if an alias already
         exists it will not be updated automatically to point to the new index.
     :return: The name of the newly created index or ``None`` if no new index
-        was created.
+        was or could be created.
     """
     alias = model.__tablename__
     alias_exists = es.indices.exists(alias)
 
     if not alias_exists or force:
         index = '{}_{}'.format(alias, timestamp())
-
         mapping_class = model.get_mapping_class()
-        mapping_class.init(using=es, index=index)
 
-        if not alias_exists:
-            es.indices.put_alias(index=index, name=alias)
+        try:
+            mapping_class.init(using=es, index=index)
 
-        return index
+            if not alias_exists:
+                es.indices.put_alias(index=index, name=alias)
+
+            return index
+
+        except RequestError as e:
+            current_app.logger.exception(e)
 
     return None
 
@@ -100,10 +104,13 @@ def remove_from_index(obj, index=None):
 
     try:
         document = mapping_class.get(using=es, index=index, id=obj.id)
+        document.delete(using=es)
     except NotFoundError:
+        pass
+    except RequestError as e:
+        current_app.logger.exception(e)
         return False
 
-    document.delete(using=es)
     return True
 
 
@@ -115,8 +122,8 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
     :param query: The search query.
     :param start: (optional) The start index of the results to return.
     :param end: (optional) The end index of the results to return.
-    :param sort: (optional) The name of a field to sort on (note that not all
-        field types are sortable).
+    :param sort: (optional) The name of a field or a list of multiple fields to
+        sort on.
     :param filter_ids: (optional) A list of IDs to restrict the search results
         to.
     :param highlight_fields: (optional) A list of fields to highlight. No
@@ -146,7 +153,10 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
         if highlight_options:
             search = search.highlight_options(**highlight_options)
 
-    search = search.sort(sort)
+    if not isinstance(sort, list):
+        sort = [sort]
+
+    search = search.sort(*sort)
     search = search[start:end]
 
     try:

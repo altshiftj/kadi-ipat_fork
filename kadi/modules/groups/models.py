@@ -27,11 +27,11 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        mapping_class = 'kadi.modules.groups.mappings.GroupMapping'
-        """See :class:`.SearchableMixin`."""
-
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
         """See :class:`.SimpleReprMixin`."""
+
+        search_mapping = 'kadi.modules.groups.mappings.GroupMapping'
+        """See :class:`.SearchableMixin`."""
 
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility']

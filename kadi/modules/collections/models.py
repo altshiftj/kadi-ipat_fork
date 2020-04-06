@@ -25,11 +25,11 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        mapping_class = 'kadi.modules.collections.mappings.CollectionMapping'
-        """See :class:`.SearchableMixin`."""
-
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
         """See :class:`.SimpleReprMixin`."""
+
+        search_mapping = 'kadi.modules.collections.mappings.CollectionMapping'
+        """See :class:`.SearchableMixin`."""
 
         revision = ['identifier', 'title', 'description', 'state',
                     'visibility', 'tags[name]']

@@ -33,7 +33,7 @@ class SearchableMixin:
     """Mixin for SQLALchemy models to add support for searching.
 
     The columns to index have to be specified in a mapping class, which has to
-    be configured with its fully qualified name using ``Meta.mapping_class``.
+    be configured with its fully qualified name using ``Meta.search_mapping``.
 
     **Example:**
 
@@ -41,7 +41,7 @@ class SearchableMixin:
 
         class Foo:
             class Meta:
-                mapping_class = 'kadi.modules.record.mapping.RecordMapping'
+                search_mapping = 'kadi.modules.record.mapping.RecordMapping'
 
     After calling :meth:`register_search_listeners`, the search index will
     automatically get updated whenever an object is created or deleted or if
@@ -52,7 +52,7 @@ class SearchableMixin:
     @classmethod
     def get_mapping_class(cls):
         """Convenience method to get the mapping class of a model."""
-        return get_class_by_name(cls.Meta.mapping_class)
+        return get_class_by_name(cls.Meta.search_mapping)
 
     @classmethod
     def search(cls, query, start=0, end=10, sort='_score', filter_ids=None,

@@ -145,12 +145,16 @@ def search_resources(model, query, page=1, per_page=10, sort='_score',
                     '-identifier']:
         sort = '_score'
 
-    # We need to use the keyword field to sort by text property.
-    if sort in ['title', '-title', 'identifier', '-identifier']:
-        sort += '.keyword'
+    if sort == '_score':
+        if not query:
+            sort = '-last_modified'
+        else:
+            # Sort by score first and by last_modified second.
+            sort = ['_score', '-last_modified']
 
-    if sort == '_score' and not query:
-        sort = '-last_modified'
+    elif sort in ['title', '-title', 'identifier', '-identifier']:
+        # We need to use the keyword field to sort by text property.
+        sort += '.keyword'
 
     highlight_kwargs = {}
     if highlight:

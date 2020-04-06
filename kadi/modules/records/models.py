@@ -36,11 +36,11 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        mapping_class = 'kadi.modules.records.mappings.RecordMapping'
-        """See :class:`.SearchableMixin`."""
-
         representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
         """See :class:`.SimpleReprMixin`."""
+
+        search_mapping = 'kadi.modules.records.mappings.RecordMapping'
+        """See :class:`.SearchableMixin`."""
 
         revision = ['identifier', 'title', 'description', 'extras', 'state',
                     'visibility', 'tags[name]']
