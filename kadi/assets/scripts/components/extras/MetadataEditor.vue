@@ -145,6 +145,7 @@ export default {
     keydown: function(e) {
       if (e.ctrlKey) {
         if (e.keyCode === 69) {
+          e.preventDefault();
           this.showTree = !this.showTree;
         } else {
           this.toggleCopy = true;
