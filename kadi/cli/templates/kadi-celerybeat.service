@@ -1,5 +1,5 @@
 [Unit]
-Description=Kadi celery beat service
+Description=Kadi Celery beat service
 After=network.target
 
 [Service]

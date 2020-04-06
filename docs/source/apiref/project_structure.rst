@@ -91,7 +91,7 @@ modules
 
 This directory is a python package that structures code and templates relating
 together into different *modules*. This is not to be confused with python
-modules, i.e. a single files containing python code.
+modules, i.e. a single file containing python code.
 
 See also :ref:`Modules <apiref-modules>`.
 

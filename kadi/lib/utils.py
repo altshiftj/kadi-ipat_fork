@@ -46,13 +46,12 @@ class SimpleReprMixin:
     """
 
     def __repr__(self):
-        attrs = rgetattr(self, 'Meta.representation', [])
         return '{}({})'.format(
             self.__class__.__name__,
             ', '.join('{}={!r}'.format(
                 attr,
                 getattr(self, attr),
-            ) for attr in attrs),
+            ) for attr in self.Meta.representation),
         )
 
 
