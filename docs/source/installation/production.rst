@@ -398,12 +398,14 @@ Finally, all new and modified services have to be restarted:
 Updating the application
 ------------------------
 
-When updating the application code, it is recommended to first stop the celery
-services:
+When updating the application code, it is recommended to first stop the Celery
+services and afterwards the web server (or to make it point to some maintenance
+page instead):
 
 .. code-block:: bash
 
   sudo systemctl stop kadi-celery kadi-celerybeat
+  sudo systemctl stop apache2
 
 When updating the application code, the following commands may have to be run
 (again) after reinstalling the updated application code:
@@ -431,13 +433,13 @@ Note that any plugins that might have changed will need to be updated and
 reinstalled separately. Furthermore, configuration options or templates may
 have been changed, which need to be updated manually in any configuration file.
 
-Afterwards, the application server can be restarted and Celery can be started
-again as well:
+Afterwards, the application server can be restarted and the web server and
+Celery services can be started again as well:
 
 .. code-block:: bash
 
   sudo systemctl restart uwsgi
-  sudo systemctl start kadi-celery kadi-celerybeat
+  sudo systemctl start apache2 kadi-celery kadi-celerybeat
 
 The web server or other services may have to be restarted as well to pick up
 any new configuration files.
