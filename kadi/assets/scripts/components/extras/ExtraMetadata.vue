@@ -23,6 +23,7 @@
 
         <div v-for="(extra, index) in extras" :key="`${extra.id}`">
           <extra-field :extra="extra"
+                       :index="index"
                        :toggle-copy="toggleCopy"
                        :nested-type="nestedType"
                        :depth="depth"

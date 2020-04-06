@@ -177,6 +177,7 @@ export default {
   },
   props: {
     extra: Object,
+    index: Number,
     toggleCopy: false,
     nestedType: {
       type: String,
@@ -205,7 +206,7 @@ export default {
   computed: {
     keyModel: {
       get: function() {
-        return this.nestedType === 'list' ? '' : this.extra.key.value;
+        return this.nestedType === 'list' ? `(${this.index + 1})` : this.extra.key.value;
       },
       set: function(value) {
         this.extra.key.value = value;
