@@ -153,7 +153,7 @@ class ExtraSchema(KadiSchema):
                         except ValidationError:
                             validation_error = True
 
-                    if type_value == 'float':
+                    elif type_value == 'float':
                         # Do not allow special float values.
                         if is_special_float(value):
                             validation_error = True

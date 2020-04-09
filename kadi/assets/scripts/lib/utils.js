@@ -31,6 +31,24 @@ export default {
     return string.charAt(0).toUpperCase() + string.slice(1);
   },
 
+  /** Scroll an element into the view using a specific alignment relative to it. */
+  scrollIntoView: function(element, alignment='middle') {
+    if (alignment === 'top') {
+      element.scrollIntoView(true);
+      // Take the potentially fixed navigation header into account.
+      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+      if (viewportWidth >= 768) {
+        window.scrollBy(0, -66);
+      }
+    } else if (alignment === 'bottom') {
+      element.scrollIntoView(false);
+    } else {
+      element.scrollIntoView(false);
+      const viewportHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+      window.scrollBy(0, (viewportHeight - element.getBoundingClientRect().height) / 2);
+    }
+  },
+
   /** Wrapper of the window confirm function for inline usage. */
   confirm: function(text, callback, ...args) {
     if (confirm(text)) {
@@ -98,6 +116,17 @@ export default {
   pluralize: function(string, number, singular='', plural='s') {
     const suffix = number === 1 ? singular : plural;
     return string + suffix;
+  },
+
+  /** Return a pretty type name based on a Python-like type string. */
+  prettyTypeName: function(type) {
+    switch (type) {
+      case 'str': return 'string';
+      case 'int': return 'integer';
+      case 'bool': return 'boolean';
+      case 'dict': return 'dictionary';
+      default: return type;
+    }
   },
 
   /** Generate a random alphanumeric string with a given length. */

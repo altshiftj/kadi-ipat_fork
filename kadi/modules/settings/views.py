@@ -137,8 +137,8 @@ def change_password():
 def manage_templates():
     """Page for a user to manage their extra record metadata templates."""
     form = ManageTemplateForm()
-    current_template = request.form.get('current_template', None, type=int)
     extra_metadata = []
+    current_template = request.args.get('current_template', None, type=int)
 
     if request.method == 'POST':
         parsed_extras = parse_extra_formdata()
@@ -157,17 +157,19 @@ def manage_templates():
                     flash('Template updated successfully.', 'success')
                     return redirect(url_for('settings.manage_templates'))
 
-            else:
-                template = MetadataTemplate.create(
-                    creator=current_user,
-                    name=form.name.data,
-                    data=parsed_extras.values,
-                )
-                db.session.commit()
-                flash('Template created successfully.', 'success')
+                flash('Error updating template.', 'danger')
                 return redirect(url_for('settings.manage_templates'))
-        else:
-            flash('Error creating template.', 'danger')
+
+            template = MetadataTemplate.create(
+                creator=current_user,
+                name=form.name.data,
+                data=parsed_extras.values,
+            )
+            db.session.commit()
+            flash('Template created successfully.', 'success')
+            return redirect(url_for('settings.manage_templates'))
+
+        flash('Error creating template.', 'danger')
 
     return render_template(
         'settings/manage_templates.html',

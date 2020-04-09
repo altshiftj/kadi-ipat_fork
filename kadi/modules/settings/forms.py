@@ -115,8 +115,6 @@ class ManageTemplateForm(FlaskForm):
 
     submit_update = SubmitField('Save changes')
 
-    submit_copy = SubmitField('Save as copy')
-
 
 class ChangePasswordForm(FlaskForm):
     """A form for use in changing a local user's password."""

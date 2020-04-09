@@ -33,17 +33,17 @@
           <span v-else>({{ index + 1 }})</span>
         </strong>
         <span class="text-muted ml-2">
-          <small>({{ prettyType(extra.type.value) }})</small>
+          <small>({{ extra.type.value | prettyTypeName | capitalize }})</small>
         </span>
       </button>
 
       <div v-if="isNestedType(extra)">
-        <extra-tree-view :extras="extra.value.value"
-                         :nested-type="extra.type.value"
-                         :id="extra.id"
-                         class="collapse show border-dotted pl-5 ml-1"
-                         @focus-extra="$emit('focus-extra', $event)">
-        </extra-tree-view>
+        <div :id="extra.id" class="border-dotted pl-5 ml-1 collapse show">
+          <extra-tree-view :extras="extra.value.value"
+                           :nested-type="extra.type.value"
+                           @focus-extra="$emit('focus-extra', $event)">
+          </extra-tree-view>
+        </div>
       </div>
     </div>
   </div>
@@ -76,18 +76,6 @@ export default {
   methods: {
     isNestedType: function(extra) {
       return ['dict', 'list'].includes(extra.type.value);
-    },
-    prettyType: function(type) {
-      switch (type) {
-        case 'str': return 'String';
-        case 'int': return 'Integer';
-        case 'float': return 'Float';
-        case 'bool': return 'Boolean';
-        case 'date': return 'Date';
-        case 'dict': return 'Dictionary';
-        case 'list': return 'List';
-        default: return 'Type';
-      }
     }
   }
 };

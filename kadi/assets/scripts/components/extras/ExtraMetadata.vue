@@ -18,8 +18,11 @@
       <draggable :list="extras"
                  :group="{name: 'extras'}"
                  :force-fallback="true"
+                 :empty-insert-threshold="35"
                  scroll-sensitivity="100"
-                 handle=".sort-handle">
+                 handle=".sort-handle"
+                 @start="startDrag"
+                 @end="endDrag">
 
         <div v-for="(extra, index) in extras" :key="`${extra.id}`">
           <extra-field :extra="extra"
@@ -29,21 +32,27 @@
                        :depth="depth"
                        @remove-extra="removeExtra(extra)"
                        @copy-extra="copyExtra(extra)"
-                       @init-nested-value="initNestedValue(extra)">
+                       @init-nested-value="initNestedValue(extra)"
+                       @save-checkpoint="$emit('save-checkpoint')">
           </extra-field>
         </div>
       </draggable>
     </div>
 
-    <div class="row">
-      <div class="col-sm-3">
-        <button type="button" class="btn btn-link text-muted p-0" tabindex="-1" @click="addExtra(null)">
+    <div class="row align-items-center">
+      <div class="col-xl-3">
+        <button type="button"
+                class="btn btn-link text-muted p-0"
+                tabindex="-1"
+                title="Add entry (Ctrl+A)"
+                @click="addExtra(null)">
+
           <i class="fa fa-plus mr-1"></i>
-          Add field
+          Add entry
         </button>
       </div>
 
-      <div class="col-sm-9">
+      <div class="col-xl-9">
         <slot></slot>
       </div>
     </div>
@@ -73,6 +82,7 @@ export default {
     getExtraFormdata: function(extra=null, nestedType=null) {
       const extraFormdata = {
         id: kadi.utils.randomAlnum(), // Unique key for v-for, so there are no issues when reordering extras.
+        isDragging: false, // To change an extra's appearance while dragging it.
         key: {value: '', errors: []},
         value: {value: '', errors: []},
         unit: {value: '', errors: []},
@@ -90,13 +100,13 @@ export default {
           extraFormdata.type.errors = extra.type.errors;
         }
 
+        // All potential null values have to be set to empty strings so all fields get initialized correctly.
         extraFormdata.key.value = isFormdata ? extra.key.value : (extra.key || '');
         extraFormdata.unit.value = isFormdata ? extra.unit.value : (extra.unit || '');
         extraFormdata.type.value = isFormdata ? extra.type.value : extra.type;
+        const value = isFormdata ? extra.value.value : (extra.value || '');
 
-        const value = isFormdata ? extra.value.value : extra.value;
         if (['dict', 'list'].includes(extraFormdata.type.value)) {
-          // The nested value should not be shown in an input, but this has to be handled in the input itself.
           extraFormdata.value.value = [];
           value.forEach(extra => {
             extraFormdata.value.value.push(this.getExtraFormdata(extra, extraFormdata.type.value));
@@ -108,27 +118,72 @@ export default {
 
       return extraFormdata;
     },
-    addExtra: function(extra) {
-      this.extras.push(this.getExtraFormdata(extra));
+    addExtra: function(extra, createCheckpoint=true) {
+      const newExtra = this.getExtraFormdata(extra);
+      this.extras.push(newExtra);
+      if (createCheckpoint) {
+        this.$emit('save-checkpoint');
+      }
+      return newExtra;
     },
-    addExtras: function(extras) {
-      extras.forEach(extra => this.addExtra(extra));
+    addExtras: function(extras, createCheckpoint=true) {
+      extras.forEach(extra => this.addExtra(extra, false));
+      if (createCheckpoint) {
+        this.$emit('save-checkpoint');
+      }
     },
-    removeExtra: function(extra) {
+    removeExtra: function(extra, createCheckpoint=true) {
       kadi.utils.removeFromList(this.extras, extra);
+      if (createCheckpoint) {
+        this.$emit('save-checkpoint');
+      }
     },
-    removeExtras: function() {
+    removeExtras: function(createCheckpoint=true) {
       // Yes, this actually works and does not modify the prop directly.
       this.extras.length = 0;
+      if (createCheckpoint) {
+        this.$emit('save-checkpoint');
+      }
     },
     copyExtra: function(extra) {
       const index = this.extras.indexOf(extra);
       const copy = this.getExtraFormdata(extra);
       this.extras.splice(index, 0, copy);
+      this.$emit('save-checkpoint');
+    },
+    focusExtra: function(extra) {
+      extra.input.focus();
+      kadi.utils.scrollIntoView(extra.input);
     },
     initNestedValue: function(extra) {
       extra.value.value = [this.getExtraFormdata()];
+    },
+    keydownHandler: function(e) {
+      // Keycodes: 65 = A
+      if (e.ctrlKey && e.keyCode === 65) {
+        e.preventDefault();
+        e.stopPropagation();
+        const newExtra = this.addExtra(null);
+        this.$nextTick(() => this.focusExtra(newExtra));
+      }
+    },
+    startDrag: function(e) {
+      const extra = e.item._underlying_vm_;
+      extra.isDragging = true;
+    },
+    endDrag: function(e) {
+      const extra = e.item._underlying_vm_;
+      extra.isDragging = false;
+      if ((e.oldIndex != e.newIndex) || (e.from != e.to)) {
+        this.$emit('save-checkpoint');
+      }
     }
+  },
+  mounted: function() {
+    this.$el.addEventListener('keydown', this.keydownHandler);
+  },
+  beforeDestroy() {
+    this.$el.removeEventListener('keydown', this.keydownHandler);
   }
 };
 </script>

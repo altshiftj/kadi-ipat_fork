@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-group">
-    <div class="form-row">
+  <div class="form-group mb-4">
+    <div class="form-row" :class="{'drag-extra': extra.isDragging}">
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -27,6 +27,7 @@
                  :class="{'has-error': extra.key.errors.length > 0, 'font-weight-bold': isNestedType}"
                  :readonly="nestedType === 'list'"
                  :tabindex="nestedType === 'list' ? -1 : 0"
+                 @change="$emit('save-checkpoint')"
                  ref="key">
         </div>
         <div class="invalid-feedback" v-for="error in extra.key.errors">{{ error }}</div>
@@ -46,12 +47,14 @@
                  :class="{'has-error': extra.value.errors.length > 0}"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
+                 @change="$emit('save-checkpoint')"
                  v-if="!['bool', 'date'].includes(extra.type.value)">
 
           <select name="extra_value"
                   class="custom-select"
                   v-model="extra.value.value"
                   :class="{'has-error': extra.value.errors.length > 0}"
+                  @change="$emit('save-checkpoint')"
                   v-if="extra.type.value === 'bool'">
 
             <option value=""></option>
@@ -62,7 +65,7 @@
           <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
           <date-time-picker :class="{'has-error': extra.value.errors.length > 0}"
                             :initial-value="extra.value.value"
-                            @alt-input="extra.value.value = $event"
+                            @alt-input="changeDate"
                             v-if="extra.type.value === 'date'">
           </date-time-picker>
         </div>
@@ -151,12 +154,14 @@
     <div class="card mt-1 pl-3 py-2"
          :class="{'bg-nested': depth % 2 == 0}"
          style="margin-right: -1px;"
-         v-if="isNestedType">
+         v-if="isNestedType"
+         v-show="!extra.isDragging">
 
       <extra-metadata :extras="extra.value.value"
                       :toggle-copy="toggleCopy"
                       :nested-type="extra.type.value"
-                      :depth="depth + 1">
+                      :depth="depth + 1"
+                      @save-checkpoint="$emit('save-checkpoint')">
       </extra-metadata>
     </div>
   </div>
@@ -165,6 +170,12 @@
 <style scoped>
 .bg-nested {
   background-color: #f2f2f2;
+}
+
+.drag-extra {
+  background-color: #dee6ed;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0 0.5rem 0.5rem;
 }
 </style>
 
@@ -190,9 +201,10 @@ export default {
   },
   methods: {
     changeType: function() {
+      const specialInputTypes = ['bool', 'date'];
       if ((!this.isNestedType && ['dict', 'list'].includes(this.prevType))
-          || ['bool', 'date'].includes(this.extra.type.value)
-          || ['bool', 'date'].includes(this.prevType)) {
+          || specialInputTypes.includes(this.extra.type.value)
+          || specialInputTypes.includes(this.prevType)) {
         this.extra.value.value = '';
       }
 
@@ -201,6 +213,15 @@ export default {
       }
 
       this.prevType = this.extra.type.value;
+      this.$emit('save-checkpoint');
+    },
+    changeDate: function(date) {
+      // Otherwise the undo/redo will always trigger a checkpoint. Also parse the dates to account for the different
+      // date formats.
+      if (new Date(this.extra.value.value).getTime() !== new Date(date).getTime()) {
+        this.extra.value.value = date;
+        this.$emit('save-checkpoint');
+      }
     }
   },
   computed: {

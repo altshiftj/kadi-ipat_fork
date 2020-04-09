@@ -46,7 +46,7 @@ def get_metadata_templates():
     page, per_page = paginated_request_data()
 
     templates = current_user.metadata_templates \
-        .order_by(MetadataTemplate.created_at.desc()) \
+        .order_by(MetadataTemplate.last_modified.desc()) \
         .paginate(page, per_page, False)
 
     data = create_pagination_data(

@@ -15,9 +15,7 @@
 new Vue({
   el: '#vm',
   data: {
-    extras: kadi.js_resources.extras,
     currentTemplate: kadi.js_resources.current_template,
-    submitCurrentTemplate: false,
     templates: [],
     total: 0,
     perPage: 10,
@@ -29,22 +27,17 @@ new Vue({
       this.templates = data.items;
       this.total = data._pagination.total_items;
     },
-
     loadTemplate: function(template) {
       $.ajax(template._links.self)
       .done(data => {
         this.currentTemplate = template.id;
-        this.submitCurrentTemplate = true;
         this.$refs.name.input = data.name;
+        this.$refs.editor.initializeEditor(data.data);
 
-        this.$refs.editor.removeExtras();
-        this.$refs.editor.addExtras(data.data);
-
-        this.$nextTick(() => this.$refs.form.$el.scrollIntoView(true));
+        this.$nextTick(() => kadi.utils.scrollIntoView(this.$refs.name.$el, 'top'));
       })
       .fail(xhr => kadi.alert('Error loading template.', {xhr}));
     },
-
     removeTemplate: function(template) {
       if (!confirm(`Are you sure you want to remove '${template.name}'?`)) {
         return;
@@ -59,7 +52,7 @@ new Vue({
       .done(() => {
         this.$refs.pagination.updateData();
         if (template.id === this.currentTemplate) {
-          this.newTemplate();
+          this.discardChanges();
         }
       })
       .fail(xhr => {
@@ -67,34 +60,22 @@ new Vue({
         template.disabled = false;
       });
     },
-
-    newTemplate: function() {
+    discardChanges: function() {
       this.currentTemplate = null;
-      this.submitCurrentTemplate = false;
-      // Avoids showing the validation error in the HTML since the field is required.
+      // Avoids showing the validation error in the HTML since the field is required (the name gets stripped anyway).
       this.$refs.name.input = ' ';
-
-      this.$refs.editor.removeExtras();
-      for (let i = 0; i < 3; i++) {
-        this.$refs.editor.addExtra();
-      }
-    },
-
-    saveAsCopy: function() {
-      this.submitCurrentTemplate = false;
-      this.$nextTick(() => $(this.$refs.form.$el).trigger('submit'));
+      this.$refs.editor.initializeEditor();
+    }
+  },
+  computed: {
+    formAction: function() {
+      return this.currentTemplate !== null ? `?current_template=${this.currentTemplate}` : '';
     }
   },
   mounted: function() {
-    const numExtras = this.extras.length;
-    if (numExtras === 0) {
-      for (let i = numExtras; i < 3; i++) {
-        this.$refs.editor.addExtra();
-      }
-    } else {
-      this.$refs.editor.addExtras(this.extras);
+    const extras = kadi.js_resources.extras;
+    if (extras.length > 0) {
+      this.$refs.editor.initializeEditor(extras);
     }
-
-    this.$refs.pagination.updateData();
   }
 });

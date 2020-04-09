@@ -13,15 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <div class="mb-4">
-    <keyboard-event @keydown="keydown" @keyup="keyup"></keyboard-event>
-
+  <div class="mb-4 no-outline" tabindex="-1" ref="editor">
     <div class="d-flex justify-content-between mb-2">
       <div>
-        <collapse-item id="metadata-editor" style="color: #212529;">
-          <label class="form-control-label pointer">{{ label }}</label>
-        </collapse-item>
-
+        <label class="form-control-label">{{ label }}</label>
         <popover-toggle toggle-class="btn btn-sm btn-link text-primary ml-2 p-0" width="375px">
           <template v-slot:toggle>
             <i class="fa fa-question-circle"></i>
@@ -29,134 +24,215 @@
 
           <template v-slot:content>
             <p>
-              These entries can be used to add additional, arbitrary metadata to a record. Each entry has at least a
-              unique key, a type and a corresponding value. The following types can be used:
-            </p>
-            <dl class="row mb-0">
-              <dt class="col-3"><strong>String</strong></dt>
-              <dd class="col-9">A single text value.</dd>
-              <dt class="col-3"><strong>Integer</strong></dt>
-              <dd class="col-9">
-                A single integer value. Integer values can optionally have a unit further describing it.
-              </dd>
-              <dt class="col-3"><strong>Float</strong></dt>
-              <dd class="col-9">
-                A single floating point value. Float values can optionally have a unit further describing it.
-              </dd>
-              <dt class="col-3"><strong>Boolean</strong></dt>
-              <dd class="col-9">
-                A single boolean value which can either be True or False.
-              </dd>
-              <dt class="col-3"><strong>Date</strong></dt>
-              <dd class="col-9">
-                A date and time value which is selected from a date picker.
-              </dd>
-              <dt class="col-3"><strong>Dictionary</strong></dt>
-              <dd class="col-9">
-                A nested value which can be used to combine multiple values ​​under a single key.
-              </dd>
-              <dt class="col-3"><strong>List</strong></dt>
-              <dd class="col-9">
-                A nested value which is similar to dictionaries with the difference that none of the values ​​in a list
-                has a key.
-              </dd>
-            </dl>
-
-            <hr>
-
-            <p>
               An entry's position can be changed by dragging an add-on of any input (e.g. the grey 'Key' label).
-              Additionally, the following keyboard shortcuts are supported:
+              Additionally, the following keyboard shortcuts are supported as long as the editor is in focus:
             </p>
             <dl class="row mb-0">
-              <dt class="col-4"><strong>Ctrl</strong></dt>
-              <dd class="col-8">Toggle delete/copy button.</dd>
-              <dt class="col-4"><strong>Ctrl+E</strong></dt>
-              <dd class="col-8">Toggle tree/editor view.</dd>
+              <dt class="col-3"><strong>Ctrl+A</strong></dt>
+              <dd class="col-9">Add a new entry in the same layer as the current input.</dd>
+              <dt class="col-3"><strong>Ctrl+E</strong></dt>
+              <dd class="col-9">Toggle the tree/editor view.</dd>
+              <dt class="col-3"><strong>Ctrl+X</strong></dt>
+              <dd class="col-9">Toggle the delete/copy button.</dd>
+              <dt class="col-3"><strong>Ctrl+Y</strong></dt>
+              <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
+              <dt class="col-3"><strong>Ctrl+Z</strong></dt>
+              <dd class="col-9">Undo the last step (up to 10 steps are recorded).</dd>
             </dl>
           </template>
         </popover-toggle>
       </div>
-      <button type="button" class="btn btn-link text-muted p-0" tabindex="-1" @click="showTree = !showTree">
-        <span v-if="!showTree">
-          <i class="fa fa-list mr-1"></i>
-          Tree view
-        </span>
-        <span v-else>
-          <i class="fa fa-edit mr-1"></i>
-          Editor view
-        </span>
-      </button>
+
+      <div class="btn-group btn-group-sm">
+        <button type="button"
+                class="btn btn-link text-muted pt-0"
+                title="Undo (Ctrl+Z)"
+                tabindex="-1"
+                :disabled="!undoable"
+                @click="undo">
+
+          <i class="fa fa-undo"></i>
+          Undo
+        </button>
+        <button type="button"
+                class="btn btn-link text-muted pt-0"
+                title="Redo (Ctrl+Y)"
+                tabindex="-1"
+                :disabled="!redoable"
+                @click="redo">
+
+          <i class="fa fa-redo"></i>
+          Redo
+        </button>
+        <button type="button"
+                class="btn btn-link text-muted pt-0"
+                title="Clear editor"
+                tabindex="-1"
+                @click="resetEditor">
+
+          <i class="fa fa-times"></i>
+          Clear
+        </button>
+        <button type="button"
+                class="btn btn-link text-muted"
+                title="Toggle view (Ctrl+E)"
+                tabindex="-1"
+                @click="showTree = !showTree">
+
+          <span v-if="!showTree">
+            <i class="fa fa-list mr-1"></i>
+            Tree view
+          </span>
+          <span v-else>
+            <i class="fa fa-edit mr-1"></i>
+            Editor view
+          </span>
+        </button>
+      </div>
     </div>
 
-    <div id="metadata-editor" class="collapse show">
-      <div v-show="!showTree">
-        <extra-metadata :extras="extras" :toggle-copy="toggleCopy" ref="extras">
-          <slot></slot>
-        </extra-metadata>
-      </div>
-
-      <div class="card" v-if="showTree">
-        <div class="card-body text-break py-3 px-3">
-          <extra-tree-view :extras="extras" @focus-extra="focusExtra($event)"></extra-tree-view>
+    <div v-show="!showTree">
+      <extra-metadata :extras="extras" :toggle-copy="toggleCopy" @save-checkpoint="saveCheckpoint" ref="extras">
+        <div class="form-row align-items-center" v-if="templateEndpoint">
+          <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
+            <dynamic-selection placeholder="Select a metadata template"
+                               container-classes="select2-sm"
+                               :endpoint="templateEndpoint"
+                               :reset-on-select="true"
+                               @select="loadTemplate">
+            </dynamic-selection>
+          </div>
         </div>
+      </extra-metadata>
+    </div>
+
+    <div class="card" v-show="showTree">
+      <div class="card-body text-break py-3 px-3">
+        <extra-tree-view :extras="extras" @focus-extra="focusExtra"></extra-tree-view>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import draggable from 'vuedraggable';
+import undoRedoMixin from 'mixins/undo-redo-mixin';
 
 export default {
-  components: {
-    draggable,
-  },
+  mixins: [undoRedoMixin],
   data: function() {
     return {
       extras: [],
       toggleCopy: false,
-      showTree: false
+      showTree: false,
+      numInitialFields: 3
     }
   },
   props: {
     label: {
       type: String,
       default: 'Extra metadata'
+    },
+    templateEndpoint: {
+      type: String,
+      default: null
     }
   },
   methods: {
-    addExtra: function(extra=null) {
-      this.$refs.extras.addExtra(extra);
-    },
-    addExtras: function(extras) {
-      this.$refs.extras.addExtras(extras);
-    },
-    removeExtra: function(extra) {
-      this.$refs.extras.removeExtra(extra);
-    },
-    removeExtras: function() {
-      this.$refs.extras.removeExtras();
-    },
     focusExtra: function(extra) {
       this.showTree = false;
-      this.$nextTick(() => extra.input.focus());
+      this.$nextTick(() => this.$refs.extras.focusExtra(extra));
     },
-    keydown: function(e) {
+    extraIsEmpty: function(extra) {
+      if (extra.key.value === '' && extra.value.value === '' && extra.unit.value === '') {
+        return true;
+      }
+      return false;
+    },
+    initializeFields: function() {
+      for (let i = 0; i < this.numInitialFields; i++) {
+        this.$refs.extras.addExtra(null, false);
+      }
+    },
+    initializeEditor: function(extras=null) {
+      this.$refs.extras.removeExtras(false);
+      if (extras) {
+        this.$refs.extras.addExtras(extras, false);
+      } else {
+        this.initializeFields();
+      }
+      this.resetCheckpoints();
+    },
+    resetEditor: function() {
+      // Only reset the editor if it is not in initial state already.
+      if (this.extras.length === this.numInitialFields) {
+        for (const extra of this.extras) {
+          if (!this.extraIsEmpty(extra)) {
+            this.$refs.extras.removeExtras(false);
+            this.initializeFields();
+            break;
+          }
+        }
+      } else {
+        this.$refs.extras.removeExtras(false);
+        this.initializeFields();
+      }
+      this.saveCheckpoint();
+    },
+    loadTemplate: function(data) {
+      $.ajax(data.endpoint)
+      .done(data => {
+        const extras = this.extras.slice();
+        extras.forEach(extra => {
+          // Remove completely empty extras.
+          if (this.extraIsEmpty(extra)) {
+            this.$refs.extras.removeExtra(extra, false);
+          }
+        });
+
+        this.$refs.extras.addExtras(data.data);
+      })
+      .fail(xhr => kadi.alert('Error loading template.', {xhr}));
+    },
+    keydownHandler: function(e) {
+      // Keycodes: 69 = E, 88 = X, 89 = Y, 90 = Z,
       if (e.ctrlKey) {
         if (e.keyCode === 69) {
           e.preventDefault();
           this.showTree = !this.showTree;
-        } else {
+        } else if (e.keyCode === 88) {
           this.toggleCopy = true;
+        } else if (e.keyCode === 89) {
+          this.redo();
+          this.$refs.editor.focus();
+        } else if (e.keyCode === 90) {
+          this.undo();
+          this.$refs.editor.focus();
         }
       }
     },
-    keyup: function(e) {
-      if (!e.ctrlKey) {
+    keyupHandler: function(e) {
+      if (!e.ctrlKey || e.keyCode == 88) {
         this.toggleCopy = false;
       }
+    },
+    getCheckpointData: function() {
+      const checkpointData = [];
+      this.extras.forEach(extra => checkpointData.push(this.$refs.extras.getExtraFormdata(extra)));
+      return checkpointData;
+    },
+    restoreCheckpointData: function(data) {
+      this.$refs.extras.removeExtras(false);
+      this.$refs.extras.addExtras(data, false);
     }
+  },
+  mounted: function() {
+    this.initializeEditor();
+    this.$el.addEventListener('keydown', this.keydownHandler);
+    this.$el.addEventListener('keyup', this.keyupHandler);
+  },
+  beforeDestroy() {
+    this.$el.removeEventListener('keydown', this.keydownHandler);
+    this.$el.removeEventListener('keyup', this.keyupHandler);
   }
 };
 </script>

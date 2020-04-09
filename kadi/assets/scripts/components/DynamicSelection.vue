@@ -43,6 +43,10 @@ export default {
     initialValues: {
       type: Array,
       default: () => [],
+    },
+    resetOnSelect: {
+      type: Boolean,
+      default: false
     }
   },
   mounted: function() {
@@ -73,7 +77,12 @@ export default {
       select.append(new Option(option.text, option.id, true, true)).trigger('change');
     });
 
-    select.on('select2:select', event => this.$emit('select', event.params.data));
+    select.on('select2:select', event => {
+      this.$emit('select', event.params.data);
+      if (this.resetOnSelect) {
+        select.val(null).trigger('change');
+      }
+    });
   },
   beforeDestroy: function() {
     $(this.$refs.select).select2('destroy');

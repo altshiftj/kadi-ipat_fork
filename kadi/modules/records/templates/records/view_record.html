@@ -56,13 +56,13 @@
 
       <hr>
 
-      <p>
-        <strong>Extra metadata</strong>
-        <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
-      </p>
-
       {% if record.extras %}
-        {% snippet 'view_extras', _module='records', extras=record.extras %}
+        <metadata-viewer :extras="kadi.js_resources.extras">
+          <p>
+            <strong>Extra metadata</strong>
+            <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
+          </p>
+        </metadata-viewer>
       {% else %}
         <em class="text-muted">No extra metadata.</em>
       {% endif %}

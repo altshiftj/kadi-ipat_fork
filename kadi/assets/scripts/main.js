@@ -64,6 +64,10 @@ Vue.mixin({
   }
 });
 
+// Global Vue filters.
+Vue.filter('capitalize', kadi.utils.capitalize);
+Vue.filter('prettyTypeName', kadi.utils.prettyTypeName);
+
 // All Vue components inside the 'components' directory are registered globally.
 const requireComponent = require.context('./components', true, /\.vue$/);
 

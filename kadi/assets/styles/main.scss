@@ -53,10 +53,6 @@ html {
   height: 100%;
 }
 
-input[type='checkbox'] {
-  vertical-align: middle;
-}
-
 main {
   flex: 1;
   margin-top: 24px;
@@ -212,6 +208,10 @@ main {
   font-size: 10pt;
 }
 
+.no-outline {
+  outline: none;
+}
+
 .pointer {
   cursor: pointer;
 }
@@ -283,6 +283,15 @@ main {
 .select2.select2-container {
   width: 100% !important;
 
+  &.select2-container--focus .select2-selection {
+    color: #7b8a8b;
+    background-color: $custom-select-bg;
+    border-color: #597ea2;
+    outline: 0;
+    -webkit-box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+            box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+  }
+
   .select2-selection {
     background-color: $custom-select-bg;
     border: 1px solid #ced4da;
@@ -323,17 +332,6 @@ main {
     margin-left: 10px;
   }
 
-  &.select2-container--focus {
-    .select2-selection {
-      color: #7b8a8b;
-      background-color: $custom-select-bg;
-      border-color: #597ea2;
-      outline: 0;
-      -webkit-box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
-              box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
-    }
-  }
-
   .select2-sm.select2-selection {
     &.select2-selection--single, .select2-selection__rendered  {
       height: $custom-select-height-sm !important;
@@ -345,6 +343,10 @@ main {
       line-height: 1em !important;
     }
   }
+}
+
+.select2-container .select2-results__options  {
+  word-wrap: break-word;
 }
 
 /* Vue */

@@ -77,8 +77,7 @@
                         :args="{_internal: true}"
                         :total="total"
                         :per-page="10"
-                        @update-data="updateData"
-                        ref="pagination">
+                        @update-data="updateData">
     </dynamic-pagination>
   </div>
 </template>
@@ -101,9 +100,6 @@
         this.revisions = data.items;
         this.total = data._pagination.total_items;
       }
-    },
-    mounted: function() {
-      this.$refs.pagination.updateData();
     }
   }
 </script>

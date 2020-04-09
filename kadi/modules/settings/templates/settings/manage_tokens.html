@@ -45,6 +45,7 @@
               <p>
                 <input :id="model"
                        type="checkbox"
+                       class="align-middle"
                        @click="checkAllScopes(model, $event)"
                        :checked="allScopesChecked(model)">
 
@@ -56,6 +57,7 @@
               <div v-for="(obj, action) in actions">
                 <input :id="`${model}.${action}`"
                        type="checkbox"
+                       class="align-middle"
                        name="scopes"
                        v-model="obj.checked"
                        :value="`${model}.${action}`">

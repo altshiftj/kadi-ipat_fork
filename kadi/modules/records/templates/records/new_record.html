@@ -37,16 +37,7 @@
                     :max-input-length="{{ form.tags.max_len }}">
         </tags-field>
 
-        <metadata-editor ref="editor">
-          <div class="row">
-            <div class="offset-xl-7 col-xl-5 mb-4 mb-xl-0">
-              <dynamic-selection endpoint="{{ url_for('api.select_metadata_templates') }}"
-                                 placeholder="Select a metadata template"
-                                 container-classes="select2-sm"
-                                 @select="loadTemplate($event.endpoint)">
-              </dynamic-selection>
-            </div>
-          </div>
+        <metadata-editor template-endpoint="{{ url_for('api.select_metadata_templates') }}" ref="editor">
         </metadata-editor>
 
         <hr>
@@ -70,27 +61,12 @@
     new Vue({
       el: '#vm',
       data: {
-        title: '',
-        extras: kadi.js_resources.extras
-      },
-      methods: {
-        loadTemplate: function(endpoint) {
-          $.ajax(endpoint)
-          .done(data => {
-            this.$refs.editor.removeExtras();
-            this.$refs.editor.addExtras(data.data);
-          })
-          .fail(xhr => kadi.alert('Error loading template.', {xhr}));
-        }
+        title: ''
       },
       mounted: function() {
-        const numExtras = this.extras.length;
-        if (numExtras === 0) {
-          for (let i = numExtras; i < 3; i++) {
-            this.$refs.editor.addExtra();
-          }
-        } else {
-          this.$refs.editor.addExtras(this.extras);
+        const extras = kadi.js_resources.extras;
+        if (extras.length > 0) {
+          this.$refs.editor.initializeEditor(extras);
         }
       }
     });

@@ -55,7 +55,7 @@ const notificationAlerts = new Vue({
       });
 
       if (settings.scrollTo) {
-        this.$el.scrollIntoView(false);
+        kadi.utils.scrollIntoView(this.$el, 'bottom');
       }
     }
   }
@@ -77,7 +77,7 @@ if (kadi.js_resources.user_is_active) {
           if (scrollTo) {
             this.$nextTick(() => {
               if (this.notifications.length > 0) {
-                this.$el.scrollIntoView(false);
+                kadi.utils.scrollIntoView(this.$el, 'bottom');
               }
             });
           }

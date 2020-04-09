@@ -63,6 +63,9 @@ export default {
         .always(() => this.loading = false);
       }, 750);
     }
+  },
+  mounted: function() {
+    this.updateData();
   }
 };
 </script>

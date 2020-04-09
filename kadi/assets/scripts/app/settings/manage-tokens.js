@@ -59,8 +59,6 @@ new Vue({
     }
   },
   mounted: function() {
-    this.$refs.pagination.updateData();
-
     const access_token_scopes = kadi.js_resources.access_token_scopes;
     const current_scopes = kadi.js_resources.current_scopes;
     const scopes = {};

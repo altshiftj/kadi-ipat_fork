@@ -43,13 +43,21 @@ export default {
     }
   },
   methods: {
-    collapseItem: function() {
+    collapseItem: function(collapse=null) {
       if (this.cooldownHandle === null) {
-        this.isCollapsed_ = !this.isCollapsed_;
-        this.$emit('collapse', this.isCollapsed_);
+        if (collapse === 'hide') {
+          this.isCollapsed_ = true;
+          // Modifying the parent like this is not very pretty, but much easier in this case.
+          $('#' + this.id).collapse(collapse);
+        } else if (collapse === 'show') {
+          this.isCollapsed_ = false;
+          $('#' + this.id).collapse(collapse);
+        } else {
+          this.isCollapsed_ = !this.isCollapsed_;
+          $('#' + this.id).collapse('toggle');
+        }
 
-        // Modifying the parent like this is not very pretty, but much easier in this case.
-        $('#' + this.id).collapse('toggle');
+        this.$emit('collapse', this.isCollapsed_);
 
         this.cooldownHandle = setTimeout(() => {
           this.cooldownHandle = null;
@@ -65,11 +73,17 @@ export default {
       return this.isCollapsed_ ? 'Show' : 'Hide';
     }
   },
+  watch: {
+    isCollapsed: function() {
+      if (this.isCollapsed) {
+        this.collapseItem('hide');
+      } else {
+        this.collapseItem('show');
+      }
+    }
+  },
   mounted: function() {
     this.isCollapsed_ = this.isCollapsed;
-  },
-  beforeDestroy: function() {
-    $('#' + this.id).collapse('dispose');
   }
 };
 </script>

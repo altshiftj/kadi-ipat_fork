@@ -23,10 +23,39 @@
 <h5 id="new-record">Creating a new record</h5>
 <p>
   Creating a new record first requires entering its metadata. This includes basic information, like a title, a (unique)
-  identifier, a description and tags, but also additional, arbitrary metadata that can be specific for each different
-  kind of record. This custom metadata consists of key-value pairs, where each value can be a simple or a nested value,
-  depending on its type. Additionally, a unit further specifying the metadatum can be entered when using a numeric
-  value. It is also possible to create templates for this custom metadata, as described in
+  identifier, a description and tags. Also, additional, arbitrary metadata can be specified, specific for each different
+  kind of record. This custom metadata consists of key-value pairs, where each entry has at least a unique key, a type
+  and a corresponding value. The following types can be used:
+  <dl class="row mb-0">
+    <dt class="col-3"><strong>String</strong></dt>
+    <dd class="col-9">A single text value.</dd>
+    <dt class="col-3"><strong>Integer</strong></dt>
+    <dd class="col-9">
+      A single integer value. Integer values can optionally have a unit further describing it.
+    </dd>
+    <dt class="col-3"><strong>Float</strong></dt>
+    <dd class="col-9">
+      A single floating point value. Float values can optionally have a unit further describing it.
+    </dd>
+    <dt class="col-3"><strong>Boolean</strong></dt>
+    <dd class="col-9">
+      A single boolean value which can either be True or False.
+    </dd>
+    <dt class="col-3"><strong>Date</strong></dt>
+    <dd class="col-9">
+      A date and time value which is selected from a date picker.
+    </dd>
+    <dt class="col-3"><strong>Dictionary</strong></dt>
+    <dd class="col-9">
+      A nested value which can be used to combine multiple values ​​under a single key.
+    </dd>
+    <dt class="col-3"><strong>List</strong></dt>
+    <dd class="col-9">
+      A nested value which is similar to dictionaries with the difference that none of the values ​​in a list
+      has a key.
+    </dd>
+  </dl>
+  It is also possible to create templates for this custom metadata, as described in
   <a href="#settings"><strong>Settings</strong></a>. Aside from the metadata, it is possible to set the visibility of
   the record to either <em>private</em> or <em>public</em>, the latter giving every logged in user the ability to search
   for the record and view its contents without requiring explicit permission to do so. Finally, the record can be linked
