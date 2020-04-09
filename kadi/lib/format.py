@@ -13,6 +13,8 @@
 # limitations under the License.
 
 
+from datetime import timezone
+
 from kadi.lib.utils import utcnow
 
 
@@ -102,16 +104,17 @@ def pretty_type_name(cls_or_string):
 
 
 def timestamp(date_time=None):
-    """Build a timestamp from a specific date and time.
+    """Build a UTC timestamp from a specific date and time.
 
-    The timestamp will be in the form of ``'%Y%m%d%H%M%S%f'`` with the last
-    three numbers (i.e. the microseconds) cut off.
+    The timestamp will be in the form of ``'%Y%m%d%H%M%S'``.
 
     :param date_time: (optional) A datetime object as specified in Python's
-        ``datetime`` module. Defaults to the current time in UTC.
+        ``datetime`` module. Defaults to the current time.
     :return: The timestamp as string.
     """
     if date_time is None:
         date_time = utcnow()
 
-    return date_time.strftime('%Y%m%d%H%M%S%f')[:-3]
+    date_time = date_time.astimezone(timezone.utc)
+
+    return date_time.strftime('%Y%m%d%H%M%S')

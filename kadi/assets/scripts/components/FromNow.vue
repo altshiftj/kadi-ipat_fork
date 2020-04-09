@@ -38,7 +38,7 @@ export default {
   },
   methods: {
     updateTimestamp: function() {
-      this.fromNow = moment.utc(this.timestamp).locale(this.locale).fromNow();
+      this.fromNow = moment(this.timestamp).locale(this.locale).fromNow();
     }
   },
   watch: {

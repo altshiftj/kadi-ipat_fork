@@ -149,9 +149,9 @@ export default {
     }
   },
 
-  /** Build a timestamp from a given valid date string. */
+  /** Build a UTC timestamp from a given valid date string. */
   timestamp: function(datestring) {
-    return moment(Date.parse(datestring)).format('YYYYMMDDHHmmss');
+    return moment.utc(datestring).format('YYYYMMDDHHmmss');
   },
 
   /** Truncate a string by a given length. */

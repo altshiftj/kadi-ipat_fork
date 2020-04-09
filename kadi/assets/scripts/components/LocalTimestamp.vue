@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span>{{ moment.utc(timestamp).local().locale(this.locale).format('LL LTS') }}</span>
+  <span>{{ moment(timestamp).locale(locale).format('LL LTS') }}</span>
 </template>
 
 <script>

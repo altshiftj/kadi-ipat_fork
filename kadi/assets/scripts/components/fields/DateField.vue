@@ -14,13 +14,12 @@
 
 <template>
   <base-field :field="field">
-    <input type="hidden" :name="field.name" :value="altInput">
+    <input type="hidden" :name="field.name" :value="input">
     <date-time-picker :id="field.id"
                       :required="field.validation.required"
                       :class="{'has-error': field.errors.length > 0}"
                       :initial-value="field.data"
-                      @input="$emit('input', $event)"
-                      @alt-input="updateAltInput">
+                      @input="input = $event">
     </date-time-picker>
   </base-field>
 </template>
@@ -29,16 +28,15 @@
 export default {
   data: function() {
     return {
-      altInput: ''
+      input: this.field.data
     }
   },
   props: {
     field: Object
   },
-  methods: {
-    updateAltInput: function(altInput) {
-      this.altInput = altInput;
-      this.$emit('alt-input', this.altInput);
+  watch: {
+    input: function() {
+      this.$emit('input', this.input);
     }
   }
 };

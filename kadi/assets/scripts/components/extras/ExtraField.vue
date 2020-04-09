@@ -65,7 +65,7 @@
           <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
           <date-time-picker :class="{'has-error': extra.value.errors.length > 0}"
                             :initial-value="extra.value.value"
-                            @alt-input="changeDate"
+                            @input="changeDate"
                             v-if="extra.type.value === 'date'">
           </date-time-picker>
         </div>
@@ -216,12 +216,8 @@ export default {
       this.$emit('save-checkpoint');
     },
     changeDate: function(date) {
-      // Otherwise the undo/redo will always trigger a checkpoint. Also parse the dates to account for the different
-      // date formats.
-      if (new Date(this.extra.value.value).getTime() !== new Date(date).getTime()) {
-        this.extra.value.value = date;
-        this.$emit('save-checkpoint');
-      }
+      this.extra.value.value = date;
+      this.$emit('save-checkpoint');
     }
   },
   computed: {

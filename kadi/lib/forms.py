@@ -101,15 +101,19 @@ class LFTextAreaField(TextAreaField):
             self.data = self.data.replace('\r\n', '\n')
 
 
-class ISODateTimeField(DateTimeField):
-    """Custom datetime field that uses the ISO 8601 UTC format as default."""
+class UTCDateTimeField(DateTimeField):
+    """Custom timezone aware DateTimeField using UTC.
 
-    def __init__(self, *args, **kwargs):
-        kwargs['format'] = '%Y-%m-%dT%H:%M:%S.%fZ'
+    :param date_format: (optional) The date format to use for parsing and
+        serializing. Defaults to ``'%Y-%m-%dT%H:%M:%S.%fZ'``.
+    """
+
+    def __init__(self, *args, date_format='%Y-%m-%dT%H:%M:%S.%fZ', **kwargs):
+        kwargs['format'] = date_format
         super().__init__(*args, **kwargs)
 
     def process_formdata(self, valuelist):
-        """Replace the missing timezone with UTC if possible."""
+        """Replace the missing timezone with UTC."""
         super().process_formdata(valuelist)
 
         if self.data is not None:
@@ -213,8 +217,8 @@ def json_field(field):
     else:
         if isinstance(field, FileField):
             data['data'] = ''
-        elif isinstance(field, ISODateTimeField):
-            data['data'] = field.data.isoformat()
+        elif isinstance(field, UTCDateTimeField):
+            data['data'] = field._value()
 
     validation = {
         'required': field.flags.required,

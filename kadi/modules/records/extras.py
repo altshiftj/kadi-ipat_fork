@@ -147,7 +147,6 @@ class ExtraSchema(KadiSchema):
                             if not isinstance(value, datetime):
                                 value = DateTime().deserialize(value)
 
-                            # Convert all times to UTC.
                             value = value.astimezone(timezone.utc)
                             extra['value'] = value.isoformat()
                         except ValidationError:
@@ -201,13 +200,13 @@ def _str_to_value(string, type_value):
         raise ValueError
 
     if type_value == 'date':
-        date_format = '%Y-%m-%dT%H:%M:%S'
         try:
-            date = datetime.strptime(string, date_format + '.%fZ')
-        except ValueError:
-            date = datetime.strptime(string, date_format + '+00:00')
+            # Marshmallow's parsing is way more robust.
+            value = DateTime().deserialize(string)
+        except ValidationError:
+            raise ValueError
 
-        return date.replace(tzinfo=timezone.utc).isoformat()
+        return value.astimezone(timezone.utc).isoformat()
 
     return string
 

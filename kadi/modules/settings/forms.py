@@ -32,7 +32,7 @@ from wtforms.validators import (
 
 from kadi.lib.api.models import AccessToken
 from kadi.lib.conversion import normalize, strip
-from kadi.lib.forms import ISODateTimeField, LFTextAreaField
+from kadi.lib.forms import LFTextAreaField, UTCDateTimeField
 from kadi.modules.accounts.models import User, LocalIdentity
 from kadi.modules.settings.models import MetadataTemplate
 
@@ -153,7 +153,7 @@ class NewAccessTokenForm(FlaskForm):
         ],
     )
 
-    expires_at = ISODateTimeField(
+    expires_at = UTCDateTimeField(
         'Expires at',
         validators=[Optional()],
     )

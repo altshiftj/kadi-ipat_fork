@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input type="text" class="form-control time-picker-input" v-model="input" ref="input">
+  <input type="text" class="form-control time-picker-input" ref="input">
 </template>
 
 <style lang="scss">
@@ -63,8 +63,8 @@ import { German } from 'flatpickr/dist/l10n/de.js'
 export default {
   data: function() {
     return {
-      input: '',
       altInput: '',
+      initialValueSet: false,
       picker: null
     }
   },
@@ -84,14 +84,6 @@ export default {
       return moment(date).locale(this.locale).format('LL LTS');
     }
   },
-  watch: {
-    input: function() {
-      this.$emit('input', this.input);
-    },
-    altInput: function() {
-      this.$emit('alt-input', this.altInput);
-    }
-  },
   mounted: function() {
     this.picker = flatpickr(this.$refs.input, {
       animate: false,
@@ -104,23 +96,29 @@ export default {
       minuteIncrement: 1,
       monthSelectorType: 'static',
       secondIncrement: 1,
-      formatDate: date => {
-        return this.formatDate(date);
-      },
+      formatDate: this.formatDate,
       onChange: dates => {
         if (dates.length > 0) {
           this.altInput = dates[0].toISOString();
         } else {
           this.altInput = '';
         }
+
+        // Ignore the change event triggered by a potential initial value.
+        if (this.initialValueSet) {
+          this.$emit('input', this.altInput);
+        } else {
+          this.initialValueSet = true;
+        }
       }
     });
 
-    const momentDate = moment(this.initialValue, moment.ISO_8601, true);
-    if (momentDate.isValid()) {
-      this.input = this.formatDate(momentDate);
-      this.altInput = momentDate.toISOString();
-      this.picker.setDate(momentDate.toDate(), true);
+    const date = moment(this.initialValue, moment.ISO_8601, true);
+    if (date.isValid()) {
+      this.altInput = date.toISOString();
+      this.picker.setDate(date.toDate(), true);
+    } else {
+      this.initialValueSet = true;
     }
   },
   beforeDestroy: function() {
