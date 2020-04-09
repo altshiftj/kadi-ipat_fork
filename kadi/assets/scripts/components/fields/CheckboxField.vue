@@ -32,7 +32,7 @@
 export default {
   data: function() {
     return {
-      input: false,
+      input: this.field.data,
     }
   },
   props: {
@@ -46,9 +46,6 @@ export default {
     input: function() {
       this.$emit('change', this.input);
     }
-  },
-  mounted: function() {
-    this.input = this.field.data;
   }
 };
 </script>

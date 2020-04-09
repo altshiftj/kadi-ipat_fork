@@ -18,6 +18,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links, add_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import create_pagination
@@ -139,6 +140,9 @@ def new_collection():
         'collections/new_collection.html',
         title='New collection',
         form=form,
+        js_resources={
+            'title_field': field_to_dict(form.title),
+        },
     )
 
 
@@ -177,6 +181,9 @@ def edit_collection(id):
         title='Edit',
         form=form,
         collection=collection,
+        js_resources={
+            'title_field': field_to_dict(form.title),
+        },
     )
 
 

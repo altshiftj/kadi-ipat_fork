@@ -105,7 +105,7 @@ class UTCDateTimeField(DateTimeField):
     """Custom timezone aware DateTimeField using UTC.
 
     :param date_format: (optional) The date format to use for parsing and
-        serializing. Defaults to ``'%Y-%m-%dT%H:%M:%S.%fZ'``.
+        serializing.
     """
 
     def __init__(self, *args, date_format='%Y-%m-%dT%H:%M:%S.%fZ', **kwargs):
@@ -188,14 +188,11 @@ def check_duplicate_identifier(field, model, obj=None):
             raise StopValidation('Identifier is already in use.')
 
 
-def json_field(field):
-    """Convert a form field into JSON.
+def field_to_dict(field):
+    """Convert a form field into a dictionary representation.
 
-    Especially useful to easily pass the attributes of a form field directly
-    into a dynamically client-side rendered field component.
-
-    :param field: The form field.
-    :return: The converted form field as HTML-escaped JSON string.
+    :param field: The form field to convert.
+    :return: The converted form field.
     """
     data = {
         'id': field.id,
@@ -234,4 +231,20 @@ def json_field(field):
     if isinstance(field, SelectField):
         data['choices'] = field.choices
 
-    return Markup.escape(json.dumps(data))
+    return data
+
+
+def json_field(field, escape=True):
+    """Convert a form field into JSON.
+
+    :param field: The form field to convert.
+    :param escape: (optional) Flag indicating wether to HTML escape the
+        resulting JSON string.
+    :return: The converted form field.
+    """
+    data = json.dumps(field_to_dict(field))
+
+    if escape:
+        data = Markup.escape(data)
+
+    return data

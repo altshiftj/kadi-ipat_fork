@@ -34,7 +34,8 @@
 export default {
   data: function() {
     return {
-      input: '',
+      input: null,
+      initialValueSet: false
     }
   },
   props: {
@@ -54,22 +55,31 @@ export default {
   },
   watch: {
     input: function() {
-      this.$emit('select', this.input);
+      // Ignore the change event triggered by the initial value.
+      if (this.initialValueSet) {
+        this.$emit('select', this.input);
+      } else {
+        this.initialValueSet = true;
+      }
     }
-  },
-  beforeMount: function() {
-    let initialValue = this.field.data;
-    if (!initialValue && this.field.choices.length > 0) {
-      initialValue = this.field.choices[0][0];
-    }
-    this.input = initialValue;
   },
   mounted: function() {
     if (this.enableSearch) {
-      $(this.$refs.select).select2({
+      const select = $(this.$refs.select).select2({
         placeholder: this.searchPlaceholder
       });
+
+      select.on('select2:select', event => this.input = event.params.data.id);
     }
+
+    for (const choice of this.field.choices) {
+      if (choice[0] === this.field.data) {
+        this.input = this.field.data;
+        return;
+      }
+    }
+
+    this.input = this.field.choices[0][0];
   },
   beforeDestroy: function() {
     $(this.$refs.select).select2('destroy');

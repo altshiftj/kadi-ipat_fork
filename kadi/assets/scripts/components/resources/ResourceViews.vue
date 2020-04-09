@@ -40,7 +40,7 @@
               <small>@{{ resource.identifier }}</small>
               <br>
               <small class="text-muted" v-if="resource.plain_description">
-                {{ kadi.utils.truncate(resource.plain_description, 200) }}
+                {{ resource.plain_description | truncate(200) }}
               </small>
               <small class="text-muted" v-if="!resource.plain_description">
                 <em>No description.</em>

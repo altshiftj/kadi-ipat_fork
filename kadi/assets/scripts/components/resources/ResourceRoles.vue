@@ -44,7 +44,7 @@
                 ({{ subject.user.identity.identity_name }} account)
               </small>
               <br>
-              <small>Role: {{ kadi.utils.capitalize(subject.role) }}</small>
+              <small>Role: {{ subject.role | capitalize }}</small>
             </div>
           </div>
         </a>

@@ -51,7 +51,7 @@
 
       <div v-for="(value, prop) in revision.data">
         <div class="row" >
-          <span class="col-sm-2">{{ kadi.utils.capitalize(prop) }}</span>
+          <span class="col-sm-2">{{ prop | capitalize }}</span>
 
           <div class="col-sm-10 diff-delete" v-if="revision.diff[prop]">
             <pre class="ws mono crossed inline"

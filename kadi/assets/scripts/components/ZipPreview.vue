@@ -21,7 +21,7 @@
             <i class="far fa-file"></i>
             {{ entry.name }}
           </div>
-          <small>{{ kadi.utils.filesizeFormat(entry.size) }}</small>
+          <small>{{ entry.size | filesizeFormat }}</small>
         </div>
       </div>
 

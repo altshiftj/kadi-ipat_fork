@@ -323,13 +323,12 @@ main {
   }
 
   .select2-search--inline .select2-search__field {
+    background-color: $custom-select-bg;
     box-sizing: border-box;
     border: none;
     font-size: 100%;
     margin-top: 7px;
-    padding: 0;
-    background-color: $custom-select-bg;
-    margin-left: 10px;
+    padding-left: 10px;
   }
 
   .select2-sm.select2-selection {

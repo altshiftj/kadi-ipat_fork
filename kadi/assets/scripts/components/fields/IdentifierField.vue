@@ -44,7 +44,7 @@
 export default {
   data: function() {
     return {
-      identifier: '',
+      identifier: this.field.data,
       editIdentifier: false
     }
   },
@@ -85,10 +85,9 @@ export default {
     }
   },
   mounted: function() {
-    if (this.field.data !== '') {
+    if (this.identifier !== '') {
       this.editIdentifier = true;
     }
-    this.identifier = this.field.data;
   }
 };
 </script>

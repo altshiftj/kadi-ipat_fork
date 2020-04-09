@@ -27,6 +27,7 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.format import durationformat
+from kadi.lib.forms import field_to_dict
 from kadi.lib.plugins.tasks import start_run_calculation_task
 from kadi.lib.plugins.utils import (
     get_calculation_tools,
@@ -237,6 +238,7 @@ def new_record():
         linked_collections=linked_collections,
         js_resources={
             'extras': extra_metadata,
+            'title_field': field_to_dict(form.title),
         },
     )
 
@@ -280,6 +282,7 @@ def edit_record(id):
         record=record,
         js_resources={
             'extras': extra_metadata,
+            'title_field': field_to_dict(form.title),
             'file_duration': durationformat(
                 current_app.config['FILES_MAX_AGE']['record_deleted']),
         },

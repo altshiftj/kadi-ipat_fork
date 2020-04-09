@@ -31,9 +31,9 @@
               <dt class="col-3"><strong>Ctrl+A</strong></dt>
               <dd class="col-9">Add a new entry in the same layer as the current input.</dd>
               <dt class="col-3"><strong>Ctrl+E</strong></dt>
-              <dd class="col-9">Toggle the tree/editor view.</dd>
+              <dd class="col-9">Toggle the editor/tree view.</dd>
               <dt class="col-3"><strong>Ctrl+X</strong></dt>
-              <dd class="col-9">Toggle the delete/copy button.</dd>
+              <dd class="col-9">Toggle the remove/copy button.</dd>
               <dt class="col-3"><strong>Ctrl+Y</strong></dt>
               <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
               <dt class="col-3"><strong>Ctrl+Z</strong></dt>
@@ -74,7 +74,7 @@
           Clear
         </button>
         <button type="button"
-                class="btn btn-link text-muted"
+                class="btn btn-link text-muted pt-0"
                 title="Toggle view (Ctrl+E)"
                 tabindex="-1"
                 @click="showTree = !showTree">
@@ -199,6 +199,7 @@ export default {
         if (e.keyCode === 69) {
           e.preventDefault();
           this.showTree = !this.showTree;
+          this.$refs.editor.focus();
         } else if (e.keyCode === 88) {
           this.toggleCopy = true;
         } else if (e.keyCode === 89) {

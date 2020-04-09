@@ -18,6 +18,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.flask import paginated_request_data, url_for
+from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
 from kadi.modules.accounts.models import User
@@ -107,6 +108,9 @@ def new_group():
         'groups/new_group.html',
         title='New Group',
         form=form,
+        js_resources={
+            'title_field': field_to_dict(form.title),
+        },
     )
 
 
@@ -148,6 +152,9 @@ def edit_group(id):
         title='Edit',
         form=form,
         group=group,
+        js_resources={
+            'title_field': field_to_dict(form.title),
+        },
     )
 
 

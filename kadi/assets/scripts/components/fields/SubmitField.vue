@@ -24,14 +24,11 @@
 export default {
   data: function() {
     return {
-      label: '',
+      label: this.field.label,
     }
   },
   props: {
     field: Object
-  },
-  mounted: function() {
-    this.label = this.field.label;
   }
 };
 </script>

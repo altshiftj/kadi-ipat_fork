@@ -23,7 +23,7 @@
 export default {
   data: function() {
     return {
-      isCollapsed_: false,
+      isCollapsed_: this.isCollapsed,
       cooldownHandle: null
     }
   },
@@ -81,9 +81,6 @@ export default {
         this.collapseItem('show');
       }
     }
-  },
-  mounted: function() {
-    this.isCollapsed_ = this.isCollapsed;
   }
 };
 </script>

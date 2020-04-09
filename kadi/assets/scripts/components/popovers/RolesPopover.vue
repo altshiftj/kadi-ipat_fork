@@ -21,7 +21,7 @@
 
     <template v-slot:content>
       <div v-for="(role, index) in roles">
-        <strong>{{ kadi.utils.capitalize(role.name) }}</strong>
+        <strong>{{ role.name | capitalize }}</strong>
         <br>
 
         <div class="row" v-for="action in role.permissions">

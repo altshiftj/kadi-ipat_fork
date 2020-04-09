@@ -26,7 +26,7 @@
       <submission-form enctype="multipart/form-data">
         {{ render_csrf() }}
 
-        <text-field :field="{{ json_field(form.title) }}" @input="title = $event"></text-field>
+        <text-field :field="titleField" @input="title = $event"></text-field>
         <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
         <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
@@ -47,7 +47,11 @@
     new Vue({
       el: '#vm',
       data: {
-        title: ''
+        title: '',
+        titleField: kadi.js_resources.title_field
+      },
+      mounted: function() {
+        this.title = this.titleField.data;
       }
     });
   </script>

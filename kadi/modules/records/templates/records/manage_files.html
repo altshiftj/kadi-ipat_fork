@@ -37,7 +37,7 @@
         <li class="list-group-item bg-light py-2">
           <div class="row align-items-center">
             <span class="col-md-4" v-if="!editingGlobal">
-              {$ `${currentActiveFilesCount} ${kadi.utils.pluralize('File', currentActiveFilesCount)}` $}
+              {$ currentActiveFilesCount $} {$  'File' | pluralize(currentActiveFilesCount) $}
             </span>
 
             <input class="col-md-4 form-control"
@@ -54,7 +54,7 @@
                    v-if="editingGlobal"
                    v-model="globalMimetype">
 
-            <small class="col-md-1">{$ kadi.utils.filesizeFormat(currentFilesize) $}</small>
+            <small class="col-md-1">{$ currentFilesize | filesizeFormat $}</small>
 
             <div class="col-md-2 d-lg-flex justify-content-end">
               <div class="btn-group btn-group-sm">
@@ -107,7 +107,7 @@
             <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.name">
             <span class="col-md-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
             <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
-            <small class="col-md-1 text-muted">{$ kadi.utils.filesizeFormat(file.size) $}</small>
+            <small class="col-md-1 text-muted">{$ file.size | filesizeFormat $}</small>
 
             <div class="col-md-3" v-if="file.state !== states.active">
               <div class="row align-items-center">

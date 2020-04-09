@@ -79,7 +79,7 @@
           <div class="row align-items-center">
             <span class="col-lg-4">{$ totalFileCounter $}</span>
             <span class="col-lg-4">MIME type</span>
-            <small class="col-lg-2">{$ kadi.utils.filesizeFormat(totalFilesize) $}</small>
+            <small class="col-lg-2">{$ totalFilesize | filesizeFormat $}</small>
 
             <div class="col-lg-1 d-lg-flex justify-content-end" v-if="files.length > 1">
               <button class="btn btn-sm btn-light"
@@ -104,7 +104,7 @@
             </div>
 
             <span class="col-lg-4 text-muted">{$ file.mimetype $}</span>
-            <small class="col-lg-2 text-muted">{$ kadi.utils.filesizeFormat(file.size) $}</small>
+            <small class="col-lg-2 text-muted">{$ file.size | filesizeFormat $}</small>
 
             <div class="col-lg-1 d-lg-flex justify-content-end">
               <a class="btn btn-sm btn-light" :href="file._links.download" target="_blank">

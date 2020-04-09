@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div v-if="visible">
-    <div class="alert fade show" :class="'alert-' + color">
+  <div v-if="active">
+    <div class="alert fade show" :class="'alert-' + type">
       <i class="fa" :class="'fa-' + icon" v-if="icon"></i>
       {{ message }}
     </div>
@@ -25,9 +25,8 @@
 export default {
   data: function() {
     return {
-      color: null,
       icon: null,
-      visible: true
+      active: true
     }
   },
   props: {
@@ -42,25 +41,18 @@ export default {
     }
   },
   mounted: function() {
-    if (this.timeout !== null) {
-      setTimeout(() => this.visible = false, this.timeout);
-    }
-
-    this.color = this.type;
-
-    const types = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light'];
-    if (types.indexOf(this.type) === -1) {
-      this.color = 'info';
-    }
-
-    if (this.color === 'info') {
+    if (this.type === 'info') {
       this.icon = 'exclamation-circle';
-    } else if (this.color === 'danger') {
+    } else if (this.type === 'danger') {
       this.icon = 'times-circle';
-    } else if (this.color === 'warning') {
+    } else if (this.type === 'warning') {
       this.icon = 'exclamation-triangle';
-    } else if (this.color === 'success') {
+    } else if (this.type === 'success') {
       this.icon = 'check-circle';
+    }
+
+    if (this.timeout !== null) {
+      setTimeout(() => this.active = false, this.timeout);
     }
   }
 };

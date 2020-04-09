@@ -42,7 +42,7 @@
 
       <div class="collapse mt-2" :id="field.id + '-preview'">
         <div class="card">
-          <div class="card-body">
+          <div class="card-body pb-0">
             <markdown-preview :input="input"></markdown-preview>
           </div>
         </div>
@@ -55,7 +55,7 @@
 export default {
   data: function() {
     return {
-      input: ''
+      input: this.field.data
     }
   },
   props: {
@@ -80,9 +80,6 @@ export default {
     input: function() {
       this.$emit('input', this.input);
     }
-  },
-  mounted: function() {
-    this.input = this.field.data;
   }
 };
 </script>

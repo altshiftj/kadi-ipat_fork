@@ -19,7 +19,7 @@
         {{ arg.title }} <span class="text-muted">({{ arg.name }})</span>
       </label>
       <br>
-      <small class="text-muted">Type: {{ kadi.utils.capitalize(this.arg.arg_type) }}</small>
+      <small class="text-muted">Type: {{ this.arg.arg_type | capitalize }}</small>
       <br>
       <small class="text-muted" v-if="defaultValue">Default: {{ defaultValue }}</small>
     </div>
