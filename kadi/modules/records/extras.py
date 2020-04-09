@@ -201,7 +201,12 @@ def _str_to_value(string, type_value):
         raise ValueError
 
     if type_value == 'date':
-        date = datetime.strptime(string, '%Y-%m-%dT%H:%M:%S.%fZ')
+        date_format = '%Y-%m-%dT%H:%M:%S'
+        try:
+            date = datetime.strptime(string, date_format + '.%fZ')
+        except ValueError:
+            date = datetime.strptime(string, date_format + '+00:00')
+
         return date.replace(tzinfo=timezone.utc).isoformat()
 
     return string
