@@ -487,7 +487,7 @@ class LocalIdentity(Identity):
                 'id': self.id,
                 'email': email if email is not None else self.email,
             },
-            expires_in=const.ONE_DAY,
+            expires_in=const.ONE_HOUR,
         )
 
     def get_password_reset_token(self):
@@ -500,7 +500,7 @@ class LocalIdentity(Identity):
                 'type': 'password_reset',
                 'id': self.id,
             },
-            expires_in=const.ONE_DAY,
+            expires_in=const.ONE_HOUR,
         )
 
 
