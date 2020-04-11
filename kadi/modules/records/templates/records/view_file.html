@@ -25,16 +25,22 @@
           <small class="text-muted">({{ file.size | filesizeformat }})</small>
         </h5>
 
-        <a class="btn btn-sm btn-light" href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}">
+        <a class="btn btn-sm btn-light mb-2 mb-md-0"
+           href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}">
+
           <i class="fa fa-download"></i>
           Download
         </a>
       </div>
 
-      <p>{{ file.mimetype }}</p>
+      <p>
+        {{ file.mimetype }}
+        <br>
+        <small class="text-muted">Persistent ID: {{ file.id }}</small>
+      </p>
 
       <p class="text-muted">
-        <small>md5:{{ file.checksum }}</small>
+        md5:{{ file.checksum }}
         <tooltip-item title="This checksum (MD5 hash) can be used to verify the integrity of this file."
                       container="#vm">
           <i class="fa fa-question-circle"></i>

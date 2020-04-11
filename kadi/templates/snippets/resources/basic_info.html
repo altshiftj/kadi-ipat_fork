@@ -16,7 +16,12 @@
   {% snippet 'resources/visibility', resource=resource %}
   <span class="h5 font-weight-bold">{{ resource.title }}</span>
 </p>
-<p>@{{ resource.identifier }}</p>
+
+<p>
+  @{{ resource.identifier }}
+  <br>
+  <small class="text-muted">Persistent ID: {{ resource.id }}</small>
+</p>
 
 <br>
 
