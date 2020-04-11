@@ -14,12 +14,13 @@
 
 <template>
   <div>
-    <div class="mt-2">
+    <div :class="{'mt-2': extras.length > 0}">
       <draggable :list="extras"
                  :group="{name: 'extras'}"
                  :force-fallback="true"
                  :empty-insert-threshold="35"
                  scroll-sensitivity="100"
+                 scroll-speed="15"
                  handle=".sort-handle"
                  @start="startDrag"
                  @end="endDrag">
@@ -89,7 +90,7 @@ export default {
         type: {value: 'str', errors: []}
       };
 
-      // Deep copy the extra.
+      // Always deep copy the extra.
       if (extra) {
         // Assume the extra is formatted as formdata if the key is an object.
         const isFormdata = typeof extra.key === 'object';
@@ -174,7 +175,11 @@ export default {
     endDrag: function(e) {
       const extra = e.item._underlying_vm_;
       extra.isDragging = false;
-      if ((e.oldIndex != e.newIndex) || (e.from != e.to)) {
+
+      if (e.from != e.to) {
+        extra.key.errors = [];
+        this.$emit('save-checkpoint');
+      } else if (e.oldIndex != e.newIndex) {
         this.$emit('save-checkpoint');
       }
     }

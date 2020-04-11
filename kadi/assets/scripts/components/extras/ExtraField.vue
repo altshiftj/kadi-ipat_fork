@@ -24,13 +24,16 @@
                  type="text"
                  class="form-control"
                  v-model="keyModel"
-                 :class="{'has-error': extra.key.errors.length > 0, 'font-weight-bold': isNestedType}"
+                 :class="{'has-error': extra.key.errors.length > 0 && !extra.isDragging,
+                          'font-weight-bold': isNestedType}"
                  :readonly="nestedType === 'list'"
                  :tabindex="nestedType === 'list' ? -1 : 0"
                  @change="$emit('save-checkpoint')"
                  ref="key">
         </div>
-        <div class="invalid-feedback" v-for="error in extra.key.errors">{{ error }}</div>
+        <div v-show="!extra.isDragging">
+          <div class="invalid-feedback" v-for="error in extra.key.errors">{{ error }}</div>
+        </div>
       </div>
 
       <div class="mb-1 mb-xl-0"
@@ -44,7 +47,7 @@
                  type="text"
                  class="form-control"
                  v-model="valueModel"
-                 :class="{'has-error': extra.value.errors.length > 0}"
+                 :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
                  @change="$emit('save-checkpoint')"
@@ -53,7 +56,7 @@
           <select name="extra_value"
                   class="custom-select"
                   v-model="extra.value.value"
-                  :class="{'has-error': extra.value.errors.length > 0}"
+                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                   @change="$emit('save-checkpoint')"
                   v-if="extra.type.value === 'bool'">
 
@@ -63,13 +66,15 @@
           </select>
 
           <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
-          <date-time-picker :class="{'has-error': extra.value.errors.length > 0}"
+          <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                             :initial-value="extra.value.value"
                             @input="changeDate"
                             v-if="extra.type.value === 'date'">
           </date-time-picker>
         </div>
-        <div class="invalid-feedback" v-for="error in extra.value.errors">{{ error }}</div>
+        <div v-show="!extra.isDragging">
+          <div class="invalid-feedback" v-for="error in extra.value.errors">{{ error }}</div>
+        </div>
       </div>
 
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}" v-show="showUnit">
@@ -80,10 +85,13 @@
           <input name="extra_unit"
                  type="text"
                  class="form-control"
-                 v-model="unitModel">
+                 v-model="unitModel"
+                 :class="{'has-error': extra.unit.errors.length > 0 && !extra.isDragging}">
 
         </div>
-        <div class="invalid-feedback" v-for="error in extra.unit.errors">{{ error }}</div>
+        <div v-show="!extra.isDragging">
+          <div class="invalid-feedback" v-for="error in extra.unit.errors">{{ error }}</div>
+        </div>
       </div>
 
       <div class="col-xl-3" :class="{'mr-3 mr-xl-0': nestedType}">
@@ -93,7 +101,7 @@
                     class="custom-select custom-select-sm"
                     tabindex="-1"
                     v-model="extra.type.value"
-                    :class="{'has-error': extra.type.errors.length > 0}"
+                    :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
                     @change="changeType">
 
               <option value="str">String</option>
@@ -104,7 +112,9 @@
               <option value="dict">Dictionary</option>
               <option value="list">List</option>
             </select>
-            <div class="invalid-feedback" v-for="error in extra.type.errors">{{ error }}</div>
+            <div v-show="!extra.isDragging">
+              <div class="invalid-feedback" v-for="error in extra.type.errors">{{ error }}</div>
+            </div>
           </div>
 
           <div class="col-xl-3">
@@ -253,11 +263,18 @@ export default {
     }
   },
   watch: {
-    extra: {
-      handler: function() {
-        this.prevType = this.extra.type.value;
-      },
-      deep: true
+    'extra.key.value': function() {
+      this.extra.key.errors = [];
+    },
+    'extra.value.value': function() {
+      this.extra.value.errors = [];
+    },
+    'extra.unit.value': function() {
+      this.extra.unit.errors = [];
+    },
+    'extra.type.value': function() {
+      this.extra.type.errors = [];
+      this.prevType = this.extra.type.value;
     }
   },
   mounted: function() {
