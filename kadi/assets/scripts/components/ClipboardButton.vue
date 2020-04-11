@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <button class="btn" ref="trigger" @click="copy">
+  <button class="btn" @click="copy" ref="trigger">
     <slot>
       <i class="fas fa-copy"></i>
     </slot>
@@ -27,13 +27,23 @@ export default {
   },
   methods: {
     copy: function() {
-      const textArea = document.createElement('textarea');
-      textArea.value = this.content;
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
+      // Courtesy of https://stackoverflow.com/a/33928558
+      if (window.clipboardData && window.clipboardData.setData) {
+        return clipboardData.setData('Text', this.content);
+      } else if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
+        const textarea = document.createElement('textarea');
+        textarea.textContent = this.content;
+        textarea.style.position = 'fixed';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          return document.execCommand('copy');
+        } catch (err) {
+          console.warn('Cannot copy to clipboard.', err);
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      }
     }
   },
   mounted: function() {
