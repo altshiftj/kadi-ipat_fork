@@ -25,9 +25,7 @@
           <small class="text-muted">({{ file.size | filesizeformat }})</small>
         </h5>
 
-        <a class="btn btn-sm btn-light"
-           href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}"
-           target="_blank">
+        <a class="btn btn-sm btn-light" href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}">
           <i class="fa fa-download"></i>
           Download
         </a>
