@@ -223,21 +223,17 @@
     </main>
 
     {# The navigation footer. #}
-    <footer class="footer bg-primary d-flex align-items-center">
+    <footer class="footer bg-primary">
       <div class="container-fluid py-2">
         {{ template_hook('kadi_template_base_footer_nav_before') }}
 
         <a class="text-white mr-4" href="{{ url_for('main.index') }}">Home</a>
-        <a class="text-white mr-4" href="{{ url_for('main.about') }}">
-          {% trans %}About{% endtrans %}
-        </a>
-        <a class="text-white mr-4" href="{{ url_for('main.help') }}">
-          {% trans %}Help{% endtrans %}
-        </a>
+        <a class="text-white mr-4" href="{{ url_for('main.about') }}">{% trans %}About{% endtrans %}</a>
+        <a class="text-white mr-4" href="{{ url_for('main.help') }}">{% trans %}Help{% endtrans %}</a>
 
         {{ template_hook('kadi_template_base_footer_nav_after') }}
 
-        <div class="float-right">
+        <div class="float-md-right d-flex d-md-block justify-content-between">
           <span class="dropup mr-4">
             <a class="text-muted dropdown-toggle" href="#" data-toggle="dropdown">
               <i class="fa fa-globe"></i>
@@ -252,16 +248,16 @@
                 <a class="dropdown-item" href="?lc={{ locale }}">
                   {{ language }}
                   {% if locale == get_locale() %}
-                    <small class="float-right">
-                      <i class="fa fa-check"></i>
-                    </small>
+                    <span class="float-right">
+                      <i class="fa fa-xs fa-check"></i>
+                    </span>
                   {% endif %}
                 </a>
               {% endfor %}
             </div>
           </span>
 
-          <a class="text-muted float-right" href="https://www.kit.edu/english/index.php">
+          <a class="text-muted" href="{% trans %}https://www.kit.edu/english/index.php{% endtrans %}">
             <small>© 2020 {% trans %}Karlsruhe Institute of Technology{% endtrans %}</small>
           </a>
         </div>
