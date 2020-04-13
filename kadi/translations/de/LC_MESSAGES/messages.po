@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-03-16 16:41+0100\n"
+"POT-Creation-Date: 2020-04-13 14:06+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -94,11 +94,11 @@ msgstr ""
 "Konzepte mit etablierten Technologien und bestehenden Lösungen zu "
 "kombinieren."
 
-#: kadi/modules/main/templates/main/index.html:44 kadi/templates/base.html:232
+#: kadi/modules/main/templates/main/index.html:44 kadi/templates/base.html:231
 msgid "About"
 msgstr "Über"
 
-#: kadi/modules/main/templates/main/index.html:48 kadi/templates/base.html:235
+#: kadi/modules/main/templates/main/index.html:48 kadi/templates/base.html:232
 msgid "Help"
 msgstr "Hilfe"
 
@@ -134,14 +134,19 @@ msgstr ""
 "Bitte aktualisieren Sie diesen oder benutzen Sie einen anderen Browser um"
 " sicherzustellen, dass diese Website korrekt funktioniert."
 
-#: kadi/templates/base.html:244
+#: kadi/templates/base.html:240
 msgid "Language"
 msgstr "Sprache"
 
-#: kadi/templates/base.html:249
+#: kadi/templates/base.html:245
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: kadi/templates/base.html:265
+#: kadi/templates/base.html:260
+msgid "https://www.kit.edu/english/index.php"
+msgstr "https://www.kit.edu/index.php"
+
+#: kadi/templates/base.html:261
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
+

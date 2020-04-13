@@ -70,7 +70,7 @@ def init(lang, i_am_sure):
 @i18n.command()
 @ensure_not_prod()
 def update():
-    """Update all language translations.
+    """Update all existing translations.
 
     Will recursively extract all strings from files found in the current
     directory.
@@ -89,7 +89,7 @@ def update():
 
 @i18n.command()
 def compile():
-    """Compile all language translations."""
+    """Compile all existing translations."""
     translations_path = current_app.config['TRANSLATIONS_PATH']
 
     command = ['pybabel', 'compile', '-d', translations_path]

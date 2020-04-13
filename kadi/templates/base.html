@@ -245,7 +245,7 @@
                 {% trans %}Select a language{% endtrans %}
               </span>
               {% for locale, language in config['LOCALES'].items() %}
-                <a class="dropdown-item" href="?lc={{ locale }}">
+                <a class="dropdown-item" href="?locale={{ locale }}">
                   {{ language }}
                   {% if locale == get_locale() %}
                     <span class="float-right">
