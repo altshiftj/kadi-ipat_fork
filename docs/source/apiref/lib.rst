@@ -60,13 +60,6 @@ Exceptions
    :members:
    :show-inheritance:
 
-Flask
------
-
-.. automodule:: kadi.lib.flask
-   :members:
-   :show-inheritance:
-
 Format
 ------
 
@@ -193,10 +186,16 @@ Utils
    :members:
    :show-inheritance:
 
-
 Validation
 ----------
 
 .. automodule:: kadi.lib.validation
+   :members:
+   :show-inheritance:
+
+Web
+---
+
+.. automodule:: kadi.lib.web
    :members:
    :show-inheritance:

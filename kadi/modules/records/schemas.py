@@ -17,7 +17,6 @@ from marshmallow import fields, post_load
 from marshmallow.validate import Length, Range, OneOf
 
 from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.flask import url_for
 from kadi.lib.schemas import (
     check_duplicate_identifier,
     KadiSchema,
@@ -28,6 +27,7 @@ from kadi.lib.schemas import (
     ValidateUUID,
 )
 from kadi.lib.tags.schemas import TagSchema
+from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraMetadata
 

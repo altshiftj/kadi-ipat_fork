@@ -16,7 +16,7 @@
 from io import BytesIO
 
 from flask import current_app, request, url_for as _url_for
-from werkzeug.local import LocalProxy
+
 from werkzeug.wsgi import FileWrapper
 
 from kadi.ext.static_digest import static_digest
@@ -32,19 +32,6 @@ def request_wants_type(mimetype):
     best = request.accept_mimetypes.best_match([mimetype, 'text/html'])
     return (best == mimetype and request.accept_mimetypes[best] >
             request.accept_mimetypes['text/html'])
-
-
-def get_proxied_object(obj):
-    """Return the actual object a Flask/Werkzeug ``LocalProxy`` currently
-    points to.
-
-    :param obj: The proxy object.
-    :return: The proxied object.
-    """
-    if isinstance(obj, LocalProxy):
-        return obj._get_current_object()
-
-    return obj
 
 
 def paginated_request_data():

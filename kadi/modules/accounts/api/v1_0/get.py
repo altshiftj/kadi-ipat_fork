@@ -22,8 +22,8 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data, json_response
-from kadi.lib.flask import paginated_request_data
 from kadi.lib.storage.local import preview_thumbnail
+from kadi.lib.web import paginated_request_data
 from kadi.modules.accounts.models import Identity, User
 from kadi.modules.accounts.schemas import IdentitySchema, UserSchema
 from kadi.modules.collections.models import Collection

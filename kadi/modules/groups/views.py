@@ -17,10 +17,10 @@ from flask import abort, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from kadi.ext.db import db
-from kadi.lib.flask import paginated_request_data, url_for
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links, add_roles
 from kadi.lib.utils import create_pagination
+from kadi.lib.web import paginated_request_data, url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import (

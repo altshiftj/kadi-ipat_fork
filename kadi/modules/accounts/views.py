@@ -25,7 +25,7 @@ from flask_login import current_user, login_required, logout_user
 
 from kadi.ext.db import db
 from kadi.lib.db import update_object
-from kadi.lib.flask import url_for
+from kadi.lib.web import url_for
 from kadi.modules.notifications.mails import (
     send_email_confirmation_mail,
     send_password_reset_mail,

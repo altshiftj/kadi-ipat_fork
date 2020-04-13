@@ -24,7 +24,6 @@ from flask_login import current_user, login_required
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data, json_response
-from kadi.lib.flask import download_string, paginated_request_data, url_for
 from kadi.lib.plugins.schemas import CalculationToolSchema
 from kadi.lib.plugins.utils import (
     get_calculation_tools as _get_calculation_tools,
@@ -35,6 +34,7 @@ from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.schemas import TaskSchema
+from kadi.lib.web import download_string, paginated_request_data, url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema

@@ -20,8 +20,7 @@ from flask_login import current_user
 
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.cache import memoize_request
-from kadi.lib.flask import get_proxied_object
-from kadi.lib.utils import rgetattr
+from kadi.lib.utils import get_proxied_object, rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.utils import get_user_groups

@@ -26,10 +26,10 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
-from kadi.lib.flask import url_for
 from kadi.lib.resources.api import add_link, add_role
 from kadi.lib.revisions.utils import revision_context
 from kadi.lib.tasks.models import Task
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema

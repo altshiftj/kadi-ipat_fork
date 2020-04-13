@@ -18,7 +18,7 @@ from werkzeug.exceptions import HTTPException
 
 from kadi.ext.talisman import talisman
 from kadi.lib.api.utils import is_api_request
-from kadi.lib.flask import request_wants_type
+from kadi.lib.web import request_wants_type
 
 from .blueprint import bp
 from .utils import get_error_message, json_error_response

@@ -24,8 +24,7 @@ from kadi.lib.db import (
     get_column_type,
     is_many_relationship,
 )
-from kadi.lib.flask import get_proxied_object
-from kadi.lib.utils import rgetattr, SimpleReprMixin
+from kadi.lib.utils import get_proxied_object, rgetattr, SimpleReprMixin
 
 from .models import Revision
 from .utils import get_revision_columns

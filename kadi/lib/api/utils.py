@@ -18,6 +18,7 @@ import re
 from flask import current_app, has_request_context, json, request
 
 from kadi.lib.utils import create_pagination
+from kadi.lib.web import url_for
 
 from .models import AccessToken
 
@@ -150,8 +151,6 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
         and next pages are only present if the respective page actually exists.
 
     """
-    from kadi.lib.flask import url_for
-
     pagination = create_pagination(total, page, per_page)
 
     url_args = {

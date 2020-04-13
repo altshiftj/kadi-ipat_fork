@@ -17,7 +17,7 @@ from flask import Blueprint, current_app, request
 
 import kadi.lib.constants as const
 from kadi.lib.api.utils import is_api_request
-from kadi.lib.flask import get_locale
+from kadi.lib.web import get_locale
 
 
 bp = Blueprint('main', __name__, template_folder='templates')

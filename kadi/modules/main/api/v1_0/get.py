@@ -21,8 +21,8 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
-from kadi.lib.flask import url_for
 from kadi.lib.tags.models import Tag
+from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.records.models import Record
 

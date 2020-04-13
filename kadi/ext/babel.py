@@ -15,7 +15,7 @@
 
 from flask_babel import Babel
 
-from kadi.lib.flask import get_locale
+from kadi.lib.web import get_locale
 
 
 babel = Babel()

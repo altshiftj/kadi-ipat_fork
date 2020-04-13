@@ -17,8 +17,8 @@ from marshmallow import fields
 from marshmallow.validate import Length
 
 from kadi.lib.conversion import normalize, strip
-from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema, NonEmptyStr
+from kadi.lib.web import url_for
 
 from .models import Workflow
 

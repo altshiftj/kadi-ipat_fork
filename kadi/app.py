@@ -37,13 +37,6 @@ from kadi.ext.talisman import talisman
 from kadi.lib.api.blueprint import api as api_bp
 from kadi.lib.api.models import AccessToken, AccessTokenScope
 from kadi.lib.db import TimestampMixin
-from kadi.lib.flask import (
-    contains_query_param,
-    get_locale,
-    modify_query_params,
-    static_url,
-    url_for,
-)
 from kadi.lib.format import (
     durationformat,
     pluralize,
@@ -59,6 +52,13 @@ from kadi.lib.search.elasticsearch import es
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import random_alnum
+from kadi.lib.web import (
+    contains_query_param,
+    get_locale,
+    modify_query_params,
+    static_url,
+    url_for,
+)
 from kadi.modules.accounts.blueprint import bp as accounts_bp
 from kadi.modules.accounts.models import (
     Identity,

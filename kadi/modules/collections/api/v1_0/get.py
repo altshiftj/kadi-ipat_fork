@@ -24,11 +24,11 @@ from flask_login import current_user, login_required
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data, json_response
-from kadi.lib.flask import download_string, paginated_request_data, url_for
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
+from kadi.lib.web import download_string, paginated_request_data, url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.models import Collection

@@ -19,7 +19,7 @@ from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.utils import json_response
-from kadi.lib.flask import url_for
+from kadi.lib.web import url_for
 
 
 api = partial(api.route, methods=['GET'])

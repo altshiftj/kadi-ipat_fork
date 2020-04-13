@@ -21,6 +21,8 @@ from collections import namedtuple
 from datetime import datetime, timezone
 from importlib import import_module
 
+from werkzeug.local import LocalProxy
+
 
 class SimpleReprMixin:
     """Mixin to add a simple implementation of ``__repr__`` to a class.
@@ -237,3 +239,16 @@ def random_alnum(length=16):
     """
     choices = random.choices(string.ascii_letters + string.digits, k=length)
     return ''.join(choices)
+
+
+def get_proxied_object(obj):
+    """Return the actual object a Flask/Werkzeug ``LocalProxy`` currently
+    points to.
+
+    :param obj: The proxy object.
+    :return: The actual, proxied object.
+    """
+    if isinstance(obj, LocalProxy):
+        return obj._get_current_object()
+
+    return obj

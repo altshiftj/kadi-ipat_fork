@@ -15,8 +15,8 @@
 
 from marshmallow import fields, post_dump
 
-from kadi.lib.flask import url_for
 from kadi.lib.schemas import KadiSchema
+from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 
 from .utils import get_revision_columns
