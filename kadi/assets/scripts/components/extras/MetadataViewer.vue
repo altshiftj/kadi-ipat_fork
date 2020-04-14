@@ -23,10 +23,12 @@
         <div v-if="hasNestedType">
           <div class="btn-group">
             <button type="button" class="btn btn-link text-muted pt-0 px-0" @click="collapseExtras(extras_, true)">
-              <i class="fa fa-minus-square"></i> Collapse all
+              <i class="fa fa-minus-square"></i>
+              Collapse all
             </button>
             <button type="button" class="btn btn-link text-muted pt-0 pr-0" @click="collapseExtras(extras_, false)">
-              <i class="fa fa-plus-square"></i> Expand all
+              <i class="fa fa-plus-square"></i>
+              Expand all
             </button>
           </div>
         </div>
@@ -49,7 +51,7 @@
                              hide-icon-class=""
                              @collapse="extra.isCollapsed = $event">
 
-                <strong>{{ extra.key || `(${index})` }}</strong>
+                <strong>{{ extra.key || `(${index + 1})` }}</strong>
               </collapse-item>
             </div>
 
@@ -80,7 +82,7 @@
         <div v-else>
           <div class="row align-items-center">
             <div class="col-md-5">
-              {{ extra.key || `(${index})` }}
+              {{ extra.key || `(${index + 1})` }}
             </div>
 
             <div class="col-md-6">
