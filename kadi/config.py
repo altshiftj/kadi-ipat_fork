@@ -75,9 +75,6 @@ class BaseConfig:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Static-Digest
-    FLASK_STATIC_DIGEST_GZIP_FILES = False
-
     # Talisman
     FLASK_TALISMAN_OPTIONS = {
         'content_security_policy': {
@@ -148,6 +145,8 @@ class BaseConfig:
     MAIL_ERROR_LOGS = []
 
     MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
+
+    MANIFEST_PATH = os.path.join('{static_path}', 'cache_manifest.json')
 
     MAX_FILESIZE = const.ONE_GB
 

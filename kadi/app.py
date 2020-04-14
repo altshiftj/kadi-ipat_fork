@@ -13,6 +13,7 @@
 # limitations under the License.
 
 
+import json
 import logging
 import os
 from logging.handlers import SMTPHandler
@@ -32,7 +33,6 @@ from kadi.ext.db import db
 from kadi.ext.login import login
 from kadi.ext.migrate import migrate
 from kadi.ext.plugin_engine import plugin_engine
-from kadi.ext.static_digest import static_digest
 from kadi.ext.talisman import talisman
 from kadi.lib.api.blueprint import api as api_bp
 from kadi.lib.api.models import AccessToken, AccessTokenScope
@@ -140,6 +140,7 @@ def _load_config(app, flask_env):
     interpolations = {
         'instance_path': app.instance_path,
         'root_path': app.root_path,
+        'static_path': app.static_folder,
     }
 
     for key, value in app.config.items():
@@ -153,6 +154,16 @@ def _load_config(app, flask_env):
 
     translations_path = app.config['TRANSLATIONS_PATH']
     app.config['BABEL_TRANSLATION_DIRECTORIES'] = translations_path
+
+    # See also: kadi.cli.commands.assets
+    app.config['MANIFEST_MAPPING'] = None
+    manifest_path = app.config['MANIFEST_PATH']
+
+    if os.path.exists(manifest_path):
+        with app.open_resource(manifest_path, 'r') as f:
+            manifest = json.load(f)
+
+        app.config['MANIFEST_MAPPING'] = manifest
 
 
 def _init_app(app):
@@ -173,7 +184,6 @@ def _init_extensions(app):
     migrate.init_app(app, db, directory=app.config['MIGRATIONS_PATH'])
     plugin_engine.init_app(app)
     plugin_engine.load_plugins(app)
-    static_digest.init_app(app)
     talisman.init_app(app, **app.config['FLASK_TALISMAN_OPTIONS'])
 
     sentry_dsn = app.config['SENTRY_DSN']

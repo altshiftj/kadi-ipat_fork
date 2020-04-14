@@ -1,6 +1,5 @@
 # Assets
 /kadi/static/dist/
-/kadi/static/cache_manifest.json
 node_modules/
 
 # Celery

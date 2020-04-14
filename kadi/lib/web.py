@@ -19,8 +19,6 @@ from flask import current_app, request, url_for as _url_for
 
 from werkzeug.wsgi import FileWrapper
 
-from kadi.ext.static_digest import static_digest
-
 
 def request_wants_type(mimetype):
     """Check if the current request prefers a specific MIME type.
@@ -82,15 +80,18 @@ def url_for(endpoint, **values):
 
 
 def static_url(filename):
-    """Generate a static URL with a given filename.
-
-    Wraps Flask-Static-Digest's ``static_url_for`` function with a fixed first
-    argument of ``'static'``.
+    """Generate a static URL for a given filename.
 
     :param filename: The name of the file to include in the URL.
     :return: The generated URL string.
     """
-    return static_digest.static_url_for('static', filename=filename)
+
+    manifest_mapping = current_app.config['MANIFEST_MAPPING']
+
+    if manifest_mapping is None:
+        return url_for('static', filename=filename)
+
+    return url_for('static', filename=manifest_mapping.get(filename))
 
 
 def contains_query_param(query_params, key, value=None):

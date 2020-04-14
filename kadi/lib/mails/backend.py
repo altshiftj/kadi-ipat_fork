@@ -30,7 +30,7 @@ from .message import sanitize_address
 # https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
 #
 # Django is licensed under the three-clause BSD license.
-# ======================================================================
+# =============================================================================
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
 #
@@ -59,7 +59,7 @@ from .message import sanitize_address
 # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
-# =====================================================================
+# =============================================================================
 
 
 class BaseEmailBackend:

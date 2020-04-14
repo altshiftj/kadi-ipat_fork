@@ -13,15 +13,50 @@
 # limitations under the License.
 
 
-import contextlib
+import glob
+import hashlib
+import json
 import os
+import re
 import shutil
 
 from flask import current_app
-from flask_static_digest.digester import clean as _clean, compile as _compile
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import run_npm, success
+
+
+# The following codes are slightly modified versions of flask-static-digest,
+# which is available at the following URL:
+# https://github.com/nickjj/flask-static-digest
+#
+# flask-static-digest is licensed under the MIT license.
+# =============================================================================
+# The MIT License (MIT)
+#
+# Copyright (c) 2019 Nick Janetakis
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the 'Software'), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+# =============================================================================
+
+
+DIGESTED_FILE_REGEX = r'-[a-f\d]{32}'
 
 
 @kadi.group()
@@ -29,25 +64,53 @@ def assets():
     """Utility commands for asset management."""
 
 
+def _is_compiled_file(file_path):
+    return (re.search(DIGESTED_FILE_REGEX, os.path.basename(file_path))
+            or file_path == current_app.config['MANIFEST_PATH'])
+
+
 def _compile_assets():
-    with open(os.devnull, 'w') as f:
-        with contextlib.redirect_stdout(f):
-            _compile(
-                current_app.static_folder,
-                current_app.static_folder,
-                current_app.config.get('FLASK_STATIC_DIGEST_BLACKLIST_FILTER'),
-                current_app.config.get('FLASK_STATIC_DIGEST_GZIP_FILES'),
-            )
+    static_path = current_app.static_folder
+
+    # Collect all static files to 'compile'.
+    files = []
+    for item in glob.iglob(static_path + '**/**', recursive=True):
+        if os.path.isfile(item) and not _is_compiled_file(item):
+            files.append(item)
+
+    # Generate the manifest.
+    manifest = {}
+    for file in files:
+        rel_file_path = os.path.relpath(file, static_path).replace('\\', '/')
+        filename, file_extension = os.path.splitext(rel_file_path)
+
+        with open(file, 'rb') as f:
+            digest = hashlib.md5(f.read()).hexdigest()
+
+        digested_file_path = '{}-{}{}'.format(filename, digest, file_extension)
+        manifest[rel_file_path] = digested_file_path
+
+        # Copy the file while preserving permissions and metadata if supported.
+        full_digested_file_path = os.path.join(static_path, digested_file_path)
+        shutil.copy2(file, full_digested_file_path)
+
+    # Finally, save the manifest file.
+    with open(current_app.config['MANIFEST_PATH'], 'w') as f:
+        f.write(json.dumps(manifest))
 
 
 def _clean_assets():
-    with open(os.devnull, 'w') as f:
-        with contextlib.redirect_stdout(f):
-            _clean(
-                current_app.static_folder,
-                current_app.config.get('FLASK_STATIC_DIGEST_BLACKLIST_FILTER'),
-                current_app.config.get('FLASK_STATIC_DIGEST_GZIP_FILES'),
-            )
+    static_path = current_app.static_folder
+
+    for item in glob.iglob(static_path + '**/**', recursive=True):
+        if os.path.isfile(item) and _is_compiled_file(item):
+            os.remove(item)
+
+    try:
+        # The manifest file might already get deleted in the previous step.
+        os.remove(current_app.config['MANIFEST_PATH'])
+    except FileNotFoundError:
+        pass
 
 
 def _clean_dist():
@@ -60,8 +123,8 @@ def _clean_dist():
 @assets.command()
 def build():
     """Build assets for production."""
-    _clean_dist()
     _clean_assets()
+    _clean_dist()
 
     run_npm(['install'])
     run_npm(['run', 'build'])
@@ -92,7 +155,7 @@ def watch():
 @assets.command()
 def clean():
     """Clean built assets."""
-    _clean_dist()
     _clean_assets()
+    _clean_dist()
 
     success('Assets cleaned successfully.')

@@ -40,7 +40,7 @@ from flask import current_app
 # https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
 #
 # Django is licensed under the three-clause BSD license.
-# ======================================================================
+# =============================================================================
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
 #
@@ -69,7 +69,7 @@ from flask import current_app
 # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
-# =====================================================================
+# =============================================================================
 
 
 # Don't BASE64-encode UTF-8 messages so that we avoid unwanted attention from
