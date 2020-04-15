@@ -140,6 +140,8 @@ class BaseConfig:
         'en': 'English',
     }
 
+    LOCALE_COOKIE_SECURE = False
+
     LOCALE_DEFAULT = 'en'
 
     MAIL_ERROR_LOGS = []
@@ -215,6 +217,9 @@ class ProductionConfig(BaseConfig):
     SESSION_COOKIE_SECURE = True
 
     USE_X_SENDFILE = True
+
+    # Kadi
+    LOCALE_COOKIE_SECURE = True
 
 
 class DevelopmentConfig(BaseConfig):

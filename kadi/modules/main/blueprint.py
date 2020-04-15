@@ -35,6 +35,7 @@ def _after_app_request(response):
             value=get_locale(),
             max_age=365 * const.ONE_DAY,
             domain=domain,
+            secure=current_app.config['LOCALE_COOKIE_SECURE'],
         )
 
     return response
