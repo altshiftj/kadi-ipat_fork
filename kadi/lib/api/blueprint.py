@@ -60,6 +60,7 @@ class APIBlueprint(Blueprint):
             rule system of Flask.
         """
         def decorator(func):
+            # Save all version information for use in the API documentation.
             func._versions = []
 
             # Since we are working outside of an application context here, this

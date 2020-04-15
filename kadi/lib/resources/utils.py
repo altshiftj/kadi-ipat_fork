@@ -16,10 +16,7 @@
 from flask_login import current_user
 
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.modules.permissions.core import (
-    get_permitted_objects,
-    has_permission,
-)
+from kadi.modules.permissions.core import get_permitted_objects, has_permission
 
 
 def add_link(relationship, resource, user=None):
@@ -40,7 +37,7 @@ def add_link(relationship, resource, user=None):
     user = user if user is not None else current_user
 
     if not has_permission(user, 'link', resource.__tablename__, resource.id):
-        raise KadiPermissionError('No permission to link resource.')
+        raise KadiPermissionError('No permission to link to other resource.')
 
     if resource not in relationship:
         relationship.append(resource)
@@ -67,7 +64,8 @@ def remove_link(relationship, resource, user=None):
     user = user if user is not None else current_user
 
     if not has_permission(user, 'link', resource.__tablename__, resource.id):
-        raise KadiPermissionError('No permission to unlink resource.')
+        raise KadiPermissionError('No permission to unlink with other'
+                                  ' resource.')
 
     if resource in relationship:
         relationship.remove(resource)

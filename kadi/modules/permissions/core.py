@@ -205,6 +205,7 @@ def permission_required(action, object_name, object_id_identifier,
         granted.
     """
     def decorator(func):
+        # Save all permission information for use in the API documentation.
         func._permission = {
             'action': action,
             'object_name': object_name,

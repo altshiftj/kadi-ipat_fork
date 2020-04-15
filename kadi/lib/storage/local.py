@@ -237,16 +237,6 @@ def _create_uploads_path(filename):
     return os.path.join(current_app.config['UPLOADS_PATH'], filepath)
 
 
-def preview_thumbnail(filename):
-    """Send a thumbnail to a client.
-
-    :param filename: The name of the thumbnail.
-    :return: The response object.
-    """
-    filepath = _create_uploads_path(filename)
-    return send_file(filepath, mimetype='image/jpeg')
-
-
 def save_as_thumbnail(filename, file, image_size=(512, 512)):
     """Save an image file as a thumbnail.
 
@@ -299,3 +289,13 @@ def delete_thumbnail(filename):
 
     storage.delete(filepath)
     storage.remove_empty_parent_dirs(filepath, num_dirs=2)
+
+
+def preview_thumbnail(filename):
+    """Send a thumbnail to a client.
+
+    :param filename: The name of the thumbnail.
+    :return: The response object.
+    """
+    filepath = _create_uploads_path(filename)
+    return send_file(filepath, mimetype='image/jpeg')

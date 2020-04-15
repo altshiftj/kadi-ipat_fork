@@ -14,7 +14,6 @@
 
 
 import glob
-import hashlib
 import json
 import os
 import re
@@ -24,6 +23,7 @@ from flask import current_app
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import run_npm, success
+from kadi.lib.storage.local import LocalStorage
 
 
 # The following codes are slightly modified versions of flask-static-digest,
@@ -71,6 +71,7 @@ def _is_compiled_file(file_path):
 
 def _compile_assets():
     static_path = current_app.static_folder
+    local_storage = LocalStorage()
 
     # Collect all static files to 'compile'.
     files = []
@@ -78,14 +79,12 @@ def _compile_assets():
         if os.path.isfile(item) and not _is_compiled_file(item):
             files.append(item)
 
-    # Generate the manifest.
     manifest = {}
+    # Generate the manifest.
     for file in files:
         rel_file_path = os.path.relpath(file, static_path).replace('\\', '/')
         filename, file_extension = os.path.splitext(rel_file_path)
-
-        with open(file, 'rb') as f:
-            digest = hashlib.md5(f.read()).hexdigest()
+        digest = local_storage.get_checksum(file)
 
         digested_file_path = '{}-{}{}'.format(filename, digest, file_extension)
         manifest[rel_file_path] = digested_file_path

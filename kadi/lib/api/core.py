@@ -121,6 +121,7 @@ def scopes_required(*scopes, operator='AND'):
         combined with. One of ``'AND'`` or ``'OR'``.
     """
     def decorator(func):
+        # Save all scope information for use in the API documentation.
         func._scope = {
             'scopes': scopes,
             'operator': operator,

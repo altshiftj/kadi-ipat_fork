@@ -13,8 +13,8 @@
 # limitations under the License.
 
 
+import hashlib
 import os
-from hashlib import sha256
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_constraints, UTCDateTime
@@ -120,7 +120,7 @@ class AccessToken(SimpleReprMixin, db.Model):
         :param token: The token to hash.
         :return: The hexadecimal string representation of the hash.
         """
-        return sha256(token.encode()).hexdigest()
+        return hashlib.sha256(token.encode()).hexdigest()
 
     @classmethod
     def filter_by_token(cls, token):
