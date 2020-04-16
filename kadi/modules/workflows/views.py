@@ -34,7 +34,7 @@ def editor():
     """Page for the workflow editor application."""
     return render_template(
         'workflows/editor.html',
-        title='Workflow Editor',
+        title='Workflow editor',
         js_resources={
             'new_workflow_endpoint': url_for('api.new_workflow'),
         }

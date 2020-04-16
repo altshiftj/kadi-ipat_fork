@@ -32,6 +32,27 @@ editor.use(VueRenderPlugin);
 
 editor.view.resize();
 
+// Minimal example
+const numSocket = new Rete.Socket('Number value');
+
+class NumComponent extends Rete.Component {
+  constructor() {
+    super('Number');
+  }
+
+  builder(node) {
+    let out = new Rete.Output('num', 'Number', numSocket);
+    node.addOutput(out);
+  }
+
+  worker(node, inputs, outputs) {
+    outputs['num'] = node.data.num;
+  }
+}
+
+const numComponent = new NumComponent();
+editor.register(numComponent);
+
 /* Workflow editor menu */
 
 new Vue({
@@ -137,7 +158,7 @@ new Vue({
       })
       .done(() => {
         this.resetEditor();
-        kadi.alert('Workflow deleted successfully.', {type: 'info'});
+        kadi.alert('Workflow deleted successfully.', {type: 'success'});
       })
       .fail(xhr => kadi.alert('Error deleting workflow.', {xhr}))
       .always(() => this.requestInProgress = false);
