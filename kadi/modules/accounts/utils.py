@@ -65,19 +65,20 @@ def delete_user_image(user):
     user.image_name = None
 
 
-def json_user(user):
-    """Convert a user into JSON.
+def json_user(user, escape=True):
+    """Convert a user into JSON representation.
 
-    Especially useful to easily pass the attributes of a user directly into a
-    dynamically client-side rendered component.
-
-    :param user: The user.
-    :return: The converted user as HTML-escaped JSON string.
+    :param user: The user to convert.
+    :param escape: (optional) Flag indicating wether to HTML escape the
+        resulting JSON string.
+    :return: The converted user.
     """
 
-    # Exclude the about information, as it could be quite verbose and will most
-    # likely never be needed for this kind of usage.
+    # Exclude the about information, as it could be quite verbose.
     schema = UserSchema(_internal=True, exclude=['about'])
-    user = schema.dump(user)
+    data = json.dumps(schema.dump(user))
 
-    return Markup.escape(json.dumps(user))
+    if escape:
+        data = Markup.escape(data)
+
+    return data

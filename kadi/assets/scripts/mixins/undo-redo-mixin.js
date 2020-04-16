@@ -1,17 +1,17 @@
 export default {
   data: function() {
     return {
-      stack: [],
-      currentStackIndex: 0,
-      maxStackDepth: 10
+      undoStack: [],
+      undoStackIndex: 0,
+      undoStackDepth: 10
     }
   },
   computed: {
     undoable: function() {
-      return this.currentStackIndex > 0;
+      return this.undoStackIndex > 0;
     },
     redoable: function() {
-      return this.currentStackIndex < (this.stack.length - 1);
+      return this.undoStackIndex < (this.undoStack.length - 1);
     }
   },
   methods: {
@@ -23,30 +23,30 @@ export default {
     },
     saveCheckpoint: function() {
       const checkpointData = this.getCheckpointData();
-      this.stack.splice(this.currentStackIndex + 1);
-      this.stack.push(checkpointData);
-      this.currentStackIndex = this.stack.length - 1;
+      this.undoStack.splice(this.undoStackIndex + 1);
+      this.undoStack.push(checkpointData);
+      this.undoStackIndex = this.undoStack.length - 1;
 
-      if (this.stack.length > this.maxStackDepth) {
-        this.stack.shift();
-        this.currentStackIndex--;
+      if (this.undoStack.length > this.undoStackDepth) {
+        this.undoStack.shift();
+        this.undoStackIndex--;
       }
     },
     resetCheckpoints: function() {
-      this.stack = [];
-      this.currentStackIndex = 0;
+      this.undoStack = [];
+      this.undoStackIndex = 0;
       this.saveCheckpoint();
     },
     undo: function() {
       if (this.undoable) {
-        this.currentStackIndex--;
-        this.restoreCheckpointData(this.stack[this.currentStackIndex]);
+        this.undoStackIndex--;
+        this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
     },
     redo: function() {
       if (this.redoable) {
-        this.currentStackIndex++;
-        this.restoreCheckpointData(this.stack[this.currentStackIndex]);
+        this.undoStackIndex++;
+        this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
     }
   }

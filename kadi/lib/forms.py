@@ -235,7 +235,7 @@ def field_to_dict(field):
 
 
 def json_field(field, escape=True):
-    """Convert a form field into JSON.
+    """Convert a form field into a JSON representation.
 
     :param field: The form field to convert.
     :param escape: (optional) Flag indicating wether to HTML escape the
