@@ -70,7 +70,7 @@ Improvements
   possibly other grant types as well)
 
 - ``[API]`` Continue developing the API Library, found in a `separate git
-  repository <https://172.22.212.80/kadi/kadi-api>`__
+  repository <https://172.22.212.80/kadi/kadi-apy>`__
 
   * Clean up and document the code, give users better error messages, etc.
   * Implement all missing endpoints
@@ -132,13 +132,19 @@ Improvements
   * The schema should be kept generic, while still making sure different
     disciplines (with initial focus on materials science) can work with it
     efficiently
-  * Keys and values need to be in a preferably consistent format to be able to
-    e.g. compare values (a first step here has been done already by allowing to
-    specify units for values, however those are arbitrary again and subject to
-    inconsistencies)
   * Different aspects of the application (internal representation,
     export/interoperability, publishing, different disciplines, etc.) will most
     likely require different schemas with ways to convert between them
+
+- ``[Metadata]`` Improved extra record metadata schema and templating
+
+  * Allow for more value types (e.g. OS independent paths, tables, etc.)
+  * Allow to use a metadata template directly as a "value" of a nested metadata
+    entry
+  * Allow the sharing of metadate templates with other users and groups
+  * Allow to set predefined selections/restricting the possible values of keys,
+    values, units etc. in templates
+  * Allow to use an existing record as base for a new template
 
 - ``[Other]`` Revised revision system
 
@@ -151,6 +157,8 @@ Improvements
   * For resources where revisions are not strictly necessary (or there is no
     legal requirement) allow users to manually trigger revisions or tag
     specific versions
+  * Add the ability to directly view an old version of a resource and possibly
+    to also restore from that version
 
 - ``[Other]`` Improved testing infrastructure
 
@@ -160,7 +168,7 @@ Improvements
     help in identifying tightly coupled code
   * In the future, further things that could be tested are: frontend code, CLI,
     (data or schema) migrations, UI (testing different browsers via browser
-    automation)
+    automation), different installation environments
 
 - ``[Other]`` Improved logging configuration
 
@@ -186,7 +194,8 @@ Improvements
 - ``[Plugins]`` Improved plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
-    including templates, frontend assets, database models, tasks, CLI, etc.
+    including templates, custom frontend assets, static files (especially using
+    a uniform caching), database models, tasks, CLI commands, etc.
   * Add a way to configure installed plugins similar to the main application
     configuration
 
@@ -216,21 +225,23 @@ Improvements
   * Each preview should probably be implemented as a plugin providing suitable
     frontend and/or backend components needed for the preview
 
-- ``[UI]`` Improved homepage
+- ``[UI]`` Improved index page and homepage
 
-  * Give users a better overview about current updates as well as suggestions
-    and guides about possible
-  * This of course depends on other features (e.g. project views) and can be
-    adapted over time
+  * Provide more easily digestible information and eye catchers on the index
+    page and possibly other pages, like screenshots, videos, slideshows, etc.
+  * Give logged in users a better overview about current updates as well as
+    suggested resources
+  * Provide some kind of step-by-step guide to get started more easily
+
+- ``[UI]`` Provide a WYSIWYG editor for inputs allowing Markdown syntax
 
 Planned features
 ----------------
 
 - ``[Architecture]`` Decentralized peer-to-peer infrastructure
 
-  * Connecting multiple application instances (e.g. by using some
-    central registry) to allow for easier collaborating and transparent data
-    exchange
+  * Connecting multiple application instances (e.g. by using some central
+    registry) to allow for easier collaborating and transparent data exchange
 
 - ``[Architecture]`` ``[Plugins]`` Appstore for tools and possibly plugins
 
@@ -289,6 +300,8 @@ Planned features
     setup after installation (e.g. building assets and translations)
   * Add utility scripts and corresponding documentation to establish a
     well-defined release process
+  * Use a well-defined versioning scheme like semantic versioning and include
+    changelogs of important changes and fixes
 
 - ``[Files]`` Custom data type/MIME type registry
 
@@ -345,9 +358,12 @@ Planned features
 
 - ``[UI]`` Quality of life changes for improved/more efficient usability
 
-  * More templates (similar to the extra metadata templates)
-  * More autocomplete functionality/suggestions (e.g. similar to tags)
+  * More templates (e.g. similar to the extra metadata templates)
+  * More autocomplete functionality/suggestions wherever possible (e.g. similar
+    to tags)
+  * More batch operations
   * More help texts inside the application itself
+  * Better navigation and organization of settings/menus/etc.
   * Using a recommender system could help with some of the above steps or be
     used to suggest similar resources
 
@@ -399,6 +415,9 @@ Ideas
 - ``[Files]`` Implement a custom, more powerful frontend for uploading files
   through the web interface
 
+  * Support for more stable and resumable uploads
+  * Support for parallel uploads
+
 - ``[Other]`` Following users/subscribing to resources (integrated into the
   existing notification system)
 
@@ -432,6 +451,11 @@ Ideas
 
 - ``[Other]`` Ability to save resource as drafts
 
+  * This could then also allow the following for e.g. records: Whenever a new
+    record is created, each change to it's metadata (and possibly files as
+    well) will be saved/updated automatically as a draft, the user can then
+    choose when to "finalize" the creation process
+
 - ``[Other]`` Implement a mechanism for limiting request rates
 
   * Could be implemented using an existing library like Flask-Limiter, but will
@@ -446,6 +470,25 @@ Ideas
   * This will require suitable frontend editors as well as backend components
     to save any changes to a file
   * File revisions should probably be implemented before that
+
+- ``[Other]`` Implement a todo list usable on all pages, allowing each user to
+  write down personal notes
+
+- ``[Other]`` Give users the ability to customize/personalize different
+  settings and layouts of the application
+
+- ``[Other]`` Allow users to set timestamped notes/observations to records and
+  possibly other resources, additionally to the existing metadata
+
+- ``[Other]`` Allow permanently deleting/purging resources in the "trash"
+
+  * This can happen either manually or after a set amount of days
+  * This will require making more use of cascades (either on the ORM or the
+    database level) to automatically remove any references to a deleted
+    resource, but might also include some manual steps for removing any
+    leftover roles/permissions
+  * Files of records should probably still be deleted after a set amount of
+    days either way
 
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
