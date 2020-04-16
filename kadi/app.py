@@ -231,8 +231,7 @@ def _init_celery(app):
 
 
 def _register_blueprints(app):
-    # Experimental features still in development.
-    if app.env != 'production':
+    if app.config['EXPERIMENTAL_FEATURES']:
         import kadi.modules.workflows.api # pylint: disable=unused-import
         app.register_blueprint(workflows_bp, url_prefix='/workflows')
 

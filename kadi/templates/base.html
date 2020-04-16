@@ -46,6 +46,10 @@
             {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
             {% snippet 'navbar_item', url=url_for('collections.collections'), body='Collections' %}
             {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
+
+            {% if config['EXPERIMENTAL_FEATURES'] %}
+              {% snippet 'navbar_item', url=url_for('workflows.workflows'), body='Workflows (beta)' %}
+            {% endif %}
           {% endif %}
         </ul>
 

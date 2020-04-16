@@ -124,6 +124,8 @@ class BaseConfig:
         },
     }
 
+    EXPERIMENTAL_FEATURES = True
+
     FILE_CHUNKSIZE = 10 * const.ONE_MB
 
     FILES_MAX_AGE = {
@@ -219,6 +221,8 @@ class ProductionConfig(BaseConfig):
     USE_X_SENDFILE = True
 
     # Kadi
+    EXPERIMENTAL_FEATURES = False
+
     LOCALE_COOKIE_SECURE = True
 
 
