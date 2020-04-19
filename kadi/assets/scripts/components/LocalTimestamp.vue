@@ -28,7 +28,7 @@ export default {
     }
   },
   libs: {
-    moment: moment
+    moment
   }
 };
 </script>

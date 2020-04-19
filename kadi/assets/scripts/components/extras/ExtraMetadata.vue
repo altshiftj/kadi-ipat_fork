@@ -15,7 +15,7 @@
 <template>
   <div>
     <div :class="{'mt-2': extras.length > 0}">
-      <draggable :list="extras"
+      <vue-draggable :list="extras"
                  :group="{name: 'extras'}"
                  :force-fallback="true"
                  :empty-insert-threshold="35"
@@ -37,7 +37,7 @@
                        @save-checkpoint="$emit('save-checkpoint')">
           </extra-field>
         </div>
-      </draggable>
+      </vue-draggable>
     </div>
 
     <div class="row align-items-center">
@@ -61,11 +61,11 @@
 </template>
 
 <script>
-import draggable from 'vuedraggable';
+import VueDraggable from 'vuedraggable';
 
 export default {
   components: {
-    draggable
+    VueDraggable
   },
   props: {
     extras: Array,
