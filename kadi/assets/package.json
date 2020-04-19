@@ -21,7 +21,6 @@
     "jquery": "^3.4.1",
     "lato-font": "^3.0.0",
     "markdown-it": "^9.1.0",
-    "markdown-it-footnote": "^3.0.2",
     "markdown-it-sub": "^1.0.0",
     "markdown-it-sup": "^1.0.0",
     "mini-css-extract-plugin": "^0.8.0",

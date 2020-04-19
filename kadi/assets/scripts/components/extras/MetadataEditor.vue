@@ -161,6 +161,7 @@ export default {
         this.initializeFields();
       }
       this.resetCheckpoints();
+      this.saveCheckpoint();
     },
     resetEditor: function() {
       // Only reset the editor if it is not in initial state already.

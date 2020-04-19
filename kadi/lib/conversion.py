@@ -78,7 +78,7 @@ def strip_markdown(string):
         # First, escape the string to preserve manually entered HTML.
         string = Markup.escape(string)
         # Second, render markdown tags.
-        string = markdown(string)
+        string = markdown(string, extensions=['tables'])
         # Third, strip resulting HTML tags, newlines and normalize whitespace.
         string = Markup.striptags(string)
         # Finally, undo the first step by unescaping.

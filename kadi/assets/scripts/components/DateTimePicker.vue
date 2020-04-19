@@ -69,7 +69,6 @@ export default {
     }
   },
   props: {
-    name: String,
     initialValue: {
       type: String,
       default: ''

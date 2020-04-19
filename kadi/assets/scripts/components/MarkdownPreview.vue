@@ -18,7 +18,6 @@
 
 <script>
 import markdownit from 'markdown-it';
-import markdownitFootnote from 'markdown-it-footnote';
 import markdownitSub from 'markdown-it-sub';
 import markdownitSup from 'markdown-it-sup';
 
@@ -49,20 +48,17 @@ export default {
     }
   },
   mounted: function() {
-    this.renderer = markdownit()
-      .use(markdownitFootnote)
-      .use(markdownitSub)
-      .use(markdownitSup);
+    this.renderer = markdownit().use(markdownitSub).use(markdownitSup);
 
     // Customize some of the rendering rules.
-    this.renderer.renderer.rules.table_open = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [['class', 'table table-striped']]);
+    this.renderer.renderer.rules.image = (tokens, idx) => {
+      return this.renderToken(tokens[idx], [['class', 'img-fluid']], '/>');
     };
     this.renderer.renderer.rules.link_open = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['style', 'color: #1e8cbe']]);
     };
-    this.renderer.renderer.rules.image = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [['class', 'img-fluid']], '/>');
+    this.renderer.renderer.rules.table_open = (tokens, idx) => {
+      return this.renderToken(tokens[idx], [['class', 'table table-sm table-hover']]);
     };
 
     this.render();

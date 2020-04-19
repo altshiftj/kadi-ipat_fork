@@ -233,8 +233,6 @@ Improvements
     suggested resources
   * Provide some kind of step-by-step guide to get started more easily
 
-- ``[UI]`` Provide a WYSIWYG editor for inputs allowing Markdown syntax
-
 Planned features
 ----------------
 
@@ -358,7 +356,7 @@ Planned features
 
 - ``[UI]`` Quality of life changes for improved/more efficient usability
 
-  * More templates (e.g. similar to the extra metadata templates)
+  * More templates (e.g. for whole records, not just the extra metadata)
   * More autocomplete functionality/suggestions wherever possible (e.g. similar
     to tags)
   * More batch operations
