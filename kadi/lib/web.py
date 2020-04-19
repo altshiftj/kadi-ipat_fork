@@ -306,7 +306,10 @@ def get_locale():
     elif request.cookies.get('locale'):
         locale = request.cookies.get('locale')
     else:
-        locale = request.accept_languages.best_match(locales)
+        # TODO: As long as other languages are still in a very early stage we
+        # better use the default locale.
+        # locale = request.accept_languages.best_match(locales)
+        locale = current_app.config['LOCALE_DEFAULT']
 
     if locale in locales:
         return locale
