@@ -74,6 +74,16 @@ main {
   }
 }
 
+.anchor {
+  display: block;
+  position: relative;
+  visibility: hidden;
+
+  @include media-breakpoint-up(md) {
+    top: -66px;
+  }
+}
+
 .bg-light {
   background-color: #f7f7f7 !important;
 }
