@@ -59,4 +59,4 @@ export default {
       return this.undoStackIndex < (this.undoStack.length - 1);
     }
   }
-}
+};

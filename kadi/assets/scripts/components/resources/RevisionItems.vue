@@ -16,7 +16,7 @@
   <div>
     <div v-for="revision in revisions">
       <p>
-        <slot name="icon" v-bind:revision="revision">
+        <slot name="icon" :revision="revision">
           <span class="fa-stack" v-if="revision.revision.transaction_type === 'create'">
             <i class="fa fa-circle fa-stack-2x text-success"></i>
             <i class="fa fa-sm fa-plus fa-stack-1x text-white"></i>
@@ -42,11 +42,11 @@
           </span>
         </slot>
 
-        <slot name="user" v-bind:revision="revision">
+        <slot name="user" :revision="revision">
           <identity-popover :user="revision.revision.user"></identity-popover>
         </slot>
 
-        <slot name="text" v-bind:revision="revision">
+        <slot name="text" :revision="revision">
           <span v-if="revision.revision.transaction_type === 'create'">created</span>
           <span v-if="revision.revision.transaction_type === 'update'">
             <span v-if="revision.data.state === 'active' && !revision.diff.state">updated</span>

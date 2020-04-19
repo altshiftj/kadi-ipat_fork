@@ -117,7 +117,9 @@
 import undoRedoMixin from 'scripts/mixins/undo-redo-mixin';
 
 export default {
-  mixins: [undoRedoMixin],
+  mixins: [
+    undoRedoMixin
+  ],
   data: function() {
     return {
       input: this.initialValue,

@@ -16,17 +16,60 @@
   <div class="form-group" :class="{'required': field.validation.required}">
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
 
-    <slot></slot>
+    <slot :errors="errors" :has-error="hasError"></slot>
 
-    <div v-for="error in field.errors" class="invalid-feedback">{{ error }}</div>
-    <small class="form-text text-muted" v-if="field.errors.length === 0">{{ field.description }}</small>
+    <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
+    <small class="form-text text-muted" v-if="errors.length === 0">{{ field.description }}</small>
   </div>
 </template>
 
 <script>
 export default {
+  data: function() {
+    return {
+      errors: [],
+      maxLengthExceeded: false,
+      maxLengthMsg: null
+    }
+  },
   props: {
     field: Object
+  },
+  methods: {
+    validateMaxLength: function(data) {
+      if (this.field.validation.max) {
+        if (data.length > this.field.validation.max) {
+          if (!this.maxLengthExceeded) {
+            this.maxLengthExceeded = true;
+            this.errors.push(this.maxLengthMsg);
+          }
+        } else {
+          if (this.maxLengthExceeded) {
+            this.maxLengthExceeded = false;
+            kadi.utils.removeFromList(this.errors, this.maxLengthMsg);
+          }
+        }
+      }
+    },
+    validate: function(data) {
+      this.validateMaxLength(data);
+    }
+  },
+  computed: {
+    hasError: function() {
+      return this.errors.length > 0;
+    }
+  },
+  mounted: function() {
+    this.field.errors.forEach(error => this.errors.push(error));
+
+    if (this.field.validation.max) {
+      this.maxLengthMsg = `Field cannot be longer than ${this.field.validation.max} characters.`;
+      // Assuming the message set via server-side validation is the same.
+      if (this.errors.indexOf(this.maxLengthMsg) !== -1) {
+        this.maxLengthExceeded = true;
+      }
+    }
   }
 };
 </script>

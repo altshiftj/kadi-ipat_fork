@@ -13,30 +13,31 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field">
-    <div class="input-group">
-      <input type="text"
-             class="form-control form-control-sm"
-             :id="field.id"
-             :name="field.name"
-             :required="field.validation.required"
-             :class="{'has-error': field.errors.length > 0}"
-             v-model="identifier"
-             :readonly="!editIdentifier"
-             ref="identifier">
+  <base-field :field="field" ref="base">
+    <template v-slot="props">
+      <div class="input-group">
+        <input type="text"
+               class="form-control form-control-sm"
+               :id="field.id"
+               :name="field.name"
+               :required="field.validation.required"
+               :class="{'has-error': props.hasError}"
+               :readonly="!editIdentifier"
+               v-model="identifier"
+               ref="identifier">
 
-      <div class="input-group-append">
-        <button type="button"
-                class="input-group-text btn"
-                :class="{'has-error': field.errors.length > 0}"
-                :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
-                @click="toggleEdit">
+        <div class="input-group-append">
+          <button type="button"
+                  class="input-group-text btn"
+                  :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
+                  @click="toggleEdit">
 
-          <i class="fa fa-edit" v-if="!editIdentifier"></i>
-          <i class="fa fa-undo" v-if="editIdentifier"></i>
-        </button>
+            <i class="fa fa-edit" v-if="!editIdentifier"></i>
+            <i class="fa fa-undo" v-if="editIdentifier"></i>
+          </button>
+        </div>
       </div>
-    </div>
+    </template>
   </base-field>
 </template>
 
@@ -50,7 +51,7 @@ export default {
   },
   props: {
     field: Object,
-    input: String,
+    input: String
   },
   methods: {
     toggleEdit: function() {
@@ -59,11 +60,15 @@ export default {
         this.identifier = this.generateIdentifier(this.input);
       }
     },
-    generateIdentifier: function(input) {
-      let value = input.replace(/[^a-zA-Z0-9-_ ]+/g, '');
+    generateIdentifier: function(value) {
+      value = value.replace(/[^a-zA-Z0-9-_ ]+/g, '');
       value = value.replace(/[ ]+/g, '-');
       value = value.toLowerCase();
-      value = value.substr(0, this.field.validation.max);
+
+      if (!this.editIdentifier && this.field.validation.max) {
+        value = value.substring(0, this.field.validation.max);
+      }
+
       return value;
     }
   },
@@ -74,14 +79,11 @@ export default {
       }
     },
     identifier: function() {
-      const pos = this.$refs.identifier.selectionStart;
       const identifier = this.generateIdentifier(this.identifier);
-
-      if (this.identifier !== identifier) {
-        // Prevent the cursor jumping to the end of the input.
-        this.$nextTick(() => this.$refs.identifier.selectionEnd = pos);
-      }
       this.identifier = identifier;
+
+      this.$emit('identifier', this.identifier);
+      this.$refs.base.validate(this.identifier);
     }
   },
   mounted: function() {

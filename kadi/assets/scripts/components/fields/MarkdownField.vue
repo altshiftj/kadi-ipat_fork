@@ -13,14 +13,16 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field">
-    <markdown-editor :id="field.id"
-                     :name="field.name"
-                     :required="field.validation.required"
-                     :classes="classes"
-                     :initial-value="field.data"
-                     @input="input = $event">
-    </markdown-editor>
+  <base-field :field="field" ref="base">
+    <template v-slot="props">
+      <markdown-editor :id="field.id"
+                       :name="field.name"
+                       :required="field.validation.required"
+                       :classes="props.hasError ? 'has-error' : ''"
+                       :initial-value="field.data"
+                       @input="input = $event">
+      </markdown-editor>
+    </template>
   </base-field>
 </template>
 
@@ -34,14 +36,10 @@ export default {
   props: {
     field: Object
   },
-  computed: {
-    classes: function() {
-      return this.field.errors.length > 0 ? 'has-error' : '';
-    }
-  },
   watch: {
     input: function() {
       this.$emit('input', this.input);
+      this.$refs.base.validate(this.input);
     }
   }
 };

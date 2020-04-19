@@ -187,12 +187,9 @@ new Vue({
       newFiles = kadi.utils.asList(newFiles);
 
       newFiles.forEach(newFile => {
-        const _files = $.grep(files, f => {
-          return f.id === newFile.id;
-        });
-
-        if (_files.length === 1) {
-          file = _files[0];
+        const greppedFiles = $.grep(files, f => f.id === newFile.id);
+        if (greppedFiles.length === 1) {
+          const file = greppedFiles[0];
           file.name = newFile.name;
           file.mimetype = newFile.mimetype;
         }
@@ -298,10 +295,10 @@ new Vue({
           let basename = filename;
           let extension = '';
           if (filename != '') {
-            const dotIndex = filename.lastIndexOf('.');
-            if (dotIndex !== -1) {
-              basename = filename.substr(0, dotIndex);
-              extension = filename.substr(dotIndex, filename.length);
+            const extIndex = filename.lastIndexOf('.');
+            if (extIndex !== -1) {
+              basename = filename.substring(0, extIndex);
+              extension = filename.substring(extIndex);
             }
           }
 

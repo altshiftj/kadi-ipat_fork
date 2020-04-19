@@ -13,16 +13,18 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field">
-    <input type="text"
-           class="form-control"
-           :id="field.id"
-           :name="field.name"
-           :required="field.validation.required"
-           :disabled="disabled"
-           :placeholder="placeholder"
-           :class="{'has-error': field.errors.length > 0}"
-           v-model="input">
+  <base-field :field="field" ref="base">
+    <template v-slot="props">
+      <input type="text"
+             class="form-control"
+             :id="field.id"
+             :name="field.name"
+             :required="field.validation.required"
+             :disabled="disabled"
+             :placeholder="placeholder"
+             :class="{'has-error': props.hasError}"
+             v-model="input">
+    </template>
   </base-field>
 </template>
 
@@ -47,6 +49,7 @@ export default {
   watch: {
     input: function() {
       this.$emit('input', this.input);
+      this.$refs.base.validate(this.input);
     }
   }
 };
