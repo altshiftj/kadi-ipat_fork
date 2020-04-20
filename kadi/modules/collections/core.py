@@ -135,12 +135,15 @@ def search_collections(query, page=1, per_page=10, sort='_score', tags=None,
             .join(Collection.tags) \
             .filter(Tag.name.in_(tags))
 
+    collection_ids = collections_query.with_entities(Collection.id)
+    collection_ids = [collection_id[0] for collection_id in collection_ids]
+
     return search_resources(
         Collection,
         query=query,
         page=page,
         per_page=per_page,
         sort=sort,
-        filter_ids=[c.id for c in collections_query],
+        filter_ids=collection_ids,
         highlight=highlight,
     )

@@ -28,7 +28,6 @@ from kadi.modules.groups.utils import get_user_groups
 from .models import Permission, Role
 
 
-@memoize_request
 def _get_permissions(subject, action, object_name, check_groups=True):
     subject = get_proxied_object(subject)
 
@@ -134,7 +133,6 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
     return permissions.filter_by(object_id=object_id).first() is not None
 
 
-@memoize_request
 def get_permitted_objects(subject, action, object_name, check_groups=True):
     """Get all objects a user or group has a specific permission for.
 
@@ -146,7 +144,7 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
     :param object_name: The type of object.
     :param check_groups: (optional) Flag indicating wether the groups of a user
         should be checked as well for their permissions.
-    :return: The permitted objects as query object.
+    :return: The permitted objects as query.
     """
 
     # Check if the object class exists.

@@ -143,12 +143,15 @@ def search_records(query, page=1, per_page=10, sort='_score', highlight=False,
             .join(Record.tags) \
             .filter(Tag.name.in_(tags))
 
+    record_ids = records_query.with_entities(Record.id)
+    record_ids = [record_id[0] for record_id in record_ids]
+
     return search_resources(
         Record,
         query=query,
         page=page,
         per_page=per_page,
         sort=sort,
-        filter_ids=[r.id for r in records_query],
+        filter_ids=record_ids,
         highlight=highlight,
     )

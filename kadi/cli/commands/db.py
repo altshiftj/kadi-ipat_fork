@@ -127,7 +127,7 @@ def test_data(i_am_sure):
         system_role='member',
     )
 
-    # Setup a guest user with read only access.
+    # Setup a guest user with read-only access.
     LocalProvider.register(
         username='guest',
         email='guest@example.com',

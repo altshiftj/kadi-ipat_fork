@@ -102,12 +102,10 @@ def records():
     pagination = create_pagination(total_records, page, per_page)
 
     tags = Tag.query \
-        .join(Tag.records) \
-        .filter(
-            Record.id.in_(records.with_entities(Record.id)),
-            Record.state == 'active',
-        ) \
+        .join(Record.tags) \
+        .filter(Record.state == 'active') \
         .order_by(Tag.name) \
+        .with_entities(Tag.name) \
         .distinct()
 
     total_tags = tags.count()
@@ -116,7 +114,8 @@ def records():
         tags = tags.limit(tag_limit)
     else:
         tag_limit = 0
-    tags = [tag.name for tag in tags]
+
+    tags = [tag[0] for tag in tags]
 
     mimetypes = records \
         .join(Record.files) \
@@ -131,6 +130,7 @@ def records():
         mimetypes = mimetypes.limit(mimetype_limit)
     else:
         mimetype_limit = 0
+
     mimetypes = [mimetype[0] for mimetype in mimetypes]
 
     return render_template(

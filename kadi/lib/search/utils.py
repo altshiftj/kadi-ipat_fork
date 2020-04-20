@@ -134,6 +134,7 @@ def search_index(index, query, start=0, end=10, sort='_score', filter_ids=None,
         if the request returned an error.
     """
     search = Search(using=es, index=index)
+    search = search.extra(track_total_hits=True)
 
     if query:
         search = search.query(

@@ -52,6 +52,12 @@ class Permission(SimpleReprMixin, db.Model):
     )
     """The ID of the permission, auto incremented."""
 
+    action = db.Column(
+        db.Text,
+        nullable=False,
+    )
+    """The action the permission refers to with respect to its object type."""
+
     object = db.Column(
         db.Text,
         nullable=False,
@@ -70,12 +76,6 @@ class Permission(SimpleReprMixin, db.Model):
 
     If not set, the permission counts for all object instances of its type.
     """
-
-    action = db.Column(
-        db.Text,
-        nullable=False,
-    )
-    """The action the permission refers to with respect to its object type."""
 
     roles = db.relationship(
         'Role',
@@ -99,11 +99,11 @@ class Permission(SimpleReprMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, *, object, action, object_id=None):
+    def create(cls, *, action, object, object_id=None):
         """Create a new permission and add it to the database session.
 
-        :param object: The object the permission refers to.
         :param action: The action the permission refers to.
+        :param object: The object the permission refers to.
         :param object_id: (optional) The ID of an object.
         :return: The new Permission object.
         """
@@ -147,9 +147,11 @@ class Role(SimpleReprMixin, db.Model):
             'object_id',
             name='uq_role_name_object_object_id',
         ),
-        CheckConstraint('(object IS NULL AND object_id IS NULL) OR'
-                        ' (object IS NOT NULL AND object_id IS NOT NULL)',
-                        name='ck_system_role'),
+        CheckConstraint(
+            '(object IS NULL AND object_id IS NULL) OR'
+            ' (object IS NOT NULL AND object_id IS NOT NULL)',
+            name='ck_system_role',
+        ),
     )
 
     id = db.Column(

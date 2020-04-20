@@ -114,12 +114,15 @@ def search_groups(query, page=1, per_page=10, sort='_score', highlight=False,
         groups_query = get_permitted_objects(current_user, 'read', 'group') \
             .active()
 
+    group_ids = groups_query.with_entities(Group.id)
+    group_ids = [group_id[0] for group_id in group_ids]
+
     return search_resources(
         Group,
         query=query,
         page=page,
         per_page=per_page,
         sort=sort,
-        filter_ids=[g.id for g in groups_query],
+        filter_ids=group_ids,
         highlight=highlight,
     )

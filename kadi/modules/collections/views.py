@@ -81,12 +81,10 @@ def collections():
     pagination = create_pagination(total_collections, page, per_page)
 
     tags = Tag.query \
-        .join(Tag.collections) \
-        .filter(
-            Collection.id.in_(collections.with_entities(Collection.id)),
-            Collection.state == 'active',
-        ) \
+        .join(Collection.tags) \
+        .filter(Collection.state == 'active') \
         .order_by(Tag.name) \
+        .with_entities(Tag.name) \
         .distinct()
 
     total_tags = tags.count()
@@ -95,7 +93,8 @@ def collections():
         tags = tags.limit(tag_limit)
     else:
         tag_limit = 0
-    tags = [tag.name for tag in tags]
+
+    tags = [tag[0] for tag in tags]
 
     return render_template(
         'collections/collections.html',

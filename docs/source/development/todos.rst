@@ -63,8 +63,9 @@ Improvements
   endpoints where necessary
 
 - ``[API]`` Implement filtering of lists on the server side combined with
-  the current pagination (instead of fetching all data and filtering using
-  JavaScript)
+  the current dynamic pagination for all endpoints returning collections of
+  resources (instead of fetching all data and filtering using JavaScript, which
+  can become very slow for a larger amount of resources)
 
 - ``[API]`` Allow API access for third party applications using OAuth2 (and
   possibly other grant types as well)
@@ -100,8 +101,7 @@ Improvements
     collections, nested collections, ...)
 
 - ``[Deployment]`` Caching of expensive operations (e.g frequent and complex
-  database queries) using an actual caching system, combined with the current
-  simple memoization
+  database queries or complete view functions) using an actual caching system
 
 - ``[Docs]`` Incomplete/missing chapters in the documentation
 
