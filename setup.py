@@ -59,7 +59,7 @@ setup(
             'python-dotenv>=0.10.1',
         ],
         'docs': [
-            'Sphinx>=2.0.0',
+            'Sphinx>=2.0.0,<=3.0.1',
             'sphinx-rtd-theme>=0.4.3',
             'sphinxcontrib-httpdomain>=1.7.0',
         ],
