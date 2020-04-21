@@ -123,6 +123,7 @@ export default {
   data: function() {
     return {
       input: this.initialValue,
+      tabSize: 4,
       previewActive: false,
       checkpointTimeoutHandle: null,
       undoStackDepth: 25,
@@ -230,10 +231,6 @@ export default {
     rows: {
       type: Number,
       default: 8
-    },
-    tabSize: {
-      type: Number,
-      default: 2
     }
   },
   methods: {
@@ -344,7 +341,7 @@ export default {
           }
 
           this.input += endText;
-          this.selectText(selectionStart - toRemoveFirst, selectionEnd - toRemoveTotal);
+          this.selectText(Math.max(selectionStart - toRemoveFirst, selectedRows.start), selectionEnd - toRemoveTotal);
         }
       }
     },

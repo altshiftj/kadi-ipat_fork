@@ -119,7 +119,7 @@ def records():
 
     mimetypes = records \
         .join(Record.files) \
-        .active() \
+        .filter(File.state == 'active') \
         .order_by(File.mimetype) \
         .with_entities(File.mimetype) \
         .distinct()

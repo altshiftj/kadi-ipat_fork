@@ -166,20 +166,23 @@ export default {
       this.saveCheckpoint();
     },
     resetEditor: function() {
+      const reset = () => {
+        this.$refs.extras.removeExtras(false);
+        this.initializeFields();
+        this.saveCheckpoint();
+      }
+
       // Only reset the editor if it is not in initial state already.
       if (this.extras.length === this.numInitialFields) {
         for (const extra of this.extras) {
           if (!this.extraIsEmpty(extra)) {
-            this.$refs.extras.removeExtras(false);
-            this.initializeFields();
-            break;
+            reset();
+            return;
           }
         }
       } else {
-        this.$refs.extras.removeExtras(false);
-        this.initializeFields();
+        reset();
       }
-      this.saveCheckpoint();
     },
     loadTemplate: function(data) {
       $.ajax(data.endpoint)
