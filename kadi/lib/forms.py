@@ -17,7 +17,6 @@ from datetime import timezone
 
 from jinja2 import Markup
 from wtforms import (
-    BooleanField,
     DateTimeField,
     FileField,
     SelectField,
@@ -40,8 +39,8 @@ class DynamicMultiSelectField(SelectMultipleField):
     """Custom multi select field for dynamically generated selections."""
 
     def __init__(self, *args, **kwargs):
-        kwargs.pop('choices', None)
-        super().__init__(*args, choices=[], **kwargs)
+        kwargs['choices'] = []
+        super().__init__(*args, **kwargs)
 
     def pre_validate(self, form):
         """Does nothing since the choices are populated dynamically."""
@@ -203,17 +202,14 @@ def field_to_dict(field):
         'data': field.data,
     }
 
-    # Some fields seem to coerce None into a string for some reason.
-    if not field.data or field.data == 'None':
+    if field.data is None:
         if isinstance(field, SelectMultipleField):
             data['data'] = []
-        elif isinstance(field, BooleanField):
-            data['data'] = False
         else:
             data['data'] = ''
     else:
         if isinstance(field, FileField):
-            data['data'] = ''
+            data['data'] = None
         elif isinstance(field, UTCDateTimeField):
             data['data'] = field._value()
 
