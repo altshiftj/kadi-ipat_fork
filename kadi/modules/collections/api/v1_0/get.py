@@ -38,6 +38,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import (
     get_permitted_objects,
+    has_permission,
     permission_required,
 )
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
@@ -114,6 +115,28 @@ def get_collection(id):
     :status 200: Return the collection.
     """
     collection = Collection.query.get_active_or_404(id)
+
+    schema = CollectionSchema()
+    collection = schema.dump(collection)
+
+    return json_response(200, collection)
+
+
+@api('/collections/identifier/<identifier>')
+@login_required
+@scopes_required('collection.read')
+def get_collection_by_identifier(identifier):
+    collection = Collection.query \
+        .filter_by(identifier=identifier) \
+        .first_or_404()
+
+    if not has_permission(
+                current_user,
+                'read',
+                'collection',
+                object_id=collection.id,
+            ):
+        abort(403)
 
     schema = CollectionSchema()
     collection = schema.dump(collection)

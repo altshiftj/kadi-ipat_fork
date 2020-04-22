@@ -42,6 +42,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import (
     get_permitted_objects,
+    has_permission,
     permission_required,
 )
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
@@ -136,6 +137,21 @@ def get_record(id):
     :status 200: Return the record.
     """
     record = Record.query.get_active_or_404(id)
+
+    schema = RecordSchema()
+    record = schema.dump(record)
+
+    return json_response(200, record)
+
+
+@api('/records/identifier/<identifier>')
+@login_required
+@scopes_required('record.read')
+def get_record_by_identifier(identifier):
+    record = Record.query.filter_by(identifier=identifier).first_or_404()
+
+    if not has_permission(current_user, 'read', 'record', object_id=record.id):
+        abort(403)
 
     schema = RecordSchema()
     record = schema.dump(record)
