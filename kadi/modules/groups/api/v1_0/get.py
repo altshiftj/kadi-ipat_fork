@@ -19,7 +19,7 @@
 from functools import partial
 
 from flask import abort, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
@@ -36,7 +36,7 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import search_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.core import has_permission, permission_required
 from kadi.modules.permissions.utils import get_object_roles, get_user_roles
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.records.models import Record
@@ -102,6 +102,21 @@ def get_group(id):
     :status 200: Return the group.
     """
     group = Group.query.get_active_or_404(id)
+
+    schema = GroupSchema()
+    group = schema.dump(group)
+
+    return json_response(200, group)
+
+
+@api('/groups/identifier/<identifier>')
+@login_required
+@scopes_required('group.read')
+def get_group_by_identifier(identifier):
+    group = Group.query.filter_by(identifier=identifier).first_or_404()
+
+    if not has_permission(current_user, 'read', 'group', object_id=group.id):
+        abort(403)
 
     schema = GroupSchema()
     group = schema.dump(group)
