@@ -121,8 +121,8 @@ class LinkObjectsForm(FlaskForm):
 
     submit = SubmitField('Link resources')
 
-    def validate(self):
-        success = super().validate()
+    def validate(self, extra_validators=None):
+        success = super().validate(extra_validators=extra_validators)
 
         if success and (self.records.data or self.groups.data):
             return True
@@ -151,8 +151,8 @@ class AddPermissionsForm(FlaskForm):
 
     submit = SubmitField('Add permissions')
 
-    def validate(self):
-        success = super().validate()
+    def validate(self, extra_validators=None):
+        success = super().validate(extra_validators=extra_validators)
 
         if success and (self.users.data or self.groups.data):
             return True
