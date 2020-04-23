@@ -577,7 +577,10 @@ export default {
         for (let button of this.toolbar) {
           if (button.shortcut === e.keyCode) {
             e.preventDefault();
-            button.handler();
+
+            if (!this.previewActive) {
+              button.handler();
+            }
             return;
           }
         }
