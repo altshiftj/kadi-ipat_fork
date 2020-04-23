@@ -31,6 +31,11 @@
 
 <script>
 export default {
+  data: function() {
+    return {
+      initialValues: null
+    }
+  },
   props: {
     field: Object,
     endpoint: String,
@@ -46,13 +51,20 @@ export default {
       type: String,
       default: 'Search'
     },
-    initialValues: {
-      type: Array,
-      default: () => [],
-    },
     multiple: {
       type: Boolean,
       default: false
+    }
+  },
+  beforeMount: function() {
+    this.initialValues = this.field.initial;
+
+    if (!this.multiple) {
+      if (this.initialValues) {
+        this.initialValues = [this.initialValues];
+      } else {
+        this.initialValues = [];
+      }
     }
   }
 };

@@ -32,6 +32,10 @@
             </a>
           </div>
         </div>
+
+        <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-light">
+          Copy
+        </a>
       </div>
 
       {% snippet 'resources/basic_info', resource=collection %}

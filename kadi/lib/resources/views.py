@@ -14,8 +14,11 @@
 
 
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.modules.accounts.models import User
-from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.utils import (
+    add_role,
+    get_group_roles,
+    get_user_roles,
+)
 
 from .utils import add_link
 
@@ -66,14 +69,36 @@ def add_roles(model, subject_ids, resource, role_name):
     :param role_name: The name of the role to add.
     """
     subjects = model.query.filter(model.id.in_(subject_ids))
+
+    # If the results contain the creator of a resource, nothing will happen as
+    # they have a role already (which can only be changed via API which in turn
+    # disallows it).
     for subject in subjects:
-        if model != User or subject != resource.creator:
-            try:
-                add_role(
-                    subject,
-                    resource.__tablename__,
-                    resource.id,
-                    role_name,
-                )
-            except ValueError:
-                pass
+        try:
+            add_role(
+                subject,
+                resource.__tablename__,
+                resource.id,
+                role_name,
+            )
+        except ValueError:
+            pass
+
+
+def copy_roles(obj, object_id):
+    """Copy the roles of another resource.
+
+    :param obj: The object that the new roles should refer to. An instance of
+        :class:`.Record`, :class:`.Collection` or :class:`.Group`.
+    :param object_id: The ID of the object to copy the roles from. The type of
+        this object will always be the same than the one of ``obj``.
+    """
+    object_name = obj.__tablename__
+
+    user_roles_query = get_user_roles(object_name, object_id=object_id)
+    for user, role in user_roles_query:
+        add_role(user, role.object, obj.id, role.name)
+
+    group_roles_query = get_group_roles(object_name, object_id=object_id)
+    for group, role in group_roles_query:
+        add_role(group, role.object, obj.id, role.name)

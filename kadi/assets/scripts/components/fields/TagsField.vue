@@ -34,7 +34,7 @@
 export default {
   data: function() {
     return {
-      initialValues: []
+      initialValues: null
     }
   },
   props: {
@@ -54,7 +54,7 @@ export default {
     }
   },
   beforeMount: function() {
-    this.field.data.forEach(value => this.initialValues.push({text: value, id: value}));
+    this.initialValues = this.field.initial;
   }
 };
 </script>

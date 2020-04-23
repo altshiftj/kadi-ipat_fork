@@ -35,11 +35,27 @@ from .validation import (
 )
 
 
+class DynamicSelectField(SelectField):
+    """Custom select field for dynamically generated selections.
+
+    The instance variable ``initial`` can be used to set an initial value to
+    prefill the selection with.
+    """
+    def __init__(self, *args, **kwargs):
+        self.initial = None
+        kwargs['validate_choice'] = False
+        super().__init__(*args, **kwargs)
+
+
 class DynamicMultiSelectField(SelectMultipleField):
-    """Custom multi select field for dynamically generated selections."""
+    """Custom multi select field for dynamically generated selections.
+
+    The instance variable ``initial`` can be used to set initial values to
+    prefill the selection with.
+    """
 
     def __init__(self, *args, **kwargs):
-        kwargs['choices'] = []
+        self.initial = []
         super().__init__(*args, **kwargs)
 
     def pre_validate(self, form):
@@ -203,6 +219,7 @@ def field_to_dict(field):
     }
 
     if field.data is None:
+        # Includes DynamicMultiSelectField.
         if isinstance(field, SelectMultipleField):
             data['data'] = []
         else:
@@ -212,6 +229,14 @@ def field_to_dict(field):
             data['data'] = None
         elif isinstance(field, UTCDateTimeField):
             data['data'] = field._value()
+
+    # Separate value used to potentially prefill such fields, as the data
+    # itself does not containg enough information for that task.
+    if isinstance(field, (DynamicSelectField, DynamicMultiSelectField)):
+        data['initial'] = field.initial
+
+    if isinstance(field, SelectField):
+        data['choices'] = field.choices
 
     validation = {
         'required': field.flags.required,
@@ -223,9 +248,6 @@ def field_to_dict(field):
             validation['max'] = validator.max
 
     data['validation'] = validation
-
-    if isinstance(field, SelectField):
-        data['choices'] = field.choices
 
     return data
 

@@ -13,25 +13,33 @@
 # limitations under the License.
 
 
+from flask_login import current_user
 from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length
 
+from kadi.ext.db import db
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
     DynamicMultiSelectField,
+    DynamicSelectField,
     LFTextAreaField,
     TagsField,
     validate_identifier,
 )
 from kadi.lib.tags.models import Tag
+from kadi.modules.permissions.core import get_permitted_objects, has_permission
+from kadi.modules.records.models import Record
 
 from .models import Collection
 
 
 class BaseCollectionForm(FlaskForm):
-    """Base form class for creating or updating collections."""
+    """Base form class for creating or updating collections.
+
+    :param collection: (optional) A collection used for prefilling the form.
+    """
 
     title = StringField(
         'Title',
@@ -74,11 +82,99 @@ class BaseCollectionForm(FlaskForm):
         description='Select from existing tags or create new ones.'
     )
 
+    def __init__(self, *args, collection=None, **kwargs):
+        super().__init__(*args, obj=collection, **kwargs)
+
+        if self.is_submitted():
+            self.tags.initial = [(tag, tag) for tag in self.tags.data]
+        elif collection is not None:
+            self._fields['tags'].initial = \
+                [(tag.name, tag.name)
+                 for tag in collection.tags.order_by('name')]
+
 
 class NewCollectionForm(BaseCollectionForm):
-    """A form for use in creating new collections."""
+    """A form for use in creating new collections.
+
+    :param collection: (optional) See :class:`BaseCollectionForm`.
+    :param user: (optional) A user that will be used for checking the
+        permissions for the given collection. Defaults to the current user.
+    """
+
+    linked_records = DynamicMultiSelectField(
+        'Linked records',
+        coerce=int,
+        description='Link this collection with one or multiple records.',
+    )
+
+    copy_permission = DynamicSelectField(
+        'Permissions',
+        coerce=int,
+        description='Copy the permissions of another collection.',
+    )
 
     submit = SubmitField('Create Collection')
+
+    def __init__(self, *args, collection=None, user=None, **kwargs):
+        user = user if user is not None else current_user
+
+        # If the user has no permission to read the collection we just set it
+        # to None, so it will also get passed like this to the base form.
+        if collection is not None and not has_permission(
+                    user,
+                    'read',
+                    'collection',
+                    collection.id,
+                ):
+            collection = None
+
+        readable = get_permitted_objects(user, 'read', 'record')
+        linkable = get_permitted_objects(user, 'link', 'record')
+
+        permitted_records = readable \
+            .intersect(linkable) \
+            .filter(Record.state == 'active') \
+            .with_entities(Record.id)
+
+        permitted_record_ids = [r[0] for r in permitted_records]
+
+        super().__init__(*args, collection=collection, **kwargs)
+
+        # Set the initial values of the dynamic selections based on the form
+        # data.
+        if self.is_submitted():
+            if self.linked_records.data:
+                records = Record.query \
+                    .filter(
+                        db.and_(
+                            Record.id.in_(permitted_record_ids),
+                            Record.id.in_(self.linked_records.data),
+                        )
+                    )
+                self.linked_records.initial = [(r.id, '@' + r.identifier)
+                                               for r in records]
+
+            if self.copy_permission.data:
+                collection = Collection.query.get(self.copy_permission.data)
+                if collection is not None and has_permission(
+                            user,
+                            'read',
+                            'collection',
+                            collection.id,
+                        ):
+                    self.copy_permission.initial = \
+                        (collection.id, '@' + collection.identifier)
+
+        # Set the initial values of the dynamic selections based on the given
+        # arguments.
+        elif collection is not None:
+            self._fields['copy_permission'].initial = \
+                (collection.id, '@' + collection.identifier)
+
+            records = collection.records \
+                .filter(Record.id.in_(permitted_record_ids))
+            self._fields['linked_records'].initial = \
+                [(r.id, '@' + r.identifier) for r in records]
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
@@ -91,15 +187,11 @@ class EditCollectionForm(BaseCollectionForm):
     :param collection: The collection to edit, used for prefilling the form.
     """
 
+    submit = SubmitField('Save changes')
+
     def __init__(self, collection, *args, **kwargs):
         self.collection = collection
-        super().__init__(*args, obj=collection, **kwargs)
-        if not self.is_submitted():
-            # Prepopulate the tags field using the tag names.
-            self._fields['tags'].data = [tag.name for tag in
-                                         collection.tags.order_by('name')]
-
-    submit = SubmitField('Save changes')
+        super().__init__(*args, collection=collection, **kwargs)
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring

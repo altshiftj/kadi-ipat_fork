@@ -211,7 +211,7 @@ def remove_role(subject, resource):
     if subject == resource.creator:
         abort(json_error_response(
             409,
-            description="Cannot remove the creator's role",
+            description="Cannot remove the creator's role.",
         ))
 
     if _remove_role(subject, resource.__tablename__, resource.id):
@@ -240,7 +240,7 @@ def change_role(subject, resource, role_name):
     if subject == resource.creator:
         abort(json_error_response(
             409,
-            description="Cannot change the creator's role",
+            description="Cannot change the creator's role.",
         ))
 
     if _remove_role(subject, resource.__tablename__, resource.id):

@@ -74,7 +74,7 @@ export default {
     });
 
     this.initialValues.forEach(option => {
-      select.append(new Option(option.text, option.id, true, true)).trigger('change');
+      select.append(new Option(option[1], option[0], true, true)).trigger('change');
     });
 
     select.on('select2:select', event => {

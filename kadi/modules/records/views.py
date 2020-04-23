@@ -32,7 +32,7 @@ from kadi.lib.plugins.utils import (
     get_calculation_tools,
     parse_calculation_args,
 )
-from kadi.lib.resources.views import add_links, add_roles
+from kadi.lib.resources.views import add_links, add_roles, copy_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
@@ -151,33 +151,20 @@ def records():
 @permission_required('create', 'record', None)
 def new_record():
     """Page to create a new record."""
-
-    base_record = None
+    copied_record = None
+    linked_collection = None
     extra_metadata = []
-    linked_collections = []
-
-    permitted_collections = get_permitted_objects(
-            current_user,
-            'read',
-            'collection',
-        ).active()
 
     if request.method == 'GET':
-        # These request parameters allow to directly link a record with a
-        # collection or copy a record's metadata.
-        linked_collection = request.args.get('collection', None, type=int)
-        copied_record = request.args.get('record', None, type=int)
+        # Directly link a record with a collection.
+        linked_collection_id = request.args.get('collection', None, type=int)
+        if linked_collection_id is not None:
+            linked_collection = Collection.query.get(linked_collection_id)
 
-        if linked_collection is not None:
-            linked_collection = permitted_collections \
-                .filter_by(id=linked_collection) \
-                .first()
-
-            if linked_collection is not None:
-                linked_collections = [linked_collection]
-
-        if copied_record is not None:
-            copied_record = Record.query.get(copied_record)
+        # Copy a record's metadata.
+        copied_record_id = request.args.get('record', None, type=int)
+        if copied_record_id is not None:
+            copied_record = Record.query.get(copied_record_id)
             if copied_record is not None and has_permission(
                         current_user,
                         'read',
@@ -185,23 +172,12 @@ def new_record():
                         copied_record.id,
                     ):
                 extra_metadata = copied_record.extras
-                base_record = copied_record
 
-                copied_record_collection_ids = copied_record.collections \
-                    .with_entities(Collection.id)
-                # These collections take precedence over the collection
-                # parameter.
-                linked_collections = permitted_collections.filter(
-                    Collection.id.in_(copied_record_collection_ids))
-
-    form = NewRecordForm(base_record)
+    form = NewRecordForm(record=copied_record, collection=linked_collection)
 
     if request.method == 'POST':
         parsed_extras = parse_extra_formdata()
         extra_metadata = parsed_extras.formdata
-
-        linked_collections = permitted_collections.filter(
-            Collection.id.in_(form.collections.data))
 
         if form.validate() and parsed_extras.is_valid:
             record = create_record(
@@ -217,8 +193,9 @@ def new_record():
                 add_links(
                     Collection,
                     record.collections,
-                    form.collections.data,
+                    form.linked_collections.data,
                 )
+                copy_roles(record, form.copy_permission.data)
                 db.session.commit()
 
                 flash('Record created successfully.', 'success')
@@ -226,16 +203,10 @@ def new_record():
 
         flash('Error creating record.', 'danger')
 
-    # Prepopulate using either the form data (if the form was submitted) or
-    # alternatively the specified copied record or linked collection.
-    linked_collections = [{'id': c.id, 'text': '@' + c.identifier}
-                           for c in linked_collections]
-
     return render_template(
         'records/new_record.html',
         title='New record',
         form=form,
-        linked_collections=linked_collections,
         js_resources={
             'extras': extra_metadata,
             'title_field': field_to_dict(form.title),

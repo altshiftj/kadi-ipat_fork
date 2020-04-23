@@ -13,6 +13,7 @@
 # limitations under the License.
 
 
+from flask_login import current_user
 from flask_wtf import FlaskForm
 from wtforms import (
     FileField,
@@ -29,16 +30,20 @@ from wtforms.validators import (
     ValidationError,
 )
 
+from kadi.ext.db import db
 from kadi.lib.conversion import lower, normalize, strip
 from kadi.lib.forms import (
     check_duplicate_identifier,
     DynamicMultiSelectField,
+    DynamicSelectField,
     LFTextAreaField,
     TagsField,
     validate_identifier,
     validate_mimetype,
 )
 from kadi.lib.tags.models import Tag
+from kadi.modules.collections.models import Collection
+from kadi.modules.permissions.core import get_permitted_objects, has_permission
 
 from .models import Chunk, File, Record
 
@@ -46,7 +51,7 @@ from .models import Chunk, File, Record
 class BaseRecordForm(FlaskForm):
     """Base form class for creating or updating records.
 
-    :param record: A record used for prefilling the form. May be ``None``.
+    :param record: (optional) A record used for prefilling the form.
     """
 
     title = StringField(
@@ -89,22 +94,38 @@ class BaseRecordForm(FlaskForm):
         max_len=Tag.Meta.constraints['name']['length']['max'],
     )
 
-    def __init__(self, record, *args, **kwargs):
-        self.record = record
+    def __init__(self, *args, record=None, **kwargs):
         super().__init__(*args, obj=record, **kwargs)
-        if record is not None and not self.is_submitted():
-            # Prepopulate the tags field using the tag names.
-            self._fields['tags'].data = [tag.name for tag in
-                                         record.tags.order_by('name')]
+
+        if self.is_submitted():
+            self.tags.initial = [(tag, tag) for tag in self.tags.data]
+        elif record is not None:
+            self._fields['tags'].initial = \
+                [(tag.name, tag.name) for tag in record.tags.order_by('name')]
 
 
 class NewRecordForm(BaseRecordForm):
-    """A form for use in creating new records."""
+    """A form for use in creating new records.
 
-    collections = DynamicMultiSelectField(
-        'Collections',
+    :param record: (optional) See :class:`BaseRecordForm`.
+    :param collection: (optional) A collection used for prefilling the linked
+        collections. When ``record`` is given, the collections of the record
+        will take precedence.
+    :param user: (optional) A user that will be used for checking the
+        permissions for the given record and/or collection. Defaults to the
+        current user.
+    """
+
+    linked_collections = DynamicMultiSelectField(
+        'Linked collections',
         coerce=int,
         description='Link this record with one or multiple collections.',
+    )
+
+    copy_permission = DynamicSelectField(
+        'Permissions',
+        coerce=int,
+        description='Copy the permissions of another record.',
     )
 
     submit = SubmitField('Create record')
@@ -114,10 +135,86 @@ class NewRecordForm(BaseRecordForm):
         check_duplicate_identifier(identifier, Record)
 
 
+    def __init__(self, *args, record=None, collection=None, user=None,
+                 **kwargs):
+        user = user if user is not None else current_user
+
+        # If the user has no permission to read the record we just set it to
+        # None, so it will also get passed like this to the base form.
+        if record is not None and not has_permission(
+                    user,
+                    'read',
+                    'record',
+                    record.id,
+                ):
+            record = None
+
+        readable = get_permitted_objects(user, 'read', 'collection')
+        linkable = get_permitted_objects(user, 'link', 'collection')
+
+        permitted_collections = readable \
+            .intersect(linkable) \
+            .filter(Collection.state == 'active') \
+            .with_entities(Collection.id)
+
+        permitted_collection_ids = [c[0] for c in permitted_collections]
+
+        super().__init__(*args, record=record, **kwargs)
+
+        # Set the initial values of the dynamic selections based on the form
+        # data.
+        if self.is_submitted():
+            if self.linked_collections.data:
+                collections = Collection.query \
+                    .filter(
+                        db.and_(
+                            Collection.id.in_(permitted_collection_ids),
+                            Collection.id.in_(self.linked_collections.data),
+                        )
+                    )
+                self.linked_collections.initial = [(c.id, '@' + c.identifier)
+                                                   for c in collections]
+
+            if self.copy_permission.data:
+                record = Record.query.get(self.copy_permission.data)
+                if record is not None and has_permission(
+                            user,
+                            'read',
+                            'record',
+                            record.id,
+                        ):
+                    self.copy_permission.initial = (record.id,
+                                                    '@' + record.identifier)
+
+        # Set the initial values of the dynamic selections based on the given
+        # arguments.
+        else:
+            if record is not None:
+                self._fields['copy_permission'].initial = \
+                    (record.id, '@' + record.identifier)
+
+                collections = record.collections \
+                    .filter(Collection.id.in_(permitted_collection_ids))
+                self._fields['linked_collections'].initial = \
+                    [(c.id, '@' + c.identifier) for c in collections]
+
+            elif (collection is not None
+                    and collection.id in permitted_collection_ids):
+                self._fields['linked_collections'].initial = \
+                    [(collection.id, '@' + collection.identifier)]
+
+
 class EditRecordForm(BaseRecordForm):
-    """A form for use in editing existing records."""
+    """A form for use in editing existing records.
+
+    :param record: The record to edit, used for prefilling the form.
+    """
 
     submit = SubmitField('Save changes')
+
+    def __init__(self, record, *args, **kwargs):
+        self.record = record
+        super().__init__(*args, record=record, **kwargs)
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring

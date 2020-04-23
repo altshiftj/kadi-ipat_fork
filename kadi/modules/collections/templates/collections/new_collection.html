@@ -26,6 +26,9 @@
       <submission-form>
         {{ render_csrf() }}
 
+        <h5 class="font-weight-bold">Metadata</h5>
+        <hr class="mt-0">
+
         <text-field :field="titleField" @input="title = $event"></text-field>
         <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
         <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
@@ -35,6 +38,21 @@
                     :field="{{ json_field(form.tags) }}"
                     :max-input-length="{{ form.tags.max_len }}">
         </tags-field>
+
+        <h5 class="font-weight-bold">Additional settings</h5>
+        <hr class="mt-0">
+
+        <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
+                              placeholder="Search for records"
+                              :field="{{ json_field(form.linked_records) }}"
+                              :request-params="{action: ['read', 'link']}"
+                              :multiple="true">
+        </dynamic-select-field>
+
+        <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
+                              placeholder="Search for collections"
+                              :field="{{ json_field(form.copy_permission) }}">
+        </dynamic-select-field>
 
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>

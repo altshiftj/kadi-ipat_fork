@@ -18,7 +18,7 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.forms import field_to_dict
-from kadi.lib.resources.views import add_links, add_roles
+from kadi.lib.resources.views import add_links, add_roles, copy_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import create_pagination
 from kadi.lib.web import paginated_request_data, url_for
@@ -112,7 +112,15 @@ def collections():
 @permission_required('create', 'collection', None)
 def new_collection():
     """Page to create a new collection."""
-    form = NewCollectionForm()
+    copied_collection = None
+
+    if request.method == 'GET':
+        # Copy a collections's metadata.
+        copied_collection_id = request.args.get('collection', None, type=int)
+        if copied_collection_id is not None:
+            copied_collection = Collection.query.get(copied_collection_id)
+
+    form = NewCollectionForm(collection=copied_collection)
 
     if request.method == 'POST':
         if form.validate():
@@ -125,6 +133,12 @@ def new_collection():
             )
 
             if collection:
+                add_links(
+                    Record,
+                    collection.records,
+                    form.linked_records.data,
+                )
+                copy_roles(collection, form.copy_permission.data)
                 db.session.commit()
 
                 flash('Collection created successfully.', 'success')
