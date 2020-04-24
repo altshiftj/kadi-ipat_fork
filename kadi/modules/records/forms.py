@@ -95,7 +95,17 @@ class BaseRecordForm(FlaskForm):
     )
 
     def __init__(self, *args, record=None, **kwargs):
-        super().__init__(*args, obj=record, **kwargs)
+        data = None
+        if record is not None:
+            # Only copy simple fields directly for prefilling.
+            data = {
+                'title': record.title,
+                'identifier': record.identifier,
+                'description': record.description,
+                'visibility': record.visibility,
+            }
+
+        super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
             self.tags.initial = [(tag, tag) for tag in self.tags.data]
@@ -129,11 +139,6 @@ class NewRecordForm(BaseRecordForm):
     )
 
     submit = SubmitField('Create record')
-
-    def validate_identifier(self, identifier):
-        # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Record)
-
 
     def __init__(self, *args, record=None, collection=None, user=None,
                  **kwargs):
@@ -202,6 +207,10 @@ class NewRecordForm(BaseRecordForm):
                     and collection.id in permitted_collection_ids):
                 self._fields['linked_collections'].initial = \
                     [(collection.id, '@' + collection.identifier)]
+
+    def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
+        check_duplicate_identifier(identifier, Record)
 
 
 class EditRecordForm(BaseRecordForm):

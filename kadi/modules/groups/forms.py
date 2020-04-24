@@ -90,13 +90,13 @@ class EditGroupForm(BaseGroupForm):
     :param group: The group to edit, used for prefilling the form.
     """
 
-    def __init__(self, group, *args, **kwargs):
-        self.group = group
-        super().__init__(*args, obj=group, **kwargs)
-
     remove_image = BooleanField('Remove current image')
 
     submit = SubmitField('Save changes')
+
+    def __init__(self, group, *args, **kwargs):
+        self.group = group
+        super().__init__(*args, obj=group, **kwargs)
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring

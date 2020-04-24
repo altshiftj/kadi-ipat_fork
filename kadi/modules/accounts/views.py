@@ -141,12 +141,15 @@ def _login_ldap(form):
 
 
 def _login_shib(form):
-    if form.validate_on_submit():
-        target = url_for('accounts.login_with_provider', provider='shib')
-        url = ShibProvider.get_session_initiator(form.idp.data, target)
-        return redirect(url)
+    if request.method == 'POST':
+        if form.validate():
+            target = url_for('accounts.login_with_provider', provider='shib')
+            url = ShibProvider.get_session_initiator(form.idp.data, target)
+            return redirect(url)
 
-    if request.method == 'GET':
+        flash('Invalid identity provider.', 'danger')
+
+    elif request.method == 'GET':
         if ShibProvider.contains_valid_idp():
             user_info = ShibProvider.authenticate()
 

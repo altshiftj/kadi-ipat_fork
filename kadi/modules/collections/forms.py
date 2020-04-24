@@ -83,7 +83,17 @@ class BaseCollectionForm(FlaskForm):
     )
 
     def __init__(self, *args, collection=None, **kwargs):
-        super().__init__(*args, obj=collection, **kwargs)
+        data = None
+        if collection is not None:
+            # Only copy simple fields directly for prefilling.
+            data = {
+                'title': collection.title,
+                'identifier': collection.identifier,
+                'description': collection.description,
+                'visibility': collection.visibility,
+            }
+
+        super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
             self.tags.initial = [(tag, tag) for tag in self.tags.data]

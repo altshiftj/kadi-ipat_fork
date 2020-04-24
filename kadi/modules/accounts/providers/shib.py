@@ -136,7 +136,7 @@ class ShibProvider(AuthProviderBase):
         configured logout endpoint of the service provider and containing the
         given argument, the ``target`` URL, as query parameter.
 
-        :param target: The URL to redirect to after loggout in successfully.
+        :param target: The URL to redirect to after logging out successfully.
         :return: The generated local logout initiator URL. If this provider is
             not registered in the application, an empty string will be
             returned.

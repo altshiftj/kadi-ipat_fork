@@ -43,6 +43,7 @@ class DynamicSelectField(SelectField):
     """
     def __init__(self, *args, **kwargs):
         self.initial = None
+        kwargs['default'] = None
         kwargs['validate_choice'] = False
         super().__init__(*args, **kwargs)
 
@@ -56,6 +57,7 @@ class DynamicMultiSelectField(SelectMultipleField):
 
     def __init__(self, *args, **kwargs):
         self.initial = []
+        kwargs['default'] = []
         super().__init__(*args, **kwargs)
 
     def pre_validate(self, form):
@@ -219,11 +221,7 @@ def field_to_dict(field):
     }
 
     if field.data is None:
-        # Includes DynamicMultiSelectField.
-        if isinstance(field, SelectMultipleField):
-            data['data'] = []
-        else:
-            data['data'] = ''
+        data['data'] = ''
     else:
         if isinstance(field, FileField):
             data['data'] = None
