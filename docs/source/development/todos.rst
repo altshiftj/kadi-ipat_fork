@@ -191,6 +191,9 @@ Improvements
   * Most of these export providers could be good candidates to be developed as
     plugins
 
+- ``[Other]`` Performance improvements for database access (aside from caching
+  strategies), especially mitigating the slowness of the ORM for larger queries
+
 - ``[Plugins]`` Improved plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
@@ -487,6 +490,9 @@ Ideas
     leftover roles/permissions
   * Files of records should probably still be deleted after a set amount of
     days either way
+
+- ``[Other]`` Make use of a tool (e.g. something similar to black) running as a
+  pre-commit hook to automatically fix common code style formatting issues
 
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching

@@ -73,5 +73,12 @@ bundled with Node.js) and can be installed using:
 
 .. code-block:: bash
 
-  curl -sL https://deb.nodesource.com/setup_12.x | sudo bash -
+  curl -sL https://deb.nodesource.com/setup_14.x | sudo bash -
   sudo apt install nodejs
+
+Note that running the first command requires curl. If curl is missing, it has
+to be installed first using:
+
+.. code-block:: bash
+
+  sudo apt install curl
