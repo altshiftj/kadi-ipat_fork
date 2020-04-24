@@ -23,8 +23,7 @@
                :required="field.validation.required"
                :class="{'has-error': props.hasError}"
                :readonly="!editIdentifier"
-               v-model="identifier"
-               ref="identifier">
+               v-model="identifier">
 
         <div class="input-group-append">
           <button type="button"

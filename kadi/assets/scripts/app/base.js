@@ -15,17 +15,23 @@
 import Visibility from 'visibilityjs';
 
 $(() => {
+  // Stop after the current logo animation iteration after the site loaded.
   $('.kadi-logo').one('animationiteration webkitAnimationIteration', function() {
     $(this).css('animation', 'none');
   });
 
+  // Scroll required inputs to a more sensible location, also taking different layouts into account.
+  document.addEventListener('invalid', e => kadi.utils.scrollIntoView(e.target), true);
+
   if (kadi.js_resources.user_is_active) {
+    // Navbar search form.
     $('#base-search-type').on('change', event => {
       $('#base-search-form').prop('action', `/${event.target.value}`)
     });
   }
 });
 
+// To handle short lived alerts.
 const notificationAlerts = new Vue({
   el: '#notification-alerts',
   data: {
@@ -64,6 +70,7 @@ const notificationAlerts = new Vue({
 kadi.alert = notificationAlerts.alert;
 
 if (kadi.js_resources.user_is_active) {
+  // To handle persistent notifications.
   const notificationToasts = new Vue({
     el: '#notification-toasts',
     data: {

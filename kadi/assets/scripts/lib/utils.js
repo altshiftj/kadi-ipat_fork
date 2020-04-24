@@ -32,7 +32,7 @@ export default {
   },
 
   /** Scroll an element into the view using a specific alignment relative to it. */
-  scrollIntoView: function(element, alignment='middle') {
+  scrollIntoView: function(element, alignment='center') {
     if (alignment === 'top') {
       element.scrollIntoView(true);
       // Take the potentially fixed navigation header into account.
@@ -45,7 +45,8 @@ export default {
     } else {
       element.scrollIntoView(false);
       const viewportHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
-      window.scrollBy(0, (viewportHeight - element.getBoundingClientRect().height) / 2);
+      const viewPortPercentage = element.getBoundingClientRect().top / viewportHeight;
+      window.scrollBy(0, (viewPortPercentage - 0.5) * viewportHeight);
     }
   },
 
