@@ -154,6 +154,7 @@ def scopes_required(*scopes, operator='AND'):
                     if (operator not in ['AND', 'OR']
                             or (operator == 'AND' and not all(valid_scopes))
                             or (operator == 'OR' and not any(valid_scopes))):
+
                         abort(json_error_response(
                             401,
                             description='Access token has insufficient scope.',

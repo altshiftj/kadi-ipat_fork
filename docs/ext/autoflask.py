@@ -72,13 +72,14 @@ def http_directive(method, paths, docstring, versions, scope_meta):
     for path in paths:
         yield '.. http:{}:: {}'.format(method, path)
 
-    yield ''
-    versions = [str(v) + ' (latest)' if v == BaseConfig.API_VERSIONS[-1]
-                else str(v) for v in versions]
-    versions.reverse()
-    yield '   **Versions:** ``{}``'.format(', '.join(versions))
-    yield ''
+    if versions is not None:
+        yield ''
+        versions = [str(v) + ' (latest)' if v == BaseConfig.API_VERSIONS[-1]
+                    else str(v) for v in versions]
+        versions.reverse()
+        yield '   **Versions:** ``{}``'.format(', '.join(versions))
 
+    yield ''
     if scope_meta is not None:
         scopes = scope_meta['scopes']
         operator = scope_meta['operator']
@@ -206,7 +207,7 @@ class AutoflaskBase(_AutoflaskBase):
             if self.package and not view.__module__.startswith(self.package):
                 continue
 
-            # Filter out endpoints not having the correct method.
+            # Filter out endpoints not having the correct HTTP method.
             if self.methods and method.lower() not in self.methods:
                 continue
 
@@ -221,7 +222,7 @@ class AutoflaskBase(_AutoflaskBase):
             if scopes_meta is not None and len(scopes_meta['scopes']) == 0:
                 continue
 
-            # Filter out endpoints with incorrect API versions.
+            # Filter out endpoints not belonging to the given API version.
             if self.version:
                 if not re.match(
                             '^.*_v{}$'.format(self.version.replace('.', '_')),

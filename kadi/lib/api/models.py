@@ -190,7 +190,7 @@ class AccessTokenScope(SimpleReprMixin, db.Model):
     object = db.Column(
         db.Text,
         nullable=False,
-    ) # pylint: disable=redefined-builtin
+    )
     """The object the action of the scope relates to."""
 
     action = db.Column(

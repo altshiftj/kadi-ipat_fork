@@ -51,6 +51,11 @@ class APIBlueprint(Blueprint):
         - api.get_records_v2_0 -> /api/v2.0/records
         - api.get_records -> /api/records
 
+        Alternatively, the version can be set to ``None`` explicitely, in which
+        case this decorator will behave like the standard ``route`` decorator,
+        i.e. no versioning will be used at all. This is especially useful for
+        internal endpoints where versioning is unnecessary.
+
         :param rule: The URL rule as string.
         :param endpoint: (optional) The endpoint for the registered URL rule.
             Defaults to the name of the function with the version appended, if
@@ -60,8 +65,6 @@ class APIBlueprint(Blueprint):
             rule system of Flask.
         """
         def decorator(func):
-            # Save all version information for use in the API documentation.
-            func._versions = []
 
             # Since we are working outside of an application context here, this
             # is the only way to access the application's configuration.
@@ -70,23 +73,31 @@ class APIBlueprint(Blueprint):
             endpoint = options.pop('endpoint', func.__name__)
             versions = options.pop('v', api_versions)
 
-            for version in versions:
-                if version not in api_versions:
-                    continue
+            if versions is None:
+                # Save all version information for use in the API
+                # documentation.
+                func._versions = None
+                self.add_url_rule(rule, endpoint, func, **options)
+            else:
+                func._versions = []
+                for version in versions:
+                    if version not in api_versions:
+                        continue
 
-                func._versions.append(version)
+                    func._versions.append(version)
 
-                self.add_url_rule(
-                    'v{}{}'.format(version, rule),
-                    '{}_v{}'.format(endpoint, version.replace('.', '_')),
-                    func,
-                    **options,
-                )
+                    self.add_url_rule(
+                        'v{}{}'.format(version, rule),
+                        '{}_v{}'.format(endpoint, version.replace('.', '_')),
+                        func,
+                        **options,
+                    )
 
-                if version == api_versions[-1]:
-                    self.add_url_rule(rule, endpoint, func, **options)
+                    if version == api_versions[-1]:
+                        self.add_url_rule(rule, endpoint, func, **options)
 
             return func
+
         return decorator
 
 
