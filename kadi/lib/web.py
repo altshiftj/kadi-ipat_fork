@@ -32,20 +32,27 @@ def request_wants_type(mimetype):
             request.accept_mimetypes['text/html'])
 
 
-def paginated_request_data():
+def paginated_request_data(page_max=None, per_page_max=100):
     """Get the 'pagination' query parameters from the current request.
 
-    Convenience function to check the current request for the query parameters
-    ``'page'`` and ``'per_page'``. The former defaults to 1 while the latter
-    defaults to 10 if no or invalid values were found.
+    Convenience function to get the query parameters ``'page'`` and
+    ``'per_page'`` from the current request. The former defaults to 1 while the
+    latter defaults to 10 if no valid integer values were found.
 
+    :param page_max: (optional) The maximum possible value of the ``'page'``
+        parameter.
+    :param per_page_max: (optional) The maximum possible value of the
+        ``'per_page'`` parameter.
     :return: A tuple in the form of (``page``, ``per_page``).
     """
     page = request.args.get('page', 1, type=int)
-    page = page if page >= 1 else 1
+    page = max(page, 1)
+
+    if page_max is not None:
+        page = min(page, page_max)
 
     per_page = request.args.get('per_page', 10, type=int)
-    per_page = per_page if per_page >= 1 else 10
+    per_page = min(max(per_page, 1), per_page_max)
 
     return page, per_page
 

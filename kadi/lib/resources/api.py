@@ -29,7 +29,7 @@ from kadi.modules.permissions.utils import (
 from .utils import add_link as _add_link, remove_link as _remove_link
 
 
-def get_selected_resources(model, per_page=10, user=None):
+def get_selected_resources(model, user=None):
     """Convenience function to search resources for use in dynamic selections.
 
     Used in conjunction with 'Select2' to dynamically populate and search
@@ -45,7 +45,6 @@ def get_selected_resources(model, per_page=10, user=None):
 
     :param model: The resource model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
-    :param per_page: (optional) The amount of results to return.
     :param user: (optional) The user performing the search. Defaults to the
         current user.
     :return: A JSON response containing the results in the following form,
@@ -69,7 +68,6 @@ def get_selected_resources(model, per_page=10, user=None):
     user = user if user is not None else current_user
 
     page = request.args.get('page', 1, type=int)
-    page = page if page >= 1 else 1
     term = request.args.get('term', '')
     actions = request.args.getlist('action[]') or ['read']
 
@@ -91,7 +89,7 @@ def get_selected_resources(model, per_page=10, user=None):
             model.identifier.ilike('%{}%'.format(term)),
         )) \
         .order_by(model.title) \
-        .paginate(page, per_page, False)
+        .paginate(page, 10, False)
 
     data = {'results': []}
     for resource in paginated_resources.items:

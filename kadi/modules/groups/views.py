@@ -43,7 +43,7 @@ def groups():
 
     Allows users to search and filter for groups or create new ones.
     """
-    page, per_page = paginated_request_data()
+    page, per_page = paginated_request_data(page_max=100)
 
     query = request.args.get('query', '')
     sort = request.args.get('sort', '_score')

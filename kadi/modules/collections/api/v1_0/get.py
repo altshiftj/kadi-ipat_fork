@@ -72,7 +72,7 @@ def get_collections():
         in which case all given tags are filtered using an *OR* operation.
     :status 200: Return the search results.
     """
-    page, per_page = paginated_request_data()
+    page, per_page = paginated_request_data(page_max=100)
 
     query = request.args.get('query', '')
     sort = request.args.get('sort', '_score')

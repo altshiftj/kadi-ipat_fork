@@ -62,7 +62,7 @@ def get_groups():
         ``'-last_modified'`` otherwise.
     :status 200: Return the search results.
     """
-    page, per_page = paginated_request_data()
+    page, per_page = paginated_request_data(page_max=100)
 
     query = request.args.get('query', '')
     sort = request.args.get('sort', '_score')
