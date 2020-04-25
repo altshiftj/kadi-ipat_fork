@@ -27,7 +27,6 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
 from kadi.lib.resources.api import add_link, add_role
-from kadi.lib.revisions.utils import revision_context
 from kadi.lib.tasks.models import Task
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -38,7 +37,10 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
-from kadi.modules.records.core import create_record
+from kadi.modules.records.core import (
+    create_record,
+    restore_record as _restore_record,
+)
 from kadi.modules.records.files import check_max_record_size, check_user_quota
 from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
@@ -94,7 +96,7 @@ def restore_record(id):
     if record.state != 'deleted' or current_user != record.creator:
         abort(404)
 
-    record.restore()
+    _restore_record(record)
     db.session.commit()
 
     schema = RecordSchema()
@@ -220,13 +222,12 @@ def new_file(id):
                          .format(do_filesizeformat(user_quota))),
         )
 
-    with revision_context(None):
-        file = File.create(
-            **data,
-            creator=current_user,
-            record=record,
-            state='uploading',
-        )
+    file = File.create(
+        **data,
+        creator=current_user,
+        record=record,
+        state='uploading',
+    )
 
     db.session.commit()
 
@@ -257,15 +258,6 @@ def new_file(id):
     return json_response(200, data)
 
 
-def _reset_file_upload(file):
-    # The finishing request can be retried as long as the upload has not
-    # expired.
-    with revision_context(None):
-        file.state = 'uploading'
-
-    db.session.commit()
-
-
 @api('/records/<int:record_id>/files/<uuid:file_id>')
 @permission_required('update', 'record', 'record_id')
 @scopes_required('record.update')
@@ -294,16 +286,16 @@ def finish_upload(record_id, file_id):
             description='Total chunk size does not match file size.',
         )
 
-    with revision_context(None):
-        file.state = 'processing'
-
+    file.state = 'processing'
     db.session.commit()
 
     # Now that the file is being processed (and counts towards the total), we
     # need to check again if the configured maximum sizes are not exceeded.
     if not check_max_record_size(record):
+        file.state = 'uploading'
+        db.session.commit()
+
         max_recordsize = current_app.config['MAX_RECORDSIZE']
-        _reset_file_upload(file)
         return json_error_response(
             413,
             description=('Maximum record size exceeded ({}).'
@@ -311,8 +303,10 @@ def finish_upload(record_id, file_id):
         )
 
     if not check_user_quota(current_user):
+        file.state = 'uploading'
+        db.session.commit()
+
         user_quota = current_app.config['MAX_USER_STORAGE']
-        _reset_file_upload(file)
         return json_error_response(
             413,
             description=('Maximum user quota exceeded ({}).'
@@ -322,7 +316,9 @@ def finish_upload(record_id, file_id):
     task = start_merge_chunks_task(str(file.id), current_user)
 
     if not task:
-        _reset_file_upload(file)
+        file.state = 'uploading'
+        db.session.commit()
+
         return json_error_response(
             503,
             description='Error starting file processing task.',

@@ -20,6 +20,7 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
+from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
@@ -29,7 +30,7 @@ from .models import Collection
 
 def create_collection(*, identifier, title, creator=None, description='',
                       tags=None, state='active', visibility='private'):
-    """Convenience function to create a new collection.
+    """Create a new collection.
 
     Uses :meth:`.Collection.create` to create the collection and also sets up
     the permissions of the given user as 'admin' of the collection using
@@ -58,22 +59,23 @@ def create_collection(*, identifier, title, creator=None, description='',
         visibility=visibility,
     )
 
-    try:
-        if tags is not None:
-            Tag.tag_object(collection, tags)
+    if tags is not None:
+        Tag.tag_object(collection, tags)
 
+    try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return None
 
     setup_default_object_permissions(collection, creator, 'admin')
+    create_revision(collection, user=creator)
 
     return collection
 
 
 def update_collection(collection, tags=None, **kwargs):
-    r"""Convenience function to update an existing collection.
+    r"""Update an existing collection.
 
     :param collection: The collection to update.
     :param tags: (optional) A list of tag names to tag the collection with. See
@@ -83,21 +85,46 @@ def update_collection(collection, tags=None, **kwargs):
     :return: ``True`` if the collection was updated successfully, ``False``
         otherwise.
     """
+    if collection.state != 'active':
+        return False
+
     update_object(collection, **kwargs)
 
     if 'description' in kwargs:
         collection.plain_description = strip_markdown(kwargs['description'])
 
-    try:
-        if tags is not None:
-            Tag.tag_object(collection, tags)
+    if tags is not None:
+        Tag.tag_object(collection, tags)
 
+    try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return False
 
+    create_revision(collection)
+
     return True
+
+
+def delete_collection(collection):
+    """Delete an existing collection.
+
+    :param collection: The collection to delete.
+    """
+    if collection.state == 'active':
+        collection.state = 'deleted'
+        create_revision(collection)
+
+
+def restore_collection(collection):
+    """Restore a deleted collection.
+
+    :param collection: The collection to restore.
+    """
+    if collection.state == 'deleted':
+        collection.state = 'active'
+        create_revision(collection)
 
 
 def search_collections(query, page=1, per_page=10, sort='_score', tags=None,

@@ -16,52 +16,56 @@
   <div>
     <div v-for="revision in revisions">
       <p>
-        <slot name="icon" :revision="revision">
-          <span class="fa-stack" v-if="revision.revision.transaction_type === 'create'">
-            <i class="fa fa-circle fa-stack-2x text-success"></i>
-            <i class="fa fa-sm fa-plus fa-stack-1x text-white"></i>
+        <span v-if="revision.data.state === activeState">
+          <span v-if="revision.diff.state">
+            <span v-if="revision.diff.state.prev === null">
+              <span class="fa-stack">
+                <i class="fa fa-circle fa-stack-2x text-success"></i>
+                <i class="fa fa-sm fa-plus fa-stack-1x text-white"></i>
+              </span>
+            </span>
+
+            <span v-else>
+              <span class="fa-stack">
+                <i class="fa fa-circle fa-stack-2x text-info"></i>
+                <i class="fa fa-sm fa-trash-restore fa-stack-1x text-white"></i>
+              </span>
+            </span>
           </span>
 
-          <span v-if="revision.revision.transaction_type === 'update'">
-            <span class="fa-stack" v-if="revision.data.state === 'active' && !revision.diff.state">
+          <span v-if="!revision.diff.state">
+            <span class="fa-stack">
               <i class="fa fa-circle fa-stack-2x text-primary"></i>
               <i class="fa fa-sm fa-pen fa-stack-1x text-white"></i>
             </span>
-
-            <span class="fa-stack" v-if="revision.data.state === 'deleted'">
-              <i class="fa fa-circle fa-stack-2x text-danger"></i>
-              <i class="fa fa-sm fa-trash fa-stack-1x text-white"></i>
-            </span>
-
-            <span class="fa-stack" v-if="revision.data.state === 'active'
-                                         && revision.diff.state
-                                         && revision.diff.state.prev === 'deleted'">
-              <i class="fa fa-circle fa-stack-2x text-info"></i>
-              <i class="fa fa-sm fa-trash-restore fa-stack-1x text-white"></i>
-            </span>
           </span>
-        </slot>
+        </span>
 
-        <slot name="user" :revision="revision">
-          <identity-popover :user="revision.revision.user"></identity-popover>
-        </slot>
+        <span v-if="revision.data.state === deletedState">
+          <span class="fa-stack">
+            <i class="fa fa-circle fa-stack-2x text-danger"></i>
+            <i class="fa fa-sm fa-trash fa-stack-1x text-white"></i>
+          </span>
+        </span>
 
-        <slot name="text" :revision="revision">
-          <span v-if="revision.revision.transaction_type === 'create'">created</span>
-          <span v-if="revision.revision.transaction_type === 'update'">
-            <span v-if="revision.data.state === 'active' && !revision.diff.state">updated</span>
-            <span v-if="revision.data.state === 'deleted'">deleted</span>
-            <span v-if="revision.data.state === 'active'
-                        && revision.diff.state
-                        && revision.diff.state.prev === 'deleted'">
-              restored
-            </span>
+        <identity-popover :user="revision.revision.user"></identity-popover>
+
+        <span v-if="revision.data.state === activeState">
+          <span v-if="revision.diff.state">
+            <span v-if="revision.diff.state.prev === null">created</span>
+            <span v-else>restored</span>
           </span>
 
-          <a :href="revision._links.view">
+          <span v-if="!revision.diff.state">updated</span>
+        </span>
+
+        <span v-if="revision.data.state === deletedState">deleted</span>
+
+        <a :href="revision._links.view">
+          <slot :revision="revision">
             <strong>{{ revision.data.title }}</strong>
-          </a>
-        </slot>
+          </slot>
+        </a>
 
         <small class="text-muted ml-1">
           <from-now :timestamp="revision.revision.timestamp"></from-now>
@@ -88,11 +92,19 @@
       return {
         revisions: [],
         total: 0,
-        initialized:false
+        initialized: false
       }
     },
     props: {
-      endpoint: String
+      endpoint: String,
+      activeState: {
+        type: String,
+        default: 'active',
+      },
+      deletedState: {
+        type: String,
+        default: 'deleted',
+      }
     },
     methods: {
       updateData: function(data) {

@@ -26,6 +26,7 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
 from kadi.lib.db import update_object
 from kadi.lib.resources.api import change_role
+from kadi.lib.revisions.core import create_revision
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
@@ -115,6 +116,7 @@ def edit_file(record_id, file_id):
     data = schema.load_or_400(request.get_json())
 
     update_object(file, **data)
+    create_revision(file)
     db.session.commit()
 
     schema = FileSchema()

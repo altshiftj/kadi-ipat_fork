@@ -20,6 +20,7 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
+from kadi.lib.revisions.core import create_revision
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
 
@@ -28,7 +29,7 @@ from .models import Group
 
 def create_group(*, identifier, title, creator=None, description='',
                  state='active', visibility='private'):
-    """Convenience function to create a new group.
+    """Create a new group.
 
     Uses :meth:`.Group.create` to create the group and also sets up the
     permissions of the given user as 'admin' of the group using
@@ -62,12 +63,13 @@ def create_group(*, identifier, title, creator=None, description='',
         return None
 
     setup_default_object_permissions(group, creator, 'admin')
+    create_revision(group, user=creator)
 
     return group
 
 
 def update_group(group, **kwargs):
-    r"""Convenience function to update an existing group.
+    r"""Update an existing group.
 
     :param group: The group to update.
     :param \**kwargs: Keyword arguments that will be passed to
@@ -75,6 +77,9 @@ def update_group(group, **kwargs):
     :return: ``True`` if the group was updated successfully, ``False``
         otherwise.
     """
+    if group.state != 'active':
+        return False
+
     update_object(group, **kwargs)
 
     if 'description' in kwargs:
@@ -86,7 +91,29 @@ def update_group(group, **kwargs):
         db.session.rollback()
         return False
 
+    create_revision(group)
+
     return True
+
+
+def delete_group(group):
+    """Delete an existing group.
+
+    :param group: The group to delete.
+    """
+    if group.state == 'active':
+        group.state = 'deleted'
+        create_revision(group)
+
+
+def restore_group(group):
+    """Restore a deleted group.
+
+    :param group: The group to restore.
+    """
+    if group.state == 'deleted':
+        group.state = 'active'
+        create_revision(group)
 
 
 def search_groups(query, page=1, per_page=10, sort='_score', highlight=False,

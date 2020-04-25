@@ -95,7 +95,7 @@ def to_primitive_type(value):
 
     :param value: The value to convert.
     :return: The string representation of the value or the unmodified value if
-        it is of primitive type or ``None``.
+        it is a primitive type or ``None``.
     """
     if value is not None and not isinstance(value, (str, int, float, bool)):
         value = str(value)

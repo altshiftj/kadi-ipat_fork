@@ -30,7 +30,12 @@ from kadi.modules.permissions.core import (
 from kadi.modules.records.models import Record
 
 from .blueprint import bp
-from .core import create_group, search_groups, update_group
+from .core import (
+    create_group,
+    delete_group as _delete_group,
+    search_groups,
+    update_group,
+)
 from .forms import AddMembersForm, EditGroupForm, LinkObjectsForm, NewGroupForm
 from .models import Group
 from .utils import delete_group_image, save_group_image
@@ -271,7 +276,7 @@ def delete_group(id):
     """
     group = Group.query.get_active_or_404(id)
 
-    group.delete()
+    _delete_group(group)
     db.session.commit()
 
     flash('Group deleted successfully.', 'success')

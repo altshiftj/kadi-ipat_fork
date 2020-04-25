@@ -20,6 +20,7 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
+from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import setup_default_object_permissions
@@ -30,7 +31,7 @@ from .models import File, Record
 def create_record(*, identifier, title, creator=None, description='',
                   extras=None, tags=None, state='active',
                   visibility='private'):
-    """Convenience function to create a new record.
+    """Create a new record.
 
     Uses :meth:`.Record.create` to create the record and also sets up the
     permissions of the given user as 'admin' of the record using
@@ -61,22 +62,23 @@ def create_record(*, identifier, title, creator=None, description='',
         visibility=visibility,
     )
 
-    try:
-        if tags is not None:
-            Tag.tag_object(record, tags)
+    if tags is not None:
+        Tag.tag_object(record, tags)
 
+    try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return None
 
     setup_default_object_permissions(record, creator, 'admin')
+    create_revision(record, user=creator)
 
     return record
 
 
 def update_record(record, tags=None, **kwargs):
-    r"""Convenience function to update an existing record.
+    r"""Update an existing record.
 
     :param record: The record to update.
     :param tags: (optional) A list of tag names to tag the record with. See
@@ -86,21 +88,46 @@ def update_record(record, tags=None, **kwargs):
     :return: ``True`` if the record was updated successfully, ``False``
         otherwise.
     """
+    if record.state != 'active':
+        return False
+
     update_object(record, **kwargs)
 
     if 'description' in kwargs:
         record.plain_description = strip_markdown(kwargs['description'])
 
-    try:
-        if tags is not None:
-            Tag.tag_object(record, tags)
+    if tags is not None:
+        Tag.tag_object(record, tags)
 
+    try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return False
 
+    create_revision(record)
+
     return True
+
+
+def delete_record(record):
+    """Delete an existing record.
+
+    :param record: The record to delete.
+    """
+    if record.state == 'active':
+        record.state = 'deleted'
+        create_revision(record)
+
+
+def restore_record(record):
+    """Restore a deleted record.
+
+    :param record: The record to restore.
+    """
+    if record.state == 'deleted':
+        record.state = 'active'
+        create_revision(record)
 
 
 def search_records(query, page=1, per_page=10, sort='_score', highlight=False,

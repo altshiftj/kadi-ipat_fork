@@ -273,14 +273,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         # can most likely be removed later.
         return self.active_files.all()
 
-    def delete(self):
-        """Set the record's state to ``'deleted'``."""
-        self.state = 'deleted'
-
-    def restore(self):
-        """Set the record's state to ``'active'``."""
-        self.state = 'active'
-
 
 class File(SimpleReprMixin, TimestampMixin, db.Model):
     """Model to represent files belonging to records."""

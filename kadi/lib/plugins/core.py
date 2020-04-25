@@ -19,15 +19,13 @@
 from contextlib import contextmanager
 
 from flask_pluginengine import Plugin
-from marshmallow import ValidationError
 from sqlalchemy.orm.attributes import flag_modified
 
 from kadi.ext.db import db
-from kadi.lib.revisions.utils import revision_context
+from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.core import create_filepath, create_storage
 from kadi.lib.utils import find_dict_in_list
 from kadi.modules.records.core import create_record
-from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.files import open_file as _open_file
 from kadi.modules.records.models import File
 
@@ -57,13 +55,14 @@ class CalculationTool(KadiPlugin):
             yield file
 
     @classmethod
-    def add_extra(cls, record, **kwargs):
-        try:
-            extra = ExtraSchema().load(kwargs)
-        except ValidationError:
-            return False
+    def add_extra(cls, record, *, key, value):
+        if find_dict_in_list(record.extras, 'key', key) is None:
+            extra = {
+                'key': key,
+                'value': value,
+                'type': 'str',
+            }
 
-        if find_dict_in_list(record.extras, 'key', extra['key']) is None:
             record.extras.append(extra)
             flag_modified(record, 'extras')
             return True
@@ -87,17 +86,16 @@ class CalculationTool(KadiPlugin):
     @classmethod
     def add_file(cls, file_object, record=None, creator=None, name=None,
                  description=''):
-        with revision_context(None):
-            file = File.create(
-                record=record,
-                creator=creator,
-                name=name,
-                chunk_count=0,
-                description=description,
-                state='inactive',
-                size=0,
-            )
-            db.session.flush()
+        file = File.create(
+            record=record,
+            creator=creator,
+            name=name,
+            chunk_count=0,
+            description=description,
+            state='inactive',
+            size=0,
+        )
+        db.session.flush()
 
         filepath = create_filepath(str(file.id))
         storage = create_storage()
@@ -109,6 +107,7 @@ class CalculationTool(KadiPlugin):
         file.size = storage.get_size(filepath)
 
         file.state = 'active'
+        create_revision(file, user=file.creator)
         db.session.flush()
 
         return file

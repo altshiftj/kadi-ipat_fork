@@ -64,6 +64,10 @@
           </p>
         </metadata-viewer>
       {% else %}
+        <p>
+          <strong>Extra metadata</strong>
+          <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
+        </p>
         <em class="text-muted">No extra metadata.</em>
       {% endif %}
 

@@ -30,8 +30,6 @@ class RevisionSchema(KadiSchema):
 
     timestamp = fields.DateTime(dump_only=True)
 
-    transaction_type = fields.String(dump_only=True)
-
     user = fields.Nested(UserSchema, dump_only=True)
 
 

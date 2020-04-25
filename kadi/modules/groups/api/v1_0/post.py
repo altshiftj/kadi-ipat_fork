@@ -30,7 +30,10 @@ from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.errors.utils import json_error_response
-from kadi.modules.groups.core import create_group
+from kadi.modules.groups.core import (
+    create_group,
+    restore_group as _restore_group,
+)
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import permission_required
@@ -82,7 +85,7 @@ def restore_group(id):
     if group.state != 'deleted' or current_user != group.creator:
         abort(404)
 
-    group.restore()
+    _restore_group(group)
     db.session.commit()
 
     schema = GroupSchema()

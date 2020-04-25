@@ -31,7 +31,12 @@ from kadi.modules.permissions.core import (
 from kadi.modules.records.models import Record
 
 from .blueprint import bp
-from .core import create_collection, search_collections, update_collection
+from .core import (
+    create_collection,
+    delete_collection as _delete_collection,
+    search_collections,
+    update_collection,
+)
 from .forms import (
     AddPermissionsForm,
     EditCollectionForm,
@@ -343,7 +348,7 @@ def delete_collection(id):
     """
     collection = Collection.query.get_active_or_404(id)
 
-    collection.delete()
+    _delete_collection(collection)
     db.session.commit()
 
     flash('Collection deleted successfully.', 'success')

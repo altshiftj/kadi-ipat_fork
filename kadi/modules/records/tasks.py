@@ -73,7 +73,8 @@ def start_package_files_task(record_id, file_ids, user):
     :param record_id: The ID of the record the files belong to.
     :param file_ids: A list of file IDs to package.
     :param user: The user that started the task.
-    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    :return: The new task object if the task was started successfully, ``None``
+        otherwise.
     """
     return launch_task(
         'kadi.records.package_files',
@@ -120,7 +121,8 @@ def start_merge_chunks_task(file_id, user):
 
     :param file_id: The ID of the :class:`.File` that the chunks belong to.
     :param user: The user that started the task.
-    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    :return: The new task object if the task was started successfully, ``None``
+        otherwise.
     """
     return launch_task(
         'kadi.records.merge_chunks',

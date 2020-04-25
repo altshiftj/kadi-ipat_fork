@@ -72,9 +72,9 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False,
         of :class:`.Notification` of type ``'task_status'`` will be created for
         that user. This requires that a valid user is passed and ``keep`` must
         be ``True`` as well.
-    :return: A boolean indicating wether the task was sent successfully or not
-        if ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if
-        ``keep`` is ``True``.
+    :return: A boolean indicating wether the task was launched successfully or
+        not if ``keep`` is ``False``. A new :class:`.Task` object or ``None``
+        if ``keep`` is ``True``.
     """
     kwargs = kwargs if kwargs is not None else {}
 

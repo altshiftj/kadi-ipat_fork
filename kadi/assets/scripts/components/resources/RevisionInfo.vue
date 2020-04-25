@@ -16,29 +16,24 @@
   <div>
     <div v-if="initialized">
       <div class="row">
-        <span class="col-sm-2">User</span>
-        <div :class="{'col-sm-8': revision._links.view_object, 'col-sm-10': !revision._links.view_object}">
+        <span class="col-md-2">User</span>
+        <div :class="{'col-md-8': revision._links.view_object, 'col-md-10': !revision._links.view_object}">
           <identity-popover :user="revision.revision.user"></identity-popover>
         </div>
-        <div class="col-sm-2 d-sm-flex justify-content-end" v-if="revision._links.view_object">
+        <div class="col-md-2 d-md-flex justify-content-end" v-if="revision._links.view_object">
           <a class="btn btn-sm btn-light" :href="revision._links.view_object">View object</a>
         </div>
       </div>
 
       <div class="row mt-2">
-        <span class="col-sm-2">Object ID</span>
-        <span class="col-sm-10">{{ revision.object_id }}</span>
+        <span class="col-md-2">Object ID</span>
+        <span class="col-md-10">{{ revision.object_id }}</span>
       </div>
 
       <div class="row mt-2">
-        <span class="col-sm-2">Transaction type</span>
-        <span class="col-sm-10">{{ revision.revision.transaction_type }}</span>
-      </div>
+        <span class="col-md-2">Timestamp</span>
 
-      <div class="row mt-2">
-        <span class="col-sm-2">Timestamp</span>
-
-        <div class="col-sm-10">
+        <div class="col-md-10">
           <local-timestamp :timestamp="revision.revision.timestamp"></local-timestamp>
           <br>
           <small class="text-muted">
@@ -51,22 +46,22 @@
 
       <div v-for="(value, prop) in revision.data">
         <div class="row" >
-          <span class="col-sm-2">{{ prop | capitalize }}</span>
+          <span class="col-md-2">{{ prop | capitalize }}</span>
 
-          <div class="col-sm-10 diff-delete" v-if="revision.diff[prop]">
+          <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
             <pre class="ws mono crossed inline"
-                 v-if="revision.diff[prop]['prev']">{{ revision.diff[prop]['prev'] }}</pre>
-            <pre class="ws mono inline crossed text-muted" v-if="!revision.diff[prop]['prev']">null</pre>
+                 v-if="revision.diff[prop]['prev'] !== null">{{ revision.diff[prop]['prev'] }}</pre>
+            <pre class="ws mono inline crossed text-muted" v-else>null</pre>
           </div>
 
-          <div class="col-sm-10" v-if="!revision.diff[prop]">
+          <div class="col-md-10" v-if="!revision.diff[prop]">
             <pre class="ws mono inline">{{ value }}</pre>
           </div>
         </div>
 
         <div class="row" v-if="revision.diff[prop]">
-          <span class="col-sm-2">&nbsp;</span>
-          <div class="col-sm-10 diff-add">
+          <span class="col-md-2">&nbsp;</span>
+          <div class="col-md-10 diff-add">
             <pre class="ws mono inline">{{ revision.diff[prop]['new'] }}</pre>
           </div>
         </div>

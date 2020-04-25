@@ -19,7 +19,7 @@ from contextlib import contextmanager
 from flask import current_app, send_file
 
 from kadi.ext.db import db
-from kadi.lib.revisions.utils import revision_context
+from kadi.lib.revisions.core import create_revision
 from kadi.lib.archives import (
     create_archive,
     get_archive_contents as _get_archive_contents,
@@ -269,25 +269,24 @@ def merge_chunks(file, task=None):
 
         storage.validate_size(filepath, file.size)
 
-        with revision_context(file.creator):
-            # Check if a checksum was provided to verify, otherwise set the
-            # missing checksum now.
-            if file.checksum is not None:
-                storage.verify_checksum(filepath, file.checksum)
-            else:
-                checksum = storage.get_checksum(filepath)
-                file.checksum = checksum
+        # Check if a checksum was provided to verify, otherwise set the
+        # missing checksum now.
+        if file.checksum is not None:
+            storage.verify_checksum(filepath, file.checksum)
+        else:
+            checksum = storage.get_checksum(filepath)
+            file.checksum = checksum
 
-            file.magic_mimetype = storage.get_mimetype(filepath)
-            if file.mimetype == 'application/octet-stream':
-                file.mimetype = file.magic_mimetype
+        file.magic_mimetype = storage.get_mimetype(filepath)
+        if file.mimetype == 'application/octet-stream':
+            file.mimetype = file.magic_mimetype
 
-            file.state = 'active'
+        file.state = 'active'
 
+        create_revision(file, user=file.creator)
         db.session.commit()
 
     except Exception:
-        # Roll back so no revision will be created.
         db.session.rollback()
 
         file.delete()
@@ -314,9 +313,10 @@ def delete_files(files, delete_from_db=False, revision_user=None):
 
     for file in files:
         if not delete_from_db:
-            # Only create a revision in case we do a soft deletion.
-            with revision_context(revision_user):
-                file.delete()
+            file.delete()
+
+            if revision_user is not None:
+                create_revision(file, user=revision_user)
 
             db.session.commit()
 
@@ -330,11 +330,10 @@ def delete_files(files, delete_from_db=False, revision_user=None):
             delete_chunks(file)
             LocalStorage.remove_empty_parent_dirs(filepath, num_dirs=3)
 
-        with revision_context(None):
-            if delete_from_db:
-                db.session.delete(file)
-            else:
-                file.state = 'deleted'
+        if delete_from_db:
+            db.session.delete(file)
+        else:
+            file.state = 'deleted'
 
         db.session.commit()
 
@@ -375,16 +374,15 @@ def package_files(record, file_ids, creator, task=None):
     )
     total_size = files.with_entities(db.func.sum(File.size)).scalar()
 
-    with revision_context(None):
-        archive = File.create(
-            record=record,
-            creator=creator,
-            name=record.identifier + '.zip',
-            size=total_size,
-            chunk_count=0,
-            state='temporary',
-        )
-        db.session.commit()
+    archive = File.create(
+        record=record,
+        creator=creator,
+        name=record.identifier + '.zip',
+        size=total_size,
+        chunk_count=0,
+        state='temporary',
+    )
+    db.session.commit()
 
     filepath = create_filepath(str(archive.id))
     os.makedirs(os.path.dirname(filepath), exist_ok=True)

@@ -25,10 +25,12 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
 from kadi.lib.resources.api import remove_link, remove_role
+from kadi.lib.revisions.core import create_revision
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
+from kadi.modules.records.core import delete_record as _delete_record
 from kadi.modules.records.models import File, Record
 
 
@@ -47,7 +49,7 @@ def delete_record(id):
     """
     record = Record.query.get_active_or_404(id)
 
-    record.delete()
+    _delete_record(record)
     db.session.commit()
 
     return json_response(204)
@@ -64,6 +66,7 @@ def delete_file(record_id, file_id):
         abort(404)
 
     file.delete()
+    create_revision(file)
     db.session.commit()
 
     return json_response(204)

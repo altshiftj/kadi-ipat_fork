@@ -222,14 +222,6 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         db.session.add(collection)
         return collection
 
-    def delete(self):
-        """Set the collection's state to ``'deleted'``."""
-        self.state = 'deleted'
-
-    def restore(self):
-        """Set the collection's state to ``'active'``."""
-        self.state = 'active'
-
 
 # Auxiliary table for collection tags.
 db.Table('collection_tag',

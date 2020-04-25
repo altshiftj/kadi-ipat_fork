@@ -148,15 +148,11 @@ Improvements
 
 - ``[Other]`` Revised revision system
 
-  * Improve the current revision system to make it less error prone, possibly
-    by always creating revisions explicitly
   * Allow every database change to be tracked if necessary (including more
     complex relationships)
   * Possibly extend the current system to allow for actual file revisions as
     well
-  * For resources where revisions are not strictly necessary (or there is no
-    legal requirement) allow users to manually trigger revisions or tag
-    specific versions
+  * Add the ability for a user to tag a revision
   * Add the ability to directly view an old version of a resource and possibly
     to also restore from that version
 

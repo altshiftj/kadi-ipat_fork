@@ -33,6 +33,7 @@ from kadi.lib.plugins.utils import (
     parse_calculation_args,
 )
 from kadi.lib.resources.views import add_links, add_roles, copy_roles
+from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
@@ -47,7 +48,12 @@ from kadi.modules.permissions.core import (
 )
 
 from .blueprint import bp
-from .core import create_record, search_records, update_record
+from .core import (
+    create_record,
+    delete_record as _delete_record,
+    search_records,
+    update_record,
+)
 from .extras import parse_extra_formdata
 from .forms import (
     AddPermissionsForm,
@@ -416,7 +422,7 @@ def manage_tools(id):
             ).first()
 
             if task:
-                flash('A calculation task is already running.')
+                flash('A calculation task is already running.', 'info')
             else:
                 task = start_run_calculation_task(
                     tool,
@@ -523,7 +529,7 @@ def delete_record(id):
     """
     record = Record.query.get_active_or_404(id)
 
-    record.delete()
+    _delete_record(record)
     db.session.commit()
 
     flash('Record deleted successfully.', 'success')
@@ -581,6 +587,8 @@ def edit_file(record_id, file_id):
             mimetype=form.mimetype.data,
             description=form.description.data,
         )
+
+        create_revision(file)
         db.session.commit()
 
         flash('Changes saved successfully.', 'success')
@@ -619,6 +627,7 @@ def delete_file(record_id, file_id):
         abort(404)
 
     file.delete()
+    create_revision(file)
     db.session.commit()
 
     flash('File deleted successfully.', 'success')

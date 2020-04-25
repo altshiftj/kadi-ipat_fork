@@ -21,7 +21,6 @@ from flask import current_app
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.ext.plugin_engine import plugin_engine
-from kadi.lib.revisions.utils import revision_context
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.modules.accounts.models import User
@@ -47,9 +46,7 @@ def _run_calculation_task(self, plugin, record_id, args, **kwargs):
     record = Record.query.get(record_id)
 
     try:
-        with revision_context(user):
-            result = plugin.calculate(record, args, user, task)
-
+        result = plugin.calculate(record, args, user, task)
         if result is None:
             return _mark_as_failed(task)
 

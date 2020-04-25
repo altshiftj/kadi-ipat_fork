@@ -222,14 +222,6 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         db.session.add(group)
         return group
 
-    def delete(self):
-        """Set the group's state to ``'deleted'``."""
-        self.state = 'deleted'
-
-    def restore(self):
-        """Set the group's state to ``'active'``."""
-        self.state = 'active'
-
 
 # Auxiliary table for fine-grained group permissions.
 db.Table('group_permission',

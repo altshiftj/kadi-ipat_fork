@@ -81,13 +81,10 @@ class Tag(SimpleReprMixin, db.Model):
         return tag
 
     @classmethod
-    def get_or_create(cls, name, check_integrity=True):
+    def get_or_create(cls, name):
         """Return an existing tag or create one if it does not exist yet.
 
         :param name: The name of the tag.
-        :param check_integrity: (optional) Check if a newly created tag does
-            not collide with another one created at the same time. If
-            ``False``, the caller should check for integrity errors instead.
         :return: New or existing Tag object.
         """
         tag_query = cls.query.filter_by(name=name)
@@ -96,12 +93,11 @@ class Tag(SimpleReprMixin, db.Model):
         if not tag:
             tag = cls.create(name=name)
 
-            if check_integrity:
-                try:
-                    db.session.flush()
-                except IntegrityError:
-                    db.session.rollback()
-                    return tag_query.first()
+            try:
+                db.session.flush()
+            except IntegrityError:
+                db.session.rollback()
+                return tag_query.first()
 
         return tag
 
@@ -116,17 +112,11 @@ class Tag(SimpleReprMixin, db.Model):
         :param obj: The object to tag.
         :param names: A list of tag names.
         """
+        for tag in obj.tags:
+            if tag.name not in names:
+                obj.tags.remove(tag)
 
-        # Disable autoflush to not create unnecessary revisions for each tag in
-        # case the object is revisioned.
-        with db.session.no_autoflush:
-            for tag in obj.tags:
-                if tag.name not in names:
-                    obj.tags.remove(tag)
-
-            for name in names:
-                # Let the caller handle integrity errors, as otherwhise a flush
-                # is issued for each check (for the same reason as above).
-                tag = cls.get_or_create(name, check_integrity=False)
-                if tag not in obj.tags:
-                    obj.tags.append(tag)
+        for name in names:
+            tag = cls.get_or_create(name)
+            if tag not in obj.tags:
+                obj.tags.append(tag)

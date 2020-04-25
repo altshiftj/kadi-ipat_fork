@@ -14,7 +14,7 @@
 
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints, UTCDateTime
+from kadi.lib.db import UTCDateTime
 from kadi.lib.utils import SimpleReprMixin, utcnow
 
 
@@ -28,16 +28,10 @@ class Revision(SimpleReprMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ['id', 'timestamp', 'user_id', 'transaction_type']
+        representation = ['id', 'timestamp', 'user_id']
         """See :class:`.SimpleReprMixin`."""
 
-        constraints = {
-            'transaction_type': {'values': ['create', 'update', 'delete']},
-        }
-        """See :func:`kadi.lib.db.generate_constraints`."""
-
     __tablename__ = 'revision'
-    __table_args__ = generate_constraints(Meta.constraints)
 
 
     id = db.Column(
@@ -53,15 +47,6 @@ class Revision(SimpleReprMixin, db.Model):
     )
     """The timestamp of the revision."""
 
-    transaction_type = db.Column(
-        db.Text,
-        nullable=False,
-    )
-    """The transaction type of the revision.
-
-    One of ``'create'``, ``'update'`` or ``'delete'``.
-    """
-
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id'),
@@ -75,17 +60,12 @@ class Revision(SimpleReprMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, *, user, transaction_type):
+    def create(cls, *, user):
         """Create a new revision and add it to the database session.
 
         :param user: The user that triggered the revision.
-        :param transaction_type: The transaction type of the revision.
         :return: The new Revision object.
         """
-
-        # Use the user_id directly, as otherwise SQLAlchemy will emit warnings
-        # when using the user relationship inside the flush-event used for
-        # automatic revision creation.
-        revision = cls(user_id=user.id, transaction_type=transaction_type)
+        revision = cls(user=user)
         db.session.add(revision)
         return revision

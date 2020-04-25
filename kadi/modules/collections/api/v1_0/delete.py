@@ -24,6 +24,9 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
 from kadi.lib.resources.api import remove_link, remove_role
 from kadi.modules.accounts.models import User
+from kadi.modules.collections.core import (
+    delete_collection as _delete_collection,
+)
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
@@ -46,7 +49,7 @@ def delete_collection(id):
     """
     collection = Collection.query.get_active_or_404(id)
 
-    collection.delete()
+    _delete_collection(collection)
     db.session.commit()
 
     return json_response(204)

@@ -58,9 +58,9 @@ def start_send_mail_task(*, subject, message, to_addresses, from_address=None,
     application's configuration is reached. Other errors will cause the task to
     fail, however.
 
-    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
-        Note that the task being sent successfully does not mean that the email
-        will be sent successfully as well.
+    :return: ``True`` if the task was started successfully, ``False``
+        otherwise. Note that the task being started successfully does not
+        necessarily mean that the email will be sent successfully as well.
     """
     return launch_task(
         'kadi.notifications.send_mail',

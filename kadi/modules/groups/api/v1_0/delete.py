@@ -25,6 +25,7 @@ from kadi.lib.api.utils import json_response
 from kadi.lib.resources.api import remove_link, remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
+from kadi.modules.groups.core import delete_group as _delete_group
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import Record
@@ -45,7 +46,7 @@ def delete_group(id):
     """
     group = Group.query.get_active_or_404(id)
 
-    group.delete()
+    _delete_group(group)
     db.session.commit()
 
     return json_response(204)

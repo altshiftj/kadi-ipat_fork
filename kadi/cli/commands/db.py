@@ -20,7 +20,6 @@ from flask_migrate import downgrade as downgrade_db, upgrade as upgrade_db
 from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db as database
-from kadi.lib.revisions.utils import revision_context
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
@@ -146,49 +145,47 @@ def test_data(i_am_sure):
         )
 
     # Setup sample resources.
-    with revision_context(member.user):
-        for i in range(1, 31):
-            create_record(
-                creator=member.user,
-                identifier='sample-record-' + str(i),
-                title='Sample record ' + str(i),
-                description='This is a sample record.',
-                visibility='private' if i <= 15 else 'public',
-                extras=[
-                    {
-                        'key': 'sample_key',
-                        'value': 'sample_value',
-                        'type': 'str',
-                        'unit': None,
-                    },
-                    {
-                        'key': 'another_sample_key',
-                        'value': 3.14159265359,
-                        'type': 'float',
-                        'unit': 'cm',
-                    },
-                ],
-                tags=['sample tag', 'sample record tag'],
-            )
+    for i in range(1, 31):
+        create_record(
+            creator=member.user,
+            identifier='sample-record-' + str(i),
+            title='Sample record ' + str(i),
+            description='This is a sample record.',
+            visibility='private' if i <= 15 else 'public',
+            extras=[
+                {
+                    'key': 'sample_key',
+                    'value': 'sample_value',
+                    'type': 'str',
+                },
+                {
+                    'key': 'another_sample_key',
+                    'value': 3.14159265359,
+                    'type': 'float',
+                    'unit': 'cm',
+                },
+            ],
+            tags=['sample tag', 'sample record tag'],
+        )
 
-        for i in range(1, 31):
-            create_collection(
-                creator=member.user,
-                identifier='sample-collection-' + str(i),
-                title='Sample collection ' + str(i),
-                description='This is a sample collection.',
-                visibility='private' if i <= 15 else 'public',
-                tags=['sample tag', 'sample collection tag'],
-            )
+    for i in range(1, 31):
+        create_collection(
+            creator=member.user,
+            identifier='sample-collection-' + str(i),
+            title='Sample collection ' + str(i),
+            description='This is a sample collection.',
+            visibility='private' if i <= 15 else 'public',
+            tags=['sample tag', 'sample collection tag'],
+        )
 
-        for i in range(1, 31):
-            create_group(
-                creator=member.user,
-                identifier='sample-group-' + str(i),
-                title='Sample group ' + str(i),
-                description='This is a sample group.',
-                visibility='private' if i <= 15 else 'public',
-            )
+    for i in range(1, 31):
+        create_group(
+            creator=member.user,
+            identifier='sample-group-' + str(i),
+            title='Sample group ' + str(i),
+            description='This is a sample group.',
+            visibility='private' if i <= 15 else 'public',
+        )
 
     database.session.commit()
 

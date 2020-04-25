@@ -28,7 +28,8 @@ def send_email_confirmation_mail(email, displayname, token):
     :param displayname: The display name of the user.
     :param token: A JWT returned by
         :meth:`.LocalIdentity.get_email_confirmation_token`.
-    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    :return: ``True`` if the task was started successfully, ``False``
+        otherwise.
     """
     text_message = render_template(
         'notifications/mails/email_confirmation.txt',
@@ -60,7 +61,8 @@ def send_password_reset_mail(email, displayname, token):
     :param displayname: The display name of the user.
     :param token: A JWT returned by
         :meth:`.LocalIdentity.get_password_reset_token`.
-    :return: ``True`` if the task was sent successfully, ``False`` otherwise.
+    :return: ``True`` if the task was started successfully, ``False``
+        otherwise.
     """
     text_message = render_template(
         'notifications/mails/password_reset.txt',

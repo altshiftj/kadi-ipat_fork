@@ -38,42 +38,9 @@
             <strong>File revisions</strong>
           </p>
           <revision-items endpoint="{{ url_for('api.get_file_revisions', id=record.id, _internal=True) }}"
-                          :per-page="20">
-            <template v-slot:icon="props">
-              <span v-if="props.revision.data.state === 'active'">
-                <span class="fa-stack" v-if="props.revision.diff.state && props.revision.diff.state.prev !== 'active'">
-                  <i class="fa fa-circle fa-stack-2x text-success"></i>
-                  <i class="fa fa-sm fa-file fa-stack-1x text-white"></i>
-                </span>
-
-                <span class="fa-stack" v-if="!props.revision.diff.state">
-                  <i class="fa fa-circle fa-stack-2x text-primary"></i>
-                  <i class="fa fa-sm fa-pen fa-stack-1x text-white"></i>
-                </span>
-              </span>
-
-              <span class="fa-stack" v-if="props.revision.data.state === 'inactive'">
-                <i class="fa fa-circle fa-stack-2x text-danger"></i>
-                <i class="fa fa-sm fa-trash fa-stack-1x text-white"></i>
-              </span>
-            </template>
-
-            <template v-slot:text="props">
-              <span v-if="props.revision.data.state === 'active'">
-                <span v-if="props.revision.diff.state && props.revision.diff.state.prev !== 'active'">
-                  created
-                </span>
-
-                <span v-if="!props.revision.diff.state">
-                  updated
-                </span>
-              </span>
-
-              <span v-if="props.revision.data.state === 'inactive'">deleted</span>
-
-              <a :href="props.revision._links.view">
-                <strong>{$ props.revision.data.name $}</strong>
-              </a>
+                          deleted-state="inactive">
+            <template v-slot="props">
+              <strong>{$ props.revision.data.name $}</strong>
             </template>
           </revision-items>
         </div>

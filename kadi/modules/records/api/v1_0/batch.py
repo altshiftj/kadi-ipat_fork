@@ -25,6 +25,7 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
 from kadi.lib.db import update_object
+from kadi.lib.revisions.core import create_revision
 from kadi.lib.utils import find_dict_in_list
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import File, Record
@@ -53,6 +54,7 @@ def edit_files(id):
     for file in files:
         file_data = find_dict_in_list(data, 'id', str(file.id))
         update_object(file, **file_data)
+        create_revision(file)
 
     db.session.commit()
 
@@ -77,6 +79,7 @@ def delete_files(id):
 
     for file in files:
         file.delete()
+        create_revision(file)
 
     db.session.commit()
 
