@@ -13,10 +13,11 @@
    - limitations under the License. -->
 
 <template>
-  <div class="mb-4 no-outline" tabindex="-1" ref="editor">
+  <div class="mb-4" tabindex="-1" ref="editor">
     <div class="d-flex justify-content-between mb-2">
       <div>
-        <label class="form-control-label">{{ label }}</label>
+        <collapse-item :id="id">{{ label }}</collapse-item>
+
         <popover-toggle toggle-class="btn btn-sm btn-link text-primary ml-2 p-0" width="375px">
           <template v-slot:toggle>
             <i class="fa fa-question-circle"></i>
@@ -91,24 +92,26 @@
       </div>
     </div>
 
-    <div v-show="!showTree">
-      <extra-metadata :extras="extras" :toggle-copy="toggleCopy" @save-checkpoint="saveCheckpoint" ref="extras">
-        <div class="form-row align-items-center" v-if="templateEndpoint">
-          <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
-            <dynamic-selection placeholder="Select a metadata template"
-                               container-classes="select2-sm"
-                               :endpoint="templateEndpoint"
-                               :reset-on-select="true"
-                               @select="loadTemplate">
-            </dynamic-selection>
+    <div :id="id" class="collapse show">
+      <div v-show="!showTree">
+        <extra-metadata :extras="extras" :toggle-copy="toggleCopy" @save-checkpoint="saveCheckpoint" ref="extras">
+          <div class="form-row align-items-center" v-if="templateEndpoint">
+            <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
+              <dynamic-selection placeholder="Select a metadata template"
+                                 container-classes="select2-sm"
+                                 :endpoint="templateEndpoint"
+                                 :reset-on-select="true"
+                                 @select="loadTemplate">
+              </dynamic-selection>
+            </div>
           </div>
-        </div>
-      </extra-metadata>
-    </div>
+        </extra-metadata>
+      </div>
 
-    <div class="card" v-show="showTree">
-      <div class="card-body text-break py-3 px-3">
-        <extra-tree-view :extras="extras" @focus-extra="focusExtra"></extra-tree-view>
+      <div class="card" v-show="showTree">
+        <div class="card-body text-break py-3 px-3">
+          <extra-tree-view :extras="extras" @focus-extra="focusExtra"></extra-tree-view>
+        </div>
       </div>
     </div>
   </div>
@@ -130,6 +133,10 @@ export default {
     }
   },
   props: {
+    id: {
+      type: String,
+      default: 'metadata-editor',
+    },
     label: {
       type: String,
       default: 'Extra metadata'

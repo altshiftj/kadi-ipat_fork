@@ -241,10 +241,10 @@ export default {
       }
 
       this.$nextTick(() => {
-        const textarea = this.$refs.editor;
-        textarea.focus();
-        textarea.selectionStart = selectionStart;
-        textarea.selectionEnd = selectionEnd;
+        const editor = this.$refs.editor;
+        editor.focus();
+        editor.selectionStart = selectionStart;
+        editor.selectionEnd = selectionEnd;
       });
     },
     getSelectedRows: function() {

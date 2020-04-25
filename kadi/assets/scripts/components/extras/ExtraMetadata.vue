@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div :class="{'mt-2': extras.length > 0}">
+    <div :class="{'mt-2': nestedType && extras.length > 0}">
       <vue-draggable :list="extras"
                  :group="{name: 'extras'}"
                  :force-fallback="true"
