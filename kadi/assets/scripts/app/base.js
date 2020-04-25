@@ -74,24 +74,30 @@ if (kadi.js_resources.user_is_active) {
   const notificationToasts = new Vue({
     el: '#notification-toasts',
     data: {
-      notifications: []
+      notifications: [],
+      title: null
     },
     methods: {
       getNotifications: function(scrollTo=true) {
         $.ajax(kadi.js_resources.notifications_endpoint).done(data => {
           this.notifications = data;
 
-          if (scrollTo) {
-            this.$nextTick(() => {
-              if (this.notifications.length > 0) {
-                kadi.utils.scrollIntoView(this.$el, 'bottom');
-              }
-            });
+          const numNotifications = this.notifications.length;
+          if (scrollTo && numNotifications > 0) {
+            this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
+          }
+
+          if (numNotifications > 0) {
+            document.title = `(${numNotifications}) ${this.title}`;
+          } else {
+            document.title = this.title;
           }
         });
       }
     },
     mounted: function() {
+      this.title = document.title;
+
       Visibility.every(5000, () => {
         this.getNotifications(false);
       });
