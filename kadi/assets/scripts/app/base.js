@@ -25,8 +25,8 @@ $(() => {
 
   if (kadi.js_resources.user_is_active) {
     // Navbar search form.
-    $('#base-search-type').on('change', event => {
-      $('#base-search-form').prop('action', `/${event.target.value}`)
+    $('#base-search-type').on('change', e => {
+      $('#base-search-form').prop('action', `/${e.target.value}`)
     });
   }
 });

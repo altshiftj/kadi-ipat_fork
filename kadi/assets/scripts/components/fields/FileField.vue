@@ -65,8 +65,8 @@ export default {
       this.message = this.defaultMessage;
       this.$refs.files.value = '';
     },
-    previewFile: function(event) {
-      let file = event.target.files[0];
+    previewFile: function(e) {
+      let file = e.target.files[0];
       this.message = file.name;
 
       if (this.maxSize > 0) {

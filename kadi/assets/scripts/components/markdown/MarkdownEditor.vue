@@ -69,7 +69,7 @@
     <div v-show="previewActive">
       <div class="card preview" tabindex="-1" ref="preview">
         <div class="card-body pb-0">
-          <markdown-preview :input="input" ></markdown-preview>
+          <markdown-preview :input="input"></markdown-preview>
         </div>
       </div>
     </div>

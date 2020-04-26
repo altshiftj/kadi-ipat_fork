@@ -214,8 +214,8 @@
   {{ super() }}
   <script type="application/javascript" nonce="{{ csp_nonce() }}">
     $(() => {
-      $('#home-search-type').on('change', event => {
-        $('#home-search-form').prop('action', `/${event.target.value}`);
+      $('#home-search-type').on('change', e => {
+        $('#home-search-form').prop('action', `/${e.target.value}`);
       });
     });
   </script>

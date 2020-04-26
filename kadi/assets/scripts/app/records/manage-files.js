@@ -337,17 +337,17 @@ new Vue({
       }
     },
 
-    checkFile: function(file, event) {
+    checkFile: function(file, e) {
       const files = this.filteredFiles.slice();
       const currentIndex = files.indexOf(file);
 
-      if (event.shiftKey && this.prevIndex >= 0) {
+      if (e.shiftKey && this.prevIndex >= 0) {
         const start = Math.min(currentIndex, this.prevIndex);
         const end = Math.max(currentIndex, this.prevIndex);
 
         for (let i = start; i <= end; i++) {
           if (i < files.length) {
-            files[i].checked = event.target.checked;
+            files[i].checked = e.target.checked;
           }
         }
       }

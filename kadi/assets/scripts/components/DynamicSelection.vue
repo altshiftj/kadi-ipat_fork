@@ -77,8 +77,8 @@ export default {
       select.append(new Option(option[1], option[0], true, true)).trigger('change');
     });
 
-    select.on('select2:select', event => {
-      this.$emit('select', event.params.data);
+    select.on('select2:select', e => {
+      this.$emit('select', e.params.data);
       if (this.resetOnSelect) {
         select.val(null).trigger('change');
       }

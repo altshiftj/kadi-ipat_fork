@@ -75,7 +75,7 @@ export default {
         placeholder: this.searchPlaceholder
       });
 
-      select.on('select2:select', event => this.input = event.params.data.id);
+      select.on('select2:select', e => this.input = e.params.data.id);
     }
 
     for (const choice of this.field.choices) {

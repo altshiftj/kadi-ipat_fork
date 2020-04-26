@@ -44,9 +44,9 @@ new Vue({
         token.disabled = false;
       });
     },
-    checkAllScopes: function(model, event) {
+    checkAllScopes: function(model, e) {
       for (action in this.scopes[model]) {
-        this.scopes[model][action].checked = event.target.checked;
+        this.scopes[model][action].checked = e.target.checked;
       }
     },
     allScopesChecked: function(model) {

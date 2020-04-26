@@ -29,15 +29,16 @@ export default {
     copy: function() {
       // Courtesy of https://stackoverflow.com/a/33928558
       if (window.clipboardData && window.clipboardData.setData) {
-        return clipboardData.setData('Text', this.content);
+        clipboardData.setData('Text', this.content);
       } else if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
         const textarea = document.createElement('textarea');
         textarea.textContent = this.content;
         textarea.style.position = 'fixed';
         document.body.appendChild(textarea);
         textarea.select();
+
         try {
-          return document.execCommand('copy');
+          document.execCommand('copy');
         } catch (err) {
           console.warn('Cannot copy to clipboard.', err);
         } finally {
