@@ -107,9 +107,9 @@ Kadi4Mat
 Some environment variables need to be set in order to use the application and
 the correct configuration. Those can be either set directly on the command line
 each time or in a :file:`.env` file (which needs to be created first),
-preferably residing in the project root directory (meaning ``${HOME}/kadi/src``
-when following along with the example directory structure). More details about
-this can be found in the `Flask Documentation
+preferably residing in the project's root directory (meaning
+``${HOME}/kadi/src`` when following along with the example directory
+structure). More details about this can be found in the `Flask Documentation
 <https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
 -dotenv>`__.
 

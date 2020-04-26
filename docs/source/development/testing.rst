@@ -25,8 +25,8 @@ default test configuration can be used).
 Running tests
 --------------
 
-Pytest should discover all tests automatically when run inside the project root
-directory:
+Pytest should discover all tests automatically when run inside the project's
+root directory:
 
 .. code-block:: bash
 

@@ -44,8 +44,9 @@ Scripts
 ~~~~~~~
 
 Some additional utility scripts that are not part of the CLI can be found in
-the :file:`bin` directory in the project root. Generally, each script should
-offer a helpful description when running it with ``--help``, for example:
+the :file:`bin` directory in the project's root directory. Generally, each
+script should offer a helpful description when running it with ``--help``, for
+example:
 
 .. code-block:: bash
 
