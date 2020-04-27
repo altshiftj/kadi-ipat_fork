@@ -148,7 +148,9 @@ def get_record(id):
 @login_required
 @scopes_required('record.read')
 def get_record_by_identifier(identifier):
-    record = Record.query.filter_by(identifier=identifier).first_or_404()
+    record = Record.query \
+        .filter_by(identifier=identifier, state='active') \
+        .first_or_404()
 
     if not has_permission(current_user, 'read', 'record', object_id=record.id):
         abort(403)

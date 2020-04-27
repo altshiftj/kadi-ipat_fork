@@ -127,7 +127,7 @@ def get_collection(id):
 @scopes_required('collection.read')
 def get_collection_by_identifier(identifier):
     collection = Collection.query \
-        .filter_by(identifier=identifier) \
+        .filter_by(identifier=identifier, state='active') \
         .first_or_404()
 
     if not has_permission(
