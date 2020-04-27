@@ -51,7 +51,7 @@ setup(
         'python-magic>=0.4.15',
         'sentry-sdk[flask]>=0.13.2',
         'Werkzeug[watchdog]>=0.15',
-        'WTForms[email]>=2.3.0',
+        'WTForms[email]>=2.3.1',
     ],
     extras_require={
         'dev': [
