@@ -14,6 +14,7 @@
 
 
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import (
     add_role,
     get_group_roles,
@@ -95,10 +96,13 @@ def copy_roles(obj, object_id):
     """
     object_name = obj.__tablename__
 
-    user_roles_query = get_user_roles(object_name, object_id=object_id)
-    for user, role in user_roles_query:
-        add_role(user, role.object, obj.id, role.name)
+    if (object_id is not None
+            and has_permission(obj.creator, 'read', object_name, object_id)):
 
-    group_roles_query = get_group_roles(object_name, object_id=object_id)
-    for group, role in group_roles_query:
-        add_role(group, role.object, obj.id, role.name)
+        user_roles_query = get_user_roles(object_name, object_id=object_id)
+        for user, role in user_roles_query:
+            add_role(user, role.object, obj.id, role.name)
+
+        group_roles_query = get_group_roles(object_name, object_id=object_id)
+        for group, role in group_roles_query:
+            add_role(group, role.object, obj.id, role.name)
