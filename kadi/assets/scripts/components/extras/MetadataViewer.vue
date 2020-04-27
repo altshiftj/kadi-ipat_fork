@@ -61,7 +61,7 @@
                              show-icon-class=""
                              hide-icon-class=""
                              @collapse="extra.isCollapsed = $event"
-                              v-if="extra.isCollapsed && extra.value.length > 0">
+                             v-if="extra.isCollapsed && extra.value.length > 0">
 
                 <strong>{...}</strong>
               </collapse-item>
@@ -79,14 +79,14 @@
           </div>
         </div>
 
-        <div v-else>
+        <div v-if="!isNestedType(extra)">
           <div class="row align-items-center">
             <div class="col-md-5">
               {{ extra.key || `(${index + 1})` }}
             </div>
 
             <div class="col-md-6">
-              <span v-if="extra.value">
+              <span v-if="extra.value !== null">
                 <span v-if="extra.type === 'date'">
                   <local-timestamp :timestamp="extra.value"></local-timestamp>
                 </span>
@@ -94,8 +94,8 @@
                   {{ extra.value }}
                 </span>
               </span>
-              <span v-else>
-                <em>None</em>
+              <span v-if="extra.value === null">
+                <em>null</em>
               </span>
               <span class="text-muted">{{ extra.unit }}</span>
             </div>

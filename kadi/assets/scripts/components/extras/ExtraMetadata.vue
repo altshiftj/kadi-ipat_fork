@@ -102,10 +102,10 @@ export default {
         }
 
         // All potential null values have to be set to empty strings so all fields get initialized correctly.
-        extraFormdata.key.value = isFormdata ? extra.key.value : (extra.key || '');
-        extraFormdata.unit.value = isFormdata ? extra.unit.value : (extra.unit || '');
+        extraFormdata.key.value = isFormdata ? extra.key.value : (extra.key !== null ? extra.key : '');
+        extraFormdata.unit.value = isFormdata ? extra.unit.value : (extra.unit !== null ? extra.unit : '');
         extraFormdata.type.value = isFormdata ? extra.type.value : extra.type;
-        const value = isFormdata ? extra.value.value : (extra.value || '');
+        const value = isFormdata ? extra.value.value : (extra.value !== null ? extra.value : '');
 
         if (['dict', 'list'].includes(extraFormdata.type.value)) {
           extraFormdata.value.value = [];
