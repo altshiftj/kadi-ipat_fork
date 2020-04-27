@@ -113,7 +113,9 @@ def get_group(id):
 @login_required
 @scopes_required('group.read')
 def get_group_by_identifier(identifier):
-    group = Group.query.filter_by(identifier=identifier).first_or_404()
+    group = Group.query \
+        .filter_by(identifier=identifier, state='active') \
+        .first_or_404()
 
     if not has_permission(current_user, 'read', 'group', object_id=group.id):
         abort(403)
