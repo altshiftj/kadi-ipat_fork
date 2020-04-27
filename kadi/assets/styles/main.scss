@@ -315,6 +315,21 @@ main {
     background: $custom-select-background;
     background-color: $custom-select-bg;
 
+    .select2-selection__clear {
+      background-color: $custom-select-bg;
+      border-radius: 0;
+      color: #9fadae;
+      font-size: 17pt;
+      font-weight: bold;
+      margin-right: 0.2em;
+      margin-top: auto;
+      line-height: inherit;
+
+      &:hover {
+        color: #343a40;
+      }
+    }
+
     .select2-selection__placeholder {
       margin-left: 5px;
     }

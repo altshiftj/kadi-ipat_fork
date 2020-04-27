@@ -61,8 +61,8 @@
                   v-if="extra.type.value === 'bool'">
 
             <option value=""></option>
-            <option value="true">True</option>
-            <option value="false">False</option>
+            <option value="true">true</option>
+            <option value="false">false</option>
           </select>
 
           <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">

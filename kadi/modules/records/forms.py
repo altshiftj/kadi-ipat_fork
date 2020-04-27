@@ -146,12 +146,8 @@ class NewRecordForm(BaseRecordForm):
 
         # If the user has no permission to read the record we just set it to
         # None, so it will also get passed like this to the base form.
-        if record is not None and not has_permission(
-                    user,
-                    'read',
-                    'record',
-                    record.id,
-                ):
+        if (record is not None
+                and not has_permission(user, 'read', 'record', record.id)):
             record = None
 
         readable = get_permitted_objects(user, 'read', 'collection')
@@ -166,8 +162,8 @@ class NewRecordForm(BaseRecordForm):
 
         super().__init__(*args, record=record, **kwargs)
 
-        # Set the initial values of the dynamic selections based on the form
-        # data.
+        # Set the initial values of the dynamic selections based on the
+        # submitted form data.
         if self.is_submitted():
             if self.linked_collections.data:
                 collections = Collection.query \

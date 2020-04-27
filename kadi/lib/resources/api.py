@@ -138,10 +138,10 @@ def add_link(relationship, resource):
 def remove_link(relationship, resource):
     """Convenience function to remove the link between two resources.
 
+    Uses :func:`kadi.lib.resources.utils.remove_link`.
+
     For use in API endpoints, as this function already returns a fitting JSON
     response depending on the success of the operation.
-
-    Uses :func:`kadi.lib.resources.utils.remove_link`.
 
     :param relationship: The many-to-many relationship to remove the resource
         from. Should be an instance of
@@ -195,11 +195,11 @@ def add_role(subject, resource, role_name):
 def remove_role(subject, resource):
     """Convenience function to remove an existing role of a user or group.
 
-    For use in API endpoints, as this function already returns a fitting JSON
-    response depending on the success of the operation. If the given subject is
-    the creator of the given resource, the role will not be removed.
+    Uses :func:`kadi.modules.permissions.utils.remove_role`. If the given
+    subject is the creator of the given resource, the role will not be removed.
 
-    Uses :func:`kadi.modules.permissions.utils.remove_role`.
+    For use in API endpoints, as this function already returns a fitting JSON
+    response depending on the success of the operation.
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of

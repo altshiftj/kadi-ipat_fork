@@ -13,13 +13,17 @@
    - limitations under the License. -->
 
 <template>
-  <select ref="select"></select>
+  <select :multiple="multiple" ref="select"></select>
 </template>
 
 <script>
 export default {
   props: {
     endpoint: String,
+    multiple: {
+      type: Boolean,
+      default: false
+    },
     requestParams: {
       type: Object,
       default: () => {}
@@ -55,6 +59,7 @@ export default {
       placeholder: this.placeholder,
       tags: this.tags,
       maximumInputLength: this.maxInputLength,
+      allowClear: this.multiple ? false : true,
       templateResult: data => {
         if (!data.id || !data.body) {
           return data.text;

@@ -27,8 +27,7 @@ from .utils import add_link
 def add_links(model, relationship, resource_ids):
     """Convenience function to link multiple resources together.
 
-    For use in view functions offering bulk operations (e.g. by using a form
-    allowing multiple selections).
+    For ease of use in view functions.
 
     Uses :func:`kadi.lib.resources.utils.add_link` but silently ignores any
     errors.
@@ -54,13 +53,12 @@ def add_links(model, relationship, resource_ids):
 
 
 def add_roles(model, subject_ids, resource, role_name):
-    """Covenience function to add an existing role to multiple users or groups.
+    """Convenience function to add an existing role to users or groups.
 
     For use in view functions offering bulk operations (e.g. by using a form
     allowing multiple selections).
 
-    Uses :func:`kadi.modules.permissions.utils.add_role` but silently ignores
-    any errors.
+    For ease of use in view functions.
 
     :param model: The model of the subject, one of :class:`.User` or
         :class:`.Group`.
@@ -72,8 +70,8 @@ def add_roles(model, subject_ids, resource, role_name):
     subjects = model.query.filter(model.id.in_(subject_ids))
 
     # If the results contain the creator of a resource, nothing will happen as
-    # they have a role already (which can only be changed via API which in turn
-    # disallows it).
+    # they have a role already (which can only be changed via API, which in
+    # turn disallows it).
     for subject in subjects:
         try:
             add_role(
@@ -87,7 +85,9 @@ def add_roles(model, subject_ids, resource, role_name):
 
 
 def copy_roles(obj, object_id):
-    """Copy the roles of another resource.
+    """Convenience function to copy the roles of another resource.
+
+    For ease of use in view functions.
 
     :param obj: The object that the new roles should refer to. An instance of
         :class:`.Record`, :class:`.Collection` or :class:`.Group`.
@@ -101,8 +101,8 @@ def copy_roles(obj, object_id):
 
         user_roles_query = get_user_roles(object_name, object_id=object_id)
         for user, role in user_roles_query:
-            add_role(user, role.object, obj.id, role.name)
+            add_role(user, object_name, obj.id, role.name)
 
         group_roles_query = get_group_roles(object_name, object_id=object_id)
         for group, role in group_roles_query:
-            add_role(group, role.object, obj.id, role.name)
+            add_role(group, object_name, obj.id, role.name)

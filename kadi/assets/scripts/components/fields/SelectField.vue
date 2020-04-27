@@ -72,7 +72,8 @@ export default {
   mounted: function() {
     if (this.enableSearch) {
       const select = $(this.$refs.select).select2({
-        placeholder: this.searchPlaceholder
+        placeholder: this.searchPlaceholder,
+        allowClear: true
       });
 
       select.on('select2:select', e => this.input = e.params.data.id);

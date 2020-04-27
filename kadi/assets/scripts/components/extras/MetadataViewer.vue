@@ -90,9 +90,7 @@
                 <span v-if="extra.type === 'date'">
                   <local-timestamp :timestamp="extra.value"></local-timestamp>
                 </span>
-                <span v-else>
-                  {{ extra.value }}
-                </span>
+                <span v-else>{{ extra.value }}</span>
               </span>
               <span v-if="extra.value === null">
                 <em>null</em>

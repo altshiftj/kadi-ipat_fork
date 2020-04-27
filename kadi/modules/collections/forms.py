@@ -150,8 +150,8 @@ class NewCollectionForm(BaseCollectionForm):
 
         super().__init__(*args, collection=collection, **kwargs)
 
-        # Set the initial values of the dynamic selections based on the form
-        # data.
+        # Set the initial values of the dynamic selections based on the
+        # submitted form data.
         if self.is_submitted():
             if self.linked_records.data:
                 records = Record.query \
