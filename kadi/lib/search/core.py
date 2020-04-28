@@ -13,6 +13,8 @@
 # limitations under the License.
 
 
+from collections import OrderedDict
+
 from kadi.ext.db import db
 from kadi.lib.utils import get_class_by_name
 
@@ -89,7 +91,7 @@ class SearchableMixin:
         if response is None or not response.hits:
             return [], 0
 
-        hits = {int(hit.meta.id): hit for hit in response.hits}
+        hits = OrderedDict([(int(hit.meta.id), hit) for hit in response.hits])
         ids = list(hits.keys())
 
         when = []
