@@ -312,15 +312,7 @@ Planned features
   * Preparing all missing strings in the code for translating
   * Actually translating all strings while making sure the UI does not break
   * Allow for plugins to specifiy their own translations
-
-- ``[Other]`` ``[Plugins]`` Allow custom record types
-
-  * The current record model is very generic, more specific record types (e.g.
-    for generic data or discipline-specific data, software or even devices)
-    could offer more specific first class metadata
-  * The current record model can be used as a base record, containing all
-    generic metadata and things like files, links, relations, etc.
-  * Each record type could be implemented as part of one or multiple plugins
+  * Possibly allow translations for generic metadata entries
 
 - ``[Other]`` Quality management/peer review system for resources
 
@@ -330,10 +322,9 @@ Planned features
 
 - ``[Other]`` Add project views
 
-  * Project views are simply logical groupings of different resources (users,
-    groups, records, ...)
-  * This would offer better organization to users and could be shown e.g. on
-    the homepage to get an overview about any new updates
+  * Project views can simply be logical groupings of different resources
+    (users, groups, records, ...), allowing easier resource organization and
+    management
 
 - ``[Plugins]`` Provide a project template for easier development of plugins
 
@@ -489,6 +480,15 @@ Ideas
 
 - ``[Other]`` Make use of a tool (e.g. something similar to black) running as a
   pre-commit hook to automatically fix common code style formatting issues
+
+- ``[Other]`` ``[Plugins]`` Allow custom record types
+
+  * The current record model is very generic, more specific record types (e.g.
+    for generic data or discipline-specific data, software or even devices)
+    could offer more specific first class metadata
+  * The current record model can be used as a base record, containing all
+    generic metadata and things like files, links, relations, etc.
+  * Each record type could be implemented as part of one or multiple plugins
 
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
