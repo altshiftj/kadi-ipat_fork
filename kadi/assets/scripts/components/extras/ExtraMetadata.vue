@@ -101,9 +101,10 @@ export default {
           extraFormdata.type.errors = extra.type.errors;
         }
 
-        // All potential null values have to be set to empty strings so all fields get initialized correctly.
-        extraFormdata.key.value = isFormdata ? extra.key.value : (extra.key !== null ? extra.key : '');
-        extraFormdata.unit.value = isFormdata ? extra.unit.value : (extra.unit !== null ? extra.unit : '');
+        // All potential missing or nullable values have to be set to empty strings so all fields get initialized
+        // correctly.
+        extraFormdata.key.value = isFormdata ? extra.key.value : (extra.key ? extra.key : '');
+        extraFormdata.unit.value = isFormdata ? extra.unit.value : (extra.unit ? extra.unit : '');
         extraFormdata.type.value = isFormdata ? extra.type.value : extra.type;
         const value = isFormdata ? extra.value.value : (extra.value !== null ? extra.value : '');
 
