@@ -24,12 +24,28 @@ class CollectionMapping(Document, MappingMixin):
     See :class:`.Collection`.
     """
 
-    identifier = Text(required=True, fields={'keyword': Keyword()})
+    identifier = Text(
+        required=True,
+        analyzer=MappingMixin.trigram_analyzer,
+        fields={'keyword': Keyword()},
+    )
 
-    title = Text(required=True, fields={'keyword': Keyword()})
+    title = Text(
+        required=True,
+        analyzer=MappingMixin.trigram_analyzer,
+        fields={'keyword': Keyword()},
+    )
 
-    plain_description = Text(required=True)
+    plain_description = Text(
+        required=True,
+    )
 
-    created_at = Date(required=True, default_timezone='UTC')
+    created_at = Date(
+        required=True,
+        default_timezone='UTC',
+    )
 
-    last_modified = Date(required=True, default_timezone='UTC')
+    last_modified = Date(
+        required=True,
+        default_timezone='UTC',
+    )

@@ -15,6 +15,8 @@
 
 from collections import OrderedDict
 
+from elasticsearch_dsl import analyzer, tokenizer
+
 from kadi.ext.db import db
 from kadi.lib.utils import get_class_by_name
 
@@ -23,6 +25,17 @@ from .utils import add_to_index, remove_from_index, search_index
 
 class MappingMixin:
     """Mixin for custom search mappings."""
+
+    trigram_analyzer = analyzer(
+        'trigram_analyzer',
+        tokenizer=tokenizer(
+            'trigram',
+            'ngram',
+            min_gram=3,
+            max_gram=3,
+        ),
+        filter=['lowercase']
+    )
 
     @classmethod
     def get_attributes(cls):
