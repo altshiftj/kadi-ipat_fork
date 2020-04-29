@@ -36,6 +36,12 @@
         <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-light">
           Copy
         </a>
+
+        {% if has_permission(current_user, 'link', 'collection', collection.id) %}
+          <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-light">
+            Add new record
+          </a>
+        {% endif %}
       </div>
 
       {% snippet 'resources/basic_info', resource=collection %}
@@ -56,20 +62,19 @@
 
       <hr>
 
-      {% if has_permission(current_user, 'link', 'collection', collection.id) %}
-        <a href="{{ url_for('records.new_record', collection=collection.id) }}"
-           class="btn btn-sm btn-light float-right">
-          Add new record
-        </a>
-      {% endif %}
-
       <resource-views title="Records"
                       placeholder="No records."
                       endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
       </resource-views>
+    </div>
+  </div>
 
-      <hr>
+  <div class="card mt-4">
+    <div class="card-header">
+      <strong>Additional information</strong>
+    </div>
 
+    <div class="card-body">
       <resource-views title="Linked groups"
                       placeholder="No groups."
                       endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}">

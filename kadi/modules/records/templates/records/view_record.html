@@ -133,9 +133,15 @@
                     @update-page="page = $event"
                     @filter-items="filteredFiles = $event">
       </list-control>
+    </div>
+  </div>
 
-      <hr>
+  <div class="card mt-4">
+    <div class="card-header">
+      <strong>Additional information</strong>
+    </div>
 
+    <div class="card-body">
       <resource-views title="Collections"
                       placeholder="No collections."
                       endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}">
