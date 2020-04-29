@@ -1,12 +1,13 @@
-image: python:3.7.5-buster
+image: python:3.7-buster
 
 services:
-  - postgres:11.5
+  - postgres:11
 
 variables:
   POSTGRES_DB: kadi
   POSTGRES_USER: kadi
   POSTGRES_PASSWORD: ""
+  POSTGRES_HOST_AUTH_METHOD: trust
 
 stages:
   - test
