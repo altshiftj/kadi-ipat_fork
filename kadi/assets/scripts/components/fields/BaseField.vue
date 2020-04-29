@@ -64,7 +64,7 @@ export default {
     this.field.errors.forEach(error => this.errors.push(error));
 
     if (this.field.validation.max) {
-      this.maxLengthMsg = `Field cannot be longer than ${this.field.validation.max} characters.`;
+      this.maxLengthMsg = i18n.t('maxFieldLengthExceeded', {maxLength: this.field.validation.max});
       // Assuming the message set via server-side validation is the same.
       if (this.errors.indexOf(this.maxLengthMsg) !== -1) {
         this.maxLengthExceeded = true;

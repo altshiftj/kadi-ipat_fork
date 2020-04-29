@@ -1,4 +1,5 @@
 {
   "dropzone": "Drop files here or click to upload.",
+  "maxFieldLengthExceeded": "Field cannot be longer than {{maxLength}} characters.",
   "removeWarning": "Are you sure you want to remove '{{identifier}}'?"
 }
