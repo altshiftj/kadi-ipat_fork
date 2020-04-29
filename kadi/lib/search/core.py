@@ -34,7 +34,7 @@ class MappingMixin:
             min_gram=3,
             max_gram=3,
         ),
-        filter=['lowercase']
+        filter=['lowercase'],
     )
 
     @classmethod

@@ -78,21 +78,15 @@ FILE_TYPE_CONFIG = {
 
 @click.command()
 @click.argument('path', type=click.Path(exists=True))
-@click.option(
-    '-n',
-    '--dry-run',
-    is_flag=True,
-    help='List all files that have no header yet, but do not apply it.',
-)
-def apply_license(path, dry_run):
-    """Apply the Apache 2.0 license header to one or multiple files.
+@click.option('-a', '--apply', is_flag=True,
+              help='Apply all missing license headers.')
+def apply_license(path, apply):
+    """Check for Apache 2.0 license headers in one or multiple files.
 
     The given PATH can be either a file or a path that will be searched
     recursively for suitable file types to apply the header on. The supported
     file types are: *.py, *.js, *.scss, *.vue and *.html.
     """
-    current_year = utcnow().year
-
     if os.path.isfile(path):
         files = [path]
     else:
@@ -102,6 +96,9 @@ def apply_license(path, dry_run):
                 '{}/**/*.{}'.format(path, file_type),
                 recursive=True,
             )
+
+    current_year = utcnow().year
+    found_missing_headers = False
 
     for file in files:
         if os.path.isdir(file):
@@ -124,27 +121,32 @@ def apply_license(path, dry_run):
                     break
 
                 if not (line_f == (line_header + '\n')):
-                    if dry_run:
-                        echo("No license header found in '{}'.".format(file))
-                        break
+                    found_missing_headers = True
 
-                    f.seek(0)
-                    file_content = f.read()
+                    if apply:
+                        f.seek(0)
+                        file_content = f.read()
 
-                    f.seek(0)
-                    f.write(header)
+                        f.seek(0)
+                        f.write(header)
 
-                    if file_content:
-                        f.write('\n' * (config['empty_lines'] + 1))
+                        if file_content:
+                            f.write('\n' * (config['empty_lines'] + 1))
+                        else:
+                            # Empty file, just write a single newline.
+                            f.write('\n')
+
+                        f.write(file_content)
+                        f.truncate()
+
+                        success("Applied license header to '{}'.".format(file))
                     else:
-                        # Empty file, just write a single newline.
-                        f.write('\n')
+                        echo("No license header found in '{}'.".format(file))
 
-                    f.write(file_content)
-                    f.truncate()
-
-                    success("Applied license header to '{}'.".format(file))
                     break
+
+    if found_missing_headers and not apply:
+        echo('\nRerun with -a/--apply to apply the missing license headers.')
 
 
 if __name__ == '__main__':

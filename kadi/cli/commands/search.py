@@ -84,6 +84,8 @@ def reindex(i_am_sure):
 
         alias = tablename
 
+        # As there should only be one index we can ignore the potentially
+        # nondeterministic insertion order.
         old_index = list(es.indices.get_alias(alias).keys())[0]
         new_index = create_index(model, force=True)
 
