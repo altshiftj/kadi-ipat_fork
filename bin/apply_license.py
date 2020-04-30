@@ -43,31 +43,31 @@ LICENSE = """{comment_start}Copyright {year} Karlsruhe Institute of Technology
 
 
 FILE_TYPE_CONFIG = {
-    'py': {
+    '.py': {
         'comment_start': '# ',
         'comment_middle': '# ',
         'comment_end': '',
         'empty_lines': 2,
     },
-    'js': {
+    '.js': {
         'comment_start': '/* ',
         'comment_middle': ' * ',
         'comment_end': ' */',
         'empty_lines': 1,
     },
-    'scss': {
+    '.scss': {
         'comment_start': '/* ',
         'comment_middle': ' * ',
         'comment_end': ' */',
         'empty_lines': 1,
     },
-    'vue': {
+    '.vue': {
         'comment_start': '<!-- ',
         'comment_middle': '   - ',
         'comment_end': ' -->',
         'empty_lines': 1,
     },
-    'html': {
+    '.html': {
         'comment_start': '{# ',
         'comment_middle': ' # ',
         'comment_end': ' #}',
@@ -104,8 +104,11 @@ def apply_license(path, apply):
         if os.path.isdir(file):
             continue
 
+        _, file_type = os.path.splitext(file)
+        if file_type not in FILE_TYPE_CONFIG:
+            continue
+
         with open(file, 'r+') as f:
-            file_type = file.split('.')[-1]
             config = FILE_TYPE_CONFIG[file_type]
 
             header = LICENSE.format(

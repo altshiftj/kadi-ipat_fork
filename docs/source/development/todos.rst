@@ -123,9 +123,11 @@ Improvements
     putting a file on some cloud storage or an external repository after it has
     been uploaded) and simultaneously using multiple such storage backends
     transparently
-  * Ability to also simply link files to external storage
+  * Ability to also simply link to files using an URL or path
   * The current file models and the generic storage provider probably need to
     be revised again to allow for more flexibility
+  * Additionally, the ability to make use other protocols for uploading files
+    (e.g. GridFTP)
 
 - ``[Metadata]`` Improved metadata schema and tooling
 
