@@ -15,10 +15,9 @@
 
 from functools import partial
 
-from flask import abort, current_app, render_template, request
+from flask import abort
 from flask_login import current_user, login_required
 
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data, json_response
@@ -206,59 +205,3 @@ def preview_user_image(id):
         return preview_thumbnail(str(user.image_name))
 
     abort(404)
-
-
-@api('/users/select')
-@login_required
-@scopes_required()
-def select_users():
-    """Search users in a dynamic selections.
-
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources` but
-    specifically for users having different identities. Does not support the
-    **action[]** query parameter.
-    """
-    page = request.args.get('page', 1, type=int)
-    term = request.args.get('term', '')
-
-    queries = []
-    for provider_config in current_app.config['AUTH_PROVIDERS'].values():
-        model = provider_config['identity_class']
-        identities_query = model.query \
-            .filter(
-                db.or_(
-                    model.displayname.ilike('%{}%'.format(term)),
-                    model.username.ilike('%{}%'.format(term)),
-                ),
-            ) \
-            .with_entities(
-                model.displayname.label('displayname'),
-                model.username,
-                model.user_id,
-                db.literal(model.Meta.identity_type['name']).label('type'),
-            )
-        queries.append(identities_query)
-
-    identities = queries[0] \
-        .union(*queries[1:]) \
-        .order_by('displayname') \
-        .paginate(page, 10, False)
-
-    data = {'results': []}
-    for identity in identities.items:
-        data['results'].append({
-            'id': identity.user_id,
-            'text': '@' + identity.username,
-            'body': render_template(
-                'accounts/snippets/select_user.html',
-                displayname=identity.displayname,
-                username=identity.username,
-                type=identity.type,
-            )
-        })
-
-    data['pagination'] = {
-        'more': identities.has_next,
-    }
-
-    return json_response(200, data)

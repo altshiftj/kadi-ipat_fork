@@ -15,16 +15,11 @@
 
 from functools import partial
 
-from flask import request
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
-from kadi.lib.tags.models import Tag
 from kadi.lib.web import url_for
-from kadi.modules.collections.models import Collection
-from kadi.modules.records.models import Record
 
 
 api = partial(api.route, methods=['GET'])
@@ -44,43 +39,3 @@ def get_endpoints():
     }
 
     return json_response(200, endpoints)
-
-
-@api('/tags/select')
-@login_required
-@scopes_required()
-def select_tags():
-    """Search tags in a dynamic selections.
-
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources` but
-    specifically for tags of records and collections. Does not support the
-    **action[]** query parameter.
-    """
-    page = request.args.get('page', 1, type=int)
-    term = request.args.get('term', '')
-
-    queries = []
-    for model in [Record, Collection]:
-        tags_query = Tag.query \
-            .join(model.tags) \
-            .filter(model.state == 'active')
-
-        queries.append(tags_query)
-
-    tags = queries[0].union(*queries[1:]) \
-        .filter(Tag.name.ilike('%{}%'.format(term))) \
-        .order_by(Tag.name) \
-        .paginate(page, 10, False)
-
-    data = {'results': []}
-    for tag in tags.items:
-        data['results'].append({
-            'id': tag.name,
-            'text': tag.name,
-        })
-
-    data['pagination'] = {
-        'more': tags.has_next,
-    }
-
-    return json_response(200, data)

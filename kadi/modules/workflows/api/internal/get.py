@@ -22,7 +22,7 @@ from flask import abort, request
 from flask_login import current_user, login_required
 
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.core import scopes_required
+from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
 from kadi.lib.web import url_for
 from kadi.modules.workflows.models import Workflow
@@ -32,9 +32,9 @@ from kadi.modules.workflows.schemas import WorkflowSchema
 api = partial(api.route, methods=['GET'])
 
 
-@api('/workflows/<int:id>')
+@api('/workflows/<int:id>', v=None)
 @login_required
-@scopes_required()
+@internal_endpoint
 def get_workflow(id):
     workflow = Workflow.query.get_or_404(id)
     if workflow.creator != current_user:
@@ -46,9 +46,9 @@ def get_workflow(id):
     return json_response(200, workflow)
 
 
-@api('/workflows/select')
+@api('/workflows/select', v=None)
 @login_required
-@scopes_required()
+@internal_endpoint
 def select_workflows():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')

@@ -24,7 +24,7 @@ from marshmallow.fields import DateTime
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.core import scopes_required
+from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.schemas import AccessTokenSchema
 from kadi.lib.api.utils import create_pagination_data, json_response
@@ -39,9 +39,9 @@ from kadi.modules.settings.schemas import MetadataTemplateSchema
 api = partial(api.route, methods=['GET'])
 
 
-@api('/settings/metadata_templates')
+@api('/settings/metadata_templates', v=None)
 @login_required
-@scopes_required()
+@internal_endpoint
 def get_metadata_templates():
     page, per_page = paginated_request_data()
 
@@ -65,9 +65,9 @@ def get_metadata_templates():
     return json_response(200, data)
 
 
-@api('/settings/metadata_templates/<int:id>')
+@api('/settings/metadata_templates/<int:id>', v=None)
 @login_required
-@scopes_required()
+@internal_endpoint
 def get_metadata_template(id):
     template = MetadataTemplate.query.get_or_404(id)
     if template.creator != current_user:
@@ -79,9 +79,9 @@ def get_metadata_template(id):
     return json_response(200, template)
 
 
-@api('/settings/metadata_templates/select')
+@api('/settings/metadata_templates/select', v=None)
 @login_required
-@scopes_required()
+@internal_endpoint
 def select_metadata_templates():
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
@@ -106,9 +106,9 @@ def select_metadata_templates():
     return json_response(200, results)
 
 
-@api('/settings/access_tokens')
+@api('/settings/access_tokens', v=None)
 @login_required
-@scopes_required()
+@internal_endpoint
 def get_access_tokens():
     page, per_page = paginated_request_data()
 
@@ -130,9 +130,9 @@ def get_access_tokens():
     return json_response(200, data)
 
 
-@api('/settings/deleted_resources')
+@api('/settings/deleted_resources', v=None)
 @login_required
-@scopes_required()
+@internal_endpoint
 def get_deleted_resources():
     page, per_page = paginated_request_data()
 

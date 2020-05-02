@@ -18,8 +18,7 @@
 
 from functools import partial
 
-from flask import abort, request
-from flask_login import current_user, login_required
+from flask import request
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -27,10 +26,7 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
 from kadi.lib.resources.api import add_link, add_role
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.core import (
-    create_collection,
-    restore_collection as _restore_collection,
-)
+from kadi.modules.collections.core import create_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.errors.utils import json_error_response
@@ -78,24 +74,6 @@ def new_collection():
     collection = schema.dump(collection)
 
     return json_response(201, collection)
-
-
-@api('/collections/<int:id>/restore')
-@login_required
-@scopes_required()
-def restore_collection(id):
-    collection = Collection.query.get_or_404(id)
-
-    if collection.state != 'deleted' or current_user != collection.creator:
-        abort(404)
-
-    _restore_collection(collection)
-    db.session.commit()
-
-    schema = CollectionSchema()
-    collection = schema.dump(collection)
-
-    return json_response(200, collection)
 
 
 @api('/collections/<int:id>/records')

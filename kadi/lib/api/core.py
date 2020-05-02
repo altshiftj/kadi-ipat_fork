@@ -102,6 +102,23 @@ def get_access_token_scopes():
     return api_scopes
 
 
+def internal_endpoint(func):
+    """Decorator to mark an API endpoint as internal.
+
+    Internal endpoints can not be accessed by using a personal API access
+    token.
+    """
+    @wraps(func)
+    def decorated_view(*args, **kwargs):
+        current_token = getattr(g, 'access_token', None)
+        if current_token is not None:
+            abort(404)
+
+        return func(*args, **kwargs)
+
+    return decorated_view
+
+
 def scopes_required(*scopes, operator='AND'):
     r"""Decorator to add required access token scopes to an API endpoint.
 
@@ -115,8 +132,7 @@ def scopes_required(*scopes, operator='AND'):
             pass
 
     :param \*scopes: One or multiple scopes in the form of
-        ``'<object>.<action>'``. See :class:`.AccessTokenScope`. If no scopes
-        are given, access through a token is not allowed.
+        ``'<object>.<action>'``. See :class:`.AccessTokenScope`.
     :param operator: (optional) The operator the given scopes should be
         combined with. One of ``'AND'`` or ``'OR'``.
     """
@@ -133,10 +149,6 @@ def scopes_required(*scopes, operator='AND'):
 
             current_token = getattr(g, 'access_token', None)
             if current_token is not None:
-                # No access through token allowed.
-                if len(scopes) == 0:
-                    abort(404)
-
                 # No scopes means full access.
                 if current_token.scopes.count() > 0:
                     current_token_scopes = current_token.scopes.with_entities(

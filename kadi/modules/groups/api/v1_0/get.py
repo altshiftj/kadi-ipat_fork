@@ -24,7 +24,6 @@ from flask_login import current_user, login_required
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data, json_response
-from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
@@ -252,10 +251,3 @@ def get_group_revision(group_id, revision_id):
     revision = schema.dump(revision)
 
     return json_response(200, revision)
-
-
-@api('/groups/select')
-@login_required
-@scopes_required()
-def select_groups():
-    return get_selected_resources(Group)

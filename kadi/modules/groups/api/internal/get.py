@@ -18,29 +18,19 @@
 
 from functools import partial
 
-from flask import request
-from flask_login import current_user, login_required
+from flask_login import login_required
 
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import json_response
-from kadi.modules.workflows.models import Workflow
-from kadi.modules.workflows.schemas import WorkflowSchema
+from kadi.lib.api.core import internal_endpoint
+from kadi.lib.resources.api import get_selected_resources
+from kadi.modules.groups.models import Group
 
 
-api = partial(api.route, methods=['POST'])
+api = partial(api.route, methods=['GET'])
 
 
-@api('/workflows')
+@api('/groups/select', v=None)
 @login_required
-@scopes_required()
-def new_workflow():
-    schema = WorkflowSchema()
-    data = schema.load_or_400(request.get_json())
-
-    workflow = Workflow.create(creator=current_user, **data)
-    db.session.commit()
-
-    workflow = schema.dump(workflow)
-    return json_response(201, workflow)
+@internal_endpoint
+def select_groups():
+    return get_selected_resources(Group)

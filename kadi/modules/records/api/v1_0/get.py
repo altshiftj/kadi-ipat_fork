@@ -28,7 +28,6 @@ from kadi.lib.plugins.schemas import CalculationToolSchema
 from kadi.lib.plugins.utils import (
     get_calculation_tools as _get_calculation_tools,
 )
-from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
@@ -342,13 +341,6 @@ def get_record_revision(record_id, revision_id):
     revision = schema.dump(revision)
 
     return json_response(200, revision)
-
-
-@api('/records/select')
-@login_required
-@scopes_required()
-def select_records():
-    return get_selected_resources(Record)
 
 
 @api('/records/<int:id>/files')

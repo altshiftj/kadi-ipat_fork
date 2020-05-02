@@ -13,6 +13,9 @@
 # limitations under the License.
 
 
+# pylint: disable=missing-function-docstring
+
+
 from functools import partial
 
 from flask import abort
@@ -20,28 +23,29 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
+from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
-from kadi.modules.notifications.core import (
-    dismiss_notification as _dismiss_notification,
-)
-from kadi.modules.notifications.models import Notification
+from kadi.modules.records.core import restore_record as _restore_record
+from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import RecordSchema
 
 
-api = partial(api.route, methods=['DELETE'])
+api = partial(api.route, methods=['POST'])
 
 
-@api('/notifications/<int:id>')
+@api('/records/<int:id>/restore', v=None)
 @login_required
-def dismiss_notification(id):
-    """Dismiss the personal notification with the given ID.
+@internal_endpoint
+def restore_record(id):
+    record = Record.query.get_or_404(id)
 
-    :status 204: Notification dismissed.
-    """
-    notification = Notification.query.get_or_404(id)
-    if notification.user != current_user:
+    if record.state != 'deleted' or current_user != record.creator:
         abort(404)
 
-    _dismiss_notification(notification, revoke_tasks=True)
+    _restore_record(record)
     db.session.commit()
 
-    return json_response(204)
+    schema = RecordSchema()
+    record = schema.dump(record)
+
+    return json_response(200, record)

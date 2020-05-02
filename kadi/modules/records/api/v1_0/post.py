@@ -19,7 +19,7 @@
 from functools import partial
 
 from flask import abort, current_app, request
-from flask_login import current_user, login_required
+from flask_login import current_user
 from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
@@ -37,10 +37,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
-from kadi.modules.records.core import (
-    create_record,
-    restore_record as _restore_record,
-)
+from kadi.modules.records.core import create_record
 from kadi.modules.records.files import check_max_record_size, check_user_quota
 from kadi.modules.records.models import Chunk, File, Record
 from kadi.modules.records.schemas import FileSchema, RecordSchema
@@ -85,24 +82,6 @@ def new_record():
     record = schema.dump(record)
 
     return json_response(201, record)
-
-
-@api('/records/<int:id>/restore')
-@login_required
-@scopes_required()
-def restore_record(id):
-    record = Record.query.get_or_404(id)
-
-    if record.state != 'deleted' or current_user != record.creator:
-        abort(404)
-
-    _restore_record(record)
-    db.session.commit()
-
-    schema = RecordSchema()
-    record = schema.dump(record)
-
-    return json_response(200, record)
 
 
 @api('/records/<int:id>/collections')

@@ -23,38 +23,29 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.core import scopes_required
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
-from kadi.modules.settings.models import MetadataTemplate
+from kadi.modules.groups.core import restore_group as _restore_group
+from kadi.modules.groups.models import Group
+from kadi.modules.groups.schemas import GroupSchema
 
 
-api = partial(api.route, methods=['DELETE'])
+api = partial(api.route, methods=['POST'])
 
 
-@api('/settings/metadata_templates/<int:id>')
+@api('/groups/<int:id>/restore', v=None)
 @login_required
-@scopes_required()
-def remove_metadata_template(id):
-    template = MetadataTemplate.query.get_or_404(id)
-    if template.creator != current_user:
+@internal_endpoint
+def restore_group(id):
+    group = Group.query.get_or_404(id)
+
+    if group.state != 'deleted' or current_user != group.creator:
         abort(404)
 
-    db.session.delete(template)
+    _restore_group(group)
     db.session.commit()
 
-    return json_response(204)
+    schema = GroupSchema()
+    group = schema.dump(group)
 
-
-@api('/settings/access_tokens/<int:id>')
-@login_required
-@scopes_required()
-def remove_access_token(id):
-    token = AccessToken.query.get_or_404(id)
-    if token.user != current_user:
-        abort(404)
-
-    db.session.delete(token)
-    db.session.commit()
-
-    return json_response(204)
+    return json_response(200, group)

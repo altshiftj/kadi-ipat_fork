@@ -18,29 +18,36 @@
 
 from functools import partial
 
-from flask import request
+from flask import abort
 from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.core import scopes_required
+from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
-from kadi.modules.settings.models import MetadataTemplate
-from kadi.modules.settings.schemas import MetadataTemplateSchema
+from kadi.modules.collections.core import (
+    restore_collection as _restore_collection,
+)
+from kadi.modules.collections.models import Collection
+from kadi.modules.collections.schemas import CollectionSchema
 
 
 api = partial(api.route, methods=['POST'])
 
 
-@api('/settings/metadata_templates')
+@api('/collections/<int:id>/restore', v=None)
 @login_required
-@scopes_required()
-def new_metadata_template():
-    schema = MetadataTemplateSchema()
-    data = schema.load_or_400(request.get_json())
+@internal_endpoint
+def restore_collection(id):
+    collection = Collection.query.get_or_404(id)
 
-    template = MetadataTemplate.create(creator=current_user, **data)
+    if collection.state != 'deleted' or current_user != collection.creator:
+        abort(404)
+
+    _restore_collection(collection)
     db.session.commit()
 
-    template = schema.dump(template)
-    return json_response(201, template)
+    schema = CollectionSchema()
+    collection = schema.dump(collection)
+
+    return json_response(200, collection)
