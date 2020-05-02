@@ -171,6 +171,37 @@ def remove_role(subject, object_name, object_id):
     return True
 
 
+def delete_permissions(object_name, object_id):
+    """Delete all roles and permissions of an object from the database.
+
+    :param object_name: The type of object the roles and permissions refer to.
+    :param object_id: The ID of the object.
+    """
+    roles = Role.query.filter(
+        Role.object == object_name,
+        Role.object_id == object_id,
+    )
+
+    for role in roles:
+        role.permissions = []
+        role.users = []
+        role.groups = []
+
+    roles.delete(synchronize_session='fetch')
+
+    permissions = Permission.query.filter(
+        Permission.object == object_name,
+        Permission.object_id == object_id,
+    )
+
+    for permission in permissions:
+        permission.roles = []
+        permission.users = []
+        permission.groups = []
+
+    permissions.delete(synchronize_session='fetch')
+
+
 def get_user_roles(object_name, object_id=None):
     """Get all users and roles for a specific object or object type.
 

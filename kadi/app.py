@@ -76,6 +76,7 @@ from kadi.modules.errors.blueprint import bp as errors_bp
 from kadi.modules.groups.blueprint import bp as groups_bp
 from kadi.modules.groups.models import Group
 from kadi.modules.main.blueprint import bp as main_bp
+from kadi.modules.main.tasks import _clean_resources_task
 from kadi.modules.notifications.blueprint import bp as notifications_bp
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.tasks import _send_mail_task
@@ -87,6 +88,7 @@ from kadi.modules.records.tasks import (
     _clean_files_task,
     _merge_chunks_task,
     _package_files_task,
+    _purge_record_task,
 )
 from kadi.modules.settings.blueprint import bp as settings_bp
 from kadi.modules.settings.models import MetadataTemplate
@@ -224,8 +226,10 @@ def _init_celery(app):
     celery.Task = ContextTask
 
     celery.tasks.register(_clean_files_task)
+    celery.tasks.register(_clean_resources_task)
     celery.tasks.register(_merge_chunks_task)
     celery.tasks.register(_package_files_task)
+    celery.tasks.register(_purge_record_task)
     celery.tasks.register(_run_calculation_task)
     celery.tasks.register(_send_mail_task)
 

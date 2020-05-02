@@ -173,10 +173,16 @@ def get_deleted_resources():
             'identifier': resource.identifier,
             'type': resource.type,
             'deleted_at': date_field.serialize('deleted_at', resource),
-            '_links': {'restore': url_for(
-                'api.restore_' + resource.type,
-                id=resource.id,
-            )},
+            '_links': {
+                'restore': url_for(
+                    'api.restore_' + resource.type,
+                    id=resource.id,
+                ),
+                'purge': url_for(
+                    'api.purge_' + resource.type,
+                    id=resource.id,
+                ),
+            },
         }
 
         data['items'].append(item)

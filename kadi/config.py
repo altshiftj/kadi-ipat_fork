@@ -58,6 +58,10 @@ class BaseConfig:
             'task': 'kadi.records.clean_files',
             'schedule': crontab(minute='*/30'),
         },
+        'clean-resources-periodically': {
+            'task': 'kadi.main.clean_resources',
+            'schedule': crontab(minute='*/30'),
+        },
     }
 
     # Flask
@@ -129,10 +133,9 @@ class BaseConfig:
     FILE_CHUNKSIZE = 10 * const.ONE_MB
 
     FILES_MAX_AGE = {
-        'inactive': const.ONE_DAY,
         'uploading': const.ONE_HOUR,
         'temporary': 12 * const.ONE_HOUR,
-        'record_deleted': const.ONE_WEEK,
+        'inactive': const.ONE_DAY,
     }
 
     IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
@@ -170,6 +173,8 @@ class BaseConfig:
     }
 
     PLUGINS = []
+
+    RESOURCES_MAX_AGE = const.ONE_WEEK
 
     SENTRY_DSN = None
 

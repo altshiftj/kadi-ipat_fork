@@ -25,9 +25,11 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
+from kadi.modules.errors.utils import json_error_response
 from kadi.modules.records.core import restore_record as _restore_record
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.records.tasks import start_purge_record_task
 
 
 api = partial(api.route, methods=['POST'])
@@ -49,3 +51,26 @@ def restore_record(id):
     record = schema.dump(record)
 
     return json_response(200, record)
+
+
+@api('/records/<int:id>/purge', v=None)
+@login_required
+@internal_endpoint
+def purge_record(id):
+    record = Record.query.get_or_404(id)
+
+    if record.state != 'deleted' or current_user != record.creator:
+        abort(404)
+
+    # In case it takes longer to actually purge the record, this way it will
+    # not show up as a deleted resource anymore.
+    record.state = 'purged'
+
+    if not start_purge_record_task(record):
+        return json_error_response(
+            503,
+            description='Error starting purge record task.',
+        )
+
+    db.session.commit()
+    return json_response(202)

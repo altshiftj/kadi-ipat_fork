@@ -144,9 +144,8 @@ class SearchableMixin:
         for obj in session.dirty:
             if (isinstance(obj, cls)
                     and session.is_modified(obj, include_collections=True)):
-                state = db.inspect(obj)
 
-                for attr in state.attrs:
+                for attr in db.inspect(obj).attrs:
                     history = attr.load_history()
 
                     # Only reindex objects with relevant changes in the

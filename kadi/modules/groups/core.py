@@ -22,9 +22,13 @@ from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import setup_default_object_permissions
+from kadi.modules.permissions.utils import (
+    delete_permissions,
+    setup_default_object_permissions,
+)
 
 from .models import Group
+from .utils import delete_group_image
 
 
 def create_group(*, identifier, title, creator=None, description='',
@@ -99,11 +103,31 @@ def update_group(group, **kwargs):
 def delete_group(group):
     """Delete an existing group.
 
+    This will perform a soft deletion, i.e. the groups's state will be set to
+    ``'deleted'``
+
     :param group: The group to delete.
     """
-    if group.state == 'active':
-        group.state = 'deleted'
-        create_revision(group)
+    group.state = 'deleted'
+    create_revision(group)
+
+
+def purge_group(group):
+    """Purge an existing group.
+
+    This will completely delete the group from the database.
+
+    :param group: The group to purge.
+    """
+    group.records = []
+    group.collections = []
+
+    group.revisions.delete(synchronize_session='fetch')
+
+    delete_permissions('group', group.id)
+    delete_group_image(group)
+
+    db.session.delete(group)
 
 
 def restore_group(group):

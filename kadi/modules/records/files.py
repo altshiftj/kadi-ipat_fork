@@ -103,6 +103,18 @@ def preview_file(file):
     return None
 
 
+def delete_file(file):
+    """Delete an existing file.
+
+    This will mark the file for deletion, i.e. the files's state will be set to
+    ``'inactive'``
+
+    :param file: The file to delete.
+    """
+    file.state = 'inactive'
+    create_revision(file)
+
+
 def get_preview_type(file):
     """Get the preview type of a file.
 
@@ -289,36 +301,27 @@ def merge_chunks(file, task=None):
     except Exception:
         db.session.rollback()
 
-        file.delete()
+        file.state = 'inactive'
         db.session.commit()
         raise
 
 
-def delete_files(files, delete_from_db=False, revision_user=None):
-    """Delete multiple files from storage.
+def remove_files(files, delete_from_db=True):
+    """Remove multiple files from storage.
 
     In case of local files this function will also delete all of their chunks.
 
     :param files: A single :class:`.File` or an iterable of files.
     :param delete_from_db: (optional) A flag indicating wether the file should
         be deleted from the database as well, instead of just doing a soft
-        deletion (i.e. setting the file's state to ``'deleted'``). Note that
-        this will fail if there are any references to this file in the database
-        still.
-    :param revision_user: (optional) Can be used to set the user that should be
-        used for the revision of the file if doing a soft deletion.
+        deletion (i.e. setting the file's state to ``'deleted'``).
     """
     if not is_iterable(files):
         files = [files]
 
     for file in files:
-        if not delete_from_db:
-            file.delete()
-
-            if revision_user is not None:
-                create_revision(file, user=revision_user)
-
-            db.session.commit()
+        file.state = 'inactive'
+        db.session.commit()
 
         storage_type = file.storage_type
         filepath = create_filepath(str(file.id), storage_type=storage_type)
@@ -331,6 +334,7 @@ def delete_files(files, delete_from_db=False, revision_user=None):
             LocalStorage.remove_empty_parent_dirs(filepath, num_dirs=3)
 
         if delete_from_db:
+            file.revisions.delete(synchronize_session='fetch')
             db.session.delete(file)
         else:
             file.state = 'deleted'

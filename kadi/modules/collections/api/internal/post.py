@@ -26,6 +26,7 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
 from kadi.modules.collections.core import (
+    purge_collection as _purge_collection,
     restore_collection as _restore_collection,
 )
 from kadi.modules.collections.models import Collection
@@ -51,3 +52,18 @@ def restore_collection(id):
     collection = schema.dump(collection)
 
     return json_response(200, collection)
+
+
+@api('/collections/<int:id>/purge', v=None)
+@login_required
+@internal_endpoint
+def purge_collection(id):
+    collection = Collection.query.get_or_404(id)
+
+    if collection.state != 'deleted' or current_user != collection.creator:
+        abort(404)
+
+    _purge_collection(collection)
+    db.session.commit()
+
+    return json_response(204)

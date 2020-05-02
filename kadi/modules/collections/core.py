@@ -23,7 +23,10 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import setup_default_object_permissions
+from kadi.modules.permissions.utils import (
+    delete_permissions,
+    setup_default_object_permissions,
+)
 
 from .models import Collection
 
@@ -110,11 +113,31 @@ def update_collection(collection, tags=None, **kwargs):
 def delete_collection(collection):
     """Delete an existing collection.
 
+    This will perform a soft deletion, i.e. the collections's state will be set
+    to ``'deleted'``
+
     :param collection: The collection to delete.
     """
-    if collection.state == 'active':
-        collection.state = 'deleted'
-        create_revision(collection)
+    collection.state = 'deleted'
+    create_revision(collection)
+
+
+def purge_collection(collection):
+    """Purge an existing collection.
+
+    This will completely delete the collection from the database.
+
+    :param collection: The collection to purge.
+    """
+    collection.children = []
+    collection.records = []
+    collection.groups = []
+
+    collection.revisions.delete(synchronize_session='fetch')
+
+    delete_permissions('collection', collection.id)
+
+    db.session.delete(collection)
 
 
 def restore_collection(collection):

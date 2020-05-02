@@ -28,6 +28,7 @@ from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.utils import find_dict_in_list
 from kadi.modules.permissions.core import permission_required
+from kadi.modules.records.files import delete_file as _delete_file
 from kadi.modules.records.models import File, Record
 from kadi.modules.records.schemas import FileSchema
 
@@ -78,8 +79,7 @@ def delete_files(id):
     data = schema.dump(files)
 
     for file in files:
-        file.delete()
-        create_revision(file)
+        _delete_file(file)
 
     db.session.commit()
 

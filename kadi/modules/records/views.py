@@ -15,7 +15,6 @@
 
 from flask import (
     abort,
-    current_app,
     flash,
     redirect,
     render_template,
@@ -25,7 +24,6 @@ from flask_login import current_user, login_required
 
 from kadi.ext.db import db
 from kadi.lib.db import update_object
-from kadi.lib.format import durationformat
 from kadi.lib.forms import field_to_dict
 from kadi.lib.plugins.tasks import start_run_calculation_task
 from kadi.lib.plugins.utils import (
@@ -55,6 +53,7 @@ from .core import (
     update_record,
 )
 from .extras import parse_extra_formdata
+from .files import delete_file as _delete_file
 from .forms import (
     AddPermissionsForm,
     EditFileForm,
@@ -260,8 +259,6 @@ def edit_record(id):
         js_resources={
             'extras': extra_metadata,
             'title_field': field_to_dict(form.title),
-            'file_duration': durationformat(
-                current_app.config['FILES_MAX_AGE']['record_deleted']),
         },
     )
 
@@ -626,8 +623,7 @@ def delete_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    file.delete()
-    create_revision(file)
+    _delete_file(file)
     db.session.commit()
 
     flash('File deleted successfully.', 'success')

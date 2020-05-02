@@ -80,7 +80,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             'identifier': {'length': {'max': 50}},
             'title': {'length': {'max': 150}},
             'description': {'length': {'max': 10000}},
-            'state': {'values': ['active', 'deleted']},
+            'state': {'values': ['active', 'deleted', 'purged']},
             'visibility': {'values': ['private', 'public']},
         }
         """See :func:`kadi.lib.db.generate_constraints`."""
@@ -475,11 +475,6 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
         db.session.add(file)
         return file
-
-    def delete(self):
-        """Set a file's state to ``'inactive'``."""
-        if self.state != 'deleted':
-            self.state = 'inactive'
 
 
 class Chunk(SimpleReprMixin, db.Model):

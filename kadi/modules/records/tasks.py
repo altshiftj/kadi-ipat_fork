@@ -24,13 +24,13 @@ from kadi.lib.exceptions import (
     KadiFilesizeExceededError,
     KadiFilesizeMismatchError,
 )
-from kadi.lib.revisions.models import Revision
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import User
 
-from .files import delete_chunks, delete_files, merge_chunks, package_files
+from .core import purge_record
+from .files import delete_chunks, merge_chunks, package_files, remove_files
 from .models import File, Record
 
 
@@ -62,7 +62,7 @@ def _package_files_task(self, record_id, file_ids, **kwargs):
         return None
 
 
-def start_package_files_task(record_id, file_ids, user):
+def start_package_files_task(record, file_ids, user):
     """Package multiple local files together in a background task.
 
     Uses :func:`kadi.modules.records.files.package_files`.
@@ -70,7 +70,7 @@ def start_package_files_task(record_id, file_ids, user):
     The created task will be kept in the database and the user that started the
     task will get notified about its current status as well.
 
-    :param record_id: The ID of the record the files belong to.
+    :param record: The record the files belong to.
     :param file_ids: A list of file IDs to package.
     :param user: The user that started the task.
     :return: The new task object if the task was started successfully, ``None``
@@ -78,7 +78,7 @@ def start_package_files_task(record_id, file_ids, user):
     """
     return launch_task(
         'kadi.records.package_files',
-        args=(record_id, file_ids),
+        args=(record.id, file_ids),
         user=user,
         keep=True,
         notify=True,
@@ -112,24 +112,42 @@ def _merge_chunks_task(self, file_id, **kwargs):
         return None
 
 
-def start_merge_chunks_task(file_id, user):
+def start_merge_chunks_task(file, user):
     """Merge the uploaded chunks of a local file in a background task.
 
     Uses :func:`kadi.modules.records.files.merge_chunks`.
 
     The created task will be kept in the database.
 
-    :param file_id: The ID of the :class:`.File` that the chunks belong to.
+    :param file: The file that the chunks belong to.
     :param user: The user that started the task.
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """
     return launch_task(
         'kadi.records.merge_chunks',
-        args=(file_id,),
+        args=(str(file.id),),
         user=user,
         keep=True,
     )
+
+
+@celery.task(name='kadi.records.purge_record', bind=True)
+def _purge_record_task(self, record_id, **kwargs):
+    record = Record.query.get(record_id)
+    purge_record(record)
+
+    db.session.commit()
+
+
+def start_purge_record_task(record):
+    """Merge the uploaded chunks of a local file in a background task.
+
+    Uses :func:`kadi.modules.records.core.purge_record`.
+
+    :param record: The record to purge.
+    """
+    return launch_task('kadi.records.purge_record', args=(record.id,))
 
 
 @celery.task(name='kadi.records.clean_files')
@@ -147,7 +165,7 @@ def _clean_files_task(**kwargs):
     current_app.logger.info('Deleting {} expired upload(s).'
                             .format(files.count()))
 
-    delete_files(files, delete_from_db=True)
+    remove_files(files)
 
     # Delete expired temporary files.
     too_old = utcnow() - timedelta(seconds=files_max_age['temporary'])
@@ -159,7 +177,7 @@ def _clean_files_task(**kwargs):
     current_app.logger.info('Deleting {} expired temporary file(s).'
                             .format(files.count()))
 
-    delete_files(files, delete_from_db=True)
+    remove_files(files)
 
     # Delete inactive files.
     too_old = utcnow() - timedelta(seconds=files_max_age['inactive'])
@@ -171,30 +189,7 @@ def _clean_files_task(**kwargs):
     current_app.logger.info('Deleting {} inactive file(s).'
                             .format(files.count()))
 
-    delete_files(files)
-
-    # Delete files of deleted records.
-    too_old = utcnow() - timedelta(seconds=files_max_age['record_deleted'])
-    files = File.query \
-        .join(Record.files) \
-        .filter(
-            Record.state == 'deleted',
-            File.state != 'deleted',
-            Record.last_modified < too_old,
-        )
-
-    current_app.logger.info('Deleting {} file(s) of deleted records.'
-                            .format(files.count()))
-
-    for file in files:
-        # The user who recently deleted the record will also be used for
-        # the file deletion revisions.
-        record_revision = file.record.revisions \
-            .filter_by(state='deleted') \
-            .join(Revision) \
-            .order_by(Revision.timestamp)[-1]
-
-        delete_files(file, revision_user=record_revision.revision.user)
+    remove_files(files, delete_from_db=False)
 
     # Delete chunks of uploaded files.
     files = File.query.filter(

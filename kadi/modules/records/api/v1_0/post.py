@@ -158,7 +158,7 @@ def download_record_files(id):
     data = schema.load_or_400(request.get_json())
     ids = [file['id'] for file in data]
 
-    task = start_package_files_task(record.id, ids, current_user)
+    task = start_package_files_task(record, ids, current_user)
 
     if not task:
         return json_error_response(
@@ -292,7 +292,7 @@ def finish_upload(record_id, file_id):
                          .format(do_filesizeformat(user_quota))),
         )
 
-    task = start_merge_chunks_task(str(file.id), current_user)
+    task = start_merge_chunks_task(file, current_user)
 
     if not task:
         file.state = 'uploading'

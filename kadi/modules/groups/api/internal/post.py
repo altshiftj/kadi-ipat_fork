@@ -25,7 +25,10 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
-from kadi.modules.groups.core import restore_group as _restore_group
+from kadi.modules.groups.core import (
+    purge_group as _purge_group,
+    restore_group as _restore_group,
+)
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 
@@ -49,3 +52,18 @@ def restore_group(id):
     group = schema.dump(group)
 
     return json_response(200, group)
+
+
+@api('/groups/<int:id>/purge', v=None)
+@login_required
+@internal_endpoint
+def purge_group(id):
+    group = Group.query.get_or_404(id)
+
+    if group.state != 'deleted' or current_user != group.creator:
+        abort(404)
+
+    _purge_group(group)
+    db.session.commit()
+
+    return json_response(204)

@@ -55,12 +55,21 @@
             </div>
 
             <div class="col-lg-2 d-lg-flex justify-content-end">
-              <div>
+              <div class="btn-group">
                 <button class="btn btn-sm btn-light"
-                        @click="restoreResource(resource)"
-                        :disabled="resource.disabled">
+                        title="Restore"
+                        :disabled="resource.disabled"
+                        @click="restoreResource(resource)">
+
                   <i class="fa fa-trash-restore"></i>
                   Restore
+                </button>
+                <button class="btn btn-sm btn-danger"
+                        title="Delete"
+                        :disabled="resource.disabled"
+                        @click="purgeResource(resource)">
+
+                  <i class="fa fa-trash"></i>
                 </button>
               </div>
             </div>
@@ -83,8 +92,7 @@
 
         <div class="col-lg-6 order-1 order-lg-2 d-lg-flex justify-content-end align-self-end mb-2 mb-lg-0">
           <small class="text-muted">
-            Note: Files of deleted records can only be restored within
-            {{ config['FILES_MAX_AGE']['record_deleted'] | durationformat }}.
+            Resources will be deleted automatically after {{ config['RESOURCES_MAX_AGE'] | durationformat }}.
           </small>
         </div>
       </div>
@@ -93,38 +101,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script type="application/javascript" nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
-      data: {
-        resources: [],
-        total: 0,
-        perPage: 10,
-        initialized: false
-      },
-      methods: {
-        updateData: function(data) {
-          this.initialized = true;
-          this.resources = data.items;
-          this.total = data._pagination.total_items;
-        },
-        restoreResource: function(resource) {
-          if (!confirm(`Are you sure you want to restore '${resource.title}'?`)) {
-            return;
-          }
-
-          this.$set(resource, 'disabled', true);
-          $.ajax({
-            url: resource._links.restore,
-            method: 'POST'
-          })
-          .done(() => this.$refs.pagination.updateData())
-          .fail(xhr => {
-            kadi.alert('Error restoring resource.', {xhr});
-            resource.disabled = false;
-          });
-        }
-      }
-    });
-  </script>
+  {{ render_js('app/settings/manage-trash.js') }}
 {% endblock %}

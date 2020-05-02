@@ -79,7 +79,15 @@ class TimestampMixin:
         for obj in session.dirty:
             if (isinstance(obj, cls)
                     and session.is_modified(obj, include_collections=True)):
-                obj.last_modified = utcnow()
+                # Do not update the timestamp if the state of the object is not
+                # active (if present), except for when it just changed.
+                if getattr(obj, 'state', 'active') != 'active':
+                    history = db.inspect(obj).attrs.state.load_history()
+                    if history.deleted and history.deleted[0] == 'active':
+                        obj.last_modified = utcnow()
+                else:
+                    obj.last_modified = utcnow()
+
 
     @classmethod
     def register_timestamp_listener(cls):

@@ -23,8 +23,12 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import setup_default_object_permissions
+from kadi.modules.permissions.utils import (
+    delete_permissions,
+    setup_default_object_permissions,
+)
 
+from .files import remove_files
 from .models import File, Record
 
 
@@ -113,11 +117,34 @@ def update_record(record, tags=None, **kwargs):
 def delete_record(record):
     """Delete an existing record.
 
+    This will perform a soft deletion, i.e. the records's state will be set to
+    ``'deleted'``
+
     :param record: The record to delete.
     """
-    if record.state == 'active':
-        record.state = 'deleted'
-        create_revision(record)
+    record.state = 'deleted'
+    create_revision(record)
+
+
+def purge_record(record):
+    """Purge an existing record.
+
+    This will completely delete the record from the database including all it's
+    files.
+
+    :param record: The record to delete.
+    """
+    record.links_to = []
+    record.links_from = []
+    record.collections = []
+    record.groups = []
+
+    record.revisions.delete(synchronize_session='fetch')
+
+    delete_permissions('record', record.id)
+    remove_files(record.files)
+
+    db.session.delete(record)
 
 
 def restore_record(record):
