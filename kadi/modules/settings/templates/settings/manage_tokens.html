@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('settings.manage_tokens'), title='Access Tokens' %}
+  {% snippet 'breadcrumb', url=url_for('settings.manage_tokens'), title='API access tokens' %}
 {% endblock %}
 
 {% block content %}
@@ -75,11 +75,11 @@
         <hr>
         <p class="text-muted">
           <i class="fa fa-info-circle"></i>
-          A new access token has been created.
+          A new personal API access token has been created.
           Please keep it somewhere safe as you will not be able to access it again.
         </p>
 
-        <strong>Your personal Access Token</strong>
+        <strong>Your personal API access token</strong>
         <div class="input-group input-group-sm">
           <input type="text" class="form-control" readonly="true" :value="token">
           <div class="input-group-append">

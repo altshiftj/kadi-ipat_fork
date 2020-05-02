@@ -65,7 +65,6 @@ class APIBlueprint(Blueprint):
             rule system of Flask.
         """
         def decorator(func):
-
             # Since we are working outside of an application context here, this
             # is the only way to access the application's configuration.
             api_versions = BaseConfig.API_VERSIONS

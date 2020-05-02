@@ -173,7 +173,7 @@ def manage_templates():
 
     return render_template(
         'settings/manage_templates.html',
-        title='Templates',
+        title='Metadata templates',
         form=form,
         js_resources={
             'current_template': current_template,
@@ -212,7 +212,7 @@ def manage_tokens():
 
     return render_template(
         'settings/manage_tokens.html',
-        title='Access Tokens',
+        title='API access tokens',
         form=form,
         js_resources={
             'token': token,

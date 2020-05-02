@@ -31,7 +31,7 @@
           {% endif %}
         {% endif %}
 
-        <div class="row">
+        <div class="row mb-2 mb-sm-0">
           <div class="col-sm-7">
             <small>
               {% snippet 'resources/visibility', resource=resource %}
@@ -41,7 +41,7 @@
           </div>
 
           <div class="col-sm-5 d-sm-flex justify-content-end">
-            <div class="text-right">
+            <div class="text-sm-right">
               <small class="text-muted">
                 Created
                 <from-now timestamp="{{ resource.created_at }}"></from-now>

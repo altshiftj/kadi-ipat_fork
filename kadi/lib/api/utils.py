@@ -75,7 +75,7 @@ def get_api_access_token():
 
     The API version will be parsed from the current request path.
 
-    :return: The current personal access token object or ``None`` if the
+    :return: The current personal API access token object or ``None`` if the
         current request is not an API request or no valid token is found.
     """
     if is_api_request():
