@@ -23,7 +23,8 @@
                :required="field.validation.required"
                :class="{'has-error': props.hasError}"
                :readonly="!editIdentifier"
-               v-model="identifier">
+               v-model="identifier"
+               ref="input">
 
         <div class="input-group-append">
           <button type="button"
@@ -79,8 +80,14 @@ export default {
     },
     identifier: function() {
       const identifier = this.generateIdentifier(this.identifier);
-      this.identifier = identifier;
+      const selectionStart = this.$refs.input.selectionStart;
 
+      if (this.identifier !== identifier) {
+        // Prevent the cursor from jumping to the end of the input.
+        this.$nextTick(() => this.$refs.input.selectionEnd = selectionStart);
+      }
+
+      this.identifier = identifier;
       this.$emit('identifier', this.identifier);
       this.$refs.base.validate(this.identifier);
     }
