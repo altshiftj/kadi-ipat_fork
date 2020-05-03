@@ -59,12 +59,13 @@ def save_group_image(group, file_object):
 
 
 def delete_group_image(group):
-    """Delete a groups's profile image.
+    """Delete a groups's profile image if one exists.
 
     Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual
     thumbnail file.
 
     :param group: The group of which the profile image should be deleted.
     """
-    delete_thumbnail(str(group.image_name))
-    group.image_name = None
+    if group.image_name:
+        delete_thumbnail(str(group.image_name))
+        group.image_name = None

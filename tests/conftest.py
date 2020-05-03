@@ -17,6 +17,7 @@
 
 
 from .fixtures.api import api_client, new_access_token
-from .fixtures.app import app, app_context, client
+from .fixtures.app import app, app_context, client, request_context
 from .fixtures.db import db, new_resource, new_user, _db
 from .fixtures.search import _search
+from .fixtures.users import user_context

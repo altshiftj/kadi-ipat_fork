@@ -25,17 +25,18 @@ from .schemas import UserSchema
 
 
 def login_user(identity, **kwargs):
-    r"""Login a user.
+    r"""Login a user by their identity.
 
     Wraps Flask-Login's ``login_user`` function but also makes sure to update
     the user's current identity.
 
     :param identity: The identity to log in with.
+    :return: ``True`` if the login was successfull, ``False`` otherwise.
     """
     user = identity.user
-
-    _login_user(user, force=True)
     user.identity = identity
+
+    return _login_user(user, force=True)
 
 
 def save_user_image(user, file_object):
@@ -54,15 +55,16 @@ def save_user_image(user, file_object):
 
 
 def delete_user_image(user):
-    """Delete a user's profile image.
+    """Delete a user's profile image if one exists.
 
     Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual
     thumbnail file.
 
     :param user: The user whose profile image should be deleted.
     """
-    delete_thumbnail(str(user.image_name))
-    user.image_name = None
+    if user.image_name:
+        delete_thumbnail(str(user.image_name))
+        user.image_name = None
 
 
 def json_user(user, escape=True):

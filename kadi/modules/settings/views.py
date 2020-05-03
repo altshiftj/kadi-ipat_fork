@@ -89,12 +89,13 @@ def edit_profile():
 
             if form.remove_image.data:
                 delete_user_image(current_user)
+
             elif form.image.data:
-                if current_user.image_name:
-                    delete_user_image(current_user)
+                delete_user_image(current_user)
                 save_user_image(current_user, request.files[form.image.name])
 
             db.session.commit()
+
             flash('Changes saved successfully.', 'success')
             return redirect(url_for('settings.edit_profile'))
 

@@ -258,15 +258,18 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         user.access_tokens.update(update_dict)
         user.metadata_templates.update(update_dict)
         user.revisions.update(update_dict)
+        user.workflows.update(update_dict)
 
         for permission in user.permissions:
             if permission not in self.permissions:
                 self.permissions.append(permission)
+
         user.permissions = []
 
         for role in user.roles:
             if role not in self.roles:
                 self.roles.append(role)
+
         user.roles = []
 
         user.new_user_id = self.id

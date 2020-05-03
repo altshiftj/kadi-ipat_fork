@@ -140,9 +140,9 @@ def edit_group(id):
                     ):
                 if form.remove_image.data:
                     delete_group_image(group)
+
                 elif form.image.data:
-                    if group.image_name:
-                        delete_group_image(group)
+                    delete_group_image(group)
                     save_group_image(group, request.files[form.image.name])
 
                 db.session.commit()

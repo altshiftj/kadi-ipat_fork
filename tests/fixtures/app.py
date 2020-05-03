@@ -38,3 +38,10 @@ def app_context(app):
     """
     with app.app_context():
         yield app
+
+
+@pytest.fixture
+def request_context(app):
+    """Fixture to push a new test request context."""
+    with app.test_request_context():
+        yield
