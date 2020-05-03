@@ -24,8 +24,9 @@ from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import (
+    add_role,
     delete_permissions,
-    setup_default_object_permissions,
+    setup_permissions,
 )
 
 from .models import Collection
@@ -35,9 +36,7 @@ def create_collection(*, identifier, title, creator=None, description='',
                       tags=None, state='active', visibility='private'):
     """Create a new collection.
 
-    Uses :meth:`.Collection.create` to create the collection and also sets up
-    the permissions of the given user as 'admin' of the collection using
-    :func:`kadi.modules.permissions.utils.setup_default_object_permissions`.
+    This will also create all default permissions of the collection.
 
     :param identifier: See :attr:`.Collection.identifier`.
     :param title: See :attr:`.Collection.title`.
@@ -71,7 +70,9 @@ def create_collection(*, identifier, title, creator=None, description='',
         db.session.rollback()
         return None
 
-    setup_default_object_permissions(collection, creator, 'admin')
+    setup_permissions('collection', collection.id)
+    add_role(creator, 'collection', collection.id, 'admin')
+
     create_revision(collection, user=creator)
 
     return collection

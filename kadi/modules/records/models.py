@@ -54,14 +54,14 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('permissions', 'Manage permissions for this record.'),
                 ('link', 'Link this record with other resources.'),
             ],
-            'default_permissions': {
-                'read': {'visibility': 'public'},
-            },
             'roles': [
                 ('member', ['read']),
                 ('editor', ['read', 'update', 'link']),
                 ('admin', ['read', 'update', 'link', 'permissions', 'delete']),
             ],
+            'default_permissions': {
+                'read': {'visibility': 'public'},
+            },
             'global_actions': [
                 ('create', 'Create records.'),
                 ('read', 'View any record and its files.'),
@@ -69,7 +69,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('delete', 'Delete any record.'),
                 ('permissions', 'Manage permissions for any record.'),
                 ('link', 'Link any record with other resources.'),
-            ]
+            ],
         }
         """Possible permissions and roles for records.
 

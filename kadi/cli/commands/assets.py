@@ -71,11 +71,12 @@ def _is_compiled_file(file_path):
 
 def _compile_assets():
     static_path = current_app.static_folder
+    search_path = os.path.join(static_path, '**', '*')
     local_storage = LocalStorage()
 
     # Collect all static files to 'compile'.
     files = []
-    for item in glob.iglob(static_path + '**/**', recursive=True):
+    for item in glob.iglob(search_path, recursive=True):
         if os.path.isfile(item) and not _is_compiled_file(item):
             files.append(item)
 
@@ -99,9 +100,9 @@ def _compile_assets():
 
 
 def _clean_assets():
-    static_path = current_app.static_folder
+    search_path = os.path.join(current_app.static_folder, '**', '*')
 
-    for item in glob.iglob(static_path + '**/**', recursive=True):
+    for item in glob.iglob(search_path, recursive=True):
         if os.path.isfile(item) and _is_compiled_file(item):
             os.remove(item)
 

@@ -197,7 +197,7 @@ def setup_revisions():
     """Setup revisioning for all models that support it.
 
     The columns to store revisions of have to be specified in a
-    ``Meta.revision`` attribute of each model. It should be a list of strings
+    ``Meta.revision`` attribute in each model. It should be a list of strings
     specifying the attribute names.
 
     **Example:**

@@ -24,8 +24,9 @@ from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import (
+    add_role,
     delete_permissions,
-    setup_default_object_permissions,
+    setup_permissions,
 )
 
 from .files import remove_files
@@ -37,9 +38,7 @@ def create_record(*, identifier, title, creator=None, description='',
                   visibility='private'):
     """Create a new record.
 
-    Uses :meth:`.Record.create` to create the record and also sets up the
-    permissions of the given user as 'admin' of the record using
-    :func:`kadi.modules.permissions.utils.setup_default_object_permissions`.
+    This will also create all default permissions of the record.
 
     :param identifier: See :attr:`.Record.identifier`.
     :param title: See :attr:`.Record.title`.
@@ -75,7 +74,9 @@ def create_record(*, identifier, title, creator=None, description='',
         db.session.rollback()
         return None
 
-    setup_default_object_permissions(record, creator, 'admin')
+    setup_permissions('record', record.id)
+    add_role(creator, 'record', record.id, 'admin')
+
     create_revision(record, user=creator)
 
     return record

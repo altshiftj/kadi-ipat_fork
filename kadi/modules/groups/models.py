@@ -45,14 +45,14 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('members', 'Manage the members of this group.'),
                 ('link', 'Link this group with other resources.'),
             ],
-            'default_permissions': {
-                'read': {'visibility': 'public'},
-            },
             'roles': [
                 ('member', ['read']),
                 ('editor', ['read', 'update', 'link']),
                 ('admin', ['read', 'update', 'link', 'members', 'delete']),
             ],
+            'default_permissions': {
+                'read': {'visibility': 'public'},
+            },
             'global_actions': [
                 ('create', 'Create groups.'),
                 ('read', 'View any group.'),
@@ -60,7 +60,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ('delete', 'Delete any group.'),
                 ('members', 'Manage members for any group.'),
                 ('link', 'Link any group with other resources.'),
-            ]
+            ],
         }
         """Possible permissions and roles for groups.
 

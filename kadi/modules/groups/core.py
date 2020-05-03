@@ -23,8 +23,9 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import (
+    add_role,
     delete_permissions,
-    setup_default_object_permissions,
+    setup_permissions,
 )
 
 from .models import Group
@@ -35,9 +36,7 @@ def create_group(*, identifier, title, creator=None, description='',
                  state='active', visibility='private'):
     """Create a new group.
 
-    Uses :meth:`.Group.create` to create the group and also sets up the
-    permissions of the given user as 'admin' of the group using
-    :func:`kadi.modules.permissions.utils.setup_default_object_permissions`.
+    This will also create all default permissions of the group.
 
     :param identifier: See :attr:`.Group.identifier`.
     :param title: See :attr:`.Group.title`.
@@ -66,7 +65,9 @@ def create_group(*, identifier, title, creator=None, description='',
         db.session.rollback()
         return None
 
-    setup_default_object_permissions(group, creator, 'admin')
+    setup_permissions('group', group.id)
+    add_role(creator, 'group', group.id, 'admin')
+
     create_revision(group, user=creator)
 
     return group
