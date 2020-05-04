@@ -120,9 +120,7 @@ class RegistrationForm(FlaskForm):
             _validate_username,
         ],
         description=('Allowed are alphanumeric characters with single hyphens'
-                     ' in between (minimum {} characters).'
-                     .format(LocalIdentity.Meta.constraints
-                             ['username']['length']['min'])),
+                     ' in between.'),
     )
 
     displayname = StringField(
@@ -149,7 +147,6 @@ class RegistrationForm(FlaskForm):
     password = PasswordField(
         'Password',
         validators=[DataRequired(), Length(min=8)],
-        description='Minimum 8 characters.',
     )
 
     password2 = PasswordField(
@@ -211,7 +208,6 @@ class ResetPasswordForm(FlaskForm):
     password = PasswordField(
         'Password',
         validators=[DataRequired(), Length(min=8)],
-        description='Minimum 8 characters.',
     )
 
     password2 = PasswordField(

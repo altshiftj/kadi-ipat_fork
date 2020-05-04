@@ -1,5 +1,7 @@
 {
   "dropzone": "Drop files here or click to upload.",
-  "maxFieldLengthExceeded": "Field cannot be longer than {{maxLength}} characters.",
+  "maxFieldLengthWarning": "Field cannot be longer than {{maxLength}} characters.",
+  "minFieldLengthWarning": "Field must be at least {{minLength}} characters long.",
+  "minMaxFieldLengthWarning": "Field must be between {{minLength}} and {{maxLength}} characters long.",
   "removeWarning": "Are you sure you want to remove '{{identifier}}'?"
 }

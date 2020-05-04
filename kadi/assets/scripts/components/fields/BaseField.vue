@@ -28,31 +28,65 @@ export default {
   data: function() {
     return {
       errors: [],
-      maxLengthExceeded: false,
-      maxLengthMsg: null
+      minMaxLengthInvalid: false,
+      minMaxLengthWarning: null,
+      maxLengthInvalid: false,
+      maxLengthWarning: null,
+      minLengthInvalid: false,
+      minLengthWarning: null
     }
   },
   props: {
     field: Object
   },
   methods: {
+    initializeData: function(invalidFlagVar, warningMessageVar, message) {
+      this[warningMessageVar] = message;
+      if (this.errors.indexOf(this[warningMessageVar]) !== -1) {
+        this[invalidFlagVar] = true;
+      }
+    },
+    handleInvalidData: function(invalidFlagVar, warningMessageVar) {
+      if (!this[invalidFlagVar]) {
+        this[invalidFlagVar] = true;
+        this.errors.push(this[warningMessageVar]);
+      }
+    },
+    handleValidData: function(invalidFlagVar, warningMessageVar) {
+      if (this[invalidFlagVar]) {
+        this[invalidFlagVar] = false;
+        kadi.utils.removeFromList(this.errors, this[warningMessageVar]);
+      }
+    },
+    validateMinMaxLength: function(data) {
+      if ((data.length < this.field.validation.min && data.length > 0) || data.length > this.field.validation.max) {
+        this.handleInvalidData('minMaxLengthInvalid', 'minMaxLengthWarning');
+      } else {
+        this.handleValidData('minMaxLengthInvalid', 'minMaxLengthWarning');
+      }
+    },
     validateMaxLength: function(data) {
-      if (this.field.validation.max) {
-        if (data.length > this.field.validation.max) {
-          if (!this.maxLengthExceeded) {
-            this.maxLengthExceeded = true;
-            this.errors.push(this.maxLengthMsg);
-          }
-        } else {
-          if (this.maxLengthExceeded) {
-            this.maxLengthExceeded = false;
-            kadi.utils.removeFromList(this.errors, this.maxLengthMsg);
-          }
-        }
+      if (data.length > this.field.validation.max) {
+        this.handleInvalidData('maxLengthInvalid', 'maxLengthWarning');
+      } else {
+        this.handleValidData('maxLengthInvalid', 'maxLengthWarning');
+      }
+    },
+    validateMinLength: function(data) {
+      if (data.length < this.field.validation.min && data.length > 0) {
+        this.handleInvalidData('minLengthInvalid', 'minLengthWarning');
+      } else {
+        this.handleValidData('minLengthInvalid', 'minLengthWarning');
       }
     },
     validate: function(data) {
-      this.validateMaxLength(data);
+      if (this.field.validation.min && this.field.validation.max) {
+        this.validateMinMaxLength(data);
+      } else if (this.field.validation.max) {
+        this.validateMaxLength(data);
+      } else if (this.field.validation.min) {
+        this.validateMinLength(data);
+      }
     }
   },
   computed: {
@@ -63,12 +97,19 @@ export default {
   mounted: function() {
     this.field.errors.forEach(error => this.errors.push(error));
 
-    if (this.field.validation.max) {
-      this.maxLengthMsg = i18n.t('maxFieldLengthExceeded', {maxLength: this.field.validation.max});
-      // Assuming the message set via server-side validation is the same.
-      if (this.errors.indexOf(this.maxLengthMsg) !== -1) {
-        this.maxLengthExceeded = true;
-      }
+    // Assuming the messages set via server-side validation are the same.
+    if (this.field.validation.min && this.field.validation.max) {
+      const message = i18n.t('minMaxFieldLengthWarning', {
+        maxLength: this.field.validation.max,
+        minLength: this.field.validation.min
+      });
+      this.initializeData('minMaxLengthInvalid', 'minMaxLengthWarning', message);
+    } else if (this.field.validation.max) {
+      const message = i18n.t('maxFieldLengthWarning', {maxLength: this.field.validation.max});
+      this.initializeData('maxLengthInvalid', 'maxLengthWarning', message);
+    } else if (this.field.validation.min) {
+      const message = i18n.t('minFieldLengthWarning', {minLength: this.field.validation.min});
+      this.initializeData('minLengthInvalid', 'minLengthWarning', message);
     }
   }
 };

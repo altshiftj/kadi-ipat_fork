@@ -33,7 +33,10 @@
             <text-field :field="{{ json_field(form.displayname) }}"></text-field>
             <text-field :field="{{ json_field(form.email) }}"></text-field>
 
-            <password-field :field="{{ json_field(form.password) }}" :strength-bar="true"></password-field>
+            <password-field :field="{{ json_field(form.password) }}" @input="password = $event">
+              <password-strength :input="password"></password-strength>
+            </password-field>
+
             <password-field :field="{{ json_field(form.password2) }}"></password-field>
 
             <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
@@ -42,4 +45,8 @@
       </div>
     </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ render_js('app/accounts/register.js') }}
 {% endblock %}

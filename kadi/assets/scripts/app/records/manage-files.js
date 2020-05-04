@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import FileDropzone from 'scripts/lib/records/components/FileDropzone.vue';
+import FileDropzone from 'scripts/lib/components/FileDropzone.vue';
 
 new Vue({
   components: {

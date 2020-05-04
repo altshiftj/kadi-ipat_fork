@@ -127,7 +127,6 @@ class ChangePasswordForm(FlaskForm):
     new_password = PasswordField(
         'New password',
         validators=[DataRequired(), Length(min=8)],
-        description='Minimum 8 characters.',
     )
 
     new_password2 = PasswordField(

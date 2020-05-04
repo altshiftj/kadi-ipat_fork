@@ -242,8 +242,11 @@ def field_to_dict(field):
 
     for validator in field.validators:
         if isinstance(validator, Length):
-            validation['min'] = validator.min
-            validation['max'] = validator.max
+            if validator.min != -1:
+                validation['min'] = validator.min
+
+            if validator.max != -1:
+                validation['max'] = validator.max
 
     data['validation'] = validation
 
