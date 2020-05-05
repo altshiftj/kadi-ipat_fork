@@ -51,7 +51,7 @@ developed in a separate code base until those are big enough to warrant their
 own lists/documentation.
 
 Bugs and issues should not be tracked here but in the `main git repository
-<https://172.22.212.80/kadi/kadi>`__ instead.
+<https://gitlab.com/iam-cms/kadi>`__ instead.
 
 Improvements
 ------------
@@ -71,7 +71,7 @@ Improvements
   possibly other grant types as well)
 
 - ``[API]`` Continue developing the API Library, found in a `separate git
-  repository <https://172.22.212.80/kadi/kadi-apy>`__
+  repository <https://gitlab.com/iam-cms/kadi-apy>`__
 
   * Clean up and document the code, give users better error messages, etc.
   * Implement all missing endpoints

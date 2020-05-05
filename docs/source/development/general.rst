@@ -136,7 +136,8 @@ npm wrapper provided by the Kadi CLI:
 This is just a convenience command which ensures that the correct prefix is
 being used for the directory the assets reside in, i.e. all subcommands needing
 access to things like the :file:`package.json` file should then work without
-telling them where to find it.
+telling them where to find it. This is subject to change in the future, so npm
+can be used normally without issues.
 
 Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
@@ -151,3 +152,27 @@ separate terminal:
 This way, changes to existing files will be detected and the resulting bundles
 will be rebuilt automatically. When adding new files, the command might have to
 be restarted to pick them up, depending on which directory the files reside in.
+
+Common issues
+-------------
+
+Can't locate revision identified by ...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+This can happen when working on multiple branches with differing commits while
+trying to run some database related commands. In this case, one of those
+branches is missing one or more database migration scripts/revisions that were
+already applied previously. At least one of those scripts should be associated
+with the identifier printed in the error message.
+
+The best way to fix it is to simply bring both branches up to date. If this is
+not an option for some reason, the database can simply be downgraded again to
+the lowest common revision:
+
+.. code-block:: bash
+
+  kadi db downgrade <revision>
+
+Note that we need to be one the branch that actually has the missing migration
+scripts to be able to run them. Also, this can potentially erase some data from
+the database, depending on the content of the migration scripts.

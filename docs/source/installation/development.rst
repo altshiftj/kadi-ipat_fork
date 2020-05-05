@@ -20,7 +20,7 @@ Installing Kadi4Mat
 
 The first step to installing Kadi4Mat is to get the source code using `git
 <https://git-scm.com>`__. For this, it is recommended to create a fork of the
-`main repository <https://172.22.212.80/kadi/kadi>`__ first. Afterwards, the
+`main repository <https://gitlab.com/iam-cms/kadi>`__ first. Afterwards, the
 code can be cloned into a local directory (note that the *<username>*
 placeholder needs to be substituted with the correct username/namespace that
 the new fork sits in):
@@ -28,7 +28,7 @@ the new fork sits in):
 .. code-block:: bash
 
   mkdir ${HOME}/kadi
-  git clone git@172.22.212.80:<username>/kadi.git ${HOME}/kadi/src
+  git clone git@gitlab.com:<username>/kadi.git ${HOME}/kadi/src
 
 This will copy the code into the ``kadi/src`` directory in the current user's
 home directory. To be able to get code changes from the central repository, it
@@ -39,7 +39,7 @@ called *origin*):
 .. code-block:: bash
 
   cd ${HOME}/kadi/src
-  git remote add upstream git@172.22.212.80:kadi/kadi.git
+  git remote add upstream git@gitlab.com:iam-cms/kadi.git
 
 To create and activate a new virtual environment for the application, the
 following commands can be used:
