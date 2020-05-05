@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span>{{ moment(timestamp).locale(locale).format('LL LTS') }}</span>
+  <span>{{ localTimestamp }}</span>
 </template>
 
 <script>
@@ -27,8 +27,10 @@ export default {
       default: kadi.js_resources.locale
     }
   },
-  libs: {
-    moment
+  computed: {
+    localTimestamp: function() {
+      return moment(this.timestamp).locale(this.locale).format('LL LTS');
+    }
   }
 };
 </script>

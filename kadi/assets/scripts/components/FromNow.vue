@@ -22,7 +22,7 @@ import moment from 'moment';
 export default {
   data: function() {
     return {
-      fromNow: null
+      fromNow: ''
     }
   },
   props: {

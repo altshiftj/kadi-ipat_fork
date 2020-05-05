@@ -45,13 +45,11 @@ def _db(app):
         database.engine.execute('DROP TABLE {} CASCADE'.format(tables))
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def db(_db, monkeypatch):
     """Fixture to create a new temporary database.
 
     All changes will be rolled back after each test.
-
-    Executed automatically for each test.
     """
     monkeypatch.setattr(_db.session, 'commit', _db.session.flush)
 

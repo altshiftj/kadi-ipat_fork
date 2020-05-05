@@ -36,7 +36,7 @@ i18next.init({
   whitelist: Object.keys(translations)
 });
 
-// Global jQuery settings, might need to be overridden for certain requests.
+// Global jQuery AJAX settings, might need to be overridden for certain requests.
 $.ajaxSetup({
   contentType: 'application/json',
   accepts: 'application/json',
@@ -51,18 +51,6 @@ Vue.options.delimiters = ['{$', '$}']; // For using Vue and Jinja in the same te
 Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 Vue.prototype.kadi = kadi;
 Vue.prototype.i18n = i18next;
-
-// Convenient option to add additional libraries for use in component templates.
-Vue.mixin({
-  beforeCreate: function() {
-    const libs = this.$options.libs;
-    if (libs) {
-       for (let key in libs) {
-         this[key] = libs[key];
-       }
-    }
-  }
-});
 
 // Global Vue filters.
 Vue.filter('capitalize', kadi.utils.capitalize);
