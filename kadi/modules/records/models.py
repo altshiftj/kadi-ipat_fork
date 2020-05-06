@@ -446,7 +446,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
             the file's size and the configured chunk size.
         :param mimetype: (optional) The mimetype of the file. Defaults to a
             mimetype based on the filename or ``'application/octet-stream'``
-            if it can not be guessed.
+            if it cannot be guessed.
         :param magic_mimetype: The mimetype of the file based on its content.
         :param description: (optional) The description of the file.
         :param storage_type: (optional) The storage type of the file.

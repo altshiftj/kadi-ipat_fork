@@ -38,7 +38,7 @@ def select_users():
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but
     specifically for users having different identities. Does not support the
-    **action[]** query parameter.
+    **action** query parameter.
     """
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')

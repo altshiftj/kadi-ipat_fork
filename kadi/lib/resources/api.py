@@ -40,8 +40,8 @@ def get_selected_resources(model, user=None):
     - **page**: The current page.
     - **term**: The search term. Will be used to search the title and
       identifier of the resource (case insensitive).
-    - **action[]**: One or multiple actions to restrict the returned resources
-        to specific permissions of the given user, see :class:`.Permission`.
+    - **action**: One or multiple actions to restrict the returned resources to
+        specific permissions of the given user, see :class:`.Permission`.
 
     :param model: The resource model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
@@ -69,7 +69,7 @@ def get_selected_resources(model, user=None):
 
     page = request.args.get('page', 1, type=int)
     term = request.args.get('term', '')
-    actions = request.args.getlist('action[]') or ['read']
+    actions = request.args.getlist('action') or ['read']
 
     queries = []
     for action in actions:

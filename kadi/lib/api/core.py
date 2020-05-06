@@ -105,7 +105,7 @@ def get_access_token_scopes():
 def internal_endpoint(func):
     """Decorator to mark an API endpoint as internal.
 
-    Internal endpoints can not be accessed by using a personal API access
+    Internal endpoints cannot be accessed by using a personal API access
     token.
     """
     @wraps(func)

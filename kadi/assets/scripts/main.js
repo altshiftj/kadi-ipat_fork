@@ -38,11 +38,10 @@ i18next.init({
 
 // Global jQuery AJAX settings, might need to be overridden for certain requests.
 $.ajaxSetup({
-  contentType: 'application/json',
   accepts: 'application/json',
-  headers: {
-    'X-CSRF-TOKEN': kadi.js_resources.csrf_token
-  }
+  contentType: 'application/json',
+  headers: {'X-CSRF-TOKEN': kadi.js_resources.csrf_token},
+  traditional: true
 });
 
 // Global Vue settings.
