@@ -30,4 +30,4 @@ def _search(monkeypatch):
         def search(self, *args, **kwargs):
             return {'hits': {'hits': {}}}
 
-    monkeypatch.setattr('kadi.lib.search.utils.es', _Elasticsearch())
+    monkeypatch.setattr('kadi.lib.search.core.es', _Elasticsearch())

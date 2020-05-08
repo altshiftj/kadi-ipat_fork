@@ -43,7 +43,8 @@ def test_timestamp(db, new_resource, new_user):
 
     assert record.last_modified == prev_timestamp
 
-    # Check if the timestamp gets updated again when setting the state to active.
+    # Check if the timestamp gets updated again when setting the state to
+    # active.
     prev_timestamp = record.last_modified
     record.state = 'active'
     db.session.commit()
@@ -57,8 +58,8 @@ def test_timestamp(db, new_resource, new_user):
 
     assert record.last_modified != prev_timestamp
 
-    # Check if the timestamp stays unchanged when modifying a relationship with a
-    # deleted resource.
+    # Check if the timestamp stays unchanged when modifying a relationship with
+    # a deleted resource.
     prev_timestamp = record.last_modified
     collection.state = 'deleted'
     remove_link(record.collections, collection, user=creator)

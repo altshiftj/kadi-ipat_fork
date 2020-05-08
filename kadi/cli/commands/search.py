@@ -20,9 +20,8 @@ from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, success, warning
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.search.core import SearchableMixin
+from kadi.lib.search.core import add_to_index, create_index, SearchableMixin
 from kadi.lib.search.elasticsearch import es
-from kadi.lib.search.utils import add_to_index, create_index
 
 
 @kadi.group()
