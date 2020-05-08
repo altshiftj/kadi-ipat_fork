@@ -64,6 +64,7 @@ export default {
       // Ignore the change event triggered by the initial value.
       if (this.initialValueSet) {
         this.$emit('select', this.input);
+        this.$el.dispatchEvent(new Event('change', {bubbles: true}));
       } else {
         this.initialValueSet = true;
       }

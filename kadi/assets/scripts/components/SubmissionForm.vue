@@ -13,13 +13,20 @@
    - limitations under the License. -->
 
 <template>
-  <form :action="action" :method="method" :enctype="enctype" ref="form">
+  <form :action="action" :method="method" :enctype="enctype" @change="unsavedChanges = true" ref="form">
     <slot></slot>
   </form>
 </template>
 
 <script>
 export default {
+  data: function() {
+    return {
+      isSubmitted: false,
+      unsavedChanges: false,
+      beforeunloadHandler: null
+    }
+  },
   props: {
     selector: {
       type: String,
@@ -36,11 +43,35 @@ export default {
     enctype: {
       type: String,
       default: 'application/x-www-form-urlencoded'
+    },
+    checkDirty: {
+      type: Boolean,
+      default: true
     }
   },
   mounted: function() {
     const form = $(this.$refs.form);
-    form.submit(() => form.find(this.selector).prop('disabled', true));
+    form.submit(() => {
+      this.isSubmitted = true;
+      form.find(this.selector).prop('disabled', true);
+    });
+
+    if (this.checkDirty) {
+      this.beforeunloadHandler = window.addEventListener('beforeunload', e => {
+        // Note that this does not work with multiple forms on the same page, as each of them has their own handler and
+        // we can't know wether any other form is submitted or not.
+        if (!this.isSubmitted && this.unsavedChanges) {
+          e.preventDefault();
+          (e || window.event).returnValue = '';
+          return '';
+        }
+      });
+    }
+  },
+  beforeDestroy() {
+    if (this.beforeunloadHandler) {
+      window.removeEventListener('beforeunload', this.beforeunloadHandler);
+    }
   }
 };
 </script>

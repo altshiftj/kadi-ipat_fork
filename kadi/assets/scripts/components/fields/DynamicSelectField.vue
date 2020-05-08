@@ -24,7 +24,8 @@
                        :required="field.validation.required"
                        :disabled="disabled"
                        :class="{'has-error': field.errors.length > 0}"
-                       @select="$emit('select', $event)">
+                       @select="selectItem"
+                       @unselect="unselectItem">
     </dynamic-selection>
   </base-field>
 </template>
@@ -60,6 +61,16 @@ export default {
     multiple: {
       type: Boolean,
       default: false
+    }
+  },
+  methods: {
+    selectItem: function(item) {
+      this.$emit('select', item);
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+    },
+    unselectItem: function(item) {
+      this.$emit('unselect', item);
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     }
   },
   beforeMount: function() {

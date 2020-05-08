@@ -176,10 +176,12 @@ new Vue({
       this.unsavedChanges = true;
     })
 
-    window.onbeforeunload = () => {
+    window.addEventListener('beforeunload', e => {
       if (this.unsavedChanges) {
+        e.preventDefault();
+        (e || window.event).returnValue = '';
         return '';
       }
-    }
+    });
   }
 });

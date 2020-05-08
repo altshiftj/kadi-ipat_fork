@@ -24,7 +24,7 @@
     {% include 'records/snippets/manage_record_menu.html' %}
 
     <div class="card-body">
-      <submission-form selector=".submit-button">
+      <submission-form>
         {{ render_csrf() }}
 
         <text-field :field="titleField" @input="title = $event"></text-field>
@@ -41,10 +41,10 @@
         </metadata-editor>
 
         <div class="d-flex justify-content-between">
-          <submit-field class="submit-button" :field="{{ json_field(form.submit) }}"></submit-field>
+          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
           {% if has_permission(current_user, 'delete', 'record', record.id) %}
-            <button type="button" class="btn btn-danger submit-button" @click="deleteRecord">Delete record</button>
+            <button type="button" class="btn btn-danger" @click="deleteRecord">Delete record</button>
           {% endif %}
         </div>
       </submission-form>
@@ -67,7 +67,6 @@
       methods: {
         deleteRecord: function() {
           if (confirm('Are you sure you want to delete this record?')) {
-            $('.submit-button').prop('disabled', true);
             this.$refs.delete.submit();
           }
         }

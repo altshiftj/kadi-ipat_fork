@@ -24,7 +24,7 @@
     {% include 'groups/snippets/manage_group_menu.html' %}
 
     <div class="card-body">
-      <submission-form selector=".submit-button" enctype="multipart/form-data">
+      <submission-form enctype="multipart/form-data">
         {{ render_csrf() }}
 
         <text-field :field="titleField" @input="title = $event"></text-field>
@@ -43,10 +43,10 @@
         {% endif %}
 
         <div class="d-flex justify-content-between">
-          <submit-field class="submit-button" :field="{{ json_field(form.submit) }}"></submit-field>
+          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
           {% if has_permission(current_user, 'delete', 'group', group.id) %}
-            <button type="button" class="btn btn-danger submit-button" @click="deleteGroup">Delete group</button>
+            <button type="button" class="btn btn-danger" @click="deleteGroup">Delete group</button>
           {% endif %}
         </div>
       </submission-form>
@@ -70,7 +70,6 @@
       methods: {
         deleteGroup: function() {
           if (confirm('Are you sure you want to delete this group?')) {
-            $('.submit-button').prop('disabled', true);
             this.$refs.delete.submit();
           }
         }

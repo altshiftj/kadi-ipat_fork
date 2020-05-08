@@ -91,7 +91,7 @@
       </p>
 
       <div class="card my-3" v-for="tool in paginatedTools">
-        <submission-form selector=".submit-button">
+        <submission-form selector=".submit-button" :check-dirty="false">
           <div class="card-header">
             <div class="row">
               <div class="col-lg-9">

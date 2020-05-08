@@ -237,6 +237,10 @@ export default {
     restoreCheckpointData: function(data) {
       this.$refs.extras.removeExtras(false);
       this.$refs.extras.addExtras(data, false);
+    },
+    verifyCheckpointData: function(currentData, newData) {
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+      return true;
     }
   },
   mounted: function() {

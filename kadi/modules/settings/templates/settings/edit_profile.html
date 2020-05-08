@@ -20,7 +20,7 @@
 
     <div class="card-body">
       {% if identity.type == 'local' and not identity.email_confirmed %}
-        <submission-form selector="#confirm_email">
+        <submission-form selector="#confirm_email" :check-dirty="false">
           {{ render_csrf() }}
 
           <input type="hidden" name="confirm_email">

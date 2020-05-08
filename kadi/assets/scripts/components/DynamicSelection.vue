@@ -88,6 +88,12 @@ export default {
         select.val(null).trigger('change');
       }
     });
+
+    if (this.multiple) {
+      select.on('select2:unselect', e => {
+        this.$emit('unselect', e.params.data);
+      });
+    }
   },
   beforeDestroy: function() {
     $(this.$refs.select).select2('destroy');

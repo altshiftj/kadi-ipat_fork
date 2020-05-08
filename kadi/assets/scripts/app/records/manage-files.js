@@ -417,10 +417,12 @@ new Vue({
     })
     .fail(xhr => kadi.alert('Error loading files.', {xhr}));
 
-    window.onbeforeunload = () => {
+    window.addEventListener('beforeunload', e => {
       if (this.isProcessing) {
+        e.preventDefault();
+        (e || window.event).returnValue = '';
         return '';
       }
-    }
+    });
   }
 });
