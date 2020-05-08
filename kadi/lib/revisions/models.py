@@ -33,7 +33,6 @@ class Revision(SimpleReprMixin, db.Model):
 
     __tablename__ = 'revision'
 
-
     id = db.Column(
         db.Integer,
         primary_key=True,

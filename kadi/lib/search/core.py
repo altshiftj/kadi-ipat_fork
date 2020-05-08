@@ -142,9 +142,7 @@ class SearchableMixin:
                 session._changes['remove'].append(obj)
 
         for obj in session.dirty:
-            if (isinstance(obj, cls)
-                    and session.is_modified(obj, include_collections=True)):
-
+            if (isinstance(obj, cls) and session.is_modified(obj)):
                 for attr in db.inspect(obj).attrs:
                     history = attr.load_history()
 

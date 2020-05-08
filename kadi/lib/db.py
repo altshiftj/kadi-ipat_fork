@@ -77,16 +77,30 @@ class TimestampMixin:
     @classmethod
     def _before_flush_timestamp(cls, session, flush_context, instances):
         for obj in session.dirty:
-            if (isinstance(obj, cls)
-                    and session.is_modified(obj, include_collections=True)):
-                # Do not update the timestamp if the state of the object is not
-                # active (if present), except for when it just changed.
+            if (isinstance(obj, cls) and session.is_modified(obj)):
+                update_timestamp = True
+                # Do not update the timestamp if the state of the object (if
+                # present) is not active, except for when it just changed.
                 if getattr(obj, 'state', 'active') != 'active':
                     history = db.inspect(obj).attrs.state.load_history()
-                    if history.deleted and history.deleted[0] == 'active':
-                        obj.last_modified = utcnow()
-                else:
-                    obj.last_modified = utcnow()
+                    if not history.deleted or history.deleted[0] != 'active':
+                        # Returning here seems seems to break the event chain.
+                        update_timestamp = False
+
+                if update_timestamp:
+                    # Do not update the timestamp if only changes in
+                    # relationships occured and the related object's state (if
+                    # present) is not active.
+                    for attr in db.inspect(obj).attrs:
+                        history = attr.load_history()
+                        items = list(history.added) + list(history.deleted)
+                        for item in items:
+                            if not isinstance(item, db.Model):
+                                obj.last_modified = utcnow()
+                                break
+                            if getattr(item, 'state', 'active') == 'active':
+                                obj.last_modified = utcnow()
+                                break
 
 
     @classmethod
