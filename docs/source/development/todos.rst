@@ -117,6 +117,12 @@ Improvements
     permissions) and extracting all necessary docstrings once those have been
     written
 
+- ``[Files]`` More powerful quota system
+
+  * Ability to set quotas (at least for locally stored files) per user or
+    group, possibly based on some user attributes/affiliations or maybe tied to
+    the system roles
+
 - ``[Files]`` ``[Plugins]`` More generic storage functionalities
 
   * Ability to integrate other storage backends/systems as plugins (e.g.
