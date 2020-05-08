@@ -13,6 +13,9 @@
 # limitations under the License.
 
 
+import glob
+import os
+import re
 import shutil
 
 import click
@@ -20,9 +23,10 @@ from flask import current_app
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import echo, ensure_not_prod, danger, success, warning
-from kadi.lib.storage.core import create_filepath, create_storage
-from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.ext.db import db
+from kadi.lib.storage.core import create_storage
 from kadi.lib.tasks.models import Task
+from kadi.modules.records.files import remove_files
 from kadi.modules.records.models import File
 
 
@@ -39,10 +43,12 @@ def _onerror(function, path, excinfo):
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
 def clean(i_am_sure):
-    """Remove all files in the configured local storage path.
+    """Remove all files in the configured local storage paths.
 
     Besides the record files stored in STORAGE_PATH, this command will also
     delete all general user uploads stored in UPLOADS_PATH.
+
+    Cannot be used in production environments.
     """
     storage_path = current_app.config['STORAGE_PATH']
     uploads_path = current_app.config['UPLOADS_PATH']
@@ -59,75 +65,293 @@ def clean(i_am_sure):
     success('Storage cleaned successfully.')
 
 
-@files.command()
-def verify():
-    """Verify all files in the configured local storage path.
+def _collect_files():
+    """Collect all files and chunks from the file system and database.
 
-    Will check the integrity of all active files stored in STORAGE_PATH by
-    verifying their checksums and also check the status of tasks of processing
-    files, i.e. files whose chunks are yet to be merged.
+    The files and chunks will be returned in the following form:
+
+    '<file_id>': {
+        'object': <file_object>, # Can be None
+        'path': '<storage_path>', # Can be None
+        'chunks': {
+            '<chunk_index>': {
+                'object': <chunk_object>, # Can be None
+                'path': '<storage_path>', # Can be None
+            }
+        },
+    }
     """
-    active_files = File.query.filter(
-        File.state == 'active',
-        File.storage_type == 'local',
+    files = {}
+
+    # Collect all information about files and chunks from the file system.
+    filename_re = re.compile(
+        '^([0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}'
+        '-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{12}})(-[0-9]+)?$'
+        .format(sep=os.sep)
     )
 
-    num_files = active_files.count()
-    echo('{} total active file(s) found.'.format(num_files))
+    storage_path = current_app.config['STORAGE_PATH']
+    search_path = os.path.join(storage_path, '**', '*')
 
-    if num_files > 0:
-        echo('Verifying integrity...')
+    for item in glob.iglob(search_path, recursive=True):
+        if os.path.isfile(item):
+            filename = os.path.relpath(item, storage_path)
 
-        storage = create_storage()
-        for file in active_files:
-            filepath = create_filepath(str(file.id))
+            match = filename_re.match(filename)
+            file_id = match.group(1).replace(os.sep, '')
 
-            try:
-                storage.verify_checksum(filepath, file.checksum)
-            except KadiChecksumMismatchError:
-                danger(
-                    "Checksum mismatch for file {id} ('{name}', {size} Bytes,"
-                    " md5:{checksum}, last modified on {last_modified})\n"
-                    .format(
-                        id=file.id,
-                        name=file.name,
-                        size=file.size,
-                        checksum=file.checksum,
-                        last_modified=file.last_modified,
+            if file_id not in files:
+                files[file_id] = {
+                    'object': None,
+                    'path': None,
+                    'chunks': {},
+                }
+
+            # Matched a file.
+            if match.group(2) is None:
+                files[file_id]['path'] = item
+
+            # Matched a chunk.
+            else:
+                index = int(match.group(2)[1:])
+                files[file_id]['chunks'][index] = {
+                    'object': None,
+                    'path': item,
+                }
+
+    # Not add all information about files and chunks from the database.
+    for file in File.query.filter_by(storage_type='local'):
+        file_id = str(file.id)
+
+        if file_id not in files:
+            files[file_id] = {
+                'object': None,
+                'path': None,
+                'chunks': {},
+            }
+
+        files[file_id]['object'] = file
+
+        for chunk in file.chunks:
+            if chunk.index not in files[file_id]['chunks']:
+                files[file_id]['chunks'][chunk.index] = {
+                    'object': None,
+                    'path': None,
+                }
+
+            files[file_id]['chunks'][chunk.index]['object'] = chunk
+
+    return files
+
+
+def _resolve_inconsistency(data, resolve=False, verbose=True, msg=None):
+    if verbose and msg is not None:
+        warning(msg)
+
+    if resolve:
+        if isinstance(data, str):
+            if verbose:
+                echo('Deleting data...')
+
+            storage = create_storage()
+            storage.delete(data)
+            storage.remove_empty_parent_dirs(data, num_dirs=3)
+        else:
+            if verbose:
+                echo('Deleting file object and corresponding data...')
+
+            remove_files(data)
+
+
+@files.command()
+@click.option('-r', '--resolve', is_flag=True,
+              help='Automatically resolve all inconsistencies by removing'
+                   ' all inconsistent data from the database and/or the file'
+                   ' storage.')
+@click.option('-v', '--verbose', is_flag=True,
+              help='Print information about any inconsistent data.')
+def check(resolve, verbose):
+    """Check the configured local storage path for inconsistencies.
+
+    Each file or chunk that matches the pattern of locally stored files will be
+    checked for existence in the database, while each file and chunk from the
+    database will be checked for the corresponding data in the file storage,
+    taking into account the different states a file can be in.
+
+    Should only be run while the application and celery are not running.
+    """
+    files = _collect_files()
+    num_inconsistencies = 0
+
+    for file_id, file_dict in files.items():
+        file = file_dict['object']
+        file_path = file_dict['path']
+
+        # The file exists in the database.
+        if file is not None:
+            # If an active file exists in storage, we validate it's integrity
+            # by verifying it's size and checksum. Otherwise there is an
+            # inconsistency.
+            if file.state == 'active':
+                if file_path is not None:
+                    try:
+                        storage = create_storage()
+                        storage.validate_size(file_path, file.size)
+                        storage.verify_checksum(file_path, file.checksum)
+                    except Exception:
+                        num_inconsistencies += 1
+                        _resolve_inconsistency(
+                            file,
+                            resolve=resolve,
+                            verbose=verbose,
+                            msg="> Mismatched size or checksum for active file"
+                                " object with ID '{}' and path '{}'."
+                                .format(file_id, file_path),
+                        )
+                else:
+                    num_inconsistencies += 1
+                    _resolve_inconsistency(
+                        file,
+                        resolve=resolve,
+                        verbose=verbose,
+                        msg="> Found orphaned active file object with ID '{}'."
+                            .format(file_id),
                     )
+
+            # Inactive files will be handled by the periodic file cleanup task
+            # eventually.
+            elif file.state == 'inactive':
+                pass
+
+            # Deleted file objects should not have any data associated with
+            # them anymore.
+            elif file.state == 'deleted' and file_path is not None:
+                num_inconsistencies += 1
+                _resolve_inconsistency(
+                    file,
+                    resolve=resolve,
+                    verbose=verbose,
+                    msg="> Found deleted file object with ID '{}' and path"
+                        " '{}'.".format(str(file.id), file_path),
                 )
 
-    success('Finished checking integrity.\n')
-
-    processing_files = File.query.filter(
-        File.state == 'processing',
-        File.storage_type == 'local',
-    )
-
-    num_files = processing_files.count()
-    echo('{} total processing file(s) found.'.format(num_files))
-
-    if num_files > 0:
-        echo('Checking tasks...')
-
-        for file in processing_files:
-            task = Task.query.filter(
-                Task.name == 'kadi.records.merge_chunks',
-                Task.arguments['args'][0].astext == str(file.id),
-            ).first()
-
-            warning(
-                "File {file_id} (created at {file_created_at})\n"
-                "Task {task_id} ('{task_state}', {task_progress}%, created at"
-                " {task_created_at})\n"
-                .format(
-                    file_id=file.id,
-                    file_created_at=file.created_at,
-                    task_id=task.id,
-                    task_state=task.state,
-                    task_progress=task.progress,
-                    task_created_at=task.created_at,
+            # Uploading file objects should not have any data associated with
+            # them yet.
+            elif file.state == 'uploading' and file_path is not None:
+                num_inconsistencies += 1
+                _resolve_inconsistency(
+                    file,
+                    resolve=resolve,
+                    verbose=verbose,
+                    msg="> Found {} file object with ID '{}' and path '{}'."
+                        .format(file.state, file_id, file_path),
                 )
+
+            # If a file object is still processing, check if the task is still
+            # pending. In case it is, it is up to the task to decide if the
+            # processing should complete or not, otherwise the task may have
+            # been canceled forcefully.
+            elif file.state == 'processing':
+                task = Task.query.filter(
+                    Task.name == 'kadi.records.merge_chunks',
+                    Task.arguments['args'][0].astext == file_id,
+                ).first()
+
+                if task.state != 'pending':
+                    num_inconsistencies += 1
+                    _resolve_inconsistency(
+                        file,
+                        resolve=resolve,
+                        verbose=verbose,
+                        msg="> Found processing file object with ID '{}'"
+                            " and non-pending task.".format(file_id),
+                    )
+
+                    if resolve:
+                        # Attempt to revoke the task as well.
+                        task.revoke()
+
+            # For temporary files we only check if the data exists in storage.
+            elif file.state == 'temporary' and file_path is None:
+                num_inconsistencies += 1
+                _resolve_inconsistency(
+                    file,
+                    resolve=resolve,
+                    verbose=verbose,
+                    msg="> Found orphaned temporary file object with ID '{}'."
+                        .format(file_id),
+                )
+
+        # The file only exists in the file storage.
+        elif file_path is not None:
+            num_inconsistencies += 1
+            _resolve_inconsistency(
+                file_path,
+                resolve=resolve,
+                verbose=verbose,
+                msg="> Found orphaned file data with path '{}'."
+                    .format(file_path),
             )
 
-    success('Finished checking processing files.')
+        # We always check for any orphaned chunks, no matter the state of the
+        # file in either database or file storage. This also handles the case
+        # of chunks of a file only existing in the file storage.
+        for chunk_index, chunk_dict in file_dict['chunks'].items():
+            chunk = chunk_dict['object']
+            chunk_path = chunk_dict['path']
+
+            # Found chunk data in the file system without corresponding chunk
+            # object in the database.
+            if chunk is None and chunk_path is not None:
+                num_inconsistencies += 1
+                # This still works even if the chunk data was deleted in a
+                # previous step already.
+                _resolve_inconsistency(
+                    chunk_path,
+                    resolve=resolve,
+                    verbose=verbose,
+                    msg="> Found orphaned chunk data with path '{}'."
+                        .format(chunk_path),
+                )
+
+            # Found a chunk object in the database without corresponding chunk
+            # data in the file system.
+            elif (chunk is not None and chunk.state == 'active'
+                    and chunk_path is None):
+                num_inconsistencies += 1
+                if verbose:
+                    echo("> Found orphaned chunk object for file with ID"
+                         " '{}' with index '{}'.".format(file_id, chunk_index))
+
+                if resolve:
+                    if verbose:
+                        echo('Deleting chunk object...')
+
+                    # This still works even if the chunk object was deleted in
+                    # a previous step already.
+                    db.session.delete(chunk)
+
+        if resolve:
+            db.session.commit()
+
+    success('Files checked successfully.')
+
+    if not resolve:
+        msg = 'Found {} {}.'.format(
+            num_inconsistencies,
+            'inconsistencies' if num_inconsistencies != 1 else 'inconsistency',
+        )
+
+        if num_inconsistencies > 0:
+            warning(msg)
+
+            if verbose:
+                echo('Rerun with -r to automatically resolve all'
+                     ' inconsistencies.')
+            else:
+                echo('Rerun with -v to get more information or with -r to'
+                     ' automatically resolve all inconsistencies.')
+        else:
+            echo(msg)
+    else:
+        success('Inconsistencies resolved successfully.')

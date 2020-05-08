@@ -32,6 +32,46 @@ def db():
     """Utility commands for database management."""
 
 
+@db.command()
+@click.argument('revision', default='head')
+def upgrade(revision):
+    """Upgrade the database schema to a specified revision.
+
+    The default behaviour is to upgrade to the latest revision.
+    """
+    upgrade_db(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision=revision,
+    )
+
+    success('Upgrade completed successfully.')
+
+
+@db.command()
+@click.argument('revision', default='-1')
+@click.option('--i-am-sure', is_flag=True)
+@ensure_not_prod()
+def downgrade(revision, i_am_sure):
+    """Downgrade the database schema to a specified revision.
+
+    The default behaviour is to downgrade a single revision.
+
+    Cannot be used in production environments.
+    """
+    if not i_am_sure:
+        warning("This can potentially erase some data of database '{}'. If you"
+                " are sure you want to do this, use the flag --i-am-sure."
+                .format(current_app.config['SQLALCHEMY_DATABASE_URI']))
+        return
+
+    downgrade_db(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision=revision,
+    )
+
+    success('Downgrade completed successfully.')
+
+
 def _initialize_db():
     echo('Initializing database...')
 
@@ -45,17 +85,13 @@ def _initialize_db():
 
 
 @db.command()
-def upgrade():
-    """Upgrade the database schema."""
-    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
-
-    success('Upgrade completed successfully.')
-
-
-@db.command()
 def init():
     """Initialize the database."""
-    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
+    upgrade_db(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision='head',
+    )
+
     echo()
 
     _initialize_db()
@@ -67,7 +103,10 @@ def init():
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
 def reset(i_am_sure):
-    """Reset and initialize the database."""
+    """Reset and reinitialize the database.
+
+    Cannot be used in production environments.
+    """
     if not i_am_sure:
         warning("This will erase all data of database '{}'. If you are sure"
                 " you want to do this, use the flag --i-am-sure."
@@ -78,7 +117,11 @@ def reset(i_am_sure):
         directory=current_app.config['MIGRATIONS_PATH'],
         revision='base',
     )
-    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
+    upgrade_db(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision='head',
+    )
+
     echo()
 
     _initialize_db()
@@ -90,7 +133,10 @@ def reset(i_am_sure):
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
 def test_data(i_am_sure):
-    """Reset the database and setup sample data."""
+    """Reset the database and setup sample data.
+
+    Cannot be used in production environments.
+    """
     if not i_am_sure:
         warning("This will erase all data of database '{}' and replace it with"
                 " sample data. If you are sure you want to do this, use the"
@@ -102,10 +148,15 @@ def test_data(i_am_sure):
         directory=current_app.config['MIGRATIONS_PATH'],
         revision='base',
     )
-    upgrade_db(directory=current_app.config['MIGRATIONS_PATH'])
+    upgrade_db(
+        directory=current_app.config['MIGRATIONS_PATH'],
+        revision='head',
+    )
+
     echo()
 
     _initialize_db()
+
     echo('\nSetting up sample data...')
 
     # Set up an admin that can do anything.

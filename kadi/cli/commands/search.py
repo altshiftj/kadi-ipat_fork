@@ -46,7 +46,10 @@ def init():
 @click.option('--i-am-sure', is_flag=True)
 @ensure_not_prod()
 def clean(i_am_sure):
-    """Remove all search indices."""
+    """Remove all search indices.
+
+    Cannot be used in production environments.
+    """
     if not i_am_sure:
         warning("This will remove all search indices of instance(s) '{}'. If"
                 " you are sure you want to do this, use the flag --i-am-sure."

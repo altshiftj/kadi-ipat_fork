@@ -48,6 +48,8 @@ def init(lang, i_am_sure):
 
     Will recursively extract all strings from files found in the current
     directory.
+
+    Cannot be used in production environments.
     """
     if not i_am_sure:
         warning("This might replace existing translations for language '{}'."
@@ -74,6 +76,8 @@ def update():
 
     Will recursively extract all strings from files found in the current
     directory.
+
+    Cannot be used in production environments.
     """
     translations_path = current_app.config['TRANSLATIONS_PATH']
     messages_pot = os.path.join(translations_path, 'messages.pot')

@@ -112,8 +112,7 @@ def _clean_assets():
     except FileNotFoundError:
         pass
 
-
-def _clean_dist():
+    # Clean the webpack output.
     shutil.rmtree(
         os.path.join(current_app.static_folder, 'dist'),
         ignore_errors=True,
@@ -122,9 +121,8 @@ def _clean_dist():
 
 @assets.command()
 def build():
-    """Build assets for production."""
+    """Build all assets for production."""
     _clean_assets()
-    _clean_dist()
 
     run_npm(['install'])
     run_npm(['run', 'build'])
@@ -136,8 +134,8 @@ def build():
 
 @assets.command()
 def dev():
-    """Build assets for development."""
-    _clean_dist()
+    """Build all assets for development."""
+    _clean_assets()
 
     run_npm(['install'])
     run_npm(['run', 'dev'])
@@ -146,16 +144,15 @@ def dev():
 
 
 @assets.command()
-def watch():
-    """Build assets for development and watch them for changes."""
-    run_npm(['install'])
-    run_npm(['run', 'watch'])
+def clean():
+    """Clean all built assets."""
+    _clean_assets()
+
+    success('Assets cleaned successfully.')
 
 
 @assets.command()
-def clean():
-    """Clean built assets."""
-    _clean_assets()
-    _clean_dist()
-
-    success('Assets cleaned successfully.')
+def watch():
+    """Build all assets for development and watch them for changes."""
+    run_npm(['install'])
+    run_npm(['run', 'watch'])
