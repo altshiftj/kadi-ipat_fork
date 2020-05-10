@@ -11,34 +11,29 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import json
 
-from .schemas import FileSchema, RecordSchema
+from .schemas import FileSchema
+from .schemas import RecordSchema
 
 
 def get_export_data(record, export_type=None):
     """Export the (meta)data of a record and its files in a given format.
 
     :param record: The record to export.
-    :param export_type: (optional) The export format, currently only
-        ``'json'``. If not given, defaults to the 'raw' serialized data.
+    :param export_type: (optional) The export format, currently only ``"json"``. If not
+        given, defaults to the "raw" serialized data.
     :return: The exported data.
     """
-    schema = RecordSchema(exclude=['_actions', '_links', 'creator',
-                                   'plain_description'])
+    schema = RecordSchema(
+        exclude=["_actions", "_links", "creator", "plain_description"]
+    )
     data = schema.dump(record)
 
-    schema = FileSchema(many=True, exclude=['_actions', '_links', 'creator'])
-    data['files'] = schema.dump(record.active_files)
+    schema = FileSchema(many=True, exclude=["_actions", "_links", "creator"])
+    data["files"] = schema.dump(record.active_files)
 
-    if export_type == 'json':
-        return json.dumps(
-            data,
-            indent=2,
-            sort_keys=True,
-            ensure_ascii=False,
-        )
+    if export_type == "json":
+        return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)
 
     return data

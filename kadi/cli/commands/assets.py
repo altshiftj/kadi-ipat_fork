@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import glob
 import json
 import os
@@ -22,41 +20,41 @@ import shutil
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import run_npm, success
+from kadi.cli.utils import run_npm
+from kadi.cli.utils import success
 from kadi.lib.storage.local import LocalStorage
 
 
-# The following codes are slightly modified versions of flask-static-digest,
-# which is available at the following URL:
-# https://github.com/nickjj/flask-static-digest
+# The following codes are slightly modified versions of flask-static-digest, which is
+# available at the following URL: https://github.com/nickjj/flask-static-digest
 #
-# flask-static-digest is licensed under the MIT license.
-# =============================================================================
+# flask-static-digest is licensed under the MIT license:
+#
 # The MIT License (MIT)
 #
 # Copyright (c) 2019 Nick Janetakis
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the 'Software'), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Permission is hereby granted, free of charge, to any person obtaining
+# a copy of this software and associated documentation files (the
+# 'Software'), to deal in the Software without restriction, including
+# without limitation the rights to use, copy, modify, merge, publish,
+# distribute, sublicense, and/or sell copies of the Software, and to
+# permit persons to whom the Software is furnished to do so, subject to
+# the following conditions:
 #
-# The above copyright notice and this permission notice shall be included in
-# all copies or substantial portions of the Software.
+# The above copyright notice and this permission notice shall be
+# included in all copies or substantial portions of the Software.
 #
-# THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
-# =============================================================================
+# THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+# IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+# CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+# TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+# SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-DIGESTED_FILE_REGEX = r'-[a-f\d]{32}'
+DIGESTED_FILE_REGEX = r"-[a-f\d]{32}"
 
 
 @kadi.group()
@@ -65,16 +63,18 @@ def assets():
 
 
 def _is_compiled_file(file_path):
-    return (re.search(DIGESTED_FILE_REGEX, os.path.basename(file_path))
-            or file_path == current_app.config['MANIFEST_PATH'])
+    return (
+        re.search(DIGESTED_FILE_REGEX, os.path.basename(file_path))
+        or file_path == current_app.config["MANIFEST_PATH"]
+    )
 
 
 def _compile_assets():
     static_path = current_app.static_folder
-    search_path = os.path.join(static_path, '**', '*')
+    search_path = os.path.join(static_path, "**", "*")
     local_storage = LocalStorage()
 
-    # Collect all static files to 'compile'.
+    # Collect all static files to "compile".
     files = []
     for item in glob.iglob(search_path, recursive=True):
         if os.path.isfile(item) and not _is_compiled_file(item):
@@ -83,11 +83,11 @@ def _compile_assets():
     manifest = {}
     # Generate the manifest.
     for file in files:
-        rel_file_path = os.path.relpath(file, static_path).replace('\\', '/')
+        rel_file_path = os.path.relpath(file, static_path).replace("\\", "/")
         filename, file_extension = os.path.splitext(rel_file_path)
         digest = local_storage.get_checksum(file)
 
-        digested_file_path = '{}-{}{}'.format(filename, digest, file_extension)
+        digested_file_path = "{}-{}{}".format(filename, digest, file_extension)
         manifest[rel_file_path] = digested_file_path
 
         # Copy the file while preserving permissions and metadata if supported.
@@ -95,12 +95,12 @@ def _compile_assets():
         shutil.copy2(file, full_digested_file_path)
 
     # Finally, save the manifest file.
-    with open(current_app.config['MANIFEST_PATH'], 'w') as f:
+    with open(current_app.config["MANIFEST_PATH"], "w") as f:
         f.write(json.dumps(manifest))
 
 
 def _clean_assets():
-    search_path = os.path.join(current_app.static_folder, '**', '*')
+    search_path = os.path.join(current_app.static_folder, "**", "*")
 
     for item in glob.iglob(search_path, recursive=True):
         if os.path.isfile(item) and _is_compiled_file(item):
@@ -108,15 +108,12 @@ def _clean_assets():
 
     try:
         # The manifest file might already get deleted in the previous step.
-        os.remove(current_app.config['MANIFEST_PATH'])
+        os.remove(current_app.config["MANIFEST_PATH"])
     except FileNotFoundError:
         pass
 
     # Clean the webpack output.
-    shutil.rmtree(
-        os.path.join(current_app.static_folder, 'dist'),
-        ignore_errors=True,
-    )
+    shutil.rmtree(os.path.join(current_app.static_folder, "dist"), ignore_errors=True)
 
 
 @assets.command()
@@ -124,12 +121,12 @@ def build():
     """Build all assets for production."""
     _clean_assets()
 
-    run_npm(['install'])
-    run_npm(['run', 'build'])
+    run_npm(["install"])
+    run_npm(["run", "build"])
 
     _compile_assets()
 
-    success('Assets built successfully.')
+    success("Assets built successfully.")
 
 
 @assets.command()
@@ -137,10 +134,10 @@ def dev():
     """Build all assets for development."""
     _clean_assets()
 
-    run_npm(['install'])
-    run_npm(['run', 'dev'])
+    run_npm(["install"])
+    run_npm(["run", "dev"])
 
-    success('Assets built successfully.')
+    success("Assets built successfully.")
 
 
 @assets.command()
@@ -148,11 +145,11 @@ def clean():
     """Clean all built assets."""
     _clean_assets()
 
-    success('Assets cleaned successfully.')
+    success("Assets cleaned successfully.")
 
 
 @assets.command()
 def watch():
     """Build all assets for development and watch them for changes."""
-    run_npm(['install'])
-    run_npm(['run', 'watch'])
+    run_npm(["install"])
+    run_npm(["run", "watch"])

@@ -11,18 +11,17 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import os
-from abc import ABC, abstractmethod
+from abc import ABC
+from abc import abstractmethod
 
 from flask import current_app
+
 
 class BaseStorage(ABC):
     """Base class for all storage providers.
 
-    :param max_size: (optional) The maximum file size for the storage to
-        accept.
+    :param max_size: (optional) The maximum file size for the storage to accept.
     """
 
     # pylint: disable=missing-function-docstring
@@ -31,7 +30,7 @@ class BaseStorage(ABC):
         self.max_size = max_size
 
     @abstractmethod
-    def open(self, filename, mode='rb'):
+    def open(self, filename, mode="rb"):
         pass
 
     @abstractmethod
@@ -55,7 +54,7 @@ class BaseStorage(ABC):
         pass
 
     @abstractmethod
-    def validate_size(self, filename, size, op='=='):
+    def validate_size(self, filename, size, op="=="):
         pass
 
     @abstractmethod
@@ -67,41 +66,36 @@ class BaseStorage(ABC):
         pass
 
 
-def create_storage(storage_type='local', **kwargs):
+def create_storage(storage_type="local", **kwargs):
     r"""Create a storage provider based on a given storage type.
 
     :param storage_type: (optional) The type of storage provider to create.
-    :param \**kwargs: (optional) Additional keyword arguments to pass on to the
-        storage provider.
-    :return: The new storage provider instance or ``None`` if the given storage
-        type is invalid.
+    :param \**kwargs: (optional) Additional keyword arguments to pass on to the storage
+        provider.
+    :return: The new storage provider instance or ``None`` if the given storage type is
+        invalid.
     """
     from .local import LocalStorage
 
-    if storage_type == 'local':
+    if storage_type == "local":
         return LocalStorage(**kwargs)
 
     return None
 
 
-def create_filepath(filename, storage_type='local'):
+def create_filepath(filename, storage_type="local"):
     """Create a file path from a filename suitable for storage.
 
-    :param filename: The name of the file. This should generally be a file's
-        internal, unique ID suitable for an actual file name (e.g. a UUID like
-        in :attr:`.File.id`).
+    :param filename: The name of the file. This should generally be a file's internal,
+        unique ID suitable for an actual file name (e.g. a UUID like in
+        :attr:`.File.id`).
     :param storage_type: (optional) The type of the file's storage.
-    :return: The created file path  or ``None`` if the given storage type is
-        invalid.
+    :return: The created file path or ``None`` if the given storage type is invalid.
     """
     from .local import LocalStorage
 
-    if storage_type == 'local':
-        filepath = LocalStorage.filepath_from_name(
-            filename,
-            dir_len=2,
-            num_dirs=3,
-        )
-        return os.path.join(current_app.config['STORAGE_PATH'], filepath)
+    if storage_type == "local":
+        filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=3)
+        return os.path.join(current_app.config["STORAGE_PATH"], filepath)
 
     return None

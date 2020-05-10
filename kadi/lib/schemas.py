@@ -11,30 +11,27 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask import abort
-from marshmallow import fields, Schema, ValidationError
+from marshmallow import fields
+from marshmallow import Schema
+from marshmallow import ValidationError
 
 from kadi.lib.api.utils import is_internal_api_request
 from kadi.modules.errors.utils import json_error_response
 
-from .validation import (
-    validate_identifier as _validate_identifier,
-    validate_mimetype as _validate_mimetype,
-    validate_uuid,
-    validator,
-)
+from .validation import validate_identifier as _validate_identifier
+from .validation import validate_mimetype as _validate_mimetype
+from .validation import validate_uuid
+from .validation import validator
 
 
 class KadiSchema(Schema):
     """Base class for all schemas.
 
-    :param _internal: (optional) Flag indicating wether additional data that's
-        only relevant for internal usage should be included when serializing
-        objects. If ``False``, the value returned by
-        :func:`kadi.lib.api.utils.is_internal_api_request` will be taken
-        instead.
+    :param _internal: (optional) Flag indicating wether additional data that's only
+        relevant for internal usage should be included when serializing objects. If
+        ``False``, the value returned by
+        :func:`kadi.lib.api.utils.is_internal_api_request` will be taken instead.
     """
 
     def __init__(self, *args, _internal=False, **kwargs):
@@ -47,16 +44,15 @@ class KadiSchema(Schema):
     def load_or_400(self, data):
         """Try to deserialize the given input.
 
-        Will try to deserialize/load the given input data using the schemas
-        ``load`` method. If the validation fails, automatically abort the
-        current request with status code 400 and the corresponding error
-        response as JSON.
+        Will try to deserialize/load the given input data using the schemas ``load``
+        method. If the validation fails, automatically abort the current request with
+        status code 400 and the corresponding error response as JSON.
 
         :param data: The input to deserialize.
         :return: The deserialized input.
         """
         if data is None:
-            abort(json_error_response(400, description='Missing JSON body.'))
+            abort(json_error_response(400, description="Missing JSON body."))
 
         try:
             data = self.load(data)
@@ -69,8 +65,8 @@ class KadiSchema(Schema):
 class NonEmptyStr(fields.Str):
     """String field that does not allow empty or whitespace only strings.
 
-    Additionally allows to set custom filter functions that can be used to
-    further convert the output for deserialization.
+    Additionally allows to set custom filter functions that can be used to further
+    convert the output for deserialization.
 
     :param filters: (optional) List of filter/conversion functions.
     """
@@ -83,7 +79,7 @@ class NonEmptyStr(fields.Str):
         output = super()._deserialize(value, attr, data, **kwargs)
 
         if not output.strip():
-            raise ValidationError('String must not be empty.')
+            raise ValidationError("String must not be empty.")
 
         for _filter in self.filters:
             output = _filter(output)
@@ -94,8 +90,7 @@ class NonEmptyStr(fields.Str):
 class SortedPluck(fields.Pluck):
     """Pluck field that sorts its serialized output.
 
-    Only applies sorting if the output is a list. The list entries have to be
-    sortable.
+    Only applies sorting if the output is a list. The list entries have to be sortable.
     """
 
     def _serialize(self, nested_obj, attr, obj, **kwargs):
@@ -146,19 +141,16 @@ def validate_mimetype(value):
 def check_duplicate_identifier(data, model, obj):
     """Check for a duplicate identifier in a schema.
 
-    Has to be called manually after the usual validation as further arguments
-    are needed for this check.
+    Has to be called manually after the usual validation as further arguments are needed
+    for this check.
 
     :param data: The schema's data.
     :param model: The model the check the identifier in.
     :param obj: (optional) The current object if editing an existing one.
     """
-    identifier = data.get('identifier', None)
+    identifier = data.get("identifier", None)
     if identifier is not None:
         obj_to_check = model.query.filter_by(identifier=identifier).first()
 
         if obj_to_check and (not obj or obj.identifier != identifier):
-            raise ValidationError(
-                'Identifier is already in use.',
-                'identifier',
-            )
+            raise ValidationError("Identifier is already in use.", "identifier")

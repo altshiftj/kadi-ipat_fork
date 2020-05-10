@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from marshmallow import fields
 
 from kadi.lib.schemas import KadiSchema
@@ -48,11 +46,10 @@ class AccessTokenSchema(KadiSchema):
 
     scopes = fields.Nested(AccessTokenScopeSchema, many=True, dump_only=True)
 
-    _actions = fields.Method('_generate_actions')
+    _actions = fields.Method("_generate_actions")
 
     def _generate_actions(self, obj):
         actions = {
-            'remove': url_for('api.remove_access_token', id=obj.id),
+            "remove": url_for("api.remove_access_token", id=obj.id),
         }
-
         return actions

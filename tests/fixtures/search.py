@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import pytest
 
 
@@ -20,14 +18,14 @@ import pytest
 def _search(monkeypatch):
     """Fixture to patch Elasticsearch to return empty results on search.
 
-    Will patch the Elasticsearch instance in all relevant modules where it is
-    used.
+    Will patch the Elasticsearch instance in all relevant modules where it is used.
 
     Executed automatically for each test.
     """
+
     class _Elasticsearch:
         # pylint: disable=missing-function-docstring
         def search(self, *args, **kwargs):
-            return {'hits': {'hits': {}}}
+            return {"hits": {"hits": {}}}
 
-    monkeypatch.setattr('kadi.lib.search.core.es', _Elasticsearch())
+    monkeypatch.setattr("kadi.lib.search.core.es", _Elasticsearch())

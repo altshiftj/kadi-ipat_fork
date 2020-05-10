@@ -11,11 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-# pylint: skip-file
-
-
 from contextlib import contextmanager
 
 from flask_pluginengine import Plugin
@@ -23,11 +18,15 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from kadi.ext.db import db
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.core import create_filepath, create_storage
+from kadi.lib.storage.core import create_filepath
+from kadi.lib.storage.core import create_storage
 from kadi.lib.utils import find_dict_in_list
 from kadi.modules.records.core import create_record
 from kadi.modules.records.files import open_file as _open_file
 from kadi.modules.records.models import File
+
+
+# pylint: skip-file
 
 
 class KadiPlugin(Plugin):
@@ -37,62 +36,64 @@ class KadiPlugin(Plugin):
 class CalculationTool(KadiPlugin):
     """Base class for prototypical calculation tools.
 
-    Provides some helper methods to make interacting with resources easier for
-    tools without needing to know too much about the internals.
+    Provides some helper methods to make interacting with resources easier for tools
+    without needing to know too much about the internals.
 
-    Note: This is mainly to show off how future calculation tools might work
-    (as part of the whole analysis workflow) and will be replaced/revised later
-    on along with most other code relating to the calculation tools and the
-    plugin system used for them.
+    Note: This is mainly to show off how future calculation tools might work (as part of
+    the whole analysis workflow) and will be replaced/revised later on along with most
+    other code relating to the calculation tools and the plugin system used for them.
     """
 
     args = []
 
     @classmethod
     @contextmanager
-    def open_file(cls, file, mode='rb'):
+    def open_file(cls, file, mode="rb"):
         with _open_file(file, mode=mode) as file:
             yield file
 
     @classmethod
     def add_extra(cls, record, *, key, value):
-        if find_dict_in_list(record.extras, 'key', key) is None:
-            extra = {
-                'key': key,
-                'value': value,
-                'type': 'str',
-            }
-
+        if find_dict_in_list(record.extras, "key", key) is None:
+            extra = {"key": key, "value": value, "type": "str"}
             record.extras.append(extra)
-            flag_modified(record, 'extras')
+            flag_modified(record, "extras")
             return True
 
         return False
 
     @classmethod
-    def add_record(cls, creator=None, identifier=None, title=None,
-                   description='', tags=None, visibility='private'):
+    def add_record(
+        cls,
+        creator=None,
+        identifier=None,
+        title=None,
+        description="",
+        tags=None,
+        visibility="private",
+    ):
         record = create_record(
             creator=creator,
             identifier=identifier,
             title=title,
             description=description,
             tags=tags,
-            visibility=visibility
+            visibility=visibility,
         )
 
         return record
 
     @classmethod
-    def add_file(cls, file_object, record=None, creator=None, name=None,
-                 description=''):
+    def add_file(
+        cls, file_object, record=None, creator=None, name=None, description=""
+    ):
         file = File.create(
             record=record,
             creator=creator,
             name=name,
             chunk_count=0,
             description=description,
-            state='inactive',
+            state="inactive",
             size=0,
         )
         db.session.flush()
@@ -106,7 +107,7 @@ class CalculationTool(KadiPlugin):
         file.magic_mimetype = storage.get_mimetype(filepath)
         file.size = storage.get_size(filepath)
 
-        file.state = 'active'
+        file.state = "active"
         create_revision(file, user=file.creator)
         db.session.flush()
 

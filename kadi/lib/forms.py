@@ -11,53 +11,52 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
 import json
 from datetime import timezone
 
 from jinja2 import Markup
-from wtforms import (
-    DateTimeField,
-    FileField,
-    SelectField,
-    SelectMultipleField,
-    TextAreaField,
-)
-from wtforms.validators import Length, StopValidation
+from wtforms import DateTimeField
+from wtforms import FileField
+from wtforms import SelectField
+from wtforms import SelectMultipleField
+from wtforms import TextAreaField
+from wtforms.validators import Length
+from wtforms.validators import StopValidation
 
-from .conversion import lower, normalize, strip
-from .validation import (
-    validate_identifier as _validate_identifier,
-    validate_mimetype as _validate_mimetype,
-    validate_username as _validate_username,
-    validate_uuid,
-    validator,
-)
+from .conversion import lower
+from .conversion import normalize
+from .conversion import strip
+from .validation import validate_identifier as _validate_identifier
+from .validation import validate_mimetype as _validate_mimetype
+from .validation import validate_username as _validate_username
+from .validation import validate_uuid
+from .validation import validator
 
 
 class DynamicSelectField(SelectField):
     """Custom select field for dynamically generated selections.
 
-    The instance variable ``initial`` can be used to set an initial value to
-    prefill the selection with.
+    The instance variable ``initial`` can be used to set an initial value to prefill the
+    selection with.
     """
+
     def __init__(self, *args, **kwargs):
         self.initial = None
-        kwargs['default'] = None
-        kwargs['validate_choice'] = False
+        kwargs["default"] = None
+        kwargs["validate_choice"] = False
         super().__init__(*args, **kwargs)
 
 
 class DynamicMultiSelectField(SelectMultipleField):
     """Custom multi select field for dynamically generated selections.
 
-    The instance variable ``initial`` can be used to set initial values to
-    prefill the selection with.
+    The instance variable ``initial`` can be used to set initial values to prefill the
+    selection with.
     """
 
     def __init__(self, *args, **kwargs):
         self.initial = []
-        kwargs['default'] = []
+        kwargs["default"] = []
         super().__init__(*args, **kwargs)
 
     def pre_validate(self, form):
@@ -65,7 +64,7 @@ class DynamicMultiSelectField(SelectMultipleField):
 
 
 class TagsField(DynamicMultiSelectField):
-    """Custom multi select field with support for 'tagging'.
+    """Custom multi select field with support for "tagging".
 
     Tagging allows putting in custom values in a multi select field.
 
@@ -79,17 +78,17 @@ class TagsField(DynamicMultiSelectField):
     def post_validate(self, form, validation_stopped):
         """Validate each tag.
 
-        Does not allow empty tags and optionally checks their maximum length as
-        well.
+        Does not allow empty tags and optionally checks their maximum length as well.
         """
         for value in self.data:
             if not value:
-                self.errors = ['Tags must not be empty.']
+                self.errors = ["Tags must not be empty."]
                 return False
 
             if self.max_len is not None and len(value) > self.max_len:
-                self.errors = ['Tags must be smaller than {} characters.'
-                               .format(self.max_len)]
+                self.errors = [
+                    "Tags must be smaller than {} characters.".format(self.max_len)
+                ]
                 return False
 
         return True
@@ -115,18 +114,17 @@ class LFTextAreaField(TextAreaField):
         super().process_formdata(valuelist)
 
         if self.data is not None:
-            self.data = self.data.replace('\r\n', '\n')
+            self.data = self.data.replace("\r\n", "\n")
 
 
 class UTCDateTimeField(DateTimeField):
     """Custom timezone aware DateTimeField using UTC.
 
-    :param date_format: (optional) The date format to use for parsing and
-        serializing.
+    :param date_format: (optional) The date format to use for parsing and serializing.
     """
 
-    def __init__(self, *args, date_format='%Y-%m-%dT%H:%M:%S.%fZ', **kwargs):
-        kwargs['format'] = date_format
+    def __init__(self, *args, date_format="%Y-%m-%dT%H:%M:%S.%fZ", **kwargs):
+        kwargs["format"] = date_format
         super().__init__(*args, **kwargs)
 
     def process_formdata(self, valuelist):
@@ -190,8 +188,8 @@ def validate_username(form, field):
 def check_duplicate_identifier(field, model, obj=None):
     """Check for a duplicate identifier in a form field.
 
-    Has to be called manually after the usual validation as further arguments
-    are needed for this check.
+    Has to be called manually after the usual validation as further arguments are needed
+    for this check.
 
     :param field: The identifier field.
     :param model: The model the check the identifier in.
@@ -202,7 +200,7 @@ def check_duplicate_identifier(field, model, obj=None):
         obj_to_check = model.query.filter_by(identifier=identifier).first()
 
         if obj_to_check and (not obj or obj.identifier != identifier):
-            raise StopValidation('Identifier is already in use.')
+            raise StopValidation("Identifier is already in use.")
 
 
 def field_to_dict(field):
@@ -212,43 +210,43 @@ def field_to_dict(field):
     :return: The converted form field.
     """
     data = {
-        'id': field.id,
-        'name': field.name,
-        'label': field.label.text,
-        'description': field.description,
-        'errors': field.errors or [],
-        'data': field.data,
+        "id": field.id,
+        "name": field.name,
+        "label": field.label.text,
+        "description": field.description,
+        "errors": field.errors or [],
+        "data": field.data,
     }
 
     if field.data is None:
-        data['data'] = ''
+        data["data"] = ""
     else:
         if isinstance(field, FileField):
-            data['data'] = None
+            data["data"] = None
         elif isinstance(field, UTCDateTimeField):
-            data['data'] = field._value()
+            data["data"] = field._value()
 
-    # Separate value used to potentially prefill such fields, as the data
-    # itself does not containg enough information for that task.
+    # Separate value used to potentially prefill such fields, as the data itself does
+    # not containg enough information for that task.
     if isinstance(field, (DynamicSelectField, DynamicMultiSelectField)):
-        data['initial'] = field.initial
+        data["initial"] = field.initial
 
     if isinstance(field, SelectField):
-        data['choices'] = field.choices
+        data["choices"] = field.choices
 
     validation = {
-        'required': field.flags.required,
+        "required": field.flags.required,
     }
 
     for validator in field.validators:
         if isinstance(validator, Length):
             if validator.min != -1:
-                validation['min'] = validator.min
+                validation["min"] = validator.min
 
             if validator.max != -1:
-                validation['max'] = validator.max
+                validation["max"] = validator.max
 
-    data['validation'] = validation
+    data["validation"] = validation
 
     return data
 
@@ -257,11 +255,11 @@ def json_field(field, escape=True):
     """Convert a form field into a JSON representation.
 
     :param field: The form field to convert.
-    :param escape: (optional) Flag indicating wether to HTML escape the
-        resulting JSON string.
+    :param escape: (optional) Flag indicating wether to HTML escape the resulting JSON
+        string.
     :return: The converted form field.
     """
-    data = json.dumps(field_to_dict(field))
+    data = json.dumps(field_to_dict(field), ensure_ascii=False)
 
     if escape:
         data = Markup.escape(data)

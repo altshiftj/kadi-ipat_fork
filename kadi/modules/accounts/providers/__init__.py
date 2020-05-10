@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-
 from .ldap import LDAPProvider
 from .local import LocalProvider
 from .shib import ShibProvider

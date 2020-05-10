@@ -11,12 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from pluggy import HookspecMarker
 
 
-hookspec = HookspecMarker('kadi')
+hookspec = HookspecMarker("kadi")
 
 
 @hookspec
@@ -31,8 +29,8 @@ def kadi_register_blueprints(app):
 def kadi_email_confirmation_excluded_endpoints():
     """Hook for adding endpoints a user may always access.
 
-    Specifically, all given endpoints will be accessible even if the current
-    user does require email confirmation before continuing.
+    Specifically, all given endpoints will be accessible even if the current user does
+    require email confirmation before continuing.
     """
 
 

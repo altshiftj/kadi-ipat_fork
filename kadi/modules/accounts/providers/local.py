@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from kadi.modules.accounts.models import LocalIdentity
 
 from .core import AuthProviderBase
@@ -24,17 +22,14 @@ class LocalProvider(AuthProviderBase):
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = {
-            'type': 'local',
-            'name': 'Local',
-        }
+        provider_type = {"type": "local", "name": "Local"}
         """The type and full name of the provider."""
 
         defaults = {
-            'title': 'Login with credentials',
-            'default_system_role': 'member',
-            'allow_registration': False,
-            'email_confirmation_required': False,
+            "title": "Login with credentials",
+            "default_system_role": "member",
+            "allow_registration": False,
+            "email_confirmation_required": False,
         }
         """The default configuration values of the provider."""
 
@@ -42,49 +37,50 @@ class LocalProvider(AuthProviderBase):
     def registration_allowed(cls):
         """Check if this provider allows registration of new users.
 
-        :return: ``True`` if registration is allowed, ``False`` if not or if
-            this provider is not registered in the application.
+        :return: ``True`` if registration is allowed, ``False`` if not or if this
+            provider is not registered in the application.
         """
         if not cls.is_registered():
             return False
 
         config = cls.get_config()
-        return config['allow_registration']
+        return config["allow_registration"]
 
     @classmethod
     def email_confirmation_required(cls):
         """Check if this provider requires email confirmation.
 
-        :return: ``True`` if email confirmation is required, ``False`` if not
-            or if this provider is not registered in the application.
+        :return: ``True`` if email confirmation is required, ``False`` if not or if this
+            provider is not registered in the application.
         """
         if not cls.is_registered():
             return False
 
         config = cls.get_config()
-        return config['email_confirmation_required']
+        return config["email_confirmation_required"]
 
     @classmethod
-    def register(cls, *, username, email, displayname, password,
-                 system_role=None, **kwargs):
+    def register(
+        cls, *, username, email, displayname, password, system_role=None, **kwargs
+    ):
         """Register a new local user.
 
         :param username: The user's unique name.
         :param email: The user's email address.
         :param displayname: The users's display name.
         :param password: The users's password.
-        :param system_role: (optional) The user's system role. Defaults to
-            ``'member'``.
-        :return: A new :class:`.LocalIdentity` object linked with a new user or
-            ``None`` if this provider is not registered in the application.
+        :param system_role: (optional) The user's system role. Defaults to ``"member"``.
+        :return: A new :class:`.LocalIdentity` object linked with a new user or ``None``
+            if this provider is not registered in the application.
         """
         # pylint: disable=arguments-differ
         if not cls.is_registered():
             return None
 
         config = cls.get_config()
-        system_role = (system_role if system_role is not None
-                       else config['default_system_role'])
+        system_role = (
+            system_role if system_role is not None else config["default_system_role"]
+        )
 
         return cls._create_identity(
             system_role=system_role,
@@ -99,14 +95,12 @@ class LocalProvider(AuthProviderBase):
     def authenticate(cls, *, username, password, **kwargs):
         """Authenticate a local user.
 
-        :param username: The user's unique name to search in the local
-            database.
+        :param username: The user's unique name to search in the local database.
         :param password: The user's password to call
             :meth:`.LocalIdentity.check_password` with.
-        :return: An instance of :class:`.UserInfo` or ``None`` if this provider
-            is not registered in the application. In case the authentication is
-            successful, the contained data is the user's existing
-            :class:`.LocalIdentity`.
+        :return: An instance of :class:`.UserInfo` or ``None`` if this provider is not
+            registered in the application. In case the authentication is successful, the
+            contained data is the user's existing :class:`.LocalIdentity`.
         """
         # pylint: disable=arguments-differ
         if not cls.is_registered():

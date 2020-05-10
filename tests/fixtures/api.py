@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from functools import partial
 
 import pytest
@@ -28,8 +26,9 @@ def api_client(app):
 
     The client has to be instantiated with a personal API access token.
     """
+
     class _APIClient:
-        methods = ['get', 'post', 'put', 'patch', 'delete']
+        methods = ["get", "post", "put", "patch", "delete"]
 
         def __init__(self, token=None, **kwargs):
             self.client = FlaskClient(app, app.response_class, **kwargs)
@@ -39,7 +38,7 @@ def api_client(app):
             if attr in self.methods:
                 return partial(
                     getattr(self.client, attr),
-                    headers={'Authorization': 'Bearer {}'.format(self.token)},
+                    headers={"Authorization": "Bearer {}".format(self.token)},
                 )
 
             return getattr(self.client, attr)
@@ -50,16 +49,12 @@ def api_client(app):
 @pytest.fixture
 def new_access_token(app, db):
     """Fixture to create a new personal API access token."""
+
     def _new_token(user, name=None, token=None, **kwargs):
-        name = name if name is not None else 'test'
+        name = name if name is not None else "test"
         token = token if token is not None else AccessToken.new_token()
 
-        create_access_token(
-            name='test',
-            user=user,
-            token=token,
-            **kwargs
-        )
+        create_access_token(name="test", user=user, token=token, **kwargs)
         db.session.commit()
 
         return token

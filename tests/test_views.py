@@ -11,12 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
 
 
-CONTENT_TYPE = 'text/html; charset=utf-8'
+CONTENT_TYPE = "text/html; charset=utf-8"
 
 
 def _get_cookie(client, name):
@@ -28,37 +26,37 @@ def _get_cookie(client, name):
 
 
 def test_homepage(app, client):
-    response = client.get('/')
+    response = client.get("/")
 
     assert response.status_code == 200
     assert response.content_type == CONTENT_TYPE
 
 
 def test_error_page(client):
-    response = client.get('/404')
+    response = client.get("/404")
 
     assert response.status_code == 404
     assert response.content_type == CONTENT_TYPE
 
 
 def test_session_cookie(app, client):
-    client.get('/')
-    session_cookie = _get_cookie(client, app.config['SESSION_COOKIE_NAME'])
+    client.get("/")
+    session_cookie = _get_cookie(client, app.config["SESSION_COOKIE_NAME"])
 
     assert session_cookie is not None
 
 
 def test_locale_cookie(app, client):
-    default_locale = app.config['LOCALE_DEFAULT']
-    client.get('/', headers={'Accept-Language': default_locale})
-    cookie = _get_cookie(client, 'locale')
+    default_locale = app.config["LOCALE_DEFAULT"]
+    client.get("/", headers={"Accept-Language": default_locale})
+    cookie = _get_cookie(client, "locale")
 
     assert cookie is not None
     assert cookie.value == default_locale
 
-    for locale in app.config['LOCALES']:
-        client.get('/?locale={}'.format(locale))
-        cookie = _get_cookie(client, 'locale')
+    for locale in app.config["LOCALES"]:
+        client.get("/?locale={}".format(locale))
+        cookie = _get_cookie(client, "locale")
 
         assert cookie is not None
         assert cookie.value == locale

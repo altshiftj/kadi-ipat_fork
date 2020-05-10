@@ -11,13 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from uuid import uuid4
 
 from flask_login import current_user
 
-from kadi.lib.storage.local import delete_thumbnail, save_as_thumbnail
+from kadi.lib.storage.local import delete_thumbnail
+from kadi.lib.storage.local import save_as_thumbnail
 from kadi.modules.accounts.models import User
 from kadi.modules.permissions.utils import get_user_roles
 
@@ -27,16 +26,16 @@ from .models import Group
 def get_user_groups(user=None):
     """Get all groups a user is a member of.
 
-    Group membership currently works through roles. As long as a user has any
-    role inside a group, he is a member of it.
+    Group membership currently works through roles. As long as a user has any role
+    inside a group, he is a member of it.
 
-    :param user: (optional) The user to get the groups for. Defaults to the
-        current user.
+    :param user: (optional) The user to get the groups for. Defaults to the current
+        user.
     :return: The groups of the given user as query.
     """
     user = user if user is not None else current_user
 
-    user_roles_query = get_user_roles('group').filter(User.id == user.id)
+    user_roles_query = get_user_roles("group").filter(User.id == user.id)
     user_group_ids = [role.object_id for _, role in user_roles_query]
 
     groups_query = Group.query.filter(Group.id.in_(user_group_ids)).active()
@@ -46,9 +45,9 @@ def get_user_groups(user=None):
 def save_group_image(group, file_object):
     """Set an image file as a groups's profile image.
 
-    Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a
-    thumbnail of the given image. If the image cannot be saved,
-    :func:`delete_group_image` will be called.
+    Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a thumbnail
+    of the given image. If the image cannot be saved, :func:`delete_group_image` will be
+    called.
 
     :param group: The group to set the new profile image for.
     :param file_object: The image file.
@@ -61,8 +60,8 @@ def save_group_image(group, file_object):
 def delete_group_image(group):
     """Delete a groups's profile image if one exists.
 
-    Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual
-    thumbnail file.
+    Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual thumbnail
+    file.
 
     :param group: The group of which the profile image should be deleted.
     """

@@ -11,13 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from flask import abort, g
+from flask import abort
+from flask import g
 from flask_login import LoginManager
 
 from kadi.ext.csrf import csrf
-from kadi.lib.api.utils import get_api_access_token, is_api_request
+from kadi.lib.api.utils import get_api_access_token
+from kadi.lib.api.utils import is_api_request
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 
@@ -45,13 +45,10 @@ def _load_user_from_request(request):
             abort(json_error_response(404))
 
         if access_token.is_expired:
-            abort(json_error_response(
-                401,
-                description='Access Token has expired.',
-            ))
+            abort(json_error_response(401, description="Access Token has expired."))
 
-        # Store the access token for the current request so it does not need to
-        # be queried again.
+        # Store the access token for the current request so it does not need to be
+        # queried again.
         g.access_token = access_token
         return access_token.user
 

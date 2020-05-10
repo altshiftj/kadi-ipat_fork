@@ -11,16 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-# pylint: skip-file
-
-
 import mimetypes
-from email import (
-    charset as Charset, encoders as Encoders, generator, message_from_string,
-)
-from email.errors import InvalidHeaderDefect, NonASCIILocalPartDefect
+from email import charset as Charset
+from email import encoders as Encoders
+from email import generator
+from email import message_from_string
+from email.errors import InvalidHeaderDefect
+from email.errors import NonASCIILocalPartDefect
 from email.header import Header
 from email.headerregistry import Address
 from email.message import Message
@@ -28,24 +25,31 @@ from email.mime.base import MIMEBase
 from email.mime.message import MIMEMessage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email.utils import formatdate, getaddresses, make_msgid, parseaddr
-from io import BytesIO, StringIO
+from email.utils import formatdate
+from email.utils import getaddresses
+from email.utils import make_msgid
+from email.utils import parseaddr
+from io import BytesIO
+from io import StringIO
 from pathlib import Path
 
 from flask import current_app
 
 
-# The following code is taken almost verbatim from Django's email module which
-# is available at the following URL:
+# pylint: skip-file
+
+
+# The following code is taken almost verbatim from Django's email module which is
+# available at the following URL:
 # https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
 #
-# Django is licensed under the three-clause BSD license.
-# =============================================================================
+# Django is licensed under the three-clause BSD license:
+#
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
 #
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are met:
+# Redistribution and use in source and binary forms, with or without modification,
+# are permitted provided that the following conditions are met:
 #
 #     1. Redistributions of source code must retain the above copyright notice,
 #        this list of conditions and the following disclaimer.
@@ -54,73 +58,78 @@ from flask import current_app
 #        notice, this list of conditions and the following disclaimer in the
 #        documentation and/or other materials provided with the distribution.
 #
-#     3. Neither the name of Django nor the names of its contributors may be
-#        used to endorse or promote products derived from this software without
+#     3. Neither the name of Django nor the names of its contributors may be used
+#        to endorse or promote products derived from this software without
 #        specific prior written permission.
 #
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-# ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
-# LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-# POSSIBILITY OF SUCH DAMAGE.
-# =============================================================================
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+# WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+# ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+# LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+# ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 # Don't BASE64-encode UTF-8 messages so that we avoid unwanted attention from
 # some spam filters.
-utf8_charset = Charset.Charset('utf-8')
+utf8_charset = Charset.Charset("utf-8")
 utf8_charset.body_encoding = None  # Python defaults to BASE64
-utf8_charset_qp = Charset.Charset('utf-8')
+utf8_charset_qp = Charset.Charset("utf-8")
 utf8_charset_qp.body_encoding = Charset.QP
 
 # Default MIME type to use on attachments (if it is not explicitly given
 # and cannot be guessed).
-DEFAULT_ATTACHMENT_MIME_TYPE = 'application/octet-stream'
+DEFAULT_ATTACHMENT_MIME_TYPE = "application/octet-stream"
 
 RFC5322_EMAIL_LINE_LENGTH_LIMIT = 998
+
 
 class BadHeaderError(ValueError):
     pass
 
+
 # Header names that contain structured address data (RFC #5322)
 ADDRESS_HEADERS = {
-    'from',
-    'sender',
-    'reply-to',
-    'to',
-    'cc',
-    'bcc',
-    'resent-from',
-    'resent-sender',
-    'resent-to',
-    'resent-cc',
-    'resent-bcc',
+    "from",
+    "sender",
+    "reply-to",
+    "to",
+    "cc",
+    "bcc",
+    "resent-from",
+    "resent-sender",
+    "resent-to",
+    "resent-cc",
+    "resent-bcc",
 }
+
 
 def forbid_multi_line_headers(name, val, encoding):
     """Forbid multi-line headers to prevent header injection."""
     val = str(val)  # val may be lazy
-    if '\n' in val or '\r' in val:
-        raise BadHeaderError("Header values can't contain newlines (got %r"
-            "for header %r)" % (val, name))
+    if "\n" in val or "\r" in val:
+        raise BadHeaderError(
+            "Header values can't contain newlines (got %r"
+            "for header %r)" % (val, name)
+        )
     try:
-        val.encode('ascii')
+        val.encode("ascii")
     except UnicodeEncodeError:
         if name.lower() in ADDRESS_HEADERS:
-            val = ', '.join(sanitize_address(addr, encoding)
-                            for addr in getaddresses((val,)))
+            val = ", ".join(
+                sanitize_address(addr, encoding) for addr in getaddresses((val,))
+            )
         else:
             val = Header(val, encoding).encode()
     else:
-        if name.lower() == 'subject':
+        if name.lower() == "subject":
             val = Header(val).encode()
     return name, val
+
 
 def split_addr(addr, encoding):
     """
@@ -130,20 +139,21 @@ def split_addr(addr, encoding):
     MIME-word encoded. The domain name must be idna-encoded if it contains
     non-ascii characters.
     """
-    if '@' in addr:
-        localpart, domain = addr.split('@', 1)
+    if "@" in addr:
+        localpart, domain = addr.split("@", 1)
         # Try to get the simplest encoding - ascii if possible so that
         # to@example.com doesn't become =?utf-8?q?to?=@example.com. This
         # makes unit testing a bit easier and more readable.
         try:
-            localpart.encode('ascii')
+            localpart.encode("ascii")
         except UnicodeEncodeError:
             localpart = Header(localpart, encoding).encode()
-        domain = domain.encode('idna').decode('ascii')
+        domain = domain.encode("idna").decode("ascii")
     else:
         localpart = Header(addr, encoding).encode()
-        domain = ''
+        domain = ""
     return (localpart, domain)
+
 
 def sanitize_address(addr, encoding):
     """
@@ -155,7 +165,7 @@ def sanitize_address(addr, encoding):
     localpart, domain = None, None
     nm = Header(nm, encoding).encode()
     try:
-        addr.encode('ascii')
+        addr.encode("ascii")
     except UnicodeEncodeError:  # IDN or non-ascii in the local part
         localpart, domain = split_addr(addr, encoding)
 
@@ -172,8 +182,9 @@ def sanitize_address(addr, encoding):
         address = Address(nm, username=localpart, domain=domain)
     return str(address)
 
+
 class MIMEMixin:
-    def as_string(self, unixfrom=False, linesep='\n'):
+    def as_string(self, unixfrom=False, linesep="\n"):
         """Return the entire formatted message as a string.
         Optional `unixfrom' when True, means include the Unix From_ envelope
         header.
@@ -186,7 +197,7 @@ class MIMEMixin:
         g.flatten(self, unixfrom=unixfrom, linesep=linesep)
         return fp.getvalue()
 
-    def as_bytes(self, unixfrom=False, linesep='\n'):
+    def as_bytes(self, unixfrom=False, linesep="\n"):
         """Return the entire formatted message as bytes.
         Optional `unixfrom' when True, means include the Unix From_ envelope
         header.
@@ -199,16 +210,16 @@ class MIMEMixin:
         g.flatten(self, unixfrom=unixfrom, linesep=linesep)
         return fp.getvalue()
 
-class SafeMIMEMessage(MIMEMixin, MIMEMessage):
 
+class SafeMIMEMessage(MIMEMixin, MIMEMessage):
     def __setitem__(self, name, val):
         # message/rfc822 attachments must be ASCII
-        name, val = forbid_multi_line_headers(name, val, 'ascii')
+        name, val = forbid_multi_line_headers(name, val, "ascii")
         MIMEMessage.__setitem__(self, name, val)
 
-class SafeMIMEText(MIMEMixin, MIMEText):
 
-    def __init__(self, _text, _subtype='plain', _charset=None):
+class SafeMIMEText(MIMEMixin, MIMEText):
+    def __init__(self, _text, _subtype="plain", _charset=None):
         self.encoding = _charset
         MIMEText.__init__(self, _text, _subtype=_subtype, _charset=_charset)
 
@@ -217,7 +228,7 @@ class SafeMIMEText(MIMEMixin, MIMEText):
         MIMEText.__setitem__(self, name, val)
 
     def set_payload(self, payload, charset=None):
-        if charset == 'utf-8' and not isinstance(charset, Charset.Charset):
+        if charset == "utf-8" and not isinstance(charset, Charset.Charset):
             has_long_lines = any(
                 len(l.encode()) > RFC5322_EMAIL_LINE_LENGTH_LIMIT
                 for l in payload.splitlines()
@@ -227,10 +238,11 @@ class SafeMIMEText(MIMEMixin, MIMEText):
             charset = utf8_charset_qp if has_long_lines else utf8_charset
         MIMEText.set_payload(self, payload, charset=charset)
 
-class SafeMIMEMultipart(MIMEMixin, MIMEMultipart):
 
-    def __init__(self, _subtype='mixed', boundary=None, _subparts=None,
-                 encoding=None, **_params):
+class SafeMIMEMultipart(MIMEMixin, MIMEMultipart):
+    def __init__(
+        self, _subtype="mixed", boundary=None, _subparts=None, encoding=None, **_params
+    ):
         self.encoding = encoding
         MIMEMultipart.__init__(self, _subtype, boundary, _subparts, **_params)
 
@@ -238,15 +250,27 @@ class SafeMIMEMultipart(MIMEMixin, MIMEMultipart):
         name, val = forbid_multi_line_headers(name, val, self.encoding)
         MIMEMultipart.__setitem__(self, name, val)
 
+
 class EmailMessage:
     """A container for email information."""
-    content_subtype = 'plain'
-    mixed_subtype = 'mixed'
-    encoding = None     # None => use settings default
 
-    def __init__(self, subject='', body='', from_email=None, to=None, bcc=None,
-                 connection=None, attachments=None, headers=None, cc=None,
-                 reply_to=None):
+    content_subtype = "plain"
+    mixed_subtype = "mixed"
+    encoding = None  # None => use settings default
+
+    def __init__(
+        self,
+        subject="",
+        body="",
+        from_email=None,
+        to=None,
+        bcc=None,
+        connection=None,
+        attachments=None,
+        headers=None,
+        cc=None,
+        reply_to=None,
+    ):
         """
         Initialize a single email message (which can be sent to multiple
         recipients).
@@ -277,7 +301,7 @@ class EmailMessage:
             self.reply_to = []
         self.from_email = from_email
         self.subject = subject
-        self.body = body or ''
+        self.body = body or ""
         self.attachments = []
         if attachments:
             for attachment in attachments:
@@ -290,6 +314,7 @@ class EmailMessage:
 
     def get_connection(self, fail_silently=False):
         from .backend import EmailBackend
+
         if not self.connection:
             self.connection = EmailBackend(fail_silently=fail_silently)
         return self.connection
@@ -297,22 +322,21 @@ class EmailMessage:
     def message(self):
         msg = SafeMIMEText(self.body, self.content_subtype, self.encoding)
         msg = self._create_message(msg)
-        msg['Subject'] = self.subject
-        msg['From'] = self.extra_headers.get('From', self.from_email)
-        self._set_list_header_if_not_empty(msg, 'To', self.to)
-        self._set_list_header_if_not_empty(msg, 'Cc', self.cc)
-        self._set_list_header_if_not_empty(msg, 'Reply-To', self.reply_to)
+        msg["Subject"] = self.subject
+        msg["From"] = self.extra_headers.get("From", self.from_email)
+        self._set_list_header_if_not_empty(msg, "To", self.to)
+        self._set_list_header_if_not_empty(msg, "Cc", self.cc)
+        self._set_list_header_if_not_empty(msg, "Reply-To", self.reply_to)
 
         # Email header names are case-insensitive (RFC 2045), so we have to
         # accommodate that when doing comparisons.
         header_names = [key.lower() for key in self.extra_headers]
-        if 'date' not in header_names:
-            msg['Date'] = formatdate()
-        if 'message-id' not in header_names:
-            msg['Message-ID'] = make_msgid(
-                domain=current_app.config['SERVER_NAME'])
+        if "date" not in header_names:
+            msg["Date"] = formatdate()
+        if "message-id" not in header_names:
+            msg["Message-ID"] = make_msgid(domain=current_app.config["SERVER_NAME"])
         for name, value in self.extra_headers.items():
-            if name.lower() != 'from':  # From is already handled
+            if name.lower() != "from":  # From is already handled
                 msg[name] = value
         return msg
 
@@ -349,11 +373,14 @@ class EmailMessage:
             self.attachments.append(filename)
         else:
             assert content is not None
-            mimetype = (mimetype or mimetypes.guess_type(filename)[0]
-                        or DEFAULT_ATTACHMENT_MIME_TYPE)
-            basetype, subtype = mimetype.split('/', 1)
+            mimetype = (
+                mimetype
+                or mimetypes.guess_type(filename)[0]
+                or DEFAULT_ATTACHMENT_MIME_TYPE
+            )
+            basetype, subtype = mimetype.split("/", 1)
 
-            if basetype == 'text':
+            if basetype == "text":
                 if isinstance(content, bytes):
                     try:
                         content = content.decode()
@@ -376,7 +403,7 @@ class EmailMessage:
         DEFAULT_ATTACHMENT_MIME_TYPE and don't decode the content.
         """
         path = Path(path)
-        with path.open('rb') as file:
+        with path.open("rb") as file:
             content = file.read()
             self.attach(path.name, content, mimetype)
 
@@ -386,8 +413,7 @@ class EmailMessage:
     def _create_attachments(self, msg):
         if self.attachments:
             body_msg = msg
-            msg = SafeMIMEMultipart(
-                _subtype=self.mixed_subtype, encoding=self.encoding)
+            msg = SafeMIMEMultipart(_subtype=self.mixed_subtype, encoding=self.encoding)
             if self.body or body_msg.is_multipart():
                 msg.attach(body_msg)
             for attachment in self.attachments:
@@ -404,10 +430,10 @@ class EmailMessage:
         If the mimetype is message/rfc822, content may be an
         email.Message or EmailMessage object, as well as a str.
         """
-        basetype, subtype = mimetype.split('/', 1)
-        if basetype == 'text':
+        basetype, subtype = mimetype.split("/", 1)
+        if basetype == "text":
             attachment = SafeMIMEText(content, subtype, self.encoding)
-        elif basetype == 'message' and subtype == 'rfc822':
+        elif basetype == "message" and subtype == "rfc822":
             # Bug #18967: per RFC2046 s5.2.1, message/rfc822 attachments
             # must not be base64 encoded.
             if isinstance(content, EmailMessage):
@@ -434,11 +460,12 @@ class EmailMessage:
         attachment = self._create_mime_attachment(content, mimetype)
         if filename:
             try:
-                filename.encode('ascii')
+                filename.encode("ascii")
             except UnicodeEncodeError:
-                filename = ('utf-8', '', filename)
+                filename = ("utf-8", "", filename)
             attachment.add_header(
-                'Content-Disposition', 'attachment', filename=filename)
+                "Content-Disposition", "attachment", filename=filename
+            )
         return attachment
 
     def _set_list_header_if_not_empty(self, msg, header, values):
@@ -450,8 +477,9 @@ class EmailMessage:
             try:
                 value = self.extra_headers[header]
             except KeyError:
-                value = ', '.join(str(v) for v in values)
+                value = ", ".join(str(v) for v in values)
             msg[header] = value
+
 
 class EmailMultiAlternatives(EmailMessage):
     """
@@ -459,18 +487,38 @@ class EmailMultiAlternatives(EmailMessage):
     messages. For example, including text and HTML versions of the text is
     made easier.
     """
-    alternative_subtype = 'alternative'
 
-    def __init__(self, subject='', body='', from_email=None, to=None, bcc=None,
-                 connection=None, attachments=None, headers=None,
-                 alternatives=None, cc=None, reply_to=None):
+    alternative_subtype = "alternative"
+
+    def __init__(
+        self,
+        subject="",
+        body="",
+        from_email=None,
+        to=None,
+        bcc=None,
+        connection=None,
+        attachments=None,
+        headers=None,
+        alternatives=None,
+        cc=None,
+        reply_to=None,
+    ):
         """
         Initialize a single email message (which can be sent to multiple
         recipients).
         """
         super().__init__(
-            subject, body, from_email, to, bcc, connection, attachments,
-            headers, cc, reply_to,
+            subject,
+            body,
+            from_email,
+            to,
+            bcc,
+            connection,
+            attachments,
+            headers,
+            cc,
+            reply_to,
         )
         self.alternatives = alternatives or []
 
@@ -487,7 +535,8 @@ class EmailMultiAlternatives(EmailMessage):
         if self.alternatives:
             body_msg = msg
             msg = SafeMIMEMultipart(
-                _subtype=self.alternative_subtype, encoding=self.encoding)
+                _subtype=self.alternative_subtype, encoding=self.encoding
+            )
             if self.body:
                 msg.attach(body_msg)
             for alternative in self.alternatives:

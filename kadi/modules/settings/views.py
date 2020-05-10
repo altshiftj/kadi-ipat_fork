@@ -11,63 +11,58 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from flask import (
-    abort,
-    flash,
-    redirect,
-    render_template,
-    request,
-)
-from flask_login import current_user, login_required
+from flask import abort
+from flask import flash
+from flask import redirect
+from flask import render_template
+from flask import request
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.core import create_access_token, get_access_token_scopes
+from kadi.lib.api.core import create_access_token
+from kadi.lib.api.core import get_access_token_scopes
 from kadi.lib.api.models import AccessToken
 from kadi.lib.db import update_object
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
-from kadi.modules.accounts.utils import delete_user_image, save_user_image
+from kadi.modules.accounts.utils import delete_user_image
+from kadi.modules.accounts.utils import save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.records.extras import parse_extra_formdata
 
 from .blueprint import bp
-from .forms import (
-    ChangePasswordForm,
-    EditProfileForm,
-    ManageTemplateForm,
-    NewAccessTokenForm,
-)
+from .forms import ChangePasswordForm
+from .forms import EditProfileForm
+from .forms import ManageTemplateForm
+from .forms import NewAccessTokenForm
 from .models import MetadataTemplate
 
 
 def _send_email_confirmation_mail(identity):
     token = identity.get_email_confirmation_token()
-    if send_email_confirmation_mail(
-                identity.email,
-                identity.displayname,
-                token,
-            ):
-        flash('A confirmation email has been sent.', 'success')
+    if send_email_confirmation_mail(identity.email, identity.displayname, token):
+        flash("A confirmation email has been sent.", "success")
     else:
-        flash('Could not send confirmation email.', 'danger')
+        flash("Could not send confirmation email.", "danger")
 
 
-@bp.route('', methods=['GET', 'POST'])
+@bp.route("", methods=["GET", "POST"])
 @login_required
 def edit_profile():
     """Page for a user to edit their profile."""
     identity = current_user.identity
     form = EditProfileForm(current_user)
 
-    if (request.form.get('confirm_email') is not None
-            and identity.type == 'local'
-            and not identity.email_confirmed):
+    if (
+        request.form.get("confirm_email") is not None
+        and identity.type == "local"
+        and not identity.email_confirmed
+    ):
 
         _send_email_confirmation_mail(identity)
 
-    elif request.method == 'POST':
+    elif request.method == "POST":
         if form.validate():
             update_object(
                 current_user,
@@ -76,12 +71,10 @@ def edit_profile():
             )
             identity.displayname = form.displayname.data
 
-            if identity.type == 'local':
+            if identity.type == "local":
                 if identity.email != form.email.data:
                     update_object(
-                        identity,
-                        email=form.email.data,
-                        email_confirmed=False,
+                        identity, email=form.email.data, email_confirmed=False
                     )
 
                     if LocalProvider.email_confirmation_required():
@@ -96,25 +89,22 @@ def edit_profile():
 
             db.session.commit()
 
-            flash('Changes saved successfully.', 'success')
-            return redirect(url_for('settings.edit_profile'))
+            flash("Changes saved successfully.", "success")
+            return redirect(url_for("settings.edit_profile"))
 
-        flash('Error updating profile.', 'danger')
+        flash("Error updating profile.", "danger")
 
     return render_template(
-        'settings/edit_profile.html',
-        title='Profile',
-        form=form,
-        identity=identity,
+        "settings/edit_profile.html", title="Profile", form=form, identity=identity
     )
 
 
-@bp.route('/password', methods=['GET', 'POST'])
+@bp.route("/password", methods=["GET", "POST"])
 @login_required
 def change_password():
     """Page for a local user to change their password."""
     identity = current_user.identity
-    if identity.type != 'local':
+    if identity.type != "local":
         abort(404)
 
     form = ChangePasswordForm()
@@ -122,26 +112,22 @@ def change_password():
         if identity.check_password(form.password.data):
             identity.set_password(form.new_password.data)
             db.session.commit()
-            flash('Password changed successfully.', 'success')
+            flash("Password changed successfully.", "success")
         else:
-            flash('Invalid password.', 'danger')
+            flash("Invalid password.", "danger")
 
-    return render_template(
-        'settings/change_password.html',
-        title='Password',
-        form=form,
-    )
+    return render_template("settings/change_password.html", title="Password", form=form)
 
 
-@bp.route('/metadata_templates', methods=['GET', 'POST'])
+@bp.route("/metadata_templates", methods=["GET", "POST"])
 @login_required
 def manage_templates():
     """Page for a user to manage their extra record metadata templates."""
     form = ManageTemplateForm()
     extra_metadata = []
-    current_template = request.args.get('current_template', None, type=int)
+    current_template = request.args.get("current_template", None, type=int)
 
-    if request.method == 'POST':
+    if request.method == "POST":
         parsed_extras = parse_extra_formdata()
         extra_metadata = parsed_extras.formdata
 
@@ -150,48 +136,41 @@ def manage_templates():
                 template = MetadataTemplate.query.get(current_template)
                 if template and template.creator == current_user:
                     update_object(
-                        template,
-                        name=form.name.data,
-                        data=parsed_extras.values,
+                        template, name=form.name.data, data=parsed_extras.values
                     )
                     db.session.commit()
-                    flash('Template updated successfully.', 'success')
-                    return redirect(url_for('settings.manage_templates'))
+                    flash("Template updated successfully.", "success")
+                    return redirect(url_for("settings.manage_templates"))
 
-                flash('Error updating template.', 'danger')
-                return redirect(url_for('settings.manage_templates'))
+                flash("Error updating template.", "danger")
+                return redirect(url_for("settings.manage_templates"))
 
             template = MetadataTemplate.create(
-                creator=current_user,
-                name=form.name.data,
-                data=parsed_extras.values,
+                creator=current_user, name=form.name.data, data=parsed_extras.values
             )
             db.session.commit()
-            flash('Template created successfully.', 'success')
-            return redirect(url_for('settings.manage_templates'))
+            flash("Template created successfully.", "success")
+            return redirect(url_for("settings.manage_templates"))
 
-        flash('Error creating template.', 'danger')
+        flash("Error creating template.", "danger")
 
     return render_template(
-        'settings/manage_templates.html',
-        title='Metadata templates',
+        "settings/manage_templates.html",
+        title="Metadata templates",
         form=form,
-        js_resources={
-            'current_template': current_template,
-            'extras': extra_metadata,
-        },
+        js_resources={"current_template": current_template, "extras": extra_metadata},
     )
 
 
-@bp.route('/access_tokens', methods=['GET', 'POST'])
+@bp.route("/access_tokens", methods=["GET", "POST"])
 @login_required
 def manage_tokens():
     """Page for a user to manage their personal API access tokens."""
     token = None
     form = NewAccessTokenForm()
-    current_scopes = request.form.getlist('scopes')
+    current_scopes = request.form.getlist("scopes")
 
-    if request.method == 'POST':
+    if request.method == "POST":
         if form.validate():
             token = AccessToken.new_token()
 
@@ -202,32 +181,29 @@ def manage_tokens():
                 scopes=current_scopes,
             )
             db.session.commit()
-            flash('Access token created successfully.', 'success')
+            flash("Access token created successfully.", "success")
 
-            # Manually clear all fields, as redirecting would also clear the
-            # new token value.
-            form.name.data = form.expires_at.data = ''
+            # Manually clear all fields, as redirecting would also clear the new token
+            # value.
+            form.name.data = form.expires_at.data = ""
             current_scopes = []
         else:
-            flash('Error creating access token.', 'danger')
+            flash("Error creating access token.", "danger")
 
     return render_template(
-        'settings/manage_tokens.html',
-        title='API access tokens',
+        "settings/manage_tokens.html",
+        title="API access tokens",
         form=form,
         js_resources={
-            'token': token,
-            'current_scopes': current_scopes,
-            'access_token_scopes': get_access_token_scopes(),
+            "token": token,
+            "current_scopes": current_scopes,
+            "access_token_scopes": get_access_token_scopes(),
         },
     )
 
 
-@bp.route('/trash')
+@bp.route("/trash")
 @login_required
 def manage_trash():
     """Page for a user to manage their deleted resources."""
-    return render_template(
-        'settings/manage_trash.html',
-        title='Trash',
-    )
+    return render_template("settings/manage_trash.html", title="Trash")

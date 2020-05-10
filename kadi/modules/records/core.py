@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -23,27 +21,34 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import (
-    add_role,
-    delete_permissions,
-    setup_permissions,
-)
+from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.utils import delete_permissions
+from kadi.modules.permissions.utils import setup_permissions
 
 from .files import remove_files
-from .models import File, Record
+from .models import File
+from .models import Record
 
 
-def create_record(*, identifier, title, creator=None, description='',
-                  extras=None, tags=None, state='active',
-                  visibility='private'):
+def create_record(
+    *,
+    identifier,
+    title,
+    creator=None,
+    description="",
+    extras=None,
+    tags=None,
+    state="active",
+    visibility="private"
+):
     """Create a new record.
 
     This will also create all default permissions of the record.
 
     :param identifier: See :attr:`.Record.identifier`.
     :param title: See :attr:`.Record.title`.
-    :param creator: (optional) The user that created the record. Defaults to
-        the current user.
+    :param creator: (optional) The user that created the record. Defaults to the
+        current user.
     :param description: (optional) See :attr:`.Record.description`.
     :param extras: (optional) See :attr:`.Record.extras`.
     :param tags: (optional) A list of tag names to tag the record with. See
@@ -74,8 +79,8 @@ def create_record(*, identifier, title, creator=None, description='',
         db.session.rollback()
         return None
 
-    setup_permissions('record', record.id)
-    add_role(creator, 'record', record.id, 'admin')
+    setup_permissions("record", record.id)
+    add_role(creator, "record", record.id, "admin")
 
     create_revision(record, user=creator)
 
@@ -90,16 +95,15 @@ def update_record(record, tags=None, **kwargs):
         :meth:`.Tag.tag_object`.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
-    :return: ``True`` if the record was updated successfully, ``False``
-        otherwise.
+    :return: ``True`` if the record was updated successfully, ``False`` otherwise.
     """
-    if record.state != 'active':
+    if record.state != "active":
         return False
 
     update_object(record, **kwargs)
 
-    if 'description' in kwargs:
-        record.plain_description = strip_markdown(kwargs['description'])
+    if "description" in kwargs:
+        record.plain_description = strip_markdown(kwargs["description"])
 
     if tags is not None:
         Tag.tag_object(record, tags)
@@ -119,19 +123,18 @@ def delete_record(record):
     """Delete an existing record.
 
     This will perform a soft deletion, i.e. the records's state will be set to
-    ``'deleted'``
+    ``"deleted"``.
 
     :param record: The record to delete.
     """
-    record.state = 'deleted'
+    record.state = "deleted"
     create_revision(record)
 
 
 def purge_record(record):
     """Purge an existing record.
 
-    This will completely delete the record from the database including all it's
-    files.
+    This will completely delete the record from the database including all it's files.
 
     :param record: The record to delete.
     """
@@ -140,9 +143,9 @@ def purge_record(record):
     record.collections = []
     record.groups = []
 
-    record.revisions.delete(synchronize_session='fetch')
+    record.revisions.delete(synchronize_session="fetch")
 
-    delete_permissions('record', record.id)
+    delete_permissions("record", record.id)
     remove_files(record.files)
 
     db.session.delete(record)
@@ -153,50 +156,51 @@ def restore_record(record):
 
     :param record: The record to restore.
     """
-    if record.state == 'deleted':
-        record.state = 'active'
+    if record.state == "deleted":
+        record.state = "active"
         create_revision(record)
 
 
-def search_records(query, page=1, per_page=10, sort='_score', highlight=False,
-                   tags=None, mimetypes=None, records_query=None):
+def search_records(
+    query,
+    page=1,
+    per_page=10,
+    sort="_score",
+    highlight=False,
+    tags=None,
+    mimetypes=None,
+    records_query=None,
+):
     """Convenience function to search for and filter records.
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
     :param query: See :func:`kadi.lib.resources.utils.search_resources`.
-    :param page: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param sort: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param highlight: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param tags: (optional) A list of tag names to filter the records with
-        before searching. All given tags are filtered using an *OR* operation.
-    :param mimetypes: (optional) A list of MIME types to filter the records
-        with before searching based on a record's files. All given MIME types
-        are filtered using an *OR* operation.
-    :param records_query: (optional) The base query to filter the search
-        results with. Defaults to a query containing all records the current
-        user has permission to read.
+    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param tags: (optional) A list of tag names to filter the records with before
+        searching. All given tags are filtered using an *OR* operation.
+    :param mimetypes: (optional) A list of MIME types to filter the records with before
+        searching based on a record's files. All given MIME types are filtered using an
+        *OR* operation.
+    :param records_query: (optional) The base query to filter the search results with.
+        Defaults to a query containing all records the current user has permission to
+        read.
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
     if not records_query:
-        records_query = get_permitted_objects(current_user, 'read', 'record') \
-            .active()
+        records_query = get_permitted_objects(current_user, "read", "record").active()
 
     if mimetypes:
-        records_query = records_query \
-            .join(Record.files) \
-            .filter(File.mimetype.in_(mimetypes), File.state == 'active')
+        records_query = records_query.join(Record.files).filter(
+            File.mimetype.in_(mimetypes), File.state == "active"
+        )
 
     if tags:
-        records_query = records_query \
-            .join(Record.tags) \
-            .filter(Tag.name.in_(tags))
+        records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
 
     record_ids = records_query.with_entities(Record.id)
     record_ids = [record_id[0] for record_id in record_ids]

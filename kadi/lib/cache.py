@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from functools import wraps
 from inspect import signature
 
-from flask import current_app, g, has_request_context
+from flask import current_app
+from flask import g
+from flask import has_request_context
 
 
 def _make_hashable(obj):
@@ -32,10 +32,11 @@ def _make_hashable(obj):
 def memoize_request(func):
     """Decorator to cache a function call's result during a request.
 
-    Uses an in-memory dictionary as cache that will be deleted again after the
-    current request. The functions fully qualified name and arguments will be
-    used as key to store its result for following calls.
+    Uses an in-memory dictionary as cache that will be deleted again after the current
+    request. The functions fully qualified name and arguments will be used as key to
+    store its result for following calls.
     """
+
     @wraps(func)
     def decorated_function(*args, **kwargs):
         if not has_request_context() or current_app.testing:

@@ -11,39 +11,33 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
-from kadi.lib.resources.api import remove_link, remove_role
+from kadi.lib.resources.api import remove_link
+from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.core import (
-    delete_collection as _delete_collection,
-)
+from kadi.modules.collections.core import delete_collection as _delete_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import Record
 
 
-api = partial(api.route, methods=['DELETE'])
+api = partial(api.route, methods=["DELETE"])
 
 
-@api('/collections/<int:id>')
-@permission_required('delete', 'collection', 'id')
-@scopes_required('collection.delete')
+@api("/collections/<int:id>")
+@permission_required("delete", "collection", "id")
+@scopes_required("collection.delete")
 def delete_collection(id):
     """Delete the collection with the given ID.
 
-    The collection will simply be marked as deleted. See
-    :attr:`.Collection.state`.
+    The collection will simply be marked as deleted. See :attr:`.Collection.state`.
 
     :status 204: Collection deleted.
     """
@@ -55,9 +49,9 @@ def delete_collection(id):
     return json_response(204)
 
 
-@api('/collections/<int:collection_id>/records/<int:record_id>')
-@permission_required('link', 'collection', 'collection_id')
-@scopes_required('collection.link')
+@api("/collections/<int:collection_id>/records/<int:record_id>")
+@permission_required("link", "collection", "collection_id")
+@scopes_required("collection.link")
 def remove_collection_record(collection_id, record_id):
     collection = Collection.query.get_active_or_404(collection_id)
     record = Record.query.get_active_or_404(record_id)
@@ -65,9 +59,9 @@ def remove_collection_record(collection_id, record_id):
     return remove_link(collection.records, record)
 
 
-@api('/collections/<int:collection_id>/groups/<int:group_id>')
-@permission_required('link', 'collection', 'collection_id')
-@scopes_required('collection.link')
+@api("/collections/<int:collection_id>/groups/<int:group_id>")
+@permission_required("link", "collection", "collection_id")
+@scopes_required("collection.link")
 def remove_collection_group(collection_id, group_id):
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)
@@ -75,9 +69,9 @@ def remove_collection_group(collection_id, group_id):
     return remove_link(collection.groups, group)
 
 
-@api('/collections/<int:collection_id>/roles/users/<int:user_id>')
-@permission_required('permissions', 'collection', 'collection_id')
-@scopes_required('collection.permissions')
+@api("/collections/<int:collection_id>/roles/users/<int:user_id>")
+@permission_required("permissions", "collection", "collection_id")
+@scopes_required("collection.permissions")
 def remove_collection_user_role(collection_id, user_id):
     collection = Collection.query.get_active_or_404(collection_id)
     user = User.query.get_or_404(user_id)
@@ -85,9 +79,9 @@ def remove_collection_user_role(collection_id, user_id):
     return remove_role(user, collection)
 
 
-@api('/collections/<int:collection_id>/roles/groups/<int:group_id>')
-@permission_required('permissions', 'collection', 'collection_id')
-@scopes_required('collection.permissions')
+@api("/collections/<int:collection_id>/roles/groups/<int:group_id>")
+@permission_required("permissions", "collection", "collection_id")
+@scopes_required("collection.permissions")
 def remove_collection_group_role(collection_id, group_id):
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)

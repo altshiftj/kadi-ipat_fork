@@ -11,18 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 import pytest
 
 from kadi.lib.db import get_class_by_tablename
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import has_permission, get_permitted_objects
-from kadi.modules.permissions.utils import add_role, remove_role
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.utils import remove_role
 from kadi.modules.records.models import Record
 
 
@@ -30,7 +28,7 @@ MODELS = [Collection, Group, Record]
 
 
 def test_system_role_permissions(app, db, new_user):
-    for role_name, permissions in app.config['SYSTEM_ROLES'].items():
+    for role_name, permissions in app.config["SYSTEM_ROLES"].items():
         user = new_user(system_role=role_name)
         db.session.commit()
 
@@ -39,13 +37,8 @@ def test_system_role_permissions(app, db, new_user):
             model = get_class_by_tablename(object_name)
             permissions = model.Meta.permissions
 
-            for action, _ in permissions['global_actions']:
-                user_has_permission = has_permission(
-                    user,
-                    action,
-                    object_name,
-                    None,
-                )
+            for action, _ in permissions["global_actions"]:
+                user_has_permission = has_permission(user, action, object_name, None)
 
                 if action in global_actions:
                     assert user_has_permission
@@ -53,9 +46,8 @@ def test_system_role_permissions(app, db, new_user):
                     assert not user_has_permission
 
 
-@pytest.mark.parametrize('model', MODELS)
-def test_default_resource_creator_permissions(db, new_resource, new_user,
-                                              model):
+@pytest.mark.parametrize("model", MODELS)
+def test_default_resource_creator_permissions(db, new_resource, new_user, model):
     object_name = model.__tablename__
     permissions = model.Meta.permissions
 
@@ -63,27 +55,19 @@ def test_default_resource_creator_permissions(db, new_resource, new_user,
     resource = new_resource(model, creator)
     db.session.commit()
 
-    # Check if the creator has permissions (or a suitable role) allowing him to
-    # perform any action.
-    for action, _ in permissions['actions']:
+    # Check if the creator has permissions (or a suitable role) allowing him to perform
+    # any action.
+    for action, _ in permissions["actions"]:
         creator_has_permission = has_permission(
-            creator,
-            action,
-            object_name,
-            resource.id,
+            creator, action, object_name, resource.id
         )
-
-        permitted_objects = get_permitted_objects(
-            creator,
-            action,
-            object_name,
-        )
+        permitted_objects = get_permitted_objects(creator, action, object_name)
 
         assert creator_has_permission
         assert resource in permitted_objects
 
 
-@pytest.mark.parametrize('model', MODELS)
+@pytest.mark.parametrize("model", MODELS)
 def test_resource_user_role_permissions(db, new_resource, new_user, model):
     object_name = model.__tablename__
     permissions = model.Meta.permissions
@@ -93,23 +77,13 @@ def test_resource_user_role_permissions(db, new_resource, new_user, model):
     resource = new_resource(model, creator)
     db.session.commit()
 
-    for role_name, role_actions in permissions['roles']:
+    for role_name, role_actions in permissions["roles"]:
         add_role(user, object_name, resource.id, role_name)
 
         # Check if the role grants only the correct permissions.
-        for action, _ in permissions['actions']:
-            user_has_permission = has_permission(
-                user,
-                action,
-                object_name,
-                resource.id,
-            )
-
-            permitted_objects = get_permitted_objects(
-                user,
-                action,
-                object_name,
-            )
+        for action, _ in permissions["actions"]:
+            user_has_permission = has_permission(user, action, object_name, resource.id)
+            permitted_objects = get_permitted_objects(user, action, object_name)
 
             if action in role_actions:
                 assert user_has_permission
@@ -121,7 +95,7 @@ def test_resource_user_role_permissions(db, new_resource, new_user, model):
         remove_role(user, object_name, resource.id)
 
 
-@pytest.mark.parametrize('model', MODELS)
+@pytest.mark.parametrize("model", MODELS)
 def test_default_permissions(db, new_resource, new_user, model):
     object_name = model.__tablename__
     permissions = model.Meta.permissions
@@ -130,27 +104,20 @@ def test_default_permissions(db, new_resource, new_user, model):
     user = new_user()
     db.session.commit()
 
-    default_permissions = permissions.get('default_permissions', {})
+    default_permissions = permissions.get("default_permissions", {})
     for default_action, attrs in default_permissions.items():
-        # Check if only the correct permissions are granted if the
-        # corresponding attribute values are set.
+        # Check if only the correct permissions are granted if the corresponding
+        # attribute values are set.
         for attr, value in attrs.items():
             resource = new_resource(model, creator, **{attr: value})
             db.session.commit()
 
-            for action, _ in permissions['actions']:
+            for action, _ in permissions["actions"]:
                 user_has_permission = has_permission(
-                    user,
-                    action,
-                    object_name,
-                    resource.id,
+                    user, action, object_name, resource.id
                 )
 
-                permitted_objects = get_permitted_objects(
-                    user,
-                    action,
-                    object_name,
-                )
+                permitted_objects = get_permitted_objects(user, action, object_name)
 
                 if default_action == action:
                     assert user_has_permission

@@ -11,12 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from sqlalchemy.dialects.postgresql import UUID
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.db import generate_check_constraints
+from kadi.lib.db import TimestampMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 
@@ -27,39 +26,36 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ['id', 'user_id', 'identifier', 'state', 'visibility']
+        representation = ["id", "user_id", "identifier", "state", "visibility"]
         """See :class:`.SimpleReprMixin`."""
 
-        search_mapping = 'kadi.modules.groups.mappings.GroupMapping'
+        search_mapping = "kadi.modules.groups.mappings.GroupMapping"
         """See :class:`.SearchableMixin`."""
 
-        revision = ['identifier', 'title', 'description', 'state',
-                    'visibility']
+        revision = ["identifier", "title", "description", "state", "visibility"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
-            'actions': [
-                ('read', 'View this group.'),
-                ('update', 'Edit this group.'),
-                ('delete', 'Delete this group.'),
-                ('members', 'Manage the members of this group.'),
-                ('link', 'Link this group with other resources.'),
+            "actions": [
+                ("read", "View this group."),
+                ("update", "Edit this group."),
+                ("delete", "Delete this group."),
+                ("members", "Manage the members of this group."),
+                ("link", "Link this group with other resources."),
             ],
-            'roles': [
-                ('member', ['read']),
-                ('editor', ['read', 'update', 'link']),
-                ('admin', ['read', 'update', 'link', 'members', 'delete']),
+            "roles": [
+                ("member", ["read"]),
+                ("editor", ["read", "update", "link"]),
+                ("admin", ["read", "update", "link", "members", "delete"]),
             ],
-            'default_permissions': {
-                'read': {'visibility': 'public'},
-            },
-            'global_actions': [
-                ('create', 'Create groups.'),
-                ('read', 'View any group.'),
-                ('update', 'Edit any group.'),
-                ('delete', 'Delete any group.'),
-                ('members', 'Manage members for any group.'),
-                ('link', 'Link any group with other resources.'),
+            "default_permissions": {"read": {"visibility": "public"}},
+            "global_actions": [
+                ("create", "Create groups."),
+                ("read", "View any group."),
+                ("update", "Edit any group."),
+                ("delete", "Delete any group."),
+                ("members", "Manage members for any group."),
+                ("link", "Link any group with other resources."),
             ],
         }
         """Possible permissions and roles for groups.
@@ -67,144 +63,112 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         See also :mod:`kadi.modules.permissions`.
         """
 
-        constraints = {
-            'identifier': {'length': {'max': 50}},
-            'title': {'length': {'max': 150}},
-            'description': {'length': {'max': 10000}},
-            'state': {'values': ['active', 'deleted']},
-            'visibility': {'values': ['private', 'public']},
+        check_constraints = {
+            "identifier": {"length": {"max": 50}},
+            "title": {"length": {"max": 150}},
+            "description": {"length": {"max": 10000}},
+            "state": {"values": ["active", "deleted"]},
+            "visibility": {"values": ["private", "public"]},
         }
-        """See :func:`kadi.lib.db.generate_constraints`."""
+        """See :func:`kadi.lib.db.generate_check_constraints`."""
 
-    __tablename__ = 'group'
-    __table_args__ = generate_constraints(Meta.constraints)
+    __tablename__ = "group"
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True,
-    )
+    __table_args__ = generate_check_constraints(Meta.check_constraints)
+
+    id = db.Column(db.Integer, primary_key=True)
     """The ID of the group, auto incremented."""
 
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey('user.id'),
-        nullable=False,
-    )
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     """The ID of the user that created the group."""
 
-    identifier = db.Column(
-        db.Text,
-        index=True,
-        unique=True,
-        nullable=False,
-    )
+    identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the group.
 
     Restricted to a maximum length of 50 characters.
     """
 
-    title = db.Column(
-        db.Text,
-        nullable=False,
-    )
+    title = db.Column(db.Text, nullable=False)
     """The title of the group.
 
     Restricted to a maximum length of 150 characters.
     """
 
-    description = db.Column(
-        db.Text,
-        nullable=False,
-    )
+    description = db.Column(db.Text, nullable=False)
     """The description of the group.
 
     Restricted to a maximum length of 10k characters.
     """
 
-    plain_description = db.Column(
-        db.Text,
-        nullable=False,
-    )
+    plain_description = db.Column(db.Text, nullable=False)
     """The plain description of the group.
 
-    Equal to the normal description with the difference that most markdown is
-    stripped out.
+    Equal to the normal description with the difference that most markdown is stripped
+    out.
     """
 
-    image_name = db.Column(
-        UUID(as_uuid=True),
-        nullable=True,
-    )
+    image_name = db.Column(UUID(as_uuid=True), nullable=True)
     """Optional name of a groups's profile image.
 
-    This name is used to build the local file path (inside ``UPLOADS_PATH``)
-    where the actual image is stored.
+    This name is used to build the local file path (inside ``UPLOADS_PATH``) where the
+    actual image is stored.
     """
 
-    state = db.Column(
-        db.Text,
-        index=True,
-        nullable=False,
-    )
+    state = db.Column(db.Text, index=True, nullable=False)
     """The state of the group.
 
-    One of ``'active'`` or ``'deleted'``.
+    One of ``"active"`` or ``"deleted"``.
     """
 
-    visibility = db.Column(
-        db.Text,
-        index=True,
-        nullable=False,
-    )
+    visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the group.
 
-    One of ``'private'`` or ``'public'``.
+    One of ``"private"`` or ``"public"``.
     """
 
-    creator = db.relationship(
-        'User',
-        back_populates='groups',
-    )
+    creator = db.relationship("User", back_populates="groups")
 
     records = db.relationship(
-        'Record',
-        secondary='group_record',
-        lazy='dynamic',
-        back_populates='groups',
+        "Record", secondary="group_record", lazy="dynamic", back_populates="groups"
     )
 
     collections = db.relationship(
-        'Collection',
-        secondary='group_collection',
-        lazy='dynamic',
-        back_populates='groups',
+        "Collection",
+        secondary="group_collection",
+        lazy="dynamic",
+        back_populates="groups",
     )
 
     permissions = db.relationship(
-        'Permission',
-        secondary='group_permission',
-        lazy='dynamic',
-        back_populates='groups',
+        "Permission",
+        secondary="group_permission",
+        lazy="dynamic",
+        back_populates="groups",
     )
 
     roles = db.relationship(
-        'Role',
-        secondary='group_role',
-        lazy='dynamic',
-        back_populates='groups',
+        "Role", secondary="group_role", lazy="dynamic", back_populates="groups"
     )
 
     @classmethod
-    def create(cls, *, creator, identifier, title, description='',
-               plain_description='', state='active', visibility='private'):
+    def create(
+        cls,
+        *,
+        creator,
+        identifier,
+        title,
+        description="",
+        plain_description="",
+        state="active",
+        visibility="private"
+    ):
         """Create a new group and add it to the database session.
 
         :param creator: The user that created the group.
         :param identifier: The unique identifier of the group.
         :param title: The title of the group.
         :param description: (optional) The description of the group.
-        :param plain_description: (optional) The plain description of the
-            group.
+        :param plain_description: (optional) The plain description of the group.
         :param state: (optional) The state of the group.
         :param visibility: (optional) The default visibility of the group.
         :return: The new Group object.
@@ -224,68 +188,36 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
 
 # Auxiliary table for fine-grained group permissions.
-db.Table('group_permission',
+db.Table(
+    "group_permission",
+    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
     db.Column(
-        'group_id',
-        db.Integer,
-        db.ForeignKey('group.id'),
-        primary_key=True,
-    ),
-    db.Column(
-        'permission_id',
-        db.Integer,
-        db.ForeignKey('permission.id'),
-        primary_key=True,
+        "permission_id", db.Integer, db.ForeignKey("permission.id"), primary_key=True
     ),
 )
 
 
 # Auxiliary table for group roles.
-db.Table('group_role',
-    db.Column(
-        'group_id',
-        db.Integer,
-        db.ForeignKey('group.id'),
-        primary_key=True,
-    ),
-    db.Column(
-        'role_id',
-        db.Integer,
-        db.ForeignKey('role.id'),
-        primary_key=True,
-    ),
+db.Table(
+    "group_role",
+    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
+    db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
 )
 
 
 # Auxiliary table to associate records with groups.
-db.Table('group_record',
-    db.Column(
-        'group_id',
-        db.Integer,
-        db.ForeignKey('group.id'),
-        primary_key=True,
-    ),
-    db.Column(
-        'record_id',
-        db.Integer,
-        db.ForeignKey('record.id'),
-        primary_key=True,
-    ),
+db.Table(
+    "group_record",
+    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
+    db.Column("record_id", db.Integer, db.ForeignKey("record.id"), primary_key=True),
 )
 
 
 # Auxiliary table to associate collections with groups.
-db.Table('group_collection',
+db.Table(
+    "group_collection",
+    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
     db.Column(
-        'group_id',
-        db.Integer,
-        db.ForeignKey('group.id'),
-        primary_key=True,
-    ),
-    db.Column(
-        'collection_id',
-        db.Integer,
-        db.ForeignKey('collection.id'),
-        primary_key=True,
+        "collection_id", db.Integer, db.ForeignKey("collection.id"), primary_key=True
     ),
 )

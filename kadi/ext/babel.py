@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask_babel import Babel
 
 from kadi.lib.web import get_locale
@@ -23,4 +21,4 @@ babel = Babel()
 
 @babel.localeselector
 def _localeselector():
-    return get_locale().replace('-', '_')
+    return get_locale().replace("-", "_")

@@ -11,25 +11,27 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask_login import current_user
 from flask_wtf import FlaskForm
-from wtforms import SelectField, StringField, SubmitField
-from wtforms.validators import DataRequired, Length
+from wtforms import SelectField
+from wtforms import StringField
+from wtforms import SubmitField
+from wtforms.validators import DataRequired
+from wtforms.validators import Length
 
 from kadi.ext.db import db
-from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.forms import (
-    check_duplicate_identifier,
-    DynamicMultiSelectField,
-    DynamicSelectField,
-    LFTextAreaField,
-    TagsField,
-    validate_identifier,
-)
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
+from kadi.lib.forms import check_duplicate_identifier
+from kadi.lib.forms import DynamicMultiSelectField
+from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import LFTextAreaField
+from kadi.lib.forms import TagsField
+from kadi.lib.forms import validate_identifier
 from kadi.lib.tags.models import Tag
-from kadi.modules.permissions.core import get_permitted_objects, has_permission
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.records.models import Record
 
 from .models import Collection
@@ -42,44 +44,52 @@ class BaseCollectionForm(FlaskForm):
     """
 
     title = StringField(
-        'Title',
+        "Title",
         filters=[strip, normalize],
         validators=[
             DataRequired(),
-            Length(max=Collection.Meta.constraints['title']['length']['max']),
+            Length(max=Collection.Meta.check_constraints["title"]["length"]["max"]),
         ],
     )
 
     identifier = StringField(
-        'Identifier',
+        "Identifier",
         filters=[strip, lower],
         validators=[
             DataRequired(),
-            Length(max=Collection.Meta.constraints
-                       ['identifier']['length']['max']),
+            Length(
+                max=Collection.Meta.check_constraints["identifier"]["length"]["max"]
+            ),
             validate_identifier,
         ],
-        description='Unique identifier of this collection.',
+        description="Unique identifier of this collection.",
     )
 
     description = LFTextAreaField(
-        'Description',
-        validators=[Length(max=Collection.Meta.constraints
-                               ['description']['length']['max'])],
+        "Description",
+        validators=[
+            Length(
+                max=Collection.Meta.check_constraints["description"]["length"]["max"]
+            )
+        ],
     )
 
     visibility = SelectField(
-        'Visibility',
-        choices=[(v, v.capitalize()) for v in
-                 Collection.Meta.constraints['visibility']['values']],
-        description=('Public visibility makes the content of this collection'
-                     ' visible to every logged in user.')
+        "Visibility",
+        choices=[
+            (v, v.capitalize())
+            for v in Collection.Meta.check_constraints["visibility"]["values"]
+        ],
+        description=(
+            "Public visibility makes the content of this collection visible to every"
+            " logged in user."
+        ),
     )
 
     tags = TagsField(
-        'Tags',
-        max_len=Tag.Meta.constraints['name']['length']['max'],
-        description='Select from existing tags or create new ones.'
+        "Tags",
+        max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
+        description="Select from existing tags or create new ones.",
     )
 
     def __init__(self, *args, collection=None, **kwargs):
@@ -87,10 +97,10 @@ class BaseCollectionForm(FlaskForm):
         if collection is not None:
             # Only copy simple fields directly for prefilling.
             data = {
-                'title': collection.title,
-                'identifier': collection.identifier,
-                'description': collection.description,
-                'visibility': collection.visibility,
+                "title": collection.title,
+                "identifier": collection.identifier,
+                "description": collection.description,
+                "visibility": collection.visibility,
             }
 
         super().__init__(*args, data=data, **kwargs)
@@ -98,93 +108,92 @@ class BaseCollectionForm(FlaskForm):
         if self.is_submitted():
             self.tags.initial = [(tag, tag) for tag in self.tags.data]
         elif collection is not None:
-            self._fields['tags'].initial = \
-                [(tag.name, tag.name)
-                 for tag in collection.tags.order_by('name')]
+            self._fields["tags"].initial = [
+                (tag.name, tag.name) for tag in collection.tags.order_by("name")
+            ]
 
 
 class NewCollectionForm(BaseCollectionForm):
     """A form for use in creating new collections.
 
     :param collection: (optional) See :class:`BaseCollectionForm`.
-    :param user: (optional) A user that will be used for checking the
-        permissions for the given collection. Defaults to the current user.
+    :param user: (optional) A user that will be used for checking the permissions for
+        the given collection. Defaults to the current user.
     """
 
     linked_records = DynamicMultiSelectField(
-        'Linked records',
+        "Linked records",
         coerce=int,
-        description='Link this collection with one or multiple records.',
+        description="Link this collection with one or multiple records.",
     )
 
     copy_permission = DynamicSelectField(
-        'Permissions',
+        "Permissions",
         coerce=int,
-        description='Copy the permissions of another collection.',
+        description="Copy the permissions of another collection.",
     )
 
-    submit = SubmitField('Create Collection')
+    submit = SubmitField("Create Collection")
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
 
-        # If the user has no permission to read the collection we just set it
-        # to None, so it will also get passed like this to the base form.
+        # If the user has no permission to read the collection we just set it to None,
+        # so it will also get passed like this to the base form.
         if collection is not None and not has_permission(
-                    user,
-                    'read',
-                    'collection',
-                    collection.id,
-                ):
+            user, "read", "collection", collection.id
+        ):
             collection = None
 
-        readable = get_permitted_objects(user, 'read', 'record')
-        linkable = get_permitted_objects(user, 'link', 'record')
+        readable_records = get_permitted_objects(user, "read", "record")
+        linkable_records = get_permitted_objects(user, "link", "record")
 
-        permitted_records = readable \
-            .intersect(linkable) \
-            .filter(Record.state == 'active') \
+        permitted_records = (
+            readable_records.intersect(linkable_records)
+            .filter(Record.state == "active")
             .with_entities(Record.id)
+        )
 
         permitted_record_ids = [r[0] for r in permitted_records]
 
         super().__init__(*args, collection=collection, **kwargs)
 
-        # Set the initial values of the dynamic selections based on the
-        # submitted form data.
+        # Set the initial values of the dynamic selections based on the submitted form
+        # data.
         if self.is_submitted():
             if self.linked_records.data:
-                records = Record.query \
-                    .filter(
-                        db.and_(
-                            Record.id.in_(permitted_record_ids),
-                            Record.id.in_(self.linked_records.data),
-                        )
+                records = Record.query.filter(
+                    db.and_(
+                        Record.id.in_(permitted_record_ids),
+                        Record.id.in_(self.linked_records.data),
                     )
-                self.linked_records.initial = [(r.id, '@' + r.identifier)
-                                               for r in records]
+                )
+                self.linked_records.initial = [
+                    (r.id, "@" + r.identifier) for r in records
+                ]
 
             if self.copy_permission.data:
                 collection = Collection.query.get(self.copy_permission.data)
                 if collection is not None and has_permission(
-                            user,
-                            'read',
-                            'collection',
-                            collection.id,
-                        ):
-                    self.copy_permission.initial = \
-                        (collection.id, '@' + collection.identifier)
+                    user, "read", "collection", collection.id
+                ):
+                    self.copy_permission.initial = (
+                        collection.id,
+                        "@" + collection.identifier,
+                    )
 
         # Set the initial values of the dynamic selections based on the given
         # arguments.
         elif collection is not None:
-            self._fields['copy_permission'].initial = \
-                (collection.id, '@' + collection.identifier)
+            self._fields["copy_permission"].initial = (
+                collection.id,
+                "@" + collection.identifier,
+            )
 
-            records = collection.records \
-                .filter(Record.id.in_(permitted_record_ids))
-            self._fields['linked_records'].initial = \
-                [(r.id, '@' + r.identifier) for r in records]
+            records = collection.records.filter(Record.id.in_(permitted_record_ids))
+            self._fields["linked_records"].initial = [
+                (r.id, "@" + r.identifier) for r in records
+            ]
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
@@ -197,7 +206,7 @@ class EditCollectionForm(BaseCollectionForm):
     :param collection: The collection to edit, used for prefilling the form.
     """
 
-    submit = SubmitField('Save changes')
+    submit = SubmitField("Save changes")
 
     def __init__(self, collection, *args, **kwargs):
         self.collection = collection
@@ -211,17 +220,11 @@ class EditCollectionForm(BaseCollectionForm):
 class LinkObjectsForm(FlaskForm):
     """A form for use in linking collections with records or groups."""
 
-    records = DynamicMultiSelectField(
-        'Records',
-        coerce=int,
-    )
+    records = DynamicMultiSelectField("Records", coerce=int)
 
-    groups = DynamicMultiSelectField(
-        'Groups',
-        coerce=int,
-    )
+    groups = DynamicMultiSelectField("Groups", coerce=int)
 
-    submit = SubmitField('Link resources')
+    submit = SubmitField("Link resources")
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -235,23 +238,16 @@ class LinkObjectsForm(FlaskForm):
 class AddPermissionsForm(FlaskForm):
     """A form for use in adding user or group roles to a collection."""
 
-    users = DynamicMultiSelectField(
-        'Users',
-        coerce=int,
-    )
+    users = DynamicMultiSelectField("Users", coerce=int)
 
-    groups = DynamicMultiSelectField(
-        'Groups',
-        coerce=int,
-    )
+    groups = DynamicMultiSelectField("Groups", coerce=int)
 
     role = SelectField(
-        'Role',
-        choices=[(r, r.capitalize())
-                 for r, _ in Collection.Meta.permissions['roles']],
+        "Role",
+        choices=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
     )
 
-    submit = SubmitField('Add permissions')
+    submit = SubmitField("Add permissions")
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)

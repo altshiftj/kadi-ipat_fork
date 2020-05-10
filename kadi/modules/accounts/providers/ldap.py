@@ -11,9 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from kadi.lib.ldap import bind, make_connection, make_server, search, unbind
+from kadi.lib.ldap import bind
+from kadi.lib.ldap import make_connection
+from kadi.lib.ldap import make_server
+from kadi.lib.ldap import search
+from kadi.lib.ldap import unbind
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import LDAPIdentity
 
@@ -26,42 +28,37 @@ class LDAPProvider(AuthProviderBase):
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = {
-            'type': 'ldap',
-            'name': 'LDAP',
-        }
+        provider_type = {"type": "ldap", "name": "LDAP"}
         """The type and full name of the provider."""
 
         defaults = {
-            'title': 'Login with LDAP',
-            'default_system_role': 'member',
-            'hosts': [],
-            'version': 3,
-            'users_dn': '',
-            'username_attr': 'uid',
-            'email_attr': 'mail',
-            'displayname_attr': 'displayName',
-            'firstname_attr': 'givenName',
-            'lastname_attr': 'sn',
+            "title": "Login with LDAP",
+            "default_system_role": "member",
+            "hosts": [],
+            "version": 3,
+            "users_dn": "",
+            "username_attr": "uid",
+            "email_attr": "mail",
+            "displayname_attr": "displayName",
+            "firstname_attr": "givenName",
+            "lastname_attr": "sn",
         }
         """The default configuration values of the provider."""
 
     @classmethod
-    def register(cls, *, username, email, displayname, system_role=None,
-                 **kwargs):
+    def register(cls, *, username, email, displayname, system_role=None, **kwargs):
         """Register a new LDAP user.
 
-        If an identity with the given ``username`` already exists, that
-        identity will be updated with the given ``username`` and ``email``.
+        If an identity with the given ``username`` already exists, that identity will be
+        updated with the given ``username`` and ``email``.
 
         :param username: The user's unique name.
         :param email: The user's email address.
         :param displayname: The users's display name.
-        :param system_role: (optional) The user's system role. Defaults to
-            ``'member'``.
-        :return: A new :class:`.LDAPIdentity` object linked with a new user
-            or an existing, updated :class:`.LDAPIdentity`. Returns ``None`` if
-            this provider is not registered in the application.
+        :param system_role: (optional) The user's system role. Defaults to ``"member"``.
+        :return: A new :class:`.LDAPIdentity` object linked with a new user or an
+            existing, updated :class:`.LDAPIdentity`. Returns ``None`` if this provider
+            is not registered in the application.
         """
         # pylint: disable=arguments-differ
         if not cls.is_registered():
@@ -74,8 +71,9 @@ class LDAPProvider(AuthProviderBase):
             identity.email = email
             return identity
 
-        system_role = (system_role if system_role is not None
-                       else config['default_system_role'])
+        system_role = (
+            system_role if system_role is not None else config["default_system_role"]
+        )
         return cls._create_identity(
             system_role=system_role,
             identity_model=LDAPIdentity,
@@ -88,76 +86,62 @@ class LDAPProvider(AuthProviderBase):
     def authenticate(cls, *, username, password, **kwargs):
         """Authenticate an LDAP user.
 
-        :param username: The user's unique name to use for binding to the LDAP
-            server and for searching their entry in the database.
-        :param password: The user's password to use for binding to the LDAP
-            server.
-        :return: An instance of :class:`.UserInfo` or ``None`` if this provider
-            is not registered in the application. In case the authentication is
-            successful, the contained data is an object containing the
-            username, email and display name of the user as attributes
-            ``username``, ``email`` and ``displayname`` respectively.
+        :param username: The user's unique name to use for binding to the LDAP server
+            and for searching their entry in the database.
+        :param password: The user's password to use for binding to the LDAP server.
+        :return: An instance of :class:`.UserInfo` or ``None`` if this provider is not
+            registered in the application. In case the authentication is successful, the
+            contained data is an object containing the username, email and display name
+            of the user as attributes ``username``, ``email`` and ``displayname``
+            respectively.
         """
         # pylint: disable=arguments-differ
         if not cls.is_registered():
             return None
 
         config = cls.get_config()
-        server = make_server(config.getlist('hosts'))
+        server = make_server(config.getlist("hosts"))
 
-        user = '{}={},{}'.format(
-            config['username_attr'],
-            username,
-            config['users_dn'],
-        )
+        user = "{}={},{}".format(config["username_attr"], username, config["users_dn"])
 
         connection = make_connection(
-            server,
-            version=config['version'],
-            user=user,
-            password=password,
+            server, version=config["version"], user=user, password=password
         )
 
         if bind(connection):
-            search_filter = '({}={})'.format(config['username_attr'], username)
+            search_filter = "({}={})".format(config["username_attr"], username)
             attribute_map = {
-                'username': config['username_attr'],
-                'email': config['email_attr'],
-                'displayname': config['displayname_attr'],
-                'firstname': config['firstname_attr'],
-                'lastname': config['lastname_attr'],
+                "username": config["username_attr"],
+                "email": config["email_attr"],
+                "displayname": config["displayname_attr"],
+                "firstname": config["firstname_attr"],
+                "lastname": config["lastname_attr"],
             }
 
             results = search(
-                connection,
-                config['users_dn'],
-                search_filter,
-                attribute_map,
+                connection, config["users_dn"], search_filter, attribute_map
             )
 
             unbind(connection)
 
-            username = results['username']
-            email = results['email']
+            username = results["username"]
+            email = results["email"]
             if username is None or email is None:
                 return cls.UserInfo(False)
 
-            displayname = results['displayname']
+            displayname = results["displayname"]
             if displayname is None:
-                firstname = results['firstname']
-                lastname = results['lastname']
+                firstname = results["firstname"]
+                lastname = results["lastname"]
 
                 if firstname is not None and lastname is not None:
-                    displayname = '{} {}'.format(firstname, lastname)
+                    displayname = "{} {}".format(firstname, lastname)
 
             if displayname is None:
                 displayname = username
 
             ldap_info = named_tuple(
-                'LDAPInfo',
-                username=username,
-                email=email,
-                displayname=displayname,
+                "LDAPInfo", username=username, email=email, displayname=displayname
             )
             return cls.UserInfo(True, ldap_info)
 

@@ -11,28 +11,30 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from marshmallow import fields
+from marshmallow import post_load
+from marshmallow.validate import Length
+from marshmallow.validate import OneOf
+from marshmallow.validate import Range
 
-
-from marshmallow import fields, post_load
-from marshmallow.validate import Length, Range, OneOf
-
-from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.schemas import (
-    check_duplicate_identifier,
-    KadiSchema,
-    NonEmptyStr,
-    SortedPluck,
-    validate_identifier,
-    validate_mimetype,
-    ValidateUUID,
-)
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
+from kadi.lib.schemas import check_duplicate_identifier
+from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import SortedPluck
+from kadi.lib.schemas import validate_identifier
+from kadi.lib.schemas import validate_mimetype
+from kadi.lib.schemas import ValidateUUID
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraMetadata
 
 from .files import get_preview_type
-from .models import File, Record
+from .models import File
+from .models import Record
 
 
 class RecordSchema(KadiSchema):
@@ -40,14 +42,13 @@ class RecordSchema(KadiSchema):
 
     See :class:`.Record`.
 
-    :param previous_record: (optional) A record whose identifier should be
-        excluded when checking for duplicates while deserializing.
-    :param linked_collection: (optional) A collection that is linked to each
-        record that should be serialized. Will be used to build endpoints for
-        corresponding actions.
-    :param linked_group: (optional) A group that is linked to each record that
+    :param previous_record: (optional) A record whose identifier should be excluded when
+        checking for duplicates while deserializing.
+    :param linked_collection: (optional) A collection that is linked to each record that
         should be serialized. Will be used to build endpoints for corresponding
         actions.
+    :param linked_group: (optional) A group that is linked to each record that should be
+        serialized. Will be used to build endpoints for corresponding actions.
     """
 
     id = fields.Integer(required=True)
@@ -56,7 +57,7 @@ class RecordSchema(KadiSchema):
         required=True,
         filters=[lower, strip],
         validate=[
-            Length(max=Record.Meta.constraints['identifier']['length']['max']),
+            Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"]),
             validate_identifier,
         ],
     )
@@ -64,21 +65,22 @@ class RecordSchema(KadiSchema):
     title = NonEmptyStr(
         required=True,
         filters=[strip, normalize],
-        validate=Length(max=Record.Meta.constraints['title']['length']['max']),
+        validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
     description = fields.Str(
-        validate=Length(max=Record.Meta.constraints
-                            ['description']['length']['max']),
+        validate=Length(
+            max=Record.Meta.check_constraints["description"]["length"]["max"]
+        )
     )
 
     visibility = fields.Str(
-        validate=OneOf(Record.Meta.constraints['visibility']['values']),
+        validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
     )
 
     extras = ExtraMetadata()
 
-    tags = SortedPluck(TagSchema, 'name', many=True)
+    tags = SortedPluck(TagSchema, "name", many=True)
 
     plain_description = fields.Str(dump_only=True)
 
@@ -90,12 +92,13 @@ class RecordSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    _links = fields.Method('_generate_links')
+    _links = fields.Method("_generate_links")
 
-    _actions = fields.Method('_generate_actions')
+    _actions = fields.Method("_generate_actions")
 
-    def __init__(self, previous_record=None, linked_collection=None,
-                 linked_group=None, **kwargs):
+    def __init__(
+        self, previous_record=None, linked_collection=None, linked_group=None, **kwargs
+    ):
         super().__init__(**kwargs)
         self.previous_record = previous_record
         self.linked_collection = linked_collection
@@ -108,46 +111,42 @@ class RecordSchema(KadiSchema):
 
     def _generate_links(self, obj):
         links = {
-            'self': url_for('api.get_record', id=obj.id),
-            'files': url_for('api.get_files', id=obj.id),
-            'collections': url_for('api.get_record_collections', id=obj.id),
-            'groups': url_for('api.get_record_groups', id=obj.id),
-            'user_roles': url_for('api.get_record_user_roles', id=obj.id),
-            'group_roles': url_for('api.get_record_group_roles', id=obj.id),
-            'revisions': url_for('api.get_record_revisions', id=obj.id),
-            'file_revisions': url_for('api.get_file_revisions', id=obj.id),
+            "self": url_for("api.get_record", id=obj.id),
+            "files": url_for("api.get_files", id=obj.id),
+            "collections": url_for("api.get_record_collections", id=obj.id),
+            "groups": url_for("api.get_record_groups", id=obj.id),
+            "user_roles": url_for("api.get_record_user_roles", id=obj.id),
+            "group_roles": url_for("api.get_record_group_roles", id=obj.id),
+            "revisions": url_for("api.get_record_revisions", id=obj.id),
+            "file_revisions": url_for("api.get_file_revisions", id=obj.id),
         }
 
         if self._internal:
-            links['view'] = url_for(
-                'records.view_record',
-                 id=obj.id,
-                _external=True,
-            )
+            links["view"] = url_for("records.view_record", id=obj.id, _external=True)
 
         return links
 
     def _generate_actions(self, obj):
         actions = {
-            'edit': url_for('api.edit_record', id=obj.id),
-            'delete': url_for('api.delete_record', id=obj.id),
-            'new_file': url_for('api.new_file', id=obj.id),
-            'link_collection': url_for('api.add_record_collection', id=obj.id),
-            'link_group': url_for('api.add_record_group', id=obj.id),
-            'add_user_role': url_for('api.add_record_user_role', id=obj.id),
-            'add_group_role': url_for('api.add_record_group_role', id=obj.id),
+            "edit": url_for("api.edit_record", id=obj.id),
+            "delete": url_for("api.delete_record", id=obj.id),
+            "new_file": url_for("api.new_file", id=obj.id),
+            "link_collection": url_for("api.add_record_collection", id=obj.id),
+            "link_group": url_for("api.add_record_group", id=obj.id),
+            "add_user_role": url_for("api.add_record_user_role", id=obj.id),
+            "add_group_role": url_for("api.add_record_group_role", id=obj.id),
         }
 
         if self.linked_collection:
-            actions['remove_link'] = url_for(
-                'api.remove_collection_record',
+            actions["remove_link"] = url_for(
+                "api.remove_collection_record",
                 collection_id=self.linked_collection.id,
                 record_id=obj.id,
             )
 
         if self.linked_group:
-            actions['remove_link'] = url_for(
-                'api.remove_group_record',
+            actions["remove_link"] = url_for(
+                "api.remove_group_record",
                 group_id=self.linked_group.id,
                 record_id=obj.id,
             )
@@ -161,39 +160,34 @@ class FileSchema(KadiSchema):
     See :class:`.File`.
     """
 
-    id = fields.Str(
-        required=True,
-        validate=ValidateUUID(version=4),
-    )
+    id = fields.Str(required=True, validate=ValidateUUID(version=4))
 
     name = NonEmptyStr(
         required=True,
         filters=[strip, normalize],
-        validate=Length(max=File.Meta.constraints['name']['length']['max']),
+        validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
     )
 
     size = fields.Integer(
         required=True,
-        validate=Range(min=File.Meta.constraints['size']['range']['min']),
+        validate=Range(min=File.Meta.check_constraints["size"]["range"]["min"]),
     )
 
     mimetype = NonEmptyStr(
         filters=[lower, strip, normalize],
         validate=[
-            Length(max=File.Meta.constraints['mimetype']['length']['max']),
+            Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
             validate_mimetype,
-        ]
+        ],
     )
 
     description = fields.Str(
-        validate=Length(max=File.Meta.constraints
-                            ['description']['length']['max']),
+        validate=Length(max=File.Meta.check_constraints["description"]["length"]["max"])
     )
 
     checksum = NonEmptyStr(
         filters=[strip],
-        validate=Length(max=File.Meta.constraints
-                            ['checksum']['length']['max']),
+        validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
     )
 
     magic_mimetype = fields.Str(dump_only=True)
@@ -208,35 +202,27 @@ class FileSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    _links = fields.Method('_generate_links')
+    _links = fields.Method("_generate_links")
 
-    _actions = fields.Method('_generate_actions')
+    _actions = fields.Method("_generate_actions")
 
     def _generate_links(self, obj):
         links = {
-            'self': url_for(
-                'api.get_file',
-                record_id=obj.record.id,
-                file_id=obj.id,
-            ),
-            'record': url_for('api.get_record', id=obj.record_id),
-            'download': url_for(
-                'api.download_file',
-                record_id=obj.record.id,
-                file_id=obj.id,
+            "self": url_for("api.get_file", record_id=obj.record.id, file_id=obj.id),
+            "record": url_for("api.get_record", id=obj.record_id),
+            "download": url_for(
+                "api.download_file", record_id=obj.record.id, file_id=obj.id
             ),
         }
 
         if get_preview_type(obj):
-            links['preview'] = url_for(
-                'api.get_file_preview',
-                record_id=obj.record.id,
-                file_id=obj.id,
+            links["preview"] = url_for(
+                "api.get_file_preview", record_id=obj.record.id, file_id=obj.id
             )
 
         if self._internal:
-            links['view'] = url_for(
-                'records.view_file',
+            links["view"] = url_for(
+                "records.view_file",
                 record_id=obj.record.id,
                 file_id=obj.id,
                 _external=True,
@@ -246,16 +232,10 @@ class FileSchema(KadiSchema):
 
     def _generate_actions(self, obj):
         actions = {
-            'delete': url_for(
-                'api.delete_file',
-                record_id=obj.record.id,
-                file_id=obj.id,
+            "delete": url_for(
+                "api.delete_file", record_id=obj.record.id, file_id=obj.id
             ),
-            'edit': url_for(
-                'api.edit_file',
-                record_id=obj.record.id,
-                file_id=obj.id,
-            ),
+            "edit": url_for("api.edit_file", record_id=obj.record.id, file_id=obj.id),
         }
 
         return actions

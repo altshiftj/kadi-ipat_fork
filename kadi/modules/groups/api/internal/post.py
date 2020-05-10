@@ -11,38 +11,33 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
 from flask import abort
-from flask_login import current_user, login_required
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.utils import json_response
-from kadi.modules.groups.core import (
-    purge_group as _purge_group,
-    restore_group as _restore_group,
-)
+from kadi.modules.groups.core import purge_group as _purge_group
+from kadi.modules.groups.core import restore_group as _restore_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 
 
-api = partial(api.route, methods=['POST'])
+api = partial(api.route, methods=["POST"])
 
 
-@api('/groups/<int:id>/restore', v=None)
+@api("/groups/<int:id>/restore", v=None)
 @login_required
 @internal_endpoint
 def restore_group(id):
     group = Group.query.get_or_404(id)
 
-    if group.state != 'deleted' or current_user != group.creator:
+    if group.state != "deleted" or current_user != group.creator:
         abort(404)
 
     _restore_group(group)
@@ -54,13 +49,13 @@ def restore_group(id):
     return json_response(200, group)
 
 
-@api('/groups/<int:id>/purge', v=None)
+@api("/groups/<int:id>/purge", v=None)
 @login_required
 @internal_endpoint
 def purge_group(id):
     group = Group.query.get_or_404(id)
 
-    if group.state != 'deleted' or current_user != group.creator:
+    if group.state != "deleted" or current_user != group.creator:
         abort(404)
 
     _purge_group(group)

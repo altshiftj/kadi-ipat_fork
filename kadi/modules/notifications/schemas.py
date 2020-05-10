@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from marshmallow import fields
 
 from kadi.lib.schemas import KadiSchema
@@ -33,30 +31,27 @@ class NotificationSchema(KadiSchema):
 
     created_at = fields.DateTime(dump_only=True)
 
-    data = fields.Method('_generate_data')
+    data = fields.Method("_generate_data")
 
-    _links = fields.Method('_generate_links')
+    _links = fields.Method("_generate_links")
 
-    _actions = fields.Method('_generate_actions')
+    _actions = fields.Method("_generate_actions")
 
     def _generate_data(self, obj):
         title, body = create_notification(obj)
-        return {
-            'title': title,
-            'body': body,
-        }
+        return {"title": title, "body": body}
 
     def _generate_links(self, obj):
         links = {
-            'self': url_for('api.get_notification', id=obj.id),
-            'user': url_for('api.get_user', id=obj.user_id),
+            "self": url_for("api.get_notification", id=obj.id),
+            "user": url_for("api.get_user", id=obj.user_id),
         }
 
         return links
 
     def _generate_actions(self, obj):
         actions = {
-            'dismiss': url_for('api.dismiss_notification', id=obj.id)
+            "dismiss": url_for("api.dismiss_notification", id=obj.id),
         }
 
         return actions

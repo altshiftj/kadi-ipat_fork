@@ -1,5 +1,18 @@
-import sys
+# Copyright 2020 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 import os
+import sys
 
 from kadi.version import __version__
 
@@ -15,14 +28,14 @@ from kadi.version import __version__
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
-sys.path.append(os.path.abspath('..'))
+sys.path.append(os.path.abspath(".."))
 
 
 # -- Project information -----------------------------------------------------
 
-project = 'Kadi4Mat'
-copyright = '2020, Karlsruhe Institute of Technology'
-author = 'Karlsruhe Institute of Technology'
+project = "Kadi4Mat"
+copyright = "2020, Karlsruhe Institute of Technology"
+author = "Karlsruhe Institute of Technology"
 
 # The full version, including alpha/beta/rc tags
 release = __version__
@@ -33,12 +46,12 @@ release = __version__
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
-    'sphinx.ext.autodoc',
-    'sphinxcontrib.httpdomain',
-    'ext.autoflask',
+    "sphinx.ext.autodoc",
+    "sphinxcontrib.httpdomain",
+    "ext.autoflask",
 ]
 
-autodoc_member_order = 'bysource'
+autodoc_member_order = "bysource"
 
 # Add any paths that contain templates here, relative to this directory.
 # templates_path = ['_templates']
@@ -53,7 +66,7 @@ exclude_patterns = []
 
 # The theme to use for HTML and HTML Help pages. See the documentation for a
 # list of builtin themes.
-html_theme = 'sphinx_rtd_theme'
+html_theme = "sphinx_rtd_theme"
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
@@ -61,4 +74,4 @@ html_theme = 'sphinx_rtd_theme'
 # html_static_path = ['_static']
 
 # Change master doc from 'contents' to 'index'
-master_doc = 'index'
+master_doc = "index"

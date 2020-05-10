@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -22,26 +20,31 @@ from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import (
-    add_role,
-    delete_permissions,
-    setup_permissions,
-)
+from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.utils import delete_permissions
+from kadi.modules.permissions.utils import setup_permissions
 
 from .models import Group
 from .utils import delete_group_image
 
 
-def create_group(*, identifier, title, creator=None, description='',
-                 state='active', visibility='private'):
+def create_group(
+    *,
+    identifier,
+    title,
+    creator=None,
+    description="",
+    state="active",
+    visibility="private"
+):
     """Create a new group.
 
     This will also create all default permissions of the group.
 
     :param identifier: See :attr:`.Group.identifier`.
     :param title: See :attr:`.Group.title`.
-    :param creator: (optional) The user that created the group. Defaults to the
-        current user.
+    :param creator: (optional) The user that created the group. Defaults to the current
+        user.
     :param description: (optional) See :attr:`.Group.description`.
     :param state: (optional) See :attr:`.Group.state`.
     :param visibility: (optional) See :attr:`.Group.visibility`.
@@ -65,8 +68,8 @@ def create_group(*, identifier, title, creator=None, description='',
         db.session.rollback()
         return None
 
-    setup_permissions('group', group.id)
-    add_role(creator, 'group', group.id, 'admin')
+    setup_permissions("group", group.id)
+    add_role(creator, "group", group.id, "admin")
 
     create_revision(group, user=creator)
 
@@ -79,16 +82,15 @@ def update_group(group, **kwargs):
     :param group: The group to update.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
-    :return: ``True`` if the group was updated successfully, ``False``
-        otherwise.
+    :return: ``True`` if the group was updated successfully, ``False`` otherwise.
     """
-    if group.state != 'active':
+    if group.state != "active":
         return False
 
     update_object(group, **kwargs)
 
-    if 'description' in kwargs:
-        group.plain_description = strip_markdown(kwargs['description'])
+    if "description" in kwargs:
+        group.plain_description = strip_markdown(kwargs["description"])
 
     try:
         db.session.flush()
@@ -105,11 +107,11 @@ def delete_group(group):
     """Delete an existing group.
 
     This will perform a soft deletion, i.e. the groups's state will be set to
-    ``'deleted'``
+    ``"deleted"``.
 
     :param group: The group to delete.
     """
-    group.state = 'deleted'
+    group.state = "deleted"
     create_revision(group)
 
 
@@ -123,9 +125,9 @@ def purge_group(group):
     group.records = []
     group.collections = []
 
-    group.revisions.delete(synchronize_session='fetch')
+    group.revisions.delete(synchronize_session="fetch")
 
-    delete_permissions('group', group.id)
+    delete_permissions("group", group.id)
     delete_group_image(group)
 
     db.session.delete(group)
@@ -136,35 +138,31 @@ def restore_group(group):
 
     :param group: The group to restore.
     """
-    if group.state == 'deleted':
-        group.state = 'active'
+    if group.state == "deleted":
+        group.state = "active"
         create_revision(group)
 
 
-def search_groups(query, page=1, per_page=10, sort='_score', highlight=False,
-                  groups_query=None):
+def search_groups(
+    query, page=1, per_page=10, sort="_score", highlight=False, groups_query=None
+):
     """Convenience function to search for and filter groups.
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
     :param query: See :func:`kadi.lib.resources.utils.search_resources`.
-    :param page: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param sort: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param highlight: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param groups_query: (optional) The base query to filter the search results
-        with. Defaults to a query containing all groups the current user has
-        permission to read.
+    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param groups_query: (optional) The base query to filter the search results with.
+        Defaults to a query containing all groups the current user has permission to
+        read.
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
     if not groups_query:
-        groups_query = get_permitted_objects(current_user, 'read', 'group') \
-            .active()
+        groups_query = get_permitted_objects(current_user, "read", "group").active()
 
     group_ids = groups_query.with_entities(Group.id)
     group_ids = [group_id[0] for group_id in group_ids]

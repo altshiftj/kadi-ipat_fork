@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask import current_app
 
 from kadi.ext.celery import celery
@@ -20,10 +18,22 @@ from kadi.lib.mails.utils import send_mail
 from kadi.lib.tasks.core import launch_task
 
 
-@celery.task(name='kadi.notifications.send_mail', bind=True)
-def _send_mail_task(self, *, subject, message, to_addresses, from_address=None,
-                    cc=None, bcc=None, attachments=None, reply_to=None,
-                    html_message=None, headers=None, **kwargs):
+@celery.task(name="kadi.notifications.send_mail", bind=True)
+def _send_mail_task(
+    self,
+    *,
+    subject,
+    message,
+    to_addresses,
+    from_address=None,
+    cc=None,
+    bcc=None,
+    attachments=None,
+    reply_to=None,
+    html_message=None,
+    headers=None,
+    **kwargs
+):
     try:
         return send_mail(
             subject=subject,
@@ -46,34 +56,43 @@ def _send_mail_task(self, *, subject, message, to_addresses, from_address=None,
         return 0
 
 
-def start_send_mail_task(*, subject, message, to_addresses, from_address=None,
-                         cc=None, bcc=None, attachments=None, reply_to=None,
-                         html_message=None, headers=None):
+def start_send_mail_task(
+    *,
+    subject,
+    message,
+    to_addresses,
+    from_address=None,
+    cc=None,
+    bcc=None,
+    attachments=None,
+    reply_to=None,
+    html_message=None,
+    headers=None
+):
     """Send a mail in a background task.
 
     See :func:`kadi.lib.mails.utils.send_mail` for the possible parameters.
 
-    In case the connection to the mail server fails, the task will be retried
-    every 60 seconds until a maximum defined in ``CELERY_ANNOTATIONS`` in the
-    application's configuration is reached. Other errors will cause the task to
-    fail, however.
+    In case the connection to the mail server fails, the task will be retried every 60
+    seconds until a maximum defined in ``CELERY_ANNOTATIONS`` in the application's
+    configuration is reached. Other errors will cause the task to fail, however.
 
-    :return: ``True`` if the task was started successfully, ``False``
-        otherwise. Note that the task being started successfully does not
-        necessarily mean that the email will be sent successfully as well.
+    :return: ``True`` if the task was started successfully, ``False`` otherwise. Note
+        that the task being started successfully does not necessarily mean that the
+        email will be sent successfully as well.
     """
     return launch_task(
-        'kadi.notifications.send_mail',
+        "kadi.notifications.send_mail",
         kwargs={
-            'subject': subject,
-            'message': message,
-            'to_addresses': to_addresses,
-            'from_address': from_address,
-            'cc': cc,
-            'bcc': bcc,
-            'attachments': attachments,
-            'reply_to': reply_to,
-            'html_message': html_message,
-            'headers': headers,
+            "subject": subject,
+            "message": message,
+            "to_addresses": to_addresses,
+            "from_address": from_address,
+            "cc": cc,
+            "bcc": bcc,
+            "attachments": attachments,
+            "reply_to": reply_to,
+            "html_message": html_message,
+            "headers": headers,
         },
     )

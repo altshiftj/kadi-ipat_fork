@@ -151,33 +151,33 @@ Shown below is an example of a configuration file:
 
     import kadi.lib.constants as const
 
-    BROKER_URL = 'amqp://<username>:<password>@localhost:5672/kadi'
+    BROKER_URL = "amqp://<username>:<password>@localhost:5672/kadi"
 
-    MAIL_NO_REPLY = 'no-reply@kadi4mat.edu'
+    MAIL_NO_REPLY = "no-reply@kadi4mat.edu"
 
-    MAIL_ERROR_LOGS = ['admin@kadi4mat.edu']
+    MAIL_ERROR_LOGS = ["admin@kadi4mat.edu"]
 
     MAX_FILESIZE = 100 * const.ONE_MB
     MAX_RECORDSIZE = const.ONE_GB
     MAX_USER_STORAGE = None
 
-    SECRET_KEY = '<secret_key>'
+    SECRET_KEY = "<secret_key>"
 
-    SENTRY_DSN = 'http://http://<key>@localhost:9000/1'
+    SENTRY_DSN = "http://http://<key>@localhost:9000/1"
 
-    SERVER_NAME = 'kadi4mat.edu'
+    SERVER_NAME = "kadi4mat.edu"
 
-    SMTP_HOST = 'smtp.example.com'
+    SMTP_HOST = "smtp.example.com"
     SMTP_PORT = 25
-    SMTP_USERNAME = '<username>'
-    SMTP_PASSWORD = '<password>'
+    SMTP_USERNAME = "<username>"
+    SMTP_PASSWORD = "<password>"
     SMTP_USE_TLS = True
 
-    SQLALCHEMY_DATABASE_URI = 'postgresql://<username>:<password>@localhost/kadi'
+    SQLALCHEMY_DATABASE_URI = "postgresql://<username>:<password>@localhost/kadi"
 
-    STORAGE_PATH = '/opt/kadi/storage'
+    STORAGE_PATH = "/opt/kadi/storage"
 
-    UPLOADS_PATH = '/opt/kadi/uploads'
+    UPLOADS_PATH = "/opt/kadi/uploads"
 
 The example shows the most important configuration values, which are briefly
 described below:
@@ -189,7 +189,7 @@ BROKER_URL
 
 MAIL_NO_REPLY
   The email address that will be used to send no-reply emails from, defaults to
-  ``'no-reply@<fqdn>'``, where ``<fqdn>`` is the fully qualified domain name of
+  ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified domain name of
   the server.
 
 MAIL_ERROR_LOGS
@@ -239,7 +239,7 @@ SMTP_*
 STORAGE_PATH
   Specifies the path that all local files of records will be stored in.
   Defaults to a local directory inside the virtual environment, specifically
-  ``'<venv>/var/kadi.app-instance/storage'``. Permissions for this directory
+  ``"<venv>/var/kadi.app-instance/storage"``. Permissions for this directory
   need to be set accordingly:
 
   .. code-block:: bash
@@ -250,7 +250,7 @@ STORAGE_PATH
 UPLOADS_PATH
   Specifies the local path that all general user uploads will be stored in
   (e.g. profile or group pictures). Defaults to a local directory inside the
-  virtual environment, specifically ``'<venv>/var/kadi.app-instance/uploads'``.
+  virtual environment, specifically ``"<venv>/var/kadi.app-instance/uploads"``.
   Permissions for this directory need to be set accordingly:
 
   .. code-block:: bash

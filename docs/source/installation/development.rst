@@ -61,8 +61,17 @@ To install the application, the following command can be used:
 
 This will install the application in editable mode, which simply creates a link
 to the sources so all changes are reflected in the installed package
-immediately. Using *[dev]* includes the development dependencies (defined in
-:file:`setup.py` in the source code).
+immediately. Using *[dev]* also installs all development dependencies listed in
+:file:`setup.py`.
+
+At this point, it is also recommended to already install the pre-commit hooks
+by running:
+
+.. code-block:: bash
+
+  pre-commit install
+
+For more information please refer to :ref:`Tools <development-general-tools>`.
 
 Configuration
 -------------

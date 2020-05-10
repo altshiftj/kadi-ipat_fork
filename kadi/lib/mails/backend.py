@@ -11,11 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-# pylint: skip-file
-
-
 import smtplib
 import ssl
 import threading
@@ -25,17 +20,20 @@ from flask import current_app
 from .message import sanitize_address
 
 
-# The following code is taken almost verbatim from Django's email module which
-# is available at the following URL:
+# pylint: skip-file
+
+
+# The following code is taken almost verbatim from Django's email module which is
+# available at the following URL:
 # https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
 #
-# Django is licensed under the three-clause BSD license.
-# =============================================================================
+# Django is licensed under the three-clause BSD license:
+#
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
 #
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are met:
+# Redistribution and use in source and binary forms, with or without modification,
+# are permitted provided that the following conditions are met:
 #
 #     1. Redistributions of source code must retain the above copyright notice,
 #        this list of conditions and the following disclaimer.
@@ -44,22 +42,20 @@ from .message import sanitize_address
 #        notice, this list of conditions and the following disclaimer in the
 #        documentation and/or other materials provided with the distribution.
 #
-#     3. Neither the name of Django nor the names of its contributors may be
-#        used to endorse or promote products derived from this software without
+#     3. Neither the name of Django nor the names of its contributors may be used
+#        to endorse or promote products derived from this software without
 #        specific prior written permission.
 #
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-# ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
-# LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-# POSSIBILITY OF SUCH DAMAGE.
-# =============================================================================
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+# WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+# ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+# LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+# ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 class BaseEmailBackend:
@@ -75,6 +71,7 @@ class BaseEmailBackend:
            # do something with connection
            pass
     """
+
     def __init__(self, fail_silently=False, **kwargs):
         self.fail_silently = fail_silently
 
@@ -117,37 +114,53 @@ class BaseEmailBackend:
         Send one or more EmailMessage objects and return the number of email
         messages sent.
         """
-        raise NotImplementedError('subclasses of BaseEmailBackend must'
-            ' override send_messages() method')
+        raise NotImplementedError(
+            "subclasses of BaseEmailBackend must override send_messages() method"
+        )
+
 
 class EmailBackend(BaseEmailBackend):
     """
     A wrapper that manages the SMTP network connection.
     """
-    def __init__(self, host=None, port=None, username=None, password=None,
-                 use_tls=None, fail_silently=False, use_ssl=None, timeout=None,
-                 ssl_keyfile=None, ssl_certfile=None,
-                 **kwargs):
+
+    def __init__(
+        self,
+        host=None,
+        port=None,
+        username=None,
+        password=None,
+        use_tls=None,
+        fail_silently=False,
+        use_ssl=None,
+        timeout=None,
+        ssl_keyfile=None,
+        ssl_certfile=None,
+        **kwargs
+    ):
         super().__init__(fail_silently=fail_silently)
-        self.host = (host if host is not None else
-                     current_app.config['SMTP_HOST'])
-        self.port = (port if port is not None else
-                     current_app.config['SMTP_PORT'])
-        self.username = (username if username is not None else
-                         current_app.config['SMTP_USERNAME'])
-        self.password = (password if password is not None else
-                         current_app.config['SMTP_PASSWORD'])
-        self.timeout = (timeout if timeout is not None else
-                        current_app.config['SMTP_TIMEOUT'])
-        self.use_tls = (use_tls if use_tls is not None else
-                        current_app.config['SMTP_USE_TLS'])
+        self.host = host if host is not None else current_app.config["SMTP_HOST"]
+        self.port = port if port is not None else current_app.config["SMTP_PORT"]
+        self.username = (
+            username if username is not None else current_app.config["SMTP_USERNAME"]
+        )
+        self.password = (
+            password if password is not None else current_app.config["SMTP_PASSWORD"]
+        )
+        self.timeout = (
+            timeout if timeout is not None else current_app.config["SMTP_TIMEOUT"]
+        )
+        self.use_tls = (
+            use_tls if use_tls is not None else current_app.config["SMTP_USE_TLS"]
+        )
         self.use_ssl = use_ssl
         self.ssl_keyfile = ssl_keyfile
         self.ssl_certfile = ssl_certfile
         if self.use_ssl and self.use_tls:
             raise ValueError(
                 "use_tls/use_ssl are mutually exclusive, so only "
-                "set one of those settings to True.")
+                "set one of those settings to True."
+            )
         self.connection = None
         self._lock = threading.RLock()
 
@@ -167,21 +180,22 @@ class EmailBackend(BaseEmailBackend):
 
         connection_params = {}
         if self.timeout is not None:
-            connection_params['timeout'] = self.timeout
+            connection_params["timeout"] = self.timeout
         if self.use_ssl:
-            connection_params.update({
-                'keyfile': self.ssl_keyfile,
-                'certfile': self.ssl_certfile,
-            })
+            connection_params.update(
+                {"keyfile": self.ssl_keyfile, "certfile": self.ssl_certfile}
+            )
         try:
             self.connection = self.connection_class(
-                self.host, self.port, **connection_params)
+                self.host, self.port, **connection_params
+            )
 
             # TLS/SSL are mutually exclusive, so only attempt TLS over
             # non-secure connections.
             if not self.use_ssl and self.use_tls:
                 self.connection.starttls(
-                    keyfile=self.ssl_keyfile, certfile=self.ssl_certfile)
+                    keyfile=self.ssl_keyfile, certfile=self.ssl_certfile
+                )
             if self.username and self.password:
                 self.connection.login(self.username, self.password)
             return True
@@ -234,14 +248,16 @@ class EmailBackend(BaseEmailBackend):
         """A helper method that does the actual sending."""
         if not email_message.recipients():
             return False
-        encoding = email_message.encoding or 'utf-8'
+        encoding = email_message.encoding or "utf-8"
         from_email = sanitize_address(email_message.from_email, encoding)
-        recipients = [sanitize_address(addr, encoding)
-                      for addr in email_message.recipients()]
+        recipients = [
+            sanitize_address(addr, encoding) for addr in email_message.recipients()
+        ]
         message = email_message.message()
         try:
             self.connection.sendmail(
-                from_email, recipients, message.as_bytes(linesep='\r\n'))
+                from_email, recipients, message.as_bytes(linesep="\r\n")
+            )
         except smtplib.SMTPException:
             if not self.fail_silently:
                 raise

@@ -11,81 +11,74 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from flask import (
-    abort,
-    current_app,
-    flash,
-    redirect,
-    render_template,
-    request,
-)
-from flask_login import current_user, login_required, logout_user
+from flask import abort
+from flask import current_app
+from flask import flash
+from flask import redirect
+from flask import render_template
+from flask import request
+from flask_login import current_user
+from flask_login import login_required
+from flask_login import logout_user
 
 from kadi.ext.db import db
 from kadi.lib.db import update_object
-from kadi.lib.web import url_for
-from kadi.modules.notifications.mails import (
-    send_email_confirmation_mail,
-    send_password_reset_mail,
-)
 from kadi.lib.utils import utcnow
+from kadi.lib.web import url_for
+from kadi.modules.notifications.mails import send_email_confirmation_mail
+from kadi.modules.notifications.mails import send_password_reset_mail
 
 from .blueprint import bp
-from .forms import (
-    EmailConfirmationForm,
-    get_login_form,
-    RegistrationForm,
-    RequestPasswordResetForm,
-    ResetPasswordForm,
-)
-from .models import LocalIdentity, User
-from .providers import LDAPProvider, LocalProvider, ShibProvider
+from .forms import EmailConfirmationForm
+from .forms import get_login_form
+from .forms import RegistrationForm
+from .forms import RequestPasswordResetForm
+from .forms import ResetPasswordForm
+from .models import LocalIdentity
+from .models import User
+from .providers import LDAPProvider
+from .providers import LocalProvider
+from .providers import ShibProvider
 from .utils import login_user
 
 
-@bp.route('/login')
+@bp.route("/login")
 def login():
     """Page to select an authentication provider to log in with.
 
     See :func:`login_with_provider`.
     """
     if current_user.is_authenticated:
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
     forms = []
-    for provider in current_app.config['AUTH_PROVIDERS']:
+    for provider in current_app.config["AUTH_PROVIDERS"]:
         form = get_login_form(provider)
         forms.append(form)
 
-    return render_template(
-        'accounts/login.html',
-        title='Login',
-        forms=forms,
-    )
+    return render_template("accounts/login.html", title="Login", forms=forms)
 
 
-@bp.route('/login/<provider>', methods=['GET', 'POST'])
+@bp.route("/login/<provider>", methods=["GET", "POST"])
 def login_with_provider(provider):
     """Page to log in with a specific authentication provider.
 
-    :param provider: An authentication provider as specificed in
-        ``AUTH_PROVIDER_TYPES`` in the application's configuration.
+    :param provider: An authentication provider as specificed in ``AUTH_PROVIDER_TYPES``
+        in the application's configuration.
     """
     if current_user.is_authenticated:
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
-    if provider not in current_app.config['AUTH_PROVIDERS']:
+    if provider not in current_app.config["AUTH_PROVIDERS"]:
         abort(404)
 
     form = get_login_form(provider)
 
-    if provider == 'local':
+    if provider == "local":
         return _login_local(form)
-    if provider == 'ldap':
+    if provider == "ldap":
         return _login_ldap(form)
-    if provider == 'shib':
+    if provider == "shib":
         return _login_shib(form)
 
     abort(404)
@@ -94,8 +87,7 @@ def login_with_provider(provider):
 def _login_local(form):
     if form.validate_on_submit():
         user_info = LocalProvider.authenticate(
-            username=form.username.data,
-            password=form.password.data,
+            username=form.username.data, password=form.password.data
         )
 
         if user_info.is_authenticated:
@@ -104,18 +96,17 @@ def _login_local(form):
             login_user(identity)
             db.session.commit()
 
-            return redirect(url_for('main.index'))
+            return redirect(url_for("main.index"))
 
-        flash('Invalid credentials.', 'danger')
+        flash("Invalid credentials.", "danger")
 
-    return redirect(url_for('accounts.login'))
+    return redirect(url_for("accounts.login"))
 
 
 def _login_ldap(form):
     if form.validate_on_submit():
         user_info = LDAPProvider.authenticate(
-            username=form.username.data,
-            password=form.password.data,
+            username=form.username.data, password=form.password.data
         )
 
         if user_info.is_authenticated:
@@ -130,26 +121,26 @@ def _login_ldap(form):
             if identity:
                 login_user(identity)
                 db.session.commit()
-                return redirect(url_for('main.index'))
+                return redirect(url_for("main.index"))
 
-            flash('Error registering user.', 'danger')
+            flash("Error registering user.", "danger")
 
         else:
-            flash('Invalid credentials.', 'danger')
+            flash("Invalid credentials.", "danger")
 
-    return redirect(url_for('accounts.login'))
+    return redirect(url_for("accounts.login"))
 
 
 def _login_shib(form):
-    if request.method == 'POST':
+    if request.method == "POST":
         if form.validate():
-            target = url_for('accounts.login_with_provider', provider='shib')
+            target = url_for("accounts.login_with_provider", provider="shib")
             url = ShibProvider.get_session_initiator(form.idp.data, target)
             return redirect(url)
 
-        flash('Invalid identity provider.', 'danger')
+        flash("Invalid identity provider.", "danger")
 
-    elif request.method == 'GET':
+    elif request.method == "GET":
         if ShibProvider.contains_valid_idp():
             user_info = ShibProvider.authenticate()
 
@@ -165,17 +156,17 @@ def _login_shib(form):
                 if identity:
                     login_user(identity)
                     db.session.commit()
-                    return redirect(url_for('main.index'))
+                    return redirect(url_for("main.index"))
 
-                flash('Error registering user.', 'danger')
+                flash("Error registering user.", "danger")
 
             else:
                 shib_meta = ShibProvider.get_metadata()
                 required_attrs = ShibProvider.get_required_attributes()
 
                 return render_template(
-                    'accounts/shib_missing_attributes.html',
-                    title='Login failed',
+                    "accounts/shib_missing_attributes.html",
+                    title="Login failed",
                     sp_entity_id=shib_meta.sp_entity_id,
                     idp_entity_id=shib_meta.idp_entity_id,
                     idp_displayname=shib_meta.idp_displayname,
@@ -185,31 +176,31 @@ def _login_shib(form):
                 )
 
         else:
-            flash('Invalid identity provider.', 'danger')
-            url = ShibProvider.get_logout_initiator(url_for('accounts.login'))
+            flash("Invalid identity provider.", "danger")
+            url = ShibProvider.get_logout_initiator(url_for("accounts.login"))
             return redirect(url)
 
-    return redirect(url_for('accounts.login'))
+    return redirect(url_for("accounts.login"))
 
 
 def _send_email_confirmation_mail(email, displayname, token):
     if send_email_confirmation_mail(email, displayname, token):
-        flash('A confirmation email has been sent.', 'success')
+        flash("A confirmation email has been sent.", "success")
     else:
-        flash('Could not send confirmation email.', 'danger')
+        flash("Could not send confirmation email.", "danger")
 
 
-@bp.route('/register', methods=['GET', 'POST'])
+@bp.route("/register", methods=["GET", "POST"])
 def register():
     """Page to register a new local user."""
     if not LocalProvider.registration_allowed():
         abort(404)
 
     if current_user.is_authenticated:
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
     form = RegistrationForm()
-    if request.method == 'POST':
+    if request.method == "POST":
         if form.validate():
             identity = LocalProvider.register(
                 username=form.username.data,
@@ -228,19 +219,15 @@ def register():
                         identity.get_email_confirmation_token(),
                     )
 
-                flash('You are now a registered user.', 'success')
-                return redirect(url_for('accounts.login'))
+                flash("You are now a registered user.", "success")
+                return redirect(url_for("accounts.login"))
 
-        flash('Error registering user.', 'danger')
+        flash("Error registering user.", "danger")
 
-    return render_template(
-        'accounts/register.html',
-        title='Register',
-        form=form,
-    )
+    return render_template("accounts/register.html", title="Register", form=form)
 
 
-@bp.route('/confirm_email', methods=['GET', 'POST'])
+@bp.route("/confirm_email", methods=["GET", "POST"])
 @login_required
 def request_email_confirmation():
     """Page to request a confirmation for a local user's email address."""
@@ -248,7 +235,7 @@ def request_email_confirmation():
         abort(404)
 
     if not current_user.needs_email_confirmation:
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
     identity = current_user.identity
     email = identity.email
@@ -259,17 +246,17 @@ def request_email_confirmation():
         token = identity.get_email_confirmation_token(email=email)
 
         _send_email_confirmation_mail(email, identity.displayname, token)
-        return redirect(url_for('accounts.request_email_confirmation'))
+        return redirect(url_for("accounts.request_email_confirmation"))
 
     return render_template(
-        'accounts/request_email_confirmation.html',
-        title='Email confirmation',
+        "accounts/request_email_confirmation.html",
+        title="Email confirmation",
         form=form,
         email=email,
     )
 
 
-@bp.route('/confirm_email/<token>')
+@bp.route("/confirm_email/<token>")
 def confirm_email(token):
     """Page ot confirm a local user's email address.
 
@@ -279,63 +266,55 @@ def confirm_email(token):
         abort(404)
 
     if current_user.is_authenticated and current_user.email_confirmed:
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
     payload = LocalIdentity.decode_email_confirmation_token(token)
     if not payload:
-        flash('Token invalid or expired.', 'danger')
-        return redirect(url_for('main.index'))
+        flash("Token invalid or expired.", "danger")
+        return redirect(url_for("main.index"))
 
-    identity = LocalIdentity.query.get(payload['id'])
+    identity = LocalIdentity.query.get(payload["id"])
     if identity and not identity.email_confirmed:
-        update_object(
-            identity,
-            email=payload['email'],
-            email_confirmed=True,
-        )
+        update_object(identity, email=payload["email"], email_confirmed=True)
         db.session.commit()
 
-        flash('Email confirmed successfully.', 'success')
+        flash("Email confirmed successfully.", "success")
 
-    return redirect(url_for('main.index'))
+    return redirect(url_for("main.index"))
 
 
-@bp.route('/reset_password', methods=['GET', 'POST'])
+@bp.route("/reset_password", methods=["GET", "POST"])
 def request_password_reset():
     """Page to request a reset for a local user's password."""
     if not LocalProvider.is_registered():
         abort(404)
 
     if current_user.is_authenticated:
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
     form = RequestPasswordResetForm()
     if form.validate_on_submit():
-        identity = LocalIdentity.query \
-            .filter_by(username=form.username.data) \
-            .first()
+        identity = LocalIdentity.query.filter_by(username=form.username.data).first()
 
         if identity:
             token = identity.get_password_reset_token()
             if not send_password_reset_mail(
-                        identity.email,
-                        identity.displayname,
-                        token,
-                    ):
-                flash('Could not send password reset email.', 'danger')
-                return redirect(url_for('accounts.login'))
+                identity.email, identity.displayname, token
+            ):
+                flash("Could not send password reset email.", "danger")
+                return redirect(url_for("accounts.login"))
 
-        flash('A password reset email has been sent.', 'success')
-        return redirect(url_for('accounts.login'))
+        flash("A password reset email has been sent.", "success")
+        return redirect(url_for("accounts.login"))
 
     return render_template(
-        'accounts/request_password_reset.html',
-        title='Password reset request',
+        "accounts/request_password_reset.html",
+        title="Password reset request",
         form=form,
     )
 
 
-@bp.route('/reset_password/<token>', methods=['GET', 'POST'])
+@bp.route("/reset_password/<token>", methods=["GET", "POST"])
 def reset_password(token):
     """Page to reset a local user's password.
 
@@ -345,42 +324,40 @@ def reset_password(token):
         abort(404)
 
     if current_user.is_authenticated:
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
     payload = LocalIdentity.decode_password_reset_token(token)
     if not payload:
-        flash('Token invalid or expired.', 'danger')
-        return redirect(url_for('main.index'))
+        flash("Token invalid or expired.", "danger")
+        return redirect(url_for("main.index"))
 
     form = ResetPasswordForm()
     if form.validate_on_submit():
-        identity = LocalIdentity.query.get(payload['id'])
+        identity = LocalIdentity.query.get(payload["id"])
         identity.set_password(form.password.data)
         db.session.commit()
 
-        flash('Password changed successfully.', 'success')
-        return redirect(url_for('accounts.login'))
+        flash("Password changed successfully.", "success")
+        return redirect(url_for("accounts.login"))
 
     return render_template(
-        'accounts/reset_password.html',
-        title='Password reset',
-        form=form,
+        "accounts/reset_password.html", title="Password reset", form=form
     )
 
 
-@bp.route('/logout')
+@bp.route("/logout")
 def logout():
     """Endpoint to log a user out of the application."""
-    if current_user.is_authenticated and current_user.identity.type == 'shib':
+    if current_user.is_authenticated and current_user.identity.type == "shib":
         logout_user()
-        url = ShibProvider.get_logout_initiator(url_for('main.index'))
+        url = ShibProvider.get_logout_initiator(url_for("main.index"))
         return redirect(url)
 
     logout_user()
-    return redirect(url_for('main.index'))
+    return redirect(url_for("main.index"))
 
 
-@bp.route('/users/<int:id>')
+@bp.route("/users/<int:id>")
 @login_required
 def view_user(id):
     """Page to view the profile of a user with the given ID.
@@ -391,13 +368,10 @@ def view_user(id):
     if user.is_merged:
         abort(404)
 
-    return render_template(
-        'accounts/view_user.html',
-        user=user,
-    )
+    return render_template("accounts/view_user.html", user=user)
 
 
-@bp.route('/users/<int:id>/resources')
+@bp.route("/users/<int:id>/resources")
 @login_required
 def view_resources(id):
     """Page to view the resources of a user with the given ID.
@@ -409,7 +383,5 @@ def view_resources(id):
         abort(404)
 
     return render_template(
-        'accounts/view_resources.html',
-        title='My resources',
-        user=user,
+        "accounts/view_resources.html", title="My resources", user=user
     )

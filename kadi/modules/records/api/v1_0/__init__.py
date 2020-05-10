@@ -12,5 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-
-from . import batch, delete, get, patch, post, put
+from . import batch
+from . import delete
+from . import get
+from . import patch
+from . import post
+from . import put

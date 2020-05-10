@@ -11,21 +11,21 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from functools import wraps
 
 from flask import abort
 from flask_login import current_user
 
-from kadi.lib.db import get_class_by_tablename
 from kadi.lib.cache import memoize_request
-from kadi.lib.utils import get_proxied_object, rgetattr
+from kadi.lib.db import get_class_by_tablename
+from kadi.lib.utils import get_proxied_object
+from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.utils import get_user_groups
 
-from .models import Permission, Role
+from .models import Permission
+from .models import Role
 
 
 def _get_permissions(subject, action, object_name, check_groups=True):
@@ -36,41 +36,37 @@ def _get_permissions(subject, action, object_name, check_groups=True):
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
         # Fine-grained permissions.
-        group_permissions_query = subject.permissions \
+        group_permissions_query = subject.permissions.filter(
+            Group.id.in_(group_ids_query),
+            Permission.action == action,
+            Permission.object == object_name,
+        )
+
+        # Role permissions.
+        group_permissions_query = group_permissions_query.union(
+            Permission.query.join(User.groups)
+            .join(Group.roles)
+            .join(Role.permissions)
             .filter(
                 Group.id.in_(group_ids_query),
                 Permission.action == action,
                 Permission.object == object_name,
             )
-
-        # Role permissions.
-        group_permissions_query = group_permissions_query.union(
-            Permission.query \
-                .join(User.groups) \
-                .join(Group.roles) \
-                .join(Role.permissions) \
-                .filter(
-                    Group.id.in_(group_ids_query),
-                    Permission.action == action,
-                    Permission.object == object_name,
-                )
-            )
+        )
 
     # Fine-grained permissions.
-    permissions_query = subject.permissions \
-        .filter_by(action=action, object=object_name)
+    permissions_query = subject.permissions.filter_by(action=action, object=object_name)
 
     # Role permissions.
     permissions_query = permissions_query.union(
-            Permission.query \
-                .join(subject.__class__.roles) \
-                .join(Role.permissions) \
-                .filter(
-                    Permission.action == action,
-                    Permission.object == object_name,
-                    subject.__class__.id == subject.id,
-                )
+        Permission.query.join(subject.__class__.roles)
+        .join(Role.permissions)
+        .filter(
+            Permission.action == action,
+            Permission.object == object_name,
+            subject.__class__.id == subject.id,
         )
+    )
 
     if group_permissions_query:
         permissions_query = permissions_query.union(group_permissions_query)
@@ -82,18 +78,17 @@ def _get_permissions(subject, action, object_name, check_groups=True):
 def has_permission(subject, action, object_name, object_id, check_groups=True):
     """Check if a user or group has permission to perform a specific action.
 
-    Includes all fine-grained permissions as well as all permissions from the
-    roles of the user or group.
+    Includes all fine-grained permissions as well as all permissions from the roles of
+    the user or group.
 
     :param subject: The user or group object.
     :param action: The action to check for.
     :param object_name: The type of object.
-    :param object_id: The ID of a specific object or ``None`` for a global
-        permission.
-    :param check_groups: (optional) Flag indicating wether the groups of a user
-        should be checked as well for their permissions.
-    :return: ``True`` if permission is granted, ``False`` otherwise or if the
-        object instance to check does not exist.
+    :param object_id: The ID of a specific object or ``None`` for a global permission.
+    :param check_groups: (optional) Flag indicating wether the groups of a user should
+        be checked as well for their permissions.
+    :return: ``True`` if permission is granted, ``False`` otherwise or if the object
+        instance to check does not exist.
     """
 
     # Check if the object class exists.
@@ -102,10 +97,7 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
         return False
 
     permissions = _get_permissions(
-        subject,
-        action,
-        object_name,
-        check_groups=check_groups,
+        subject, action, object_name, check_groups=check_groups
     )
 
     # Check global actions.
@@ -121,8 +113,9 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
         return False
 
     # Check default permissions.
-    default_permissions = rgetattr(object_instance, 'Meta.permissions', {}) \
-        .get('default_permissions', {})
+    default_permissions = rgetattr(object_instance, "Meta.permissions", {}).get(
+        "default_permissions", {}
+    )
 
     if action in default_permissions:
         for attr, val in default_permissions[action].items():
@@ -136,14 +129,14 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
 def get_permitted_objects(subject, action, object_name, check_groups=True):
     """Get all objects a user or group has a specific permission for.
 
-    Includes all fine-grained permissions as well as all permissions from the
-    roles of the user or group.
+    Includes all fine-grained permissions as well as all permissions from the roles of
+    the user or group.
 
     :param subject: The user or group object.
     :param action: The action to check for.
     :param object_name: The type of object.
-    :param check_groups: (optional) Flag indicating wether the groups of a user
-        should be checked as well for their permissions.
+    :param check_groups: (optional) Flag indicating wether the groups of a user should
+        be checked as well for their permissions.
     :return: The permitted objects as query.
     """
 
@@ -153,10 +146,7 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
         return None
 
     permissions = _get_permissions(
-        subject,
-        action,
-        object_name,
-        check_groups=check_groups,
+        subject, action, object_name, check_groups=check_groups
     )
 
     # Check global actions.
@@ -164,8 +154,9 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
         return model.query
 
     # Get objects with fitting default permissions.
-    default_permissions = rgetattr(model, 'Meta.permissions', {}) \
-        .get('default_permissions', {})
+    default_permissions = rgetattr(model, "Meta.permissions", {}).get(
+        "default_permissions", {}
+    )
 
     default_objects_query = None
     if action in default_permissions:
@@ -185,30 +176,27 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
     return objects_query
 
 
-def permission_required(action, object_name, object_id_identifier,
-                        status_code=403):
+def permission_required(action, object_name, object_id_identifier, status_code=403):
     """Decorator to add access restrictions to a view function.
 
-    Uses :func:`has_permission` to check for access permission. If a user is
-    not authenticated in the first place or if the object instance to check
-    does not exist, the request will automatically get aborted with a 404
-    status code.
+    Uses :func:`has_permission` to check for access permission. If a user is not
+    authenticated in the first place or if the object instance to check does not exist,
+    the request will automatically get aborted with a 404 status code.
 
     :param action: The action to check for.
     :param object_name: The type of object.
-    :param object_id_identifier: The name of the object_id variable to use,
-        which needs to be part of the keyword arguments of the decorated
-        function.
-    :param status_code: (optional) The status code to use if no permission was
-        granted.
+    :param object_id_identifier: The name of the object_id variable to use, which needs
+        to be part of the keyword arguments of the decorated function.
+    :param status_code: (optional) The status code to use if no permission was granted.
     """
+
     def decorator(func):
         # Save all permission information for use in the API documentation.
         func._permission = {
-            'action': action,
-            'object_name': object_name,
-            'object_id_identifier': object_id_identifier,
-            'status_code': status_code,
+            "action": action,
+            "object_name": object_name,
+            "object_id_identifier": object_id_identifier,
+            "status_code": status_code,
         }
 
         @wraps(func)
@@ -227,11 +215,8 @@ def permission_required(action, object_name, object_id_identifier,
                 abort(404)
 
             if not has_permission(
-                        current_user,
-                        action,
-                        object_name,
-                        object_id=object_id,
-                    ):
+                current_user, action, object_name, object_id=object_id
+            ):
                 abort(status_code)
 
             return func(*args, **kwargs)

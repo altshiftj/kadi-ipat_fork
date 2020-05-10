@@ -11,7 +11,7 @@ indent_style = space
 
 [*.py]
 indent_size = 4
-max_line_length = 79
+max_line_length = 88
 
 [*.{md,rst}]
 indent_size = 2
@@ -20,6 +20,3 @@ max_line_length = 79
 [*.{js,html,vue}]
 indent_size = 2
 max_line_length = 120
-
-[*.po]
-max_line_length = 80

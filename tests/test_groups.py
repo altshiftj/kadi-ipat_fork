@@ -11,18 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from kadi.lib.resources.utils import add_link
 from kadi.modules.collections.models import Collection
-from kadi.modules.groups.core import (
-    delete_group,
-    purge_group,
-    restore_group,
-)
+from kadi.modules.groups.core import delete_group
+from kadi.modules.groups.core import purge_group
+from kadi.modules.groups.core import restore_group
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.utils import add_role
 from kadi.modules.records.models import Record
@@ -39,10 +33,10 @@ def test_purge_group(db, new_resource, new_user, user_context):
 
     add_link(group.records, record)
     add_link(group.collections, collection)
-    add_role(test_user, 'group', group.id, 'member')
+    add_role(test_user, "group", group.id, "member")
 
-    # TODO: Also add an image to the group, once setting an image has been
-    # tested separately
+    # TODO: Also add an image to the group, once setting an image has been tested
+    # separately
 
     db.session.commit()
 

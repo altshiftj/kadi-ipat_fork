@@ -11,9 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from marshmallow import fields, post_dump
+from marshmallow import fields
+from marshmallow import post_dump
 
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
@@ -38,32 +37,36 @@ class ObjectRevisionSchema(KadiSchema):
 
     See :class:`.Revision`.
 
-    :param schema: (optional) The schema to represent the revisioned object
-        with.
-    :param api_endpoint: (optional) An API endpoint to get the current object
-        revision.
-    :param view_endpoint: (optional) An endpoint to view the current object
-        revision.
-    :param endpoint_args: (optional) Additional keyword arguments to append to
-        the API and/or view endpoints when building the corresponding URL.
-    :param view_object_url: (optional) A URL to view the actual object the
-        current revision refers to.
+    :param schema: (optional) The schema to represent the revisioned object with.
+    :param api_endpoint: (optional) An API endpoint to get the current object revision.
+    :param view_endpoint: (optional) An endpoint to view the current object revision.
+    :param endpoint_args: (optional) Additional keyword arguments to append to the API
+        and/or view endpoints when building the corresponding URL.
+    :param view_object_url: (optional) A URL to view the actual object the current
+        revision refers to.
     """
 
     id = fields.Integer(dump_only=True)
 
     revision = fields.Nested(RevisionSchema, dump_only=True)
 
-    object_id = fields.Method('_generate_object_id')
+    object_id = fields.Method("_generate_object_id")
 
-    data = fields.Method('_generate_data')
+    data = fields.Method("_generate_data")
 
-    diff = fields.Method('_generate_diff')
+    diff = fields.Method("_generate_diff")
 
-    _links = fields.Method('_generate_links')
+    _links = fields.Method("_generate_links")
 
-    def __init__(self, schema=None, api_endpoint=None, view_endpoint=None,
-                 endpoint_args=None, view_object_url=None, **kwargs):
+    def __init__(
+        self,
+        schema=None,
+        api_endpoint=None,
+        view_endpoint=None,
+        endpoint_args=None,
+        view_object_url=None,
+        **kwargs
+    ):
         super().__init__(**kwargs)
         self.schema = schema
         self.api_endpoint = api_endpoint
@@ -73,19 +76,19 @@ class ObjectRevisionSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if 'data' in data and data['data'] is None:
-            del data['data']
+        if "data" in data and data["data"] is None:
+            del data["data"]
 
-        if 'diff' in data and data['diff'] is None:
-            del data['diff']
+        if "diff" in data and data["diff"] is None:
+            del data["diff"]
 
-        if '_links' in data and data['_links'] is None:
-            del data['_links']
+        if "_links" in data and data["_links"] is None:
+            del data["_links"]
 
         return data
 
     def _generate_object_id(self, obj):
-        return getattr(obj, obj._model_class.__tablename__ + '_id')
+        return getattr(obj, obj._model_class.__tablename__ + "_id")
 
     def _generate_data(self, obj):
         if self.schema:
@@ -107,41 +110,36 @@ class ObjectRevisionSchema(KadiSchema):
             for key, value in data.items():
                 prev_value = prev_data.get(key)
 
-                # A simple comparison should be sufficient after the
-                # deserialization.
+                # A simple comparison should be sufficient after the deserialization.
                 if value != prev_value:
-                    diff[key] = {
-                        'new': value,
-                        'prev': prev_value,
-                    }
+                    diff[key] = {"new": value, "prev": prev_value}
 
             return diff
 
         return None
 
     def _generate_links(self, obj):
-        if (self.api_endpoint or (self._internal
-                    and (self.view_endpoint or self.view_object_url))):
+        if self.api_endpoint or (
+            self._internal and (self.view_endpoint or self.view_object_url)
+        ):
             links = {}
 
             if self.api_endpoint:
-                links['self'] = url_for(
-                    self.api_endpoint,
-                    revision_id=obj.id,
-                    **self.endpoint_args,
+                links["self"] = url_for(
+                    self.api_endpoint, revision_id=obj.id, **self.endpoint_args
                 )
 
             if self._internal:
                 if self.view_endpoint:
-                    links['view'] = url_for(
+                    links["view"] = url_for(
                         self.view_endpoint,
                         revision_id=obj.id,
                         _external=True,
-                        **self.endpoint_args,
+                        **self.endpoint_args
                     )
 
                 if self.view_object_url:
-                    links['view_object'] = self.view_object_url
+                    links["view_object"] = self.view_object_url
 
             return links
 

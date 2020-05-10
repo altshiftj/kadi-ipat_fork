@@ -11,15 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
 from flask import abort
-from flask_login import current_user, login_required
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -29,10 +26,10 @@ from kadi.lib.api.utils import json_response
 from kadi.modules.settings.models import MetadataTemplate
 
 
-api = partial(api.route, methods=['DELETE'])
+api = partial(api.route, methods=["DELETE"])
 
 
-@api('/settings/metadata_templates/<int:id>', v=None)
+@api("/settings/metadata_templates/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def remove_metadata_template(id):
@@ -46,7 +43,7 @@ def remove_metadata_template(id):
     return json_response(204)
 
 
-@api('/settings/access_tokens/<int:id>', v=None)
+@api("/settings/access_tokens/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def remove_access_token(id):

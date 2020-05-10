@@ -3,10 +3,122 @@ General
 
 This section describes some generally useful information for development.
 Before reading, make sure you have a working :ref:`development environment
-<installation-development>`.
+<installation-development>` and the correct virtual environment active.
+
+.. _development-general-tools:
 
 Tools
 -----
+
+pre-commit
+~~~~~~~~~~
+
+`pre-commit <https://pre-commit.com/>`__ is a framework for managing and
+maintaining multi-language pre-commit hooks, which get executed each time
+``git commit`` is run. pre-commit should be already installed. The hooks listed
+in :file:`.pre-commit-config.yaml` can be installed by simply running:
+
+.. code-block:: bash
+
+  pre-commit install
+
+The hooks can also be run manually using:
+
+.. code-block:: bash
+
+  pre-commit run -a
+
+This will apply all pre-commit hooks on all versioned files.
+
+black
+~~~~~
+
+`black <https://black.readthedocs.io/en/stable/>`__ is a code formatter for
+python which is used throughout all python code in the project. black should be
+already installed and can be applied on one or multiple files using:
+
+.. code-block:: bash
+
+  black <path>
+
+Besides running black on the command line, there are also various `integrations
+<https://black.readthedocs.io/en/stable/editor_integration.html>`__ available
+for different text editors and IDEs.
+
+black is also part of the pre-commit hooks. As such, it will run automatically
+on each commit or when running the pre-commit hooks manually.
+
+EditorConfig
+~~~~~~~~~~~~
+
+For general editor settings related to indentation, maximum line length and
+line endings, the settings in the :file:`.editorconfig` file should be
+considered. The file can be used in combination with a text editor or IDE that
+supports it. For more information, take a look at the `EditorConfig
+<https://editorconfig.org/>`__ documentation.
+
+Pylint
+~~~~~~
+
+`Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python
+and should already be installed as well. It can be used on the command line to
+aid with detecting some common programming or style guide mistakes, even if not
+using an IDE that already does that. It can be used for the whole ``kadi``
+package by running the following:
+
+.. code-block:: bash
+
+  pylint kadi --disable=fixme
+
+Pylint will use the configuration specified in the :file:`.pylintrc` file in
+the application's root directory. The most interesting value in there is the
+``disable`` key found in the ``[MESSAGES CONTROL]`` section, which suppresses
+some messages that we generally propably do not need to care about. This list
+can be extended as seen in the example call above, which would exclude all
+messages about 'TODO'-comments. The inverse operation can be achieved by using
+the ``--enable`` option.
+
+Some modules also contain code that should never be checked for certain things.
+Using certain comments, one can instruct Pylint to skip such code, e.g. the
+following line will not raise a message for an unused import statement:
+
+.. code-block:: python3
+
+  import something # pylint: disable=unused-import
+
+virtualenvwrapper
+~~~~~~~~~~~~~~~~~
+
+`virtualenvwrapper <https://virtualenvwrapper.readthedocs.io/en/latest/>`__ is
+an extension to the virtualenv tool and can be used to manage and switch
+between multiple virtual environments more easily.
+
+The tool needs to be installed globally, for example by running:
+
+.. code-block:: bash
+
+  sudo apt install virtualenvwrapper
+
+Or using pip3 outside any virtual environment, which will generally install a
+newer version:
+
+.. code-block:: bash
+
+  pip3 install virtualenvwrapper
+
+Afterwards, some environment variables have to be set. Generally, one suitable
+place for them would be the `.bashrc` file. An example could look like the
+following:
+
+.. code-block:: bash
+
+  export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python3
+  export WORKON_HOME=$HOME/.venvs
+  source $HOME/.local/bin/virtualenvwrapper.sh
+
+Please refer to the official documentation about their meaning as well as other
+possible variables that can be used, as their values differ by system and
+personal preferences.
 
 .. _development-general-cli:
 
@@ -14,8 +126,7 @@ Command line interfaces
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 There are two command line interfaces for running different tools or utility
-functions. These can be used running the following commands (again with an
-active virtual environment):
+functions. These can be used running the following commands:
 
 .. code-block:: bash
 
@@ -38,8 +149,6 @@ configuration values (see :ref:`Configuring Kadi4Mat
 (sub)commands are simply wrappers over existing ones, making their use easier
 in certain scenarios or environments.
 
-.. _development-tools-editorconfig:
-
 Scripts
 ~~~~~~~
 
@@ -50,49 +159,10 @@ example:
 
 .. code-block:: bash
 
-  bin/apply_license.py --help
+  python bin/apply_license.py --help
 
 Note that running a script might also require having an active virtual
 environment.
-
-EditorConfig
-~~~~~~~~~~~~
-
-For general editor settings related to coding style, line endings etc. (also
-concerning other languages used in the application), the :file:`.editorconfig`
-file can be used in combination with an editor/plugin that supports it. For
-more information, take a look at the `EditorConfig
-<https://editorconfig.org/>`__ documentation. Also take a look at the
-:ref:`Style guide <development-style_guide>`.
-
-Pylint
-~~~~~~
-
-`Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python,
-which is also included as a dev dependency in :file:`setup.py`. It can be used
-on the command line to aid with detecting some common programming or style
-guide mistakes, even if not using an IDE that already does that. It can be used
-for the whole ``kadi`` package by running the following:
-
-.. code-block:: bash
-
-  pylint kadi --disable=fixme
-
-Pylint will use the configuration specified in the :file:`.pylintrc` file in
-the application's root directory. The most interesting value in there is the
-``disable`` key found in the ``[MESSAGES CONTROL]`` section, which suppresses
-some messages that we generally propably do not need to care about. This list
-can be extended as seen in the example call above, which would exclude all
-messages about 'TODO'-comments. The inverse operation can be achieved by using
-the ``--enable`` option.
-
-Some modules also contain code that should never be checked for certain things.
-Using certain comments, one can instruct Pylint to skip such code, e.g. the
-following line will not raise a message for an unused import statement:
-
-.. code-block:: python3
-
-  import something # pylint: disable=unused-import
 
 Backend
 -------

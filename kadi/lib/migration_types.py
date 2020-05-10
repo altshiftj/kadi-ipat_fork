@@ -11,10 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=unused-import
-
-
 from kadi.lib.db import UTCDateTime
 from kadi.modules.records.extras import ExtrasJSONB

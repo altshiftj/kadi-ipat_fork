@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -23,25 +21,31 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import (
-    add_role,
-    delete_permissions,
-    setup_permissions,
-)
+from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.utils import delete_permissions
+from kadi.modules.permissions.utils import setup_permissions
 
 from .models import Collection
 
 
-def create_collection(*, identifier, title, creator=None, description='',
-                      tags=None, state='active', visibility='private'):
+def create_collection(
+    *,
+    identifier,
+    title,
+    creator=None,
+    description="",
+    tags=None,
+    state="active",
+    visibility="private"
+):
     """Create a new collection.
 
     This will also create all default permissions of the collection.
 
     :param identifier: See :attr:`.Collection.identifier`.
     :param title: See :attr:`.Collection.title`.
-    :param creator: (optional) The user that created the collection. Defaults
-        to the current user.
+    :param creator: (optional) The user that created the collection. Defaults to the
+        current user.
     :param description: (optional) See :attr:`.Collection.description`.
     :param tags: (optional) A list of tag names to tag the collection with. See
         :meth:`.Tag.tag_object`.
@@ -70,8 +74,8 @@ def create_collection(*, identifier, title, creator=None, description='',
         db.session.rollback()
         return None
 
-    setup_permissions('collection', collection.id)
-    add_role(creator, 'collection', collection.id, 'admin')
+    setup_permissions("collection", collection.id)
+    add_role(creator, "collection", collection.id, "admin")
 
     create_revision(collection, user=creator)
 
@@ -86,16 +90,15 @@ def update_collection(collection, tags=None, **kwargs):
         :meth:`.Tag.tag_object`.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
-    :return: ``True`` if the collection was updated successfully, ``False``
-        otherwise.
+    :return: ``True`` if the collection was updated successfully, ``False`` otherwise.
     """
-    if collection.state != 'active':
+    if collection.state != "active":
         return False
 
     update_object(collection, **kwargs)
 
-    if 'description' in kwargs:
-        collection.plain_description = strip_markdown(kwargs['description'])
+    if "description" in kwargs:
+        collection.plain_description = strip_markdown(kwargs["description"])
 
     if tags is not None:
         Tag.tag_object(collection, tags)
@@ -114,12 +117,12 @@ def update_collection(collection, tags=None, **kwargs):
 def delete_collection(collection):
     """Delete an existing collection.
 
-    This will perform a soft deletion, i.e. the collections's state will be set
-    to ``'deleted'``
+    This will perform a soft deletion, i.e. the collections's state will be set to
+    ``"deleted"``.
 
     :param collection: The collection to delete.
     """
-    collection.state = 'deleted'
+    collection.state = "deleted"
     create_revision(collection)
 
 
@@ -134,9 +137,9 @@ def purge_collection(collection):
     collection.records = []
     collection.groups = []
 
-    collection.revisions.delete(synchronize_session='fetch')
+    collection.revisions.delete(synchronize_session="fetch")
 
-    delete_permissions('collection', collection.id)
+    delete_permissions("collection", collection.id)
 
     db.session.delete(collection)
 
@@ -146,45 +149,46 @@ def restore_collection(collection):
 
     :param collection: The collection to restore.
     """
-    if collection.state == 'deleted':
-        collection.state = 'active'
+    if collection.state == "deleted":
+        collection.state = "active"
         create_revision(collection)
 
 
-def search_collections(query, page=1, per_page=10, sort='_score', tags=None,
-                      highlight=False, collections_query=None):
+def search_collections(
+    query,
+    page=1,
+    per_page=10,
+    sort="_score",
+    tags=None,
+    highlight=False,
+    collections_query=None,
+):
     """Convenience function to search for and filter collections.
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
     :param query: See :func:`kadi.lib.resources.utils.search_resources`.
-    :param page: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param sort: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param highlight: (optional) See
-        :func:`kadi.lib.resources.utils.search_resources`.
-    :param tags: (optional) A list of tag names to filter the collections with
-        before searching. All given tags are filtered using an *OR* operation.
-    :param collections_query: (optional) The base query to filter the search
-        results with. Defaults to a query containing all collections the
-        current user has permission to read.
+    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param tags: (optional) A list of tag names to filter the collections with before
+        searching. All given tags are filtered using an *OR* operation.
+    :param collections_query: (optional) The base query to filter the search results
+        with. Defaults to a query containing all collections the current user has
+        permission to read.
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
     if not collections_query:
         collections_query = get_permitted_objects(
-                current_user,
-                'read',
-                'collection',
-            ).active()
+            current_user, "read", "collection"
+        ).active()
 
     if tags:
-        collections_query = collections_query \
-            .join(Collection.tags) \
-            .filter(Tag.name.in_(tags))
+        collections_query = collections_query.join(Collection.tags).filter(
+            Tag.name.in_(tags)
+        )
 
     collection_ids = collections_query.with_entities(Collection.id)
     collection_ids = [collection_id[0] for collection_id in collection_ids]

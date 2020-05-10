@@ -11,11 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
 from flask import abort
@@ -24,22 +20,24 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import json_response
-from kadi.lib.resources.api import remove_link, remove_role
+from kadi.lib.resources.api import remove_link
+from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.core import delete_record as _delete_record
 from kadi.modules.records.files import delete_file as _delete_file
-from kadi.modules.records.models import File, Record
+from kadi.modules.records.models import File
+from kadi.modules.records.models import Record
 
 
-api = partial(api.route, methods=['DELETE'])
+api = partial(api.route, methods=["DELETE"])
 
 
-@api('/records/<int:id>')
-@permission_required('delete', 'record', 'id')
-@scopes_required('record.delete')
+@api("/records/<int:id>")
+@permission_required("delete", "record", "id")
+@scopes_required("record.delete")
 def delete_record(id):
     """Delete the record with the given ID.
 
@@ -55,9 +53,9 @@ def delete_record(id):
     return json_response(204)
 
 
-@api('/records/<int:record_id>/files/<uuid:file_id>')
-@permission_required('update', 'record', 'record_id')
-@scopes_required('record.update')
+@api("/records/<int:record_id>/files/<uuid:file_id>")
+@permission_required("update", "record", "record_id")
+@scopes_required("record.update")
 def delete_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -71,9 +69,9 @@ def delete_file(record_id, file_id):
     return json_response(204)
 
 
-@api('/records/<int:record_id>/collections/<int:collection_id>')
-@permission_required('link', 'record', 'record_id')
-@scopes_required('record.link')
+@api("/records/<int:record_id>/collections/<int:collection_id>")
+@permission_required("link", "record", "record_id")
+@scopes_required("record.link")
 def remove_record_collection(record_id, collection_id):
     record = Record.query.get_active_or_404(record_id)
     collection = Collection.query.get_active_or_404(collection_id)
@@ -81,9 +79,9 @@ def remove_record_collection(record_id, collection_id):
     return remove_link(record.collections, collection)
 
 
-@api('/records/<int:record_id>/groups/<int:group_id>')
-@permission_required('link', 'record', 'record_id')
-@scopes_required('record.link')
+@api("/records/<int:record_id>/groups/<int:group_id>")
+@permission_required("link", "record", "record_id")
+@scopes_required("record.link")
 def remove_record_group(record_id, group_id):
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
@@ -91,9 +89,9 @@ def remove_record_group(record_id, group_id):
     return remove_link(record.groups, group)
 
 
-@api('/records/<int:record_id>/roles/users/<int:user_id>')
-@permission_required('permissions', 'record', 'record_id')
-@scopes_required('record.permissions')
+@api("/records/<int:record_id>/roles/users/<int:user_id>")
+@permission_required("permissions", "record", "record_id")
+@scopes_required("record.permissions")
 def remove_record_user_role(record_id, user_id):
     record = Record.query.get_active_or_404(record_id)
     user = User.query.get_or_404(user_id)
@@ -101,9 +99,9 @@ def remove_record_user_role(record_id, user_id):
     return remove_role(user, record)
 
 
-@api('/records/<int:record_id>/roles/groups/<int:group_id>')
-@permission_required('permissions', 'record', 'record_id')
-@scopes_required('record.permissions')
+@api("/records/<int:record_id>/roles/groups/<int:group_id>")
+@permission_required("permissions", "record", "record_id")
+@scopes_required("record.permissions")
 def remove_record_group_role(record_id, group_id):
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)

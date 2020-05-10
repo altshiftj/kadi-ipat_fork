@@ -11,12 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from marshmallow.validate import Length
 
-from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.schemas import KadiSchema, NonEmptyStr
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
+from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import NonEmptyStr
 
 from .models import Tag
 
@@ -30,5 +31,5 @@ class TagSchema(KadiSchema):
     name = NonEmptyStr(
         required=True,
         filters=[lower, normalize, strip],
-        validate=[Length(max=Tag.Meta.constraints['name']['length']['max'])],
+        validate=[Length(max=Tag.Meta.check_constraints["name"]["length"]["max"])],
     )

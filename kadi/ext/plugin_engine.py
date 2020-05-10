@@ -11,14 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-# pylint: skip-file
-
-
 from flask_pluginengine import PluginEngine
 
 from kadi.lib.plugins.core import KadiPlugin
+
+
+# pylint: skip-file
 
 
 class KadiPluginEngine(PluginEngine):

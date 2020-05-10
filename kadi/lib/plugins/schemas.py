@@ -11,15 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-# pylint: skip-file
-
-
 from marshmallow import fields
 
 from kadi.lib.format import pretty_type_name
 from kadi.lib.schemas import KadiSchema
+
+
+# pylint: skip-file
 
 
 class ArgumentSchema(KadiSchema):
@@ -37,7 +35,7 @@ class ArgumentSchema(KadiSchema):
 
     nargs = fields.Integer(dump_only=True)
 
-    arg_type = fields.Method('_generate_arg_type')
+    arg_type = fields.Method("_generate_arg_type")
 
     def _generate_arg_type(self, obj):
         return pretty_type_name(obj.arg_type)

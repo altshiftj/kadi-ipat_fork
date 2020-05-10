@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import json
 import logging
 import os
@@ -35,14 +33,13 @@ from kadi.ext.migrate import migrate
 from kadi.ext.plugin_engine import plugin_engine
 from kadi.ext.talisman import talisman
 from kadi.lib.api.blueprint import api as api_bp
-from kadi.lib.api.models import AccessToken, AccessTokenScope
+from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import AccessTokenScope
 from kadi.lib.db import TimestampMixin
-from kadi.lib.format import (
-    durationformat,
-    pluralize,
-    pretty_type_name,
-    timestamp,
-)
+from kadi.lib.format import durationformat
+from kadi.lib.format import pluralize
+from kadi.lib.format import pretty_type_name
+from kadi.lib.format import timestamp
 from kadi.lib.forms import json_field
 from kadi.lib.plugins.tasks import _run_calculation_task
 from kadi.lib.revisions.core import setup_revisions
@@ -52,21 +49,17 @@ from kadi.lib.search.elasticsearch import es
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import random_alnum
-from kadi.lib.web import (
-    contains_query_param,
-    get_locale,
-    modify_query_params,
-    static_url,
-    url_for,
-)
+from kadi.lib.web import contains_query_param
+from kadi.lib.web import get_locale
+from kadi.lib.web import modify_query_params
+from kadi.lib.web import static_url
+from kadi.lib.web import url_for
 from kadi.modules.accounts.blueprint import bp as accounts_bp
-from kadi.modules.accounts.models import (
-    Identity,
-    LDAPIdentity,
-    LocalIdentity,
-    ShibIdentity,
-    User,
-)
+from kadi.modules.accounts.models import Identity
+from kadi.modules.accounts.models import LDAPIdentity
+from kadi.modules.accounts.models import LocalIdentity
+from kadi.modules.accounts.models import ShibIdentity
+from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.utils import json_user
@@ -81,15 +74,17 @@ from kadi.modules.notifications.blueprint import bp as notifications_bp
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.tasks import _send_mail_task
 from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.models import Permission, Role
+from kadi.modules.permissions.models import Permission
+from kadi.modules.permissions.models import Role
 from kadi.modules.records.blueprint import bp as records_bp
-from kadi.modules.records.models import Chunk, File, Record, RecordLink
-from kadi.modules.records.tasks import (
-    _clean_files_task,
-    _merge_chunks_task,
-    _package_files_task,
-    _purge_record_task,
-)
+from kadi.modules.records.models import Chunk
+from kadi.modules.records.models import File
+from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
+from kadi.modules.records.tasks import _clean_files_task
+from kadi.modules.records.tasks import _merge_chunks_task
+from kadi.modules.records.tasks import _package_files_task
+from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.settings.blueprint import bp as settings_bp
 from kadi.modules.settings.models import MetadataTemplate
 from kadi.modules.workflows.blueprint import bp as workflows_bp
@@ -107,15 +102,15 @@ class KadiFlask(PluginFlaskMixin, Flask):
 def create_app(flask_env=None):
     """Create a new Flask application object.
 
-    :param flask_env: (optional) The environment the application should run in.
-        One of ``'development'``, ``'production'`` or ``'testing'``. Defaults
-        to ``'production'``.
+    :param flask_env: (optional) The environment the application should run in. One of
+        ``"development"``, ``"production"`` or ``"testing"``. Defaults to
+        ``"production"``.
     :return: The new application object.
     """
     app = KadiFlask(__name__, instance_relative_config=False)
 
     if flask_env is None:
-        flask_env = os.environ.get('FLASK_ENV', 'production')
+        flask_env = os.environ.get("FLASK_ENV", "production")
 
     _load_config(app, flask_env)
     _init_app(app)
@@ -133,39 +128,39 @@ def create_app(flask_env=None):
 def _load_config(app, flask_env):
     app.config.from_object(configs[flask_env])
 
-    if os.environ.get('KADI_CONFIG_FILE'):
-        app.config.from_envvar('KADI_CONFIG_FILE')
+    if os.environ.get("KADI_CONFIG_FILE"):
+        app.config.from_envvar("KADI_CONFIG_FILE")
 
     # Flask only sets this automatically when using an environment variable.
-    app.config['ENV'] = flask_env
+    app.config["ENV"] = flask_env
 
     interpolations = {
-        'instance_path': app.instance_path,
-        'root_path': app.root_path,
-        'static_path': app.static_folder,
+        "instance_path": app.instance_path,
+        "root_path": app.root_path,
+        "static_path": app.static_folder,
     }
 
     for key, value in app.config.items():
         if isinstance(value, str):
             app.config[key] = value.format(**interpolations)
 
-    # Allow for the maximum content length to be at least the chunk size and
-    # maximum image size plus some additional padding (1 MB).
-    max_size = max(app.config['FILE_CHUNKSIZE'], app.config['MAX_IMAGESIZE'])
-    app.config['MAX_CONTENT_LENGTH'] = max_size + const.ONE_MB
+    # Allow for the maximum content length to be at least the chunk size and maximum
+    # image size plus some additional padding (1 MB).
+    max_size = max(app.config["FILE_CHUNKSIZE"], app.config["MAX_IMAGESIZE"])
+    app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 
-    translations_path = app.config['TRANSLATIONS_PATH']
-    app.config['BABEL_TRANSLATION_DIRECTORIES'] = translations_path
+    translations_path = app.config["TRANSLATIONS_PATH"]
+    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
 
     # See also: kadi.cli.commands.assets
-    app.config['MANIFEST_MAPPING'] = None
-    manifest_path = app.config['MANIFEST_PATH']
+    app.config["MANIFEST_MAPPING"] = None
+    manifest_path = app.config["MANIFEST_PATH"]
 
     if os.path.exists(manifest_path):
-        with app.open_resource(manifest_path, 'r') as f:
+        with app.open_resource(manifest_path, "r") as f:
             manifest = json.load(f)
 
-        app.config['MANIFEST_MAPPING'] = manifest
+        app.config["MANIFEST_MAPPING"] = manifest
 
 
 def _init_app(app):
@@ -174,7 +169,7 @@ def _init_app(app):
     TimestampMixin.register_timestamp_listener()
 
     es.init_app(app)
-    if app.config['ELASTICSEARCH_HOSTS']:
+    if app.config["ELASTICSEARCH_HOSTS"]:
         SearchableMixin.register_search_listeners()
 
 
@@ -183,31 +178,29 @@ def _init_extensions(app):
     csrf.init_app(app)
     db.init_app(app)
     login.init_app(app)
-    migrate.init_app(app, db, directory=app.config['MIGRATIONS_PATH'])
+    migrate.init_app(app, db, directory=app.config["MIGRATIONS_PATH"])
     plugin_engine.init_app(app)
     plugin_engine.load_plugins(app)
-    talisman.init_app(app, **app.config['FLASK_TALISMAN_OPTIONS'])
+    talisman.init_app(app, **app.config["FLASK_TALISMAN_OPTIONS"])
 
-    sentry_dsn = app.config['SENTRY_DSN']
+    sentry_dsn = app.config["SENTRY_DSN"]
     if sentry_dsn:
         sentry_sdk.init(dsn=sentry_dsn, integrations=[FlaskIntegration()])
 
 
 def _init_plugins(app):
-    plugin_manager = PluginManager('kadi')
+    plugin_manager = PluginManager("kadi")
     plugin_manager.add_hookspecs(hookspecs)
 
-    for plugin in app.config['PLUGINS']:
-        plugin_manager.load_setuptools_entrypoints('kadi_plugins', name=plugin)
+    for plugin in app.config["PLUGINS"]:
+        plugin_manager.load_setuptools_entrypoints("kadi_plugins", name=plugin)
 
     app.plugin_manager = plugin_manager
 
 
 def _init_celery(app):
-    # Note: This function will initialize Celery for use in both the
-    # application and the actual worker processes to start and execute tasks
-    # respectively.
-
+    # This function will initialize Celery for use in both the application and the
+    # actual worker processes to start and execute tasks respectively.
     celery.conf.update(app.config)
 
     TaskBase = celery.Task
@@ -215,10 +208,10 @@ def _init_celery(app):
     class ContextTask(TaskBase):
         """Wrapper for tasks to run inside their own application context.
 
-        Wraps Celery's default Task class. Note that any pre- or postrun
-        handlers might not necessarily run inside this application context as
-        well.
+        Wraps Celery's default Task class. Note that any pre- or postrun handlers might
+        not necessarily run inside this application context as well.
         """
+
         def __call__(self, *args, **kwargs):
             with app.app_context():
                 return TaskBase.__call__(self, *args, **kwargs)
@@ -235,19 +228,20 @@ def _init_celery(app):
 
 
 def _register_blueprints(app):
-    if app.config['EXPERIMENTAL_FEATURES']:
-        import kadi.modules.workflows.api # pylint: disable=unused-import
-        app.register_blueprint(workflows_bp, url_prefix='/workflows')
+    if app.config["EXPERIMENTAL_FEATURES"]:
+        import kadi.modules.workflows.api  # pylint: disable=unused-import
 
-    app.register_blueprint(api_bp, url_prefix='/api')
+        app.register_blueprint(workflows_bp, url_prefix="/workflows")
+
+    app.register_blueprint(api_bp, url_prefix="/api")
     app.register_blueprint(accounts_bp)
-    app.register_blueprint(collections_bp, url_prefix='/collections')
+    app.register_blueprint(collections_bp, url_prefix="/collections")
     app.register_blueprint(errors_bp)
-    app.register_blueprint(groups_bp, url_prefix='/groups')
+    app.register_blueprint(groups_bp, url_prefix="/groups")
     app.register_blueprint(main_bp)
     app.register_blueprint(notifications_bp)
-    app.register_blueprint(records_bp, url_prefix='/records')
-    app.register_blueprint(settings_bp, url_prefix='/settings')
+    app.register_blueprint(records_bp, url_prefix="/records")
+    app.register_blueprint(settings_bp, url_prefix="/settings")
 
     # Register plugin blueprints.
     app.plugin_manager.hook.kadi_register_blueprints(app=app)
@@ -255,61 +249,84 @@ def _register_blueprints(app):
 
 def _setup_jinja(app):
     # Provide access to some useful builtins in the templates.
-    builtins = [abs, bool, dict, filter, float, getattr, hasattr, int,
-                isinstance, len, list, max, min, repr, setattr, sorted, str,
-                sum, zip]
+    builtins = [
+        abs,
+        bool,
+        dict,
+        filter,
+        float,
+        getattr,
+        hasattr,
+        int,
+        isinstance,
+        len,
+        list,
+        max,
+        min,
+        repr,
+        setattr,
+        sorted,
+        str,
+        sum,
+        zip,
+    ]
 
     for builtin in builtins:
         app.jinja_env.globals[builtin.__name__] = builtin
 
-    app.jinja_env.globals.update({
-        'contains_query_param': contains_query_param,
-        'get_locale': get_locale,
-        'has_permission': has_permission,
-        'json_field': json_field,
-        'json_user': json_user,
-        'modify_query_params': modify_query_params,
-        'random_alnum': random_alnum,
-        'registration_allowed': LocalProvider.registration_allowed,
-        'static_url': static_url,
-        'template_hook': template_hook,
-        'url_for': url_for,
-    })
+    app.jinja_env.globals.update(
+        {
+            "contains_query_param": contains_query_param,
+            "get_locale": get_locale,
+            "has_permission": has_permission,
+            "json_field": json_field,
+            "json_user": json_user,
+            "modify_query_params": modify_query_params,
+            "random_alnum": random_alnum,
+            "registration_allowed": LocalProvider.registration_allowed,
+            "static_url": static_url,
+            "template_hook": template_hook,
+            "url_for": url_for,
+        }
+    )
 
-    app.jinja_env.filters.update({
-        'durationformat': durationformat,
-        'pluralize': pluralize,
-        'pretty_type_name': pretty_type_name,
-        'timestamp': timestamp,
-    })
+    app.jinja_env.filters.update(
+        {
+            "durationformat": durationformat,
+            "pluralize": pluralize,
+            "pretty_type_name": pretty_type_name,
+            "timestamp": timestamp,
+        }
+    )
 
-    app.jinja_env.add_extension('kadi.lib.jinja.SnippetExtension')
+    app.jinja_env.add_extension("kadi.lib.jinja.SnippetExtension")
 
 
 def _setup_logging(app):
-    formatter = logging.Formatter('%(asctime)s %(levelname)s: %(message)s'
-                                  ' [in %(pathname)s:%(lineno)d]')
+    formatter = logging.Formatter(
+        "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
+    )
 
-    # Flasks default handler is a StreamHandler writing to the stream specified
-    # by the WSGI server or to stderr outside of a request.
+    # Flasks default handler is a StreamHandler writing to the stream specified by the
+    # WSGI server or to stderr outside of a request.
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
 
-    mail_error_logs = app.config['MAIL_ERROR_LOGS']
+    mail_error_logs = app.config["MAIL_ERROR_LOGS"]
     if mail_error_logs:
         auth = None
         secure = None
 
-        if app.config['SMTP_USERNAME'] and app.config['SMTP_PASSWORD']:
-            auth = (app.config['SMTP_USERNAME'], app.config['SMTP_PASSWORD'])
-            if app.config['SMTP_USE_TLS']:
+        if app.config["SMTP_USERNAME"] and app.config["SMTP_PASSWORD"]:
+            auth = (app.config["SMTP_USERNAME"], app.config["SMTP_PASSWORD"])
+            if app.config["SMTP_USE_TLS"]:
                 secure = ()
 
         mail_handler = SMTPHandler(
-            mailhost=(app.config['SMTP_HOST'], app.config['SMTP_PORT']),
-            fromaddr=app.config['MAIL_NO_REPLY'],
+            mailhost=(app.config["SMTP_HOST"], app.config["SMTP_PORT"]),
+            fromaddr=app.config["MAIL_NO_REPLY"],
             toaddrs=mail_error_logs,
-            subject='[Kadi4Mat] Error Log',
+            subject="[Kadi4Mat] Error Log",
             credentials=auth,
             secure=secure,
         )
@@ -321,30 +338,30 @@ def _setup_logging(app):
 def _setup_shell_context(app):
     @app.shell_context_processor
     def _shell_context():
-        # The listed objects will be automatically accessible when running
-        # 'flask shell' or 'kadi shell' without having to import them.
+        # The listed objects will be automatically accessible when running "flask shell"
+        # or "kadi shell" without having to import them.
         return {
-            'db': db,
-            'es': es,
-            'AccessToken': AccessToken,
-            'AccessTokenScope': AccessTokenScope,
-            'Chunk': Chunk,
-            'Collection': Collection,
-            'File': File,
-            'Group': Group,
-            'Identity': Identity,
-            'LDAPIdentity': LDAPIdentity,
-            'LocalIdentity': LocalIdentity,
-            'MetadataTemplate': MetadataTemplate,
-            'Notification': Notification,
-            'Permission': Permission,
-            'Record': Record,
-            'RecordLink': RecordLink,
-            'Revision': Revision,
-            'Role': Role,
-            'ShibIdentity': ShibIdentity,
-            'Tag': Tag,
-            'Task': Task,
-            'User': User,
-            'Workflow': Workflow,
+            "db": db,
+            "es": es,
+            "AccessToken": AccessToken,
+            "AccessTokenScope": AccessTokenScope,
+            "Chunk": Chunk,
+            "Collection": Collection,
+            "File": File,
+            "Group": Group,
+            "Identity": Identity,
+            "LDAPIdentity": LDAPIdentity,
+            "LocalIdentity": LocalIdentity,
+            "MetadataTemplate": MetadataTemplate,
+            "Notification": Notification,
+            "Permission": Permission,
+            "Record": Record,
+            "RecordLink": RecordLink,
+            "Revision": Revision,
+            "Role": Role,
+            "ShibIdentity": ShibIdentity,
+            "Tag": Tag,
+            "Task": Task,
+            "User": User,
+            "Workflow": Workflow,
         }

@@ -11,61 +11,54 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from flask import (
-    abort,
-    flash,
-    redirect,
-    render_template,
-    request,
-)
-from flask_login import current_user, login_required
+from flask import abort
+from flask import flash
+from flask import redirect
+from flask import render_template
+from flask import request
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.forms import field_to_dict
 from kadi.lib.plugins.tasks import start_run_calculation_task
-from kadi.lib.plugins.utils import (
-    get_calculation_tools,
-    parse_calculation_args,
-)
-from kadi.lib.resources.views import add_links, add_roles, copy_roles
+from kadi.lib.plugins.utils import get_calculation_tools
+from kadi.lib.plugins.utils import parse_calculation_args
+from kadi.lib.resources.views import add_links
+from kadi.lib.resources.views import add_roles
+from kadi.lib.resources.views import copy_roles
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
-from kadi.lib.web import paginated_request_data, url_for
+from kadi.lib.web import paginated_request_data
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import (
-    get_permitted_objects,
-    has_permission,
-    permission_required,
-)
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.core import permission_required
 
 from .blueprint import bp
-from .core import (
-    create_record,
-    delete_record as _delete_record,
-    search_records,
-    update_record,
-)
+from .core import create_record
+from .core import delete_record as _delete_record
+from .core import search_records
+from .core import update_record
 from .extras import parse_extra_formdata
 from .files import delete_file as _delete_file
-from .forms import (
-    AddPermissionsForm,
-    EditFileForm,
-    EditRecordForm,
-    LinkObjectsForm,
-    NewRecordForm,
-)
-from .models import File, Record
+from .forms import AddPermissionsForm
+from .forms import EditFileForm
+from .forms import EditRecordForm
+from .forms import LinkObjectsForm
+from .forms import NewRecordForm
+from .models import File
+from .models import Record
 from .utils import get_export_data
 
 
-@bp.route('')
+@bp.route("")
 @login_required
 def records():
     """Record overview page.
@@ -74,25 +67,25 @@ def records():
     """
     page, per_page = paginated_request_data(page_max=100)
 
-    query = request.args.get('query', '')
-    sort = request.args.get('sort', '_score')
-    tags = request.args.getlist('tag')
-    tag_limit = request.args.get('tag_limit', 25, type=int)
-    mimetypes = request.args.getlist('mimetype')
-    mimetype_limit = request.args.get('mimetype_limit', 25, type=int)
+    query = request.args.get("query", "")
+    sort = request.args.get("sort", "_score")
+    tags = request.args.getlist("tag")
+    tag_limit = request.args.get("tag_limit", 25, type=int)
+    mimetypes = request.args.getlist("mimetype")
+    mimetype_limit = request.args.get("mimetype_limit", 25, type=int)
 
     query_params = {
-        'page': page,
-        'per_page': per_page,
-        'query': query,
-        'sort': sort,
-        'tag': tags,
-        'tag_limit': tag_limit,
-        'mimetype': mimetypes,
-        'mimetype_limit': mimetype_limit,
+        "page": page,
+        "per_page": per_page,
+        "query": query,
+        "sort": sort,
+        "tag": tags,
+        "tag_limit": tag_limit,
+        "mimetype": mimetypes,
+        "mimetype_limit": mimetype_limit,
     }
 
-    records = get_permitted_objects(current_user, 'read', 'record').active()
+    records = get_permitted_objects(current_user, "read", "record").active()
 
     search_results, total_records = search_records(
         query,
@@ -106,12 +99,13 @@ def records():
     )
     pagination = create_pagination(total_records, page, per_page)
 
-    tags = Tag.query \
-        .join(Record.tags) \
-        .filter(Record.state == 'active') \
-        .order_by(Tag.name) \
-        .with_entities(Tag.name) \
+    tags = (
+        Tag.query.join(Record.tags)
+        .filter(Record.state == "active")
+        .order_by(Tag.name)
+        .with_entities(Tag.name)
         .distinct()
+    )
 
     total_tags = tags.count()
 
@@ -122,12 +116,13 @@ def records():
 
     tags = [tag[0] for tag in tags]
 
-    mimetypes = records \
-        .join(Record.files) \
-        .filter(File.state == 'active') \
-        .order_by(File.mimetype) \
-        .with_entities(File.mimetype) \
+    mimetypes = (
+        records.join(Record.files)
+        .filter(File.state == "active")
+        .order_by(File.mimetype)
+        .with_entities(File.mimetype)
         .distinct()
+    )
 
     total_mimetypes = mimetypes.count()
 
@@ -139,8 +134,8 @@ def records():
     mimetypes = [mimetype[0] for mimetype in mimetypes]
 
     return render_template(
-        'records/records.html',
-        title='Records',
+        "records/records.html",
+        title="Records",
         records=search_results,
         total_records=total_records,
         mimetypes=mimetypes,
@@ -152,35 +147,32 @@ def records():
     )
 
 
-@bp.route('/new', methods=['GET', 'POST'])
-@permission_required('create', 'record', None)
+@bp.route("/new", methods=["GET", "POST"])
+@permission_required("create", "record", None)
 def new_record():
     """Page to create a new record."""
     copied_record = None
     linked_collection = None
     extra_metadata = []
 
-    if request.method == 'GET':
+    if request.method == "GET":
         # Directly link a record with a collection.
-        linked_collection_id = request.args.get('collection', None, type=int)
+        linked_collection_id = request.args.get("collection", None, type=int)
         if linked_collection_id is not None:
             linked_collection = Collection.query.get(linked_collection_id)
 
         # Copy a record's metadata.
-        copied_record_id = request.args.get('record', None, type=int)
+        copied_record_id = request.args.get("record", None, type=int)
         if copied_record_id is not None:
             copied_record = Record.query.get(copied_record_id)
             if copied_record is not None and has_permission(
-                        current_user,
-                        'read',
-                        'record',
-                        copied_record.id,
-                    ):
+                current_user, "read", "record", copied_record.id
+            ):
                 extra_metadata = copied_record.extras
 
     form = NewRecordForm(record=copied_record, collection=linked_collection)
 
-    if request.method == 'POST':
+    if request.method == "POST":
         parsed_extras = parse_extra_formdata()
         extra_metadata = parsed_extras.formdata
 
@@ -195,32 +187,28 @@ def new_record():
             )
 
             if record:
-                add_links(
-                    Collection,
-                    record.collections,
-                    form.linked_collections.data,
-                )
+                add_links(Collection, record.collections, form.linked_collections.data)
                 copy_roles(record, form.copy_permission.data)
                 db.session.commit()
 
-                flash('Record created successfully.', 'success')
-                return redirect(url_for('records.manage_files', id=record.id))
+                flash("Record created successfully.", "success")
+                return redirect(url_for("records.manage_files", id=record.id))
 
-        flash('Error creating record.', 'danger')
+        flash("Error creating record.", "danger")
 
     return render_template(
-        'records/new_record.html',
-        title='New record',
+        "records/new_record.html",
+        title="New record",
         form=form,
         js_resources={
-            'extras': extra_metadata,
-            'title_field': field_to_dict(form.title),
+            "extras": extra_metadata,
+            "title_field": field_to_dict(form.title),
         },
     )
 
 
-@bp.route('/<int:id>/edit', methods=['GET', 'POST'])
-@permission_required('update', 'record', 'id')
+@bp.route("/<int:id>/edit", methods=["GET", "POST"])
+@permission_required("update", "record", "id")
 def edit_record(id):
     """Page to edit an existing record with the given ID.
 
@@ -230,41 +218,41 @@ def edit_record(id):
     form = EditRecordForm(record)
     extra_metadata = record.extras
 
-    if request.method == 'POST':
+    if request.method == "POST":
         parsed_extras = parse_extra_formdata()
         extra_metadata = parsed_extras.formdata
 
         if form.validate() and parsed_extras.is_valid:
             if update_record(
-                        record,
-                        title=form.title.data,
-                        identifier=form.identifier.data,
-                        description=form.description.data,
-                        visibility=form.visibility.data,
-                        extras=parsed_extras.values,
-                        tags=form.tags.data,
-                    ):
+                record,
+                title=form.title.data,
+                identifier=form.identifier.data,
+                description=form.description.data,
+                visibility=form.visibility.data,
+                extras=parsed_extras.values,
+                tags=form.tags.data,
+            ):
                 db.session.commit()
 
-                flash('Changes saved successfully.', 'success')
-                return redirect(url_for('records.view_record', id=record.id))
+                flash("Changes saved successfully.", "success")
+                return redirect(url_for("records.view_record", id=record.id))
 
-        flash('Error editing record.', 'danger')
+        flash("Error editing record.", "danger")
 
     return render_template(
-        'records/edit_record.html',
-        title='Edit',
+        "records/edit_record.html",
+        title="Edit",
         form=form,
         record=record,
         js_resources={
-            'extras': extra_metadata,
-            'title_field': field_to_dict(form.title),
+            "extras": extra_metadata,
+            "title_field": field_to_dict(form.title),
         },
     )
 
 
-@bp.route('/<int:id>')
-@permission_required('read', 'record', 'id')
+@bp.route("/<int:id>")
+@permission_required("read", "record", "id")
 def view_record(id):
     """Page to view the record with the given ID.
 
@@ -272,25 +260,22 @@ def view_record(id):
     """
     record = Record.query.get_active_or_404(id)
     return render_template(
-        'records/view_record.html',
+        "records/view_record.html",
         record=record,
         js_resources={
-            'extras': record.extras,
-            'download_files_endpoint': url_for(
-                'api.download_record_files',
-                id=record.id,
+            "extras": record.extras,
+            "download_files_endpoint": url_for(
+                "api.download_record_files", id=record.id
             ),
-            'get_files_endpoint': url_for(
-                'api.get_files',
-                id=record.id,
-                _internal=True,
+            "get_files_endpoint": url_for(
+                "api.get_files", id=record.id, _internal=True
             ),
         },
     )
 
 
-@bp.route('/<int:id>/export/<export_type>')
-@permission_required('read', 'record', 'id')
+@bp.route("/<int:id>/export/<export_type>")
+@permission_required("read", "record", "id")
 def export_record(id, export_type):
     """Page to view the exported data of a record with the given ID.
 
@@ -300,15 +285,15 @@ def export_record(id, export_type):
     """
     record = Record.query.get_active_or_404(id)
 
-    if export_type == 'json':
-        title = 'JSON Export'
+    if export_type == "json":
+        title = "JSON Export"
     else:
         abort(404)
 
     data = get_export_data(record, export_type)
 
     return render_template(
-        'records/export_record.html',
+        "records/export_record.html",
         title=title,
         record=record,
         export_type=export_type,
@@ -316,8 +301,8 @@ def export_record(id, export_type):
     )
 
 
-@bp.route('/<int:id>/links', methods=['GET', 'POST'])
-@permission_required('link', 'record', 'id')
+@bp.route("/<int:id>/links", methods=["GET", "POST"])
+@permission_required("link", "record", "id")
 def link_resources(id):
     """Page to link the record with the given ID to other resources.
 
@@ -330,18 +315,15 @@ def link_resources(id):
         add_links(Group, record.groups, form.groups.data)
         add_links(Collection, record.collections, form.collections.data)
         db.session.commit()
-        flash('Changes saved successfully.', 'success')
+        flash("Changes saved successfully.", "success")
 
     return render_template(
-        'records/link_resources.html',
-        title='Links',
-        form=form,
-        record=record,
+        "records/link_resources.html", title="Links", form=form, record=record
     )
 
 
-@bp.route('/<int:id>/permissions', methods=['GET', 'POST'])
-@permission_required('permissions', 'record', 'id')
+@bp.route("/<int:id>/permissions", methods=["GET", "POST"])
+@permission_required("permissions", "record", "id")
 def manage_permissions(id):
     """Page to manage access permissions of the record with the given ID.
 
@@ -354,21 +336,19 @@ def manage_permissions(id):
         add_roles(User, form.users.data, record, form.role.data)
         add_roles(Group, form.groups.data, record, form.role.data)
         db.session.commit()
-        flash('Changes saved successfully.', 'success')
+        flash("Changes saved successfully.", "success")
 
     return render_template(
-        'records/manage_permissions.html',
-        title='Permissions',
+        "records/manage_permissions.html",
+        title="Permissions",
         form=form,
         record=record,
-        js_resources={
-            'get_record_roles_endpoint': url_for('api.get_record_roles'),
-        },
+        js_resources={"get_record_roles_endpoint": url_for("api.get_record_roles")},
     )
 
 
-@bp.route('/<int:id>/files')
-@permission_required('update', 'record', 'id')
+@bp.route("/<int:id>/files")
+@permission_required("update", "record", "id")
 def manage_files(id):
     """Page to manage the files of the record with the given ID.
 
@@ -376,24 +356,22 @@ def manage_files(id):
     """
     record = Record.query.get_active_or_404(id)
     return render_template(
-        'records/manage_files.html',
-        title='Files',
+        "records/manage_files.html",
+        title="Files",
         record=record,
         js_resources={
-            'get_files_endpoint': url_for(
-                'api.get_files',
-                id=record.id,
-                _internal=True,
+            "get_files_endpoint": url_for(
+                "api.get_files", id=record.id, _internal=True
             ),
-            'new_file_endpoint': url_for('api.new_file', id=record.id),
-            'edit_files_endpoint': url_for('api.edit_files', id=record.id),
-            'delete_files_endpoint': url_for('api.delete_files', id=record.id),
+            "new_file_endpoint": url_for("api.new_file", id=record.id),
+            "edit_files_endpoint": url_for("api.edit_files", id=record.id),
+            "delete_files_endpoint": url_for("api.delete_files", id=record.id),
         },
     )
 
 
-@bp.route('/<int:id>/tools', methods=['GET', 'POST'])
-@permission_required('update', 'record', 'id')
+@bp.route("/<int:id>/tools", methods=["GET", "POST"])
+@permission_required("update", "record", "id")
 def manage_tools(id):
     """Page to manage the calculation tools of the record with the given ID.
 
@@ -402,61 +380,52 @@ def manage_tools(id):
     record = Record.query.get_active_or_404(id)
 
     tools = [tool.name for tool in get_calculation_tools()]
-    tool = request.form.get('_tool')
+    tool = request.form.get("_tool")
     validated_args = {}
 
-    if request.method == 'POST' and tool in tools:
+    if request.method == "POST" and tool in tools:
         parsed_args = parse_calculation_args(tool, request.form)
 
         if parsed_args.has_error:
             validated_args = parsed_args.results
-            flash('Error parsing arguments.', 'danger')
+            flash("Error parsing arguments.", "danger")
         else:
             task = Task.query.filter(
-                Task.name == 'kadi.plugins.run_calculation',
+                Task.name == "kadi.plugins.run_calculation",
                 Task.creator == current_user,
-                Task.state.in_(['pending', 'running']),
+                Task.state.in_(["pending", "running"]),
             ).first()
 
             if task:
-                flash('A calculation task is already running.', 'info')
+                flash("A calculation task is already running.", "info")
             else:
                 task = start_run_calculation_task(
-                    tool,
-                    record.id,
-                    parsed_args.data,
-                    current_user,
+                    tool, record.id, parsed_args.data, current_user
                 )
 
                 if task:
-                    flash('Calculation task started successfully.', 'success')
+                    flash("Calculation task started successfully.", "success")
                 else:
-                    flash('Error starting calculation task.', 'danger')
+                    flash("Error starting calculation task.", "danger")
 
-            return redirect(url_for('records.manage_tools', id=record.id))
+            return redirect(url_for("records.manage_tools", id=record.id))
 
     return render_template(
-        'records/manage_tools.html',
-        title='Tools',
+        "records/manage_tools.html",
+        title="Tools",
         record=record,
         js_resources={
-            'record_base_url': url_for('records.records'),
-            'get_tasks_endpoint': url_for(
-                'api.get_calculation_tasks',
-                id=record.id,
-            ),
-            'get_tools_endpoint': url_for(
-                'api.get_calculation_tools',
-                id=record.id,
-            ),
-            'tool': tool,
-            'validated_args': validated_args,
+            "record_base_url": url_for("records.records"),
+            "get_tasks_endpoint": url_for("api.get_calculation_tasks", id=record.id),
+            "get_tools_endpoint": url_for("api.get_calculation_tools", id=record.id),
+            "tool": tool,
+            "validated_args": validated_args,
         },
     )
 
 
-@bp.route('/<int:id>/revisions')
-@permission_required('read', 'record', 'id')
+@bp.route("/<int:id>/revisions")
+@permission_required("read", "record", "id")
 def view_revisions(id):
     """Page to view the revisions of the record with the given ID.
 
@@ -464,14 +433,12 @@ def view_revisions(id):
     """
     record = Record.query.get_active_or_404(id)
     return render_template(
-        'records/view_revisions.html',
-        title='Revisions',
-        record=record,
+        "records/view_revisions.html", title="Revisions", record=record
     )
 
 
-@bp.route('/<int:record_id>/revisions/<int:revision_id>')
-@permission_required('read', 'record', 'record_id')
+@bp.route("/<int:record_id>/revisions/<int:revision_id>")
+@permission_required("read", "record", "record_id")
 def view_record_revision(record_id, revision_id):
     """Page to view a specific revision of the record with the given ID.
 
@@ -485,15 +452,15 @@ def view_record_revision(record_id, revision_id):
         abort(404)
 
     return render_template(
-        'records/view_revision.html',
-        title='Revision',
+        "records/view_revision.html",
+        title="Revision",
         record=record,
         revision=revision,
     )
 
 
-@bp.route('/<int:record_id>/files/revisions/<int:revision_id>')
-@permission_required('read', 'record', 'record_id')
+@bp.route("/<int:record_id>/files/revisions/<int:revision_id>")
+@permission_required("read", "record", "record_id")
 def view_file_revision(record_id, revision_id):
     """Page to view a specific file revision of the record with the given ID.
 
@@ -507,20 +474,19 @@ def view_file_revision(record_id, revision_id):
         abort(404)
 
     return render_template(
-        'records/view_revision.html',
-        title='Revision',
+        "records/view_revision.html",
+        title="Revision",
         record=record,
         revision=revision,
     )
 
 
-@bp.route('/<int:id>/delete', methods=['POST'])
-@permission_required('delete', 'record', 'id')
+@bp.route("/<int:id>/delete", methods=["POST"])
+@permission_required("delete", "record", "id")
 def delete_record(id):
     """Convenience endpoint to delete an existing record.
 
-    For use in an HTML form. Does basically the same as the corresponding API
-    endpoint.
+    For use in an HTML form. Does basically the same as the corresponding API endpoint.
 
     :param id: The ID of the record.
     """
@@ -529,12 +495,12 @@ def delete_record(id):
     _delete_record(record)
     db.session.commit()
 
-    flash('Record deleted successfully.', 'success')
-    return redirect(url_for('records.records'))
+    flash("Record deleted successfully.", "success")
+    return redirect(url_for("records.records"))
 
 
-@bp.route('/<int:record_id>/files/<uuid:file_id>')
-@permission_required('read', 'record', 'record_id')
+@bp.route("/<int:record_id>/files/<uuid:file_id>")
+@permission_required("read", "record", "record_id")
 def view_file(record_id, file_id):
     """Page to view a specific file of the record with the given ID.
 
@@ -548,22 +514,19 @@ def view_file(record_id, file_id):
         abort(404)
 
     return render_template(
-        'records/view_file.html',
+        "records/view_file.html",
         record=record,
         file=file,
         js_resources={
-            'get_file_preview_endpoint': url_for(
-                'api.get_file_preview',
-                record_id=record.id,
-                file_id=file.id,
+            "get_file_preview_endpoint": url_for(
+                "api.get_file_preview", record_id=record.id, file_id=file.id
             )
         },
     )
 
 
-@bp.route('/<int:record_id>/files/<uuid:file_id>/edit',
-          methods=['GET', 'POST'])
-@permission_required('update', 'record', 'record_id')
+@bp.route("/<int:record_id>/files/<uuid:file_id>/edit", methods=["GET", "POST"])
+@permission_required("update", "record", "record_id")
 def edit_file(record_id, file_id):
     """Page to edit a specific file of the record with the given ID.
 
@@ -588,31 +551,22 @@ def edit_file(record_id, file_id):
         create_revision(file)
         db.session.commit()
 
-        flash('Changes saved successfully.', 'success')
+        flash("Changes saved successfully.", "success")
         return redirect(
-            url_for(
-                'records.view_file',
-                record_id=record.id,
-                file_id=file.id,
-            )
+            url_for("records.view_file", record_id=record.id, file_id=file.id)
         )
 
     return render_template(
-        'records/edit_file.html',
-        title='Edit',
-        form=form,
-        record=record,
-        file=file,
+        "records/edit_file.html", title="Edit", form=form, record=record, file=file
     )
 
 
-@bp.route('/<int:record_id>/files/<uuid:file_id>/delete', methods=['POST'])
-@permission_required('update', 'record', 'record_id')
+@bp.route("/<int:record_id>/files/<uuid:file_id>/delete", methods=["POST"])
+@permission_required("update", "record", "record_id")
 def delete_file(record_id, file_id):
     """Convenience endpoint to delete an existing file.
 
-    For use in an HTML form. Does basically the same as the corresponding API
-    endpoint.
+    For use in an HTML form. Does basically the same as the corresponding API endpoint.
 
     :param record_id: The ID of the record.
     :param file_id: The ID of the file.
@@ -626,5 +580,5 @@ def delete_file(record_id, file_id):
     _delete_file(file)
     db.session.commit()
 
-    flash('File deleted successfully.', 'success')
-    return redirect(url_for('records.view_record', id=record.id))
+    flash("File deleted successfully.", "success")
+    return redirect(url_for("records.view_record", id=record.id))

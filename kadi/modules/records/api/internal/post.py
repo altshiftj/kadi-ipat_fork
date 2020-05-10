@@ -11,15 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
 from flask import abort
-from flask_login import current_user, login_required
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -32,16 +29,16 @@ from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.tasks import start_purge_record_task
 
 
-api = partial(api.route, methods=['POST'])
+api = partial(api.route, methods=["POST"])
 
 
-@api('/records/<int:id>/restore', v=None)
+@api("/records/<int:id>/restore", v=None)
 @login_required
 @internal_endpoint
 def restore_record(id):
     record = Record.query.get_or_404(id)
 
-    if record.state != 'deleted' or current_user != record.creator:
+    if record.state != "deleted" or current_user != record.creator:
         abort(404)
 
     _restore_record(record)
@@ -53,24 +50,21 @@ def restore_record(id):
     return json_response(200, record)
 
 
-@api('/records/<int:id>/purge', v=None)
+@api("/records/<int:id>/purge", v=None)
 @login_required
 @internal_endpoint
 def purge_record(id):
     record = Record.query.get_or_404(id)
 
-    if record.state != 'deleted' or current_user != record.creator:
+    if record.state != "deleted" or current_user != record.creator:
         abort(404)
 
-    # In case it takes longer to actually purge the record, this way it will
-    # not show up as a deleted resource anymore.
-    record.state = 'purged'
+    # In case it takes longer to actually purge the record, this way it will not show up
+    # as a deleted resource anymore.
+    record.state = "purged"
 
     if not start_purge_record_task(record):
-        return json_error_response(
-            503,
-            description='Error starting purge record task.',
-        )
+        return json_error_response(503, description="Error starting purge record task.")
 
     db.session.commit()
     return json_response(202)

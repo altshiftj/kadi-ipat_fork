@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import pytest
 
 from kadi.ext.db import db as database
@@ -23,12 +21,12 @@ from kadi.modules.permissions.utils import setup_system_role
 from kadi.modules.records.core import create_record
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def _db(app):
     with app.app_context():
         database.create_all()
 
-        for role_name in app.config['SYSTEM_ROLES']:
+        for role_name in app.config["SYSTEM_ROLES"]:
             setup_system_role(role_name)
 
         database.session.commit()
@@ -40,9 +38,9 @@ def _db(app):
         database.session.close()
 
         tables = list(database.metadata.tables.keys())
-        tables = ','.join(['"{}"'.format(table) for table in tables])
+        tables = ",".join(['"{}"'.format(table) for table in tables])
         # Force drop all tables regardless of any constraints.
-        database.engine.execute('DROP TABLE {} CASCADE'.format(tables))
+        database.engine.execute("DROP TABLE {} CASCADE".format(tables))
 
 
 @pytest.fixture
@@ -51,7 +49,7 @@ def db(_db, monkeypatch):
 
     All changes will be rolled back after each test.
     """
-    monkeypatch.setattr(_db.session, 'commit', _db.session.flush)
+    monkeypatch.setattr(_db.session, "commit", _db.session.flush)
 
     yield _db
 
@@ -63,18 +61,18 @@ def new_user(app, db, new_resource, login=False):
     """Fixture to create a new local user."""
     user_count = 0
 
-    def _new_user(username=None, email=None, password=None, displayname=None,
-                  system_role=None):
+    def _new_user(
+        username=None, email=None, password=None, displayname=None, system_role=None
+    ):
         nonlocal user_count
         user_count += 1
 
-        username = (username if username is not None else
-                    'user_{}'.format(str(user_count)))
-        email = (email if email is not None else
-                 '{}@example.com'.format(username))
+        username = (
+            username if username is not None else "user_{}".format(str(user_count))
+        )
+        email = email if email is not None else "{}@example.com".format(username)
         password = password if password is not None else username
         displayname = displayname if displayname is not None else username
-
 
         identity = LocalProvider.register(
             username=username,
@@ -98,9 +96,9 @@ def new_resource(app, db):
     :class:`.Collection` or :class:`.Group`.
     """
     factories = {
-        'collection': create_collection,
-        'group': create_group,
-        'record': create_record,
+        "collection": create_collection,
+        "group": create_group,
+        "record": create_record,
     }
 
     resource_count = 0
@@ -112,10 +110,7 @@ def new_resource(app, db):
         identifier = str(resource_count)
 
         resource = factories[model.__tablename__](
-            creator=creator,
-            identifier=identifier,
-            title=identifier,
-            **kwargs
+            creator=creator, identifier=identifier, title=identifier, **kwargs
         )
         db.session.commit()
 

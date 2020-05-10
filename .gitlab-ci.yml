@@ -15,7 +15,6 @@ stages:
 
 run_pylint:
   stage: test
-  allow_failure: true
   tags:
     - docker
   script:

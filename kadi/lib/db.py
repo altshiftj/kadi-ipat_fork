@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from datetime import timezone
 
-from sqlalchemy.schema import CheckConstraint, Index
-from sqlalchemy.orm.properties import ColumnProperty, RelationshipProperty
+from sqlalchemy.orm.properties import ColumnProperty
+from sqlalchemy.orm.properties import RelationshipProperty
+from sqlalchemy.schema import CheckConstraint
+from sqlalchemy.schema import Index
 
 from kadi.ext.db import db
 from kadi.lib.utils import utcnow
@@ -25,10 +25,10 @@ from kadi.lib.utils import utcnow
 class UTCDateTime(db.TypeDecorator):
     """Custom timezone aware DateTime type using UTC.
 
-    As dates are currently saved without timezone information (and always
-    interpreted as UTC), the timezone information has to be removed from
-    datetime objects before persisting, as otherwise they are converted to
-    local time. When retrieving the value, the timezone will be added back in.
+    As dates are currently saved without timezone information (and always interpreted as
+    UTC), the timezone information has to be removed from datetime objects before
+    persisting, as otherwise they are converted to local time. When retrieving the
+    value, the timezone will be added back in.
     """
 
     impl = db.DateTime
@@ -51,46 +51,37 @@ class UTCDateTime(db.TypeDecorator):
 class TimestampMixin:
     """Mixin for SQLAlchemy models to add timestamp columns."""
 
-    created_at = db.Column(
-        UTCDateTime,
-        default=utcnow,
-        nullable=False,
-    )
+    created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time an object has been created at.
 
     Always uses the current UTC time.
     """
 
-    last_modified = db.Column(
-        UTCDateTime,
-        default=utcnow,
-        nullable=False,
-    )
+    last_modified = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time an object was last modified.
 
-    After calling :meth:`register_timestamp_listener` this timestamp will
-    automatically get updated if any column (including multivalued
-    relationships) of the model using this mixin is updated. Always uses the
-    current UTC time as initial value.
+    After calling :meth:`register_timestamp_listener` this timestamp will automatically
+    get updated if any column (including multivalued relationships) of the model using
+    this mixin is updated. Always uses the current UTC time as initial value.
     """
 
     @classmethod
     def _before_flush_timestamp(cls, session, flush_context, instances):
         for obj in session.dirty:
-            if (isinstance(obj, cls) and session.is_modified(obj)):
+            if isinstance(obj, cls) and session.is_modified(obj):
                 update_timestamp = True
-                # Do not update the timestamp if the state of the object (if
-                # present) is not active, except for when it just changed.
-                if getattr(obj, 'state', 'active') != 'active':
+                # Do not update the timestamp if the state of the object (if present) is
+                # not active, except for when it just changed.
+                if getattr(obj, "state", "active") != "active":
                     history = db.inspect(obj).attrs.state.load_history()
-                    if not history.deleted or history.deleted[0] != 'active':
+                    if not history.deleted or history.deleted[0] != "active":
                         # Returning here seems seems to break the event chain.
                         update_timestamp = False
 
                 if update_timestamp:
-                    # Do not update the timestamp if only changes in
-                    # relationships occured and the related object's state (if
-                    # present) is not active.
+                    # Do not update the timestamp if only changes in relationships
+                    # occured and the related object's state (if present) is not
+                    # active.
                     for attr in db.inspect(obj).attrs:
                         history = attr.load_history()
                         items = list(history.added) + list(history.deleted)
@@ -98,22 +89,18 @@ class TimestampMixin:
                             if not isinstance(item, db.Model):
                                 obj.last_modified = utcnow()
                                 break
-                            if getattr(item, 'state', 'active') == 'active':
+                            if getattr(item, "state", "active") == "active":
                                 obj.last_modified = utcnow()
                                 break
-
 
     @classmethod
     def register_timestamp_listener(cls):
         """Register a listener to automatically update the timestamp.
 
-        Uses SQLAlchemy's 'before_flush' event.
+        Uses SQLAlchemy's "before_flush" event.
         """
         db.event.listen(
-            db.session,
-            'before_flush',
-            cls._before_flush_timestamp,
-            propagate=True,
+            db.session, "before_flush", cls._before_flush_timestamp, propagate=True
         )
 
 
@@ -130,18 +117,18 @@ def update_object(obj, **kwargs):
             setattr(obj, key, value)
 
 
-def generate_constraints(constraints):
+def generate_check_constraints(constraints):
     """Generate database check constraints.
 
-    Supports check constraints of type ``'length'``, ``'range'`` and
-    ``'values'``. The constraints have to be given in the following form:
+    Supports check constraints of type ``"length"``, ``"range"`` and ``"values"``. The
+    constraints have to be given in the following form:
 
     .. code-block:: python3
 
         {
-            'col_1': {'length': {'min': 0, 'max': 10}},
-            'col_2': {'range': {'min': 0, 'max': 10}},
-            'col_3': {'values': ['val_1', 'val_2']},
+            "col_1": {"length": {"min": 0, "max": 10}},
+            "col_2": {"range": {"min": 0, "max": 10}},
+            "col_3": {"values": ["val_1", "val_2"]},
         }
 
     :param constraints: Dictionary of constraints to generate.
@@ -150,19 +137,19 @@ def generate_constraints(constraints):
     results = []
     for col, constraint in constraints.items():
         for name, args in constraint.items():
-            if name == 'length':
-                results.append(length_constraint(
-                    col,
-                    min_value=args.get('min'),
-                    max_value=args.get('max'),
-                ))
-            elif name == 'range':
-                results.append(range_constraint(
-                    col,
-                    min_value=args.get('min'),
-                    max_value=args.get('max'),
-                ))
-            elif name == 'values':
+            if name == "length":
+                results.append(
+                    length_constraint(
+                        col, min_value=args.get("min"), max_value=args.get("max")
+                    )
+                )
+            elif name == "range":
+                results.append(
+                    range_constraint(
+                        col, min_value=args.get("min"), max_value=args.get("max")
+                    )
+                )
+            elif name == "values":
                 results.append(values_constraint(col, args))
 
     return tuple(results)
@@ -176,16 +163,16 @@ def length_constraint(col, min_value=None, max_value=None):
     :param max_value: (optional) Maximum length.
     :return: CheckConstraint instance.
     """
-    constraint = ''
+    constraint = ""
     if min_value is not None:
-        constraint += 'char_length({}) >= {}'.format(col, min_value)
+        constraint += "char_length({}) >= {}".format(col, min_value)
 
     if max_value is not None:
         if min_value is not None:
-            constraint += ' AND '
-        constraint += 'char_length({}) <= {}'.format(col, max_value)
+            constraint += " AND "
+        constraint += "char_length({}) <= {}".format(col, max_value)
 
-    return CheckConstraint(constraint, name='ck_{}_length'.format(col))
+    return CheckConstraint(constraint, name="ck_{}_length".format(col))
 
 
 def range_constraint(col, min_value=None, max_value=None):
@@ -196,17 +183,17 @@ def range_constraint(col, min_value=None, max_value=None):
     :param max_value: (optional) Maximum value.
     :return: CheckConstraint instance.
     """
-    constraint = ''
+    constraint = ""
 
     if min_value is not None:
-        constraint += '{} >= {}'.format(col, min_value)
+        constraint += "{} >= {}".format(col, min_value)
 
     if max_value is not None:
         if min_value is not None:
-            constraint += ' AND '
-        constraint += '{} <= {}'.format(col, max_value)
+            constraint += " AND "
+        constraint += "{} <= {}".format(col, max_value)
 
-    return CheckConstraint(constraint, name='ck_{}_range'.format(col))
+    return CheckConstraint(constraint, name="ck_{}_range".format(col))
 
 
 def values_constraint(col, values):
@@ -217,10 +204,10 @@ def values_constraint(col, values):
     :return: CheckConstraint instance.
     """
     values = values if values is not None else []
-    values = ', '.join("'{}'".format(value) for value in values)
+    values = ", ".join("'{}'".format(value) for value in values)
 
-    constraint = '{} IN ({})'.format(col, values)
-    return CheckConstraint(constraint, name='ck_{}_values'.format(col))
+    constraint = "{} IN ({})".format(col, values)
+    return CheckConstraint(constraint, name="ck_{}_values".format(col))
 
 
 def composite_index(*cols):
@@ -229,7 +216,7 @@ def composite_index(*cols):
     :param \*cols: The names of the columns.
     :return: Index instance.
     """
-    return Index('ix_' + '_'.join(cols), *cols)
+    return Index("ix_" + "_".join(cols), *cols)
 
 
 def get_class_by_tablename(tablename):
@@ -239,8 +226,7 @@ def get_class_by_tablename(tablename):
     :return: The class reference or ``None`` if the table does not exist.
     """
     for model in db.Model._decl_class_registry.values():
-        if (hasattr(model, '__tablename__')
-                and model.__tablename__ == tablename):
+        if hasattr(model, "__tablename__") and model.__tablename__ == tablename:
             return model
 
     return None
@@ -261,8 +247,7 @@ def get_column_type(model, attr):
 
     :param model: The model that contains the column.
     :param attr: Name of the column.
-    :return: The type of the column or ``None`` if the attribute was not a
-        normal column (e.g. a relationship).
+    :return: The type of the column or ``None`` if the attribute is not a normal column.
     """
     if is_column(model, attr):
         return getattr(model, attr).property.columns[0].type
@@ -295,8 +280,7 @@ def is_many_relationship(model, attr):
 
     :param model: The model that contains the column.
     :param attr: Name of the attribute.
-    :return: ``True`` if the attribute is a many-relationship, ``False``
-        otherwise.
+    :return: ``True`` if the attribute is a many-relationship, ``False`` otherwise.
     """
     if not is_relationship(model, attr):
         return False

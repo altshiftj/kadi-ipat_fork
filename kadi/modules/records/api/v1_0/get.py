@@ -11,106 +11,92 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
-from flask import abort, request
-from flask_login import current_user, login_required
+from flask import abort
+from flask import request
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import create_pagination_data, json_response
+from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.api.utils import json_response
 from kadi.lib.plugins.schemas import CalculationToolSchema
-from kadi.lib.plugins.utils import (
-    get_calculation_tools as _get_calculation_tools,
-)
+from kadi.lib.plugins.utils import get_calculation_tools as _get_calculation_tools
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.schemas import TaskSchema
-from kadi.lib.web import download_string, paginated_request_data, url_for
+from kadi.lib.web import download_string
+from kadi.lib.web import paginated_request_data
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.core import (
-    get_permitted_objects,
-    has_permission,
-    permission_required,
-)
-from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
-from kadi.modules.permissions.utils import (
-    get_group_roles,
-    get_object_roles,
-    get_user_roles,
-)
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.schemas import GroupRoleSchema
+from kadi.modules.permissions.schemas import UserRoleSchema
+from kadi.modules.permissions.utils import get_group_roles
+from kadi.modules.permissions.utils import get_object_roles
+from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.core import search_records
-from kadi.modules.records.files import (
-    download_file as _download_file,
-    preview_file as _preview_file,
-    get_archive_contents,
-    get_preview_type,
-)
-from kadi.modules.records.models import File, Record
-from kadi.modules.records.schemas import (
-    ChunkSchema,
-    FileSchema,
-    RecordSchema,
-)
+from kadi.modules.records.files import download_file as _download_file
+from kadi.modules.records.files import get_archive_contents
+from kadi.modules.records.files import get_preview_type
+from kadi.modules.records.files import preview_file as _preview_file
+from kadi.modules.records.models import File
+from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import ChunkSchema
+from kadi.modules.records.schemas import FileSchema
+from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.utils import get_export_data
 
 
-api = partial(api.route, methods=['GET'])
+api = partial(api.route, methods=["GET"])
 
 
-@api('/records')
+@api("/records")
 @login_required
-@scopes_required('record.read')
+@scopes_required("record.read")
 def get_records():
     """Search and filter for records.
 
     This endpoint supports pagination.
 
     :query query: (optional) A search query.
-    :query sort: (optional) Order of the results, one of ``'_score'``,
-        ``'last_modified'``, ``'-last_modified'``, ``'created_at'``,
-        ``'-created_at'``, ``'title'``, ``'-title'``, ``'identifier'`` or
-        ``'-identifier'``. Defaults to ``'_score'`` if a query is given and to
-        ``'-last_modified'`` otherwise.
-    :query tag: (optional) Tags to filter for. Can be specified more than once
-        in which case all given tags are filtered using an *OR* operation.
-    :query mimetype: (optional) MIME types to filter for. Can be specified more
-        than once in which case all given MIME types are filtered using an *OR*
-        operation.
+    :query sort: (optional) Order of the results, one of ``"_score"``,
+        ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
+        ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
+        ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
+    :query tag: (optional) Tags to filter for. Can be specified more than once in which
+        case all given tags are filtered using an *OR* operation.
+    :query mimetype: (optional) MIME types to filter for. Can be specified more than
+        once in which case all given MIME types are filtered using an *OR* operation.
     :status 200: Return the search results.
     """
     page, per_page = paginated_request_data(page_max=100)
 
-    query = request.args.get('query', '')
-    sort = request.args.get('sort', '_score')
-    tags = request.args.getlist('tag')
-    mimetypes = request.args.getlist('mimetype')
+    query = request.args.get("query", "")
+    sort = request.args.get("sort", "_score")
+    tags = request.args.getlist("tag")
+    mimetypes = request.args.getlist("mimetype")
 
     records, total_records = search_records(
-        query,
-        sort=sort,
-        tags=tags,
-        mimetypes=mimetypes,
-        page=page,
-        per_page=per_page,
+        query, sort=sort, tags=tags, mimetypes=mimetypes, page=page, per_page=per_page
     )
 
     data = create_pagination_data(
         total_records,
         page,
         per_page,
-        'api.get_records',
+        "api.get_records",
         query=query,
         sort=sort,
         tag=tags,
@@ -120,16 +106,16 @@ def get_records():
     schema = RecordSchema(many=True)
     records = schema.dump(records)
 
-    data['items'] = records
-    data['_links'] = {'roles': url_for('api.get_record_roles')}
-    data['_actions'] = {'new_record': url_for('api.new_record')}
+    data["items"] = records
+    data["_links"] = {"roles": url_for("api.get_record_roles")}
+    data["_actions"] = {"new_record": url_for("api.new_record")}
 
     return json_response(200, data)
 
 
-@api('/records/<int:id>')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@api("/records/<int:id>")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
 def get_record(id):
     """Get the record with the given ID.
 
@@ -143,15 +129,15 @@ def get_record(id):
     return json_response(200, record)
 
 
-@api('/records/identifier/<identifier>')
+@api("/records/identifier/<identifier>")
 @login_required
-@scopes_required('record.read')
+@scopes_required("record.read")
 def get_record_by_identifier(identifier):
-    record = Record.query \
-        .filter_by(identifier=identifier, state='active') \
-        .first_or_404()
+    record = Record.query.filter_by(
+        identifier=identifier, state="active"
+    ).first_or_404()
 
-    if not has_permission(current_user, 'read', 'record', object_id=record.id):
+    if not has_permission(current_user, "read", "record", object_id=record.id):
         abort(403)
 
     schema = RecordSchema()
@@ -160,40 +146,38 @@ def get_record_by_identifier(identifier):
     return json_response(200, record)
 
 
-@api('/records/roles')
+@api("/records/roles")
 @login_required
 def get_record_roles():
-    roles = get_object_roles('record')
+    roles = get_object_roles("record")
     return json_response(200, roles)
 
 
-@api('/records/<int:id>/export/<export_type>')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@api("/records/<int:id>/export/<export_type>")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
 def download_record_export(id, export_type):
     record = Record.query.get_active_or_404(id)
     data = get_export_data(record, export_type)
 
-    if export_type == 'json':
-        filename = record.identifier + '.json'
-        mimetype = 'application/json'
+    if export_type == "json":
+        filename = record.identifier + ".json"
+        mimetype = "application/json"
     else:
         abort(404)
 
     return download_string(data, filename, mimetype)
 
 
-@api('/records/<int:id>/collections')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read', 'collection.read')
+@api("/records/<int:id>/collections")
+@permission_required("read", "record", "id")
+@scopes_required("record.read", "collection.read")
 def get_record_collections(id):
     record = Record.query.get_active_or_404(id)
-    linkable = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get("linkable", False, type=bool)
 
     collections = get_linked_resources(
-        Collection,
-        record.collections,
-        linkable_only=linkable,
+        Collection, record.collections, linkable_only=linkable
     )
 
     schema = CollectionSchema(many=True, linked_record=record)
@@ -202,18 +186,14 @@ def get_record_collections(id):
     return json_response(200, collections)
 
 
-@api('/records/<int:id>/groups')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read', 'group.read')
+@api("/records/<int:id>/groups")
+@permission_required("read", "record", "id")
+@scopes_required("record.read", "group.read")
 def get_record_groups(id):
     record = Record.query.get_active_or_404(id)
-    linkable = request.args.get('linkable', False, type=bool)
+    linkable = request.args.get("linkable", False, type=bool)
 
-    groups = get_linked_resources(
-        Group,
-        record.groups,
-        linkable_only=linkable,
-    )
+    groups = get_linked_resources(Group, record.groups, linkable_only=linkable)
 
     schema = GroupSchema(many=True, linked_record=record)
     groups = schema.dump(groups)
@@ -221,15 +201,17 @@ def get_record_groups(id):
     return json_response(200, groups)
 
 
-@api('/records/<int:id>/roles/users')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read', 'user.read')
+@api("/records/<int:id>/roles/users")
+@permission_required("read", "record", "id")
+@scopes_required("record.read", "user.read")
 def get_record_user_roles(id):
     record = Record.query.get_active_or_404(id)
 
-    user_roles_query = get_user_roles('record', object_id=id) \
-        .filter(User.id != record.creator.id) \
+    user_roles_query = (
+        get_user_roles("record", object_id=id)
+        .filter(User.id != record.creator.id)
         .order_by(User.id)
+    )
 
     schema = UserRoleSchema(record=record)
     user_roles = schema.dump_from_query(user_roles_query)
@@ -237,19 +219,22 @@ def get_record_user_roles(id):
     return json_response(200, user_roles)
 
 
-@api('/records/<int:id>/roles/groups')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read', 'group.read')
+@api("/records/<int:id>/roles/groups")
+@permission_required("read", "record", "id")
+@scopes_required("record.read", "group.read")
 def get_record_group_roles(id):
     record = Record.query.get_active_or_404(id)
 
-    group_ids = get_permitted_objects(current_user, 'read', 'group') \
-        .with_entities(Group.id)
+    group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
+        Group.id
+    )
 
     # Already filtered for active groups.
-    group_roles_query = get_group_roles('record', object_id=id) \
-        .filter(Group.id.in_(group_ids)) \
+    group_roles_query = (
+        get_group_roles("record", object_id=id)
+        .filter(Group.id.in_(group_ids))
         .order_by(Group.id)
+    )
 
     schema = GroupRoleSchema(record=record)
     group_roles = schema.dump_from_query(group_roles_query)
@@ -257,9 +242,9 @@ def get_record_group_roles(id):
     return json_response(200, group_roles)
 
 
-@api('/records/<int:id>/tools')
-@permission_required('update', 'record', 'id')
-@scopes_required('record.update')
+@api("/records/<int:id>/tools")
+@permission_required("update", "record", "id")
+@scopes_required("record.update")
 def get_calculation_tools(id):
     Record.query.get_active_or_404(id)
     tools = _get_calculation_tools()
@@ -270,61 +255,58 @@ def get_calculation_tools(id):
     return json_response(200, tools)
 
 
-@api('/records/<int:id>/tools/tasks')
-@permission_required('update', 'record', 'id')
-@scopes_required('record.update')
+@api("/records/<int:id>/tools/tasks")
+@permission_required("update", "record", "id")
+@scopes_required("record.update")
 def get_calculation_tasks(id):
     record = Record.query.get_active_or_404(id)
     tasks = Task.query.filter(
-        Task.name == 'kadi.plugins.run_calculation',
+        Task.name == "kadi.plugins.run_calculation",
         Task.creator == current_user,
-        Task.state == 'success',
-        Task.arguments['args'][1].astext == str(record.id),
+        Task.state == "success",
+        Task.arguments["args"][1].astext == str(record.id),
     ).order_by(Task.created_at.desc())
 
-    schema = TaskSchema(many=True, exclude=['creator'])
+    schema = TaskSchema(many=True, exclude=["creator"])
     tasks = schema.dump(tasks)
 
     return json_response(200, tasks)
 
 
-@api('/records/<int:id>/revisions')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@api("/records/<int:id>/revisions")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
 def get_record_revisions(id):
     record = Record.query.get_active_or_404(id)
 
     page, per_page = paginated_request_data()
 
-    revisions = record.revisions \
-        .join(Revision) \
-        .order_by(Revision.timestamp.desc()) \
+    revisions = (
+        record.revisions.join(Revision)
+        .order_by(Revision.timestamp.desc())
         .paginate(page, per_page, False)
+    )
 
     data = create_pagination_data(
-        revisions.total,
-        page,
-        per_page,
-        'api.get_record_revisions',
-        id=record.id,
+        revisions.total, page, per_page, "api.get_record_revisions", id=record.id
     )
 
     schema = ObjectRevisionSchema(
         many=True,
         schema=RecordSchema,
-        api_endpoint='api.get_record_revision',
-        view_endpoint='records.view_record_revision',
-        endpoint_args={'record_id': record.id},
+        api_endpoint="api.get_record_revision",
+        view_endpoint="records.view_record_revision",
+        endpoint_args={"record_id": record.id},
     )
     revisions = schema.dump(revisions.items)
-    data['items'] = revisions
+    data["items"] = revisions
 
     return json_response(200, data)
 
 
-@api('/records/<int:record_id>/revisions/<int:revision_id>')
-@permission_required('read', 'record', 'record_id')
-@scopes_required('record.read')
+@api("/records/<int:record_id>/revisions/<int:revision_id>")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
 def get_record_revision(record_id, revision_id):
     record = Record.query.get_active_or_404(record_id)
     revision = Record._revision_class.query.get_or_404(revision_id)
@@ -334,18 +316,18 @@ def get_record_revision(record_id, revision_id):
 
     schema = ObjectRevisionSchema(
         schema=RecordSchema,
-        api_endpoint='api.get_record_revision',
-        view_endpoint='records.view_record_revision',
-        endpoint_args={'record_id': record.id},
+        api_endpoint="api.get_record_revision",
+        view_endpoint="records.view_record_revision",
+        endpoint_args={"record_id": record.id},
     )
     revision = schema.dump(revision)
 
     return json_response(200, revision)
 
 
-@api('/records/<int:id>/files')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@api("/records/<int:id>/files")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
 def get_files(id):
     record = Record.query.get_active_or_404(id)
     files = record.active_files.order_by(File.created_at)
@@ -356,9 +338,9 @@ def get_files(id):
     return json_response(200, files)
 
 
-@api('/records/<int:record_id>/files/<uuid:file_id>')
-@permission_required('read', 'record', 'record_id')
-@scopes_required('record.read')
+@api("/records/<int:record_id>/files/<uuid:file_id>")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
 def get_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -372,9 +354,9 @@ def get_file(record_id, file_id):
     return json_response(200, file)
 
 
-@api('/records/<int:record_id>/files/<uuid:file_id>/preview')
-@permission_required('read', 'record', 'record_id')
-@scopes_required('record.read')
+@api("/records/<int:record_id>/files/<uuid:file_id>/preview")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
 def get_file_preview(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -383,25 +365,23 @@ def get_file_preview(record_id, file_id):
         abort(404)
 
     preview_type = get_preview_type(file)
-    payload = {'type': preview_type}
+    payload = {"type": preview_type}
 
-    if preview_type in ['image', 'pdf']:
-        payload['data'] = url_for(
-            'api.preview_file',
-            record_id=record.id,
-            file_id=file.id,
+    if preview_type in ["image", "pdf"]:
+        payload["data"] = url_for(
+            "api.preview_file", record_id=record.id, file_id=file.id
         )
-    elif preview_type == 'archive':
-        payload['data'] = get_archive_contents(file)
+    elif preview_type == "archive":
+        payload["data"] = get_archive_contents(file)
     else:
         abort(404)
 
     return json_response(200, payload)
 
 
-@api('/records/<int:record_id>/files/<uuid:file_id>/preview/file')
-@permission_required('read', 'record', 'record_id')
-@scopes_required('record.read')
+@api("/records/<int:record_id>/files/<uuid:file_id>/preview/file")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
 def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -410,28 +390,28 @@ def preview_file(record_id, file_id):
         abort(404)
 
     preview_type = get_preview_type(file)
-    if preview_type in ['image', 'pdf']:
+    if preview_type in ["image", "pdf"]:
         return _preview_file(file)
 
     abort(404)
 
 
-@api('/records/<int:record_id>/files/<uuid:file_id>/download')
-@permission_required('read', 'record', 'record_id')
-@scopes_required('record.read')
+@api("/records/<int:record_id>/files/<uuid:file_id>/download")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
 def download_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
 
-    if file.record != record or file.state not in ['active', 'temporary']:
+    if file.record != record or file.state not in ["active", "temporary"]:
         abort(404)
 
     return _download_file(file)
 
 
-@api('/records/<int:record_id>/files/<uuid:file_id>/status')
-@permission_required('read', 'record', 'record_id')
-@scopes_required('record.read')
+@api("/records/<int:record_id>/files/<uuid:file_id>/status")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
 def get_upload_status(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_or_404(file_id)
@@ -439,73 +419,69 @@ def get_upload_status(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    data = {'status': file.state}
+    data = {"status": file.state}
 
-    if file.state == 'active':
+    if file.state == "active":
         schema = FileSchema()
-        data['file'] = schema.dump(file)
+        data["file"] = schema.dump(file)
 
-    elif file.state == 'uploading' and file.storage_type == 'local':
+    elif file.state == "uploading" and file.storage_type == "local":
         schema = ChunkSchema(many=True)
-        data['chunks'] = schema.dump(file.active_chunks)
+        data["chunks"] = schema.dump(file.active_chunks)
 
-    elif (file.state in ['inactive', 'processing']
-          and file.storage_type == 'local'):
+    elif file.state in ["inactive", "processing"] and file.storage_type == "local":
 
         task = Task.query.filter(
-            Task.name == 'kadi.records.merge_chunks',
-            Task.result['file_id'].astext == str(file.id),
+            Task.name == "kadi.records.merge_chunks",
+            Task.result["file_id"].astext == str(file.id),
         ).first()
 
-        if file.state == 'inactive' and task:
-            data['error'] = task.result['error']
+        if file.state == "inactive" and task:
+            data["error"] = task.result["error"]
 
-        elif file.state == 'processing':
+        elif file.state == "processing":
             progress = task.progress if task else 0
-            data['progress'] = progress
+            data["progress"] = progress
 
     return json_response(200, data)
 
 
-@api('/records/<int:id>/files/revisions')
-@permission_required('read', 'record', 'id')
-@scopes_required('record.read')
+@api("/records/<int:id>/files/revisions")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
 def get_file_revisions(id):
     record = Record.query.get_active_or_404(id)
 
     page, per_page = paginated_request_data()
 
-    revisions = File._revision_class.query \
-        .join(File) \
-        .join(Revision) \
-        .filter(File.record_id == record.id) \
-        .order_by(Revision.timestamp.desc()) \
+    revisions = (
+        File._revision_class.query.join(File)
+        .join(Revision)
+        .filter(File.record_id == record.id)
+        .order_by(Revision.timestamp.desc())
         .paginate(page, per_page, False)
+    )
 
     data = create_pagination_data(
-        revisions.total,
-        page,
-        per_page,
-        'api.get_file_revisions',
-        id=record.id,
+        revisions.total, page, per_page, "api.get_file_revisions", id=record.id
     )
 
     schema = ObjectRevisionSchema(
         many=True,
         schema=FileSchema,
-        api_endpoint='api.get_file_revision',
-        view_endpoint='records.view_file_revision',
-        endpoint_args={'record_id': record.id},
+        api_endpoint="api.get_file_revision",
+        view_endpoint="records.view_file_revision",
+        endpoint_args={"record_id": record.id},
     )
     revisions = schema.dump(revisions.items)
-    data['items'] = revisions
+    data["items"] = revisions
 
     return json_response(200, data)
 
 
-@api('/records/<int:record_id>/files/revisions/<int:revision_id>')
-@permission_required('read', 'record', 'record_id')
-@scopes_required('record.read')
+@api("/records/<int:record_id>/files/revisions/<int:revision_id>")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
 def get_file_revision(record_id, revision_id):
     record = Record.query.get_active_or_404(record_id)
     revision = File._revision_class.query.get_or_404(revision_id)
@@ -516,19 +492,16 @@ def get_file_revision(record_id, revision_id):
     view_file_url = None
     file = File.query.get(revision.file.id)
 
-    if file.state == 'active':
+    if file.state == "active":
         view_file_url = url_for(
-            'records.view_file',
-            record_id=record.id,
-            file_id=file.id,
-            _external=True,
+            "records.view_file", record_id=record.id, file_id=file.id, _external=True
         )
 
     schema = ObjectRevisionSchema(
         schema=FileSchema,
-        api_endpoint='api.get_file_revision',
-        view_endpoint='records.view_file_revision',
-        endpoint_args={'record_id': record.id},
+        api_endpoint="api.get_file_revision",
+        view_endpoint="records.view_file_revision",
+        endpoint_args={"record_id": record.id},
         view_object_url=view_file_url,
     )
     revision = schema.dump(revision)

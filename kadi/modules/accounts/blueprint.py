@@ -11,56 +11,61 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from flask import abort, Blueprint, current_app, redirect, request, url_for
-from flask_login import current_user, logout_user
+from flask import abort
+from flask import Blueprint
+from flask import current_app
+from flask import redirect
+from flask import request
+from flask import url_for
+from flask_login import current_user
+from flask_login import logout_user
 
 from kadi.lib.api.utils import is_api_request
 from kadi.modules.errors.utils import json_error_response
 from kadi.plugins.utils import run_hook
 
 
-bp = Blueprint('accounts', __name__, template_folder='templates')
+bp = Blueprint("accounts", __name__, template_folder="templates")
 
 
 @bp.before_app_request
 def _before_app_request():
     if current_user.is_authenticated:
-        auth_providers = current_app.config['AUTH_PROVIDERS']
+        auth_providers = current_app.config["AUTH_PROVIDERS"]
 
-        if (current_user.identity.type not in auth_providers
-                or current_user.is_merged):
+        if current_user.identity.type not in auth_providers or current_user.is_merged:
             logout_user()
 
             if is_api_request():
                 abort(401)
 
-            return redirect(url_for('main.index'))
+            return redirect(url_for("main.index"))
 
-        # The listed endpoints should still work even if the current user does
-        # require email confirmation.
+        # The listed endpoints should still work even if the current user does require
+        # email confirmation.
         excluded_endpoints = [
-            'accounts.request_email_confirmation',
-            'accounts.confirm_email',
-            'accounts.logout',
-            'main.about',
-            'main.help',
-            'static',
+            "accounts.request_email_confirmation",
+            "accounts.confirm_email",
+            "accounts.logout",
+            "main.about",
+            "main.help",
+            "static",
         ]
 
-        excluded_endpoints += run_hook(
-            'kadi_email_confirmation_excluded_endpoints')
+        excluded_endpoints += run_hook("kadi_email_confirmation_excluded_endpoints")
 
-        if (current_user.needs_email_confirmation
-                and request.endpoint not in excluded_endpoints):
+        if (
+            current_user.needs_email_confirmation
+            and request.endpoint not in excluded_endpoints
+        ):
             if is_api_request():
-                abort(json_error_response(
-                    401,
-                    description='Please confirm your email address.',
-                ))
+                abort(
+                    json_error_response(
+                        401, description="Please confirm your email address."
+                    )
+                )
 
-            return redirect(url_for('accounts.request_email_confirmation'))
+            return redirect(url_for("accounts.request_email_confirmation"))
 
 
-from . import views # pylint: disable=unused-import
+from . import views  # pylint: disable=unused-import

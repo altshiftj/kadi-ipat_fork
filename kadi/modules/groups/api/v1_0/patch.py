@@ -11,11 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
 from flask import request
@@ -34,12 +30,12 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
 
 
-api = partial(api.route, methods=['PATCH'])
+api = partial(api.route, methods=["PATCH"])
 
 
-@api('/groups/<int:id>')
-@permission_required('update', 'group', 'id')
-@scopes_required('group.update')
+@api("/groups/<int:id>")
+@permission_required("update", "group", "id")
+@scopes_required("group.update")
 def edit_group(id):
     """Update an existing group.
 
@@ -55,11 +51,11 @@ def edit_group(id):
     """
     group = Group.query.get_active_or_404(id)
 
-    schema = GroupSchema(previous_group=group, exclude=['id'], partial=True)
+    schema = GroupSchema(previous_group=group, exclude=["id"], partial=True)
     data = schema.load_or_400(request.get_json())
 
     if not update_group(group, **data):
-        return json_error_response(409, 'Error updating group.')
+        return json_error_response(409, "Error updating group.")
 
     db.session.commit()
 
@@ -69,14 +65,14 @@ def edit_group(id):
     return json_response(200, group)
 
 
-@api('/groups/<int:group_id>/members/<int:user_id>')
-@permission_required('members', 'group', 'group_id')
-@scopes_required('group.members')
+@api("/groups/<int:group_id>/members/<int:user_id>")
+@permission_required("members", "group", "group_id")
+@scopes_required("group.members")
 def change_group_member(group_id, user_id):
     group = Group.query.get_active_or_404(group_id)
     user = User.query.get_or_404(user_id)
 
-    schema = UserRoleSchema(only=['role.name'])
+    schema = UserRoleSchema(only=["role.name"])
     data = schema.load_or_400(request.get_json())
 
-    return change_role(user, group, data['role']['name'])
+    return change_role(user, group, data["role"]["name"])

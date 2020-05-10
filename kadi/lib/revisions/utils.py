@@ -19,22 +19,21 @@ def get_revision_columns(model):
     See also :func:`kadi.lib.revisions.core.setup_revisions`.
 
     :param model: The model to get the columns from.
-    :return: A tuple containing a list of the simple columns (i.e. no
-        relationships) as string and a list of relationships. The second list
-        itself is made up of tuples consisting of the name of the relationship
-        and a list of colums of the relationship to revision as strings,
-        similar to the first list.
+    :return: A tuple containing a list of the simple columns (i.e. no relationships) as
+        string and a list of relationships. The second list itself is made up of tuples
+        consisting of the name of the relationship and a list of colums of the
+        relationship to revision as strings, similar to the first list.
     """
     columns = []
     relationships = []
 
     for value in model.Meta.revision:
-        if '[' in value and ']' in value:
-            start = value.index('[')
-            end = value.index(']')
+        if "[" in value and "]" in value:
+            start = value.index("[")
+            end = value.index("]")
 
             relationship = value[:start]
-            attrs = value[start + 1:end].split(',')
+            attrs = value[start + 1 : end].split(",")
             attrs = [attr.strip() for attr in attrs]
 
             relationships.append((relationship, attrs))

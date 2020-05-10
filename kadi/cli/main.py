@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import click
-from flask.cli import FlaskGroup, routes_command, shell_command
+from flask.cli import FlaskGroup
+from flask.cli import routes_command
+from flask.cli import shell_command
 
 from kadi.app import create_app
 
@@ -22,8 +22,8 @@ from kadi.app import create_app
 class KadiGroup(FlaskGroup):
     """Click group for use in custom commands.
 
-    Automatically makes commands run inside an application context. Wraps
-    Flask's own custom Click group.
+    Automatically makes commands run inside an application context. Wraps Flask's own
+    custom Click group.
     """
 
     def __init__(self, **kwargs):
@@ -31,7 +31,7 @@ class KadiGroup(FlaskGroup):
             add_default_commands=False,
             add_version_option=False,
             create_app=create_app,
-            **kwargs
+            **kwargs,
         )
 
     def _load_plugin_commands(self):

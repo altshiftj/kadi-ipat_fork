@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask import Blueprint
 
 from kadi.config import BaseConfig
@@ -24,57 +22,55 @@ class APIBlueprint(Blueprint):
     def route(self, rule, **options):
         r"""Decorator to register a view function for a given URL rule.
 
-        Adds a new option ``v`` to Flask's ``route`` decorator, allowing to set
-        an API endpoint to one or multiple specific API versions.
+        Adds a new option ``v`` to Flask's ``route`` decorator, allowing to set an API
+        endpoint to one or multiple specific API versions.
 
         **Example:**
 
         .. code-block:: python3
 
-            @route('/records', v=['1.0', '2.0'])
+            @route("/records", v=["1.0", "2.0"])
             def get_records():
                 pass
 
-        The specified API version has to be valid, i.e. it has to be listed in
-        the ``API_VERSIONS`` value in the application's configuration. If no
-        versions are given, the endpoint defaults to all versions given in
-        ``API_VERSIONS``, i.e. if an endpoint did not change between versions
-        it does not have to be modified or duplicated. In any case, the
-        'normal' endpoint without any version will be created as well, pointing
-        to the same function as the endpoint with the 'latest' version.
+        The specified API version has to be valid, i.e. it has to be listed in the
+        ``API_VERSIONS`` value in the application's configuration. If no versions are
+        given, the endpoint defaults to all versions given in ``API_VERSIONS``, i.e. if
+        an endpoint did not change between versions it does not have to be modified or
+        duplicated. In any case, the normal endpoint without any version will be created
+        as well, pointing to the same function as the endpoint with the latest version.
 
-        For example, the above code would lead to the following endpoints and
-        URLs (assuming an URL prefix of ``'/api'``), where the last two
-        endpoints would point to the same function:
+        For example, the above code would lead to the following endpoints and URLs
+        (assuming an URL prefix of ``"/api"``), where the last two endpoints would point
+        to the same function:
 
         - api.get_records_v1_0 -> /api/v1.0/records
         - api.get_records_v2_0 -> /api/v2.0/records
         - api.get_records -> /api/records
 
-        Alternatively, the version can be set to ``None`` explicitely, in which
-        case this decorator will behave like the standard ``route`` decorator,
-        i.e. no versioning will be used at all. This is especially useful for
-        internal endpoints where versioning is unnecessary.
+        Alternatively, the version can be set to ``None`` explicitely, in which case
+        this decorator will behave like the standard ``route`` decorator, i.e. no
+        versioning will be used at all. This is especially useful for internal endpoints
+        where versioning is unnecessary.
 
         :param rule: The URL rule as string.
-        :param endpoint: (optional) The endpoint for the registered URL rule.
-            Defaults to the name of the function with the version appended, if
-            present.
+        :param endpoint: (optional) The endpoint for the registered URL rule. Defaults
+            to the name of the function with the version appended, if present.
         :param v: (optional) A list of strings specifying the API versions.
-        :param \**options: Additional options to be forwarded to the underlying
-            rule system of Flask.
+        :param \**options: Additional options to be forwarded to the underlying rule
+            system of Flask.
         """
+
         def decorator(func):
-            # Since we are working outside of an application context here, this
-            # is the only way to access the application's configuration.
+            # Since we are working outside of an application context here, this is the
+            # only way to access the application's configuration.
             api_versions = BaseConfig.API_VERSIONS
 
-            endpoint = options.pop('endpoint', func.__name__)
-            versions = options.pop('v', api_versions)
+            endpoint = options.pop("endpoint", func.__name__)
+            versions = options.pop("v", api_versions)
 
             if versions is None:
-                # Save all version information for use in the API
-                # documentation.
+                # Save all version information for use in the API documentation.
                 func._versions = None
                 self.add_url_rule(rule, endpoint, func, **options)
             else:
@@ -86,10 +82,10 @@ class APIBlueprint(Blueprint):
                     func._versions.append(version)
 
                     self.add_url_rule(
-                        'v{}{}'.format(version, rule),
-                        '{}_v{}'.format(endpoint, version.replace('.', '_')),
+                        "v{}{}".format(version, rule),
+                        "{}_v{}".format(endpoint, version.replace(".", "_")),
                         func,
-                        **options,
+                        **options
                     )
 
                     if version == api_versions[-1]:
@@ -100,7 +96,7 @@ class APIBlueprint(Blueprint):
         return decorator
 
 
-api = APIBlueprint('api', __name__)
+api = APIBlueprint("api", __name__)
 
 
 # pylint: disable=unused-import

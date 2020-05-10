@@ -11,14 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
-from flask import abort, request
+from flask import abort
+from flask import request
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -31,18 +28,21 @@ from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.schemas import GroupRoleSchema, UserRoleSchema
+from kadi.modules.permissions.schemas import GroupRoleSchema
+from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.records.core import update_record
-from kadi.modules.records.models import File, Record
-from kadi.modules.records.schemas import FileSchema, RecordSchema
+from kadi.modules.records.models import File
+from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import FileSchema
+from kadi.modules.records.schemas import RecordSchema
 
 
-api = partial(api.route, methods=['PATCH'])
+api = partial(api.route, methods=["PATCH"])
 
 
-@api('/records/<int:id>')
-@permission_required('update', 'record', 'id')
-@scopes_required('record.update')
+@api("/records/<int:id>")
+@permission_required("update", "record", "id")
+@scopes_required("record.update")
 def edit_record(id):
     """Update an existing record.
 
@@ -59,14 +59,14 @@ def edit_record(id):
     """
     record = Record.query.get_active_or_404(id)
 
-    schema = RecordSchema(previous_record=record, exclude=['id'], partial=True)
+    schema = RecordSchema(previous_record=record, exclude=["id"], partial=True)
     data = schema.load_or_400(request.get_json())
 
-    if 'tags' in data:
-        data['tags'] = [tag['name'] for tag in data['tags']]
+    if "tags" in data:
+        data["tags"] = [tag["name"] for tag in data["tags"]]
 
     if not update_record(record, **data):
-        return json_error_response(409, 'Error updating record.')
+        return json_error_response(409, "Error updating record.")
 
     db.session.commit()
 
@@ -76,35 +76,35 @@ def edit_record(id):
     return json_response(200, record)
 
 
-@api('/records/<int:record_id>/roles/users/<int:user_id>')
-@permission_required('permissions', 'record', 'record_id')
-@scopes_required('record.permissions')
+@api("/records/<int:record_id>/roles/users/<int:user_id>")
+@permission_required("permissions", "record", "record_id")
+@scopes_required("record.permissions")
 def change_record_user_role(record_id, user_id):
     record = Record.query.get_active_or_404(record_id)
     user = User.query.get_or_404(user_id)
 
-    schema = UserRoleSchema(only=['role.name'])
+    schema = UserRoleSchema(only=["role.name"])
     data = schema.load_or_400(request.get_json())
 
-    return change_role(user, record, data['role']['name'])
+    return change_role(user, record, data["role"]["name"])
 
 
-@api('/records/<int:record_id>/roles/groups/<int:group_id>')
-@permission_required('permissions', 'record', 'record_id')
-@scopes_required('record.permissions')
+@api("/records/<int:record_id>/roles/groups/<int:group_id>")
+@permission_required("permissions", "record", "record_id")
+@scopes_required("record.permissions")
 def change_record_group_role(record_id, group_id):
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
 
-    schema = GroupRoleSchema(only=['role.name'])
+    schema = GroupRoleSchema(only=["role.name"])
     data = schema.load_or_400(request.get_json())
 
-    return change_role(group, record, data['role']['name'])
+    return change_role(group, record, data["role"]["name"])
 
 
-@api('/records/<int:record_id>/files/<uuid:file_id>')
-@permission_required('update', 'record', 'record_id')
-@scopes_required('record.update')
+@api("/records/<int:record_id>/files/<uuid:file_id>")
+@permission_required("update", "record", "record_id")
+@scopes_required("record.update")
 def edit_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -112,7 +112,7 @@ def edit_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    schema = FileSchema(only=['name', 'mimetype', 'description'], partial=True)
+    schema = FileSchema(only=["name", "mimetype", "description"], partial=True)
     data = schema.load_or_400(request.get_json())
 
     update_object(file, **data)

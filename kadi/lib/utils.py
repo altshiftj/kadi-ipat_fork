@@ -11,14 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import math
 import operator
 import random
 import string
 from collections import namedtuple
-from datetime import datetime, timezone
+from datetime import datetime
+from datetime import timezone
 from importlib import import_module
 
 from werkzeug.local import LocalProxy
@@ -27,10 +26,9 @@ from werkzeug.local import LocalProxy
 class SimpleReprMixin:
     """Mixin to add a simple implementation of ``__repr__`` to a class.
 
-    The provided implementation uses all instance or class attributes specified
-    in the ``Meta.representation`` attribute of the inheriting class. It should
-    be a list of strings specifying the attributes to use in the
-    representation.
+    The provided implementation uses all instance or class attributes specified in the
+    ``Meta.representation`` attribute of the inheriting class. It should be a list of
+    strings specifying the attributes to use in the representation.
 
     **Example:**
 
@@ -38,33 +36,29 @@ class SimpleReprMixin:
 
         class Foo:
             class Meta:
-                representation = ['bar', 'baz']
+                representation = ["bar", "baz"]
 
             bar = 1
+
             baz = 2
-
-    .. code-block:: python3
-
-        >>> repr(Foo())
-        'Foo(bar=1, baz=2)'
     """
 
     def __repr__(self):
-        return '{}({})'.format(
+        return "{}({})".format(
             self.__class__.__name__,
-            ', '.join('{}={!r}'.format(
-                attr,
-                getattr(self, attr),
-            ) for attr in self.Meta.representation),
+            ", ".join(
+                "{}={!r}".format(attr, getattr(self, attr))
+                for attr in self.Meta.representation
+            ),
         )
 
 
 def named_tuple(tuple_name, **kwargs):
-    r"""Convenience function to build a 'namedtuple' from keyword arguments.
+    r"""Convenience function to build a ``namedtuple`` from keyword arguments.
 
     :param tuple_name: The name of the tuple.
     :param \**kwargs: The keys and values of the tuple.
-    :return: The 'namedtuple' instance.
+    :return: The ``namedtuple`` instance.
     """
     NamedTuple = namedtuple(tuple_name, list(kwargs.keys()))
     return NamedTuple(*list(kwargs.values()))
@@ -89,18 +83,17 @@ def get_truth(left, op, right):
     """Compare two values with a given operator.
 
     :param left: The left value.
-    :param op: One of ``'=='``, ``'!='``, ``'>'``, ``'<'``, ``'>='`` or
-        ``'<='``.
+    :param op: One of ``"=="``, ``"!="``, ``">"``, ``"<"``, ``">="`` or ``"<="``.
     :param right: The right value.
     :return: The boolean result of the comparison.
     """
     ops = {
-        '==': operator.eq,
-        '!=': operator.ne,
-        '>': operator.gt,
-        '<': operator.lt,
-        '>=': operator.ge,
-        '<=': operator.le,
+        "==": operator.eq,
+        "!=": operator.ne,
+        ">": operator.gt,
+        "<": operator.lt,
+        ">=": operator.ge,
+        "<=": operator.le,
     }
     return ops[op](left, right)
 
@@ -116,10 +109,10 @@ def create_pagination(total, page, per_page, num_pages=10):
 
         - **pages**: List of pages (integers) in the pagination.
         - **total_pages**: Total amount of pages.
-        - **has_next**: Flag indicating wether there is another page after the
-          current one.
-        - **has_prev**: Flag indicating wether there is another page before the
-          current one.
+        - **has_next**: Flag indicating wether there is another page after the current
+          one.
+        - **has_prev**: Flag indicating wether there is another page before the current
+          one.
     """
     has_next = total > page * per_page
     has_prev = page > 1
@@ -132,7 +125,7 @@ def create_pagination(total, page, per_page, num_pages=10):
             break
 
     return named_tuple(
-        'Pagination',
+        "Pagination",
         pages=pages,
         total_pages=total_pages,
         has_next=has_next,
@@ -144,13 +137,13 @@ def rgetattr(obj, name, default=None):
     """Get a nested attribute of an object.
 
     :param obj: The object to get the attribute from.
-    :param name: The name of the attribute in the form of ``'foo.bar.baz'``.
-    :param default: (optional) The default value to return if the attribute
-        could not be found.
+    :param name: The name of the attribute in the form of ``"foo.bar.baz"``.
+    :param default: (optional) The default value to return if the attribute could not be
+        found.
     :return: The attribute or the default value if it could not be found.
     """
     attr = obj
-    for _name in name.split('.'):
+    for _name in name.split("."):
         try:
             attr = getattr(attr, _name)
         except AttributeError:
@@ -162,11 +155,10 @@ def rgetattr(obj, name, default=None):
 def get_class_by_name(name):
     """Get a class given its name.
 
-    :param name: The complete name of the class in the form of
-        ``'foo.bar.Baz'``.
+    :param name: The complete name of the class in the form of ``"foo.bar.Baz"``.
     :return: The class or ``None`` if it could not be found.
     """
-    names = name.rsplit('.', 1)
+    names = name.rsplit(".", 1)
     if len(names) <= 1:
         return None
 
@@ -182,8 +174,7 @@ def is_special_float(value):
     """Check if a float value is a special value, i.e. ``nan`` or ``inf``.
 
     :param value: The float value to check.
-    :return: ``True`` if the value is a special float value, ``False``
-        otherwise.
+    :return: ``True`` if the value is a special float value, ``False`` otherwise.
     """
     return math.isnan(value) or math.isinf(value)
 
@@ -209,8 +200,8 @@ def is_iterable(value, include_string=False):
     """Check if a value is an iterable.
 
     :param value: The value to check.
-    :param include_string: (optional) Flag indicating wether a string value
-        should be treated as a valid iterable or not.
+    :param include_string: (optional) Flag indicating wether a string value should be
+        treated as a valid iterable or not.
     :return: ``True`` if the value is iterable, ``False`` otherwise.
     """
     if not include_string and isinstance(value, str):
@@ -238,12 +229,11 @@ def random_alnum(length=16):
     :return: The generated string.
     """
     choices = random.choices(string.ascii_letters + string.digits, k=length)
-    return ''.join(choices)
+    return "".join(choices)
 
 
 def get_proxied_object(obj):
-    """Return the actual object a Flask/Werkzeug ``LocalProxy`` currently
-    points to.
+    """Return the actual object a Flask/Werkzeug ``LocalProxy`` currently points to.
 
     :param obj: The proxy object.
     :return: The actual, proxied object.

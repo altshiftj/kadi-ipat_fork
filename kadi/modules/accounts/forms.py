@@ -11,26 +11,22 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask import current_app
 from flask_wtf import FlaskForm
-from wtforms import (
-    PasswordField,
-    SelectField,
-    StringField,
-    SubmitField,
-)
-from wtforms.validators import (
-    DataRequired,
-    Email,
-    EqualTo,
-    Length,
-    Optional,
-    ValidationError,
-)
+from wtforms import PasswordField
+from wtforms import SelectField
+from wtforms import StringField
+from wtforms import SubmitField
+from wtforms.validators import DataRequired
+from wtforms.validators import Email
+from wtforms.validators import EqualTo
+from wtforms.validators import Length
+from wtforms.validators import Optional
+from wtforms.validators import ValidationError
 
-from kadi.lib.conversion import lower, normalize, strip
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
 from kadi.lib.forms import validate_username as _validate_username
 
 from .models import LocalIdentity
@@ -40,27 +36,26 @@ from .providers.shib import ShibProvider
 def get_login_form(provider):
     """Get a login form based on a given authentication provider.
 
-    All fields and labels will have the given provider's type appended to their
-    IDs in the form of ``<field_id>_<provider>``, so rendering multiple forms
-    on a single page does not lead to issues because of duplicate IDs.
+    All fields and labels will have the given provider's type appended to their IDs in
+    the form of ``<field_id>_<provider>``, so rendering multiple forms on a single page
+    does not lead to issues because of duplicate IDs.
 
-    :param provider: An authentication provider as specificed in
-        ``AUTH_PROVIDER_TYPES`` in the application's configuration.
+    :param provider: An authentication provider as specificed in ``AUTH_PROVIDER_TYPES``
+        in the application's configuration.
     :return: The login form.
     """
     form = None
-    auth_providers = current_app.config['AUTH_PROVIDERS']
+    auth_providers = current_app.config["AUTH_PROVIDERS"]
 
     if provider in auth_providers:
-        form = auth_providers[provider]['form_class']()
+        form = auth_providers[provider]["form_class"]()
 
-        # Save the provider on the form so it can be easily referenced in a
-        # template.
+        # Save the provider on the form so it can be referenced easily in a template.
         form._provider = provider
 
         for field in form._fields.values():
             # Prevent duplicate ids.
-            field.id = '{}_{}'.format(field.id, provider)
+            field.id = "{}_{}".format(field.id, provider)
             field.label.field_id = field.id
 
     return form
@@ -70,33 +65,24 @@ class CredentialsLoginForm(FlaskForm):
     """A general login form using a username and a password."""
 
     username = StringField(
-        'Username',
-        filters=[lower, strip],
-        validators=[DataRequired()],
+        "Username", filters=[lower, strip], validators=[DataRequired()]
     )
 
-    password = PasswordField(
-        'Password',
-        validators=[DataRequired()],
-    )
+    password = PasswordField("Password", validators=[DataRequired()])
 
-    submit = SubmitField('Login')
+    submit = SubmitField("Login")
 
 
 class ShibLoginForm(FlaskForm):
     """A login form for use in Shibboleth.
 
-    The form uses a selection field which has to be populated with the entity
-    IDs and display names of all valid identity providers.
+    The form uses a selection field which has to be populated with the entity IDs and
+    display names of all valid identity providers.
     """
 
-    idp = SelectField(
-        'Institution',
-        choices=[],
-        validators=[DataRequired()],
-    )
+    idp = SelectField("Institution", choices=[], validators=[DataRequired()])
 
-    submit = SubmitField('Login')
+    submit = SubmitField("Login")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -107,115 +93,96 @@ class RegistrationForm(FlaskForm):
     """A form for use in registering new local users."""
 
     username = StringField(
-        'Username',
+        "Username",
         filters=[lower, strip],
         validators=[
             DataRequired(),
             Length(
-                min=LocalIdentity.Meta.constraints
-                    ['username']['length']['min'],
-                max=LocalIdentity.Meta.constraints
-                    ['username']['length']['max'],
+                min=LocalIdentity.Meta.check_constraints["username"]["length"]["min"],
+                max=LocalIdentity.Meta.check_constraints["username"]["length"]["max"],
             ),
             _validate_username,
         ],
-        description=('Allowed are alphanumeric characters with single hyphens'
-                     ' in between.'),
+        description=(
+            "Allowed are alphanumeric characters with single hyphens in between."
+        ),
     )
 
     displayname = StringField(
-        'Display name',
+        "Display name",
         filters=[strip, normalize],
         validators=[
             DataRequired(),
-            Length(max=LocalIdentity.Meta.constraints
-                       ['displayname']['length']['max']),
+            Length(
+                max=LocalIdentity.Meta.check_constraints["displayname"]["length"]["max"]
+            ),
         ],
     )
 
     email = StringField(
-        'Email',
+        "Email",
         filters=[strip],
         validators=[
             DataRequired(),
             Email(),
-            Length(max=LocalIdentity.Meta.constraints
-                       ['email']['length']['max']),
+            Length(max=LocalIdentity.Meta.check_constraints["email"]["length"]["max"]),
         ],
     )
 
-    password = PasswordField(
-        'Password',
-        validators=[DataRequired(), Length(min=8)],
-    )
+    password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])
 
     password2 = PasswordField(
-        'Repeat password',
-        validators=[
-            DataRequired(),
-            EqualTo('password', 'Passwords do not match.'),
-        ],
+        "Repeat password",
+        validators=[DataRequired(), EqualTo("password", "Passwords do not match.")],
     )
 
-    submit = SubmitField('Register')
+    submit = SubmitField("Register")
 
     def validate_username(self, username):
         # pylint: disable=missing-function-docstring
-        identity = LocalIdentity.query \
-            .filter_by(username=username.data) \
-            .first()
+        identity = LocalIdentity.query.filter_by(username=username.data).first()
 
         if identity is not None:
-            raise ValidationError('Username is already in use.')
+            raise ValidationError("Username is already in use.")
 
 
 class EmailConfirmationForm(FlaskForm):
     """A form for use in mandatory email confirmation for local users.
 
-    Offers an optional email field to let a user change their current email
-    address.
+    Offers an optional email field to let a user change their current email address.
     """
 
     email = StringField(
-        'Wrong email address? Enter your new address here:',
+        "Wrong email address? Enter your new email address here:",
         filters=[strip],
         validators=[
             Optional(),
             Email(),
-            Length(max=LocalIdentity.Meta.constraints
-                       ['email']['length']['max']),
+            Length(max=LocalIdentity.Meta.check_constraints["email"]["length"]["max"]),
         ],
     )
 
-    submit = SubmitField('Resend')
+    submit = SubmitField("Resend")
 
 
 class RequestPasswordResetForm(FlaskForm):
     """A form for use in requesting a password reset for local users."""
 
     username = StringField(
-        'Username',
-        filters=[lower, strip],
-        validators=[DataRequired()],
+        "Username", filters=[lower, strip], validators=[DataRequired()]
     )
 
-    submit = SubmitField('Submit request')
+    submit = SubmitField("Submit request")
 
 
 class ResetPasswordForm(FlaskForm):
     """A form for use in changing a local user's password."""
 
-    password = PasswordField(
-        'Password',
-        validators=[DataRequired(), Length(min=8)],
-    )
+    password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])
 
     password2 = PasswordField(
-        'Repeat password',
-        validators=[
-            DataRequired(),
-            EqualTo('password', 'Passwords do not match.'),
-        ],
+        "Repeat password",
+        validators=[DataRequired(), EqualTo("password", "Passwords do not match.")],
     )
 
-    submit = SubmitField('Save new password')
+    submit = SubmitField("Save new password")

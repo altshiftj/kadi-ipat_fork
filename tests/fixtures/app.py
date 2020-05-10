@@ -11,17 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import pytest
 
 from kadi.app import create_app
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def app():
-    """Fixture to create a new application using the 'testing' environment."""
-    return create_app('testing')
+    """Fixture to create a new application using the "testing" environment."""
+    return create_app("testing")
 
 
 @pytest.fixture

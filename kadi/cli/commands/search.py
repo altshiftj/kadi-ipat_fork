@@ -11,16 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import click
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import echo, ensure_not_prod, success, warning
+from kadi.cli.utils import echo
+from kadi.cli.utils import ensure_not_prod
+from kadi.cli.utils import success
+from kadi.cli.utils import warning
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.search.core import add_to_index, create_index, SearchableMixin
+from kadi.lib.search.core import add_to_index
+from kadi.lib.search.core import create_index
+from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
 
 
@@ -38,11 +41,11 @@ def init():
         if model is not None and issubclass(model, SearchableMixin):
             create_index(model)
 
-    success('Search indices created successfully.')
+    success("Search indices created successfully.")
 
 
 @search.command()
-@click.option('--i-am-sure', is_flag=True)
+@click.option("--i-am-sure", is_flag=True)
 @ensure_not_prod()
 def clean(i_am_sure):
     """Remove all search indices.
@@ -50,29 +53,35 @@ def clean(i_am_sure):
     Cannot be used in production environments.
     """
     if not i_am_sure:
-        warning("This will remove all search indices of instance(s) '{}'. If"
-                " you are sure you want to do this, use the flag --i-am-sure."
-                .format(current_app.config['ELASTICSEARCH_HOSTS']))
+        warning(
+            "This will remove all search indices of instance(s) '{}'. If you are sure"
+            " you want to do this, use the flag --i-am-sure.".format(
+                current_app.config["ELASTICSEARCH_HOSTS"]
+            )
+        )
         return
 
-    es.indices.delete('*')
+    es.indices.delete("*")
 
-    success('Search indices removed successfully.')
+    success("Search indices removed successfully.")
 
 
 @search.command()
-@click.option('--i-am-sure', is_flag=True)
+@click.option("--i-am-sure", is_flag=True)
 @ensure_not_prod(True)
 def reindex(i_am_sure):
     """Rebuild the search index.
 
-    This will create a new index (possibly with an updated mapping), populate
-    it and switch it with the current one afterwards.
+    This will create a new index (possibly with an updated mapping), populate it and
+    switch it with the current one afterwards.
     """
     if not i_am_sure:
-        warning("This will rebuild all search indices of instance(s) '{}'. If"
-                " you are sure you want to do this, use the flag --i-am-sure."
-                .format(current_app.config['ELASTICSEARCH_HOSTS']))
+        warning(
+            "This will rebuild all search indices of instance(s) '{}'. If you are sure"
+            " you want to do this, use the flag --i-am-sure.".format(
+                current_app.config["ELASTICSEARCH_HOSTS"]
+            )
+        )
         return
 
     for tablename in db.metadata.tables.keys():
@@ -97,15 +106,20 @@ def reindex(i_am_sure):
             add_to_index(obj, index=new_index)
 
         # Switch the alias to only point to the new index.
-        es.indices.update_aliases({
-            'actions': [
-                {'remove': {'index': old_index, 'alias': alias}},
-                {'add': {'index': new_index, 'alias': alias}},
-            ]
-        })
+        es.indices.update_aliases(
+            {
+                "actions": [
+                    {"remove": {"index": old_index, "alias": alias}},
+                    {"add": {"index": new_index, "alias": alias}},
+                ]
+            }
+        )
 
         # Now the old index can be safely deleted.
         es.indices.delete(old_index)
 
-        success("Moved alias '{}' from old index '{}' to new index '{}'"
-                .format(alias, old_index, new_index))
+        success(
+            "Moved alias '{}' from old index '{}' to new index '{}'.".format(
+                alias, old_index, new_index
+            )
+        )

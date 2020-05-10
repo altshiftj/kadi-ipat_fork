@@ -11,9 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from elasticsearch_dsl import Date, Document, Keyword, Text
+from elasticsearch_dsl import Date
+from elasticsearch_dsl import Document
+from elasticsearch_dsl import Keyword
+from elasticsearch_dsl import Text
 
 from kadi.lib.search.core import MappingMixin
 
@@ -27,25 +28,17 @@ class CollectionMapping(Document, MappingMixin):
     identifier = Text(
         required=True,
         analyzer=MappingMixin.trigram_analyzer,
-        fields={'keyword': Keyword()},
+        fields={"keyword": Keyword()},
     )
 
     title = Text(
         required=True,
         analyzer=MappingMixin.trigram_analyzer,
-        fields={'keyword': Keyword()},
+        fields={"keyword": Keyword()},
     )
 
-    plain_description = Text(
-        required=True,
-    )
+    plain_description = Text(required=True)
 
-    created_at = Date(
-        required=True,
-        default_timezone='UTC',
-    )
+    created_at = Date(required=True, default_timezone="UTC")
 
-    last_modified = Date(
-        required=True,
-        default_timezone='UTC',
-    )
+    last_modified = Date(required=True, default_timezone="UTC")

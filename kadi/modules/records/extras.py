@@ -11,28 +11,32 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
-from datetime import datetime, timezone
+from datetime import datetime
+from datetime import timezone
 
 from flask import request
-from marshmallow import fields, validates_schema, ValidationError
+from marshmallow import fields
+from marshmallow import validates_schema
+from marshmallow import ValidationError
 from marshmallow.fields import DateTime
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.conversion import normalize, strip
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
-from kadi.lib.schemas import KadiSchema, NonEmptyStr
-from kadi.lib.utils import is_iterable, is_special_float, named_tuple
+from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.utils import is_iterable
+from kadi.lib.utils import is_special_float
+from kadi.lib.utils import named_tuple
 
 
 class ExtrasJSONB(db.TypeDecorator):
     """Custom JSON type for extra record metadata.
 
-    Converts float values to float explicitely, as very large float values
-    would otherwise be interpreted as integers. See also
-    :attr:`.Record.extras`.
+    Converts float values to float explicitely, as very large float values would
+    otherwise be interpreted as integers. See also :attr:`.Record.extras`.
     """
 
     impl = JSONB
@@ -43,11 +47,11 @@ class ExtrasJSONB(db.TypeDecorator):
             return value
 
         for extra in value:
-            if extra['type'] in ['dict', 'list']:
-                self.process_result_value(extra['value'], dialect)
+            if extra["type"] in ["dict", "list"]:
+                self.process_result_value(extra["value"], dialect)
 
-            elif extra['type'] == 'float' and extra['value']:
-                extra['value'] = float(extra['value'])
+            elif extra["type"] == "float" and extra["value"]:
+                extra["value"] = float(extra["value"])
 
         return value
 
@@ -55,8 +59,7 @@ class ExtrasJSONB(db.TypeDecorator):
 class ExtraMetadata(fields.Field):
     """Convenienve field to (de)serialize extra record metadata.
 
-    Uses :class:`ExtraSchema` for deserialization. See also
-    :attr:`.Record.extras`.
+    Uses :class:`ExtraSchema` for deserialization. See also :attr:`.Record.extras`.
     """
 
     def _deserialize(self, value, attr, data, **kwargs):
@@ -66,8 +69,8 @@ class ExtraMetadata(fields.Field):
 class ExtraSchema(KadiSchema):
     """Schema to (de)serialize extra record metadata.
 
-    When deserializing, also does all necessary conversion and validation. See
-    also :attr:`.Record.extras`.
+    When deserializing, also does all necessary conversion and validation. See also
+    :attr:`.Record.extras`.
     """
 
     key = NonEmptyStr(required=True, filters=[strip, normalize])
@@ -91,43 +94,50 @@ class ExtraSchema(KadiSchema):
         data = data if many else [data]
 
         for index, extra in enumerate(data):
-            key = extra.get('key')
-            value = extra.get('value')
-            unit = extra.get('unit')
-            type_value = extra.get('type')
+            key = extra.get("key")
+            value = extra.get("value")
+            unit = extra.get("unit")
+            type_value = extra.get("type")
 
             if isinstance(value, str):
-                value = extra['value'] = value.strip()
+                value = extra["value"] = value.strip()
 
-            if type_value not in ['int', 'float']:
+            if type_value not in ["int", "float"]:
                 if unit is not None:
                     self._validation_error(
-                        'Cannot be used together with {}.'.format(type_value),
+                        "Cannot be used together with {}.".format(type_value),
                         index,
-                        field='unit',
+                        field="unit",
                     )
 
-                # If no unit can be given it should not be included in
-                # the output at all.
-                del extra['unit']
+                # If no unit can be given it should not be included in the output at
+                # all.
+                del extra["unit"]
 
             if key in prev_keys:
-                self._validation_error('Duplicate value.', index, field='key')
+                self._validation_error("Duplicate value.", index, field="key")
 
-            if type_value not in ['str', 'int', 'float', 'bool', 'date',
-                                  'dict', 'list']:
-                self._validation_error('Invalid value.', index, field='type')
+            if type_value not in [
+                "str",
+                "int",
+                "float",
+                "bool",
+                "date",
+                "dict",
+                "list",
+            ]:
+                self._validation_error("Invalid value.", index, field="type")
             else:
-                if type_value in ['dict', 'list']:
-                    if type_value == 'list':
+                if type_value in ["dict", "list"]:
+                    if type_value == "list":
                         # List values should have no keys at all.
-                        schema = ExtraSchema(many=True, exclude=['key'])
+                        schema = ExtraSchema(many=True, exclude=["key"])
                     else:
                         schema = ExtraSchema(many=True)
 
                     try:
                         # Parse nested values recursively.
-                        extra['value'] = schema.load(value)
+                        extra["value"] = schema.load(value)
                     except ValidationError as e:
                         messages = e.messages
                         # The index of the current error will not be included
@@ -135,30 +145,30 @@ class ExtraSchema(KadiSchema):
                         if not is_iterable(value):
                             messages = {0: messages}
 
-                        # Use the previous messages to get a meaningful error
-                        # index chain for nested values.
+                        # Use the previous messages to get a meaningful error index
+                        # chain for nested values.
                         self._validation_error(messages, index)
 
                 elif value is not None:
                     validation_error = False
-                    if type_value == 'date':
+                    if type_value == "date":
                         try:
                             # Also allow using datetime objects directly.
                             if not isinstance(value, datetime):
                                 value = DateTime().deserialize(value)
 
                             value = value.astimezone(timezone.utc)
-                            extra['value'] = value.isoformat()
+                            extra["value"] = value.isoformat()
                         except ValidationError:
                             validation_error = True
 
-                    elif type_value == 'float':
+                    elif type_value == "float":
                         # Do not allow special float values.
                         if is_special_float(value):
                             validation_error = True
                         # Allow integer values as well.
-                        elif type(value).__name__ in ['int', 'float']:
-                            extra['value'] = float(value)
+                        elif type(value).__name__ in ["int", "float"]:
+                            extra["value"] = float(value)
                         else:
                             validation_error = True
 
@@ -167,9 +177,7 @@ class ExtraSchema(KadiSchema):
 
                     if validation_error:
                         self._validation_error(
-                            'Not a valid {}.'.format(type_value),
-                            index,
-                            field='value',
+                            "Not a valid {}.".format(type_value), index, field="value"
                         )
 
             if key:
@@ -177,13 +185,13 @@ class ExtraSchema(KadiSchema):
 
 
 def _str_to_value(string, type_value):
-    if string == '':
+    if string == "":
         return None
 
-    if type_value == 'int':
+    if type_value == "int":
         return int(string)
 
-    if type_value == 'float':
+    if type_value == "float":
         value = float(string)
         # Do not allow special float values.
         if is_special_float(value):
@@ -191,15 +199,15 @@ def _str_to_value(string, type_value):
 
         return value
 
-    if type_value == 'bool':
-        if string == 'true':
+    if type_value == "bool":
+        if string == "true":
             return True
-        if string == 'false':
+        if string == "false":
             return False
 
         raise ValueError
 
-    if type_value == 'date':
+    if type_value == "date":
         try:
             # Marshmallow's parsing is way more robust.
             value = DateTime().deserialize(string)
@@ -215,36 +223,31 @@ def _formdata_to_extras(formdata):
     extras = []
 
     for parsed_extra in formdata:
-        key = parsed_extra['key']['value']
-        value = parsed_extra['value']['value']
-        unit = parsed_extra['unit']['value']
-        type_value = parsed_extra['type']['value']
+        key = parsed_extra["key"]["value"]
+        value = parsed_extra["value"]["value"]
+        unit = parsed_extra["unit"]["value"]
+        type_value = parsed_extra["type"]["value"]
 
-        extra = {
-            'key': key or None,
-            'unit': unit or None,
-            'type': type_value,
-        }
+        extra = {"key": key or None, "unit": unit or None, "type": type_value}
 
-        if not extra['key']:
-            del extra['key']
+        if not extra["key"]:
+            del extra["key"]
 
-        if type_value not in ['int', 'float']:
-            del extra['unit']
+        if type_value not in ["int", "float"]:
+            del extra["unit"]
 
-        if type_value in ['dict', 'list']:
+        if type_value in ["dict", "list"]:
             value = _formdata_to_extras(value)
         else:
             value = _str_to_value(value, type_value)
 
-        extra['value'] = value
+        extra["value"] = value
         extras.append(extra)
 
     return extras
 
 
-def _parse_formdata(formdata, is_valid=True, inside_list=False,
-                    current_depth=0):
+def _parse_formdata(formdata, is_valid=True, inside_list=False, current_depth=0):
     prev_keys = set()
     extra_formdata = []
 
@@ -264,67 +267,69 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False,
             break
 
         key = normalize(key.strip())
-        key = key if not inside_list else ''
+        key = key if not inside_list else ""
 
         unit = normalize(unit.strip())
-        unit = unit if type_value in ['int', 'float'] else ''
+        unit = unit if type_value in ["int", "float"] else ""
 
         value = value.strip()
 
         extra = {
-            'key': {'value': key, 'errors': []},
-            'value': {'value': value, 'errors': []},
-            'unit': {'value': unit, 'errors': []},
-            'type': {'value': type_value, 'errors': []},
+            "key": {"value": key, "errors": []},
+            "value": {"value": value, "errors": []},
+            "unit": {"value": unit, "errors": []},
+            "type": {"value": type_value, "errors": []},
         }
 
-        # Empty extras are skipped, except for nested values and all values
-        # inside lists.
-        if (not key and not value and type_value not in ['dict', 'list']
-                and not inside_list):
+        # Empty extras are skipped, except for nested values and all values inside
+        # lists.
+        if (
+            not key
+            and not value
+            and type_value not in ["dict", "list"]
+            and not inside_list
+        ):
             continue
 
-        # Extras with a value but no key are invalid, including nested values,
-        # but not values inside lists.
-        if (not key and (value or type_value in ['dict', 'list'])
-                and not inside_list):
-            extra['key']['errors'].append('Missing value.')
+        # Extras with a value but no key are invalid, including nested values, but not
+        # values inside lists.
+        if not key and (value or type_value in ["dict", "list"]) and not inside_list:
+            extra["key"]["errors"].append("Missing value.")
             is_valid = False
 
         if key in prev_keys:
-            extra['key']['errors'].append('Duplicate value.')
+            extra["key"]["errors"].append("Duplicate value.")
             is_valid = False
 
-        if type_value not in ['str', 'int', 'float', 'bool', 'date', 'dict',
-                              'list']:
-            extra['type']['value'] = 'str'
-            extra['type']['errors'].append('Invalid value.')
+        if type_value not in ["str", "int", "float", "bool", "date", "dict", "list"]:
+            extra["type"]["value"] = "str"
+            extra["type"]["errors"].append("Invalid value.")
             is_valid = False
 
         else:
-            if type_value in ['dict', 'list']:
+            if type_value in ["dict", "list"]:
                 # Parse nested values recursively.
-                is_valid, extra['value']['value'] = _parse_formdata(
+                is_valid, extra["value"]["value"] = _parse_formdata(
                     formdata,
                     is_valid=is_valid,
-                    inside_list=type_value == 'list',
+                    inside_list=type_value == "list",
                     current_depth=depth + 1,
                 )
             else:
                 try:
                     _str_to_value(value, type_value)
                 except ValueError:
-                    extra['value']['errors'].append(
-                        'Not a valid {}.'.format(pretty_type_name(type_value)),
+                    extra["value"]["errors"].append(
+                        "Not a valid {}.".format(pretty_type_name(type_value))
                     )
                     is_valid = False
 
-                    # All other values should be kept since maybe it was just
-                    # the type that was wrongly selected.
-                    if type_value in ['bool', 'date']:
-                        value = ''
+                    # All other values should be kept since maybe it was just the type
+                    # that was wrongly selected.
+                    if type_value in ["bool", "date"]:
+                        value = ""
 
-                    extra['value']['value'] = value
+                    extra["value"]["value"] = value
 
         if key:
             prev_keys.add(key)
@@ -337,35 +342,34 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False,
 def parse_extra_formdata():
     """Parse form data of extra record metadata from the current request.
 
-    Form data needs some special handling, mainly since everything is a string.
-    For general validation of extras, :class:`ExtraSchema` is more suitable.
-    See also :attr:`.Record.extras`.
+    Form data needs some special handling, mainly since everything is a string. For
+    general validation of extras, :class:`ExtraSchema` is more suitable. See also
+    :attr:`.Record.extras`.
 
     :return: An object with the following attributes:
 
         - **is_valid**: ``True`` if the extras are valid, ``False`` otherwise.
-        - **values**: The parsed extras if ``is_valid`` is ``True``, ``None``
-          otherwise.
-        - **formdata**: A list of validated (and possibly converted) formdata
-          in the following form:
+        - **values**: The parsed extras if ``is_valid`` is ``True``, ``None`` otherwise.
+        - **formdata**: A list of validated (and possibly converted) formdata in the
+          following form:
 
             .. code-block:: python3
 
                 [
                     {
-                        'key': {'value': 'foo', 'errors': []},
-                        'value': {'value': '1', 'errors': []},
-                        'unit': {'value': '', 'errors': []},
-                        'type': {'value': 'int', 'errors': []},
+                        "key": {"value": "foo", "errors": []},
+                        "value": {"value": "1", "errors": []},
+                        "unit": {"value": ", "errors": []},
+                        "type": {"value": "int", "errors": []},
                     }
                 ]
     """
     formdata = zip(
-        request.form.getlist('extra_key'),
-        request.form.getlist('extra_value'),
-        request.form.getlist('extra_unit'),
-        request.form.getlist('extra_type'),
-        request.form.getlist('extra_depth'),
+        request.form.getlist("extra_key"),
+        request.form.getlist("extra_value"),
+        request.form.getlist("extra_unit"),
+        request.form.getlist("extra_type"),
+        request.form.getlist("extra_depth"),
     )
 
     is_valid, formdata = _parse_formdata(list(formdata))
@@ -374,9 +378,4 @@ def parse_extra_formdata():
     if is_valid:
         extras = _formdata_to_extras(formdata)
 
-    return named_tuple(
-        'Extras',
-        is_valid=is_valid,
-        formdata=formdata,
-        values=extras,
-    )
+    return named_tuple("Extras", is_valid=is_valid, formdata=formdata, values=extras)

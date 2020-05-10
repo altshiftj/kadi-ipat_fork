@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # Amount of bytes (base 10).
 ONE_KB = 1000
 ONE_MB = 1000 * ONE_KB

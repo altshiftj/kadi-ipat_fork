@@ -2,7 +2,7 @@ Models
 ======
 
 This section describes all database models found in the application. Since this
-application uses `SQLAlchemy <https://www.sqlalchemy.org>`__ as it’s ORM, all
+application uses `SQLAlchemy <https://www.sqlalchemy.org>`__ as an ORM, all
 database models have corresponding python classes.
 
 General

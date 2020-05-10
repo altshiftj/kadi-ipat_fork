@@ -11,19 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from marshmallow import fields
+from marshmallow import post_load
+from marshmallow.validate import Length
+from marshmallow.validate import OneOf
 
-
-from marshmallow import fields, post_load
-from marshmallow.validate import Length, OneOf
-
-from kadi.lib.conversion import lower, normalize, strip
-from kadi.lib.schemas import (
-    check_duplicate_identifier,
-    KadiSchema,
-    NonEmptyStr,
-    SortedPluck,
-    validate_identifier,
-)
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
+from kadi.lib.schemas import check_duplicate_identifier
+from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import SortedPluck
+from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
@@ -36,14 +36,14 @@ class CollectionSchema(KadiSchema):
 
     See :class:`.Collection`.
 
-    :param previous_collection: (optional) A collection whose identifier should
-        be excluded when checking for duplicates while deserializing.
-    :param linked_record: (optional) A record that is linked to each collection
-        that should be serialized. Will be used to build endpoints for
-        corresponding actions.
-    :param linked_group: (optional) A group that is linked to each collection
-        that should be serialized. Will be used to build endpoints for
-        corresponding actions.
+    :param previous_collection: (optional) A collection whose identifier should be
+        excluded when checking for duplicates while deserializing.
+    :param linked_record: (optional) A record that is linked to each collection that
+        should be serialized. Will be used to build endpoints for corresponding
+        actions.
+    :param linked_group: (optional) A group that is linked to each collection that
+        should be serialized. Will be used to build endpoints for corresponding
+        actions.
     """
 
     id = fields.Integer(required=True)
@@ -52,8 +52,9 @@ class CollectionSchema(KadiSchema):
         required=True,
         filters=[lower, strip],
         validate=[
-            Length(max=Collection.Meta.constraints
-                       ['identifier']['length']['max']),
+            Length(
+                max=Collection.Meta.check_constraints["identifier"]["length"]["max"]
+            ),
             validate_identifier,
         ],
     )
@@ -61,20 +62,22 @@ class CollectionSchema(KadiSchema):
     title = NonEmptyStr(
         required=True,
         filters=[strip, normalize],
-        validate=Length(max=Collection.Meta.constraints
-                            ['title']['length']['max']),
+        validate=Length(
+            max=Collection.Meta.check_constraints["title"]["length"]["max"]
+        ),
     )
 
     description = fields.Str(
-        validate=Length(max=Collection.Meta.constraints
-                            ['description']['length']['max']),
+        validate=Length(
+            max=Collection.Meta.check_constraints["description"]["length"]["max"]
+        )
     )
 
     visibility = fields.Str(
-        validate=OneOf(Collection.Meta.constraints['visibility']['values']),
+        validate=OneOf(Collection.Meta.check_constraints["visibility"]["values"])
     )
 
-    tags = SortedPluck(TagSchema, 'name', many=True)
+    tags = SortedPluck(TagSchema, "name", many=True)
 
     plain_description = fields.Str(dump_only=True)
 
@@ -86,12 +89,13 @@ class CollectionSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    _links = fields.Method('_generate_links')
+    _links = fields.Method("_generate_links")
 
-    _actions = fields.Method('_generate_actions')
+    _actions = fields.Method("_generate_actions")
 
-    def __init__(self, previous_collection=None, linked_record=None,
-                 linked_group=None, **kwargs):
+    def __init__(
+        self, previous_collection=None, linked_record=None, linked_group=None, **kwargs
+    ):
         super().__init__(**kwargs)
         self.previous_collection = previous_collection
         self.linked_record = linked_record
@@ -104,52 +108,41 @@ class CollectionSchema(KadiSchema):
 
     def _generate_links(self, obj):
         links = {
-            'self': url_for('api.get_collection', id=obj.id,),
-            'records': url_for('api.get_collection_records', id=obj.id),
-            'groups': url_for('api.get_collection_groups', id=obj.id),
-            'user_roles': url_for('api.get_collection_user_roles', id=obj.id),
-            'group_roles': url_for(
-                'api.get_collection_group_roles',
-                id=obj.id,
-            ),
-            'revisions': url_for('api.get_collection_revisions', id=obj.id),
+            "self": url_for("api.get_collection", id=obj.id),
+            "records": url_for("api.get_collection_records", id=obj.id),
+            "groups": url_for("api.get_collection_groups", id=obj.id),
+            "user_roles": url_for("api.get_collection_user_roles", id=obj.id),
+            "group_roles": url_for("api.get_collection_group_roles", id=obj.id),
+            "revisions": url_for("api.get_collection_revisions", id=obj.id),
         }
 
         if self._internal:
-            links['view'] = url_for(
-                'collections.view_collection',
-                 id=obj.id,
-                _external=True,
+            links["view"] = url_for(
+                "collections.view_collection", id=obj.id, _external=True
             )
 
         return links
 
     def _generate_actions(self, obj):
         actions = {
-            'edit': url_for('api.edit_collection', id=obj.id),
-            'delete': url_for('api.delete_collection', id=obj.id),
-            'link_record': url_for('api.add_collection_record', id=obj.id),
-            'link_group': url_for('api.add_collection_group', id=obj.id),
-            'add_user_role': url_for(
-                'api.add_collection_user_role',
-                id=obj.id,
-            ),
-            'add_group_role': url_for(
-                'api.add_collection_group_role',
-                id=obj.id,
-            ),
+            "edit": url_for("api.edit_collection", id=obj.id),
+            "delete": url_for("api.delete_collection", id=obj.id),
+            "link_record": url_for("api.add_collection_record", id=obj.id),
+            "link_group": url_for("api.add_collection_group", id=obj.id),
+            "add_user_role": url_for("api.add_collection_user_role", id=obj.id),
+            "add_group_role": url_for("api.add_collection_group_role", id=obj.id),
         }
 
         if self.linked_record:
-            actions['remove_link'] = url_for(
-                'api.remove_record_collection',
+            actions["remove_link"] = url_for(
+                "api.remove_record_collection",
                 record_id=self.linked_record.id,
                 collection_id=obj.id,
             )
 
         if self.linked_group:
-            actions['remove_link'] = url_for(
-                'api.remove_group_collection',
+            actions["remove_link"] = url_for(
+                "api.remove_group_collection",
                 group_id=self.linked_group.id,
                 collection_id=obj.id,
             )

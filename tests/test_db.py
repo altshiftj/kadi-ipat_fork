@@ -11,12 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
-from kadi.lib.resources.utils import add_link, remove_link
+from kadi.lib.resources.utils import add_link
+from kadi.lib.resources.utils import remove_link
 from kadi.modules.collections.models import Collection
 from kadi.modules.records.models import Record
 
@@ -31,14 +28,14 @@ def test_timestamp(db, new_resource, new_user):
 
     # Check if the timestamp gets updated when setting the state to deleted.
     prev_timestamp = record.last_modified
-    record.state = 'deleted'
+    record.state = "deleted"
     db.session.commit()
 
     assert record.last_modified != prev_timestamp
 
     # Check if the timestamp stays unchanged when the state is deleted.
     prev_timestamp = record.last_modified
-    record.identifier = 'test'
+    record.identifier = "test"
     db.session.commit()
 
     assert record.last_modified == prev_timestamp
@@ -46,7 +43,7 @@ def test_timestamp(db, new_resource, new_user):
     # Check if the timestamp gets updated again when setting the state to
     # active.
     prev_timestamp = record.last_modified
-    record.state = 'active'
+    record.state = "active"
     db.session.commit()
 
     assert record.last_modified != prev_timestamp
@@ -58,10 +55,10 @@ def test_timestamp(db, new_resource, new_user):
 
     assert record.last_modified != prev_timestamp
 
-    # Check if the timestamp stays unchanged when modifying a relationship with
-    # a deleted resource.
+    # Check if the timestamp stays unchanged when modifying a relationship with a
+    # deleted resource.
     prev_timestamp = record.last_modified
-    collection.state = 'deleted'
+    collection.state = "deleted"
     remove_link(record.collections, collection, user=creator)
     db.session.commit()
 

@@ -11,12 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints, TimestampMixin
+from kadi.lib.db import generate_check_constraints
+from kadi.lib.db import TimestampMixin
 from kadi.lib.utils import SimpleReprMixin
-
 from kadi.modules.records.extras import ExtrasJSONB
 
 
@@ -26,52 +24,37 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ['id', 'user_id', 'name']
+        representation = ["id", "user_id", "name"]
         """See :class:`.SimpleReprMixin`."""
 
-        constraints = {
-            'name': {'length': {'max': 150}},
+        check_constraints = {
+            "name": {"length": {"max": 150}},
         }
-        """See :func:`kadi.lib.db.generate_constraints`."""
+        """See :func:`kadi.lib.db.generate_check_constraints`."""
 
-    __tablename__ = 'metadata_template'
-    __table_args__ = generate_constraints(Meta.constraints)
+    __tablename__ = "metadata_template"
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True,
-    )
+    __table_args__ = generate_check_constraints(Meta.check_constraints)
+
+    id = db.Column(db.Integer, primary_key=True)
     """The ID of the template, auto incremented."""
 
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey('user.id'),
-        nullable=False,
-    )
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     """The ID of the user that created the template."""
 
-    name = db.Column(
-        db.Text,
-        nullable=False,
-    )
+    name = db.Column(db.Text, nullable=False)
     """The name of the template.
 
     Restricted to a maximum length of 150 characters.
     """
 
-    data = db.Column(
-        ExtrasJSONB,
-        nullable=False,
-    )
+    data = db.Column(ExtrasJSONB, nullable=False)
     """The data of the template.
 
     See :attr:`.Record.extras`.
     """
 
-    creator = db.relationship(
-        'User',
-        back_populates='metadata_templates',
-    )
+    creator = db.relationship("User", back_populates="metadata_templates")
 
     @classmethod
     def create(cls, *, creator, name, data=None):
@@ -84,11 +67,7 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
         """
         data = data if data is not None else []
 
-        template = cls(
-            creator=creator,
-            name=name,
-            data=data,
-        )
+        template = cls(creator=creator, name=name, data=data)
 
         db.session.add(template)
         return template

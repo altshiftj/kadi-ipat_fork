@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import os
 import socket
 
@@ -26,105 +24,91 @@ class BaseConfig:
 
     # Celery
     BROKER_TRANSPORT_OPTIONS = {
-        'max_retries': 3,
-        'interval_start': 0,
-        'interval_step': 0.2,
-        'interval_max': 0.5,
+        "max_retries": 3,
+        "interval_start": 0,
+        "interval_step": 0.2,
+        "interval_max": 0.5,
     }
 
     CELERY_ANNOTATIONS = {
-        'kadi.records.merge_chunks': {
-            'soft_time_limit': const.ONE_HOUR,
-        },
-        'kadi.records.package_files': {
-            'soft_time_limit': const.ONE_HOUR,
-        },
-        'kadi.plugins.run_calculation': {
-            'soft_time_limit': const.ONE_HOUR,
-        },
-        'kadi.notifications.send_mail': {
-            'max_retries': 10,
-        },
+        "kadi.records.merge_chunks": {"soft_time_limit": const.ONE_HOUR},
+        "kadi.records.package_files": {"soft_time_limit": const.ONE_HOUR},
+        "kadi.plugins.run_calculation": {"soft_time_limit": const.ONE_HOUR},
+        "kadi.notifications.send_mail": {"max_retries": 10},
     }
 
     CELERY_REDIRECT_STDOUTS = False
 
-    CELERY_RESULT_BACKEND = 'rpc://'
+    CELERY_RESULT_BACKEND = "rpc://"
 
-    CELERY_TIMEZONE = 'Europe/Berlin'
+    CELERY_TIMEZONE = "Europe/Berlin"
 
     CELERYBEAT_SCHEDULE = {
-        'clean-files-periodically': {
-            'task': 'kadi.records.clean_files',
-            'schedule': crontab(minute='*/30'),
+        "clean-files-periodically": {
+            "task": "kadi.records.clean_files",
+            "schedule": crontab(minute="*/30"),
         },
-        'clean-resources-periodically': {
-            'task': 'kadi.main.clean_resources',
-            'schedule': crontab(minute='*/30'),
+        "clean-resources-periodically": {
+            "task": "kadi.main.clean_resources",
+            "schedule": crontab(minute="*/30"),
         },
     }
 
     # Flask
-    SESSION_COOKIE_NAME = 'kadi_session'
+    SESSION_COOKIE_NAME = "kadi_session"
 
     # PluginEngine
-    PLUGINENGINE_NAMESPACE = 'kadi.plugins'
+    PLUGINENGINE_NAMESPACE = "kadi.plugins"
 
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = None
 
-    SQLALCHEMY_ENGINE_OPTIONS = {
-        'pool_pre_ping': True,
-    }
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Talisman
     FLASK_TALISMAN_OPTIONS = {
-        'content_security_policy': {
-            'default-src': "'self'",
-            'frame-ancestors': "'self'",
-            'frame-src': "'self'",
-            'img-src': ["'self'", 'data:'],
-            'script-src': ["'self'", "'unsafe-eval'"],
-            'style-src': ["'self'", "'unsafe-inline'", 'data:'],
+        "content_security_policy": {
+            "default-src": "'self'",
+            "frame-ancestors": "'self'",
+            "frame-src": "'self'",
+            "img-src": ["'self'", "data:"],
+            "script-src": ["'self'", "'unsafe-eval'"],
+            "style-src": ["'self'", "'unsafe-inline'", "data:"],
         },
-        'content_security_policy_nonce_in': 'script-src',
-        'force_https': False,
-        'session_cookie_secure': False,
+        "content_security_policy_nonce_in": "script-src",
+        "force_https": False,
+        "session_cookie_secure": False,
     }
 
     # WTForms
     WTF_CSRF_TIME_LIMIT = None
 
     # Kadi
-    API_SCOPES = {
-        'user': ['read'],
-    }
+    API_SCOPES = {"user": ["read"]}
 
-    API_VERSIONS = ['1.0']
+    API_VERSIONS = ["1.0"]
 
-    ASSETS_PATH = os.path.join('{root_path}', 'assets')
+    ASSETS_PATH = os.path.join("{root_path}", "assets")
 
-    AUTH_PROVIDERS = [
-        {'type': 'local'},
-    ]
+    AUTH_PROVIDERS = [{"type": "local"}]
 
     AUTH_PROVIDER_TYPES = {
-        'local': {
-            'provider': 'kadi.modules.accounts.providers.LocalProvider',
-            'identity': 'kadi.modules.accounts.models.LocalIdentity',
-            'form': 'kadi.modules.accounts.forms.CredentialsLoginForm',
+        "local": {
+            "provider": "kadi.modules.accounts.providers.LocalProvider",
+            "identity": "kadi.modules.accounts.models.LocalIdentity",
+            "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
         },
-        'ldap': {
-            'provider': 'kadi.modules.accounts.providers.LDAPProvider',
-            'identity': 'kadi.modules.accounts.models.LDAPIdentity',
-            'form': 'kadi.modules.accounts.forms.CredentialsLoginForm',
+        "ldap": {
+            "provider": "kadi.modules.accounts.providers.LDAPProvider",
+            "identity": "kadi.modules.accounts.models.LDAPIdentity",
+            "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
         },
-        'shib': {
-            'provider': 'kadi.modules.accounts.providers.ShibProvider',
-            'identity': 'kadi.modules.accounts.models.ShibIdentity',
-            'form': 'kadi.modules.accounts.forms.ShibLoginForm',
+        "shib": {
+            "provider": "kadi.modules.accounts.providers.ShibProvider",
+            "identity": "kadi.modules.accounts.models.ShibIdentity",
+            "form": "kadi.modules.accounts.forms.ShibLoginForm",
         },
     }
 
@@ -133,27 +117,27 @@ class BaseConfig:
     FILE_CHUNKSIZE = 10 * const.ONE_MB
 
     FILES_MAX_AGE = {
-        'uploading': const.ONE_HOUR,
-        'temporary': 12 * const.ONE_HOUR,
-        'inactive': const.ONE_DAY,
+        "uploading": const.ONE_HOUR,
+        "temporary": 12 * const.ONE_HOUR,
+        "inactive": const.ONE_DAY,
     }
 
-    IMAGE_MIMETYPES = ['image/jpeg', 'image/png']
+    IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
     LOCALES = {
-        'de': 'Deutsch (beta)',
-        'en': 'English',
+        "de": "Deutsch (beta)",
+        "en": "English",
     }
 
     LOCALE_COOKIE_SECURE = False
 
-    LOCALE_DEFAULT = 'en'
+    LOCALE_DEFAULT = "en"
 
     MAIL_ERROR_LOGS = []
 
-    MAIL_NO_REPLY = 'no-reply@' + socket.getfqdn()
+    MAIL_NO_REPLY = "no-reply@" + socket.getfqdn()
 
-    MANIFEST_PATH = os.path.join('{static_path}', 'cache_manifest.json')
+    MANIFEST_PATH = os.path.join("{static_path}", "cache_manifest.json")
 
     MAX_FILESIZE = const.ONE_GB
 
@@ -163,13 +147,17 @@ class BaseConfig:
 
     MAX_USER_STORAGE = 10 * const.ONE_GB
 
-    MIGRATIONS_PATH = os.path.join('{root_path}', 'migrations')
+    MIGRATIONS_PATH = os.path.join("{root_path}", "migrations")
 
     PREVIEW_MIMETYPES = {
-        'image': ['image/jpeg', 'image/png'],
-        'archive': ['application/zip', 'application/gzip', 'application/x-tar',
-                    'application/x-bzip2'],
-        'pdf': ['application/pdf'],
+        "image": ["image/jpeg", "image/png"],
+        "archive": [
+            "application/zip",
+            "application/gzip",
+            "application/x-tar",
+            "application/x-bzip2",
+        ],
+        "pdf": ["application/pdf"],
     }
 
     PLUGINS = []
@@ -190,27 +178,25 @@ class BaseConfig:
 
     SMTP_USERNAME = None
 
-    STORAGE_PATH = os.path.join('{instance_path}', 'storage')
+    STORAGE_PATH = os.path.join("{instance_path}", "storage")
 
     SYSTEM_ROLES = {
-        'admin': {
-            'record': ['create', 'read', 'update', 'link', 'permissions',
-                       'delete'],
-            'collection': ['create', 'read', 'update', 'link', 'permissions',
-                           'delete'],
-            'group': ['create', 'read', 'update', 'link', 'members', 'delete'],
+        "admin": {
+            "record": ["create", "read", "update", "link", "permissions", "delete"],
+            "collection": ["create", "read", "update", "link", "permissions", "delete"],
+            "group": ["create", "read", "update", "link", "members", "delete"],
         },
-        'member': {
-            'record': ['create'],
-            'collection': ['create'],
-            'group': ['create'],
+        "member": {
+            "record": ["create"],
+            "collection": ["create"],
+            "group": ["create"],
         },
-        'guest': {},
+        "guest": {},
     }
 
-    TRANSLATIONS_PATH = os.path.join('{root_path}', 'translations')
+    TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
-    UPLOADS_PATH = os.path.join('{instance_path}', 'uploads')
+    UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
 
 
 class ProductionConfig(BaseConfig):
@@ -219,7 +205,7 @@ class ProductionConfig(BaseConfig):
     # Flask
     FLASK_SKIP_DOTENV = True
 
-    PREFERRED_URL_SCHEME = 'https'
+    PREFERRED_URL_SCHEME = "https"
 
     SESSION_COOKIE_SECURE = True
 
@@ -235,27 +221,22 @@ class DevelopmentConfig(BaseConfig):
     """Development configuration."""
 
     # Celery
-    BROKER_URL = 'amqp://kadi:kadi@localhost:5672/kadi'
+    BROKER_URL = "amqp://kadi:kadi@localhost:5672/kadi"
 
     # Flask
-    SECRET_KEY = 's3cr3t'
+    SECRET_KEY = "s3cr3t"
 
-    SERVER_NAME = 'localhost:5000'
+    SERVER_NAME = "localhost:5000"
 
     SESSION_COOKIE_DOMAIN = False
 
     # SQLAlchemy
-    SQLALCHEMY_DATABASE_URI = 'postgresql://kadi:kadi@localhost:5432/kadi'
+    SQLALCHEMY_DATABASE_URI = "postgresql://kadi:kadi@localhost:5432/kadi"
 
     # Kadi
-    AUTH_PROVIDERS = [
-        {
-            'type': 'local',
-            'allow_registration': True,
-        },
-    ]
+    AUTH_PROVIDERS = [{"type": "local", "allow_registration": True}]
 
-    SMTP_HOST = 'localhost'
+    SMTP_HOST = "localhost"
 
     SMTP_PORT = 8025
 
@@ -269,17 +250,18 @@ class TestingConfig(BaseConfig):
     # Flask
     FLASK_SKIP_DOTENV = True
 
-    SECRET_KEY = 's3cr3t'
+    SECRET_KEY = "s3cr3t"
 
-    SERVER_NAME = 'localhost'
+    SERVER_NAME = "localhost"
 
     SESSION_COOKIE_DOMAIN = False
 
     TESTING = True
 
     # SQLAlchemy
-    SQLALCHEMY_DATABASE_URI = \
-        'postgresql://kadi_test:kadi_test@localhost:5432/kadi_test'
+    SQLALCHEMY_DATABASE_URI = (
+        "postgresql://kadi_test:kadi_test@localhost:5432/kadi_test"
+    )
 
     # WTForms
     WTF_CSRF_ENABLED = False
@@ -291,7 +273,7 @@ class TestingConfig(BaseConfig):
 
 
 configs = {
-    'production': ProductionConfig,
-    'development': DevelopmentConfig,
-    'testing': TestingConfig,
+    "production": ProductionConfig,
+    "development": DevelopmentConfig,
+    "testing": TestingConfig,
 }

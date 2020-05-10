@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import re
 import uuid
 from functools import wraps
@@ -26,8 +24,7 @@ def validator(exception_class):
     Handles errors of type :class:`.KadiValidationError` and reraises another
     customizable exception using the same message.
 
-    :param exception_class: The exception to raise in case of validation
-        failure.
+    :param exception_class: The exception to raise in case of validation failure.
     """
 
     def decorator(func):
@@ -53,49 +50,51 @@ def validate_uuid(uuid_string, version=4):
     try:
         uuid.UUID(uuid_string, version=version)
     except ValueError:
-        raise KadiValidationError('Not a valid UUIDv{}.'.format(str(version)))
+        raise KadiValidationError("Not a valid UUIDv{}.".format(str(version)))
 
 
 def validate_identifier(value):
-    """Validate the format of an 'identifier'.
+    """Validate the format of an "identifier".
 
-    Identifiers are used in multiple objects and resources (e.g. records) to
-    give them a unique identification. An identifier is restricted to
-    alphanumeric characters, hyphens and underscores.
+    Identifiers are used in multiple objects and resources (e.g. records) to give them a
+    unique identification. An identifier is restricted to alphanumeric characters,
+    hyphens and underscores.
 
     :param value: The identifier string.
     :raises KadiValidationError: If the validation fails.
     """
-    if not re.match('^[a-z0-9-_]+$', value):
-        raise KadiValidationError('Not a valid identifier, valid are'
-                                  ' alphanumeric characters, hyphens and'
-                                  ' underscores.')
+    if not re.match("^[a-z0-9-_]+$", value):
+        raise KadiValidationError(
+            "Not a valid identifier, valid are alphanumeric characters, hyphens and"
+            " underscores."
+        )
 
 
 def validate_mimetype(value):
     """Validate format of a MIME type.
 
-    A MIME type has to start with at least one alphabetical character, followed
-    by a forward slash, followed by alphanumeric characters or the special
-    characters ``'-'``, ``'+'`` or ``'.'``.
+    A MIME type has to start with at least one alphabetical character, followed by a
+    forward slash, followed by alphanumeric characters or the special characters
+    ``"-"``, ``"+"`` or ``"."``.
 
     :param value: The MIME type string.
     :raises KadiValidationError: If the validation fails.
     """
-    if not re.match('^[a-z]+/[a-z0-9-+.]+$', value):
-        raise KadiValidationError('Not a valid MIME type.')
+    if not re.match("^[a-z]+/[a-z0-9-+.]+$", value):
+        raise KadiValidationError("Not a valid MIME type.")
 
 
 def validate_username(value):
     """Validate format of a local username.
 
-    Local usernames are restricted to alphanumeric characters with single
-    hyphens in between.
+    Local usernames are restricted to alphanumeric characters with single hyphens in
+    between.
 
     :param value: The username string.
     :raises KadiValidationError: If the validation fails.
     """
-    if not re.match('^[a-z0-9](-?[a-z0-9]+)*$', value):
-        raise KadiValidationError('Not a valid username, valid are'
-                                  ' alphanumeric characters with single'
-                                  ' hyphens in between.')
+    if not re.match("^[a-z0-9](-?[a-z0-9]+)*$", value):
+        raise KadiValidationError(
+            "Not a valid username, valid are alphanumeric characters with single"
+            " hyphens in between."
+        )

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import pytest
 
 from kadi.modules.accounts.utils import login_user
@@ -21,6 +19,7 @@ from kadi.modules.accounts.utils import login_user
 @pytest.fixture
 def user_context(request_context):
     """Fixture to set a new current user."""
+
     def _user_context(user):
         return login_user(user.identity)
 

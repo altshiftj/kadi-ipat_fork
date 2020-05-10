@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from functools import partial
 
 from flask_login import login_required
@@ -22,20 +20,20 @@ from kadi.lib.api.utils import json_response
 from kadi.lib.web import url_for
 
 
-api = partial(api.route, methods=['GET'])
+api = partial(api.route, methods=["GET"])
 
 
-@api('')
+@api("")
 @login_required
 def get_endpoints():
     """Get the base API endpoint that might be relevant for a client."""
     endpoints = {
-        'collections': url_for('api.get_collections'),
-        'groups': url_for('api.get_groups'),
-        'notifications': url_for('api.get_notifications'),
-        'permissions': url_for('api.get_permissions'),
-        'records': url_for('api.get_records'),
-        'users': url_for('api.get_users'),
+        "collections": url_for("api.get_collections"),
+        "groups": url_for("api.get_groups"),
+        "notifications": url_for("api.get_notifications"),
+        "permissions": url_for("api.get_permissions"),
+        "records": url_for("api.get_records"),
+        "users": url_for("api.get_users"),
     }
 
     return json_response(200, endpoints)

@@ -11,12 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_constraints
+from kadi.lib.db import generate_check_constraints
 from kadi.lib.utils import SimpleReprMixin
 
 
@@ -26,47 +24,33 @@ class Tag(SimpleReprMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ['id', 'name']
+        representation = ["id", "name"]
         """See :class:`.SimpleReprMixin`."""
 
-        constraints = {
-            'name': {'length': {'max': 50}},
+        check_constraints = {
+            "name": {"length": {"max": 50}},
         }
-        """See :func:`kadi.lib.db.generate_constraints`."""
+        """See :func:`kadi.lib.db.generate_check_constraints`."""
 
-    __tablename__ = 'tag'
-    __table_args__ = generate_constraints(Meta.constraints)
+    __tablename__ = "tag"
 
+    __table_args__ = generate_check_constraints(Meta.check_constraints)
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True,
-    )
+    id = db.Column(db.Integer, primary_key=True)
     """The ID of the tag, auto incremented."""
 
-    name = db.Column(
-        db.Text,
-        index=True,
-        unique=True,
-        nullable=False,
-    )
+    name = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique name of the tag.
 
     Restricted to a maximum length of 50 characters.
     """
 
     records = db.relationship(
-        'Record',
-        secondary='record_tag',
-        lazy='dynamic',
-        back_populates='tags',
+        "Record", secondary="record_tag", lazy="dynamic", back_populates="tags"
     )
 
     collections = db.relationship(
-        'Collection',
-        secondary='collection_tag',
-        lazy='dynamic',
-        back_populates='tags',
+        "Collection", secondary="collection_tag", lazy="dynamic", back_populates="tags"
     )
 
     @classmethod
@@ -105,9 +89,9 @@ class Tag(SimpleReprMixin, db.Model):
     def tag_object(cls, obj, names):
         """Tag an object with one or multiple tags.
 
-        The given object needs a ``tags`` relationship. Will create a new tag
-        object for each tag name that does not yet exist in the database and
-        remove tags from the given object that are not in the given list.
+        The given object needs a ``tags`` relationship. Will create a new tag object for
+        each tag name that does not yet exist in the database and remove tags from the
+        given object that are not in the given list.
 
         :param obj: The object to tag.
         :param names: A list of tag names.

@@ -11,11 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
 from flask_login import login_required
@@ -26,10 +22,10 @@ from kadi.lib.resources.api import get_selected_resources
 from kadi.modules.groups.models import Group
 
 
-api = partial(api.route, methods=['GET'])
+api = partial(api.route, methods=["GET"])
 
 
-@api('/groups/select', v=None)
+@api("/groups/select", v=None)
 @login_required
 @internal_endpoint
 def select_groups():

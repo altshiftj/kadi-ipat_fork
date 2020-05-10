@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-
-
 # Copyright 2020 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,16 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 import glob
+import itertools
 import os
 from datetime import datetime
-from itertools import zip_longest
 
 import click
 
-from kadi.cli.utils import echo, success
+from kadi.cli.utils import echo
+from kadi.cli.utils import success
 from kadi.lib.utils import utcnow
 
 
@@ -43,59 +39,60 @@ LICENSE = """{comment_start}Copyright {year} Karlsruhe Institute of Technology
 
 
 FILE_TYPE_CONFIG = {
-    '.py': {
-        'comment_start': '# ',
-        'comment_middle': '# ',
-        'comment_end': '',
-        'empty_lines': 2,
+    ".py": {
+        "comment_start": "# ",
+        "comment_middle": "# ",
+        "comment_end": "",
+        "empty_lines": 2,
     },
-    '.js': {
-        'comment_start': '/* ',
-        'comment_middle': ' * ',
-        'comment_end': ' */',
-        'empty_lines': 1,
+    ".js": {
+        "comment_start": "/* ",
+        "comment_middle": " * ",
+        "comment_end": " */",
+        "empty_lines": 1,
     },
-    '.scss': {
-        'comment_start': '/* ',
-        'comment_middle': ' * ',
-        'comment_end': ' */',
-        'empty_lines': 1,
+    ".scss": {
+        "comment_start": "/* ",
+        "comment_middle": " * ",
+        "comment_end": " */",
+        "empty_lines": 1,
     },
-    '.vue': {
-        'comment_start': '<!-- ',
-        'comment_middle': '   - ',
-        'comment_end': ' -->',
-        'empty_lines': 1,
+    ".vue": {
+        "comment_start": "<!-- ",
+        "comment_middle": "   - ",
+        "comment_end": " -->",
+        "empty_lines": 1,
     },
-    '.html': {
-        'comment_start': '{# ',
-        'comment_middle': ' # ',
-        'comment_end': ' #}',
-        'empty_lines': 1,
+    ".html": {
+        "comment_start": "{# ",
+        "comment_middle": " # ",
+        "comment_end": " #}",
+        "empty_lines": 1,
     },
 }
 
 
 @click.command()
-@click.argument('path', type=click.Path(exists=True))
-@click.option('-a', '--apply', is_flag=True,
-              help='Apply all missing license headers.')
+@click.argument("path", type=click.Path(exists=True))
+@click.option("-a", "--apply", is_flag=True, help="Apply all missing license headers.")
 def apply_license(path, apply):
     """Check for Apache 2.0 license headers in one or multiple files.
 
-    The given PATH can be either a file or a path that will be searched
-    recursively for suitable file types to apply the header on. The supported
-    file types are: *.py, *.js, *.scss, *.vue and *.html.
+    The given PATH can be either a file or a path that will be searched recursively for
+    suitable file types to apply the header on. The supported file types are: *.py,
+    *.js, *.scss, *.vue and *.html.
     """
     if os.path.isfile(path):
         files = [path]
     else:
-        files = []
-        for file_type in FILE_TYPE_CONFIG.keys():
-            files += glob.glob(
-                '{}/**/*.{}'.format(path, file_type),
-                recursive=True,
-            )
+        files = itertools.chain(
+            *[
+                glob.iglob(
+                    os.path.join(path, "**", "*{}".format(file_type)), recursive=True
+                )
+                for file_type in FILE_TYPE_CONFIG.keys()
+            ]
+        )
 
     current_year = utcnow().year
     found_missing_headers = False
@@ -108,22 +105,22 @@ def apply_license(path, apply):
         if file_type not in FILE_TYPE_CONFIG:
             continue
 
-        with open(file, 'r+') as f:
+        with open(file, "r+") as f:
             config = FILE_TYPE_CONFIG[file_type]
 
             header = LICENSE.format(
                 year=current_year,
-                comment_start=config['comment_start'],
-                comment_middle=config['comment_middle'],
-                comment_end=config['comment_end'],
+                comment_start=config["comment_start"],
+                comment_middle=config["comment_middle"],
+                comment_end=config["comment_end"],
             )
-            header = '\n'.join([line.rstrip() for line in header.split('\n')])
+            header = "\n".join([line.rstrip() for line in header.split("\n")])
 
-            for line_f, line_header in zip_longest(f, header.split('\n')):
+            for line_f, line_header in itertools.zip_longest(f, header.split("\n")):
                 if line_header is None:
                     break
 
-                if not (line_f == (line_header + '\n')):
+                if not (line_f == (line_header + "\n")):
                     found_missing_headers = True
 
                     if apply:
@@ -134,10 +131,10 @@ def apply_license(path, apply):
                         f.write(header)
 
                         if file_content:
-                            f.write('\n' * (config['empty_lines'] + 1))
+                            f.write("\n" * (config["empty_lines"] + 1))
                         else:
                             # Empty file, just write a single newline.
-                            f.write('\n')
+                            f.write("\n")
 
                         f.write(file_content)
                         f.truncate()
@@ -148,9 +145,11 @@ def apply_license(path, apply):
 
                     break
 
+    success("Finished checking files.")
+
     if found_missing_headers and not apply:
-        echo('\nRerun with -a/--apply to apply the missing license headers.')
+        echo("\nRerun with -a/--apply to apply the missing license headers.")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     apply_license()

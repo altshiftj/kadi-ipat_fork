@@ -8,9 +8,9 @@ Kadi4Mat.
    :maxdepth: 2
 
    General <general>
-   Testing <testing>
-   Documentation <documentation>
    Style guide <style_guide>
-   Translations <translations>
+   Testing <testing>
    Plugins <plugins>
+   Translations <translations>
+   Documentation <documentation>
    Todos <todos>

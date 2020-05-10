@@ -11,15 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 # pylint: disable=missing-function-docstring
-
-
 from functools import partial
 
-from flask import abort, request
-from flask_login import current_user, login_required
+from flask import abort
+from flask import request
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -30,10 +28,10 @@ from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
 
-api = partial(api.route, methods=['PATCH'])
+api = partial(api.route, methods=["PATCH"])
 
 
-@api('/workflows/<int:id>', v=None)
+@api("/workflows/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def edit_workflow(id):

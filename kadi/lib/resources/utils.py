@@ -11,33 +11,30 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
-
 from flask_login import current_user
 
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.modules.permissions.core import get_permitted_objects, has_permission
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 
 
 def add_link(relationship, resource, user=None):
     """Convenience function to link two resources together.
 
-    :param relationship: The many-to-many relationship to append the resource
-        to. Should be an instance of
-        ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
+    :param relationship: The many-to-many relationship to append the resource to.
     :param resource: The resource to link, an instance of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
-    :param user: (optional) The user performing the operation. Defaults to the
-        current user.
-    :return: ``True`` if the link was established successfully, ``False`` if
-        the link already exists.
-    :raises KadiPermissionError: If the user performing the operation does not
-        have the necessary permission.
+    :param user: (optional) The user performing the operation. Defaults to the current
+        user.
+    :return: ``True`` if the link was established successfully, ``False`` if the link
+        already exists.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permission.
     """
     user = user if user is not None else current_user
 
-    if not has_permission(user, 'link', resource.__tablename__, resource.id):
-        raise KadiPermissionError('No permission to link to other resource.')
+    if not has_permission(user, "link", resource.__tablename__, resource.id):
+        raise KadiPermissionError("No permission to link to other resource.")
 
     if resource not in relationship:
         relationship.append(resource)
@@ -49,23 +46,20 @@ def add_link(relationship, resource, user=None):
 def remove_link(relationship, resource, user=None):
     """Convenience function to remove the link between two resources.
 
-    :param relationship: The many-to-many relationship to remove the resource
-        from. Should be an instance of
-        ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
+    :param relationship: The many-to-many relationship to remove the resource from.
     :param resource: The resource to remove, an instance of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
-    :param user: (optional) The user performing the operation. Defaults to the
-        current user.
-    :return: ``True`` if the link was removed successfully, ``False`` if the
-        link does not exist.
-    :raises KadiPermissionError: If the user performing the operation does not
-        have the necessary permission.
+    :param user: (optional) The user performing the operation. Defaults to the current
+        user.
+    :return: ``True`` if the link was removed successfully, ``False`` if the link does
+        not exist.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permission.
     """
     user = user if user is not None else current_user
 
-    if not has_permission(user, 'link', resource.__tablename__, resource.id):
-        raise KadiPermissionError('No permission to unlink with other'
-                                  ' resource.')
+    if not has_permission(user, "link", resource.__tablename__, resource.id):
+        raise KadiPermissionError("No permission to unlink with other resource.")
 
     if resource in relationship:
         relationship.remove(resource)
@@ -77,46 +71,45 @@ def remove_link(relationship, resource, user=None):
 def get_linked_resources(model, relationship, linkable_only=False, user=None):
     """Convenience function to get all linked resources that a user can access.
 
-    In this context having access to a resource means having read permission
-    for that resource.
+    In this context having access to a resource means having read permission for that
+    resource.
 
     :param model: The resource model of which to get the links from, one of
         :class:`.Record`, :class:`.Collection` or :class:`.Group`.
-    :param relationship: The many-to-many relationship that represents the
-        linked resources to get. Should be an instance of
-        ``sqlalchemy.orm.dynamic.AppenderBaseQuery``.
-    :param linkable_only: (optional) If ``True``, only resources that the user
-        also has the permission to link will be returned.
-    :param user: (optional) The user that will be checked for access
-        permission. Defaults to the current user.
-    :return: The resulting query of the linked resources, ordered by their
-        title.
+    :param relationship: The many-to-many relationship that represents the linked
+        resources to get.
+    :param linkable_only: (optional) If ``True``, only resources that the user also has
+        the permission to link will be returned.
+    :param user: (optional) The user that will be checked for access permission.
+        Defaults to the current user.
+    :return: The resulting query of the linked resources, ordered by their title.
     """
     user = user if user is not None else current_user
     object_name = model.__tablename__
 
-    resources_query = get_permitted_objects(user, 'read', object_name) \
-        .active() \
+    resources_query = (
+        get_permitted_objects(user, "read", object_name)
+        .active()
         .with_entities(model.id)
+    )
 
     if linkable_only:
-        resources_query = get_permitted_objects(
-                user,
-                'link',
-                object_name,
-            ) \
-            .with_entities(model.id) \
+        resources_query = (
+            get_permitted_objects(user, "link", object_name)
+            .with_entities(model.id)
             .intersect(resources_query)
+        )
 
-    resources_query = relationship \
-        .filter(model.id.in_(resources_query), model.state == 'active') \
-        .order_by(model.title)
+    resources_query = relationship.filter(
+        model.id.in_(resources_query), model.state == "active"
+    ).order_by(model.title)
 
     return resources_query
 
 
-def search_resources(model, query, page=1, per_page=10, sort='_score',
-                     filter_ids=None, highlight=False):
+def search_resources(
+    model, query, page=1, per_page=10, sort="_score", filter_ids=None, highlight=False
+):
     """Convenience function to query the search index for a specific model.
 
     Uses :meth:`.SearchableMixin.search` for the given model.
@@ -128,43 +121,51 @@ def search_resources(model, query, page=1, per_page=10, sort='_score',
     :param per_page: (optional) Search results per page.
     :param sort: (optional) See :meth:`.SearchableMixin.search`.
     :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
-    :param highlight: (optional) Flag indicating wether any fields should be
-        highlighted or not.
-    :return: A tuple containing a list of the search results and the total
-        amount of hits.
+    :param highlight: (optional) Flag indicating wether any fields should be highlighted
+        or not.
+    :return: A tuple containing a list of the search results and the total amount of
+        hits.
     """
     start = (page - 1) * per_page
     end = start + per_page
     filter_ids = filter_ids if filter_ids is not None else []
 
     # Assuming all models index those fields and they are sortable.
-    if sort not in ['_score', 'last_modified', '-last_modified', 'created_at',
-                    '-created_at', 'title', '-title', 'identifier',
-                    '-identifier']:
-        sort = '_score'
+    if sort not in [
+        "_score",
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "title",
+        "-title",
+        "identifier",
+        "-identifier",
+    ]:
+        sort = "_score"
 
-    if sort == '_score':
+    if sort == "_score":
         if not query:
-            sort = '-last_modified'
+            sort = "-last_modified"
         else:
             # Sort by score first and by last_modified second.
-            sort = ['_score', '-last_modified']
+            sort = ["_score", "-last_modified"]
 
-    elif sort in ['title', '-title', 'identifier', '-identifier']:
+    elif sort in ["title", "-title", "identifier", "-identifier"]:
         # We need to use the keyword field to sort by text property.
-        sort += '.keyword'
+        sort += ".keyword"
 
     highlight_kwargs = {}
     if highlight:
         highlight_kwargs = {
-            'highlight_fields': ['plain_description'],
-            'highlight_options': {
-                'encoder': 'html',
-                'pre_tags': '<span class="highlight">',
-                'post_tags': '</span>',
-                'fragment_size': 150,
-                'number_of_fragments': 2,
-            }
+            "highlight_fields": ["plain_description"],
+            "highlight_options": {
+                "encoder": "html",
+                "pre_tags": '<span class="highlight">',
+                "post_tags": "</span>",
+                "fragment_size": 150,
+                "number_of_fragments": 2,
+            },
         }
 
     results, total = model.search(
@@ -173,20 +174,20 @@ def search_resources(model, query, page=1, per_page=10, sort='_score',
         end=end,
         sort=sort,
         filter_ids=filter_ids,
-        **highlight_kwargs,
+        **highlight_kwargs
     )
 
     if highlight:
         for result in results:
-            if 'plain_description' in result._highlights:
-                fragments = result._highlights['plain_description']
-                text = ' ... '.join(fragments)
+            if "plain_description" in result._highlights:
+                fragments = result._highlights["plain_description"]
+                text = " ... ".join(fragments)
 
-                # Should be correct in most cases, even though it does not
-                # consider the length of the highlighting tags.
-                if text[-1] != '.' and len(fragments[-1]) > 150:
-                    text += '...'
+                # Should be correct in most cases, even though it does not consider the
+                # length of the highlighting tags.
+                if text[-1] != "." and len(fragments[-1]) > 150:
+                    text += "..."
 
-                result._highlights['plain_description'] = text
+                result._highlights["plain_description"] = text
 
     return results, total
