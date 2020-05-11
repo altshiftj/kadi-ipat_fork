@@ -14,9 +14,8 @@
 from flask import render_template
 from flask_login import login_required
 
-from kadi.lib.web import url_for
-
 from .blueprint import bp
+from kadi.lib.web import url_for
 
 
 @bp.route("")

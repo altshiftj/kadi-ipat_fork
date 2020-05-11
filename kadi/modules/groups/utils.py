@@ -15,12 +15,11 @@ from uuid import uuid4
 
 from flask_login import current_user
 
+from .models import Group
 from kadi.lib.storage.local import delete_thumbnail
 from kadi.lib.storage.local import save_as_thumbnail
 from kadi.modules.accounts.models import User
 from kadi.modules.permissions.utils import get_user_roles
-
-from .models import Group
 
 
 def get_user_groups(user=None):

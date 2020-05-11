@@ -4,8 +4,9 @@ Testing
 This section describes different aspects about testing the application code.
 
 Tests are currently focused on the backend (i.e. Python) code and can be found
-in the :file:`tests` directory.  For writing and running tests, `pytest
-<https://docs.pytest.org/en/latest/>`__ is used.
+in the :file:`tests` directory. For writing and running tests, `pytest
+<https://docs.pytest.org/en/latest/>`__ is used, in combination with `tox
+<https://tox.readthedocs.io/en/latest/>`__.
 
 Setting up the environment
 --------------------------
@@ -32,5 +33,15 @@ root directory:
 
   pytest
 
-Any global configuration values that pytest should use can be found in the
-:file:`pylint.rc` file in the project's root directory.
+This will run all tests using the current local environment. For running the
+complete test suite that is also run as part of the CI pipeline, tox is used
+instead:
+
+.. code-block:: bash
+
+  tox
+
+This may take some time to run since it includes some other commands besides
+pytest and also may run for multiple Python environments and dependencies. If
+any Python version is missing locally, the test suite will emit a warning and
+the tests will be skipped for that version.

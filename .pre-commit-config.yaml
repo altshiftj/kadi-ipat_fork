@@ -16,7 +16,7 @@ repos:
     rev: v2.3.0
     hooks:
       - id: reorder-python-imports
-        args: ["--py3-plus", "--separate-relative"]
+        args: ["--py3-plus"]
   - repo: https://github.com/psf/black
     rev: stable
     hooks:

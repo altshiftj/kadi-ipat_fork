@@ -24,6 +24,7 @@ from pluggy import PluginManager
 from sentry_sdk.integrations.flask import FlaskIntegration
 
 import kadi.lib.constants as const
+from .config import configs
 from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
@@ -91,8 +92,6 @@ from kadi.modules.workflows.blueprint import bp as workflows_bp
 from kadi.modules.workflows.models import Workflow
 from kadi.plugins import hookspecs
 from kadi.plugins.utils import template_hook
-
-from .config import configs
 
 
 class KadiFlask(PluginFlaskMixin, Flask):

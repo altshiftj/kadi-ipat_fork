@@ -19,6 +19,7 @@ from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
+from .models import Collection
 from kadi.ext.db import db
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -33,8 +34,6 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.records.models import Record
-
-from .models import Collection
 
 
 class BaseCollectionForm(FlaskForm):

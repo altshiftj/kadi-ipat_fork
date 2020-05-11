@@ -18,12 +18,11 @@ from flask import current_app
 from flask import g
 from flask_login import current_user
 
+from .models import AccessToken
+from .models import AccessTokenScope
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
-
-from .models import AccessToken
-from .models import AccessTokenScope
 
 
 def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=None):

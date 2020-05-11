@@ -14,13 +14,12 @@
 from marshmallow import fields
 from marshmallow.validate import Length
 
+from .models import Workflow
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyStr
 from kadi.lib.web import url_for
-
-from .models import Workflow
 
 
 class WorkflowSchema(KadiSchema):

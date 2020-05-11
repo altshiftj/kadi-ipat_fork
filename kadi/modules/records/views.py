@@ -19,6 +19,21 @@ from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
+from .blueprint import bp
+from .core import create_record
+from .core import delete_record as _delete_record
+from .core import search_records
+from .core import update_record
+from .extras import parse_extra_formdata
+from .files import delete_file as _delete_file
+from .forms import AddPermissionsForm
+from .forms import EditFileForm
+from .forms import EditRecordForm
+from .forms import LinkObjectsForm
+from .forms import NewRecordForm
+from .models import File
+from .models import Record
+from .utils import get_export_data
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.forms import field_to_dict
@@ -40,22 +55,6 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
-
-from .blueprint import bp
-from .core import create_record
-from .core import delete_record as _delete_record
-from .core import search_records
-from .core import update_record
-from .extras import parse_extra_formdata
-from .files import delete_file as _delete_file
-from .forms import AddPermissionsForm
-from .forms import EditFileForm
-from .forms import EditRecordForm
-from .forms import LinkObjectsForm
-from .forms import NewRecordForm
-from .models import File
-from .models import Record
-from .utils import get_export_data
 
 
 @bp.route("")

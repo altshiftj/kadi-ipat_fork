@@ -24,6 +24,9 @@ from wtforms.validators import Length
 from wtforms.validators import NumberRange
 from wtforms.validators import ValidationError
 
+from .models import Chunk
+from .models import File
+from .models import Record
 from kadi.ext.db import db
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -39,10 +42,6 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
-
-from .models import Chunk
-from .models import File
-from .models import Record
 
 
 class BaseRecordForm(FlaskForm):

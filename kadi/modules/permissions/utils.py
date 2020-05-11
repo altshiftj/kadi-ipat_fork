@@ -13,14 +13,13 @@
 # limitations under the License.
 from flask import current_app
 
+from .models import Permission
+from .models import Role
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-
-from .models import Permission
-from .models import Role
 
 
 def setup_permissions(object_name, object_id):

@@ -21,13 +21,6 @@ from flask_login import current_user
 from flask_login import login_required
 from flask_login import logout_user
 
-from kadi.ext.db import db
-from kadi.lib.db import update_object
-from kadi.lib.utils import utcnow
-from kadi.lib.web import url_for
-from kadi.modules.notifications.mails import send_email_confirmation_mail
-from kadi.modules.notifications.mails import send_password_reset_mail
-
 from .blueprint import bp
 from .forms import EmailConfirmationForm
 from .forms import get_login_form
@@ -40,6 +33,12 @@ from .providers import LDAPProvider
 from .providers import LocalProvider
 from .providers import ShibProvider
 from .utils import login_user
+from kadi.ext.db import db
+from kadi.lib.db import update_object
+from kadi.lib.utils import utcnow
+from kadi.lib.web import url_for
+from kadi.modules.notifications.mails import send_email_confirmation_mail
+from kadi.modules.notifications.mails import send_password_reset_mail
 
 
 @bp.route("/login")

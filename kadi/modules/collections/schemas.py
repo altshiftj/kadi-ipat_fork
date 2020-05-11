@@ -16,6 +16,7 @@ from marshmallow import post_load
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 
+from .models import Collection
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -27,8 +28,6 @@ from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
-
-from .models import Collection
 
 
 class CollectionSchema(KadiSchema):

@@ -13,12 +13,11 @@
 # limitations under the License.
 from marshmallow import fields
 
+from .utils import get_action_description
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.groups.schemas import GroupSchema
-
-from .utils import get_action_description
 
 
 class PermissionSchema(KadiSchema):

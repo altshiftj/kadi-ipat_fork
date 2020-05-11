@@ -16,6 +16,8 @@ from flask import render_template
 from flask import request
 from flask_login import current_user
 
+from .utils import add_link as _add_link
+from .utils import remove_link as _remove_link
 from kadi.ext.db import db
 from kadi.lib.api.utils import json_response
 from kadi.lib.exceptions import KadiPermissionError
@@ -23,9 +25,6 @@ from kadi.modules.errors.utils import json_error_response
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import add_role as _add_role
 from kadi.modules.permissions.utils import remove_role as _remove_role
-
-from .utils import add_link as _add_link
-from .utils import remove_link as _remove_link
 
 
 def get_selected_resources(model, user=None):

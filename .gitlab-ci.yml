@@ -1,8 +1,5 @@
 image: python:3.7-buster
 
-services:
-  - postgres:11
-
 variables:
   POSTGRES_DB: kadi
   POSTGRES_USER: kadi
@@ -13,23 +10,33 @@ stages:
   - test
   - docs
 
-run_pylint:
+python37:
   stage: test
   tags:
     - docker
+  services:
+    - postgres:11
   script:
     - pip install -e .[dev]
-    - pylint kadi tests --disable=fixme
+    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
+    - export KADI_CONFIG_FILE=/.config.py
+    - tox -e py37
 
-run_pytest:
+pylint:
   stage: test
   tags:
     - docker
   script:
     - pip install -e .[dev]
-    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config
-    - export KADI_CONFIG_FILE=/.config
-    - pytest
+    - tox -e pylint
+
+pre-commit:
+  stage: test
+  tags:
+    - docker
+  script:
+    - pip install -e .[dev]
+    - tox -e pre-commit
 
 deploy_docs:
   stage: docs

@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from .core import AuthProviderBase
 from kadi.lib.ldap import bind
 from kadi.lib.ldap import make_connection
 from kadi.lib.ldap import make_server
@@ -18,8 +19,6 @@ from kadi.lib.ldap import search
 from kadi.lib.ldap import unbind
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import LDAPIdentity
-
-from .core import AuthProviderBase
 
 
 class LDAPProvider(AuthProviderBase):

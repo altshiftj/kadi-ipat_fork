@@ -14,6 +14,8 @@
 from flask_login import current_user
 from sqlalchemy.dialects.postgresql import JSONB
 
+from .models import Revision
+from .utils import get_revision_columns
 from kadi.ext.db import db
 from kadi.lib.conversion import to_primitive_type
 from kadi.lib.db import get_class_by_tablename
@@ -21,9 +23,6 @@ from kadi.lib.db import get_column_type
 from kadi.lib.db import is_many_relationship
 from kadi.lib.utils import rgetattr
 from kadi.lib.utils import SimpleReprMixin
-
-from .models import Revision
-from .utils import get_revision_columns
 
 
 def _has_changes(obj, parent, columns, relationships):

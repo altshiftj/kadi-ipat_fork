@@ -5,13 +5,16 @@ node_modules/
 # Celery
 celerybeat-schedule.db
 
-# Config
+# User-defined configuration files
 /config/
 
 # Flask
 /instance/
 .env
 .flaskenv
+
+# gettext
+*.mo
 
 # IDEs
 /.idea/
@@ -22,7 +25,7 @@ celerybeat-schedule.db
 /build/
 /dist/
 
-# Pytest
+# pytest
 .pytest_cache/
 
 # Python
@@ -32,5 +35,5 @@ __pycache__/
 # Sphinx
 /docs/build/
 
-# Translations
-*.mo
+# tox
+/.tox/

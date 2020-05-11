@@ -18,10 +18,9 @@ from flask import has_request_context
 from flask import json
 from flask import request
 
+from .models import AccessToken
 from kadi.lib.utils import create_pagination
 from kadi.lib.web import url_for
-
-from .models import AccessToken
 
 
 def is_api_request():

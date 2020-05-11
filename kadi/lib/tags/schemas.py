@@ -13,13 +13,12 @@
 # limitations under the License.
 from marshmallow.validate import Length
 
+from .models import Tag
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyStr
-
-from .models import Tag
 
 
 class TagSchema(KadiSchema):

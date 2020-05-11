@@ -19,6 +19,17 @@ from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
+from .blueprint import bp
+from .core import create_collection
+from .core import delete_collection as _delete_collection
+from .core import search_collections
+from .core import update_collection
+from .forms import AddPermissionsForm
+from .forms import EditCollectionForm
+from .forms import LinkObjectsForm
+from .forms import NewCollectionForm
+from .models import Collection
+from .utils import get_export_data
 from kadi.ext.db import db
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links
@@ -33,18 +44,6 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import Record
-
-from .blueprint import bp
-from .core import create_collection
-from .core import delete_collection as _delete_collection
-from .core import search_collections
-from .core import update_collection
-from .forms import AddPermissionsForm
-from .forms import EditCollectionForm
-from .forms import LinkObjectsForm
-from .forms import NewCollectionForm
-from .models import Collection
-from .utils import get_export_data
 
 
 @bp.route("")

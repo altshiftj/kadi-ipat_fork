@@ -15,6 +15,13 @@ from datetime import timedelta
 
 from flask import current_app
 
+from .core import purge_record
+from .files import delete_chunks
+from .files import merge_chunks
+from .files import package_files
+from .files import remove_files
+from .models import File
+from .models import Record
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
@@ -24,14 +31,6 @@ from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import User
-
-from .core import purge_record
-from .files import delete_chunks
-from .files import merge_chunks
-from .files import package_files
-from .files import remove_files
-from .models import File
-from .models import Record
 
 
 @celery.task(name="kadi.records.package_files", bind=True)

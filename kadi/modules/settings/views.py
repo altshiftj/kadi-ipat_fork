@@ -19,6 +19,12 @@ from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
+from .blueprint import bp
+from .forms import ChangePasswordForm
+from .forms import EditProfileForm
+from .forms import ManageTemplateForm
+from .forms import NewAccessTokenForm
+from .models import MetadataTemplate
 from kadi.ext.db import db
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.core import get_access_token_scopes
@@ -30,13 +36,6 @@ from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.records.extras import parse_extra_formdata
-
-from .blueprint import bp
-from .forms import ChangePasswordForm
-from .forms import EditProfileForm
-from .forms import ManageTemplateForm
-from .forms import NewAccessTokenForm
-from .models import MetadataTemplate
 
 
 def _send_email_confirmation_mail(identity):

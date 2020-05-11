@@ -11,13 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_user_roles
-
-from .utils import add_link
 
 
 def add_links(model, relationship, resource_ids):

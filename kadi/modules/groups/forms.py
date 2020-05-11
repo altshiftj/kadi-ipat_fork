@@ -20,6 +20,7 @@ from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
+from .models import Group
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -27,8 +28,6 @@ from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import validate_identifier
-
-from .models import Group
 
 
 class BaseGroupForm(FlaskForm):

@@ -21,6 +21,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.exc import IntegrityError
 
+from .extras import ExtrasJSONB
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import TimestampMixin
@@ -28,8 +29,6 @@ from kadi.lib.db import UTCDateTime
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import utcnow
-
-from .extras import ExtrasJSONB
 
 
 class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):

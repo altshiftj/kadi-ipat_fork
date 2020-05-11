@@ -24,13 +24,12 @@ from wtforms.validators import Length
 from wtforms.validators import Optional
 from wtforms.validators import ValidationError
 
+from .models import LocalIdentity
+from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import validate_username as _validate_username
-
-from .models import LocalIdentity
-from .providers.shib import ShibProvider
 
 
 def get_login_form(provider):

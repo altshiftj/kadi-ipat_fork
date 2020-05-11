@@ -17,10 +17,9 @@ from uuid import uuid4
 from flask_login import login_user as _login_user
 from jinja2 import Markup
 
+from .schemas import UserSchema
 from kadi.lib.storage.local import delete_thumbnail
 from kadi.lib.storage.local import save_as_thumbnail
-
-from .schemas import UserSchema
 
 
 def login_user(identity, **kwargs):

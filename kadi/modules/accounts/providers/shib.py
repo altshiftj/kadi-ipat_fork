@@ -13,12 +13,11 @@
 # limitations under the License.
 from flask import request
 
+from .core import AuthProviderBase
 from kadi.lib.conversion import recode_string
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import ShibIdentity
-
-from .core import AuthProviderBase
 
 
 class ShibProvider(AuthProviderBase):

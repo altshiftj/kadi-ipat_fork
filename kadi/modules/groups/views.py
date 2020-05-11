@@ -19,19 +19,6 @@ from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
-from kadi.ext.db import db
-from kadi.lib.forms import field_to_dict
-from kadi.lib.resources.views import add_links
-from kadi.lib.resources.views import add_roles
-from kadi.lib.utils import create_pagination
-from kadi.lib.web import paginated_request_data
-from kadi.lib.web import url_for
-from kadi.modules.accounts.models import User
-from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import permission_required
-from kadi.modules.records.models import Record
-
 from .blueprint import bp
 from .core import create_group
 from .core import delete_group as _delete_group
@@ -44,6 +31,18 @@ from .forms import NewGroupForm
 from .models import Group
 from .utils import delete_group_image
 from .utils import save_group_image
+from kadi.ext.db import db
+from kadi.lib.forms import field_to_dict
+from kadi.lib.resources.views import add_links
+from kadi.lib.resources.views import add_roles
+from kadi.lib.utils import create_pagination
+from kadi.lib.web import paginated_request_data
+from kadi.lib.web import url_for
+from kadi.modules.accounts.models import User
+from kadi.modules.collections.models import Collection
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import permission_required
+from kadi.modules.records.models import Record
 
 
 @bp.route("")

@@ -14,14 +14,13 @@
 from marshmallow import fields
 from marshmallow.validate import Length
 
+from .models import MetadataTemplate
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyStr
 from kadi.lib.web import url_for
 from kadi.modules.records.extras import ExtraMetadata
-
-from .models import MetadataTemplate
 
 
 class MetadataTemplateSchema(KadiSchema):

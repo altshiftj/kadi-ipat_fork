@@ -17,6 +17,8 @@ from contextlib import contextmanager
 from flask import current_app
 from flask import send_file
 
+from .models import Chunk
+from .models import File
 from kadi.ext.db import db
 from kadi.lib.archives import create_archive
 from kadi.lib.archives import get_archive_contents as _get_archive_contents
@@ -26,9 +28,6 @@ from kadi.lib.storage.core import create_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import utcnow
-
-from .models import Chunk
-from .models import File
 
 
 @contextmanager

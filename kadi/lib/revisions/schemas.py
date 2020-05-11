@@ -14,11 +14,10 @@
 from marshmallow import fields
 from marshmallow import post_dump
 
+from .utils import get_revision_columns
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
-
-from .utils import get_revision_columns
 
 
 class RevisionSchema(KadiSchema):

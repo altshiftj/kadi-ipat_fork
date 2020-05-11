@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=unused-import
-
 from .fixtures.api import api_client
 from .fixtures.api import new_access_token
 from .fixtures.app import app

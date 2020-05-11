@@ -15,13 +15,12 @@ from flask import current_app
 from flask import render_template
 from werkzeug.exceptions import HTTPException
 
-from kadi.ext.talisman import talisman
-from kadi.lib.api.utils import is_api_request
-from kadi.lib.web import request_wants_type
-
 from .blueprint import bp
 from .utils import get_error_message
 from .utils import json_error_response
+from kadi.ext.talisman import talisman
+from kadi.lib.api.utils import is_api_request
+from kadi.lib.web import request_wants_type
 
 
 @bp.app_errorhandler(HTTPException)

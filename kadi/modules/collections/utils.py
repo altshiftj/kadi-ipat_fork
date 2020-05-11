@@ -15,11 +15,10 @@ import json
 
 from flask_login import current_user
 
+from .schemas import CollectionSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.utils import get_export_data as get_record_export_data
-
-from .schemas import CollectionSchema
 
 
 def get_export_data(collection, export_type=None):

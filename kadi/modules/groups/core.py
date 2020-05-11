@@ -14,6 +14,8 @@
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
+from .models import Group
+from .utils import delete_group_image
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
@@ -23,9 +25,6 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import delete_permissions
 from kadi.modules.permissions.utils import setup_permissions
-
-from .models import Group
-from .utils import delete_group_image
 
 
 def create_group(

@@ -61,10 +61,12 @@ setup(
     ],
     extras_require={
         "dev": [
+            "black>=19.10b0",
             "pre-commit>=2.3.0",
             "pylint>=2.4.4,<2.5.0",
             "pytest>=5.4.1",
             "python-dotenv>=0.13.0",
+            "tox>=3.15.0",
         ],
         "docs": [
             "Sphinx>=3.0.3",

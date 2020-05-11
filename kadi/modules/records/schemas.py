@@ -17,6 +17,9 @@ from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
 
+from .files import get_preview_type
+from .models import File
+from .models import Record
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -31,10 +34,6 @@ from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraMetadata
-
-from .files import get_preview_type
-from .models import File
-from .models import Record
 
 
 class RecordSchema(KadiSchema):

@@ -16,6 +16,7 @@ from marshmallow import post_load
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 
+from .models import Group
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -25,8 +26,6 @@ from kadi.lib.schemas import NonEmptyStr
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
-
-from .models import Group
 
 
 class GroupSchema(KadiSchema):
