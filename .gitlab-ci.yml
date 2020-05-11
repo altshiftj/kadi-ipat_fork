@@ -8,40 +8,48 @@ variables:
 
 stages:
   - test
-  - docs
+  - deploy
 
-python37:
+test-python37:
   stage: test
   tags:
     - docker
   services:
     - postgres:11
   script:
-    - pip install -e .[dev]
     - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
     - export KADI_CONFIG_FILE=/.config.py
+    - pip install tox
     - tox -e py37
 
-pylint:
+test-pylint:
   stage: test
   tags:
     - docker
   script:
-    - pip install -e .[dev]
+    - pip install tox
     - tox -e pylint
 
-pre-commit:
+test-pre-commit:
   stage: test
   tags:
     - docker
   script:
-    - pip install -e .[dev]
+    - pip install tox
     - tox -e pre-commit
 
-deploy_docs:
-  stage: docs
+test-docs:
+  stage: test
   tags:
     - docker
+  script:
+    - pip install tox
+    - tox -e docs
+
+deploy-docs:
+  stage: deploy
+  tags:
+    - deploy
   only:
     - master@iam-cms/kadi
   script:
