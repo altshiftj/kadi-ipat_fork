@@ -49,7 +49,7 @@ test-docs:
 deploy-docs:
   stage: deploy
   tags:
-    - deploy
+    - docker
   only:
     - master@iam-cms/kadi
   script:
