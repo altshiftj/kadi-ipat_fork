@@ -101,6 +101,10 @@ def internal_endpoint(func):
     Internal endpoints cannot be accessed by using a personal API access token.
     """
 
+    # Save the information about an endpoint being internal for use in the API
+    # documentation.
+    func._internal = True
+
     @wraps(func)
     def decorated_view(*args, **kwargs):
         current_token = getattr(g, "access_token", None)

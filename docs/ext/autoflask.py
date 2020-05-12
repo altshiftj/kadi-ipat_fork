@@ -202,6 +202,10 @@ class AutoflaskBase(_AutoflaskBase):
             else:
                 view_func = getattr(view_class, method.lower(), None)
 
+            # Filter out internal endpoints.
+            if getattr(view_func, "_internal", False):
+                continue
+
             # Filter out endpoints not allowing token access.
             scopes_meta = getattr(view_func, "_scope", None)
             if scopes_meta is not None and len(scopes_meta["scopes"]) == 0:
