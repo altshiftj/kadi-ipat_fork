@@ -89,6 +89,9 @@ def _merge_chunks_task(self, file_id, **kwargs):
     task = Task.query.get(self.request.id)
     file = File.query.get(file_id)
 
+    if task.is_revoked:
+        return None
+
     try:
         merge_chunks(file, task=task)
         return str(file.id)
