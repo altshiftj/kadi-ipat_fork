@@ -6,21 +6,46 @@ variables:
   POSTGRES_PASSWORD: ""
   POSTGRES_HOST_AUTH_METHOD: trust
 
+before_script:
+  - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
+  - export KADI_CONFIG_FILE=/.config.py
+
 stages:
   - test
   - deploy
+
+test-python36:
+  stage: test
+  tags:
+    - docker
+  image: python:3.6-buster
+  services:
+    - postgres:11
+  script:
+    - pip install tox
+    - tox -e py36
 
 test-python37:
   stage: test
   tags:
     - docker
+  image: python:3.7-buster
   services:
     - postgres:11
   script:
-    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
-    - export KADI_CONFIG_FILE=/.config.py
     - pip install tox
     - tox -e py37
+
+test-python38:
+  stage: test
+  tags:
+    - docker
+  image: python:3.8-buster
+  services:
+    - postgres:11
+  script:
+    - pip install tox
+    - tox -e py38
 
 test-pylint:
   stage: test
