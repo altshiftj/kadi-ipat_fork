@@ -89,7 +89,7 @@ created:
   sudo -u postgres createuser -P kadi
   sudo -u postgres createdb -O kadi kadi -E utf-8
 
-When prompted for a password, use 'kadi'. This way, the default configuration
+When prompted for a password, use "kadi". This way, the default configuration
 of the application does not need to be changed later on.
 
 RabbitMQ

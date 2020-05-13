@@ -105,10 +105,11 @@ Improvements
 
 - ``[Docs]`` Incomplete/missing chapters in the documentation
 
-  * Installation: Configuration values and administration beyond installing the
-    application (including the CLI and other provided tooling), especially for
-    production environments (e.g. basic security considerations, possible
-    backup strategies, ...)
+  * Installation: Installation under different systems/environments,
+    explanation of all configuration values and administration beyond simply
+    installing the application (including the CLI and other provided tooling),
+    especially for production environments (e.g. basic security considerations,
+    possible backup strategies, ...)
   * Development: Developing tests and plugins, other general topics
   * API reference: Extracting all necessary docstrings once those have been
     written for backend and possibly also frontend code (maybe using JSDoc
@@ -153,6 +154,8 @@ Improvements
   * Allow to set predefined selections/restricting the possible values of keys,
     values, units etc. in templates
   * Allow to use an existing record as base for a new template
+  * Allow to "highlight" some entries, appearing differently/more prominently
+    e.g. on the record overview page
 
 - ``[Other]`` Revised revision system
 
@@ -187,8 +190,8 @@ Improvements
   * This would require rewriting/restructuring different aspects of the
     frontend assets pipeline, the assets themselves and also templates
 
-- ``[Other]`` ``[API]`` ``[Plugins]`` Improved export functionality for
-  interoperability
+- ``[Other]`` ``[API]`` ``[Plugins]`` Improved export functionality of data and
+  metadata for interoperability and archiving
 
   * Provide more ways to export and/or package data and metadata, e.g. OAI-PMH
     interfaces, Bagit, Frictionless Data, etc.

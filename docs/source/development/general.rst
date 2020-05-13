@@ -34,7 +34,7 @@ black
 ~~~~~
 
 `black <https://black.readthedocs.io/en/stable/>`__ is a code formatter for
-python which is used throughout all python code in the project. black should be
+Python which is used throughout all python code in the project. black should be
 already installed and can be applied on one or multiple files using:
 
 .. code-block:: bash
@@ -75,7 +75,7 @@ the application's root directory. The most interesting value in there is the
 ``disable`` key found in the ``[MESSAGES CONTROL]`` section, which suppresses
 some messages that we generally propably do not need to care about. This list
 can be extended as seen in the example call above, which would exclude all
-messages about 'TODO'-comments. The inverse operation can be achieved by using
+messages about "TODO"-comments. The inverse operation can be achieved by using
 the ``--enable`` option.
 
 Some modules also contain code that should never be checked for certain things.
