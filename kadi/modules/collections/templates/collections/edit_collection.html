@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'collections/manage_collection_base.html' %}
+{% extends "collections/manage_collection_base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('collections.edit_collection', id=collection.id), title='Edit' %}
+  {% snippet "breadcrumb", url=url_for("collections.edit_collection", id=collection.id), title="Edit" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'collections/snippets/manage_collection_menu.html' %}
+    {% include "collections/snippets/manage_collection_menu.html" %}
 
     <div class="card-body">
       <submission-form>
@@ -40,7 +40,7 @@
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
-          {% if has_permission(current_user, 'delete', 'collection', collection.id) %}
+          {% if has_permission(current_user, "delete", "collection", collection.id) %}
             <button type="button" class="btn btn-danger" @click="deleteCollection">
               Delete collection
             </button>

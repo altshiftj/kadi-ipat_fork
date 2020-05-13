@@ -14,41 +14,41 @@
 
 <div class="card-header">
   <ul class="nav nav-pills card-header-pills justify-content-between">
-    {% snippet 'nav_item',
-               url=url_for('records.view_record', id=record.id),
-               body='<strong>Record</strong>' %}
+    {% snippet "nav_item",
+               url=url_for("records.view_record", id=record.id),
+               body="<strong>Record</strong>" %}
 
-    {% if has_permission(current_user, 'update', 'record', record.id) %}
-      {% snippet 'nav_item',
-                 url=url_for('records.manage_tools', id=record.id),
+    {% if has_permission(current_user, "update", "record", record.id) %}
+      {% snippet "nav_item",
+                 url=url_for("records.manage_tools", id=record.id),
                  body='<i class="fa fa-tools"></i> Tools' %}
 
-      {% snippet 'nav_item',
-                 url=url_for('records.manage_files', id=record.id),
+      {% snippet "nav_item",
+                 url=url_for("records.manage_files", id=record.id),
                  body='<i class="fa fa-file"></i> Files' %}
     {% endif %}
 
-    {% if has_permission(current_user, 'link', 'record', record.id) %}
-      {% snippet 'nav_item',
-                 url=url_for('records.link_resources', id=record.id),
+    {% if has_permission(current_user, "link", "record", record.id) %}
+      {% snippet "nav_item",
+                 url=url_for("records.link_resources", id=record.id),
                  body='<i class="fa fa-link"></i> Links' %}
     {% endif %}
 
-    {% if has_permission(current_user, 'permissions', 'record', record.id) %}
-      {% snippet 'nav_item',
-                 url=url_for('records.manage_permissions', id=record.id),
+    {% if has_permission(current_user, "permissions", "record", record.id) %}
+      {% snippet "nav_item",
+                 url=url_for("records.manage_permissions", id=record.id),
                  body='<i class="fa fa-shield-alt"></i> Permissions' %}
     {% endif %}
 
-    {% if has_permission(current_user, 'update', 'record', record.id) %}
-      {% snippet 'nav_item',
-                 url=url_for('records.edit_record', id=record.id),
+    {% if has_permission(current_user, "update", "record", record.id) %}
+      {% snippet "nav_item",
+                 url=url_for("records.edit_record", id=record.id),
                  body='<i class="fa fa-edit"></i> Edit' %}
     {% endif %}
 
     <div class="ml-lg-auto">
-      {% snippet 'nav_item',
-                 url=url_for('records.view_revisions', id=record.id),
+      {% snippet "nav_item",
+                 url=url_for("records.view_revisions", id=record.id),
                  body='<i class="fa fa-history"></i> Revisions' %}
     </div>
   </ul>

@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'records/manage_record_base.html' %}
+{% extends "records/manage_record_base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('records.link_resources', id=record.id), title='Links' %}
+  {% snippet "breadcrumb", url=url_for("records.link_resources", id=record.id), title="Links" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'records/snippets/manage_record_menu.html' %}
+    {% include "records/snippets/manage_record_menu.html" %}
 
     <div class="card-body">
       <submission-form>

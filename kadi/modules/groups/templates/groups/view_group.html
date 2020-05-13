@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'groups/manage_group_base.html' %}
+{% extends "groups/manage_group_base.html" %}
 
 {% block content %}
   <div class="card">
-    {% include 'groups/snippets/manage_group_menu.html' %}
+    {% include "groups/snippets/manage_group_menu.html" %}
 
     <div class="card-body">
       {% if group.image_name %}
@@ -25,7 +25,7 @@
              src="{{ url_for('api.preview_group_image', id=group.id, ts=group.last_modified | timestamp) }}">
       {% endif %}
 
-      {% snippet 'resources/basic_info', resource=group %}
+      {% snippet "resources/basic_info", resource=group %}
 
       <hr>
 

@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'records/base.html' %}
+{% extends "records/base.html" %}
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
@@ -21,6 +21,6 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('records.view_record', id=record.id), title=record.title %}
-  {% snippet 'breadcrumb', url=url_for('records.view_file', record_id=record.id, file_id=file.id), title=file.name %}
+  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
+  {% snippet "breadcrumb", url=url_for("records.view_file", record_id=record.id, file_id=file.id), title=file.name %}
 {% endblock %}

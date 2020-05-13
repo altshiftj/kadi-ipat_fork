@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'records/manage_record_base.html' %}
+{% extends "records/manage_record_base.html" %}
 
 {% block content %}
   <div class="card">
-    {% include 'records/snippets/manage_record_menu.html' %}
+    {% include "records/snippets/manage_record_menu.html" %}
 
     <div class="card-body">
       <div class="float-md-right mb-3 mb-md-0">
@@ -38,12 +38,12 @@
         </a>
       </div>
 
-      {% snippet 'resources/basic_info', resource=record %}
+      {% snippet "resources/basic_info", resource=record %}
 
       {% if record.tags.count() > 0 %}
         <hr>
         <strong class="mr-3">Tags</strong>
-        {% for tag in record.tags.order_by('name') %}
+        {% for tag in record.tags.order_by("name") %}
           <h5 class="inline">
             <a href="{{ url_for('records.records', tag=tag.name) }}"
                class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
@@ -172,5 +172,5 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ render_js('app/records/view-record.js') }}
+  {{ render_js("app/records/view-record.js") }}
 {% endblock %}

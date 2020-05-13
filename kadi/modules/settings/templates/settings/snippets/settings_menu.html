@@ -14,26 +14,26 @@
 
 <div class="card-header">
   <ul class="nav nav-pills card-header-pills">
-    {% snippet 'nav_item',
-               url=url_for('settings.edit_profile'),
+    {% snippet "nav_item",
+               url=url_for("settings.edit_profile"),
                body='<i class="fa fa-user-cog"></i> Profile' %}
 
-    {% if current_user.identity.type == 'local' %}
-      {% snippet 'nav_item',
-                 url=url_for('settings.change_password'),
+    {% if current_user.identity.type == "local" %}
+      {% snippet "nav_item",
+                 url=url_for("settings.change_password"),
                  body='<i class="fa fa-lock"></i> Password' %}
     {% endif %}
 
-    {% snippet 'nav_item',
-               url=url_for('settings.manage_templates'),
+    {% snippet "nav_item",
+               url=url_for("settings.manage_templates"),
                body='<i class="fa fa-clipboard"></i> Metadata templates' %}
 
-    {% snippet 'nav_item',
-               url=url_for('settings.manage_tokens'),
+    {% snippet "nav_item",
+               url=url_for("settings.manage_tokens"),
                body='<i class="fa fa-key"></i> API access tokens' %}
 
-    {% snippet 'nav_item',
-               url=url_for('settings.manage_trash'),
+    {% snippet "nav_item",
+               url=url_for("settings.manage_trash"),
                body='<i class="fa fa-trash"></i> Trash' %}
   </ul>
 </div>

@@ -17,7 +17,7 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% endmacro %}
 
-{# Render a script tag of type 'application/javascript' using a static file from 'dist' as source. #}
+{# Render a script tag of type "application/javascript" using a static file from "dist" as source. #}
 {% macro render_js(filename) %}
   <script type="application/javascript" src="{{ static_url('dist/' + filename) }}"></script>
 {% endmacro %}

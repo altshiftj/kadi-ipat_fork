@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'collections/manage_collection_base.html' %}
+{% extends "collections/manage_collection_base.html" %}
 
 {% block content %}
   <div class="card">
-    {% include 'collections/snippets/manage_collection_menu.html' %}
+    {% include "collections/snippets/manage_collection_menu.html" %}
 
     <div class="card-body">
       <div class="float-md-right mb-3 mb-md-0">
@@ -37,19 +37,19 @@
           Copy
         </a>
 
-        {% if has_permission(current_user, 'link', 'collection', collection.id) %}
+        {% if has_permission(current_user, "link", "collection", collection.id) %}
           <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-light">
             Add new record
           </a>
         {% endif %}
       </div>
 
-      {% snippet 'resources/basic_info', resource=collection %}
+      {% snippet "resources/basic_info", resource=collection %}
 
       {% if collection.tags.count() > 0 %}
         <hr>
         <strong class="mr-3">Tags</strong>
-        {% for tag in collection.tags.order_by('name') %}
+        {% for tag in collection.tags.order_by("name") %}
           <h5 class="inline">
             <a href="{{ url_for('collections.collections', tag=tag.name) }}"
                class="badge badge-light border border-muted font-weight-normal my-1 mx-1"

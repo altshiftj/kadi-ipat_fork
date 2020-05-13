@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'accounts/view_user_base.html' %}
+{% extends "accounts/view_user_base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('accounts.view_resources', id=user.id), title='My resources' %}
+  {% snippet "breadcrumb", url=url_for("accounts.view_resources", id=user.id), title="My resources" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'accounts/snippets/view_user_menu.html' %}
+    {% include "accounts/snippets/view_user_menu.html" %}
 
     <div class="card-body">
       <resource-views id="records"

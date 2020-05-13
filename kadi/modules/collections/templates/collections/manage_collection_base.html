@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'collections/base.html' %}
+{% extends "collections/base.html" %}
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
@@ -21,5 +21,5 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('collections.view_collection', id=collection.id), title=collection.title %}
+  {% snippet "breadcrumb", url=url_for("collections.view_collection", id=collection.id), title=collection.title %}
 {% endblock %}

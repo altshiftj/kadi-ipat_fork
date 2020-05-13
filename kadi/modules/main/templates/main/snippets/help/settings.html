@@ -43,13 +43,13 @@
     to programmatically interact with most of the components that can be used through this web interface utilizing
     different HTTP request methods. Since the API is only used internally so far, there is no documentation as of yet.
     However, if you know what you are doing, feel free to experiment with it (all API endpoints start with
-    <em>{{ url_for('api.get_endpoints') }}</em>).
+    <em>{{ url_for("api.get_endpoints") }}</em>).
   </dd>
 
   <dt class="col-lg-2">Trash</dt>
   <dd class="col-lg-10">
     This is where deleted resources can be found. Resources can either be restored or deleted completely. The latter
-    will happen automatically after {{ config['RESOURCES_MAX_AGE'] | durationformat }}. Note that only the creator of a
+    will happen automatically after {{ config["RESOURCES_MAX_AGE"] | durationformat }}. Note that only the creator of a
     resource can restore or completely delete them.
   </dd>
 </dl>

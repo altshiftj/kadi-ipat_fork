@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% from 'macros.html' import render_csrf, render_js %}
+{% from "macros.html" import render_csrf, render_js %}
 
 <!DOCTYPE html>
 <html>
@@ -38,26 +38,26 @@
          not. #}
       <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
         <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="Home">
-          {% include 'snippets/logo.html' %}
+          {% include "snippets/logo.html" %}
         </a>
 
         <ul class="navbar-nav d-flex flex-wrap">
           {% if current_user.is_active %}
-            {% snippet 'navbar_item', url=url_for('records.records'), body='Records' %}
-            {% snippet 'navbar_item', url=url_for('collections.collections'), body='Collections' %}
-            {% snippet 'navbar_item', url=url_for('groups.groups'), body='Groups' %}
+            {% snippet "navbar_item", url=url_for("records.records"), body="Records" %}
+            {% snippet "navbar_item", url=url_for("collections.collections"), body="Collections" %}
+            {% snippet "navbar_item", url=url_for("groups.groups"), body="Groups" %}
 
-            {% if config['EXPERIMENTAL_FEATURES'] %}
-              {% snippet 'navbar_item', url=url_for('workflows.workflows'), body='Workflows (beta)' %}
+            {% if config["EXPERIMENTAL_FEATURES"] %}
+              {% snippet "navbar_item", url=url_for("workflows.workflows"), body="Workflows" %}
             {% endif %}
           {% endif %}
         </ul>
 
         <ul class="navbar-nav ml-md-auto">
           {% if current_user.is_active %}
-            {% set can_create_records = has_permission(current_user, 'create', 'record', None) %}
-            {% set can_create_collections = has_permission(current_user, 'create', 'collection', None) %}
-            {% set can_create_groups = has_permission(current_user, 'create', 'group', None) %}
+            {% set can_create_records = has_permission(current_user, "create", "record", None) %}
+            {% set can_create_collections = has_permission(current_user, "create", "collection", None) %}
+            {% set can_create_groups = has_permission(current_user, "create", "group", None) %}
 
             <li class="nav-item dropdown align-self-center mr-3 mr-md-1 mr-xl-3">
               {% if can_create_records or can_create_collections or can_create_groups %}
@@ -135,9 +135,9 @@
           {% else %}
 
             {% if current_user.is_authenticated %}
-              {% snippet 'navbar_item', url=url_for('accounts.logout'), body=_('Sign out') %}
+              {% snippet "navbar_item", url=url_for("accounts.logout"), body=_("Sign out") %}
             {% else %}
-              {% snippet 'navbar_item', url=url_for('accounts.login'), body=_('Sign in') %}
+              {% snippet "navbar_item", url=url_for("accounts.login"), body=_("Sign in") %}
             {% endif %}
 
           {% endif %}
@@ -167,7 +167,7 @@
         kadi.js_resources.locale = '{{ get_locale() }}';
       </script>
 
-      {{ render_js('main.js') }}
+      {{ render_js("main.js") }}
 
       <div class="container-fluid mb-4">
         <div class="row">
@@ -229,13 +229,13 @@
     {# The navigation footer. #}
     <footer class="footer bg-primary">
       <div class="container-fluid py-2">
-        {{ template_hook('kadi_template_base_footer_nav_before') }}
+        {{ template_hook("kadi_template_base_footer_nav_before") }}
 
         <a class="text-white mr-4" href="{{ url_for('main.index') }}">Home</a>
         <a class="text-white mr-4" href="{{ url_for('main.about') }}">{% trans %}About{% endtrans %}</a>
         <a class="text-white mr-4" href="{{ url_for('main.help') }}">{% trans %}Help{% endtrans %}</a>
 
-        {{ template_hook('kadi_template_base_footer_nav_after') }}
+        {{ template_hook("kadi_template_base_footer_nav_after") }}
 
         <div class="float-md-right d-flex d-md-block justify-content-between">
           <span class="dropup mr-4">
@@ -248,7 +248,7 @@
               <span class="dropdown-header">
                 {% trans %}Select a language{% endtrans %}
               </span>
-              {% for locale, language in config['LOCALES'].items() %}
+              {% for locale, language in config["LOCALES"].items() %}
                 <a class="dropdown-item" href="?locale={{ locale }}">
                   {{ language }}
                   {% if locale == get_locale() %}
@@ -268,7 +268,7 @@
       </div>
     </footer>
 
-    {{ render_js('app/base.js') }}
+    {{ render_js("app/base.js") }}
 
     {# Page specific scripts. #}
     {% block scripts %}

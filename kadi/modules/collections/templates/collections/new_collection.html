@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'collections/base.html' %}
+{% extends "collections/base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('collections.new_collection'), title='New collection' %}
+  {% snippet "breadcrumb", url=url_for("collections.new_collection"), title="New collection" %}
 {% endblock %}
 
 {% block content %}

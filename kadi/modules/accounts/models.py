@@ -319,7 +319,7 @@ class LocalIdentity(Identity):
 
     @classmethod
     def decode_email_confirmation_token(cls, token):
-        """Decode the given JWT of type 'email_confirmation'.
+        """Decode the given JWT of type "email_confirmation".
 
         :param token: The token to decode.
         :return: The tokens decoded payload or ``None`` if its type or the token itself
@@ -329,7 +329,7 @@ class LocalIdentity(Identity):
 
     @classmethod
     def decode_password_reset_token(cls, token):
-        """Decode the given JWT of type 'password_reset'.
+        """Decode the given JWT of type "password_reset".
 
         :param token: The token to decode.
         :return: The tokens decoded payload or ``None`` if its type or the token itself
@@ -376,7 +376,7 @@ class LocalIdentity(Identity):
         return check_password_hash(self.password_hash, password)
 
     def get_email_confirmation_token(self, email=None):
-        """Create a new JWT of type 'email_confirmation'.
+        """Create a new JWT of type "email_confirmation".
 
         :param email: (optional) An email to include in the payload, which can be used
             to change an identity's email on confirmation. Defaults to the identity's
@@ -393,7 +393,7 @@ class LocalIdentity(Identity):
         )
 
     def get_password_reset_token(self):
-        """Create a new JWT of type 'password_reset'.
+        """Create a new JWT of type "password_reset".
 
         :return: The encoded token.
         """

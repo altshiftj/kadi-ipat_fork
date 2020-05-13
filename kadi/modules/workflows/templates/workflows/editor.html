@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'workflows/base.html' %}
+{% extends "workflows/base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('workflows.editor'), title='Workflow editor' %}
+  {% snippet "breadcrumb", url=url_for("workflows.editor"), title="Workflow editor" %}
 {% endblock %}
 
 {% block content_wrapper %}
@@ -133,5 +133,5 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ render_js('app/workflows/editor.js') }}
+  {{ render_js("app/workflows/editor.js") }}
 {% endblock %}

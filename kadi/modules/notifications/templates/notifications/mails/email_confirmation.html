@@ -18,4 +18,4 @@
   <a href="{{ url_for('accounts.confirm_email', token=token, _external=True) }}">click here</a>.
 </p>
 <p>Alternatively, please paste the following link into your browser's address bar:</p>
-<p>{{ url_for('accounts.confirm_email', token=token, _external=True) }}</p>
+<p>{{ url_for("accounts.confirm_email", token=token, _external=True) }}</p>

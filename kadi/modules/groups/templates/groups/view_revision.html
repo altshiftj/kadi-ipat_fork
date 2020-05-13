@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'groups/manage_group_base.html' %}
+{% extends "groups/manage_group_base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('groups.view_revisions', id=group.id), title='Revisions' %}
+  {% snippet "breadcrumb", url=url_for("groups.view_revisions", id=group.id), title="Revisions" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'groups/snippets/manage_group_menu.html' %}
+    {% include "groups/snippets/manage_group_menu.html" %}
 
     <div class="card-body">
       <revision-info endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id,

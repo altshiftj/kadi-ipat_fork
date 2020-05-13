@@ -202,7 +202,7 @@ def setup_revisions():
 
         if rgetattr(model, "Meta.revision", None) is not None:
             classname = model.__name__ + "Revision"
-            tablename = "{}_{}".format(model.__tablename__, "revision")
+            tablename = model.__tablename__ + "_revision"
 
             # Stops SQLAlchemy from complaining on server reload.
             if db.metadata.tables.get(tablename) is not None:

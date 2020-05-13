@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'groups/base.html' %}
+{% extends "groups/base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('groups.new_group'), title='New group' %}
+  {% snippet "breadcrumb", url=url_for("groups.new_group"), title="New group" %}
 {% endblock %}
 
 {% block content %}

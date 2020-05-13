@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'accounts/view_user_base.html' %}
+{% extends "accounts/view_user_base.html" %}
 
 {% block content %}
   <div class="card">
-    {% include 'accounts/snippets/view_user_menu.html' %}
+    {% include "accounts/snippets/view_user_menu.html" %}
 
     <div class="card-body text-center text-sm-left">
       {% if user.image_name %}
@@ -28,7 +28,7 @@
       <p class="h5 font-weight-bold">{{ user.identity.displayname }}</p>
       <p class="mt-2">
         @{{ user.identity.username }}
-        <span class="text-muted">({{ user.identity.Meta.identity_type['name'] }} account)</span>
+        <span class="text-muted">({{ user.identity.Meta.identity_type["name"] }} account)</span>
         <br>
         <small class="text-muted">Persistent ID: {{ user.id }}</small>
       </p>
@@ -96,7 +96,7 @@
             <br>
             {{ identity.displayname }}
             @{{ identity.username }}
-            <span class="text-muted">({{ identity.Meta.identity_type['name'] }} account)</span>
+            <span class="text-muted">({{ identity.Meta.identity_type["name"] }} account)</span>
           {% endif %}
         {% endfor %}
       {% endif %}

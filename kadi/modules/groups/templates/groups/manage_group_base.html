@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'groups/base.html' %}
+{% extends "groups/base.html" %}
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
@@ -21,5 +21,5 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('groups.view_group', id=group.id), title=group.title %}
+  {% snippet "breadcrumb", url=url_for("groups.view_group", id=group.id), title=group.title %}
 {% endblock %}

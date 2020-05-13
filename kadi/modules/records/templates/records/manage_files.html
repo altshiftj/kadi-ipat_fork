@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'records/manage_record_base.html' %}
+{% extends "records/manage_record_base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('records.manage_files', id=record.id), title='Files' %}
+  {% snippet "breadcrumb", url=url_for("records.manage_files", id=record.id), title="Files" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'records/snippets/manage_record_menu.html' %}
+    {% include "records/snippets/manage_record_menu.html" %}
 
     <div class="card-body">
       <file-dropzone csrf-token="{{ csrf_token() }}"
@@ -37,7 +37,7 @@
         <li class="list-group-item bg-light py-2">
           <div class="row align-items-center">
             <span class="col-md-4" v-if="!editingGlobal">
-              {$ currentActiveFilesCount $} {$  'File' | pluralize(currentActiveFilesCount) $}
+              {$ currentActiveFilesCount $} {$ 'File' | pluralize(currentActiveFilesCount) $}
             </span>
 
             <input class="col-md-4 form-control"
@@ -175,5 +175,5 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ render_js('app/records/manage-files.js') }}
+  {{ render_js("app/records/manage-files.js") }}
 {% endblock %}

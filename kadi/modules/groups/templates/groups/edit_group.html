@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'groups/manage_group_base.html' %}
+{% extends "groups/manage_group_base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('groups.edit_group', id=group.id), title='Edit' %}
+  {% snippet "breadcrumb", url=url_for("groups.edit_group", id=group.id), title="Edit" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'groups/snippets/manage_group_menu.html' %}
+    {% include "groups/snippets/manage_group_menu.html" %}
 
     <div class="card-body">
       <submission-form enctype="multipart/form-data">
@@ -45,7 +45,7 @@
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
-          {% if has_permission(current_user, 'delete', 'group', group.id) %}
+          {% if has_permission(current_user, "delete", "group", group.id) %}
             <button type="button" class="btn btn-danger" @click="deleteGroup">Delete group</button>
           {% endif %}
         </div>

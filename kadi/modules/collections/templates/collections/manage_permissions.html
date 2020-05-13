@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'collections/manage_collection_base.html' %}
+{% extends "collections/manage_collection_base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet 'breadcrumb', url=url_for('collections.manage_permissions', id=collection.id), title='Permissions' %}
+  {% snippet "breadcrumb", url=url_for("collections.manage_permissions", id=collection.id), title="Permissions" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include 'collections/snippets/manage_collection_menu.html' %}
+    {% include "collections/snippets/manage_collection_menu.html" %}
 
     <div class="card-body">
       <submission-form>

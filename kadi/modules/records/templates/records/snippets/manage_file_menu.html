@@ -12,17 +12,17 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% include 'records/snippets/manage_record_menu.html' %}
+{% include "records/snippets/manage_record_menu.html" %}
 
 <div class="card-header">
   <ul class="nav nav-pills card-header-pills">
-    {% snippet 'nav_item',
-               url=url_for('records.view_file',record_id=record.id, file_id=file.id),
-               body='<strong>File</strong>' %}
+    {% snippet "nav_item",
+               url=url_for("records.view_file",record_id=record.id, file_id=file.id),
+               body="<strong>File</strong>" %}
 
-    {% if has_permission(current_user, 'update', 'record', record.id) %}
-      {% snippet 'nav_item',
-                 url=url_for('records.edit_file', record_id=record.id, file_id=file.id),
+    {% if has_permission(current_user, "update", "record", record.id) %}
+      {% snippet "nav_item",
+                 url=url_for("records.edit_file", record_id=record.id, file_id=file.id),
                  body='<i class="fa fa-edit"></i> Edit' %}
     {% endif %}
   </ul>

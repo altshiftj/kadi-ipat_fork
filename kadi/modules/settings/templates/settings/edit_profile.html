@@ -12,14 +12,14 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'settings/settings_base.html' %}
+{% extends "settings/settings_base.html" %}
 
 {% block content %}
   <div class="card">
-    {% include 'settings/snippets/settings_menu.html' %}
+    {% include "settings/snippets/settings_menu.html" %}
 
     <div class="card-body">
-      {% if identity.type == 'local' and not identity.email_confirmed %}
+      {% if identity.type == "local" and not identity.email_confirmed %}
         <submission-form selector="#confirm_email" :check-dirty="false">
           {{ render_csrf() }}
 
@@ -43,7 +43,7 @@
 
         <text-field :field="{{ json_field(form.displayname) }}"></text-field>
 
-        <text-field :field="{{ json_field(form.email) }}" {% if identity.type != 'local' %}:disabled="true"{% endif %}>
+        <text-field :field="{{ json_field(form.email) }}" {% if identity.type != "local" %}:disabled="true"{% endif %}>
         </text-field>
 
         <checkbox-field :field="{{ json_field(form.show_email) }}"></checkbox-field>

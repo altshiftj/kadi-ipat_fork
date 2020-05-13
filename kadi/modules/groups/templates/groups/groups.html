@@ -12,14 +12,14 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'groups/base.html' %}
+{% extends "groups/base.html" %}
 
 {% block content %}
-  {% include 'snippets/resources/search/form.html' %}
+  {% include "snippets/resources/search/form.html" %}
 
   <div class="row">
     <div class="col-lg-4">
-      {% if has_permission(current_user, 'create', 'group', None) %}
+      {% if has_permission(current_user, "create", "group", None) %}
         <a class="btn btn-lg btn-lg-text-sm btn-primary d-flex align-items-center mb-4"
            href="{{ url_for('groups.new_group') }}">
             <i class="fa fa-plus-square mr-2"></i>
@@ -53,22 +53,22 @@
     <div class="col-lg-8">
       <div class="card">
         <div class="card-header">
-          {{ total_groups }} {{ 'group' | pluralize(total_groups) }} found
-          {% if query_params.query %}for '{{ query_params.query }}'{% endif %}
+          {{ total_groups }} {{ "group" | pluralize(total_groups) }} found
+          {% if query_params.query %}for "{{ query_params.query }}"{% endif %}
         </div>
 
-        {% snippet 'resources/search/results',
+        {% snippet "resources/search/results",
                     resources=groups,
-                    view_endpoint='groups.view_group',
+                    view_endpoint="groups.view_group",
                     preview_image=true,
-                    preview_image_attr='image_name',
-                    preview_image_endpoint='api.preview_group_image' %}
+                    preview_image_attr="image_name",
+                    preview_image_endpoint="api.preview_group_image" %}
 
         {% if total_groups > query_params.per_page%}
           <div class="my-3">
-            {% snippet 'resources/search/pagination',
+            {% snippet "resources/search/pagination",
                         pagination=pagination,
-                        endpoint='groups.groups',
+                        endpoint="groups.groups",
                         query_params=query_params %}
           </div>
         {% endif %}

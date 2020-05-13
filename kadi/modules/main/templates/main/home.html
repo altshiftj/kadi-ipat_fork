@@ -12,10 +12,10 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
 {% block content %}
-  {{ template_hook('kadi_template_home_before') }}
+  {{ template_hook("kadi_template_home_before") }}
 
   <div class="card-deck">
     <div class="card mb-4">
@@ -79,10 +79,10 @@
           {% if resources.count() > 0 %}
 
             {% for resource in resources %}
-              {% if resource.type == 'record' %}
+              {% if resource.type == "record" %}
                 <a href="{{ url_for('records.view_record', id=resource.id) }}"
                    class="list-group-item list-group-item-action text-primary">
-              {% elif resource.type == 'collection' %}
+              {% elif resource.type == "collection" %}
                 <a href="{{ url_for('collections.view_collection', id=resource.id) }}"
                    class="list-group-item list-group-item-action text-primary">
               {% endif %}
@@ -90,7 +90,7 @@
                 <div class="row">
                   <div class="col-8">
                     <small>
-                      {% snippet 'resources/visibility', resource=resource %}
+                      {% snippet "resources/visibility", resource=resource %}
                     </small>
                     <strong>{{ resource.title }}</strong>
                     <p>@{{ resource.identifier }}</p>
@@ -132,9 +132,9 @@
     </div>
 
     <div class="col-lg-4 order-1 order-lg-2 mb-4 mb-lg-0">
-      {% set can_create_records = has_permission(current_user, 'create', 'record', None) %}
-      {% set can_create_collections = has_permission(current_user, 'create', 'collection', None) %}
-      {% set can_create_groups = has_permission(current_user, 'create', 'group', None) %}
+      {% set can_create_records = has_permission(current_user, "create", "record", None) %}
+      {% set can_create_collections = has_permission(current_user, "create", "collection", None) %}
+      {% set can_create_groups = has_permission(current_user, "create", "group", None) %}
 
       {% if can_create_records or can_create_collections or can_create_groups %}
         <div class="btn-group w-100 mb-4">
@@ -167,7 +167,7 @@
                 <div class="row">
                   <div class="col-8">
                     <small>
-                      {% snippet 'resources/visibility', resource=group %}
+                      {% snippet "resources/visibility", resource=group %}
                     </small>
                     <strong>{{ group.title }}</strong>
                     <p>@{{ group.identifier }}</p>

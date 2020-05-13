@@ -25,7 +25,7 @@
       </div>
 
       {% for arg, values in query_params.items() %}
-        {% if arg not in ['query', 'sort', 'page'] %}
+        {% if arg not in ["query", "sort", "page"] %}
           {% if isinstance(values, list) %}
             {% for val in values %}
               <input type="hidden" name="{{ arg }}" value="{{ val }}">
@@ -44,15 +44,15 @@
         </div>
 
         {% set options = [
-            ('_score', 'Relevance'),
-            ('-last_modified', 'Last modified (newest first)'),
-            ('last_modified', 'Last modified (oldest first)'),
-            ('-created_at', 'Created at (newest first)'),
-            ('created_at', 'Created at (oldest first)'),
-            ('title', 'Title (ascending)'),
-            ('-title', 'Title (descending)'),
-            ('identifier', 'Identifier (ascending)'),
-            ('-identifier', 'Identifier (descending)'),
+            ("_score", "Relevance"),
+            ("-last_modified", "Last modified (newest first)"),
+            ("last_modified", "Last modified (oldest first)"),
+            ("-created_at", "Created at (newest first)"),
+            ("created_at", "Created at (oldest first)"),
+            ("title", "Title (ascending)"),
+            ("-title", "Title (descending)"),
+            ("identifier", "Identifier (ascending)"),
+            ("-identifier", "Identifier (descending)"),
           ] %}
 
         <select id="sort" name="sort" class="custom-select" style="height: 46px;">

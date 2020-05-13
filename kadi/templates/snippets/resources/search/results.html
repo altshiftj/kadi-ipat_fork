@@ -34,7 +34,7 @@
         <div class="row mb-2 mb-sm-0">
           <div class="col-sm-7">
             <small>
-              {% snippet 'resources/visibility', resource=resource %}
+              {% snippet "resources/visibility", resource=resource %}
             </small>
             <strong>{{ resource.title }}</strong>
             <p>@{{ resource.identifier }}</p>
@@ -57,8 +57,8 @@
 
         {% if resource.plain_description %}
           <span class="text-muted">
-            {% if 'plain_description' in resource._highlights %}
-              {{ resource._highlights['plain_description'] | safe }}
+            {% if "plain_description" in resource._highlights %}
+              {{ resource._highlights["plain_description"] | safe }}
             {% else %}
               {{ resource.plain_description | truncate(300, True) }}
             {% endif %}

@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
 {% block content %}
   <div class="row justify-content-center">
@@ -20,10 +20,10 @@
       {% for form in forms %}
         <div class="card">
           <div class="card-header">
-            {{ config['AUTH_PROVIDERS'][form._provider]['title'] }}
+            {{ config["AUTH_PROVIDERS"][form._provider]["title"] }}
           </div>
           <div class="card-body">
-            {% include 'accounts/snippets/login_{}.html'.format(form._provider) %}
+            {% include "accounts/snippets/login_{}.html".format(form._provider) %}
           </div>
         </div>
 
