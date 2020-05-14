@@ -12,8 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import flash
 from flask import g
+from flask import redirect
+from flask import request
+from flask import url_for
 from flask_login import LoginManager
+from flask_login import make_next_param
 
 from kadi.ext.csrf import csrf
 from kadi.lib.api.utils import get_api_access_token
@@ -57,4 +62,9 @@ def _load_user_from_request(request):
 
 @login.unauthorized_handler
 def _unauthorized():
-    abort(404)
+    if is_api_request():
+        abort(json_error_response(404))
+
+    flash("You have to be logged in to access this page.", "info")
+    next_url = make_next_param(url_for("accounts.login"), request.url)
+    return redirect(url_for("accounts.login", next=next_url))

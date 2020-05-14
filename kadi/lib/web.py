@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from io import BytesIO
+from urllib.parse import urljoin
+from urllib.parse import urlparse
 
 from flask import current_app
 from flask import request
@@ -286,9 +288,9 @@ def get_locale():
     """
     locales = list(current_app.config["LOCALES"].keys())
 
-    if request.args.get("locale"):
+    if "locale" in request.args:
         locale = request.args.get("locale")
-    elif request.cookies.get("locale"):
+    elif "locale" in request.cookies:
         locale = request.cookies.get("locale")
     else:
         # TODO: As long as other languages are still in a very early stage we better use
@@ -300,3 +302,23 @@ def get_locale():
         return locale
 
     return current_app.config["LOCALE_DEFAULT"]
+
+
+def get_next_url(fallback=None):
+    """Get the validated target URL to redirect a user to after login.
+
+    The target URL has to be specified as a ``next`` query parameter in the current
+    request.
+
+    :param fallback: (optional) The fallback URL to use in case the target URL was
+        invalid or could not be found. Defaults to the index page.
+    """
+    if "next" in request.args:
+        next_url = request.args.get("next")
+
+        ref_url = urlparse(request.host_url)
+        test_url = urlparse(urljoin(request.host_url, next_url))
+        if test_url.scheme in ["http", "https"] and ref_url.netloc == test_url.netloc:
+            return next_url
+
+    return fallback if fallback is not None else url_for("main.index")

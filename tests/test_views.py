@@ -12,7 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
-
+from flask import url_for
+from flask_login import make_next_param
 
 CONTENT_TYPE = "text/html; charset=utf-8"
 
@@ -36,6 +37,16 @@ def test_error_page(client):
     response = client.get("/404")
 
     assert response.status_code == 404
+    assert response.content_type == CONTENT_TYPE
+
+
+def test_next_param(client):
+    records_url = url_for("records.records")
+    response = client.get(records_url)
+    next_url = make_next_param(url_for("accounts.login"), records_url)
+
+    assert response.status_code == 302
+    assert response.location == url_for("accounts.login", next=next_url)
     assert response.content_type == CONTENT_TYPE
 
 

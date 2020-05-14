@@ -36,6 +36,7 @@ from .utils import login_user
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.utils import utcnow
+from kadi.lib.web import get_next_url
 from kadi.lib.web import url_for
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.notifications.mails import send_password_reset_mail
@@ -55,7 +56,9 @@ def login():
         form = get_login_form(provider)
         forms.append(form)
 
-    return render_template("accounts/login.html", title="Login", forms=forms)
+    return render_template(
+        "accounts/login.html", title="Login", forms=forms, next_url=get_next_url()
+    )
 
 
 @bp.route("/login/<provider>", methods=["GET", "POST"])
@@ -72,18 +75,19 @@ def login_with_provider(provider):
         abort(404)
 
     form = get_login_form(provider)
+    next_url = get_next_url()
 
     if provider == "local":
-        return _login_local(form)
+        return _login_local(form, next_url)
     if provider == "ldap":
-        return _login_ldap(form)
+        return _login_ldap(form, next_url)
     if provider == "shib":
-        return _login_shib(form)
+        return _login_shib(form, next_url)
 
     abort(404)
 
 
-def _login_local(form):
+def _login_local(form, next_url):
     if form.validate_on_submit():
         user_info = LocalProvider.authenticate(
             username=form.username.data, password=form.password.data
@@ -95,14 +99,14 @@ def _login_local(form):
             login_user(identity)
             db.session.commit()
 
-            return redirect(url_for("main.index"))
+            return redirect(next_url)
 
         flash("Invalid credentials.", "danger")
 
-    return redirect(url_for("accounts.login"))
+    return redirect(url_for("accounts.login", next=next_url))
 
 
-def _login_ldap(form):
+def _login_ldap(form, next_url):
     if form.validate_on_submit():
         user_info = LDAPProvider.authenticate(
             username=form.username.data, password=form.password.data
@@ -120,20 +124,22 @@ def _login_ldap(form):
             if identity:
                 login_user(identity)
                 db.session.commit()
-                return redirect(url_for("main.index"))
+                return redirect(next_url)
 
             flash("Error registering user.", "danger")
 
         else:
             flash("Invalid credentials.", "danger")
 
-    return redirect(url_for("accounts.login"))
+    return redirect(url_for("accounts.login", next=next_url))
 
 
-def _login_shib(form):
+def _login_shib(form, next_url):
     if request.method == "POST":
         if form.validate():
-            target = url_for("accounts.login_with_provider", provider="shib")
+            target = url_for(
+                "accounts.login_with_provider", provider="shib", next=next_url
+            )
             url = ShibProvider.get_session_initiator(form.idp.data, target)
             return redirect(url)
 
@@ -155,7 +161,7 @@ def _login_shib(form):
                 if identity:
                     login_user(identity)
                     db.session.commit()
-                    return redirect(url_for("main.index"))
+                    return redirect(next_url)
 
                 flash("Error registering user.", "danger")
 
@@ -179,7 +185,7 @@ def _login_shib(form):
             url = ShibProvider.get_logout_initiator(url_for("accounts.login"))
             return redirect(url)
 
-    return redirect(url_for("accounts.login"))
+    return redirect(url_for("accounts.login", next=next_url))
 
 
 def _send_email_confirmation_mail(email, displayname, token):
