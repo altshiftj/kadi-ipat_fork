@@ -145,6 +145,10 @@ Improvements
     values, units etc. in templates
   * Allow to "highlight" some entries, appearing differently/more prominently
     e.g. on the record overview page
+  * Provide a better overview over metadata entries while editing or viewing
+    them (e.g. jumping from the tree and editor view of an entry back and
+    forth, collapsing single or all nested entries, filtering entries by key,
+    etc.)
 
 - ``[Other]`` Revised revision system
 
