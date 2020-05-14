@@ -12,9 +12,10 @@ For various tools related to code style and formatting please refer to
 Python
 ------
 
-For python, the `black <https://black.readthedocs.io/en/stable/>`__ code style
-and formatter is used, which should automatically take care of most style
-related things.
+For Python code, the `black <https://black.readthedocs.io/en/stable/>`__ code
+style and formatter is used, which should automatically take care of most style
+related things. Some other aspects to consider are listed in the following
+sections.
 
 Comments/Docstrings
 ~~~~~~~~~~~~~~~~~~~
@@ -65,9 +66,10 @@ possible.
 JavaScript
 ----------
 
-The JavaScript style guide does currently not follow any existing guide.
-Generally, it is recommended to simply take a look at existing code, since
-consistency is the most important aspect.
+For JavaScript code there is currently no style guide or formatter in use,
+however, it is planned in the future. For now, it is recommended to simply take
+a look at existing code, since consistency is the most important aspect. Some
+general aspects to consider are listed in the following sections as well.
 
 Quotes
 ~~~~~~

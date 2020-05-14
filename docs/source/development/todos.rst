@@ -3,7 +3,7 @@
 Todos
 =====
 
-This section contains all planned features or ideas that can or should be
+This section contains all planned features or ideas that could or should be
 implemented in the future. The features are grouped into the three following
 lists:
 
@@ -50,9 +50,6 @@ tools and workflows). Furthermore, some items might relate to features that are
 developed in a separate code base until those are big enough to warrant their
 own lists/documentation.
 
-Bugs and issues should not be tracked here but in the `main git repository
-<https://gitlab.com/iam-cms/kadi>`__ instead.
-
 Improvements
 ------------
 
@@ -69,13 +66,6 @@ Improvements
 
 - ``[API]`` Allow API access for third party applications using OAuth2 (and
   possibly other grant types as well)
-
-- ``[API]`` Continue developing the API Library, found in a `separate git
-  repository <https://gitlab.com/iam-cms/kadi-apy>`__
-
-  * Clean up and document the code, give users better error messages, etc.
-  * Implement all missing endpoints
-  * Possibly provide a CLI to allow easier interfacing with other languages
 
 - ``[Authentication]`` ``[Plugins]`` More generic authentication system
 
@@ -336,6 +326,9 @@ Planned features
   * Project views can simply be logical groupings of different resources
     (users, groups, records, ...), allowing easier resource organization and
     management
+
+- ``[Other]`` Make use a linter and code formatter for frontend-code as well
+  and make it part of the pre-commit hooks
 
 - ``[Plugins]`` Provide a project template for easier development of plugins
 
