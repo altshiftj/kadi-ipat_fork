@@ -54,7 +54,40 @@ new Vue({
         } else {
           kadi.alert(xhr.responseJSON.description, {xhr});
         }
-      }).always(() => this.requestInProgress = false);
+      })
+      .always(() => this.requestInProgress = false);
+    },
+    templateFromExtras: function(extras) {
+      let extraTemplate = [];
+
+      for (const extra of extras) {
+        let extraTemplateEntry = {type: extra.type};
+
+        if (extra.key) extraTemplateEntry.key = extra.key;
+        if (extra.unit) extraTemplateEntry.unit = extra.unit;
+
+        if (['dict', 'list'].includes(extra.type)) {
+          extraTemplateEntry.value = this.templateFromExtras(extra.value);
+        }
+
+        extraTemplate.push(extraTemplateEntry);
+      }
+
+      return extraTemplate;
+    },
+    exportExtras: function() {
+      this.requestInProgress = true;
+      const extras = this.templateFromExtras(kadi.js_resources.extras);
+      const identifier = kadi.js_resources.identifier;
+
+      $.ajax({
+        url: kadi.js_resources.new_metadata_template_endpoint,
+        method: 'POST',
+        data: JSON.stringify({name: identifier, data: extras})
+      })
+      .done(() => kadi.alert(`Template '${identifier}' created successfully.`, {type: 'success'}))
+      .fail(xhr => kadi.alert('Error creating template.', {xhr}))
+      .always(() => this.requestInProgress = false);
     }
   },
   computed: {

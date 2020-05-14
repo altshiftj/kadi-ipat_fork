@@ -262,6 +262,7 @@ def view_record(id):
         "records/view_record.html",
         record=record,
         js_resources={
+            "identifier": record.identifier,
             "extras": record.extras,
             "download_files_endpoint": url_for(
                 "api.download_record_files", id=record.id
@@ -269,6 +270,7 @@ def view_record(id):
             "get_files_endpoint": url_for(
                 "api.get_files", id=record.id, _internal=True
             ),
+            "new_metadata_template_endpoint": url_for("api.new_metadata_template"),
         },
     )
 

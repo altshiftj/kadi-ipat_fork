@@ -143,7 +143,6 @@ Improvements
   * Allow the sharing of metadate templates with other users and groups
   * Allow to set predefined selections/restricting the possible values of keys,
     values, units etc. in templates
-  * Allow to use an existing record as base for a new template
   * Allow to "highlight" some entries, appearing differently/more prominently
     e.g. on the record overview page
 

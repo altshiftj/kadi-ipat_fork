@@ -63,6 +63,12 @@
             <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
           </p>
         </metadata-viewer>
+
+        <div class="d-flex justify-content-end">
+          <button class="btn btn-sm btn-light" :disabled="requestInProgress" @click="exportExtras">
+            Export as template
+          </button>
+        </div>
       {% else %}
         <p>
           <strong>Extra metadata</strong>

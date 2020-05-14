@@ -22,11 +22,19 @@
 
         <div v-if="hasNestedType">
           <div class="btn-group">
-            <button type="button" class="btn btn-link text-muted pt-0 px-0" @click="collapseExtras(extras_, true)">
+            <button type="button"
+                    class="btn btn-link text-muted pt-0 px-0"
+                    :disabled="isCollapsing"
+                    @click="collapseExtras(extras_, true)">
+
               <i class="fa fa-minus-square"></i>
               Collapse all
             </button>
-            <button type="button" class="btn btn-link text-muted pt-0 pr-0" @click="collapseExtras(extras_, false)">
+            <button type="button"
+                    class="btn btn-link text-muted pt-0 pr-0"
+                    :disabled="isCollapsing"
+                    @click="collapseExtras(extras_, false)">
+
               <i class="fa fa-plus-square"></i>
               Expand all
             </button>
@@ -43,7 +51,7 @@
           style="margin-right: -1px;">
 
         <div v-if="isNestedType(extra)">
-          <div class="row align-items-center" :class="{'mb-1': extra.value.length > 0}">
+          <div class="row align-items-center" :class="{'mb-1': extra.value.length > 0 && !extra.isCollapsed}">
             <div class="col-md-5">
               <collapse-item :id="extra.id"
                              :is-collapsed="extra.isCollapsed"
@@ -118,7 +126,8 @@
 export default {
   data: function() {
     return {
-      extras_: this.extras
+      extras_: this.extras,
+      isCollapsing: false
     }
   },
   props: {
@@ -142,7 +151,10 @@ export default {
       });
     },
     collapseExtras: function(extras, collapse) {
+      this.isCollapsing = true;
       this.visitExtras(extras, extra => extra.isCollapsed = collapse);
+      // Take the collapse cooldown into account.
+      setTimeout(() => this.isCollapsing = false, 400);
     },
     isNestedType: function(extra) {
       return ['dict', 'list'].includes(extra.type);
