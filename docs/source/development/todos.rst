@@ -243,7 +243,8 @@ Planned features
 
 - ``[Architecture]`` ``[Plugins]`` Appstore for tools and possibly plugins
 
-  * Centralized "Appstore" to easily provide or install user-provided tools
+  * Centralized "Appstore" for users to easily and directly provide tools for
+    direct use or use inside a workflow
   * Possibly something similar for plugins as well ("Extension Registry"),
     which could even be installed on a per-user basis if somehow feasible
 
@@ -368,24 +369,26 @@ Planned features
   * Tools need to run inside some container for security and also portability
     reasons for tools requiring some specific environments or dependencies
     (e.g. using Docker, where each tool can be defined with suitable
-    Dockerfiles and communicate with other systems or containers through the
-    network or share data using volumes)
-  * The required metadata for each tool, most importantly its parameters, needs
-    to be specifiable by the user who provides such a tool in the first place
+    Dockerfiles residing on some container image registry and communicate with
+    other systems or containers through the network or share data using
+    volumes)
   * Tools could either offer their own (HTTP-)API, making their direct
     invocation and data exchange possible, or indirectly through some kind of
     manager like for the automated workflows
-
-- ``[Workflow]`` Develop a generic interface to be able to integrate different
-  devices like laboratory equipment
+  * The required metadata for each tool needs to be specifiable by the user who
+    provides it, either directly or indirectly through the API of the tool
 
 - ``[Workflow]`` Integrate user-specific workflows
 
   * Ability to define workflows using the web interface to make use of
     user-provided tools, interface with devices, etc. in an automated manner
   * Running the workflow using an external workflow manager/engine through a
-    suitable API, also offering the ability to query the status/results of each
-    step (and possibly offer user interactions)
+    suitable API, who also takes care of possibly running tools on different
+    (HPC-)systems, also offering the ability to query the status/results of
+    each step (and possibly offer user interactions)
+
+- ``[Workflow]`` Develop a generic interface to be able to integrate different
+  devices like laboratory equipment
 
 Ideas
 -----
