@@ -239,6 +239,7 @@ export default {
       this.$refs.extras.addExtras(data, false);
     },
     verifyCheckpointData: function(currentData, newData) {
+      // Dispatch a native change event every time a checkpoint is created.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
       return true;
     }

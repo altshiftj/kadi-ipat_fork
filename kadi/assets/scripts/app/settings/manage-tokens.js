@@ -38,7 +38,10 @@ new Vue({
         url: token._actions.remove,
         method: 'DELETE',
       })
-      .done(() => this.$refs.pagination.updateData())
+      .done(() => {
+        this.$refs.pagination.updateData();
+        kadi.alert('Access token removed successfully.', {type: 'success'});
+      })
       .fail(xhr => {
         kadi.alert('Error removing access token.', {xhr});
         token.disabled = false;

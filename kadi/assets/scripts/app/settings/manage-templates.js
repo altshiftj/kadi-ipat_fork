@@ -33,6 +33,7 @@ new Vue({
         this.currentTemplate = template.id;
         this.$refs.name.input = data.name;
         this.$refs.editor.initializeEditor(data.data);
+        this.$refs.form.clean();
 
         this.$nextTick(() => kadi.utils.scrollIntoView(this.$refs.name.$el, 'top'));
       })
@@ -54,6 +55,7 @@ new Vue({
         if (template.id === this.currentTemplate) {
           this.discardChanges();
         }
+        kadi.alert('Template removed successfully.', {type: 'success'});
       })
       .fail(xhr => {
         kadi.alert('Error removing template.', {xhr});
@@ -65,6 +67,7 @@ new Vue({
       // Avoids showing the validation error in the HTML since the field is required (the name gets stripped anyway).
       this.$refs.name.input = ' ';
       this.$refs.editor.initializeEditor();
+      this.$refs.form.clean();
     }
   },
   computed: {

@@ -24,7 +24,7 @@
     {% include "settings/snippets/settings_menu.html" %}
 
     <div class="card-body">
-      <submission-form selector=".submit-button" :action="formAction">
+      <submission-form selector=".submit-button" :action="formAction" ref="form">
         {{ render_csrf() }}
 
         <text-field :field="{{ json_field(form.name) }}" ref="name"></text-field>

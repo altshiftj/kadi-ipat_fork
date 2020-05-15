@@ -49,6 +49,11 @@ export default {
       default: true
     }
   },
+  methods: {
+    clean: function() {
+      this.unsavedChanges = false;
+    }
+  },
   mounted: function() {
     const form = $(this.$refs.form);
     form.submit(() => {
