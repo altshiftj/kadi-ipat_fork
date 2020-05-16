@@ -50,6 +50,7 @@ from kadi.modules.records.core import search_records
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.files import get_archive_contents
 from kadi.modules.records.files import get_preview_type
+from kadi.modules.records.files import get_text_contents
 from kadi.modules.records.files import preview_file as _preview_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -365,18 +366,19 @@ def get_file_preview(record_id, file_id):
         abort(404)
 
     preview_type = get_preview_type(file)
-    payload = {"type": preview_type}
-
-    if preview_type in ["image", "pdf"]:
-        payload["data"] = url_for(
-            "api.preview_file", record_id=record.id, file_id=file.id
-        )
-    elif preview_type == "archive":
-        payload["data"] = get_archive_contents(file)
-    else:
+    if preview_type is None:
         abort(404)
 
-    return json_response(200, payload)
+    data = {"type": preview_type}
+    if preview_type == "archive":
+        data["data"] = get_archive_contents(file)
+    elif preview_type in ["image", "pdf"]:
+        data["data"] = url_for("api.preview_file", record_id=record.id, file_id=file.id)
+    # We found textual data as a fallback.
+    else:
+        data["data"] = get_text_contents(file, encoding=preview_type.split(";")[1])
+
+    return json_response(200, data)
 
 
 @api("/records/<int:record_id>/files/<uuid:file_id>/preview/file")
@@ -389,7 +391,7 @@ def preview_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    preview_type = get_preview_type(file)
+    preview_type = get_preview_type(file, use_fallback=False)
     if preview_type in ["image", "pdf"]:
         return _preview_file(file)
 

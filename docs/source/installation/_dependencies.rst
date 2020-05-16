@@ -82,3 +82,15 @@ to be installed first using:
 .. code-block:: bash
 
   sudo apt install curl
+
+Others
+~~~~~~
+
+Some libraries used in the project depend on external libraries themselves.
+Those should normally be installed already, but may have to be installed
+seperately in some cases. The following install command lists all of those
+libraries:
+
+.. code-block:: bash
+
+  sudo apt install libmagic1

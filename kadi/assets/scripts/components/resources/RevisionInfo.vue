@@ -49,20 +49,20 @@
           <span class="col-md-2">{{ prop | capitalize }}</span>
 
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
-            <pre class="ws mono crossed inline"
+            <pre class="crossed d-inline"
                  v-if="revision.diff[prop]['prev'] !== null">{{ revision.diff[prop]['prev'] }}</pre>
-            <pre class="ws mono inline crossed text-muted" v-else>null</pre>
+            <pre class="crossed text-muted d-inline" v-else>null</pre>
           </div>
 
           <div class="col-md-10" v-if="!revision.diff[prop]">
-            <pre class="ws mono inline">{{ value }}</pre>
+            <pre class="d-inline">{{ value }}</pre>
           </div>
         </div>
 
         <div class="row" v-if="revision.diff[prop]">
           <span class="col-md-2">&nbsp;</span>
           <div class="col-md-10 diff-add">
-            <pre class="ws mono inline">{{ revision.diff[prop]['new'] }}</pre>
+            <pre class="d-inline">{{ revision.diff[prop]['new'] }}</pre>
           </div>
         </div>
 

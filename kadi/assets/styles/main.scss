@@ -171,10 +171,6 @@ main {
   color: $primary;
 }
 
-.inline {
-  display: inline;
-}
-
 .input-group-text {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -213,7 +209,7 @@ main {
   }
 }
 
-.mono {
+.monospace {
   font-family: monospace, monospace;
   font-size: 10pt;
 }
@@ -231,7 +227,7 @@ main {
   cursor: pointer;
 }
 
-.ws {
+.whitespace {
   white-space: pre-wrap;
 }
 

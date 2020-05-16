@@ -30,7 +30,7 @@ class BaseStorage(ABC):
         self.max_size = max_size
 
     @abstractmethod
-    def open(self, filename, mode="rb"):
+    def open(self, filename, mode="rb", encoding=None):
         pass
 
     @abstractmethod

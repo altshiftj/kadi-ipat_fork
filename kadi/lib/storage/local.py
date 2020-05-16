@@ -86,14 +86,16 @@ class LocalStorage(BaseStorage):
             except OSError:
                 break
 
-    def open(self, filename, mode="rb"):
+    def open(self, filename, mode="rb", encoding=None):
         """Open a file in a specific mode.
 
         :param filename: The name of the file.
         :param mode: (optional) The file mode to open the file with.
+        :param encoding: (optional) The encoding of the file to use in text mode.
+            Defaults to ``"utf-8"``.
         :return: The open file object.
         """
-        return open(filename, mode)
+        return open(filename, mode=mode, encoding=encoding)
 
     def close(self, file):
         """Close an open file.

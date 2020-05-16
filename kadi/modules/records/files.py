@@ -14,6 +14,7 @@
 import os
 from contextlib import contextmanager
 
+import chardet
 from flask import current_app
 from flask import send_file
 
@@ -31,7 +32,7 @@ from kadi.lib.utils import utcnow
 
 
 @contextmanager
-def open_file(file, mode="rb"):
+def open_file(file, mode="rb", encoding=None):
     """Context manager that yields an open file.
 
     Note that files should generally be treated as read-only, as changing them directly
@@ -52,7 +53,7 @@ def open_file(file, mode="rb"):
     filepath = create_filepath(str(file.id), storage_type=storage_type)
     storage = create_storage(storage_type=storage_type)
 
-    file_object = storage.open(filepath, mode=mode)
+    file_object = storage.open(filepath, mode=mode, encoding=encoding)
 
     try:
         yield file_object
@@ -114,20 +115,40 @@ def delete_file(file):
     create_revision(file)
 
 
-def get_preview_type(file):
+def get_preview_type(file, use_fallback=True):
     """Get the preview type of a file.
 
-    Uses the content-based MIME type of the file to get the corresponding preview type
-    if one exists (see :attr:`.File.magic_mimetype`).
+    Compares the MIME types specified in ``PREVIEW_MIMETYPES`` in the application's
+    configuration with the content-based MIME type of the file to get the corresponding
+    preview type if one exists (see :attr:`.File.magic_mimetype`).
 
     :param file: The :class:`.File` to get the preview type of.
-    :return: The preview type or ``None`` if no preview type exists.
+    :param use_fallback: (optional) Flag indicating wether the file should be checked
+        for textual data as fallback by trying to detect it's encoding.
+    :return: The preview type or ``None`` if no preview type exists. In case the file
+        was detected to have textual content, the preview type will also include the
+        encoding in the form of ``"text;<encoding>"``.
     """
     preview_mimetypes = current_app.config["PREVIEW_MIMETYPES"]
 
     for preview_type, mimetypes in preview_mimetypes.items():
         if file.magic_mimetype in mimetypes:
             return preview_type
+
+    if use_fallback:
+        with open_file(file, mode="rb") as f:
+            # Chardet can be pretty slow, so we try to limit the bytes read.
+            encoding = chardet.detect(f.read(16384))["encoding"]
+
+        if encoding is not None:
+            try:
+                # If an encoding was found, we try to actually read something from the
+                # file using that encoding.
+                with open_file(file, mode="r", encoding=encoding) as f:
+                    f.read(1)
+                    return "text;" + encoding
+            except UnicodeDecodeError:
+                pass
 
     return None
 
@@ -146,6 +167,27 @@ def get_archive_contents(file):
     if file.storage_type == "local":
         filepath = create_filepath(str(file.id))
         return _get_archive_contents(filepath, file.magic_mimetype)
+
+    return None
+
+
+def get_text_contents(file, length=16384, encoding=None):
+    """Get the text contents of a file if possible.
+
+    :param file: The :class:`.File` to get the preview type of.
+    :param length: (optional) The number of characters to use for detecting the encoding
+        and for the result.
+    :param encoding: (optional) The encoding of the file. Defaults to ``"utf-8"``.
+    :return: The truncated text contents or ``None`` if the file did not contain text or
+        the encoding was not valid.
+    """
+    if file.storage_type == "local":
+        try:
+            with open_file(file, mode="r", encoding=encoding) as f:
+                text = f.read(length)
+                return text + " ..." if len(text) == length else text
+        except UnicodeDecodeError:
+            pass
 
     return None
 

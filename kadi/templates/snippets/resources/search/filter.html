@@ -33,7 +33,7 @@
           {% for value in values %}
             {% set active = contains_query_param(query_params, param, value=value) %}
 
-            <h5 class="inline">
+            <h5 class="d-inline">
               <a class="badge {% if active %}badge-primary{% else %}badge-light border border-muted{% endif %} font-weight-normal my-1 mx-1"
                  href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
                  title="{{ value }}">

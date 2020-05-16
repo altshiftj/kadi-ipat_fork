@@ -150,13 +150,13 @@ class BaseConfig:
     MIGRATIONS_PATH = os.path.join("{root_path}", "migrations")
 
     PREVIEW_MIMETYPES = {
-        "image": ["image/jpeg", "image/png"],
         "archive": [
             "application/zip",
             "application/gzip",
             "application/x-tar",
             "application/x-bzip2",
         ],
+        "image": ["image/jpeg", "image/png"],
         "pdf": ["application/pdf"],
     }
 

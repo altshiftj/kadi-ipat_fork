@@ -51,7 +51,7 @@
     </div>
 
     <div v-show="!previewActive">
-      <textarea class="form-control mono editor"
+      <textarea class="form-control monospace editor"
                 :id="id"
                 :name="name"
                 :required="required"

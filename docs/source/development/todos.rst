@@ -220,7 +220,7 @@ Improvements
 - ``[UI]`` ``[Plugins]`` Improved file preview in the web interface
 
   * Ideas for additional preview types: Markdown, Jupyter notebook, tabular
-    data (e.g. csv), other text data, audio/video
+    data (e.g. csv), audio/video
   * Preview types should be configurable (e.g. specifying the max preview size
     of a text file) and probably need to be mapped to user-provided MIME types
     as well (e.g. to distinguish markdown files from normal text files)

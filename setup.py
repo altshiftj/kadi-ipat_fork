@@ -34,6 +34,7 @@ setup(
     zip_safe=False,
     install_requires=[
         "celery>=4.4.2",
+        "chardet>=3.0.4",
         "Click>=7.1.1,<8.0.0",
         "elasticsearch-dsl>=7.0.0,<8.0.0",
         "Flask>=1.1.2,<2.0.0",
