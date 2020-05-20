@@ -93,21 +93,19 @@
           <zip-preview class="mt-3 mr-3" :entries="previewData.data"></zip-preview>
         </div>
 
-        <div v-if="previewData.type === 'image'" class="text-center">
+        <div class="text-center" v-else-if="previewData.type === 'image'">
           <a :href="previewData.data">
             <img class="img-fluid" :src="previewData.data">
           </a>
         </div>
 
-        <div v-if="previewData.type === 'pdf'">
+        <div v-else-if="previewData.type === 'pdf'">
           <iframe :src="previewData.data" frameborder="0" allowfullscreen class="w-100" style="height: 750px;"></iframe>
         </div>
 
-        <div v-if="previewData.type.startsWith('text;')">
-          <div class="mt-3 mb-2 mx-3">
-            <pre>{$ previewData.data $}</pre>
-            <small class="text-muted">Detected encoding: {$ previewData.type.split(';')[1].toUpperCase() $}</small>
-          </div>
+        <div class="mt-3 mb-2 mx-3" v-else>
+          <pre>{$ previewData.data $}</pre>
+          <small class="text-muted">Detected encoding: {$ previewData.type.split(';')[1].toUpperCase() $}</small>
         </div>
       </div>
 

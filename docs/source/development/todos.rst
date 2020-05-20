@@ -311,6 +311,9 @@ Planned features
     extensions and/or magic numbers
   * Either globally or configurable by users
 
+- ``[Files]`` Use streaming to package and send files of a record to a client
+  on the fly, without needing to store the data temporarily
+
 - ``[Other]`` ``[Plugins]`` Improved internationalization and localization
 
   * Unify translations of frontend and backend

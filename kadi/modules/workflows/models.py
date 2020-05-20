@@ -44,7 +44,10 @@ class Workflow(SimpleReprMixin, TimestampMixin, db.Model):
     """The ID of the user that created the workflow."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name of the workflow."""
+    """The name of the workflow.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     data = db.Column(JSONB, nullable=False)
     """The data of the workflow."""

@@ -102,6 +102,11 @@ def _collect_files():
             filename = os.path.relpath(item, storage_path)
 
             match = filename_re.match(filename)
+            # This should normally not happen, but we check for it just in case.
+            if match is None:
+                warning("Ignoring unexpected data '{}'.".format(item))
+                continue
+
             file_id = match.group(1).replace(os.sep, "")
 
             if file_id not in files:
@@ -136,7 +141,7 @@ def _collect_files():
 
 def _resolve_inconsistency(data, resolve=False, verbose=True, msg=None):
     if verbose and msg is not None:
-        warning(msg)
+        echo(msg)
 
     if resolve:
         if isinstance(data, str):
