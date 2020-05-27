@@ -310,7 +310,7 @@ new Vue({
               id: file.id
             }
             if (filename !== '') {
-              newFile.name = `${basename} (${index++})${extension}`;
+              newFile.name = `${basename}_${index++}${extension}`;
             }
             if (mimetype !== '') {
               newFile.mimetype = mimetype;

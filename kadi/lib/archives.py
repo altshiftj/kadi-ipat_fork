@@ -121,7 +121,7 @@ def _rename_duplicate_entry(filename, index):
     if len(path.parts) > 1:
         base = os.path.join(*path.parts[:-1])
 
-    filename = "{} ({}){}".format(path.stem, index, path.suffix)
+    filename = "{}_{}{}".format(path.stem, index, path.suffix)
     return os.path.join(base, filename)
 
 
@@ -129,7 +129,7 @@ def create_archive(filename, entries, callback=None):
     """Create a ZIP archive containing specific files.
 
     Files with a duplicate name will be renamed to
-    ``"<basename> (<index>)<extension>"``. The index starts at 2 and will be incremented
+    ``"<basename> (<index>)<extension>"``. The index starts at 1 and will be incremented
     for each subsequent file having the same name.
 
     :param filename: The complete name of the new archive.
@@ -149,7 +149,7 @@ def create_archive(filename, entries, callback=None):
             entry_path = entry["path"]
             entry_name = entry["name"]
 
-            index = 2
+            index = 1
             while True:
                 try:
                     # Check if a file with that name already exists in the archive. If
