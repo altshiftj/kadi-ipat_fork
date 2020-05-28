@@ -90,8 +90,6 @@ class BaseConfig:
 
     API_VERSIONS = ["1.0"]
 
-    ASSETS_PATH = os.path.join("{root_path}", "assets")
-
     AUTH_PROVIDERS = [{"type": "local"}]
 
     AUTH_PROVIDER_TYPES = {
@@ -137,7 +135,7 @@ class BaseConfig:
 
     MAIL_NO_REPLY = "no-reply@" + socket.getfqdn()
 
-    MANIFEST_PATH = os.path.join("{static_path}", "cache_manifest.json")
+    MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
 
     MAX_FILESIZE = const.ONE_GB
 
@@ -178,7 +176,7 @@ class BaseConfig:
 
     SMTP_USERNAME = None
 
-    STORAGE_PATH = os.path.join("{instance_path}", "storage")
+    STORAGE_PATH = None
 
     SYSTEM_ROLES = {
         "admin": {
@@ -196,7 +194,7 @@ class BaseConfig:
 
     TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
-    UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
+    UPLOADS_PATH = None
 
 
 class ProductionConfig(BaseConfig):
@@ -240,6 +238,10 @@ class DevelopmentConfig(BaseConfig):
 
     SMTP_PORT = 8025
 
+    STORAGE_PATH = os.path.join("{instance_path}", "storage")
+
+    UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
+
 
 class TestingConfig(BaseConfig):
     """Testing configuration."""
@@ -265,11 +267,6 @@ class TestingConfig(BaseConfig):
 
     # WTForms
     WTF_CSRF_ENABLED = False
-
-    # Kadi
-    STORAGE_PATH = None
-
-    UPLOADS_PATH = None
 
 
 configs = {

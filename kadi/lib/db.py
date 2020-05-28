@@ -75,7 +75,7 @@ class TimestampMixin:
                 if getattr(obj, "state", "active") != "active":
                     history = db.inspect(obj).attrs.state.load_history()
                     if not history.deleted or history.deleted[0] != "active":
-                        # Returning here seems seems to break the event chain.
+                        # Returning here seems to break the event chain.
                         update_timestamp = False
 
                 if update_timestamp:
@@ -86,10 +86,10 @@ class TimestampMixin:
                         history = attr.load_history()
                         items = list(history.added) + list(history.deleted)
                         for item in items:
-                            if not isinstance(item, db.Model):
-                                obj.last_modified = utcnow()
-                                break
-                            if getattr(item, "state", "active") == "active":
+                            if (
+                                not isinstance(item, db.Model)
+                                or getattr(item, "state", "active") == "active"
+                            ):
                                 obj.last_modified = utcnow()
                                 break
 

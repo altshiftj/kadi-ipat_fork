@@ -22,7 +22,7 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 /* Workflow node editor */
 
 const container = document.getElementById('editor');
-const editor = new Rete.NodeEditor('kadi@0.1.0', container);
+const editor = new Rete.NodeEditor('kadi@1.0.0', container);
 
 editor.use(AreaPlugin);
 editor.use(ConnectionPlugin);

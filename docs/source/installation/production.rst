@@ -1,17 +1,18 @@
 Production
 ==========
 
-This section describes how to deploy Kadi4Mat in a production environment. Note
-that since the application is not available in the Python Package Index yet, it
-has to be installed from source (leading to some additional, manual steps).
+This section describes how to deploy the current version of Kadi4Mat in a
+production environment. Note that since the application is not available in the
+Python Package Index yet, it has to be installed from source, leading to some
+additional, manual steps.
 
 .. note::
 
-  The described steps cover installing and setting up the application and its
-  dependencies. However, keep in mind that, once deployed, there are other
-  aspects to consider as well, most importantly securing the server and
-  services (e.g. keeping packages up to date, using a firewall, ...) and
-  regularly creating backups of the database and files.
+  The described steps only cover installing and setting up the application and
+  its dependencies. Keep in mind that, once deployed, there are other aspects
+  to consider as well, most importantly securing the server and services (e.g.
+  keeping packages up to date, using a firewall, ...) and regularly creating
+  backups of the database and files.
 
 .. include:: _dependencies.rst
 
@@ -76,7 +77,9 @@ directory:
 
 .. code-block:: bash
 
-  kadi $ pip install ${HOME}/src
+  kadi $ pip install -e ${HOME}/src
+
+Installing the application in editable mode still is necessary for now.
 
 Configuration
 -------------
@@ -238,9 +241,7 @@ SMTP_*
 
 STORAGE_PATH
   Specifies the path that all local files of records will be stored in.
-  Defaults to a local directory inside the virtual environment, specifically
-  ``"<venv>/var/kadi.app-instance/storage"``. Permissions for this directory
-  need to be set accordingly:
+  Permissions for this directory need to be set accordingly, e.g.:
 
   .. code-block:: bash
 
@@ -249,9 +250,8 @@ STORAGE_PATH
 
 UPLOADS_PATH
   Specifies the local path that all general user uploads will be stored in
-  (e.g. profile or group pictures). Defaults to a local directory inside the
-  virtual environment, specifically ``"<venv>/var/kadi.app-instance/uploads"``.
-  Permissions for this directory need to be set accordingly:
+  (e.g. profile or group pictures). Permissions for this directory need to be
+  set accordingly, e.g.:
 
   .. code-block:: bash
 
@@ -382,12 +382,10 @@ using the Kadi CLI again:
 
 .. code-block:: bash
 
-  kadi assets build # Build the frontend assets
+  kadi assets build # Install the frontend dependencies and build the static assets
   kadi db init      # Initialize the database
   kadi search init  # Initialize the search indices
   kadi i18n compile # Compile the backend translations
-
-The first command will also install all required frontend dependencies.
 
 Finally, all new and modified services have to be restarted:
 
@@ -412,10 +410,10 @@ When updating the application code, the following commands may have to be run
 
 .. code-block:: bash
 
-  kadi $ pip install ${HOME}/src # Reinstall the application code
-  kadi $ kadi assets build       # Rebuild the frontend assets
-  kadi $ kadi db upgrade         # Upgrade the database schema
-  kadi $ kadi i18n compile       # Recompile the backend translations
+  kadi $ pip install -e ${HOME}/src # Install any new backend dependencies
+  kadi $ kadi assets build          # Install any new frontend dependencies and rebuild the static assets
+  kadi $ kadi db upgrade            # Upgrade the database schema
+  kadi $ kadi i18n compile          # Recompile any new backend translations
 
 In case there are changes in the search mappings, it may also be necessary to
 manually rebuild the search index:

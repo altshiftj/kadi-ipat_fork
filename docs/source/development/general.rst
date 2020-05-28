@@ -159,10 +159,15 @@ example:
 
 .. code-block:: bash
 
-  python bin/apply_license.py --help
+  bin/apply_license.py --help
 
-Note that running a script might also require having an active virtual
-environment.
+The scripts make use of the Click library which may not be present if not
+working inside an active virtual environment. In that case, it can also be
+installed globally:
+
+.. code-block:: bash
+
+  pip3 install click
 
 Backend
 -------
@@ -193,22 +198,6 @@ potentially migrate any existing data as well.
 Frontend
 --------
 
-Using npm
-~~~~~~~~~
-
-When using npm, e.g. for installing new packages, it is recommended to use the
-npm wrapper provided by the Kadi CLI:
-
-.. code-block:: bash
-
-  kadi npm install <library>
-
-This is just a convenience command which ensures that the correct prefix is
-being used for the directory the assets reside in, i.e. all subcommands needing
-access to things like the :file:`package.json` file should then work without
-telling them where to find it. This is subject to change in the future, so npm
-can be used normally without issues.
-
 Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
 
@@ -218,6 +207,13 @@ separate terminal:
 .. code-block:: bash
 
   kadi assets watch
+
+Alternatively, npm can be used directly as well, which will run the watcher
+directly without installing the frontend dependencies first:
+
+.. code-block:: bash
+
+  npm run watch
 
 This way, changes to existing files will be detected and the resulting bundles
 will be rebuilt automatically. When adding new files, the command might have to

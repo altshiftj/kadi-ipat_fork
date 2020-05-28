@@ -299,7 +299,7 @@ Planned features
   version should be released
 
   * Add some custom build steps for building the package to reduce manual
-    setup after installation (e.g. building assets and translations)
+    setup after installation (e.g. prebuilding assets and translations)
   * Add utility scripts and corresponding documentation to establish a
     well-defined release process
   * Use a well-defined versioning scheme like semantic versioning and include

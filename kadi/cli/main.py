@@ -55,7 +55,6 @@ from .commands.celery import celery
 from .commands.db import db
 from .commands.files import files
 from .commands.i18n import i18n
-from .commands.npm import npm
 from .commands.search import search
 from .commands.users import users
 from .commands.utils import utils

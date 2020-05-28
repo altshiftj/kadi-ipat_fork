@@ -11,9 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import shutil
-import subprocess
-import sys
 from functools import wraps
 
 import click
@@ -108,20 +105,3 @@ def ensure_not_prod(allow_force=False):
         return decorated_command
 
     return decorator
-
-
-def run_npm(args):
-    """Convenience function to run npm.
-
-    Automatically uses the path configured in ``ASSETS_PATH`` in the application's
-    configuration as prefix. Requires npm to be on the PATH, otherwise the command will
-    exit with status code 1.
-
-    :param args: A list of arguments to pass to npm.
-    """
-    if not shutil.which("npm"):
-        danger("'npm' not found in PATH, maybe Node.js is not installed?")
-        sys.exit(1)
-
-    prefix = ["--prefix", current_app.config["ASSETS_PATH"]]
-    subprocess.call(["npm"] + args + prefix)

@@ -15,25 +15,25 @@
 const glob = require('glob');
 const path = require('path');
 
+const {CleanWebpackPlugin} = require('clean-webpack-plugin');
 const VueLoaderPlugin = require('vue-loader/lib/plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
-const scriptsDir = './scripts/';
-const entry = {
-  main: scriptsDir + 'main.js'
-};
+const scriptsDir = 'kadi/assets/scripts/';
+const entryPoints = {main: scriptsDir + 'main.js'};
 
 glob.sync(scriptsDir + 'app/**/*.js').forEach(fileName => {
-  entry[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
+  entryPoints[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
 });
 
 module.exports = {
-  entry: entry,
+  entry: entryPoints,
   output: {
     filename: '[name].js',
-    path: path.join(__dirname, '../static/dist')
+    path: path.join(__dirname, 'kadi/static/dist')
   },
   plugins: [
+    new CleanWebpackPlugin(),
     new VueLoaderPlugin(),
     new MiniCssExtractPlugin({
       filename: '[name].css',

@@ -24,7 +24,7 @@ with open(os.path.join("kadi", "version.py")) as f:
 setup(
     name="kadi",
     version=__version__,
-    url="https://kadi4mat.iam-cms.kit.edu/",
+    url="https://kadi4mat.iam-cms.kit.edu",
     license="Apache-2.0",
     author="Karlsruhe Institute of Technology",
     description="Kadi4Mat, the Karlsruhe Data Infrastructure for Materials Science.",

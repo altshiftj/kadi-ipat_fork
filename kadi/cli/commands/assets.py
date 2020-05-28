@@ -16,11 +16,14 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import sys
 
+import click
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import run_npm
+from kadi.cli.utils import danger
 from kadi.cli.utils import success
 from kadi.lib.storage.local import LocalStorage
 
@@ -60,6 +63,19 @@ DIGESTED_FILE_REGEX = r"-[a-f\d]{32}"
 @kadi.group()
 def assets():
     """Utility commands for asset management."""
+
+
+def _run_npm(args, prefix):
+    if not shutil.which("npm"):
+        danger("'npm' not found in PATH, maybe Node.js is not installed?")
+        sys.exit(1)
+
+    if prefix is not None:
+        prefix = ["--prefix", prefix]
+    else:
+        prefix = []
+
+    subprocess.call(["npm"] + args + prefix)
 
 
 def _is_compiled_file(file_path):
@@ -112,17 +128,29 @@ def _clean_assets():
     except FileNotFoundError:
         pass
 
-    # Clean the webpack output.
-    shutil.rmtree(os.path.join(current_app.static_folder, "dist"), ignore_errors=True)
+
+prefix_option = click.option(
+    "-p",
+    "--prefix",
+    type=click.Path(exists=True),
+    help="The project root path that contains all configuration files needed by npm.",
+)
 
 
 @assets.command()
-def build():
-    """Build all assets for production."""
+@prefix_option
+def build(prefix):
+    """Build and compile all static assets for use in production.
+
+    This will install all missing frontend dependencies, run webpack to build all
+    minified asset bundles and then tag all static files using their MD5 hash.
+    Additionally, a manifest file "manifest.json" mapping the original files to their
+    tagged counterparts will also be created.
+    """
     _clean_assets()
 
-    run_npm(["install"])
-    run_npm(["run", "build"])
+    _run_npm(["install"], prefix=prefix)
+    _run_npm(["run", "build"], prefix=prefix)
 
     _compile_assets()
 
@@ -130,26 +158,38 @@ def build():
 
 
 @assets.command()
-def dev():
-    """Build all assets for development."""
+@prefix_option
+def dev(prefix):
+    """Build all static assets for use in development.
+
+    This will install all missing frontend dependencies and then run webpack to build
+    all asset bundles.
+    """
     _clean_assets()
 
-    run_npm(["install"])
-    run_npm(["run", "dev"])
+    _run_npm(["install"], prefix=prefix)
+    _run_npm(["run", "dev"], prefix=prefix)
 
     success("Assets built successfully.")
 
 
 @assets.command()
-def clean():
-    """Clean all built assets."""
+@prefix_option
+def watch(prefix):
+    """Build and watch all static assets for use in development.
+
+    This will install all missing frontend dependencies and then run webpack to build
+    and watch all asset bundles.
+    """
     _clean_assets()
 
-    success("Assets cleaned successfully.")
+    _run_npm(["install"], prefix=prefix)
+    _run_npm(["run", "watch"], prefix=prefix)
 
 
 @assets.command()
-def watch():
-    """Build all assets for development and watch them for changes."""
-    run_npm(["install"])
-    run_npm(["run", "watch"])
+def clean():
+    """Remove all compiled static assets."""
+    _clean_assets()
+
+    success("Assets cleaned successfully.")

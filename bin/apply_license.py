@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2020 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,12 +16,9 @@ import glob
 import itertools
 import os
 from datetime import datetime
+from datetime import timezone
 
 import click
-
-from kadi.cli.utils import echo
-from kadi.cli.utils import success
-from kadi.lib.utils import utcnow
 
 
 LICENSE = """{comment_start}Copyright {year} Karlsruhe Institute of Technology
@@ -90,11 +88,11 @@ def apply_license(path, apply):
                 glob.iglob(
                     os.path.join(path, "**", "*{}".format(file_type)), recursive=True
                 )
-                for file_type in FILE_TYPE_CONFIG.keys()
+                for file_type in FILE_TYPE_CONFIG
             ]
         )
 
-    current_year = utcnow().year
+    current_year = datetime.now(timezone.utc).year
     found_missing_headers = False
 
     for file in files:
@@ -120,7 +118,7 @@ def apply_license(path, apply):
                 if line_header is None:
                     break
 
-                if not (line_f == (line_header + "\n")):
+                if not line_f == (line_header + "\n"):
                     found_missing_headers = True
 
                     if apply:
@@ -139,17 +137,20 @@ def apply_license(path, apply):
                         f.write(file_content)
                         f.truncate()
 
-                        success("Applied license header to '{}'.".format(file))
+                        click.secho(
+                            "Applied license header to '{}'.".format(file), fg="green"
+                        )
                     else:
-                        echo("No license header found in '{}'.".format(file))
+                        click.echo("No license header found in '{}'.".format(file))
 
                     break
 
-    success("Finished checking files.")
+    click.secho("Finished checking files.", fg="green")
 
     if found_missing_headers and not apply:
-        echo("\nRerun with -a/--apply to apply the missing license headers.")
+        click.echo("\nRerun with -a/--apply to apply the missing license headers.")
 
 
 if __name__ == "__main__":
+    # pylint: disable=no-value-for-parameter
     apply_license()
