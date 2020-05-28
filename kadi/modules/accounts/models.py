@@ -251,7 +251,10 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     """
 
     user = db.relationship(
-        "User", foreign_keys="Identity.user_id", back_populates="identities"
+        "User",
+        foreign_keys="Identity.user_id",
+        back_populates="identities",
+        post_update=True,
     )
 
     __mapper_args__ = {"polymorphic_identity": "identity", "polymorphic_on": type}

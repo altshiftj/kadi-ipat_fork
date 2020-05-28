@@ -58,7 +58,6 @@ def edit_profile():
         and identity.type == "local"
         and not identity.email_confirmed
     ):
-
         _send_email_confirmation_mail(identity)
 
     elif request.method == "POST":
