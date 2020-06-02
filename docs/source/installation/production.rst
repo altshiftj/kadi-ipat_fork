@@ -405,8 +405,8 @@ page instead):
   sudo systemctl stop kadi-celery kadi-celerybeat
   sudo systemctl stop apache2
 
-When updating the application code, the following commands may have to be run
-(again) after reinstalling the updated application code:
+After updating the application code, the following commands may have to be run
+again:
 
 .. code-block:: bash
 

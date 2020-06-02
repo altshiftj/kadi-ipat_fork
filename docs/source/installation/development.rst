@@ -237,8 +237,8 @@ already configured as default when developing):
 Updating the application
 ------------------------
 
-When updating the application code, the following commands may have to be run
-(again):
+After updating the application code, the following commands may have to be run
+again:
 
 .. code-block:: bash
 
@@ -246,13 +246,6 @@ When updating the application code, the following commands may have to be run
   kadi assets dev                      # Install any new frontend dependencies and rebuild the static assets
   kadi db upgrade                      # Upgrade the database schema
   kadi i18n compile                    # Recompile any new backend translations
-
-In case the backend translations were updated, the following command has to be
-run again as well:
-
-.. code-block:: bash
-
-  kadi i18n compile
 
 In case there are changes in the search mappings, it may also be necessary to
 manually rebuild the search index:
