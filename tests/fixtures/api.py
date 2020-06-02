@@ -38,7 +38,7 @@ def api_client(app):
             if attr in self.methods:
                 return partial(
                     getattr(self.client, attr),
-                    headers={"Authorization": "Bearer {}".format(self.token)},
+                    headers={"Authorization": f"Bearer {self.token}"},
                 )
 
             return getattr(self.client, attr)

@@ -38,7 +38,7 @@ def files():
 
 
 def _onerror(function, path, excinfo):
-    danger("Error deleting {}: {}".format(path, str(excinfo[1])))
+    danger(f"Error deleting {path}: {excinfo[1]}")
 
 
 @files.command()
@@ -57,8 +57,8 @@ def clean(i_am_sure):
 
     if not i_am_sure:
         warning(
-            "This will remove all data in '{}' and '{}'. If you are sure you want to do"
-            " this, use the flag --i-am-sure.".format(storage_path, uploads_path)
+            f"This will remove all data in '{storage_path}' and '{uploads_path}'. If"
+            " you are sure you want to do this, use the flag --i-am-sure."
         )
         return
 
@@ -104,7 +104,7 @@ def _collect_files():
             match = filename_re.match(filename)
             # This should normally not happen, but we check for it just in case.
             if match is None:
-                warning("Ignoring unexpected data '{}'.".format(item))
+                warning(f"Ignoring unexpected data '{item}'.")
                 continue
 
             file_id = match.group(1).replace(os.sep, "")
@@ -175,10 +175,10 @@ def _resolve_inconsistency(data, resolve=False, verbose=True, msg=None):
 def check(resolve, verbose):
     """Check the configured local storage path for inconsistencies.
 
-    Each file or chunk that matches the pattern of locally stored files will be checked
-    for existence in the database, while each file and chunk from the database will be
-    checked for the corresponding data in the file storage, taking into account the
-    different states a file can be in.
+    Each file or chunk that matches the pattern of locally stored files in STORAGE_PATH
+    will be checked for existence in the database, while each file and chunk from the
+    database will be checked for the corresponding data in the file storage, taking into
+    account the different states a file can be in.
 
     Should only be run while the application and celery are not running.
     """
@@ -191,8 +191,8 @@ def check(resolve, verbose):
 
         # The file exists in the database.
         if file is not None:
-            # If an active file exists in storage, we validate it's integrity by
-            # verifying it's size and checksum. Otherwise there is an inconsistency.
+            # If an active file exists in storage, we validate its integrity by
+            # verifying its size and checksum. Otherwise there is an inconsistency.
             if file.state == "active":
                 if file_path is not None:
                     try:
@@ -206,7 +206,7 @@ def check(resolve, verbose):
                             resolve=resolve,
                             verbose=verbose,
                             msg="> Mismatched size or checksum for active file object"
-                            " with ID '{}' and path '{}'.".format(file_id, file_path),
+                            f" with ID '{file_id}' and path '{file_path}'.",
                         )
                 else:
                     num_inconsistencies += 1
@@ -214,9 +214,7 @@ def check(resolve, verbose):
                         file,
                         resolve=resolve,
                         verbose=verbose,
-                        msg="> Found orphaned active file object with ID '{}'.".format(
-                            file_id
-                        ),
+                        msg=f"> Found orphaned active file object with ID '{file_id}'.",
                     )
 
             # Inactive files will be handled by the periodic file cleanup task
@@ -232,8 +230,8 @@ def check(resolve, verbose):
                     file,
                     resolve=resolve,
                     verbose=verbose,
-                    msg="> Found deleted file object with ID '{}' and path"
-                    " '{}'.".format(str(file.id), file_path),
+                    msg=f"> Found deleted file object with ID '{file.id}' and path"
+                    f" '{file_path}'.",
                 )
 
             # Uploading file objects should not have any data associated with them yet.
@@ -243,9 +241,8 @@ def check(resolve, verbose):
                     file,
                     resolve=resolve,
                     verbose=verbose,
-                    msg="> Found {} file object with ID '{}' and path '{}'.".format(
-                        file.state, file_id, file_path
-                    ),
+                    msg=f"> Found {file.state} file object with ID '{file_id}' and path"
+                    f" '{file_path}'.",
                 )
 
             # If a file object is still processing, check if the task is still pending.
@@ -263,8 +260,8 @@ def check(resolve, verbose):
                         file,
                         resolve=resolve,
                         verbose=verbose,
-                        msg="> Found processing file object with ID '{}' and"
-                        " non-pending task.".format(file_id),
+                        msg=f"> Found processing file object with ID '{file_id}' and"
+                        " non-pending task.",
                     )
 
                     if resolve:
@@ -278,9 +275,7 @@ def check(resolve, verbose):
                     file,
                     resolve=resolve,
                     verbose=verbose,
-                    msg="> Found orphaned temporary file object with ID '{}'.".format(
-                        file_id
-                    ),
+                    msg=f"> Found orphaned temporary file object with ID '{file_id}'.",
                 )
 
         # The file only exists in the file storage.
@@ -290,7 +285,7 @@ def check(resolve, verbose):
                 file_path,
                 resolve=resolve,
                 verbose=verbose,
-                msg="> Found orphaned file data with path '{}'.".format(file_path),
+                msg=f"> Found orphaned file data with path '{file_path}'.",
             )
 
         # We always check for any orphaned chunks, no matter the state of the file in
@@ -310,9 +305,7 @@ def check(resolve, verbose):
                     chunk_path,
                     resolve=resolve,
                     verbose=verbose,
-                    msg="> Found orphaned chunk data with path '{}'.".format(
-                        chunk_path
-                    ),
+                    msg=f"> Found orphaned chunk data with path '{chunk_path}'.",
                 )
 
             # Found a chunk object in the database without corresponding chunk data in
@@ -321,8 +314,8 @@ def check(resolve, verbose):
                 num_inconsistencies += 1
                 if verbose:
                     echo(
-                        "> Found orphaned chunk object for file with ID '{}' with index"
-                        " '{}'.".format(file_id, chunk_index)
+                        f"> Found orphaned chunk object for file with ID '{file_id}'"
+                        f" with index '{chunk_index}'."
                     )
 
                 if resolve:
@@ -339,9 +332,9 @@ def check(resolve, verbose):
     success("Files checked successfully.")
 
     if not resolve:
-        msg = "Found {} {}.".format(
-            num_inconsistencies,
-            "inconsistencies" if num_inconsistencies != 1 else "inconsistency",
+        msg = (
+            f"Found {num_inconsistencies}"
+            f" {'inconsistencies' if num_inconsistencies != 1 else 'inconsistency'}."
         )
 
         if num_inconsistencies > 0:

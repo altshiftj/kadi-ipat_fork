@@ -79,10 +79,10 @@ def create():
     )
 
     if identity:
-        echo("\n{:12s}{}".format("Displayname", displayname))
-        echo("{:12s}{}".format("Username", username))
-        echo("{:12s}{}".format("Email", email))
-        echo("{:12s}{}".format("System role", system_role))
+        echo(f"\n{'Displayname':12s}{displayname}")
+        echo(f"{'Username':12s}{username}")
+        echo(f"{'Email':12s}{email}")
+        echo(f"{'System role':12s}{system_role}")
 
         if click.confirm("Do you want to create this user?"):
             db.session.commit()

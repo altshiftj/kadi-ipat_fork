@@ -80,7 +80,7 @@ def url_for(endpoint, **values):
 
         api_version = get_api_version()
         if api_version is not None:
-            endpoint = "{}_v{}".format(endpoint, api_version.replace(".", "_"))
+            endpoint = f"{endpoint}_v{api_version.replace('.', '_')}"
 
     return _url_for(endpoint, **values)
 
@@ -103,9 +103,8 @@ def static_url(filename):
 def contains_query_param(query_params, key, value=None):
     """Check if a dictionary of query parameters contains a specific key.
 
-    :param query_params: Dictionary of 'query parameters' containing either a single
-        value or a list for each key. The values themselves are not restricted to
-        strings.
+    :param query_params: Dictionary of query parameters containing either a single value
+        or a list for each key. The values themselves are not restricted to strings.
     :param key: The parameter key.
     :param value: (optional) The parameter value to check additionally.
     """
@@ -266,7 +265,7 @@ def download_string(data, filename, mimetype="text/plain"):
     mem.seek(0)
 
     file_wrapper = FileWrapper(mem)
-    headers = {"Content-Disposition": 'attachment; filename="{}"'.format(filename)}
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
 
     response = current_app.response_class(
         file_wrapper, mimetype=mimetype, headers=headers, direct_passthrough=True

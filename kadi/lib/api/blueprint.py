@@ -82,10 +82,10 @@ class APIBlueprint(Blueprint):
                     func._versions.append(version)
 
                     self.add_url_rule(
-                        "v{}{}".format(version, rule),
-                        "{}_v{}".format(endpoint, version.replace(".", "_")),
+                        f"v{version}{rule}",
+                        f"{endpoint}_v{version.replace('.', '_')}",
                         func,
-                        **options
+                        **options,
                     )
 
                     if version == api_versions[-1]:

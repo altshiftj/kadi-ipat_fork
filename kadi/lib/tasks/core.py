@@ -75,7 +75,7 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False)
     kwargs = kwargs if kwargs is not None else {}
 
     if name not in celery.tasks:
-        current_app.logger.error("Task '{}' is not registered.".format(name))
+        current_app.logger.error(f"Task '{name}' is not registered.")
         return None if keep else False
 
     task = None

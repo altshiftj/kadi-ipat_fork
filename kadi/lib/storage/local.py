@@ -116,9 +116,7 @@ class LocalStorage(BaseStorage):
             while buf:
                 current_size += len(buf)
                 if self.max_size and current_size > self.max_size:
-                    msg = "File is larger than {}.".format(
-                        do_filesizeformat(self.max_size)
-                    )
+                    msg = f"File is larger than {do_filesizeformat(self.max_size)}."
                     raise KadiFilesizeExceededError(msg)
 
                 file_dst.write(buf)
@@ -192,7 +190,7 @@ class LocalStorage(BaseStorage):
         filesize = self._get_size(filename)
 
         if not get_truth(filesize, op, size):
-            msg = "File size mismatch ({} {} {}).".format(filesize, op, size)
+            msg = f"File size mismatch ({filesize} {op} {size})."
             raise KadiFilesizeMismatchError(msg)
 
     def get_checksum(self, filename):
@@ -221,9 +219,7 @@ class LocalStorage(BaseStorage):
         checksum = self.get_checksum(filename)
 
         if checksum != expected:
-            msg = "File checksum mismatch (expected: {}, actual: {}).".format(
-                expected, checksum
-            )
+            msg = f"File checksum mismatch (expected: {expected}, actual: {checksum})."
             raise KadiChecksumMismatchError(msg)
 
 

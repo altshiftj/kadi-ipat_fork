@@ -101,14 +101,14 @@ class LDAPProvider(AuthProviderBase):
         config = cls.get_config()
         server = make_server(config.getlist("hosts"))
 
-        user = "{}={},{}".format(config["username_attr"], username, config["users_dn"])
+        user = f"{config['username_attr']}={username},{config['users_dn']}"
 
         connection = make_connection(
             server, version=config["version"], user=user, password=password
         )
 
         if bind(connection):
-            search_filter = "({}={})".format(config["username_attr"], username)
+            search_filter = f"({config['username_attr']}={username})"
             attribute_map = {
                 "username": config["username_attr"],
                 "email": config["email_attr"],
@@ -134,7 +134,7 @@ class LDAPProvider(AuthProviderBase):
                 lastname = results["lastname"]
 
                 if firstname is not None and lastname is not None:
-                    displayname = "{} {}".format(firstname, lastname)
+                    displayname = f"{firstname} {lastname}"
 
             if displayname is None:
                 displayname = username

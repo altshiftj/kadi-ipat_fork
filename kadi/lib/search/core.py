@@ -223,7 +223,7 @@ def create_index(model, force=False):
     alias_exists = es.indices.exists(alias)
 
     if not alias_exists or force:
-        index = "{}_{}".format(alias, timestamp(include_micro=True))
+        index = f"{alias}_{timestamp(include_micro=True)}"
         mapping_class = model.get_mapping_class()
 
         try:

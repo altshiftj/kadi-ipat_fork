@@ -124,7 +124,7 @@ def get_preview_type(file, use_fallback=True):
 
     :param file: The :class:`.File` to get the preview type of.
     :param use_fallback: (optional) Flag indicating wether the file should be checked
-        for textual data as fallback by trying to detect it's encoding.
+        for textual data as fallback by trying to detect its encoding.
     :return: The preview type or ``None`` if no preview type exists. In case the file
         was detected to have textual content, the preview type will also include the
         encoding in the form of ``"text;<encoding>"``.
@@ -266,7 +266,7 @@ def save_chunk(*, file, file_object, index, size, checksum=None):
     chunk = Chunk.update_or_create(file=file, index=index, size=size)
     db.session.commit()
 
-    filename = "{}-{}".format(file.id, index)
+    filename = f"{file.id}-{index}"
     filepath = create_filepath(filename)
 
     storage = create_storage(max_size=current_app.config["FILE_CHUNKSIZE"])
@@ -312,7 +312,7 @@ def merge_chunks(file, task=None):
 
     try:
         for index, chunk in enumerate(chunks):
-            chunk_filepath = "{}-{}".format(filepath, chunk.index)
+            chunk_filepath = f"{filepath}-{chunk.index}"
             storage.save(filepath, chunk_filepath, append=True)
 
             if task:
@@ -393,7 +393,7 @@ def delete_chunks(file):
     storage = create_storage()
 
     for chunk in file.chunks:
-        chunk_filepath = "{}-{}".format(filepath, chunk.index)
+        chunk_filepath = f"{filepath}-{chunk.index}"
         storage.delete(chunk_filepath)
         db.session.delete(chunk)
 

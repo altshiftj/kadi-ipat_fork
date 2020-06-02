@@ -43,7 +43,7 @@ def secret_key():
 @utils.command()
 def config():
     """Print the current app configuration."""
-    config = ["{}: {}".format(k, v) for k, v in current_app.config.items()]
+    config = [f"{k}: {v}" for k, v in current_app.config.items()]
     for item in sorted(config):
         echo(item)
 
@@ -60,13 +60,13 @@ def _generate_config(template_name, outfile=None, **kwargs):
 
     if outfile is not None:
         if os.path.exists(outfile.name):
-            danger("'{}' already exists.".format(outfile.name))
+            danger(f"'{outfile.name}' already exists.")
             sys.exit(1)
 
         outfile.write(rendered_template)
         outfile.write("\n")
 
-        success("File '{}' generated successfully.".format(outfile.name))
+        success(f"File '{outfile.name}' generated successfully.")
     else:
         echo("\n" + rendered_template, bold=True)
 

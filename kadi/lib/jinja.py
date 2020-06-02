@@ -25,7 +25,7 @@ class SnippetExtension(Extension):
 
     .. code-block:: jinja
 
-        {% snippet 'my_snippet', foo=1, bar=2 %}
+        {% snippet "my_snippet", foo=1, bar=2 %}
     """
 
     tags = {"snippet"}
@@ -68,7 +68,7 @@ def render_snippet(snippet, _module=None, **kwargs):
     The snippet has to be in a directory called "snippets". Otherwise, the same rules
     apply as in Flask's ``render_template`` function.
 
-    :param snippet: The name of the snippet without the '.html' extension.
+    :param snippet: The name of the snippet without the ".html" extension.
     :param _module: (optional) If the snippet is part of a module, the name of this
         module can be specified using this parameter. It will be prepended before the
         snippet path.
@@ -76,4 +76,4 @@ def render_snippet(snippet, _module=None, **kwargs):
     :return: The rendered snippet.
     """
     module = _module + "/" if _module else ""
-    return render_template(["{}snippets/{}.html".format(module, snippet)], **kwargs)
+    return render_template([f"{module}snippets/{snippet}.html"], **kwargs)

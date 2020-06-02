@@ -41,7 +41,7 @@ FILE_TYPE_CONFIG = {
         "comment_start": "# ",
         "comment_middle": "# ",
         "comment_end": "",
-        "empty_lines": 2,
+        "empty_lines": 0,
     },
     ".js": {
         "comment_start": "/* ",
@@ -85,9 +85,7 @@ def apply_license(path, apply):
     else:
         files = itertools.chain(
             *[
-                glob.iglob(
-                    os.path.join(path, "**", "*{}".format(file_type)), recursive=True
-                )
+                glob.iglob(os.path.join(path, "**", "*" + file_type), recursive=True)
                 for file_type in FILE_TYPE_CONFIG
             ]
         )
@@ -137,11 +135,9 @@ def apply_license(path, apply):
                         f.write(file_content)
                         f.truncate()
 
-                        click.secho(
-                            "Applied license header to '{}'.".format(file), fg="green"
-                        )
+                        click.secho(f"Applied license header to '{file}'.", fg="green")
                     else:
-                        click.echo("No license header found in '{}'.".format(file))
+                        click.echo(f"No license header found in '{file}'.")
 
                     break
 

@@ -116,13 +116,13 @@ class AuthProviderBase(ABC):
     @abstractmethod
     def register(cls, **kwargs):
         # pylint: disable=missing-function-docstring
-        raise NotImplementedError()
+        raise NotImplementedError
 
     @classmethod
     @abstractmethod
     def authenticate(cls, **kwargs):
         # pylint: disable=missing-function-docstring
-        raise NotImplementedError()
+        raise NotImplementedError
 
 
 def init_auth_providers(app):
@@ -186,9 +186,7 @@ def init_auth_providers(app):
     for config in auth_providers:
         provider_type = config.get("type")
         if provider_type not in auth_provider_types:
-            warnings.warn(
-                "The provider type '{}' does not exist.".format(provider_type)
-            )
+            warnings.warn(f"The provider type '{provider_type}' does not exist.")
             continue
 
         auth_classes = auth_provider_types[provider_type]

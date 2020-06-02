@@ -115,10 +115,7 @@ class ShibProvider(AuthProviderBase):
             return ""
 
         config = cls.get_config()
-        sp_session_initiator = config["sp_session_initiator"]
-
-        url = "{}?entityID={}&target={}".format(sp_session_initiator, entity_id, target)
-        return url
+        return f"{config['sp_session_initiator']}?entityID={entity_id}&target={target}"
 
     @classmethod
     def get_logout_initiator(cls, target):
@@ -136,10 +133,7 @@ class ShibProvider(AuthProviderBase):
             return ""
 
         config = cls.get_config()
-        sp_logout_initiator = config["sp_logout_initiator"]
-
-        url = "{}?return={}".format(sp_logout_initiator, target)
-        return url
+        return f"{config['sp_logout_initiator']}?return={target}"
 
     @classmethod
     def contains_valid_idp(cls):
@@ -190,7 +184,7 @@ class ShibProvider(AuthProviderBase):
         idp_support_contact = cls._get_env_var(config["idp_support_contact_attr"])
 
         if idp_support_contact is not None:
-            # The contact email address is generally specified as a 'mailto:' attribute,
+            # The contact email address is generally specified as a "mailto:" attribute,
             # so we extract the actual email address.
             parts = idp_support_contact.split(":", 1)
             if len(parts) > 1:
@@ -295,7 +289,7 @@ class ShibProvider(AuthProviderBase):
             lastname = cls._get_env_var(config["lastname_attr"])
 
             if firstname is not None and lastname is not None:
-                displayname = "{} {}".format(firstname, lastname)
+                displayname = f"{firstname} {lastname}"
 
         if displayname is None:
             displayname = username

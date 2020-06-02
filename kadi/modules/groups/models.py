@@ -160,7 +160,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         description="",
         plain_description="",
         state="active",
-        visibility="private"
+        visibility="private",
     ):
         """Create a new group and add it to the database session.
 

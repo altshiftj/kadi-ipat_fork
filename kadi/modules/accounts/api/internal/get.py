@@ -47,8 +47,7 @@ def select_users():
         model = provider_config["identity_class"]
         identities_query = model.query.filter(
             db.or_(
-                model.displayname.ilike("%{}%".format(term)),
-                model.username.ilike("%{}%".format(term)),
+                model.displayname.ilike(f"%{term}%"), model.username.ilike(f"%{term}%")
             ),
             model.user_id.notin_(exclude),
         ).with_entities(

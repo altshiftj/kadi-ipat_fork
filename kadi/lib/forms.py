@@ -86,9 +86,7 @@ class TagsField(DynamicMultiSelectField):
                 return False
 
             if self.max_len is not None and len(value) > self.max_len:
-                self.errors = [
-                    "Tags must be smaller than {} characters.".format(self.max_len)
-                ]
+                self.errors = [f"Tags must be smaller than {self.max_len} characters."]
                 return False
 
         return True

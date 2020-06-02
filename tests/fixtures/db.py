@@ -38,9 +38,9 @@ def _db(app):
         database.session.close()
 
         tables = list(database.metadata.tables.keys())
-        tables = ",".join(['"{}"'.format(table) for table in tables])
+        tables = ",".join([f'"{table}"' for table in tables])
         # Force drop all tables regardless of any constraints.
-        database.engine.execute("DROP TABLE {} CASCADE".format(tables))
+        database.engine.execute(f"DROP TABLE {tables} CASCADE")
 
 
 @pytest.fixture
@@ -67,10 +67,8 @@ def new_user(app, db, new_resource, login=False):
         nonlocal user_count
         user_count += 1
 
-        username = (
-            username if username is not None else "user_{}".format(str(user_count))
-        )
-        email = email if email is not None else "{}@example.com".format(username)
+        username = username if username is not None else "user_" + str(user_count)
+        email = email if email is not None else username + "@example.com"
         password = password if password is not None else username
         displayname = displayname if displayname is not None else username
 

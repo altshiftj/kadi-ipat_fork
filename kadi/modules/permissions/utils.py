@@ -110,7 +110,7 @@ def add_role(subject, object_name, object_id, role_name):
     ).first()
 
     if not role:
-        raise ValueError()
+        raise ValueError("Specified role does not exist.")
 
     subject.roles.append(role)
     return True

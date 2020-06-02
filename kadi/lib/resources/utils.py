@@ -174,7 +174,7 @@ def search_resources(
         end=end,
         sort=sort,
         filter_ids=filter_ids,
-        **highlight_kwargs
+        **highlight_kwargs,
     )
 
     if highlight:

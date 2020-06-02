@@ -203,7 +203,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         plain_description="",
         extras=None,
         state="active",
-        visibility="private"
+        visibility="private",
     ):
         """Create a new record and add it to the database session.
 
@@ -377,7 +377,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         mimetype=None,
         magic_mimetype=None,
         description="",
-        storage_type="local"
+        storage_type="local",
     ):
         """Create a new file and add it to the database session.
 

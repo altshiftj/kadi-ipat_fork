@@ -66,7 +66,7 @@ def test_locale_cookie(app, client):
     assert cookie.value == default_locale
 
     for locale in app.config["LOCALES"]:
-        client.get("/?locale={}".format(locale))
+        client.get("/?locale=" + locale)
         cookie = _get_cookie(client, "locale")
 
         assert cookie is not None

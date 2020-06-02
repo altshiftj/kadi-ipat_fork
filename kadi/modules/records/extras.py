@@ -105,7 +105,7 @@ class ExtraSchema(KadiSchema):
             if type_value not in ["int", "float"]:
                 if unit is not None:
                     self._validation_error(
-                        "Cannot be used together with {}.".format(type_value),
+                        f"Cannot be used together with {type_value}.",
                         index,
                         field="unit",
                     )
@@ -177,7 +177,7 @@ class ExtraSchema(KadiSchema):
 
                     if validation_error:
                         self._validation_error(
-                            "Not a valid {}.".format(type_value), index, field="value"
+                            f"Not a valid {type_value}.", index, field="value"
                         )
 
             if key:
@@ -320,7 +320,7 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False, current_depth=0)
                     _str_to_value(value, type_value)
                 except ValueError:
                     extra["value"]["errors"].append(
-                        "Not a valid {}.".format(pretty_type_name(type_value))
+                        f"Not a valid {pretty_type_name(type_value)}."
                     )
                     is_valid = False
 

@@ -453,9 +453,9 @@ Ideas
 - ``[Other]`` Ability to save resource as drafts
 
   * This could then also allow the following for e.g. records: Whenever a new
-    record is created, each change to it's metadata (and possibly files as
-    well) will be saved/updated automatically as a draft, the user can then
-    choose when to "finalize" the creation process
+    record is created, each change to its metadata (and possibly files as well)
+    will be saved/updated automatically as a draft, the user can then choose
+    when to "finalize" the creation process
 
 - ``[Other]`` Implement a mechanism for limiting request rates
 

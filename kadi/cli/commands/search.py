@@ -54,10 +54,9 @@ def clean(i_am_sure):
     """
     if not i_am_sure:
         warning(
-            "This will remove all search indices of instance(s) '{}'. If you are sure"
-            " you want to do this, use the flag --i-am-sure.".format(
-                current_app.config["ELASTICSEARCH_HOSTS"]
-            )
+            "This will remove all search indices of instance(s)"
+            f" '{current_app.config['ELASTICSEARCH_HOSTS']}'. If you are sure you want"
+            " to do this, use the flag --i-am-sure."
         )
         return
 
@@ -77,10 +76,9 @@ def reindex(i_am_sure):
     """
     if not i_am_sure:
         warning(
-            "This will rebuild all search indices of instance(s) '{}'. If you are sure"
-            " you want to do this, use the flag --i-am-sure.".format(
-                current_app.config["ELASTICSEARCH_HOSTS"]
-            )
+            "This will rebuild all search indices of instance(s)"
+            f" '{current_app.config['ELASTICSEARCH_HOSTS']}'. If you are sure you want"
+            " to do this, use the flag --i-am-sure."
         )
         return
 
@@ -100,7 +98,7 @@ def reindex(i_am_sure):
         old_index = list(es.indices.get_alias(alias).keys())[0]
         new_index = create_index(model, force=True)
 
-        echo("Populating new index '{}'...".format(new_index))
+        echo(f"Populating new index '{new_index}'...")
 
         for obj in model.query:
             add_to_index(obj, index=new_index)
@@ -119,7 +117,6 @@ def reindex(i_am_sure):
         es.indices.delete(old_index)
 
         success(
-            "Moved alias '{}' from old index '{}' to new index '{}'.".format(
-                alias, old_index, new_index
-            )
+            f"Moved alias '{alias}' from old index '{old_index}' to new index"
+            f" '{new_index}'."
         )

@@ -35,7 +35,7 @@ def create_collection(
     description="",
     tags=None,
     state="active",
-    visibility="private"
+    visibility="private",
 ):
     """Create a new collection.
 

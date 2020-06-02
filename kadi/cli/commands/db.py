@@ -59,10 +59,9 @@ def downgrade(revision, i_am_sure):
     """
     if not i_am_sure:
         warning(
-            "This can potentially erase some data of database '{}'. If you are sure you"
-            " want to do this, use the flag --i-am-sure.".format(
-                current_app.config["SQLALCHEMY_DATABASE_URI"]
-            )
+            "This can potentially erase some data of database"
+            f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}'. If you are sure you"
+            " want to do this, use the flag --i-am-sure."
         )
         return
 
@@ -78,7 +77,7 @@ def _initialize_db():
         role = setup_system_role(role_name)
 
         if role is not None:
-            echo("Initialized system role '{}'.".format(role_name))
+            echo(f"Initialized system role '{role_name}'.")
 
     database.session.commit()
 
@@ -105,10 +104,9 @@ def reset(i_am_sure):
     """
     if not i_am_sure:
         warning(
-            "This will erase all data of database '{}'. If you are sure you want to do"
-            " this, use the flag --i-am-sure.".format(
-                current_app.config["SQLALCHEMY_DATABASE_URI"]
-            )
+            "This will erase all data of database"
+            f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}'. If you are sure you"
+            " want to do this, use the flag --i-am-sure."
         )
         return
 
@@ -132,10 +130,10 @@ def test_data(i_am_sure):
     """
     if not i_am_sure:
         warning(
-            "This will erase all data of database '{}' and replace it with sample data."
-            " If you are sure you want to do this, use the flag --i-am-sure.".format(
-                current_app.config["SQLALCHEMY_DATABASE_URI"]
-            )
+            "This will erase all data of database"
+            f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}' and replace it with"
+            " sample data. If you are sure you want to do this, use the flag"
+            " --i-am-sure."
         )
         return
 

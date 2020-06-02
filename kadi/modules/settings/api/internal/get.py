@@ -84,9 +84,7 @@ def select_metadata_templates():
     term = request.args.get("term", "")
 
     templates = (
-        current_user.metadata_templates.filter(
-            MetadataTemplate.name.ilike("%{}%".format(term))
-        )
+        current_user.metadata_templates.filter(MetadataTemplate.name.ilike(f"%{term}%"))
         .order_by(MetadataTemplate.name)
         .paginate(page, 10, False)
     )

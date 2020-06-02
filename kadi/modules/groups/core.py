@@ -34,7 +34,7 @@ def create_group(
     creator=None,
     description="",
     state="active",
-    visibility="private"
+    visibility="private",
 ):
     """Create a new group.
 

@@ -63,8 +63,8 @@ def init(lang, i_am_sure):
     """
     if not i_am_sure:
         warning(
-            "This might replace existing translations for language '{}'. If you are"
-            " sure you want to do this, use the flag --i-am-sure.".format(lang)
+            f"This might replace existing translations for language '{lang}'. If you"
+            " are sure you want to do this, use the flag --i-am-sure."
         )
         return
 

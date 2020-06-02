@@ -45,9 +45,7 @@ def _chunksize_exceeded():
     chunksize = current_app.config["FILE_CHUNKSIZE"]
     return json_error_response(
         413,
-        description=(
-            "Maximum chunk size exceeded ({}).".format(do_filesizeformat(chunksize))
-        ),
+        description=(f"Maximum chunk size exceeded ({do_filesizeformat(chunksize)})."),
     )
 
 
@@ -83,9 +81,7 @@ def upload_file(record_id, file_id):
         return json_error_response(
             413,
             description=(
-                "Maximum file size exceeded ({}).".format(
-                    do_filesizeformat(max_filesize)
-                )
+                f"Maximum file size exceeded ({do_filesizeformat(max_filesize)})."
             ),
         )
 
@@ -94,9 +90,7 @@ def upload_file(record_id, file_id):
         return json_error_response(
             413,
             description=(
-                "Maximum record size exceeded ({}).".format(
-                    do_filesizeformat(max_recordsize)
-                )
+                f"Maximum record size exceeded ({do_filesizeformat(max_recordsize)})."
             ),
         )
 
@@ -105,9 +99,7 @@ def upload_file(record_id, file_id):
         return json_error_response(
             413,
             description=(
-                "Maximum user quota exceeded ({}).".format(
-                    do_filesizeformat(user_quota)
-                )
+                f"Maximum user quota exceeded ({do_filesizeformat(user_quota)})."
             ),
         )
 

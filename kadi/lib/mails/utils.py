@@ -28,7 +28,7 @@ def send_mail(
     attachments=None,
     reply_to=None,
     html_message=None,
-    headers=None
+    headers=None,
 ):
     """Send an email to one or multiple recipients.
 
@@ -49,7 +49,7 @@ def send_mail(
         has to consist of triples in the form of ``(filename, content, mimetype)``. The
         content can either be a string or bytes object, while the MIME type will be
         guessed based on the given filename if omitted (i.e. set to ``None``).
-    :param reply_to: (optional)  A list of recipient addresses used in the 'Reply-To'
+    :param reply_to: (optional) A list of recipient addresses used in the "Reply-To"
         header when sending the email.
     :param html_message: (optional) An HTML body of the email as alternative to the
         plain text version.

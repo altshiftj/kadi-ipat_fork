@@ -49,7 +49,7 @@ def select_tags():
     tags = (
         queries[0]
         .union(*queries[1:])
-        .filter(Tag.name.ilike("%{}%".format(term)))
+        .filter(Tag.name.ilike(f"%{term}%"))
         .order_by(Tag.name)
         .paginate(page, 10, False)
     )

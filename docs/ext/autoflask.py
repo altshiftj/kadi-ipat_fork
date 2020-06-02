@@ -24,7 +24,7 @@ from sphinxcontrib.autohttp.flask_base import prepare_docstring
 from kadi.config import BaseConfig
 
 
-# The following codes are slightly modified versions of httpdomain's 'autoflask'
+# The following codes are slightly modified versions of httpdomain's "autoflask"
 # directive and helper functions, which are available at the following URL:
 # https://github.com/sphinx-contrib/httpdomain/tree/1.7/sphinxcontrib/autohttp
 #
@@ -65,7 +65,7 @@ def http_directive(method, paths, docstring, versions, scope_meta):
     yield ""
     paths = [paths] if isinstance(paths, str) else paths
     for path in paths:
-        yield ".. http:{}:: {}".format(method, path)
+        yield f".. http:{method}:: {path}"
 
     if versions is not None:
         yield ""
@@ -74,15 +74,15 @@ def http_directive(method, paths, docstring, versions, scope_meta):
             for v in versions
         ]
         versions.reverse()
-        yield "   **Versions:** ``{}``".format(", ".join(versions))
+        yield f"   **Versions:** ``{', '.join(versions)}``"
 
     yield ""
     if scope_meta is not None:
         scopes = scope_meta["scopes"]
         operator = scope_meta["operator"]
-        yield "   **Required scopes:** ``{}``".format(
-            " {} ".format(operator).join(scopes)
-        )
+
+        required_scopes = f" {operator} ".join(scopes)
+        yield f"   **Required scopes:** ``{required_scopes}``"
 
     yield ""
     for line in docstring:
@@ -102,8 +102,8 @@ def quickref_directive(method, path, docstring):
 
     ref = path.replace("<", "(").replace(">", ")").replace("/", "-").replace(":", "-")
 
-    yield "    * - `{} {} <#{}-{}>`_".format(method.upper(), path, method.lower(), ref)
-    yield "      - {}".format(description)
+    yield f"    * - `{method.upper()} {path} <#{method.lower()}-{ref}>`_"
+    yield f"      - {description}"
 
 
 class AutoflaskBase(_AutoflaskBase):
@@ -213,9 +213,7 @@ class AutoflaskBase(_AutoflaskBase):
 
             # Filter out endpoints not belonging to the given API version.
             if self.version:
-                if not re.match(
-                    "^.*_v{}$".format(self.version.replace(".", "_")), endpoint
-                ):
+                if not re.match(f"^.*_v{self.version.replace('.', '_')}$", endpoint):
                     continue
             else:
                 if re.match("^.*_v[0-9]+.[0-9]+$", endpoint):
@@ -238,7 +236,7 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
     following options:
 
     - ``:version:`` Specify a single API version that should be documented (based on the
-      associated endpoints). If the option is not provided, all 'unversioned' endpoints
+      associated endpoints). If the option is not provided, all "unversioned" endpoints
       (which automatically point to the latest version) will be taken instead.
     - ``:package:`` Limits the documented endpoints to those in the specified package
       and its subpackages.

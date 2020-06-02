@@ -44,13 +44,10 @@ class SimpleReprMixin:
     """
 
     def __repr__(self):
-        return "{}({})".format(
-            self.__class__.__name__,
-            ", ".join(
-                "{}={!r}".format(attr, getattr(self, attr))
-                for attr in self.Meta.representation
-            ),
+        attrs = ", ".join(
+            f"{attr}={getattr(self, attr)!r}" for attr in self.Meta.representation
         )
+        return f"{self.__class__.__name__}({attrs})"
 
 
 def named_tuple(tuple_name, **kwargs):

@@ -79,8 +79,9 @@ class EditProfileForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if user.identity.type != "local":
-            description = "Automatically set based on your {} account.".format(
-                user.identity.Meta.identity_type["name"]
+            description = (
+                "Automatically set based on your"
+                f" {user.identity.Meta.identity_type['name']} account."
             )
             self.email.description = description
 

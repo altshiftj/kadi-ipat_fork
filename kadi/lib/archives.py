@@ -121,7 +121,7 @@ def _rename_duplicate_entry(filename, index):
     if len(path.parts) > 1:
         base = os.path.join(*path.parts[:-1])
 
-    filename = "{}_{}{}".format(path.stem, index, path.suffix)
+    filename = f"{path.stem}_{index}{path.suffix}"
     return os.path.join(base, filename)
 
 

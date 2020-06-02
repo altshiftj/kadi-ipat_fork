@@ -17,6 +17,8 @@
                    direction="to">
 </record-links-view>
 
+<br>
+
 <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='from', _internal=True) }}"
                    title="Records linked from"
                    direction="from">

@@ -32,7 +32,7 @@ def _send_mail_task(
     reply_to=None,
     html_message=None,
     headers=None,
-    **kwargs
+    **kwargs,
 ):
     try:
         return send_mail(
@@ -67,7 +67,7 @@ def start_send_mail_task(
     attachments=None,
     reply_to=None,
     html_message=None,
-    headers=None
+    headers=None,
 ):
     """Send a mail in a background task.
 

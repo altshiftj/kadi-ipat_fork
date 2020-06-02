@@ -103,7 +103,7 @@ def _compile_assets():
         filename, file_extension = os.path.splitext(rel_file_path)
         digest = local_storage.get_checksum(file)
 
-        digested_file_path = "{}-{}{}".format(filename, digest, file_extension)
+        digested_file_path = f"{filename}-{digest}{file_extension}"
         manifest[rel_file_path] = digested_file_path
 
         # Copy the file while preserving permissions and metadata if supported.

@@ -38,7 +38,7 @@ def create_record(
     extras=None,
     tags=None,
     state="active",
-    visibility="private"
+    visibility="private",
 ):
     """Create a new record.
 
@@ -133,7 +133,7 @@ def delete_record(record):
 def purge_record(record):
     """Purge an existing record.
 
-    This will completely delete the record from the database including all it's files.
+    This will completely delete the record from the database including all its files.
 
     :param record: The record to delete.
     """

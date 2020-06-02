@@ -52,7 +52,7 @@ def select_workflows():
     term = request.args.get("term", "")
 
     workflows = (
-        current_user.workflows.filter(Workflow.name.ilike("%{}%".format(term)))
+        current_user.workflows.filter(Workflow.name.ilike(f"%{term}%"))
         .order_by(Workflow.name)
         .paginate(page, 10, False)
     )

@@ -211,9 +211,7 @@ def new_file(id):
         return json_error_response(
             413,
             description=(
-                "Maximum file size exceeded ({}).".format(
-                    do_filesizeformat(max_filesize)
-                )
+                f"Maximum file size exceeded ({do_filesizeformat(max_filesize)})."
             ),
         )
 
@@ -222,9 +220,7 @@ def new_file(id):
         return json_error_response(
             413,
             description=(
-                "Maximum record size exceeded ({}).".format(
-                    do_filesizeformat(max_recordsize)
-                )
+                f"Maximum record size exceeded ({do_filesizeformat(max_recordsize)})."
             ),
         )
 
@@ -233,9 +229,7 @@ def new_file(id):
         return json_error_response(
             413,
             description=(
-                "Maximum user quota exceeded ({}).".format(
-                    do_filesizeformat(user_quota)
-                )
+                f"Maximum user quota exceeded ({do_filesizeformat(user_quota)})."
             ),
         )
 
@@ -301,9 +295,7 @@ def finish_upload(record_id, file_id):
         return json_error_response(
             413,
             description=(
-                "Maximum record size exceeded ({}).".format(
-                    do_filesizeformat(max_recordsize)
-                )
+                f"Maximum record size exceeded ({do_filesizeformat(max_recordsize)})."
             ),
         )
 
@@ -315,9 +307,7 @@ def finish_upload(record_id, file_id):
         return json_error_response(
             413,
             description=(
-                "Maximum user quota exceeded ({}).".format(
-                    do_filesizeformat(user_quota)
-                )
+                f"Maximum user quota exceeded ({do_filesizeformat(user_quota)})."
             ),
         )
 

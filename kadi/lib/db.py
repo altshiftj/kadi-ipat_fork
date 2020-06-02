@@ -165,14 +165,14 @@ def length_constraint(col, min_value=None, max_value=None):
     """
     constraint = ""
     if min_value is not None:
-        constraint += "char_length({}) >= {}".format(col, min_value)
+        constraint += f"char_length({col}) >= {min_value}"
 
     if max_value is not None:
         if min_value is not None:
             constraint += " AND "
-        constraint += "char_length({}) <= {}".format(col, max_value)
+        constraint += f"char_length({col}) <= {max_value}"
 
-    return CheckConstraint(constraint, name="ck_{}_length".format(col))
+    return CheckConstraint(constraint, name=f"ck_{col}_length")
 
 
 def range_constraint(col, min_value=None, max_value=None):
@@ -186,14 +186,14 @@ def range_constraint(col, min_value=None, max_value=None):
     constraint = ""
 
     if min_value is not None:
-        constraint += "{} >= {}".format(col, min_value)
+        constraint += f"{col} >= {min_value}"
 
     if max_value is not None:
         if min_value is not None:
             constraint += " AND "
-        constraint += "{} <= {}".format(col, max_value)
+        constraint += f"{col} <= {max_value}"
 
-    return CheckConstraint(constraint, name="ck_{}_range".format(col))
+    return CheckConstraint(constraint, name=f"ck_{col}_range")
 
 
 def values_constraint(col, values):
@@ -204,10 +204,10 @@ def values_constraint(col, values):
     :return: CheckConstraint instance.
     """
     values = values if values is not None else []
-    values = ", ".join("'{}'".format(value) for value in values)
+    values = ", ".join(f"'{value}'" for value in values)
 
-    constraint = "{} IN ({})".format(col, values)
-    return CheckConstraint(constraint, name="ck_{}_values".format(col))
+    constraint = f"{col} IN ({values})"
+    return CheckConstraint(constraint, name=f"ck_{col}_values")
 
 
 def composite_index(*cols):

@@ -54,7 +54,7 @@ def get_login_form(provider):
 
         for field in form._fields.values():
             # Prevent duplicate ids.
-            field.id = "{}_{}".format(field.id, provider)
+            field.id = f"{field.id}_{provider}"
             field.label.field_id = field.id
 
     return form

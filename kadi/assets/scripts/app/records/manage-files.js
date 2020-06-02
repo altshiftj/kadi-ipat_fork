@@ -307,9 +307,7 @@ new Vue({
           const newFiles = [];
 
           files.forEach(file => {
-            const newFile = {
-              id: file.id
-            }
+            const newFile = {id: file.id};
             if (filename !== '') {
               newFile.name = `${basename}_${index++}${extension}`;
             }

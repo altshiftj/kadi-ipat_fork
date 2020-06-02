@@ -50,7 +50,7 @@ def validate_uuid(uuid_string, version=4):
     try:
         uuid.UUID(uuid_string, version=version)
     except ValueError:
-        raise KadiValidationError("Not a valid UUIDv{}.".format(str(version)))
+        raise KadiValidationError(f"Not a valid UUIDv{version}.")
 
 
 def validate_identifier(value):

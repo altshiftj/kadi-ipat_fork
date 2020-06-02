@@ -46,12 +46,7 @@ def durationformat(seconds):
             if current_value > 1:
                 plural = "s"
 
-            result = "{value} {unit}{plural}{rest}".format(
-                value=current_value,
-                unit=unit,
-                plural=plural,
-                rest=", " + result if result else "",
-            )
+            result = f"{current_value} {unit}{plural}{', ' + result if result else ''}"
 
         current_value = new_value
 

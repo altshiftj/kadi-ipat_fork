@@ -163,7 +163,7 @@ def _clean_files_task(**kwargs):
         File.storage_type == "local",
     )
 
-    current_app.logger.info("Deleting {} expired upload(s).".format(files.count()))
+    current_app.logger.info(f"Deleting {files.count()} expired upload(s).")
 
     remove_files(files)
 
@@ -171,9 +171,7 @@ def _clean_files_task(**kwargs):
     too_old = utcnow() - timedelta(seconds=files_max_age["temporary"])
     files = File.query.filter(File.state == "temporary", File.last_modified < too_old)
 
-    current_app.logger.info(
-        "Deleting {} expired temporary file(s).".format(files.count())
-    )
+    current_app.logger.info(f"Deleting {files.count()} expired temporary file(s).")
 
     remove_files(files)
 
@@ -181,7 +179,7 @@ def _clean_files_task(**kwargs):
     too_old = utcnow() - timedelta(seconds=files_max_age["inactive"])
     files = File.query.filter(File.state == "inactive", File.last_modified < too_old)
 
-    current_app.logger.info("Deleting {} inactive file(s).".format(files.count()))
+    current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
 
     remove_files(files, delete_from_db=False)
 
@@ -190,9 +188,7 @@ def _clean_files_task(**kwargs):
         File.state == "active", File.storage_type == "local", File.chunks.any()
     )
 
-    current_app.logger.info(
-        "Deleting chunks of {} active file(s).".format(files.count())
-    )
+    current_app.logger.info(f"Deleting chunks of {files.count()} active file(s).")
 
     for file in files:
         delete_chunks(file)

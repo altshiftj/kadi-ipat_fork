@@ -161,7 +161,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         description="",
         plain_description="",
         state="active",
-        visibility="private"
+        visibility="private",
     ):
         """Create a new collection and add it to the database session.
 

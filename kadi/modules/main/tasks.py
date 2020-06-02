@@ -36,7 +36,7 @@ def _clean_resources_task(**kwargs):
         Record.state == "deleted", Record.last_modified < too_old
     )
 
-    current_app.logger.info("Deleting {} expired record(s).".format(records.count()))
+    current_app.logger.info(f"Deleting {records.count()} expired record(s).")
 
     for record in records:
         purge_record(record)
@@ -46,9 +46,7 @@ def _clean_resources_task(**kwargs):
         Collection.state == "deleted", Collection.last_modified < too_old
     )
 
-    current_app.logger.info(
-        "Deleting {} expired collection(s).".format(collections.count())
-    )
+    current_app.logger.info(f"Deleting {collections.count()} expired collection(s).")
 
     for collection in collections:
         purge_collection(collection)
@@ -56,7 +54,7 @@ def _clean_resources_task(**kwargs):
     # Delete expired groups.
     groups = Group.query.filter(Group.state == "deleted", Group.last_modified < too_old)
 
-    current_app.logger.info("Deleting {} expired group(s).".format(groups.count()))
+    current_app.logger.info(f"Deleting {groups.count()} expired group(s).")
 
     for group in groups:
         purge_group(group)

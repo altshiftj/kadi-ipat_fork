@@ -30,7 +30,7 @@ from kadi.modules.permissions.utils import remove_role as _remove_role
 def get_selected_resources(model, user=None):
     """Convenience function to search resources for use in dynamic selections.
 
-    Used in conjunction with 'Select2' to dynamically populate and search through
+    Used in conjunction with "Select2" to dynamically populate and search through
     dropdown menus or similar fields.
 
     The following URL query parameters are supported:
@@ -82,10 +82,7 @@ def get_selected_resources(model, user=None):
         queries[0]
         .intersect(*queries[1:])
         .filter(
-            db.or_(
-                model.title.ilike("%{}%".format(term)),
-                model.identifier.ilike("%{}%".format(term)),
-            ),
+            db.or_(model.title.ilike(f"%{term}%"), model.identifier.ilike(f"%{term}%")),
             model.id.notin_(exclude),
         )
         .order_by(model.title)
