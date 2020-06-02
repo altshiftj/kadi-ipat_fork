@@ -92,7 +92,7 @@ class Permission(SimpleReprMixin, db.Model):
         :param action: The action the permission refers to.
         :param object: The object the permission refers to.
         :param object_id: (optional) The ID of an object.
-        :return: The new Permission object.
+        :return: The new :class:`.Permission` object.
         """
         permission = cls(action=action, object=object, object_id=object_id)
 
@@ -186,7 +186,7 @@ class Role(SimpleReprMixin, db.Model):
         :param name: The name of the role.
         :param object: (optional) The object the role refers to.
         :param object_id: (optional) The ID of an object.
-        :return: The new Role object.
+        :return: The new :class:`.Role` object.
         """
         role = cls(name=name, object=object, object_id=object_id)
 

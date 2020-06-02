@@ -104,7 +104,7 @@ class EditGroupForm(BaseGroupForm):
         check_duplicate_identifier(identifier, Group, self.group)
 
 
-class LinkObjectsForm(FlaskForm):
+class LinkResourcesForm(FlaskForm):
     """A form for use in linking groups with records or collections."""
 
     records = DynamicMultiSelectField("Records", coerce=int)

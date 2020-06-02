@@ -28,14 +28,7 @@
 
           <div class="col-md-8" v-if="subject.group">
             <a :href="subject.group._links.view">
-              <small>
-                <i class="fa mr-1" :class="{'fa-lock': subject.group.visibility === 'private',
-                                            'fa-lock-open': subject.group.visibility === 'public'}">
-                </i>
-              </small>
-              <strong>{{ subject.title }}</strong>
-              <br>
-              <small>@{{ subject.identifier }}</small>
+              <basic-resource-info :resource="subject.group"></basic-resource-info>
             </a>
           </div>
 
@@ -44,8 +37,7 @@
                     v-model="subject.role"
                     :disabled="subject.updating"
                     @change="changeRole(subject)">
-
-                <option v-for="role in roles" :value="role.name">{{ role.name | capitalize }}</option>
+              <option v-for="role in roles" :value="role.name">{{ role.name | capitalize }}</option>
             </select>
           </div>
 
@@ -110,7 +102,10 @@ export default {
         url: subject.removeEndpoint,
         method: 'DELETE'
       })
-      .done(() => kadi.utils.removeFromList(this.subjects, subject))
+      .done(() => {
+        kadi.utils.removeFromList(this.subjects, subject);
+        kadi.alert('Role removed successfully.', {type: 'success', scrollTo: false});
+      })
       .fail(xhr => kadi.alert('Error removing role.', {xhr}));
     }
   },
@@ -146,7 +141,8 @@ export default {
         this.subjects.push(subject);
       });
       this.initialized_ = true;
-    }).fail(xhr => kadi.alert('Error loading permissions.', {xhr}));
+    })
+    .fail(xhr => kadi.alert('Error loading permissions.', {xhr}));
   }
 };
 </script>

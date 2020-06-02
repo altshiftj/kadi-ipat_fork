@@ -22,7 +22,6 @@
 export default {
   data: function() {
     return {
-      isSubmitted: false,
       unsavedChanges: false,
       beforeunloadHandler: null
     }
@@ -56,16 +55,20 @@ export default {
   },
   mounted: function() {
     const form = $(this.$refs.form);
-    form.submit(() => {
-      this.isSubmitted = true;
-      form.find(this.selector).prop('disabled', true);
+
+    form.submit(() => form.find(this.selector).prop('disabled', true));
+    form.click(e => {
+      window.lastClicked = e.target;
+      window.lastClickedTime = new Date().getTime();
     });
 
     if (this.checkDirty) {
       this.beforeunloadHandler = window.addEventListener('beforeunload', e => {
-        // Note that this does not work with multiple forms on the same page, as each of them has their own handler and
-        // we can't know wether any other form is submitted or not.
-        if (!this.isSubmitted && this.unsavedChanges) {
+        // This way we can also deal with multiple forms on the same page.
+        const isSubmitInput = window.lastClicked instanceof HTMLInputElement && window.lastClicked.type === 'submit';
+        const withinOffset = (new Date().getTime() - window.lastClickedTime) < 100;
+
+        if (this.unsavedChanges && !(isSubmitInput && withinOffset)) {
           e.preventDefault();
           (e || window.event).returnValue = '';
           return '';

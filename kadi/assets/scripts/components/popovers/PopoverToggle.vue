@@ -87,7 +87,7 @@ export default {
     }
   },
   beforeDestroy: function() {
-    $(vm.$refs.toggle).popover('dispose');
+    $(this.$refs.toggle).popover('dispose');
   }
 };
 </script>

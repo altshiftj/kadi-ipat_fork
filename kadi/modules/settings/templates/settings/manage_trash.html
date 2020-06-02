@@ -24,78 +24,72 @@
     {% include "settings/snippets/settings_menu.html" %}
 
     <div class="card-body">
-      <ul class="list-group" v-if="resources.length > 0">
-        <li class="list-group-item bg-light py-2">
-          <div class="row">
-            <span class="col-lg-3">Title</span>
-            <span class="col-lg-3">Identifier</span>
-            <span class="col-lg-1">Type</span>
-            <span class="col-lg-3">Deleted at</span>
-          </div>
-        </li>
-
-        <li class="list-group-item py-2" v-for="resource in resources">
-          <div class="row align-items-center">
-            <div class="col-lg-3">
-              <strong>{$ resource.title $}</strong>
-            </div>
-
-            <span class="col-lg-3">@{$ resource.identifier $}</span>
-
-            <div class="col-lg-1">
-              <span class="badge badge-primary">{$ resource.type | capitalize $}</span>
-            </div>
-
-            <div class="col-lg-3">
-              <local-timestamp :timestamp="resource.deleted_at"></local-timestamp>
-              <br>
-              <small class="text-muted">
-                (<from-now :timestamp="resource.deleted_at"></from-now>)
-              </small>
-            </div>
-
-            <div class="col-lg-2 d-lg-flex justify-content-end">
-              <div class="btn-group">
-                <button class="btn btn-sm btn-light"
-                        title="Restore"
-                        :disabled="resource.disabled"
-                        @click="restoreResource(resource)">
-
-                  <i class="fa fa-trash-restore"></i>
-                  Restore
-                </button>
-                <button class="btn btn-sm btn-danger"
-                        title="Delete"
-                        :disabled="resource.disabled"
-                        @click="purgeResource(resource)">
-
-                  <i class="fa fa-trash"></i>
-                </button>
+      <paginated-data endpoint="{{ url_for('api.get_deleted_resources') }}"
+                      placeholder="No deleted resources."
+                      ref="pagination">
+        <template v-slot="props">
+          <ul class="list-group" v-if="props.total > 0">
+            <li class="list-group-item bg-light py-2">
+              <div class="row">
+                <span class="col-xl-3">Title</span>
+                <span class="col-xl-3">Identifier</span>
+                <span class="col-xl-1">Type</span>
+                <span class="col-xl-3">Deleted at</span>
               </div>
-            </div>
+            </li>
+
+            <li class="list-group-item py-2" v-for="resource in props.items">
+              <div class="row align-items-center">
+                <div class="col-xl-3">
+                  <strong>{$ resource.title $}</strong>
+                </div>
+
+                <span class="col-xl-3">@{$ resource.identifier $}</span>
+
+                <div class="col-xl-1">
+                  <span class="badge badge-primary">{$ resource.type | capitalize $}</span>
+                </div>
+
+                <div class="col-xl-3">
+                  <local-timestamp :timestamp="resource.deleted_at"></local-timestamp>
+                  <br>
+                  <small class="text-muted">
+                    (<from-now :timestamp="resource.deleted_at"></from-now>)
+                  </small>
+                </div>
+
+                <div class="col-xl-2 d-xl-flex justify-content-end">
+                  <div class="btn-group">
+                    <button class="btn btn-sm btn-light"
+                            title="Restore"
+                            :disabled="resource.disabled"
+                            @click="restoreResource(resource)">
+
+                      <i class="fa fa-trash-restore"></i>
+                      Restore
+                    </button>
+                    <button class="btn btn-sm btn-danger"
+                            title="Delete"
+                            :disabled="resource.disabled"
+                            @click="purgeResource(resource)">
+
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </template>
+
+        <template v-slot:additional>
+          <div class="float-lg-right mt-2">
+            <small class="text-muted">
+              Resources will be deleted automatically after {{ config["RESOURCES_MAX_AGE"] | durationformat }}.
+            </small>
           </div>
-        </li>
-      </ul>
-
-      <em class="text-muted" v-if="resources.length === 0 && initialized">No deleted resources.</em>
-      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
-
-      <div class="row mt-lg-4">
-        <div class="col-lg-6 order-2 order-lg-1">
-          <dynamic-pagination endpoint="{{ url_for('api.get_deleted_resources') }}"
-                              :total="total"
-                              :per-page="perPage"
-                              @update-data="updateData"
-                              ref="pagination">
-          </dynamic-pagination>
-        </div>
-
-        <div class="col-lg-6 order-1 order-lg-2 d-lg-flex justify-content-end align-self-end mb-2 mb-lg-0">
-          <small class="text-muted">
-            Resources will be deleted automatically after {{ config["RESOURCES_MAX_AGE"] | durationformat }}.
-          </small>
-        </div>
-      </div>
+        </template>
+      </paginated-data>
     </div>
   </div>
 {% endblock %}

@@ -16,18 +16,9 @@ new Vue({
   el: '#vm',
   data: {
     token: kadi.js_resources.token,
-    tokens: [],
-    scopes: {},
-    total: 0,
-    perPage: 10,
-    initialized: false
+    scopes: {}
   },
   methods: {
-    updateData: function(data) {
-      this.initialized = true;
-      this.tokens = data.items;
-      this.total = data._pagination.total_items;
-    },
     removeToken: function(token) {
       if (!confirm(i18n.t('removeWarning', {identifier: token.name}))) {
         return;
@@ -39,8 +30,8 @@ new Vue({
         method: 'DELETE',
       })
       .done(() => {
-        this.$refs.pagination.updateData();
-        kadi.alert('Access token removed successfully.', {type: 'success'});
+        this.$refs.pagination.update();
+        kadi.alert('Access token removed successfully.', {type: 'success', scrollTo: false});
       })
       .fail(xhr => {
         kadi.alert('Error removing access token.', {xhr});

@@ -38,6 +38,7 @@ def get_selected_resources(model, user=None):
     - **page**: The current page.
     - **term**: The search term. Will be used to search the title and identifier of the
       resource (case insensitive).
+    - **exclude**: One or multiple resource IDs to exclude in the results.
     - **action**: One or multiple actions to restrict the returned resources to specific
       permissions of the given user, see :class:`.Permission`.
 
@@ -65,6 +66,7 @@ def get_selected_resources(model, user=None):
 
     page = request.args.get("page", 1, type=int)
     term = request.args.get("term", "")
+    exclude = request.args.getlist("exclude")
     actions = request.args.getlist("action") or ["read"]
 
     queries = []
@@ -83,7 +85,8 @@ def get_selected_resources(model, user=None):
             db.or_(
                 model.title.ilike("%{}%".format(term)),
                 model.identifier.ilike("%{}%".format(term)),
-            )
+            ),
+            model.id.notin_(exclude),
         )
         .order_by(model.title)
         .paginate(page, 10, False)

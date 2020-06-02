@@ -17,7 +17,6 @@ from uuid import uuid4
 
 from flask import current_app
 from sqlalchemy import UniqueConstraint
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.exc import IntegrityError
 
@@ -25,10 +24,8 @@ from .extras import ExtrasJSONB
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import TimestampMixin
-from kadi.lib.db import UTCDateTime
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
-from kadi.lib.utils import utcnow
 
 
 class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
@@ -59,8 +56,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("read", "View this record and its files."),
                 ("update", "Edit this record and its files."),
                 ("delete", "Delete this record."),
-                ("permissions", "Manage permissions for this record."),
-                ("link", "Link this record with other resources."),
+                ("permissions", "Manage permissions of this record."),
+                ("link", "Manage links of this record with other resources."),
             ],
             "roles": [
                 ("member", ["read"]),
@@ -73,8 +70,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("read", "View any record and its files."),
                 ("update", "Edit any record and its files."),
                 ("delete", "Delete any record."),
-                ("permissions", "Manage permissions for any record."),
-                ("link", "Link any record with other resources."),
+                ("permissions", "Manage permissions of any record."),
+                ("link", "Manage links of any record with other resources."),
             ],
         }
         """Possible permissions and roles for records.
@@ -216,7 +213,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         :param extras: (optional) The extra metadata of the record.
         :param state: (optional) The state of the record.
         :param visibility: (optional) The default visibility of the record.
-        :return: The new Record object.
+        :return: The new :class:`.Record` object.
         """
         extras = extras if extras is not None else []
 
@@ -397,7 +394,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         :param magic_mimetype: The mimetype of the file based on its content.
         :param description: (optional) The description of the file.
         :param storage_type: (optional) The storage type of the file.
-        :return: The new File object.
+        :return: The new :class:`.File` object.
         """
         if chunk_count is None:
             chunksize = current_app.config["FILE_CHUNKSIZE"]
@@ -479,7 +476,7 @@ class Chunk(SimpleReprMixin, db.Model):
         :param file: The file the chunk belongs to.
         :param index: The index of the chunk.
         :param size: The size of the chunk in bytes.
-        :return: The new Chunk object.
+        :return: The new :class:`.Chunk` object.
         """
         chunk = cls(file=file, index=index, size=size)
         db.session.add(chunk)
@@ -515,7 +512,7 @@ class Chunk(SimpleReprMixin, db.Model):
         return chunk
 
 
-class RecordLink(SimpleReprMixin, db.Model):
+class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
     """Model to represent links between records containing metadata."""
 
     class Meta:
@@ -524,7 +521,14 @@ class RecordLink(SimpleReprMixin, db.Model):
         representation = ["id", "record_from_id", "record_to_id", "name"]
         """See :class:`.SimpleReprMixin`."""
 
+        check_constraints = {
+            "name": {"length": {"max": 150}},
+        }
+        """See :func:`kadi.lib.db.generate_check_constraints`."""
+
     __tablename__ = "record_link"
+
+    __table_args__ = generate_check_constraints(Meta.check_constraints)
 
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the link, auto incremented."""
@@ -536,13 +540,10 @@ class RecordLink(SimpleReprMixin, db.Model):
     """The ID of the record the link points to."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name/type of the link."""
+    """The name or type of the link.
 
-    data = db.Column(JSONB, nullable=True)
-    """Optional metadata of the link, depending on the type of link."""
-
-    created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
-    """The creation date and time of the link."""
+    Restricted to a maximum length of 150 characters.
+    """
 
     record_from = db.relationship(
         "Record", foreign_keys=record_from_id, back_populates="links_to"
@@ -553,18 +554,15 @@ class RecordLink(SimpleReprMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, *, name, record_from, record_to, data=None):
+    def create(cls, *, name, record_from, record_to):
         """Create a new link and add it to the database session.
 
-        :param name: The name/type of the link.
+        :param name: The name or type of the link.
         :param record_from: The record the link points from.
         :param record_to: The record the link points to.
-        :param data: (optional) Metadata to add to the link.
-        :return: The new RecordLink object.
+        :return: The new :class:`.RecordLink` object.
         """
-        record_link = cls(
-            name=name, data=data, record_from=record_from, record_to=record_to
-        )
+        record_link = cls(name=name, record_from=record_from, record_to=record_to)
 
         db.session.add(record_link)
         return record_link

@@ -87,21 +87,21 @@ def get_linked_resources(model, relationship, linkable_only=False, user=None):
     user = user if user is not None else current_user
     object_name = model.__tablename__
 
-    resources_query = (
+    filter_query = (
         get_permitted_objects(user, "read", object_name)
         .active()
         .with_entities(model.id)
     )
 
     if linkable_only:
-        resources_query = (
+        filter_query = (
             get_permitted_objects(user, "link", object_name)
             .with_entities(model.id)
-            .intersect(resources_query)
+            .intersect(filter_query)
         )
 
     resources_query = relationship.filter(
-        model.id.in_(resources_query), model.state == "active"
+        model.id.in_(filter_query), model.state == "active"
     ).order_by(model.title)
 
     return resources_query

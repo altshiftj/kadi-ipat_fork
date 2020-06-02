@@ -116,8 +116,8 @@ class NewCollectionForm(BaseCollectionForm):
     """A form for use in creating new collections.
 
     :param collection: (optional) See :class:`BaseCollectionForm`.
-    :param user: (optional) A user that will be used for checking the permissions for
-        the given collection. Defaults to the current user.
+    :param user: (optional) A user that will be used for checking various permissions
+        when prefilling the form. Defaults to the current user.
     """
 
     linked_records = DynamicMultiSelectField(
@@ -216,7 +216,7 @@ class EditCollectionForm(BaseCollectionForm):
         check_duplicate_identifier(identifier, Collection, self.collection)
 
 
-class LinkObjectsForm(FlaskForm):
+class LinkResourcesForm(FlaskForm):
     """A form for use in linking collections with records or groups."""
 
     records = DynamicMultiSelectField("Records", coerce=int)

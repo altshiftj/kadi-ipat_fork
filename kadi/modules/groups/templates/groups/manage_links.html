@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("groups.link_resources", id=group.id), title="Links" %}
+  {% snippet "breadcrumb", url=url_for("groups.manage_links", id=group.id), title="Links" %}
 {% endblock %}
 
 {% block content %}

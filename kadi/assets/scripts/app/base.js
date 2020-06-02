@@ -79,7 +79,8 @@ if (kadi.js_resources.user_is_active) {
     },
     methods: {
       getNotifications: function(scrollTo=true) {
-        $.ajax(kadi.js_resources.notifications_endpoint).done(data => {
+        $.ajax(kadi.js_resources.notifications_endpoint)
+        .done(data => {
           this.notifications = data;
 
           const numNotifications = this.notifications.length;

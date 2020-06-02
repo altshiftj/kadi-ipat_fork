@@ -29,10 +29,12 @@ from .files import delete_file as _delete_file
 from .forms import AddPermissionsForm
 from .forms import EditFileForm
 from .forms import EditRecordForm
-from .forms import LinkObjectsForm
+from .forms import LinkRecordForm
+from .forms import LinkResourcesForm
 from .forms import NewRecordForm
 from .models import File
 from .models import Record
+from .models import RecordLink
 from .utils import get_export_data
 from kadi.ext.db import db
 from kadi.lib.db import update_object
@@ -304,22 +306,52 @@ def export_record(id, export_type):
 
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "record", "id")
-def link_resources(id):
+def manage_links(id):
     """Page to link the record with the given ID to other resources.
 
     :param id: The ID of the record.
     """
     record = Record.query.get_active_or_404(id)
 
-    form = LinkObjectsForm()
-    if form.validate_on_submit():
-        add_links(Group, record.groups, form.groups.data)
-        add_links(Collection, record.collections, form.collections.data)
-        db.session.commit()
-        flash("Changes saved successfully.", "success")
+    record_form = LinkRecordForm()
+    resources_form = LinkResourcesForm()
+
+    tab = request.args.get("tab", "records")
+    if request.method == "POST":
+        if tab == "records":
+            if record_form.validate():
+                linked_record = Record.query.get(record_form.record.data)
+                if (
+                    linked_record is not None
+                    and linked_record != record
+                    and has_permission(current_user, "link", "record", linked_record.id)
+                ):
+                    RecordLink.create(
+                        name=record_form.name.data,
+                        record_from=record,
+                        record_to=linked_record,
+                    )
+                    db.session.commit()
+                    flash("Changes saved successfully.", "success")
+
+                # Simply redirecting to clear the form works here.
+                return redirect(
+                    url_for("records.manage_links", id=record.id, tab="records")
+                )
+
+        elif resources_form.validate():
+            add_links(Group, record.groups, resources_form.groups.data)
+            add_links(Collection, record.collections, resources_form.collections.data)
+            db.session.commit()
+            flash("Changes saved successfully.", "success")
 
     return render_template(
-        "records/link_resources.html", title="Links", form=form, record=record
+        "records/manage_links.html",
+        title="Links",
+        record_form=record_form,
+        resources_form=resources_form,
+        tab=tab,
+        record=record,
     )
 
 

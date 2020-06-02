@@ -40,8 +40,8 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("read", "View this group."),
                 ("update", "Edit this group."),
                 ("delete", "Delete this group."),
-                ("members", "Manage the members of this group."),
-                ("link", "Link this group with other resources."),
+                ("members", "Manage members of this group."),
+                ("link", "Manage links of this group with other resources."),
             ],
             "roles": [
                 ("member", ["read"]),
@@ -54,8 +54,8 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("read", "View any group."),
                 ("update", "Edit any group."),
                 ("delete", "Delete any group."),
-                ("members", "Manage members for any group."),
-                ("link", "Link any group with other resources."),
+                ("members", "Manage members of any group."),
+                ("link", "Manage links of any group with other resources."),
             ],
         }
         """Possible permissions and roles for groups.
@@ -171,7 +171,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         :param plain_description: (optional) The plain description of the group.
         :param state: (optional) The state of the group.
         :param visibility: (optional) The default visibility of the group.
-        :return: The new Group object.
+        :return: The new :class:`.Group` object.
         """
         group = cls(
             creator=creator,

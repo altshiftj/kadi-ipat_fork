@@ -54,8 +54,10 @@ from kadi.modules.records.files import get_text_contents
 from kadi.modules.records.files import preview_file as _preview_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 from kadi.modules.records.schemas import ChunkSchema
 from kadi.modules.records.schemas import FileSchema
+from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.utils import get_export_data
 
@@ -168,6 +170,65 @@ def download_record_export(id, export_type):
         abort(404)
 
     return download_string(data, filename, mimetype)
+
+
+@api("/records/<int:id>/records")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
+def get_record_links(id):
+    record = Record.query.get_active_or_404(id)
+    page, per_page = paginated_request_data()
+
+    filter_query = (
+        get_permitted_objects(current_user, "read", "record")
+        .active()
+        .with_entities(Record.id)
+    )
+
+    linkable = request.args.get("linkable", False, type=bool)
+    if linkable:
+        filter_query = (
+            get_permitted_objects(current_user, "link", "record")
+            .with_entities(Record.id)
+            .intersect(filter_query)
+        )
+
+    record_links = (
+        record.links_to.filter(RecordLink.record_to_id.in_(filter_query))
+        .order_by(RecordLink.created_at.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        record_links.total, page, per_page, "api.get_record_links", id=record.id
+    )
+
+    schema = RecordLinkSchema(many=True)
+    record_links = schema.dump(record_links.items)
+    data["items"] = record_links
+
+    return json_response(200, data)
+
+
+@api("/records/<int:record_id>/records/<int:link_id>")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
+def get_record_link(record_id, link_id):
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    if record.id != record_link.record_from_id:
+        abort(404)
+
+    if not has_permission(
+        current_user, "read", "record", object_id=record_link.record_to_id
+    ):
+        abort(403)
+
+    schema = RecordLinkSchema()
+    record_link = schema.dump(record_link)
+
+    return json_response(200, record_link)
 
 
 @api("/records/<int:id>/collections")

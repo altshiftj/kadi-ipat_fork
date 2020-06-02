@@ -140,8 +140,8 @@
                         :title="file.editing ? 'Save changes' : 'Edit file'"
                         :disabled="editingGlobal"
                         @click="editFile(file)">
-                  <i class="fa fa-edit" v-if="!file.editing"></i>
                   <i class="fa fa-check" v-if="file.editing"></i>
+                  <i class="fa fa-edit" v-else></i>
                 </button>
 
                 <button class="btn btn-light"

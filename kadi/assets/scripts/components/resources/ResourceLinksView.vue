@@ -29,22 +29,7 @@
                    v-if="resource._links.image"
                    :src="resource._links.image + '?ts=' + kadi.utils.timestamp(resource.last_modified)">
 
-              <small>
-                <i class="fa mr-1" :class="{'fa-lock': resource.visibility === 'private',
-                                            'fa-lock-open': resource.visibility === 'public'}">
-                </i>
-              </small>
-
-              <strong>{{ resource.title }}</strong>
-              <br>
-              <small>@{{ resource.identifier }}</small>
-              <br>
-              <small class="text-muted" v-if="resource.plain_description">
-                {{ resource.plain_description | truncate(200) }}
-              </small>
-              <small class="text-muted" v-if="!resource.plain_description">
-                <em>No description.</em>
-              </small>
+              <basic-resource-info :resource="resource" :description="true"></basic-resource-info>
             </div>
           </div>
         </a>
@@ -80,7 +65,7 @@ export default {
     endpoint: String,
     perPage: {
       type: Number,
-      default: 10
+      default: 6
     }
   },
   computed: {
@@ -93,7 +78,8 @@ export default {
     .done(data => {
       this.resources = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading resources.', {xhr}));
+    })
+    .fail(xhr => kadi.alert('Error loading resources.', {xhr}));
   },
 };
 </script>

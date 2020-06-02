@@ -59,9 +59,9 @@ export default {
           data: $.extend({page: this.page, per_page: this.perPage}, this.args)
         })
         .done(data => this.$emit('update-data', data))
-        .fail(xhr => kadi.alert('Error loading data.', {xhr: xhr, scrollTo: false}))
+        .fail(xhr => kadi.alert('Error loading data.', {xhr, scrollTo: false}))
         .always(() => this.loading = false);
-      }, 750);
+      }, 500);
     }
   },
   mounted: function() {

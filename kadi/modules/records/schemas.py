@@ -112,6 +112,7 @@ class RecordSchema(KadiSchema):
         links = {
             "self": url_for("api.get_record", id=obj.id),
             "files": url_for("api.get_files", id=obj.id),
+            "records": url_for("api.get_record_links", id=obj.id),
             "collections": url_for("api.get_record_collections", id=obj.id),
             "groups": url_for("api.get_record_groups", id=obj.id),
             "user_roles": url_for("api.get_record_user_roles", id=obj.id),
@@ -130,6 +131,7 @@ class RecordSchema(KadiSchema):
             "edit": url_for("api.edit_record", id=obj.id),
             "delete": url_for("api.delete_record", id=obj.id),
             "new_file": url_for("api.new_file", id=obj.id),
+            "link_record": url_for("api.add_record_link", id=obj.id),
             "link_collection": url_for("api.add_record_collection", id=obj.id),
             "link_group": url_for("api.add_record_group", id=obj.id),
             "add_user_role": url_for("api.add_record_user_role", id=obj.id),
@@ -150,6 +152,44 @@ class RecordSchema(KadiSchema):
                 record_id=obj.id,
             )
 
+        return actions
+
+
+class RecordLinkSchema(KadiSchema):
+    """Schema to represent record links.
+
+    As links are currently always shown in the context of the record being linked from,
+    the ``record_from`` attribute is omitted.
+
+    See :class:`.RecordLink`.
+    """
+
+    id = fields.Integer(required=True)
+
+    record_to = fields.Nested(RecordSchema, required=True, data_key="record")
+
+    name = fields.Str(required=True)
+
+    created_at = fields.DateTime(dump_only=True)
+
+    _links = fields.Method("_generate_links")
+
+    _actions = fields.Method("_generate_actions")
+
+    def _generate_links(self, obj):
+        links = {
+            "self": url_for(
+                "api.get_record_link", record_id=obj.record_from_id, link_id=obj.id
+            ),
+        }
+        return links
+
+    def _generate_actions(self, obj):
+        actions = {
+            "remove_link": url_for(
+                "api.remove_record_link", record_id=obj.record_from_id, link_id=obj.id
+            ),
+        }
         return actions
 
 

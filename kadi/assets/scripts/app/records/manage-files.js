@@ -101,7 +101,7 @@ new Vue({
         if (xhr.status === 413) {
           kadi.alert(response.description, {type: 'info', scrollTo: false});
         } else {
-          kadi.alert(response.description, {xhr: xhr, scrollTo: false});
+          kadi.alert(response.description, {xhr, scrollTo: false});
         }
       }
     },
@@ -125,7 +125,7 @@ new Vue({
         if (xhr.status === 413) {
           kadi.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
         } else {
-          kadi.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+          kadi.alert(xhr.responseJSON.description, {xhr, scrollTo: false});
         }
       });
     },
@@ -161,7 +161,8 @@ new Vue({
         $.ajax({
           url: file.status_endpoint,
           data: {_internal: true}
-        }).done(data => {
+        })
+        .done(data => {
           if (data.status === 'active') {
             file.state = this.states.active;
             file.view_endpoint = data.file._links.view;
@@ -176,7 +177,7 @@ new Vue({
             setTimeout(_updateStatus, interval);
           }
         })
-        .fail(xhr => kadi.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false}));
+        .fail(xhr => kadi.alert(xhr.responseJSON.description, {xhr, scrollTo: false}));
       };
 
       _updateStatus();
@@ -218,7 +219,7 @@ new Vue({
           if (xhr.status === 413) {
             kadi.alert(xhr.responseJSON.description, {type: 'info', scrollTo: false});
           } else {
-            kadi.alert(xhr.responseJSON.description, {xhr: xhr, scrollTo: false});
+            kadi.alert(xhr.responseJSON.description, {xhr, scrollTo: false});
           }
         });
       }

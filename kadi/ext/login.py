@@ -66,5 +66,6 @@ def _unauthorized():
         abort(json_error_response(404))
 
     flash("You have to be logged in to access this page.", "info")
+
     next_url = make_next_param(url_for("accounts.login"), request.url)
     return redirect(url_for("accounts.login", next=next_url))

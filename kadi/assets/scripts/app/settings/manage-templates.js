@@ -15,18 +15,9 @@
 new Vue({
   el: '#vm',
   data: {
-    currentTemplate: kadi.js_resources.current_template,
-    templates: [],
-    total: 0,
-    perPage: 10,
-    initialized: false
+    currentTemplate: kadi.js_resources.current_template
   },
   methods: {
-    updateData: function(data) {
-      this.initialized = true;
-      this.templates = data.items;
-      this.total = data._pagination.total_items;
-    },
     loadTemplate: function(template) {
       $.ajax(template._links.self)
       .done(data => {
@@ -45,17 +36,16 @@ new Vue({
       }
 
       this.$set(template, 'disabled', true);
-
       $.ajax({
         url: template._actions.remove,
         method: 'DELETE'
       })
       .done(() => {
-        this.$refs.pagination.updateData();
+        this.$refs.pagination.update();
         if (template.id === this.currentTemplate) {
           this.discardChanges();
         }
-        kadi.alert('Template removed successfully.', {type: 'success'});
+        kadi.alert('Template removed successfully.', {type: 'success', scrollTo: false});
       })
       .fail(xhr => {
         kadi.alert('Error removing template.', {xhr});

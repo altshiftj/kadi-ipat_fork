@@ -30,6 +30,7 @@
         <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
                               placeholder="Search for users"
                               :field="{{ json_field(form.users) }}"
+                              :request-params="{exclude: [{{ record.creator.id }}]}"
                               :multiple="true">
         </dynamic-select-field>
 

@@ -53,56 +53,52 @@
 
       <hr>
 
-      <ul class="list-group mb-3" v-if="templates.length > 0">
-        <li class="list-group-item py-2 bg-light">
-          <div class="row align-items-center">
-            <span class="col-md-7">Name</span>
-            <span class="col-md-3">Last modified</span>
-          </div>
-        </li>
-
-        <li class="list-group-item" v-for="template in templates">
-          <div class="row align-items-center">
-            <div class="col-md-7">
-              <strong>{$ template.name $}</strong>
-            </div>
-
-            <div class="col-md-3">
-              <local-timestamp :timestamp="template.last_modified"></local-timestamp>
-              <br>
-              <small class="text-muted">
-                (<from-now :timestamp="template.last_modified"></from-now>)
-              </small>
-            </div>
-
-            <div class="col-md-2 d-md-flex justify-content-end">
-              <div class="btn-group btn-group-sm">
-                <button class="btn btn-sm btn-light"
-                        @click="loadTemplate(template)"
-                        :disabled="template.disabled">
-                  <i class="fa fa-edit"></i>
-                </button>
-
-                <button class="btn btn-sm btn-light"
-                        @click="removeTemplate(template)"
-                        :disabled="template.disabled">
-                  <i class="fa fa-trash"></i>
-                </button>
+      <paginated-data endpoint="{{ url_for('api.get_metadata_templates') }}"
+                      placeholder="No templates."
+                      ref="pagination">
+        <template v-slot="props">
+          <ul class="list-group" v-if="props.total > 0">
+            <li class="list-group-item py-2 bg-light">
+              <div class="row align-items-center">
+                <span class="col-md-7">Name</span>
+                <span class="col-md-3">Last modified</span>
               </div>
-            </div>
-          </div>
-        </li>
-      </ul>
+            </li>
 
-      <em class="text-muted" v-if="templates.length === 0 && initialized">No templates.</em>
-      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+            <li class="list-group-item" v-for="template in props.items">
+              <div class="row align-items-center">
+                <div class="col-md-7">
+                  <strong>{$ template.name $}</strong>
+                </div>
 
-      <dynamic-pagination endpoint="{{ url_for('api.get_metadata_templates') }}"
-                          :total="total"
-                          :per-page="perPage"
-                          @update-data="updateData"
-                          ref="pagination">
-      </dynamic-pagination>
+                <div class="col-md-3">
+                  <local-timestamp :timestamp="template.last_modified"></local-timestamp>
+                  <br>
+                  <small class="text-muted">
+                    (<from-now :timestamp="template.last_modified"></from-now>)
+                  </small>
+                </div>
+
+                <div class="col-md-2 d-md-flex justify-content-end">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-sm btn-light"
+                            @click="loadTemplate(template)"
+                            :disabled="template.disabled">
+                      <i class="fa fa-edit"></i>
+                    </button>
+
+                    <button class="btn btn-sm btn-light"
+                            @click="removeTemplate(template)"
+                            :disabled="template.disabled">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </template>
+      </paginated-data>
     </div>
   </div>
 {% endblock %}

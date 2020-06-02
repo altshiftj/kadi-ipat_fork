@@ -45,8 +45,8 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("read", "View this collection."),
                 ("update", "Edit this collection."),
                 ("delete", "Delete this collection."),
-                ("permissions", "Manage permissions for this collection."),
-                ("link", "Link this collection with other resources."),
+                ("permissions", "Manage permissions of this collection."),
+                ("link", "Manage links of this collection with other resources."),
             ],
             "roles": [
                 ("member", ["read"]),
@@ -59,8 +59,8 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("read", "View any collection."),
                 ("update", "Edit any collection."),
                 ("delete", "Delete any collection."),
-                ("permissions", "Manage permissions for any collection."),
-                ("link", "Link any collection with other resources."),
+                ("permissions", "Manage permissions of any collection."),
+                ("link", "Manage links of any collection with other resources."),
             ],
         }
         """Possible permissions and roles for collections.
@@ -172,7 +172,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         :param plain_description: (optional) The plain description of the collection.
         :param state: (optional) The state of the collection.
         :param visibility: (optional) The default visibility of the collection.
-        :return: The new Collection object.
+        :return: The new :class:`.Collection` object.
         """
         collection = cls(
             creator=creator,

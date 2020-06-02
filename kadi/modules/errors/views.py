@@ -34,7 +34,6 @@ def _app_errorhandler(e):
         response = json_error_response(
             e.code, message=get_error_message(e.code), description=e.description
         )
-
     else:
         template = render_template(
             "errors/error.html",

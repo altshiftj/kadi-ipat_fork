@@ -18,81 +18,40 @@
   <div class="card">
     {% include "collections/snippets/manage_collection_menu.html" %}
 
-    <div class="card-body">
-      <div class="float-md-right mb-3 mb-md-0">
-        <div class="btn-group">
-          <button type="button" class="btn btn-sm btn-light text-left dropdown-toggle" data-toggle="dropdown">
-            Export
-          </button>
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" data-toggle="tab" href="#view-overview">
+            <strong>Overview</strong>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#view-links">
+            Links
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#view-permissions">
+            Permissions
+          </a>
+        </li>
+      </ul>
+    </div>
 
-          <div class="dropdown-menu">
-            <a href="{{ url_for('collections.export_collection', id=collection.id, export_type='json') }}"
-               class="dropdown-item dropdown-item-sm text-primary bg-white">
-              JSON
-            </a>
-          </div>
+    <div class="card-body">
+      <div class="tab-content">
+        <div id="view-overview" class="tab-pane show active">
+          {% include "collections/snippets/view_overview.html" %}
         </div>
 
-        <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-light">
-          Copy
-        </a>
+        <div id="view-links" class="tab-pane">
+          {% include "collections/snippets/view_links.html" %}
+        </div>
 
-        {% if has_permission(current_user, "link", "collection", collection.id) %}
-          <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-light">
-            Add new record
-          </a>
-        {% endif %}
+        <div id="view-permissions" class="tab-pane">
+          {% include "collections/snippets/view_permissions.html" %}
+        </div>
       </div>
-
-      {% snippet "resources/basic_info", resource=collection %}
-
-      {% if collection.tags.count() > 0 %}
-        <hr>
-        <strong class="mr-3">Tags</strong>
-        {% for tag in collection.tags.order_by("name") %}
-          <h5 class="d-inline">
-            <a href="{{ url_for('collections.collections', tag=tag.name) }}"
-               class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
-               title="{{ tag.name }}">
-                 {{ tag.name | truncate(20, True) }}
-            </a>
-          </h5>
-        {% endfor %}
-      {% endif %}
-
-      <hr>
-
-      <resource-views title="Records"
-                      placeholder="No records."
-                      endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
-      </resource-views>
-    </div>
-  </div>
-
-  <div class="card mt-4">
-    <div class="card-header">
-      <strong>Additional information</strong>
-    </div>
-
-    <div class="card-body">
-      <resource-views title="Linked groups"
-                      placeholder="No groups."
-                      endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}">
-      </resource-views>
-
-      <hr>
-
-      <resource-roles title="User roles"
-                      placeholder="No users."
-                      endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}">
-      </resource-roles>
-
-      <hr>
-
-      <resource-roles title="Group roles"
-                      placeholder="No groups."
-                      endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}">
-      </resource-roles>
     </div>
   </div>
 {% endblock %}

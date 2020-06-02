@@ -22,19 +22,9 @@
     <ul class="list-group mb-3" v-if="resources.length > 0">
       <li class="list-group-item py-1" v-for="resource in paginatedResources">
         <div class="d-sm-flex justify-content-between align-items-center">
-          <div>
-            <a :href="resource._links.view">
-              <small>
-                <i class="fa mr-1"
-                   :class="{'fa-lock': resource.visibility === 'private',
-                            'fa-lock-open': resource.visibility === 'public'}">
-                </i>
-              </small>
-              <strong>{{ resource.title }}</strong>
-              <br>
-              <small>@{{ resource.identifier }}</small>
-            </a>
-          </div>
+          <a :href="resource._links.view">
+            <basic-resource-info :resource="resource"></basic-resource-info>
+          </a>
 
           <button type="button" class="btn btn-sm btn-light" @click="removeLink(resource)">
             <i class="fa fa-trash"></i>
@@ -83,9 +73,12 @@ export default {
       $.ajax({
         url: resource._actions.remove_link,
         method: 'DELETE'
-      }).done(() => {
+      })
+      .done(() => {
         kadi.utils.removeFromList(this.resources, resource);
-      }).fail(xhr => kadi.alert('Error removing link.', {xhr}));
+        kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
+      })
+      .fail(xhr => kadi.alert('Error removing link.', {xhr}));
     }
   },
   computed: {
@@ -94,10 +87,12 @@ export default {
     }
   },
   mounted: function() {
-    $.ajax(this.endpoint).done(data => {
+    $.ajax(this.endpoint)
+    .done(data => {
       this.resources = data;
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading resources.', {xhr}));
+    })
+    .fail(xhr => kadi.alert('Error loading resources.', {xhr}));
   }
 };
 </script>

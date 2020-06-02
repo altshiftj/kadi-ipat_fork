@@ -1,0 +1,82 @@
+{# Copyright 2020 Karlsruhe Institute of Technology
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+ # You may obtain a copy of the License at
+ #
+ #     http://www.apache.org/licenses/LICENSE-2.0
+ #
+ # Unless required by applicable law or agreed to in writing, software
+ # distributed under the License is distributed on an "AS IS" BASIS,
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License. #}
+
+{% extends "records/manage_record_base.html" %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet "breadcrumb", url=url_for("records.manage_links", id=record.id), title="Links" %}
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+    {% include "records/snippets/manage_record_menu.html" %}
+
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        <li class="nav-item">
+          <a class="nav-link {% if tab == 'records' %}active{% endif %}" data-toggle="tab" href="#link-records">
+            Records
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if tab == 'resources' %}active{% endif %}" data-toggle="tab" href="#link-resources">
+            Other resources
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card-body">
+      <div class="tab-content">
+        <div id="link-records" class="tab-pane {% if tab == 'records' %}show active{% endif %}">
+          {% include "records/snippets/link_records.html" %}
+        </div>
+
+        <div id="link-resources" class="tab-pane {% if tab == 'resources' %}show active{% endif %}">
+          {% include "records/snippets/link_resources.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      methods: {
+        removeRecordLink: function(recordLink) {
+          if (!confirm(`Are you sure you want to remove '${recordLink.name}'?`)) {
+            return;
+          }
+
+          this.$set(recordLink, 'disabled', true);
+          $.ajax({
+            url: recordLink._actions.remove_link,
+            method: 'DELETE'
+          })
+          .done(() => {
+            this.$refs.pagination.update();
+            kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
+          })
+          .fail(xhr => {
+            kadi.alert('Error removing link.', {xhr});
+            recordLink.disabled = false;
+          });
+        }
+      }
+    });
+  </script>
+{% endblock %}

@@ -34,8 +34,8 @@ def select_tags():
     """Search tags in a dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
-    for tags of records and collections. Does not support the ``action`` query
-    parameter.
+    for tags of records and collections. Does not support the ``action`` and ``exclude``
+    query parameters.
     """
     page = request.args.get("page", 1, type=int)
     term = request.args.get("term", "")

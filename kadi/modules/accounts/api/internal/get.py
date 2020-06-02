@@ -35,11 +35,12 @@ def select_users():
     """Search users in a dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
-    for users having different identities. Does not support the ``action`` query
-    parameter.
+    for users having different identities. The ``exclude`` query parameter refers to the
+    user ID of each identity. Does not support the ``action`` query parameter.
     """
     page = request.args.get("page", 1, type=int)
     term = request.args.get("term", "")
+    exclude = request.args.getlist("exclude")
 
     queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
@@ -48,7 +49,8 @@ def select_users():
             db.or_(
                 model.displayname.ilike("%{}%".format(term)),
                 model.username.ilike("%{}%".format(term)),
-            )
+            ),
+            model.user_id.notin_(exclude),
         ).with_entities(
             model.displayname.label("displayname"),
             model.username,

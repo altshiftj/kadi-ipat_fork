@@ -27,6 +27,7 @@ from wtforms.validators import ValidationError
 from .models import Chunk
 from .models import File
 from .models import Record
+from .models import RecordLink
 from kadi.ext.db import db
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -123,8 +124,8 @@ class NewRecordForm(BaseRecordForm):
     :param collection: (optional) A collection used for prefilling the linked
         collections. When ``record`` is given, the collections of the record will take
         precedence.
-    :param user: (optional) A user that will be used for checking the permissions for
-        the given record and/or collection. Defaults to the current user.
+    :param user: (optional) A user that will be used for checking various permissions
+        when prefilling the form. Defaults to the current user.
     """
 
     linked_collections = DynamicMultiSelectField(
@@ -226,14 +227,47 @@ class EditRecordForm(BaseRecordForm):
         check_duplicate_identifier(identifier, Record, self.record)
 
 
-class LinkObjectsForm(FlaskForm):
+class LinkRecordForm(FlaskForm):
+    """A form for use in linking records with other records.
+
+    :param user: (optional) A user that will be used for checking various permissions
+        when prefilling the form. Defaults to the current user.
+    """
+
+    record = DynamicSelectField("Record", validators=[DataRequired()], coerce=int)
+
+    name = StringField(
+        "Name",
+        filters=[strip, normalize],
+        validators=[
+            DataRequired(),
+            Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
+        ],
+        description="The name or type of the link.",
+    )
+
+    submit_record = SubmitField("Link record")
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        user = user if user is not None else current_user
+
+        # Set the initial value of the dynamic selection based on the submitted form
+        # data.
+        if self.is_submitted() and self.record.data:
+            record = Record.query.get(self.record.data)
+            if record is not None and has_permission(user, "read", "record", record.id):
+                self.record.initial = (record.id, "@" + record.identifier)
+
+
+class LinkResourcesForm(FlaskForm):
     """A form for use in linking records with collections or groups."""
 
     collections = DynamicMultiSelectField("Collections", coerce=int)
 
     groups = DynamicMultiSelectField("Groups", coerce=int)
 
-    submit = SubmitField("Link resources")
+    submit_resources = SubmitField("Link resources")
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)

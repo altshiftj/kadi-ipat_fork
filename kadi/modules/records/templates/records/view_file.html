@@ -128,7 +128,8 @@
         .done(data => {
           this.previewData = data;
           this.initialized = true;
-        }).fail(xhr => {
+        })
+        .fail(xhr => {
           if (xhr.status !== 404) {
             kadi.alert('Error loading file preview.', {xhr})
           } else {

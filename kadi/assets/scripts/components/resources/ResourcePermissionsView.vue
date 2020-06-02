@@ -24,25 +24,19 @@
         <a :href="subject.view">
           <div class="card mb-3">
             <div class="card-body py-2">
+              <span v-if="subject.user">
+                <identity-popover :user="subject.user"></identity-popover>
+              </span>
+
               <span v-if="subject.group">
                 <img class="img-thumbnail float-right mb-2"
                      width="75"
                      v-if="subject.group._links.image"
                      :src="subject.group._links.image + '?ts=' + kadi.utils.timestamp(subject.group.last_modified)">
 
-                <small>
-                  <i class="fa mr-1" :class="{'fa-lock': subject.group.visibility === 'private',
-                                              'fa-lock-open': subject.group.visibility === 'public'}">
-                  </i>
-                </small>
+                <basic-resource-info :resource="subject.group"></basic-resource-info>
               </span>
 
-              <strong>{{ subject.title }}</strong>
-              <br>
-              <small>@{{ subject.identifier }}</small>
-              <small class="text-muted" v-if="subject.user">
-                ({{ subject.user.identity.identity_name }} account)
-              </small>
               <br>
               <small>Role: {{ subject.role | capitalize }}</small>
             </div>
@@ -80,7 +74,7 @@ export default {
     endpoint: String,
     perPage: {
       type: Number,
-      default: 10
+      default: 6
     }
   },
   computed: {
@@ -111,7 +105,8 @@ export default {
         this.subjects.push(subject);
       });
       this.initialized = true;
-    }).fail(xhr => kadi.alert('Error loading roles.', {xhr}));
+    })
+    .fail(xhr => kadi.alert('Error loading roles.', {xhr}));
   }
 };
 </script>

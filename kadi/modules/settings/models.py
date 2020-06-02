@@ -63,7 +63,7 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
         :param creator: The user that created the template.
         :param name: The name of the template.
         :param data: (optional) The data the template should contain.
-        :return: The new MetadataTemplate object.
+        :return: The new :class:`.MetadataTemplate` object.
         """
         data = data if data is not None else []
 

@@ -26,7 +26,7 @@ from .core import search_groups
 from .core import update_group
 from .forms import AddMembersForm
 from .forms import EditGroupForm
-from .forms import LinkObjectsForm
+from .forms import LinkResourcesForm
 from .forms import NewGroupForm
 from .models import Group
 from .utils import delete_group_image
@@ -171,14 +171,14 @@ def view_group(id):
 
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "group", "id")
-def link_resources(id):
+def manage_links(id):
     """Page to link the group with the given ID to other resources.
 
     :param id: The ID of the group.
     """
     group = Group.query.get_active_or_404(id)
 
-    form = LinkObjectsForm()
+    form = LinkResourcesForm()
     if form.validate_on_submit():
         add_links(Record, group.records, form.records.data)
         add_links(Collection, group.collections, form.collections.data)
@@ -186,7 +186,7 @@ def link_resources(id):
         flash("Changes saved successfully.", "success")
 
     return render_template(
-        "groups/link_resources.html", title="Links", form=form, group=group
+        "groups/manage_links.html", title="Links", form=form, group=group
     )
 
 

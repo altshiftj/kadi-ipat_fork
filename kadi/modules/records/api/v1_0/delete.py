@@ -15,6 +15,7 @@
 from functools import partial
 
 from flask import abort
+from flask_login import current_user
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
@@ -25,11 +26,13 @@ from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.core import delete_record as _delete_record
 from kadi.modules.records.files import delete_file as _delete_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 
 
 api = partial(api.route, methods=["DELETE"])
@@ -64,6 +67,27 @@ def delete_file(record_id, file_id):
         abort(404)
 
     _delete_file(file)
+    db.session.commit()
+
+    return json_response(204)
+
+
+@api("/records/<int:record_id>/records/<int:link_id>")
+@permission_required("link", "record", "record_id")
+@scopes_required("record.link")
+def remove_record_link(record_id, link_id):
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    if record.id != record_link.record_from_id:
+        abort(404)
+
+    if not has_permission(
+        current_user, "link", "record", object_id=record_link.record_to_id
+    ):
+        abort(403)
+
+    db.session.delete(record_link)
     db.session.commit()
 
     return json_response(204)

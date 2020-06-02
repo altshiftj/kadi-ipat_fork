@@ -53,24 +53,18 @@ def edit_profile():
     identity = current_user.identity
     form = EditProfileForm(current_user)
 
-    if (
-        request.form.get("confirm_email") is not None
-        and identity.type == "local"
-        and not identity.email_confirmed
-    ):
-        _send_email_confirmation_mail(identity)
+    action = request.args.get("action", "edit_profile")
+    if request.method == "POST":
+        if action == "edit_profile":
+            if form.validate():
+                update_object(
+                    current_user,
+                    about=form.about.data,
+                    email_is_private=not form.show_email.data,
+                )
+                identity.displayname = form.displayname.data
 
-    elif request.method == "POST":
-        if form.validate():
-            update_object(
-                current_user,
-                about=form.about.data,
-                email_is_private=not form.show_email.data,
-            )
-            identity.displayname = form.displayname.data
-
-            if identity.type == "local":
-                if identity.email != form.email.data:
+                if identity.type == "local" and identity.email != form.email.data:
                     update_object(
                         identity, email=form.email.data, email_confirmed=False
                     )
@@ -78,19 +72,22 @@ def edit_profile():
                     if LocalProvider.email_confirmation_required():
                         _send_email_confirmation_mail(identity)
 
-            if form.remove_image.data:
-                delete_user_image(current_user)
+                if form.remove_image.data:
+                    delete_user_image(current_user)
 
-            elif form.image.data:
-                delete_user_image(current_user)
-                save_user_image(current_user, request.files[form.image.name])
+                elif form.image.data:
+                    delete_user_image(current_user)
+                    save_user_image(current_user, request.files[form.image.name])
 
-            db.session.commit()
+                db.session.commit()
 
-            flash("Changes saved successfully.", "success")
-            return redirect(url_for("settings.edit_profile"))
+                flash("Changes saved successfully.", "success")
+                return redirect(url_for("settings.edit_profile"))
 
-        flash("Error updating profile.", "danger")
+            flash("Error updating profile.", "danger")
+
+        elif identity.type == "local" and not identity.email_confirmed:
+            _send_email_confirmation_mail(identity)
 
     return render_template(
         "settings/edit_profile.html", title="Profile", form=form, identity=identity

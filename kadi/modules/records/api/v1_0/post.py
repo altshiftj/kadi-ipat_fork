@@ -34,6 +34,7 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
@@ -43,7 +44,9 @@ from kadi.modules.records.files import check_user_quota
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 from kadi.modules.records.schemas import FileSchema
+from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.tasks import start_merge_chunks_task
 from kadi.modules.records.tasks import start_package_files_task
@@ -85,6 +88,33 @@ def new_record():
     record = schema.dump(record)
 
     return json_response(201, record)
+
+
+@api("/records/<int:id>/records")
+@permission_required("link", "record", "id")
+@scopes_required("record.link")
+def add_record_link(id):
+    record = Record.query.get_active_or_404(id)
+
+    schema = RecordLinkSchema(only=["record_to.id", "name"])
+    data = schema.load_or_400(request.get_json())
+
+    linked_record = Record.query.get_active_or_404(data["record_to"]["id"])
+    if linked_record == record:
+        return json_error_response(400, "Cannot link record with itself.")
+
+    if not has_permission(current_user, "link", "record", linked_record.id):
+        return json_error_response(403, "No permission to link to other record.")
+
+    record_link = RecordLink.create(
+        name=data["name"], record_from=record, record_to=linked_record,
+    )
+    db.session.commit()
+
+    schema = RecordLinkSchema()
+    record_link = schema.dump(record_link)
+
+    return json_response(201, record_link)
 
 
 @api("/records/<int:id>/collections")

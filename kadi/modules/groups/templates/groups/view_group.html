@@ -18,41 +18,31 @@
   <div class="card">
     {% include "groups/snippets/manage_group_menu.html" %}
 
-    <div class="card-body">
-      {% if group.image_name %}
-        <img class="img-thumbnail float-md-right mb-4 ml-0 ml-md-4"
-             width="150"
-             src="{{ url_for('api.preview_group_image', id=group.id, ts=group.last_modified | timestamp) }}">
-      {% endif %}
-
-      {% snippet "resources/basic_info", resource=group %}
-
-      <hr>
-
-      <resource-roles title="Members"
-                      placeholder="No members."
-                      endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}">
-      </resource-roles>
-    </div>
-  </div>
-
-  <div class="card mt-4">
     <div class="card-header">
-      <strong>Additional information</strong>
+      <ul class="nav nav-tabs card-header-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" data-toggle="tab" href="#view-overview">
+            <strong>Overview</strong>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#view-links">
+            Links
+          </a>
+        </li>
+      </ul>
     </div>
 
     <div class="card-body">
-      <resource-views title="Linked records"
-                      placeholder="No records."
-                      endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}">
-      </resource-views>
+      <div class="tab-content">
+        <div id="view-overview" class="tab-pane show active">
+          {% include "groups/snippets/view_overview.html" %}
+        </div>
 
-      <hr>
-
-      <resource-views title="Linked collections"
-                      placeholder="No collections."
-                      endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}">
-      </resource-views>
+        <div id="view-links" class="tab-pane">
+          {% include "groups/snippets/view_links.html" %}
+        </div>
+      </div>
     </div>
   </div>
 {% endblock %}

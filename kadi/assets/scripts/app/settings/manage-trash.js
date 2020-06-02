@@ -14,18 +14,7 @@
 
 new Vue({
   el: '#vm',
-  data: {
-    resources: [],
-    total: 0,
-    perPage: 10,
-    initialized: false
-  },
   methods: {
-    updateData: function(data) {
-      this.initialized = true;
-      this.resources = data.items;
-      this.total = data._pagination.total_items;
-    },
     restoreResource: function(resource) {
       if (!confirm(`Are you sure you want to restore '${resource.title}'?`)) {
         return;
@@ -34,8 +23,8 @@ new Vue({
       this.$set(resource, 'disabled', true);
       $.ajax({url: resource._links.restore, method: 'POST'})
       .done(() => {
-        this.$refs.pagination.updateData();
-        kadi.alert('Resource restored successfully.', {type: 'success'});
+        this.$refs.pagination.update();
+        kadi.alert('Resource restored successfully.', {type: 'success', scrollTo: false});
       })
       .fail(xhr => {
         kadi.alert('Error restoring resource.', {xhr});
@@ -50,8 +39,8 @@ new Vue({
       this.$set(resource, 'disabled', true);
       $.ajax({url: resource._links.purge, method: 'POST'})
       .done(() => {
-        this.$refs.pagination.updateData();
-        kadi.alert('Resource deleted successfully.', {type: 'success'});
+        this.$refs.pagination.update();
+        kadi.alert('Resource deleted successfully.', {type: 'success', scrollTo: false});
       })
       .fail(xhr => {
         kadi.alert('Error deleting resource.', {xhr});
