@@ -177,7 +177,9 @@ def download_record_export(id, export_type):
 @scopes_required("record.read")
 def get_record_links(id):
     record = Record.query.get_active_or_404(id)
+
     page, per_page = paginated_request_data()
+    direction = request.args.get("direction", "to")
 
     filter_query = (
         get_permitted_objects(current_user, "read", "record")
@@ -193,10 +195,17 @@ def get_record_links(id):
             .intersect(filter_query)
         )
 
-    record_links = (
-        record.links_to.filter(RecordLink.record_to_id.in_(filter_query))
-        .order_by(RecordLink.created_at.desc())
-        .paginate(page, per_page, False)
+    # Records linked to from the current record.
+    if direction == "to":
+        record_links = record.links_to.filter(RecordLink.record_to_id.in_(filter_query))
+    # Records that link to the current record.
+    else:
+        record_links = record.linked_from.filter(
+            RecordLink.record_from_id.in_(filter_query)
+        )
+
+    record_links = record_links.order_by(RecordLink.created_at.desc()).paginate(
+        page, per_page, False
     )
 
     data = create_pagination_data(

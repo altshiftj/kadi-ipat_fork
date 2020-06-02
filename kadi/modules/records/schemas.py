@@ -112,7 +112,10 @@ class RecordSchema(KadiSchema):
         links = {
             "self": url_for("api.get_record", id=obj.id),
             "files": url_for("api.get_files", id=obj.id),
-            "records": url_for("api.get_record_links", id=obj.id),
+            "records_to": url_for("api.get_record_links", id=obj.id, direction="to"),
+            "records_from": url_for(
+                "api.get_record_links", id=obj.id, direction="from"
+            ),
             "collections": url_for("api.get_record_collections", id=obj.id),
             "groups": url_for("api.get_record_groups", id=obj.id),
             "user_roles": url_for("api.get_record_user_roles", id=obj.id),
@@ -158,15 +161,14 @@ class RecordSchema(KadiSchema):
 class RecordLinkSchema(KadiSchema):
     """Schema to represent record links.
 
-    As links are currently always shown in the context of the record being linked from,
-    the ``record_from`` attribute is omitted.
-
     See :class:`.RecordLink`.
     """
 
     id = fields.Integer(required=True)
 
-    record_to = fields.Nested(RecordSchema, required=True, data_key="record")
+    record_from = fields.Nested(RecordSchema, dump_only=True)
+
+    record_to = fields.Nested(RecordSchema, required=True)
 
     name = fields.Str(required=True)
 

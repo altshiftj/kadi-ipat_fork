@@ -44,8 +44,8 @@
         <div class="row align-items-center">
           <div class="col-lg-3">{$ recordLink.name $}</div>
           <div class="col-lg-4">
-            <a :href="recordLink.record._links.view">
-              <basic-resource-info :resource="recordLink.record"></basic-resource-info>
+            <a :href="recordLink.record_to._links.view">
+              <basic-resource-info :resource="recordLink.record_to"></basic-resource-info>
             </a>
           </div>
           <div class="col-lg-4">

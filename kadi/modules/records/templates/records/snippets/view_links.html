@@ -12,36 +12,15 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<paginated-data endpoint="{{ url_for('api.get_record_links', id=record.id, _internal=True) }}"
-                placeholder="No records."
-                :per-page="6"
-                ref="pagination">
-  <template v-slot="props">
-    <p>
-      <strong>Linked records</strong>
-      <span class="badge badge-pill badge-light text-muted">{$ props.total $}</span>
-    </p>
+<record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='to', _internal=True) }}"
+                   title="Records linked to"
+                   direction="to">
+</record-links-view>
 
-    <div class="card-columns">
-      <div v-for="recordLink in props.items">
-        <a :href="recordLink.record._links.view">
-          <div class="card mb-3">
-            <div class="card-header py-1">{$ recordLink.name $}</div>
-            <div class="card-body py-2">
-              <basic-resource-info :resource="recordLink.record" :description="true"></basic-resource-info>
-            </div>
-            <div class="card-footer py-1">
-              <small class="text-muted">
-                Created at
-                <local-timestamp :timestamp="recordLink.created_at"></local-timestamp>
-              </small>
-            </div>
-          </div>
-        </a>
-      </div>
-    </div>
-  </template>
-</paginated-data>
+<record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='from', _internal=True) }}"
+                   title="Records linked from"
+                   direction="from">
+</record-links-view>
 
 <hr>
 
