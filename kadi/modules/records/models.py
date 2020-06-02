@@ -161,6 +161,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         lazy="dynamic",
         back_populates="record_from",
         foreign_keys="RecordLink.record_from_id",
+        cascade="all, delete-orphan",
     )
 
     linked_from = db.relationship(
@@ -168,6 +169,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         lazy="dynamic",
         back_populates="record_to",
         foreign_keys="RecordLink.record_to_id",
+        cascade="all, delete-orphan",
     )
 
     collections = db.relationship(

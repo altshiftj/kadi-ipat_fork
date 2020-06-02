@@ -137,8 +137,6 @@ def purge_record(record):
 
     :param record: The record to delete.
     """
-    record.links_to = []
-    record.links_from = []
     record.collections = []
     record.groups = []
 
