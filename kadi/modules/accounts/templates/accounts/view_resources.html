@@ -24,27 +24,24 @@
     {% include "accounts/snippets/view_user_menu.html" %}
 
     <div class="card-body">
-      <resource-views id="records"
-                      title="Created records"
-                      placeholder="No records."
-                      endpoint="{{ url_for('api.get_user_records', id=user.id, _internal=True) }}">
-      </resource-views>
+      <resource-view title="Created records"
+                     placeholder="No records."
+                     endpoint="{{ url_for('api.get_user_records', id=user.id, _internal=True) }}">
+      </resource-view>
 
       <hr>
 
-      <resource-views id="collections"
-                      title="Created collections"
-                      placeholder="No collections."
-                      endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}">
-      </resource-views>
+      <resource-view title="Created collections"
+                     placeholder="No collections."
+                     endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}">
+      </resource-view>
 
       <hr>
 
-      <resource-views id="groups"
-                      title="My groups"
-                      placeholder="No groups."
-                      endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
-      </resource-views>
+      <resource-view title="My groups"
+                     placeholder="No groups."
+                     endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
+      </resource-view>
     </div>
   </div>
 {% endblock %}

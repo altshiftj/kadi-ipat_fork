@@ -26,14 +26,14 @@
 
 <hr>
 
-<resource-links-view title="Linked collections"
-                     placeholder="No collections."
-                     endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}">
-</resource-links-view>
+<resource-view title="Linked collections"
+               placeholder="No collections."
+               endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}">
+</resource-view>
 
 <hr>
 
-<resource-links-view title="Linked groups"
-                     placeholder="No groups."
-                     endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}">
-</resource-links-view>
+<resource-view title="Linked groups"
+               placeholder="No groups."
+               endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}">
+</resource-view>

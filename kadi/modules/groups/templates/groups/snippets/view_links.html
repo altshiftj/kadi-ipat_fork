@@ -12,14 +12,14 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<resource-links-view title="Linked records"
-                     placeholder="No records."
-                     endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}">
-</resource-links-view>
+<resource-view title="Linked records"
+               placeholder="No records."
+               endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}">
+</resource-view>
 
 <hr>
 
-<resource-links-view title="Linked collections"
-                     placeholder="No collections."
-                     endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}">
-</resource-links-view>
+<resource-view title="Linked collections"
+               placeholder="No collections."
+               endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}">
+</resource-view>

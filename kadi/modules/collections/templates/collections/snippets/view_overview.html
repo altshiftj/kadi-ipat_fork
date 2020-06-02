@@ -55,7 +55,7 @@
 
 <hr>
 
-<resource-links-view title="Records"
-                     placeholder="No records."
-                     endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
-</resource-links-view>
+<resource-view title="Records"
+               placeholder="No records."
+               endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
+</resource-view>
