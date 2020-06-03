@@ -33,10 +33,12 @@ module.exports = {
     path: path.join(__dirname, 'kadi/static/dist')
   },
   plugins: [
-    new CleanWebpackPlugin(),
+    new CleanWebpackPlugin({
+      cleanAfterEveryBuildPatterns: ['!fonts/**/*']
+    }),
     new VueLoaderPlugin(),
     new MiniCssExtractPlugin({
-      filename: '[name].css',
+      filename: '[name].css'
     })
   ],
   resolve: {
