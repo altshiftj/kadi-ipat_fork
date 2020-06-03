@@ -23,7 +23,7 @@
         <div v-if="hasNestedType">
           <div class="btn-group">
             <button type="button"
-                    class="btn btn-link text-muted pt-0 px-0"
+                    class="btn btn-link text-muted py-0 pl-0"
                     :disabled="isCollapsing"
                     @click="collapseExtras(extras_, true)">
 
@@ -31,7 +31,7 @@
               Collapse all
             </button>
             <button type="button"
-                    class="btn btn-link text-muted pt-0 pr-0"
+                    class="btn btn-link text-muted py-0 pr-0"
                     :disabled="isCollapsing"
                     @click="collapseExtras(extras_, false)">
 

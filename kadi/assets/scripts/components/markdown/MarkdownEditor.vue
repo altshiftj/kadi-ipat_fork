@@ -93,8 +93,8 @@
 
 .separator {
   border-right: 1px solid #dfdfdf;
-  margin-left: 5px;
-  margin-right: 5px;
+  margin-left: 7px;
+  margin-right: 11px;
   padding-bottom: 3px;
   padding-top: 3px;
 }
@@ -607,7 +607,7 @@ export default {
   },
   computed: {
     toolbarBtnClasses: function() {
-      return 'btn btn-link text-primary toolbar-btn';
+      return 'btn btn-link text-primary toolbar-btn my-1';
     }
   },
   watch: {

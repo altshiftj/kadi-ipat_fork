@@ -231,6 +231,10 @@ main {
   white-space: pre-wrap;
 }
 
+[tabindex='-1']:focus {
+  outline: 0 !important;
+}
+
 /* Logo animation */
 
 @keyframes kadi-logo-color {
@@ -327,7 +331,7 @@ main {
     }
 
     .select2-selection__placeholder {
-      margin-left: 5px;
+      margin-left: 10px;
     }
 
     .select2-selection__arrow {

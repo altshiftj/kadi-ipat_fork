@@ -18,7 +18,7 @@
       <div>
         <collapse-item :id="id">{{ label }}</collapse-item>
 
-        <popover-toggle toggle-class="btn btn-sm btn-link text-primary ml-2 p-0" width="375px">
+        <popover-toggle toggle-class="btn btn-sm btn-link text-primary" width="375px">
           <template v-slot:toggle>
             <i class="fa fa-question-circle"></i>
           </template>
@@ -46,7 +46,7 @@
 
       <div class="btn-group btn-group-sm">
         <button type="button"
-                class="btn btn-link text-muted pt-0"
+                class="btn btn-link text-muted"
                 title="Undo (Ctrl+Z)"
                 tabindex="-1"
                 :disabled="!undoable"
@@ -56,7 +56,7 @@
           Undo
         </button>
         <button type="button"
-                class="btn btn-link text-muted pt-0"
+                class="btn btn-link text-muted"
                 title="Redo (Ctrl+Y)"
                 tabindex="-1"
                 :disabled="!redoable"
@@ -66,7 +66,7 @@
           Redo
         </button>
         <button type="button"
-                class="btn btn-link text-muted pt-0"
+                class="btn btn-link text-muted"
                 title="Clear editor"
                 tabindex="-1"
                 @click="resetEditor">
@@ -75,7 +75,7 @@
           Clear
         </button>
         <button type="button"
-                class="btn btn-link text-muted pt-0"
+                class="btn btn-link text-muted"
                 title="Toggle view (Ctrl+E)"
                 tabindex="-1"
                 @click="showTree = !showTree">
