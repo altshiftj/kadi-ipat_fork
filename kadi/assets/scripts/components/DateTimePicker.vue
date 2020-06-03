@@ -84,6 +84,12 @@ export default {
     }
   },
   mounted: function() {
+    this.$el.addEventListener('change', e => {
+      if (!e.propagate) {
+        e.stopPropagation();
+      }
+    });
+
     this.picker = flatpickr(this.$refs.input, {
       animate: false,
       closeOnSelect: true,
@@ -106,6 +112,10 @@ export default {
         // Ignore the change event triggered by a potential initial value.
         if (this.initialValueSet) {
           this.$emit('input', this.altInput);
+          const event = new Event('change', {bubbles: true});
+          // Only let our own event through.
+          event.propagate = true;
+          this.$el.dispatchEvent(event);
         } else {
           this.initialValueSet = true;
         }

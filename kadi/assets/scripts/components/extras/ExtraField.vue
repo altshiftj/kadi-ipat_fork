@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-group mb-4">
+  <div class="form-group mb-4" @change="$emit('save-checkpoint')">
     <div class="form-row" :class="{'drag-extra': extra.isDragging}">
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
@@ -28,7 +28,6 @@
                           'font-weight-bold': isNestedType}"
                  :readonly="nestedType === 'list'"
                  :tabindex="nestedType === 'list' ? -1 : 0"
-                 @change="$emit('save-checkpoint')"
                  ref="key">
         </div>
         <div v-show="!extra.isDragging">
@@ -50,14 +49,12 @@
                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
-                 @change="$emit('save-checkpoint')"
                  v-if="!['bool', 'date'].includes(extra.type.value)">
 
           <select name="extra_value"
                   class="custom-select"
                   v-model="extra.value.value"
                   :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
-                  @change="$emit('save-checkpoint')"
                   v-if="extra.type.value === 'bool'">
 
             <option value=""></option>
@@ -68,7 +65,7 @@
           <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
           <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                             :initial-value="extra.value.value"
-                            @input="changeDate"
+                            @input="extra.value.value = $event"
                             v-if="extra.type.value === 'date'">
           </date-time-picker>
         </div>
@@ -170,8 +167,7 @@
       <extra-metadata :extras="extra.value.value"
                       :toggle-copy="toggleCopy"
                       :nested-type="extra.type.value"
-                      :depth="depth + 1"
-                      @save-checkpoint="$emit('save-checkpoint')">
+                      :depth="depth + 1">
       </extra-metadata>
     </div>
   </div>
@@ -223,11 +219,6 @@ export default {
       }
 
       this.prevType = this.extra.type.value;
-      this.$emit('save-checkpoint');
-    },
-    changeDate: function(date) {
-      this.extra.value.value = date;
-      this.$emit('save-checkpoint');
     }
   },
   computed: {
