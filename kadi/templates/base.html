@@ -175,12 +175,12 @@
           <div class="col-lg-2 order-1 order-lg-1">
             <div id="notification-alerts" class="container" v-cloak>
               {% for category, message in get_flashed_messages(with_categories=true) %}
-                <notification-alert message="{{ message }}" type="{{ category }}" class="mb-4">
+                <notification-alert message="{{ message }}" type="{{ category }}">
                 </notification-alert>
               {% endfor %}
 
               <div v-for="alert in alerts">
-                <notification-alert :message="alert.message" :type="alert.type" :timeout="alert.timeout" class="mb-4">
+                <notification-alert :message="alert.message" :type="alert.type" :timeout="alert.timeout">
                 </notification-alert>
               </div>
             </div>
@@ -190,7 +190,7 @@
           <div class="col-lg-8 order-3 order-lg-2">
             <div class="container">
               {# Older browsers not implementing ES6 are currently not supported. #}
-              <div id="browser-warning" class="alert alert-warning mb-4" style="display: none;">
+              <div id="browser-warning" class="alert alert-warning hidden mb-3">
                 <i class="fas fa-exclamation-triangle"></i>
                 <strong>{% trans %}Your browser is out of date.{% endtrans %}</strong>
                 {% trans %}Please upgrade it or switch to another browser to ensure this site works correctly.{% endtrans %}
@@ -218,7 +218,7 @@
           {# Right side panel for persistent notifications. #}
           <div class="col-lg-2 order-2 order-lg-3">
             <div id="notification-toasts" class="container" v-cloak>
-              <notification-toast :notification="n" v-for="n in notifications" :key="n.id" class="mb-4">
+              <notification-toast class="mb-3" :notification="n" v-for="n in notifications" :key="n.id">
               </notification-toast>
             </div>
           </div>

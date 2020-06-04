@@ -183,7 +183,7 @@ def download_record_files(id):
 
     if task:
         return json_error_response(
-            429, description="A packaging task is already running."
+            429, description=f"A packaging task is already {task.state}."
         )
 
     schema = FileSchema(many=True, only=["id"])

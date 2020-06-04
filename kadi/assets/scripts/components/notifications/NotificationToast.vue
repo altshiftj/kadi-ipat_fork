@@ -15,6 +15,7 @@
 <template>
   <div class="toast" data-autohide="false" ref="notification" style="min-width: 100%;">
     <div class="toast-header bg-primary">
+      <i class="fas fa-exclamation-circle mr-2"></i>
       <span class="mr-auto">{{ notification.data.title }}</span>
       <button type="button"
               class="ml-2 close text-white"

@@ -13,7 +13,7 @@
 # limitations under the License.
 from marshmallow import fields
 
-from .core import create_notification
+from .core import create_notification_data
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 
@@ -37,7 +37,7 @@ class NotificationSchema(KadiSchema):
     _actions = fields.Method("_generate_actions")
 
     def _generate_data(self, obj):
-        title, body = create_notification(obj)
+        title, body = create_notification_data(obj)
         return {"title": title, "body": body}
 
     def _generate_links(self, obj):

@@ -35,7 +35,7 @@ def get_notifications():
 
     :status 200: Return the notifications.
     """
-    notifications = current_user.notifications.order_by(Notification.created_at)
+    notifications = current_user.notifications.order_by(Notification.created_at.desc())
 
     schema = NotificationSchema(many=True)
     notifications = schema.dump(notifications)
