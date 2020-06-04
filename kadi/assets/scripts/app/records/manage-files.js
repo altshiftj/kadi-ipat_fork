@@ -42,7 +42,7 @@ new Vue({
   },
   methods: {
     getUploadUrl: function(dropzoneFiles) {
-      return dropzoneFiles[0].file.upload_endpoint;
+      return dropzoneFiles[0].file.uploadEndpoint;
     },
 
     addedFile: function(dropzoneFile) {
@@ -50,11 +50,11 @@ new Vue({
         id: null,
         name: dropzoneFile.name,
         size: dropzoneFile.size,
-        chunk_count: dropzoneFile.upload.totalChunkCount,
+        chunkCount: dropzoneFile.upload.totalChunkCount,
         mimetype: '',
-        view_endpoint: null,
-        upload_endpoint: null,
-        finish_endpoint: null,
+        viewEndpoint: null,
+        uploadEndpoint: null,
+        finishEndpoint: null,
         progress: 0,
         oldName: null,
         oldMimetype: null,
@@ -64,10 +64,9 @@ new Vue({
         dropzoneFile: dropzoneFile
       };
 
-      // Dropzone cannot really handle empty files.
+      // Dropzone cannot deal with empty files otherwise.
       if (dropzoneFile.upload.totalChunkCount === 0) {
-        dropzoneFile.upload.totalChunkCount = 1;
-        file.chunk_count = 1;
+        file.chunkCount = dropzoneFile.upload.totalChunkCount = 1;
       }
 
       dropzoneFile.file = file;
@@ -116,7 +115,7 @@ new Vue({
       this.processNextFile();
 
       $.ajax({
-        url: file.finish_endpoint,
+        url: file.finishEndpoint,
         method: 'POST'
       })
       .done(data => this.updateStatus(file))
@@ -144,7 +143,7 @@ new Vue({
         if (!force && [this.states.uploading, this.states.processing].includes(file.state)) {
           // Do not cancel if the file is close to being finished.
           const chunks = file.dropzoneFile.upload.chunks;
-          if (chunks && chunks.length < file.chunk_count) {
+          if (chunks && chunks.length < file.chunkCount) {
             _cancel(file);
           }
         } else {
@@ -159,13 +158,13 @@ new Vue({
 
       const _updateStatus = () => {
         $.ajax({
-          url: file.status_endpoint,
+          url: file.statusEndpoint,
           data: {_internal: true}
         })
         .done(data => {
           if (data.status === 'active') {
             file.state = this.states.active;
-            file.view_endpoint = data.file._links.view;
+            file.viewEndpoint = data.file._links.view;
             this.updateFiles(data.file);
           } else if (data.status === 'inactive') {
             this.cancelUploads(file, true);
@@ -209,9 +208,9 @@ new Vue({
         })
         .done(data => {
           file.id = data.file.id;
-          file.upload_endpoint = data.upload.upload;
-          file.finish_endpoint = data.upload.finish;
-          file.status_endpoint = data.upload.status;
+          file.uploadEndpoint = data.upload.upload;
+          file.finishEndpoint = data.upload.finish;
+          file.statusEndpoint = data.upload.status;
           dropzone.dropzone.processFile(file.dropzoneFile);
         })
         .fail(xhr => {
@@ -403,7 +402,7 @@ new Vue({
     $.ajax(kadi.js_resources.get_files_endpoint)
     .done((data) => {
       data.forEach(file => {
-        file.view_endpoint = file._links.view;
+        file.viewEndpoint = file._links.view;
         file.oldName = null;
         file.oldMimetype = null;
         file.editing = false;
