@@ -48,7 +48,7 @@
                 title="Add entry (Ctrl+A)"
                 @click="addExtra(null)">
 
-          <i class="fa fa-plus mr-1"></i>
+          <i class="fas fa-plus mr-1"></i>
           Add entry
         </button>
       </div>

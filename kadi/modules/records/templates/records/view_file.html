@@ -28,7 +28,7 @@
         <a class="btn btn-sm btn-light mb-2 mb-md-0"
            href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}">
 
-          <i class="fa fa-download"></i>
+          <i class="fas fa-download"></i>
           Download
         </a>
       </div>
@@ -43,7 +43,7 @@
         md5:{{ file.checksum }}
         <tooltip-item title="This checksum (MD5 hash) can be used to verify the integrity of this file."
                       container="#vm">
-          <i class="fa fa-question-circle"></i>
+          <i class="fas fa-question-circle"></i>
         </tooltip-item>
       </p>
 
@@ -110,7 +110,7 @@
       </div>
 
       <em class="text-muted" v-if="!previewData && initialized">No preview.</em>
-      <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+      <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
     </div>
   </div>
 {% endblock %}

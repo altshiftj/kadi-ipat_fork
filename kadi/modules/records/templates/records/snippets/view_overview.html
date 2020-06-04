@@ -88,7 +88,7 @@
         <button class="btn btn-sm btn-light"
                 :disabled="checkedFiles.length <= 1 || requestInProgress"
                 @click="downloadFiles(checkedFiles)">
-          <i class="fa fa-download"></i>
+          <i class="fas fa-download"></i>
         </button>
       </div>
 
@@ -111,7 +111,7 @@
 
       <div class="col-lg-1 d-lg-flex justify-content-end">
         <a class="btn btn-sm btn-light" :href="file._links.download">
-          <i class="fa fa-download"></i>
+          <i class="fas fa-download"></i>
         </a>
       </div>
 
@@ -123,7 +123,7 @@
 </ul>
 
 <em class="text-muted" v-if="files.length === 0 && initialized">No files.</em>
-<i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+<i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
 <list-control :list="files"
               :total="filteredFiles.length"

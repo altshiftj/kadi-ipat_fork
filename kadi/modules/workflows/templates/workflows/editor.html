@@ -33,7 +33,7 @@
 
             <div v-if="currentWorkflow" class="text-primary">
               <tooltip-item title="Unsaved changes." container="#vm" v-if="unsavedChanges">
-                <i class="fa fa-exclamation-triangle"></i>
+                <i class="fas fa-exclamation-triangle"></i>
               </tooltip-item>
               {$ currentWorkflow.name $}
               <br>
@@ -61,21 +61,21 @@
                         :disabled="requestInProgress"
                         @click="discardChanges">
 
-                  <i class="fa fa-plus-square"></i>
+                  <i class="fas fa-plus-square"></i>
                   New
                 </button>
                 <button class="btn btn-sm btn-light text-primary"
                         :disabled="requestInProgress"
                         @click="loadingWorkflow = true">
 
-                  <i class="fa fa-file"></i>
+                  <i class="fas fa-file"></i>
                   Load
                 </button>
                 <button class="btn btn-sm btn-light text-primary"
                         :disabled="requestInProgress"
                         @click="saveChanges(false)">
 
-                  <i class="fa fa-save"></i>
+                  <i class="fas fa-save"></i>
                   Save
                 </button>
                 <button class="btn btn-sm btn-light text-primary"
@@ -89,7 +89,7 @@
                         :disabled="requestInProgress || !currentWorkflow"
                         @click="deleteWorkflow">
 
-                  <i class="fa fa-trash"></i>
+                  <i class="fas fa-trash"></i>
                   Delete
                 </button>
               </div>
@@ -98,7 +98,7 @@
                         :disabled="requestInProgress"
                         @click="zoomAtWorkflow">
 
-                  <i class="fa fa-eye"></i>
+                  <i class="fas fa-eye"></i>
                   Reset view
                 </button>
               </div>
@@ -110,7 +110,7 @@
           <div class="row">
             <div class="col-sm-2">
               <button class="btn btn-light text-primary" @click="loadingWorkflow = false">
-                <i class="fa fa-chevron-left"></i>
+                <i class="fas fa-chevron-left"></i>
                 Back
               </button>
             </div>

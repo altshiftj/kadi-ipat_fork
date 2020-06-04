@@ -35,11 +35,11 @@ export default {
     },
     showIconClass: {
       type: String,
-      default: 'fa fa-chevron-down'
+      default: 'fas fa-chevron-down'
     },
     hideIconClass: {
       type: String,
-      default: 'fa fa-chevron-up'
+      default: 'fas fa-chevron-up'
     }
   },
   methods: {

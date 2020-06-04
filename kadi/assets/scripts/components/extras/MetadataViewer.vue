@@ -27,7 +27,7 @@
                     :disabled="isCollapsing"
                     @click="collapseExtras(extras_, true)">
 
-              <i class="fa fa-minus-square"></i>
+              <i class="fas fa-minus-square"></i>
               Collapse all
             </button>
             <button type="button"
@@ -35,7 +35,7 @@
                     :disabled="isCollapsing"
                     @click="collapseExtras(extras_, false)">
 
-              <i class="fa fa-plus-square"></i>
+              <i class="fas fa-plus-square"></i>
               Expand all
             </button>
           </div>

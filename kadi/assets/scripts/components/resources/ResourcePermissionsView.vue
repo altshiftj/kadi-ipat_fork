@@ -46,7 +46,7 @@
     </div>
 
     <em class="text-muted" v-if="filteredSubjects.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
     <list-control :list="subjects"
                   :total="filteredSubjects.length"

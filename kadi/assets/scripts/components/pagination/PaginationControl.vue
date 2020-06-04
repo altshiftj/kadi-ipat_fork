@@ -16,13 +16,13 @@
   <div class="input-group input-group-sm" v-if="totalPages > 1">
     <div class="input-group-prepend">
       <button type="button" class="btn btn-light" @click="inputPage = 1" :disabled="page === 1">
-        <i class="fa fa-angle-double-left"></i>
+        <i class="fas fa-angle-double-left"></i>
       </button>
     </div>
 
     <div class="input-group-prepend">
       <button type="button" class="btn btn-light" @click="inputPage--" :disabled="page === 1">
-        <i class="fa fa-angle-left"></i>
+        <i class="fas fa-angle-left"></i>
       </button>
     </div>
 
@@ -38,13 +38,13 @@
 
     <div class="input-group-append">
       <button type="button" class="btn btn-light" @click="inputPage++" :disabled="page === totalPages">
-        <i class="fa fa-angle-right"></i>
+        <i class="fas fa-angle-right"></i>
       </button>
     </div>
 
     <div class="input-group-append">
       <button type="button" class="btn btn-light" @click="inputPage = totalPages" :disabled="page === totalPages">
-        <i class="fa fa-angle-double-right"></i>
+        <i class="fas fa-angle-double-right"></i>
       </button>
     </div>
 

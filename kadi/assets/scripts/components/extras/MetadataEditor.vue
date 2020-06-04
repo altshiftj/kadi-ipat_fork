@@ -20,7 +20,7 @@
 
         <popover-toggle toggle-class="btn btn-sm btn-link text-primary" width="375px">
           <template v-slot:toggle>
-            <i class="fa fa-question-circle"></i>
+            <i class="fas fa-question-circle"></i>
           </template>
 
           <template v-slot:content>
@@ -52,7 +52,7 @@
                 :disabled="!undoable"
                 @click="undo">
 
-          <i class="fa fa-undo"></i>
+          <i class="fas fa-undo"></i>
           Undo
         </button>
         <button type="button"
@@ -62,7 +62,7 @@
                 :disabled="!redoable"
                 @click="redo">
 
-          <i class="fa fa-redo"></i>
+          <i class="fas fa-redo"></i>
           Redo
         </button>
         <button type="button"
@@ -71,7 +71,7 @@
                 tabindex="-1"
                 @click="resetEditor">
 
-          <i class="fa fa-times"></i>
+          <i class="fas fa-times"></i>
           Clear
         </button>
         <button type="button"
@@ -81,11 +81,11 @@
                 @click="showTree = !showTree">
 
           <span v-if="!showTree">
-            <i class="fa fa-list mr-1"></i>
+            <i class="fas fa-list mr-1"></i>
             Tree view
           </span>
           <span v-else>
-            <i class="fa fa-edit mr-1"></i>
+            <i class="fas fa-edit mr-1"></i>
             Editor view
           </span>
         </button>

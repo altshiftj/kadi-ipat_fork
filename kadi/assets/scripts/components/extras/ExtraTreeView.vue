@@ -22,7 +22,7 @@
         @mouseout="hoverExtra = null">
 
       <span v-if="isNestedType(extra)" class="mr-2">
-        <collapse-item :id="extra.id" show-icon-class="fa fa-plus-square" hide-icon-class="fa fa-minus-square">
+        <collapse-item :id="extra.id" show-icon-class="fas fa-plus-square" hide-icon-class="fas fa-minus-square">
           <span></span>
         </collapse-item>
       </span>

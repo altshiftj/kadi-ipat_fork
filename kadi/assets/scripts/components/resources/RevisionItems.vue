@@ -22,31 +22,31 @@
               <span v-if="revision.diff.state">
                 <span v-if="revision.diff.state.prev === null">
                   <span class="fa-stack">
-                    <i class="fa fa-circle fa-stack-2x text-success"></i>
-                    <i class="fa fa-sm fa-plus fa-stack-1x text-white"></i>
+                    <i class="fas fa-circle fa-stack-2x text-success"></i>
+                    <i class="fas fa-sm fa-plus fa-stack-1x text-white"></i>
                   </span>
                 </span>
 
                 <span v-else>
                   <span class="fa-stack">
-                    <i class="fa fa-circle fa-stack-2x text-info"></i>
-                    <i class="fa fa-sm fa-trash-restore fa-stack-1x text-white"></i>
+                    <i class="fas fa-circle fa-stack-2x text-info"></i>
+                    <i class="fas fa-sm fa-trash-restore fa-stack-1x text-white"></i>
                   </span>
                 </span>
               </span>
 
               <span v-if="!revision.diff.state">
                 <span class="fa-stack">
-                  <i class="fa fa-circle fa-stack-2x text-primary"></i>
-                  <i class="fa fa-sm fa-pen fa-stack-1x text-white"></i>
+                  <i class="fas fa-circle fa-stack-2x text-primary"></i>
+                  <i class="fas fa-sm fa-pen fa-stack-1x text-white"></i>
                 </span>
               </span>
             </span>
 
             <span v-if="revision.data.state === deletedState">
               <span class="fa-stack">
-                <i class="fa fa-circle fa-stack-2x text-danger"></i>
-                <i class="fa fa-sm fa-trash fa-stack-1x text-white"></i>
+                <i class="fas fa-circle fa-stack-2x text-danger"></i>
+                <i class="fas fa-sm fa-trash fa-stack-1x text-white"></i>
               </span>
             </span>
 

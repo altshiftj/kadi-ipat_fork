@@ -76,7 +76,7 @@
       </ul>
 
       <em class="text-muted" v-if="tasks.length === 0 && tasksInitialized">No previous calculations.</em>
-      <i class="fa fa-circle-notch fa-spin" v-if="!tasksInitialized"></i>
+      <i class="fas fa-circle-notch fa-spin" v-if="!tasksInitialized"></i>
 
       <pagination-control :total="tasks.length"
                           :per-page="perPage"
@@ -135,7 +135,7 @@
       </div>
 
       <em class="text-muted" v-if="tools.length === 0 && toolsInitialized">No tools available.</em>
-      <i class="fa fa-circle-notch fa-spin" v-if="!toolsInitialized"></i>
+      <i class="fas fa-circle-notch fa-spin" v-if="!toolsInitialized"></i>
 
       <list-control :list="tools"
                     :total="filteredTools.length"

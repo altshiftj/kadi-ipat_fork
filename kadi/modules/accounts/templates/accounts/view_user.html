@@ -37,7 +37,7 @@
         <p>
           {% if user.email_is_private %}
             <tooltip-item title="Only you can view your email address.">
-              <i class="fa fa-lock"></i>
+              <i class="fas fa-lock"></i>
             </tooltip-item>
           {% endif %}
 
@@ -67,7 +67,7 @@
         {% if current_user.id == user.id %}
           <div class="col-4">
             <a href="{{ url_for('settings.edit_profile') }}" class="btn btn-sm btn-light">
-              <i class="fa fa-edit"></i>
+              <i class="fas fa-edit"></i>
               Edit profile
             </a>
           </div>

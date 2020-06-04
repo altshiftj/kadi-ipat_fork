@@ -62,7 +62,7 @@
             <li class="nav-item dropdown align-self-center mr-3 mr-md-1 mr-xl-3">
               {% if can_create_records or can_create_collections or can_create_groups %}
                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-                  <i class="fa fa-plus-square"></i>
+                  <i class="fas fa-plus-square"></i>
                 </a>
 
                 <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left">
@@ -106,7 +106,7 @@
                        src="{{ url_for('api.preview_user_image', id=current_user.id,
                                        ts=current_user.last_modified | timestamp) }}">
                 {% else %}
-                  <i class="fa fa-user"></i>
+                  <i class="fas fa-user"></i>
                 {% endif %}
               </a>
               <div class="dropdown-menu dropdown-menu-right">
@@ -170,7 +170,7 @@
       {{ render_js("main.js") }}
 
       <div class="container-fluid mb-4">
-        <div class="row">
+        <div class="form-row">
           {# Left side panel for short-lived alerts. #}
           <div class="col-lg-2 order-1 order-lg-1">
             <div id="notification-alerts" class="container" v-cloak>
@@ -191,7 +191,7 @@
             <div class="container">
               {# Older browsers not implementing ES6 are currently not supported. #}
               <div id="browser-warning" class="alert alert-warning mb-4" style="display: none;">
-                <i class="fa fa-exclamation-triangle"></i>
+                <i class="fas fa-exclamation-triangle"></i>
                 <strong>{% trans %}Your browser is out of date.{% endtrans %}</strong>
                 {% trans %}Please upgrade it or switch to another browser to ensure this site works correctly.{% endtrans %}
               </div>
@@ -240,7 +240,7 @@
         <div class="float-md-right d-flex d-md-block justify-content-between">
           <span class="dropup mr-4">
             <a class="text-muted dropdown-toggle" href="#" data-toggle="dropdown">
-              <i class="fa fa-globe"></i>
+              <i class="fas fa-globe"></i>
               {% trans %}Language{% endtrans %}
             </a>
 
@@ -253,7 +253,7 @@
                   {{ language }}
                   {% if locale == get_locale() %}
                     <span class="float-right">
-                      <i class="fa fa-xs fa-check"></i>
+                      <i class="fas fa-xs fa-check"></i>
                     </span>
                   {% endif %}
                 </a>

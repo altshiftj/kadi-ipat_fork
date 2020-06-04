@@ -18,7 +18,7 @@
 
     <div class="input-group-append">
       <button type="button" class="btn btn-sm btn-light clear-btn" @click="clearQuery">
-        <i class="fa fa-times"></i>
+        <i class="fas fa-times"></i>
       </button>
     </div>
   </div>

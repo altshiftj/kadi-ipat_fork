@@ -17,7 +17,7 @@
     <slot :items="items" :total="total"></slot>
 
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
-    <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
     <div class="row align-items-end">
       <div class="col-lg-8">

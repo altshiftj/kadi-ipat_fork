@@ -26,7 +26,7 @@
       </div>
 
       <div v-if="entry.is_dir">
-        <collapse-item :id="prefix + index" show-icon-class="fa fa-folder" hide-icon-class="fa fa-folder-open">
+        <collapse-item :id="prefix + index" show-icon-class="fas fa-folder" hide-icon-class="fas fa-folder-open">
           <strong>{{ entry.name }}</strong>
         </collapse-item>
 

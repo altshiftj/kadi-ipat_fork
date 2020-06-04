@@ -22,8 +22,8 @@ $web-font-path: 'data:text/css;base64,'; // Prevent loading external fonts, we i
 @import '~bootswatch/dist/flatly/bootswatch';
 
 @import '~@fortawesome/fontawesome-free/scss/fontawesome';
-@import '~@fortawesome/fontawesome-free/scss/regular';
 @import '~@fortawesome/fontawesome-free/scss/solid';
+@import '~@fortawesome/fontawesome-free/scss/brands';
 
 @import '~lato-font/scss/public-api';
 @include lato-include-font('normal');

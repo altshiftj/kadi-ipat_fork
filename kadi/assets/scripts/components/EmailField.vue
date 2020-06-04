@@ -17,7 +17,7 @@
   <a ref="mailto" href="mailto:admin@localhost.localdomain"><!--
  --><strong v-if="title">{{ title }}</strong><!--
  --><strong v-if="!title"><!--
-   -->{{ name }}<i class="fa fa-at"></i>{{ domain }}<!--
+   -->{{ name }}<i class="fas fa-at"></i>{{ domain }}<!--
  --></strong><!--
 --></a>
 </template>

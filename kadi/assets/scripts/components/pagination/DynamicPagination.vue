@@ -15,7 +15,7 @@
 <template>
   <div>
     <pagination-control :total="total" :per-page="perPage" @update-page="updatePage">
-      <i class="fa fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
+      <i class="fas fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
     </pagination-control>
   </div>
 </template>

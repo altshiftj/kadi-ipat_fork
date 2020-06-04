@@ -31,7 +31,7 @@ $(() => {
   }
 });
 
-// To handle short lived alerts.
+// To handle global, short lived alerts.
 const notificationAlerts = new Vue({
   el: '#notification-alerts',
   data: {
@@ -70,7 +70,7 @@ const notificationAlerts = new Vue({
 kadi.alert = notificationAlerts.alert;
 
 if (kadi.js_resources.user_is_active) {
-  // To handle persistent notifications.
+  // To handle global, persistent notifications.
   const notificationToasts = new Vue({
     el: '#notification-toasts',
     data: {

@@ -37,7 +37,7 @@
     </div>
 
     <em class="text-muted" v-if="filteredResources.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
     <list-control :list="resources"
                   :total="filteredResources.length"

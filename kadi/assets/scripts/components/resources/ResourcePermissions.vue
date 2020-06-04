@@ -43,7 +43,7 @@
 
           <div class="col-md-1 d-md-flex justify-content-end">
             <button type="button" class="btn btn-sm btn-light" @click="removeRole(subject)">
-              <i class="fa fa-trash"></i>
+              <i class="fas fa-trash"></i>
             </button>
           </div>
         </div>
@@ -51,7 +51,7 @@
     </ul>
 
     <em class="text-muted" v-if="subjects.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
     <list-control :list="subjects"
                   :total="filteredSubjects.length"

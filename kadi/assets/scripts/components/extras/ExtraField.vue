@@ -122,8 +122,8 @@
                       :title="toggleCopy ? 'Copy' : 'Remove'"
                       @click="toggleCopy ? $emit('copy-extra') : $emit('remove-extra')">
 
-                <i class="fa fa-times" v-if="!toggleCopy"></i>
-                <i class="fa fa-copy" v-else></i>
+                <i class="fas fa-times" v-if="!toggleCopy"></i>
+                <i class="fas fa-copy" v-else></i>
 
                 <span class="d-xl-none pl-1">
                   <span v-if="!toggleCopy">Remove</span>
@@ -139,7 +139,7 @@
                       title="Remove"
                       @click="$emit('remove-extra')">
 
-                <i class="fa fa-times pr-1"></i> Remove
+                <i class="fas fa-times pr-1"></i> Remove
               </button>
 
               <button type="button"
@@ -148,7 +148,7 @@
                       title="Copy"
                       @click="$emit('copy-extra')">
 
-                <i class="fa fa-copy pr-1"></i> Copy
+                <i class="fas fa-copy pr-1"></i> Copy
               </button>
             </div>
           </div>

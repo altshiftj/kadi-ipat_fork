@@ -32,8 +32,8 @@
                   :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
                   @click="toggleEdit">
 
-            <i class="fa fa-edit" v-if="!editIdentifier"></i>
-            <i class="fa fa-undo" v-if="editIdentifier"></i>
+            <i class="fas fa-edit" v-if="!editIdentifier"></i>
+            <i class="fas fa-undo" v-if="editIdentifier"></i>
           </button>
         </div>
       </div>

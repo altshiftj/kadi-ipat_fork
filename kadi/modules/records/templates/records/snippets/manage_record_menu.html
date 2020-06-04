@@ -21,35 +21,35 @@
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.manage_tools", id=record.id),
-                 body='<i class="fa fa-tools"></i> Tools' %}
+                 body='<i class="fas fa-tools"></i> Tools' %}
 
       {% snippet "nav_item",
                  url=url_for("records.manage_files", id=record.id),
-                 body='<i class="fa fa-file"></i> Files' %}
+                 body='<i class="fas fa-file"></i> Files' %}
     {% endif %}
 
     {% if has_permission(current_user, "link", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.manage_links", id=record.id),
-                 body='<i class="fa fa-link"></i> Links' %}
+                 body='<i class="fas fa-link"></i> Links' %}
     {% endif %}
 
     {% if has_permission(current_user, "permissions", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.manage_permissions", id=record.id),
-                 body='<i class="fa fa-shield-alt"></i> Permissions' %}
+                 body='<i class="fas fa-shield-alt"></i> Permissions' %}
     {% endif %}
 
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.edit_record", id=record.id),
-                 body='<i class="fa fa-edit"></i> Edit' %}
+                 body='<i class="fas fa-edit"></i> Edit' %}
     {% endif %}
 
     <div class="ml-lg-auto">
       {% snippet "nav_item",
                  url=url_for("records.view_revisions", id=record.id),
-                 body='<i class="fa fa-history"></i> Revisions' %}
+                 body='<i class="fas fa-history"></i> Revisions' %}
     </div>
   </ul>
 </div>

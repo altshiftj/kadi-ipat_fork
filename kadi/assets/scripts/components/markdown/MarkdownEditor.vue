@@ -36,16 +36,16 @@
                 :class="toolbarBtnClasses"
                 @click="previewActive = !previewActive">
 
-          <i class="fa fa-eye"></i>
+          <i class="fas fa-eye"></i>
         </button>
 
         <span class="separator"></span>
 
         <button type="button" title="Undo (Ctrl+Z)" :class="toolbarBtnClasses" :disabled="!undoable" @click="undo">
-          <i class="fa fa-undo"></i>
+          <i class="fas fa-undo"></i>
         </button>
         <button type="button" title="Redo (Ctrl+Y)" :class="toolbarBtnClasses" :disabled="!redoable" @click="redo">
-          <i class="fa fa-redo"></i>
+          <i class="fas fa-redo"></i>
         </button>
       </div>
     </div>
@@ -129,78 +129,78 @@ export default {
       undoStackDepth: 25,
       toolbar: [
         {
-          icon: 'fa fa-bold',
+          icon: 'fas fa-bold',
           title: 'Bold (Ctrl+B)',
           handler: this.toggleBold,
           shortcut: 66
         },
         {
-          icon: 'fa fa-italic',
+          icon: 'fas fa-italic',
           title: 'Italic (Ctrl+I)',
           handler: this.toggleItalic,
           shortcut: 73
         },
         {
-          icon: 'fa fa-strikethrough',
+          icon: 'fas fa-strikethrough',
           title: 'Strikethrough (Ctrl+S)',
           handler: this.toggleStrikethrough,
           shortcut: 83
         },
         {
-          icon: 'fa fa-superscript',
+          icon: 'fas fa-superscript',
           title: 'Superscript (Ctrl+1)',
           handler: this.toggleSuperscript,
           shortcut: 49
         },
         {
-          icon: 'fa fa-subscript',
+          icon: 'fas fa-subscript',
           title: 'Subscript (Ctrl+2)',
           handler: this.toggleSubscript,
           shortcut: 50
         },
         {
-          icon: 'fa fa-code',
+          icon: 'fas fa-code',
           title: 'Code (Ctrl+D)',
           handler: this.toggleCode,
           shortcut: 68
         },
         '|',
         {
-          icon: 'fa fa-heading',
+          icon: 'fas fa-heading',
           title: 'Heading (Ctrl+H)',
           handler: this.toggleHeading,
           shortcut: 72
         },
         {
-          icon: 'fa fa-list-ul',
+          icon: 'fas fa-list-ul',
           title: 'Unordered List (Ctrl+U)',
           handler: this.toggleUnorderedList,
           shortcut: 85
         },
         {
-          icon: 'fa fa-list-ol',
+          icon: 'fas fa-list-ol',
           title: 'Ordered List (Ctrl+O)',
           handler: this.toggleOrderedList,
           shortcut: 79
         },
         '|',
         {
-          icon: 'fa fa-link',
+          icon: 'fas fa-link',
           title: 'Link',
           handler: this.insertLink
         },
         {
-          icon: 'fa fa-image',
+          icon: 'fas fa-image',
           title: 'Image',
           handler: this.insertImage
         },
         {
-          icon: 'fa fa-table',
+          icon: 'fas fa-table',
           title: 'Table',
           handler: this.insertTable
         },
         {
-          icon: 'fa fa-minus',
+          icon: 'fas fa-minus',
           title: 'Horizontal Rule',
           handler: this.insertHorizontalRule
         }

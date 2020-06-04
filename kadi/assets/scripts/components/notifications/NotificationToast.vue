@@ -20,7 +20,7 @@
               class="ml-2 close text-white"
               data-dismiss="toast"
               @click="dismiss(notification)">
-        <i class="fa fa-xs fa-times"></i>
+        <i class="fas fa-xs fa-times"></i>
       </button>
     </div>
 

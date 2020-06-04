@@ -15,7 +15,7 @@
 <template>
   <popover-toggle title="Role permissions" toggle-class="btn btn-light" width="350px" v-if="roles.length > 0">
     <template v-slot:toggle>
-      <i class="fa fa-info-circle"></i>
+      <i class="fas fa-info-circle"></i>
       Role permissions
     </template>
 

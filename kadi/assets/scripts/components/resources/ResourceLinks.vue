@@ -27,14 +27,14 @@
           </a>
 
           <button type="button" class="btn btn-sm btn-light" @click="removeLink(resource)">
-            <i class="fa fa-trash"></i>
+            <i class="fas fa-trash"></i>
           </button>
         </div>
       </li>
     </ul>
 
     <em class="text-muted" v-if="resources.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fa fa-circle-notch fa-spin" v-if="!initialized"></i>
+    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
     <list-control :list="resources"
                   :total="filteredResources.length"
