@@ -57,21 +57,25 @@
           {% if query_params.query %}for "{{ query_params.query }}"{% endif %}
         </div>
 
-        {% snippet "resources/search/results",
-                    resources=groups,
-                    view_endpoint="groups.view_group",
-                    preview_image=true,
-                    preview_image_attr="image_name",
-                    preview_image_endpoint="api.preview_group_image" %}
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            {% snippet "resources/search/results",
+                        resources=groups,
+                        view_endpoint="groups.view_group",
+                        preview_image=true,
+                        preview_image_attr="image_name",
+                        preview_image_endpoint="api.preview_group_image" %}
 
-        {% if total_groups > query_params.per_page%}
-          <div class="my-3">
-            {% snippet "resources/search/pagination",
-                        pagination=pagination,
-                        endpoint="groups.groups",
-                        query_params=query_params %}
+            {% if total_groups > query_params.per_page%}
+              <div class="my-3">
+                {% snippet "resources/search/pagination",
+                            pagination=pagination,
+                            endpoint="groups.groups",
+                            query_params=query_params %}
+              </div>
+            {% endif %}
           </div>
-        {% endif %}
+        </div>
       </div>
     </div>
   </div>

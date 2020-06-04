@@ -27,36 +27,38 @@
   </div>
 
   <div class="collapse {% if request.args %}show{% endif %}" id="{{ id }}">
-    <div class="list-group list-group-flush">
-      <div class="list-group-item">
-        {% if len(values) > 0 %}
-          {% for value in values %}
-            {% set active = contains_query_param(query_params, param, value=value) %}
+    <div class="card-body p-0">
+      <div class="list-group list-group-flush">
+        <div class="list-group-item">
+          {% if len(values) > 0 %}
+            {% for value in values %}
+              {% set active = contains_query_param(query_params, param, value=value) %}
 
-            <h5 class="d-inline">
-              <a class="badge {% if active %}badge-primary{% else %}badge-light border border-muted{% endif %} font-weight-normal my-1 mx-1"
-                 href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
-                 title="{{ value }}">
-                  {{ value | truncate(20, True) }}
-              </a>
-            </h5>
-          {% endfor %}
-        {% else %}
-          <em class="text-muted">{{ placeholder }}</em>
+              <h5 class="d-inline">
+                <a class="badge {% if active %}badge-primary{% else %}badge-light border border-muted{% endif %} font-weight-normal my-1 mx-1"
+                   href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
+                   title="{{ value }}">
+                    {{ value | truncate(20, True) }}
+                </a>
+              </h5>
+            {% endfor %}
+          {% else %}
+            <em class="text-muted">{{ placeholder }}</em>
+          {% endif %}
+        </div>
+
+        {% if len(values) > limit %}
+          <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: limit})) }}"
+             class="list-group-item list-group-item-action py-2">
+            <span class="text-muted">Show less</span>
+          </a>
+        {% elif total > limit %}
+          <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: 0})) }}"
+             class="list-group-item list-group-item-action py-2">
+            <span class="text-muted">Show all</span>
+          </a>
         {% endif %}
       </div>
-
-      {% if len(values) > limit %}
-        <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: limit})) }}"
-           class="list-group-item list-group-item-action py-2">
-          <span class="text-muted">Show less</span>
-        </a>
-      {% elif total > limit %}
-        <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: 0})) }}"
-           class="list-group-item list-group-item-action py-2">
-          <span class="text-muted">Show all</span>
-        </a>
-      {% endif %}
     </div>
   </div>
 </div>

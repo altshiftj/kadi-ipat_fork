@@ -75,58 +75,60 @@
     <div class="col-lg-8 order-2 order-lg-1">
       <div class="card">
         <div class="card-header">{% trans %}Latest updates{% endtrans %}</div>
-        <div class="list-group list-group-flush">
-          {% if resources.count() > 0 %}
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            {% if resources.count() > 0 %}
 
-            {% for resource in resources %}
-              {% if resource.type == "record" %}
-                <a href="{{ url_for('records.view_record', id=resource.id) }}"
-                   class="list-group-item list-group-item-action text-primary">
-              {% elif resource.type == "collection" %}
-                <a href="{{ url_for('collections.view_collection', id=resource.id) }}"
-                   class="list-group-item list-group-item-action text-primary">
-              {% endif %}
+              {% for resource in resources %}
+                {% if resource.type == "record" %}
+                  <a href="{{ url_for('records.view_record', id=resource.id) }}"
+                     class="list-group-item list-group-item-action text-primary">
+                {% elif resource.type == "collection" %}
+                  <a href="{{ url_for('collections.view_collection', id=resource.id) }}"
+                     class="list-group-item list-group-item-action text-primary">
+                {% endif %}
 
-                <div class="row">
-                  <div class="col-8">
-                    <small>
-                      {% snippet "resources/visibility", resource=resource %}
-                    </small>
-                    <strong>{{ resource.title }}</strong>
-                    <p>@{{ resource.identifier }}</p>
+                  <div class="row">
+                    <div class="col-8">
+                      <small>
+                        {% snippet "resources/visibility", resource=resource %}
+                      </small>
+                      <strong>{{ resource.title }}</strong>
+                      <p>@{{ resource.identifier }}</p>
+                    </div>
+
+                    <div class="col-4">
+                      <span class="badge badge-primary float-right">{{ resource.type | capitalize }}</span>
+                    </div>
                   </div>
 
-                  <div class="col-4">
-                    <span class="badge badge-primary float-right">{{ resource.type | capitalize }}</span>
+                  <div class="row">
+                    <div class="col-8">
+                      {% if resource.plain_description %}
+                        <span class="text-muted">{{ resource.plain_description | truncate(150, True) }}</span>
+                      {% else %}
+                        <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
+                      {% endif %}
+                    </div>
+
+                    <div class="col-4 d-flex justify-content-end align-self-end">
+                      <small class="text-muted">
+                        {% trans %}Last modified{% endtrans %}
+                        <from-now timestamp="{{ resource.last_modified }}"></from-now>
+                      </small>
+                    </div>
                   </div>
-                </div>
+                </a>
+              {% endfor %}
 
-                <div class="row">
-                  <div class="col-8">
-                    {% if resource.plain_description %}
-                      <span class="text-muted">{{ resource.plain_description | truncate(150, True) }}</span>
-                    {% else %}
-                      <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
-                    {% endif %}
-                  </div>
+            {% else %}
 
-                  <div class="col-4 d-flex justify-content-end align-self-end">
-                    <small class="text-muted">
-                      {% trans %}Last modified{% endtrans %}
-                      <from-now timestamp="{{ resource.last_modified }}"></from-now>
-                    </small>
-                  </div>
-                </div>
-              </a>
-            {% endfor %}
+              <div class="list-group-item">
+                <em class="text-muted">{% trans %}No resources{% endtrans %}.</em>
+              </div>
 
-          {% else %}
-
-            <div class="list-group-item">
-              <em class="text-muted">{% trans %}No resources{% endtrans %}.</em>
-            </div>
-
-          {% endif %}
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>
@@ -158,52 +160,54 @@
 
       <div class="card">
         <div class="card-header">{% trans %}My groups{% endtrans %}</div>
-        <div class="list-group list-group-flush">
-          {% if groups.count() > 0 %}
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            {% if groups.count() > 0 %}
 
-            {% for group in groups %}
-              <a href="{{ url_for('groups.view_group', id=group.id) }}"
-                 class="list-group-item list-group-item-action text-primary">
-                <div class="row">
-                  <div class="col-8">
-                    <small>
-                      {% snippet "resources/visibility", resource=group %}
-                    </small>
-                    <strong>{{ group.title }}</strong>
-                    <p>@{{ group.identifier }}</p>
+              {% for group in groups %}
+                <a href="{{ url_for('groups.view_group', id=group.id) }}"
+                   class="list-group-item list-group-item-action text-primary">
+                  <div class="row">
+                    <div class="col-8">
+                      <small>
+                        {% snippet "resources/visibility", resource=group %}
+                      </small>
+                      <strong>{{ group.title }}</strong>
+                      <p>@{{ group.identifier }}</p>
 
-                    <small class="text-muted">
-                      {% trans %}Created{% endtrans %}
-                      <from-now timestamp="{{ group.created_at }}"></from-now>
-                    </small>
+                      <small class="text-muted">
+                        {% trans %}Created{% endtrans %}
+                        <from-now timestamp="{{ group.created_at }}"></from-now>
+                      </small>
+                    </div>
+
+                    <div class="col-4">
+                      {% if group.image_name %}
+                        <img class="img-thumbnail"
+                             width="100"
+                             src="{{ url_for('api.preview_group_image', id=group.id,
+                                             ts=group.last_modified | timestamp) }}">
+                      {% endif %}
+                    </div>
                   </div>
+                </a>
+              {% endfor %}
 
-                  <div class="col-4">
-                    {% if group.image_name %}
-                      <img class="img-thumbnail"
-                           width="100"
-                           src="{{ url_for('api.preview_group_image', id=group.id,
-                                           ts=group.last_modified | timestamp) }}">
-                    {% endif %}
-                  </div>
-                </div>
-              </a>
-            {% endfor %}
+              {% if total_groups > 5 %}
+                <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}"
+                   class="list-group-item list-group-item-action">
+                  <span class="text-muted">{% trans %}View all{% endtrans %}</span>
+                </a>
+              {% endif %}
 
-            {% if total_groups > 5 %}
-              <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}"
-                 class="list-group-item list-group-item-action">
-                <span class="text-muted">{% trans %}View all{% endtrans %}</span>
-              </a>
+            {% else %}
+
+              <div class="list-group-item">
+                <em class="text-muted">{% trans %}No groups{% endtrans %}.</em>
+              </div>
+
             {% endif %}
-
-          {% else %}
-
-            <div class="list-group-item">
-              <em class="text-muted">{% trans %}No groups{% endtrans %}.</em>
-            </div>
-
-          {% endif %}
+          </div>
         </div>
       </div>
     </div>

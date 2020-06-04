@@ -195,20 +195,6 @@ main {
   display: block;
 }
 
-// Seems to fix a weird rendering issue happening on Chrome on some mobile devices.
-.list-group-flush {
-  .list-group-item {
-    border-right-width: 0;
-    border-left-width: 0;
-    border-bottom-width: 0;
-    @include border-radius(0);
-
-    &:last-child {
-      border-bottom-width: $list-group-border-width;
-    }
-  }
-}
-
 .monospace {
   font-family: monospace, monospace;
   font-size: 10pt;
