@@ -32,10 +32,13 @@
         <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
-        <tags-field endpoint="{{ url_for('api.select_tags') }}"
-                    :field="{{ json_field(form.tags) }}"
-                    :max-input-length="{{ form.tags.max_len }}">
-        </tags-field>
+        <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
+                              :field="{{ json_field(form.tags) }}"
+                              :max-input-length="{{ form.tags.max_len }}"
+                              :multiple="true"
+                              :tags="true"
+                              placeholder="Enter or search for tags">
+        </dynamic-select-field>
 
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>

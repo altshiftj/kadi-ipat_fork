@@ -19,6 +19,8 @@
                        :placeholder="placeholder"
                        :initial-values="initialValues"
                        :multiple="multiple"
+                       :tags="tags"
+                       :max-input-length="maxInputLength"
                        :id="field.id"
                        :name="field.name"
                        :required="field.validation.required"
@@ -29,12 +31,6 @@
     </dynamic-selection>
   </base-field>
 </template>
-
-<style scoped>
-.select2-hidden-accessible {
-  margin-top: 70px !important;
-}
-</style>
 
 <script>
 export default {
@@ -56,11 +52,19 @@ export default {
     },
     placeholder: {
       type: String,
-      default: 'Search'
+      default: ''
     },
     multiple: {
       type: Boolean,
       default: false
+    },
+    tags: {
+      type: Boolean,
+      default: false
+    },
+    maxInputLength: {
+      type: Number,
+      default: null
     }
   },
   methods: {

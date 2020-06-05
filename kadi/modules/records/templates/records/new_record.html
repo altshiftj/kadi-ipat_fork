@@ -35,10 +35,13 @@
 
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 
-        <tags-field endpoint="{{ url_for('api.select_tags') }}"
-                    :field="{{ json_field(form.tags) }}"
-                    :max-input-length="{{ form.tags.max_len }}">
-        </tags-field>
+        <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
+                              :field="{{ json_field(form.tags) }}"
+                              :max-input-length="{{ form.tags.max_len }}"
+                              :multiple="true"
+                              :tags="true"
+                              placeholder="Enter or search for tags">
+        </dynamic-select-field>
 
         <metadata-editor template-endpoint="{{ url_for('api.select_metadata_templates') }}" ref="editor">
         </metadata-editor>

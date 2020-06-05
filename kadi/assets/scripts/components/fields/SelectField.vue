@@ -30,12 +30,6 @@
   </base-field>
 </template>
 
-<style scoped>
-.select2-hidden-accessible {
-  margin-top: 70px !important;
-}
-</style>
-
 <script>
 export default {
   data: function() {
