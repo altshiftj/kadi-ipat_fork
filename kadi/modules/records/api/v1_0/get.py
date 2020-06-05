@@ -209,7 +209,12 @@ def get_record_links(id):
     )
 
     data = create_pagination_data(
-        record_links.total, page, per_page, "api.get_record_links", id=record.id
+        record_links.total,
+        page,
+        per_page,
+        "api.get_record_links",
+        id=record.id,
+        direction=direction,
     )
 
     schema = RecordLinkSchema(many=True)
