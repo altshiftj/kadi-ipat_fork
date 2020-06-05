@@ -16,13 +16,13 @@ from functools import wraps
 from flask import abort
 from flask import current_app
 from flask import g
+from flask import json
 from flask_login import current_user
 
 from .models import AccessToken
 from .models import AccessTokenScope
+from .utils import get_access_token_scopes
 from kadi.ext.db import db
-from kadi.lib.db import get_class_by_tablename
-from kadi.lib.utils import rgetattr
 
 
 def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=None):
@@ -64,35 +64,27 @@ def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=
     return access_token
 
 
-def get_access_token_scopes():
-    """Get all possible access token scopes.
+def json_response(status_code, body=None, headers=None):
+    """Return a JSON response to a client.
 
-    The possible scopes are currently combined from the ones set explicitly in
-    ``API_SCOPES`` in the application's configuration and from the possible permissions
-    of the different models.
-
-    :return: A dictionary mapping a scope's object to its respective actions.
+    :param status_code: The status code of the response.
+    :param body: (optional) The request body as dictionary.
+    :param headers: (optional) A dictionary of additional response headers.
+    :return: The JSON response.
     """
-    api_scopes = {}
+    body = body if body is not None else {}
+    headers = headers if headers is not None else {}
 
-    for tablename in db.metadata.tables.keys():
-        model = get_class_by_tablename(tablename)
+    response = current_app.response_class(
+        response=json.dumps(body, ensure_ascii=False),
+        status=status_code,
+        mimetype="application/json",
+    )
 
-        actions = rgetattr(model, "Meta.permissions", {}).get("actions", [])
-        global_actions = rgetattr(model, "Meta.permissions", {}).get(
-            "global_actions", []
-        )
+    for key, value in headers.items():
+        response.headers[key] = value
 
-        permission_scopes = []
-        for action, _ in actions + global_actions:
-            if action not in permission_scopes:
-                permission_scopes.append(action)
-
-        if permission_scopes:
-            api_scopes[tablename] = permission_scopes
-
-    api_scopes.update(current_app.config["API_SCOPES"])
-    return api_scopes
+    return response
 
 
 def internal_endpoint(func):

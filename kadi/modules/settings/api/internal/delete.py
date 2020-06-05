@@ -21,8 +21,8 @@ from flask_login import login_required
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
-from kadi.lib.api.utils import json_response
 from kadi.modules.settings.models import MetadataTemplate
 
 

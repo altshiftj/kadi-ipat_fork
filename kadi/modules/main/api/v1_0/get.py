@@ -16,7 +16,7 @@ from functools import partial
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.core import json_response
 from kadi.lib.web import url_for
 
 

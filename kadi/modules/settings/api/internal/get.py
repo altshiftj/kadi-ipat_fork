@@ -23,10 +23,10 @@ from marshmallow.fields import DateTime
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.schemas import AccessTokenSchema
 from kadi.lib.api.utils import create_pagination_data
-from kadi.lib.api.utils import json_response
 from kadi.lib.web import paginated_request_data
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection

@@ -16,8 +16,8 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
+from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import json_response
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User

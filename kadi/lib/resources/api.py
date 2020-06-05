@@ -19,7 +19,7 @@ from flask_login import current_user
 from .utils import add_link as _add_link
 from .utils import remove_link as _remove_link
 from kadi.ext.db import db
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.core import json_response
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.permissions.core import get_permitted_objects
@@ -56,7 +56,7 @@ def get_selected_resources(model, user=None):
                     {
                         "id": 1,
                         "text": "@sample-record-1",
-                        "body": "<HTML body>",
+                        "body": "<optional HTML body>",
                     }
                 ],
                 "pagination": {"more": false},

@@ -29,4 +29,8 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @internal_endpoint
 def select_groups():
+    """Search groups in a dynamic selections.
+
+    See :func:`kadi.lib.resources.api.get_selected_resources`.
+    """
     return get_selected_resources(Group)

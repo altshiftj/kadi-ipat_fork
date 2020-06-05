@@ -27,8 +27,8 @@ from .forms import NewAccessTokenForm
 from .models import MetadataTemplate
 from kadi.ext.db import db
 from kadi.lib.api.core import create_access_token
-from kadi.lib.api.core import get_access_token_scopes
 from kadi.lib.api.models import AccessToken
+from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider

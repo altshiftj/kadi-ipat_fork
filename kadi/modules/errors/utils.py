@@ -14,7 +14,7 @@
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.core import json_response
 
 
 def get_error_message(status_code):

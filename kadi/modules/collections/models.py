@@ -105,7 +105,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     description = db.Column(db.Text, nullable=False)
     """The description of the collection.
 
-    Restricted to a maximum length of 10k characters.
+    Restricted to a maximum length of 10,000 characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)

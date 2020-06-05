@@ -21,7 +21,7 @@ from flask_login import login_required
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
-from kadi.lib.api.utils import json_response
+from kadi.lib.api.core import json_response
 from kadi.modules.collections.core import purge_collection as _purge_collection
 from kadi.modules.collections.core import restore_collection as _restore_collection
 from kadi.modules.collections.models import Collection

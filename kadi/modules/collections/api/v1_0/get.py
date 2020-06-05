@@ -20,9 +20,9 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
+from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
-from kadi.lib.api.utils import json_response
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema

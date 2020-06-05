@@ -15,11 +15,13 @@ import re
 
 from flask import current_app
 from flask import has_request_context
-from flask import json
 from flask import request
 
 from .models import AccessToken
+from kadi.ext.db import db
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import create_pagination
+from kadi.lib.utils import rgetattr
 from kadi.lib.web import url_for
 
 
@@ -92,27 +94,35 @@ def get_api_access_token():
     return None
 
 
-def json_response(status_code, body=None, headers=None):
-    """Return a JSON response to a client.
+def get_access_token_scopes():
+    """Get all possible access token scopes.
 
-    :param status_code: The status code of the response.
-    :param body: (optional) The request body as dictionary.
-    :param headers: (optional) A dictionary of additional response headers.
-    :return: The JSON response.
+    The possible scopes are currently combined from the ones set explicitly in
+    ``API_SCOPES`` in the application's configuration and from the possible permissions
+    of the different models.
+
+    :return: A dictionary mapping a scope's object to its respective actions.
     """
-    body = body if body is not None else {}
-    headers = headers if headers is not None else {}
+    api_scopes = {}
 
-    response = current_app.response_class(
-        response=json.dumps(body, ensure_ascii=False),
-        status=status_code,
-        mimetype="application/json",
-    )
+    for tablename in db.metadata.tables.keys():
+        model = get_class_by_tablename(tablename)
 
-    for key, value in headers.items():
-        response.headers[key] = value
+        actions = rgetattr(model, "Meta.permissions", {}).get("actions", [])
+        global_actions = rgetattr(model, "Meta.permissions", {}).get(
+            "global_actions", []
+        )
 
-    return response
+        permission_scopes = []
+        for action, _ in actions + global_actions:
+            if action not in permission_scopes:
+                permission_scopes.append(action)
+
+        if permission_scopes:
+            api_scopes[tablename] = permission_scopes
+
+    api_scopes.update(current_app.config["API_SCOPES"])
+    return api_scopes
 
 
 def create_pagination_data(total, page, per_page, endpoint, **kwargs):

@@ -18,8 +18,8 @@ from flask import request
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
+from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import json_response
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.utils import find_dict_in_list
