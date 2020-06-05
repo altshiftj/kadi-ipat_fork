@@ -75,6 +75,11 @@ export default {
             term: params.term
           }, this.requestParams);
         }
+      },
+      language: {
+       removeAllItems: function() {
+          return 'Clear selection';
+        }
       }
     });
 
@@ -89,11 +94,9 @@ export default {
       }
     });
 
-    if (this.multiple) {
-      select.on('select2:unselect', e => {
-        this.$emit('unselect', e.params.data);
-      });
-    }
+    select.on('select2:unselect', e => {
+      this.$emit('unselect', e.params.data);
+    });
   },
   beforeDestroy: function() {
     $(this.$refs.select).select2('destroy');

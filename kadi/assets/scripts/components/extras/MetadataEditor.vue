@@ -98,7 +98,7 @@
           <div class="form-row align-items-center" v-if="templateEndpoint">
             <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
               <dynamic-selection placeholder="Select a metadata template"
-                                 container-classes="select2-sm"
+                                 container-classes="select2-single-sm"
                                  :endpoint="templateEndpoint"
                                  :reset-on-select="true"
                                  @select="loadTemplate">

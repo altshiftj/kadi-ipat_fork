@@ -68,7 +68,12 @@ export default {
     if (this.enableSearch) {
       const select = $(this.$refs.select).select2({
         placeholder: this.searchPlaceholder,
-        allowClear: true
+        allowClear: true,
+        language: {
+         removeAllItems: function() {
+            return 'Clear selection';
+          }
+        }
       });
 
       select.on('select2:select', e => this.input = e.params.data.id);

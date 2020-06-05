@@ -20,7 +20,8 @@
                        :initial-values="initialValues"
                        :multiple="multiple"
                        :tags="tags"
-                       :max-input-length="maxInputLength"
+                       :max-input-length="maxInputLength_"
+                       :container-classes="containerClasses"
                        :id="field.id"
                        :name="field.name"
                        :required="field.validation.required"
@@ -36,7 +37,8 @@
 export default {
   data: function() {
     return {
-      initialValues: null
+      initialValues: null,
+      maxInputLength_: null
     }
   },
   props: {
@@ -65,6 +67,10 @@ export default {
     maxInputLength: {
       type: Number,
       default: null
+    },
+    containerClasses: {
+      type: String,
+      default: ''
     }
   },
   methods: {
@@ -86,6 +92,13 @@ export default {
       } else {
         this.initialValues = [];
       }
+    }
+
+    // If no maximum input length is provided explicitely, we try to take it from the field's validation object directly
+    // instead.
+    this.maxInputLength_ = this.maxInputLength;
+    if (!this.maxInputLength && this.field.validation.max) {
+      this.maxInputLength_ = this.field.validation.max;
     }
   }
 };
