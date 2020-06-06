@@ -526,3 +526,5 @@ Ideas
 
 - ``[UI]`` Provide an administrator view to manage/configure different aspects
   of the application directly from the frontend
+
+- ``[UI]`` Provide a complete visualization of linked and related resources
