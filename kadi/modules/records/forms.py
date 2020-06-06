@@ -114,10 +114,14 @@ class BaseRecordForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
-            self.type.initial = (self.type.data, self.type.data)
+            if self.type.data is not None:
+                self.type.initial = (self.type.data, self.type.data)
+
             self.tags.initial = [(tag, tag) for tag in self.tags.data]
         elif record is not None:
-            self._fields["type"].initial = (record.type, record.type)
+            if record.type is not None:
+                self._fields["type"].initial = (record.type, record.type)
+
             self._fields["tags"].initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
             ]
