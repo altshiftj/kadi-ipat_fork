@@ -28,7 +28,21 @@
         {{ render_csrf() }}
 
         <text-field :field="titleField" @input="title = $event"></text-field>
-        <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
+
+        <div class="row">
+          <div class="col-lg">
+            <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
+          </div>
+          <div class="col-lg">
+            <dynamic-select-field endpoint="{{ url_for('api.select_record_types') }}"
+                                  placeholder="Enter or search for a record type"
+                                  container-classes="select2-single-sm"
+                                  :field="{{ json_field(form.type) }}"
+                                  :tags="true">
+            </dynamic-select-field>
+          </div>
+        </div>
+
         <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
         <select-field :field="{{ json_field(form.visibility) }}"></select-field>
 

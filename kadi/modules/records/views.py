@@ -181,6 +181,7 @@ def new_record():
             record = create_record(
                 identifier=form.identifier.data,
                 title=form.title.data,
+                type=form.type.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
                 extras=parsed_extras.values,
@@ -226,8 +227,9 @@ def edit_record(id):
         if form.validate() and parsed_extras.is_valid:
             if update_record(
                 record,
-                title=form.title.data,
                 identifier=form.identifier.data,
+                title=form.title.data,
+                type=form.type.data,
                 description=form.description.data,
                 visibility=form.visibility.data,
                 extras=parsed_extras.values,

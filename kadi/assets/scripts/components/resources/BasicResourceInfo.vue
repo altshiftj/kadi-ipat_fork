@@ -19,8 +19,13 @@
          :class="{'fa-lock': resource.visibility === 'private', 'fa-lock-open': resource.visibility === 'public'}">
       </i>
     </small>
-
     <strong>{{ resource.title }}</strong>
+    <span class="badge badge-primary font-weight-normal ml-2"
+          style="vertical-align: middle; margin-top: -0.4em;"
+          v-if="resource.type">
+      {{ resource.type }}
+    </span>
+
     <br>
     <small>@{{ resource.identifier }}</small>
 

@@ -67,6 +67,11 @@ class RecordSchema(KadiSchema):
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
+    type = NonEmptyStr(
+        filters=[strip, normalize],
+        validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
+    )
+
     description = fields.Str(
         validate=Length(
             max=Record.Meta.check_constraints["description"]["length"]["max"]

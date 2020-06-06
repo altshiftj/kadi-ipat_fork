@@ -34,6 +34,7 @@ def create_record(
     identifier,
     title,
     creator=None,
+    type=None,
     description="",
     extras=None,
     tags=None,
@@ -48,6 +49,7 @@ def create_record(
     :param title: See :attr:`.Record.title`.
     :param creator: (optional) The user that created the record. Defaults to the
         current user.
+    :param type: (optional) See :attr:`.Record.type`.
     :param description: (optional) See :attr:`.Record.description`.
     :param extras: (optional) See :attr:`.Record.extras`.
     :param tags: (optional) A list of tag names to tag the record with. See
@@ -62,6 +64,7 @@ def create_record(
         creator=creator,
         identifier=identifier,
         title=title,
+        type=type,
         description=description,
         plain_description=strip_markdown(description),
         extras=extras,

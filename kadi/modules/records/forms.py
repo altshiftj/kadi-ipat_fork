@@ -71,6 +71,12 @@ class BaseRecordForm(FlaskForm):
         description="Unique identifier of this record.",
     )
 
+    type = DynamicSelectField(
+        "Type",
+        filters=[strip, normalize],
+        validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
+    )
+
     description = LFTextAreaField(
         "Description",
         validators=[
@@ -91,9 +97,7 @@ class BaseRecordForm(FlaskForm):
     )
 
     tags = TagsField(
-        "Tags",
-        description="Select from existing tags or create new ones.",
-        max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
+        "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
     def __init__(self, *args, record=None, **kwargs):
@@ -110,8 +114,10 @@ class BaseRecordForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
+            self.type.initial = (self.type.data, self.type.data)
             self.tags.initial = [(tag, tag) for tag in self.tags.data]
         elif record is not None:
+            self._fields["type"].initial = (record.type, record.type)
             self._fields["tags"].initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
             ]

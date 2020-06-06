@@ -82,6 +82,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         check_constraints = {
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
+            "type": {"length": {"max": 50}},
             "description": {"length": {"max": 10000}},
             "state": {"values": ["active", "deleted", "purged"]},
             "visibility": {"values": ["private", "public"]},
@@ -110,10 +111,16 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     Restricted to a maximum length of 150 characters.
     """
 
+    type = db.Column(db.Text, nullable=True)
+    """The optional type of the record.
+
+    Restricted to a maximum length of 50 characters.
+    """
+
     description = db.Column(db.Text, nullable=False)
     """The description of the record.
 
-    Restricted to a maximum length of 10k characters.
+    Restricted to a maximum length of 10,000 characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)
@@ -199,6 +206,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         creator,
         identifier,
         title,
+        type=None,
         description="",
         plain_description="",
         extras=None,
@@ -210,6 +218,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         :param creator: The user that created the record.
         :param identifier: The unique identifier of the record.
         :param title: The title of the record.
+        :param type: (optional) The type of the record.
         :param description: (optional) The description of the record.
         :param plain_description: (optional) The plain description of the record.
         :param extras: (optional) The extra metadata of the record.
@@ -223,6 +232,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             creator=creator,
             identifier=identifier,
             title=title,
+            type=type,
             description=description,
             plain_description=plain_description,
             extras=extras,
@@ -330,7 +340,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     description = db.Column(db.Text, nullable=False)
     """The description of the file.
 
-    Restricted to a maximum length of 10k characters.
+    Restricted to a maximum length of 10,000 characters.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)

@@ -63,6 +63,7 @@ def new_record():
 
     :reqjson string identifier: See :attr:`.Record.identifier`.
     :reqjson string title: See :attr:`.Record.title`.
+    :reqjson string type: (optional) See :attr:`.Record.type`.
     :reqjson string description: (optional) See :attr:`.Record.description`.
     :reqjson string visibility: (optional) See :attr:`.Record.visibility`.
     :reqjson array extras: (optional) See :attr:`.Record.extras`.

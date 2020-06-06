@@ -188,6 +188,7 @@ def test_data(i_am_sure):
             creator=member.user,
             identifier="sample-record-" + str(i),
             title="Sample record " + str(i),
+            type="Sample",
             description="This is a sample record.",
             visibility="private" if i <= 15 else "public",
             extras=[

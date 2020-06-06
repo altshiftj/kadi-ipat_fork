@@ -48,6 +48,7 @@ def edit_record(id):
 
     :reqjson string identifier: (optional) See :attr:`.Record.identifier`.
     :reqjson string title: (optional) See :attr:`.Record.title`.
+    :reqjson string type: (optional) See :attr:`.Record.type`.
     :reqjson string description: (optional) See :attr:`.Record.description`.
     :reqjson string visibility: (optional) See :attr:`.Record.visibility`.
     :reqjson array extras: (optional) See :attr:`.Record.extras`.

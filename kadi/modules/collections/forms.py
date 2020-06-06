@@ -86,9 +86,7 @@ class BaseCollectionForm(FlaskForm):
     )
 
     tags = TagsField(
-        "Tags",
-        max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
-        description="Select from existing tags or create new ones.",
+        "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
     def __init__(self, *args, collection=None, **kwargs):

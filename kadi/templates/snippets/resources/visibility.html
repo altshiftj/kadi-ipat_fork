@@ -12,8 +12,6 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% if resource.visibility == "public" %}
-  <i class="fas fa-lock-open mr-1"></i>
-{% else %}
-  <i class="fas fa-lock mr-1"></i>
-{% endif %}
+<i class="fas {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1"
+   style="vertical-align: middle; margin-top: -0.4em;">
+</i>
