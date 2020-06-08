@@ -87,7 +87,8 @@ from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _package_files_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.settings.blueprint import bp as settings_bp
-from kadi.modules.settings.models import MetadataTemplate
+from kadi.modules.templates.blueprint import bp as templates_bp
+from kadi.modules.templates.models import MetadataTemplate
 from kadi.modules.workflows.blueprint import bp as workflows_bp
 from kadi.modules.workflows.models import Workflow
 from kadi.plugins import hookspecs
@@ -241,6 +242,7 @@ def _register_blueprints(app):
     app.register_blueprint(notifications_bp)
     app.register_blueprint(records_bp, url_prefix="/records")
     app.register_blueprint(settings_bp, url_prefix="/settings")
+    app.register_blueprint(templates_bp, url_prefix="/templates")
 
     # Register plugin blueprints.
     app.plugin_manager.hook.kadi_register_blueprints(app=app)

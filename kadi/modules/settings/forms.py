@@ -31,7 +31,6 @@ from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import UTCDateTimeField
 from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.accounts.models import User
-from kadi.modules.settings.models import MetadataTemplate
 
 
 class EditProfileForm(FlaskForm):
@@ -92,25 +91,6 @@ class EditProfileForm(FlaskForm):
             max=identity_class.Meta.check_constraints["displayname"]["length"]["max"]
         )
         self.displayname.validators.append(validator)
-
-
-class ManageTemplateForm(FlaskForm):
-    """A form for use in creating new extra record metadata templates."""
-
-    name = StringField(
-        "Name",
-        filters=[strip, normalize],
-        validators=[
-            DataRequired(),
-            Length(
-                max=MetadataTemplate.Meta.check_constraints["name"]["length"]["max"]
-            ),
-        ],
-    )
-
-    submit_create = SubmitField("Create template")
-
-    submit_update = SubmitField("Save changes")
 
 
 class ChangePasswordForm(FlaskForm):

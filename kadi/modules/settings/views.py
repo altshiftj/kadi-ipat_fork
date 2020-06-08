@@ -22,9 +22,7 @@ from flask_login import login_required
 from .blueprint import bp
 from .forms import ChangePasswordForm
 from .forms import EditProfileForm
-from .forms import ManageTemplateForm
 from .forms import NewAccessTokenForm
-from .models import MetadataTemplate
 from kadi.ext.db import db
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
@@ -35,7 +33,6 @@ from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
-from kadi.modules.records.extras import parse_extra_formdata
 
 
 def _send_email_confirmation_mail(identity):
@@ -112,49 +109,6 @@ def change_password():
             flash("Invalid password.", "danger")
 
     return render_template("settings/change_password.html", title="Password", form=form)
-
-
-@bp.route("/metadata_templates", methods=["GET", "POST"])
-@login_required
-def manage_templates():
-    """Page for a user to manage their extra record metadata templates."""
-    form = ManageTemplateForm()
-    extra_metadata = []
-    current_template = request.args.get("current_template", None, type=int)
-
-    if request.method == "POST":
-        parsed_extras = parse_extra_formdata()
-        extra_metadata = parsed_extras.formdata
-
-        if form.validate() and parsed_extras.is_valid:
-            if current_template is not None:
-                template = MetadataTemplate.query.get(current_template)
-                if template and template.creator == current_user:
-                    update_object(
-                        template, name=form.name.data, data=parsed_extras.values
-                    )
-                    db.session.commit()
-                    flash("Template updated successfully.", "success")
-                    return redirect(url_for("settings.manage_templates"))
-
-                flash("Error updating template.", "danger")
-                return redirect(url_for("settings.manage_templates"))
-
-            template = MetadataTemplate.create(
-                creator=current_user, name=form.name.data, data=parsed_extras.values
-            )
-            db.session.commit()
-            flash("Template created successfully.", "success")
-            return redirect(url_for("settings.manage_templates"))
-
-        flash("Error creating template.", "danger")
-
-    return render_template(
-        "settings/manage_templates.html",
-        title="Metadata templates",
-        form=form,
-        js_resources={"current_template": current_template, "extras": extra_metadata},
-    )
 
 
 @bp.route("/access_tokens", methods=["GET", "POST"])

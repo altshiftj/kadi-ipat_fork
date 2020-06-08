@@ -51,6 +51,6 @@ Modules
    :members:
    :show-inheritance:
 
-.. automodule:: kadi.modules.settings.models
+.. automodule:: kadi.modules.templates.models
    :members:
    :show-inheritance:

@@ -14,7 +14,7 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
+from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
@@ -22,22 +22,21 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
-from kadi.modules.settings.models import MetadataTemplate
-from kadi.modules.settings.schemas import MetadataTemplateSchema
+from kadi.modules.templates.models import MetadataTemplate
 
 
-api = partial(api.route, methods=["POST"])
+api = partial(api.route, methods=["DELETE"])
 
 
-@api("/settings/metadata_templates", v=None)
+@api("/templates/metadata/<int:id>", v=None)
 @login_required
 @internal_endpoint
-def new_metadata_template():
-    schema = MetadataTemplateSchema()
-    data = schema.load_or_400(request.get_json())
+def remove_metadata_template(id):
+    template = MetadataTemplate.query.get_or_404(id)
+    if template.creator != current_user:
+        abort(404)
 
-    template = MetadataTemplate.create(creator=current_user, **data)
+    db.session.delete(template)
     db.session.commit()
 
-    template = schema.dump(template)
-    return json_response(201, template)
+    return json_response(204)

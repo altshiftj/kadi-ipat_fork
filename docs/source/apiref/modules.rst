@@ -9,8 +9,6 @@ that were not already listed in other sections.
 Accounts
 --------
 
-.. automodule:: kadi.modules.accounts
-
 .. automodule:: kadi.modules.accounts.providers.core
    :members:
    :show-inheritance:
@@ -42,8 +40,6 @@ Accounts
 Collections
 -----------
 
-.. automodule:: kadi.modules.collections
-
 .. automodule:: kadi.modules.collections.core
    :members:
    :show-inheritance:
@@ -63,16 +59,12 @@ Collections
 Errors
 ------
 
-.. automodule:: kadi.modules.errors
-
 .. automodule:: kadi.modules.errors.utils
    :members:
    :show-inheritance:
 
 Groups
 ------
-
-.. automodule:: kadi.modules.groups
 
 .. automodule:: kadi.modules.groups.core
    :members:
@@ -93,8 +85,6 @@ Groups
 Notifications
 -------------
 
-.. automodule:: kadi.modules.notifications
-
 .. automodule:: kadi.modules.notifications.core
    :members:
    :show-inheritance:
@@ -114,8 +104,6 @@ Notifications
 Permissions
 -----------
 
-.. automodule:: kadi.modules.permissions
-
 .. automodule:: kadi.modules.permissions.core
    :members:
    :show-inheritance:
@@ -130,8 +118,6 @@ Permissions
 
 Records
 -------
-
-.. automodule:: kadi.modules.records
 
 .. automodule:: kadi.modules.records.core
    :members:
@@ -164,12 +150,17 @@ Records
 Settings
 --------
 
-.. automodule:: kadi.modules.settings
-
 .. automodule:: kadi.modules.settings.forms
    :members:
    :show-inheritance:
 
-.. automodule:: kadi.modules.settings.schemas
+Templates
+---------
+
+.. automodule:: kadi.modules.templates.forms
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.templates.schemas
    :members:
    :show-inheritance:

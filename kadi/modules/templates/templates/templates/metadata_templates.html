@@ -12,16 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "settings/settings_base.html" %}
-
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb", url=url_for("settings.manage_templates"), title="Metadata templates" %}
-{% endblock %}
+{% extends "templates/templates_base.html" %}
 
 {% block content %}
   <div class="card">
-    {% include "settings/snippets/settings_menu.html" %}
+    {% include "templates/snippets/templates_menu.html" %}
 
     <div class="card-body">
       <submission-form selector=".submit-button" :action="formAction" ref="form">
@@ -104,5 +99,5 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ render_js("app/settings/manage-templates.js") }}
+  {{ render_js("app/templates/metadata-templates.js") }}
 {% endblock %}

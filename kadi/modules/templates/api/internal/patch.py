@@ -24,14 +24,14 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.db import update_object
-from kadi.modules.settings.models import MetadataTemplate
-from kadi.modules.settings.schemas import MetadataTemplateSchema
+from kadi.modules.templates.models import MetadataTemplate
+from kadi.modules.templates.schemas import MetadataTemplateSchema
 
 
 api = partial(api.route, methods=["PATCH"])
 
 
-@api("/settings/metadata_templates/<int:id>", v=None)
+@api("/templates/metadata/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def edit_metadata_template(id):

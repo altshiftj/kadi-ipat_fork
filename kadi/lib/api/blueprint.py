@@ -110,3 +110,4 @@ import kadi.modules.notifications.api
 import kadi.modules.permissions.api
 import kadi.modules.records.api
 import kadi.modules.settings.api
+import kadi.modules.templates.api
