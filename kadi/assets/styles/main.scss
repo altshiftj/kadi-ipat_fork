@@ -354,9 +354,9 @@ main {
 
   .select2-single-sm.select2-selection {
     &.select2-selection--single, .select2-selection__rendered  {
+      @include font-size($custom-select-font-size-sm);
       height: $custom-select-height-sm !important;
       line-height: $custom-select-height-sm !important;
-      @include font-size($custom-select-font-size-sm);
     }
 
     .select2-selection__placeholder {

@@ -22,7 +22,10 @@ import kadi.lib.constants as const
 class BaseConfig:
     """Base configuration."""
 
-    # Celery
+    ##########
+    # Celery #
+    ##########
+
     BROKER_TRANSPORT_OPTIONS = {
         "max_retries": 3,
         "interval_start": 0,
@@ -54,20 +57,36 @@ class BaseConfig:
         },
     }
 
-    # Flask
+    #########
+    # Flask #
+    #########
+
     SESSION_COOKIE_NAME = "kadi_session"
 
-    # PluginEngine
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    ################
+    # PluginEngine #
+    ################
+
+    # Note: Can be removed once the old plugin system is gone.
     PLUGINENGINE_NAMESPACE = "kadi.plugins"
 
-    # SQLAlchemy
+    ##############
+    # SQLAlchemy #
+    ##############
+
     SQLALCHEMY_DATABASE_URI = None
 
+    # Pessimistic disconnect handling.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Talisman
+    ############
+    # Talisman #
+    ############
+
     FLASK_TALISMAN_OPTIONS = {
         "content_security_policy": {
             "default-src": "'self'",
@@ -82,10 +101,16 @@ class BaseConfig:
         "session_cookie_secure": False,
     }
 
-    # WTForms
+    ###########
+    # WTForms #
+    ###########
+
     WTF_CSRF_TIME_LIMIT = None
 
-    # Kadi
+    ########
+    # Kadi #
+    ########
+
     API_SCOPES = {"user": ["read"]}
 
     API_VERSIONS = ["1.0"]
@@ -200,7 +225,10 @@ class BaseConfig:
 class ProductionConfig(BaseConfig):
     """Production configuration."""
 
-    # Flask
+    #########
+    # Flask #
+    #########
+
     FLASK_SKIP_DOTENV = True
 
     PREFERRED_URL_SCHEME = "https"
@@ -209,7 +237,10 @@ class ProductionConfig(BaseConfig):
 
     USE_X_SENDFILE = True
 
-    # Kadi
+    ########
+    # Kadi #
+    ########
+
     EXPERIMENTAL_FEATURES = False
 
     LOCALE_COOKIE_SECURE = True
@@ -218,7 +249,10 @@ class ProductionConfig(BaseConfig):
 class DevelopmentConfig(BaseConfig):
     """Development configuration."""
 
-    # Celery
+    ##########
+    # Celery #
+    ##########
+
     BROKER_URL = "amqp://kadi:kadi@localhost:5672/kadi"
 
     # Flask
@@ -226,12 +260,20 @@ class DevelopmentConfig(BaseConfig):
 
     SERVER_NAME = "localhost:5000"
 
+    # Workaround to make use of "localhost" as domain, which seems to work as long as we
+    # do not need to deal with subdomains.
     SESSION_COOKIE_DOMAIN = False
 
-    # SQLAlchemy
+    ##############
+    # SQLAlchemy #
+    ##############
+
     SQLALCHEMY_DATABASE_URI = "postgresql://kadi:kadi@localhost:5432/kadi"
 
-    # Kadi
+    ########
+    # Kadi #
+    ########
+
     AUTH_PROVIDERS = [{"type": "local", "allow_registration": True}]
 
     SMTP_HOST = "localhost"
@@ -246,26 +288,40 @@ class DevelopmentConfig(BaseConfig):
 class TestingConfig(BaseConfig):
     """Testing configuration."""
 
-    # Elasticsearch
+    #################
+    # Elasticsearch #
+    #################
+
     ELASTICSEARCH_HOSTS = None
 
-    # Flask
+    #########
+    # Flask #
+    #########
+
     FLASK_SKIP_DOTENV = True
 
     SECRET_KEY = "s3cr3t"
 
     SERVER_NAME = "localhost"
 
+    # Workaround to make use of "localhost" as domain, which seems to work as long as we
+    # do not need to deal with subdomains.
     SESSION_COOKIE_DOMAIN = False
 
     TESTING = True
 
-    # SQLAlchemy
+    ##############
+    # SQLAlchemy #
+    ##############
+
     SQLALCHEMY_DATABASE_URI = (
         "postgresql://kadi_test:kadi_test@localhost:5432/kadi_test"
     )
 
-    # WTForms
+    ###########
+    # WTForms #
+    ###########
+
     WTF_CSRF_ENABLED = False
 
 
