@@ -114,7 +114,7 @@
 </style>
 
 <script>
-import undoRedoMixin from 'scripts/mixins/undo-redo-mixin';
+import undoRedoMixin from 'scripts/lib/mixins/undo-redo-mixin';
 
 export default {
   mixins: [
