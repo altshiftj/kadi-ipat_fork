@@ -15,7 +15,6 @@ import json
 from uuid import uuid4
 
 from flask_login import login_user as _login_user
-from jinja2 import Markup
 
 from .schemas import UserSchema
 from kadi.lib.storage.local import delete_thumbnail
@@ -65,20 +64,11 @@ def delete_user_image(user):
         user.image_name = None
 
 
-def json_user(user, escape=True):
-    """Convert a user into JSON representation.
+def json_user(user):
+    """Convert a user into a JSON representation.
 
     :param user: The user to convert.
-    :param escape: (optional) Flag indicating wether to HTML escape the resulting JSON
-        string.
     :return: The converted user.
     """
-
-    # Exclude the about information, as it could be quite verbose.
     schema = UserSchema(_internal=True, exclude=["about"])
-    data = json.dumps(schema.dump(user), ensure_ascii=False)
-
-    if escape:
-        data = Markup.escape(data)
-
-    return data
+    return json.dumps(schema.dump(user))

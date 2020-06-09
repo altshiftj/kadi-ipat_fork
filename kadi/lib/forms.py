@@ -14,7 +14,6 @@
 import json
 from datetime import timezone
 
-from jinja2 import Markup
 from wtforms import DateTimeField
 from wtforms import FileField
 from wtforms import SelectField
@@ -249,17 +248,10 @@ def field_to_dict(field):
     return data
 
 
-def json_field(field, escape=True):
+def json_field(field):
     """Convert a form field into a JSON representation.
 
     :param field: The form field to convert.
-    :param escape: (optional) Flag indicating wether to HTML escape the resulting JSON
-        string.
     :return: The converted form field.
     """
-    data = json.dumps(field_to_dict(field), ensure_ascii=False)
-
-    if escape:
-        data = Markup.escape(data)
-
-    return data
+    return json.dumps(field_to_dict(field))
