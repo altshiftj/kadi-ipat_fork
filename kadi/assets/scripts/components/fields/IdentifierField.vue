@@ -17,11 +17,10 @@
     <template v-slot="props">
       <div class="input-group">
         <input type="text"
-               class="form-control form-control-sm"
                :id="field.id"
                :name="field.name"
                :required="field.validation.required"
-               :class="{'has-error': props.hasError}"
+               :class="[{'has-error': props.hasError}, classes]"
                :readonly="!editIdentifier"
                v-model="identifier"
                ref="input">
@@ -51,7 +50,11 @@ export default {
   },
   props: {
     field: Object,
-    input: String
+    input: String,
+    classes: {
+      type: String,
+      default: "form-control form-control-sm"
+    }
   },
   methods: {
     toggleEdit: function() {

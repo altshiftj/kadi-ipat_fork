@@ -18,7 +18,7 @@
       <markdown-editor :id="field.id"
                        :name="field.name"
                        :required="field.validation.required"
-                       :classes="props.hasError ? 'has-error' : ''"
+                       :class="{'has-error': props.hasError}"
                        :initial-value="field.data"
                        @input="input = $event">
       </markdown-editor>

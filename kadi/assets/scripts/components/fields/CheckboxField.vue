@@ -16,10 +16,10 @@
   <div class="mb-3">
     <div class="form-check form-check-inline">
       <input type="checkbox"
-             class="form-check-input"
              :id="field.id"
              :name="field.name"
              :disabled="disabled"
+             :class="classes"
              v-model="input">
 
       <label class="form-check-label" :for="field.id">{{ field.label }}</label>
@@ -40,6 +40,10 @@ export default {
     disabled: {
       type: Boolean,
       default: false
+    },
+    classes: {
+      type: String,
+      default: "form-check-input"
     }
   },
   watch: {

@@ -13,23 +13,25 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" v-if="field !== null">
-    <dynamic-selection :endpoint="endpoint"
-                       :request-params="requestParams"
-                       :placeholder="placeholder"
-                       :initial-values="initialValues"
-                       :multiple="multiple"
-                       :tags="tags"
-                       :max-input-length="maxInputLength_"
-                       :container-classes="containerClasses"
-                       :id="field.id"
-                       :name="field.name"
-                       :required="field.validation.required"
-                       :disabled="disabled"
-                       :class="{'has-error': field.errors.length > 0}"
-                       @select="selectItem"
-                       @unselect="unselectItem">
-    </dynamic-selection>
+  <base-field :field="field">
+    <template v-slot="props">
+      <dynamic-selection :endpoint="endpoint"
+                         :request-params="requestParams"
+                         :placeholder="placeholder"
+                         :initial-values="initialValues"
+                         :multiple="multiple"
+                         :tags="tags"
+                         :max-input-length="maxInputLength_"
+                         :container-classes="containerClasses"
+                         :id="field.id"
+                         :name="field.name"
+                         :required="field.validation.required"
+                         :disabled="disabled"
+                         :class="[{'has-error': props.hasError}, 'select2-hidden-accessible']"
+                         @select="selectItem"
+                         @unselect="unselectItem">
+      </dynamic-selection>
+    </template>
   </base-field>
 </template>
 

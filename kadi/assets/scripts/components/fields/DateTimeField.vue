@@ -13,23 +13,37 @@
    - limitations under the License. -->
 
 <template>
-  <input type="button"
-         class="btn btn-primary"
-         :id="field.id"
-         :name="field.name"
-         :value="label"
-         @click="$emit('click')">
+  <base-field :field="field">
+    <template v-slot="props">
+      <input type="hidden" :name="field.name" :value="input">
+      <date-time-picker :id="field.id"
+                        :required="field.validation.required"
+                        :initial-value="field.data"
+                        :class="(props.hasError ? 'has-error ' : '') + classes"
+                        @input="input = $event">
+      </date-time-picker>
+    </template>
+  </base-field>
 </template>
 
 <script>
 export default {
   data: function() {
     return {
-      label: this.field.label,
+      input: this.field.data
     }
   },
   props: {
-    field: Object
+    field: Object,
+    classes: {
+      type: String,
+      default: ''
+    }
+  },
+  watch: {
+    input: function() {
+      this.$emit('input', this.input);
+    }
   }
 };
 </script>

@@ -55,7 +55,6 @@
                 :id="id"
                 :name="name"
                 :required="required"
-                :class="classes"
                 :rows="rows"
                 v-model="input"
                 @keydown.tab="handleTab"
@@ -221,10 +220,6 @@ export default {
       default: false
     },
     initialValue: {
-      type: String,
-      default: ''
-    },
-    classes: {
       type: String,
       default: ''
     },

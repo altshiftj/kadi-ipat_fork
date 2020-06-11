@@ -15,15 +15,14 @@
 <template>
   <base-field :field="field" ref="base">
     <template v-slot="props">
-      <textarea class="form-control"
-               :id="field.id"
-               :name="field.name"
-               :required="field.validation.required"
-               :disabled="disabled"
-               :placeholder="placeholder"
-               :rows="rows"
-               :class="{'has-error': props.hasError}"
-               v-model="input">
+      <textarea :id="field.id"
+                :name="field.name"
+                :required="field.validation.required"
+                :disabled="disabled"
+                :placeholder="placeholder"
+                :rows="rows"
+                :class="[{'has-error': props.hasError}, classes]"
+                v-model="input">
       </textarea>
     </template>
   </base-field>
@@ -49,6 +48,10 @@ export default {
     rows: {
       type: Number,
       default: 3
+    },
+    classes: {
+      type: String,
+      default: "form-control"
     }
   },
   watch: {

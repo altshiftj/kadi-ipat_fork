@@ -16,12 +16,11 @@
   <base-field :field="field" ref="base">
     <template v-slot="props">
       <input type="password"
-             class="form-control"
              :id="field.id"
              :name="field.name"
              :required="field.validation.required"
              :disabled="disabled"
-             :class="{'has-error': props.hasError}"
+             :class="[{'has-error': props.hasError}, classes]"
              v-model="input">
 
       <slot></slot>
@@ -41,6 +40,10 @@ export default {
     disabled: {
       type: Boolean,
       default: false
+    },
+    classes: {
+      type: String,
+      default: "form-control"
     }
   },
   watch: {

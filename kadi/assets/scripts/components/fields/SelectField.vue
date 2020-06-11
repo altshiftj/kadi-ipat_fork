@@ -14,19 +14,20 @@
 
 <template>
   <base-field :field="field">
-    <select class="form-control custom-select"
-            :id="field.id"
-            :name="field.name"
-            :required="field.validation.required"
-            :disabled="disabled"
-            :class="{'has-error': field.errors.length > 0}"
-            v-model="input"
-            ref="select">
+    <template v-slot="props">
+      <select :id="field.id"
+              :name="field.name"
+              :required="field.validation.required"
+              :disabled="disabled"
+              :class="[{'has-error': props.hasError}, enableSearch ? 'select2-hidden-accessible' : classes]"
+              v-model="input"
+              ref="select">
 
-      <option v-for="choice in field.choices" :value="choice[0]">
-        {{ choice[1] }}
-      </option>
-    </select>
+        <option v-for="choice in field.choices" :value="choice[0]">
+          {{ choice[1] }}
+        </option>
+      </select>
+    </template>
   </base-field>
 </template>
 
@@ -44,11 +45,19 @@ export default {
       type: Boolean,
       default: false
     },
+    classes: {
+      type: String,
+      default: 'form-control custom-select'
+    },
     enableSearch: {
       type: Boolean,
       default: false
     },
     searchPlaceholder: {
+      type: String,
+      default: ''
+    },
+    searchContainerClasses: {
       type: String,
       default: ''
     }
@@ -67,6 +76,7 @@ export default {
   mounted: function() {
     if (this.enableSearch) {
       const select = $(this.$refs.select).select2({
+        containerCssClass: this.searchContainerClasses,
         placeholder: this.searchPlaceholder,
         allowClear: true,
         language: {

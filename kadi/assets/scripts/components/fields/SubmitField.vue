@@ -14,10 +14,10 @@
 
 <template>
   <input type="submit"
-         class="btn btn-primary"
          :id="field.id"
          :name="field.name"
-         :value="label">
+         :value="label"
+         :class="classes">
 </template>
 
 <script>
@@ -28,7 +28,11 @@ export default {
     }
   },
   props: {
-    field: Object
+    field: Object,
+    classes: {
+      type: String,
+      default: "btn btn-primary"
+    }
   }
 };
 </script>
