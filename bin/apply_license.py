@@ -141,7 +141,10 @@ def apply_license(path, apply):
 
                     break
 
-    click.secho("Finished checking files.", fg="green")
+    if apply:
+        click.secho("Finished applying licenses.", fg="green")
+    else:
+        click.secho("Finished checking files.", fg="green")
 
     if found_missing_headers and not apply:
         click.echo("\nRerun with -a/--apply to apply the missing license headers.")

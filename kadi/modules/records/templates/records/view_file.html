@@ -35,16 +35,14 @@
 
       <p>
         {{ file.mimetype }}
-        <br>
-        <small class="text-muted">Persistent ID: {{ file.id }}</small>
-      </p>
-
-      <p class="text-muted">
-        md5:{{ file.checksum }}
+        <strong class="mx-2">-</strong>
+        <span class="mr-1">md5:{{ file.checksum }}</span>
         <tooltip-item title="This checksum (MD5 hash) can be used to verify the integrity of this file."
                       container="#vm">
           <i class="fas fa-question-circle"></i>
         </tooltip-item>
+        <br>
+        <small class="text-muted">Persistent ID: {{ file.id }}</small>
       </p>
 
       <div class="my-5">

@@ -33,7 +33,7 @@ from kadi.lib.schemas import ValidateUUID
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
-from kadi.modules.records.extras import ExtraMetadata
+from kadi.modules.records.extras import ExtraSchema
 
 
 class RecordSchema(KadiSchema):
@@ -68,6 +68,7 @@ class RecordSchema(KadiSchema):
     )
 
     type = NonEmptyStr(
+        allow_none=True,
         filters=[strip, normalize],
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
     )
@@ -82,7 +83,7 @@ class RecordSchema(KadiSchema):
         validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
     )
 
-    extras = ExtraMetadata()
+    extras = fields.Method("_serialize_extras", deserialize="_deserialize_extras")
 
     tags = SortedPluck(TagSchema, "name", many=True)
 
@@ -112,6 +113,12 @@ class RecordSchema(KadiSchema):
     def _post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Record, self.previous_record)
         return data
+
+    def _serialize_extras(self, obj):
+        return obj.extras
+
+    def _deserialize_extras(self, value):
+        return ExtraSchema(many=True).load(value)
 
     def _generate_links(self, obj):
         links = {

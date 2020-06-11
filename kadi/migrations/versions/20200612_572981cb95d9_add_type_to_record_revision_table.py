@@ -10,7 +10,6 @@ from alembic import op
 
 import kadi.lib.migration_types
 
-
 # revision identifiers, used by Alembic.
 revision = "572981cb95d9"
 down_revision = "3a530d4c08a2"

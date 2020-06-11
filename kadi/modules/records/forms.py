@@ -46,7 +46,7 @@ from kadi.modules.permissions.core import has_permission
 
 
 class BaseRecordForm(FlaskForm):
-    """Base form class for creating or updating records.
+    """Base form class for use in creating or updating records.
 
     :param record: (optional) A record used for prefilling the form.
     """
@@ -117,7 +117,7 @@ class BaseRecordForm(FlaskForm):
             if self.type.data is not None:
                 self.type.initial = (self.type.data, self.type.data)
 
-            self.tags.initial = [(tag, tag) for tag in self.tags.data]
+            self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
         elif record is not None:
             if record.type is not None:
                 self._fields["type"].initial = (record.type, record.type)
@@ -160,6 +160,8 @@ class NewRecordForm(BaseRecordForm):
         if record is not None and not has_permission(user, "read", "record", record.id):
             record = None
 
+        super().__init__(*args, record=record, **kwargs)
+
         readable_collections = get_permitted_objects(user, "read", "collection")
         linkable_collections = get_permitted_objects(user, "link", "collection")
 
@@ -168,10 +170,7 @@ class NewRecordForm(BaseRecordForm):
             .filter(Collection.state == "active")
             .with_entities(Collection.id)
         )
-
-        permitted_collection_ids = [c[0] for c in permitted_collections]
-
-        super().__init__(*args, record=record, **kwargs)
+        permitted_collection_ids = [c.id for c in permitted_collections]
 
         # Set the initial values of the dynamic selections based on the submitted form
         # data.

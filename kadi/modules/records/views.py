@@ -86,7 +86,7 @@ def records():
         "mimetype_limit": mimetype_limit,
     }
 
-    records = get_permitted_objects(current_user, "read", "record").active()
+    records_query = get_permitted_objects(current_user, "read", "record").active()
 
     search_results, total_records = search_records(
         query,
@@ -95,7 +95,7 @@ def records():
         mimetypes=mimetypes,
         page=page,
         per_page=per_page,
-        records_query=records,
+        records_query=records_query,
         highlight=True,
     )
     pagination = create_pagination(total_records, page, per_page)
@@ -118,7 +118,7 @@ def records():
     tags = [tag[0] for tag in tags]
 
     mimetypes = (
-        records.join(Record.files)
+        records_query.join(Record.files)
         .filter(File.state == "active")
         .order_by(File.mimetype)
         .with_entities(File.mimetype)

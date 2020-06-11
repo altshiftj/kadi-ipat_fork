@@ -33,7 +33,7 @@ class WorkflowSchema(KadiSchema):
     name = NonEmptyStr(
         required=True,
         filters=[strip, normalize],
-        validate=[Length(max=Workflow.Meta.check_constraints["name"]["length"]["max"])],
+        validate=Length(max=Workflow.Meta.check_constraints["name"]["length"]["max"]),
     )
 
     data = fields.Dict(required=True)

@@ -21,8 +21,7 @@
 
     <div class="row align-items-end">
       <div class="col-lg-8">
-        <dynamic-pagination class="mt-4"
-                            :endpoint="endpoint"
+        <dynamic-pagination :endpoint="endpoint"
                             :args="{_internal: true}"
                             :total="total"
                             :per-page="perPage"
@@ -39,34 +38,34 @@
 </template>
 
 <script>
-  export default {
-    data: function() {
-      return {
-        items: [],
-        total: 0,
-        initialized: false
-      }
+export default {
+  data: function() {
+    return {
+      items: [],
+      total: 0,
+      initialized: false
+    }
+  },
+  props: {
+    endpoint: String,
+    placeholder: {
+      type: String,
+      default: 'No data.'
     },
-    props: {
-      endpoint: String,
-      placeholder: {
-        type: String,
-        default: 'No data.'
-      },
-      perPage: {
-        type: Number,
-        default: 10
-      }
+    perPage: {
+      type: Number,
+      default: 10
+    }
+  },
+  methods: {
+    updateData: function(data) {
+      this.initialized = true;
+      this.items = data.items;
+      this.total = data._pagination.total_items;
     },
-    methods: {
-      updateData: function(data) {
-        this.initialized = true;
-        this.items = data.items;
-        this.total = data._pagination.total_items;
-      },
-      update: function() {
-        this.$refs.pagination.updateData();
-      }
+    update: function() {
+      this.$refs.pagination.updateData();
     }
   }
+}
 </script>

@@ -39,9 +39,9 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             "actions": [
                 ("read", "View this group."),
                 ("update", "Edit this group."),
-                ("delete", "Delete this group."),
-                ("members", "Manage members of this group."),
                 ("link", "Manage links of this group with other resources."),
+                ("members", "Manage members of this group."),
+                ("delete", "Delete this group."),
             ],
             "roles": [
                 ("member", ["read"]),
@@ -53,9 +53,9 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("create", "Create groups."),
                 ("read", "View any group."),
                 ("update", "Edit any group."),
-                ("delete", "Delete any group."),
-                ("members", "Manage members of any group."),
                 ("link", "Manage links of any group with other resources."),
+                ("members", "Manage members of any group."),
+                ("delete", "Delete any group."),
             ],
         }
         """Possible permissions and roles for groups.

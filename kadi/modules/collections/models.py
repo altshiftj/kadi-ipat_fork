@@ -44,9 +44,9 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             "actions": [
                 ("read", "View this collection."),
                 ("update", "Edit this collection."),
-                ("delete", "Delete this collection."),
-                ("permissions", "Manage permissions of this collection."),
                 ("link", "Manage links of this collection with other resources."),
+                ("permissions", "Manage permissions of this collection."),
+                ("delete", "Delete this collection."),
             ],
             "roles": [
                 ("member", ["read"]),
@@ -58,9 +58,9 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("create", "Create collections."),
                 ("read", "View any collection."),
                 ("update", "Edit any collection."),
-                ("delete", "Delete any collection."),
-                ("permissions", "Manage permissions of any collection."),
                 ("link", "Manage links of any collection with other resources."),
+                ("permissions", "Manage permissions of any collection."),
+                ("delete", "Delete any collection."),
             ],
         }
         """Possible permissions and roles for collections.

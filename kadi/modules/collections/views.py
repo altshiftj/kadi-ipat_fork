@@ -69,7 +69,9 @@ def collections():
         "tag_limit": tag_limit,
     }
 
-    collections = get_permitted_objects(current_user, "read", "collection").active()
+    collections_query = get_permitted_objects(
+        current_user, "read", "collection"
+    ).active()
 
     search_results, total_collections = search_collections(
         query,
@@ -77,7 +79,7 @@ def collections():
         tags=tags,
         page=page,
         per_page=per_page,
-        collections_query=collections,
+        collections_query=collections_query,
         highlight=True,
     )
 

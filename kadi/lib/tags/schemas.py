@@ -30,5 +30,5 @@ class TagSchema(KadiSchema):
     name = NonEmptyStr(
         required=True,
         filters=[lower, normalize, strip],
-        validate=[Length(max=Tag.Meta.check_constraints["name"]["length"]["max"])],
+        validate=Length(max=Tag.Meta.check_constraints["name"]["length"]["max"]),
     )

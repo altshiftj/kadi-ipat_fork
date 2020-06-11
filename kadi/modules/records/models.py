@@ -56,9 +56,9 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             "actions": [
                 ("read", "View this record and its files."),
                 ("update", "Edit this record and its files."),
-                ("delete", "Delete this record."),
-                ("permissions", "Manage permissions of this record."),
                 ("link", "Manage links of this record with other resources."),
+                ("permissions", "Manage permissions of this record."),
+                ("delete", "Delete this record."),
             ],
             "roles": [
                 ("member", ["read"]),
@@ -70,9 +70,9 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("create", "Create records."),
                 ("read", "View any record and its files."),
                 ("update", "Edit any record and its files."),
-                ("delete", "Delete any record."),
-                ("permissions", "Manage permissions of any record."),
                 ("link", "Manage links of any record with other resources."),
+                ("permissions", "Manage permissions of any record."),
+                ("delete", "Delete any record."),
             ],
         }
         """Possible permissions and roles for records.

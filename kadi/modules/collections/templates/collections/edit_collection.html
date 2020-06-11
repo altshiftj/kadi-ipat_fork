@@ -27,18 +27,7 @@
       <submission-form>
         {{ render_csrf() }}
 
-        <text-field :field="titleField" @input="title = $event"></text-field>
-        <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
-        <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
-        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
-
-        <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
-                              :field="{{ json_field(form.tags) }}"
-                              :max-input-length="{{ form.tags.max_len }}"
-                              :multiple="true"
-                              :tags="true"
-                              placeholder="Enter or search for tags">
-        </dynamic-select-field>
+        {% include "collections/snippets/base_collection_form.html" %}
 
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
@@ -68,7 +57,7 @@
       },
       methods: {
         deleteCollection: function() {
-          if (confirm('Are you sure you want to delete this collection?')) {
+          if (confirm('Are you sure you want to move this collection to the trash?')) {
             this.$refs.delete.submit();
           }
         }

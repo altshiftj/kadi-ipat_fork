@@ -55,7 +55,8 @@
           </div>
 
           <div class="col-md-10" v-if="!revision.diff[prop]">
-            <pre class="d-inline">{{ value }}</pre>
+            <pre class="d-inline" v-if="value !== null">{{ value }}</pre>
+            <pre class="d-inline" v-else>null</pre>
           </div>
         </div>
 

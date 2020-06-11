@@ -29,36 +29,7 @@
         <h5 class="font-weight-bold">Metadata</h5>
         <hr class="mt-0">
 
-        <text-field :field="titleField" @input="title = $event"></text-field>
-
-        <div class="row">
-          <div class="col-lg">
-            <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
-          </div>
-          <div class="col-lg">
-            <dynamic-select-field endpoint="{{ url_for('api.select_record_types') }}"
-                                  placeholder="Enter or search for a record type"
-                                  container-classes="select2-single-sm"
-                                  :field="{{ json_field(form.type) }}"
-                                  :tags="true">
-            </dynamic-select-field>
-          </div>
-        </div>
-
-        <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
-
-        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
-
-        <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
-                              :field="{{ json_field(form.tags) }}"
-                              :max-input-length="{{ form.tags.max_len }}"
-                              :multiple="true"
-                              :tags="true"
-                              placeholder="Enter or search for tags">
-        </dynamic-select-field>
-
-        <metadata-editor template-endpoint="{{ url_for('api.select_metadata_templates') }}" ref="editor">
-        </metadata-editor>
+        {% include "records/snippets/base_record_form.html" %}
 
         <h5 class="font-weight-bold">Additional settings</h5>
         <hr class="mt-0">

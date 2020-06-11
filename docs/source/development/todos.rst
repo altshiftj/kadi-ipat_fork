@@ -140,7 +140,7 @@ Improvements
   * Allow for more value types (e.g. OS independent paths, tables, etc.)
   * Allow to use a metadata template directly as a "value" of a nested metadata
     entry
-  * Allow the sharing of metadate templates with other users and groups
+  * Allow the sharing of metadata templates with other users and groups
   * Allow to set predefined selections/restricting the possible values of keys,
     values, units etc. in templates
   * Allow to "highlight" some entries, appearing differently/more prominently

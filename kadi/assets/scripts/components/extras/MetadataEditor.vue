@@ -14,8 +14,8 @@
 
 <template>
   <div class="mb-4" tabindex="-1" ref="editor">
-    <div class="d-flex justify-content-between mb-2">
-      <div>
+    <div class="row mb-2">
+      <div class="col-lg-4">
         <collapse-item :id="id">{{ label }}</collapse-item>
 
         <popover-toggle toggle-class="btn btn-sm btn-link text-primary" width="375px">
@@ -32,9 +32,9 @@
               <dt class="col-3"><strong>Ctrl+A</strong></dt>
               <dd class="col-9">Add a new entry in the same layer as the current input.</dd>
               <dt class="col-3"><strong>Ctrl+E</strong></dt>
-              <dd class="col-9">Toggle the editor/tree view.</dd>
+              <dd class="col-9">Toggle the tree/editor view.</dd>
               <dt class="col-3"><strong>Ctrl+X</strong></dt>
-              <dd class="col-9">Toggle the remove/copy button.</dd>
+              <dd class="col-9">Toggle the copy/remove button.</dd>
               <dt class="col-3"><strong>Ctrl+Y</strong></dt>
               <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
               <dt class="col-3"><strong>Ctrl+Z</strong></dt>
@@ -43,52 +43,68 @@
           </template>
         </popover-toggle>
       </div>
+      <div class="col-lg-8 d-lg-flex justify-content-end">
+        <div class="btn-group btn-group-sm">
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  title="Undo (Ctrl+Z)"
+                  tabindex="-1"
+                  :disabled="!undoable"
+                  @click="undo">
 
-      <div class="btn-group btn-group-sm">
-        <button type="button"
-                class="btn btn-link text-muted"
-                title="Undo (Ctrl+Z)"
-                tabindex="-1"
-                :disabled="!undoable"
-                @click="undo">
+            <i class="fas fa-undo"></i>
+            Undo
+          </button>
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  title="Redo (Ctrl+Y)"
+                  tabindex="-1"
+                  :disabled="!redoable"
+                  @click="redo">
 
-          <i class="fas fa-undo"></i>
-          Undo
-        </button>
-        <button type="button"
-                class="btn btn-link text-muted"
-                title="Redo (Ctrl+Y)"
-                tabindex="-1"
-                :disabled="!redoable"
-                @click="redo">
+            <i class="fas fa-redo"></i>
+            Redo
+          </button>
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  title="Toggle copy/remove button (Ctrl+X)"
+                  tabindex="-1"
+                  @click="toggleCopy = !toggleCopy">
 
-          <i class="fas fa-redo"></i>
-          Redo
-        </button>
-        <button type="button"
-                class="btn btn-link text-muted"
-                title="Clear editor"
-                tabindex="-1"
-                @click="resetEditor">
+            <span v-if="toggleCopy">
+              <i class="fas fa-times"></i>
+              Remove
+            </span>
+            <span v-else>
+              <i class="fas fa-copy"></i>
+              Copy
+            </span>
+          </button>
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  title="Reset editor"
+                  tabindex="-1"
+                  @click="resetEditor">
 
-          <i class="fas fa-times"></i>
-          Clear
-        </button>
-        <button type="button"
-                class="btn btn-link text-muted"
-                title="Toggle view (Ctrl+E)"
-                tabindex="-1"
-                @click="showTree = !showTree">
+            <i class="fas fa-sync-alt"></i>
+            Reset
+          </button>
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  title="Toggle view (Ctrl+E)"
+                  tabindex="-1"
+                  @click="showTree = !showTree">
 
-          <span v-if="!showTree">
-            <i class="fas fa-list mr-1"></i>
-            Tree view
-          </span>
-          <span v-else>
-            <i class="fas fa-edit mr-1"></i>
-            Editor view
-          </span>
-        </button>
+            <span v-if="showTree">
+              <i class="fas fa-edit"></i>
+              Editor view
+            </span>
+            <span v-else>
+              <i class="fas fa-list"></i>
+              Tree view
+            </span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -97,7 +113,7 @@
         <extra-metadata :extras="extras" :toggle-copy="toggleCopy" @save-checkpoint="saveCheckpoint" ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
             <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
-              <dynamic-selection placeholder="Select a metadata template"
+              <dynamic-selection placeholder="Select a template"
                                  container-classes="select2-single-sm"
                                  :endpoint="templateEndpoint"
                                  :reset-on-select="true"
@@ -207,14 +223,14 @@ export default {
       .fail(xhr => kadi.alert('Error loading template.', {xhr}));
     },
     keydownHandler: function(e) {
-      // Keycodes: 69 = E, 88 = X, 89 = Y, 90 = Z,
+      // Keycodes: 69 = E, 88 = X, 89 = Y, 90 = Z
       if (e.ctrlKey) {
         if (e.keyCode === 69) {
           e.preventDefault();
           this.showTree = !this.showTree;
           this.$refs.editor.focus();
         } else if (e.keyCode === 88) {
-          this.toggleCopy = true;
+          this.toggleCopy = !this.toggleCopy;
         } else if (e.keyCode === 89) {
           this.redo();
           this.$refs.editor.focus();
@@ -222,11 +238,6 @@ export default {
           this.undo();
           this.$refs.editor.focus();
         }
-      }
-    },
-    keyupHandler: function(e) {
-      if (!e.ctrlKey || e.keyCode == 88) {
-        this.toggleCopy = false;
       }
     },
     getCheckpointData: function() {
@@ -247,11 +258,9 @@ export default {
   mounted: function() {
     this.initializeEditor();
     this.$el.addEventListener('keydown', this.keydownHandler);
-    this.$el.addEventListener('keyup', this.keyupHandler);
   },
   beforeDestroy() {
     this.$el.removeEventListener('keydown', this.keydownHandler);
-    this.$el.removeEventListener('keyup', this.keyupHandler);
   }
 };
 </script>

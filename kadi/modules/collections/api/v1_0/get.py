@@ -220,9 +220,9 @@ def get_collection_group_roles(id):
     )
 
     schema = GroupRoleSchema(collection=collection)
-    user_roles = schema.dump_from_query(group_roles_query)
+    group_roles = schema.dump_from_query(group_roles_query)
 
-    return json_response(200, user_roles)
+    return json_response(200, group_roles)
 
 
 @api("/collections/<int:id>/revisions")

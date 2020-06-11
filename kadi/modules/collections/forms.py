@@ -37,7 +37,7 @@ from kadi.modules.records.models import Record
 
 
 class BaseCollectionForm(FlaskForm):
-    """Base form class for creating or updating collections.
+    """Base form class for use in creating or updating collections.
 
     :param collection: (optional) A collection used for prefilling the form.
     """
@@ -103,7 +103,7 @@ class BaseCollectionForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
-            self.tags.initial = [(tag, tag) for tag in self.tags.data]
+            self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
         elif collection is not None:
             self._fields["tags"].initial = [
                 (tag.name, tag.name) for tag in collection.tags.order_by("name")
@@ -150,8 +150,7 @@ class NewCollectionForm(BaseCollectionForm):
             .filter(Record.state == "active")
             .with_entities(Record.id)
         )
-
-        permitted_record_ids = [r[0] for r in permitted_records]
+        permitted_record_ids = [r.id for r in permitted_records]
 
         super().__init__(*args, collection=collection, **kwargs)
 

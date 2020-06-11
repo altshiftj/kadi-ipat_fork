@@ -8,7 +8,6 @@ Create Date: 2019-12-06 10:10:45.713181
 import sqlalchemy as sa
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
 revision = "e5ee912c7165"
 down_revision = "924ed7b1ab59"

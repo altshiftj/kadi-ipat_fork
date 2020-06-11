@@ -7,7 +7,6 @@ Create Date: 2019-07-20 15:12:41.408147
 """
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
 revision = "4537ebd06e0e"
 down_revision = "ba869c9b0828"

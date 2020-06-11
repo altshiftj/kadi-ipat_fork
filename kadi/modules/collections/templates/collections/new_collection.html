@@ -29,18 +29,7 @@
         <h5 class="font-weight-bold">Metadata</h5>
         <hr class="mt-0">
 
-        <text-field :field="titleField" @input="title = $event"></text-field>
-        <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
-        <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
-        <select-field :field="{{ json_field(form.visibility) }}"></select-field>
-
-        <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
-                              :field="{{ json_field(form.tags) }}"
-                              :max-input-length="{{ form.tags.max_len }}"
-                              :multiple="true"
-                              :tags="true"
-                              placeholder="Enter or search for tags">
-        </dynamic-select-field>
+        {% include "collections/snippets/base_collection_form.html" %}
 
         <h5 class="font-weight-bold">Additional settings</h5>
         <hr class="mt-0">

@@ -36,38 +36,43 @@ class ExtrasJSONB(db.TypeDecorator):
     """Custom JSON type for extra record metadata.
 
     Converts float values to float explicitely, as very large float values would
-    otherwise be interpreted as integers. See also :attr:`.Record.extras`.
+    otherwise be interpreted as integers. This also works with dictionaries that do not
+    contain extras directly, but as any nested dictionary value instead. See also
+    :attr:`.Record.extras`.
     """
 
     impl = JSONB
 
+    def _is_extra(self, value):
+        # Extras always include a type and value, so this should be good enough to
+        # detect them.
+        if isinstance(value, dict) and "type" in value and "value" in value:
+            return True
+
+        return False
+
     def process_result_value(self, value, dialect):
-        """Convert float values recursively."""
+        """Convert float values of any extras recursively."""
         if value is None:
             return value
 
-        for extra in value:
-            if extra["type"] in ["dict", "list"]:
-                self.process_result_value(extra["value"], dialect)
+        if isinstance(value, dict):
+            for _, val in value.items():
+                self.process_result_value(val, dialect)
 
-            elif extra["type"] == "float" and extra["value"]:
-                extra["value"] = float(extra["value"])
+        elif isinstance(value, list) and len(value) > 0 and self._is_extra(value[0]):
+            for extra in value:
+                if extra["type"] in ["dict", "list"]:
+                    self.process_result_value(extra["value"], dialect)
+
+                elif extra["type"] == "float" and extra["value"]:
+                    extra["value"] = float(extra["value"])
 
         return value
 
 
-class ExtraMetadata(fields.Field):
-    """Convenienve field to (de)serialize extra record metadata.
-
-    Uses :class:`ExtraSchema` for deserialization. See also :attr:`.Record.extras`.
-    """
-
-    def _deserialize(self, value, attr, data, **kwargs):
-        return ExtraSchema(many=True).load(value)
-
-
 class ExtraSchema(KadiSchema):
-    """Schema to (de)serialize extra record metadata.
+    """Schema to represent extra record metadata.
 
     When deserializing, also does all necessary conversion and validation. See also
     :attr:`.Record.extras`.

@@ -59,14 +59,14 @@ def groups():
 
     query_params = {"page": page, "per_page": per_page, "query": query, "sort": sort}
 
-    groups = get_permitted_objects(current_user, "read", "group").active()
+    groups_query = get_permitted_objects(current_user, "read", "group").active()
 
-    groups, total_groups = search_groups(
+    search_results, total_groups = search_groups(
         query,
         sort=sort,
         page=page,
         per_page=per_page,
-        groups_query=groups,
+        groups_query=groups_query,
         highlight=True,
     )
 
@@ -75,7 +75,7 @@ def groups():
     return render_template(
         "groups/groups.html",
         title="Groups",
-        groups=groups,
+        groups=search_results,
         total_groups=total_groups,
         pagination=pagination,
         query_params=query_params,

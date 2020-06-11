@@ -73,7 +73,6 @@ def upload_file(record_id, file_id):
         return _chunksize_exceeded()
 
     filesize = file.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar()
-
     filesize = filesize if filesize is not None else 0
 
     max_filesize = current_app.config["MAX_FILESIZE"]

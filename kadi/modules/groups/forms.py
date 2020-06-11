@@ -31,7 +31,7 @@ from kadi.lib.forms import validate_identifier
 
 
 class BaseGroupForm(FlaskForm):
-    """Base form class for creating or updating groups."""
+    """Base form class for use in creating or updating groups."""
 
     title = StringField(
         "Title",
