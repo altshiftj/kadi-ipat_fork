@@ -43,6 +43,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         revision = [
             "identifier",
             "title",
+            "type",
             "description",
             "extras",
             "state",
