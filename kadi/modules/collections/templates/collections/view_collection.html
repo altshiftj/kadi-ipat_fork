@@ -55,3 +55,22 @@
     </div>
   </div>
 {% endblock %}
+
+{% block scripts %}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      data: {
+        addRecordEndpoint: kadi.js_resources.new_record_endpoint
+      },
+      methods: {
+        selectTemplate: function(template) {
+          this.addRecordEndpoint = `${kadi.js_resources.new_record_endpoint}&template=${template.id}`;
+        },
+        unselectTemplate: function() {
+          this.addRecordEndpoint = kadi.js_resources.new_record_endpoint;
+        }
+      }
+    });
+  </script>
+{% endblock %}

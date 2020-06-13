@@ -52,7 +52,7 @@ class Notification(SimpleReprMixin, db.Model):
 
     @classmethod
     def create(cls, *, user, name, data):
-        """Create a new metadata template and add it to the database session.
+        """Create a new notification and add it to the database session.
 
         :param user: The user that should receive the notification.
         :param name: The name/type of the notification.

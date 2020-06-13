@@ -14,10 +14,17 @@
 
 <template>
   <div>
-    <p>
-      <strong>{{ title }}</strong>
-      <span class="badge badge-pill badge-light text-muted">{{ resources.length }}</span>
-    </p>
+    <div class="row">
+      <div class="col-lg-4">
+        <p>
+          <strong>{{ title }}</strong>
+          <span class="badge badge-pill badge-light text-muted">{{ resources.length }}</span>
+        </p>
+      </div>
+      <div class="col-lg-8">
+        <slot></slot>
+      </div>
+    </div>
 
     <div class="card-columns">
       <div v-for="resource in paginatedResources">

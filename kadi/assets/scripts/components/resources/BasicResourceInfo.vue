@@ -20,7 +20,7 @@
       </i>
     </small>
     <strong>{{ resource.title }}</strong>
-    <span class="badge badge-primary font-weight-normal ml-2"
+    <span class="badge badge-primary font-weight-normal ml-lg-2"
           style="vertical-align: middle; margin-top: -0.4em;"
           v-if="resource.type">
       {{ resource.type }}

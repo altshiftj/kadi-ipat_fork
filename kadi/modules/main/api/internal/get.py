@@ -31,7 +31,7 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @internal_endpoint
 def select_tags():
-    """Search tags in a dynamic selections.
+    """Search tags in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
     for tags of records and collections. Does not support the ``action`` and ``exclude``

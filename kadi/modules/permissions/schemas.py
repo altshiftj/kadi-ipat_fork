@@ -53,12 +53,9 @@ class RoleSchema(KadiSchema):
 class UserRoleSchema(KadiSchema):
     """Schema to represent user roles.
 
-    :param record: (optional) A record that the current user role refers to. Will be
-        used to build endpoints for corresponding actions.
-    :param collection: (optional) A collection that the current user role refers to.
-        Will be used to build endpoints for corresponding actions.
-    :param group: (optional) A group that the current user role refers to. Will be used
-        to build endpoints for corresponding actions.
+    :param group: (optional) A group that the current user role refers to.
+    :param obj: (optional) An object other than a group that the current user role
+        refers to.
     """
 
     user = fields.Nested(UserSchema, required=True)
@@ -67,11 +64,10 @@ class UserRoleSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(self, record=None, collection=None, group=None, **kwargs):
+    def __init__(self, group=None, obj=None, **kwargs):
         super().__init__(**kwargs)
-        self.record = record
-        self.collection = collection
         self.group = group
+        self.obj = obj
 
     def dump_from_query(self, query):
         """Serialize a query consisting of user roles using this schema.
@@ -81,7 +77,6 @@ class UserRoleSchema(KadiSchema):
         :return: The serialized query.
         """
         user_roles = [{"user": user, "role": role} for user, role in query]
-
         return self.dump(user_roles, many=True)
 
     def _generate_actions(self, obj):
@@ -90,51 +85,27 @@ class UserRoleSchema(KadiSchema):
         if not isinstance(obj, dict):
             return actions
 
-        if self.record:
-            actions["add_role"] = url_for("api.add_record_user_role", id=self.record.id)
-
-            actions["remove_role"] = url_for(
-                "api.remove_record_user_role",
-                record_id=self.record.id,
-                user_id=obj["user"].id,
-            )
-
-            actions["change_role"] = url_for(
-                "api.change_record_user_role",
-                record_id=self.record.id,
-                user_id=obj["user"].id,
-            )
-
-        if self.collection:
-            actions["add_role"] = url_for(
-                "api.add_collection_user_role", id=self.collection.id
-            )
-
-            actions["remove_role"] = url_for(
-                "api.remove_collection_user_role",
-                collection_id=self.collection.id,
-                user_id=obj["user"].id,
-            )
-
-            actions["change_role"] = url_for(
-                "api.change_collection_user_role",
-                collection_id=self.collection.id,
-                user_id=obj["user"].id,
-            )
-
         if self.group:
-            actions["add_member"] = url_for("api.add_group_member", id=self.group.id)
-
             actions["remove_member"] = url_for(
                 "api.remove_group_member",
                 group_id=self.group.id,
                 user_id=obj["user"].id,
             )
-
             actions["change_member"] = url_for(
                 "api.change_group_member",
                 group_id=self.group.id,
                 user_id=obj["user"].id,
+            )
+
+        if self.obj:
+            obj_name = self.obj.__tablename__
+            kwargs = {f"{obj_name}_id": self.obj.id, "user_id": obj["user"].id}
+
+            actions["remove_role"] = url_for(
+                f"api.remove_{obj_name}_user_role", **kwargs
+            )
+            actions["change_role"] = url_for(
+                f"api.change_{obj_name}_user_role", **kwargs
             )
 
         return actions
@@ -143,10 +114,7 @@ class UserRoleSchema(KadiSchema):
 class GroupRoleSchema(KadiSchema):
     """Schema to represent group roles.
 
-    :param record: (optional) A record that the current group role refers to. Will be
-        used to build endpoints for corresponding actions.
-    :param collection: (optional) A collection that the current group role refers to.
-        Will be used to build endpoints for corresponding actions.
+    :param obj: (optional) An object that the current group role refers to.
     """
 
     group = fields.Nested(GroupSchema, required=True)
@@ -155,10 +123,9 @@ class GroupRoleSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(self, record=None, collection=None, **kwargs):
+    def __init__(self, obj=None, **kwargs):
         super().__init__(**kwargs)
-        self.record = record
-        self.collection = collection
+        self.obj = obj
 
     def dump_from_query(self, query):
         """Serialize a query consisting of group roles using this schema.
@@ -168,47 +135,18 @@ class GroupRoleSchema(KadiSchema):
         :return: The serialized query.
         """
         group_roles = [{"group": group, "role": role} for group, role in query]
-
         return self.dump(group_roles, many=True)
 
     def _generate_actions(self, obj):
         actions = {}
 
-        if not isinstance(obj, dict):
+        if not isinstance(obj, dict) or not self.obj:
             return actions
 
-        if self.record:
-            actions["add_role"] = url_for(
-                "api.add_record_group_role", id=self.record.id
-            )
+        obj_name = self.obj.__tablename__
+        kwargs = {f"{obj_name}_id": self.obj.id, "group_id": obj["group"].id}
 
-            actions["remove_role"] = url_for(
-                "api.remove_record_group_role",
-                record_id=self.record.id,
-                group_id=obj["group"].id,
-            )
-
-            actions["change_role"] = url_for(
-                "api.change_record_group_role",
-                record_id=self.record.id,
-                group_id=obj["group"].id,
-            )
-
-        if self.collection:
-            actions["add_role"] = url_for(
-                "api.add_collection_group_role", id=self.collection.id
-            )
-
-            actions["remove_role"] = url_for(
-                "api.remove_collection_group_role",
-                collection_id=self.collection.id,
-                group_id=obj["group"].id,
-            )
-
-            actions["change_role"] = url_for(
-                "api.change_collection_group_role",
-                collection_id=self.collection.id,
-                group_id=obj["group"].id,
-            )
+        actions["remove_role"] = url_for(f"api.remove_{obj_name}_group_role", **kwargs)
+        actions["change_role"] = url_for(f"api.change_{obj_name}_group_role", **kwargs)
 
         return actions

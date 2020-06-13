@@ -88,7 +88,7 @@ from kadi.modules.records.tasks import _package_files_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.settings.blueprint import bp as settings_bp
 from kadi.modules.templates.blueprint import bp as templates_bp
-from kadi.modules.templates.models import MetadataTemplate
+from kadi.modules.templates.models import Template
 from kadi.modules.workflows.blueprint import bp as workflows_bp
 from kadi.modules.workflows.models import Workflow
 from kadi.plugins import hookspecs
@@ -252,6 +252,8 @@ def _setup_jinja(app):
     # Provide access to some useful builtins in the templates.
     builtins = [
         abs,
+        all,
+        any,
         bool,
         dict,
         filter,
@@ -353,7 +355,7 @@ def _setup_shell_context(app):
             "Identity": Identity,
             "LDAPIdentity": LDAPIdentity,
             "LocalIdentity": LocalIdentity,
-            "MetadataTemplate": MetadataTemplate,
+            "Template": Template,
             "Notification": Notification,
             "Permission": Permission,
             "Record": Record,

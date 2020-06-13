@@ -112,9 +112,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         "AccessToken", lazy="dynamic", back_populates="user"
     )
 
-    metadata_templates = db.relationship(
-        "MetadataTemplate", lazy="dynamic", back_populates="creator"
-    )
+    templates = db.relationship("Template", lazy="dynamic", back_populates="creator")
 
     revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
 
@@ -201,7 +199,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         user.tasks.update(update_dict)
         user.notifications.update(update_dict)
         user.access_tokens.update(update_dict)
-        user.metadata_templates.update(update_dict)
+        user.templates.update(update_dict)
         user.revisions.update(update_dict)
         user.workflows.update(update_dict)
 

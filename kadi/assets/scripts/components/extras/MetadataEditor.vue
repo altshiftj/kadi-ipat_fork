@@ -113,7 +113,7 @@
         <extra-metadata :extras="extras" :toggle-copy="toggleCopy" @save-checkpoint="saveCheckpoint" ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
             <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
-              <dynamic-selection placeholder="Select a template"
+              <dynamic-selection placeholder="Select a metadata template"
                                  container-classes="select2-single-sm"
                                  :endpoint="templateEndpoint"
                                  :reset-on-select="true"

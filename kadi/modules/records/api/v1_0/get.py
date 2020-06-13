@@ -289,7 +289,7 @@ def get_record_user_roles(id):
         .order_by(User.id)
     )
 
-    schema = UserRoleSchema(record=record)
+    schema = UserRoleSchema(obj=record)
     user_roles = schema.dump_from_query(user_roles_query)
 
     return json_response(200, user_roles)
@@ -312,7 +312,7 @@ def get_record_group_roles(id):
         .order_by(Group.id)
     )
 
-    schema = GroupRoleSchema(record=record)
+    schema = GroupRoleSchema(obj=record)
     group_roles = schema.dump_from_query(group_roles_query)
 
     return json_response(200, group_roles)

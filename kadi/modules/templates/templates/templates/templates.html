@@ -1,0 +1,90 @@
+{# Copyright 2020 Karlsruhe Institute of Technology
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+ # You may obtain a copy of the License at
+ #
+ #     http://www.apache.org/licenses/LICENSE-2.0
+ #
+ # Unless required by applicable law or agreed to in writing, software
+ # distributed under the License is distributed on an "AS IS" BASIS,
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License. #}
+
+{% extends "templates/base.html" %}
+
+{% block content %}
+  {% if has_permission(current_user, "create", "template", None) %}
+    <div class="row">
+      <div class="col-lg-4 mb-4 mb-lg-0">
+        <div class="dropdown">
+          <button class="btn btn-block btn-primary text-left dropdown-toggle" data-toggle="dropdown">
+            <i class="fas fa-plus-square"></i>
+            Create new template
+          </button>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" href="{{ url_for('templates.new_template', type='record') }}">Record</a>
+            <a class="dropdown-item" href="{{ url_for('templates.new_template', type='extras') }}">Extras</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <input type="text" class="form-control" placeholder="Filter templates by name" v-model="filter">
+      </div>
+    </div>
+  {% else %}
+    <input type="text" class="form-control" placeholder="Filter templates by name" v-model="filter">
+  {% endif %}
+
+  <br>
+
+  <paginated-data placeholder="No templates." :endpoint="getTemplatesEndpoint" :per-page="12" ref="pagination">
+    <template v-slot="props">
+      <div class="card-columns">
+        <div v-for="template in props.items">
+          <a :href="template._links.view">
+            <div class="card">
+              <div class="card-body">
+                <p>
+                  <span class="h5">{$ template.name $}</span>
+                  <span class="badge badge-primary font-weight-normal float-right">
+                    {$ template.type | capitalize $}
+                  </span>
+                </p>
+
+                <div>
+                  Created by
+                  <identity-popover :user="template.creator"></identity-popover>
+                </div>
+                <div>
+                  <small class="text-muted">
+                    Last modified <from-now :timestamp="template.last_modified"></from-now>
+                  </small>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </template>
+  </paginated-data>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      data: {
+        filter: '',
+        getTemplatesEndpoint: kadi.js_resources.get_templates_endpoint
+      },
+      watch: {
+        filter: function() {
+          this.getTemplatesEndpoint = kadi.js_resources.get_templates_endpoint + `?filter=${this.filter}`;
+          this.$refs.pagination.update();
+        }
+      }
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{# Copyright 2020 Karlsruhe Institute of Technology
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+ # You may obtain a copy of the License at
+ #
+ #     http://www.apache.org/licenses/LICENSE-2.0
+ #
+ # Unless required by applicable law or agreed to in writing, software
+ # distributed under the License is distributed on an "AS IS" BASIS,
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License. #}
+
+{% extends "templates/base.html" %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet "breadcrumb", url=url_for("templates.new_template", type=type), title="New {} template".format(type) %}
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <span class="card-header">New {{ type }} template</span>
+    <div class="card-body">
+      <submission-form>
+        {{ render_csrf() }}
+
+        {% include "templates/snippets/{}_template_form.html".format(type) %}
+
+        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+      </submission-form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      mounted: function() {
+        const extras = kadi.js_resources.extras;
+        if (extras && extras.length > 0) {
+          this.$refs.editor.initializeEditor(extras);
+        }
+      }
+    });
+  </script>
+{% endblock %}

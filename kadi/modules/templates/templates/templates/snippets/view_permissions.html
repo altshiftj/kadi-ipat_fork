@@ -12,14 +12,14 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "base.html" %}
+<resource-permissions-view title="User roles"
+                           placeholder="No users."
+                           endpoint="{{ url_for('api.get_template_user_roles', id=template.id, _internal=True) }}">
+</resource-permissions-view>
 
-{% block title %}
-  {% if title %}{{ title }} -{% endif %}
-  Templates - Kadi4Mat
-{% endblock %}
+<hr>
 
-{% block breadcrumbs %}
-  {% snippet "breadcrumb_home" %}
-  {% snippet "breadcrumb", url=url_for("templates.metadata_templates"), title="Templates" %}
-{% endblock %}
+<resource-permissions-view title="Group roles"
+                           placeholder="No groups."
+                           endpoint="{{ url_for('api.get_template_group_roles', id=template.id, _internal=True) }}">
+</resource-permissions-view>

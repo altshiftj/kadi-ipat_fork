@@ -39,4 +39,5 @@
                       placeholder="Enter or search for tags">
 </dynamic-select-field>
 
-<metadata-editor template-endpoint="{{ url_for('api.select_metadata_templates') }}" ref="editor"></metadata-editor>
+<metadata-editor template-endpoint="{{ url_for('api.select_templates', type='extras') }}" ref="editor">
+</metadata-editor>

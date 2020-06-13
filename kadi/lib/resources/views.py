@@ -52,7 +52,7 @@ def add_roles(model, subject_ids, resource, role_name):
     :param model: The model of the subject, one of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be added to.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :param role_name: The name of the role to add.
     """
     subjects = model.query.filter(model.id.in_(subject_ids))
@@ -81,7 +81,6 @@ def copy_roles(obj, object_id):
     if object_id is not None and has_permission(
         obj.creator, "read", object_name, object_id
     ):
-
         user_roles_query = get_user_roles(object_name, object_id=object_id)
         for user, role in user_roles_query:
             add_role(user, object_name, obj.id, role.name)

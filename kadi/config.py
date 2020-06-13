@@ -208,11 +208,13 @@ class BaseConfig:
             "record": ["create", "read", "update", "link", "permissions", "delete"],
             "collection": ["create", "read", "update", "link", "permissions", "delete"],
             "group": ["create", "read", "update", "link", "members", "delete"],
+            "template": ["create", "read", "update", "permissions", "delete"],
         },
         "member": {
             "record": ["create"],
             "collection": ["create"],
             "group": ["create"],
+            "template": ["create"],
         },
         "guest": {},
     }

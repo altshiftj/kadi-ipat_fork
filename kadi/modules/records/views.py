@@ -57,6 +57,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
+from kadi.modules.templates.models import Template
 
 
 @bp.route("")
@@ -145,6 +146,7 @@ def records():
         total_tags=total_tags,
         pagination=pagination,
         query_params=query_params,
+        js_resources={"new_record_endpoint": url_for("records.new_record")},
     )
 
 
@@ -154,6 +156,7 @@ def new_record():
     """Page to create a new record."""
     copied_record = None
     linked_collection = None
+    record_template = None
     extra_metadata = []
 
     if request.method == "GET":
@@ -171,7 +174,20 @@ def new_record():
             ):
                 extra_metadata = copied_record.extras
 
-    form = NewRecordForm(record=copied_record, collection=linked_collection)
+        # Use a record template.
+        record_template_id = request.args.get("template", None, type=int)
+        if record_template_id is not None:
+            record_template = Template.query.get(record_template_id)
+            if (
+                record_template is not None
+                and record_template.type == "record"
+                and has_permission(current_user, "read", "template", record_template.id)
+            ):
+                extra_metadata = record_template.data.get("extras", [])
+
+    form = NewRecordForm(
+        record=copied_record, collection=linked_collection, template=record_template
+    )
 
     if request.method == "POST":
         parsed_extras = parse_extra_formdata()
@@ -274,7 +290,7 @@ def view_record(id):
             "get_files_endpoint": url_for(
                 "api.get_files", id=record.id, _internal=True
             ),
-            "new_metadata_template_endpoint": url_for("api.new_metadata_template"),
+            "new_template_endpoint": url_for("api.new_template"),
         },
     )
 

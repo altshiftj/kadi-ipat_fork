@@ -17,25 +17,147 @@ from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
-from .models import MetadataTemplate
+from .models import Template
+from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import DynamicMultiSelectField
+from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import LFTextAreaField
+from kadi.lib.forms import SelectField
+from kadi.lib.forms import TagsField
+from kadi.lib.tags.models import Tag
+from kadi.modules.records.models import Record
 
 
-class ManageTemplateForm(FlaskForm):
-    """A form for use in creating new extra record metadata templates."""
+class BaseTemplateForm(FlaskForm):
+    """Base form class for use in creating new templates."""
 
     name = StringField(
         "Name",
         filters=[strip, normalize],
         validators=[
             DataRequired(),
-            Length(
-                max=MetadataTemplate.Meta.check_constraints["name"]["length"]["max"]
-            ),
+            Length(max=Template.Meta.check_constraints["name"]["length"]["max"]),
+        ],
+        description="The name of the template.",
+    )
+
+
+class BaseRecordTemplateForm(BaseTemplateForm):
+    """Base form class for use in creating or updating record templates."""
+
+    title = StringField(
+        "Title",
+        filters=[strip, normalize],
+        validators=[
+            Length(max=Record.Meta.check_constraints["title"]["length"]["max"])
         ],
     )
 
-    submit_create = SubmitField("Create template")
+    identifier = StringField(
+        "Identifier",
+        filters=[lower, strip],
+        validators=[
+            Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"])
+        ],
+        description="Unique identifier of a record.",
+    )
 
-    submit_update = SubmitField("Save changes")
+    type = DynamicSelectField(
+        "Type",
+        filters=[strip, normalize],
+        validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
+    )
+
+    description = LFTextAreaField(
+        "Description",
+        validators=[
+            Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
+        ],
+    )
+
+    tags = TagsField(
+        "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
+    )
+
+    def __init__(self, *args, data=None, **kwargs):
+        super().__init__(*args, data=data, **kwargs)
+
+        if self.is_submitted():
+            if self.type.data is not None:
+                self.type.initial = (self.type.data, self.type.data)
+
+            self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
+
+
+class NewRecordTemplateForm(BaseRecordTemplateForm):
+    """A form for use in creating new record templates."""
+
+    submit = SubmitField("Create template")
+
+
+class EditRecordTemplateForm(BaseRecordTemplateForm):
+    """A form for use in updating record templates."""
+
+    submit = SubmitField("Save changes")
+
+    def __init__(self, template, *args, **kwargs):
+        data = {
+            "name": template.name,
+            "title": template.data.get("title", ""),
+            "identifier": template.data.get("identifier", ""),
+            "description": template.data.get("description", ""),
+        }
+
+        super().__init__(*args, data=data, **kwargs)
+
+        if not self.is_submitted():
+            if template.data.get("type") is not None:
+                self._fields["type"].initial = (
+                    template.data["type"],
+                    template.data["type"],
+                )
+
+            self._fields["tags"].initial = [
+                (tag, tag) for tag in sorted(template.data.get("tags", []))
+            ]
+
+
+class NewExtrasTemplateForm(BaseTemplateForm):
+    """A form for use in creating new extras templates."""
+
+    submit = SubmitField("Create template")
+
+
+class EditExtrasTemplateForm(BaseTemplateForm):
+    """A form for use in updating extras templates."""
+
+    submit = SubmitField("Save changes")
+
+    def __init__(self, template, *args, **kwargs):
+        data = {"name": template.name}
+        super().__init__(*args, data=data, **kwargs)
+
+
+class AddPermissionsForm(FlaskForm):
+    """A form for use in adding user or group roles to a record."""
+
+    users = DynamicMultiSelectField("Users", coerce=int)
+
+    groups = DynamicMultiSelectField("Groups", coerce=int)
+
+    role = SelectField(
+        "Role",
+        choices=[(r, r.capitalize()) for r, _ in Template.Meta.permissions["roles"]],
+    )
+
+    submit = SubmitField("Add permissions")
+
+    def validate(self, extra_validators=None):
+        success = super().validate(extra_validators=extra_validators)
+
+        if success and (self.users.data or self.groups.data):
+            return True
+
+        return False

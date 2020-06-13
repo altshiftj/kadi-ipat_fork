@@ -157,6 +157,10 @@ Settings
 Templates
 ---------
 
+.. automodule:: kadi.modules.templates.core
+   :members:
+   :show-inheritance:
+
 .. automodule:: kadi.modules.templates.forms
    :members:
    :show-inheritance:

@@ -15,7 +15,19 @@
 <div class="card-header">
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
-               url=url_for("templates.metadata_templates"),
-               body='<i class="fas fa-stream"></i> Metadata templates' %}
+               url=url_for("templates.view_template", id=template.id),
+               body='<strong>Template</strong>' %}
+
+    {% if has_permission(current_user, "permissions", "template", template.id) %}
+      {% snippet "nav_item",
+                 url=url_for("templates.manage_permissions", id=template.id),
+                 body='<i class="fas fa-shield-alt"></i> Permissions' %}
+    {% endif %}
+
+    {% if has_permission(current_user, "update", "template", template.id) %}
+      {% snippet "nav_item",
+                 url=url_for("templates.edit_template", id=template.id),
+                 body='<i class="fas fa-edit"></i> Edit' %}
+    {% endif %}
   </ul>
 </div>

@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import current_app
@@ -32,7 +31,7 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @internal_endpoint
 def select_users():
-    """Search users in a dynamic selections.
+    """Search users in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
     for users having different identities. The ``exclude`` query parameter refers to the

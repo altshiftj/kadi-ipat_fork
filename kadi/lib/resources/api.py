@@ -162,7 +162,7 @@ def add_role(subject, resource, role_name):
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :param role_name: The name of the role to add.
     :return: A JSON response depending on the success of the operation.
     """
@@ -196,7 +196,7 @@ def remove_role(subject, resource):
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :return: A JSON response depending on the success of the operation.
     """
     if subject == resource.creator:
@@ -221,7 +221,7 @@ def change_role(subject, resource, role_name):
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :param role_name: The name of the role to exchange.
     :return: A JSON response depending on the success of the operation.
     """

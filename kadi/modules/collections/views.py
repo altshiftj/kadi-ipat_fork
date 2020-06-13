@@ -204,7 +204,15 @@ def view_collection(id):
     :param id: The ID of the collection.
     """
     collection = Collection.query.get_active_or_404(id)
-    return render_template("collections/view_collection.html", collection=collection)
+    return render_template(
+        "collections/view_collection.html",
+        collection=collection,
+        js_resources={
+            "new_record_endpoint": url_for(
+                "records.new_record", collection=collection.id
+            )
+        },
+    )
 
 
 @bp.route("/<int:id>/export/<export_type>")

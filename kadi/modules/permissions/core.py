@@ -187,8 +187,9 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
 
     :param action: The action to check for.
     :param object_name: The type of object.
-    :param object_id_identifier: The name of the object_id variable to use, which needs
-        to be part of the keyword arguments of the decorated function.
+    :param object_id_identifier: The name of the variable to use as ``object_id``, which
+        needs to be part of the keyword arguments of the decorated function. May also be
+        ``None``.
     :param status_code: (optional) The status code to use if no permission was granted.
     """
 
@@ -208,7 +209,7 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
                 return current_app.login_manager.unauthorized()
 
             object_id = None
-            if object_id_identifier:
+            if object_id_identifier is not None:
                 object_id = kwargs[object_id_identifier]
 
             # Always return 404 if the object does not exist.

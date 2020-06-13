@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import request
@@ -33,7 +32,7 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @internal_endpoint
 def select_records():
-    """Search records in a dynamic selections.
+    """Search records in dynamic selections.
 
     See :func:`kadi.lib.resources.api.get_selected_resources`.
     """
@@ -44,7 +43,7 @@ def select_records():
 @login_required
 @internal_endpoint
 def select_record_types():
-    """Search record types in a dynamic selections.
+    """Search record types in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
     for record types. Does not support the ``action`` and ``exclude`` query parameters.

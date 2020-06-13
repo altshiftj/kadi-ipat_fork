@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask_login import login_required
@@ -29,7 +28,7 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @internal_endpoint
 def select_groups():
-    """Search groups in a dynamic selections.
+    """Search groups in dynamic selections.
 
     See :func:`kadi.lib.resources.api.get_selected_resources`.
     """

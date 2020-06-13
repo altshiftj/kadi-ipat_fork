@@ -18,21 +18,47 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.modules.records.extras import ExtrasJSONB
 
 
-class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
-    """Model to represent templates for extra record metadata."""
+class Template(SimpleReprMixin, TimestampMixin, db.Model):
+    """Model to represent generic templates."""
 
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "name"]
+        representation = ["id", "user_id", "name", "type"]
         """See :class:`.SimpleReprMixin`."""
+
+        permissions = {
+            "actions": [
+                ("read", "View this template."),
+                ("update", "Edit this template."),
+                ("permissions", "Manage permissions of this template."),
+                ("delete", "Delete this template."),
+            ],
+            "roles": [
+                ("member", ["read"]),
+                ("editor", ["read", "update"]),
+                ("admin", ["read", "update", "permissions", "delete"]),
+            ],
+            "global_actions": [
+                ("create", "Create templates."),
+                ("read", "View any template."),
+                ("update", "Edit any template."),
+                ("permissions", "Manage permissions of any template."),
+                ("delete", "Delete any template."),
+            ],
+        }
+        """Possible permissions and roles for templates.
+
+        See also :mod:`kadi.modules.permissions`.
+        """
 
         check_constraints = {
             "name": {"length": {"max": 150}},
+            "type": {"values": ["record", "extras"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
-    __tablename__ = "metadata_template"
+    __tablename__ = "template"
 
     __table_args__ = generate_check_constraints(Meta.check_constraints)
 
@@ -48,26 +74,28 @@ class MetadataTemplate(SimpleReprMixin, TimestampMixin, db.Model):
     Restricted to a maximum length of 150 characters.
     """
 
-    data = db.Column(ExtrasJSONB, nullable=False)
-    """The data of the template.
+    type = db.Column(db.Text, index=True, nullable=False)
+    """The type of the template.
 
-    See :attr:`.Record.extras`.
+    One of ``record`` or ``extras``.
     """
 
-    creator = db.relationship("User", back_populates="metadata_templates")
+    data = db.Column(ExtrasJSONB, nullable=False)
+    """The data of the template depending on its type."""
+
+    creator = db.relationship("User", back_populates="templates")
 
     @classmethod
-    def create(cls, *, creator, name, data=None):
-        """Create a new metadata template and add it to the database session.
+    def create(cls, *, creator, name, type, data):
+        """Create a new template and add it to the database session.
 
         :param creator: The user that created the template.
         :param name: The name of the template.
-        :param data: (optional) The data the template should contain.
-        :return: The new :class:`.MetadataTemplate` object.
+        :param type: The type of the template.
+        :param data: The data of the template.
+        :return: The new :class:`.Template` object.
         """
-        data = data if data is not None else []
-
-        template = cls(creator=creator, name=name, data=data)
+        template = cls(creator=creator, name=name, type=type, data=data)
 
         db.session.add(template)
         return template

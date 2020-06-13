@@ -12,21 +12,30 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from marshmallow import fields
+from marshmallow import post_load
+from marshmallow import ValidationError
 from marshmallow.validate import Length
+from marshmallow.validate import OneOf
 
-from .models import MetadataTemplate
+from .models import Template
+from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyStr
 from kadi.lib.web import url_for
-from kadi.modules.records.extras import ExtraMetadata
+from kadi.modules.accounts.schemas import UserSchema
+from kadi.modules.records.extras import ExtraSchema
+from kadi.modules.records.schemas import RecordSchema
 
 
-class MetadataTemplateSchema(KadiSchema):
-    """Schema to represent templates for extra record metadata.
+class TemplateSchema(KadiSchema):
+    """Schema to represent generic templates.
 
-    See :class:`.MetadataTemplate`.
+    See :class:`.Template`.
+
+    :param type: (optional) The type of the template. Used when deserializing the data
+        and no type is given.
     """
 
     id = fields.Integer(dump_only=True)
@@ -34,32 +43,88 @@ class MetadataTemplateSchema(KadiSchema):
     name = NonEmptyStr(
         required=True,
         filters=[strip, normalize],
-        validate=[
-            Length(max=MetadataTemplate.Meta.check_constraints["name"]["length"]["max"])
-        ],
+        validate=Length(max=Template.Meta.check_constraints["name"]["length"]["max"]),
     )
 
-    data = ExtraMetadata()
+    type = NonEmptyStr(
+        required=True,
+        filters=[lower, strip],
+        validate=OneOf(Template.Meta.check_constraints["type"]["values"]),
+    )
+
+    data = fields.Raw(required=True)
 
     created_at = fields.DateTime(dump_only=True)
 
     last_modified = fields.DateTime(dump_only=True)
 
+    creator = fields.Nested(UserSchema, dump_only=True)
+
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
 
+    def __init__(self, type=None, **kwargs):
+        super().__init__(**kwargs)
+        self.type = type
+
+    @post_load
+    def _post_load(self, data, **kwargs):
+        current_type = data.get("type") or self.type
+
+        # Both fields could be missing when loading a partial schema.
+        if current_type is None or "data" not in data:
+            return data
+
+        try:
+            if current_type == "record":
+                data["data"] = RecordSchema(
+                    exclude=["id", "visibility"], partial=True
+                ).load(data["data"])
+
+                # Since the RecordSchema is loaded partially, we fill any missing
+                # default values manually.
+                defaults = {
+                    "title": "",
+                    "identifier": "",
+                    "type": None,
+                    "description": "",
+                    "tags": [],
+                    "extras": [],
+                }
+
+                for key, value in defaults.items():
+                    if key not in data["data"]:
+                        data["data"][key] = value
+
+            elif current_type == "extras":
+                data["data"] = ExtraSchema(many=True).load(data["data"])
+
+        except ValidationError as e:
+            raise ValidationError(e.messages, "data")
+
+        return data
+
     def _generate_links(self, obj):
         links = {
-            "self": url_for("api.get_metadata_template", id=obj.id),
+            "self": url_for("api.get_template", id=obj.id),
+            "user_roles": url_for("api.get_template_user_roles", id=obj.id),
+            "group_roles": url_for("api.get_template_group_roles", id=obj.id),
         }
+
+        if self._internal:
+            links["view"] = url_for(
+                "templates.view_template", id=obj.id, _external=True
+            )
 
         return links
 
     def _generate_actions(self, obj):
         actions = {
-            "edit": url_for("api.edit_metadata_template", id=obj.id),
-            "remove": url_for("api.remove_metadata_template", id=obj.id),
+            "edit": url_for("api.edit_template", id=obj.id),
+            "delete": url_for("api.delete_template", id=obj.id),
+            "add_user_role": url_for("api.add_template_user_role", id=obj.id),
+            "add_group_role": url_for("api.add_template_group_role", id=obj.id),
         }
 
         return actions

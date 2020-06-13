@@ -27,14 +27,8 @@
   </div>
 
   <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-light">
-    Copy
+    Copy collection
   </a>
-
-  {% if has_permission(current_user, "link", "collection", collection.id) %}
-    <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-light">
-      Add new record
-    </a>
-  {% endif %}
 </div>
 
 {% snippet "resources/basic_info", resource=collection %}
@@ -55,7 +49,26 @@
 
 <hr>
 
+
 <resource-view title="Records"
                placeholder="No records."
                endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
+
+  {% if has_permission(current_user, "link", "collection", collection.id) %}
+    <div class="form-row mb-2">
+      <div class="col-lg-5 mb-2 mb-lg-0 d-lg-flex justify-content-end">
+        <a class="btn btn-sm btn-light" :href="addRecordEndpoint">
+          Add new record
+        </a>
+      </div>
+      <div class="col-lg-7">
+        <dynamic-selection placeholder="Select a record template"
+                           endpoint="{{ url_for('api.select_templates', type='record') }}"
+                           container-classes="select2-single-sm"
+                           @select="selectTemplate"
+                           @unselect="unselectTemplate">
+        </dynamic-selection>
+      </div>
+    </div>
+  {% endif %}
 </resource-view>

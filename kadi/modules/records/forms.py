@@ -49,6 +49,8 @@ class BaseRecordForm(FlaskForm):
     """Base form class for use in creating or updating records.
 
     :param record: (optional) A record used for prefilling the form.
+    :param template: (optional) A record template used for prefilling the form. Will
+        take precedence over the ``record`` parameter.
     """
 
     title = StringField(
@@ -100,10 +102,16 @@ class BaseRecordForm(FlaskForm):
         "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
-    def __init__(self, *args, record=None, **kwargs):
+    def __init__(self, *args, record=None, template=None, **kwargs):
         data = None
-        if record is not None:
-            # Only copy simple fields directly for prefilling.
+
+        if template is not None:
+            data = {
+                "title": template.data.get("title", ""),
+                "identifier": template.data.get("identifier", ""),
+                "description": template.data.get("description", ""),
+            }
+        elif record is not None:
             data = {
                 "title": record.title,
                 "identifier": record.identifier,
@@ -118,6 +126,18 @@ class BaseRecordForm(FlaskForm):
                 self.type.initial = (self.type.data, self.type.data)
 
             self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
+
+        elif template is not None:
+            if template.data.get("type") is not None:
+                self._fields["type"].initial = (
+                    template.data["type"],
+                    template.data["type"],
+                )
+
+            self._fields["tags"].initial = [
+                (tag, tag) for tag in sorted(template.data.get("tags", []))
+            ]
+
         elif record is not None:
             if record.type is not None:
                 self._fields["type"].initial = (record.type, record.type)
@@ -131,6 +151,7 @@ class NewRecordForm(BaseRecordForm):
     """A form for use in creating new records.
 
     :param record: (optional) See :class:`BaseRecordForm`.
+    :param template: (optional) See :class:`BaseRecordForm`.
     :param collection: (optional) A collection used for prefilling the linked
         collections. When ``record`` is given, the collections of the record will take
         precedence.
@@ -152,15 +173,21 @@ class NewRecordForm(BaseRecordForm):
 
     submit = SubmitField("Create record")
 
-    def __init__(self, *args, record=None, collection=None, user=None, **kwargs):
+    def __init__(
+        self, *args, record=None, collection=None, template=None, user=None, **kwargs
+    ):
         user = user if user is not None else current_user
 
-        # If the user has no permission to read the record we just set it to None, so it
-        # will also get passed like this to the base form.
         if record is not None and not has_permission(user, "read", "record", record.id):
             record = None
 
-        super().__init__(*args, record=record, **kwargs)
+        if template is not None and (
+            template.type != "record"
+            or not has_permission(user, "read", "template", template.id)
+        ):
+            template = None
+
+        super().__init__(*args, record=record, template=template, **kwargs)
 
         readable_collections = get_permitted_objects(user, "read", "collection")
         linkable_collections = get_permitted_objects(user, "link", "collection")

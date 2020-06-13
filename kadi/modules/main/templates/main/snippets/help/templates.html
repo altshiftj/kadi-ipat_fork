@@ -14,16 +14,34 @@
 
 <h4 id="templates">Templates</h4>
 <p>
-  Templates allow one to create blueprints for different kinds of resources. Currently, it is possible to create
-  templates for the extra metadata of a record.
+  Templates allow one to create blueprints for different kinds of resources. There are different types of templates,
+  which define the actual content that a template can contain. The following types of templates currently exist:
+
+  <dl class="row mt-2">
+    <dt class="col-lg-2">Record</dt>
+    <dd class="col-lg-10">
+      <em>Record</em> templates can contain all of the metadata that can be specified for a record, including its
+      generic extra metadata. Record templates can be selected when creating a new record either through the main record
+      menu or when adding a new record to an existing collection.
+    </dd>
+
+    <dt class="col-lg-2">Extras</dt>
+    <dd class="col-lg-10">
+      <em>Extras</em> templates are focused on the generic extra metadata of a record. Extras templates can be selected
+      and combined wherever such metadata can be specified, including when creating other templates.
+    </dd>
+  </dl>
 </p>
 
-<dl class="row">
-  <dt class="col-lg-2">Metadata Templates</dt>
-  <dd class="col-lg-10">
-    In this view it is possible to create templates for the extra metadata of a record, making it more convenient to
-    specify any domain-specific metadata. Each template consists of a name and the actual metadata, which allows to set
-    predefined keys and values. The templates can be used when creating or editing an existing record and also when
-    creating other templates. Additionally, it is possible to select several templates and thus combine their metadata.
-  </dd>
-</dl>
+<h5 id="new-template">Creating a new template</h5>
+<p>
+  Creating a new template is very similar to creating other kinds of resources. Each template requires at least setting
+  a name, while all other possible data depends on the type of template.
+</p>
+
+<h5 id="manage-template">Managing existing templates</h5>
+<p>
+  Similar to other resources, templates have their own navigation menu, offering the ability to share templates with
+  other users and groups or to edit existing templates. The former menu also allows deleting templates. Note that
+  compared to other resources, templates will be deleted directly and not moved to the trash first.
+</p>

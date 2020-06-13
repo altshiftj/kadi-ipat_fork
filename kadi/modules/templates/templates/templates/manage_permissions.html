@@ -1,0 +1,84 @@
+{# Copyright 2020 Karlsruhe Institute of Technology
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+ # You may obtain a copy of the License at
+ #
+ #     http://www.apache.org/licenses/LICENSE-2.0
+ #
+ # Unless required by applicable law or agreed to in writing, software
+ # distributed under the License is distributed on an "AS IS" BASIS,
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License. #}
+
+{% extends "templates/manage_template_base.html" %}
+
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet "breadcrumb", url=url_for("templates.manage_permissions", id=template.id), title="Permissions" %}
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+    {% include "templates/snippets/manage_template_menu.html" %}
+
+    <div class="card-body">
+      <submission-form>
+        {{ render_csrf() }}
+
+        <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
+                              placeholder="Search for users"
+                              :field="{{ json_field(form.users) }}"
+                              :request-params="{exclude: [{{ template.creator.id }}]}"
+                              :multiple="true">
+        </dynamic-select-field>
+
+        <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
+                              placeholder="Search for groups"
+                              :field="{{ json_field(form.groups) }}"
+                              :multiple="true">
+        </dynamic-select-field>
+
+        <select-field :field="{{ json_field(form.role) }}"></select-field>
+
+        <div class="d-flex justify-content-between">
+          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+          <roles-popover :roles="roles"></roles-popover>
+        </div>
+      </submission-form>
+
+      <hr>
+
+      <resource-permissions title="User roles"
+                            placeholder="No users."
+                            endpoint="{{ url_for('api.get_template_user_roles', id=template.id, _internal=True) }}"
+                            :roles="roles">
+      </resource-permissions>
+
+      <hr>
+
+      <resource-permissions title="Group roles"
+                            placeholder="No groups."
+                            endpoint="{{ url_for('api.get_template_group_roles', id=template.id, _internal=True) }}"
+                            :roles="roles">
+      </resource-permissions>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      data: {
+        roles: []
+      },
+      mounted: function() {
+        $.ajax(kadi.js_resources.get_template_roles_endpoint)
+        .done(data => this.roles = data)
+        .fail(xhr => kadi.alert('Error loading roles.', {xhr}));
+      }
+    });
+  </script>
+{% endblock %}

@@ -196,7 +196,7 @@ def get_collection_user_roles(id):
         .order_by(User.id)
     )
 
-    schema = UserRoleSchema(collection=collection)
+    schema = UserRoleSchema(obj=collection)
     user_roles = schema.dump_from_query(user_roles_query)
 
     return json_response(200, user_roles)
@@ -219,7 +219,7 @@ def get_collection_group_roles(id):
         .order_by(Group.id)
     )
 
-    schema = GroupRoleSchema(collection=collection)
+    schema = GroupRoleSchema(obj=collection)
     group_roles = schema.dump_from_query(group_roles_query)
 
     return json_response(200, group_roles)

@@ -81,9 +81,9 @@ new Vue({
       const identifier = kadi.js_resources.identifier;
 
       $.ajax({
-        url: kadi.js_resources.new_metadata_template_endpoint,
+        url: kadi.js_resources.new_template_endpoint,
         method: 'POST',
-        data: JSON.stringify({name: identifier, data: extras})
+        data: JSON.stringify({name: identifier, type: 'extras', data: extras})
       })
       .done(() => kadi.alert(`Template '${identifier}' created successfully.`, {type: 'success'}))
       .fail(xhr => kadi.alert('Error creating template.', {xhr}))
