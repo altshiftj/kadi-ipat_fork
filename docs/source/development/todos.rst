@@ -89,6 +89,8 @@ Improvements
   * Ability to assign fine-grained permissions in addition to roles
   * Easier way to grant access to sub-resources (e.g. records inside
     collections, nested collections, ...)
+  * Ability to define some kind of permission hierarchy, so data of inactive
+    users can still be accessed if needed
 
 - ``[Deployment]`` Caching of expensive operations (e.g frequent and complex
   database queries or complete view functions) using an actual caching system
@@ -140,7 +142,6 @@ Improvements
   * Allow for more value types (e.g. OS independent paths, tables, etc.)
   * Allow to use a metadata template directly as a "value" of a nested metadata
     entry
-  * Allow the sharing of metadata templates with other users and groups
   * Allow to set predefined selections/restricting the possible values of keys,
     values, units etc. in templates
   * Allow to "highlight" some entries, appearing differently/more prominently
@@ -201,14 +202,6 @@ Improvements
     a uniform caching), database models, tasks, CLI commands, etc.
   * Add a way to configure installed plugins similar to the main application
     configuration
-
-- ``[Search]`` ``[Metadata]`` Improved search system
-
-  * Make the current search more customizable, as much as the database/metadata
-    schema and the search mappings allow (combining search terms conditionally,
-    excluding search terms, searching specific fields and field types)
-  * Possibly allow searching multiple indices at once in a unified search
-    interface
 
 - ``[UI]`` Improved form generation and handling
 
@@ -357,7 +350,6 @@ Planned features
 
 - ``[UI]`` Quality of life changes for improved/more efficient usability
 
-  * More templates (e.g. for whole records, not just the extra metadata)
   * More autocomplete functionality/suggestions wherever possible (e.g. similar
     to tags)
   * More batch operations
@@ -493,15 +485,6 @@ Ideas
 
 - ``[Other]`` Make use of a tool (e.g. something similar to black) running as a
   pre-commit hook to automatically fix common code style formatting issues
-
-- ``[Other]`` ``[Plugins]`` Allow custom record types
-
-  * The current record model is very generic, more specific record types (e.g.
-    for generic data or discipline-specific data, software or even devices)
-    could offer more specific first class metadata
-  * The current record model can be used as a base record, containing all
-    generic metadata and things like files, links, relations, etc.
-  * Each record type could be implemented as part of one or multiple plugins
 
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
