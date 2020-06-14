@@ -94,24 +94,11 @@
               {% endif %}
             </li>
 
-            <form id="base-search-form"
-                  class="form-inline mr-4 d-flex d-md-none d-xl-flex"
-                  action="{{ url_for('records.records') }}"
-                  method="get">
-              <div class="input-group input-group-sm">
-                <input type="text"
-                       name="query"
-                       value=""
-                       class="form-control bg-primary"
-                       placeholder="{% trans %}Search{% endtrans %}">
-
-                <select id="base-search-type" class="custom-select bg-primary" style="max-width: 110px;">
-                  <option value="records" selected>Records</option>
-                  <option value="collections">Collections</option>
-                  <option value="groups">Groups</option>
-                </select>
-              </div>
-            </form>
+            <li id="base-nav-search"
+                class="nav-item dropdown align-self-center mr-4 d-flex d-md-none d-xl-flex"
+                v-cloak>
+              <base-nav-search endpoint="{{ url_for('api.search_resources') }}"></base-nav-search>
+            </li>
 
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">

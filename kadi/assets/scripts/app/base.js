@@ -14,6 +14,10 @@
 
 import Visibility from 'visibilityjs';
 
+import BaseNavSearch from 'scripts/lib/components/BaseNavSearch.vue';
+import NotificationAlert from 'scripts/lib/components/NotificationAlert.vue';
+import NotificationToast from 'scripts/lib/components/NotificationToast.vue';
+
 $(() => {
   // Stop after the current logo animation iteration after the site loaded.
   $('.kadi-logo').one('animationiteration webkitAnimationIteration', function() {
@@ -22,18 +26,14 @@ $(() => {
 
   // Scroll required inputs to a more sensible location, also taking different layouts into account.
   document.addEventListener('invalid', e => kadi.utils.scrollIntoView(e.target), true);
-
-  if (kadi.js_resources.user_is_active) {
-    // Navbar search form.
-    $('#base-search-type').on('change', e => {
-      $('#base-search-form').prop('action', `/${e.target.value}`)
-    });
-  }
 });
 
 // To handle global, short lived alerts.
-const notificationAlerts = new Vue({
+const alertsVm = new Vue({
   el: '#notification-alerts',
+  components: {
+    NotificationAlert
+  },
   data: {
     alerts: []
   },
@@ -67,12 +67,23 @@ const notificationAlerts = new Vue({
   }
 });
 
-kadi.alert = notificationAlerts.alert;
+kadi.alert = alertsVm.alert;
 
 if (kadi.js_resources.user_is_active) {
+  // Base navigation bar quick search.
+  new Vue({
+    el: '#base-nav-search',
+    components: {
+      BaseNavSearch
+    }
+  });
+
   // To handle global, persistent notifications.
-  const notificationToasts = new Vue({
+  const toastsVm = new Vue({
     el: '#notification-toasts',
+    components: {
+      NotificationToast
+    },
     data: {
       notifications: [],
       title: null
@@ -106,5 +117,5 @@ if (kadi.js_resources.user_is_active) {
     }
   });
 
-  kadi.getNotifications = notificationToasts.getNotifications;
+  kadi.getNotifications = toastsVm.getNotifications;
 }
