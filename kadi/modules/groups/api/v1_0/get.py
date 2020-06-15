@@ -99,7 +99,7 @@ def get_group(id):
     return json_response(200, group)
 
 
-@api("/groups/identifier/<identifier>")
+@api("/groups/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("group.read")
 def get_group_by_identifier(identifier):

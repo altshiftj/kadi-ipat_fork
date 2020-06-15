@@ -114,7 +114,7 @@ def get_collection(id):
     return json_response(200, collection)
 
 
-@api("/collections/identifier/<identifier>")
+@api("/collections/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("collection.read")
 def get_collection_by_identifier(identifier):

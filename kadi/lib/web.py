@@ -18,7 +18,21 @@ from urllib.parse import urlparse
 from flask import current_app
 from flask import request
 from flask import url_for as _url_for
+from werkzeug.routing import BaseConverter
 from werkzeug.wsgi import FileWrapper
+
+
+class IdentifierConverter(BaseConverter):
+    """Custom URL converter for identifiers.
+
+    Automatically applies the same conversions that happen when creating or updating an
+    identifier.
+    """
+
+    regex = r"\s*[a-zA-Z0-9-_]+\s*"
+
+    def to_python(self, value):
+        return value.strip().lower()
 
 
 def request_wants_type(mimetype):

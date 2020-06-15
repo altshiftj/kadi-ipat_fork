@@ -132,7 +132,7 @@ def get_record(id):
     return json_response(200, record)
 
 
-@api("/records/identifier/<identifier>")
+@api("/records/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("record.read")
 def get_record_by_identifier(identifier):

@@ -52,6 +52,7 @@ from kadi.lib.tasks.models import Task
 from kadi.lib.utils import random_alnum
 from kadi.lib.web import contains_query_param
 from kadi.lib.web import get_locale
+from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import modify_query_params
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
@@ -164,6 +165,8 @@ def _load_config(app, flask_env):
 
 
 def _init_app(app):
+    app.url_map.converters["identifier"] = IdentifierConverter
+
     setup_revisions()
     init_auth_providers(app)
     TimestampMixin.register_timestamp_listener()
