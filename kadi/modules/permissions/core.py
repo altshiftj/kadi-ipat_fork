@@ -212,9 +212,11 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
             if object_id_identifier is not None:
                 object_id = kwargs[object_id_identifier]
 
-            # Always return 404 if the object does not exist.
+            # Always return 404 if the model or object do not exist.
             model = get_class_by_tablename(object_name)
-            if object_id is not None and not model.query.get(object_id):
+            if model is None or (
+                object_id is not None and not model.query.get(object_id)
+            ):
                 abort(404)
 
             if not has_permission(

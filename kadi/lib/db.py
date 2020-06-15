@@ -95,13 +95,18 @@ class TimestampMixin:
 
     @classmethod
     def register_timestamp_listener(cls):
-        """Register a listener to automatically update the timestamp.
+        """Register a listener to automatically update the last modification timestamp.
 
-        Uses SQLAlchemy's "before_flush" event.
+        Uses SQLAlchemy's ``before_flush`` event.
         """
         db.event.listen(
             db.session, "before_flush", cls._before_flush_timestamp, propagate=True
         )
+
+    def update_timestamp(self):
+        """Manually trigger an update to the last modification timestamp."""
+        if getattr(self, "state", "active") == "active":
+            self.last_modified = utcnow()
 
 
 def update_object(obj, **kwargs):
