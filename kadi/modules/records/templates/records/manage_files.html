@@ -98,10 +98,10 @@
         <li class="list-group-item py-2" v-for="file in paginatedFiles">
           <div class="row align-items-center">
             <div class="col-md-4" v-if="!file.editing">
-              <a :href="file.view_endpoint" v-if="file.view_endpoint !== null">
+              <a :href="file.viewEndpoint" v-if="file.viewEndpoint !== null">
                 <strong>{$ file.name $}</strong>
               </a>
-              <span v-if="file.view_endpoint === null">{$ file.name $}</span>
+              <span v-if="file.viewEndpoint === null">{$ file.name $}</span>
             </div>
 
             <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.name">

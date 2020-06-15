@@ -18,7 +18,7 @@
       <div v-if="!entry.is_dir">
         <div class="d-flex justify-content-between">
           <div>
-            <i class="far fa-file"></i>
+            <i class="fas fa-file"></i>
             {{ entry.name }}
           </div>
           <small>{{ entry.size | filesizeFormat }}</small>
