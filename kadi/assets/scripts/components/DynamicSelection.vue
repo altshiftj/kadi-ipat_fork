@@ -44,6 +44,10 @@ export default {
       type: Number,
       default: null
     },
+    dropdownParent: {
+      type: String,
+      default: null
+    },
     initialValues: {
       type: Array,
       default: () => [],
@@ -59,6 +63,7 @@ export default {
       placeholder: this.placeholder,
       tags: this.tags,
       maximumInputLength: this.maxInputLength,
+      dropdownParent: this.dropdownParent ? $(this.dropdownParent) : null,
       allowClear: this.multiple ? false : true,
       templateResult: data => {
         if (!data.id || !data.body) {

@@ -388,8 +388,26 @@ new Vue({
       .always(() => this.requestInProgress = false);
     },
 
-    zoomAtWorkflow: function() {
+    resetView: function() {
       AreaPlugin.zoomAt(editor);
+    },
+
+    toggleFullscreen: function() {
+      const isFullscreen = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+      if (!isFullscreen) {
+        $('#editor-wrapper')[0].requestFullscreen();
+        $('#editor-wrapper').css('border-radius', '0');
+        $('#editor-container').css('height', '100vh');
+      } else {
+        document.exitFullscreen();
+        $('#editor-wrapper').css('border-radius', '0.25rem');
+        $('#editor-container').css('height', '75vh');
+      }
+    }
+  },
+  computed: {
+    toolbarBtnClass: function() {
+      return 'btn btn-sm btn-light text-primary';
     }
   },
   mounted: function() {
@@ -399,6 +417,15 @@ new Vue({
     editor.on('nodecreated noderemoved connectioncreated connectionremoved nodetranslated', () => {
       this.unsavedChanges = true;
     })
+
+    // In case the fullscreen is exited using the escape key.
+    window.addEventListener('fullscreenchange', () => {
+      const isFullscreen = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+      if (!isFullscreen) {
+        $('#editor-wrapper').css('border-radius', '0.25rem');
+        $('#editor-container').css('height', '75vh');
+      }
+    });
 
     window.addEventListener('beforeunload', e => {
       if (this.unsavedChanges) {

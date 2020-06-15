@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% block content_wrapper %}
-  <div class="card bg-light">
+  <div id="editor-wrapper" class="card bg-light">
     <div id="vm">
       <div class="card-header" v-cloak>
         <div class="row" v-if="!loadingWorkflow">
@@ -57,35 +57,26 @@
 
             <div class="d-flex justify-content-between">
               <div>
-                <button class="btn btn-sm btn-light text-primary"
-                        :disabled="requestInProgress"
-                        @click="discardChanges">
-
+                <button :class="toolbarBtnClass" :disabled="requestInProgress" @click="discardChanges">
                   <i class="fas fa-plus-square"></i>
                   New
                 </button>
-                <button class="btn btn-sm btn-light text-primary"
-                        :disabled="requestInProgress"
-                        @click="loadingWorkflow = true">
-
+                <button :class="toolbarBtnClass" :disabled="requestInProgress" @click="loadingWorkflow = true">
                   <i class="fas fa-file"></i>
                   Load
                 </button>
-                <button class="btn btn-sm btn-light text-primary"
-                        :disabled="requestInProgress"
-                        @click="saveChanges(false)">
-
+                <button :class="toolbarBtnClass" :disabled="requestInProgress" @click="saveChanges(false)">
                   <i class="fas fa-save"></i>
                   Save
                 </button>
-                <button class="btn btn-sm btn-light text-primary"
+                <button :class="toolbarBtnClass"
                         :disabled="requestInProgress || !currentWorkflow"
                         @click="saveChanges(true)">
 
                   <i class="fas fa-save"></i>
                   Save as copy
                 </button>
-                <button class="btn btn-sm btn-light text-primary"
+                <button :class="toolbarBtnClass"
                         :disabled="requestInProgress || !currentWorkflow"
                         @click="deleteWorkflow">
 
@@ -94,12 +85,13 @@
                 </button>
               </div>
               <div>
-                <button class="btn btn-sm btn-light text-primary"
-                        :disabled="requestInProgress"
-                        @click="zoomAtWorkflow">
-
+                <button :class="toolbarBtnClass" :disabled="requestInProgress" @click="resetView">
                   <i class="fas fa-eye"></i>
                   Reset view
+                </button>
+                <button :class="toolbarBtnClass" @click="toggleFullscreen">
+                  <i class="fas fa-expand"></i>
+                  Fullscreen
                 </button>
               </div>
             </div>
@@ -117,6 +109,7 @@
             <div class="col-sm-10">
               <dynamic-selection endpoint="{{ url_for('api.select_workflows') }}"
                                  placeholder="Select a workflow"
+                                 dropdown-parent="#editor-wrapper"
                                  :reset-on-select="true"
                                  @select="loadWorkflow($event.endpoint)">
               </dynamic-selection>
@@ -126,7 +119,7 @@
       </div>
     </div>
 
-    <div style="height: 75vh;">
+    <div id="editor-container" style="height: 75vh;">
       <div id="editor"></div>
     </div>
   </div>

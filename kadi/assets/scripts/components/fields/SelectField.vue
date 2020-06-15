@@ -60,6 +60,10 @@ export default {
     searchContainerClasses: {
       type: String,
       default: ''
+    },
+    searchDropdownParent: {
+      type: String,
+      default: null
     }
   },
   watch: {
@@ -78,6 +82,7 @@ export default {
       const select = $(this.$refs.select).select2({
         containerCssClass: this.searchContainerClasses,
         placeholder: this.searchPlaceholder,
+        dropdownParent: this.searchDropdownParent ? $(this.searchDropdownParent) : null,
         allowClear: true,
         language: {
          removeAllItems: function() {
