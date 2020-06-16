@@ -33,11 +33,14 @@ def index():
     if not current_user.is_authenticated:
         return render_template("main/index.html", version=__version__)
 
-    records = get_permitted_objects(current_user, "read", "record").active()
-    collections = get_permitted_objects(current_user, "read", "collection").active()
+    records_query = get_permitted_objects(current_user, "read", "record")
+    collections_query = get_permitted_objects(current_user, "read", "collection")
 
-    queries = []
-    for model, query in [(Record, records), (Collection, collections)]:
+    resource_queries = []
+    for model, query, endpoint in [
+        (Record, records_query, "records.view_record"),
+        (Collection, collections_query, "collections.view_collection"),
+    ]:
         ressources_query = query.with_entities(
             model.id,
             model.title,
@@ -46,23 +49,31 @@ def index():
             model.visibility,
             model.last_modified.label("last_modified"),
             db.literal(model.__tablename__).label("type"),
-        )
-        queries.append(ressources_query)
+            db.literal(endpoint).label("endpoint"),
+        ).filter(model.state == "active")
+
+        resource_queries.append(ressources_query)
 
     resources = (
-        queries[0].union(*queries[1:]).order_by(db.desc("last_modified")).limit(5)
+        resource_queries[0]
+        .union(*resource_queries[1:])
+        .order_by(db.desc("last_modified"))
+        .limit(9)
     )
 
-    groups = get_user_groups().order_by(Group.created_at.desc())
-    total_groups = groups.count()
-    groups = groups.limit(5)
+    # No need to filter permitted groups, as the current user will have at least read
+    # permission for his own groups.
+    paginated_groups = (
+        get_user_groups(current_user)
+        .order_by(Group.created_at.desc())
+        .paginate(1, 3, False)
+    )
 
     return render_template(
         "main/home.html",
         title="Home",
         resources=resources,
-        groups=groups,
-        total_groups=total_groups,
+        paginated_groups=paginated_groups,
     )
 
 
