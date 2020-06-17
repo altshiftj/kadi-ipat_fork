@@ -24,8 +24,16 @@
     {% include "settings/snippets/settings_menu.html" %}
 
     <div class="card-body">
+      <div class="mb-2">
+        <small class="text-muted">
+          <i class="fas fa-exclamation-circle"></i>
+          Resources will be deleted automatically after {{ config["RESOURCES_MAX_AGE"] | durationformat }}.
+        </small>
+      </div>
+
       <paginated-data endpoint="{{ url_for('api.get_deleted_resources') }}"
                       placeholder="No deleted resources."
+                      :per-page="5"
                       ref="pagination">
         <template v-slot="props">
           <ul class="list-group" v-if="props.total > 0">
@@ -80,14 +88,6 @@
               </div>
             </li>
           </ul>
-        </template>
-
-        <template v-slot:additional>
-          <div class="float-lg-right mt-2">
-            <small class="text-muted">
-              Resources will be deleted automatically after {{ config["RESOURCES_MAX_AGE"] | durationformat }}.
-            </small>
-          </div>
         </template>
       </paginated-data>
     </div>

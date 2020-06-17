@@ -75,9 +75,9 @@ export default {
     perPage: Number
   },
   methods: {
-    updatePage: function(page) {
+    updatePage: function(page, forceUpdate=false) {
       this.page = this.inputPage = page;
-      if (this.page !== this.prevPage) {
+      if (this.page !== this.prevPage || forceUpdate) {
         this.prevPage = this.page;
         this.$emit('update-page', this.page);
       }

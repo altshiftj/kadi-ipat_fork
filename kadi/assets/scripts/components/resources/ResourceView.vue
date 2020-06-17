@@ -13,59 +13,54 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <div class="row">
-      <div class="col-lg-4">
-        <p>
-          <strong>{{ title }}</strong>
-          <span class="badge badge-pill badge-light text-muted">{{ resources.length }}</span>
-        </p>
-      </div>
-      <div class="col-lg-8">
-        <slot></slot>
-      </div>
-    </div>
-
-    <div class="card-columns">
-      <div v-for="resource in paginatedResources">
-        <a :href="resource._links.view">
-          <div class="card mb-3">
-            <div class="card-body py-2">
-              <img class="img-thumbnail float-right mb-2"
-                   width="75"
-                   v-if="resource._links.image"
-                   :src="resource._links.image + '?ts=' + kadi.utils.timestamp(resource.last_modified)">
-
-              <basic-resource-info :resource="resource" :description="true"></basic-resource-info>
-            </div>
-          </div>
-        </a>
-      </div>
-    </div>
-
-    <em class="text-muted" v-if="filteredResources.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
-
-    <list-control :list="resources"
-                  :total="filteredResources.length"
-                  :filter-props="['title', 'identifier', 'plain_description']"
+  <paginated-data :endpoint="endpoint"
+                  :placeholder="placeholder"
                   :per-page="perPage"
-                  @update-page="page = $event"
-                  @filter-items="filteredResources = $event">
-    </list-control>
-  </div>
+                  :enable-filter="enableFilter"
+                  :filter-placeholder="filterPlaceholder"
+                  :filter-param="filterParam">
+
+    <template v-slot="props">
+      <div class="row">
+        <div class="col-lg-4">
+          <p>
+            <strong>{{ title }}</strong>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+          </p>
+        </div>
+        <div class="col-lg-8">
+          <slot></slot>
+        </div>
+      </div>
+
+      <card-deck :items="props.items">
+        <template v-slot="props">
+          <div class="card-body py-2">
+            <a :href="props.item._links.view" class="stretched-link">
+              <img class="img-thumbnail float-xl-right mb-2"
+                   width="75"
+                   v-if="props.item._links.image"
+                   :src="props.item._links.image + '?ts=' + kadi.utils.timestamp(props.item.last_modified)">
+
+              <p>
+                <basic-resource-info :resource="props.item" :description="true"></basic-resource-info>
+              </p>
+            </a>
+          </div>
+          <div class="card-footer bg-white py-1">
+            <small class="text-muted">
+              Last modified
+              <from-now :timestamp="props.item.last_modified"></from-now>
+            </small>
+          </div>
+        </template>
+      </card-deck>
+    </template>
+  </paginated-data>
 </template>
 
 <script>
 export default {
-  data: function() {
-    return {
-      resources: [],
-      filteredResources: [],
-      page: 1,
-      initialized: false
-    }
-  },
   props: {
     title: String,
     placeholder: String,
@@ -73,20 +68,19 @@ export default {
     perPage: {
       type: Number,
       default: 6
+    },
+    enableFilter: {
+      type: Boolean,
+      default: false
+    },
+    filterPlaceholder: {
+      type: String,
+      default: 'Filter'
+    },
+    filterParam: {
+      type: String,
+      default: '&filter'
     }
-  },
-  computed: {
-    paginatedResources: function() {
-      return kadi.utils.paginateList(this.filteredResources, this.page, this.perPage);
-    }
-  },
-  mounted: function() {
-    $.ajax(this.endpoint)
-    .done(data => {
-      this.resources = data;
-      this.initialized = true;
-    })
-    .fail(xhr => kadi.alert('Error loading resources.', {xhr}));
-  },
+  }
 };
 </script>

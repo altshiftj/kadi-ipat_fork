@@ -41,7 +41,7 @@ def select_users():
     term = request.args.get("term", "")
     exclude = request.args.getlist("exclude")
 
-    queries = []
+    identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
         identities_query = model.query.filter(
@@ -55,10 +55,14 @@ def select_users():
             model.user_id,
             db.literal(model.Meta.identity_type["name"]).label("type"),
         )
-        queries.append(identities_query)
+
+        identity_queries.append(identities_query)
 
     identities = (
-        queries[0].union(*queries[1:]).order_by("displayname").paginate(page, 10, False)
+        identity_queries[0]
+        .union(*identity_queries[1:])
+        .order_by("displayname")
+        .paginate(page, 10, False)
     )
 
     data = {"results": [], "pagination": {"more": identities.has_next}}

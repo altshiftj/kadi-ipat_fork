@@ -54,26 +54,31 @@ def index():
 
         resource_queries.append(ressources_query)
 
+    min_updates = 10
     resources = (
         resource_queries[0]
         .union(*resource_queries[1:])
         .order_by(db.desc("last_modified"))
-        .limit(9)
+        .limit(min_updates)
     )
 
     # No need to filter permitted groups, as the current user will have at least read
     # permission for his own groups.
+    min_groups = 4
     paginated_groups = (
         get_user_groups(current_user)
-        .order_by(Group.created_at.desc())
-        .paginate(1, 3, False)
+        .order_by(Group.last_modified.desc())
+        .paginate(1, min_groups, False)
     )
 
     return render_template(
         "main/home.html",
         title="Home",
-        resources=resources,
-        paginated_groups=paginated_groups,
+        groups=paginated_groups.items,
+        min_groups=min_groups,
+        has_more_groups=paginated_groups.has_next,
+        latest_updates=resources.all(),
+        min_updates=min_updates,
     )
 
 

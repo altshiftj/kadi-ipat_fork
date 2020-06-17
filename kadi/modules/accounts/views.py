@@ -362,6 +362,20 @@ def logout():
     return redirect(url_for("main.index"))
 
 
+@bp.route("/users")
+@login_required
+def users():
+    """User overview page.
+
+    Allows users to filter for users.
+    """
+    return render_template(
+        "accounts/users.html",
+        title="Users",
+        js_resources={"get_users_endpoint": url_for("api.get_users")},
+    )
+
+
 @bp.route("/users/<int:id>")
 @login_required
 def view_user(id):
@@ -387,6 +401,7 @@ def view_resources(id):
     if user.is_merged:
         abort(404)
 
+    tab = request.args.get("tab")
     return render_template(
-        "accounts/view_resources.html", title="My resources", user=user
+        "accounts/view_resources.html", title="Resources", user=user, tab=tab
     )

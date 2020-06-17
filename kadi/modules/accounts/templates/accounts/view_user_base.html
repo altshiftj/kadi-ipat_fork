@@ -12,14 +12,14 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "base.html" %}
+{% extends "accounts/base.html" %}
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ user.identity.displayname | truncate(50, True) }} - Kadi4Mat
+  {{ user.identity.displayname | truncate(50, True) }} - Users - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}
-  {% snippet "breadcrumb_home" %}
+  {{ super() }}
   {% snippet "breadcrumb", url=url_for("accounts.view_user", id=user.id), title=user.identity.displayname %}
 {% endblock %}

@@ -25,7 +25,7 @@
    --><template v-slot:content><!--
      --><span class="row"><!--
        --><span :class="{'col-4': user._links.image}"><!--
-         --><img class="img-thumbnail rounded"
+         --><img class="img-thumbnail"
                 :src="user._links.image + '?ts=' + kadi.utils.timestamp(user.last_modified)"
                 v-if="user._links.image"
                 width="75"><!--

@@ -13,65 +13,61 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <p>
-      <strong>{{ title }}</strong>
-      <span class="badge badge-pill badge-light text-muted">{{ subjects.length }}</span>
-    </p>
-
-    <ul class="list-group mb-3" v-if="paginatedSubjects.length > 0">
-      <li class="list-group-item py-1" v-for="subject in paginatedSubjects">
-        <div class="row align-items-center">
-          <div class="col-md-8" v-if="subject.user">
-            <identity-popover :user="subject.user"></identity-popover>
-          </div>
-
-          <div class="col-md-8" v-if="subject.group">
-            <a :href="subject.group._links.view">
-              <basic-resource-info :resource="subject.group"></basic-resource-info>
-            </a>
-          </div>
-
-          <div class="col-md-3">
-            <select class="custom-select custom-select-sm role-select"
-                    v-model="subject.role"
-                    :disabled="subject.updating"
-                    @change="changeRole(subject)">
-              <option v-for="role in roles" :value="role.name">{{ role.name | capitalize }}</option>
-            </select>
-          </div>
-
-          <div class="col-md-1 d-md-flex justify-content-end">
-            <button type="button" class="btn btn-sm btn-light" @click="removeRole(subject)">
-              <i class="fas fa-trash"></i>
-            </button>
-          </div>
+  <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
+    <template v-slot="props">
+      <div class="row">
+        <div class="col-lg-4">
+          <p>
+            <strong>{{ title }}</strong>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+          </p>
         </div>
-      </li>
-    </ul>
+        <div class="col-lg-8">
+          <slot></slot>
+        </div>
+      </div>
 
-    <em class="text-muted" v-if="subjects.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
+      <ul class="list-group">
+        <li class="list-group-item py-1" v-for="subject in props.items">
+          <div class="row align-items-center">
+            <div class="col-md-7" v-if="subject.user">
+              <identity-popover :user="subject.user"></identity-popover>
+              <br>
+              <small>@{{ subject.user.identity.username }}</small>
+            </div>
 
-    <list-control :list="subjects"
-                  :total="filteredSubjects.length"
-                  :filter-props="['title', 'identifier', 'role']"
-                  @update-page="page = $event"
-                  @filter-items="filteredSubjects = $event">
-    </list-control>
-  </div>
+            <div class="col-md-7" v-if="subject.group">
+              <a :href="subject.group._links.view">
+                <basic-resource-info :resource="subject.group"></basic-resource-info>
+              </a>
+            </div>
+
+            <div class="col-md-4">
+              <select class="custom-select custom-select-sm role-select"
+                      v-model="subject.role.name"
+                      :disabled="subject.disabled"
+                      @change="changeRole(subject)">
+                <option v-for="role in roles" :value="role.name">{{ role.name | capitalize }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-1 d-md-flex justify-content-end">
+              <button type="button"
+                      class="btn btn-sm btn-light"
+                      :disabled="subject.disabled"
+                      @click="removeRole(subject)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </template>
+  </paginated-data>
 </template>
 
 <script>
 export default {
-  data: function() {
-    return {
-      subjects: [],
-      filteredSubjects: [],
-      page: 1,
-      initialized_: false
-    }
-  },
   props: {
     title: String,
     placeholder: String,
@@ -79,70 +75,40 @@ export default {
     roles: Array,
     perPage: {
       type: Number,
-      default: 10
+      default: 5
     }
   },
   methods: {
     changeRole: function(subject) {
-      subject.updating = true;
+      this.$set(subject, 'disabled', true);
       $.ajax({
-        url: subject.changeEndpoint,
+        url: subject._actions.change_role || subject._actions.change_member,
         method: 'PATCH',
-        data: JSON.stringify({role: {name: subject.role}})
+        data: JSON.stringify({role: {name: subject.role.name}})
       })
       .fail(xhr => kadi.alert('Error changing role.', {xhr}))
-      .always(() => subject.updating = false);
+      .always(() => subject.disabled = false);
     },
     removeRole: function(subject) {
-      if (!confirm(`Are you sure you want to remove '${subject.title}'?`)) {
+      const title = subject.user ? subject.user.identity.displayname : subject.group.title;
+      if (!confirm(`Are you sure you want to remove '${title}'?`)) {
         return;
       }
 
+      this.$set(subject, 'disabled', true);
       $.ajax({
-        url: subject.removeEndpoint,
+        url: subject._actions.remove_role || subject._actions.remove_member,
         method: 'DELETE'
       })
       .done(() => {
-        kadi.utils.removeFromList(this.subjects, subject);
+        this.$refs.pagination.update();
         kadi.alert('Role removed successfully.', {type: 'success', scrollTo: false});
       })
-      .fail(xhr => kadi.alert('Error removing role.', {xhr}));
-    }
-  },
-  computed: {
-    paginatedSubjects: function() {
-      return kadi.utils.paginateList(this.filteredSubjects, this.page, this.perPage);
-    },
-    initialized: function() {
-      return this.roles.length > 0 && this.initialized_;
-    }
-  },
-  mounted: function() {
-    $.ajax(this.endpoint)
-    .done(data => {
-      data.forEach(item => {
-        let subject = {
-          role: item.role.name,
-          removeEndpoint: item._actions.remove_role || item._actions.remove_member,
-          changeEndpoint: item._actions.change_role || item._actions.change_member,
-          updating: false
-        };
-
-        if (item.user) {
-          subject.title = item.user.identity.displayname;
-          subject.identifier = item.user.identity.username;
-          subject.user = item.user;
-        } else {
-          subject.title = item.group.title;
-          subject.identifier = item.group.identifier;
-          subject.group = item.group;
-        }
-
-        this.subjects.push(subject);
+      .fail(xhr => {
+        kadi.alert('Error removing role.', {xhr});
+        subject.disabled = false;
       });
-      this.initialized_ = true;
-    })
-    .fail(xhr => kadi.alert('Error loading permissions.', {xhr}));
+    }
   }
 };
 </script>

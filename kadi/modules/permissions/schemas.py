@@ -69,14 +69,14 @@ class UserRoleSchema(KadiSchema):
         self.group = group
         self.obj = obj
 
-    def dump_from_query(self, query):
-        """Serialize a query consisting of user roles using this schema.
+    def dump_from_iterable(self, iterable):
+        """Serialize an iterable containing user roles.
 
-        :param query: A query yielding tuples each containing a user and a corresponding
-            role.
-        :return: The serialized query.
+        :param iterable: An iterable yielding tuples each containing a user and a
+            corresponding role.
+        :return: The serialized output.
         """
-        user_roles = [{"user": user, "role": role} for user, role in query]
+        user_roles = [{"user": user, "role": role} for user, role in iterable]
         return self.dump(user_roles, many=True)
 
     def _generate_actions(self, obj):
@@ -127,14 +127,14 @@ class GroupRoleSchema(KadiSchema):
         super().__init__(**kwargs)
         self.obj = obj
 
-    def dump_from_query(self, query):
-        """Serialize a query consisting of group roles using this schema.
+    def dump_from_iterable(self, iterable):
+        """Serialize an iterable containing group roles.
 
-        :param query: A query yielding tuples each containing a group and a
+        :param iterable: An iterable yielding tuples each containing a group and a
             corresponding role.
-        :return: The serialized query.
+        :return: The serialized output.
         """
-        group_roles = [{"group": group, "role": role} for group, role in query]
+        group_roles = [{"group": group, "role": role} for group, role in iterable]
         return self.dump(group_roles, many=True)
 
     def _generate_actions(self, obj):

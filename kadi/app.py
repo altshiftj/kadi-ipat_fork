@@ -259,6 +259,7 @@ def _setup_jinja(app):
         any,
         bool,
         dict,
+        enumerate,
         filter,
         float,
         getattr,

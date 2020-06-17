@@ -46,6 +46,7 @@
             {% snippet "navbar_item", url=url_for("records.records"), body="Records" %}
             {% snippet "navbar_item", url=url_for("collections.collections"), body="Collections" %}
             {% snippet "navbar_item", url=url_for("groups.groups"), body="Groups" %}
+            {% snippet "navbar_item", url=url_for("accounts.users"), body="Users" %}
             {% snippet "navbar_item", url=url_for("templates.templates"), body="Templates" %}
 
             {% if config["EXPERIMENTAL_FEATURES"] %}
@@ -112,7 +113,7 @@
                 {% endif %}
               </a>
               <div class="dropdown-menu dropdown-menu-right">
-                <div class="dropdown-header text-primary">
+                <div class="dropdown-header text-primary" style="white-space: normal;">
                   <strong>{{ current_user.identity.displayname }}</strong>
                   <br>
                   @{{ current_user.identity.username }}

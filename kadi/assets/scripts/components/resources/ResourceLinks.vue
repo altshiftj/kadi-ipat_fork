@@ -13,55 +13,49 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <p>
-      <strong>{{ title }}</strong>
-      <span class="badge badge-pill badge-light text-muted">{{ resources.length }}</span>
-    </p>
-
-    <ul class="list-group mb-3" v-if="resources.length > 0">
-      <li class="list-group-item py-1" v-for="resource in paginatedResources">
-        <div class="d-sm-flex justify-content-between align-items-center">
-          <a :href="resource._links.view">
-            <basic-resource-info :resource="resource"></basic-resource-info>
-          </a>
-
-          <button type="button" class="btn btn-sm btn-light" @click="removeLink(resource)">
-            <i class="fas fa-trash"></i>
-          </button>
+  <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
+    <template v-slot="props">
+      <div class="row">
+        <div class="col-lg-4">
+          <p>
+            <strong>{{ title }}</strong>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+          </p>
         </div>
-      </li>
-    </ul>
+        <div class="col-lg-8">
+          <slot></slot>
+        </div>
+      </div>
 
-    <em class="text-muted" v-if="resources.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
+      <ul class="list-group">
+        <li class="list-group-item py-1" v-for="resource in props.items">
+          <div class="d-sm-flex justify-content-between align-items-center">
+            <a :href="resource._links.view">
+              <basic-resource-info :resource="resource"></basic-resource-info>
+            </a>
 
-    <list-control :list="resources"
-                  :total="filteredResources.length"
-                  :filter-props="['title', 'identifier']"
-                  @update-page="page = $event"
-                  @filter-items="filteredResources = $event">
-    </list-control>
-  </div>
+            <button type="button"
+                    class="btn btn-sm btn-light"
+                    :disabled="resource.disabled"
+                    @click="removeLink(resource)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </li>
+      </ul>
+    </template>
+  </paginated-data>
 </template>
 
 <script>
 export default {
-  data: function() {
-    return {
-      resources: [],
-      filteredResources: [],
-      page: 1,
-      initialized: false
-    }
-  },
   props: {
     title: String,
     placeholder: String,
     endpoint: String,
     perPage: {
       type: Number,
-      default: 10
+      default: 5
     }
   },
   methods: {
@@ -70,29 +64,20 @@ export default {
         return;
       }
 
+      this.$set(resource, 'disabled', true);
       $.ajax({
         url: resource._actions.remove_link,
         method: 'DELETE'
       })
       .done(() => {
-        kadi.utils.removeFromList(this.resources, resource);
+        this.$refs.pagination.update();
         kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
       })
-      .fail(xhr => kadi.alert('Error removing link.', {xhr}));
+      .fail(xhr => {
+        kadi.alert('Error removing link.', {xhr});
+        resource.disabled = false;
+      });
     }
-  },
-  computed: {
-    paginatedResources: function() {
-      return kadi.utils.paginateList(this.filteredResources, this.page, this.perPage);
-    }
-  },
-  mounted: function() {
-    $.ajax(this.endpoint)
-    .done(data => {
-      this.resources = data;
-      this.initialized = true;
-    })
-    .fail(xhr => kadi.alert('Error loading resources.', {xhr}));
   }
 };
 </script>

@@ -15,7 +15,7 @@
 <template>
   <span>
     <small>
-      <i class="fa mr-1"
+      <i class="fas mr-1"
          :class="{'fa-lock': resource.visibility === 'private', 'fa-lock-open': resource.visibility === 'public'}">
       </i>
     </small>
@@ -32,7 +32,7 @@
     <span v-if="description">
       <br>
       <small class="text-muted" v-if="resource.plain_description">
-        {{ resource.plain_description | truncate(200) }}
+        {{ resource.plain_description | truncate(150) }}
       </small>
       <small class="text-muted" v-else>
         <em>No description.</em>

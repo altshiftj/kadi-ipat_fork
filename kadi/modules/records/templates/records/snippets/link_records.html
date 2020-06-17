@@ -30,6 +30,7 @@
 
 <paginated-data endpoint="{{ url_for('api.get_record_links', id=record.id, linkable=True, _internal=True) }}"
                 placeholder="No records."
+                :per-page="5"
                 ref="pagination">
   <template v-slot="props">
     <ul class="list-group" v-if="props.total > 0">

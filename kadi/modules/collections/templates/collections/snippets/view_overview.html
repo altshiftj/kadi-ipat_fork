@@ -55,7 +55,7 @@
                endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
 
   {% if has_permission(current_user, "link", "collection", collection.id) %}
-    <div class="form-row mb-2">
+    <div class="form-row mb-3">
       <div class="col-lg-5 mb-2 mb-lg-0 d-lg-flex justify-content-end">
         <a class="btn btn-sm btn-light" :href="addRecordEndpoint">
           Add new record

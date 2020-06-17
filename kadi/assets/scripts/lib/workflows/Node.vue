@@ -27,7 +27,7 @@
           <div class="input-title" v-if="input.param.required" :title="input.param.description || 'none'">{{ input.name + "*" }}</div><!--v-show="!input.showControl()"-->
           <div class="input-title" v-else :title="input.param.description">{{ input.name }}</div> <!-- v-show="!input.showControl()"-->
           <div class="input-control" v-show="input.showControl()" v-control="input.control" ></div><!-- style="margin-left:-60px"-->
-          <div class="fa fa-exclamation-triangle" v-if="input.param.relations && paramDependenceError" :title="input.message"></div>
+          <div class="fas fa-exclamation-triangle" v-if="input.param.relations && paramDependenceError" :title="input.message"></div>
         </div>
         <!-- Controls-->
         <div class="control" v-for="control in controls()" v-control="control"></div>
@@ -55,7 +55,7 @@ import Socket from './Socket.vue';
 export default {
   data() {
     return {
-      paramDependenceError: false // <---- TODO: (for error messages) change this when dis/connected or manually put a value in any related parameters
+      paramDependenceError: false // TODO: (for error messages) change this when dis/connected or manually put a value in any related parameters
     }
   },
   mixins: [VueRenderPlugin.mixin],

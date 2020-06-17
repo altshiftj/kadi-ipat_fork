@@ -37,6 +37,11 @@ a {
   text-decoration: none;
   background-color: transparent;
 
+  &:focus {
+    outline: 0;
+    -moz-outline-style: none;
+  }
+
   &:hover {
     color: #1a252f;
     text-decoration: none;

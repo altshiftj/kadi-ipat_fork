@@ -126,14 +126,23 @@ def get_group_roles():
 @scopes_required("group.read", "record.read")
 def get_group_records(id):
     group = Group.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
     linkable = request.args.get("linkable", False, type=bool)
 
-    records = get_linked_resources(Record, group.records, linkable_only=linkable)
+    paginated_records = get_linked_resources(
+        Record, group.records, linkable_only=linkable
+    ).paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        paginated_records.total, page, per_page, "api.get_group_records", id=group.id
+    )
 
     schemas = RecordSchema(many=True, linked_group=group)
-    records = schemas.dump(records)
+    records = schemas.dump(paginated_records.items)
+    data["items"] = records
 
-    return json_response(200, records)
+    return json_response(200, data)
 
 
 @api("/groups/<int:id>/collections")
@@ -141,16 +150,27 @@ def get_group_records(id):
 @scopes_required("group.read", "collection.read")
 def get_group_collections(id):
     group = Group.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
     linkable = request.args.get("linkable", False, type=bool)
 
-    collections = get_linked_resources(
+    paginated_collections = get_linked_resources(
         Collection, group.collections, linkable_only=linkable
+    ).paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        paginated_collections.total,
+        page,
+        per_page,
+        "api.get_group_collections",
+        id=group.id,
     )
 
     schema = CollectionSchema(many=True, linked_group=group)
-    collections = schema.dump(collections)
+    collections = schema.dump(paginated_collections.items)
+    data["items"] = collections
 
-    return json_response(200, collections)
+    return json_response(200, data)
 
 
 @api("/groups/<int:id>/members")
@@ -159,16 +179,28 @@ def get_group_collections(id):
 def get_group_members(id):
     group = Group.query.get_active_or_404(id)
 
-    user_roles_query = (
+    page, per_page = paginated_request_data()
+
+    paginated_user_roles = (
         get_user_roles("group", object_id=id)
         .filter(User.id != group.creator.id)
         .order_by(User.id)
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_user_roles.total,
+        page,
+        per_page,
+        "api.get_group_members",
+        id=group.id,
     )
 
     schema = UserRoleSchema(group=group)
-    members = schema.dump_from_query(user_roles_query)
+    members = schema.dump_from_iterable(paginated_user_roles.items)
+    data["items"] = members
 
-    return json_response(200, members)
+    return json_response(200, data)
 
 
 @api("/groups/<int:id>/image")

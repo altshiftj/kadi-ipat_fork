@@ -13,61 +13,57 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <p>
-      <strong>{{ title }}</strong>
-      <span class="badge badge-pill badge-light text-muted">{{ subjects.length }}</span>
-    </p>
-
-    <div class="card-columns">
-      <div v-for="subject in paginatedSubjects">
-        <a :href="subject.view">
-          <div class="card mb-3">
-            <div class="card-body py-2">
-              <span v-if="subject.user">
-                <identity-popover :user="subject.user"></identity-popover>
-              </span>
-
-              <span v-if="subject.group">
-                <img class="img-thumbnail float-right mb-2"
-                     width="75"
-                     v-if="subject.group._links.image"
-                     :src="subject.group._links.image + '?ts=' + kadi.utils.timestamp(subject.group.last_modified)">
-
-                <basic-resource-info :resource="subject.group"></basic-resource-info>
-              </span>
-
-              <br>
-              <small>Role: {{ subject.role | capitalize }}</small>
-            </div>
-          </div>
-        </a>
+  <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage">
+    <template v-slot="props">
+      <div class="row">
+        <div class="col-lg-4">
+          <p>
+            <strong>{{ title }}</strong>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+          </p>
+        </div>
+        <div class="col-lg-8">
+          <slot></slot>
+        </div>
       </div>
-    </div>
 
-    <em class="text-muted" v-if="filteredSubjects.length === 0 && initialized">{{ placeholder }}</em>
-    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
+      <card-deck :items="props.items">
+        <template v-slot="props">
+          <div class="card-body py-2">
+            <a :href="props.item.user ? props.item.user._links.view : props.item.group._links.view"
+               class="stretched-link">
+              <div v-if="props.item.user">
+                <strong>{{ props.item.user.identity.displayname }}</strong>
+                <br>
+                <small>
+                  @{{ props.item.user.identity.username }}
+                  <span class="text-muted">({{ props.item.user.identity.identity_name }} account)</span>
+                </small>
+              </div>
 
-    <list-control :list="subjects"
-                  :total="filteredSubjects.length"
-                  :filter-props="['title', 'identifier', 'role']"
-                  :per-page="perPage"
-                  @update-page="page = $event"
-                  @filter-items="filteredSubjects = $event">
-    </list-control>
-  </div>
+              <div v-if="props.item.group">
+                  <img class="img-thumbnail float-xl-right mb-2"
+                       width="75"
+                       v-if="props.item.group._links.image"
+                       :src="props.item.group._links.image + '?ts='
+                             + kadi.utils.timestamp(props.item.group.last_modified)">
+
+                  <p>
+                    <basic-resource-info :resource="props.item.group"></basic-resource-info>
+                  </p>
+              </div>
+              <br>
+              <strong>{{ props.item.role.name | capitalize }}</strong>
+            </a>
+          </div>
+        </template>
+      </card-deck>
+    </template>
+  </paginated-data>
 </template>
 
 <script>
 export default {
-  data: function() {
-    return {
-      subjects: [],
-      filteredSubjects: [],
-      page: 1,
-      initialized: false
-    }
-  },
   props: {
     title: String,
     placeholder: String,
@@ -76,37 +72,6 @@ export default {
       type: Number,
       default: 6
     }
-  },
-  computed: {
-    paginatedSubjects: function() {
-      return kadi.utils.paginateList(this.filteredSubjects, this.page, this.perPage);
-    }
-  },
-  mounted: function() {
-    $.ajax(this.endpoint)
-    .done(data => {
-      data.forEach(item => {
-        let subject = {
-          role: item.role.name
-        };
-
-        if (item.user) {
-          subject.title = item.user.identity.displayname;
-          subject.identifier = item.user.identity.username;
-          subject.view = item.user._links.view
-          subject.user = item.user;
-        } else {
-          subject.title = item.group.title;
-          subject.identifier = item.group.identifier;
-          subject.view = item.group._links.view
-          subject.group = item.group;
-        }
-
-        this.subjects.push(subject);
-      });
-      this.initialized = true;
-    })
-    .fail(xhr => kadi.alert('Error loading roles.', {xhr}));
   }
 };
 </script>

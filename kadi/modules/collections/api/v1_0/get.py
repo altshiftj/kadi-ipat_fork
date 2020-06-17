@@ -159,14 +159,27 @@ def download_collection_export(id, export_type):
 @scopes_required("collection.read", "record.read")
 def get_collection_records(id):
     collection = Collection.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
     linkable = request.args.get("linkable", False, type=bool)
 
-    records = get_linked_resources(Record, collection.records, linkable_only=linkable)
+    paginated_records = get_linked_resources(
+        Record, collection.records, linkable_only=linkable
+    ).paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        paginated_records.total,
+        page,
+        per_page,
+        "api.get_collection_records",
+        id=collection.id,
+    )
 
     schema = RecordSchema(many=True, linked_collection=collection)
-    records = schema.dump(records)
+    records = schema.dump(paginated_records.items)
+    data["items"] = records
 
-    return json_response(200, records)
+    return json_response(200, data)
 
 
 @api("/collections/<int:id>/groups")
@@ -174,14 +187,27 @@ def get_collection_records(id):
 @scopes_required("collection.read", "group.read")
 def get_collection_groups(id):
     collection = Collection.query.get_active_or_404(id)
+
+    page, per_page = paginated_request_data()
     linkable = request.args.get("linkable", False, type=bool)
 
-    groups = get_linked_resources(Group, collection.groups, linkable_only=linkable)
+    paginated_groups = get_linked_resources(
+        Group, collection.groups, linkable_only=linkable
+    ).paginate(page, per_page, False)
+
+    data = create_pagination_data(
+        paginated_groups.total,
+        page,
+        per_page,
+        "api.get_collection_groups",
+        id=collection.id,
+    )
 
     schema = GroupSchema(many=True, linked_collection=collection)
-    groups = schema.dump(groups)
+    groups = schema.dump(paginated_groups.items)
+    data["items"] = groups
 
-    return json_response(200, groups)
+    return json_response(200, data)
 
 
 @api("/collections/<int:id>/roles/users")
@@ -190,16 +216,28 @@ def get_collection_groups(id):
 def get_collection_user_roles(id):
     collection = Collection.query.get_active_or_404(id)
 
-    user_roles_query = (
+    page, per_page = paginated_request_data()
+
+    paginated_user_roles = (
         get_user_roles("collection", object_id=id)
         .filter(User.id != collection.creator.id)
         .order_by(User.id)
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_user_roles.total,
+        page,
+        per_page,
+        "api.get_collection_user_roles",
+        id=collection.id,
     )
 
     schema = UserRoleSchema(obj=collection)
-    user_roles = schema.dump_from_query(user_roles_query)
+    user_roles = schema.dump_from_iterable(paginated_user_roles.items)
+    data["items"] = user_roles
 
-    return json_response(200, user_roles)
+    return json_response(200, data)
 
 
 @api("/collections/<int:id>/roles/groups")
@@ -208,21 +246,33 @@ def get_collection_user_roles(id):
 def get_collection_group_roles(id):
     collection = Collection.query.get_active_or_404(id)
 
+    page, per_page = paginated_request_data()
+
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
         Group.id
     )
 
     # Already filtered for active groups.
-    group_roles_query = (
+    paginated_group_roles = (
         get_group_roles("collection", object_id=id)
         .filter(Group.id.in_(group_ids))
         .order_by(Group.id)
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_group_roles.total,
+        page,
+        per_page,
+        "api.get_collection_group_roles",
+        id=collection.id,
     )
 
     schema = GroupRoleSchema(obj=collection)
-    group_roles = schema.dump_from_query(group_roles_query)
+    group_roles = schema.dump_from_iterable(paginated_group_roles.items)
+    data["items"] = group_roles
 
-    return json_response(200, group_roles)
+    return json_response(200, data)
 
 
 @api("/collections/<int:id>/revisions")

@@ -24,112 +24,138 @@
           {% trans %}Welcome to{% endtrans %} <strong>Kadi4Mat</strong>
         </h5>
       </div>
-      <div class="card-body pb-0">
+      <div class="card-body">
         {% trans %}You are currently logged in as{% endtrans %}
         <identity-popover :user="{{ json_user(current_user) }}"></identity-popover>.
       </div>
     </div>
 
     <div class="card">
-      <div class="card-body">
-        <a href="{{ url_for('main.about') }}" class="btn btn-block btn-primary">
-          {% trans %}About{% endtrans %} Kadi4Mat
-        </a>
-        <a href="{{ url_for('main.help') }}" class="btn btn-block btn-primary">
-          <i class="fas fa-question-circle"></i>
-          {% trans %}Help{% endtrans %}
-        </a>
+      <div class="card-body d-flex align-items-center">
+        <div class="w-100">
+          <a href="{{ url_for('main.about') }}" class="btn btn-block btn-primary">
+            {% trans %}About{% endtrans %} Kadi4Mat
+          </a>
+          <a href="{{ url_for('main.help') }}" class="btn btn-block btn-primary">
+            <i class="fas fa-question-circle"></i>
+            {% trans %}Help{% endtrans %}
+          </a>
+        </div>
       </div>
     </div>
   </div>
 
-  {% if paginated_groups.total > 0 %}
-    <div class="d-flex justify-content-between align-items-center">
+  {% if len(groups) > 0 %}
+    <div class="d-flex justify-content-between">
       <h4>
         <strong class="text-primary">{% trans %}My groups{% endtrans %}</strong>
       </h4>
 
-      {% if paginated_groups.has_next %}
+      {% if has_more_groups %}
         <div>
-          <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}" class="text-muted">
+          <a href="{{ url_for('accounts.view_resources', id=current_user.id, tab='groups') }}">
             {% trans %}View all{% endtrans %}
           </a>
         </div>
       {% endif %}
     </div>
 
-    <div class="card-columns">
-      {% for group in paginated_groups.items %}
-        <div class="card">
-          <a href="{{ url_for('groups.view_group', id=group.id) }}">
-            <div class="card-body">
-              {% if group.image_name %}
-                <img class="img-thumbnail float-xl-right mb-4 mb-xl-0"
-                     width="100"
-                     src="{{ url_for('api.preview_group_image', id=group.id, ts=group.last_modified | timestamp) }}">
-              {% endif %}
+    {% for index in range(min_groups) %}
+      {% if index % 2 == 0 %}
+        <div class="card-deck {% if index < min_groups - 2 %}mb-4{% endif %}">
+      {% endif %}
+          <div class="card {% if index >= len(groups) %}border-0{% endif %}">
+            {% if index < len(groups) %}
+              {% set group = groups[index] %}
+              <div class="card-body">
+                <a href="{{ url_for('groups.view_group', id=group.id) }}" class="stretched-link">
+                  {% if group.image_name %}
+                    <img class="img-thumbnail float-xl-right ml-0 ml-2 mb-4 mb-xl-0"
+                         width="100"
+                         src="{{ url_for('api.preview_group_image', id=group.id,
+                                         ts=group.last_modified | timestamp) }}">
+                  {% endif %}
 
-              <p>
-                <small>
-                  {% snippet "resources/visibility", resource=group %}
+                  <p>
+                    <small>
+                      {% snippet "resources/visibility", resource=group %}
+                    </small>
+                    <strong>{{ group.title }}</strong>
+                    <br>
+                    @{{ group.identifier }}
+                  </p>
+
+                  {% if group.plain_description %}
+                    <span class="text-muted">{{ group.plain_description | truncate(100, True) }}</span>
+                  {% else %}
+                    <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
+                  {% endif %}
+                </a>
+              </div>
+
+              <div class="card-footer bg-white py-1">
+                <small class="text-muted">
+                  {% trans %}Last modified{% endtrans %}
+                  <from-now timestamp="{{ group.last_modified }}"></from-now>
                 </small>
-                <strong>{{ group.title }}</strong>
-                <br>
-                @{{ group.identifier }}
-              </p>
-
-              {% if group.plain_description %}
-                <span class="text-muted">{{ group.plain_description | truncate(100, True) }}</span>
-              {% else %}
-                <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
-              {% endif %}
-            </div>
-          </a>
+              </div>
+            {% endif %}
+          </div>
+      {% if index % 2 == 1 %}
         </div>
-      {% endfor %}
-    </div>
+      {% endif %}
+    {% endfor %}
     <br>
   {% endif %}
 
   <h4>
     <strong class="text-primary">{% trans %}Latest updates{% endtrans %}</strong>
   </h4>
-  {% if resources.count() > 0 %}
-    <div class="card-columns">
-      {% for resource in resources %}
-        <div class="card">
-          <a href="{{ url_for(resource.endpoint, id=resource.id) }}">
-            <div class="card-body">
-              <span class="badge badge-light border border-muted font-weight-normal float-right">
-                {{ resource.type | capitalize }}
-              </span>
+  {% if len(latest_updates) > 0 %}
+    {% for index in range(min_updates) %}
+      {% if index % 2 == 0 %}
+        <div class="card-deck {% if index < min_updates - 2 %}mb-4{% endif %}">
+      {% endif %}
+          <div class="card {% if index >= len(latest_updates) %}border-0{% endif %}">
+            {% if index < len(latest_updates) %}
+              {% set resource = latest_updates[index] %}
+              <div class="card-body pb-0">
+                <a href="{{ url_for(resource.endpoint, id=resource.id) }}" class="stretched-link">
+                  <span class="badge badge-light border border-muted font-weight-normal mb-2 mb-xl-0 float-xl-right">
+                    {{ resource.type | capitalize }}
+                  </span>
 
-              <p>
-                <small>
-                  {% snippet "resources/visibility", resource=resource %}
+                  <p>
+                    <small>
+                      {% snippet "resources/visibility", resource=resource %}
+                    </small>
+                    <strong>{{ resource.title }}</strong>
+                    <br>
+                    @{{ resource.identifier }}
+                  </p>
+
+                  <p>
+                    {% if resource.plain_description %}
+                      <span class="text-muted">{{ resource.plain_description | truncate(100, True) }}</span>
+                    {% else %}
+                      <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
+                    {% endif %}
+                  </p>
+                </a>
+              </div>
+
+              <div class="card-footer bg-white py-1">
+                <small class="text-muted">
+                  {% trans %}Last modified{% endtrans %}
+                  <from-now timestamp="{{ resource.last_modified }}"></from-now>
                 </small>
-                <strong>{{ resource.title }}</strong>
-                <br>
-                @{{ resource.identifier }}
-              </p>
-
-              <p>
-                {% if resource.plain_description %}
-                  <span class="text-muted">{{ resource.plain_description | truncate(100, True) }}</span>
-                {% else %}
-                  <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
-                {% endif %}
-              </p>
-
-              <small class="text-muted">
-                {% trans %}Last modified{% endtrans %}
-                <from-now timestamp="{{ resource.last_modified }}"></from-now>
-              </small>
-            </div>
-          </a>
+              </div>
+            {% endif %}
+          </div>
+      {% if index % 2 == 1 %}
         </div>
-      {% endfor %}
-    </div>
+      {% endif %}
+    {% endfor %}
   {% else %}
     <em class="text-muted">{% trans %}None yet{% endtrans %}.</em>
   {% endif %}

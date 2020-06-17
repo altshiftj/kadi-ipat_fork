@@ -45,7 +45,7 @@ api = partial(api.route, methods=["GET"])
 @scopes_required("template.read")
 def get_templates():
     page, per_page = paginated_request_data()
-    filter = request.args.get("filter", "")
+    filter = request.args.get("filter", "").strip()
 
     paginated_templates = (
         get_permitted_objects(current_user, "read", "template")
@@ -92,16 +92,28 @@ def get_template_roles():
 def get_template_user_roles(id):
     template = Template.query.get_or_404(id)
 
-    user_roles_query = (
+    page, per_page = paginated_request_data()
+
+    paginated_user_roles = (
         get_user_roles("template", object_id=id)
         .filter(User.id != template.creator.id)
         .order_by(User.id)
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_user_roles.total,
+        page,
+        per_page,
+        "api.get_template_user_roles",
+        id=template.id,
     )
 
     schema = UserRoleSchema(obj=template)
-    user_roles = schema.dump_from_query(user_roles_query)
+    user_roles = schema.dump_from_iterable(paginated_user_roles.items)
+    data["items"] = user_roles
 
-    return json_response(200, user_roles)
+    return json_response(200, data)
 
 
 @api("/templates/<int:id>/roles/groups")
@@ -110,18 +122,30 @@ def get_template_user_roles(id):
 def get_template_group_roles(id):
     template = Template.query.get_or_404(id)
 
+    page, per_page = paginated_request_data()
+
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
         Group.id
     )
 
     # Already filtered for active groups.
-    group_roles_query = (
+    paginated_group_roles = (
         get_group_roles("template", object_id=id)
         .filter(Group.id.in_(group_ids))
         .order_by(Group.id)
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_group_roles.total,
+        page,
+        per_page,
+        "api.get_template_group_roles",
+        id=template.id,
     )
 
     schema = GroupRoleSchema(obj=template)
-    group_roles = schema.dump_from_query(group_roles_query)
+    group_roles = schema.dump_from_iterable(paginated_group_roles.items)
+    data["items"] = group_roles
 
-    return json_response(200, group_roles)
+    return json_response(200, data)

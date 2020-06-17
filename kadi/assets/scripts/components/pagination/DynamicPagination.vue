@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <pagination-control :total="total" :per-page="perPage" @update-page="updatePage">
+    <pagination-control :total="total" :per-page="perPage" @update-page="updatePage" ref="pagination">
       <i class="fas fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
     </pagination-control>
   </div>
@@ -39,6 +39,12 @@ export default {
     perPage: {
       type: Number,
       default: 10
+    }
+  },
+  watch: {
+    endpoint: function() {
+      // If the endpoint changes, we manually set the current page to 1 again and force an update.
+      this.$refs.pagination.updatePage(1, true);
     }
   },
   methods: {

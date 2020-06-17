@@ -14,9 +14,12 @@
 from functools import partial
 
 from flask import abort
+from flask import current_app
+from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -48,14 +51,32 @@ def get_users():
 
     This endpoint supports pagination.
 
-    :status 200: Return the users, ordered by their ID.
+    :query filter: (optional) Filter users by username and displayname of their
+        identity.
+    :status 200: Return the users, ordered by creation date.
     """
     page, per_page = paginated_request_data()
+    filter = request.args.get("filter", "").strip()
 
-    # Get only users that were not merged.
+    identity_queries = []
+    for provider_config in current_app.config["AUTH_PROVIDERS"].values():
+        model = provider_config["identity_class"]
+        identities_query = model.query.filter(
+            db.or_(
+                model.displayname.ilike(f"%{filter}%"),
+                model.username.ilike(f"%{filter}%"),
+            ),
+        ).with_entities(model.user_id.label("id"))
+
+        identity_queries.append(identities_query)
+
+    user_ids_query = identity_queries[0].union(*identity_queries[1:])
+
+    # No need to filter out merged users, as they do not have any identities and
+    # therefore should not appear here anyway.
     users = (
-        User.query.filter(User.new_user_id == None)
-        .order_by(User.id)
+        User.query.filter(User.id.in_(user_ids_query))
+        .order_by(User.created_at.desc())
         .paginate(page, per_page, False)
     )
 
@@ -106,46 +127,20 @@ def get_user_identities(id):
     return json_response(200, identities)
 
 
-@api("/users/<int:id>/groups")
-@login_required
-@scopes_required("user.read", "group.read")
-def get_user_groups(id):
-    """Get all groups the user with the given ID is a member of.
-
-    :status 200: Return the groups, ordered by identifier.
-    """
-    user = User.query.get_or_404(id)
-    if user.is_merged:
-        abort(404)
-
-    group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
-        Group.id
-    )
-
-    # Already filtered for active groups.
-    groups = (
-        _get_user_groups(user)
-        .filter(Group.id.in_(group_ids))
-        .order_by(Group.identifier)
-    )
-
-    schema = GroupSchema(many=True)
-    groups = schema.dump(groups)
-
-    return json_response(200, groups)
-
-
 @api("/users/<int:id>/records")
 @login_required
 @scopes_required("user.read", "record.read")
 def get_user_records(id):
     """Get all created records of the user with the given ID.
 
-    :status 200: Return the records, ordered by identifier.
+    :status 200: Return the records, ordered by last modification date.
     """
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
+
+    page, per_page = paginated_request_data()
+    filter = request.args.get("filter", "").strip()
 
     record_ids = (
         get_permitted_objects(current_user, "read", "record")
@@ -153,12 +148,27 @@ def get_user_records(id):
         .with_entities(Record.id)
     )
 
-    records = user.records.filter(Record.id.in_(record_ids)).order_by(Record.identifier)
+    paginated_records = (
+        user.records.filter(
+            Record.id.in_(record_ids),
+            db.or_(
+                Record.title.ilike(f"%{filter}%"),
+                Record.identifier.ilike(f"%{filter}%"),
+            ),
+        )
+        .order_by(Record.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_records.total, page, per_page, "api.get_user_records", id=user.id
+    )
 
     schema = RecordSchema(many=True)
-    records = schema.dump(records)
+    records = schema.dump(paginated_records.items)
+    data["items"] = records
 
-    return json_response(200, records)
+    return json_response(200, data)
 
 
 @api("/users/<int:id>/collections")
@@ -167,11 +177,14 @@ def get_user_records(id):
 def get_user_collections(id):
     """Get all created collections of the user with the given ID.
 
-    :status 200: Return the collections, ordered by identifier.
+    :status 200: Return the collections, ordered by last modification date.
     """
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
+
+    page, per_page = paginated_request_data()
+    filter = request.args.get("filter", "").strip()
 
     collection_ids = (
         get_permitted_objects(current_user, "read", "collection")
@@ -179,14 +192,74 @@ def get_user_collections(id):
         .with_entities(Collection.id)
     )
 
-    collections = user.collections.filter(Collection.id.in_(collection_ids)).order_by(
-        Collection.identifier
+    paginated_collections = (
+        user.collections.filter(
+            Collection.id.in_(collection_ids),
+            db.or_(
+                Collection.title.ilike(f"%{filter}%"),
+                Collection.identifier.ilike(f"%{filter}%"),
+            ),
+        )
+        .order_by(Collection.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_collections.total,
+        page,
+        per_page,
+        "api.get_user_collections",
+        id=user.id,
     )
 
     schema = CollectionSchema(many=True)
-    collections = schema.dump(collections)
+    collections = schema.dump(paginated_collections.items)
+    data["items"] = collections
 
-    return json_response(200, collections)
+    return json_response(200, data)
+
+
+@api("/users/<int:id>/groups")
+@login_required
+@scopes_required("user.read", "group.read")
+def get_user_groups(id):
+    """Get all groups the user with the given ID is a member of.
+
+    :status 200: Return the groups, ordered by last modification date.
+    """
+    user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
+
+    page, per_page = paginated_request_data()
+    filter = request.args.get("filter", "").strip()
+
+    group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
+        Group.id
+    )
+
+    # Already filtered for active groups.
+    paginated_groups = (
+        _get_user_groups(user)
+        .filter(
+            Group.id.in_(group_ids),
+            db.or_(
+                Group.title.ilike(f"%{filter}%"), Group.identifier.ilike(f"%{filter}%")
+            ),
+        )
+        .order_by(Group.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_groups.total, page, per_page, "api.get_user_groups", id=user.id
+    )
+
+    schema = GroupSchema(many=True)
+    groups = schema.dump(paginated_groups.items)
+    data["items"] = groups
+
+    return json_response(200, data)
 
 
 @api("/users/<int:id>/image")

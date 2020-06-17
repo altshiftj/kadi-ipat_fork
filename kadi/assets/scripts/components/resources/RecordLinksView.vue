@@ -13,33 +13,39 @@
    - limitations under the License. -->
 
 <template>
-  <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
+  <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage">
     <template v-slot="props">
-      <p>
-        <strong>{{ title }}</strong>
-        <span class="badge badge-pill badge-light text-muted">{{ props.total }}</span>
-      </p>
-
-      <div class="card-columns">
-        <div v-for="recordLink in props.items">
-          <a :href="direction === 'to' ? recordLink.record_to._links.view : recordLink.record_from._links.view">
-            <div class="card mb-3">
-              <div class="card-header py-1">{{ recordLink.name }}</div>
-              <div class="card-body py-2">
-                <basic-resource-info :resource="direction === 'to' ? recordLink.record_to : recordLink.record_from"
-                                     :description="true">
-                </basic-resource-info>
-              </div>
-              <div class="card-footer py-1">
-                <small class="text-muted">
-                  Created at
-                  <local-timestamp :timestamp="recordLink.created_at"></local-timestamp>
-                </small>
-              </div>
-            </div>
-          </a>
+      <div class="row">
+        <div class="col-lg-4">
+          <p>
+            <strong>{{ title }}</strong>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+          </p>
+        </div>
+        <div class="col-lg-8">
+          <slot></slot>
         </div>
       </div>
+
+      <card-deck :items="props.items">
+        <template v-slot="props">
+          <div class="card-header py-1">{{ props.item.name }}</div>
+          <div class="card-body py-2">
+            <a :href="direction === 'to' ? props.item.record_to._links.view : props.item.record_from._links.view"
+               class="stretched-link">
+              <basic-resource-info :resource="direction === 'to' ? props.item.record_to : props.item.record_from"
+                                   :description="true">
+              </basic-resource-info>
+            </a>
+          </div>
+          <div class="card-footer bg-white py-1">
+            <small class="text-muted">
+              Link created at
+              <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
+            </small>
+          </div>
+        </template>
+      </card-deck>
     </template>
   </paginated-data>
 </template>

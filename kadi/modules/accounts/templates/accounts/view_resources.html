@@ -16,32 +16,62 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("accounts.view_resources", id=user.id), title="My resources" %}
+  {% snippet "breadcrumb", url=url_for("accounts.view_resources", id=user.id), title="Resources" %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
     {% include "accounts/snippets/view_user_menu.html" %}
 
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        <li class="nav-item">
+          <a class="nav-link {% if tab != 'groups' %}active{% endif %}" data-toggle="tab" href="#view-records">
+           Created records
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#view-collections">
+            Created collections
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if tab == 'groups' %}active{% endif %}" data-toggle="tab" href="#view-groups">
+            Groups
+          </a>
+        </li>
+      </ul>
+    </div>
+
     <div class="card-body">
-      <resource-view title="Created records"
-                     placeholder="No records."
-                     endpoint="{{ url_for('api.get_user_records', id=user.id, _internal=True) }}">
-      </resource-view>
+      <div class="tab-content">
+        <div id="view-records" class="tab-pane {% if tab != 'groups' %}show active{% endif %}">
+          <resource-view title="Created records"
+                         placeholder="No records."
+                         endpoint="{{ url_for('api.get_user_records', id=user.id, _internal=True) }}"
+                         :per-page="12"
+                         :enable-filter="true">
+          </resource-view>
+        </div>
 
-      <hr>
+        <div id="view-collections" class="tab-pane">
+          <resource-view title="Created collections"
+                         placeholder="No collections."
+                         endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}"
+                         :per-page="12"
+                         :enable-filter="true">
+          </resource-view>
+        </div>
 
-      <resource-view title="Created collections"
-                     placeholder="No collections."
-                     endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}">
-      </resource-view>
-
-      <hr>
-
-      <resource-view title="My groups"
-                     placeholder="No groups."
-                     endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}">
-      </resource-view>
+        <div id="view-groups" class="tab-pane {% if tab == 'groups' %}show active{% endif %}">
+          <resource-view title="Groups"
+                         placeholder="No groups."
+                         endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}"
+                         :per-page="12"
+                         :enable-filter="true">
+          </resource-view>
+        </div>
+      </div>
     </div>
   </div>
 {% endblock %}

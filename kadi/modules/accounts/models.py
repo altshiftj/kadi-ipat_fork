@@ -223,7 +223,7 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
 
     This model uses its :attr:`type` column to specify different types of identities.
     Each specific identity (i.e. each subclass of this model) needs at least a unique
-    username, a displayname and an email column.
+    ``username``, a ``displayname`` and an ``email`` column.
     """
 
     class Meta:
