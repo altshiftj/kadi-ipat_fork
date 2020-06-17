@@ -22,20 +22,29 @@
 <script>
 
 export default {
-  props: ['readonly', 'defaultValue', 'emitter', 'ikey', 'getData', 'putData'],
+  props: {
+    emitter: Object,
+    ikey: String,
+    getData: Function,
+    putData: Function,
+    defaultValue: Boolean,
+    readonly: Boolean,
+  },
   data() {
     return {
-      checked: this.initial || false
+      checked: this.initial || false,
     };
   },
   watch: {
-    checked(val) {
+    checked() {
       this.update();
-    }
+    },
   },
   methods: {
     update() {
-      if (this.ikey) this.putData(this.ikey, this.checked);
+      if (this.ikey) {
+        this.putData(this.ikey, this.checked);
+      }
       this.emitter.trigger('process');
     },
   },
@@ -44,6 +53,6 @@ export default {
     if (this.ikey) {
       this.putData(this.ikey, this.checked);
     }
-  }
-}
+  },
+};
 </script>

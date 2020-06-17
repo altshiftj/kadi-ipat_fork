@@ -12,20 +12,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Rete, { Connection } from 'rete';
+import Rete from 'rete';
 import CheckboxControl from 'scripts/lib/workflows/controls/CheckboxControl';
 import Node from 'scripts/lib/workflows/Node.vue';
 
 export default class DynamicComponent extends Rete.Component {
   constructor(flagSocket) {
     super('Bool');
-    this.componentType = "SourceNode";
+    this.componentType = 'SourceNode';
     this.flagSocket = flagSocket;
     this.data.component = Node;
   }
 
   builder(node) {
-    let out1 = new Rete.Output('flag', 'Bool', this.flagSocket);
+    const out1 = new Rete.Output('flag', 'Bool', this.flagSocket);
     node.componentType = this.componentType;
     node.nodeDescription = 'Source data type Bool';
 
@@ -34,7 +34,8 @@ export default class DynamicComponent extends Rete.Component {
       .addOutput(out1);
   }
 
+  // eslint-disable-next-line class-methods-use-this
   worker(node, inputs, outputs) {
-    outputs['flag'] = node.data.flag;
+    outputs.flag = node.data.flag;
   }
 }

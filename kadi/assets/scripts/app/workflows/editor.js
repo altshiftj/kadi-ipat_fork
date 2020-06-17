@@ -51,6 +51,8 @@ const container = document.getElementById('editor');
 const editor = new WorkflowEditor(version, container);
 const engine = new Rete.Engine(version);
 
+window.editor = editor;
+
 editor.use(AreaPlugin);
 editor.use(ConnectionPlugin);
 editor.use(VueRenderPlugin);
@@ -59,6 +61,7 @@ editor.use(ConnectionMasteryPlugin);
 editor.use(ContextMenuPlugin, {
   vueComponent: Menu,
   searchBar: false,
+  delay: 10,
   items: {
     'Dump JSON': () => {
       /* eslint-disable no-console */

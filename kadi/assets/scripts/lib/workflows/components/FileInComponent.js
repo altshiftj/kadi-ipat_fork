@@ -28,7 +28,6 @@ export default class FileInComponent extends Rete.Component {
   }
 
   builder(node) {
-
     const inp1 = new Rete.Input('path', 'File path', this.strSocket);
     const outdep = new Rete.Output('OutDep', 'Dependencies', this.depSocket);
     const inpdep = new Rete.Input('InpDep', 'Dependents', this.depSocket);
@@ -49,12 +48,12 @@ export default class FileInComponent extends Rete.Component {
       .addOutput(stdout);
   }
 
-  worker(node, inputs, outputs) {
-    if (inputs['path'].length > 0) {
-      node.data['path'] = inputs['path'][0];
+  worker(node, inputs) {
+    if (inputs.path.length > 0) {
+      node.data.path = inputs.path[0];
       this.editor.nodes
-        .find(n => n.id === node.id).inputs.get('path').control
-        .setValue(inputs['path'][0]);
+        .find((n) => n.id === node.id).inputs.get('path').control
+        .setValue(inputs.path[0]);
     }
   }
 }

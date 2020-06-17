@@ -30,7 +30,6 @@ export default class FileOutComponent extends Rete.Component {
   }
 
   builder(node) {
-
     const inp1 = new Rete.Input('path', 'File path', this.strSocket);
     const inp2 = new Rete.Input('outputFilePath', 'Output file path', this.strSocket);
     const inp3 = new Rete.Input('createShortcut', 'shortcut', this.flagSocket);
@@ -62,12 +61,12 @@ export default class FileOutComponent extends Rete.Component {
       .addOutput(stdout);
   }
 
-  worker(node, inputs, outputs) {
-    for (let control of ['path', 'outputFilePath', 'createShortcut']) {
+  worker(node, inputs) {
+    for (const control of ['path', 'outputFilePath', 'createShortcut']) {
       if (inputs[control].length > 0) {
         node.data[control] = inputs[control][0];
         this.editor.nodes
-          .find(n => n.id === node.id).inputs.get(control).control
+          .find((n) => n.id === node.id).inputs.get(control).control
           .setValue(inputs[control][0]);
       }
     }

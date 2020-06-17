@@ -12,18 +12,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Rete from "rete";
-import VueTextControl from "scripts/lib/workflows/controls/TextControl.vue";
+import Rete from 'rete';
+import VueTextControl from 'scripts/lib/workflows/controls/TextControl.vue';
 
 export default class TextControl extends Rete.Control {
-  constructor(emitter, key, defaultValue = '', readonly) {
+  constructor(emitter, key, defaultValue = '', readonly = false) {
     super(key);
     this.component = VueTextControl;
     this.props = {
       emitter,
       ikey: key,
       defaultValue,
-      readonly
+      readonly,
     };
   }
 

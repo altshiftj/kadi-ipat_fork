@@ -22,9 +22,9 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 export default {
   extends: VueRenderPlugin.Socket,
   props: {
-    used: Boolean
-  }
-}
+    used: Boolean,
+  },
+};
 </script>
 
 <style lang="scss" scoped>

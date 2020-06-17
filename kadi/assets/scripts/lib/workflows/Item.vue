@@ -13,12 +13,12 @@
    - limitations under the License. -->
 
 <script>
-import { Item } from 'rete-context-menu-plugin';
+import {Item} from 'rete-context-menu-plugin';
 
 export default {
   extends: Item,
-  name: 'Item'
-}
+  name: 'Item',
+};
 </script>
 
 <style lang="scss" scoped>

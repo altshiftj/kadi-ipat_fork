@@ -23,7 +23,7 @@ export default class CheckboxControl extends Rete.Control {
       emitter,
       ikey: key,
       defaultValue,
-      readonly
+      readonly,
     };
   }
 

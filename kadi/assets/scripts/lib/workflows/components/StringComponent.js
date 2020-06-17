@@ -25,7 +25,7 @@ export default class StringComponent extends Rete.Component {
   }
 
   builder(node) {
-    const out1 = new Rete.Output('str', 'String', this.strSocket );
+    const out1 = new Rete.Output('str', 'String', this.strSocket);
     node.componentType = this.componentType;
     node.nodeDescription = 'Source data type String';
 
@@ -34,7 +34,9 @@ export default class StringComponent extends Rete.Component {
       .addOutput(out1);
   }
 
+  /* eslint-disable class-methods-use-this */
   worker(node, inputs, outputs) {
-    outputs['str'] = node.data.str;
+    outputs.str = node.data.str;
   }
+  /* eslint-enable class-methods-use-this */
 }

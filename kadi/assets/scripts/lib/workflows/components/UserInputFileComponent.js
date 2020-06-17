@@ -27,7 +27,6 @@ export default class UserInputFileComponent extends Rete.Component {
   }
 
   builder(node) {
-
     const inp1 = new Rete.Input('prompt_text', 'Prompt', this.strSocket);
     const inpdep = new Rete.Input('InpDep', 'Dependencies', this.depSocket);
     const outdep = new Rete.Output('OutDep', 'Dependents', this.depSocket);
@@ -48,12 +47,12 @@ export default class UserInputFileComponent extends Rete.Component {
       .addOutput(out1);
   }
 
-  worker(node, inputs, outputs) {
-    if (inputs['prompt_text'].length > 0) {
-      node.data['prompt_text'] = inputs['prompt_text'][0];
+  worker(node, inputs) {
+    if (inputs.prompt_text.length > 0) {
+      node.data.prompt_text = inputs.prompt_text[0];
       this.editor.nodes
-        .find(n => n.id === node.id).inputs.get('prompt_text').control
-        .setValue(inputs['prompt_text'][0]);
+        .find((n) => n.id === node.id).inputs.get('prompt_text').control
+        .setValue(inputs.prompt_text[0]);
     }
   }
 }

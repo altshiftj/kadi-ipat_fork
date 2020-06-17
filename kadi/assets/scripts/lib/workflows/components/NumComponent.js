@@ -25,7 +25,7 @@ export default class NumComponent extends Rete.Component {
   }
 
   builder(node) {
-    const out1 = new Rete.Output('num', 'Number', this.numSocket );
+    const out1 = new Rete.Output('num', 'Number', this.numSocket);
     node.componentType = this.componentType;
     node.nodeDescription = 'Source data type Number';
 
@@ -34,7 +34,9 @@ export default class NumComponent extends Rete.Component {
       .addOutput(out1);
   }
 
+  /* eslint-disable class-methods-use-this */
   worker(node, inputs, outputs) {
-    outputs['num'] = node.data.num;
+    outputs.num = node.data.num;
   }
+  /* eslint-enable class-methods-use-this */
 }

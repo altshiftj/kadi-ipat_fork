@@ -27,7 +27,6 @@ export default class UserInputTextComponent extends Rete.Component {
   }
 
   builder(node) {
-
     const inp1 = new Rete.Input('prompt_text', 'Prompt', this.strSocket);
     const inp2 = new Rete.Input('default_value', 'Default value', this.strSocket);
     const inpdep = new Rete.Input('InpDep', 'Dependencies', this.depSocket);
@@ -40,7 +39,7 @@ export default class UserInputTextComponent extends Rete.Component {
     inp1.addControl(new TextControl(this.editor, 'prompt_text'));
     inp2.addControl(new TextControl(this.editor, 'default_value'));
 
-    inp1.param = ''; // insert param.description for the tooltips
+    inp1.param = ''; // Insert param.description for the tooltips
     inp2.param = '';
     inpdep.param = '';
 
@@ -52,12 +51,12 @@ export default class UserInputTextComponent extends Rete.Component {
       .addOutput(out1);
   }
 
-  worker(node, inputs, outputs) {
-    for (let control of ['prompt_text', 'default_value']) {
+  worker(node, inputs) {
+    for (const control of ['prompt_text', 'default_value']) {
       if (inputs[control].length > 0) {
         node.data[control] = inputs[control][0];
         this.editor.nodes
-          .find(n => n.id === node.id).inputs.get(control).control
+          .find((n) => n.id === node.id).inputs.get(control).control
           .setValue(inputs[control][0]);
       }
     }
