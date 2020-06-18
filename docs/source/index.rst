@@ -1,5 +1,5 @@
 .. image:: /images/kadi.png
-   :width: 200 px
+   :width: 150 px
    :align: right
 
 Welcome to Kadi4Mat's documentation!

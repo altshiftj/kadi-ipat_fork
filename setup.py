@@ -69,7 +69,7 @@ setup(
         ],
         "docs": [
             "Sphinx>=3.0.3",
-            "sphinx-rtd-theme>=0.4.3",
+            "sphinx-rtd-theme>=0.5.0",
             "sphinxcontrib-httpdomain>=1.7.0",
         ],
     },
