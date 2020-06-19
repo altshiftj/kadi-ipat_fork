@@ -143,6 +143,11 @@ main {
   }
 }
 
+// Workaround for missing top border in nested list-groups.
+:not(.card-header) + .list-group .list-group-item:first-child {
+  border-top: 1px solid $card-border-color;
+}
+
 .clear-btn {
   color: #95a5a6 !important;
   background-color: white !important;
