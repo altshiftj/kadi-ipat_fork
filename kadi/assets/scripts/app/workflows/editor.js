@@ -46,23 +46,225 @@ import 'styles/workflows/workflow-editor.scss';
 /* Workflow node editor */
 
 const container = document.getElementById('editor');
-
+const version = 'kadi@0.1.0';
 class WorkflowEditor extends Rete.NodeEditor {
   constructor(name, container) {
-      super(name, container);
+    super(name, container);
+  }
+  async fromJSONrete(data) {
+    return super.fromJSON(data);
   }
   async fromJSON(data) {
-    let transformedData = data;
-    // TODO
-    return super.fromJSON(transformedData);
+
+    let convertedData = {
+      id: data.id,
+      nodes: {}
+    };
+
+    for (let index = 0; index < data.nodes.length; index++) {
+      convertedData.nodes[index] = {
+        id: index,
+        data: {},
+        inputs: {},
+        outputs: {},
+        position: data.nodes[index].position,
+        name:
+         data.nodes[index].model.name === 'ToolNode' ? data.nodes[index].model.tool.name : data.nodes[index].model.name
+      };
+      let currentNode = convertedData.nodes[index];
+        // The node type can only be derived using the node's name
+        // as other information are not given within the used format
+      if (data.nodes[index].model.name === 'UserInputText') {
+        currentNode['name'] = 'UserInput: Text';
+        currentNode.inputs = {
+          InpDep: { connections: [] },
+          prompt_text: { connections: [] },
+          default_value: { connections: [] }
+        };
+        currentNode.outputs = {
+          OutDep: { connections: [] },
+          value: { connections: [] }
+        };
+      } else if (data.nodes[index].model.name === 'UserInputCropImages') {
+        currentNode['name'] = 'UserInput: Crop Images';
+        currentNode.inputs = {
+          InpDep: { connections: [] },
+          prompt_text: { connections: [] },
+          image_path: { connections: [] }
+        };
+        currentNode.outputs = {
+          OutDep: { connections: [] },
+          cropinfo: { connections: [] }
+        };
+      } else if (data.nodes[index].model.name === 'UserInputFile') {
+        currentNode['name'] = 'UserInput: File';
+        currentNode.inputs = {
+          InpDep: { connections: [] },
+          prompt_text: { connections: [] }
+        };
+        currentNode.outputs = {
+          OutDep: { connections: [] },
+          value: { connections: [] }
+        };
+      }
+      if (data.nodes[index].model.name === 'String') {
+        currentNode.inputs = {};
+        currentNode.outputs = {
+          str: { connections: [] }
+        };
+
+        currentNode.data = {
+          str: data.nodes[index].model.value
+        };
+      } else if (data.nodes[index].model.name === 'Float' || data.nodes[index].model.name === 'Number') {
+        currentNode.inputs = {};
+        currentNode.outputs = {
+          num: { connections: [] }
+        };
+
+        currentNode.data = {
+          num: data.nodes[index].model.value
+        };
+      } else if (data.nodes[index].model.name === 'Boolean' || data.nodes[index].model.name === 'Bool') {
+        currentNode.inputs = {};
+        currentNode.outputs = {
+          flag: { connections: [] }
+        };
+
+        currentNode.data = {
+          flag: data.nodes[index].model.value
+        };
+      }
+
+      if (data.nodes[index].model.name === 'FileOutput') {
+        currentNode.name = 'File Output';
+        currentNode.inputs = {
+          InpDep: { connections: [] },
+          path: { connections: [] },
+          outputFilePath: { connections: [] },
+          createShortcut: { connections: [] },
+          stdinput: { connections: [] }
+        };
+        currentNode.outputs = {
+          OutDep: { connections: [] },
+          stdoutput: { connections: [] }
+        };
+      } else if (data.nodes[index].model.name === 'FileInput') {
+        currentNode.name = 'File Input';
+        currentNode.inputs = {
+          InpDep: { connections: [] },
+          path: { connections: [] }
+        };
+        currentNode.outputs = {
+          OutDep: { connections: [] },
+          stdoutput: { connections: [] }
+        };
+      }
+
+      if (data.nodes[index].model.name === 'ToolNode') {
+        currentNode.inputs['InpDep'] = { connections: [] };
+        currentNode.outputs['OutDep'] = { connections: [] };
+
+        // Iterate through the ports and add the corresponding inputs and outputs
+        let inputs = 0;
+        let outputs = 0;
+        for (let portIndex = 0; portIndex < data.nodes[index].model.tool.ports.length; portIndex++) {
+          let currentPort = data.nodes[index].model.tool.ports[portIndex];
+          if (
+            currentPort.port_direction === 'in' &&
+            currentPort.name != 'stdin' &&
+            currentPort.name != 'Dependencies'
+          ) {
+            currentNode.inputs['input' + inputs] = {
+              connections: []
+            };
+
+            if (currentPort.type === 'flag') {
+              currentNode.data['input' + inputs] = currentPort.value;
+            }
+            if (currentPort.required || currentPort.default_value != currentPort.value) {
+              currentNode.data['input' + inputs] = currentPort.value;
+            }
+            inputs++;
+          } else if (
+            currentPort.port_direction === 'out' &&
+            currentPort.name != 'stdout' &&
+            currentPort.name != 'Dependents'
+          ) {
+            currentNode.outputs['output' + outputs] = {
+              connections: []
+            };
+            if (currentPort.required || currentPort.default_value != currentPort.value) {
+              currentNode.data['output' + outputs] = currentPort.value;
+            }
+            outputs++;
+          }
+        }
+        currentNode.inputs['stdinput'] = { connections: [] };
+        currentNode.outputs['stdoutput'] = { connections: [] };
+      }
+
+      // All data needs to be added to the node
+      if (data.nodes[index].model.name != 'ToolNode') {
+        for (let dat in data.nodes[index].model) {
+          if (dat != 'name' && dat != 'stdinput' && dat != 'value' &&
+          data.nodes[index].model[dat] != '') {
+            currentNode.data[dat] = data.nodes[index].model[dat];
+          }
+        }
+      }
+    }
+
+    // Include all connections
+
+    for (let connectionIndex = 0; connectionIndex < data.connections.length; connectionIndex++) {
+      let currentConnection = data.connections[connectionIndex];
+      let inId = currentConnection.in_id; //id of the input node
+      let inIndex = currentConnection.in_index; //index of the used port
+      let outId = currentConnection.out_id; //id if the output node
+      let outIndex = currentConnection.out_index; //index of the used port
+      let counter = 0;
+      let inNode = null;
+      let outNode = null;
+      // Another loop to find the corresponding in/output node:
+      for (let node in data.nodes) {
+        if (data.nodes[node].id === inId) {
+          inNode = counter;
+        }
+        if (data.nodes[node].id === outId) {
+          outNode = counter;
+        }
+        counter++;
+      }
+
+      // At this point the input and output nodes used in the connection are known
+      let inputName = Object.keys(convertedData.nodes[inNode].inputs)[inIndex];
+      let outputName = Object.keys(convertedData.nodes[outNode].outputs)[outIndex];
+
+      let nodeInput = {
+        node: outNode,
+        output: outputName,
+        data: {}
+      };
+      convertedData.nodes[inNode].inputs[inputName].connections.push(nodeInput);
+
+      let nodeOutput = {
+        node: inNode,
+        input: inputName,
+        data: {}
+      };
+      convertedData.nodes[outNode].outputs[outputName].connections.push(nodeOutput);
+    }
+    return super.fromJSON(convertedData);
   }
-  toJSONrete(){
+  toJSONrete() {
     return super.toJSON();
   }
   toJSON() {
     let transformedData = {
-      'connections': [],
-      'nodes': []
+      id: editor.id,
+      connections: [],
+      nodes: []
     };
     for (let i = 0; i < editor.nodes.length; i++) {
       let oldNode = editor.nodes[i];
@@ -88,13 +290,21 @@ class WorkflowEditor extends Rete.NodeEditor {
         for (let j = 0; j < oldNode.inputs.size; j++) {
           let newPort = {};
           const oldPortIn = oldNode.inputs.get(iterator.next().value);
-          newPort['name'] = oldPortIn.param.name;
+          newPort['name'] = oldPortIn.param === '' ? oldPortIn.name : oldPortIn.param.name;
           newPort['shortName'] = oldPortIn.param['char'] || '';
           newPort['description'] = oldPortIn.param['description'];
           newPort['port_direction'] = 'in';
           newPort['port_index'] = j;
           newPort['required'] = oldPortIn.param['required'] || false;
-          newPort['type'] = (newPort['name'] === 'Dependencies') ? 'dependency' : ((newPort['name'] === 'stdin') ? 'pipe' : oldPortIn.param['type']);
+
+          if (newPort['name'] === 'Dependencies') {
+            newPort['type'] = 'dependency';
+          } else if (newPort['name'] === 'stdin'){
+            newPort['type'] = 'pipe';
+          } else {
+            newPort['type'] = oldPortIn.param['type'];
+          }
+
           newPort['default_value'] = oldPortIn.param['default'] || null;
           const oldPortkey = oldPortIn.key;
           newPort['value'] = oldNode.data[oldPortkey] || newPort['default_value'];
@@ -110,7 +320,8 @@ class WorkflowEditor extends Rete.NodeEditor {
           newPort['port_direction'] = 'out';
           newPort['port_index'] = j;
           newPort['required'] = false;
-          newPort['type'] = (newPort['name'] === 'Dependents') ? 'dependency' : ((newPort['name'] === 'stdout') ? 'pipe' : '');
+          newPort['type'] =
+            newPort['name'] === 'Dependents' ? 'dependency' : (newPort['name'] === 'stdout' ? 'pipe' : '');
           newPort['value'] = null;
           newNode.model.tool['ports'].push(newPort);
         }
@@ -135,7 +346,7 @@ class WorkflowEditor extends Rete.NodeEditor {
           let newConnection = {};
           newConnection['in_id'] = oldPortOut.connections[connectionIndex].input.node.id;
           newConnection['in_key'] = oldPortOut.connections[connectionIndex].input.key;
-          const Connectionkeys_array = [ ...oldPortOut.connections[connectionIndex].input.node.inputs.keys() ];
+          const Connectionkeys_array = [...oldPortOut.connections[connectionIndex].input.node.inputs.keys()];
           const equalKey = (element) => element === newConnection['in_key'];
           newConnection['in_index'] = Connectionkeys_array.findIndex(equalKey);
           newConnection['out_id'] = oldNode.id;
@@ -149,7 +360,7 @@ class WorkflowEditor extends Rete.NodeEditor {
   }
 }
 
-const editor = new WorkflowEditor('kadi@0.1.0', container);
+const editor = new WorkflowEditor(version, container);
 
 const numSocket = new Rete.Socket('num');
 const strSocket = new Rete.Socket('str');
@@ -159,7 +370,6 @@ const anyTypeSocket = new Rete.Socket('any');
 anyTypeSocket.combineWith(numSocket);
 anyTypeSocket.combineWith(strSocket);
 anyTypeSocket.combineWith(flagSocket);
-
 
 editor.use(AreaPlugin);
 editor.use(ConnectionPlugin);
@@ -177,14 +387,11 @@ editor.use(ContextMenuPlugin, {
   allocate(component) {
     if (component.componentType === 'ToolNode') {
       return ['+ Tool'];
-    }
-    else if (component.componentType === 'InputOutput') {
+    } else if (component.componentType === 'InputOutput') {
       return ['+ Input/Output'];
-    }
-    else if (component.componentType === 'PromptNode') {
+    } else if (component.componentType === 'PromptNode') {
       return ['+ Prompt'];
-    }
-    else {
+    } else {
       return ['+ Source'];
     }
   },
@@ -203,16 +410,71 @@ const fileInComponent = new FileInComponent(strSocket, depSocket, anyTypeSocket)
 const userInputTextComponent = new UserInputTextComponent(strSocket, depSocket);
 const userInputFileComponent = new UserInputFileComponent(strSocket, depSocket);
 const userInputCropImagesComponent = new UserInputCropImagesComponent(strSocket, depSocket);
-const customComponent = new CustomComponent(xml_scalardata2image, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_ft = new CustomComponent(xml_fieldtransform, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
+const customComponent = new CustomComponent(
+  xml_scalardata2image,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
+const customComponent_ft = new CustomComponent(
+  xml_fieldtransform,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
 const customComponent_vol = new CustomComponent(xml_volume, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_infile2simgeo = new CustomComponent(xml_infile2simgeo, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_toolcombine = new CustomComponent(xml_toolcombine, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_StartReport = new CustomComponent(xml_StartReport, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_TextReport = new CustomComponent(xml_TextReport, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_EndReport = new CustomComponent(xml_EndReport, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_ImageJMacro = new CustomComponent(xml_ImageJMacro, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-
+const customComponent_infile2simgeo = new CustomComponent(
+  xml_infile2simgeo,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
+const customComponent_toolcombine = new CustomComponent(
+  xml_toolcombine,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
+const customComponent_StartReport = new CustomComponent(
+  xml_StartReport,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
+const customComponent_TextReport = new CustomComponent(
+  xml_TextReport,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
+const customComponent_EndReport = new CustomComponent(
+  xml_EndReport,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
+const customComponent_ImageJMacro = new CustomComponent(
+  xml_ImageJMacro,
+  numSocket,
+  strSocket,
+  flagSocket,
+  depSocket,
+  anyTypeSocket
+);
 
 editor.register(numComponent);
 editor.register(strComponent);
@@ -232,7 +494,7 @@ editor.register(customComponent_StartReport);
 editor.register(customComponent_TextReport);
 editor.register(customComponent_EndReport);
 
-const engine = new Rete.Engine('kadi@0.1.0');
+const engine = new Rete.Engine(version);
 engine.register(numComponent);
 engine.register(strComponent);
 engine.register(flagComponent);
@@ -251,13 +513,10 @@ engine.register(customComponent_StartReport);
 engine.register(customComponent_TextReport);
 engine.register(customComponent_EndReport);
 
-editor.on(
-  'process nodecreated noderemoved connectioncreated connectionremoved',
-  async () => {
-    await engine.abort();
-    await engine.process(editor.toJSONrete());
-  }
-);
+editor.on('process nodecreated noderemoved connectioncreated connectionremoved', async () => {
+  await engine.abort();
+  await engine.process(editor.toJSONrete());
+});
 
 async function loadFromJSON(data) {
   await editor.fromJSON(data);
@@ -268,7 +527,7 @@ async function loadFromJSON(data) {
 
 editor.on('click', () => {
   editor.selected.clear();
-  editor.nodes.map(n => n.update())
+  editor.nodes.map((n) => n.update());
 });
 
 editor.on('zoom', ({ source }) => {
@@ -290,20 +549,20 @@ new Vue({
     unsavedChanges: false
   },
   methods: {
-    resetEditor: function() {
+    resetEditor: function () {
       editor.clear();
       this.currentWorkflow = null;
       this.unsavedChanges = false;
       this.name = 'Untitled workflow';
     },
 
-    updateCurrentWorkflow: function(workflow) {
+    updateCurrentWorkflow: function (workflow) {
       this.currentWorkflow = workflow;
       this.unsavedChanges = false;
       this.name = workflow.name;
     },
 
-    discardChanges: function() {
+    discardChanges: function () {
       if (this.unsavedChanges && !confirm(this.unsavedChangesMsg)) {
         return;
       }
@@ -311,13 +570,13 @@ new Vue({
       this.resetEditor();
     },
 
-    saveChanges: function(asCopy=false) {
+    saveChanges: function (asCopy = false) {
       this.requestInProgress = true;
 
       let msg = '';
       const settings = {
-        data: JSON.stringify({name: this.name, data: editor.toJSONrete()})
-      }
+        data: JSON.stringify({ name: this.name, data: editor.toJSON() })
+      };
 
       if (this.currentWorkflow !== null && !asCopy) {
         msg = 'Workflow updated successfully.';
@@ -344,7 +603,7 @@ new Vue({
       .always(() => this.requestInProgress = false);
     },
 
-    loadWorkflow: function(endpoint) {
+    loadWorkflow: function (endpoint) {
       if (this.unsavedChanges && !confirm(this.unsavedChangesMsg)) {
         return;
       }
@@ -368,7 +627,7 @@ new Vue({
       .fail(xhr => kadi.alert('Error loading workflow.', {xhr}));
     },
 
-    deleteWorkflow: function() {
+    deleteWorkflow: function () {
       const msg = `Are you sure you want to delete '${this.currentWorkflow.name}'?`;
       if (!confirm(msg)) {
         return;
@@ -410,13 +669,13 @@ new Vue({
       return 'btn btn-sm btn-light text-primary';
     }
   },
-  mounted: function() {
+  mounted: function () {
     this.resetEditor();
 
     // TODO: Needs another event when changing controls (could propably be done easiest in a custom node).
     editor.on('nodecreated noderemoved connectioncreated connectionremoved nodetranslated', () => {
       this.unsavedChanges = true;
-    })
+    });
 
     // In case the fullscreen is exited using the escape key.
     window.addEventListener('fullscreenchange', () => {
