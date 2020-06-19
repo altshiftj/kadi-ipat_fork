@@ -34,8 +34,7 @@
 
   <body>
     <header>
-      {# The navigation bar, which will change depending on wether the current user is authenticated and active or
-         not. #}
+      {# The navigation bar, which will change depending on wether the user is authenticated and active or not. #}
       <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
         <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="Home">
           {% include "snippets/logo.html" %}
@@ -149,17 +148,6 @@
     </header>
 
     <main>
-      {# Browsers supporting default parameters have a fairly complete support of ES6. #}
-      <script type="application/javascript" nonce="{{ csp_nonce() }}">
-        document.addEventListener('DOMContentLoaded', function() {
-          try {
-            new Function('(a = 0) => a');
-          } catch (err) {
-            document.getElementById('browser-warning').style.display = 'block';
-          }
-        });
-      </script>
-
       {# Uniform way to easily pass variables directly into templates from the backend. #}
       <script type="application/javascript" nonce="{{ csp_nonce() }}">
         const kadi = {};
@@ -192,13 +180,6 @@
           {# Main content panel. #}
           <div class="col-lg-8 order-3 order-lg-2">
             <div class="container">
-              {# Older browsers not implementing ES6 are currently not supported. #}
-              <div id="browser-warning" class="alert alert-warning hidden mb-3">
-                <i class="fas fa-exclamation-triangle"></i>
-                <strong>{% trans %}Your browser is out of date.{% endtrans %}</strong>
-                {% trans %}Please upgrade it or switch to another browser to ensure this site works correctly.{% endtrans %}
-              </div>
-
               {# Only show breadcrumbs if the respective block is overridden in a template. #}
               {% if self.breadcrumbs() %}
                 <nav id="breadcrumbs" class="mb-4">
