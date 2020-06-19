@@ -39,7 +39,6 @@ a {
 
   &:focus {
     outline: 0;
-    -moz-outline-style: none;
   }
 
   &:hover {
@@ -124,6 +123,26 @@ main {
   text-decoration: none !important;
 }
 
+.card {
+  @extend .card;
+  // Unreleased fix for duplicate borders in card header.
+  > .card-header + .list-group, > .list-group + .card-footer {
+    border-top: 0;
+  }
+}
+
+.card-action .card-body {
+  &:active {
+    background-color: $list-group-action-active-bg;
+  }
+
+  &:focus, &:hover {
+    background-color: $list-group-hover-bg;
+    text-decoration: none;
+    z-index: 1;
+  }
+}
+
 .clear-btn {
   color: #95a5a6 !important;
   background-color: white !important;
@@ -138,12 +157,6 @@ main {
   border: solid #dfdfdf;
   border-width: 1px;
   background-color: #f7f7f7;
-}
-
-.custom-select {
-  @extend .custom-select;
-  -webkit-appearance: none;
-     -moz-appearance: none;
 }
 
 .diff-add {
@@ -173,23 +186,8 @@ main {
 }
 
 .input-group-text {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-     -ms-flex-align: center;
-        align-items: center;
-  padding: 0.375rem 0.75rem;
-  margin-bottom: 0;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #7b8a8b;
-  text-align: center;
-  white-space: nowrap;
+  @extend .input-group-text;
   background-color: #f7f7f7;
-  border: 1px solid #ced4da;
-  border-radius: 0.25rem;
 }
 
 .invalid-feedback {
@@ -199,6 +197,29 @@ main {
 .monospace {
   font-family: monospace, monospace;
   font-size: 10pt;
+}
+
+.nav-tabs.card-header-tabs {
+  @include media-breakpoint-down(sm) {
+    display: inline-grid;
+    margin: 0;
+    min-width: 100%;
+
+    .nav-item {
+      .nav-link {
+        border: 1px solid #dee2e6;
+        border-radius: 0;
+      }
+
+      &:first-child .nav-link {
+        @include border-top-radius($nav-tabs-border-radius);
+      }
+
+      &:last-child .nav-link {
+        @include border-bottom-radius($nav-tabs-border-radius);
+      }
+    }
+  }
 }
 
 .pointer {
@@ -280,9 +301,8 @@ main {
     color: #7b8a8b;
     background-color: $custom-select-bg;
     border-color: #597ea2;
+    box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
     outline: 0;
-    -webkit-box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
-            box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
   }
 
   .select2-selection {

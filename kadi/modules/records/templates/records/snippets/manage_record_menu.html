@@ -13,7 +13,7 @@
  # limitations under the License. #}
 
 <div class="card-header">
-  <ul class="nav nav-pills card-header-pills justify-content-between">
+  <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("records.view_record", id=record.id),
                body="<strong>Record</strong>" %}
@@ -46,10 +46,8 @@
                  body='<i class="fas fa-edit"></i> Edit' %}
     {% endif %}
 
-    <div class="ml-lg-auto">
-      {% snippet "nav_item",
-                 url=url_for("records.view_revisions", id=record.id),
-                 body='<i class="fas fa-history"></i> Revisions' %}
-    </div>
+    {% snippet "nav_item",
+               url=url_for("records.view_revisions", id=record.id),
+               body='<i class="fas fa-history"></i> Revisions' %}
   </ul>
 </div>

@@ -53,7 +53,7 @@
   <metadata-viewer :extras="kadi.js_resources.extras">
     <p>
       <strong>Extra metadata</strong>
-      <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
+      <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
     </p>
   </metadata-viewer>
 
@@ -65,7 +65,7 @@
 {% else %}
   <p>
     <strong>Extra metadata</strong>
-    <span class="badge badge-pill badge-light text-muted">{{ len(record.extras) }}</span>
+    <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
   </p>
   <em class="text-muted">No extra metadata.</em>
 {% endif %}
@@ -80,11 +80,11 @@
 <ul class="list-group mb-3" v-if="files.length > 0">
   <li class="list-group-item bg-light py-2">
     <div class="row align-items-center">
-      <span class="col-lg-4">{$ totalFileCounter $}</span>
-      <span class="col-lg-4">MIME type</span>
-      <small class="col-lg-2">{$ totalFilesize | filesizeFormat $}</small>
+      <span class="col-sm-4">{$ totalFileCounter $}</span>
+      <span class="col-sm-4">MIME type</span>
+      <small class="col-sm-2 mb-2 mb-sm-0">{$ totalFilesize | filesizeFormat $}</small>
 
-      <div class="col-lg-1 d-lg-flex justify-content-end" v-if="files.length > 1">
+      <div class="col-sm-1 mb-2 mb-sm-0 d-sm-flex justify-content-end" v-if="files.length > 1">
         <button class="btn btn-sm btn-light"
                 :disabled="checkedFiles.length <= 1 || requestInProgress"
                 @click="downloadFiles(checkedFiles)">
@@ -92,7 +92,7 @@
         </button>
       </div>
 
-      <div class="col-lg-1 d-lg-flex justify-content-end">
+      <div class="col-sm-1 d-sm-flex justify-content-end">
         <input type="checkbox" v-model="allFilesChecked" v-if="files.length > 1">
       </div>
     </div>
@@ -100,22 +100,22 @@
 
   <li class="list-group-item py-2" v-for="file in paginatedFiles">
     <div class="row align-items-center">
-      <div class="col-lg-4">
+      <div class="col-sm-4">
         <a :href="file._links.view">
           <strong>{$ file.name $}</strong>
         </a>
       </div>
 
-      <span class="col-lg-4 text-muted">{$ file.mimetype $}</span>
-      <small class="col-lg-2 text-muted">{$ file.size | filesizeFormat $}</small>
+      <span class="col-sm-4 text-muted">{$ file.mimetype $}</span>
+      <small class="col-sm-2 mb-2 mb-sm-0 text-muted">{$ file.size | filesizeFormat $}</small>
 
-      <div class="col-lg-1 d-lg-flex justify-content-end">
+      <div class="col-sm-1 mb-2 mb-sm-0 d-sm-flex justify-content-end">
         <a class="btn btn-sm btn-light" :href="file._links.download">
           <i class="fas fa-download"></i>
         </a>
       </div>
 
-      <div class="col-lg-1 d-lg-flex justify-content-end">
+      <div class="col-sm-1 d-sm-flex justify-content-end">
         <input type="checkbox" @click="checkFile(file, $event)" v-model="file.checked" v-if="files.length > 1">
       </div>
     </div>

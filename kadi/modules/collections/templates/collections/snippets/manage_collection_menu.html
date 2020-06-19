@@ -36,10 +36,8 @@
                  body='<i class="fas fa-edit"></i> Edit' %}
     {% endif %}
 
-    <div class="ml-lg-auto">
-      {% snippet "nav_item",
-                 url=url_for("collections.view_revisions", id=collection.id),
-                 body='<i class="fas fa-history"></i> Revisions' %}
-    </div>
+    {% snippet "nav_item",
+               url=url_for("collections.view_revisions", id=collection.id),
+               body='<i class="fas fa-history"></i> Revisions' %}
   </ul>
 </div>

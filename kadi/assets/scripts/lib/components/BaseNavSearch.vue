@@ -39,10 +39,10 @@
 
 <style lang="scss" scoped>
 #input, #menu {
-  width: 300px;
+  width: 200px;
 
-  @media (max-width: 1200px) {
-    width: 200px;
+  @media (min-width: 1200px) {
+    width: 300px;
   }
 }
 </style>

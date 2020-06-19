@@ -65,7 +65,7 @@
       {% if index % 2 == 0 %}
         <div class="card-deck {% if index < num_cards - 2 %}mb-4{% endif %}">
       {% endif %}
-          <div class="card {% if index >= len(groups) %}border-0{% endif %}">
+          <div class="card card-action {% if index >= len(groups) %}border-0{% endif %}">
             {% if index < len(groups) %}
               {% set group = groups[index] %}
               <div class="card-body">
@@ -87,7 +87,7 @@
                   </p>
 
                   {% if group.plain_description %}
-                    <span class="text-muted">{{ group.plain_description | truncate(100, True) }}</span>
+                    <span class="text-muted">{{ group.plain_description | truncate(200, True) }}</span>
                   {% else %}
                     <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
                   {% endif %}
@@ -118,7 +118,7 @@
       {% if index % 2 == 0 %}
         <div class="card-deck {% if index < num_cards - 2 %}mb-4{% endif %}">
       {% endif %}
-          <div class="card {% if index >= len(latest_updates) %}border-0{% endif %}">
+          <div class="card card-action {% if index >= len(latest_updates) %}border-0{% endif %}">
             {% if index < len(latest_updates) %}
               {% set resource = latest_updates[index] %}
               <div class="card-body pb-0">
@@ -138,7 +138,7 @@
 
                   <p>
                     {% if resource.plain_description %}
-                      <span class="text-muted">{{ resource.plain_description | truncate(100, True) }}</span>
+                      <span class="text-muted">{{ resource.plain_description | truncate(200, True) }}</span>
                     {% else %}
                       <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
                     {% endif %}

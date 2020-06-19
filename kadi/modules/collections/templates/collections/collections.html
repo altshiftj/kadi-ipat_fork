@@ -28,8 +28,7 @@
       {% endif %}
 
       {% snippet "resources/search/filter",
-        id="tags",
-        title="Filter tags",
+        title="Filter by tag",
         placeholder="No tags.",
         param="tag",
         limit_param="tag_limit",
@@ -39,22 +38,10 @@
         total=total_tags,
         query_params=query_params %}
 
-      <div class="card mb-4 mb-lg-0">
-        <div class="card-header">
-          <div class="d-flex justify-content-between align-items-center">
-            Information
-            <i class="fas fa-info-circle text-muted"></i>
-          </div>
-        </div>
-
-        <div class="card-body">
-          <div class="text-muted">
-            <p>
-              Collections are simply logical groupings of multiple records. Therefore they can be seen like directories
-              containing one or more different files.
-            </p>
-            <p>Just like records, collections can also be linked to groups.</p>
-          </div>
+      <div class="card mb-4">
+        <div class="card-body text-muted">
+          <i class="fas fa-question-circle"></i>
+          Collections represent simple, logical groupings of multiple records.
         </div>
       </div>
     </div>
@@ -66,22 +53,20 @@
           {% if query_params.query %}for "{{ query_params.query }}"{% endif %}
         </div>
 
-        <div class="card-body p-0">
-          <div class="list-group list-group-flush">
-            {% snippet "resources/search/results",
-                        resources=collections,
-                        view_endpoint="collections.view_collection",
-                        preview_image=false %}
+        <div class="list-group list-group-flush">
+          {% snippet "resources/search/results",
+                      resources=collections,
+                      view_endpoint="collections.view_collection",
+                      preview_image=false %}
 
-            {% if total_collections > query_params.per_page %}
-              <div class="my-3">
-                {% snippet "resources/search/pagination",
-                            pagination=pagination,
-                            endpoint="collections.collections",
-                            query_params=query_params %}
-              </div>
-            {% endif %}
-          </div>
+          {% if total_collections > query_params.per_page %}
+            <div class="my-3">
+              {% snippet "resources/search/pagination",
+                          pagination=pagination,
+                          endpoint="collections.collections",
+                          query_params=query_params %}
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>

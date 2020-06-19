@@ -27,25 +27,13 @@
         </a>
       {% endif %}
 
-      <div class="card mb-4 mb-lg-0">
-        <div class="card-header">
-          <div class="d-flex justify-content-between align-items-center">
-            Information
-            <i class="fas fa-info-circle text-muted"></i>
-          </div>
-        </div>
-
-        <div class="card-body">
-          <div class="text-muted">
-            <p>
-              Groups can be used to group multiple users of similar affilitions or interests together. Aside from this,
-              they also allow for easier access management.
-            </p>
-            <p>
-              Other resources can also be linked to a group, to signalize affiliation of certain records or collections
-              to specific groups.
-            </p>
-          </div>
+      <div class="card mb-4">
+        <div class="card-body text-muted">
+          <i class="fas fa-question-circle"></i>
+          Groups can be used to group several users with similar affiliations or interests. Apart from that, they allow
+          for easier access management.
+          <br>
+          Other resources can also be linked to a group so that they can be reached from the group overview.
         </div>
       </div>
     </div>
@@ -57,24 +45,22 @@
           {% if query_params.query %}for "{{ query_params.query }}"{% endif %}
         </div>
 
-        <div class="card-body p-0">
-          <div class="list-group list-group-flush">
-            {% snippet "resources/search/results",
-                        resources=groups,
-                        view_endpoint="groups.view_group",
-                        preview_image=true,
-                        preview_image_attr="image_name",
-                        preview_image_endpoint="api.preview_group_image" %}
+        <div class="list-group list-group-flush">
+          {% snippet "resources/search/results",
+                      resources=groups,
+                      view_endpoint="groups.view_group",
+                      preview_image=true,
+                      preview_image_attr="image_name",
+                      preview_image_endpoint="api.preview_group_image" %}
 
-            {% if total_groups > query_params.per_page%}
-              <div class="my-3">
-                {% snippet "resources/search/pagination",
-                            pagination=pagination,
-                            endpoint="groups.groups",
-                            query_params=query_params %}
-              </div>
-            {% endif %}
-          </div>
+          {% if total_groups > query_params.per_page%}
+            <div class="my-3">
+              {% snippet "resources/search/pagination",
+                          pagination=pagination,
+                          endpoint="groups.groups",
+                          query_params=query_params %}
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>

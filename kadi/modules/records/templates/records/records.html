@@ -29,6 +29,7 @@
 
           <dynamic-selection placeholder="Select a record template"
                              endpoint="{{ url_for('api.select_templates', type='record') }}"
+                             container-classes="select2-single-sm"
                              @select="selectTemplate"
                              @unselect="unselectTemplate">
           </dynamic-selection>
@@ -36,8 +37,7 @@
       {% endif %}
 
       {% snippet "resources/search/filter",
-        id="tags",
-        title="Filter tags",
+        title="Filter by tag",
         placeholder="No tags.",
         param="tag",
         limit_param="tag_limit",
@@ -48,8 +48,7 @@
         query_params=query_params %}
 
       {% snippet "resources/search/filter",
-        id="mimetypes",
-        title="Filter MIME types",
+        title="Filter by MIME type",
         placeholder="No MIME types.",
         param="mimetype",
         limit_param="mimetype_limit",
@@ -59,23 +58,12 @@
         total=total_mimetypes,
         query_params=query_params %}
 
-      <div class="card mb-4 mb-lg-0">
-        <div class="card-header">
-          <div class="d-flex justify-content-between align-items-center">
-            Information
-            <i class="fas fa-info-circle text-muted"></i>
-          </div>
-        </div>
-
-        <div class="card-body">
-          <div class="text-muted">
-            <p>
-              Records are the basic components of Kadi4Mat, since they contain data and connect it with metadata. The
-              data of a record can either consist of a single file or of multiple files (e.g. a series of multiple
-              images) all sharing the same metadata.
-            </p>
-            <p>Records can also be grouped into collections or linked to groups.</p>
-          </div>
+      <div class="card mb-4">
+        <div class="card-body text-muted">
+          <i class="fas fa-question-circle"></i>
+          Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata. The data of a
+          record can either consist of a single file or of multiple files (e.g. a series of multiple images) all sharing
+          the same metadata.
         </div>
       </div>
     </div>
@@ -87,22 +75,20 @@
           {% if query_params.query %}for "{{ query_params.query }}"{% endif %}
         </div>
 
-        <div class="card-body p-0">
-          <div class="list-group list-group-flush">
-            {% snippet "resources/search/results",
-                        resources=records,
-                        view_endpoint="records.view_record",
-                        preview_image=False %}
+        <div class="list-group list-group-flush">
+          {% snippet "resources/search/results",
+                      resources=records,
+                      view_endpoint="records.view_record",
+                      preview_image=False %}
 
-            {% if total_records > query_params.per_page %}
-              <div class="my-3">
-                {% snippet "resources/search/pagination",
-                           pagination=pagination,
-                           endpoint="records.records",
-                           query_params=query_params %}
-              </div>
-            {% endif %}
-          </div>
+          {% if total_records > query_params.per_page %}
+            <div class="my-3">
+              {% snippet "resources/search/pagination",
+                         pagination=pagination,
+                         endpoint="records.records",
+                         query_params=query_params %}
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>

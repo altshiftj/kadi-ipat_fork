@@ -26,7 +26,7 @@
     <div class="card-body">
       <p>
         <strong>Successful calculations</strong>
-        <span class="badge badge-pill badge-light text-muted">{$ tasks.length $}</span>
+        <span class="badge badge-pill badge-light text-muted border border-muted">{$ tasks.length $}</span>
       </p>
 
       <ul class="list-group mb-3" v-if="tasks.length > 0">
@@ -87,7 +87,7 @@
 
       <p>
         <strong>Available tools</strong>
-        <span class="badge badge-pill badge-light text-muted">{$ tools.length $}</span>
+        <span class="badge badge-pill badge-light text-muted border border-muted">{$ tools.length $}</span>
       </p>
 
       <div class="card my-3" v-for="tool in paginatedTools">
