@@ -13,7 +13,6 @@
 # limitations under the License.
 from functools import partial
 
-from flask import render_template
 from flask import request
 from flask_login import current_user
 from flask_login import login_required
@@ -87,23 +86,13 @@ def search_resources():
     templates_query = get_permitted_objects(current_user, "read", "template")
 
     resource_queries = []
-    for model, query, identifier, filter_attrs, endpoint in [
-        (
-            Record,
-            records_query,
-            "title",
-            ["title", "identifier"],
-            "records.view_record",
-        ),
-        (
-            Collection,
-            collections_query,
-            "title",
-            ["title", "identifier"],
-            "collections.view_collection",
-        ),
-        (Group, groups_query, "title", ["title", "identifier"], "groups.view_group"),
-        (Template, templates_query, "name", ["name"], "templates.view_template"),
+    resource_args = ["identifier", "@", ["title", "identifier"]]
+
+    for model, query, identifier, affix, filter_attrs, endpoint in [
+        (Record, records_query, *resource_args, "records.view_record"),
+        (Collection, collections_query, *resource_args, "collections.view_collection"),
+        (Group, groups_query, *resource_args, "groups.view_group"),
+        (Template, templates_query, "name", "", ["name"], "templates.view_template"),
     ]:
         resources_query = query.with_entities(
             model.id,
@@ -111,6 +100,7 @@ def search_resources():
             getattr(model, identifier).label("identifier"),
             db.literal(model.__tablename__).label("type"),
             db.literal(endpoint).label("endpoint"),
+            db.literal(affix).label("affix"),
         )
 
         resources_query = resources_query.filter(
@@ -138,12 +128,10 @@ def search_resources():
     for resource in resources:
         data.append(
             {
+                "identifier": resource.affix + resource.identifier,
+                "type": resource.type.capitalize(),
+                "timestamp": resource.last_modified,
                 "endpoint": url_for(resource.endpoint, id=resource.id),
-                "content": render_template(
-                    "main/snippets/search.html",
-                    identifier=resource.identifier,
-                    type=resource.type.capitalize(),
-                ),
             }
         )
 

@@ -24,10 +24,19 @@
 
     <div id="menu" class="dropdown-menu p-0">
       <div v-if="initialized">
-        <small class="text-muted p-2" v-if="items.length === 0">No results.</small>
-        <div v-for="(item, index) in items" v-else>
+        <strong class="text-muted p-2" style="font-size: 90%;" v-if="items.length === 0">No results.</strong>
+        <div v-for="(item, index) in items" :key="item.endpoint" v-else>
           <a class="dropdown-item p-2" :href="item.endpoint" style="white-space: normal;">
-            <div v-html="item.content"></div>
+            <div class="d-flex justify-content-between">
+              <strong style="font-size: 90%;">{{ item.identifier }}</strong>
+              <div>
+                <span class="badge badge-light border border-muted font-weight-normal">{{ item.type }}</span>
+              </div>
+            </div>
+            <small>
+              Last modified
+              <from-now :timestamp="item.timestamp"></from-now>
+            </small>
           </a>
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
         </div>
@@ -49,41 +58,41 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       query: '',
       items: [],
       timeoutHandle: null,
-      initialized: false
-    }
+      initialized: false,
+    };
   },
   props: {
-    endpoint: String
+    endpoint: String,
   },
   methods: {
-    initialize: function() {
+    initialize() {
       if (!this.initialized) {
         this.search();
       }
     },
-    search: function() {
+    search() {
       if (this.timeoutHandle !== null) {
         clearTimeout(this.timeoutHandle);
       }
 
       this.timeoutHandle = setTimeout(() => {
         $.ajax(`${this.endpoint}?query=${this.query}`)
-        .done(data => {
-          this.items = data;
-          this.initialized = true;
-        });
+          .done((data) => {
+            this.items = data;
+            this.initialized = true;
+          });
       }, 500);
-    }
+    },
   },
   watch: {
-    query: function() {
+    query() {
       this.search();
-    }
-  }
+    },
+  },
 };
 </script>
