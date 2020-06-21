@@ -13,27 +13,29 @@
  * limitations under the License. */
 
 export default {
-  data: function() {
+  data() {
     return {
       undoStack: [],
       undoStackIndex: 0,
-      undoStackDepth: 10
-    }
+      undoStackDepth: 10,
+    };
   },
   methods: {
-    getCheckpointData: function() {
-      throw "'getCheckpointData' not implemented.";
+    getCheckpointData() {
+      throw new Error('"getCheckpointData" not implemented.');
     },
-    restoreCheckpointData: function(data) {
-      throw "'restoreCheckpointData' not implemented.";
+    /* eslint-disable no-unused-vars */
+    restoreCheckpointData(data) {
+      throw new Error('"restoreCheckpointData" not implemented.');
     },
-    verifyCheckpointData: function(currentData, newData) {
+    verifyCheckpointData(currentData, newData) {
       return true;
     },
-    saveCheckpoint: function() {
+    /* eslint-enable no-unused-vars */
+    saveCheckpoint() {
       const checkpointData = this.getCheckpointData();
-      // Give the caller the possibility to not create a new checkpoint after all, e.g. if the data did not actually
-      // change but a checkpoint was triggered anyway.
+      /* Give the caller the possibility to not create a new checkpoint after all, e.g. if the data did not actually
+         change but a checkpoint was triggered anyway. */
       if (this.undoStack.length > 0
           && !this.verifyCheckpointData(this.undoStack[this.undoStackIndex], checkpointData)) {
         return;
@@ -48,29 +50,29 @@ export default {
         this.undoStackIndex--;
       }
     },
-    resetCheckpoints: function() {
+    resetCheckpoints() {
       this.undoStack = [];
       this.undoStackIndex = 0;
     },
-    undo: function() {
+    undo() {
       if (this.undoable) {
         this.undoStackIndex--;
         this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
     },
-    redo: function() {
+    redo() {
       if (this.redoable) {
         this.undoStackIndex++;
         this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
-    }
+    },
   },
   computed: {
-    undoable: function() {
+    undoable() {
       return this.undoStackIndex > 0;
     },
-    redoable: function() {
+    redoable() {
       return this.undoStackIndex < (this.undoStack.length - 1);
-    }
-  }
+    },
+  },
 };

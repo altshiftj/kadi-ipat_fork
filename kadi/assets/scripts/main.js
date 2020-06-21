@@ -33,7 +33,7 @@ window.i18n = i18next;
 i18next.init({
   lng: kadi.js_resources.locale,
   resources: translations,
-  whitelist: Object.keys(translations)
+  whitelist: Object.keys(translations),
 });
 
 // Global jQuery AJAX settings, might need to be overridden for certain requests.
@@ -41,7 +41,7 @@ $.ajaxSetup({
   accepts: 'application/json',
   contentType: 'application/json',
   headers: {'X-CSRF-TOKEN': kadi.js_resources.csrf_token},
-  traditional: true
+  traditional: true,
 });
 
 // Global Vue settings.
@@ -62,14 +62,14 @@ Vue.filter('truncate', kadi.utils.truncate);
 // All Vue components inside the 'components' directory are registered globally.
 const requireComponent = require.context('./components', true, /\.vue$/);
 
-requireComponent.keys().forEach(fileName => {
+requireComponent.keys().forEach((fileName) => {
   const componentConfig = requireComponent(fileName);
   const componentName = fileName.split('/').pop().replace(/\.\w+$/, '');
   Vue.component(componentName, componentConfig.default);
 });
 
 // Global Bootstrap settings.
-let whiteList = $.fn.popover.Constructor.Default.whiteList;
+const whiteList = $.fn.popover.Constructor.Default.whiteList;
 whiteList.button = [];
 whiteList.dd = [];
 whiteList.dl = [];

@@ -159,7 +159,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     def is_active(self):
         """Check is a user is active.
 
-        A user is active if their authentication provider is registerd, the user was not
+        A user is active if their authentication provider is registered, the user is not
         merged and does not need email confirmation. See also :attr:`is_merged` and
         :attr:`needs_email_confirmation`.
         """

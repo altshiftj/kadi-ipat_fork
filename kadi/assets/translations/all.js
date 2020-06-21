@@ -17,9 +17,9 @@ import translationEN from 'translations/en/translations.json';
 
 export default {
   de: {
-    translation: translationDE
+    translation: translationDE,
   },
   en: {
-    translation: translationEN
-  }
-}
+    translation: translationEN,
+  },
+};

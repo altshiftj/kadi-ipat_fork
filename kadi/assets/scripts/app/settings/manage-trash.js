@@ -15,37 +15,37 @@
 new Vue({
   el: '#vm',
   methods: {
-    restoreResource: function(resource) {
+    restoreResource(resource) {
       if (!confirm(`Are you sure you want to restore '${resource.title}'?`)) {
         return;
       }
 
       this.$set(resource, 'disabled', true);
       $.ajax({url: resource._links.restore, method: 'POST'})
-      .done(() => {
-        this.$refs.pagination.update();
-        kadi.alert('Resource restored successfully.', {type: 'success', scrollTo: false});
-      })
-      .fail(xhr => {
-        kadi.alert('Error restoring resource.', {xhr});
-        resource.disabled = false;
-      });
+        .done(() => {
+          this.$refs.pagination.update();
+          kadi.alert('Resource restored successfully.', {type: 'success', scrollTo: false});
+        })
+        .fail((xhr) => {
+          kadi.alert('Error restoring resource.', {xhr});
+          resource.disabled = false;
+        });
     },
-    purgeResource: function(resource) {
+    purgeResource(resource) {
       if (!confirm(`Are you sure you want to permanently delete '${resource.title}'?`)) {
         return;
       }
 
       this.$set(resource, 'disabled', true);
       $.ajax({url: resource._links.purge, method: 'POST'})
-      .done(() => {
-        this.$refs.pagination.update();
-        kadi.alert('Resource deleted successfully.', {type: 'success', scrollTo: false});
-      })
-      .fail(xhr => {
-        kadi.alert('Error deleting resource.', {xhr});
-        resource.disabled = false;
-      });
-    }
-  }
+        .done(() => {
+          this.$refs.pagination.update();
+          kadi.alert('Resource deleted successfully.', {type: 'success', scrollTo: false});
+        })
+        .fail((xhr) => {
+          kadi.alert('Error deleting resource.', {xhr});
+          resource.disabled = false;
+        });
+    },
+  },
 });

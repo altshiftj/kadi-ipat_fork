@@ -16,10 +16,11 @@ new Vue({
   el: '#vm',
   data: {
     token: kadi.js_resources.token,
-    scopes: {}
+    scopes: {},
+    scopesCollapsed: true
   },
   methods: {
-    removeToken: function(token) {
+    removeToken(token) {
       if (!confirm(i18n.t('removeWarning', {identifier: token.name}))) {
         return;
       }
@@ -29,45 +30,46 @@ new Vue({
         url: token._actions.remove,
         method: 'DELETE',
       })
-      .done(() => {
-        this.$refs.pagination.update();
-        kadi.alert('Access token removed successfully.', {type: 'success', scrollTo: false});
-      })
-      .fail(xhr => {
-        kadi.alert('Error removing access token.', {xhr});
-        token.disabled = false;
-      });
+        .done(() => {
+          this.$refs.pagination.update();
+          kadi.alert('Access token removed successfully.', {type: 'success', scrollTo: false});
+        })
+        .fail((xhr) => {
+          kadi.alert('Error removing access token.', {xhr});
+          token.disabled = false;
+        });
     },
-    checkAllScopes: function(model, e) {
-      for (action in this.scopes[model]) {
+    checkAllScopes(model, e) {
+      for (const action in this.scopes[model]) {
         this.scopes[model][action].checked = e.target.checked;
       }
     },
-    allScopesChecked: function(model) {
-      for (action in this.scopes[model]) {
+    allScopesChecked(model) {
+      for (const action in this.scopes[model]) {
         if (!this.scopes[model][action].checked) {
           return false;
         }
       }
       return true;
-    }
+    },
   },
-  mounted: function() {
-    const access_token_scopes = kadi.js_resources.access_token_scopes;
-    const current_scopes = kadi.js_resources.current_scopes;
+  mounted() {
+    const accessTokenScopes = kadi.js_resources.access_token_scopes;
+    const currentScopes = kadi.js_resources.current_scopes;
     const scopes = {};
 
-    for (model in access_token_scopes) {
+    for (const model in accessTokenScopes) {
       scopes[model] = {};
 
-      access_token_scopes[model].forEach(action => {
+      accessTokenScopes[model].forEach((action) => {
         let checked = false;
-        if (current_scopes.includes(`${model}.${action}`)) {
+        if (currentScopes.includes(`${model}.${action}`)) {
           checked = true;
+          this.scopesCollapsed = false;
         }
         scopes[model][action] = {checked};
       });
     }
     this.scopes = scopes;
-  }
+  },
 });

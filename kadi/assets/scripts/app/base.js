@@ -25,46 +25,49 @@ $(() => {
   });
 
   // Scroll required inputs to a more sensible location, also taking different layouts into account.
-  document.addEventListener('invalid', e => kadi.utils.scrollIntoView(e.target), true);
+  document.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
 });
 
 // To handle global, short lived alerts.
 const alertsVm = new Vue({
   el: '#notification-alerts',
   components: {
-    NotificationAlert
+    NotificationAlert,
   },
   data: {
-    alerts: []
+    alerts: [],
   },
   methods: {
-    alert: function(message, options) {
-      const settings = $.extend({
+    alert(message, options) {
+      let _message = message;
+      const settings = {
         xhr: null,
         type: 'danger',
         timeout: 5000,
-        scrollTo: true
-      }, options);
+        scrollTo: true,
+        ...options,
+      };
 
       if (settings.xhr !== null) {
         if (settings.xhr.status !== 0) {
-          message = `${message} (${settings.xhr.status})`;
+          _message = `${message} (${settings.xhr.status})`;
         } else {
           return;
         }
       }
 
       this.alerts.push({
-        message: message,
+        id: kadi.utils.randomAlnum(),
+        message: _message,
         type: settings.type,
-        timeout: settings.timeout
+        timeout: settings.timeout,
       });
 
       if (settings.scrollTo) {
         kadi.utils.scrollIntoView(this.$el, 'bottom');
       }
-    }
-  }
+    },
+  },
 });
 
 kadi.alert = alertsVm.alert;
@@ -74,47 +77,47 @@ if (kadi.js_resources.user_is_active) {
   new Vue({
     el: '#base-nav-search',
     components: {
-      BaseNavSearch
-    }
+      BaseNavSearch,
+    },
   });
 
   // To handle global, persistent notifications.
   const toastsVm = new Vue({
     el: '#notification-toasts',
     components: {
-      NotificationToast
+      NotificationToast,
     },
     data: {
       notifications: [],
-      title: null
+      title: null,
     },
     methods: {
-      getNotifications: function(scrollTo=true) {
+      getNotifications(scrollTo = true) {
         $.ajax(kadi.js_resources.notifications_endpoint)
-        .done(data => {
-          this.notifications = data;
+          .done((data) => {
+            this.notifications = data;
 
-          const numNotifications = this.notifications.length;
-          if (scrollTo && numNotifications > 0) {
-            this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
-          }
+            const numNotifications = this.notifications.length;
+            if (scrollTo && numNotifications > 0) {
+              this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
+            }
 
-          if (numNotifications > 0) {
-            document.title = `(${numNotifications}) ${this.title}`;
-          } else {
-            document.title = this.title;
-          }
-        });
-      }
+            if (numNotifications > 0) {
+              document.title = `(${numNotifications}) ${this.title}`;
+            } else {
+              document.title = this.title;
+            }
+          });
+      },
     },
-    mounted: function() {
+    mounted() {
       this.title = document.title;
 
       Visibility.every(5000, () => {
         this.getNotifications(false);
       });
       this.getNotifications(false);
-    }
+    },
   });
 
   kadi.getNotifications = toastsVm.getNotifications;

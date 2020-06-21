@@ -17,8 +17,8 @@ Comments
 
 Comments should generally be whole sentences and start with an uppercase
 letter. There should always be a single space after the initial comment
-character(s) (i.e. ``#`` for Python, ``//`` for JavaScript and ``<!-- -->`` for
-HTML).
+character(s), namely ``#`` for Python, ``//`` or ``/* */`` (for multiline
+comments) for JavaScript and ``<!-- -->`` for HTML.
 
 Docstrings
 ----------

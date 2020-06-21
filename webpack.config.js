@@ -20,9 +20,9 @@ const VueLoaderPlugin = require('vue-loader/lib/plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const scriptsDir = 'kadi/assets/scripts/';
-const entryPoints = {main: scriptsDir + 'main.js'};
+const entryPoints = {main: `${scriptsDir}main.js`};
 
-glob.sync(scriptsDir + 'app/**/*.js').forEach(fileName => {
+glob.sync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
   entryPoints[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
 });
 
@@ -30,44 +30,44 @@ module.exports = {
   entry: entryPoints,
   output: {
     filename: '[name].js',
-    path: path.join(__dirname, 'kadi/static/dist')
+    path: path.join(__dirname, 'kadi/static/dist'),
   },
   plugins: [
     new CleanWebpackPlugin({
-      cleanAfterEveryBuildPatterns: ['!fonts/**/*']
+      cleanAfterEveryBuildPatterns: ['!fonts/**/*'],
     }),
     new VueLoaderPlugin(),
     new MiniCssExtractPlugin({
-      filename: '[name].css'
-    })
+      filename: '[name].css',
+    }),
   ],
   resolve: {
     alias: {
-      vue: 'vue/dist/vue.esm.js'
+      vue: 'vue/dist/vue.esm.js',
     },
-    modules: ['.',  './node_modules']
+    modules: ['.', './node_modules'],
   },
   performance: {
-    hints: false
+    hints: false,
   },
   devtool: 'source-map',
   module: {
     rules: [
       {
         test: /\.vue$/,
-        loader: 'vue-loader'
+        loader: 'vue-loader',
       },
       {
         test: /\.css$/,
-        use: ['vue-style-loader', 'css-loader', 'postcss-loader']
+        use: ['vue-style-loader', 'css-loader', 'postcss-loader'],
       },
       {
         test: /\.scss$/,
-        use: ['vue-style-loader', 'css-loader', 'postcss-loader', 'sass-loader']
+        use: ['vue-style-loader', 'css-loader', 'postcss-loader', 'sass-loader'],
       },
       {
         test: /\/styles\/main\.scss$/,
-        use: [MiniCssExtractPlugin.loader, 'css-loader', 'postcss-loader', 'sass-loader']
+        use: [MiniCssExtractPlugin.loader, 'css-loader', 'postcss-loader', 'sass-loader'],
       },
       {
         test: /\.(woff2?|ttf|eot|svg)$/,
@@ -76,11 +76,11 @@ module.exports = {
             loader: 'file-loader',
             options: {
               name: '[name].[ext]',
-              outputPath: 'fonts/'
-            }
-          }
-        ]
-      }
-    ]
-  }
+              outputPath: 'fonts/',
+            },
+          },
+        ],
+      },
+    ],
+  },
 };

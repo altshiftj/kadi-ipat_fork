@@ -21,10 +21,10 @@ new Vue({
     perPage: 10,
     prevIndex: -1,
     requestInProgress: false,
-    initialized: false
+    initialized: false,
   },
   methods: {
-    checkFile: function(file, e) {
+    checkFile(file, e) {
       const files = this.filteredFiles.slice();
       const currentIndex = files.indexOf(file);
 
@@ -40,31 +40,35 @@ new Vue({
       }
       this.prevIndex = currentIndex;
     },
-    downloadFiles: function(files) {
+    downloadFiles(files) {
       this.requestInProgress = true;
       $.ajax({
         url: kadi.js_resources.download_files_endpoint,
         method: 'POST',
-        data: JSON.stringify(files, ['id'])
+        data: JSON.stringify(files, ['id']),
       })
-      .done(() => kadi.getNotifications())
-      .fail(xhr => {
-        if (xhr.status === 429) {
-          kadi.alert(xhr.responseJSON.description, {type: 'info'});
-        } else {
-          kadi.alert(xhr.responseJSON.description, {xhr});
-        }
-      })
-      .always(() => this.requestInProgress = false);
+        .done(() => kadi.getNotifications())
+        .fail((xhr) => {
+          if (xhr.status === 429) {
+            kadi.alert(xhr.responseJSON.description, {type: 'info'});
+          } else {
+            kadi.alert(xhr.responseJSON.description, {xhr});
+          }
+        })
+        .always(() => this.requestInProgress = false);
     },
-    templateFromExtras: function(extras) {
-      let extraTemplate = [];
+    templateFromExtras(extras) {
+      const extraTemplate = [];
 
       for (const extra of extras) {
-        let extraTemplateEntry = {type: extra.type};
+        const extraTemplateEntry = {type: extra.type};
 
-        if (extra.key) extraTemplateEntry.key = extra.key;
-        if (extra.unit) extraTemplateEntry.unit = extra.unit;
+        if (extra.key) {
+          extraTemplateEntry.key = extra.key;
+        }
+        if (extra.unit) {
+          extraTemplateEntry.unit = extra.unit;
+        }
 
         if (['dict', 'list'].includes(extra.type)) {
           extraTemplateEntry.value = this.templateFromExtras(extra.value);
@@ -75,7 +79,7 @@ new Vue({
 
       return extraTemplate;
     },
-    exportExtras: function() {
+    exportExtras() {
       this.requestInProgress = true;
       const extras = this.templateFromExtras(kadi.js_resources.extras);
       const identifier = kadi.js_resources.identifier;
@@ -83,50 +87,50 @@ new Vue({
       $.ajax({
         url: kadi.js_resources.new_template_endpoint,
         method: 'POST',
-        data: JSON.stringify({name: identifier, type: 'extras', data: extras})
+        data: JSON.stringify({name: identifier, type: 'extras', data: extras}),
       })
-      .done(() => kadi.alert(`Template '${identifier}' created successfully.`, {type: 'success'}))
-      .fail(xhr => kadi.alert('Error creating template.', {xhr}))
-      .always(() => this.requestInProgress = false);
-    }
+        .done(() => kadi.alert(`Template '${identifier}' created successfully.`, {type: 'success'}))
+        .fail((xhr) => kadi.alert('Error creating template.', {xhr}))
+        .always(() => this.requestInProgress = false);
+    },
   },
   computed: {
-    totalFilesize: function() {
+    totalFilesize() {
       return this.filteredFiles.slice().reduce((acc, file) => acc + file.size, 0);
     },
-    totalFileCounter: function() {
+    totalFileCounter() {
       const length = this.filteredFiles.length;
-      return length === 1 ? length + ' File' : length + ' Files';
+      return length === 1 ? `${length} File` : `${length} Files`;
     },
-    paginatedFiles: function() {
+    paginatedFiles() {
       return kadi.utils.paginateList(this.filteredFiles, this.page, this.perPage);
     },
-    checkedFiles: function() {
-      return this.filteredFiles.slice().filter(file => file.checked);
+    checkedFiles() {
+      return this.filteredFiles.slice().filter((file) => file.checked);
     },
     allFilesChecked: {
-      get: function() {
+      get() {
         return this.checkedFiles.length === this.filteredFiles.length;
       },
-      set: function(isChecked) {
+      set(isChecked) {
         const files = this.filteredFiles.slice();
         this.prevIndex = -1;
 
         if (isChecked) {
-          files.forEach(file => file.checked = true);
+          files.forEach((file) => file.checked = true);
         } else {
-          files.forEach(file => file.checked = false);
+          files.forEach((file) => file.checked = false);
         }
-      }
-    }
+      },
+    },
   },
-  mounted: function() {
+  mounted() {
     $.ajax(kadi.js_resources.get_files_endpoint)
-    .done(data => {
-      data.forEach(file => file.checked = false);
-      this.files = data;
-      this.initialized = true;
-    })
-    .fail(xhr => kadi.alert('Error loading files.', {xhr}));
-  }
+      .done((data) => {
+        data.forEach((file) => file.checked = false);
+        this.files = data;
+        this.initialized = true;
+      })
+      .fail((xhr) => kadi.alert('Error loading files.', {xhr}));
+  },
 });

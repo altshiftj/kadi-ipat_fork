@@ -16,15 +16,16 @@ import moment from 'moment';
 
 export default {
   /** Wrap a value inside a list if the given value is not a list already. */
-  asList: function(list) {
-    if (!Array.isArray(list)) {
-      list = [list];
+  asList(list) {
+    let _list = list;
+    if (!Array.isArray(_list)) {
+      _list = [_list];
     }
-    return list;
+    return _list;
   },
 
   /** Capitalize a string. */
-  capitalize: function(string) {
+  capitalize(string) {
     if (string.length === 0) {
       return string;
     }
@@ -32,7 +33,7 @@ export default {
   },
 
   /** Scroll an element into the view using a specific alignment relative to it. */
-  scrollIntoView: function(element, alignment='center') {
+  scrollIntoView(element, alignment = 'center') {
     if (alignment === 'top') {
       element.scrollIntoView(true);
       // Take the potentially fixed navigation header into account.
@@ -51,7 +52,7 @@ export default {
   },
 
   /** Wrapper of the window confirm function for inline usage. */
-  confirm: function(text, callback, ...args) {
+  confirm(text, callback, ...args) {
     if (confirm(text)) {
       callback(...args);
     }
@@ -61,45 +62,45 @@ export default {
    * Get a human readable file size from a given amount of bytes.
    * Works the same as Jinja's 'filesizeformat' filter.
    */
-  filesizeFormat: function(bytes, binary=false) {
+  filesizeFormat(bytes, binary = false) {
     const base = binary ? 1024 : 1000;
     const prefixes = [
       binary ? 'KiB' : 'kB',
       binary ? 'MiB' : 'MB',
       binary ? 'GiB' : 'GB',
       binary ? 'TiB' : 'TB',
-      binary ? 'PiB' : 'PB'
+      binary ? 'PiB' : 'PB',
     ];
 
     if (bytes === 1) {
       return '1 Byte';
     } else if (bytes < base) {
       return `${bytes} Bytes`;
-    } else {
-      let unit = 0;
-      for (let i = 0; i < prefixes.length; i++) {
-        unit = Math.pow(base, i + 2);
-        if (bytes < unit) {
-          return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[i]}`;
-        }
-      }
-      return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[prefixes.length - 1]}`;
     }
+
+    let unit = 0;
+    for (let i = 0; i < prefixes.length; i++) {
+      unit = base ** (i + 2);
+      if (bytes < unit) {
+        return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[i]}`;
+      }
+    }
+    return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[prefixes.length - 1]}`;
   },
 
   /** Get a nested property of an object given a string specifying the property separated by dots. */
-  getProp: function(object, property) {
+  getProp(object, property) {
     const props = property.split('.');
     let result = object;
 
-    for (let prop of props) {
+    for (const prop of props) {
       result = result[prop];
     }
     return result;
   },
 
   /** Insert a string at a given position inside another string. */
-  insertString: function(string, index, toInsert) {
+  insertString(string, index, toInsert) {
     if (index > 0) {
       return `${string.slice(0, index)}${toInsert}${string.slice(index)}`;
     }
@@ -107,42 +108,42 @@ export default {
   },
 
   /** Paginate a list given a page and the amount of items per page. */
-  paginateList: function(list, page, perPage) {
+  paginateList(list, page, perPage) {
     const start = (page - 1) * perPage;
     const end = start + perPage;
     return list.slice(start, end);
   },
 
   /** Pluralize a string based on a number of items. */
-  pluralize: function(string, number, singular='', plural='s') {
+  pluralize(string, number, singular = '', plural = 's') {
     const suffix = number === 1 ? singular : plural;
     return string + suffix;
   },
 
   /** Return a pretty type name based on a Python-like type string. */
-  prettyTypeName: function(type) {
+  prettyTypeName(type) {
     switch (type) {
-      case 'str': return 'string';
-      case 'int': return 'integer';
-      case 'bool': return 'boolean';
-      case 'dict': return 'dictionary';
-      default: return type;
+    case 'str': return 'string';
+    case 'int': return 'integer';
+    case 'bool': return 'boolean';
+    case 'dict': return 'dictionary';
+    default: return type;
     }
   },
 
   /** Generate a random alphanumeric string with a given length. */
-  randomAlnum: function(length=16) {
-     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  randomAlnum(length = 16) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-     let result = '';
-     for (let i = 0; i < length; i++) {
-        result += chars[Math.floor(Math.random() * chars.length)];
-     }
-     return result;
+    let result = '';
+    for (let i = 0; i < length; i++) {
+      result += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return result;
   },
 
   /** Remove all occurences of a given item from a list. */
-  removeFromList: function(list, item) {
+  removeFromList(list, item) {
     let index = list.indexOf(item);
     while (index >= 0) {
       list.splice(index, 1);
@@ -151,18 +152,18 @@ export default {
   },
 
   /** Build a UTC timestamp from a given valid date string. */
-  timestamp: function(datestring) {
+  timestamp(datestring) {
     return moment.utc(datestring).format('YYYYMMDDHHmmss');
   },
 
   /** Truncate a string by a given length. */
-  truncate: function(string, length) {
+  truncate(string, length) {
     const originalLength = string.length;
-    string = string.substring(0, length);
+    let _string = string.substring(0, length);
 
     if (originalLength > length) {
-      string += '...';
+      _string += '...';
     }
-    return string;
-  }
+    return _string;
+  },
 };
