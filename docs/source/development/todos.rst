@@ -353,7 +353,7 @@ Planned features
   * More autocomplete functionality/suggestions wherever possible (e.g. similar
     to tags)
   * More batch operations
-  * More help texts inside the application itself
+  * More (context aware) help popups/texts/links inside the application itself
   * Better navigation and organization of settings/menus/etc.
   * Using a recommender system could help with some of the above steps or be
     used to suggest similar resources
@@ -483,9 +483,6 @@ Ideas
   * Files of records should probably still be deleted after a set amount of
     days either way
 
-- ``[Other]`` Make use of a tool (e.g. something similar to black) running as a
-  pre-commit hook to automatically fix common code style formatting issues
-
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
 
@@ -495,17 +492,17 @@ Ideas
     client-side while only interacting with the server through the HTTP API
   * This could then also be implemented as a single-page application (SPA)
 
-- ``[UI]`` Optimized UI for smaller displays
+- ``[UI]`` More optimized UI for smaller displays
 
 - ``[UI]`` Android and iOS apps
 
   * At the start, this could simply be a native wrapper of the existing web
     interface
 
-- ``[UI]`` Support for older browsers not supporting ES6
+- ``[UI]`` Support for older browsers
 
-  * Would at least require transpiling all frontend code (in- and outside of
-    templates)
+  * Would at the very least require transpiling all frontend code (in- and
+    outside of templates)
 
 - ``[UI]`` Provide an administrator view to manage/configure different aspects
   of the application directly from the frontend

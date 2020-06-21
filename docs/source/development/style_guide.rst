@@ -3,30 +3,27 @@
 Style guide
 ===========
 
-This section describes some general guidelines on coding style in this project,
-currently only for Python and JavaScript.
+This section describes some general guidelines on coding style in this project.
+Various :ref:`Tools <development-general-tools>` related to this task are
+already used for Python, JavaScript and Vue code. It is recommended to check
+them out first.
 
-For various tools related to code style and formatting please refer to
-:ref:`Tools <development-general-tools>`.
+For code that is not covered by the style guide or any formatting tool yet, it
+is recommended to simply take a look at existing code, since consistency is the
+most important aspect.
 
-Python
-------
+Comments
+--------
 
-For Python code, the `black <https://black.readthedocs.io/en/stable/>`__ code
-style and formatter is used, which should automatically take care of most style
-related things. Some other aspects to consider are listed in the following
-sections.
+Comments should generally be whole sentences and start with an uppercase
+letter. There should always be a single space after the initial comment
+character(s) (i.e. ``#`` for Python, ``//`` for JavaScript and ``<!-- -->`` for
+HTML).
 
-Comments/Docstrings
-~~~~~~~~~~~~~~~~~~~
+Docstrings
+----------
 
-For simple comments (block or inline comments), hashes (``#``) with an extra
-space next to them should be used. Generelly each comment should be above the
-line that should be commented. However, putting it in the same line might be
-more appropriate in some cases. Furthermore, comments should generally be whole
-sentences.
-
-For conventions about docstrings in general, take a look at `PEP 257
+For general conventions about docstrings in Python, take a look at `PEP 257
 <https://www.python.org/dev/peps/pep-0257/>`__. As for the docstring format,
 reST (reStrucuredText) style should be used, like in the following example:
 
@@ -49,8 +46,14 @@ reST (reStrucuredText) style should be used, like in the following example:
     :raises Exception: If something goes wrong.
     """
 
+Docstrings in JavaScript should generally follow the `JSDoc
+<https://jsdoc.app/>`__ format.
+
 Naming Conventions
-~~~~~~~~~~~~~~~~~~
+------------------
+
+Python
+~~~~~~
 
 Variable names use ``snake_case``.
 
@@ -64,34 +67,10 @@ Using builtin names as variables names (e.g. ``str``) should be avoided if
 possible.
 
 JavaScript
-----------
+~~~~~~~~~~
 
-For JavaScript code there is currently no style guide or formatter in use,
-however, it is planned in the future. For now, it is recommended to simply take
-a look at existing code, since consistency is the most important aspect. Some
-general aspects to consider are listed in the following sections as well.
-
-Quotes
-~~~~~~
-
-Single quotes should be used for everything. Only if single quotes are part of
-the string itself, double quotes should be used instead.
-
-Comments/Docstrings
-~~~~~~~~~~~~~~~~~~~
-
-For simple comments (block or inline comments), double slahes (``//``) with an
-extra space next to them should be used. Generelly each comment should be above
-the line that should be commented. However, putting it in the same line might
-be more appropriate in some cases. Furthermore, comments should generally be
-whole sentences.
-
-Docstrings should generally follow the `JSDoc <https://jsdoc.app/>`__ format.
-
-Naming Conventions
-~~~~~~~~~~~~~~~~~~
-
-Variable names generally use ``camelCase``. In some cases where the line
-between frontend and backend is blurred, ``snake_case`` can be fine too.
+Variable and property names generally use ``camelCase``. In some cases where
+the line between frontend and backend is blurred, ``snake_case`` can be fine
+too.
 
 Class names use ``CapitalizedWords``.

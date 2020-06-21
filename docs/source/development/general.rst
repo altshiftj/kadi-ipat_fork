@@ -10,6 +10,15 @@ Before reading, make sure you have a working :ref:`development environment
 Tools
 -----
 
+EditorConfig
+~~~~~~~~~~~~
+
+For general editor settings related to indentation, maximum line length and
+line endings, the settings in the :file:`.editorconfig` file should be applied.
+The file can be used in combination with a text editor or IDE that supports it.
+For more information, take a look at the `EditorConfig
+<https://editorconfig.org/>`__ documentation.
+
 pre-commit
 ~~~~~~~~~~
 
@@ -28,14 +37,14 @@ The hooks can also be run manually using:
 
   pre-commit run -a
 
-This will apply all pre-commit hooks on all versioned files.
+This will run all pre-commit hooks on all versioned files.
 
 black
 ~~~~~
 
-`black <https://black.readthedocs.io/en/stable/>`__ is a code formatter for
-Python which is used throughout all python code in the project. black should be
-already installed and can be applied on one or multiple files using:
+`black <https://black.readthedocs.io/en/stable/>`__ is a code formatter which
+is used throughout all Python code in the project. black should be already
+installed and can be applied on one or multiple files using:
 
 .. code-block:: bash
 
@@ -47,15 +56,6 @@ for different text editors and IDEs.
 
 black is also part of the pre-commit hooks. As such, it will run automatically
 on each commit or when running the pre-commit hooks manually.
-
-EditorConfig
-~~~~~~~~~~~~
-
-For general editor settings related to indentation, maximum line length and
-line endings, the settings in the :file:`.editorconfig` file should be
-considered. The file can be used in combination with a text editor or IDE that
-supports it. For more information, take a look at the `EditorConfig
-<https://editorconfig.org/>`__ documentation.
 
 Pylint
 ~~~~~~
@@ -85,6 +85,42 @@ following line will not raise a message for an unused import statement:
 .. code-block:: python3
 
   import something # pylint: disable=unused-import
+
+ESLint
+~~~~~~
+
+`ESLint <https://eslint.org/>`__ is a linter which is used for all JavaScript
+code throughout the project, including any code snippets inside script tags and
+Vue components. ESLint should be already installed and can be applied on one or
+multiple files using:
+
+.. code-block:: bash
+
+  npx eslint <path> --ext .js,.vue,.html
+
+Per default, ESLint will only run on JavaScript files, which is why the
+``--ext`` parameter is used here. Aside from linting, ESLint will also check
+some basic code formatting rules. Many of them can be applied automatically
+running ESLint again with the ``--fix`` parameter. Keep in mind that this does
+not always work properly, especially for JavaScript code inside script tags.
+
+The configuration of ESlint can be found inside :file:`.eslintrc.js`. Besides
+running ESlint on the command line, there are also various `integrations
+<https://eslint.org/docs/user-guide/integrations>`__ available for different
+text editors and IDEs.
+
+Some files also contain code that should never be checked for certain things.
+Using certain comments, one can instruct ESLint to skip such code, e.g. the
+following will suppress errors for unused variables in the specified function:
+
+.. code-block:: js
+
+  /* eslint-disable no-unused-vars */
+  function foo(a) {}
+  /* eslint-enable no-unused-vars */
+
+ESLint is also part of the pre-commit hooks. As such, it will run automatically
+on each commit or when running the pre-commit hooks manually.
 
 virtualenvwrapper
 ~~~~~~~~~~~~~~~~~
@@ -123,7 +159,7 @@ personal preferences.
 .. _development-general-cli:
 
 Command line interfaces
-~~~~~~~~~~~~~~~~~~~~~~~
+-----------------------
 
 There are two command line interfaces for running different tools or utility
 functions. These can be used running the following commands:
@@ -131,7 +167,7 @@ functions. These can be used running the following commands:
 .. code-block:: bash
 
   flask # Flask CLI
-  kadi # Kadi CLI
+  kadi  # Kadi CLI
 
 Running them will give a list of all available subcommands. The first CLI comes
 from Flask itself (see `Command Line Interface
@@ -150,7 +186,7 @@ configuration values (see :ref:`Configuring Kadi4Mat
 in certain scenarios or environments.
 
 Scripts
-~~~~~~~
+-------
 
 Some additional utility scripts that are not part of the CLI can be found in
 the :file:`bin` directory in the project's root directory. Generally, each
