@@ -36,6 +36,11 @@
           </a>
         </li>
         <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#view-templates">
+            Created templates
+          </a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link {% if tab == 'groups' %}active{% endif %}" data-toggle="tab" href="#view-groups">
             Groups
           </a>
@@ -61,6 +66,43 @@
                          :per-page="12"
                          :enable-filter="true">
           </resource-view>
+        </div>
+
+        <div id="view-templates" class="tab-pane">
+          <paginated-data endpoint="{{ url_for('api.get_user_templates', id=user.id, _internal=True) }}"
+                          placeholder="No templates."
+                          :per-page="12"
+                          :enable-filter="true">
+            <template #default="paginationProps">
+              <p>
+                <strong>Created templates</strong>
+                <span class="badge badge-pill badge-light text-muted border border-muted">
+                  {$ paginationProps.total $}
+                </span>
+              </p>
+
+              <card-deck :items="paginationProps.items">
+                <template #default="props">
+                  <div class="card-body pt-3 pb-1">
+                    <a :href="props.item._links.view" class="stretched-link">
+                      <p>
+                        <strong>{$ props.item.name $}</strong>
+                        <span class="badge badge-primary font-weight-normal float-right">
+                          {$ props.item.type | capitalize $}
+                        </span>
+                      </p>
+                    </a>
+                  </div>
+                  <div class="card-footer bg-white py-1">
+                    <small class="text-muted">
+                      Last modified
+                      <from-now :timestamp="props.item.last_modified"></from-now>
+                    </small>
+                  </div>
+                </template>
+              </card-deck>
+            </template>
+          </paginated-data>
         </div>
 
         <div id="view-groups" class="tab-pane {% if tab == 'groups' %}show active{% endif %}">

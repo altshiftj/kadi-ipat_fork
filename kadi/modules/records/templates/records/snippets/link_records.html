@@ -32,7 +32,7 @@
                 placeholder="No records."
                 :per-page="5"
                 ref="pagination">
-  <template v-slot="props">
+  <template #default="props">
     <ul class="list-group" v-if="props.total > 0">
       <li class="list-group-item bg-light py-2">
         <div class="row">

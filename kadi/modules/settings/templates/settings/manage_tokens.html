@@ -94,7 +94,7 @@
                       placeholder="No access tokens."
                       :per-page="5"
                       ref="pagination">
-        <template v-slot="props">
+        <template #default="props">
           <ul class="list-group" v-if="props.total > 0">
             <li class="list-group-item py-2 bg-light">
               <div class="row align-items-center">

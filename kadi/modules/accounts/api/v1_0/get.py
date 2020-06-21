@@ -38,6 +38,8 @@ from kadi.modules.groups.utils import get_user_groups as _get_user_groups
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.templates.models import Template
+from kadi.modules.templates.schemas import TemplateSchema
 
 
 api = partial(api.route, methods=["GET"])
@@ -258,6 +260,44 @@ def get_user_groups(id):
     schema = GroupSchema(many=True)
     groups = schema.dump(paginated_groups.items)
     data["items"] = groups
+
+    return json_response(200, data)
+
+
+@api("/users/<int:id>/templates")
+@login_required
+@scopes_required("user.read", "template.read")
+def get_user_templates(id):
+    """Get all created templates of the user with the given ID.
+
+    :status 200: Return the templates, ordered by last modification date.
+    """
+    user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
+
+    page, per_page = paginated_request_data()
+    filter = request.args.get("filter", "").strip()
+
+    template_ids = get_permitted_objects(
+        current_user, "read", "template"
+    ).with_entities(Template.id)
+
+    paginated_templates = (
+        user.templates.filter(
+            Template.id.in_(template_ids), Template.name.ilike(f"%{filter}%"),
+        )
+        .order_by(Template.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_templates.total, page, per_page, "api.get_user_templates", id=user.id
+    )
+
+    schema = TemplateSchema(many=True)
+    templates = schema.dump(paginated_templates.items)
+    data["items"] = templates
 
     return json_response(200, data)
 

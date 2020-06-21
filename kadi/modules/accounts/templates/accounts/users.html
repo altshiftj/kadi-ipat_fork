@@ -28,9 +28,9 @@
   <br>
 
   <paginated-data placeholder="No users." :endpoint="getUsersEndpoint" :per-page="12">
-    <template v-slot="props">
-      <card-deck :items="props.items">
-        <template v-slot="props">
+    <template #default="paginationProps">
+      <card-deck :items="paginationProps.items">
+        <template #default="props">
           <div class="card-body">
             <a :href="props.item._links.view" class="stretched-link">
               <div class="row">
