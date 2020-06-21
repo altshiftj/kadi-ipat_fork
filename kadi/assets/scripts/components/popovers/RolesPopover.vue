@@ -14,17 +14,17 @@
 
 <template>
   <popover-toggle title="Role permissions" toggle-class="btn btn-light" width="350px" v-if="roles.length > 0">
-    <template v-slot:toggle>
+    <template #toggle>
       <i class="fas fa-info-circle"></i>
       Role permissions
     </template>
 
-    <template v-slot:content>
-      <div v-for="(role, index) in roles">
+    <template #content>
+      <div v-for="(role, index) in roles" :key="role.name">
         <strong>{{ role.name | capitalize }}</strong>
         <br>
 
-        <div class="row" v-for="action in role.permissions">
+        <div class="row" v-for="action in role.permissions" :key="action.action">
           <div class="col-lg-4">{{ action.action }}</div>
           <div class="col-lg-8">
             <small>{{ action.description }}</small>
@@ -40,7 +40,7 @@
 <script>
 export default {
   props: {
-    roles: Array
-  }
+    roles: Array,
+  },
 };
 </script>

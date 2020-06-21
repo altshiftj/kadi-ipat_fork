@@ -14,12 +14,12 @@
 
 <template>
   <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
-    <template v-slot="props">
+    <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
           <p>
             <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
           </p>
         </div>
         <div class="col-lg-8">
@@ -28,7 +28,10 @@
       </div>
 
       <ul class="list-group">
-        <li class="list-group-item py-1" v-for="subject in props.items">
+        <li class="list-group-item py-1"
+            v-for="subject in paginationProps.items"
+            :key="subject.user ? subject.user.id : subject.group.id">
+
           <div class="row align-items-center">
             <div class="col-md-7" v-if="subject.user">
               <identity-popover :user="subject.user"></identity-popover>
@@ -47,7 +50,7 @@
                       v-model="subject.role.name"
                       :disabled="subject.disabled"
                       @change="changeRole(subject)">
-                <option v-for="role in roles" :value="role.name">{{ role.name | capitalize }}</option>
+                <option v-for="role in roles" :key="role.name" :value="role.name">{{ role.name | capitalize }}</option>
               </select>
             </div>
 
@@ -75,21 +78,21 @@ export default {
     roles: Array,
     perPage: {
       type: Number,
-      default: 5
-    }
+      default: 5,
+    },
   },
   methods: {
-    changeRole: function(subject) {
+    changeRole(subject) {
       this.$set(subject, 'disabled', true);
       $.ajax({
         url: subject._actions.change_role || subject._actions.change_member,
         method: 'PATCH',
-        data: JSON.stringify({role: {name: subject.role.name}})
+        data: JSON.stringify({role: {name: subject.role.name}}),
       })
-      .fail(xhr => kadi.alert('Error changing role.', {xhr}))
-      .always(() => subject.disabled = false);
+        .fail((xhr) => kadi.alert('Error changing role.', {xhr}))
+        .always(() => subject.disabled = false);
     },
-    removeRole: function(subject) {
+    removeRole(subject) {
       const title = subject.user ? subject.user.identity.displayname : subject.group.title;
       if (!confirm(`Are you sure you want to remove '${title}'?`)) {
         return;
@@ -98,17 +101,17 @@ export default {
       this.$set(subject, 'disabled', true);
       $.ajax({
         url: subject._actions.remove_role || subject._actions.remove_member,
-        method: 'DELETE'
+        method: 'DELETE',
       })
-      .done(() => {
-        this.$refs.pagination.update();
-        kadi.alert('Role removed successfully.', {type: 'success', scrollTo: false});
-      })
-      .fail(xhr => {
-        kadi.alert('Error removing role.', {xhr});
-        subject.disabled = false;
-      });
-    }
-  }
+        .done(() => {
+          this.$refs.pagination.update();
+          kadi.alert('Role removed successfully.', {type: 'success', scrollTo: false});
+        })
+        .fail((xhr) => {
+          kadi.alert('Error removing role.', {xhr});
+          subject.disabled = false;
+        });
+    },
+  },
 };
 </script>

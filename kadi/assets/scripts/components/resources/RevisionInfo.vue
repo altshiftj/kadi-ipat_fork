@@ -44,8 +44,8 @@
 
       <hr>
 
-      <div v-for="(value, prop) in revision.data">
-        <div class="row" >
+      <div v-for="(value, prop) in revision.data" :key="prop">
+        <div class="row">
           <span class="col-md-2">{{ prop | capitalize }}</span>
 
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
@@ -77,22 +77,22 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       revision: null,
       initialized: false,
-    }
+    };
   },
   props: {
-    endpoint: String
+    endpoint: String,
   },
-  mounted: function() {
+  mounted() {
     $.ajax(this.endpoint)
-    .done(data => {
-      this.revision = data;
-      this.initialized = true;
-    })
-    .fail(xhr => kadi.alert('Error loading revision.', {xhr}));
-  }
+      .done((data) => {
+        this.revision = data;
+        this.initialized = true;
+      })
+      .fail((xhr) => kadi.alert('Error loading revision.', {xhr}));
+  },
 };
 </script>

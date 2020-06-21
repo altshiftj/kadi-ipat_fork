@@ -22,17 +22,17 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       label: this.field.label,
-    }
+    };
   },
   props: {
     field: Object,
     classes: {
       type: String,
-      default: "btn btn-primary"
-    }
-  }
+      default: 'btn btn-primary',
+    },
+  },
 };
 </script>

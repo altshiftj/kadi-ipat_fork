@@ -14,7 +14,7 @@
 
 <template>
   <base-field :field="field">
-    <template v-slot="props">
+    <template #default="props">
       <input type="hidden" :name="field.name" :value="input">
       <date-time-picker :id="field.id"
                         :required="field.validation.required"
@@ -28,22 +28,22 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
-      input: this.field.data
-    }
+      input: this.field.data,
+    };
   },
   props: {
     field: Object,
     classes: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
   watch: {
-    input: function() {
+    input() {
       this.$emit('input', this.input);
-    }
-  }
+    },
+  },
 };
 </script>

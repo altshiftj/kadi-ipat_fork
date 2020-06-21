@@ -22,37 +22,37 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       page: 1,
       loading: false,
-      timeoutHandle: null
-    }
+      timeoutHandle: null,
+    };
   },
   props: {
     endpoint: String,
     total: Number,
     args: {
       type: Object,
-      default: () => {}
+      default: () => ({}),
     },
     perPage: {
       type: Number,
-      default: 10
-    }
+      default: 10,
+    },
   },
   watch: {
-    endpoint: function() {
+    endpoint() {
       // If the endpoint changes, we manually set the current page to 1 again and force an update.
       this.$refs.pagination.updatePage(1, true);
-    }
+    },
   },
   methods: {
-    updatePage: function(page) {
+    updatePage(page) {
       this.page = page;
       this.updateData();
     },
-    updateData: function() {
+    updateData() {
       this.loading = true;
 
       if (this.timeoutHandle !== null) {
@@ -62,16 +62,20 @@ export default {
       this.timeoutHandle = setTimeout(() => {
         $.ajax({
           url: this.endpoint,
-          data: $.extend({page: this.page, per_page: this.perPage}, this.args)
+          data: {
+            page: this.page,
+            per_page: this.perPage,
+            ...this.args,
+          },
         })
-        .done(data => this.$emit('update-data', data))
-        .fail(xhr => kadi.alert('Error loading data.', {xhr, scrollTo: false}))
-        .always(() => this.loading = false);
+          .done((data) => this.$emit('update-data', data))
+          .fail((xhr) => kadi.alert('Error loading data.', {xhr, scrollTo: false}))
+          .always(() => this.loading = false);
       }, 500);
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     this.updateData();
-  }
+  },
 };
 </script>

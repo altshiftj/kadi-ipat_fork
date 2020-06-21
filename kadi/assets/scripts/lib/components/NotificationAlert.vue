@@ -23,24 +23,24 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       icon: null,
-      active: true
-    }
+      active: true,
+    };
   },
   props: {
     message: String,
     type: {
       type: String,
-      default: 'info'
+      default: 'info',
     },
     timeout: {
       type: Number,
-      default: 5000
-    }
+      default: 5000,
+    },
   },
-  mounted: function() {
+  mounted() {
     if (this.type === 'info') {
       this.icon = 'exclamation-circle';
     } else if (this.type === 'danger') {
@@ -54,6 +54,6 @@ export default {
     if (this.timeout !== null) {
       setTimeout(() => this.active = false, this.timeout);
     }
-  }
+  },
 };
 </script>

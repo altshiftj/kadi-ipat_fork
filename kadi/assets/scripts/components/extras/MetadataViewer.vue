@@ -26,15 +26,14 @@
                     class="btn btn-link text-muted py-0 pl-0"
                     :disabled="isCollapsing"
                     @click="collapseExtras(extras_, true)">
-
               <i class="fas fa-minus-square"></i>
               Collapse all
             </button>
+
             <button type="button"
                     class="btn btn-link text-muted py-0 pr-0"
                     :disabled="isCollapsing"
                     @click="collapseExtras(extras_, false)">
-
               <i class="fas fa-plus-square"></i>
               Expand all
             </button>
@@ -58,7 +57,6 @@
                              show-icon-class=""
                              hide-icon-class=""
                              @collapse="extra.isCollapsed = $event">
-
                 <strong>{{ extra.key || `(${index + 1})` }}</strong>
               </collapse-item>
             </div>
@@ -70,7 +68,6 @@
                              hide-icon-class=""
                              @collapse="extra.isCollapsed = $event"
                              v-if="extra.isCollapsed && extra.value.length > 0">
-
                 <strong>{...}</strong>
               </collapse-item>
             </div>
@@ -124,57 +121,57 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       extras_: this.extras,
-      isCollapsing: false
-    }
+      isCollapsing: false,
+    };
   },
   props: {
     extras: Array,
     nestedType: {
       type: String,
-      default: null
+      default: null,
     },
     depth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   methods: {
-    visitExtras: function(extras, callback) {
-      extras.forEach(extra => {
+    visitExtras(extras, callback) {
+      extras.forEach((extra) => {
         callback(extra);
         if (this.isNestedType(extra)) {
           this.visitExtras(extra.value, callback);
         }
       });
     },
-    collapseExtras: function(extras, collapse) {
+    collapseExtras(extras, collapse) {
       this.isCollapsing = true;
-      this.visitExtras(extras, extra => extra.isCollapsed = collapse);
+      this.visitExtras(extras, (extra) => extra.isCollapsed = collapse);
       // Take the collapse cooldown into account.
       setTimeout(() => this.isCollapsing = false, 400);
     },
-    isNestedType: function(extra) {
+    isNestedType(extra) {
       return ['dict', 'list'].includes(extra.type);
-    }
+    },
   },
   computed: {
-    hasNestedType: function() {
+    hasNestedType() {
       for (const extra of this.extras_) {
         if (this.isNestedType(extra)) {
           return true;
         }
       }
       return false;
-    }
+    },
   },
-  created: function() {
-    this.visitExtras(this.extras_, extra => {
+  created() {
+    this.visitExtras(this.extras_, (extra) => {
       extra.id = kadi.utils.randomAlnum();
       this.$set(extra, 'isCollapsed', false);
     });
-  }
+  },
 };
 </script>

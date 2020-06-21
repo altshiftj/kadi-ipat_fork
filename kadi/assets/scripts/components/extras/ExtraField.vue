@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-group mb-4" @change="$emit('save-checkpoint')">
+  <div class="form-group mb-4">
     <div class="form-row" :class="{'drag-extra': extra.isDragging}">
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
@@ -28,10 +28,11 @@
                           'font-weight-bold': isNestedType}"
                  :readonly="nestedType === 'list'"
                  :tabindex="nestedType === 'list' ? -1 : 0"
+                 @change="$emit('save-checkpoint')"
                  ref="key">
         </div>
         <div v-show="!extra.isDragging">
-          <div class="invalid-feedback" v-for="error in extra.key.errors">{{ error }}</div>
+          <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
         </div>
       </div>
 
@@ -49,13 +50,15 @@
                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
-                 v-if="!['bool', 'date'].includes(extra.type.value)">
+                 v-if="!['bool', 'date'].includes(extra.type.value)"
+                 @change="$emit('save-checkpoint')">
 
           <select name="extra_value"
                   class="custom-select"
                   v-model="extra.value.value"
                   :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
-                  v-if="extra.type.value === 'bool'">
+                  v-if="extra.type.value === 'bool'"
+                  @change="$emit('save-checkpoint')">
 
             <option value=""></option>
             <option value="true">true</option>
@@ -65,12 +68,12 @@
           <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
           <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                             :initial-value="extra.value.value"
-                            @input="extra.value.value = $event"
+                            @input="changeDate"
                             v-if="extra.type.value === 'date'">
           </date-time-picker>
         </div>
         <div v-show="!extra.isDragging">
-          <div class="invalid-feedback" v-for="error in extra.value.errors">{{ error }}</div>
+          <div class="invalid-feedback" v-for="error in extra.value.errors" :key="error">{{ error }}</div>
         </div>
       </div>
 
@@ -83,11 +86,11 @@
                  type="text"
                  class="form-control"
                  v-model="unitModel"
-                 :class="{'has-error': extra.unit.errors.length > 0 && !extra.isDragging}">
-
+                 :class="{'has-error': extra.unit.errors.length > 0 && !extra.isDragging}"
+                 @change="$emit('save-checkpoint')">
         </div>
         <div v-show="!extra.isDragging">
-          <div class="invalid-feedback" v-for="error in extra.unit.errors">{{ error }}</div>
+          <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
         </div>
       </div>
 
@@ -110,7 +113,7 @@
               <option value="list">List</option>
             </select>
             <div v-show="!extra.isDragging">
-              <div class="invalid-feedback" v-for="error in extra.type.errors">{{ error }}</div>
+              <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
             </div>
           </div>
 
@@ -121,7 +124,6 @@
                       tabindex="-1"
                       :title="toggleCopy ? 'Copy' : 'Remove'"
                       @click="toggleCopy ? $emit('copy-extra') : $emit('remove-extra')">
-
                 <i class="fas fa-times" v-if="!toggleCopy"></i>
                 <i class="fas fa-copy" v-else></i>
 
@@ -138,7 +140,6 @@
                       tabindex="-1"
                       title="Remove"
                       @click="$emit('remove-extra')">
-
                 <i class="fas fa-times pr-1"></i> Remove
               </button>
 
@@ -147,7 +148,6 @@
                       tabindex="-1"
                       title="Copy"
                       @click="$emit('copy-extra')">
-
                 <i class="fas fa-copy pr-1"></i> Copy
               </button>
             </div>
@@ -167,7 +167,8 @@
       <extra-metadata :extras="extra.value.value"
                       :toggle-copy="toggleCopy"
                       :nested-type="extra.type.value"
-                      :depth="depth + 1">
+                      :depth="depth + 1"
+                      @save-checkpoint="$emit('save-checkpoint')">
       </extra-metadata>
     </div>
   </div>
@@ -187,26 +188,29 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
-      prevType: null
-    }
+      prevType: null,
+    };
   },
   props: {
     extra: Object,
     index: Number,
-    toggleCopy: false,
+    toggleCopy: {
+      type: Boolean,
+      default: false,
+    },
     nestedType: {
       type: String,
-      default: null
+      default: null,
     },
     depth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   methods: {
-    changeType: function() {
+    changeType() {
       const specialInputTypes = ['bool', 'date'];
       if ((!this.isNestedType && ['dict', 'list'].includes(this.prevType))
           || specialInputTypes.includes(this.extra.type.value)
@@ -219,58 +223,63 @@ export default {
       }
 
       this.prevType = this.extra.type.value;
-    }
+      this.$emit('save-checkpoint');
+    },
+    changeDate(value) {
+      this.extra.value.value = value;
+      this.$emit('save-checkpoint');
+    },
   },
   computed: {
     keyModel: {
-      get: function() {
+      get() {
         return this.nestedType === 'list' ? `(${this.index + 1})` : this.extra.key.value;
       },
-      set: function(value) {
+      set(value) {
         this.extra.key.value = value;
-      }
+      },
     },
     valueModel: {
-      get: function() {
+      get() {
         return this.isNestedType ? '' : this.extra.value.value;
       },
-      set: function(value) {
+      set(value) {
         this.extra.value.value = value;
-      }
+      },
     },
     unitModel: {
-      get: function() {
+      get() {
         return ['int', 'float'].includes(this.extra.type.value) ? this.extra.unit.value : '';
       },
-      set: function(value) {
+      set(value) {
         this.extra.unit.value = value;
-      }
+      },
     },
-    showUnit: function() {
-      return ['int', 'float'].includes(this.extra.type.value)
+    showUnit() {
+      return ['int', 'float'].includes(this.extra.type.value);
     },
-    isNestedType: function() {
+    isNestedType() {
       return ['dict', 'list'].includes(this.extra.type.value);
-    }
+    },
   },
   watch: {
-    'extra.key.value': function() {
+    'extra.key.value'() {
       this.extra.key.errors = [];
     },
-    'extra.value.value': function() {
+    'extra.value.value'() {
       this.extra.value.errors = [];
     },
-    'extra.unit.value': function() {
+    'extra.unit.value'() {
       this.extra.unit.errors = [];
     },
-    'extra.type.value': function() {
+    'extra.type.value'() {
       this.extra.type.errors = [];
       this.prevType = this.extra.type.value;
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     this.extra.input = this.$refs.key;
     this.prevType = this.extra.type.value;
-  }
+  },
 };
 </script>

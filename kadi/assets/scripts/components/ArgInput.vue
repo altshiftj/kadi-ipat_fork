@@ -19,7 +19,7 @@
         {{ arg.title }} <span class="text-muted">({{ arg.name }})</span>
       </label>
       <br>
-      <small class="text-muted">Type: {{ this.arg.arg_type | capitalize }}</small>
+      <small class="text-muted">Type: {{ arg.arg_type | capitalize }}</small>
       <br>
       <small class="text-muted" v-if="defaultValue">Default: {{ defaultValue }}</small>
     </div>
@@ -39,6 +39,7 @@
               v-if="arg.one_of && arg.arg_type !== 'boolean'">
 
         <option v-for="value in arg.one_of"
+                :key="value"
                 :value="value"
                 :selected="data.input ? data.input === value : arg.default === value">
           {{ value }}
@@ -70,16 +71,16 @@
 export default {
   props: {
     arg: Object,
-    data: Object
+    data: Object,
   },
   computed: {
-    defaultValue: function() {
+    defaultValue() {
       let defaultValue = this.arg.default;
       if (Array.isArray(this.arg.default)) {
         defaultValue = `[${this.arg.default.join(' ')}]`;
       }
       return defaultValue;
-    }
-  }
+    },
+  },
 };
 </script>

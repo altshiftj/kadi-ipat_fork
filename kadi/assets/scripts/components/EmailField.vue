@@ -29,11 +29,11 @@ export default {
     domain: String,
     title: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
-  mounted: function() {
+  mounted() {
     $(this.$refs.mailto).attr('href', `mailto:${this.name}@${this.domain}`);
-  }
+  },
 };
 </script>

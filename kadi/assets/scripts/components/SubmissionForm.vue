@@ -20,50 +20,51 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       unsavedChanges: false,
-      beforeunloadHandler: null
-    }
+      beforeunloadHandler: null,
+    };
   },
   props: {
     selector: {
       type: String,
-      default: '#submit'
+      default: '#submit',
     },
     action: {
       type: String,
-      default: ''
+      default: '',
     },
     method: {
       type: String,
-      default: 'post'
+      default: 'post',
     },
     enctype: {
       type: String,
-      default: 'application/x-www-form-urlencoded'
+      default: 'application/x-www-form-urlencoded',
     },
     checkDirty: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   methods: {
-    clean: function() {
+    clean() {
       this.unsavedChanges = false;
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     const form = $(this.$refs.form);
 
     form.submit(() => form.find(this.selector).prop('disabled', true));
-    form.click(e => {
+    form.click((e) => {
       window.lastClicked = e.target;
       window.lastClickedTime = new Date().getTime();
     });
 
     if (this.checkDirty) {
-      this.beforeunloadHandler = window.addEventListener('beforeunload', e => {
+      /* eslint-disable consistent-return */
+      this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
         // This way we can also deal with multiple forms on the same page.
         const isSubmitInput = window.lastClicked instanceof HTMLInputElement && window.lastClicked.type === 'submit';
         const withinOffset = (new Date().getTime() - window.lastClickedTime) < 100;
@@ -74,12 +75,13 @@ export default {
           return '';
         }
       });
+      /* eslint-enable consistent-return */
     }
   },
   beforeDestroy() {
     if (this.beforeunloadHandler) {
       window.removeEventListener('beforeunload', this.beforeunloadHandler);
     }
-  }
+  },
 };
 </script>

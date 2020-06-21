@@ -63,28 +63,28 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       page: 1,
       inputPage: 1,
-      prevPage: 1
-    }
+      prevPage: 1,
+    };
   },
   props: {
     total: Number,
-    perPage: Number
+    perPage: Number,
   },
   methods: {
-    updatePage: function(page, forceUpdate=false) {
+    updatePage(page, forceUpdate = false) {
       this.page = this.inputPage = page;
       if (this.page !== this.prevPage || forceUpdate) {
         this.prevPage = this.page;
         this.$emit('update-page', this.page);
       }
-    }
+    },
   },
   computed: {
-    totalPages: function() {
+    totalPages() {
       let totalPages = Math.ceil(this.total / this.perPage);
 
       if (totalPages <= 1) {
@@ -94,10 +94,10 @@ export default {
         this.updatePage(totalPages);
       }
       return totalPages;
-    }
+    },
   },
   watch: {
-    inputPage: function() {
+    inputPage() {
       let page = this.inputPage;
 
       if (this.inputPage < 1 || isNaN(this.inputPage)) {
@@ -108,7 +108,7 @@ export default {
         page = this.inputPage;
       }
       this.updatePage(Math.round(page));
-    }
-  }
+    },
+  },
 };
 </script>

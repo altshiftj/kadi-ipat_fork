@@ -24,22 +24,22 @@ export default {
     title: String,
     container: {
       type: String,
-      default: 'body'
+      default: 'body',
     },
     placement: {
       type: String,
-      default: 'bottom'
-    }
+      default: 'bottom',
+    },
   },
-  mounted: function() {
+  mounted() {
     $(this.$refs.tooltip).tooltip({
       container: this.container,
       placement: this.placement,
-      title: this.title
+      title: this.title,
     });
   },
-  beforeDestroy: function() {
+  beforeDestroy() {
     $(this.$refs.tooltip).tooltip('dispose');
-  }
+  },
 };
 </script>

@@ -20,35 +20,35 @@
 import moment from 'moment';
 
 export default {
-  data: function() {
+  data() {
     return {
-      fromNow: ''
-    }
+      fromNow: '',
+    };
   },
   props: {
     timestamp: String,
     interval: {
       type: Number,
-      default: 60000
+      default: 60000,
     },
     locale: {
       type: String,
-      default: kadi.js_resources.locale
-    }
+      default: kadi.js_resources.locale,
+    },
   },
   methods: {
-    updateTimestamp: function() {
+    updateTimestamp() {
       this.fromNow = moment(this.timestamp).locale(this.locale).fromNow();
-    }
+    },
   },
   watch: {
-    timestamp: function() {
+    timestamp() {
       this.updateTimestamp();
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     this.updateTimestamp();
     setInterval(() => this.updateTimestamp(), this.interval);
-  }
+  },
 };
 </script>

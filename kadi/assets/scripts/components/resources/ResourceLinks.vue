@@ -14,7 +14,7 @@
 
 <template>
   <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
-    <template v-slot="props">
+    <template #default="props">
       <div class="row">
         <div class="col-lg-4">
           <p>
@@ -28,7 +28,7 @@
       </div>
 
       <ul class="list-group">
-        <li class="list-group-item py-1" v-for="resource in props.items">
+        <li class="list-group-item py-1" v-for="resource in props.items" :key="resource.id">
           <div class="d-sm-flex justify-content-between align-items-center">
             <a :href="resource._links.view">
               <basic-resource-info :resource="resource"></basic-resource-info>
@@ -55,11 +55,11 @@ export default {
     endpoint: String,
     perPage: {
       type: Number,
-      default: 5
-    }
+      default: 5,
+    },
   },
   methods: {
-    removeLink: function(resource) {
+    removeLink(resource) {
       if (!confirm(`Are you sure you want to remove '${resource.title}'?`)) {
         return;
       }
@@ -67,17 +67,17 @@ export default {
       this.$set(resource, 'disabled', true);
       $.ajax({
         url: resource._actions.remove_link,
-        method: 'DELETE'
+        method: 'DELETE',
       })
-      .done(() => {
-        this.$refs.pagination.update();
-        kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
-      })
-      .fail(xhr => {
-        kadi.alert('Error removing link.', {xhr});
-        resource.disabled = false;
-      });
-    }
-  }
+        .done(() => {
+          this.$refs.pagination.update();
+          kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
+        })
+        .fail((xhr) => {
+          kadi.alert('Error removing link.', {xhr});
+          resource.disabled = false;
+        });
+    },
+  },
 };
 </script>

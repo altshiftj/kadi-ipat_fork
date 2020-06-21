@@ -22,32 +22,32 @@ import markdownitSub from 'markdown-it-sub';
 import markdownitSup from 'markdown-it-sup';
 
 export default {
-  data: function() {
+  data() {
     return {
       renderer: null,
-      result: ''
-    }
+      result: '',
+    };
   },
   props: {
-    input: String
+    input: String,
   },
   methods: {
-    render: function() {
+    render() {
       this.result = this.renderer.render(this.input);
     },
-    renderToken(token, attrs=[], closingTag='>') {
-      let result = '<' + token.tag;
-      let tokenAttrs = token.attrs === null ? [] : token.attrs;
-      tokenAttrs.concat(attrs).forEach(attr => result += ` ${attr[0]}="${attr[1]}"`);
+    renderToken(token, attrs = [], closingTag = '>') {
+      let result = `<${token.tag}`;
+      const tokenAttrs = token.attrs === null ? [] : token.attrs;
+      tokenAttrs.concat(attrs).forEach((attr) => result += ` ${attr[0]}="${attr[1]}"`);
       return result + closingTag;
-    }
+    },
   },
   watch: {
-    input: function() {
+    input() {
       this.render();
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     this.renderer = markdownit().use(markdownitSub).use(markdownitSup);
 
     // Customize some of the rendering rules.
@@ -62,6 +62,6 @@ export default {
     };
 
     this.render();
-  }
+  },
 };
 </script>

@@ -23,13 +23,13 @@
 <script>
 export default {
   props: {
-    content: String
+    content: String,
   },
   methods: {
-    copy: function() {
+    copy() {
       // Courtesy of https://stackoverflow.com/a/33928558
       if (window.clipboardData && window.clipboardData.setData) {
-        clipboardData.setData('Text', this.content);
+        window.clipboardData.setData('Text', this.content);
       } else if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
         const textarea = document.createElement('textarea');
         textarea.textContent = this.content;
@@ -45,13 +45,13 @@ export default {
           document.body.removeChild(textarea);
         }
       }
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     $(this.$refs.trigger).tooltip({title: 'Copy to clipboard'});
   },
-  beforeDestroy: function() {
+  beforeDestroy() {
     $(this.$refs.trigger).tooltip('dispose');
-  }
+  },
 };
 </script>

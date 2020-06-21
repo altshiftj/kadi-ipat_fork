@@ -14,7 +14,7 @@
 
 <template>
   <base-field :field="field" ref="base">
-    <template v-slot="props">
+    <template #default="props">
       <input type="password"
              :id="field.id"
              :name="field.name"
@@ -30,27 +30,27 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       input: '',
-    }
+    };
   },
   props: {
     field: Object,
     disabled: {
       type: Boolean,
-      default: false
+      default: false,
     },
     classes: {
       type: String,
-      default: "form-control"
-    }
+      default: 'form-control',
+    },
   },
   watch: {
-    input: function() {
+    input() {
       this.$emit('input', this.input);
       this.$refs.base.validate(this.input);
-    }
-  }
+    },
+  },
 };
 </script>

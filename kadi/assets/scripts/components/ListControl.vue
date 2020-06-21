@@ -32,21 +32,21 @@ export default {
     filterProps: Array,
     perPage: {
       type: Number,
-      default: 10
-    }
+      default: 10,
+    },
   },
   computed: {
-    hasPagination: function() {
+    hasPagination() {
       return this.total > this.perPage;
-    }
+    },
   },
   methods: {
-    updatePage: function(page) {
+    updatePage(page) {
       this.$emit('update-page', page);
     },
-    filterItems: function(items) {
+    filterItems(items) {
       this.$emit('filter-items', items);
-    }
-  }
+    },
+  },
 };
 </script>

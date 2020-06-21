@@ -35,7 +35,7 @@
         </div>
       </div>
 
-      <div v-for="error in field.errors" class="invalid-feedback">{{ error }}</div>
+      <div v-for="error in field.errors" :key="error" class="invalid-feedback">{{ error }}</div>
       <div class="invalid-feedback">{{ errorMessage }}</div>
       <small class="form-text text-muted" v-if="field.errors.length === 0 && !errorMessage">{{ description }}</small>
     </div>
@@ -44,12 +44,12 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       defaultMessage: 'No file selected',
       message: '',
-      errorMessage: null
-    }
+      errorMessage: null,
+    };
   },
   props: {
     field: Object,
@@ -57,16 +57,16 @@ export default {
     maxSize: Number,
     disabled: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   methods: {
-    clearFiles: function() {
+    clearFiles() {
       this.message = this.defaultMessage;
       this.$refs.files.value = '';
     },
-    previewFile: function(e) {
-      let file = e.target.files[0];
+    previewFile(e) {
+      const file = e.target.files[0];
       this.message = file.name;
 
       if (this.maxSize > 0) {
@@ -80,20 +80,20 @@ export default {
     },
   },
   computed: {
-    description: function() {
+    description() {
       return `Maximum permitted file size: ${kadi.utils.filesizeFormat(this.maxSize)}`;
-    }
+    },
   },
   watch: {
-    disabled: function() {
+    disabled() {
       if (this.disabled) {
         this.clearFiles();
         this.errorMessage = null;
       }
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     this.message = this.defaultMessage;
-  }
+  },
 };
 </script>

@@ -41,34 +41,34 @@ export default {
   props: {
     title: {
       type: String,
-      default: null
+      default: null,
     },
     toggleClass: {
       type: String,
-      default: 'btn btn-light'
+      default: 'btn btn-light',
     },
     width: {
       type: String,
-      default: '300px'
+      default: '300px',
     },
     placement: {
       type: String,
-      default: 'right'
+      default: 'right',
     },
     trigger: {
       type: String,
-      default: 'focus'
+      default: 'focus',
     },
     closePopoverId: {
       type: String,
-      default: 'close-popover'
+      default: 'close-popover',
     },
     container: {
       type: String,
-      default: 'body'
+      default: 'body',
     },
   },
-  mounted: function() {
+  mounted() {
     const vm = this;
 
     $(vm.$refs.toggle).popover({
@@ -83,11 +83,11 @@ export default {
     });
 
     if (this.trigger === 'click') {
-      $(document).on('click', '#' + vm.closePopoverId, () => $(vm.$refs.toggle).popover('hide'));
+      $(document).on('click', `#${vm.closePopoverId}`, () => $(vm.$refs.toggle).popover('hide'));
     }
   },
-  beforeDestroy: function() {
+  beforeDestroy() {
     $(this.$refs.toggle).popover('dispose');
-  }
+  },
 };
 </script>

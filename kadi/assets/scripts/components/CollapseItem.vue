@@ -21,40 +21,40 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       isCollapsed_: this.isCollapsed,
-      cooldownHandle: null
-    }
+      cooldownHandle: null,
+    };
   },
   props: {
     id: String,
     isCollapsed: {
       type: Boolean,
-      default: false
+      default: false,
     },
     showIconClass: {
       type: String,
-      default: 'fas fa-chevron-down'
+      default: 'fas fa-chevron-down',
     },
     hideIconClass: {
       type: String,
-      default: 'fas fa-chevron-up'
-    }
+      default: 'fas fa-chevron-up',
+    },
   },
   methods: {
-    collapseItem: function(collapse=null) {
+    collapseItem(collapse = null) {
       if (this.cooldownHandle === null) {
         if (collapse === 'hide') {
           this.isCollapsed_ = true;
           // Modifying the parent like this is not very pretty, but much easier in this case.
-          $('#' + this.id).collapse(collapse);
+          $(`#${this.id}`).collapse(collapse);
         } else if (collapse === 'show') {
           this.isCollapsed_ = false;
-          $('#' + this.id).collapse(collapse);
+          $(`#${this.id}`).collapse(collapse);
         } else {
           this.isCollapsed_ = !this.isCollapsed_;
-          $('#' + this.id).collapse('toggle');
+          $(`#${this.id}`).collapse('toggle');
         }
 
         this.$emit('collapse', this.isCollapsed_);
@@ -63,24 +63,24 @@ export default {
           this.cooldownHandle = null;
         }, 400);
       }
-    }
+    },
   },
   computed: {
-    iconClass: function() {
+    iconClass() {
       return this.isCollapsed_ ? this.showIconClass : this.hideIconClass;
     },
-    collapseText: function() {
+    collapseText() {
       return this.isCollapsed_ ? 'Show' : 'Hide';
-    }
+    },
   },
   watch: {
-    isCollapsed: function() {
+    isCollapsed() {
       if (this.isCollapsed) {
         this.collapseItem('hide');
       } else {
         this.collapseItem('show');
       }
-    }
-  }
+    },
+  },
 };
 </script>

@@ -14,8 +14,8 @@
 
 <template>
   <paginated-data :endpoint="endpoint" placeholder="No revisions.">
-    <template v-slot="props">
-      <div v-for="revision in props.items">
+    <template #default="props">
+      <div v-for="revision in props.items" :key="revision.id">
         <p>
           <span v-if="revision.data.state === activeState">
             <span v-if="revision.diff.state">
@@ -78,17 +78,17 @@
 </template>
 
 <script>
-  export default {
-    props: {
-      endpoint: String,
-      activeState: {
-        type: String,
-        default: 'active'
-      },
-      deletedState: {
-        type: String,
-        default: 'deleted'
-      }
-    }
-  }
+export default {
+  props: {
+    endpoint: String,
+    activeState: {
+      type: String,
+      default: 'active',
+    },
+    deletedState: {
+      type: String,
+      default: 'deleted',
+    },
+  },
+};
 </script>

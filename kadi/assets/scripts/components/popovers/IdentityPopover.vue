@@ -16,13 +16,13 @@
   <!-- Prevent newlines from getting rendered as space. -->
   <span><!--
  --><popover-toggle trigger="hover" toggle-class="" placement="bottom"><!--
-   --><template v-slot:toggle><!--
+   --><template #toggle><!--
      --><a :href="user._links.view"><!--
        --><strong>{{ user.identity.displayname }}</strong><!--
      --></a><!--
    --></template><!--
 
-   --><template v-slot:content><!--
+   --><template #content><!--
      --><span class="row"><!--
        --><span :class="{'col-4': user._links.image}"><!--
          --><img class="img-thumbnail"
@@ -46,7 +46,7 @@
 <script>
 export default {
   props: {
-    user: Object
-  }
+    user: Object,
+  },
 };
 </script>

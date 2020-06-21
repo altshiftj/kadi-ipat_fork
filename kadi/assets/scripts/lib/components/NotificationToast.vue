@@ -38,21 +38,21 @@
 <script>
 export default {
   props: {
-    notification: Object
+    notification: Object,
   },
   methods: {
-    dismiss: function() {
+    dismiss() {
       $.ajax({
         url: this.notification._actions.dismiss,
-        method: 'DELETE'
+        method: 'DELETE',
       });
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     $(this.$refs.notification).toast('show');
   },
-  beforeDestroy: function() {
+  beforeDestroy() {
     $(this.$refs.notification).toast('dispose');
-  }
+  },
 };
 </script>

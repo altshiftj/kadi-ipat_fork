@@ -42,13 +42,13 @@
 </template>
 
 <script>
-  export default {
-    props: {
-      resource: Object,
-      description: {
-        type: Boolean,
-        default: false
-      }
-    }
-  }
+export default {
+  props: {
+    resource: Object,
+    description: {
+      type: Boolean,
+      default: false,
+    },
+  },
+};
 </script>

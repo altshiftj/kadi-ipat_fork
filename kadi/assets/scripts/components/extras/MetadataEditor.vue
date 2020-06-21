@@ -19,11 +19,11 @@
         <collapse-item :id="id">{{ label }}</collapse-item>
 
         <popover-toggle toggle-class="btn btn-sm btn-link text-primary" width="375px">
-          <template v-slot:toggle>
+          <template #toggle>
             <i class="fas fa-question-circle"></i>
           </template>
 
-          <template v-slot:content>
+          <template #content>
             <p>
               An entry's position can be changed by dragging an add-on of any input (e.g. the grey 'Key' label).
               Additionally, the following keyboard shortcuts are supported as long as the editor is in focus:
@@ -51,26 +51,25 @@
                   tabindex="-1"
                   :disabled="!undoable"
                   @click="undo">
-
             <i class="fas fa-undo"></i>
             Undo
           </button>
+
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Redo (Ctrl+Y)"
                   tabindex="-1"
                   :disabled="!redoable"
                   @click="redo">
-
             <i class="fas fa-redo"></i>
             Redo
           </button>
+
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Toggle copy/remove button (Ctrl+X)"
                   tabindex="-1"
                   @click="toggleCopy = !toggleCopy">
-
             <span v-if="toggleCopy">
               <i class="fas fa-times"></i>
               Remove
@@ -80,21 +79,21 @@
               Copy
             </span>
           </button>
+
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Reset editor"
                   tabindex="-1"
                   @click="resetEditor">
-
             <i class="fas fa-sync-alt"></i>
             Reset
           </button>
+
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Toggle view (Ctrl+E)"
                   tabindex="-1"
                   @click="showTree = !showTree">
-
             <span v-if="showTree">
               <i class="fas fa-edit"></i>
               Editor view
@@ -137,16 +136,14 @@
 import undoRedoMixin from 'scripts/lib/mixins/undo-redo-mixin';
 
 export default {
-  mixins: [
-    undoRedoMixin
-  ],
-  data: function() {
+  mixins: [undoRedoMixin],
+  data() {
     return {
       extras: [],
       toggleCopy: false,
       showTree: false,
-      numInitialFields: 3
-    }
+      numInitialFields: 3,
+    };
   },
   props: {
     id: {
@@ -155,30 +152,30 @@ export default {
     },
     label: {
       type: String,
-      default: 'Extra metadata'
+      default: 'Extra metadata',
     },
     templateEndpoint: {
       type: String,
-      default: null
-    }
+      default: null,
+    },
   },
   methods: {
-    focusExtra: function(extra) {
+    focusExtra(extra) {
       this.showTree = false;
       this.$nextTick(() => this.$refs.extras.focusExtra(extra));
     },
-    extraIsEmpty: function(extra) {
+    extraIsEmpty(extra) {
       if (extra.key.value === '' && extra.value.value === '' && extra.unit.value === '') {
         return true;
       }
       return false;
     },
-    initializeFields: function() {
+    initializeFields() {
       for (let i = 0; i < this.numInitialFields; i++) {
         this.$refs.extras.addExtra(null, false);
       }
     },
-    initializeEditor: function(extras=null) {
+    initializeEditor(extras = null) {
       this.$refs.extras.removeExtras(false);
       if (extras) {
         this.$refs.extras.addExtras(extras, false);
@@ -188,12 +185,12 @@ export default {
       this.resetCheckpoints();
       this.saveCheckpoint();
     },
-    resetEditor: function() {
+    resetEditor() {
       const reset = () => {
         this.$refs.extras.removeExtras(false);
         this.initializeFields();
         this.saveCheckpoint();
-      }
+      };
 
       // Only reset the editor if it is not in initial state already.
       if (this.extras.length === this.numInitialFields) {
@@ -207,22 +204,22 @@ export default {
         reset();
       }
     },
-    loadTemplate: function(data) {
+    loadTemplate(data) {
       $.ajax(data.endpoint)
-      .done(data => {
-        const extras = this.extras.slice();
-        extras.forEach(extra => {
+        .done((data) => {
+          const extras = this.extras.slice();
+          extras.forEach((extra) => {
           // Remove completely empty extras.
-          if (this.extraIsEmpty(extra)) {
-            this.$refs.extras.removeExtra(extra, false);
-          }
-        });
+            if (this.extraIsEmpty(extra)) {
+              this.$refs.extras.removeExtra(extra, false);
+            }
+          });
 
-        this.$refs.extras.addExtras(data.data);
-      })
-      .fail(xhr => kadi.alert('Error loading template.', {xhr}));
+          this.$refs.extras.addExtras(data.data);
+        })
+        .fail((xhr) => kadi.alert('Error loading template.', {xhr}));
     },
-    keydownHandler: function(e) {
+    keydownHandler(e) {
       // Keycodes: 69 = E, 88 = X, 89 = Y, 90 = Z
       if (e.ctrlKey) {
         if (e.keyCode === 69) {
@@ -240,27 +237,29 @@ export default {
         }
       }
     },
-    getCheckpointData: function() {
+    getCheckpointData() {
       const checkpointData = [];
-      this.extras.forEach(extra => checkpointData.push(this.$refs.extras.getExtraFormdata(extra)));
+      this.extras.forEach((extra) => checkpointData.push(this.$refs.extras.getExtraFormdata(extra)));
       return checkpointData;
     },
-    restoreCheckpointData: function(data) {
+    restoreCheckpointData(data) {
       this.$refs.extras.removeExtras(false);
       this.$refs.extras.addExtras(data, false);
     },
-    verifyCheckpointData: function(currentData, newData) {
+    /* eslint-disable no-unused-vars */
+    verifyCheckpointData(currentData, newData) {
       // Dispatch a native change event every time a checkpoint is created.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
       return true;
-    }
+    },
+    /* eslint-enable no-unused-vars */
   },
-  mounted: function() {
+  mounted() {
     this.initializeEditor();
     this.$el.addEventListener('keydown', this.keydownHandler);
   },
   beforeDestroy() {
     this.$el.removeEventListener('keydown', this.keydownHandler);
-  }
+  },
 };
 </script>

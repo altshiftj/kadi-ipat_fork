@@ -24,13 +24,13 @@ export default {
     timestamp: String,
     locale: {
       type: String,
-      default: kadi.js_resources.locale
-    }
+      default: kadi.js_resources.locale,
+    },
   },
   computed: {
-    localTimestamp: function() {
+    localTimestamp() {
       return moment(this.timestamp).locale(this.locale).format('LL LTS');
-    }
-  }
+    },
+  },
 };
 </script>

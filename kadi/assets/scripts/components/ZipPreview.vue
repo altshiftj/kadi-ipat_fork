@@ -14,7 +14,7 @@
 
 <template>
   <ul>
-    <li v-for="(entry, index) in entries">
+    <li v-for="entry in entries_" :key="entry.id">
       <div v-if="!entry.is_dir">
         <div class="d-flex justify-content-between">
           <div>
@@ -26,11 +26,11 @@
       </div>
 
       <div v-if="entry.is_dir">
-        <collapse-item :id="prefix + index" show-icon-class="fas fa-folder" hide-icon-class="fas fa-folder-open">
+        <collapse-item :id="entry.id" show-icon-class="fas fa-folder" hide-icon-class="fas fa-folder-open">
           <strong>{{ entry.name }}</strong>
         </collapse-item>
 
-        <zip-preview class="collapse show" :id="prefix + index" :entries="entry.files" :prefix="prefix + index + '_'">
+        <zip-preview class="collapse show" :id="entry.id" :entries="entry.files">
         </zip-preview>
       </div>
     </li>
@@ -39,12 +39,19 @@
 
 <script>
 export default {
+  data() {
+    return {
+      entries_: [],
+    };
+  },
   props: {
     entries: Array,
-    prefix: {
-      type: String,
-      default: 'dir_'
-    }
-  }
+  },
+  mounted() {
+    this.entries.forEach((entry) => {
+      entry.id = kadi.utils.randomAlnum();
+      this.entries_.push(entry);
+    });
+  },
 };
 </script>

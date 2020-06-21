@@ -14,12 +14,12 @@
 
 <template>
   <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage">
-    <template v-slot="props">
+    <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
           <p>
             <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
           </p>
         </div>
         <div class="col-lg-8">
@@ -27,8 +27,8 @@
         </div>
       </div>
 
-      <card-deck :items="props.items">
-        <template v-slot="props">
+      <card-deck :items="paginationProps.items">
+        <template #default="props">
           <div class="card-header py-1">{{ props.item.name }}</div>
           <div class="card-body py-2">
             <a :href="direction === 'to' ? props.item.record_to._links.view : props.item.record_from._links.view"
@@ -57,16 +57,16 @@ export default {
     endpoint: String,
     placeholder: {
       type: String,
-      default: "No records.",
+      default: 'No records.',
     },
     perPage: {
       type: Number,
-      default: 6
+      default: 6,
     },
     direction: {
       type: String,
-      default: "to"
-    }
-  }
+      default: 'to',
+    },
+  },
 };
 </script>

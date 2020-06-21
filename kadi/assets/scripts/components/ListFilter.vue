@@ -26,25 +26,25 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
-      filterQuery: ''
-    }
+      filterQuery: '',
+    };
   },
   props: {
     list: Array,
-    filterProps: Array
+    filterProps: Array,
   },
   methods: {
-    getFilteredItems: function() {
+    getFilteredItems() {
       const filterQuery = this.filterQuery.toLowerCase().trim();
       if (filterQuery === '') {
         return this.list;
       }
 
       const filteredItems = [];
-      this.list.slice().forEach(item => {
-        for (let prop of this.filterProps) {
+      this.list.slice().forEach((item) => {
+        for (const prop of this.filterProps) {
           if (kadi.utils.getProp(item, prop).toLowerCase().includes(filterQuery)) {
             filteredItems.push(item);
             break;
@@ -53,20 +53,20 @@ export default {
       });
       return filteredItems;
     },
-    clearQuery: function() {
+    clearQuery() {
       this.filterQuery = '';
-    }
+    },
   },
   watch: {
-    list: function() {
+    list() {
       this.$emit('filter-items', this.getFilteredItems());
     },
     filterQuery: {
       immediate: true,
-      handler: function() {
+      handler() {
         this.$emit('filter-items', this.getFilteredItems());
-      }
-    }
-  }
+      },
+    },
+  },
 };
 </script>

@@ -22,31 +22,31 @@ export default {
     endpoint: String,
     multiple: {
       type: Boolean,
-      default: false
+      default: false,
     },
     requestParams: {
       type: Object,
-      default: () => {}
+      default: () => ({}),
     },
     containerClasses: {
       type: String,
-      default: ''
+      default: '',
     },
     placeholder: {
       type: String,
-      default: ''
+      default: '',
     },
     tags: {
       type: Boolean,
-      default: false
+      default: false,
     },
     maxInputLength: {
       type: Number,
-      default: null
+      default: null,
     },
     dropdownParent: {
       type: String,
-      default: null
+      default: null,
     },
     initialValues: {
       type: Array,
@@ -54,18 +54,18 @@ export default {
     },
     resetOnSelect: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  mounted: function() {
+  mounted() {
     const select = $(this.$refs.select).select2({
       containerCssClass: this.containerClasses,
       placeholder: this.placeholder,
       tags: this.tags,
       maximumInputLength: this.maxInputLength,
       dropdownParent: this.dropdownParent ? $(this.dropdownParent) : null,
-      allowClear: this.multiple ? false : true,
-      templateResult: data => {
+      allowClear: !this.multiple,
+      templateResult: (data) => {
         if (!data.id || !data.body) {
           return data.text;
         }
@@ -74,37 +74,38 @@ export default {
       ajax: {
         url: this.endpoint,
         delay: 100,
-        data: params => {
-          return $.extend({
+        data: (params) => {
+          return {
             page: params.page || 1,
-            term: params.term
-          }, this.requestParams);
-        }
+            term: params.term,
+            ...this.requestParams,
+          };
+        },
       },
       language: {
-       removeAllItems: function() {
+        removeAllItems() {
           return 'Clear selection';
-        }
-      }
+        },
+      },
     });
 
-    this.initialValues.forEach(option => {
+    this.initialValues.forEach((option) => {
       select.append(new Option(option[1], option[0], true, true)).trigger('change');
     });
 
-    select.on('select2:select', e => {
+    select.on('select2:select', (e) => {
       this.$emit('select', e.params.data);
       if (this.resetOnSelect) {
         select.val(null).trigger('change');
       }
     });
 
-    select.on('select2:unselect', e => {
+    select.on('select2:unselect', (e) => {
       this.$emit('unselect', e.params.data);
     });
   },
-  beforeDestroy: function() {
+  beforeDestroy() {
     $(this.$refs.select).select2('destroy');
-  }
+  },
 };
 </script>

@@ -14,12 +14,12 @@
 
 <template>
   <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage">
-    <template v-slot="props">
+    <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
           <p>
             <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
           </p>
         </div>
         <div class="col-lg-8">
@@ -27,8 +27,8 @@
         </div>
       </div>
 
-      <card-deck :items="props.items">
-        <template v-slot="props">
+      <card-deck :items="paginationProps.items">
+        <template #default="props">
           <div class="card-body py-2">
             <a :href="props.item.user ? props.item.user._links.view : props.item.group._links.view"
                class="stretched-link">
@@ -42,15 +42,15 @@
               </div>
 
               <div v-if="props.item.group">
-                  <img class="img-thumbnail float-xl-right mb-2"
-                       width="75"
-                       v-if="props.item.group._links.image"
-                       :src="props.item.group._links.image + '?ts='
-                             + kadi.utils.timestamp(props.item.group.last_modified)">
+                <img class="img-thumbnail float-xl-right mb-2"
+                     width="75"
+                     v-if="props.item.group._links.image"
+                     :src="props.item.group._links.image + '?ts='
+                       + kadi.utils.timestamp(props.item.group.last_modified)">
 
-                  <p>
-                    <basic-resource-info :resource="props.item.group"></basic-resource-info>
-                  </p>
+                <p>
+                  <basic-resource-info :resource="props.item.group"></basic-resource-info>
+                </p>
               </div>
               <br>
               <strong>{{ props.item.role.name | capitalize }}</strong>
@@ -70,8 +70,8 @@ export default {
     endpoint: String,
     perPage: {
       type: Number,
-      default: 6
-    }
-  }
+      default: 6,
+    },
+  },
 };
 </script>

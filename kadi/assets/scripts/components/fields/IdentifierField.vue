@@ -14,7 +14,7 @@
 
 <template>
   <base-field :field="field" ref="base">
-    <template v-slot="props">
+    <template #default="props">
       <div class="input-group">
         <input type="text"
                :id="field.id"
@@ -30,7 +30,6 @@
                   class="input-group-text btn"
                   :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
                   @click="toggleEdit">
-
             <i class="fas fa-edit" v-if="!editIdentifier"></i>
             <i class="fas fa-undo" v-if="editIdentifier"></i>
           </button>
@@ -42,46 +41,47 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       identifier: this.field.data,
-      editIdentifier: false
-    }
+      editIdentifier: false,
+    };
   },
   props: {
     field: Object,
     input: String,
     classes: {
       type: String,
-      default: "form-control form-control-sm"
-    }
+      default: 'form-control form-control-sm',
+    },
   },
   methods: {
-    toggleEdit: function() {
+    toggleEdit() {
       this.editIdentifier = !this.editIdentifier;
       if (!this.editIdentifier) {
         this.identifier = this.generateIdentifier(this.input);
       }
     },
-    generateIdentifier: function(value) {
-      value = value.replace(/[^a-zA-Z0-9-_ ]+/g, '');
-      value = value.replace(/[ ]+/g, '-');
-      value = value.toLowerCase();
+    generateIdentifier(value) {
+      let identifier = value;
+      identifier = identifier.replace(/[^a-zA-Z0-9-_ ]+/g, '');
+      identifier = identifier.replace(/[ ]+/g, '-');
+      identifier = identifier.toLowerCase();
 
       if (!this.editIdentifier && this.field.validation.max) {
-        value = value.substring(0, this.field.validation.max);
+        identifier = identifier.substring(0, this.field.validation.max);
       }
 
-      return value;
-    }
+      return identifier;
+    },
   },
   watch: {
-    input: function() {
+    input() {
       if (!this.editIdentifier) {
         this.identifier = this.generateIdentifier(this.input);
       }
     },
-    identifier: function() {
+    identifier() {
       const identifier = this.generateIdentifier(this.identifier);
       const selectionStart = this.$refs.input.selectionStart;
 
@@ -93,12 +93,12 @@ export default {
       this.identifier = identifier;
       this.$emit('identifier', this.identifier);
       this.$refs.base.validate(this.identifier);
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     if (this.identifier !== '') {
       this.editIdentifier = true;
     }
-  }
+  },
 };
 </script>

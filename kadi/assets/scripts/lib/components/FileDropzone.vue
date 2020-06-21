@@ -47,10 +47,10 @@ export default {
     chunkSize: Number,
     id: {
       type: String,
-      default: 'dropzone'
-    }
+      default: 'dropzone',
+    },
   },
-  mounted: function() {
+  mounted() {
     const vm = this;
 
     Dropzone.options[vm.id] = {
@@ -70,25 +70,27 @@ export default {
       retryChunksLimit: 5,
       headers: {
         'X-CSRF-TOKEN': vm.csrfToken,
-        'Accept': 'application/json'
+        'Accept': 'application/json',
       },
-      init: function() {
-        this.on('addedfile', file => vm.$emit('added-file', file));
+      init() {
+        this.on('addedfile', (file) => vm.$emit('added-file', file));
         this.on('error', (file, response, xhr) => vm.$emit('error', file, response, xhr));
         this.on('uploadprogress', (file, progress) => vm.$emit('upload-progress', file, progress));
       },
-      chunksUploaded: function(file, done) {
+      chunksUploaded(file, done) {
         vm.$emit('chunks-uploaded', file, done);
       },
-      params: function(files, xhr, chunk) {
+      /* eslint-disable consistent-return */
+      params(files, xhr, chunk) {
         if (chunk) {
           return {
             index: chunk.index,
-            size: chunk.dataBlock.data.size
+            size: chunk.dataBlock.data.size,
           };
         }
-      }
+      },
+      /* eslint-enable consistent-return */
     };
-  }
+  },
 };
 </script>

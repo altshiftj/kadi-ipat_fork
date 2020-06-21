@@ -14,7 +14,7 @@
 
 <template>
   <base-field :field="field" ref="base">
-    <template v-slot="props">
+    <template #default="props">
       <markdown-editor :id="field.id"
                        :name="field.name"
                        :required="field.validation.required"
@@ -28,19 +28,19 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
-      input: this.field.data
-    }
+      input: this.field.data,
+    };
   },
   props: {
-    field: Object
+    field: Object,
   },
   watch: {
-    input: function() {
+    input() {
       this.$emit('input', this.input);
       this.$refs.base.validate(this.input);
-    }
-  }
+    },
+  },
 };
 </script>

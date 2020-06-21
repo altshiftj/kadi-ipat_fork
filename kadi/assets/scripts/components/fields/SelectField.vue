@@ -14,7 +14,7 @@
 
 <template>
   <base-field :field="field">
-    <template v-slot="props">
+    <template #default="props">
       <select :id="field.id"
               :name="field.name"
               :required="field.validation.required"
@@ -23,7 +23,7 @@
               v-model="input"
               ref="select">
 
-        <option v-for="choice in field.choices" :value="choice[0]">
+        <option v-for="choice in field.choices" :key="choice[0]" :value="choice[0]">
           {{ choice[1] }}
         </option>
       </select>
@@ -33,41 +33,41 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       input: null,
-      initialValueSet: false
-    }
+      initialValueSet: false,
+    };
   },
   props: {
     field: Object,
     disabled: {
       type: Boolean,
-      default: false
+      default: false,
     },
     classes: {
       type: String,
-      default: 'form-control custom-select'
+      default: 'form-control custom-select',
     },
     enableSearch: {
       type: Boolean,
-      default: false
+      default: false,
     },
     searchPlaceholder: {
       type: String,
-      default: ''
+      default: '',
     },
     searchContainerClasses: {
       type: String,
-      default: ''
+      default: '',
     },
     searchDropdownParent: {
       type: String,
-      default: null
-    }
+      default: null,
+    },
   },
   watch: {
-    input: function() {
+    input() {
       // Ignore the change event triggered by the initial value.
       if (this.initialValueSet) {
         this.$emit('select', this.input);
@@ -75,9 +75,9 @@ export default {
       } else {
         this.initialValueSet = true;
       }
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     if (this.enableSearch) {
       const select = $(this.$refs.select).select2({
         containerCssClass: this.searchContainerClasses,
@@ -85,13 +85,13 @@ export default {
         dropdownParent: this.searchDropdownParent ? $(this.searchDropdownParent) : null,
         allowClear: true,
         language: {
-         removeAllItems: function() {
+          removeAllItems() {
             return 'Clear selection';
-          }
-        }
+          },
+        },
       });
 
-      select.on('select2:select', e => this.input = e.params.data.id);
+      select.on('select2:select', (e) => this.input = e.params.data.id);
     }
 
     for (const choice of this.field.choices) {
@@ -103,8 +103,8 @@ export default {
 
     this.input = this.field.choices[0][0];
   },
-  beforeDestroy: function() {
+  beforeDestroy() {
     $(this.$refs.select).select2('destroy');
-  }
+  },
 };
 </script>

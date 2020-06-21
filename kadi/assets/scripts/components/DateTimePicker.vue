@@ -59,33 +59,33 @@
 <script>
 import moment from 'moment';
 import flatpickr from 'flatpickr';
-import { German } from 'flatpickr/dist/l10n/de.js'
+import 'flatpickr/dist/l10n/de.js';
 
 export default {
-  data: function() {
+  data() {
     return {
       altInput: '',
       initialValueSet: false,
-      picker: null
-    }
+      picker: null,
+    };
   },
   props: {
     initialValue: {
       type: String,
-      default: ''
+      default: '',
     },
     locale: {
       type: String,
-      default: kadi.js_resources.locale
-    }
+      default: kadi.js_resources.locale,
+    },
   },
   methods: {
-    formatDate: function(date) {
+    formatDate(date) {
       return moment(date).locale(this.locale).format('LL LTS');
-    }
+    },
   },
-  mounted: function() {
-    this.$el.addEventListener('change', e => {
+  mounted() {
+    this.$el.addEventListener('change', (e) => {
       if (!e.propagate) {
         e.stopPropagation();
       }
@@ -103,7 +103,7 @@ export default {
       monthSelectorType: 'static',
       secondIncrement: 1,
       formatDate: this.formatDate,
-      onChange: dates => {
+      onChange: (dates) => {
         if (dates.length > 0) {
           this.altInput = dates[0].toISOString();
         } else {
@@ -120,7 +120,7 @@ export default {
         } else {
           this.initialValueSet = true;
         }
-      }
+      },
     });
 
     const date = moment(this.initialValue, moment.ISO_8601, true);
@@ -131,8 +131,8 @@ export default {
       this.initialValueSet = true;
     }
   },
-  beforeDestroy: function() {
+  beforeDestroy() {
     this.picker.destroy();
-  }
+  },
 };
 </script>

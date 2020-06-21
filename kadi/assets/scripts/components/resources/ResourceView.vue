@@ -19,13 +19,12 @@
                   :enable-filter="enableFilter"
                   :filter-placeholder="filterPlaceholder"
                   :filter-param="filterParam">
-
-    <template v-slot="props">
+    <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
           <p>
             <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
           </p>
         </div>
         <div class="col-lg-8">
@@ -33,8 +32,8 @@
         </div>
       </div>
 
-      <card-deck :items="props.items">
-        <template v-slot="props">
+      <card-deck :items="paginationProps.items">
+        <template #default="props">
           <div class="card-body py-2">
             <a :href="props.item._links.view" class="stretched-link">
               <img class="img-thumbnail float-xl-right mb-2"
@@ -67,20 +66,20 @@ export default {
     endpoint: String,
     perPage: {
       type: Number,
-      default: 6
+      default: 6,
     },
     enableFilter: {
       type: Boolean,
-      default: false
+      default: false,
     },
     filterPlaceholder: {
       type: String,
-      default: 'Filter'
+      default: 'Filter',
     },
     filterParam: {
       type: String,
-      default: '&filter'
-    }
-  }
+      default: '&filter',
+    },
+  },
 };
 </script>

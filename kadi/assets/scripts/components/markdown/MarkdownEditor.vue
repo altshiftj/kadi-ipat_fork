@@ -16,7 +16,7 @@
   <div>
     <div class="card toolbar">
       <div class="card-body px-0 py-0">
-        <span v-for="button in toolbar">
+        <span v-for="button in toolbar" :key="button.title">
           <span class="separator" v-if="button === '|'"></span>
           <button type="button"
                   :class="toolbarBtnClasses"
@@ -35,7 +35,6 @@
                 title="Preview (Ctrl+P)"
                 :class="toolbarBtnClasses"
                 @click="previewActive = !previewActive">
-
           <i class="fas fa-eye"></i>
         </button>
 
@@ -116,10 +115,8 @@
 import undoRedoMixin from 'scripts/lib/mixins/undo-redo-mixin';
 
 export default {
-  mixins: [
-    undoRedoMixin
-  ],
-  data: function() {
+  mixins: [undoRedoMixin],
+  data() {
     return {
       input: this.initialValue,
       tabSize: 4,
@@ -131,118 +128,113 @@ export default {
           icon: 'fas fa-bold',
           title: 'Bold (Ctrl+B)',
           handler: this.toggleBold,
-          shortcut: 66
+          shortcut: 66,
         },
         {
           icon: 'fas fa-italic',
           title: 'Italic (Ctrl+I)',
           handler: this.toggleItalic,
-          shortcut: 73
+          shortcut: 73,
         },
         {
           icon: 'fas fa-strikethrough',
           title: 'Strikethrough (Ctrl+S)',
           handler: this.toggleStrikethrough,
-          shortcut: 83
+          shortcut: 83,
         },
         {
           icon: 'fas fa-superscript',
           title: 'Superscript (Ctrl+1)',
           handler: this.toggleSuperscript,
-          shortcut: 49
+          shortcut: 49,
         },
         {
           icon: 'fas fa-subscript',
           title: 'Subscript (Ctrl+2)',
           handler: this.toggleSubscript,
-          shortcut: 50
+          shortcut: 50,
         },
         {
           icon: 'fas fa-code',
           title: 'Code (Ctrl+D)',
           handler: this.toggleCode,
-          shortcut: 68
+          shortcut: 68,
         },
         '|',
         {
           icon: 'fas fa-heading',
           title: 'Heading (Ctrl+H)',
           handler: this.toggleHeading,
-          shortcut: 72
+          shortcut: 72,
         },
         {
           icon: 'fas fa-list-ul',
           title: 'Unordered List (Ctrl+U)',
           handler: this.toggleUnorderedList,
-          shortcut: 85
+          shortcut: 85,
         },
         {
           icon: 'fas fa-list-ol',
           title: 'Ordered List (Ctrl+O)',
           handler: this.toggleOrderedList,
-          shortcut: 79
+          shortcut: 79,
         },
         '|',
         {
           icon: 'fas fa-link',
           title: 'Link',
-          handler: this.insertLink
+          handler: this.insertLink,
         },
         {
           icon: 'fas fa-image',
           title: 'Image',
-          handler: this.insertImage
+          handler: this.insertImage,
         },
         {
           icon: 'fas fa-table',
           title: 'Table',
-          handler: this.insertTable
+          handler: this.insertTable,
         },
         {
           icon: 'fas fa-minus',
           title: 'Horizontal Rule',
-          handler: this.insertHorizontalRule
-        }
-      ]
-    }
+          handler: this.insertHorizontalRule,
+        },
+      ],
+    };
   },
   props: {
     id: {
       type: String,
-      default: 'markdown-editor'
+      default: 'markdown-editor',
     },
     name: {
       type: String,
-      default: 'markdown-editor'
+      default: 'markdown-editor',
     },
     required: {
       type: Boolean,
-      default: false
+      default: false,
     },
     initialValue: {
       type: String,
-      default: ''
+      default: '',
     },
     rows: {
       type: Number,
-      default: 8
-    }
+      default: 8,
+    },
   },
   methods: {
-    selectText: function(selectionStart, selectionEnd=null) {
-      selectionStart = Math.max(selectionStart, 0);
-      if (!selectionEnd) {
-        selectionEnd = selectionStart;
-      }
-
+    selectText(selectionStart, selectionEnd = null) {
       this.$nextTick(() => {
         const editor = this.$refs.editor;
         editor.focus();
-        editor.selectionStart = selectionStart;
-        editor.selectionEnd = selectionEnd;
+        editor.selectionStart = Math.max(selectionStart, 0);
+        editor.selectionEnd = selectionEnd || selectionStart;
       });
     },
-    getSelectedRows: function() {
+    getSelectedRows() {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
 
@@ -263,10 +255,10 @@ export default {
       const currentText = this.input.substring(firstRowStart, lastRowEnd);
       const rows = currentText.split('\n');
 
-      let selectedRows = {
+      const selectedRows = {
         start: firstRowStart,
         end: lastRowEnd,
-        rows: []
+        rows: [],
       };
 
       for (let i = 0; i < rows.length; i++) {
@@ -279,13 +271,13 @@ export default {
 
       return selectedRows;
     },
-    handleTab: function(e) {
+    handleTab(e) {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
       const selectedRows = this.getSelectedRows();
       const spaces = ' '.repeat(this.tabSize);
 
-      const getAmountToRemove = text => {
+      const getAmountToRemove = (text) => {
         const match = text.match(/^( +)([\s\S]*)/);
         let toRemove = 0;
         if (match) {
@@ -293,7 +285,7 @@ export default {
         }
 
         return toRemove;
-      }
+      };
 
       if (selectedRows.rows.length === 1) {
         // Insert a normal tab at the current selection.
@@ -307,19 +299,18 @@ export default {
                      + this.input.substring(selectedRows.start + toRemove);
           this.selectText(Math.max(selectionStart - toRemove, selectedRows.start));
         }
-      }
-      else {
+      } else {
         const endText = this.input.substring(selectedRows.end);
         this.input = this.input.substring(0, selectedRows.start);
 
         // Indent all selected lines.
         if (!e.shiftKey) {
-          for (let row of selectedRows.rows) {
+          for (const row of selectedRows.rows) {
             this.input += spaces + row;
           }
 
           this.input += endText;
-          this.selectText(selectionStart + spaces.length, selectionEnd + selectedRows.rows.length * spaces.length);
+          this.selectText(selectionStart + spaces.length, selectionEnd + (selectedRows.rows.length * spaces.length));
         // Unindent all selected lines.
         } else {
           let toRemoveFirst = 0;
@@ -340,7 +331,7 @@ export default {
         }
       }
     },
-    handleEnter: function(e) {
+    handleEnter() {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
       const selectedRows = this.getSelectedRows();
@@ -350,9 +341,9 @@ export default {
       const match = selectedRows.rows[0].match(/^( *)(\* |[0-9]+\. )([\s\S]*)/);
       if (match) {
         if (match[2].includes('*')) {
-          insertText += match[1] + '* ';
+          insertText += `${match[1]}* `;
         } else {
-          insertText += `${match[1]}${parseInt(match[2]) + 1}. `;
+          insertText += `${match[1]}${parseInt(match[2], 10) + 1}. `;
         }
       // Handle spaces at the beginning.
       } else {
@@ -365,7 +356,7 @@ export default {
       this.input = this.input.substring(0, selectionStart) + insertText + this.input.substring(selectionEnd);
       this.selectText(selectionStart + insertText.length);
     },
-    toggleBlock: function(startChars, endChars) {
+    toggleBlock(startChars, endChars) {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
       let removeBlock = false;
@@ -377,8 +368,12 @@ export default {
 
         let regexStart = '';
         let regexEnd = '';
-        for (let char of startChars) regexStart += '\\' + char;
-        for (let char of endChars) regexEnd += '\\' + char;
+        for (const char of startChars) {
+          regexStart += `\\${char}`;
+        }
+        for (const char of endChars) {
+          regexEnd += `\\${char}`;
+        }
         const regex = new RegExp(`^${regexStart}[\\s\\S]*${regexEnd}$`);
 
         if (regex.test(textBlock)) {
@@ -401,7 +396,7 @@ export default {
 
       this.selectText(newSelectionStart, newSelectionEnd);
     },
-    togglePrefix: function(toggleFunction) {
+    togglePrefix(toggleFunction) {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
       const selectedRows = this.getSelectedRows();
@@ -415,32 +410,32 @@ export default {
 
       this.selectText(Math.max(newSelections.start, selectedRows.start), newSelections.end);
     },
-    insertText: function(text) {
+    insertText(text) {
       const selectionEnd = this.$refs.editor.selectionEnd;
       this.input = this.input.substring(0, selectionEnd) + text + this.input.substring(selectionEnd);
       this.selectText(selectionEnd + text.length);
     },
-    handleToolbarButton: function(handler) {
+    handleToolbarButton(handler) {
       this.forceSaveCheckpoint();
       handler();
       this.saveCheckpoint();
     },
-    toggleBold: function() {
+    toggleBold() {
       this.toggleBlock('**', '**');
     },
-    toggleItalic: function() {
+    toggleItalic() {
       this.toggleBlock('*', '*');
     },
-    toggleSuperscript: function() {
+    toggleSuperscript() {
       this.toggleBlock('^', '^');
     },
-    toggleSubscript: function() {
+    toggleSubscript() {
       this.toggleBlock('~', '~');
     },
-    toggleStrikethrough: function() {
+    toggleStrikethrough() {
       this.toggleBlock('~~', '~~');
     },
-    toggleCode: function() {
+    toggleCode() {
       const selectedRows = this.getSelectedRows();
       if (selectedRows.rows.length === 1) {
         this.toggleBlock('`', '`');
@@ -448,118 +443,132 @@ export default {
         this.toggleBlock('```\n', '\n```');
       }
     },
-    toggleHeading: function() {
+    toggleHeading() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+        let start = selectionStart;
+        let end = selectionEnd;
+
         for (let i = 0; i < selectedRows.rows.length; i++) {
-          if (/^#{1,5} [\s\S]*/.test(selectedRows.rows[i])) {
-            this.input += '#' + selectedRows.rows[i];
-            selectionEnd += 1;
-            if (i === 0) selectionStart += 1;
-          } else if (/^#{6} [\s\S]*/.test(selectedRows.rows[i])) {
+          if ((/^#{1,5} [\s\S]*/).test(selectedRows.rows[i])) {
+            this.input += `#${selectedRows.rows[i]}`;
+            end += 1;
+            if (i === 0) {
+              start += 1;
+            }
+          } else if ((/^#{6} [\s\S]*/).test(selectedRows.rows[i])) {
             this.input += selectedRows.rows[i].substring(7);
-            selectionEnd -= 7;
-            if (i === 0) selectionStart -= 7;
+            end -= 7;
+            if (i === 0) {
+              start -= 7;
+            }
           } else {
-            this.input += '# ' + selectedRows.rows[i];
-            selectionEnd += 2;
-            if (i === 0) selectionStart += 2;
+            this.input += `# ${selectedRows.rows[i]}`;
+            end += 2;
+            if (i === 0) {
+              start += 2;
+            }
           }
         }
 
-        return {
-          start: selectionStart,
-          end: selectionEnd
-        }
+        return {start, end};
       });
     },
-    toggleUnorderedList: function() {
+    toggleUnorderedList() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+        let start = selectionStart;
+        let end = selectionEnd;
+
         for (let i = 0; i < selectedRows.rows.length; i++) {
           const match = selectedRows.rows[i].match(/^( *)(\* )([\s\S]*)/);
           if (match) {
             this.input += match[1] + match[3];
-            selectionEnd -= 2;
-            if (i === 0) selectionStart -= 2;
+            end -= 2;
+            if (i === 0) {
+              start -= 2;
+            }
           } else {
             const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
             if (match[2] === '') {
-              this.input += '* ' + match[1];
+              this.input += `* ${match[1]}`;
             } else {
               this.input += `${match[1]}* ${match[2]}`;
             }
-            selectionEnd += 2;
-            if (i === 0) selectionStart += 2;
+            end += 2;
+            if (i === 0) {
+              start += 2;
+            }
           }
         }
 
-        return {
-          start: selectionStart,
-          end: selectionEnd
-        }
+        return {start, end};
       });
     },
-    toggleOrderedList: function() {
+    toggleOrderedList() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+        let start = selectionStart;
+        let end = selectionEnd;
+
         for (let i = 0; i < selectedRows.rows.length; i++) {
           const match = selectedRows.rows[i].match(/^( *)([0-9]+\. )([\s\S]*)/);
           if (match) {
             this.input += match[1] + match[3];
-            selectionEnd -= match[2].length;
-            if (i === 0) selectionStart -= match[2].length;
+            end -= match[2].length;
+            if (i === 0) {
+              start -= match[2].length;
+            }
           } else {
             const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
             const index = `${i + 1}. `;
             this.input += match[1] + index + match[2];
-            selectionEnd += index.length;
-            if (i === 0) selectionStart += index.length;
+            end += index.length;
+            if (i === 0) {
+              start += index.length;
+            }
           }
         }
 
-        return {
-          start: selectionStart,
-          end: selectionEnd
-        }
+        return {start, end};
       });
     },
-    insertLink: function() {
+    insertLink() {
       const link = '[Link text](https:// "Title")';
       this.insertText(link);
     },
-    insertImage: function() {
+    insertImage() {
       const image = '![Alt text](https:// "Title")';
       this.insertText(image);
     },
-    insertTable: function() {
+    insertTable() {
       const table = '\n\n| Column 1 | Column 2 | Column 3 |\n'
-                  +     '| -------- | -------- | -------- |\n'
-                  +     '| Text     | Text     | Text     |\n\n';
+                  + '| -------- | -------- | -------- |\n'
+                  + '| Text     | Text     | Text     |\n\n';
       this.insertText(table);
     },
-    insertHorizontalRule: function() {
+    insertHorizontalRule() {
       const rule = '\n\n---\n\n';
       this.insertText(rule);
     },
-    forceSaveCheckpoint: function() {
+    forceSaveCheckpoint() {
       if (this.checkpointTimeoutHandle !== null) {
         clearTimeout(this.checkpointTimeoutHandle);
         this.saveCheckpoint();
       }
     },
-    verifyCheckpointData: function(currentData, newData) {
+    verifyCheckpointData(currentData, newData) {
       return currentData.input !== newData.input;
     },
-    getCheckpointData: function() {
+    getCheckpointData() {
       return {
         input: this.input,
         selectionStart: this.$refs.editor.selectionStart,
-        selectionEnd: this.$refs.editor.selectionEnd
+        selectionEnd: this.$refs.editor.selectionEnd,
       };
     },
-    restoreCheckpointData: function(data) {
+    restoreCheckpointData(data) {
       this.input = data.input;
       this.selectText(data.selectionStart, data.selectionEnd);
     },
-    undo: function() {
+    undo() {
       // Custom undo function to correctly handle the timeout.
       if (this.undoable) {
         this.forceSaveCheckpoint();
@@ -567,9 +576,9 @@ export default {
         this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
     },
-    keydownHandler: function(e) {
+    keydownHandler(e) {
       if (e.ctrlKey) {
-        for (let button of this.toolbar) {
+        for (const button of this.toolbar) {
           if (button.shortcut === e.keyCode) {
             e.preventDefault();
 
@@ -598,15 +607,15 @@ export default {
           this.undo();
         }
       }
-    }
+    },
   },
   computed: {
-    toolbarBtnClasses: function() {
+    toolbarBtnClasses() {
       return 'btn btn-link text-primary toolbar-btn my-1';
-    }
+    },
   },
   watch: {
-    input: function() {
+    input() {
       this.$emit('input', this.input);
 
       if (this.checkpointTimeoutHandle !== null) {
@@ -616,14 +625,14 @@ export default {
       this.checkpointTimeoutHandle = setTimeout(() => {
         this.saveCheckpoint();
       }, 500);
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     this.saveCheckpoint();
     this.$el.addEventListener('keydown', this.keydownHandler);
   },
   beforeDestroy() {
     this.$el.removeEventListener('keydown', this.keydownHandler);
-  }
+  },
 };
 </script>

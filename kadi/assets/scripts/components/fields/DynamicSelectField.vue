@@ -14,7 +14,7 @@
 
 <template>
   <base-field :field="field">
-    <template v-slot="props">
+    <template #default="props">
       <dynamic-selection :endpoint="endpoint"
                          :request-params="requestParams"
                          :placeholder="placeholder"
@@ -37,55 +37,55 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       initialValues: null,
-      maxInputLength_: null
-    }
+      maxInputLength_: null,
+    };
   },
   props: {
     field: Object,
     endpoint: String,
     disabled: {
       type: Boolean,
-      default: false
+      default: false,
     },
     requestParams: {
       type: Object,
-      default: () => {}
+      default: () => ({}),
     },
     placeholder: {
       type: String,
-      default: ''
+      default: '',
     },
     multiple: {
       type: Boolean,
-      default: false
+      default: false,
     },
     tags: {
       type: Boolean,
-      default: false
+      default: false,
     },
     maxInputLength: {
       type: Number,
-      default: null
+      default: null,
     },
     containerClasses: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
   methods: {
-    selectItem: function(item) {
+    selectItem(item) {
       this.$emit('select', item);
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
-    unselectItem: function(item) {
+    unselectItem(item) {
       this.$emit('unselect', item);
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
-    }
+    },
   },
-  beforeMount: function() {
+  beforeMount() {
     this.initialValues = this.field.initial;
 
     if (!this.multiple) {
@@ -96,12 +96,12 @@ export default {
       }
     }
 
-    // If no maximum input length is provided explicitely, we try to take it from the field's validation object directly
-    // instead.
+    /* If no maximum input length is provided explicitely, we try to take it from the field's validation object directly
+       instead. */
     this.maxInputLength_ = this.maxInputLength;
     if (!this.maxInputLength && this.field.validation.max) {
       this.maxInputLength_ = this.field.validation.max;
     }
-  }
+  },
 };
 </script>

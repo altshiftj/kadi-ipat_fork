@@ -30,26 +30,26 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       input: this.field.data,
-    }
+    };
   },
   props: {
     field: Object,
     disabled: {
       type: Boolean,
-      default: false
+      default: false,
     },
     classes: {
       type: String,
-      default: "form-check-input"
-    }
+      default: 'form-check-input',
+    },
   },
   watch: {
-    input: function() {
+    input() {
       this.$emit('change', this.input);
-    }
-  }
+    },
+  },
 };
 </script>

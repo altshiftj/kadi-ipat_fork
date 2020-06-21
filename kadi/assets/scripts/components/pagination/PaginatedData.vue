@@ -46,57 +46,57 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       items: [],
       total: 0,
       filter: '',
       endpoint_: this.endpoint,
-      initialized: false
-    }
+      initialized: false,
+    };
   },
   props: {
     endpoint: String,
     placeholder: {
       type: String,
-      default: 'No data.'
+      default: 'No data.',
     },
     perPage: {
       type: Number,
-      default: 10
+      default: 10,
     },
     enableFilter: {
       type: Boolean,
-      default: false
+      default: false,
     },
     filterPlaceholder: {
       type: String,
-      default: 'Filter'
+      default: 'Filter',
     },
     filterParam: {
       type: String,
-      default: '?filter'
-    }
+      default: '?filter',
+    },
   },
   watch: {
-    endpoint: function() {
+    endpoint() {
       this.endpoint_ = this.endpoint;
     },
-    filter: function() {
+    filter() {
       if (this.enableFilter) {
         this.endpoint_ = `${this.endpoint}${this.filterParam}=${this.filter}`;
       }
-    }
+    },
   },
   methods: {
-    updateData: function(data) {
+    updateData(data) {
       this.initialized = true;
       this.items = data.items;
       this.total = data._pagination.total_items;
     },
-    update: function() {
+    update() {
       this.$refs.pagination.updateData();
-    }
-  }
-}
+    },
+  },
+};
 </script>

@@ -16,10 +16,15 @@
   <div>
     <div class="card-deck"
          :class="{'mb-4': groupIndex < groupedItems.length - 1}"
-         v-for="(itemGroup, groupIndex) in groupedItems">
+         v-for="(itemGroup, groupIndex) in groupedItems"
+         :key="itemGroup.id">
 
-      <div class="card card-action" :class="index - 1 < itemGroup.length ? classes : 'border-0'" v-for="index in numCards_">
-        <slot :item="itemGroup[index - 1]" v-if="index - 1 < itemGroup.length"></slot>
+      <div class="card card-action"
+           :class="index - 1 < itemGroup.items.length ? classes : 'border-0'"
+           v-for="index in numCards_"
+           :key="index">
+
+        <slot :item="itemGroup.items[index - 1]" v-if="index - 1 < itemGroup.items.length"></slot>
       </div>
     </div>
   </div>
@@ -27,29 +32,29 @@
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       numCards_: this.numCards,
-      resizeHandler: null
-    }
+      resizeHandler: null,
+    };
   },
   props: {
     items: Array,
     numCards: {
       type: Number,
-      default: 3
+      default: 3,
     },
     classes: {
       type: String,
-      default: ''
+      default: '',
     },
     isResponsive: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   methods: {
-    adjustNumCards: function() {
+    adjustNumCards() {
       const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
       if (viewportWidth < 768) {
         this.numCards_ = Math.round(this.numCards / 3);
@@ -58,22 +63,22 @@ export default {
       } else {
         this.numCards_ = this.numCards;
       }
-    }
+    },
   },
   computed: {
-    groupedItems: function() {
+    groupedItems() {
       const items = [];
       for (let i = 0; i < this.items.length; i += this.numCards_) {
-        const itemGroup = [];
+        const itemGroup = {id: i, items: []};
         for (let j = i; j < this.items.length && j < i + this.numCards_; j++) {
-          itemGroup.push(this.items[j]);
+          itemGroup.items.push(this.items[j]);
         }
         items.push(itemGroup);
       }
       return items;
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     if (this.isResponsive) {
       this.resizeHandler = window.addEventListener('resize', () => this.adjustNumCards());
       this.adjustNumCards();
@@ -83,6 +88,6 @@ export default {
     if (this.resizeHandler) {
       window.removeEventListener('beforeunload', this.resizeHandler);
     }
-  }
-}
+  },
+};
 </script>

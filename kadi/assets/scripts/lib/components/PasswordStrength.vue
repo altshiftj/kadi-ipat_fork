@@ -15,10 +15,10 @@
 <template>
   <div>
     <div class="progress border mt-1" style="height: 5px;">
-      <div class="progress-bar text-dark" :class="'bg-' + strength.accent" :style="{ width: strength.progress + '%' }">
+      <div class="progress-bar text-dark" :class="`bg-${strength.accent}`" :style="{ width: strength.progress + '%' }">
       </div>
     </div>
-    <small class="float-right" :class="'text-' + strength.accent">{{ strength.text }}</small>
+    <small class="float-right" :class="`text-${strength.accent}`">{{ strength.text }}</small>
   </div>
 </template>
 
@@ -27,23 +27,24 @@ import zxcvbn from 'zxcvbn';
 
 export default {
   props: {
-    input: String
+    input: String,
   },
   computed: {
-    strength: function() {
+    strength() {
       if (this.input.length === 0) {
         return {accent: 'danger', progress: 0, text: ''};
       }
 
       const score = zxcvbn(this.input).score;
-      switch(score) {
-        case 0: return {accent: 'danger', progress: 20, text: 'Very weak'};
-        case 1: return {accent: 'danger', progress: 40, text: 'Weak'};
-        case 2: return {accent: 'warning', progress: 60, text: 'Medium'};
-        case 3: return {accent: 'success', progress: 80, text: 'Good'};
-        case 4: return {accent: 'success', progress: 100, text: 'Very good'};
+      switch (score) {
+      case 0: return {accent: 'danger', progress: 20, text: 'Very weak'};
+      case 1: return {accent: 'danger', progress: 40, text: 'Weak'};
+      case 2: return {accent: 'warning', progress: 60, text: 'Medium'};
+      case 3: return {accent: 'success', progress: 80, text: 'Good'};
+      case 4: return {accent: 'success', progress: 100, text: 'Very good'};
+      default: return {};
       }
-    }
-  }
+    },
+  },
 };
 </script>

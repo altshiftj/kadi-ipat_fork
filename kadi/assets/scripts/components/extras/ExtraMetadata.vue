@@ -16,14 +16,14 @@
   <div>
     <div :class="{'mt-2': nestedType && extras.length > 0}">
       <vue-draggable :list="extras"
-                 :group="{name: 'extras'}"
-                 :force-fallback="true"
-                 :empty-insert-threshold="35"
-                 scroll-sensitivity="100"
-                 scroll-speed="15"
-                 handle=".sort-handle"
-                 @start="startDrag"
-                 @end="endDrag">
+                     :group="{name: 'extras'}"
+                     :force-fallback="true"
+                     :empty-insert-threshold="35"
+                     scroll-sensitivity="100"
+                     scroll-speed="15"
+                     handle=".sort-handle"
+                     @start="startDrag"
+                     @end="endDrag">
 
         <div v-for="(extra, index) in extras" :key="`${extra.id}`">
           <extra-field :extra="extra"
@@ -47,7 +47,6 @@
                 tabindex="-1"
                 title="Add entry (Ctrl+A)"
                 @click="addExtra(null)">
-
           <i class="fas fa-plus mr-1"></i>
           Add entry
         </button>
@@ -65,29 +64,29 @@ import VueDraggable from 'vuedraggable';
 
 export default {
   components: {
-    VueDraggable
+    VueDraggable,
   },
   props: {
     extras: Array,
     toggleCopy: Boolean,
     nestedType: {
       type: String,
-      default: null
+      default: null,
     },
     depth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   methods: {
-    getExtraFormdata: function(extra=null, nestedType=null) {
+    getExtraFormdata(extra = null) {
       const extraFormdata = {
         id: kadi.utils.randomAlnum(), // Unique key for v-for, so there are no issues when reordering extras.
         isDragging: false, // To change an extra's appearance while dragging it.
         key: {value: '', errors: []},
         value: {value: '', errors: []},
         unit: {value: '', errors: []},
-        type: {value: 'str', errors: []}
+        type: {value: 'str', errors: []},
       };
 
       // Always deep copy the extra.
@@ -101,8 +100,8 @@ export default {
           extraFormdata.type.errors = extra.type.errors;
         }
 
-        // All potential missing or nullable values have to be set to empty strings so all fields get initialized
-        // correctly.
+        /* All potential missing or nullable values have to be set to empty strings so all fields get initialized
+           correctly. */
         extraFormdata.key.value = isFormdata ? extra.key.value : (extra.key ? extra.key : '');
         extraFormdata.unit.value = isFormdata ? extra.unit.value : (extra.unit ? extra.unit : '');
         extraFormdata.type.value = isFormdata ? extra.type.value : extra.type;
@@ -110,9 +109,7 @@ export default {
 
         if (['dict', 'list'].includes(extraFormdata.type.value)) {
           extraFormdata.value.value = [];
-          value.forEach(extra => {
-            extraFormdata.value.value.push(this.getExtraFormdata(extra, extraFormdata.type.value));
-          });
+          value.forEach((extra) => extraFormdata.value.value.push(this.getExtraFormdata(extra)));
         } else {
           extraFormdata.value.value = value;
         }
@@ -120,7 +117,7 @@ export default {
 
       return extraFormdata;
     },
-    addExtra: function(extra, createCheckpoint=true) {
+    addExtra(extra, createCheckpoint = true) {
       const newExtra = this.getExtraFormdata(extra);
       this.extras.push(newExtra);
       if (createCheckpoint) {
@@ -128,39 +125,39 @@ export default {
       }
       return newExtra;
     },
-    addExtras: function(extras, createCheckpoint=true) {
-      extras.forEach(extra => this.addExtra(extra, false));
+    addExtras(extras, createCheckpoint = true) {
+      extras.forEach((extra) => this.addExtra(extra, false));
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }
     },
-    removeExtra: function(extra, createCheckpoint=true) {
+    removeExtra(extra, createCheckpoint = true) {
       kadi.utils.removeFromList(this.extras, extra);
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }
     },
-    removeExtras: function(createCheckpoint=true) {
+    removeExtras(createCheckpoint = true) {
       // Yes, this actually works and does not modify the prop directly.
       this.extras.length = 0;
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }
     },
-    copyExtra: function(extra) {
+    copyExtra(extra) {
       const index = this.extras.indexOf(extra);
       const copy = this.getExtraFormdata(extra);
       this.extras.splice(index, 0, copy);
       this.$emit('save-checkpoint');
     },
-    focusExtra: function(extra) {
+    focusExtra(extra) {
       extra.input.focus();
       kadi.utils.scrollIntoView(extra.input);
     },
-    initNestedValue: function(extra) {
+    initNestedValue(extra) {
       extra.value.value = [this.getExtraFormdata()];
     },
-    keydownHandler: function(e) {
+    keydownHandler(e) {
       // Keycodes: 65 = A
       if (e.ctrlKey && e.keyCode === 65) {
         e.preventDefault();
@@ -169,27 +166,27 @@ export default {
         this.$nextTick(() => this.focusExtra(newExtra));
       }
     },
-    startDrag: function(e) {
+    startDrag(e) {
       const extra = e.item._underlying_vm_;
       extra.isDragging = true;
     },
-    endDrag: function(e) {
+    endDrag(e) {
       const extra = e.item._underlying_vm_;
       extra.isDragging = false;
 
-      if (e.from != e.to) {
+      if (e.from !== e.to) {
         extra.key.errors = [];
         this.$emit('save-checkpoint');
-      } else if (e.oldIndex != e.newIndex) {
+      } else if (e.oldIndex !== e.newIndex) {
         this.$emit('save-checkpoint');
       }
-    }
+    },
   },
-  mounted: function() {
+  mounted() {
     this.$el.addEventListener('keydown', this.keydownHandler);
   },
   beforeDestroy() {
     this.$el.removeEventListener('keydown', this.keydownHandler);
-  }
+  },
 };
 </script>

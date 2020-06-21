@@ -15,11 +15,11 @@
 <template>
   <div>
     <div v-for="(extra, index) in extras"
-        :key="extra.id"
-        class="px-1"
-        :class="{'hover-extra': extra === hoverExtra}"
-        @mouseover.stop="hoverExtra = extra"
-        @mouseout="hoverExtra = null">
+         :key="extra.id"
+         class="px-1"
+         :class="{'hover-extra': extra === hoverExtra}"
+         @mouseover.stop="hoverExtra = extra"
+         @mouseout="hoverExtra = null">
 
       <span v-if="isNestedType(extra)" class="mr-2">
         <collapse-item :id="extra.id" show-icon-class="fas fa-plus-square" hide-icon-class="fas fa-minus-square">
@@ -50,33 +50,33 @@
 </template>
 
 <style scoped>
-.hover-extra {
-  background-color: #dee6ed;
-}
-
 .border-dotted {
   border-left: 1px dotted #2c3e50;
+}
+
+.hover-extra {
+  background-color: #dee6ed;
 }
 </style>
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
-      hoverExtra: null
-    }
+      hoverExtra: null,
+    };
   },
   props: {
     extras: Array,
     nestedType: {
       type: String,
-      default: null
-    }
+      default: null,
+    },
   },
   methods: {
-    isNestedType: function(extra) {
+    isNestedType(extra) {
       return ['dict', 'list'].includes(extra.type.value);
-    }
-  }
+    },
+  },
 };
 </script>

@@ -71,9 +71,7 @@ def get_selected_resources(model, user=None):
 
     queries = []
     for action in actions:
-        resources_query = get_permitted_objects(
-            user, action, model.__tablename__
-        ).active()
+        resources_query = get_permitted_objects(user, action, model.__tablename__)
 
         if resources_query:
             queries.append(resources_query)
@@ -84,6 +82,7 @@ def get_selected_resources(model, user=None):
         .filter(
             db.or_(model.title.ilike(f"%{term}%"), model.identifier.ilike(f"%{term}%")),
             model.id.notin_(exclude),
+            model.state == "active",
         )
         .order_by(model.title)
         .paginate(page, 10, False)

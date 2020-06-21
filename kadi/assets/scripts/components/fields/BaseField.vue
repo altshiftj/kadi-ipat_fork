@@ -18,14 +18,14 @@
 
     <slot :errors="errors" :has-error="hasError"></slot>
 
-    <div v-for="error in errors" class="invalid-feedback">{{ error }}</div>
+    <div v-for="error in errors" :key="error" class="invalid-feedback">{{ error }}</div>
     <small class="form-text text-muted" v-if="errors.length === 0">{{ field.description }}</small>
   </div>
 </template>
 
 <script>
 export default {
-  data: function() {
+  data() {
     return {
       errors: [],
       minMaxLengthInvalid: false,
@@ -33,53 +33,53 @@ export default {
       maxLengthInvalid: false,
       maxLengthWarning: null,
       minLengthInvalid: false,
-      minLengthWarning: null
-    }
+      minLengthWarning: null,
+    };
   },
   props: {
-    field: Object
+    field: Object,
   },
   methods: {
-    initializeData: function(invalidFlagVar, warningMessageVar, message) {
+    initializeData(invalidFlagVar, warningMessageVar, message) {
       this[warningMessageVar] = message;
       if (this.errors.indexOf(this[warningMessageVar]) !== -1) {
         this[invalidFlagVar] = true;
       }
     },
-    handleInvalidData: function(invalidFlagVar, warningMessageVar) {
+    handleInvalidData(invalidFlagVar, warningMessageVar) {
       if (!this[invalidFlagVar]) {
         this[invalidFlagVar] = true;
         this.errors.push(this[warningMessageVar]);
       }
     },
-    handleValidData: function(invalidFlagVar, warningMessageVar) {
+    handleValidData(invalidFlagVar, warningMessageVar) {
       if (this[invalidFlagVar]) {
         this[invalidFlagVar] = false;
         kadi.utils.removeFromList(this.errors, this[warningMessageVar]);
       }
     },
-    validateMinMaxLength: function(data) {
+    validateMinMaxLength(data) {
       if ((data.length < this.field.validation.min && data.length > 0) || data.length > this.field.validation.max) {
         this.handleInvalidData('minMaxLengthInvalid', 'minMaxLengthWarning');
       } else {
         this.handleValidData('minMaxLengthInvalid', 'minMaxLengthWarning');
       }
     },
-    validateMaxLength: function(data) {
+    validateMaxLength(data) {
       if (data.length > this.field.validation.max) {
         this.handleInvalidData('maxLengthInvalid', 'maxLengthWarning');
       } else {
         this.handleValidData('maxLengthInvalid', 'maxLengthWarning');
       }
     },
-    validateMinLength: function(data) {
+    validateMinLength(data) {
       if (data.length < this.field.validation.min && data.length > 0) {
         this.handleInvalidData('minLengthInvalid', 'minLengthWarning');
       } else {
         this.handleValidData('minLengthInvalid', 'minLengthWarning');
       }
     },
-    validate: function(data) {
+    validate(data) {
       if (this.field.validation.min && this.field.validation.max) {
         this.validateMinMaxLength(data);
       } else if (this.field.validation.max) {
@@ -87,21 +87,21 @@ export default {
       } else if (this.field.validation.min) {
         this.validateMinLength(data);
       }
-    }
+    },
   },
   computed: {
-    hasError: function() {
+    hasError() {
       return this.errors.length > 0;
-    }
+    },
   },
-  mounted: function() {
-    this.field.errors.forEach(error => this.errors.push(error));
+  mounted() {
+    this.field.errors.forEach((error) => this.errors.push(error));
 
     // Assuming the messages set via server-side validation are the same.
     if (this.field.validation.min && this.field.validation.max) {
       const message = i18n.t('minMaxFieldLengthWarning', {
         maxLength: this.field.validation.max,
-        minLength: this.field.validation.min
+        minLength: this.field.validation.min,
       });
       this.initializeData('minMaxLengthInvalid', 'minMaxLengthWarning', message);
     } else if (this.field.validation.max) {
@@ -111,6 +111,6 @@ export default {
       const message = i18n.t('minFieldLengthWarning', {minLength: this.field.validation.min});
       this.initializeData('minLengthInvalid', 'minLengthWarning', message);
     }
-  }
+  },
 };
 </script>
