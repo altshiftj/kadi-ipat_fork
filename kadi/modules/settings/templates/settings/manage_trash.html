@@ -46,7 +46,7 @@
               </div>
             </li>
 
-            <li class="list-group-item py-2" v-for="resource in props.items">
+            <li class="list-group-item py-2" v-for="resource in props.items" :key="`${resource.type}${resource.id}`">
               <div class="row align-items-center">
                 <div class="col-xl-3">
                   <strong>{$ resource.title $}</strong>

@@ -38,12 +38,12 @@
   <script type="application/javascript" nonce="{{ csp_nonce() }}">
     new Vue({
       el: '#vm',
-      mounted: function() {
+      mounted() {
         const extras = kadi.js_resources.extras;
         if (extras && extras.length > 0) {
           this.$refs.editor.initializeEditor(extras);
         }
-      }
+      },
     });
   </script>
 {% endblock %}

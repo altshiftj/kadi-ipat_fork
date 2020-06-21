@@ -62,18 +62,18 @@
       data: {
         title: '',
         titleField: kadi.js_resources.title_field,
-        removeImage: false
+        removeImage: false,
       },
       methods: {
-        deleteGroup: function() {
+        deleteGroup() {
           if (confirm('Are you sure you want to move this group to the trash?')) {
             this.$refs.delete.submit();
           }
-        }
+        },
       },
-      mounted: function() {
+      mounted() {
         this.title = this.titleField.data;
-      }
+      },
     });
   </script>
 {% endblock %}

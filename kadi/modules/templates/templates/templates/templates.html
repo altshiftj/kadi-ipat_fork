@@ -81,13 +81,13 @@
       el: '#vm',
       data: {
         filter: '',
-        getTemplatesEndpoint: kadi.js_resources.get_templates_endpoint
+        getTemplatesEndpoint: kadi.js_resources.get_templates_endpoint,
       },
       watch: {
-        filter: function() {
-          this.getTemplatesEndpoint = kadi.js_resources.get_templates_endpoint + `?filter=${this.filter}`;
-        }
-      }
+        filter() {
+          this.getTemplatesEndpoint = `${kadi.js_resources.get_templates_endpoint}?filter=${this.filter}`;
+        },
+      },
     });
   </script>
 {% endblock %}

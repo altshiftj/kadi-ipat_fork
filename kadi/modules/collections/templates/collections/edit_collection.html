@@ -53,18 +53,18 @@
       el: '#vm',
       data: {
         title: '',
-        titleField: kadi.js_resources.title_field
+        titleField: kadi.js_resources.title_field,
       },
       methods: {
-        deleteCollection: function() {
+        deleteCollection() {
           if (confirm('Are you sure you want to move this collection to the trash?')) {
             this.$refs.delete.submit();
           }
-        }
+        },
       },
-      mounted: function() {
+      mounted() {
         this.title = this.titleField.data;
-      }
+      },
     });
   </script>
 {% endblock %}

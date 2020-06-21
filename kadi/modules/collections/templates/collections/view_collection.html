@@ -61,16 +61,16 @@
     new Vue({
       el: '#vm',
       data: {
-        addRecordEndpoint: kadi.js_resources.new_record_endpoint
+        addRecordEndpoint: kadi.js_resources.new_record_endpoint,
       },
       methods: {
-        selectTemplate: function(template) {
+        selectTemplate(template) {
           this.addRecordEndpoint = `${kadi.js_resources.new_record_endpoint}&template=${template.id}`;
         },
-        unselectTemplate: function() {
+        unselectTemplate() {
           this.addRecordEndpoint = kadi.js_resources.new_record_endpoint;
-        }
-      }
+        },
+      },
     });
   </script>
 {% endblock %}

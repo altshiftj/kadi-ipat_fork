@@ -91,9 +91,9 @@ Best Regards</textarea>
   {{ super() }}
   <script type="application/javascript" nonce="{{ csp_nonce() }}">
     $(() => {
-      const mailto = 'mailto:{{ idp_support_contact }}' +
-                     `?subject=Attributes missing for "${encodeURIComponent('{{ sp_entity_id }}')}"` +
-                     `&body=${encodeURIComponent($('#template').val())}`;
+      const mailto = 'mailto:{{ idp_support_contact }}'
+                   + `?subject=Attributes missing for "${encodeURIComponent('{{ sp_entity_id }}')}"`
+                   + `&body=${encodeURIComponent($('#template').val())}`;
       $('#email').attr('href', mailto);
     });
   </script>

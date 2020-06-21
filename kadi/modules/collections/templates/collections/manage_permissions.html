@@ -72,13 +72,13 @@
     new Vue({
       el: '#vm',
       data: {
-        roles: []
+        roles: [],
       },
-      mounted: function() {
+      mounted() {
         $.ajax(kadi.js_resources.get_collection_roles_endpoint)
-        .done(data => this.roles = data)
-        .fail(xhr => kadi.alert('Error loading roles.', {xhr}));
-      }
+          .done((data) => this.roles = data)
+          .fail((xhr) => kadi.alert('Error loading roles.', {xhr}));
+      },
     });
   </script>
 {% endblock %}

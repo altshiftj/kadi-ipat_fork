@@ -160,31 +160,31 @@
         filteredTools: [],
         toolsPage: 1,
         toolsInitialized: false,
-        perPage: 5
+        perPage: 5,
       },
       computed: {
-        paginatedTasks: function() {
+        paginatedTasks() {
           return kadi.utils.paginateList(this.tasks, this.tasksPage, this.perPage);
         },
-        paginatedTools: function() {
+        paginatedTools() {
           return kadi.utils.paginateList(this.filteredTools, this.toolsPage, this.perPage);
-        }
+        },
       },
-      mounted: function() {
+      mounted() {
         $.ajax(kadi.js_resources.get_tasks_endpoint)
-        .done(data => {
-          this.tasks = data;
-          this.tasksInitialized = true;
-        })
-        .fail(xhr => kadi.alert('Error loading previous calculations.', {xhr}));
+          .done((data) => {
+            this.tasks = data;
+            this.tasksInitialized = true;
+          })
+          .fail((xhr) => kadi.alert('Error loading previous calculations.', {xhr}));
 
         $.ajax(kadi.js_resources.get_tools_endpoint)
-        .done(data => {
-          this.tools = data;
-          this.toolsInitialized = true;
-        })
-        .fail(xhr => kadi.alert('Error loading tools.', {xhr}));
-      }
+          .done((data) => {
+            this.tools = data;
+            this.toolsInitialized = true;
+          })
+          .fail((xhr) => kadi.alert('Error loading tools.', {xhr}));
+      },
     });
   </script>
 {% endblock %}

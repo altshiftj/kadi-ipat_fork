@@ -41,7 +41,7 @@
         <div id="scopes" class="collapse hide mb-2">
           <p class="text-muted">Scopes can restrict a token's access to specific resources or actions.</p>
           <div class="d-sm-flex justify-content-between">
-            <div v-for="(actions, model) in scopes" class="mt-4 mt-sm-0">
+            <div class="mt-4 mt-sm-0" v-for="(actions, model) in scopes" :key="model">
               <p>
                 <input :id="model"
                        type="checkbox"
@@ -54,7 +54,7 @@
                 </label>
               </p>
 
-              <div v-for="(obj, action) in actions">
+              <div v-for="(obj, action) in actions" :key="`${model}.${action}`">
                 <input :id="`${model}.${action}`"
                        type="checkbox"
                        class="align-middle"
@@ -105,7 +105,7 @@
               </div>
             </li>
 
-            <li class="list-group-item" v-for="token in props.items">
+            <li class="list-group-item" v-for="token in props.items" :key="token.id">
               <div class="row align-items-center">
                 <div class="col-md-2">
                   <strong :class="{'crossed': token.is_expired}">{$ token.name $}</strong>
@@ -130,7 +130,7 @@
 
                 <div class="col-md-3">
                   <div v-if="token.scopes.length > 0">
-                    <span v-for="(scope, index) in token.scopes">
+                    <span v-for="(scope, index) in token.scopes" :key="`${scope.object}.${scope.action}`">
                       {$ `${scope.object}.${scope.action}` $}<span v-if="index < token.scopes.length - 1">,</span>
                     </span>
                   </div>

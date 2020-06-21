@@ -170,10 +170,12 @@
                 </notification-alert>
               {% endfor %}
 
-              <div v-for="alert in alerts">
-                <notification-alert :message="alert.message" :type="alert.type" :timeout="alert.timeout">
-                </notification-alert>
-              </div>
+              <notification-alert v-for="alert in alerts"
+                                  :key="alert.id"
+                                  :message="alert.message"
+                                  :type="alert.type"
+                                  :timeout="alert.timeout">
+              </notification-alert>
             </div>
           </div>
 

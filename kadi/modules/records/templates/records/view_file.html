@@ -119,22 +119,22 @@
       el: '#vm',
       data: {
         previewData: null,
-        initialized: false
+        initialized: false,
       },
-      mounted: function() {
+      mounted() {
         $.ajax(kadi.js_resources.get_file_preview_endpoint)
-        .done(data => {
-          this.previewData = data;
-          this.initialized = true;
-        })
-        .fail(xhr => {
-          if (xhr.status !== 404) {
-            kadi.alert('Error loading file preview.', {xhr})
-          } else {
+          .done((data) => {
+            this.previewData = data;
             this.initialized = true;
-          }
-        });
-      }
+          })
+          .fail((xhr) => {
+            if (xhr.status !== 404) {
+              kadi.alert('Error loading file preview.', {xhr});
+            } else {
+              this.initialized = true;
+            }
+          });
+      },
     });
   </script>
 {% endblock %}

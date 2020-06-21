@@ -51,12 +51,12 @@
     new Vue({
       el: '#vm',
       methods: {
-        deleteFile: function() {
+        deleteFile() {
           if (confirm('Are you sure you want to delete this file?')) {
             this.$refs.delete.submit();
           }
-        }
-      }
+        },
+      },
     });
   </script>
 {% endblock %}

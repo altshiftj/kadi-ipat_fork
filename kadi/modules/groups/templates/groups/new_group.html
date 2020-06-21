@@ -45,11 +45,11 @@
       el: '#vm',
       data: {
         title: '',
-        titleField: kadi.js_resources.title_field
+        titleField: kadi.js_resources.title_field,
       },
-      mounted: function() {
+      mounted() {
         this.title = this.titleField.data;
-      }
+      },
     });
   </script>
 {% endblock %}

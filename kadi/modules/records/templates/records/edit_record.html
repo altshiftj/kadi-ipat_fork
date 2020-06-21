@@ -51,23 +51,23 @@
       el: '#vm',
       data: {
         title: '',
-        titleField: kadi.js_resources.title_field
+        titleField: kadi.js_resources.title_field,
       },
       methods: {
-        deleteRecord: function() {
+        deleteRecord() {
           if (confirm('Are you sure you want to move this record to the trash?')) {
             this.$refs.delete.submit();
           }
-        }
+        },
       },
-      mounted: function() {
+      mounted() {
         this.title = this.titleField.data;
 
         const extras = kadi.js_resources.extras;
         if (extras.length > 0) {
           this.$refs.editor.initializeEditor(extras);
         }
-      }
+      },
     });
   </script>
 {% endblock %}

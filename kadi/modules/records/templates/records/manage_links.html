@@ -57,7 +57,7 @@
     new Vue({
       el: '#vm',
       methods: {
-        removeRecordLink: function(recordLink) {
+        removeRecordLink(recordLink) {
           if (!confirm(`Are you sure you want to remove '${recordLink.name}'?`)) {
             return;
           }
@@ -65,18 +65,18 @@
           this.$set(recordLink, 'disabled', true);
           $.ajax({
             url: recordLink._actions.remove_link,
-            method: 'DELETE'
+            method: 'DELETE',
           })
-          .done(() => {
-            this.$refs.pagination.update();
-            kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
-          })
-          .fail(xhr => {
-            kadi.alert('Error removing link.', {xhr});
-            recordLink.disabled = false;
-          });
-        }
-      }
+            .done(() => {
+              this.$refs.pagination.update();
+              kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
+            })
+            .fail((xhr) => {
+              kadi.alert('Error removing link.', {xhr});
+              recordLink.disabled = false;
+            });
+        },
+      },
     });
   </script>
 {% endblock %}

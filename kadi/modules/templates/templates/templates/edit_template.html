@@ -50,18 +50,18 @@
     new Vue({
       el: '#vm',
       methods: {
-        deleteTemplate: function() {
+        deleteTemplate() {
           if (confirm('Are you sure you want to permanently remove this template?')) {
             this.$refs.delete.submit();
           }
-        }
+        },
       },
-      mounted: function() {
+      mounted() {
         const extras = kadi.js_resources.extras;
         if (extras && extras.length > 0) {
           this.$refs.editor.initializeEditor(extras);
         }
-      }
+      },
     });
   </script>
 {% endblock %}

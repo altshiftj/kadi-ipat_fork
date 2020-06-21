@@ -46,17 +46,17 @@
                    v-if="editingGlobal"
                    v-model="globalFilename">
 
-            <span class="col-md-4" v-if="!editingGlobal">MIME type</span>
+            <span class="col-md-3" v-if="!editingGlobal">MIME type</span>
 
-            <input class="col-md-4 form-control"
+            <input class="col-md-3 form-control"
                    type="text"
                    placeholder="MIME type"
                    v-if="editingGlobal"
                    v-model="globalMimetype">
 
-            <small class="col-md-1">{$ currentFilesize | filesizeFormat $}</small>
+            <small class="col-md-2">{$ currentFilesize | filesizeFormat $}</small>
 
-            <div class="col-md-2 d-lg-flex justify-content-end">
+            <div class="col-md-2 mt-2 mt-md-0 d-md-flex justify-content-end">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-light"
                         title="Cancel all uploads"
@@ -83,7 +83,7 @@
               </div>
             </div>
 
-            <div class="col-md-1">
+            <div class="col-md-1 mt-2 mt-md-0 d-flex align-items-center">
               <input type="checkbox"
                      :title="allFilesChecked ? 'Uncheck all files' : 'Check all files'"
                      v-model="allFilesChecked"
@@ -95,7 +95,7 @@
           </div>
         </li>
 
-        <li class="list-group-item py-2" v-for="file in paginatedFiles">
+        <li class="list-group-item py-2" v-for="file in paginatedFiles" :key="file.id">
           <div class="row align-items-center">
             <div class="col-md-4" v-if="!file.editing">
               <a :href="file.viewEndpoint" v-if="file.viewEndpoint !== null">
@@ -103,11 +103,12 @@
               </a>
               <span v-if="file.viewEndpoint === null">{$ file.name $}</span>
             </div>
-
             <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.name">
-            <span class="col-md-4 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
-            <input class="col-md-4 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
-            <small class="col-md-1 text-muted">{$ file.size | filesizeFormat $}</small>
+
+            <span class="col-md-3 text-muted" v-if="!file.editing">{$ file.mimetype $}</span>
+            <input class="col-md-3 form-control" type="text" v-if="file.editing" v-model="file.mimetype">
+
+            <small class="col-md-2 text-muted">{$ file.size | filesizeFormat $}</small>
 
             <div class="col-md-3" v-if="file.state !== states.active">
               <div class="row align-items-center">
@@ -134,7 +135,7 @@
               </div>
             </div>
 
-            <div class="col-md-2 d-lg-flex justify-content-end" v-if="file.state === states.active">
+            <div class="col-md-2 mt-2 mt-md-0 d-md-flex justify-content-end" v-if="file.state === states.active">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-light"
                         :title="file.editing ? 'Save changes' : 'Edit file'"
@@ -153,7 +154,8 @@
               </div>
             </div>
 
-            <div class="col-md-1" v-if="file.state === states.active && activeFilesCount > 1">
+            <div class="col-md-1 mt-2 mt-md-0 d-flex align-items-center"
+                 v-if="file.state === states.active && activeFilesCount > 1">
               <input type="checkbox" :disabled="editingGlobal" v-model="file.checked" @click="checkFile(file, $event)">
             </div>
           </div>

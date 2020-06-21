@@ -70,13 +70,13 @@
       el: '#vm',
       data: {
         filter: '',
-        getUsersEndpoint: kadi.js_resources.get_users_endpoint
+        getUsersEndpoint: kadi.js_resources.get_users_endpoint,
       },
       watch: {
-        filter: function() {
-          this.getUsersEndpoint = kadi.js_resources.get_users_endpoint + `?filter=${this.filter}`;
-        }
-      }
+        filter() {
+          this.getUsersEndpoint = `${kadi.js_resources.get_users_endpoint}?filter=${this.filter}`;
+        },
+      },
     });
   </script>
 {% endblock %}
