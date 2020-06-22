@@ -17,7 +17,7 @@ new Vue({
   data: {
     token: kadi.js_resources.token,
     scopes: {},
-    scopesCollapsed: true
+    scopesCollapsed: true,
   },
   methods: {
     removeToken(token) {

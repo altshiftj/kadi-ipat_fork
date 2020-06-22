@@ -191,7 +191,7 @@ new Vue({
 
       _newFiles.forEach((newFile) => {
         let toUpdate = null;
-        for (let file of files) {
+        for (const file of files) {
           if (file.id === newFile.id) {
             toUpdate = file;
             break;
@@ -246,7 +246,7 @@ new Vue({
           const _files = this.files.slice();
           data.forEach((file) => {
             let toRemove = null;
-            for (let f of _files) {
+            for (const f of _files) {
               if (f.id === file.id) {
                 toRemove = f;
                 break;

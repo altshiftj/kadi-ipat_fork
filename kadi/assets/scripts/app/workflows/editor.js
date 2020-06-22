@@ -12,13 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import regeneratorRuntime from 'regenerator-runtime';
+import 'regenerator-runtime';
 import Rete from 'rete';
 import AreaPlugin from 'rete-area-plugin';
 import ConnectionPlugin from 'rete-connection-plugin';
 import ConnectionMasteryPlugin from 'rete-connection-mastery-plugin';
 import ContextMenuPlugin from 'rete-context-menu-plugin';
 import VueRenderPlugin from 'rete-vue-render-plugin';
+
+import WorkflowEditor from 'scripts/lib/workflows/WorkflowEditor';
+import Menu from 'scripts/lib/workflows/Menu.vue';
 
 import NumComponent from 'scripts/lib/workflows/components/NumComponent';
 import StringComponent from 'scripts/lib/workflows/components/StringComponent';
@@ -29,38 +32,24 @@ import UserInputTextComponent from 'scripts/lib/workflows/components/UserInputTe
 import UserInputFileComponent from 'scripts/lib/workflows/components/UserInputFileComponent';
 import UserInputCropImagesComponent from 'scripts/lib/workflows/components/UserInputCropImagesComponent';
 import CustomComponent from 'scripts/lib/workflows/components/CustomComponent';
-import xml_scalardata2image from 'scripts/lib/workflows/xml/scalardata2image';
-import xml_fieldtransform from 'scripts/lib/workflows/xml/fieldtransform';
-import xml_volume from 'scripts/lib/workflows/xml/volume';
-import xml_infile2simgeo from 'scripts/lib/workflows/xml/infile2simgeo';
-import xml_toolcombine from 'scripts/lib/workflows/xml/toolcombine';
-import xml_StartReport from 'scripts/lib/workflows/xml/StartReport';
-import xml_TextReport from 'scripts/lib/workflows/xml/TextReport';
-import xml_EndReport from 'scripts/lib/workflows/xml/EndReport';
-import xml_ImageJMacro from 'scripts/lib/workflows/xml/ImageJMacro';
-import WorkflowEditor from 'scripts/lib/workflows/WorkflowEditor';
 
-import Menu from 'scripts/lib/workflows/Menu.vue';
+import scalardata2image from 'scripts/lib/workflows/xml/scalardata2image';
+import fieldtransformData from 'scripts/lib/workflows/xml/fieldtransform';
+import volumeData from 'scripts/lib/workflows/xml/volume';
+import infile2simgeoData from 'scripts/lib/workflows/xml/infile2simgeo';
+import toolcombineData from 'scripts/lib/workflows/xml/toolcombine';
+import StartReportData from 'scripts/lib/workflows/xml/StartReport';
+import TextReportData from 'scripts/lib/workflows/xml/TextReport';
+import EndReportData from 'scripts/lib/workflows/xml/EndReport';
+import ImageJMacroData from 'scripts/lib/workflows/xml/ImageJMacro';
 
 import 'styles/workflows/workflow-editor.scss';
 
-
-/* Workflow node editor */
-
-const container = document.getElementById('editor');
 const version = 'kadi@0.1.0';
 
-
+const container = document.getElementById('editor');
 const editor = new WorkflowEditor(version, container);
-
-const numSocket = new Rete.Socket('num');
-const strSocket = new Rete.Socket('str');
-const flagSocket = new Rete.Socket('bool');
-const depSocket = new Rete.Socket('dep');
-const anyTypeSocket = new Rete.Socket('any');
-anyTypeSocket.combineWith(numSocket);
-anyTypeSocket.combineWith(strSocket);
-anyTypeSocket.combineWith(flagSocket);
+const engine = new Rete.Engine(version);
 
 editor.use(AreaPlugin);
 editor.use(ConnectionPlugin);
@@ -72,8 +61,10 @@ editor.use(ContextMenuPlugin, {
   searchBar: false,
   items: {
     'Dump JSON': () => {
+      /* eslint-disable no-console */
       console.log(editor.toJSON());
-    }
+      /* eslint-enable no-console */
+    },
   },
   allocate(component) {
     if (component.componentType === 'ToolNode') {
@@ -82,16 +73,44 @@ editor.use(ContextMenuPlugin, {
       return ['+ Input/Output'];
     } else if (component.componentType === 'PromptNode') {
       return ['+ Prompt'];
-    } else {
-      return ['+ Source'];
     }
+    return ['+ Source'];
   },
   rename(component) {
     return component.name;
+  },
+});
+
+editor.on('process nodecreated noderemoved connectioncreated connectionremoved', async() => {
+  // This flag is set when calling fromJSON, in which case we can ignore the events.
+  if (editor.silent) {
+    return;
   }
+
+  await engine.abort();
+  await engine.process(editor.toJSONrete());
+});
+
+editor.on('click', () => {
+  editor.selected.clear();
+  editor.nodes.map((n) => n.update());
+});
+
+editor.on('zoom', ({source}) => {
+  return source !== 'dblclick';
 });
 
 editor.view.resize();
+
+const numSocket = new Rete.Socket('num');
+const strSocket = new Rete.Socket('str');
+const flagSocket = new Rete.Socket('bool');
+const depSocket = new Rete.Socket('dep');
+
+const anyTypeSocket = new Rete.Socket('any');
+anyTypeSocket.combineWith(numSocket);
+anyTypeSocket.combineWith(strSocket);
+anyTypeSocket.combineWith(flagSocket);
 
 const numComponent = new NumComponent(numSocket);
 const strComponent = new StringComponent(strSocket);
@@ -101,133 +120,40 @@ const fileInComponent = new FileInComponent(strSocket, depSocket, anyTypeSocket)
 const userInputTextComponent = new UserInputTextComponent(strSocket, depSocket);
 const userInputFileComponent = new UserInputFileComponent(strSocket, depSocket);
 const userInputCropImagesComponent = new UserInputCropImagesComponent(strSocket, depSocket);
-const customComponent = new CustomComponent(
-  xml_scalardata2image,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
-const customComponent_ft = new CustomComponent(
-  xml_fieldtransform,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
-const customComponent_vol = new CustomComponent(xml_volume, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket);
-const customComponent_infile2simgeo = new CustomComponent(
-  xml_infile2simgeo,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
-const customComponent_toolcombine = new CustomComponent(
-  xml_toolcombine,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
-const customComponent_StartReport = new CustomComponent(
-  xml_StartReport,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
-const customComponent_TextReport = new CustomComponent(
-  xml_TextReport,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
-const customComponent_EndReport = new CustomComponent(
-  xml_EndReport,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
-const customComponent_ImageJMacro = new CustomComponent(
-  xml_ImageJMacro,
-  numSocket,
-  strSocket,
-  flagSocket,
-  depSocket,
-  anyTypeSocket
-);
 
-editor.register(numComponent);
-editor.register(strComponent);
-editor.register(flagComponent);
-editor.register(fileOutComponent);
-editor.register(fileInComponent);
-editor.register(userInputTextComponent);
-editor.register(userInputFileComponent);
-editor.register(userInputCropImagesComponent);
-editor.register(customComponent);
-editor.register(customComponent_ft);
-editor.register(customComponent_vol);
-editor.register(customComponent_infile2simgeo);
-editor.register(customComponent_toolcombine);
-editor.register(customComponent_ImageJMacro);
-editor.register(customComponent_StartReport);
-editor.register(customComponent_TextReport);
-editor.register(customComponent_EndReport);
+const customComponentSockets = [numSocket, strSocket, flagSocket, depSocket, anyTypeSocket];
+const customComponent = new CustomComponent(scalardata2image, ...customComponentSockets);
+const fieldtransform = new CustomComponent(fieldtransformData, ...customComponentSockets);
+const volume = new CustomComponent(volumeData, ...customComponentSockets);
+const infile2simgeo = new CustomComponent(infile2simgeoData, ...customComponentSockets);
+const toolcombine = new CustomComponent(toolcombineData, ...customComponentSockets);
+const StartReport = new CustomComponent(StartReportData, ...customComponentSockets);
+const TextReport = new CustomComponent(TextReportData, ...customComponentSockets);
+const EndReport = new CustomComponent(EndReportData, ...customComponentSockets);
+const ImageJMacro = new CustomComponent(ImageJMacroData, ...customComponentSockets);
 
-const engine = new Rete.Engine(version);
-engine.register(numComponent);
-engine.register(strComponent);
-engine.register(flagComponent);
-engine.register(fileOutComponent);
-engine.register(fileInComponent);
-engine.register(userInputTextComponent);
-engine.register(userInputFileComponent);
-engine.register(userInputCropImagesComponent);
-engine.register(customComponent);
-engine.register(customComponent_ft);
-engine.register(customComponent_vol);
-engine.register(customComponent_infile2simgeo);
-engine.register(customComponent_toolcombine);
-engine.register(customComponent_ImageJMacro);
-engine.register(customComponent_StartReport);
-engine.register(customComponent_TextReport);
-engine.register(customComponent_EndReport);
-
-editor.on('process nodecreated noderemoved connectioncreated connectionremoved', async () => {
-  await engine.abort();
-  await engine.process(editor.toJSONrete());
+[
+  numComponent,
+  strComponent,
+  flagComponent,
+  fileOutComponent,
+  fileInComponent,
+  userInputTextComponent,
+  userInputFileComponent,
+  userInputCropImagesComponent,
+  customComponent,
+  fieldtransform,
+  volume,
+  infile2simgeo,
+  toolcombine,
+  StartReport,
+  TextReport,
+  EndReport,
+  ImageJMacro,
+].forEach((c) => {
+  editor.register(c);
+  engine.register(c);
 });
-
-async function loadFromJSON(data) {
-  await editor.fromJSON(data);
-  editor.view.resize();
-  AreaPlugin.zoomAt(editor);
-  editor.trigger('process');
-}
-
-editor.on('click', () => {
-  editor.selected.clear();
-  editor.nodes.map((n) => n.update());
-});
-
-editor.on('zoom', ({ source }) => {
-  return source !== 'dblclick';
-});
-
-window.editor = editor;
-
-/* Workflow editor menu */
 
 new Vue({
   el: '#vm',
@@ -237,23 +163,23 @@ new Vue({
     currentWorkflow: null,
     loadingWorkflow: false,
     requestInProgress: false,
-    unsavedChanges: false
+    unsavedChanges: false,
   },
   methods: {
-    resetEditor: function () {
+    resetEditor() {
       editor.clear();
       this.currentWorkflow = null;
       this.unsavedChanges = false;
       this.name = 'Untitled workflow';
     },
 
-    updateCurrentWorkflow: function (workflow) {
+    updateCurrentWorkflow(workflow) {
       this.currentWorkflow = workflow;
       this.unsavedChanges = false;
       this.name = workflow.name;
     },
 
-    discardChanges: function () {
+    discardChanges() {
       if (this.unsavedChanges && !confirm(this.unsavedChangesMsg)) {
         return;
       }
@@ -261,12 +187,12 @@ new Vue({
       this.resetEditor();
     },
 
-    saveChanges: function (asCopy = false) {
+    saveChanges(asCopy = false) {
       this.requestInProgress = true;
 
       let msg = '';
       const settings = {
-        data: JSON.stringify({ name: this.name, data: editor.toJSON() })
+        data: JSON.stringify({name: this.name, data: editor.toJSON()}),
       };
 
       if (this.currentWorkflow !== null && !asCopy) {
@@ -280,21 +206,21 @@ new Vue({
       }
 
       $.ajax(settings)
-      .done(data => {
-        this.updateCurrentWorkflow(data);
-        kadi.alert(msg, {type: 'success'})
-      })
-      .fail(xhr => {
-        if (xhr.status === 400) {
-          kadi.alert('Invalid name or workflow data.');
-        } else {
-          kadi.alert('Error saving workflow.', {xhr});
-        }
-      })
-      .always(() => this.requestInProgress = false);
+        .done((data) => {
+          this.updateCurrentWorkflow(data);
+          kadi.alert(msg, {type: 'success'});
+        })
+        .fail((xhr) => {
+          if (xhr.status === 400) {
+            kadi.alert('Invalid name or workflow data.');
+          } else {
+            kadi.alert('Error saving workflow.', {xhr});
+          }
+        })
+        .always(() => this.requestInProgress = false);
     },
 
-    loadWorkflow: function (endpoint) {
+    loadWorkflow(endpoint) {
       if (this.unsavedChanges && !confirm(this.unsavedChangesMsg)) {
         return;
       }
@@ -302,23 +228,23 @@ new Vue({
       this.loadingWorkflow = false;
 
       $.ajax(endpoint)
-      .done(data => {
-        editor.fromJSON(data.data)
-        .then(success => {
-          if (!success) {
-            kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
-          }
+        .done((data) => {
+          editor.fromJSON(data.data)
+            .then((success) => {
+              if (!success) {
+                kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
+              }
+            })
+            .catch(() => kadi.alert('Error parsing workflow data.'))
+            .finally(() => {
+              AreaPlugin.zoomAt(editor);
+              this.updateCurrentWorkflow(data);
+            });
         })
-        .catch(() => kadi.alert('Error parsing workflow data.'))
-        .finally(() => {
-          AreaPlugin.zoomAt(editor);
-          this.updateCurrentWorkflow(data);
-        });
-      })
-      .fail(xhr => kadi.alert('Error loading workflow.', {xhr}));
+        .fail((xhr) => kadi.alert('Error loading workflow.', {xhr}));
     },
 
-    deleteWorkflow: function () {
+    deleteWorkflow() {
       const msg = `Are you sure you want to delete '${this.currentWorkflow.name}'?`;
       if (!confirm(msg)) {
         return;
@@ -330,19 +256,19 @@ new Vue({
         url: this.currentWorkflow._actions.remove,
         method: 'DELETE',
       })
-      .done(() => {
-        this.resetEditor();
-        kadi.alert('Workflow deleted successfully.', {type: 'success'});
-      })
-      .fail(xhr => kadi.alert('Error deleting workflow.', {xhr}))
-      .always(() => this.requestInProgress = false);
+        .done(() => {
+          this.resetEditor();
+          kadi.alert('Workflow deleted successfully.', {type: 'success'});
+        })
+        .fail((xhr) => kadi.alert('Error deleting workflow.', {xhr}))
+        .always(() => this.requestInProgress = false);
     },
 
-    resetView: function() {
+    resetView() {
       AreaPlugin.zoomAt(editor);
     },
 
-    toggleFullscreen: function() {
+    toggleFullscreen() {
       const isFullscreen = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
       if (!isFullscreen) {
         $('#editor-wrapper')[0].requestFullscreen();
@@ -353,14 +279,14 @@ new Vue({
         $('#editor-wrapper').css('border-radius', '0.25rem');
         $('#editor-container').css('height', '75vh');
       }
-    }
+    },
   },
   computed: {
-    toolbarBtnClass: function() {
+    toolbarBtnClass() {
       return 'btn btn-sm btn-light text-primary';
-    }
+    },
   },
-  mounted: function () {
+  mounted() {
     this.resetEditor();
 
     // TODO: Needs another event when changing controls (could propably be done easiest in a custom node).
@@ -377,12 +303,14 @@ new Vue({
       }
     });
 
-    window.addEventListener('beforeunload', e => {
+    /* eslint-disable consistent-return */
+    window.addEventListener('beforeunload', (e) => {
       if (this.unsavedChanges) {
         e.preventDefault();
         (e || window.event).returnValue = '';
         return '';
       }
     });
-  }
+    /* eslint-enable consistent-return */
+  },
 });
