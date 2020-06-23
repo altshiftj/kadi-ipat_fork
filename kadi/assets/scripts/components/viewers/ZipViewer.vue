@@ -30,8 +30,7 @@
           <strong>{{ entry.name }}</strong>
         </collapse-item>
 
-        <zip-preview class="collapse show" :id="entry.id" :entries="entry.files">
-        </zip-preview>
+        <zip-viewer class="collapse show" :id="entry.id" :entries="entry.files"></zip-viewer>
       </div>
     </li>
   </ul>
