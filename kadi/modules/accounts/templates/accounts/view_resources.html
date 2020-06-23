@@ -27,17 +27,17 @@
       <ul class="nav nav-tabs card-header-tabs">
         <li class="nav-item">
           <a class="nav-link {% if tab != 'groups' %}active{% endif %}" data-toggle="tab" href="#view-records">
-           Created records
+           Records
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-toggle="tab" href="#view-collections">
-            Created collections
+            Collections
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-toggle="tab" href="#view-templates">
-            Created templates
+            Templates
           </a>
         </li>
         <li class="nav-item">
@@ -51,58 +51,91 @@
     <div class="card-body">
       <div class="tab-content">
         <div id="view-records" class="tab-pane {% if tab != 'groups' %}show active{% endif %}">
-          <resource-view title="Created records"
-                         placeholder="No records."
-                         endpoint="{{ url_for('api.get_user_records', id=user.id, _internal=True) }}"
-                         :per-page="12"
-                         :enable-filter="true">
-          </resource-view>
+          {% for title, endpoint in [
+            ("Created records", url_for('api.get_user_records', id=user.id, _internal=True)),
+            ("Records shared with this user", url_for('api.get_user_records', id=user.id, shared=True, _internal=True)),
+          ] %}
+            {% if not loop.last or user.id != current_user.id %}
+              <resource-view title="{{ title }}"
+                             placeholder="No records."
+                             endpoint="{{ endpoint }}"
+                             :per-page="6"
+                             :enable-filter="true">
+              </resource-view>
+
+              {% if not loop.last and user.id != current_user.id %}
+                <hr>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
         </div>
 
         <div id="view-collections" class="tab-pane">
-          <resource-view title="Created collections"
-                         placeholder="No collections."
-                         endpoint="{{ url_for('api.get_user_collections', id=user.id, _internal=True) }}"
-                         :per-page="12"
-                         :enable-filter="true">
-          </resource-view>
+          {% for title, endpoint in [
+            ("Created collections", url_for('api.get_user_collections', id=user.id, _internal=True)),
+            ("Collections shared with this user", url_for('api.get_user_collections', id=user.id, shared=True, _internal=True)),
+          ] %}
+            {% if not loop.last or user.id != current_user.id %}
+              <resource-view title="{{ title }}"
+                             placeholder="No collections."
+                             endpoint="{{ endpoint }}"
+                             :per-page="6"
+                             :enable-filter="true">
+              </resource-view>
+
+              {% if not loop.last and user.id != current_user.id %}
+                <hr>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
         </div>
 
         <div id="view-templates" class="tab-pane">
-          <paginated-data endpoint="{{ url_for('api.get_user_templates', id=user.id, _internal=True) }}"
-                          placeholder="No templates."
-                          :per-page="12"
-                          :enable-filter="true">
-            <template #default="paginationProps">
-              <p>
-                <strong>Created templates</strong>
-                <span class="badge badge-pill badge-light text-muted border border-muted">
-                  {$ paginationProps.total $}
-                </span>
-              </p>
+          {% for title, endpoint in [
+            ("Created templates", url_for('api.get_user_templates', id=user.id, _internal=True)),
+            ("Templates shared with this user", url_for('api.get_user_templates', id=user.id, shared=True, _internal=True)),
+          ] %}
+            {% if not loop.last or user.id != current_user.id %}
+              <paginated-data endpoint="{{ endpoint }}"
+                              placeholder="No templates."
+                              :per-page="6"
+                              :enable-filter="true">
+                <template #default="paginationProps">
+                  <p>
+                    <strong>{{ title }}</strong>
+                    <span class="badge badge-pill badge-light text-muted border border-muted">
+                      {$ paginationProps.total $}
+                    </span>
+                  </p>
 
-              <card-deck :items="paginationProps.items">
-                <template #default="props">
-                  <div class="card-body pt-3 pb-1">
-                    <a :href="props.item._links.view" class="stretched-link">
-                      <p>
-                        <strong>{$ props.item.name $}</strong>
-                        <span class="badge badge-primary font-weight-normal float-right">
-                          {$ props.item.type | capitalize $}
-                        </span>
-                      </p>
-                    </a>
-                  </div>
-                  <div class="card-footer bg-white py-1">
-                    <small class="text-muted">
-                      Last modified
-                      <from-now :timestamp="props.item.last_modified"></from-now>
-                    </small>
-                  </div>
+                  <card-deck :items="paginationProps.items">
+                    <template #default="props">
+                      <div class="card-body pt-3 pb-1">
+                        <a :href="props.item._links.view" class="stretched-link">
+                          <p>
+                            <strong>{$ props.item.name $}</strong>
+                            <span class="badge badge-primary font-weight-normal float-right">
+                              {$ props.item.type | capitalize $}
+                            </span>
+                          </p>
+                        </a>
+                      </div>
+                      <div class="card-footer bg-white py-1">
+                        <small class="text-muted">
+                          Last modified
+                          <from-now :timestamp="props.item.last_modified"></from-now>
+                        </small>
+                      </div>
+                    </template>
+                  </card-deck>
                 </template>
-              </card-deck>
-            </template>
-          </paginated-data>
+              </paginated-data>
+
+              {% if not loop.last and user.id != current_user.id %}
+                <hr>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
         </div>
 
         <div id="view-groups" class="tab-pane {% if tab == 'groups' %}show active{% endif %}">

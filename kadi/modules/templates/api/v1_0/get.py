@@ -55,7 +55,7 @@ def get_templates():
     )
 
     data = create_pagination_data(
-        paginated_templates.total, page, per_page, "api.get_templates"
+        paginated_templates.total, page, per_page, "api.get_templates", filter=filter
     )
 
     schema = TemplateSchema(many=True)

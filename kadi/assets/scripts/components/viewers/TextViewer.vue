@@ -25,6 +25,7 @@
 <style scoped>
 .line:hover {
   background-color: #d9d9d9;
+  white-space: pre-wrap;
 }
 </style>
 

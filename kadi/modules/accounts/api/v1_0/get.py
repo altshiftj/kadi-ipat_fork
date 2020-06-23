@@ -82,7 +82,9 @@ def get_users():
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(users.total, page, per_page, "api.get_users")
+    data = create_pagination_data(
+        users.total, page, per_page, "api.get_users", filter=filter
+    )
 
     schema = UserSchema(many=True)
     users = schema.dump(users.items)
@@ -133,7 +135,7 @@ def get_user_identities(id):
 @login_required
 @scopes_required("user.read", "record.read")
 def get_user_records(id):
-    """Get all created records of the user with the given ID.
+    """Get all created or shared records of the user with the given ID.
 
     :status 200: Return the records, ordered by last modification date.
     """
@@ -143,15 +145,23 @@ def get_user_records(id):
 
     page, per_page = paginated_request_data()
     filter = request.args.get("filter", "").strip()
+    shared = request.args.get("shared")
+
+    resource_creator = user
+    resource_viewer = current_user
+
+    if shared:
+        resource_creator = current_user
+        resource_viewer = user
 
     record_ids = (
-        get_permitted_objects(current_user, "read", "record")
+        get_permitted_objects(resource_viewer, "read", "record")
         .active()
         .with_entities(Record.id)
     )
 
     paginated_records = (
-        user.records.filter(
+        resource_creator.records.filter(
             Record.id.in_(record_ids),
             db.or_(
                 Record.title.ilike(f"%{filter}%"),
@@ -163,7 +173,13 @@ def get_user_records(id):
     )
 
     data = create_pagination_data(
-        paginated_records.total, page, per_page, "api.get_user_records", id=user.id
+        paginated_records.total,
+        page,
+        per_page,
+        "api.get_user_records",
+        id=resource_creator.id,
+        filter=filter,
+        shared=shared,
     )
 
     schema = RecordSchema(many=True)
@@ -177,7 +193,7 @@ def get_user_records(id):
 @login_required
 @scopes_required("user.read", "collection.read")
 def get_user_collections(id):
-    """Get all created collections of the user with the given ID.
+    """Get all created or shared collections of the user with the given ID.
 
     :status 200: Return the collections, ordered by last modification date.
     """
@@ -187,15 +203,23 @@ def get_user_collections(id):
 
     page, per_page = paginated_request_data()
     filter = request.args.get("filter", "").strip()
+    shared = request.args.get("shared")
+
+    resource_creator = user
+    resource_viewer = current_user
+
+    if shared:
+        resource_creator = current_user
+        resource_viewer = user
 
     collection_ids = (
-        get_permitted_objects(current_user, "read", "collection")
+        get_permitted_objects(resource_viewer, "read", "collection")
         .active()
         .with_entities(Collection.id)
     )
 
     paginated_collections = (
-        user.collections.filter(
+        resource_creator.collections.filter(
             Collection.id.in_(collection_ids),
             db.or_(
                 Collection.title.ilike(f"%{filter}%"),
@@ -211,12 +235,66 @@ def get_user_collections(id):
         page,
         per_page,
         "api.get_user_collections",
-        id=user.id,
+        id=resource_creator.id,
+        filter=filter,
+        shared=shared,
     )
 
     schema = CollectionSchema(many=True)
     collections = schema.dump(paginated_collections.items)
     data["items"] = collections
+
+    return json_response(200, data)
+
+
+@api("/users/<int:id>/templates")
+@login_required
+@scopes_required("user.read", "template.read")
+def get_user_templates(id):
+    """Get all created or shared templates of the user with the given ID.
+
+    :status 200: Return the templates, ordered by last modification date.
+    """
+    user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
+
+    page, per_page = paginated_request_data()
+    filter = request.args.get("filter", "").strip()
+    shared = request.args.get("shared")
+
+    resource_creator = user
+    resource_viewer = current_user
+
+    if shared:
+        resource_creator = current_user
+        resource_viewer = user
+
+    template_ids = get_permitted_objects(
+        resource_viewer, "read", "template"
+    ).with_entities(Template.id)
+
+    paginated_templates = (
+        resource_creator.templates.filter(
+            Template.id.in_(template_ids), Template.name.ilike(f"%{filter}%"),
+        )
+        .order_by(Template.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_templates.total,
+        page,
+        per_page,
+        "api.get_user_templates",
+        id=resource_creator.id,
+        filter=filter,
+        shared=shared,
+    )
+
+    schema = TemplateSchema(many=True)
+    templates = schema.dump(paginated_templates.items)
+    data["items"] = templates
 
     return json_response(200, data)
 
@@ -254,50 +332,17 @@ def get_user_groups(id):
     )
 
     data = create_pagination_data(
-        paginated_groups.total, page, per_page, "api.get_user_groups", id=user.id
+        paginated_groups.total,
+        page,
+        per_page,
+        "api.get_user_groups",
+        id=user.id,
+        filter=filter,
     )
 
     schema = GroupSchema(many=True)
     groups = schema.dump(paginated_groups.items)
     data["items"] = groups
-
-    return json_response(200, data)
-
-
-@api("/users/<int:id>/templates")
-@login_required
-@scopes_required("user.read", "template.read")
-def get_user_templates(id):
-    """Get all created templates of the user with the given ID.
-
-    :status 200: Return the templates, ordered by last modification date.
-    """
-    user = User.query.get_or_404(id)
-    if user.is_merged:
-        abort(404)
-
-    page, per_page = paginated_request_data()
-    filter = request.args.get("filter", "").strip()
-
-    template_ids = get_permitted_objects(
-        current_user, "read", "template"
-    ).with_entities(Template.id)
-
-    paginated_templates = (
-        user.templates.filter(
-            Template.id.in_(template_ids), Template.name.ilike(f"%{filter}%"),
-        )
-        .order_by(Template.last_modified.desc())
-        .paginate(page, per_page, False)
-    )
-
-    data = create_pagination_data(
-        paginated_templates.total, page, per_page, "api.get_user_templates", id=user.id
-    )
-
-    schema = TemplateSchema(many=True)
-    templates = schema.dump(paginated_templates.items)
-    data["items"] = templates
 
     return json_response(200, data)
 
