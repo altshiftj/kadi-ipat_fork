@@ -309,7 +309,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
         newNode.model.name = oldNode.model_name;
 
         const iterator = oldNode.inputs.keys();
-        iterator.next(); // Dependencies are not saved
+        iterator.next(); // Dependencies are not saved.
         for (let j = 1; j < oldNode.inputs.size; j++) {
           const inp = oldNode.inputs.get(iterator.next().value).key;
           newNode.model[inp] = oldNode.data[inp] || '';

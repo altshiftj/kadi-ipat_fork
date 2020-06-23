@@ -167,7 +167,9 @@ new Vue({
   },
   methods: {
     resetEditor() {
+      editor.silent = true;
       editor.clear();
+      editor.silent = false;
       this.currentWorkflow = null;
       this.unsavedChanges = false;
       this.name = 'Untitled workflow';
