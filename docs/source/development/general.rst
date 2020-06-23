@@ -278,3 +278,19 @@ the lowest common revision:
 Note that we need to be one the branch that actually has the missing migration
 scripts to be able to run them. Also, this can potentially erase some data from
 the database, depending on the content of the migration scripts.
+
+The Flask dev server and/or the webpack watcher are not working properly
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Both the Flask development server and webpack use inotify to efficiently watch
+for any file changes to automatically restart the server/rebuild the asset
+bundles. The number of file watches that inotify can use may be limited by the
+operating system per default. In that case, the limit can be increased
+permanently by running:
+
+.. code-block:: bash
+
+  echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sudo sysctl -p
+
+This amount should be fine in most cases. However, note that this might use
+more (unswappable) kernel memory than before.
