@@ -102,7 +102,7 @@ def records():
     pagination = create_pagination(total_records, page, per_page)
 
     tags = (
-        Tag.query.join(Record.tags)
+        records_query.join(Record.tags)
         .filter(Record.state == "active")
         .order_by(Tag.name)
         .with_entities(Tag.name)

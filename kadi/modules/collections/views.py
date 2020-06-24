@@ -86,7 +86,7 @@ def collections():
     pagination = create_pagination(total_collections, page, per_page)
 
     tags = (
-        Tag.query.join(Collection.tags)
+        collections_query.join(Collection.tags)
         .filter(Collection.state == "active")
         .order_by(Tag.name)
         .with_entities(Tag.name)
