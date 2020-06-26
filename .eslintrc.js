@@ -9,6 +9,7 @@ module.exports = {
     'plugin:vue/essential',
   ],
   'globals': {
+    'axios': 'readonly',
     'kadi': 'readonly',
     'i18n': 'readonly',
     'Vue': 'readonly',
