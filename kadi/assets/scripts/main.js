@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import axios from 'axios';
 import i18next from 'i18next';
 import jQuery from 'jquery';
 import Vue from 'vue';
@@ -22,12 +23,16 @@ import translations from 'translations/all';
 import utils from 'scripts/lib/utils';
 import 'styles/main.scss';
 
-// Globally accessible objects for ease of use in templates and dependent libraries.
+// Globally accessible objects.
 window.kadi = kadi;
 window.kadi.utils = utils;
+window.axios = axios;
+window.i18n = i18next;
 window.$ = window.jQuery = jQuery;
 window.Vue = Vue;
-window.i18n = i18next;
+
+// Global axios settings.
+axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.js_resources.csrf_token
 
 // Global i18n settings.
 i18next.init({
