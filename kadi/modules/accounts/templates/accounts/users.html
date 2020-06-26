@@ -27,7 +27,7 @@
 
   <br>
 
-  <paginated-data placeholder="No users." :endpoint="getUsersEndpoint" :per-page="12">
+  <dynamic-pagination placeholder="No users." :endpoint="getUsersEndpoint" :per-page="12">
     <template #default="paginationProps">
       <card-deck :items="paginationProps.items">
         <template #default="props">
@@ -61,7 +61,7 @@
         </template>
       </card-deck>
     </template>
-  </paginated-data>
+  </dynamic-pagination>
 {% endblock %}
 
 {% block scripts %}

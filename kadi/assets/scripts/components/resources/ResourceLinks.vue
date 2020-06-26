@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
+  <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
     <template #default="props">
       <div class="row">
         <div class="col-lg-4">
@@ -44,7 +44,7 @@
         </li>
       </ul>
     </template>
-  </paginated-data>
+  </dynamic-pagination>
 </template>
 
 <script>

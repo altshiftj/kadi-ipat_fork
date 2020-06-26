@@ -90,10 +90,10 @@
 
       <hr>
 
-      <paginated-data endpoint="{{ url_for('api.get_access_tokens') }}"
-                      placeholder="No access tokens."
-                      :per-page="5"
-                      ref="pagination">
+      <dynamic-pagination endpoint="{{ url_for('api.get_access_tokens') }}"
+                          placeholder="No access tokens."
+                          :per-page="5"
+                          ref="pagination">
         <template #default="props">
           <ul class="list-group" v-if="props.total > 0">
             <li class="list-group-item py-2 bg-light">
@@ -149,7 +149,7 @@
             </li>
           </ul>
         </template>
-      </paginated-data>
+      </dynamic-pagination>
     </div>
   </div>
 {% endblock %}

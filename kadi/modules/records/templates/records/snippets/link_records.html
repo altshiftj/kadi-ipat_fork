@@ -28,10 +28,10 @@
 
 <hr>
 
-<paginated-data endpoint="{{ url_for('api.get_record_links', id=record.id, linkable=True, _internal=True) }}"
-                placeholder="No records."
-                :per-page="5"
-                ref="pagination">
+<dynamic-pagination endpoint="{{ url_for('api.get_record_links', id=record.id, linkable=True, _internal=True) }}"
+                    placeholder="No records."
+                    :per-page="5"
+                    ref="pagination">
   <template #default="props">
     <ul class="list-group" v-if="props.total > 0">
       <li class="list-group-item bg-light py-2">
@@ -68,4 +68,4 @@
       </li>
     </ul>
   </template>
-</paginated-data>
+</dynamic-pagination>

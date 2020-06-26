@@ -14,9 +14,30 @@
 
 <template>
   <div>
-    <pagination-control :total="total" :per-page="perPage" @update-page="updatePage" ref="pagination">
-      <i class="fas fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
-    </pagination-control>
+    <slot :items="items" :total="total"></slot>
+
+    <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
+    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
+
+    <div class="row align-items-end" :class="{'mt-4': total > perPage || (enableFilter && initialized)}">
+      <div class="col-sm-8 mb-2 mb-sm-0" v-show="total > perPage">
+        <pagination-control :total="total" :per-page="perPage" @update-page="updatePage" ref="pagination">
+          <i class="fas fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
+        </pagination-control>
+      </div>
+
+      <div class="col-sm-4" v-if="enableFilter && initialized">
+        <div class="input-group">
+          <input class="form-control form-control-sm" type="search" :placeholder="filterPlaceholder" v-model="filter">
+
+          <div class="input-group-append">
+            <button type="button" class="btn btn-sm btn-light clear-btn" @click="filter = ''">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -24,27 +45,53 @@
 export default {
   data() {
     return {
+      items: [],
+      total: 0,
       page: 1,
+      filter: '',
+      endpoint_: this.endpoint,
+      initialized: false,
       loading: false,
       timeoutHandle: null,
     };
   },
   props: {
     endpoint: String,
-    total: Number,
     args: {
       type: Object,
-      default: () => ({}),
+      default: () => ({_internal: true}),
+    },
+    placeholder: {
+      type: String,
+      default: 'No data.',
     },
     perPage: {
       type: Number,
       default: 10,
     },
+    enableFilter: {
+      type: Boolean,
+      default: false,
+    },
+    filterPlaceholder: {
+      type: String,
+      default: 'Filter',
+    },
+    filterParam: {
+      type: String,
+      default: '?filter',
+    },
   },
   watch: {
     endpoint() {
-      // If the endpoint changes, we manually set the current page to 1 again and force an update.
+      this.endpoint_ = this.endpoint;
       this.$refs.pagination.updatePage(1, true);
+    },
+    filter() {
+      if (this.enableFilter) {
+        this.endpoint_ = `${this.endpoint}${this.filterParam}=${this.filter}`;
+        this.$refs.pagination.updatePage(1, true);
+      }
     },
   },
   methods: {
@@ -60,18 +107,19 @@ export default {
       }
 
       this.timeoutHandle = setTimeout(() => {
-        $.ajax({
-          url: this.endpoint,
-          data: {
-            page: this.page,
-            per_page: this.perPage,
-            ...this.args,
-          },
-        })
-          .done((data) => this.$emit('update-data', data))
-          .fail((xhr) => kadi.alert('Error loading data.', {xhr, scrollTo: false}))
-          .always(() => this.loading = false);
+        axios.get(this.endpoint_, {params: {page: this.page, per_page: this.perPage, ...this.args}})
+          .then((response) => {
+            this.initialized = true;
+            this.items = response.data.items;
+            this.total = response.data._pagination.total_items;
+          })
+          .catch((error) => kadi.alert('Error loading data.', {xhr: error.request, scrollTo: false}))
+          .then(() => this.loading = false);
       }, 500);
+    },
+    // Convenience function for forcing an update from outside.
+    update() {
+      this.updateData();
     },
   },
   mounted() {

@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <paginated-data :endpoint="endpoint" placeholder="No revisions.">
+  <dynamic-pagination :endpoint="endpoint" placeholder="No revisions.">
     <template #default="props">
       <div v-for="revision in props.items" :key="revision.id">
         <p>
@@ -74,7 +74,7 @@
         </p>
       </div>
     </template>
-  </paginated-data>
+  </dynamic-pagination>
 </template>
 
 <script>

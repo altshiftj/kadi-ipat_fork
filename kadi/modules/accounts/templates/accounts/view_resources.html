@@ -96,10 +96,10 @@
             ("Templates shared with this user", url_for('api.get_user_templates', id=user.id, shared=True, _internal=True)),
           ] %}
             {% if not loop.last or user.id != current_user.id %}
-              <paginated-data endpoint="{{ endpoint }}"
-                              placeholder="No templates."
-                              :per-page="6"
-                              :enable-filter="true">
+              <dynamic-pagination endpoint="{{ endpoint }}"
+                                  placeholder="No templates."
+                                  :per-page="6"
+                                  :enable-filter="true">
                 <template #default="paginationProps">
                   <p>
                     <strong>{{ title }}</strong>
@@ -129,7 +129,7 @@
                     </template>
                   </card-deck>
                 </template>
-              </paginated-data>
+              </dynamic-pagination>
 
               {% if not loop.last and user.id != current_user.id %}
                 <hr>

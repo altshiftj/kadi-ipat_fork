@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <paginated-data :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage">
+  <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage">
     <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
@@ -59,7 +59,7 @@
         </template>
       </card-deck>
     </template>
-  </paginated-data>
+  </dynamic-pagination>
 </template>
 
 <script>

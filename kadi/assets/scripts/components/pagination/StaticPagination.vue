@@ -14,22 +14,17 @@
 
 <template>
   <div>
-    <slot :items="items" :total="total"></slot>
+    <slot :items="paginatedItems" :total="total"></slot>
 
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
     <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
     <div class="row align-items-end" :class="{'mt-4': total > perPage || (enableFilter && initialized)}">
-      <div class="col-lg-7 mb-2 mb-lg-0" v-show="total > perPage">
-        <dynamic-pagination :endpoint="endpoint_"
-                            :args="{_internal: true}"
-                            :total="total"
-                            :per-page="perPage"
-                            @update-data="updateData"
-                            ref="pagination">
-        </dynamic-pagination>
+      <div class="col-sm-8 mb-2 mb-sm-0" v-show="total > perPage">
+        <pagination-control :total="total" :per-page="perPage" @update-page="updatePage"></pagination-control>
       </div>
-      <div class="col-lg-5" v-if="enableFilter && initialized">
+
+      <div class="col-sm-4" v-if="enableFilter && initialized">
         <div class="input-group">
           <input class="form-control form-control-sm" type="search" :placeholder="filterPlaceholder" v-model="filter">
 
@@ -49,14 +44,17 @@ export default {
   data() {
     return {
       items: [],
-      total: 0,
+      page: 1,
       filter: '',
-      endpoint_: this.endpoint,
       initialized: false,
     };
   },
   props: {
     endpoint: String,
+    args: {
+      type: Object,
+      default: () => ({_internal: true}),
+    },
     placeholder: {
       type: String,
       default: 'No data.',
@@ -73,30 +71,58 @@ export default {
       type: String,
       default: 'Filter',
     },
-    filterParam: {
-      type: String,
-      default: '?filter',
+    filterProps: {
+      type: Array,
+      default: () => [],
     },
   },
-  watch: {
-    endpoint() {
-      this.endpoint_ = this.endpoint;
-    },
-    filter() {
-      if (this.enableFilter) {
-        this.endpoint_ = `${this.endpoint}${this.filterParam}=${this.filter}`;
+  computed: {
+    filteredItems() {
+      const filter = this.filter.toLowerCase().trim();
+      if (!this.enableFilter || filter === '') {
+        return this.items;
       }
+
+      const items = [];
+      this.items.slice().forEach((item) => {
+        for (const prop of this.filterProps) {
+          if (kadi.utils.getProp(item, prop).toLowerCase().includes(filter)) {
+            items.push(item);
+            break;
+          }
+        }
+      });
+
+      return items;
+    },
+    paginatedItems() {
+      const start = (this.page - 1) * this.perPage;
+      const end = start + this.perPage;
+      return this.filteredItems.slice(start, end);
+    },
+    total() {
+      return this.filteredItems.length;
     },
   },
   methods: {
-    updateData(data) {
-      this.initialized = true;
-      this.items = data.items;
-      this.total = data._pagination.total_items;
+    updatePage(page) {
+      this.page = page;
     },
+    updateData() {
+      axios.get(this.endpoint, {params: {page: this.page, per_page: this.perPage, ...this.args}})
+        .then((response) => {
+          this.initialized = true;
+          this.items = response.data;
+        })
+        .catch((error) => kadi.alert('Error loading data.', {xhr: error.request, scrollTo: false}));
+    },
+    // Convenience function for forcing an update from outside.
     update() {
-      this.$refs.pagination.updateData();
+      this.updateData();
     },
+  },
+  mounted() {
+    this.updateData();
   },
 };
 </script>
