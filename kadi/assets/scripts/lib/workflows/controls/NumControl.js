@@ -13,10 +13,10 @@
  * limitations under the License. */
 
 import Rete from 'rete';
-import VueNumControl from "scripts/lib/workflows/controls/NumControl.vue";
+import VueNumControl from 'scripts/lib/workflows/controls/NumControl.vue';
 
 export default class NumControl extends Rete.Control {
-  constructor(emitter, key, defaultValue = 0, readonly = false) {
+  constructor(emitter, key, defaultValue = '0', readonly = false) {
     super(key);
     this.component = VueNumControl;
     this.props = {
@@ -24,7 +24,6 @@ export default class NumControl extends Rete.Control {
       ikey: key,
       defaultValue,
       readonly,
-      change: () => this.onChange()
     };
   }
 
@@ -35,6 +34,4 @@ export default class NumControl extends Rete.Control {
   getValue() {
     return this.vueContext.value;
   }
-
-  onChange() {}
 }

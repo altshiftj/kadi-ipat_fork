@@ -325,7 +325,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
         const oldPortOut = oldNode.outputs.get(iterator.next().value);
 
         for (let connectionIndex = 0; connectionIndex < oldPortOut.connections.length; connectionIndex++) {
-          const oldConnection =  oldPortOut.connections[connectionIndex];
+          const oldConnection = oldPortOut.connections[connectionIndex];
           const connectionKeys = [...oldConnection.input.node.inputs.keys()];
 
           const newConnection = {

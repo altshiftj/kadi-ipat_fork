@@ -13,22 +13,22 @@
  * limitations under the License. */
 
 export default {
-  "program_name": "TextReport",
-  "version" : "0.0.1",
-  "description": "A program to embed text into a latex report",
-  "parameters": [
+  'program_name': 'TextReport',
+  'version': '0.0.1',
+  'description': 'A program to embed text into a latex report',
+  'parameters': [
     {
-      "param_name": "text",
-      "char": "t",
-      "description": "Text to insert",
-      "type": "string",
-      "default": "No text specified"
+      'param_name': 'text',
+      'char': 't',
+      'description': 'Text to insert',
+      'type': 'string',
+      'default': 'No text specified',
     },
     {
-      "param_name": "section",
-      "char": "s",
-      "description": "Latex Section",
-      "type": "string"
-    }
-  ]
-}
+      'param_name': 'section',
+      'char': 's',
+      'description': 'Latex Section',
+      'type': 'string',
+    },
+  ],
+};

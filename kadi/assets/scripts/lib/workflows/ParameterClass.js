@@ -13,15 +13,17 @@
  * limitations under the License. */
 
 export class Parameter {
-  constructor(par){
+  constructor(par, portId = '') {
     this.name = par.param_name || '';
-    this.char = par.char || ''; // short name
+    this.char = par.char || ''; // Short name
     this.description = par.description || '';
     this.required = par.required || false;
     this.type = par.type || 'string';
     this.relations = par.relations || '';
-    this.default = par.default || '';
-    //this.separator = par.separator || null;
+    this.default = par.default || null;
+    this.paramDependenceError = false; // Default. When the node is created (no connections = no errors)
+    // This.separator = par.separator || null;
+    this.portId = portId;
   }
 }
 
@@ -34,10 +36,9 @@ export class Relation {
     this.message = '';
 
     if (rel) {
-      this.message = 'Parameter "' + this.paramRight.name + '" required.'
-    }
-    else {
-      this.message = 'Incompatible with parameter "' + this.paramRight.name + '".'
+      this.message = `Parameter "${this.paramRight.name}" required.`;
+    } else {
+      this.message = `Incompatible with parameter "${this.paramRight.name}".`;
     }
   }
 }

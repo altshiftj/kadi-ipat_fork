@@ -13,16 +13,16 @@
  * limitations under the License. */
 
 export default {
-  "program_name": "EndReport",
-  "version" : "0.0.1",
-  "description": "Finish a report and generate the pdf",
-  "parameters": [
+  'program_name': 'EndReport',
+  'version': '0.0.1',
+  'description': 'Finish a report and generate the pdf',
+  'parameters': [
     {
-      "param_name": "output",
-      "char": "o",
-      "description": "Path of the pdf file to generate",
-      "type": "string",
-      "default": "output.pdf"
-    }
-  ]
-}
+      'param_name': 'output',
+      'char': 'o',
+      'description': 'Path of the pdf file to generate',
+      'type': 'string',
+      'default': 'output.pdf',
+    },
+  ],
+};

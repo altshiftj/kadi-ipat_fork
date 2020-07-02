@@ -24,27 +24,27 @@ export default class AddComponent extends Rete.Component {
   }
 
   builder(node) {
-  const inp1 = new Rete.Input('num1', 'Number', this.numSocket);
-  const inp2 = new Rete.Input('num2', 'Number', this.numSocket);
-  const out = new Rete.Output('result', 'Number', this.numSocket);
+    const inp1 = new Rete.Input('num1', 'Number', this.numSocket);
+    const inp2 = new Rete.Input('num2', 'Number', this.numSocket);
+    const out = new Rete.Output('result', 'Number', this.numSocket);
 
-  inp1.addControl(new NumControl(this.editor, 'num1'));
-  inp2.addControl(new NumControl(this.editor, 'num2'));
+    inp1.addControl(new NumControl(this.editor, 'num1'));
+    inp2.addControl(new NumControl(this.editor, 'num2'));
 
-  return node
-    .addInput(inp1)
-    .addInput(inp2)
-    .addControl(new NumControl(this.editor, 'show_sum', true))
-    .addOutput(out);
+    return node
+      .addInput(inp1)
+      .addInput(inp2)
+      .addControl(new NumControl(this.editor, 'show_sum', true))
+      .addOutput(out);
   }
 
   worker(node, inputs, outputs) {
     const n1 = inputs.num1.length ? inputs.num1[0] : node.data.num1;
     const n2 = inputs.num2.length ? inputs.num2[0] : node.data.num2;
-    const sum = n1 + n2 ;
+    const sum = n1 + n2;
 
     this.editor.nodes
-      .find(n => n.id == node.id).controls.get('show_sum').setValue(sum);
-    outputs['result'] = sum;
+      .find((n) => n.id === node.id).controls.get('show_sum').setValue(sum);
+    outputs.result = sum;
   }
 }

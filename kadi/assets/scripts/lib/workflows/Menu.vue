@@ -13,13 +13,13 @@
    - limitations under the License. -->
 
 <script>
-import { Menu } from 'rete-context-menu-plugin';
-import Item  from './Item.vue';
+import {Menu} from 'rete-context-menu-plugin';
+import Item from './Item.vue';
 
 export default {
   extends: Menu,
-  components: { Item },
-}
+  components: {Item},
+};
 </script>
 
 <style lang="scss" scoped>

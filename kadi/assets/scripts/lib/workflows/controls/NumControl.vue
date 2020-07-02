@@ -19,27 +19,36 @@
 
 <script>
 export default {
-  props: ['readonly', 'defaultValue', 'emitter', 'ikey', 'getData', 'putData'],
+  props: {
+    emitter: Object,
+    ikey: String,
+    getData: Function,
+    putData: Function,
+    defaultValue: String, // Number?
+    readonly: Boolean,
+  },
   data() {
     return {
       value: this.initial || 0,
     };
   },
   methods: {
-    change(e){
-      this.value = +e.target.value;
+    change(e) {
+      this.value = Number(e.target.value);
       this.update();
     },
     update() {
-      if (this.ikey) this.putData(this.ikey, this.value);
+      if (this.ikey) {
+        this.putData(this.ikey, this.value);
+      }
       this.emitter.trigger('process');
-    }
+    },
   },
   mounted() {
     this.value = this.getData(this.ikey) || this.defaultValue;
     this.update();
-  }
-}
+  },
+};
 </script>
 
 <style scoped>

@@ -17,30 +17,38 @@
     <div class="title" :title="node.nodeDescription || ''">{{ node.name }}</div>
     <div class="content">
       <!-- Inputs-->
-       <div class="column" v-if="node.controls.size > 0 || node.inputs.size > 0">
-        <div class="inputs" v-for="input in inputs()" :key="input.title" style="text-align: left">
-          <Socket v-socket:input="input"
+      <div class="inputs" v-for="input in inputs()" :key="input.title" style="text-align: left">
+        <div class="column" v-if="node.controls.size > 0 || node.inputs.size > 0">
+          <socket v-socket:input="input"
                   type="input"
                   :socket="input.socket"
                   :used="input.connections.length > 0">
-          </Socket>
-          <div class="input-title" v-if="input.param.required" :title="input.param.description || 'none'">{{ input.name + "*" }}</div><!--v-show="!input.showControl()"-->
-          <div class="input-title" v-else :title="input.param.description">{{ input.name }}</div> <!-- v-show="!input.showControl()"-->
-          <div class="input-control" v-show="input.showControl()" v-control="input.control" ></div><!-- style="margin-left:-60px"-->
-          <div class="fas fa-exclamation-triangle" v-if="input.param.relations && paramDependenceError" :title="input.message"></div>
+          </socket>
+          <div class="input-title" v-if="input.param.required" :title="input.param.description || 'none'">
+            {{ input.name + "*" }}
+          </div>
+          <div class="input-title" v-else :title="input.param.description">{{ input.name }}</div>
         </div>
-        <!-- Controls-->
-        <div class="control" v-for="control in controls()" v-control="control"></div>
+        <div class="column">
+          <div class="input-control" v-show="input.showControl()" v-control="input.control"></div>
+        </div>
+        <div class="column">
+          <div class="fas fa-exclamation-triangle" v-if="input.param.relations
+            && input.param.paramDependenceError" :title="input.message">
+          </div>
+        </div>
       </div>
+      <!-- Controls-->
+      <div class="control" v-for="control in controls()" :key="control.key" v-control="control"></div>
       <!-- Outputs-->
       <div class="column">
         <div class="outputs" v-for="output in outputs()" :key="output.key" style="text-align: right">
-          <div class="output-title" style="margin-left:20px">{{ output.name }}</div>
-          <Socket v-socket:output="output"
+          <div class="output-title" style="margin-left:-30px">{{ output.name }}</div>
+          <socket v-socket:output="output"
                   type="output"
                   :socket="output.socket"
                   :used="output.connections.length > 0">
-          </Socket>
+          </socket>
         </div>
       </div>
     </div>
@@ -55,26 +63,18 @@ import Socket from './Socket.vue';
 export default {
   data() {
     return {
-      paramDependenceError: false // TODO: (for error messages) change this when dis/connected or manually put a value in any related parameters
-    }
+    };
   },
   mixins: [VueRenderPlugin.mixin],
   components: {
-    Socket: Socket
+    Socket,
   },
-  updated: function() {
+  updated() {
     this.$nextTick(function() {
       this.editor.view.updateConnections({node: this.node});
     });
-    // TODO (for error messages)
-    // editor.on('connectioncreated connectionremoved', () => {
-    //   if(1) {
-    //     this.paramDependenceError = !(this.paramDependenceError);
-    //     //console.log(this.node.getConnections({node: this.node}))
-    //   }
-    // })
-  }
-}
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -122,6 +122,7 @@ export default {
     vertical-align: middle;
     display: inline-block;
     font-size: 14px;
+    width: 120px;
     margin: $socket-margin;
     margin-left: 0px;
     line-height: $socket-size;
@@ -130,7 +131,6 @@ export default {
   .input-control {
     z-index: 1;
     width: calc(100% - #{$socket-size + 2 * $socket-margin});
-    //min-height: 0px;
     vertical-align: middle;
     display: inline-block;
   }
