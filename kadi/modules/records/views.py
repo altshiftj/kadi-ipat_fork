@@ -27,6 +27,7 @@ from .core import delete_record as _delete_record
 from .core import search_records
 from .core import update_record
 from .extras import parse_extra_formdata
+from .extras import parse_extra_search_queries
 from .files import delete_file as _delete_file
 from .forms import AddPermissionsForm
 from .forms import EditFileForm
@@ -78,12 +79,8 @@ def records():
     mimetypes = request.args.getlist("mimetype")
     mimetype_limit = request.args.get("mimetype_limit", 25, type=int)
 
-    try:
-        extras_json = request.args.get("extras", "[]")
-        extras = json.loads(extras_json)
-    except json.decoder.JSONDecodeError:
-        extras_json = "[]"
-        extras = []
+    extras = parse_extra_search_queries(request.args.get("extras", "[]"))
+    extras_json = json.dumps(extras)
 
     query_params = {
         "page": page,

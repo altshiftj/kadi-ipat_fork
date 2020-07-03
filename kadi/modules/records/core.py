@@ -163,7 +163,6 @@ def restore_record(record):
 
 
 def _dict_to_query(query_dict):
-    """Convert a dictionary to an Elasticsearch DSL query."""
     type_query = []
 
     extra_type = query_dict.get("type")
@@ -353,13 +352,13 @@ def search_records(
         q_and_relations = []
 
         for extra in extras:
-            query_dict = _dict_to_query(extra)
-            if query_dict:
+            extra_query = _dict_to_query(extra)
+            if extra_query:
                 if extra.get("link") == "or":
                     q_or_relations.append(Q("bool", must=q_and_relations))
-                    q_and_relations = [query_dict]
+                    q_and_relations = [extra_query]
                 else:
-                    q_and_relations.append(query_dict)
+                    q_and_relations.append(extra_query)
 
         q_or_relations.append(Q("bool", must=q_and_relations))
         extras_query = Q("bool", should=q_or_relations)

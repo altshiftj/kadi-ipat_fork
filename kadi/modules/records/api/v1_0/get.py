@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
-import json
 from functools import partial
 
 from flask import abort
@@ -48,6 +47,7 @@ from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.core import search_records
+from kadi.modules.records.extras import parse_extra_search_queries
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.files import get_archive_contents
 from kadi.modules.records.files import get_preview_type
@@ -94,10 +94,7 @@ def get_records():
     tags = request.args.getlist("tag")
     mimetypes = request.args.getlist("mimetype")
 
-    try:
-        extras = json.loads(request.args.get("extras", "[]"))
-    except json.decoder.JSONDecodeError:
-        extras = []
+    extras = parse_extra_search_queries(request.args.get("extras", "[]"))
 
     records, total_records = search_records(
         query,
@@ -115,10 +112,10 @@ def get_records():
         per_page,
         "api.get_records",
         query=query,
-        extras=extras,
         sort=sort,
         tag=tags,
         mimetype=mimetypes,
+        extras=extras,
     )
 
     schema = RecordSchema(many=True)
