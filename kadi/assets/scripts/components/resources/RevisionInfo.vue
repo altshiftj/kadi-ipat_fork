@@ -75,6 +75,16 @@
   </div>
 </template>
 
+<style scoped>
+.diff-add {
+  background-color: #ecfdf0;
+}
+
+.diff-delete {
+  background-color: #fbe9eb;
+}
+</style>
+
 <script>
 export default {
   data() {

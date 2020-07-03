@@ -26,7 +26,7 @@
       <div v-if="initialized">
         <strong class="text-muted p-2" style="font-size: 90%;" v-if="items.length === 0">No results.</strong>
         <div v-for="(item, index) in items" :key="item.endpoint" v-else>
-          <a class="dropdown-item p-2" :href="item.endpoint" style="white-space: normal;">
+          <a class="dropdown-item p-2" :href="item.endpoint" style="white-space: normal; word-break: break-all;">
             <div class="d-flex justify-content-between">
               <strong style="font-size: 90%;">{{ item.identifier }}</strong>
               <div>

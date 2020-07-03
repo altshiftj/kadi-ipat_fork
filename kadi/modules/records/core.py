@@ -163,11 +163,7 @@ def restore_record(record):
 
 
 def _dict_to_query(query_dict):
-    """Function to convert a dictionary to an Elasticsearch DSL query.
-
-    :param query_dict: Query in form of a dict.
-    :return: A elasticsearch_dsl query object.
-    """
+    """Convert a dictionary to an Elasticsearch DSL query."""
     type_query = []
 
     extra_type = query_dict.get("type")
@@ -176,8 +172,10 @@ def _dict_to_query(query_dict):
     if extra_type == "bool":
         bool_value = query_dict.get("bool")
 
-        if bool_value in ["false", "true"]:
-            type_query.append(Q("term", extras_bool__value=bool_value == "true"))
+        if bool_value in ["true", True]:
+            type_query.append(Q("term", extras_bool__value=True))
+        elif bool_value in ["false", False]:
+            type_query.append(Q("term", extras_bool__value=False))
 
         if extra_key:
             type_query.append(Q("match", extras_bool__key=extra_key))
@@ -294,7 +292,8 @@ def search_records(
 
     :param query: The search query as string.
     :param extras: (optional) A list of dictionaries to specifiy a search within the
-        extra metadata.
+        extra metadata. Each entry can contain a link, a key, a type and one or multiple
+        values depending on the type. See also :attr:`.Record.extras`.
 
         **Example:**
 
@@ -302,13 +301,16 @@ def search_records(
 
             [
                 {
-                    "type": "<type>", # One of "bool", "date", "numeric", "str"
-                    "link": "<lin>", # One of "and", "or"
+                    "link": "<link>", # One of "and" or "or"
                     "key": "<key>",
-                    "boolean": <bool>, # One of "true", "false"
-                    "date": {"min": "2019-12-31T23", "max": "2020-01-01T23"},
-                    "numeric: {"min": 0, "max": 1, "unit": "cm"},
-                    "text": "string"
+                    "type": "<type>", # One of "bool", "date", "numeric" or "str"
+                    "bool": True, # One of True, "true", False or "false"
+                    "date": {
+                        "min": "2020-07-01T00:00:00.000Z",
+                        "max": "2020-07-02T00:00:00.000Z",
+                    },
+                    "numeric": {"min": 0, "max": 1, "unit": "cm"},
+                    "str": "string",
                 }
             ]
 

@@ -234,26 +234,28 @@ def create_index(model, force=False):
     :param force: (optional) Flag indicating wether a new index should be created even
         if one already exists. Note that if an alias already exists it will not be
         updated automatically to point to the new index.
-    :return: The name of the newly created index or ``None`` if no new index was or
+    :return: The name of the newly created or existing index or ``None`` if no new index
         could be created.
     """
     alias = model.__tablename__
     alias_exists = es.indices.exists(alias)
 
-    if not alias_exists or force:
-        index = f"{alias}_{timestamp(include_micro=True)}"
-        mapping_class = model.get_mapping_class()
+    if alias_exists and not force:
+        return list(es.indices.get_alias(alias).keys())[0]
 
-        try:
-            mapping_class.init(using=es, index=index)
+    index = f"{alias}_{timestamp(include_micro=True)}"
+    mapping_class = model.get_mapping_class()
 
-            if not alias_exists:
-                es.indices.put_alias(index=index, name=alias)
+    try:
+        mapping_class.init(using=es, index=index)
 
-            return index
+        if not alias_exists:
+            es.indices.put_alias(index=index, name=alias)
 
-        except ElasticsearchException as e:
-            current_app.logger.exception(e)
+        return index
+
+    except ElasticsearchException as e:
+        current_app.logger.exception(e)
 
     return None
 

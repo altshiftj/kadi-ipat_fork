@@ -11,10 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import sys
+
 import click
 from flask import current_app
 
 from kadi.cli.main import kadi
+from kadi.cli.utils import danger
 from kadi.cli.utils import echo
 from kadi.cli.utils import ensure_not_prod
 from kadi.cli.utils import success
@@ -39,7 +42,9 @@ def init():
         model = get_class_by_tablename(tablename)
 
         if model is not None and issubclass(model, SearchableMixin):
-            create_index(model)
+            if not create_index(model):
+                danger(f"Error creating index for '{model.__tablename__}'.")
+                sys.exit(1)
 
     success("Search indices created successfully.")
 
@@ -101,7 +106,10 @@ def reindex(i_am_sure):
         echo(f"Populating new index '{new_index}'...")
 
         for obj in model.query:
-            add_to_index(obj, index=new_index)
+            if not add_to_index(obj, index=new_index):
+                danger(f"Error indexing {obj!r}'.")
+                es.indices.delete(new_index)
+                sys.exit(1)
 
         # Switch the alias to only point to the new index.
         es.indices.update_aliases(

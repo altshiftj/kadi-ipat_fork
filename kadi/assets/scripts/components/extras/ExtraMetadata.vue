@@ -45,7 +45,7 @@
         <button type="button"
                 class="btn btn-link text-muted p-0"
                 tabindex="-1"
-                title="Add entry (Ctrl+A)"
+                title="Add entry (Ctrl+I)"
                 @click="addExtra(null)">
           <i class="fas fa-plus mr-1"></i>
           Add entry
@@ -158,8 +158,8 @@ export default {
       extra.value.value = [this.getExtraFormdata()];
     },
     keydownHandler(e) {
-      // Keycodes: 65 = A
-      if (e.ctrlKey && e.keyCode === 65) {
+      // Keycodes: 73 = I
+      if (e.ctrlKey && e.keyCode === 73) {
         e.preventDefault();
         e.stopPropagation();
         const newExtra = this.addExtra(null);

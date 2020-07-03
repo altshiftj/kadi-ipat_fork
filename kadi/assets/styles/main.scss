@@ -96,11 +96,6 @@ main {
   border-color: #f7f7f7 !important;
 }
 
-.btn-lg-text-sm {
-  height: 46px;
-  font-size: 16px;
-}
-
 .btn-light {
   color: black;
   background-color: #f7f7f7;
@@ -164,14 +159,6 @@ main {
   background-color: #f7f7f7;
 }
 
-.diff-add {
-  background-color: #ecfdf0;
-}
-
-.diff-delete {
-  background-color: #fbe9eb;
-}
-
 .form-group.required label:after {
   content: '*';
   color: red;
@@ -180,10 +167,6 @@ main {
 .has-error {
   border: solid red;
   border-width: 1px;
-}
-
-.hidden {
-  display: none;
 }
 
 .highlight {
@@ -197,11 +180,6 @@ main {
 
 .invalid-feedback {
   display: block;
-}
-
-.monospace {
-  font-family: monospace, monospace;
-  font-size: 10pt;
 }
 
 .nav-tabs.card-header-tabs {
@@ -227,21 +205,9 @@ main {
   }
 }
 
-.pointer {
-  cursor: pointer;
-}
-
 .popover {
   max-width: none;
   width: 350px;
-}
-
-.sort-handle {
-  cursor: pointer;
-}
-
-.whitespace {
-  white-space: pre-wrap;
 }
 
 [tabindex='-1']:focus {

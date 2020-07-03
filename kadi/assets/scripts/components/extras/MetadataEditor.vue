@@ -29,12 +29,12 @@
               Additionally, the following keyboard shortcuts are supported as long as the editor is in focus:
             </p>
             <dl class="row mb-0">
-              <dt class="col-3"><strong>Ctrl+A</strong></dt>
-              <dd class="col-9">Add a new entry in the same layer as the current input.</dd>
+              <dt class="col-3"><strong>Ctrl+B</strong></dt>
+              <dd class="col-9">Toggle the copy/remove button.</dd>
               <dt class="col-3"><strong>Ctrl+E</strong></dt>
               <dd class="col-9">Toggle the tree/editor view.</dd>
-              <dt class="col-3"><strong>Ctrl+X</strong></dt>
-              <dd class="col-9">Toggle the copy/remove button.</dd>
+              <dt class="col-3"><strong>Ctrl+I</strong></dt>
+              <dd class="col-9">Add a new entry in the same layer as the current input.</dd>
               <dt class="col-3"><strong>Ctrl+Y</strong></dt>
               <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
               <dt class="col-3"><strong>Ctrl+Z</strong></dt>
@@ -67,7 +67,7 @@
 
           <button type="button"
                   class="btn btn-link text-muted"
-                  title="Toggle copy/remove button (Ctrl+X)"
+                  title="Toggle copy/remove button (Ctrl+B)"
                   tabindex="-1"
                   @click="toggleCopy = !toggleCopy">
             <span v-if="toggleCopy">
@@ -220,18 +220,21 @@ export default {
         .fail((xhr) => kadi.alert('Error loading template.', {xhr}));
     },
     keydownHandler(e) {
-      // Keycodes: 69 = E, 88 = X, 89 = Y, 90 = Z
+      // Keycodes: 66 = B, 69 = E, 89 = Y, 90 = Z
       if (e.ctrlKey) {
-        if (e.keyCode === 69) {
+        if (e.keyCode === 66) {
+          e.preventDefault();
+          this.toggleCopy = !this.toggleCopy;
+        } else if (e.keyCode === 69) {
           e.preventDefault();
           this.showTree = !this.showTree;
           this.$refs.editor.focus();
-        } else if (e.keyCode === 88) {
-          this.toggleCopy = !this.toggleCopy;
         } else if (e.keyCode === 89) {
+          e.preventDefault();
           this.redo();
           this.$refs.editor.focus();
         } else if (e.keyCode === 90) {
+          e.preventDefault();
           this.undo();
           this.$refs.editor.focus();
         }

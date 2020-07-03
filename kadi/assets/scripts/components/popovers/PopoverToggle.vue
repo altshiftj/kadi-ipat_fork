@@ -15,15 +15,15 @@
 <template>
   <!-- Prevent newlines from getting rendered as space. -->
   <span><!--
- --><a class="pointer" tabindex="-1" :class="toggleClass" data-toggle="popover" ref="toggle"><!--
+ --><a tabindex="-1" data-toggle="popover" style="cursor: pointer;" :class="toggleClass" ref="toggle"><!--
    --><slot name="toggle"></slot><!--
  --></a><!--
 
- --><span class="hidden" ref="popoverContent"><!--
+ --><span style="display: none;" ref="popoverContent"><!--
    --><slot name="content"></slot><!--
  --></span><!--
 
- --><span class="hidden" ref="popoverTitle"><!--
+ --><span style="display: none;" ref="popoverTitle"><!--
    --><slot name="title"><!--
      --><span class="d-flex justify-content-between align-items-center" v-if="title || trigger === 'click'"><!--
        --><strong>{{ title }}</strong><!--

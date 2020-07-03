@@ -191,8 +191,8 @@ export default {
           newQuery.type = query.type;
         }
 
-        if (Object.keys(this.selectors.boolValues).includes(query.bool)) {
-          newQuery.bool = query.bool;
+        if (Object.keys(this.selectors.boolValues).includes(query.bool) || [true, false].includes(query.bool)) {
+          newQuery.bool = query.bool.toString();
         }
 
         if (Object.keys(this.selectors.links).includes(query.link)) {

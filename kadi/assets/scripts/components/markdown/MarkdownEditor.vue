@@ -50,7 +50,7 @@
     </div>
 
     <div v-show="!previewActive">
-      <textarea class="form-control monospace editor"
+      <textarea class="form-control editor"
                 :id="id"
                 :name="name"
                 :required="required"
@@ -78,8 +78,9 @@
 .editor {
   border-top-left-radius: 0px;
   border-top-right-radius: 0px;
-  -webkit-box-shadow: none;
-          box-shadow: none;
+  box-shadow: none;
+  font-family: monospace, monospace;
+  font-size: 10pt;
   position: relative;
 }
 
@@ -602,8 +603,10 @@ export default {
             }
           });
         } else if (e.keyCode === 89) {
+          e.preventDefault();
           this.redo();
         } else if (e.keyCode === 90) {
+          e.preventDefault();
           this.undo();
         }
       }

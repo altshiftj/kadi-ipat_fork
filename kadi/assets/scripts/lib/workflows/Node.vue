@@ -89,12 +89,9 @@ export default {
   min-width: 180px;
   height: auto;
   padding-bottom: 6px;
-  box-sizing: border-box; //content-box;
+  box-sizing: border-box;
   position: relative;
-  -webkit-user-select: none;
-     -moz-user-select: none;
-      -ms-user-select: none;
-          user-select: none;
+  user-select: none;
 
   &:hover {
     background: #3a5169;
@@ -110,11 +107,11 @@ export default {
     padding: 8px;
   }
 
-  .output { // sockets!
+  .output {
     text-align: right;
   }
 
-  .input { // sockets!
+  .input {
     text-align: left;
   }
 
@@ -153,5 +150,4 @@ export default {
     }
   }
 }
-
 </style>
