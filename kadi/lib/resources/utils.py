@@ -108,7 +108,13 @@ def get_linked_resources(model, relationship, linkable_only=False, user=None):
 
 
 def search_resources(
-    model, query, page=1, per_page=10, sort="_score", filter_ids=None, highlight=False
+    model,
+    query=None,
+    page=1,
+    per_page=10,
+    sort="_score",
+    filter_ids=None,
+    highlight=False,
 ):
     """Convenience function to query the search index for a specific model.
 
@@ -116,7 +122,7 @@ def search_resources(
 
     :param model: The resource model to query, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
-    :param query: See :meth:`.SearchableMixin.search`.
+    :param query: (optional) See :meth:`.SearchableMixin.search`.
     :param page: (optional) The current page.
     :param per_page: (optional) Search results per page.
     :param sort: (optional) See :meth:`.SearchableMixin.search`.
@@ -169,7 +175,7 @@ def search_resources(
         }
 
     results, total = model.search(
-        query,
+        query=query,
         start=start,
         end=end,
         sort=sort,

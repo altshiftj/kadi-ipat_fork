@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from elasticsearch_dsl import Q
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -161,8 +162,124 @@ def restore_record(record):
         create_revision(record)
 
 
+def _dict_to_query(query_dict):
+    """Function to convert a dictionary to an Elasticsearch DSL query.
+
+    :param query_dict: Query in form of a dict.
+    :return: A elasticsearch_dsl query object.
+    """
+    type_query = []
+
+    extra_type = query_dict.get("type")
+    extra_key = query_dict.get("key")
+
+    if extra_type == "bool":
+        bool_value = query_dict.get("bool")
+
+        if bool_value in ["false", "true"]:
+            type_query.append(Q("term", extras_bool__value=bool_value == "true"))
+
+        if extra_key:
+            type_query.append(Q("match", extras_bool__key=extra_key))
+
+        return Q("nested", path="extras_bool", query=Q("bool", must=type_query))
+
+    if extra_type == "date":
+        date_min = query_dict.get("date", {}).get("min")
+        date_max = query_dict.get("date", {}).get("max")
+
+        if date_min:
+            type_query.append(Q("range", extras_date__value={"gt": date_min}))
+
+        if date_max:
+            type_query.append(Q("range", extras_date__value={"lt": date_max}))
+
+        if extra_key:
+            type_query.append(Q("match", extras_date__key=extra_key))
+
+        return Q("nested", path="extras_date", query=Q("bool", must=type_query))
+
+    if extra_type == "numeric":
+        int_query = []
+        float_query = []
+
+        num_min = query_dict.get("numeric", {}).get("min")
+        num_max = query_dict.get("numeric", {}).get("max")
+        num_unit = query_dict.get("numeric", {}).get("unit")
+
+        if num_min:
+            int_query.append(Q("range", extras_int__value={"gt": num_min}))
+            float_query.append(Q("range", extras_float__value={"gt": num_min}))
+
+        if num_max:
+            int_query.append(Q("range", extras_int__value={"lt": num_max}))
+            float_query.append(Q("range", extras_float__value={"lt": num_max}))
+
+        if num_unit:
+            int_query.append(Q("match", extras_int__unit=num_unit))
+            float_query.append(Q("match", extras_float__unit=num_unit))
+
+        if extra_key:
+            int_query.append(Q("match", extras_int__key=extra_key))
+            float_query.append(Q("match", extras_float__key=extra_key))
+
+        return Q(
+            "bool",
+            should=[
+                Q("nested", path="extras_int", query=Q("bool", must=int_query)),
+                Q("nested", path="extras_float", query=Q("bool", must=float_query)),
+            ],
+        )
+
+    if extra_type == "str":
+        str_value = query_dict.get("str")
+
+        if str_value:
+            type_query.append(Q("match", extras_str__value=str_value))
+
+        if extra_key:
+            type_query.append(Q("match", extras_str__key=extra_key))
+
+        return Q("nested", path="extras_str", query=Q("bool", must=type_query))
+
+    if extra_key:
+        return Q(
+            "bool",
+            should=[
+                Q(
+                    "nested",
+                    path="extras_bool",
+                    query=Q("match", extras_bool__key=extra_key),
+                ),
+                Q(
+                    "nested",
+                    path="extras_date",
+                    query=Q("match", extras_date__key=extra_key),
+                ),
+                Q(
+                    "nested",
+                    path="extras_int",
+                    query=Q("match", extras_int__key=extra_key),
+                ),
+                Q(
+                    "nested",
+                    path="extras_float",
+                    query=Q("match", extras_float__key=extra_key),
+                ),
+                Q(
+                    "nested",
+                    path="extras_str",
+                    query=Q("match", extras_str__key=extra_key),
+                ),
+            ],
+        )
+
+    return None
+
+
 def search_records(
     query,
+    extras=None,
     page=1,
     per_page=10,
     sort="_score",
@@ -175,7 +292,26 @@ def search_records(
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
-    :param query: See :func:`kadi.lib.resources.utils.search_resources`.
+    :param query: The search query as string.
+    :param extras: (optional) A list of dictionaries to specifiy a search within the
+        extra metadata.
+
+        **Example:**
+
+        .. code-block:: python3
+
+            [
+                {
+                    "type": "<type>", # One of "bool", "date", "numeric", "str"
+                    "link": "<lin>", # One of "and", "or"
+                    "key": "<key>",
+                    "boolean": <bool>, # One of "true", "false"
+                    "date": {"min": "2019-12-31T23", "max": "2020-01-01T23"},
+                    "numeric: {"min": 0, "max": 1, "unit": "cm"},
+                    "text": "string"
+                }
+            ]
+
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -204,6 +340,32 @@ def search_records(
 
     record_ids = records_query.with_entities(Record.id)
     record_ids = [record_id[0] for record_id in record_ids]
+
+    query_str = query
+    if query_str:
+        basic_fields = ["identifier", "title", "plain_description"]
+        query = Q("multi_match", query=query_str, fields=basic_fields, fuzziness="AUTO")
+
+    if extras:
+        q_or_relations = []
+        q_and_relations = []
+
+        for extra in extras:
+            query_dict = _dict_to_query(extra)
+            if query_dict:
+                if extra.get("link") == "or":
+                    q_or_relations.append(Q("bool", must=q_and_relations))
+                    q_and_relations = [query_dict]
+                else:
+                    q_and_relations.append(query_dict)
+
+        q_or_relations.append(Q("bool", must=q_and_relations))
+        extras_query = Q("bool", should=q_or_relations)
+
+        if query_str:
+            query = Q("bool", must=[query, extras_query])
+        else:
+            query = extras_query
 
     return search_resources(
         Record,

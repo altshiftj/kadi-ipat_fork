@@ -13,6 +13,7 @@
 # limitations under the License.
 from collections import OrderedDict
 
+from elasticsearch.exceptions import ElasticsearchException
 from elasticsearch.exceptions import NotFoundError
 from elasticsearch.exceptions import RequestError
 from elasticsearch_dsl import analyzer
@@ -40,6 +41,22 @@ class MappingMixin:
         """Get a list of all attributes from a mapping class."""
         properties = cls._doc_type.mapping.properties
         return list(properties._params["properties"].keys())
+
+    @classmethod
+    def create_document(cls, obj):
+        """Create a new document to be indexed in ElasticSearch
+
+        :param obj: The object to be indexed.
+        :return: The created document.
+        """
+        document = cls()
+        document.meta.id = obj.id
+
+        for attr in cls.get_attributes():
+            if hasattr(obj, attr):
+                setattr(document, attr, getattr(obj, attr))
+
+        return document
 
 
 class SearchableMixin:
@@ -70,7 +87,7 @@ class SearchableMixin:
     @classmethod
     def search(
         cls,
-        query,
+        query=None,
         start=0,
         end=10,
         sort="_score",
@@ -83,7 +100,7 @@ class SearchableMixin:
         Uses :func:`search_index`, but returns the actual results instead of the raw
         search response.
 
-        :param query: See :func:`search_index`.
+        :param query: (optional) See :func:`search_index`.
         :param start: (optional) See :func:`search_index`.
         :param end: (optional) See :func:`search_index`.
         :param sort: (optional) See :func:`search_index`.
@@ -98,7 +115,7 @@ class SearchableMixin:
         """
         response = search_index(
             cls.__tablename__,
-            query,
+            query=query,
             start=start,
             end=end,
             sort=sort,
@@ -235,7 +252,7 @@ def create_index(model, force=False):
 
             return index
 
-        except RequestError as e:
+        except ElasticsearchException as e:
             current_app.logger.exception(e)
 
     return None
@@ -250,18 +267,12 @@ def add_to_index(obj, index=None):
     :return: ``True`` if the object was indexed successfully, ``False`` otherwise.
     """
     index = index if index is not None else obj.__tablename__
-    mapping_class = obj.get_mapping_class()
 
-    document = mapping_class()
-    document.meta.id = obj.id
-
-    for attr in mapping_class.get_attributes():
-        if hasattr(obj, attr):
-            setattr(document, attr, getattr(obj, attr))
+    document = obj.get_mapping_class().create_document(obj)
 
     try:
         document.save(using=es, index=index)
-    except RequestError as e:
+    except ElasticsearchException as e:
         current_app.logger.exception(e)
         return False
 
@@ -284,7 +295,7 @@ def remove_from_index(obj, index=None):
         document.delete(using=es)
     except NotFoundError:
         pass
-    except RequestError as e:
+    except ElasticsearchException as e:
         current_app.logger.exception(e)
         return False
 
@@ -293,7 +304,7 @@ def remove_from_index(obj, index=None):
 
 def search_index(
     index,
-    query,
+    query=None,
     start=0,
     end=10,
     sort="_score",
@@ -304,7 +315,7 @@ def search_index(
     """Query a specific search index.
 
     :param index: The name of the search index.
-    :param query: The search query.
+    :param query: (optional) The search query in form of an Elasticsearch DSL query.
     :param start: (optional) The start index of the results to return.
     :param end: (optional) The end index of the results to return.
     :param sort: (optional) The name of a field or a list of multiple fields to sort on.
@@ -320,9 +331,7 @@ def search_index(
     search = search.extra(track_total_hits=True)
 
     if query:
-        search = search.query(
-            "multi_match", query=query, fields=["*"], fuzziness="AUTO"
-        )
+        search = search.query(query)
 
     if filter_ids is not None:
         search = search.filter("ids", values=filter_ids)
@@ -342,7 +351,9 @@ def search_index(
 
     try:
         response = search.execute()
-    except RequestError as e:
+    except RequestError:
+        return None
+    except ElasticsearchException as e:
         current_app.logger.exception(e)
         return None
 

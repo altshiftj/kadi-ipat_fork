@@ -21,7 +21,7 @@
     <div class="col-lg-4">
       {% if has_permission(current_user, "create", "record", None) %}
         <div class="mb-4">
-          <a class="btn btn-lg btn-lg-text-sm btn-primary text-white d-flex align-items-center mb-2"
+          <a class="btn btn-primary text-white d-flex align-items-center mb-2"
              :href="newRecordEndpoint">
               <i class="fas fa-plus-square mr-2"></i>
               Create new record
@@ -103,6 +103,7 @@
       el: '#vm',
       data: {
         newRecordEndpoint: kadi.js_resources.new_record_endpoint,
+        extrasSearchEnabled: false,
       },
       methods: {
         selectTemplate(template) {
@@ -111,6 +112,9 @@
         unselectTemplate() {
           this.newRecordEndpoint = kadi.js_resources.new_record_endpoint;
         },
+      },
+      mounted () {
+        this.extrasSearchEnabled = kadi.js_resources.extras_search_enabled;
       },
     });
   </script>

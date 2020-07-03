@@ -12,20 +12,26 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<form action="" method="get" class="mb-4">
-  <div class="row">
-    <div class="col-lg-8">
-      <div class="form-group mb-4 mb-lg-0">
-        <div class="input-group input-group-lg">
+<form action="" method="get" class="mb-4 mb-xl-2">
+  <div class="form-row mb-2">
+    <div class="{{'col-xl-8' if query_params.extras is not defined else 'col-xl-6'}}">
+      <div class="form-group">
+        <div class="input-group">
           <input type="text" name="query" value="{{ query_params.query }}" class="form-control" placeholder="Search">
-          <div class="input-group-append">
-            <button class="input-group-text btn" type="submit"><i class="fas fa-search"></i></button>
-          </div>
+          {% if query_params.extras is not defined %}
+            <div class="input-group-append">
+          {% else %}
+            <div class="input-group-append" v-if="!extrasSearchEnabled">
+          {% endif %}
+              <button class="btn btn-light" type="submit">
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
         </div>
       </div>
 
       {% for arg, values in query_params.items() %}
-        {% if arg not in ["query", "sort", "page"] %}
+        {% if arg not in ["query", "sort", "page", "extras"] %}
           {% if isinstance(values, list) %}
             {% for val in values %}
               <input type="hidden" name="{{ arg }}" value="{{ val }}">
@@ -37,7 +43,7 @@
       {% endfor %}
     </div>
 
-    <div class="col-lg-4">
+    <div class="col-xl-4">
       <div class="input-group">
         <div class="input-group-prepend">
           <label class="input-group-text" for="sort">Sort by</label>
@@ -55,12 +61,30 @@
             ("-identifier", "Identifier (descending)"),
           ] %}
 
-        <select id="sort" name="sort" class="custom-select" style="height: 46px;">
+        <select id="sort" name="sort" class="custom-select">
           {% for key, value in options %}
             <option value="{{ key }}" {% if query_params.sort == key %} selected {% endif %}>{{ value }}</option>
           {% endfor %}
         </select>
       </div>
     </div>
+
+    {% if query_params.extras is defined %}
+      <div class="col-xl-2 mt-3 mt-xl-0">
+        <collapse-item :id="'extras-search'"
+                       class="btn btn-block btn-light text-nowrap"
+                       :is-collapsed="!extrasSearchEnabled"
+                       @collapse="extrasSearchEnabled = !$event">
+          Search extras
+        </collapse-item>
+      </div>
+    {% endif %}
   </div>
+
+  {% if query_params.extras is defined %}
+    <div id="extras-search" class="mt-4 mt-xl-0 collapse {{ 'show' if query_params.extras != '[]' }}">
+      <extras-search :queries="{{ query_params.extras }}" :is-enabled="extrasSearchEnabled">
+      </extras-search>
+    </div>
+  {% endif %}
 </form>

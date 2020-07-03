@@ -25,7 +25,7 @@
             <button type="button"
                     class="btn btn-link text-muted py-0 pl-0"
                     :disabled="isCollapsing"
-                    @click="collapseExtras(extras_, true)">
+                    @click.prevent="collapseExtras(extras_, true)">
               <i class="fas fa-minus-square"></i>
               Collapse all
             </button>
@@ -33,7 +33,7 @@
             <button type="button"
                     class="btn btn-link text-muted py-0 pr-0"
                     :disabled="isCollapsing"
-                    @click="collapseExtras(extras_, false)">
+                    @click.prevent="collapseExtras(extras_, false)">
               <i class="fas fa-plus-square"></i>
               Expand all
             </button>

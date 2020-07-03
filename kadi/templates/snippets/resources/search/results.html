@@ -55,20 +55,42 @@
         </div>
       </div>
 
-      {% if resource.plain_description %}
-        <span class="text-muted">
-          {% if "plain_description" in resource._highlights %}
-            {{ resource._highlights["plain_description"] | safe }}
-          {% else %}
-            {{ resource.plain_description | truncate(300, True) }}
-          {% endif %}
-        </span>
-      {% else %}
-        <em class="text-muted">No description.</em>
-      {% endif %}
+      <div class="row">
+        {% if resource.extras %}
+          <div class="{{'col-sm-12' if not resource.extras else 'col-sm-9'}}">
+        {% else %}
+          <div class="col-sm-12">
+        {% endif %}
+            {% if resource.plain_description %}
+              <span class="text-muted">
+                {% if "plain_description" in resource._highlights %}
+                  {{ resource._highlights["plain_description"] | safe }}
+                {% else %}
+                  {{ resource.plain_description | truncate(300, True) }}
+                {% endif %}
+              </span>
+            {% else %}
+              <em class="text-muted">No description.</em>
+            {% endif %}
+          </div>
+
+        {% if resource.extras %}
+          <div class="col-sm-3 justify-content-sm-end d-flex align-items-end mt-2">
+            <collapse-item id="{{ resource.id }}" :is-collapsed="true">
+              Extra metadata
+            </collapse-item>
+          </div>
+        {% endif %}
+      </div>
 
       {% if has_preview %}
           </div>
+        </div>
+      {% endif %}
+
+      {% if resource.extras %}
+        <div class="collapse mt-2" id="{{ resource.id }}">
+          <metadata-viewer :extras="{{ resource.extras | tojson | forceescape }}"></metadata-viewer>
         </div>
       {% endif %}
     </a>
