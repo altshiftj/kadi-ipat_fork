@@ -80,45 +80,18 @@ export default class CustomComponent extends Rete.Component {
         const inpNum = new Rete.Input(`input${i}`, `num: ${this.Parameters[i].name}`, this.numSocket);
         inpNum.param = this.Parameters[i];
         inpNum.param.portId = `input${i}`;
-        inpNum.message = '';
-        for (let relation = 0; relation < this.Relations.length; relation++) {
-          if (this.Relations[relation].paramLeft.char === this.Parameters[i].char) {
-            if (inpNum.message) {
-              inpNum.message += ' ';
-            }
-            inpNum.message += this.Relations[relation].message;
-          }
-        }
         inpNum.addControl(new NumControl(this.editor, `input${i}`, this.Parameters[i].default));
         node.addInput(inpNum);
       } else if (this.Parameters[i].type === 'flag') {
         const inpBool = new Rete.Input(`input${i}`, `bool: ${this.Parameters[i].name}`, this.flagSocket);
         inpBool.param = this.Parameters[i];
         inpBool.param.portId = `input${i}`;
-        inpBool.message = '';
-        for (let relation = 0; relation < this.Relations.length; relation++) {
-          if (this.Relations[relation].paramLeft.char === this.Parameters[i].char) {
-            if (inpBool.message) {
-              inpBool.message += ' ';
-            }
-            inpBool.message += this.Relations[relation].message;
-          }
-        }
         inpBool.addControl(new CheckboxControl(this.editor, `input${i}`, this.Parameters[i].default));
         node.addInput(inpBool);
       } else {
         const inpStr = new Rete.Input(`input${i}`, `str: ${this.Parameters[i].name}`, this.strSocket);
         inpStr.param = this.Parameters[i];
         inpStr.param.portId = `input${i}`;
-        inpStr.message = '';
-        for (let relation = 0; relation < this.Relations.length; relation++) {
-          if (this.Relations[relation].paramLeft.char === this.Parameters[i].char) {
-            if (inpStr.message) {
-              inpStr.message += ' ';
-            }
-            inpStr.message += this.Relations[relation].message;
-          }
-        }
         inpStr.addControl(new TextControl(this.editor, `input${i}`, this.Parameters[i].default));
         node.addInput(inpStr);
       }

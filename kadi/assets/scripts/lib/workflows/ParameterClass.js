@@ -36,7 +36,7 @@ export class Relation {
     this.message = '';
 
     if (rel) {
-      this.message = `Parameter "${this.paramRight.name}" required.`;
+      this.message = `Requires parameter "${this.paramRight.name}".`;
     } else {
       this.message = `Incompatible with parameter "${this.paramRight.name}".`;
     }
