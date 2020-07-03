@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from elasticsearch_dsl import Q
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -166,7 +167,7 @@ def search_collections(
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
-    :param query: See :func:`kadi.lib.resources.utils.search_resources`.
+    :param query: The search query as string.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -191,6 +192,9 @@ def search_collections(
 
     collection_ids = collections_query.with_entities(Collection.id)
     collection_ids = [collection_id[0] for collection_id in collection_ids]
+
+    if query:
+        query = Q("multi_match", query=query, fields=["*"], fuzziness="AUTO")
 
     return search_resources(
         Collection,

@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
+import json
 from functools import partial
 
 from flask import abort
@@ -74,6 +75,8 @@ def get_records():
     This endpoint supports pagination.
 
     :query query: (optional) A search query.
+    :query extras: (optional) A list of encoded dictionaries to specify the search
+        within the extra metadata.
     :query sort: (optional) Order of the results, one of ``"_score"``,
         ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
         ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
@@ -91,8 +94,19 @@ def get_records():
     tags = request.args.getlist("tag")
     mimetypes = request.args.getlist("mimetype")
 
+    try:
+        extras = json.loads(request.args.get("extras", "[]"))
+    except json.decoder.JSONDecodeError:
+        extras = []
+
     records, total_records = search_records(
-        query, sort=sort, tags=tags, mimetypes=mimetypes, page=page, per_page=per_page
+        query,
+        extras=extras,
+        sort=sort,
+        tags=tags,
+        mimetypes=mimetypes,
+        page=page,
+        per_page=per_page,
     )
 
     data = create_pagination_data(
@@ -101,6 +115,7 @@ def get_records():
         per_page,
         "api.get_records",
         query=query,
+        extras=extras,
         sort=sort,
         tag=tags,
         mimetype=mimetypes,

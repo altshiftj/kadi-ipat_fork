@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
+
 from flask import abort
 from flask import flash
 from flask import redirect
@@ -76,6 +78,13 @@ def records():
     mimetypes = request.args.getlist("mimetype")
     mimetype_limit = request.args.get("mimetype_limit", 25, type=int)
 
+    try:
+        extras_json = request.args.get("extras", "[]")
+        extras = json.loads(extras_json)
+    except json.decoder.JSONDecodeError:
+        extras_json = "[]"
+        extras = []
+
     query_params = {
         "page": page,
         "per_page": per_page,
@@ -85,12 +94,14 @@ def records():
         "tag_limit": tag_limit,
         "mimetype": mimetypes,
         "mimetype_limit": mimetype_limit,
+        "extras": extras_json,
     }
 
     records_query = get_permitted_objects(current_user, "read", "record").active()
 
     search_results, total_records = search_records(
         query,
+        extras=extras,
         sort=sort,
         tags=tags,
         mimetypes=mimetypes,
@@ -146,7 +157,10 @@ def records():
         total_tags=total_tags,
         pagination=pagination,
         query_params=query_params,
-        js_resources={"new_record_endpoint": url_for("records.new_record")},
+        js_resources={
+            "new_record_endpoint": url_for("records.new_record"),
+            "extras_search_enabled": bool(extras),
+        },
     )
 
 

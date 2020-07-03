@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from elasticsearch_dsl import Q
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -149,7 +150,7 @@ def search_groups(
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
-    :param query: See :func:`kadi.lib.resources.utils.search_resources`.
+    :param query: The search query as string.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -165,6 +166,9 @@ def search_groups(
 
     group_ids = groups_query.with_entities(Group.id)
     group_ids = [group_id[0] for group_id in group_ids]
+
+    if query:
+        query = Q("multi_match", query=query, fields=["*"], fuzziness="AUTO")
 
     return search_resources(
         Group,

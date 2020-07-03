@@ -14,6 +14,7 @@
 from elasticsearch_dsl import Date
 from elasticsearch_dsl import Document
 from elasticsearch_dsl import Keyword
+from elasticsearch_dsl import MetaField
 from elasticsearch_dsl import Text
 
 from kadi.lib.search.core import MappingMixin
@@ -24,6 +25,11 @@ class GroupMapping(Document, MappingMixin):
 
     See :class:`.Group`.
     """
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        dynamic = MetaField(False)
 
     identifier = Text(
         required=True,
