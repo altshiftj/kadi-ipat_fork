@@ -21,14 +21,14 @@ repos:
     rev: stable
     hooks:
       - id: black
-  # - repo: https://github.com/pre-commit/mirrors-eslint
-  #   rev: v7.3.0
-  #   hooks:
-  #   -   id: eslint
-  #       args: ["--quiet"]
-  #       files: \.(js|vue|html)$
-  #       types: [file]
-  #       additional_dependencies:
-  #       - eslint@7.3.0
-  #       - eslint-plugin-html@6.0.2
-  #       - eslint-plugin-vue@6.2.2
+  - repo: https://github.com/pre-commit/mirrors-eslint
+    rev: v7.3.0
+    hooks:
+    -   id: eslint
+        args: ["--quiet"]
+        files: \.(js|vue|html)$
+        types: [file]
+        additional_dependencies:
+        - eslint@7.3.0
+        - eslint-plugin-html@6.0.2
+        - eslint-plugin-vue@6.2.2
