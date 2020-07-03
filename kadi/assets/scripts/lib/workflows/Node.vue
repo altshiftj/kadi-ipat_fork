@@ -33,8 +33,9 @@
           <div class="input-control" v-show="input.showControl()" v-control="input.control"></div>
         </div>
         <div class="column">
-          <div class="fas fa-exclamation-triangle" v-if="input.param.relations
-            && input.param.paramDependenceError" :title="input.message">
+          <div class="fas fa-exclamation-triangle"
+               v-if="input.param.relations && input.param.paramDependenceError"
+               :title="input.param.message">
           </div>
         </div>
       </div>
@@ -72,6 +73,52 @@ export default {
   updated() {
     this.$nextTick(function() {
       this.editor.view.updateConnections({node: this.node});
+    });
+  },
+  mounted() {
+    // Error message
+    // Remove error if the connection is removed
+    this.editor.on('connectionremoved', (connection) => {
+      if (connection.input.param) {
+        connection.input.param.paramDependenceError = false;
+      }
+    });
+    this.editor.on('process connectioncreated connectionremoved', (connection) => {
+      if (this.node.relations) {
+        for (let i = 0; i < this.node.relations.length; i++) {
+          const portL = this.node.relations[i].paramLeft.portId;
+          // Check if the parameter that might cause an error is empty
+          if (this.node.data[portL]) {
+            const portR = this.node.relations[i].paramRight.portId;
+            // Check type of relation
+            if (this.node.relations[i].relation === 1) {
+              // Required
+              if (this.node.data[portR]
+                 || (Object.keys(connection).length === 3
+                 && connection.input.param.name === this.node.relations[i].paramRight.name)) {
+                this.node.relations[i].paramLeft.paramDependenceError = false;
+              } else {
+                this.node.relations[i].paramLeft.paramDependenceError = true;
+                this.node.relations[i].paramLeft.message = this.node.relations[i].message;
+              }
+            } else {
+              // Incompatible
+              if (this.node.data[portR]
+                 || (Object.keys(connection).length === 3
+                 && connection.input.param.name === this.node.relations[i].paramRight.name)) {
+                this.node.relations[i].paramLeft.paramDependenceError = true;
+                this.node.relations[i].paramLeft.message = this.node.relations[i].message;
+                break;
+              } else {
+                this.node.relations[i].paramLeft.paramDependenceError = false;
+              }
+            }
+          } else {
+            this.node.relations[i].paramLeft.paramDependenceError = false;
+          }
+        }
+      }
+      this.node.update();
     });
   },
 };
