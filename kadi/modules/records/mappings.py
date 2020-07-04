@@ -175,7 +175,9 @@ def _flatten_extras(extras, key=""):
 
     for item in extras:
         if item["type"] in ["list", "dict"]:
-            flat_extras += _flatten_extras(item["value"], key=f"{key}{item['key']}.")
+            flat_extras += _flatten_extras(
+                item["value"], key=f"{key}{item.get('key', '')}."
+            )
         else:
             new_item = dict(item)
             if "key" in item:
