@@ -14,14 +14,21 @@
 
 {% extends "groups/manage_group_base.html" %}
 
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb", url=url_for("groups.view_revisions", id=group.id), title="Revisions" %}
-{% endblock %}
-
 {% block content %}
   <div class="card">
     {% include "groups/snippets/manage_group_menu.html" %}
+
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        {% snippet "nav_item",
+                   url=url_for("groups.view_group", id=group.id, tab="revisions"),
+                   body='<i class="fas fa-chevron-left"></i>' %}
+
+        {% snippet "nav_item",
+                   url=url_for("groups.view_revision", group_id=group.id, revision_id=revision.id),
+                   body="<strong>Revision</strong>" %}
+      </ul>
+    </div>
 
     <div class="card-body">
       <revision-info endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id,

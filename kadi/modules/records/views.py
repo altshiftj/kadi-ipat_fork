@@ -318,7 +318,7 @@ def export_record(id, export_type):
     record = Record.query.get_active_or_404(id)
 
     if export_type == "json":
-        title = "JSON Export"
+        title = "JSON export"
     else:
         abort(404)
 
@@ -364,9 +364,7 @@ def manage_links(id):
                     flash("Changes saved successfully.", "success")
 
                 # Simply redirecting to clear the form works here.
-                return redirect(
-                    url_for("records.manage_links", id=record.id, tab="records")
-                )
+                return redirect(url_for("records.manage_links", id=record.id))
 
         elif resources_form.validate():
             add_links(Group, record.groups, resources_form.groups.data)
@@ -379,7 +377,6 @@ def manage_links(id):
         title="Links",
         record_form=record_form,
         resources_form=resources_form,
-        tab=tab,
         record=record,
     )
 
@@ -483,19 +480,6 @@ def manage_tools(id):
             "tool": tool,
             "validated_args": validated_args,
         },
-    )
-
-
-@bp.route("/<int:id>/revisions")
-@permission_required("read", "record", "id")
-def view_revisions(id):
-    """Page to view the revisions of the record with the given ID.
-
-    :param id: The ID of the record.
-    """
-    record = Record.query.get_active_or_404(id)
-    return render_template(
-        "records/view_revisions.html", title="Revisions", record=record
     )
 
 

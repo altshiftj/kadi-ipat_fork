@@ -182,6 +182,14 @@ main {
   display: block;
 }
 
+.nav-pills.card-header-pills {
+  @include media-breakpoint-down(sm) {
+    display: inline-grid;
+    margin: 0;
+    min-width: 100%;
+  }
+}
+
 .nav-tabs.card-header-tabs {
   @include media-breakpoint-down(sm) {
     display: inline-grid;

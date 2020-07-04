@@ -24,33 +24,17 @@
     {% include "accounts/snippets/view_user_menu.html" %}
 
     <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs">
-        <li class="nav-item">
-          <a class="nav-link {% if tab != 'groups' %}active{% endif %}" data-toggle="tab" href="#view-records">
-           Records
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-toggle="tab" href="#view-collections">
-            Collections
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-toggle="tab" href="#view-templates">
-            Templates
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if tab == 'groups' %}active{% endif %}" data-toggle="tab" href="#view-groups">
-            Groups
-          </a>
-        </li>
-      </ul>
+      <nav-tabs class="card-header-tabs"
+                :items="[{id: 'view-records', param: 'records', content: 'Records'},
+                         {id: 'view-collections', param: 'collections', content: 'Collections'},
+                         {id: 'view-templates', param: 'templates', content: 'Templates'},
+                         {id: 'view-groups', param: 'groups', content: 'Groups'}]">
+      </nav-tabs>
     </div>
 
     <div class="card-body">
       <div class="tab-content">
-        <div id="view-records" class="tab-pane {% if tab != 'groups' %}show active{% endif %}">
+        <div id="view-records" class="tab-pane">
           {% for title, endpoint in [
             ("Created records", url_for('api.get_user_records', id=user.id, _internal=True)),
             ("Records shared with this user", url_for('api.get_user_records', id=user.id, shared=True, _internal=True)),
@@ -138,7 +122,7 @@
           {% endfor %}
         </div>
 
-        <div id="view-groups" class="tab-pane {% if tab == 'groups' %}show active{% endif %}">
+        <div id="view-groups" class="tab-pane">
           <resource-view title="Groups"
                          placeholder="No groups."
                          endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}"

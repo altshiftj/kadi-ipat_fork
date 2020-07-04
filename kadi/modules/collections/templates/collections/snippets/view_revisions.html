@@ -12,20 +12,5 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "collections/manage_collection_base.html" %}
-
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb", url=url_for("collections.view_revisions", id=collection.id), title="Revisions" %}
-{% endblock %}
-
-{% block content %}
-  <div class="card">
-    {% include "collections/snippets/manage_collection_menu.html" %}
-
-    <div class="card-body">
-      <revision-items endpoint="{{ url_for('api.get_collection_revisions', id=collection.id, _internal=True) }}">
-      </revision-items>
-    </div>
-  </div>
-{% endblock %}
+<revision-items endpoint="{{ url_for('api.get_collection_revisions', id=collection.id, _internal=True) }}">
+</revision-items>

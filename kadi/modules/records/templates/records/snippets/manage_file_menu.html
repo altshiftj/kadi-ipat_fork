@@ -17,6 +17,10 @@
 <div class="card-header">
   <ul class="nav nav-tabs card-header-tabs">
     {% snippet "nav_item",
+               url=url_for("records.view_record", id=record.id, tab="files"),
+               body='<i class="fas fa-chevron-left"></i>' %}
+
+    {% snippet "nav_item",
                url=url_for("records.view_file", record_id=record.id, file_id=file.id),
                body="<strong>File</strong>" %}
 

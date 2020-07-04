@@ -227,7 +227,7 @@ def export_collection(id, export_type):
     collection = Collection.query.get_active_or_404(id)
 
     if export_type == "json":
-        title = "JSON Export"
+        title = "JSON export"
     else:
         abort(404)
 
@@ -290,19 +290,6 @@ def manage_permissions(id):
         js_resources={
             "get_collection_roles_endpoint": url_for("api.get_collection_roles"),
         },
-    )
-
-
-@bp.route("/<int:id>/revisions")
-@permission_required("read", "collection", "id")
-def view_revisions(id):
-    """Page to view the revisions of the collection with the given ID.
-
-    :param id: The ID of the collection.
-    """
-    collection = Collection.query.get_active_or_404(id)
-    return render_template(
-        "collections/view_revisions.html", title="Revisions", collection=collection
     )
 
 

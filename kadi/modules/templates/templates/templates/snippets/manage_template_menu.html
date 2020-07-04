@@ -18,16 +18,16 @@
                url=url_for("templates.view_template", id=template.id),
                body='<strong>Template</strong>' %}
 
-    {% if has_permission(current_user, "permissions", "template", template.id) %}
-      {% snippet "nav_item",
-                 url=url_for("templates.manage_permissions", id=template.id),
-                 body='<i class="fas fa-shield-alt"></i> Permissions' %}
-    {% endif %}
-
     {% if has_permission(current_user, "update", "template", template.id) %}
       {% snippet "nav_item",
                  url=url_for("templates.edit_template", id=template.id),
-                 body='<i class="fas fa-edit"></i> Edit' %}
+                 body='<i class="fas fa-edit"></i> Edit template' %}
+    {% endif %}
+
+    {% if has_permission(current_user, "permissions", "template", template.id) %}
+      {% snippet "nav_item",
+                 url=url_for("templates.manage_permissions", id=template.id),
+                 body='<i class="fas fa-shield-alt"></i> Manage permissions' %}
     {% endif %}
   </ul>
 </div>

@@ -214,17 +214,6 @@ def manage_members(id):
     )
 
 
-@bp.route("/<int:id>/revisions")
-@permission_required("read", "group", "id")
-def view_revisions(id):
-    """Page to view the revisions of the group with the given ID.
-
-    :param id: The ID of the group.
-    """
-    group = Group.query.get_active_or_404(id)
-    return render_template("groups/view_revisions.html", title="Revisions", group=group)
-
-
 @bp.route("/<int:group_id>/revisions/<int:revision_id>")
 @permission_required("read", "group", "group_id")
 def view_revision(group_id, revision_id):

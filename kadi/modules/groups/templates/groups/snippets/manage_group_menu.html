@@ -18,26 +18,22 @@
                url=url_for("groups.view_group", id=group.id),
                body="<strong>Group</strong>" %}
 
+    {% if has_permission(current_user, "update", "group", group.id) %}
+      {% snippet "nav_item",
+                 url=url_for("groups.edit_group", id=group.id),
+                 body='<i class="fas fa-edit"></i> Edit group' %}
+    {% endif %}
+
     {% if has_permission(current_user, "link", "group", group.id) %}
       {% snippet "nav_item",
                  url=url_for("groups.manage_links", id=group.id),
-                 body='<i class="fas fa-link"></i> Links' %}
+                 body='<i class="fas fa-link"></i> Manage links' %}
     {% endif %}
 
     {% if has_permission(current_user, "members", "group", group.id) %}
       {% snippet "nav_item",
                  url=url_for("groups.manage_members", id=group.id),
-                 body='<i class="fas fa-users"></i> Members' %}
+                 body='<i class="fas fa-users"></i> Manage members' %}
     {% endif %}
-
-    {% if has_permission(current_user, "update", "group", group.id) %}
-      {% snippet "nav_item",
-                 url=url_for("groups.edit_group", id=group.id),
-                 body='<i class="fas fa-edit"></i> Edit' %}
-    {% endif %}
-
-    {% snippet "nav_item",
-               url=url_for("groups.view_revisions", id=group.id),
-               body='<i class="fas fa-history"></i> Revisions' %}
   </ul>
 </div>

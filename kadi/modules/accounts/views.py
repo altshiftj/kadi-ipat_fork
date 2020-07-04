@@ -401,7 +401,4 @@ def view_resources(id):
     if user.is_merged:
         abort(404)
 
-    tab = request.args.get("tab")
-    return render_template(
-        "accounts/view_resources.html", title="Resources", user=user, tab=tab
-    )
+    return render_template("accounts/view_resources.html", title="Resources", user=user)

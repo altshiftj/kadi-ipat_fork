@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<submission-form action="?tab=resources" selector="#submit_resources">
+<submission-form selector="#submit_resources">
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"

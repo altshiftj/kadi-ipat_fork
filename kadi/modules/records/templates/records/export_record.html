@@ -18,8 +18,20 @@
   <div class="card">
     {% include "records/snippets/manage_record_menu.html" %}
 
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        {% snippet "nav_item",
+                   url=url_for("records.view_record", id=record.id),
+                   body='<i class="fas fa-chevron-left"></i>' %}
+
+        {% snippet "nav_item",
+                   url=url_for("records.export_record", id=record.id, export_type=export_type),
+                   body="<strong>Export</strong>" %}
+      </ul>
+    </div>
+
     <div class="card-body">
-      <div class="d-flex justify-content-between">
+      <div class="d-flex align-items-center justify-content-between">
         <h5>{{ title}}</h5>
         <a class="btn btn-sm btn-light mb-3"
            href="{{ url_for('api.download_record_export', id=record.id, export_type=export_type) }}">
@@ -29,7 +41,7 @@
 
       <div class="card">
         <div class="card-body bg-light">
-          <pre style="max-height: 750px;">{{ data }}</pre>
+          <pre style="max-height: 75vh;">{{ data }}</pre>
         </div>
       </div>
     </div>

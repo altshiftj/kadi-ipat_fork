@@ -19,18 +19,10 @@
     {% include "templates/snippets/manage_template_menu.html" %}
 
     <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs">
-        <li class="nav-item">
-          <a class="nav-link active" data-toggle="tab" href="#view-overview">
-            <strong>Overview</strong>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-toggle="tab" href="#view-permissions">
-            Permissions
-          </a>
-        </li>
-      </ul>
+      <nav-tabs class="card-header-tabs"
+                :items="[{id: 'view-overview', param: 'overview', content: '<strong>Overview</strong>'},
+                         {id: 'view-permissions', param: 'permissions', content: 'Permissions'}]">
+      </nav-tabs>
     </div>
 
     <div class="card-body">

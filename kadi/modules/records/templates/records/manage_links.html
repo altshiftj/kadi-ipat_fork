@@ -24,27 +24,19 @@
     {% include "records/snippets/manage_record_menu.html" %}
 
     <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs">
-        <li class="nav-item">
-          <a class="nav-link {% if tab == 'records' %}active{% endif %}" data-toggle="tab" href="#link-records">
-            Records
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if tab == 'resources' %}active{% endif %}" data-toggle="tab" href="#link-resources">
-            Other resources
-          </a>
-        </li>
-      </ul>
+      <nav-tabs class="card-header-tabs"
+                :items="[{id: 'link-records', param: 'records', content: 'Records'},
+                         {id: 'link-resources', param: 'resources', content: 'Other resources'}]">
+      </nav-tabs>
     </div>
 
     <div class="card-body">
       <div class="tab-content">
-        <div id="link-records" class="tab-pane {% if tab == 'records' %}show active{% endif %}">
+        <div id="link-records" class="tab-pane">
           {% include "records/snippets/link_records.html" %}
         </div>
 
-        <div id="link-resources" class="tab-pane {% if tab == 'resources' %}show active{% endif %}">
+        <div id="link-resources" class="tab-pane">
           {% include "records/snippets/link_resources.html" %}
         </div>
       </div>

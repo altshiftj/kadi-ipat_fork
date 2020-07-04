@@ -12,20 +12,5 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "groups/manage_group_base.html" %}
-
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb", url=url_for("groups.view_revisions", id=group.id), title="Revisions" %}
-{% endblock %}
-
-{% block content %}
-  <div class="card">
-    {% include "groups/snippets/manage_group_menu.html" %}
-
-    <div class="card-body">
-      <revision-items endpoint="{{ url_for('api.get_group_revisions', id=group.id, _internal=True) }}">
-      </revision-items>
-    </div>
-  </div>
-{% endblock %}
+<revision-items endpoint="{{ url_for('api.get_group_revisions', id=group.id, _internal=True) }}">
+</revision-items>

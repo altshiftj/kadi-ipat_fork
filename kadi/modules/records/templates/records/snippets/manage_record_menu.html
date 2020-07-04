@@ -20,34 +20,30 @@
 
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",
-                 url=url_for("records.manage_tools", id=record.id),
-                 body='<i class="fas fa-tools"></i> Tools' %}
+                 url=url_for("records.manage_files", id=record.id),
+                 body='<i class="fas fa-file"></i> Manage files' %}
 
       {% snippet "nav_item",
-                 url=url_for("records.manage_files", id=record.id),
-                 body='<i class="fas fa-file"></i> Files' %}
+                 url=url_for("records.edit_record", id=record.id),
+                 body='<i class="fas fa-edit"></i> Edit record' %}
     {% endif %}
 
     {% if has_permission(current_user, "link", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.manage_links", id=record.id),
-                 body='<i class="fas fa-link"></i> Links' %}
+                 body='<i class="fas fa-link"></i> Manage links' %}
     {% endif %}
 
     {% if has_permission(current_user, "permissions", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.manage_permissions", id=record.id),
-                 body='<i class="fas fa-shield-alt"></i> Permissions' %}
+                 body='<i class="fas fa-shield-alt"></i> Manage permissions' %}
     {% endif %}
 
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",
-                 url=url_for("records.edit_record", id=record.id),
-                 body='<i class="fas fa-edit"></i> Edit' %}
+                 url=url_for("records.manage_tools", id=record.id),
+                 body='<i class="fas fa-tools"></i> Tools' %}
     {% endif %}
-
-    {% snippet "nav_item",
-               url=url_for("records.view_revisions", id=record.id),
-               body='<i class="fas fa-history"></i> Revisions' %}
   </ul>
 </div>

@@ -19,23 +19,12 @@
     {% include "records/snippets/manage_record_menu.html" %}
 
     <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs">
-        <li class="nav-item">
-          <a class="nav-link active" data-toggle="tab" href="#view-overview">
-            <strong>Overview</strong>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-toggle="tab" href="#view-links">
-            Links
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-toggle="tab" href="#view-permissions">
-            Permissions
-          </a>
-        </li>
-      </ul>
+      <nav-tabs class="card-header-tabs"
+                :items="[{id: 'view-overview', param: 'overview', content: '<strong>Overview</strong>'},
+                         {id: 'view-links', param: 'links', content: 'Links'},
+                         {id: 'view-permissions', param: 'permissions', content: 'Permissions'},
+                         {id: 'view-revisions', param: 'revisions', content: 'Revisions'}]">
+      </nav-tabs>
     </div>
 
     <div class="card-body">
@@ -50,6 +39,10 @@
 
         <div id="view-permissions" class="tab-pane">
           {% include "records/snippets/view_permissions.html" %}
+        </div>
+
+        <div id="view-revisions" class="tab-pane">
+          {% include "records/snippets/view_revisions.html" %}
         </div>
       </div>
     </div>
