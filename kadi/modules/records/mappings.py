@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from elasticsearch_dsl import analyzer
 from elasticsearch_dsl import Boolean
 from elasticsearch_dsl import Date
 from elasticsearch_dsl import Document
@@ -22,16 +21,8 @@ from elasticsearch_dsl import Keyword
 from elasticsearch_dsl import MetaField
 from elasticsearch_dsl import Nested
 from elasticsearch_dsl import Text
-from elasticsearch_dsl import tokenizer
 
 from kadi.lib.search.core import MappingMixin
-
-
-analyzer = analyzer(
-    "extras_analyzer",
-    tokenizer=tokenizer("bigram", "ngram", min_gram=2, max_gram=2),
-    filter=["lowercase"],
-)
 
 
 class ExtraMapping(InnerDoc):
@@ -40,7 +31,7 @@ class ExtraMapping(InnerDoc):
     See :attr:`.Record.extras`.
     """
 
-    key = Text(required=True, analyzer=analyzer)
+    key = Text(required=True, analyzer=MappingMixin.trigram_analyzer)
 
 
 class ExtraMappingBoolean(ExtraMapping):
@@ -89,7 +80,7 @@ class ExtraMappingString(ExtraMapping):
     See :attr:`.Record.extras`.
     """
 
-    value = Text(analyzer=analyzer)
+    value = Text(analyzer=MappingMixin.trigram_analyzer)
 
 
 class RecordMapping(Document, MappingMixin):
