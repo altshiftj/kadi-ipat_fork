@@ -31,7 +31,11 @@ class ExtraMapping(InnerDoc):
     See :attr:`.Record.extras`.
     """
 
-    key = Text(required=True, analyzer=MappingMixin.trigram_analyzer)
+    key = Text(
+        required=True,
+        analyzer=MappingMixin.trigram_analyzer,
+        fields={"keyword": Keyword()},
+    )
 
 
 class ExtraMappingBoolean(ExtraMapping):
@@ -80,7 +84,7 @@ class ExtraMappingString(ExtraMapping):
     See :attr:`.Record.extras`.
     """
 
-    value = Text(analyzer=MappingMixin.trigram_analyzer)
+    value = Text(analyzer=MappingMixin.trigram_analyzer, fields={"keyword": Keyword()})
 
 
 class RecordMapping(Document, MappingMixin):

@@ -162,39 +162,67 @@ def restore_record(record):
         create_revision(record)
 
 
-def _dict_to_query(query_dict):
-    type_query = []
+def _make_extra_key_query(extra_type, extra_key):
+    return Q(
+        "bool",
+        should=[
+            Q("match", **{f"extras_{extra_type}.key": extra_key}),
+            Q("term", **{f"extras_{extra_type}.key.keyword": extra_key}),
+        ],
+    )
 
+
+def _make_nested_extra_key_query(extra_type, extra_key):
+    return Q(
+        "bool",
+        should=[
+            Q(
+                "nested",
+                path=f"extras_{extra_type}",
+                query=Q("match", **{f"extras_{extra_type}.key": extra_key}),
+            ),
+            Q(
+                "nested",
+                path=f"extras_{extra_type}",
+                query=Q("term", **{f"extras_{extra_type}.key.keyword": extra_key}),
+            ),
+        ],
+    )
+
+
+def _dict_to_query(query_dict):
     extra_type = query_dict.get("type")
     extra_key = query_dict.get("key")
 
     if extra_type == "bool":
+        bool_query = []
         bool_value = query_dict.get("bool")
 
         if bool_value in ["true", True]:
-            type_query.append(Q("term", extras_bool__value=True))
+            bool_query.append(Q("term", extras_bool__value=True))
         elif bool_value in ["false", False]:
-            type_query.append(Q("term", extras_bool__value=False))
+            bool_query.append(Q("term", extras_bool__value=False))
 
         if extra_key:
-            type_query.append(Q("match", extras_bool__key=extra_key))
+            bool_query.append(_make_extra_key_query("bool", extra_key))
 
-        return Q("nested", path="extras_bool", query=Q("bool", must=type_query))
+        return Q("nested", path="extras_bool", query=Q("bool", must=bool_query))
 
     if extra_type == "date":
+        date_query = []
         date_min = query_dict.get("date", {}).get("min")
         date_max = query_dict.get("date", {}).get("max")
 
         if date_min:
-            type_query.append(Q("range", extras_date__value={"gt": date_min}))
+            date_query.append(Q("range", extras_date__value={"gt": date_min}))
 
         if date_max:
-            type_query.append(Q("range", extras_date__value={"lt": date_max}))
+            date_query.append(Q("range", extras_date__value={"lt": date_max}))
 
         if extra_key:
-            type_query.append(Q("match", extras_date__key=extra_key))
+            date_query.append(_make_extra_key_query("date", extra_key))
 
-        return Q("nested", path="extras_date", query=Q("bool", must=type_query))
+        return Q("nested", path="extras_date", query=Q("bool", must=date_query))
 
     if extra_type == "numeric":
         int_query = []
@@ -217,8 +245,8 @@ def _dict_to_query(query_dict):
             float_query.append(Q("match", extras_float__unit=num_unit))
 
         if extra_key:
-            int_query.append(Q("match", extras_int__key=extra_key))
-            float_query.append(Q("match", extras_float__key=extra_key))
+            int_query.append(_make_extra_key_query("int", extra_key))
+            float_query.append(_make_extra_key_query("float", extra_key))
 
         return Q(
             "bool",
@@ -229,45 +257,31 @@ def _dict_to_query(query_dict):
         )
 
     if extra_type == "str":
+        str_query = []
         str_value = query_dict.get("str")
 
         if str_value:
-            type_query.append(Q("match", extras_str__value=str_value))
+            str_query.append(
+                Q(
+                    "bool",
+                    should=[
+                        Q("match", extras_str__value=str_value),
+                        Q("term", extras_str__value__keyword=str_value),
+                    ],
+                )
+            )
 
         if extra_key:
-            type_query.append(Q("match", extras_str__key=extra_key))
+            str_query.append(_make_extra_key_query("str", extra_key))
 
-        return Q("nested", path="extras_str", query=Q("bool", must=type_query))
+        return Q("nested", path="extras_str", query=Q("bool", must=str_query))
 
     if extra_key:
         return Q(
             "bool",
             should=[
-                Q(
-                    "nested",
-                    path="extras_bool",
-                    query=Q("match", extras_bool__key=extra_key),
-                ),
-                Q(
-                    "nested",
-                    path="extras_date",
-                    query=Q("match", extras_date__key=extra_key),
-                ),
-                Q(
-                    "nested",
-                    path="extras_int",
-                    query=Q("match", extras_int__key=extra_key),
-                ),
-                Q(
-                    "nested",
-                    path="extras_float",
-                    query=Q("match", extras_float__key=extra_key),
-                ),
-                Q(
-                    "nested",
-                    path="extras_str",
-                    query=Q("match", extras_str__key=extra_key),
-                ),
+                _make_nested_extra_key_query(extra_type, extra_key)
+                for extra_type in ["bool", "date", "int", "float", "str"]
             ],
         )
 
