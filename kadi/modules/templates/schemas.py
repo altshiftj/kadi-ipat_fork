@@ -72,7 +72,7 @@ class TemplateSchema(KadiSchema):
     def _post_load(self, data, **kwargs):
         current_type = data.get("type") or self.type
 
-        # Both fields could be missing when loading a partial schema.
+        # Both fields could be missing if the schema is loaded partially.
         if current_type is None or "data" not in data:
             return data
 

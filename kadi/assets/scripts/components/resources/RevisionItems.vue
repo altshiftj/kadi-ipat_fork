@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint" placeholder="No revisions.">
+  <dynamic-pagination :endpoint="endpoint" placeholder="No revisions." ref="pagination">
     <template #default="props">
       <p v-if="title">
         <strong>{{ title }}</strong>
@@ -98,6 +98,12 @@ export default {
     deletedState: {
       type: String,
       default: 'deleted',
+    },
+  },
+  methods: {
+    // Convenience function for forcing an update from outside.
+    update() {
+      this.$refs.pagination.update();
     },
   },
 };

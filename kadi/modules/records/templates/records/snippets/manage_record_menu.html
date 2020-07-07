@@ -20,8 +20,8 @@
 
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",
-                 url=url_for("records.manage_files", id=record.id),
-                 body='<i class="fas fa-file"></i> Manage files' %}
+                 url=url_for("records.add_files", id=record.id),
+                 body='<i class="fas fa-file"></i> Add files' %}
 
       {% snippet "nav_item",
                  url=url_for("records.edit_record", id=record.id),

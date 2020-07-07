@@ -119,6 +119,11 @@ following will suppress errors for unused variables in the specified function:
   function foo(a) {}
   /* eslint-enable no-unused-vars */
 
+.. code-block:: js
+
+  // eslint-disable-next-line no-unused-vars
+  function foo(a) {}
+
 ESLint is also part of the pre-commit hooks. As such, it will run automatically
 on each commit or when running the pre-commit hooks manually.
 

@@ -59,7 +59,7 @@ def new_group():
 
     group = create_group(**data)
     if not group:
-        return json_error_response(409, "Error creating group.")
+        return json_error_response(409, description="Error creating group.")
 
     db.session.commit()
 

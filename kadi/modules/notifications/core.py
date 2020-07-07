@@ -15,7 +15,8 @@ from flask import render_template
 
 from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
-from kadi.modules.records.models import File
+from kadi.modules.records.files import delete_temporary_file
+from kadi.modules.records.models import TemporaryFile
 
 
 def create_notification_data(notification):
@@ -39,14 +40,20 @@ def create_notification_data(notification):
                     progress=task.progress,
                 )
             elif task.state == "success":
-                file = File.query.get(task.result["file_id"])
+                temporary_file = TemporaryFile.query.get(
+                    task.result["temporary_file_id"]
+                )
 
-                if not file or file.record.state != "active":
+                if (
+                    not temporary_file
+                    or temporary_file.state != "active"
+                    or temporary_file.record.state != "active"
+                ):
                     body = "The download link has expired."
                 else:
                     body = render_template(
                         "notifications/snippets/packaging_files_success.html",
-                        file=file,
+                        temporary_file=temporary_file,
                     )
             else:
                 body = "Error while packaging files."
@@ -75,15 +82,24 @@ def create_notification_data(notification):
     return title, body
 
 
-def dismiss_notification(notification, revoke_tasks=True):
+def dismiss_notification(notification):
     """Dismiss a notification.
 
+    If the notification is of type "task_status", further actions linked to the
+    dismissal of the notification may take place as well.
+
     :param notification: The :class:`.Notification` to dismiss.
-    :param revoke_tasks: (optional) If ``True`` and if the given notification is of type
-        ``"task_status"``, the respective task will be revoked as well.
     """
-    if revoke_tasks and notification.name == "task_status":
+    if notification.name == "task_status":
         task = Task.query.get(notification.data["task_id"])
+
+        if task.name == "kadi.records.package_files" and task.state == "success":
+            temporary_file = TemporaryFile.query.get(task.result["temporary_file_id"])
+            if temporary_file is not None:
+                # Mark the temporary file as inactive, so it can be deleted as soon as
+                # the cleanup routine runs.
+                delete_temporary_file(temporary_file)
+
         task.revoke()
 
     db.session.delete(notification)

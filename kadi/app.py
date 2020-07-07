@@ -83,6 +83,8 @@ from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
+from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import Upload
 from kadi.modules.records.tasks import _clean_files_task
 from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _package_files_task
@@ -145,9 +147,9 @@ def _load_config(app, flask_env):
         if isinstance(value, str):
             app.config[key] = value.format(**interpolations)
 
-    # Allow for the maximum content length to be at least the chunk size and maximum
-    # image size plus some additional padding (1 MB).
-    max_size = max(app.config["FILE_CHUNKSIZE"], app.config["MAX_IMAGESIZE"])
+    # Allow for the maximum content length to be at least the configured upload chunk
+    # size and maximum image size plus some additional padding of 1 MB.
+    max_size = max(app.config["UPLOAD_CHUNK_SIZE"], app.config["MAX_IMAGE_SIZE"])
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 
     translations_path = app.config["TRANSLATIONS_PATH"]
@@ -369,6 +371,8 @@ def _setup_shell_context(app):
             "ShibIdentity": ShibIdentity,
             "Tag": Tag,
             "Task": Task,
+            "TemporaryFile": TemporaryFile,
+            "Upload": Upload,
             "User": User,
             "Workflow": Workflow,
         }

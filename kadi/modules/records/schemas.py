@@ -16,10 +16,12 @@ from marshmallow import post_load
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
+from marshmallow.validate import ValidationError
 
 from .files import get_preview_type
 from .models import File
 from .models import Record
+from .models import Upload
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -44,8 +46,7 @@ class RecordSchema(KadiSchema):
     :param previous_record: (optional) A record whose identifier should be excluded when
         checking for duplicates while deserializing.
     :param linked_collection: (optional) A collection that is linked to each record that
-        should be serialized. Will be used to build endpoints for corresponding
-        actions.
+        should be serialized. Will be used to build endpoints for corresponding actions.
     :param linked_group: (optional) A group that is linked to each record that should be
         serialized. Will be used to build endpoints for corresponding actions.
     """
@@ -145,7 +146,7 @@ class RecordSchema(KadiSchema):
         actions = {
             "edit": url_for("api.edit_record", id=obj.id),
             "delete": url_for("api.delete_record", id=obj.id),
-            "new_file": url_for("api.new_file", id=obj.id),
+            "new_upload": url_for("api.new_upload", id=obj.id),
             "link_record": url_for("api.add_record_link", id=obj.id),
             "link_collection": url_for("api.add_record_collection", id=obj.id),
             "link_group": url_for("api.add_record_group", id=obj.id),
@@ -211,6 +212,9 @@ class FileSchema(KadiSchema):
     """Schema to represent files.
 
     See :class:`.File`.
+
+    :param previous_file: (optional) A file whose name should be excluded when checking
+        for duplicates while deserializing.
     """
 
     id = fields.Str(required=True, validate=ValidateUUID(version=4))
@@ -234,18 +238,10 @@ class FileSchema(KadiSchema):
         ],
     )
 
-    description = fields.Str(
-        validate=Length(max=File.Meta.check_constraints["description"]["length"]["max"])
-    )
-
     checksum = NonEmptyStr(
         filters=[strip],
         validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
     )
-
-    magic_mimetype = fields.Str(dump_only=True)
-
-    storage_type = fields.Str(dump_only=True)
 
     state = fields.Str(dump_only=True)
 
@@ -259,24 +255,50 @@ class FileSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
+    def __init__(self, previous_file=None, **kwargs):
+        super().__init__(**kwargs)
+        self.previous_file = previous_file
+
+    @post_load
+    def _post_load(self, data, **kwargs):
+        name = data.get("name", None)
+        if name is not None:
+            file = File.query.filter(
+                File.record_id == self.previous_file.record_id,
+                File.state == "active",
+                File.name == name,
+            ).first()
+
+            if file is not None and file != self.previous_file:
+                raise ValidationError("Name is already in use.", "name")
+
+        return data
+
     def _generate_links(self, obj):
         links = {
-            "self": url_for("api.get_file", record_id=obj.record.id, file_id=obj.id),
+            "self": url_for("api.get_file", record_id=obj.record_id, file_id=obj.id),
             "record": url_for("api.get_record", id=obj.record_id),
             "download": url_for(
-                "api.download_file", record_id=obj.record.id, file_id=obj.id
+                "api.download_file", record_id=obj.record_id, file_id=obj.id
             ),
         }
 
         if get_preview_type(obj):
             links["preview"] = url_for(
-                "api.get_file_preview", record_id=obj.record.id, file_id=obj.id
+                "api.get_file_preview", record_id=obj.record_id, file_id=obj.id
             )
 
         if self._internal:
             links["view"] = url_for(
                 "records.view_file",
-                record_id=obj.record.id,
+                record_id=obj.record_id,
+                file_id=obj.id,
+                _external=True,
+            )
+
+            links["edit"] = url_for(
+                "records.edit_file",
+                record_id=obj.record_id,
                 file_id=obj.id,
                 _external=True,
             )
@@ -286,10 +308,17 @@ class FileSchema(KadiSchema):
     def _generate_actions(self, obj):
         actions = {
             "delete": url_for(
-                "api.delete_file", record_id=obj.record.id, file_id=obj.id
+                "api.delete_file", record_id=obj.record_id, file_id=obj.id
             ),
-            "edit": url_for("api.edit_file", record_id=obj.record.id, file_id=obj.id),
+            "edit_metadata": url_for(
+                "api.edit_file_metadata", record_id=obj.record_id, file_id=obj.id
+            ),
         }
+
+        if obj.storage_type == "local":
+            actions["edit_data"] = url_for(
+                "api.edit_file_data", record_id=obj.record_id, file_id=obj.id
+            )
 
         return actions
 
@@ -303,3 +332,81 @@ class ChunkSchema(KadiSchema):
     index = fields.Integer(dump_only=True)
 
     size = fields.Integer(dump_only=True)
+
+    state = fields.Str(dump_only=True)
+
+
+class UploadSchema(KadiSchema):
+    """Schema to represent local file uploads.
+
+    See :class:`.Upload`.
+    """
+
+    id = fields.Str(dump_only=True)
+
+    name = NonEmptyStr(
+        required=True,
+        filters=[strip, normalize],
+        validate=Length(max=Upload.Meta.check_constraints["name"]["length"]["max"]),
+    )
+
+    size = fields.Integer(
+        required=True,
+        validate=Range(min=Upload.Meta.check_constraints["size"]["range"]["min"]),
+    )
+
+    mimetype = NonEmptyStr(
+        filters=[lower, strip, normalize],
+        validate=[
+            Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
+            validate_mimetype,
+        ],
+    )
+
+    checksum = NonEmptyStr(
+        filters=[strip],
+        validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
+    )
+
+    chunk_count = fields.Integer(dump_only=True)
+
+    state = fields.Str(dump_only=True)
+
+    created_at = fields.DateTime(dump_only=True)
+
+    last_modified = fields.DateTime(dump_only=True)
+
+    creator = fields.Nested(UserSchema, dump_only=True)
+
+    file = fields.Nested(FileSchema, dump_only=True)
+
+    chunks = fields.Nested(ChunkSchema, many=True, dump_only=True)
+
+    _links = fields.Method("_generate_links")
+
+    _actions = fields.Method("_generate_actions")
+
+    def _generate_links(self, obj):
+        links = {
+            "status": url_for(
+                "api.get_upload_status", record_id=obj.record_id, upload_id=obj.id
+            ),
+            "record": url_for("api.get_record", id=obj.record_id),
+        }
+
+        return links
+
+    def _generate_actions(self, obj):
+        actions = {
+            "upload_chunk": url_for(
+                "api.upload_chunk", record_id=obj.record_id, upload_id=obj.id
+            ),
+            "finish_upload": url_for(
+                "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
+            ),
+            "delete": url_for(
+                "api.delete_upload", record_id=obj.record_id, upload_id=obj.id
+            ),
+        }
+
+        return actions

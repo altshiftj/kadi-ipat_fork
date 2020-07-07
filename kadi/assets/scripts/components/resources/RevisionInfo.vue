@@ -46,7 +46,9 @@
 
       <div v-for="(value, prop) in revision.data" :key="prop">
         <div class="row">
-          <span class="col-md-2">{{ prop | capitalize }}</span>
+          <span class="col-md-2">
+            <strong>{{ prop | capitalize }}</strong>
+          </span>
 
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
             <pre class="crossed d-inline"

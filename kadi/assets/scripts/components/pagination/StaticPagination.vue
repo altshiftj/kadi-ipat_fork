@@ -14,17 +14,19 @@
 
 <template>
   <div>
-    <slot :items="paginatedItems" :total="total"></slot>
+    <slot :items="items" :paginated-items="paginatedItems"></slot>
 
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
     <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
 
-    <div class="row align-items-end" :class="{'mt-4': total > perPage || (enableFilter && initialized)}">
+    <div class="row align-items-end"
+         :class="{'mt-4': total > perPage || (enableFilter && initialized && items.length > 1)}">
+
       <div class="col-sm-8 mb-2 mb-sm-0" v-show="total > perPage">
         <pagination-control :total="total" :per-page="perPage" @update-page="updatePage"></pagination-control>
       </div>
 
-      <div class="col-sm-4" v-if="enableFilter && initialized">
+      <div class="col-sm-4" v-if="enableFilter && initialized && items.length > 1">
         <div class="input-group">
           <input class="form-control form-control-sm" type="search" :placeholder="filterPlaceholder" v-model="filter">
 
@@ -109,7 +111,7 @@ export default {
       this.page = page;
     },
     updateData() {
-      axios.get(this.endpoint, {params: {page: this.page, per_page: this.perPage, ...this.args}})
+      axios.get(this.endpoint, {params: this.args})
         .then((response) => {
           this.initialized = true;
           this.items = response.data;

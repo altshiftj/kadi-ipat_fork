@@ -63,7 +63,7 @@ def new_collection():
 
     collection = create_collection(**data)
     if not collection:
-        return json_error_response(409, "Error creating collection.")
+        return json_error_response(409, description="Error creating collection.")
 
     db.session.commit()
 

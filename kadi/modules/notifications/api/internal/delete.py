@@ -42,7 +42,7 @@ def dismiss_notification(id):
     if notification.user != current_user:
         abort(404)
 
-    _dismiss_notification(notification, revoke_tasks=True)
+    _dismiss_notification(notification)
     db.session.commit()
 
     return json_response(204)

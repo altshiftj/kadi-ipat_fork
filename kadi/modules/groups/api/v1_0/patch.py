@@ -55,7 +55,7 @@ def edit_group(id):
     data = schema.load_or_400(request.get_json())
 
     if not update_group(group, **data):
-        return json_error_response(409, "Error updating group.")
+        return json_error_response(409, description="Error updating group.")
 
     db.session.commit()
 

@@ -142,6 +142,20 @@ class LocalStorage(BaseStorage):
         else:
             self._copy_file_content(dst, file_or_src, mode)
 
+    def move(self, src, dst):
+        """Move a file to a specific location.
+
+        :param src: The source path of the file.
+        :param dst: The destination path of the file.
+        """
+        try:
+            # Try renaming the file first, which only works if both files are on the
+            # same file system.
+            os.rename(src, dst)
+        except OSError:
+            self.save(dst, src)
+            self.delete(src)
+
     def delete(self, filename):
         """Delete a file if it exists.
 
@@ -225,14 +239,14 @@ class LocalStorage(BaseStorage):
 
 def _create_uploads_path(filename):
     filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
-    return os.path.join(current_app.config["UPLOADS_PATH"], filepath)
+    return os.path.join(current_app.config["MISC_UPLOADS_PATH"], filepath)
 
 
 def save_as_thumbnail(filename, file, image_size=(512, 512)):
     """Save an image file as a thumbnail.
 
-    Will use the local path set in ``UPLOADS_PATH`` in the application's configuration
-    as base storage path.
+    Will use the local path set in ``MISC_UPLOADS_PATH`` in the application's
+    configuration as base storage path.
 
     :param filename: The name of the file.
     :param file: The image file.
@@ -241,7 +255,7 @@ def save_as_thumbnail(filename, file, image_size=(512, 512)):
     """
     try:
         filepath = _create_uploads_path(filename)
-        storage = LocalStorage(max_size=current_app.config["MAX_IMAGESIZE"])
+        storage = LocalStorage(max_size=current_app.config["MAX_IMAGE_SIZE"])
         storage.save(filepath, file)
 
         mimetype = storage.get_mimetype(filepath)
@@ -275,8 +289,8 @@ def delete_thumbnail(filename):
     :param filename: The name of the file.
     """
     filepath = _create_uploads_path(filename)
-    storage = LocalStorage()
 
+    storage = LocalStorage()
     storage.delete(filepath)
     storage.remove_empty_parent_dirs(filepath, num_dirs=2)
 

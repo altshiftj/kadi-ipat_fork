@@ -19,7 +19,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from kadi.ext.db import db
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.core import create_filepath
-from kadi.lib.storage.core import create_storage
+from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import find_dict_in_list
 from kadi.modules.records.core import create_record
 from kadi.modules.records.files import open_file as _open_file
@@ -84,22 +84,12 @@ class CalculationTool(KadiPlugin):
         return record
 
     @classmethod
-    def add_file(
-        cls, file_object, record=None, creator=None, name=None, description=""
-    ):
-        file = File.create(
-            record=record,
-            creator=creator,
-            name=name,
-            chunk_count=0,
-            description=description,
-            state="inactive",
-            size=0,
-        )
+    def add_file(cls, file_object, record=None, creator=None, name=None):
+        file = File.create(record=record, creator=creator, name=name, size=0)
         db.session.flush()
 
+        storage = LocalStorage()
         filepath = create_filepath(str(file.id))
-        storage = create_storage()
 
         storage.save(filepath, file_object)
 

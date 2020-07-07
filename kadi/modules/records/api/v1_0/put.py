@@ -29,91 +29,100 @@ from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.records.files import check_max_record_size
-from kadi.modules.records.files import check_user_quota
-from kadi.modules.records.files import save_chunk
+from kadi.modules.records.api.utils import check_max_upload_size
+from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.forms import ChunkMetaForm
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import Upload
+from kadi.modules.records.schemas import UploadSchema
+from kadi.modules.records.uploads import save_chunk
 
 
 api = partial(api.route, methods=["PUT"])
 
 
-def _chunksize_exceeded():
-    chunksize = current_app.config["FILE_CHUNKSIZE"]
-    return json_error_response(
-        413,
-        description=(f"Maximum chunk size exceeded ({do_filesizeformat(chunksize)})."),
-    )
-
-
 @api("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-def upload_file(record_id, file_id):
+def edit_file_data(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_or_404(file_id)
+    file = File.query.get_active_or_404(file_id)
 
-    if (
-        file.record != record
-        or file.state != "uploading"
-        or file.storage_type != "local"
-    ):
+    if file.record != record or file.storage_type != "local":
         abort(404)
 
-    form = ChunkMetaForm(file.chunk_count, meta={"csrf": False})
+    # Files can only be renamed separately.
+    schema = UploadSchema(exclude=["name"])
+    data = schema.load_or_400(request.get_json())
+
+    response = check_max_upload_size(data["size"])
+    if response is not None:
+        return response
+
+    response = check_upload_user_quota(current_user, data["size"])
+    if response is not None:
+        return response
+
+    upload = Upload.create(
+        creator=current_user, record=record, file=file, name=file.name, **data
+    )
+    db.session.commit()
+
+    schema = UploadSchema()
+    upload = schema.dump(upload)
+    upload["_meta"] = {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]}
+
+    return json_response(201, upload)
+
+
+@api("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@permission_required("update", "record", "record_id")
+@scopes_required("record.update")
+def upload_chunk(record_id, upload_id):
+    record = Record.query.get_active_or_404(record_id)
+    upload = Upload.query.get_active_or_404(upload_id)
+
+    if upload.record != record or upload.creator != current_user:
+        abort(404)
+
+    chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
+    form = ChunkMetaForm(upload.chunk_count, chunk_size, meta={"csrf": False})
 
     if not form.validate():
         return json_error_response(400, errors=form.errors)
 
-    chunksize = current_app.config["FILE_CHUNKSIZE"]
-    if form.size.data > chunksize:
-        return _chunksize_exceeded()
+    size = upload.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar() or 0
 
-    filesize = file.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar()
-    filesize = filesize if filesize is not None else 0
+    response = check_max_upload_size(size)
+    if response is not None:
+        return response
 
-    max_filesize = current_app.config["MAX_FILESIZE"]
-    if max_filesize is not None and filesize > max_filesize:
-        return json_error_response(
-            413,
-            description=(
-                f"Maximum file size exceeded ({do_filesizeformat(max_filesize)})."
-            ),
-        )
-
-    if not check_max_record_size(record, filesize):
-        max_recordsize = current_app.config["MAX_RECORDSIZE"]
-        return json_error_response(
-            413,
-            description=(
-                f"Maximum record size exceeded ({do_filesizeformat(max_recordsize)})."
-            ),
-        )
-
-    if not check_user_quota(current_user, filesize):
-        user_quota = current_app.config["MAX_USER_STORAGE"]
-        return json_error_response(
-            413,
-            description=(
-                f"Maximum user quota exceeded ({do_filesizeformat(user_quota)})."
-            ),
-        )
+    response = check_upload_user_quota(current_user, size)
+    if response is not None:
+        return response
 
     try:
         save_chunk(
-            file=file,
-            file_object=request.files[form.file.name],
+            upload=upload,
+            file_object=request.files[form.blob.name],
             index=form.index.data,
             size=form.size.data,
             checksum=form.checksum.data if form.checksum.data else None,
         )
-        return json_response(200)
+
+        schema = UploadSchema()
+        upload = schema.dump(upload)
+
+        return json_response(200, upload)
 
     except KadiFilesizeExceededError:
-        return _chunksize_exceeded()
+        return json_error_response(
+            413,
+            description="Maximum chunk size exceeded"
+            f" ({do_filesizeformat(chunk_size)}).",
+        )
 
     except KadiFilesizeMismatchError:
         return json_error_response(

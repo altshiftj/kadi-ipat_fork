@@ -40,9 +40,9 @@ def get_error_description(status_code):
 
 
 def json_error_response(
-    status_code, message=None, description=None, errors=None, headers=None
+    status_code, message=None, description=None, headers=None, **kwargs
 ):
-    """Return a JSON error response to a client.
+    r"""Return a JSON error response to a client.
 
     Uses :func:`kadi.lib.api.utils.json_response` with the given headers and a body in
     the following form, assuming no additional error information was provided:
@@ -60,10 +60,9 @@ def json_error_response(
         :func:`get_error_message` using the given status code.
     :param description: (optional) The error description. Defaults to the result of
         :func:`get_error_description` using the given status code.
-    :param errors: (optional): Additional error information that needs to be
-        serializable. This is mostly useful for forms and schemas, e.g. by using a
-        dictionary mapping each field to respective error messages.
     :param headers: (optional) A list of additional response headers.
+    :param \**kwargs: (optional): Additional error information that will be included in
+        the response including each key and value. All values need to be serializable.
     :return: The JSON response.
     """
     body = {
@@ -74,9 +73,7 @@ def json_error_response(
             if description is not None
             else get_error_description(status_code)
         ),
+        **kwargs,
     }
-
-    if errors is not None:
-        body["errors"] = errors
 
     return json_response(status_code, body=body, headers=headers)

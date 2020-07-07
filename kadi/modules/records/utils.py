@@ -13,6 +13,7 @@
 # limitations under the License.
 import json
 
+from .models import File
 from .schemas import FileSchema
 from .schemas import RecordSchema
 
@@ -31,7 +32,7 @@ def get_export_data(record, export_type=None):
     data = schema.dump(record)
 
     schema = FileSchema(many=True, exclude=["_actions", "_links", "creator"])
-    data["files"] = schema.dump(record.active_files)
+    data["files"] = schema.dump(record.active_files.order_by(File.last_modified.desc()))
 
     if export_type == "json":
         return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)

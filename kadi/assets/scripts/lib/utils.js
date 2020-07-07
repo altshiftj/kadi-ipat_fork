@@ -151,6 +151,11 @@ export default {
     }
   },
 
+  /** Sleep for the given amount of milliseconds. */
+  sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  },
+
   /** Build a UTC timestamp from a given valid date string. */
   timestamp(datestring) {
     return moment.utc(datestring).format('YYYYMMDDHHmmss');

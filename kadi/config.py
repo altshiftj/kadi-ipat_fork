@@ -137,15 +137,9 @@ class BaseConfig:
 
     EXPERIMENTAL_FEATURES = True
 
-    FILE_CHUNKSIZE = 10 * const.ONE_MB
-
-    FILES_MAX_AGE = {
-        "uploading": const.ONE_HOUR,
-        "temporary": 12 * const.ONE_HOUR,
-        "inactive": const.ONE_DAY,
-    }
-
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
+
+    INACTIVE_FILES_MAX_AGE = const.ONE_DAY
 
     LOCALES = {
         "de": "Deutsch (beta)",
@@ -162,15 +156,15 @@ class BaseConfig:
 
     MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
 
-    MAX_FILESIZE = const.ONE_GB
+    MAX_IMAGE_SIZE = 10 * const.ONE_MB
 
-    MAX_IMAGESIZE = 10 * const.ONE_MB
+    MAX_UPLOAD_SIZE = const.ONE_GB
 
-    MAX_RECORDSIZE = None
-
-    MAX_USER_STORAGE = 10 * const.ONE_GB
+    MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
 
     MIGRATIONS_PATH = os.path.join("{root_path}", "migrations")
+
+    MISC_UPLOADS_PATH = None
 
     PREVIEW_MIMETYPES = {
         "archive": [
@@ -219,9 +213,13 @@ class BaseConfig:
         "guest": {},
     }
 
+    TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR
+
     TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
-    UPLOADS_PATH = None
+    UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
+
+    UPLOADS_MAX_AGE = const.ONE_DAY
 
 
 class ProductionConfig(BaseConfig):
@@ -278,13 +276,13 @@ class DevelopmentConfig(BaseConfig):
 
     AUTH_PROVIDERS = [{"type": "local", "allow_registration": True}]
 
+    MISC_UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
+
     SMTP_HOST = "localhost"
 
     SMTP_PORT = 8025
 
     STORAGE_PATH = os.path.join("{instance_path}", "storage")
-
-    UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
 
 
 class TestingConfig(BaseConfig):

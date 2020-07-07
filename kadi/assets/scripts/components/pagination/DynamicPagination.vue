@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <slot :items="items" :total="total"></slot>
+    <slot :items="items" :total="total" :total-unfiltered="totalUnfiltered"></slot>
 
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
     <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
@@ -47,6 +47,7 @@ export default {
     return {
       items: [],
       total: 0,
+      totalUnfiltered: null,
       page: 1,
       filter: '',
       endpoint_: this.endpoint,
@@ -112,9 +113,13 @@ export default {
             this.initialized = true;
             this.items = response.data.items;
             this.total = response.data._pagination.total_items;
+
+            if (this.totalUnfiltered === null) {
+              this.totalUnfiltered = this.total;
+            }
           })
           .catch((error) => kadi.alert('Error loading data.', {xhr: error.request, scrollTo: false}))
-          .then(() => this.loading = false);
+          .finally(() => this.loading = false);
       }, 500);
     },
     // Convenience function for forcing an update from outside.

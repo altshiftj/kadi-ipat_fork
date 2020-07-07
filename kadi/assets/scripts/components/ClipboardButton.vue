@@ -39,8 +39,8 @@ export default {
 
         try {
           document.execCommand('copy');
-        } catch (err) {
-          console.warn('Cannot copy to clipboard.', err);
+        } catch (error) {
+          console.warn('Cannot copy to clipboard.', error);
         } finally {
           document.body.removeChild(textarea);
         }

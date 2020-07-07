@@ -66,8 +66,8 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
     """Optional name of a user's profile image.
 
-    This name is used to build the local file path (inside ``UPLOADS_PATH``) where the
-    actual image is stored.
+    This name is used to build the local file path (inside ``MISC_UPLOADS_PATH``) where
+    the actual image is stored.
     """
 
     email_is_private = db.Column(db.Boolean, default=True, nullable=False)
@@ -95,6 +95,12 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     records = db.relationship("Record", lazy="dynamic", back_populates="creator")
 
     files = db.relationship("File", lazy="dynamic", back_populates="creator")
+
+    temporary_files = db.relationship(
+        "TemporaryFile", lazy="dynamic", back_populates="creator"
+    )
+
+    uploads = db.relationship("Upload", lazy="dynamic", back_populates="creator")
 
     collections = db.relationship(
         "Collection", lazy="dynamic", back_populates="creator"
@@ -194,6 +200,8 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         user.identities.update(update_dict)
         user.records.update(update_dict)
         user.files.update(update_dict)
+        user.temporary_files.update(update_dict)
+        user.uploads.update(update_dict)
         user.collections.update(update_dict)
         user.groups.update(update_dict)
         user.tasks.update(update_dict)

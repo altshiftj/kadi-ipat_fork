@@ -123,10 +123,8 @@ Improvements
     been uploaded) and simultaneously using multiple such storage backends
     transparently
   * Ability to also simply link to files using an URL or path
-  * The current file models and the generic storage provider probably need to
-    be revised again to allow for more flexibility
-  * Additionally, the ability to make use other protocols for uploading files
-    (e.g. GridFTP)
+  * Additionally, the ability to make use of other protocols for uploading
+    files (e.g. GridFTP)
 
 - ``[Metadata]`` Improved metadata schema and tooling
 
@@ -404,12 +402,6 @@ Ideas
 - ``[Authorization]`` Temporary access links for specific resources, giving
   external users access (with configurable duration and the possibility of
   revoking them)
-
-- ``[Files]`` Implement a custom, more powerful frontend for uploading files
-  through the web interface
-
-  * Support for more stable and resumable uploads
-  * Support for parallel uploads
 
 - ``[Other]`` Following users/subscribing to resources (integrated into the
   existing notification system)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-06-16 11:18+0200\n"
+"POT-Creation-Date: 2020-07-07 09:13+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -27,38 +27,39 @@ msgstr "Willkommen bei"
 msgid "You are currently logged in as"
 msgstr "Sie sind momentan eingeloggt als"
 
-#: kadi/modules/main/templates/main/home.html:36
-#: kadi/modules/main/templates/main/index.html:44 kadi/templates/base.html:237
+#: kadi/modules/main/templates/main/home.html:37
+#: kadi/modules/main/templates/main/index.html:44 kadi/templates/base.html:221
 msgid "About"
 msgstr "Über"
 
-#: kadi/modules/main/templates/main/home.html:40
-#: kadi/modules/main/templates/main/index.html:48 kadi/templates/base.html:238
+#: kadi/modules/main/templates/main/home.html:41
+#: kadi/modules/main/templates/main/index.html:48 kadi/templates/base.html:222
 msgid "Help"
 msgstr "Hilfe"
 
-#: kadi/modules/main/templates/main/home.html:49
+#: kadi/modules/main/templates/main/home.html:51
 msgid "My groups"
 msgstr "Meine Gruppen"
 
-#: kadi/modules/main/templates/main/home.html:55
+#: kadi/modules/main/templates/main/home.html:57
 msgid "View all"
 msgstr "Alle anzeigen"
 
-#: kadi/modules/main/templates/main/home.html:84
-#: kadi/modules/main/templates/main/home.html:120
+#: kadi/modules/main/templates/main/home.html:92
+#: kadi/modules/main/templates/main/home.html:143
 msgid "No description"
 msgstr "Keine Beschreibung"
 
-#: kadi/modules/main/templates/main/home.html:95
-msgid "Latest updates"
-msgstr "Neueste Updates"
-
-#: kadi/modules/main/templates/main/home.html:125
+#: kadi/modules/main/templates/main/home.html:99
+#: kadi/modules/main/templates/main/home.html:151
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
-#: kadi/modules/main/templates/main/home.html:134
+#: kadi/modules/main/templates/main/home.html:113
+msgid "Latest updates"
+msgstr "Neueste Updates"
+
+#: kadi/modules/main/templates/main/home.html:162
 msgid "None yet"
 msgstr "Noch keine"
 
@@ -105,31 +106,19 @@ msgstr "Einstellungen"
 msgid "Sign out"
 msgstr "Ausloggen"
 
-#: kadi/templates/base.html:197
-msgid "Your browser is out of date."
-msgstr "Ihr Browser ist nicht mehr aktuell."
-
-#: kadi/templates/base.html:198
-msgid ""
-"Please upgrade it or switch to another browser to ensure this site works "
-"correctly."
-msgstr ""
-"Bitte aktualisieren Sie diesen oder benutzen Sie einen anderen Browser um"
-" sicherzustellen, dass diese Website korrekt funktioniert."
-
-#: kadi/templates/base.html:246
+#: kadi/templates/base.html:230
 msgid "Language"
 msgstr "Sprache"
 
-#: kadi/templates/base.html:251
+#: kadi/templates/base.html:235
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: kadi/templates/base.html:266
+#: kadi/templates/base.html:250
 msgid "https://www.kit.edu/english/index.php"
 msgstr "https://www.kit.edu/index.php"
 
-#: kadi/templates/base.html:267
+#: kadi/templates/base.html:251
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
 
@@ -150,3 +139,16 @@ msgstr "Karlsruher Institut für Technologie"
 
 #~ msgid "No groups"
 #~ msgstr "Keine Gruppen"
+
+#~ msgid "Your browser is out of date."
+#~ msgstr "Ihr Browser ist nicht mehr aktuell."
+
+#~ msgid ""
+#~ "Please upgrade it or switch to "
+#~ "another browser to ensure this site "
+#~ "works correctly."
+#~ msgstr ""
+#~ "Bitte aktualisieren Sie diesen oder "
+#~ "benutzen Sie einen anderen Browser um"
+#~ " sicherzustellen, dass diese Website "
+#~ "korrekt funktioniert."

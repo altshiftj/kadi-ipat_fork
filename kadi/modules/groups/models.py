@@ -110,8 +110,8 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
     """Optional name of a groups's profile image.
 
-    This name is used to build the local file path (inside ``UPLOADS_PATH``) where the
-    actual image is stored.
+    This name is used to build the local file path (inside ``MISC_UPLOADS_PATH``) where
+    the actual image is stored.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)

@@ -14,14 +14,18 @@
 from datetime import timedelta
 
 from flask import current_app
+from sqlalchemy.exc import IntegrityError
 
 from .core import purge_record
-from .files import delete_chunks
-from .files import merge_chunks
 from .files import package_files
 from .files import remove_files
+from .files import remove_temporary_files
 from .models import File
 from .models import Record
+from .models import TemporaryFile
+from .models import Upload
+from .uploads import merge_chunks
+from .uploads import remove_uploads
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
@@ -34,7 +38,7 @@ from kadi.modules.accounts.models import User
 
 
 @celery.task(name="kadi.records.package_files", bind=True)
-def _package_files_task(self, record_id, file_ids, **kwargs):
+def _package_files_task(self, record_id, **kwargs):
     task = Task.query.get(self.request.id)
 
     if task.is_revoked:
@@ -44,40 +48,38 @@ def _package_files_task(self, record_id, file_ids, **kwargs):
     user = User.query.get(kwargs["_meta"]["user"])
 
     try:
-        file = package_files(record, file_ids, user, task=task)
+        temporary_file = package_files(record, user, task=task)
 
-        if file is not None and not task.is_revoked:
-            task.result = {"file_id": str(file.id)}
+        if temporary_file is not None and not task.is_revoked:
+            task.result = {"temporary_file_id": str(temporary_file.id)}
             db.session.commit()
-            return str(file.id)
-
-        return None
+            return str(temporary_file.id)
 
     except Exception as e:
         current_app.logger.exception(e)
 
         task.state = "failure"
         db.session.commit()
-        return None
+
+    return None
 
 
-def start_package_files_task(record, file_ids, user):
-    """Package multiple local files together in a background task.
+def start_package_files_task(record, user):
+    """Package all local files of a record together in a background task.
 
     Uses :func:`kadi.modules.records.files.package_files`.
 
     The created task will be kept in the database and the user that started the task
     will get notified about its current status as well.
 
-    :param record: The record the files belong to.
-    :param file_ids: A list of file IDs to package.
+    :param record: The record whose files should be packaged.
     :param user: The user that started the task.
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """
     return launch_task(
         "kadi.records.package_files",
-        args=(record.id, file_ids),
+        args=(record.id,),
         user=user,
         keep=True,
         notify=True,
@@ -85,20 +87,22 @@ def start_package_files_task(record, file_ids, user):
 
 
 @celery.task(name="kadi.records.merge_chunks", bind=True)
-def _merge_chunks_task(self, file_id, **kwargs):
+def _merge_chunks_task(self, upload_id, **kwargs):
     task = Task.query.get(self.request.id)
-    file = File.query.get(file_id)
+    upload = Upload.query.get(upload_id)
 
-    if task.is_revoked:
+    # Check if the upload was not deleted before the task actually started, which will
+    # also be the case if a file to be replaced by the upload was deleted.
+    if task.is_revoked or upload is None or upload.state != "processing":
         return None
 
+    file = None
+
     try:
-        merge_chunks(file, task=task)
-        return str(file.id)
+        file = merge_chunks(upload, task=task)
+        task.result = {"file": str(file.id)}
 
     except Exception as e:
-        task.result = {"file_id": str(file.id), "error": "Internal server error."}
-
         if isinstance(
             e,
             (
@@ -107,34 +111,38 @@ def _merge_chunks_task(self, file_id, **kwargs):
                 KadiChecksumMismatchError,
             ),
         ):
-            task.result["error"] = str(e)
+            task.result = {"error": str(e)}
+        elif isinstance(e, IntegrityError):
+            task.result = {"error": "A file with that name already exists."}
         else:
+            task.result = {"error": "Internal server error."}
             current_app.logger.exception(e)
 
         task.state = "failure"
-        db.session.commit()
-        return None
+
+    db.session.commit()
+    return str(file.id) if file is not None else None
 
 
-def start_merge_chunks_task(file, user):
-    """Merge the uploaded chunks of a local file in a background task.
+def start_merge_chunks_task(upload, user):
+    """Merge the chunks of a local file upload in a background task.
 
     Uses :func:`kadi.modules.records.files.merge_chunks`.
 
     The created task will be kept in the database.
 
-    :param file: The file that the chunks belong to.
+    :param upload: The upload that the chunks belong to.
     :param user: The user that started the task.
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """
     return launch_task(
-        "kadi.records.merge_chunks", args=(str(file.id),), user=user, keep=True
+        "kadi.records.merge_chunks", args=(str(upload.id),), user=user, keep=True
     )
 
 
-@celery.task(name="kadi.records.purge_record", bind=True)
-def _purge_record_task(self, record_id, **kwargs):
+@celery.task(name="kadi.records.purge_record")
+def _purge_record_task(record_id, **kwargs):
     record = Record.query.get(record_id)
     purge_record(record)
 
@@ -153,42 +161,44 @@ def start_purge_record_task(record):
 
 @celery.task(name="kadi.records.clean_files")
 def _clean_files_task(**kwargs):
-    files_max_age = current_app.config["FILES_MAX_AGE"]
-
-    # Delete expired uploads.
-    too_old = utcnow() - timedelta(seconds=files_max_age["uploading"])
-    files = File.query.filter(
-        File.state == "uploading",
-        File.last_modified < too_old,
-        File.storage_type == "local",
+    # Delete expired and inactive uploads.
+    too_old = utcnow() - timedelta(seconds=current_app.config["UPLOADS_MAX_AGE"])
+    uploads = Upload.query.filter(
+        db.or_(
+            db.and_(Upload.state == "active", Upload.last_modified < too_old),
+            Upload.state == "inactive",
+        )
     )
 
-    current_app.logger.info(f"Deleting {files.count()} expired upload(s).")
+    current_app.logger.info(
+        f"Deleting {uploads.count()} expired or inactive upload(s)."
+    )
 
-    remove_files(files)
+    remove_uploads(uploads)
 
-    # Delete expired temporary files.
-    too_old = utcnow() - timedelta(seconds=files_max_age["temporary"])
-    files = File.query.filter(File.state == "temporary", File.last_modified < too_old)
+    # Delete expired and inactive temporary files.
+    too_old = utcnow() - timedelta(
+        seconds=current_app.config["TEMPORARY_FILES_MAX_AGE"]
+    )
+    temporary_files = TemporaryFile.query.filter(
+        db.or_(
+            db.and_(
+                TemporaryFile.state == "active", TemporaryFile.last_modified < too_old
+            ),
+            TemporaryFile.state == "inactive",
+        )
+    )
 
-    current_app.logger.info(f"Deleting {files.count()} expired temporary file(s).")
+    current_app.logger.info(
+        f"Deleting {temporary_files.count()} expired temporary file(s)."
+    )
 
-    remove_files(files)
+    remove_temporary_files(temporary_files)
 
-    # Delete inactive files.
-    too_old = utcnow() - timedelta(seconds=files_max_age["inactive"])
+    # Delete expired inactive files.
+    too_old = utcnow() - timedelta(seconds=current_app.config["INACTIVE_FILES_MAX_AGE"])
     files = File.query.filter(File.state == "inactive", File.last_modified < too_old)
 
     current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
 
     remove_files(files, delete_from_db=False)
-
-    # Delete chunks of uploaded files.
-    files = File.query.filter(
-        File.state == "active", File.storage_type == "local", File.chunks.any()
-    )
-
-    current_app.logger.info(f"Deleting chunks of {files.count()} active file(s).")
-
-    for file in files:
-        delete_chunks(file)

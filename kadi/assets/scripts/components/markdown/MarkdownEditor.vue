@@ -235,6 +235,7 @@ export default {
         editor.selectionEnd = selectionEnd || selectionStart;
       });
     },
+
     getSelectedRows() {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
@@ -272,6 +273,7 @@ export default {
 
       return selectedRows;
     },
+
     handleTab(e) {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
@@ -332,6 +334,7 @@ export default {
         }
       }
     },
+
     handleEnter() {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
@@ -357,6 +360,7 @@ export default {
       this.input = this.input.substring(0, selectionStart) + insertText + this.input.substring(selectionEnd);
       this.selectText(selectionStart + insertText.length);
     },
+
     toggleBlock(startChars, endChars) {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
@@ -397,6 +401,7 @@ export default {
 
       this.selectText(newSelectionStart, newSelectionEnd);
     },
+
     togglePrefix(toggleFunction) {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
@@ -411,31 +416,39 @@ export default {
 
       this.selectText(Math.max(newSelections.start, selectedRows.start), newSelections.end);
     },
+
     insertText(text) {
       const selectionEnd = this.$refs.editor.selectionEnd;
       this.input = this.input.substring(0, selectionEnd) + text + this.input.substring(selectionEnd);
       this.selectText(selectionEnd + text.length);
     },
+
     handleToolbarButton(handler) {
       this.forceSaveCheckpoint();
       handler();
       this.saveCheckpoint();
     },
+
     toggleBold() {
       this.toggleBlock('**', '**');
     },
+
     toggleItalic() {
       this.toggleBlock('*', '*');
     },
+
     toggleSuperscript() {
       this.toggleBlock('^', '^');
     },
+
     toggleSubscript() {
       this.toggleBlock('~', '~');
     },
+
     toggleStrikethrough() {
       this.toggleBlock('~~', '~~');
     },
+
     toggleCode() {
       const selectedRows = this.getSelectedRows();
       if (selectedRows.rows.length === 1) {
@@ -444,6 +457,7 @@ export default {
         this.toggleBlock('```\n', '\n```');
       }
     },
+
     toggleHeading() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
         let start = selectionStart;
@@ -474,6 +488,7 @@ export default {
         return {start, end};
       });
     },
+
     toggleUnorderedList() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
         let start = selectionStart;
@@ -504,6 +519,7 @@ export default {
         return {start, end};
       });
     },
+
     toggleOrderedList() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
         let start = selectionStart;
@@ -531,33 +547,40 @@ export default {
         return {start, end};
       });
     },
+
     insertLink() {
       const link = '[Link text](https:// "Title")';
       this.insertText(link);
     },
+
     insertImage() {
       const image = '![Alt text](https:// "Title")';
       this.insertText(image);
     },
+
     insertTable() {
       const table = '\n\n| Column 1 | Column 2 | Column 3 |\n'
                   + '| -------- | -------- | -------- |\n'
                   + '| Text     | Text     | Text     |\n\n';
       this.insertText(table);
     },
+
     insertHorizontalRule() {
       const rule = '\n\n---\n\n';
       this.insertText(rule);
     },
+
     forceSaveCheckpoint() {
       if (this.checkpointTimeoutHandle !== null) {
         clearTimeout(this.checkpointTimeoutHandle);
         this.saveCheckpoint();
       }
     },
+
     verifyCheckpointData(currentData, newData) {
       return currentData.input !== newData.input;
     },
+
     getCheckpointData() {
       return {
         input: this.input,
@@ -565,10 +588,12 @@ export default {
         selectionEnd: this.$refs.editor.selectionEnd,
       };
     },
+
     restoreCheckpointData(data) {
       this.input = data.input;
       this.selectText(data.selectionStart, data.selectionEnd);
     },
+
     undo() {
       // Custom undo function to correctly handle the timeout.
       if (this.undoable) {
@@ -577,6 +602,7 @@ export default {
         this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
     },
+
     keydownHandler(e) {
       if (e.ctrlKey) {
         for (const button of this.toolbar) {

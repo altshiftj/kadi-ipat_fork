@@ -33,6 +33,8 @@ from kadi.modules.records.files import delete_file as _delete_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
+from kadi.modules.records.models import Upload
+from kadi.modules.records.uploads import delete_upload as _delete_upload
 
 
 api = partial(api.route, methods=["DELETE"])
@@ -51,22 +53,6 @@ def delete_record(id):
     record = Record.query.get_active_or_404(id)
 
     _delete_record(record)
-    db.session.commit()
-
-    return json_response(204)
-
-
-@api("/records/<int:record_id>/files/<uuid:file_id>")
-@permission_required("update", "record", "record_id")
-@scopes_required("record.update")
-def delete_file(record_id, file_id):
-    record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if file.record != record:
-        abort(404)
-
-    _delete_file(file)
     db.session.commit()
 
     return json_response(204)
@@ -131,3 +117,35 @@ def remove_record_group_role(record_id, group_id):
     group = Group.query.get_active_or_404(group_id)
 
     return remove_role(group, record)
+
+
+@api("/records/<int:record_id>/files/<uuid:file_id>")
+@permission_required("update", "record", "record_id")
+@scopes_required("record.update")
+def delete_file(record_id, file_id):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_active_or_404(file_id)
+
+    if file.record != record:
+        abort(404)
+
+    _delete_file(file)
+    db.session.commit()
+
+    return json_response(204)
+
+
+@api("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@permission_required("update", "record", "record_id")
+@scopes_required("record.update")
+def delete_upload(record_id, upload_id):
+    record = Record.query.get_active_or_404(record_id)
+    upload = Upload.query.get_active_or_404(upload_id)
+
+    if upload.record != record or upload.creator != current_user:
+        abort(404)
+
+    _delete_upload(upload)
+    db.session.commit()
+
+    return json_response(204)

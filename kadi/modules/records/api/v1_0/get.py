@@ -15,6 +15,7 @@
 from functools import partial
 
 from flask import abort
+from flask import current_app
 from flask import request
 from flask_login import current_user
 from flask_login import login_required
@@ -49,6 +50,9 @@ from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.core import search_records
 from kadi.modules.records.extras import parse_extra_search_queries
 from kadi.modules.records.files import download_file as _download_file
+from kadi.modules.records.files import (
+    download_temporary_file as _download_temporary_file,
+)
 from kadi.modules.records.files import get_archive_contents
 from kadi.modules.records.files import get_preview_type
 from kadi.modules.records.files import get_text_contents
@@ -56,10 +60,12 @@ from kadi.modules.records.files import preview_file as _preview_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
-from kadi.modules.records.schemas import ChunkSchema
+from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.utils import get_export_data
 
 
@@ -462,12 +468,32 @@ def get_record_revision(record_id, revision_id):
 @scopes_required("record.read")
 def get_files(id):
     record = Record.query.get_active_or_404(id)
-    files = record.active_files.order_by(File.created_at)
+
+    page, per_page = paginated_request_data()
+    filter = request.args.get("filter", "").strip()
+
+    paginated_files = (
+        record.active_files.filter(File.name.ilike(f"%{filter}%"))
+        .order_by(File.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = create_pagination_data(
+        paginated_files.total,
+        page,
+        per_page,
+        "api.get_files",
+        id=record.id,
+        filter=filter,
+    )
 
     schema = FileSchema(many=True)
-    files = schema.dump(files)
+    files = schema.dump(paginated_files.items)
 
-    return json_response(200, files)
+    data["items"] = files
+    data["_actions"] = {"new_upload": url_for("api.new_upload", id=record.id)}
+
+    return json_response(200, data)
 
 
 @api("/records/<int:record_id>/files/<uuid:file_id>")
@@ -534,49 +560,25 @@ def preview_file(record_id, file_id):
 @scopes_required("record.read")
 def download_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_or_404(file_id)
+    file = File.query.get_active_or_404(file_id)
 
-    if file.record != record or file.state not in ["active", "temporary"]:
+    if file.record != record:
         abort(404)
 
     return _download_file(file)
 
 
-@api("/records/<int:record_id>/files/<uuid:file_id>/status")
+@api("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
-def get_upload_status(record_id, file_id):
+def download_temporary_file(record_id, temporary_file_id):
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_or_404(file_id)
+    temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
 
-    if file.record != record:
+    if temporary_file.record != record:
         abort(404)
 
-    data = {"status": file.state}
-
-    if file.state == "active":
-        schema = FileSchema()
-        data["file"] = schema.dump(file)
-
-    elif file.state == "uploading" and file.storage_type == "local":
-        schema = ChunkSchema(many=True)
-        data["chunks"] = schema.dump(file.active_chunks)
-
-    elif file.state in ["inactive", "processing"] and file.storage_type == "local":
-
-        task = Task.query.filter(
-            Task.name == "kadi.records.merge_chunks",
-            Task.result["file_id"].astext == str(file.id),
-        ).first()
-
-        if file.state == "inactive" and task:
-            data["error"] = task.result["error"]
-
-        elif file.state == "processing":
-            progress = task.progress if task else 0
-            data["progress"] = progress
-
-    return json_response(200, data)
+    return _download_temporary_file(temporary_file)
 
 
 @api("/records/<int:id>/files/revisions")
@@ -640,3 +642,56 @@ def get_file_revision(record_id, revision_id):
     revision = schema.dump(revision)
 
     return json_response(200, revision)
+
+
+@api("/records/<int:id>/uploads")
+@permission_required("update", "record", "id")
+@scopes_required("record.update")
+def get_uploads(id):
+    record = Record.query.get_active_or_404(id)
+    uploads = current_user.uploads.filter(
+        Upload.record_id == record.id, Upload.state != "inactive"
+    ).order_by(Upload.created_at)
+
+    schema = UploadSchema(many=True)
+    data = {
+        "items": schema.dump(uploads),
+        "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
+    }
+
+    return json_response(200, data)
+
+
+@api("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@permission_required("update", "record", "record_id")
+@scopes_required("record.update")
+def get_upload_status(record_id, upload_id):
+    record = Record.query.get_active_or_404(record_id)
+    upload = Upload.query.get_or_404(upload_id)
+
+    if upload.record != record or upload.creator != current_user:
+        abort(404)
+
+    schema = UploadSchema()
+    upload_data = schema.dump(upload)
+
+    if upload.state != "active":
+        task = Task.query.filter(
+            Task.name == "kadi.records.merge_chunks",
+            Task.arguments["args"][0].astext == str(upload.id),
+        ).first()
+
+        # If no task exists, the upload never got finished.
+        if task is None:
+            abort(404)
+
+        if task.state in ["pending", "running"]:
+            upload_data["_meta"] = {"progress": task.progress}
+        elif task.state == "failure":
+            upload_data["_meta"] = {"error": task.result["error"]}
+        elif task.state == "success":
+            file = File.query.get(task.result["file"])
+            schema = FileSchema()
+            upload_data["_meta"] = {"file": schema.dump(file)}
+
+    return json_response(200, upload_data)

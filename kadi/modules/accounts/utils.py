@@ -28,7 +28,7 @@ def login_user(identity, **kwargs):
     current identity.
 
     :param identity: The identity to log in with.
-    :return: ``True`` if the login was successfull, ``False`` otherwise.
+    :return: ``True`` if the login was successful, ``False`` otherwise.
     """
     user = identity.user
     user.identity = identity

@@ -78,6 +78,7 @@ module.exports = {
     'no-caller': 'error',
     'no-confusing-arrow': 'error',
     'no-console': ['error', {'allow': ['warn', 'error']}],
+    'no-constant-condition': ['error', {'checkLoops': false}],
     'no-constructor-return': 'error',
     'no-div-regex': 'error',
     'no-duplicate-imports': 'error',

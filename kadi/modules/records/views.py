@@ -29,6 +29,7 @@ from .core import update_record
 from .extras import parse_extra_formdata
 from .extras import parse_extra_search_queries
 from .files import delete_file as _delete_file
+from .files import update_file
 from .forms import AddPermissionsForm
 from .forms import EditFileForm
 from .forms import EditRecordForm
@@ -40,7 +41,6 @@ from .models import Record
 from .models import RecordLink
 from .utils import get_export_data
 from kadi.ext.db import db
-from kadi.lib.db import update_object
 from kadi.lib.forms import field_to_dict
 from kadi.lib.plugins.tasks import start_run_calculation_task
 from kadi.lib.plugins.utils import get_calculation_tools
@@ -48,7 +48,6 @@ from kadi.lib.plugins.utils import parse_calculation_args
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
-from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
@@ -221,7 +220,7 @@ def new_record():
                 db.session.commit()
 
                 flash("Record created successfully.", "success")
-                return redirect(url_for("records.manage_files", id=record.id))
+                return redirect(url_for("records.add_files", id=record.id))
 
         flash("Error creating record.", "danger")
 
@@ -408,25 +407,13 @@ def manage_permissions(id):
 
 @bp.route("/<int:id>/files")
 @permission_required("update", "record", "id")
-def manage_files(id):
-    """Page to manage the files of the record with the given ID.
+def add_files(id):
+    """Page to add files to the record with the given ID.
 
     :param id: The ID of the record.
     """
     record = Record.query.get_active_or_404(id)
-    return render_template(
-        "records/manage_files.html",
-        title="Files",
-        record=record,
-        js_resources={
-            "get_files_endpoint": url_for(
-                "api.get_files", id=record.id, _internal=True
-            ),
-            "new_file_endpoint": url_for("api.new_file", id=record.id),
-            "edit_files_endpoint": url_for("api.edit_files", id=record.id),
-            "delete_files_endpoint": url_for("api.delete_files", id=record.id),
-        },
-    )
+    return render_template("records/add_files.html", title="Files", record=record)
 
 
 @bp.route("/<int:id>/tools", methods=["GET", "POST"])
@@ -585,22 +572,17 @@ def edit_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    form = EditFileForm(obj=file)
+    form = EditFileForm(file)
     if form.validate_on_submit():
-        update_object(
-            file,
-            name=form.name.data,
-            mimetype=form.mimetype.data,
-            description=form.description.data,
-        )
+        if update_file(file, name=form.name.data, mimetype=form.mimetype.data):
+            db.session.commit()
 
-        create_revision(file)
-        db.session.commit()
+            flash("Changes saved successfully.", "success")
+            return redirect(
+                url_for("records.view_file", record_id=record.id, file_id=file.id)
+            )
 
-        flash("Changes saved successfully.", "success")
-        return redirect(
-            url_for("records.view_file", record_id=record.id, file_id=file.id)
-        )
+        flash("Error editing file.", "danger")
 
     return render_template(
         "records/edit_file.html", title="Edit", form=form, record=record, file=file
@@ -627,4 +609,4 @@ def delete_file(record_id, file_id):
     db.session.commit()
 
     flash("File deleted successfully.", "success")
-    return redirect(url_for("records.view_record", id=record.id))
+    return redirect(url_for("records.view_record", id=record.id, tab="files"))

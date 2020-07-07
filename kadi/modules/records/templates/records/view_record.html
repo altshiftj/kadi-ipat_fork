@@ -21,6 +21,7 @@
     <div class="card-header">
       <nav-tabs class="card-header-tabs"
                 :items="[{id: 'view-overview', param: 'overview', content: '<strong>Overview</strong>'},
+                         {id: 'view-files', param: 'files', content: 'Files'},
                          {id: 'view-links', param: 'links', content: 'Links'},
                          {id: 'view-permissions', param: 'permissions', content: 'Permissions'},
                          {id: 'view-revisions', param: 'revisions', content: 'Revisions'}]">
@@ -29,8 +30,12 @@
 
     <div class="card-body">
       <div class="tab-content">
-        <div id="view-overview" class="tab-pane show active">
+        <div id="view-overview" class="tab-pane">
           {% include "records/snippets/view_overview.html" %}
+        </div>
+
+        <div id="view-files" class="tab-pane">
+          {% include "records/snippets/view_files.html" %}
         </div>
 
         <div id="view-links" class="tab-pane">

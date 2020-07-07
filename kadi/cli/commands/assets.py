@@ -88,7 +88,7 @@ def _is_compiled_file(file_path):
 def _compile_assets():
     static_path = current_app.static_folder
     search_path = os.path.join(static_path, "**", "*")
-    local_storage = LocalStorage()
+    storage = LocalStorage()
 
     # Collect all static files to "compile".
     files = []
@@ -101,7 +101,7 @@ def _compile_assets():
     for file in files:
         rel_file_path = os.path.relpath(file, static_path).replace("\\", "/")
         filename, file_extension = os.path.splitext(rel_file_path)
-        digest = local_storage.get_checksum(file)
+        digest = storage.get_checksum(file)
 
         digested_file_path = f"{filename}-{digest}{file_extension}"
         manifest[rel_file_path] = digested_file_path

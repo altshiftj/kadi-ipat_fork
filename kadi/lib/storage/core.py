@@ -42,6 +42,10 @@ class BaseStorage(ABC):
         pass
 
     @abstractmethod
+    def move(self, src, dst):
+        pass
+
+    @abstractmethod
     def delete(self, filename):
         pass
 

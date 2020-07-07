@@ -64,9 +64,8 @@ editor.use(ContextMenuPlugin, {
   delay: 10,
   items: {
     'Dump JSON': () => {
-      /* eslint-disable no-console */
+      // eslint-disable-next-line no-console
       console.log(editor.toJSON());
-      /* eslint-enable no-console */
     },
   },
   allocate(component) {

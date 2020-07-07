@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask_login import current_user
 from flask_wtf import FlaskForm
+from jinja2.filters import do_filesizeformat
 from wtforms import FileField
 from wtforms import IntegerField
 from wtforms import SelectField
@@ -340,20 +341,29 @@ class AddPermissionsForm(FlaskForm):
 class ChunkMetaForm(FlaskForm):
     """A form for use in uploading file chunks.
 
-    :param chunk_count: The total amount of chunks that the file this chunk is part of
+    :param chunk_count: The total amount of chunks that the upload this chunk is part of
         has. Will be used to validate the chunk's index.
+    :param chunk_size: The configured chunk size.
     """
 
-    file = FileField(validators=[DataRequired()])
+    blob = FileField(validators=[DataRequired()])
 
-    index = IntegerField(validators=[InputRequired("Missing data for required field.")])
+    index = IntegerField(
+        validators=[
+            InputRequired("Missing data for required field."),
+            NumberRange(
+                min=Chunk.Meta.check_constraints["index"]["range"]["min"],
+                message="Must be greater than or equal to %(min)s.",
+            ),
+        ]
+    )
 
     size = IntegerField(
         validators=[
             InputRequired("Missing data for required field."),
             NumberRange(
                 min=Chunk.Meta.check_constraints["size"]["range"]["min"],
-                message="Must be at least %(min)s.",
+                message="Must be greater than or equal to %(min)s.",
             ),
         ],
     )
@@ -363,18 +373,30 @@ class ChunkMetaForm(FlaskForm):
         validators=[Length(max=File.Meta.check_constraints["name"]["length"]["max"])],
     )
 
-    def __init__(self, chunk_count, *args, **kwargs):
+    def __init__(self, chunk_count, chunk_size, *args, **kwargs):
         self.chunk_count = chunk_count
+        self.chunk_size = chunk_size
         super().__init__(*args, **kwargs)
 
     def validate_index(self, index):
         # pylint: disable=missing-function-docstring
-        if index.data < 0 or index.data >= self.chunk_count:
-            raise ValidationError("Out of range.")
+        if index.data and index.data >= self.chunk_count:
+            raise ValidationError(f"Must be less than {self.chunk_count}.")
+
+    def validate_size(self, size):
+        # pylint: disable=missing-function-docstring
+        if size.data and size.data > self.chunk_size:
+            raise ValidationError(
+                f"Maximum size exceeded ({do_filesizeformat(self.chunk_size)})."
+            )
 
 
 class EditFileForm(FlaskForm):
-    """A form for use in editing file metadata."""
+    """A form for use in editing file metadata.
+
+    :param file: A file used for prefilling the form and checking for duplicate file
+        names.
+    """
 
     name = StringField(
         "Filename",
@@ -395,11 +417,21 @@ class EditFileForm(FlaskForm):
         ],
     )
 
-    description = LFTextAreaField(
-        "Description",
-        validators=[
-            Length(max=File.Meta.check_constraints["description"]["length"]["max"])
-        ],
-    )
-
     submit = SubmitField("Save changes")
+
+    def __init__(self, file, *args, **kwargs):
+        self.file = file
+        super().__init__(*args, obj=file, **kwargs)
+
+    def validate_name(self, name):
+        # pylint: disable=missing-function-docstring
+        name = name.data
+        if name is not None:
+            file = File.query.filter(
+                File.record_id == self.file.record.id,
+                File.state == "active",
+                File.name == name,
+            ).first()
+
+            if file is not None and file != self.file:
+                raise ValidationError("Name is already in use.")

@@ -160,9 +160,10 @@ Shown below is an example of a configuration file:
 
     MAIL_ERROR_LOGS = ["admin@kadi4mat.edu"]
 
-    MAX_FILESIZE = 100 * const.ONE_MB
-    MAX_RECORDSIZE = const.ONE_GB
-    MAX_USER_STORAGE = None
+    MAX_UPLOAD_SIZE = 100 * const.ONE_MB
+    MAX_UPLOAD_USER_QUOTA = None
+
+    MISC_UPLOADS_PATH = "/opt/kadi/uploads"
 
     SECRET_KEY = "<secret_key>"
 
@@ -180,7 +181,6 @@ Shown below is an example of a configuration file:
 
     STORAGE_PATH = "/opt/kadi/storage"
 
-    UPLOADS_PATH = "/opt/kadi/uploads"
 
 The example shows the most important configuration values, which are briefly
 described below:
@@ -201,15 +201,24 @@ MAIL_ERROR_LOGS
   this will send an email for each error instance, setting up Sentry should be
   the preferred way for error monitoring (see ``SENTRY_DSN``).
 
-MAX_*
-  These values specify the maximum size of a single file (``MAX_FILESIZE``),
-  the maximum size of a record (``MAX_RECORDSIZE``, since a record could have
-  multiple files attached) or the maximum amount of data a single user can
-  store across all records (``MAX_USER_STORAGE``). If not set, the values
-  default to 1GB for files, 10GB for user storage and no limit for the record
-  size (achieved by using ``None`` as value). Importing the ``constants``
-  module as seen in the very first line of the example configuration allows us
-  to use some convenient constants for the file sizes as well.
+MAX_UPLOAD_*
+  These values specify the maximum size of a single upload
+  (``MAX_UPLOAD_SIZE``) and the total amount of data
+  (``MAX_UPLOAD_USER_QUOTA``) a user can upload. If not set, the values default
+  to 1GB and 10GB respectively. Setting them to ``None`` will remove the limits
+  altogether. Importing the ``constants`` module as seen in the very first line
+  of the example configuration allows us to use some convenient constants for
+  the file sizes as well.
+
+MISC_UPLOADS_PATH
+  Specifies the local path that all general user uploads will be stored in
+  (e.g. profile or group pictures). Permissions for this directory need to be
+  set accordingly, e.g.:
+
+  .. code-block:: bash
+
+    kadi $ chown kadi:www-data /opt/kadi/uploads
+    kadi $ chmod 750 /opt/kadi/uploads
 
 SECRET_KEY
   The secret key is used for anything that requires encryption in the
@@ -240,23 +249,13 @@ SMTP_*
   STARTTLS will be used for an encrypted SMTP connection.
 
 STORAGE_PATH
-  Specifies the path that all local files of records will be stored in.
-  Permissions for this directory need to be set accordingly, e.g.:
+  Specifies the path that all local files and uploads of records will be stored
+  in. Permissions for this directory need to be set accordingly, e.g.:
 
   .. code-block:: bash
 
     kadi $ chown kadi:www-data /opt/kadi/storage
     kadi $ chmod 750 /opt/kadi/storage
-
-UPLOADS_PATH
-  Specifies the local path that all general user uploads will be stored in
-  (e.g. profile or group pictures). Permissions for this directory need to be
-  set accordingly, e.g.:
-
-  .. code-block:: bash
-
-    kadi $ chown kadi:www-data /opt/kadi/uploads
-    kadi $ chmod 750 /opt/kadi/uploads
 
 uWSGI
 ~~~~~

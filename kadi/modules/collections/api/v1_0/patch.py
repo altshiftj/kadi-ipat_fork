@@ -62,7 +62,7 @@ def edit_collection(id):
         data["tags"] = [tag["name"] for tag in data["tags"]]
 
     if not update_collection(collection, **data):
-        return json_error_response(409, "Error updating collection.")
+        return json_error_response(409, description="Error updating collection.")
 
     db.session.commit()
 

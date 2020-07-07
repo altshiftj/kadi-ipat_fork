@@ -15,47 +15,21 @@
 new Vue({
   el: '#vm',
   data: {
-    files: [],
-    filteredFiles: [],
-    page: 1,
-    perPage: 10,
-    prevIndex: -1,
     requestInProgress: false,
-    initialized: false,
   },
   methods: {
-    checkFile(file, e) {
-      const files = this.filteredFiles.slice();
-      const currentIndex = files.indexOf(file);
-
-      if (e.shiftKey && this.prevIndex >= 0) {
-        const start = Math.min(currentIndex, this.prevIndex);
-        const end = Math.max(currentIndex, this.prevIndex);
-
-        for (let i = start; i <= end; i++) {
-          if (i < files.length) {
-            files[i].checked = e.target.checked;
-          }
-        }
-      }
-      this.prevIndex = currentIndex;
-    },
-    downloadFiles(files) {
+    downloadFiles() {
       this.requestInProgress = true;
-      $.ajax({
-        url: kadi.js_resources.download_files_endpoint,
-        method: 'POST',
-        data: JSON.stringify(files, ['id']),
-      })
-        .done(() => kadi.getNotifications())
-        .fail((xhr) => {
-          if (xhr.status === 429) {
-            kadi.alert(xhr.responseJSON.description, {type: 'info'});
+      axios.post(kadi.js_resources.download_files_endpoint)
+        .then(() => kadi.getNotifications())
+        .catch((error) => {
+          if (error.request.status === 429) {
+            kadi.alert(error.response.data.description, {type: 'info'});
           } else {
-            kadi.alert(xhr.responseJSON.description, {xhr});
+            kadi.alert(error.response.data.description, {xhr: error.request});
           }
         })
-        .always(() => this.requestInProgress = false);
+        .finally(() => this.requestInProgress = false);
     },
     templateFromExtras(extras) {
       const extraTemplate = [];
@@ -69,7 +43,6 @@ new Vue({
         if (extra.unit) {
           extraTemplateEntry.unit = extra.unit;
         }
-
         if (['dict', 'list'].includes(extra.type)) {
           extraTemplateEntry.value = this.templateFromExtras(extra.value);
         }
@@ -84,53 +57,28 @@ new Vue({
       const extras = this.templateFromExtras(kadi.js_resources.extras);
       const identifier = kadi.js_resources.identifier;
 
-      $.ajax({
-        url: kadi.js_resources.new_template_endpoint,
-        method: 'POST',
-        data: JSON.stringify({name: identifier, type: 'extras', data: extras}),
-      })
-        .done(() => kadi.alert(`Template '${identifier}' created successfully.`, {type: 'success'}))
-        .fail((xhr) => kadi.alert('Error creating template.', {xhr}))
-        .always(() => this.requestInProgress = false);
+      axios.post(kadi.js_resources.new_template_endpoint, {name: identifier, type: 'extras', data: extras})
+        .then(() => kadi.alert(`Template '${identifier}' created successfully.`, {type: 'success'}))
+        .catch((error) => kadi.alert('Error creating template.', {xhr: error.request}))
+        .finally(() => this.requestInProgress = false);
     },
-  },
-  computed: {
-    totalFilesize() {
-      return this.filteredFiles.slice().reduce((acc, file) => acc + file.size, 0);
-    },
-    totalFileCounter() {
-      const length = this.filteredFiles.length;
-      return length === 1 ? `${length} File` : `${length} Files`;
-    },
-    paginatedFiles() {
-      return kadi.utils.paginateList(this.filteredFiles, this.page, this.perPage);
-    },
-    checkedFiles() {
-      return this.filteredFiles.slice().filter((file) => file.checked);
-    },
-    allFilesChecked: {
-      get() {
-        return this.checkedFiles.length === this.filteredFiles.length;
-      },
-      set(isChecked) {
-        const files = this.filteredFiles.slice();
-        this.prevIndex = -1;
+    deleteFile(file) {
+      if (!confirm(`Are you sure you want to delete '${file.name}'?`)) {
+        return;
+      }
 
-        if (isChecked) {
-          files.forEach((file) => file.checked = true);
-        } else {
-          files.forEach((file) => file.checked = false);
-        }
-      },
+      this.$set(file, 'disabled', true);
+
+      axios.delete(file._actions.delete)
+        .then(() => {
+          this.$refs.filesPagination.update();
+          this.$refs.fileRevisionsPagination.update();
+          kadi.alert('File deleted successfully.', {type: 'success', scrollTo: false});
+        })
+        .catch((error) => {
+          kadi.alert('Error removing file.', {xhr: error.request});
+          file.disabled = false;
+        });
     },
-  },
-  mounted() {
-    $.ajax(kadi.js_resources.get_files_endpoint)
-      .done((data) => {
-        data.forEach((file) => file.checked = false);
-        this.files = data;
-        this.initialized = true;
-      })
-      .fail((xhr) => kadi.alert('Error loading files.', {xhr}));
   },
 });

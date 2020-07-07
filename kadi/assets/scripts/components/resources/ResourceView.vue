@@ -19,6 +19,7 @@
                       :enable-filter="enableFilter"
                       :filter-placeholder="filterPlaceholder"
                       :filter-param="filterParam">
+
     <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">

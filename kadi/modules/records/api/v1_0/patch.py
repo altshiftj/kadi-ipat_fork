@@ -21,9 +21,7 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
-from kadi.lib.db import update_object
 from kadi.lib.resources.api import change_role
-from kadi.lib.revisions.core import create_revision
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
@@ -31,6 +29,7 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.records.core import update_record
+from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import FileSchema
@@ -67,7 +66,7 @@ def edit_record(id):
         data["tags"] = [tag["name"] for tag in data["tags"]]
 
     if not update_record(record, **data):
-        return json_error_response(409, "Error updating record.")
+        return json_error_response(409, description="Error updating record.")
 
     db.session.commit()
 
@@ -106,18 +105,19 @@ def change_record_group_role(record_id, group_id):
 @api("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-def edit_file(record_id, file_id):
+def edit_file_metadata(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
     if file.record != record:
         abort(404)
 
-    schema = FileSchema(only=["name", "mimetype", "description"], partial=True)
+    schema = FileSchema(previous_file=file, only=["name", "mimetype"], partial=True)
     data = schema.load_or_400(request.get_json())
 
-    update_object(file, **data)
-    create_revision(file)
+    if not update_file(file, **data):
+        return json_error_response(409, description="Error updating file.")
+
     db.session.commit()
 
     schema = FileSchema()

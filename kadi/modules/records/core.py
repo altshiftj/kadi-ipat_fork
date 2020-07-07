@@ -16,8 +16,12 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .files import remove_files
+from .files import remove_temporary_files
 from .models import File
 from .models import Record
+from .models import TemporaryFile
+from .models import Upload
+from .uploads import remove_uploads
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
@@ -148,6 +152,12 @@ def purge_record(record):
 
     delete_permissions("record", record.id)
     remove_files(record.files)
+
+    temporary_files = TemporaryFile.query.filter(TemporaryFile.record_id == record.id)
+    remove_temporary_files(temporary_files)
+
+    uploads = Upload.query.filter(Upload.record_id == record.id)
+    remove_uploads(uploads)
 
     db.session.delete(record)
 

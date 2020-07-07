@@ -120,11 +120,11 @@
 
         <div class="btn-group btn-group-sm col-xl-1">
           <button type="button" class="btn btn-light" title="Add query" @click="addQuery(null, index)">
-            <i class="fa fa-plus"></i>
+            <i class="fas fa-plus"></i>
           </button>
 
           <button type="button" class="btn btn-light" title="Remove query" @click="removeQuery(index)">
-            <i class="fa fa-times"></i>
+            <i class="fas fa-times"></i>
           </button>
         </div>
       </div>
@@ -135,7 +135,7 @@
     <div class="form-row my-4">
       <div class="col-md-10 mb-4 mb-md-0">
         <button type="button" class="btn btn-link text-muted p-0" @click="addQuery">
-          <i class="fa fa-plus mr-1"></i>
+          <i class="fas fa-plus mr-1"></i>
           Add search field
         </button>
       </div>
