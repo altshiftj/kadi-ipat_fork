@@ -512,6 +512,22 @@ def get_file(record_id, file_id):
     return json_response(200, file)
 
 
+@api("/records/<int:record_id>/files/name/<path:filename>")
+@permission_required("read", "record", "record_id")
+@scopes_required("record.read")
+def get_file_by_name(record_id, filename):
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.filter_by(name=filename, state="active").first_or_404()
+
+    if file.record != record:
+        abort(404)
+
+    schema = FileSchema()
+    file = schema.dump(file)
+
+    return json_response(200, file)
+
+
 @api("/records/<int:record_id>/files/<uuid:file_id>/preview")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
