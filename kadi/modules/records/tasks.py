@@ -176,18 +176,11 @@ def _clean_files_task(**kwargs):
 
     remove_uploads(uploads)
 
-    # Delete expired and inactive temporary files.
+    # Delete expired temporary files.
     too_old = utcnow() - timedelta(
         seconds=current_app.config["TEMPORARY_FILES_MAX_AGE"]
     )
-    temporary_files = TemporaryFile.query.filter(
-        db.or_(
-            db.and_(
-                TemporaryFile.state == "active", TemporaryFile.last_modified < too_old
-            ),
-            TemporaryFile.state == "inactive",
-        )
-    )
+    temporary_files = TemporaryFile.query.filter(TemporaryFile.last_modified < too_old)
 
     current_app.logger.info(
         f"Deleting {temporary_files.count()} expired temporary file(s)."

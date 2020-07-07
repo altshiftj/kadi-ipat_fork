@@ -318,17 +318,6 @@ def package_files(record, creator, task=None):
     return None
 
 
-def delete_temporary_file(temporary_file):
-    """Delete an existing temporary file.
-
-    This will mark the temporary file for deletion, i.e. the file's state will be set to
-    ``"inactive"``.
-
-    :param temporary_file: The temporary_file to delete.
-    """
-    temporary_file.state = "inactive"
-
-
 def download_temporary_file(temporary_file):
     """Send a temporary file to a client as attachment for download.
 

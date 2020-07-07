@@ -15,7 +15,6 @@ from flask import render_template
 
 from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
-from kadi.modules.records.files import delete_temporary_file
 from kadi.modules.records.models import TemporaryFile
 
 
@@ -85,21 +84,13 @@ def create_notification_data(notification):
 def dismiss_notification(notification):
     """Dismiss a notification.
 
-    If the notification is of type "task_status", further actions linked to the
-    dismissal of the notification may take place as well.
+    If the notification is of type "task_status", the references task will be revoked as
+    well.
 
     :param notification: The :class:`.Notification` to dismiss.
     """
     if notification.name == "task_status":
         task = Task.query.get(notification.data["task_id"])
-
-        if task.name == "kadi.records.package_files" and task.state == "success":
-            temporary_file = TemporaryFile.query.get(task.result["temporary_file_id"])
-            if temporary_file is not None:
-                # Mark the temporary file as inactive, so it can be deleted as soon as
-                # the cleanup routine runs.
-                delete_temporary_file(temporary_file)
-
         task.revoke()
 
     db.session.delete(notification)
