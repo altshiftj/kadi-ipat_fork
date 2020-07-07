@@ -99,12 +99,12 @@ export default {
     endpoint: String,
   },
   mounted() {
-    $.ajax(this.endpoint)
-      .done((data) => {
-        this.revision = data;
+    axios.get(this.endpoint)
+      .then((response) => {
+        this.revision = response.data;
         this.initialized = true;
       })
-      .fail((xhr) => kadi.alert('Error loading revision.', {xhr}));
+      .catch((error) => kadi.alert('Error loading revision.', {xhr: error.request}));
   },
 };
 </script>

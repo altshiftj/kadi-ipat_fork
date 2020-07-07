@@ -21,13 +21,14 @@ new Vue({
       }
 
       this.$set(resource, 'disabled', true);
-      $.ajax({url: resource._links.restore, method: 'POST'})
-        .done(() => {
+
+      axios.post(resource._links.restore)
+        .then(() => {
           this.$refs.pagination.update();
           kadi.alert('Resource restored successfully.', {type: 'success', scrollTo: false});
         })
-        .fail((xhr) => {
-          kadi.alert('Error restoring resource.', {xhr});
+        .catch((error) => {
+          kadi.alert('Error restoring resource.', {xhr: error.request});
           resource.disabled = false;
         });
     },
@@ -37,13 +38,14 @@ new Vue({
       }
 
       this.$set(resource, 'disabled', true);
-      $.ajax({url: resource._links.purge, method: 'POST'})
-        .done(() => {
+
+      axios.post(resource._links.purge)
+        .then(() => {
           this.$refs.pagination.update();
           kadi.alert('Resource deleted successfully.', {type: 'success', scrollTo: false});
         })
-        .fail((xhr) => {
-          kadi.alert('Error deleting resource.', {xhr});
+        .catch((error) => {
+          kadi.alert('Error deleting resource.', {xhr: error.request});
           resource.disabled = false;
         });
     },

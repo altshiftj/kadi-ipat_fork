@@ -126,14 +126,14 @@
         initialized: false,
       },
       mounted() {
-        $.ajax(kadi.js_resources.get_file_preview_endpoint)
-          .done((data) => {
-            this.previewData = data;
+        axios.get(kadi.js_resources.get_file_preview_endpoint)
+          .then((response) => {
+            this.previewData = response.data;
             this.initialized = true;
           })
-          .fail((xhr) => {
-            if (xhr.status !== 404) {
-              kadi.alert('Error loading file preview.', {xhr});
+          .catch((error) => {
+            if (error.request.status !== 404) {
+              kadi.alert('Error loading file preview.', {xhr: error.request});
             } else {
               this.initialized = true;
             }

@@ -205,19 +205,18 @@ export default {
       }
     },
     loadTemplate(data) {
-      $.ajax(data.endpoint)
-        .done((data) => {
-          const extras = this.extras.slice();
-          extras.forEach((extra) => {
-          // Remove completely empty extras.
+      axios.get(data.endpoint)
+        .then((response) => {
+          this.extras.slice().forEach((extra) => {
+            // Remove completely empty extras.
             if (this.extraIsEmpty(extra)) {
               this.$refs.extras.removeExtra(extra, false);
             }
           });
 
-          this.$refs.extras.addExtras(data.data);
+          this.$refs.extras.addExtras(response.data.data);
         })
-        .fail((xhr) => kadi.alert('Error loading template.', {xhr}));
+        .catch((error) => kadi.alert('Error loading template.', {xhr: error.request}));
     },
     keydownHandler(e) {
       // Keycodes: 66 = B, 69 = E, 89 = Y, 90 = Z

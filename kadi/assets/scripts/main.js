@@ -15,6 +15,7 @@
 import axios from 'axios';
 import i18next from 'i18next';
 import jQuery from 'jquery';
+import qs from 'qs';
 import Vue from 'vue';
 import 'bootstrap';
 import 'select2/dist/js/select2.full.js';
@@ -26,13 +27,15 @@ import 'styles/main.scss';
 // Globally accessible objects.
 window.kadi = kadi;
 window.kadi.utils = utils;
+
 window.axios = axios;
 window.i18n = i18next;
 window.$ = window.jQuery = jQuery;
 window.Vue = Vue;
 
 // Global axios settings.
-axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.js_resources.csrf_token
+axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.js_resources.csrf_token;
+axios.defaults.paramsSerializer = (params) => qs.stringify(params, {arrayFormat: 'repeat'});
 
 // Global i18n settings.
 i18next.init({
@@ -41,10 +44,8 @@ i18next.init({
   whitelist: Object.keys(translations),
 });
 
-// Global jQuery AJAX settings, might need to be overridden for certain requests.
+// Global jQuery AJAX settings.
 $.ajaxSetup({
-  accepts: 'application/json',
-  contentType: 'application/json',
   headers: {'X-CSRF-TOKEN': kadi.js_resources.csrf_token},
   traditional: true,
 });

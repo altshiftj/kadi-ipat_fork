@@ -75,9 +75,9 @@
         roles: [],
       },
       mounted() {
-        $.ajax(kadi.js_resources.get_template_roles_endpoint)
-          .done((data) => this.roles = data)
-          .fail((xhr) => kadi.alert('Error loading roles.', {xhr}));
+        axios.get(kadi.js_resources.get_template_roles_endpoint)
+          .then((response) => this.roles = response.data)
+          .catch((error) => kadi.alert('Error loading roles.', {xhr: error.request}));
       },
     });
   </script>

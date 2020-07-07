@@ -26,16 +26,14 @@ new Vue({
       }
 
       this.$set(token, 'disabled', true);
-      $.ajax({
-        url: token._actions.remove,
-        method: 'DELETE',
-      })
-        .done(() => {
+
+      axios.delete(token._actions.remove)
+        .then(() => {
           this.$refs.pagination.update();
           kadi.alert('Access token removed successfully.', {type: 'success', scrollTo: false});
         })
-        .fail((xhr) => {
-          kadi.alert('Error removing access token.', {xhr});
+        .catch((error) => {
+          kadi.alert('Error removing access token.', {xhr: error.request});
           token.disabled = false;
         });
     },

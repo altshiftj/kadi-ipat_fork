@@ -42,10 +42,8 @@ export default {
   },
   methods: {
     dismiss() {
-      $.ajax({
-        url: this.notification._actions.dismiss,
-        method: 'DELETE',
-      });
+      axios.delete(this.notification._actions.dismiss)
+        .catch((error) => kadi.alert('Error dismissing notification.', {xhr: error.request}));
     },
   },
   mounted() {

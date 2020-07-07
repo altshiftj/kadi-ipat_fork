@@ -171,19 +171,19 @@
         },
       },
       mounted() {
-        $.ajax(kadi.js_resources.get_tasks_endpoint)
-          .done((data) => {
-            this.tasks = data;
+        axios.get(kadi.js_resources.get_tasks_endpoint)
+          .then((response) => {
+            this.tasks = response.data;
             this.tasksInitialized = true;
           })
-          .fail((xhr) => kadi.alert('Error loading previous calculations.', {xhr}));
+          .catch((error) => kadi.alert('Error loading previous calculations.', {xhr: error.request}));
 
-        $.ajax(kadi.js_resources.get_tools_endpoint)
-          .done((data) => {
-            this.tools = data;
+        axios.get(kadi.js_resources.get_tools_endpoint)
+          .then((response) => {
+            this.tools = response.data;
             this.toolsInitialized = true;
           })
-          .fail((xhr) => kadi.alert('Error loading tools.', {xhr}));
+          .catch((error) => kadi.alert('Error loading tools.', {xhr: error.request}));
       },
     });
   </script>

@@ -93,9 +93,9 @@ if (kadi.js_resources.user_is_active) {
     },
     methods: {
       getNotifications(scrollTo = true) {
-        $.ajax(kadi.js_resources.notifications_endpoint)
-          .done((data) => {
-            this.notifications = data;
+        axios.get(kadi.js_resources.notifications_endpoint)
+          .then((response) => {
+            this.notifications = response.data;
 
             const numNotifications = this.notifications.length;
             if (scrollTo && numNotifications > 0) {

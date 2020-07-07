@@ -84,13 +84,10 @@ export default {
   methods: {
     changeRole(subject) {
       this.$set(subject, 'disabled', true);
-      $.ajax({
-        url: subject._actions.change_role || subject._actions.change_member,
-        method: 'PATCH',
-        data: JSON.stringify({role: {name: subject.role.name}}),
-      })
-        .fail((xhr) => kadi.alert('Error changing role.', {xhr}))
-        .always(() => subject.disabled = false);
+
+      axios.patch(subject._actions.change_role || subject._actions.change_member, {role: {name: subject.role.name}})
+        .catch((error) => kadi.alert('Error changing role.', {xhr: error.request}))
+        .finally(() => subject.disabled = false);
     },
     removeRole(subject) {
       const title = subject.user ? subject.user.identity.displayname : subject.group.title;
@@ -99,16 +96,14 @@ export default {
       }
 
       this.$set(subject, 'disabled', true);
-      $.ajax({
-        url: subject._actions.remove_role || subject._actions.remove_member,
-        method: 'DELETE',
-      })
-        .done(() => {
+
+      axios.delete(subject._actions.remove_role || subject._actions.remove_member)
+        .then(() => {
           this.$refs.pagination.update();
           kadi.alert('Role removed successfully.', {type: 'success', scrollTo: false});
         })
-        .fail((xhr) => {
-          kadi.alert('Error removing role.', {xhr});
+        .catch((error) => {
+          kadi.alert('Error removing role.', {xhr: error.request});
           subject.disabled = false;
         });
     },

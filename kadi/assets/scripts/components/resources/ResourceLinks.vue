@@ -65,16 +65,14 @@ export default {
       }
 
       this.$set(resource, 'disabled', true);
-      $.ajax({
-        url: resource._actions.remove_link,
-        method: 'DELETE',
-      })
-        .done(() => {
+
+      axios.delete(resource._actions.remove_link)
+        .then(() => {
           this.$refs.pagination.update();
           kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
         })
-        .fail((xhr) => {
-          kadi.alert('Error removing link.', {xhr});
+        .catch((error) => {
+          kadi.alert('Error removing link.', {xhr: error.request});
           resource.disabled = false;
         });
     },

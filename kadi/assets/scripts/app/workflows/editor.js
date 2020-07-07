@@ -194,34 +194,33 @@ new Vue({
     saveChanges(asCopy = false) {
       this.requestInProgress = true;
 
+      let method = null;
+      let endpoint = null;
       let msg = '';
-      const settings = {
-        data: JSON.stringify({name: this.name, data: editor.toJSON()}),
-      };
 
       if (this.currentWorkflow !== null && !asCopy) {
+        method = axios.patch;
+        endpoint = this.currentWorkflow._actions.edit;
         msg = 'Workflow updated successfully.';
-        settings.url = this.currentWorkflow._actions.edit;
-        settings.method = 'PATCH';
       } else {
+        method = axios.post;
+        endpoint = kadi.js_resources.new_workflow_endpoint;
         msg = 'Workflow saved successfully.';
-        settings.url = kadi.js_resources.new_workflow_endpoint;
-        settings.method = 'POST';
       }
 
-      $.ajax(settings)
-        .done((data) => {
-          this.updateCurrentWorkflow(data);
+      method(endpoint, {name: this.name, data: editor.toJSON()})
+        .then((response) => {
+          this.updateCurrentWorkflow(response.data);
           kadi.alert(msg, {type: 'success'});
         })
-        .fail((xhr) => {
-          if (xhr.status === 400) {
+        .catch((error) => {
+          if (error.request.status === 400) {
             kadi.alert('Invalid name or workflow data.');
           } else {
-            kadi.alert('Error saving workflow.', {xhr});
+            kadi.alert('Error saving workflow.', {xhr: error.request});
           }
         })
-        .always(() => this.requestInProgress = false);
+        .finally(() => this.requestInProgress = false);
     },
 
     loadWorkflow(endpoint) {
@@ -231,9 +230,9 @@ new Vue({
 
       this.loadingWorkflow = false;
 
-      $.ajax(endpoint)
-        .done((data) => {
-          editor.fromJSON(data.data)
+      axios.get(endpoint)
+        .then((response) => {
+          editor.fromJSON(response.data.data)
             .then((success) => {
               if (!success) {
                 kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
@@ -242,10 +241,10 @@ new Vue({
             .catch(() => kadi.alert('Error parsing workflow data.'))
             .finally(() => {
               AreaPlugin.zoomAt(editor);
-              this.updateCurrentWorkflow(data);
+              this.updateCurrentWorkflow(response.data);
             });
         })
-        .fail((xhr) => kadi.alert('Error loading workflow.', {xhr}));
+        .catch((error) => kadi.alert('Error loading workflow.', {xhr: error.request}));
     },
 
     deleteWorkflow() {
@@ -256,16 +255,13 @@ new Vue({
 
       this.requestInProgress = true;
 
-      $.ajax({
-        url: this.currentWorkflow._actions.remove,
-        method: 'DELETE',
-      })
-        .done(() => {
+      axios.delete(this.currentWorkflow._actions.remove)
+        .then(() => {
           this.resetEditor();
           kadi.alert('Workflow deleted successfully.', {type: 'success'});
         })
-        .fail((xhr) => kadi.alert('Error deleting workflow.', {xhr}))
-        .always(() => this.requestInProgress = false);
+        .catch((error) => kadi.alert('Error deleting workflow.', {xhr: error.request}))
+        .finally(() => this.requestInProgress = false);
     },
 
     resetView() {

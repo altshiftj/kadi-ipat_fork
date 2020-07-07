@@ -81,9 +81,9 @@ export default {
       }
 
       this.timeoutHandle = setTimeout(() => {
-        $.ajax(`${this.endpoint}?query=${this.query}`)
-          .done((data) => {
-            this.items = data;
+        axios.get(`${this.endpoint}?query=${this.query}`)
+          .then((response) => {
+            this.items = response.data;
             this.initialized = true;
           });
       }, 500);
