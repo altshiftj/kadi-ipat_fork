@@ -168,19 +168,17 @@ def _flatten_extras(extras, key=""):
     """
     flat_extras = []
 
-    for item in extras:
+    for index, item in enumerate(extras):
         if item["type"] in ["list", "dict"]:
             flat_extras += _flatten_extras(
-                item["value"], key=f"{key}{item.get('key', '')}."
+                item["value"], key=f"{key}{item.get('key', index + 1)}."
             )
         else:
             new_item = dict(item)
             if "key" in item:
                 new_item["key"] = key + item["key"]
-            elif key == "":
-                new_item["key"] = item["key"]
             else:
-                new_item["key"] = key
+                new_item["key"] = key + str(index + 1)
 
             flat_extras.append(new_item)
 
