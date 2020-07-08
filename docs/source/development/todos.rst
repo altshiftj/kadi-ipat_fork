@@ -413,7 +413,8 @@ Ideas
   (Kadi) and more specific functionality (Kadi4X)
 
 - ``[Other]`` Real time updates for notifications using WebSockets or some
-  similar technology
+  similar technology, either using something like Flask-SocketIO or using a
+  separate, asynchronous server
 
 - ``[Other]`` Offline access
 
@@ -474,6 +475,9 @@ Ideas
     leftover roles/permissions
   * Files of records should probably still be deleted after a set amount of
     days either way
+
+- ``[Other]`` Add support for trusted timestamping to records or other
+  resources according to RFC3161
 
 - ``[Search]`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
