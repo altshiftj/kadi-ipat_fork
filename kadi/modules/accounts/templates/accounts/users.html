@@ -16,13 +16,8 @@
 
 {% block content %}
   <div class="input-group">
-    <input class="form-control" type="search" placeholder="Filter users by name" v-model="filter">
-
-    <div class="input-group-append">
-      <button type="button" class="btn btn-light clear-btn" @click="filter = ''">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
+    <input id="filter-input" type="text" class="form-control" placeholder="Filter users by name" v-model="filter">
+    <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
   </div>
 
   <br>

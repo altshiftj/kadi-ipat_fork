@@ -256,7 +256,7 @@
 
     {{ render_js("app/base.js") }}
 
-    {# Page specific scripts. #}
+    {# Page specific scripts, always executed after the DOM is ready. #}
     {% block scripts %}
       {# If using the content_wrapper block we do not need the following script. As the content block won't be defined
          as well in this case, we can disable the script automatically like this. #}

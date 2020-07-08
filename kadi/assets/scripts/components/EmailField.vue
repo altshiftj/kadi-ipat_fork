@@ -33,7 +33,7 @@ export default {
     },
   },
   mounted() {
-    $(this.$refs.mailto).attr('href', `mailto:${this.name}@${this.domain}`);
+    this.$refs.mailto.setAttribute('href', `mailto:${this.name}@${this.domain}`);
   },
 };
 </script>

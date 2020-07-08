@@ -97,8 +97,6 @@
 
 {% block scripts %}
   <script type="application/javascript" nonce="{{ csp_nonce() }}">
-    $(() => $('#sort').on('change', () => $('form').submit()));
-
     new Vue({
       el: '#vm',
       data: {
@@ -106,6 +104,9 @@
         extrasSearchEnabled: false,
       },
       methods: {
+        changeSort() {
+          this.$refs.form.submit();
+        },
         selectTemplate(template) {
           this.newRecordEndpoint = `${kadi.js_resources.new_record_endpoint}?template=${template.id}`;
         },

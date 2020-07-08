@@ -39,7 +39,10 @@
         </div>
 
         <div id="scopes" class="collapse hide mb-2">
-          <p class="text-muted">Scopes can restrict a token's access to specific resources or actions.</p>
+          <p class="text-muted">
+            <i class="fas fa-info-circle"></i>
+            Scopes can restrict a token's access to specific resources or actions.
+          </p>
           <div class="d-sm-flex justify-content-between">
             <div class="mt-4 mt-sm-0" v-for="(actions, model) in scopes" :key="model">
               <p>
@@ -95,6 +98,11 @@
                           :per-page="5"
                           ref="pagination">
         <template #default="props">
+          <p>
+            <strong>Access tokens</strong>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
+          </p>
+
           <ul class="list-group" v-if="props.total > 0">
             <li class="list-group-item py-2 bg-light">
               <div class="row align-items-center">

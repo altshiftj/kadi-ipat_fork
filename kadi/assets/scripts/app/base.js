@@ -18,15 +18,18 @@ import BaseNavSearch from 'scripts/lib/components/BaseNavSearch.vue';
 import NotificationAlert from 'scripts/lib/components/NotificationAlert.vue';
 import NotificationToast from 'scripts/lib/components/NotificationToast.vue';
 
-$(() => {
-  // Stop after the current logo animation iteration after the site loaded.
-  $('.kadi-logo').one('animationiteration webkitAnimationIteration', function() {
-    $(this).css('animation', 'none');
-  });
-
-  // Scroll required inputs to a more sensible location, also taking different layouts into account.
-  document.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
+// Stop after the current logo animation iteration after the site loaded.
+const stopAnimation = () => [].forEach.call(document.querySelectorAll('.kadi-logo'), (el) => {
+  el.style.animation = 'none';
 });
+
+[].forEach.call(document.querySelectorAll('.kadi-logo'), (el) => {
+  el.addEventListener('animationiteration', stopAnimation);
+  el.addEventListener('webkitAnimationIteration', stopAnimation);
+});
+
+// Scroll required inputs to a more sensible location, also taking different layouts into account.
+document.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
 
 // To handle global, short lived alerts.
 const alertsVm = new Vue({

@@ -54,10 +54,10 @@ export default {
     },
   },
   mounted() {
-    const form = $(this.$refs.form);
+    const form = this.$refs.form;
 
-    form.submit(() => form.find(this.selector).prop('disabled', true));
-    form.click((e) => {
+    form.addEventListener('submit', () => form.querySelector(this.selector).disabled = true);
+    form.addEventListener('click', (e) => {
       window.lastClicked = e.target;
       window.lastClickedTime = new Date().getTime();
     });

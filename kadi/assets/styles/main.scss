@@ -33,9 +33,9 @@ $web-font-path: 'data:text/css;base64,'; // Prevent loading external fonts, we i
 @import '~@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4';
 
 a {
+  background-color: transparent;
   color: $primary;
   text-decoration: none;
-  background-color: transparent;
 
   &:focus {
     outline: 0;
@@ -48,9 +48,9 @@ a {
 }
 
 body {
-  height: 100%;
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 
 html {
@@ -70,11 +70,11 @@ main {
   z-index: 1060;
 
   @include media-breakpoint-up(md) {
+    left: 0;
     max-height: 66px;
     position: fixed;
-    top: 0;
     right: 0;
-    left: 0;
+    top: 0;
   }
 }
 
@@ -97,20 +97,20 @@ main {
 }
 
 .btn-light {
-  color: black;
   background-color: #f7f7f7;
   border-color: #ced4da;
+  color: black;
 
   &.disabled, &:disabled {
-    color: black;
     background-color: #fcfcfc;
     border-color: #ced4da;
+    color: black;
   }
 
   &:hover:not(:disabled) {
-    color: black;
     background-color: #dbdbdb;
     border-color: #cfd9db;
+    color: black;
   }
 }
 
@@ -143,20 +143,14 @@ main {
   border-top: 1px solid $card-border-color;
 }
 
-.clear-btn {
-  color: #95a5a6 !important;
-  background-color: white !important;
-  border-left: none;
-}
-
 .crossed {
   text-decoration: line-through;
 }
 
 .custom-breadcrumb {
+  background-color: #f7f7f7;
   border: solid #dfdfdf;
   border-width: 1px;
-  background-color: #f7f7f7;
 }
 
 .form-group.required label:after {
@@ -277,10 +271,10 @@ main {
   width: 100% !important;
 
   &.select2-container--focus .select2-selection {
-    color: #7b8a8b;
     background-color: $custom-select-bg;
     border-color: #597ea2;
     box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+    color: #7b8a8b;
     outline: 0;
   }
 

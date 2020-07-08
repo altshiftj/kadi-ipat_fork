@@ -14,25 +14,42 @@
 
 <template>
   <div>
-    <input id="input"
-           type="text"
-           class="form-control form-control-sm"
-           data-toggle="dropdown"
-           placeholder="Quick search"
-           v-model="query"
-           @click="initialize">
+    <div class="input-group input-group-sm reponsive-width" data-toggle="dropdown">
+      <input id="input"
+             type="text"
+             class="form-control"
+             placeholder="Quick search"
+             v-model="query"
+             ref="input"
+             @input="showDropdown"
+             @click="toggleDropdown">
 
-    <div id="menu" class="dropdown-menu p-0">
+      <div class="input-group-append" v-if="query">
+        <button type="button" class="btn btn-sm input-group-append-content" @click="clearQuery">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="input-group-append" v-else>
+        <span class="input-group-text input-group-append-content">
+          <i class="fas fa-sm fa-search"></i>
+        </span>
+      </div>
+    </div>
+
+    <div class="dropdown-menu reponsive-width p-0" ref="dropdownMenu">
       <div v-if="initialized">
-        <strong class="text-muted p-2" style="font-size: 90%;" v-if="items.length === 0">No results.</strong>
+        <strong class="text-muted font-sm p-2" v-if="items.length === 0">No results.</strong>
+
         <div v-for="(item, index) in items" :key="item.endpoint" v-else>
-          <a class="dropdown-item p-2" :href="item.endpoint" style="white-space: normal; word-break: break-all;">
+          <a class="dropdown-item p-2" :href="item.endpoint">
             <div class="d-flex justify-content-between">
-              <strong style="font-size: 90%;">{{ item.identifier }}</strong>
+              <strong class="font-sm">{{ item.identifier }}</strong>
               <div>
                 <span class="badge badge-light border border-muted font-weight-normal">{{ item.type }}</span>
               </div>
             </div>
+
             <small>
               Last modified
               <from-now :timestamp="item.timestamp"></from-now>
@@ -41,13 +58,38 @@
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
         </div>
       </div>
+
       <i class="fas fa-circle-notch fa-spin text-muted p-2" v-if="!initialized"></i>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-#input, #menu {
+#input {
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+
+.dropdown-item {
+  white-space: normal;
+  word-break: break-all;
+}
+
+.font-sm {
+  font-size: 90%;
+}
+
+.input-group-append-content {
+  background-color: white;
+  border: none;
+  color: #aab7b8;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}
+
+.reponsive-width {
   width: 200px;
 
   @media (min-width: 1200px) {
@@ -64,16 +106,30 @@ export default {
       items: [],
       timeoutHandle: null,
       initialized: false,
+      clickHandler: null,
     };
   },
   props: {
     endpoint: String,
   },
   methods: {
-    initialize() {
+    showDropdown() {
+      this.$refs.dropdownMenu.style.display = 'block';
+    },
+    toggleDropdown() {
       if (!this.initialized) {
         this.search();
       }
+
+      if (this.$refs.dropdownMenu.style.display === 'block') {
+        this.$refs.dropdownMenu.style.display = 'none';
+      } else {
+        this.$refs.dropdownMenu.style.display = 'block';
+      }
+    },
+    clearQuery() {
+      this.query = '';
+      this.$refs.input.focus();
     },
     search() {
       if (this.timeoutHandle !== null) {
@@ -93,6 +149,12 @@ export default {
     query() {
       this.search();
     },
+  },
+  mounted() {
+    this.clickHandler = window.addEventListener('click', () => this.$refs.dropdownMenu.style.display = 'none');
+  },
+  beforeDestroy() {
+    window.removeEventListener('click', this.clickHandler);
   },
 };
 </script>

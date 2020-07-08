@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<form action="" method="get" class="mb-4 mb-xl-2">
+<form action="" method="get" class="mb-4 mb-xl-2" ref="form">
   <div class="form-row mb-2">
     <div class="{{'col-xl-8' if query_params.extras is not defined else 'col-xl-6'}}">
       <div class="form-group">
@@ -61,7 +61,7 @@
             ("-identifier", "Identifier (descending)"),
           ] %}
 
-        <select id="sort" name="sort" class="custom-select">
+        <select name="sort" class="custom-select" @change="changeSort">
           {% for key, value in options %}
             <option value="{{ key }}" {% if query_params.sort == key %} selected {% endif %}>{{ value }}</option>
           {% endfor %}

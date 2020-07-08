@@ -67,8 +67,14 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script type="application/javascript" nonce="{{ csp_nonce() }}">
-    $(() => $('#sort').on('change', () => $('form').submit()));
+    new Vue({
+      el: '#vm',
+      methods: {
+        changeSort() {
+          this.$refs.form.submit();
+        },
+      },
+    });
   </script>
 {% endblock %}

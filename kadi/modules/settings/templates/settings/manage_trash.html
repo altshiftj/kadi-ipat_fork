@@ -24,18 +24,24 @@
     {% include "settings/snippets/settings_menu.html" %}
 
     <div class="card-body">
-      <div class="mb-2">
-        <small class="text-muted">
-          <i class="fas fa-exclamation-circle"></i>
-          Resources will be deleted automatically after {{ config["RESOURCES_MAX_AGE"] | durationformat }}.
-        </small>
-      </div>
-
       <dynamic-pagination endpoint="{{ url_for('api.get_deleted_resources') }}"
                           placeholder="No deleted resources."
                           :per-page="5"
                           ref="pagination">
         <template #default="props">
+          <div class="row mb-3">
+            <div class="col-lg-4">
+              <strong>Deleted resources</strong>
+              <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
+            </div>
+            <div class="col-lg-8 d-lg-flex justify-content-end">
+              <small class="text-muted">
+                <i class="fas fa-exclamation-circle"></i>
+                Resources will be deleted permanently after {{ config["RESOURCES_MAX_AGE"] | durationformat }}.
+              </small>
+            </div>
+          </div>
+
           <ul class="list-group" v-if="props.total > 0">
             <li class="list-group-item bg-light py-2">
               <div class="row">

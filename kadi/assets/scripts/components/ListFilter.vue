@@ -13,14 +13,9 @@
    - limitations under the License. -->
 
 <template>
-  <div class="input-group" v-if="list.length > 1">
-    <input class="form-control form-control-sm" type="search" placeholder="Filter" v-model="filterQuery">
-
-    <div class="input-group-append">
-      <button type="button" class="btn btn-sm btn-light clear-btn" @click="clearQuery">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
+  <div class="input-group input-group-sm" v-if="list.length > 1">
+    <input id="filter-input" type="text" class="form-control" placeholder="Filter" v-model="filter">
+    <clear-button input-id="filter-input" :input="filter" :small="true" @clear-input="filter = ''"></clear-button>
   </div>
 </template>
 
@@ -28,7 +23,7 @@
 export default {
   data() {
     return {
-      filterQuery: '',
+      filter: '',
     };
   },
   props: {
@@ -37,15 +32,15 @@ export default {
   },
   methods: {
     getFilteredItems() {
-      const filterQuery = this.filterQuery.toLowerCase().trim();
-      if (filterQuery === '') {
+      const filter = this.filter.toLowerCase().trim();
+      if (filter === '') {
         return this.list;
       }
 
       const filteredItems = [];
       this.list.slice().forEach((item) => {
         for (const prop of this.filterProps) {
-          if (kadi.utils.getProp(item, prop).toLowerCase().includes(filterQuery)) {
+          if (kadi.utils.getProp(item, prop).toLowerCase().includes(filter)) {
             filteredItems.push(item);
             break;
           }
@@ -53,15 +48,12 @@ export default {
       });
       return filteredItems;
     },
-    clearQuery() {
-      this.filterQuery = '';
-    },
   },
   watch: {
     list() {
       this.$emit('filter-items', this.getFilteredItems());
     },
-    filterQuery: {
+    filter: {
       immediate: true,
       handler() {
         this.$emit('filter-items', this.getFilteredItems());

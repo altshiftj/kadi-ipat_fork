@@ -269,15 +269,18 @@ new Vue({
     },
 
     toggleFullscreen() {
+      const editorWrapper = document.getElementById('editor-wrapper');
+      const editorContainer = document.getElementById('editor-container');
       const isFullscreen = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+
       if (!isFullscreen) {
-        $('#editor-wrapper')[0].requestFullscreen();
-        $('#editor-wrapper').css('border-radius', '0');
-        $('#editor-container').css('height', '100vh');
+        editorWrapper.requestFullscreen();
+        editorWrapper.style.borderRadius = '0';
+        editorContainer.style.height = '100vh';
       } else {
         document.exitFullscreen();
-        $('#editor-wrapper').css('border-radius', '0.25rem');
-        $('#editor-container').css('height', '75vh');
+        editorWrapper.style.borderRadius = '0.25rem';
+        editorContainer.style.height = '75vh';
       }
     },
   },
@@ -298,8 +301,8 @@ new Vue({
     window.addEventListener('fullscreenchange', () => {
       const isFullscreen = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
       if (!isFullscreen) {
-        $('#editor-wrapper').css('border-radius', '0.25rem');
-        $('#editor-container').css('height', '75vh');
+        document.getElementById('editor-wrapper').style.borderRadius = '0.25rem';
+        document.getElementById('editor-container').style.height = '75vh';
       }
     });
 
