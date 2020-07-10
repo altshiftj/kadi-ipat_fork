@@ -112,6 +112,7 @@ export default class CustomComponent extends Rete.Component {
     for (let i = 0; i < this.tool.parameters.length; i++) {
       const oldPortIn = this.editor.nodes.find((n) => n.id === node.id).inputs.get(iterator.next().value);
       const inputKey = `input${i}`;
+      oldPortIn.param.value = node.data[inputKey];
       if (inputs[inputKey].length > 0) {
         node.data[inputKey] = inputs[inputKey][0];
         oldPortIn.control.setValue(inputs[inputKey][0]);

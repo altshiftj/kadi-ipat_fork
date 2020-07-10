@@ -24,6 +24,7 @@ export class Parameter {
     this.paramDependenceError = false; // Default. When the node is created (no connections = no errors)
     // This.separator = par.separator || null;
     this.portId = portId;
+    this.value = this.default;
   }
 }
 

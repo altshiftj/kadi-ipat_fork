@@ -33,6 +33,16 @@
           <div class="input-control" v-show="input.showControl()" v-control="input.control"></div>
         </div>
         <div class="column">
+          <button class="btn btn-link text-white" @click="restoreDefault(input)">
+            <div>
+              <i class="fas fa-undo"
+                 v-if="input.param.default && (String(input.param.value) !== input.param.default)"
+                 title="Restore default value">
+              </i>
+            </div>
+          </button>
+        </div>
+        <div class="column align-bottom">
           <div class="fas fa-exclamation-triangle"
                v-if="input.param.relations && input.param.paramDependenceError"
                :title="input.param.message">
@@ -60,7 +70,6 @@
 import VueRenderPlugin from 'rete-vue-render-plugin';
 import Socket from './Socket.vue';
 
-
 export default {
   data() {
     return {
@@ -69,6 +78,16 @@ export default {
   mixins: [VueRenderPlugin.mixin],
   components: {
     Socket,
+  },
+  methods: {
+    restoreDefault(restoreParam) {
+      const keysArray = [...this.node.inputs.keys()];
+      const correspIndex = keysArray.findIndex((element) => element === restoreParam.key);
+      const currparam = this.node.inputs.get(keysArray[correspIndex]);
+      if (currparam) {
+        currparam.control.setValue(currparam.param.default);
+      }
+    },
   },
   updated() {
     this.$nextTick(function() {
