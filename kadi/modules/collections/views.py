@@ -37,7 +37,8 @@ from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import create_pagination
-from kadi.lib.web import paginated_request_data
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -48,35 +49,24 @@ from kadi.modules.records.models import Record
 
 @bp.route("")
 @login_required
-def collections():
+@paginated(page_max=100)
+@qparam("query", "")
+@qparam("sort", "_score")
+@qparam("tag", [], multiple=True)
+@qparam("tag_limit", 25, type=int)
+def collections(page, per_page, qparams):
     """Collection overview page.
 
     Allows users to search and filter for collections or create new ones.
     """
-    page, per_page = paginated_request_data(page_max=100)
-
-    query = request.args.get("query", "")
-    sort = request.args.get("sort", "_score")
-    tags = request.args.getlist("tag")
-    tag_limit = request.args.get("tag_limit", 25, type=int)
-
-    query_params = {
-        "page": page,
-        "per_page": per_page,
-        "query": query,
-        "sort": sort,
-        "tag": tags,
-        "tag_limit": tag_limit,
-    }
-
     collections_query = get_permitted_objects(
         current_user, "read", "collection"
     ).active()
 
     search_results, total_collections = search_collections(
-        query,
-        sort=sort,
-        tags=tags,
+        qparams["query"],
+        sort=qparams["sort"],
+        tags=qparams["tag"],
         page=page,
         per_page=per_page,
         collections_query=collections_query,
@@ -95,6 +85,7 @@ def collections():
 
     total_tags = tags.count()
 
+    tag_limit = qparams["tag_limit"]
     if tag_limit > 0:
         tags = tags.limit(tag_limit)
     else:
@@ -110,21 +101,20 @@ def collections():
         tags=tags,
         total_tags=total_tags,
         pagination=pagination,
-        query_params=query_params,
+        query_params={"page": page, "per_page": per_page, **qparams},
     )
 
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "collection", None)
-def new_collection():
+@qparam("collection", None, type=int)
+def new_collection(qparams):
     """Page to create a new collection."""
     copied_collection = None
 
-    if request.method == "GET":
-        # Copy a collections's metadata.
-        copied_collection_id = request.args.get("collection", None, type=int)
-        if copied_collection_id is not None:
-            copied_collection = Collection.query.get(copied_collection_id)
+    # Copy a collections's metadata.
+    if request.method == "GET" and qparams["collection"] is not None:
+        copied_collection = Collection.query.get(qparams["collection"])
 
     form = NewCollectionForm(collection=copied_collection)
 

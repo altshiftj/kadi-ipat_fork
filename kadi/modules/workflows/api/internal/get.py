@@ -15,13 +15,13 @@
 from functools import partial
 
 from flask import abort
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
@@ -47,14 +47,13 @@ def get_workflow(id):
 @api("/workflows/select", v=None)
 @login_required
 @internal_endpoint
-def select_workflows():
-    page = request.args.get("page", 1, type=int)
-    term = request.args.get("term", "")
-
+@qparam("page", 1, type=int)
+@qparam("term", "")
+def select_workflows(qparams):
     workflows = (
-        current_user.workflows.filter(Workflow.name.ilike(f"%{term}%"))
+        current_user.workflows.filter(Workflow.name.ilike(f"%{qparams['term']}%"))
         .order_by(Workflow.name)
-        .paginate(page, 10, False)
+        .paginate(qparams["page"], 10, False)
     )
 
     data = {"results": [], "pagination": {"more": workflows.has_next}}

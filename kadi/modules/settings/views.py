@@ -28,6 +28,7 @@ from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image
@@ -45,14 +46,14 @@ def _send_email_confirmation_mail(identity):
 
 @bp.route("", methods=["GET", "POST"])
 @login_required
-def edit_profile():
+@qparam("action", "edit_profile")
+def edit_profile(qparams):
     """Page for a user to edit their profile."""
     identity = current_user.identity
     form = EditProfileForm(current_user)
 
-    action = request.args.get("action", "edit_profile")
     if request.method == "POST":
-        if action == "edit_profile":
+        if qparams["action"] == "edit_profile":
             if form.validate():
                 update_object(
                     current_user,

@@ -57,7 +57,7 @@
 
       {% if template.data.get("extras") %}
         <strong>Extras</strong>
-        <metadata-viewer :extras="{{ template.data['extras'] | tojson | forceescape }}"></metadata-viewer>
+        <metadata-viewer :extras="{{ template.data.extras | tojson | forceescape }}"></metadata-viewer>
       {% endif %}
 
     {% elif template.type == "extras" %}

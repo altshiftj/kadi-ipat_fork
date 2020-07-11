@@ -66,7 +66,7 @@ def get_selected_resources(model, user=None):
 
     page = request.args.get("page", 1, type=int)
     term = request.args.get("term", "")
-    exclude = request.args.getlist("exclude")
+    exclude = request.args.getlist("exclude", type=int)
     actions = request.args.getlist("action") or ["read"]
 
     queries = []

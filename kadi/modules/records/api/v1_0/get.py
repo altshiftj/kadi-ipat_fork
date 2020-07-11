@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
+import json
 from functools import partial
 
 from flask import abort
 from flask import current_app
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -24,6 +24,7 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.conversion import strip
 from kadi.lib.plugins.schemas import CalculationToolSchema
 from kadi.lib.plugins.utils import get_calculation_tools as _get_calculation_tools
 from kadi.lib.resources.utils import get_linked_resources
@@ -32,7 +33,8 @@ from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.schemas import TaskSchema
 from kadi.lib.web import download_string
-from kadi.lib.web import paginated_request_data
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -75,7 +77,13 @@ api = partial(api.route, methods=["GET"])
 @api("/records")
 @login_required
 @scopes_required("record.read")
-def get_records():
+@paginated(page_max=100)
+@qparam("query", "")
+@qparam("sort", "_score")
+@qparam("tag", [], multiple=True)
+@qparam("mimetype", [], multiple=True)
+@qparam("extras", "[]", parse=parse_extra_search_queries)
+def get_records(page, per_page, qparams):
     """Search and filter for records.
 
     This endpoint supports pagination.
@@ -93,21 +101,12 @@ def get_records():
         once in which case all given MIME types are filtered using an *OR* operation.
     :status 200: Return the search results.
     """
-    page, per_page = paginated_request_data(page_max=100)
-
-    query = request.args.get("query", "")
-    sort = request.args.get("sort", "_score")
-    tags = request.args.getlist("tag")
-    mimetypes = request.args.getlist("mimetype")
-
-    extras = parse_extra_search_queries(request.args.get("extras", "[]"))
-
     records, total_records = search_records(
-        query,
-        extras=extras,
-        sort=sort,
-        tags=tags,
-        mimetypes=mimetypes,
+        qparams["query"],
+        extras=qparams["extras"],
+        sort=qparams["sort"],
+        tags=qparams["tag"],
+        mimetypes=qparams["mimetype"],
         page=page,
         per_page=per_page,
     )
@@ -117,11 +116,7 @@ def get_records():
         page,
         per_page,
         "api.get_records",
-        query=query,
-        sort=sort,
-        tag=tags,
-        mimetype=mimetypes,
-        extras=extras,
+        **{**qparams, "extras": json.dumps(qparams["extras"], separators=(",", ":"))},
     )
 
     schema = RecordSchema(many=True)
@@ -193,11 +188,11 @@ def download_record_export(id, export_type):
 @api("/records/<int:id>/records")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
-def get_record_links(id):
+@paginated
+@qparam("linkable", "")
+@qparam("direction", "to")
+def get_record_links(id, page, per_page, qparams):
     record = Record.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
-    direction = request.args.get("direction", "to")
 
     filter_query = (
         get_permitted_objects(current_user, "read", "record")
@@ -205,8 +200,7 @@ def get_record_links(id):
         .with_entities(Record.id)
     )
 
-    linkable = request.args.get("linkable", False, type=bool)
-    if linkable:
+    if qparams["linkable"]:
         filter_query = (
             get_permitted_objects(current_user, "link", "record")
             .with_entities(Record.id)
@@ -214,7 +208,7 @@ def get_record_links(id):
         )
 
     # Records linked to from the current record.
-    if direction == "to":
+    if qparams["direction"] == "to":
         record_links = record.links_to.filter(RecordLink.record_to_id.in_(filter_query))
     # Records that link to the current record.
     else:
@@ -232,7 +226,7 @@ def get_record_links(id):
         per_page,
         "api.get_record_links",
         id=record.id,
-        direction=direction,
+        **qparams,
     )
 
     schema = RecordLinkSchema(many=True)
@@ -266,14 +260,13 @@ def get_record_link(record_id, link_id):
 @api("/records/<int:id>/collections")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "collection.read")
-def get_record_collections(id):
+@paginated
+@qparam("linkable", "")
+def get_record_collections(id, page, per_page, qparams):
     record = Record.query.get_active_or_404(id)
 
-    page, per_page = paginated_request_data()
-    linkable = request.args.get("linkable", False, type=bool)
-
     paginated_collections = get_linked_resources(
-        Collection, record.collections, linkable_only=linkable
+        Collection, record.collections, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
     data = create_pagination_data(
@@ -282,6 +275,7 @@ def get_record_collections(id):
         per_page,
         "api.get_record_collections",
         id=record.id,
+        **qparams,
     )
 
     schema = CollectionSchema(many=True, linked_record=record)
@@ -294,18 +288,22 @@ def get_record_collections(id):
 @api("/records/<int:id>/groups")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "group.read")
-def get_record_groups(id):
+@paginated
+@qparam("linkable", "")
+def get_record_groups(id, page, per_page, qparams):
     record = Record.query.get_active_or_404(id)
 
-    page, per_page = paginated_request_data()
-    linkable = request.args.get("linkable", False, type=bool)
-
     paginated_groups = get_linked_resources(
-        Group, record.groups, linkable_only=linkable
+        Group, record.groups, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
     data = create_pagination_data(
-        paginated_groups.total, page, per_page, "api.get_record_groups", id=record.id
+        paginated_groups.total,
+        page,
+        per_page,
+        "api.get_record_groups",
+        id=record.id,
+        **qparams,
     )
 
     schema = GroupSchema(many=True, linked_record=record)
@@ -318,10 +316,9 @@ def get_record_groups(id):
 @api("/records/<int:id>/roles/users")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "user.read")
-def get_record_user_roles(id):
+@paginated
+def get_record_user_roles(id, page, per_page):
     record = Record.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     paginated_user_roles = (
         get_user_roles("record", object_id=id)
@@ -348,10 +345,9 @@ def get_record_user_roles(id):
 @api("/records/<int:id>/roles/groups")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "group.read")
-def get_record_group_roles(id):
+@paginated
+def get_record_group_roles(id, page, per_page):
     record = Record.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
         Group.id
@@ -414,10 +410,9 @@ def get_calculation_tasks(id):
 @api("/records/<int:id>/revisions")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
-def get_record_revisions(id):
+@paginated
+def get_record_revisions(id, page, per_page):
     record = Record.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     revisions = (
         record.revisions.join(Revision)
@@ -466,25 +461,19 @@ def get_record_revision(record_id, revision_id):
 @api("/records/<int:id>/files")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
-def get_files(id):
+@paginated
+@qparam("filter", "", parse=strip)
+def get_files(id, page, per_page, qparams):
     record = Record.query.get_active_or_404(id)
 
-    page, per_page = paginated_request_data()
-    filter = request.args.get("filter", "").strip()
-
     paginated_files = (
-        record.active_files.filter(File.name.ilike(f"%{filter}%"))
+        record.active_files.filter(File.name.ilike(f"%{qparams['filter']}%"))
         .order_by(File.last_modified.desc())
         .paginate(page, per_page, False)
     )
 
     data = create_pagination_data(
-        paginated_files.total,
-        page,
-        per_page,
-        "api.get_files",
-        id=record.id,
-        filter=filter,
+        paginated_files.total, page, per_page, "api.get_files", id=record.id, **qparams
     )
 
     schema = FileSchema(many=True)
@@ -600,10 +589,9 @@ def download_temporary_file(record_id, temporary_file_id):
 @api("/records/<int:id>/files/revisions")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
-def get_file_revisions(id):
+@paginated
+def get_file_revisions(id, page, per_page):
     record = Record.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     revisions = (
         File._revision_class.query.join(File)

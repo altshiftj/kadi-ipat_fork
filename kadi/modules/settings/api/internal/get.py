@@ -25,7 +25,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.schemas import AccessTokenSchema
 from kadi.lib.api.utils import create_pagination_data
-from kadi.lib.web import paginated_request_data
+from kadi.lib.web import paginated
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
@@ -38,9 +38,8 @@ api = partial(api.route, methods=["GET"])
 @api("/settings/access_tokens", v=None)
 @login_required
 @internal_endpoint
-def get_access_tokens():
-    page, per_page = paginated_request_data()
-
+@paginated
+def get_access_tokens(page, per_page):
     tokens = current_user.access_tokens.order_by(
         AccessToken.created_at.desc()
     ).paginate(page, per_page, False)
@@ -57,9 +56,8 @@ def get_access_tokens():
 @api("/settings/deleted_resources", v=None)
 @login_required
 @internal_endpoint
-def get_deleted_resources():
-    page, per_page = paginated_request_data()
-
+@paginated
+def get_deleted_resources(page, per_page):
     queries = []
     for model in [Record, Collection, Group]:
         resources_query = model.query.filter(

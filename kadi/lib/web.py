@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from collections import OrderedDict
+from functools import wraps
 from io import BytesIO
 from urllib.parse import urljoin
 from urllib.parse import urlparse
@@ -35,6 +37,121 @@ class IdentifierConverter(BaseConverter):
         return value.strip().lower()
 
 
+def paginated(page_max=None, per_page_max=100):
+    """Decorator to parse paginated query parameters.
+
+    Convenience decorator to get and parse the query parameters ``"page"`` and
+    ``"per_page"`` from the current request. The former defaults to 1 while the latter
+    defaults to 10 if no valid integer values were found. Both parameters will be
+    injected into the decorated function as keyword arguments ``page`` and ``per_page``.
+
+    :param page_max: (optional) The maximum possible value of the ``"page"`` parameter.
+    :param per_page_max: (optional) The maximum possible value of the ``"per_page"``
+        parameter.
+    """
+
+    def decorator(func):
+        apidoc_meta = {"page_max": page_max, "per_page_max": per_page_max}
+        if hasattr(func, "_apidoc"):
+            func._apidoc["pagination"] = apidoc_meta
+        else:
+            func._apidoc = {"pagination": apidoc_meta}
+
+        @wraps(func)
+        def decorated_view(*args, **kwargs):
+            page = request.args.get("page", 1, type=int)
+            page = max(page, 1)
+
+            if page_max is not None:
+                page = min(page, page_max)
+
+            per_page = request.args.get("per_page", 10, type=int)
+            per_page = min(max(per_page, 1), per_page_max)
+
+            kwargs["page"] = page
+            kwargs["per_page"] = per_page
+
+            return func(*args, **kwargs)
+
+        return decorated_view
+
+    # Decoration without parentheses.
+    if callable(page_max) and per_page_max == 100:
+        return paginated()(page_max)
+
+    return decorator
+
+
+def qparam(
+    name, default, location=None, multiple=False, type=None, parse=None, description=""
+):
+    """Decorator to parse a query parameter.
+
+    Convenience decorator to get and parse a specified query parameter from the current
+    request. The decorator can be applied multiple times. Each parameter will be
+    injected into the decorated function as part a dictionary inside the keyword
+    argument ``_qparams``. The dictionary maps each given parameter name to its
+    respective value.
+
+    :param name: The name of the parameter to inject into the decorated function. Will
+        also be used as the name of the query parameter if ``location`` is not given.
+    :param default: (optional) The default value to use in case the query parameter is
+        missing.
+    :param location: (optional) The name of the query parameter to use instead of
+        ``name``.
+    :param multiple: (optional) Flag indicating wether the query parameter can be
+        specified multiple times and should be retrieved as list value.
+    :param type: (optional) A type to coerce the value/each value of the query
+        parameter into. If the coercion fails, the default value will be taken instead.
+    :param parse: (optional) A function to further parse the parameter value after the
+        coercion. Must take and return a single parameter value.
+    :param description: (optional) A description of the query parameter, which may be
+        used for generating an API documentation of the query parameters in the
+        documentation. Supports reST syntax.
+    """
+
+    def decorator(func):
+        nonlocal location
+        location = location if location is not None else name
+
+        apidoc_meta = {
+            "multiple": multiple,
+            "default": default,
+            "description": description,
+        }
+
+        if hasattr(func, "_apidoc"):
+            if "qparams" in func._apidoc:
+                func._apidoc["qparams"][location] = apidoc_meta
+                func._apidoc["qparams"].move_to_end(location, last=False)
+            else:
+                func._apidoc["qparams"] = OrderedDict([(location, apidoc_meta)])
+        else:
+            func._apidoc = {"qparams": OrderedDict([(location, apidoc_meta)])}
+
+        @wraps(func)
+        def decorated_view(*args, **kwargs):
+            if multiple:
+                value = request.args.getlist(location, type=type)
+                value = value if value else default
+            else:
+                value = request.args.get(location, default=default, type=type)
+
+            if parse is not None:
+                value = parse(value)
+
+            if "qparams" in kwargs:
+                kwargs["qparams"][name] = value
+            else:
+                kwargs["qparams"] = {name: value}
+
+            return func(*args, **kwargs)
+
+        return decorated_view
+
+    return decorator
+
+
 def request_wants_type(mimetype):
     """Check if the current request prefers a specific MIME type.
 
@@ -46,30 +163,6 @@ def request_wants_type(mimetype):
         best == mimetype
         and request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]
     )
-
-
-def paginated_request_data(page_max=None, per_page_max=100):
-    """Get the "pagination" query parameters from the current request.
-
-    Convenience function to get the query parameters ``"page"`` and ``"per_page"`` from
-    the current request. The former defaults to 1 while the latter defaults to 10 if no
-    valid integer values were found.
-
-    :param page_max: (optional) The maximum possible value of the ``"page"`` parameter.
-    :param per_page_max: (optional) The maximum possible value of the ``"per_page"``
-        parameter.
-    :return: A tuple in the form of (``page``, ``per_page``).
-    """
-    page = request.args.get("page", 1, type=int)
-    page = max(page, 1)
-
-    if page_max is not None:
-        page = min(page, page_max)
-
-    per_page = request.args.get("per_page", 10, type=int)
-    per_page = min(max(per_page, 1), per_page_max)
-
-    return page, per_page
 
 
 def url_for(endpoint, **values):

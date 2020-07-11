@@ -15,13 +15,13 @@ from functools import partial
 
 from flask import current_app
 from flask import render_template
-from flask import request
 from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.web import qparam
 
 
 api = partial(api.route, methods=["GET"])
@@ -30,25 +30,25 @@ api = partial(api.route, methods=["GET"])
 @api("/users/select", v=None)
 @login_required
 @internal_endpoint
-def select_users():
+@qparam("page", 1, type=int)
+@qparam("term", "")
+@qparam("exclude", [], multiple=True, type=int)
+def select_users(qparams):
     """Search users in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
     for users having different identities. The ``exclude`` query parameter refers to the
     user ID of each identity. Does not support the ``action`` query parameter.
     """
-    page = request.args.get("page", 1, type=int)
-    term = request.args.get("term", "")
-    exclude = request.args.getlist("exclude")
-
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
         identities_query = model.query.filter(
             db.or_(
-                model.displayname.ilike(f"%{term}%"), model.username.ilike(f"%{term}%")
+                model.displayname.ilike(f"%{qparams['term']}%"),
+                model.username.ilike(f"%{qparams['term']}%"),
             ),
-            model.user_id.notin_(exclude),
+            model.user_id.notin_(qparams["exclude"]),
         ).with_entities(
             model.displayname.label("displayname"),
             model.username,
@@ -62,7 +62,7 @@ def select_users():
         identity_queries[0]
         .union(*identity_queries[1:])
         .order_by("displayname")
-        .paginate(page, 10, False)
+        .paginate(qparams["page"], 10, False)
     )
 
     data = {"results": [], "pagination": {"more": identities.has_next}}

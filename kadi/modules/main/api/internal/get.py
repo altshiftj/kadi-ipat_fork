@@ -13,7 +13,6 @@
 # limitations under the License.
 from functools import partial
 
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -22,6 +21,7 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.tags.models import Tag
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
@@ -36,16 +36,15 @@ api = partial(api.route, methods=["GET"])
 @api("/tags/select", v=None)
 @login_required
 @internal_endpoint
-def select_tags():
+@qparam("page", 1, type=int)
+@qparam("term", "")
+def select_tags(qparams):
     """Search tags in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
     for tags of records and collections. Does not support the ``action`` and ``exclude``
     query parameters.
     """
-    page = request.args.get("page", 1, type=int)
-    term = request.args.get("term", "")
-
     queries = []
     for model in [Record, Collection]:
         tags_query = Tag.query.join(model.tags).filter(model.state == "active")
@@ -55,9 +54,9 @@ def select_tags():
     tags = (
         queries[0]
         .union(*queries[1:])
-        .filter(Tag.name.ilike(f"%{term}%"))
+        .filter(Tag.name.ilike(f"%{qparams['term']}%"))
         .order_by(Tag.name)
-        .paginate(page, 10, False)
+        .paginate(qparams["page"], 10, False)
     )
 
     data = {"results": [], "pagination": {"more": tags.has_next}}
@@ -70,7 +69,8 @@ def select_tags():
 @api("/search", v=None)
 @login_required
 @internal_endpoint
-def search_resources():
+@qparam("query", "")
+def search_resources(qparams):
     """Quick search different resources.
 
     Supports the URL query parameter ``query`` to search different resources, currently
@@ -78,8 +78,6 @@ def search_resources():
     :class:`.Template`. The attributes that will be searched depend on the model. Only
     the top five results are returned, ordered by their ``last_modified`` date.
     """
-    search_query = request.args.get("query", "")
-
     records_query = get_permitted_objects(current_user, "read", "record")
     collections_query = get_permitted_objects(current_user, "read", "collection")
     groups_query = get_permitted_objects(current_user, "read", "group")
@@ -106,7 +104,7 @@ def search_resources():
         resources_query = resources_query.filter(
             db.or_(
                 *[
-                    getattr(model, attr).ilike(f"%{search_query}%")
+                    getattr(model, attr).ilike(f"%{qparams['query']}%")
                     for attr in filter_attrs
                 ]
             )

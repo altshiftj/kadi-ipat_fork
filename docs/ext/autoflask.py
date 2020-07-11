@@ -57,7 +57,7 @@ from kadi.config import BaseConfig
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-def http_directive(method, paths, docstring, versions, scope_meta):
+def http_directive(method, paths, docstring, apidoc_meta):
     method = method.lower().strip()
     if isinstance(docstring, str):
         docstring = docstring.splitlines()
@@ -67,26 +67,27 @@ def http_directive(method, paths, docstring, versions, scope_meta):
     for path in paths:
         yield f".. http:{method}:: {path}"
 
-    if versions is not None:
-        yield ""
-        versions = [
-            str(v) + " (latest)" if v == BaseConfig.API_VERSIONS[-1] else str(v)
-            for v in versions
-        ]
-        versions.reverse()
-        yield f"   **Versions:** ``{', '.join(versions)}``"
-
     yield ""
-    if scope_meta is not None:
-        scopes = scope_meta["scopes"]
-        operator = scope_meta["operator"]
+    versions = apidoc_meta.get("versions", BaseConfig.API_VERSIONS)
+    versions = [
+        f"``{v}``" + " *(latest)*" if v == BaseConfig.API_VERSIONS[-1] else str(v)
+        for v in versions
+    ]
+    versions.reverse()
+    yield f"   **Versions:** {', '.join(versions)}"
 
-        required_scopes = f" {operator} ".join(scopes)
+    if "scopes_required" in apidoc_meta:
+        scopes = apidoc_meta["scopes_required"]["scopes"]
+        operator = apidoc_meta["scopes_required"]["operator"]
+        required_scopes = f"`` *{operator}* ``".join(scopes)
+
+        yield ""
         yield f"   **Required scopes:** ``{required_scopes}``"
 
     yield ""
     for line in docstring:
         yield "   " + line
+
     yield ""
 
 
@@ -148,12 +149,9 @@ class AutoflaskBase(_AutoflaskBase):
         routes_iter = self.get_routes_iter(app)
         for method, paths, view_func, view_doc in routes_iter:
             docstring = prepare_docstring(view_doc)
+            apidoc_meta = getattr(view_func, "_apidoc", {})
 
-            default_versions = BaseConfig.API_VERSIONS
-            versions = getattr(view_func, "_versions", default_versions)
-            scope_meta = getattr(view_func, "_scope", None)
-
-            yield from http_directive(method, paths, docstring, versions, scope_meta)
+            yield from http_directive(method, paths, docstring, apidoc_meta)
 
     def inspect_routes(self, app):
         order = self.order or "path"

@@ -51,7 +51,8 @@ from kadi.lib.resources.views import copy_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
-from kadi.lib.web import paginated_request_data
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -64,43 +65,27 @@ from kadi.modules.templates.models import Template
 
 @bp.route("")
 @login_required
-def records():
+@paginated(page_max=100)
+@qparam("query", "")
+@qparam("sort", "_score")
+@qparam("tag", [], multiple=True)
+@qparam("tag_limit", 25, type=int)
+@qparam("mimetype", [], multiple=True)
+@qparam("mimetype_limit", 25, type=int)
+@qparam("extras", "[]", parse=parse_extra_search_queries)
+def records(page, per_page, qparams):
     """Record overview page.
 
     Allows users to search and filter for records or create new ones.
     """
-    page, per_page = paginated_request_data(page_max=100)
-
-    query = request.args.get("query", "")
-    sort = request.args.get("sort", "_score")
-    tags = request.args.getlist("tag")
-    tag_limit = request.args.get("tag_limit", 25, type=int)
-    mimetypes = request.args.getlist("mimetype")
-    mimetype_limit = request.args.get("mimetype_limit", 25, type=int)
-
-    extras = parse_extra_search_queries(request.args.get("extras", "[]"))
-    extras_json = json.dumps(extras)
-
-    query_params = {
-        "page": page,
-        "per_page": per_page,
-        "query": query,
-        "sort": sort,
-        "tag": tags,
-        "tag_limit": tag_limit,
-        "mimetype": mimetypes,
-        "mimetype_limit": mimetype_limit,
-        "extras": extras_json,
-    }
-
     records_query = get_permitted_objects(current_user, "read", "record").active()
 
     search_results, total_records = search_records(
-        query,
-        extras=extras,
-        sort=sort,
-        tags=tags,
-        mimetypes=mimetypes,
+        qparams["query"],
+        extras=qparams["extras"],
+        sort=qparams["sort"],
+        tags=qparams["tag"],
+        mimetypes=qparams["mimetype"],
         page=page,
         per_page=per_page,
         records_query=records_query,
@@ -118,6 +103,7 @@ def records():
 
     total_tags = tags.count()
 
+    tag_limit = qparams["tag_limit"]
     if tag_limit > 0:
         tags = tags.limit(tag_limit)
     else:
@@ -135,12 +121,20 @@ def records():
 
     total_mimetypes = mimetypes.count()
 
+    mimetype_limit = qparams["mimetype_limit"]
     if mimetype_limit > 0:
         mimetypes = mimetypes.limit(mimetype_limit)
     else:
         mimetype_limit = 0
 
     mimetypes = [mimetype[0] for mimetype in mimetypes]
+
+    query_params = {
+        "page": page,
+        "per_page": per_page,
+        **qparams,
+        "extras": json.dumps(qparams["extras"], separators=(",", ":")),
+    }
 
     return render_template(
         "records/records.html",
@@ -155,14 +149,17 @@ def records():
         query_params=query_params,
         js_resources={
             "new_record_endpoint": url_for("records.new_record"),
-            "extras_search_enabled": bool(extras),
+            "extras_search_enabled": bool(qparams["extras"]),
         },
     )
 
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "record", None)
-def new_record():
+@qparam("collection", None, type=int)
+@qparam("record", None, type=int)
+@qparam("template", None, type=int)
+def new_record(qparams):
     """Page to create a new record."""
     copied_record = None
     linked_collection = None
@@ -171,23 +168,20 @@ def new_record():
 
     if request.method == "GET":
         # Directly link a record with a collection.
-        linked_collection_id = request.args.get("collection", None, type=int)
-        if linked_collection_id is not None:
-            linked_collection = Collection.query.get(linked_collection_id)
+        if qparams["collection"] is not None:
+            linked_collection = Collection.query.get(qparams["collection"])
 
         # Copy a record's metadata.
-        copied_record_id = request.args.get("record", None, type=int)
-        if copied_record_id is not None:
-            copied_record = Record.query.get(copied_record_id)
+        if qparams["record"] is not None:
+            copied_record = Record.query.get(qparams["record"])
             if copied_record is not None and has_permission(
                 current_user, "read", "record", copied_record.id
             ):
                 extra_metadata = copied_record.extras
 
         # Use a record template.
-        record_template_id = request.args.get("template", None, type=int)
-        if record_template_id is not None:
-            record_template = Template.query.get(record_template_id)
+        if qparams["template"] is not None:
+            record_template = Template.query.get(qparams["template"])
             if (
                 record_template is not None
                 and record_template.type == "record"
@@ -334,7 +328,8 @@ def export_record(id, export_type):
 
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "record", "id")
-def manage_links(id):
+@qparam("tab", "record")
+def manage_links(id, qparams):
     """Page to link the record with the given ID to other resources.
 
     :param id: The ID of the record.
@@ -344,9 +339,8 @@ def manage_links(id):
     record_form = LinkRecordForm()
     resources_form = LinkResourcesForm()
 
-    tab = request.args.get("tab", "records")
     if request.method == "POST":
-        if tab == "records":
+        if qparams["tab"] == "records":
             if record_form.validate():
                 linked_record = Record.query.get(record_form.record.data)
                 if (

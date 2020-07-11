@@ -194,14 +194,6 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
     """
 
     def decorator(func):
-        # Save all permission information for use in the API documentation.
-        func._permission = {
-            "action": action,
-            "object_name": object_name,
-            "object_id_identifier": object_id_identifier,
-            "status_code": status_code,
-        }
-
         @wraps(func)
         def decorated_view(*args, **kwargs):
             # Redirect anonymous users using Flask-Login's functionality.

@@ -127,8 +127,11 @@ def scopes_required(*scopes, operator="AND"):
     """
 
     def decorator(func):
-        # Save all scope information for use in the API documentation.
-        func._scope = {"scopes": scopes, "operator": operator}
+        apidoc_meta = {"scopes": scopes, "operator": operator}
+        if hasattr(func, "_apidoc"):
+            func._apidoc["scopes_required"] = apidoc_meta
+        else:
+            func._apidoc = {"scopes_required": apidoc_meta}
 
         @wraps(func)
         def decorated_view(*args, **kwargs):

@@ -15,7 +15,6 @@
 from functools import partial
 
 from flask import abort
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -27,7 +26,8 @@ from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.storage.local import preview_thumbnail
-from kadi.lib.web import paginated_request_data
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -50,7 +50,10 @@ api = partial(api.route, methods=["GET"])
 @api("/groups")
 @login_required
 @scopes_required("group.read")
-def get_groups():
+@paginated(page_max=100)
+@qparam("query", "")
+@qparam("sort", "_score")
+def get_groups(page, per_page, qparams):
     """Search and filter for groups.
 
     This endpoint supports pagination.
@@ -62,15 +65,12 @@ def get_groups():
         ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
     :status 200: Return the search results.
     """
-    page, per_page = paginated_request_data(page_max=100)
-
-    query = request.args.get("query", "")
-    sort = request.args.get("sort", "_score")
-
-    groups, total_groups = search_groups(query, sort=sort, page=page, per_page=per_page)
+    groups, total_groups = search_groups(
+        qparams["query"], sort=qparams["sort"], page=page, per_page=per_page
+    )
 
     data = create_pagination_data(
-        total_groups, page, per_page, "api.get_groups", query=query, sort=sort
+        total_groups, page, per_page, "api.get_groups", **qparams
     )
 
     schema = GroupSchema(many=True)
@@ -124,18 +124,22 @@ def get_group_roles():
 @api("/groups/<int:id>/records")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "record.read")
-def get_group_records(id):
+@paginated
+@qparam("linkable", "")
+def get_group_records(id, page, per_page, qparams):
     group = Group.query.get_active_or_404(id)
 
-    page, per_page = paginated_request_data()
-    linkable = request.args.get("linkable", False, type=bool)
-
     paginated_records = get_linked_resources(
-        Record, group.records, linkable_only=linkable
+        Record, group.records, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
     data = create_pagination_data(
-        paginated_records.total, page, per_page, "api.get_group_records", id=group.id
+        paginated_records.total,
+        page,
+        per_page,
+        "api.get_group_records",
+        id=group.id,
+        **qparams,
     )
 
     schemas = RecordSchema(many=True, linked_group=group)
@@ -148,14 +152,13 @@ def get_group_records(id):
 @api("/groups/<int:id>/collections")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "collection.read")
-def get_group_collections(id):
+@paginated
+@qparam("linkable", "")
+def get_group_collections(id, page, per_page, qparams):
     group = Group.query.get_active_or_404(id)
 
-    page, per_page = paginated_request_data()
-    linkable = request.args.get("linkable", False, type=bool)
-
     paginated_collections = get_linked_resources(
-        Collection, group.collections, linkable_only=linkable
+        Collection, group.collections, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
     data = create_pagination_data(
@@ -164,6 +167,7 @@ def get_group_collections(id):
         per_page,
         "api.get_group_collections",
         id=group.id,
+        **qparams,
     )
 
     schema = CollectionSchema(many=True, linked_group=group)
@@ -176,10 +180,9 @@ def get_group_collections(id):
 @api("/groups/<int:id>/members")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "user.read")
-def get_group_members(id):
+@paginated
+def get_group_members(id, page, per_page):
     group = Group.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     paginated_user_roles = (
         get_user_roles("group", object_id=id)
@@ -218,10 +221,9 @@ def preview_group_image(id):
 @api("/groups/<int:id>/revisions")
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
-def get_group_revisions(id):
+@paginated
+def get_group_revisions(id, page, per_page):
     group = Group.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     revisions = (
         group.revisions.join(Revision)

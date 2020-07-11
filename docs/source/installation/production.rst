@@ -181,7 +181,6 @@ Shown below is an example of a configuration file:
 
     STORAGE_PATH = "/opt/kadi/storage"
 
-
 The example shows the most important configuration values, which are briefly
 described below:
 

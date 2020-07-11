@@ -36,7 +36,8 @@ from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.utils import create_pagination
-from kadi.lib.web import paginated_request_data
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -47,23 +48,19 @@ from kadi.modules.records.models import Record
 
 @bp.route("")
 @login_required
-def groups():
+@paginated(page_max=100)
+@qparam("query", "")
+@qparam("sort", "_score")
+def groups(page, per_page, qparams):
     """Group overview page.
 
     Allows users to search and filter for groups or create new ones.
     """
-    page, per_page = paginated_request_data(page_max=100)
-
-    query = request.args.get("query", "")
-    sort = request.args.get("sort", "_score")
-
-    query_params = {"page": page, "per_page": per_page, "query": query, "sort": sort}
-
     groups_query = get_permitted_objects(current_user, "read", "group").active()
 
     search_results, total_groups = search_groups(
-        query,
-        sort=sort,
+        qparams["query"],
+        sort=qparams["sort"],
         page=page,
         per_page=per_page,
         groups_query=groups_query,
@@ -78,7 +75,7 @@ def groups():
         groups=search_results,
         total_groups=total_groups,
         pagination=pagination,
-        query_params=query_params,
+        query_params={"page": page, "per_page": per_page, **qparams},
     )
 
 

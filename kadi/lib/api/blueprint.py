@@ -70,16 +70,16 @@ class APIBlueprint(Blueprint):
             versions = options.pop("v", api_versions)
 
             if versions is None:
-                # Save all version information for use in the API documentation.
-                func._versions = None
+                apidoc_meta = None
                 self.add_url_rule(rule, endpoint, func, **options)
             else:
-                func._versions = []
+                apidoc_meta = []
+
                 for version in versions:
                     if version not in api_versions:
                         continue
 
-                    func._versions.append(version)
+                    apidoc_meta.append(version)
 
                     self.add_url_rule(
                         f"v{version}{rule}",
@@ -90,6 +90,11 @@ class APIBlueprint(Blueprint):
 
                     if version == api_versions[-1]:
                         self.add_url_rule(rule, endpoint, func, **options)
+
+            if hasattr(func, "_apidoc"):
+                func._apidoc["versions"] = apidoc_meta
+            else:
+                func._apidoc = {"versions": apidoc_meta}
 
             return func
 

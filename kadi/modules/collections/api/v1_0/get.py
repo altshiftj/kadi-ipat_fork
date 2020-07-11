@@ -15,7 +15,6 @@
 from functools import partial
 
 from flask import abort
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -27,7 +26,8 @@ from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import download_string
-from kadi.lib.web import paginated_request_data
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import search_collections
@@ -54,7 +54,11 @@ api = partial(api.route, methods=["GET"])
 @api("/collections")
 @login_required
 @scopes_required("collection.read")
-def get_collections():
+@paginated(page_max=100)
+@qparam("query", "")
+@qparam("sort", "_score")
+@qparam("tag", [], multiple=True)
+def get_collections(page, per_page, qparams):
     """Search and filter for collections.
 
     This endpoint supports pagination.
@@ -68,24 +72,16 @@ def get_collections():
         case all given tags are filtered using an *OR* operation.
     :status 200: Return the search results.
     """
-    page, per_page = paginated_request_data(page_max=100)
-
-    query = request.args.get("query", "")
-    sort = request.args.get("sort", "_score")
-    tags = request.args.getlist("tag")
-
     collections, total_collections = search_collections(
-        query, sort=sort, tags=tags, page=page, per_page=per_page
+        qparams["query"],
+        sort=qparams["sort"],
+        tags=qparams["tag"],
+        page=page,
+        per_page=per_page,
     )
 
     data = create_pagination_data(
-        total_collections,
-        page,
-        per_page,
-        "api.get_collections",
-        query=query,
-        sort=sort,
-        tag=tags,
+        total_collections, page, per_page, "api.get_collections", **qparams
     )
 
     schema = CollectionSchema(many=True)
@@ -157,14 +153,13 @@ def download_collection_export(id, export_type):
 @api("/collections/<int:id>/records")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "record.read")
-def get_collection_records(id):
+@paginated
+@qparam("linkable", "")
+def get_collection_records(id, page, per_page, qparams):
     collection = Collection.query.get_active_or_404(id)
 
-    page, per_page = paginated_request_data()
-    linkable = request.args.get("linkable", False, type=bool)
-
     paginated_records = get_linked_resources(
-        Record, collection.records, linkable_only=linkable
+        Record, collection.records, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
     data = create_pagination_data(
@@ -173,6 +168,7 @@ def get_collection_records(id):
         per_page,
         "api.get_collection_records",
         id=collection.id,
+        **qparams,
     )
 
     schema = RecordSchema(many=True, linked_collection=collection)
@@ -185,14 +181,13 @@ def get_collection_records(id):
 @api("/collections/<int:id>/groups")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "group.read")
-def get_collection_groups(id):
+@paginated
+@qparam("linkable", "")
+def get_collection_groups(id, page, per_page, qparams):
     collection = Collection.query.get_active_or_404(id)
 
-    page, per_page = paginated_request_data()
-    linkable = request.args.get("linkable", False, type=bool)
-
     paginated_groups = get_linked_resources(
-        Group, collection.groups, linkable_only=linkable
+        Group, collection.groups, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
     data = create_pagination_data(
@@ -201,6 +196,7 @@ def get_collection_groups(id):
         per_page,
         "api.get_collection_groups",
         id=collection.id,
+        **qparams,
     )
 
     schema = GroupSchema(many=True, linked_collection=collection)
@@ -213,10 +209,9 @@ def get_collection_groups(id):
 @api("/collections/<int:id>/roles/users")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "user.read")
-def get_collection_user_roles(id):
+@paginated
+def get_collection_user_roles(id, page, per_page):
     collection = Collection.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     paginated_user_roles = (
         get_user_roles("collection", object_id=id)
@@ -243,10 +238,9 @@ def get_collection_user_roles(id):
 @api("/collections/<int:id>/roles/groups")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "group.read")
-def get_collection_group_roles(id):
+@paginated
+def get_collection_group_roles(id, page, per_page):
     collection = Collection.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
         Group.id
@@ -278,10 +272,9 @@ def get_collection_group_roles(id):
 @api("/collections/<int:id>/revisions")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read")
-def get_collection_revisions(id):
+@paginated
+def get_collection_revisions(id, page, per_page):
     collection = Collection.query.get_active_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     revisions = (
         collection.revisions.join(Revision)

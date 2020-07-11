@@ -13,7 +13,6 @@
 # limitations under the License.
 from functools import partial
 
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -21,6 +20,7 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.web import qparam
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 
@@ -42,26 +42,25 @@ def select_records():
 @api("/records/select/types", v=None)
 @login_required
 @internal_endpoint
-def select_record_types():
+@qparam("page", 1, type=int)
+@qparam("term", "")
+def select_record_types(qparams):
     """Search record types in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
     for record types. Does not support the ``action`` and ``exclude`` query parameters.
     """
-    page = request.args.get("page", 1, type=int)
-    term = request.args.get("term", "")
-
     record_types = (
         get_permitted_objects(current_user, "read", "record")
         .filter(
             Record.state == "active",
             Record.type != None,
-            Record.type.ilike(f"%{term}%"),
+            Record.type.ilike(f"%{qparams['term']}%"),
         )
         .with_entities(Record.type)
         .distinct()
         .order_by(Record.type)
-        .paginate(page, 10, False)
+        .paginate(qparams["page"], 10, False)
     )
 
     data = {"results": [], "pagination": {"more": record_types.has_next}}

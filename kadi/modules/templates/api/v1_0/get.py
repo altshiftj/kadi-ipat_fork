@@ -14,7 +14,6 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -22,7 +21,9 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
-from kadi.lib.web import paginated_request_data
+from kadi.lib.conversion import strip
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -43,19 +44,18 @@ api = partial(api.route, methods=["GET"])
 @api("/templates")
 @login_required
 @scopes_required("template.read")
-def get_templates():
-    page, per_page = paginated_request_data()
-    filter = request.args.get("filter", "").strip()
-
+@paginated
+@qparam("filter", "", parse=strip)
+def get_templates(page, per_page, qparams):
     paginated_templates = (
         get_permitted_objects(current_user, "read", "template")
-        .filter(Template.name.ilike(f"%{filter}%"))
+        .filter(Template.name.ilike(f"%{qparams['filter']}%"))
         .order_by(Template.last_modified.desc())
         .paginate(page, per_page, False)
     )
 
     data = create_pagination_data(
-        paginated_templates.total, page, per_page, "api.get_templates", filter=filter
+        paginated_templates.total, page, per_page, "api.get_templates", **qparams
     )
 
     schema = TemplateSchema(many=True)
@@ -89,10 +89,9 @@ def get_template_roles():
 @api("/templates/<int:id>/roles/users")
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "user.read")
-def get_template_user_roles(id):
+@paginated
+def get_template_user_roles(id, page, per_page):
     template = Template.query.get_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     paginated_user_roles = (
         get_user_roles("template", object_id=id)
@@ -119,10 +118,9 @@ def get_template_user_roles(id):
 @api("/templates/<int:id>/roles/groups")
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "group.read")
-def get_template_group_roles(id):
+@paginated
+def get_template_group_roles(id, page, per_page):
     template = Template.query.get_or_404(id)
-
-    page, per_page = paginated_request_data()
 
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
         Group.id

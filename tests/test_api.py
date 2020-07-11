@@ -57,7 +57,8 @@ def test_api_access_token_scope(api_client, db, new_access_token, new_user):
     assert response.status_code == 401
     assert response.content_type == CONTENT_TYPE
 
-    token = new_access_token(user, scopes=get_user._scope["scopes"])
+    # Still better than hard coding the scopes.
+    token = new_access_token(user, scopes=get_user._apidoc["scopes_required"]["scopes"])
 
     response = api_client(token).get(url_for("api.get_user", id=user.id))
 

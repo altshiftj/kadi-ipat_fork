@@ -110,10 +110,10 @@ def get_linked_resources(model, relationship, linkable_only=False, user=None):
 def search_resources(
     model,
     query=None,
+    filter_ids=None,
+    sort="_score",
     page=1,
     per_page=10,
-    sort="_score",
-    filter_ids=None,
     highlight=False,
 ):
     """Convenience function to query the search index for a specific model.
@@ -123,10 +123,13 @@ def search_resources(
     :param model: The resource model to query, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param query: (optional) See :meth:`.SearchableMixin.search`.
+    :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
+    :param sort: (optional) The name of a field to sort on. One of ``"_score"``,
+        ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
+        ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
+        ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
     :param page: (optional) The current page.
     :param per_page: (optional) Search results per page.
-    :param sort: (optional) See :meth:`.SearchableMixin.search`.
-    :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
     :param highlight: (optional) Flag indicating wether any fields should be highlighted
         or not.
     :return: A tuple containing a list of the search results and the total amount of
