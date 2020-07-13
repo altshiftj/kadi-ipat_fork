@@ -21,7 +21,7 @@ using the extra ``[docs]`` dependencies defined in :file:`setup.py`:
 
 .. code-block:: bash
 
- pip install -e ${HOME}/kadi/src[docs]
+  pip install -e ${HOME}/kadi/src[docs]
 
 Afterwards, the documentation can be built using:
 

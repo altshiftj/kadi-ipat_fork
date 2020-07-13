@@ -107,7 +107,6 @@ default:
   sudo rabbitmqctl add_vhost kadi
   sudo rabbitmqctl set_permissions -p kadi kadi ".*" ".*" ".*"
 
-
 .. _installation-development-configuration-kadi4mat:
 
 Kadi4Mat
