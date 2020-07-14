@@ -328,7 +328,7 @@ def export_record(id, export_type):
 
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "record", "id")
-@qparam("tab", "record")
+@qparam("tab", "records")
 def manage_links(id, qparams):
     """Page to link the record with the given ID to other resources.
 
