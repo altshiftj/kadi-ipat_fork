@@ -166,6 +166,8 @@ class BaseConfig:
 
     MISC_UPLOADS_PATH = None
 
+    PREVIEW_MAX_SIZE = 10 * const.ONE_MB
+
     PREVIEW_MIMETYPES = {
         "archive": [
             "application/zip",

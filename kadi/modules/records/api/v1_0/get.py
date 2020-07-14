@@ -532,12 +532,16 @@ def get_file_preview(record_id, file_id):
         abort(404)
 
     data = {"type": preview_type}
-    if preview_type == "archive":
-        data["data"] = get_archive_contents(file)
-    elif preview_type in ["image", "pdf"]:
+
+    if preview_type in ["image", "pdf"]:
+        if file.size > current_app.config["PREVIEW_MAX_SIZE"]:
+            abort(404)
+
         data["data"] = url_for("api.preview_file", record_id=record.id, file_id=file.id)
-    # We found textual data as a fallback.
+    elif preview_type == "archive":
+        data["data"] = get_archive_contents(file)
     else:
+        # We found textual data as a fallback.
         data["data"] = get_text_contents(file, encoding=preview_type.split(";")[1])
 
     return json_response(200, data)
@@ -550,7 +554,7 @@ def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if file.record != record or file.size > current_app.config["PREVIEW_MAX_SIZE"]:
         abort(404)
 
     preview_type = get_preview_type(file, use_fallback=False)

@@ -111,6 +111,11 @@
         </div>
       </div>
 
+      <small class="text-muted" v-if="previewData && !['image', 'pdf'].includes(previewData.type)">
+        <i class="fas fa-exclamation-circle"></i>
+        Note that preview data may be truncated.
+      </small>
+
       <em class="text-muted" v-if="!previewData && initialized">No preview available.</em>
       <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
     </div>

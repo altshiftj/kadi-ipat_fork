@@ -398,11 +398,11 @@ export default {
       };
 
       return axios.put(upload.uploadChunkEndpoint, chunkFormData, config)
-        .then((response) => upload.chunks = response.data.chunks)
-        .finally(() => {
-          upload.source = null;
+        .then((response) => {
+          upload.chunks = response.data.chunks;
           upload.progress = this.getUploadProgress(upload);
-        });
+        })
+        .finally(() => upload.source = null);
     },
 
     finishUpload(upload) {

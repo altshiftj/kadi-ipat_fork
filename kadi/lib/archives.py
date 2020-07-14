@@ -69,12 +69,14 @@ def _get_archive_contents(entries, depth=1):
     return results
 
 
-def get_archive_contents(filename, mimetype):
+def get_archive_contents(filename, mimetype, max_entries=100):
     """Get information about the contents contained in an archive.
 
     :param filename: The complete name of the archive.
     :param mimetype: The MIME type of the archive. One of ``"application/zip"``,
         ``"application/gzip"``, ``"application/x-tar"`` or ``"application/x-bzip2"``.
+    :param max_entries: (optional) The maximum number of entries to collect information
+        from. A ``None`` value will remove this limit.
     :return: An empty list if the contents could not be obtained or a list of archive
         entries in the following form:
 
@@ -110,6 +112,9 @@ def get_archive_contents(filename, mimetype):
 
     else:
         return []
+
+    if max_entries is not None:
+        entries = entries[:max_entries]
 
     return _get_archive_contents(entries)
 
