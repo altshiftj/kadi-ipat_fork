@@ -238,7 +238,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
     for (let i = 0; i < this.nodes.length; i++) {
       const oldNode = this.nodes[i];
       const newNode = {
-        id: oldNode.id,
+        id: oldNode.id.toString(),
         model: {},
       };
 
@@ -265,6 +265,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
             description: oldPortIn.param.description,
             port_direction: 'in',
             port_index: j,
+            position: j,
             required: oldPortIn.param.required || false,
             default_value: oldPortIn.param.default || null,
           };
@@ -291,6 +292,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
             shortName: '',
             port_direction: 'out',
             port_index: j,
+            position: j,
             required: false,
             value: null,
           };
@@ -329,9 +331,9 @@ export default class WorkflowEditor extends Rete.NodeEditor {
           const connectionKeys = [...oldConnection.input.node.inputs.keys()];
 
           const newConnection = {
-            in_id: oldConnection.input.node.id,
+            in_id: oldConnection.input.node.id.toString(),
             in_key: oldConnection.input.key,
-            out_id: oldNode.id,
+            out_id: oldNode.id.toString(),
             out_key: oldPortOut.key,
             out_index: outputIndex,
           };
