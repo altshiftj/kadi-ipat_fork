@@ -14,7 +14,6 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -34,7 +33,7 @@ api = partial(api.route, methods=["POST"])
 @internal_endpoint
 def new_workflow():
     schema = WorkflowSchema()
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     workflow = Workflow.create(creator=current_user, **data)
     db.session.commit()

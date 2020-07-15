@@ -14,8 +14,6 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
@@ -41,7 +39,7 @@ def edit_template(id):
     template = Template.query.get_or_404(id)
 
     schema = TemplateSchema(type=template.type, exclude=["id", "type"], partial=True)
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     update_template(template, **data)
     db.session.commit()
@@ -60,7 +58,7 @@ def change_template_user_role(template_id, user_id):
     user = User.query.get_or_404(user_id)
 
     schema = UserRoleSchema(only=["role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     return change_role(user, template, data["role"]["name"])
 
@@ -73,6 +71,6 @@ def change_template_group_role(template_id, group_id):
     group = Group.query.get_active_or_404(group_id)
 
     schema = GroupRoleSchema(only=["role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     return change_role(group, template, data["role"]["name"])

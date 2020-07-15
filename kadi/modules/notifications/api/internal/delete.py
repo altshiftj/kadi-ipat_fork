@@ -34,10 +34,7 @@ api = partial(api.route, methods=["DELETE"])
 @login_required
 @internal_endpoint
 def dismiss_notification(id):
-    """Dismiss the personal notification with the given ID.
-
-    :status 204: Notification dismissed.
-    """
+    """Dismiss the personal notification with the given ID."""
     notification = Notification.query.get_or_404(id)
     if notification.user != current_user:
         abort(404)

@@ -26,9 +26,9 @@ class PermissionSchema(KadiSchema):
     See :class:`.Permission`.
     """
 
-    action = fields.Str(dump_only=True)
+    action = fields.String(dump_only=True)
 
-    object = fields.Str(dump_only=True)
+    object = fields.String(dump_only=True)
 
     description = fields.Method("_generate_description")
 
@@ -45,7 +45,7 @@ class RoleSchema(KadiSchema):
     See :class:`.Role`.
     """
 
-    name = fields.Str(required=True)
+    name = fields.String(required=True)
 
     permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 

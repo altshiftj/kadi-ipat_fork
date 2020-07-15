@@ -22,7 +22,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
@@ -44,7 +44,7 @@ class GroupSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = NonEmptyStr(
+    identifier = NonEmptyString(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -53,29 +53,29 @@ class GroupSchema(KadiSchema):
         ],
     )
 
-    title = NonEmptyStr(
+    title = NonEmptyString(
         required=True,
         filters=[strip, normalize],
         validate=Length(max=Group.Meta.check_constraints["title"]["length"]["max"]),
     )
 
-    description = fields.Str(
+    description = fields.String(
         validate=Length(
             max=Group.Meta.check_constraints["description"]["length"]["max"]
         )
     )
 
-    visibility = fields.Str(
+    visibility = fields.String(
         validate=OneOf(Group.Meta.check_constraints["visibility"]["values"])
     )
 
-    plain_description = fields.Str(dump_only=True)
+    plain_description = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
     last_modified = fields.DateTime(dump_only=True)
 
-    state = fields.Str(dump_only=True)
+    state = fields.String(dump_only=True)
 
     creator = fields.Nested(UserSchema, dump_only=True)
 

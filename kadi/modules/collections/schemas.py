@@ -22,7 +22,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
@@ -47,7 +47,7 @@ class CollectionSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = NonEmptyStr(
+    identifier = NonEmptyString(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -58,7 +58,7 @@ class CollectionSchema(KadiSchema):
         ],
     )
 
-    title = NonEmptyStr(
+    title = NonEmptyString(
         required=True,
         filters=[strip, normalize],
         validate=Length(
@@ -66,25 +66,25 @@ class CollectionSchema(KadiSchema):
         ),
     )
 
-    description = fields.Str(
+    description = fields.String(
         validate=Length(
             max=Collection.Meta.check_constraints["description"]["length"]["max"]
         )
     )
 
-    visibility = fields.Str(
+    visibility = fields.String(
         validate=OneOf(Collection.Meta.check_constraints["visibility"]["values"])
     )
 
     tags = SortedPluck(TagSchema, "name", many=True)
 
-    plain_description = fields.Str(dump_only=True)
+    plain_description = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
     last_modified = fields.DateTime(dump_only=True)
 
-    state = fields.Str(dump_only=True)
+    state = fields.String(dump_only=True)
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
@@ -103,6 +103,10 @@ class CollectionSchema(KadiSchema):
     @post_load
     def _post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Collection, self.previous_collection)
+
+        if "tags" in data:
+            data["tags"] = [tag["name"] for tag in data["tags"]]
+
         return data
 
     def _generate_links(self, obj):

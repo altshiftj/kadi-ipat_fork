@@ -31,10 +31,7 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @internal_endpoint
 def get_notifications():
-    """Get all notifications of the current user.
-
-    :status 200: Return the notifications.
-    """
+    """Get all notifications of the current user."""
     notifications = current_user.notifications.order_by(Notification.created_at.desc())
 
     schema = NotificationSchema(many=True)
@@ -47,10 +44,7 @@ def get_notifications():
 @login_required
 @internal_endpoint
 def get_notification(id):
-    """Get the notification of the current user with the given ID.
-
-    :status 200: Return the notification.
-    """
+    """Get the notification of the current user with the given ID."""
     notification = Notification.query.get_or_404(id)
     if notification.user != current_user:
         abort(404)

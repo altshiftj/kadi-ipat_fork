@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import request
 from marshmallow import fields
 from marshmallow import Schema
 from marshmallow import ValidationError
@@ -40,16 +41,19 @@ class KadiSchema(Schema):
         if not self._internal and is_internal_api_request():
             self._internal = True
 
-    def load_or_400(self, data):
+    def load_or_400(self, data=None):
         """Try to deserialize the given input.
 
         Will try to deserialize/load the given input data using the schemas ``load``
         method. If the validation fails, automatically abort the current request with
         status code 400 and the corresponding error response as JSON.
 
-        :param data: The input to deserialize.
+        :param data: (optional) The input to deserialize. Defaults to the JSON body of
+            the current request.
         :return: The deserialized input.
         """
+        data = data if data is not None else request.get_json()
+
         if data is None:
             abort(json_error_response(400, description="Missing JSON body."))
 
@@ -61,7 +65,7 @@ class KadiSchema(Schema):
         return data
 
 
-class NonEmptyStr(fields.Str):
+class NonEmptyString(fields.String):
     """String field that does not allow empty or whitespace only strings.
 
     Additionally allows to set custom filter functions that can be used to further

@@ -238,7 +238,6 @@ def manage_permissions(id):
         title="Permissions",
         template=template,
         form=form,
-        js_resources={"get_template_roles_endpoint": url_for("api.get_template_roles")},
     )
 
 

@@ -150,7 +150,8 @@ def search_groups(
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
-    :param query: The search query as string.
+    :param query: The search query as string to search for the title, identifier and
+        plain description of the group.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.

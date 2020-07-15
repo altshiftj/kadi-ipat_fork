@@ -23,13 +23,13 @@ class TaskSchema(KadiSchema):
     See :class:`.Task`.
     """
 
-    id = fields.Str(dump_only=True)
+    id = fields.String(dump_only=True)
 
-    name = fields.Str(dump_only=True)
+    name = fields.String(dump_only=True)
 
     arguments = fields.Raw(dump_only=True)
 
-    state = fields.Str(dump_only=True)
+    state = fields.String(dump_only=True)
 
     progress = fields.Integer(dump_only=True)
 

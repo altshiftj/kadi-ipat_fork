@@ -38,7 +38,6 @@ from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
@@ -54,17 +53,7 @@ api = partial(api.route, methods=["GET"])
 @qparam("query", "")
 @qparam("sort", "_score")
 def get_groups(page, per_page, qparams):
-    """Search and filter for groups.
-
-    This endpoint supports pagination.
-
-    :query query: (optional) A search query.
-    :query sort: (optional) Order of the results, one of ``"_score"``,
-        ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
-        ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
-        ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
-    :status 200: Return the search results.
-    """
+    """Search and filter for groups."""
     groups, total_groups = search_groups(
         qparams["query"], sort=qparams["sort"], page=page, per_page=per_page
     )
@@ -87,10 +76,7 @@ def get_groups(page, per_page, qparams):
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
 def get_group(id):
-    """Get the group with the given ID.
-
-    :status 200: Return the group.
-    """
+    """Get the group with the given ID."""
     group = Group.query.get_active_or_404(id)
 
     schema = GroupSchema()
@@ -112,13 +98,6 @@ def get_group_by_identifier(identifier):
     group = schema.dump(group)
 
     return json_response(200, group)
-
-
-@api("/groups/roles")
-@login_required
-def get_group_roles():
-    roles = get_object_roles("group")
-    return json_response(200, roles)
 
 
 @api("/groups/<int:id>/records")

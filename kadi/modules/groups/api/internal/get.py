@@ -18,6 +18,7 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
 
 
@@ -27,9 +28,19 @@ api = partial(api.route, methods=["GET"])
 @api("/groups/select", v=None)
 @login_required
 @internal_endpoint
-def select_groups():
+@qparam("page", 1, type=int)
+@qparam("term", "")
+@qparam("exclude", [], multiple=True, type=int)
+@qparam("action", ["read"], multiple=True)
+def select_groups(qparams):
     """Search groups in dynamic selections.
 
     See :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    return get_selected_resources(Group)
+    return get_selected_resources(
+        Group,
+        page=qparams["page"],
+        term=qparams["term"],
+        exclude=qparams["exclude"],
+        actions=qparams["action"],
+    )

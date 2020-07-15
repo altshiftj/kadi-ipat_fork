@@ -38,7 +38,7 @@
 
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-          <roles-popover :roles="roles"></roles-popover>
+          <roles-popover :roles="{{ get_object_roles('group') | force_json }}"></roles-popover>
         </div>
       </submission-form>
 
@@ -47,24 +47,8 @@
       <resource-permissions title="Members"
                             placeholder="No members."
                             endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
-                            :roles="roles">
+                            :roles="{{ get_object_roles('group') | force_json }}">
       </resource-permissions>
     </div>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  <script type="application/javascript" nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
-      data: {
-        roles: [],
-      },
-      mounted() {
-        axios.get(kadi.js_resources.get_group_roles_endpoint)
-          .then((response) => this.roles = response.data)
-          .catch((error) => kadi.alert('Error loading roles.', {xhr: error.request}));
-      },
-    });
-  </script>
 {% endblock %}

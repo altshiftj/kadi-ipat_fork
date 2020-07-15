@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import abort
@@ -24,6 +23,9 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import reqbody
+from kadi.lib.api.utils import reqschema
+from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
@@ -46,16 +48,30 @@ api = partial(api.route, methods=["PUT"])
 @api("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-def edit_file_data(record_id, file_id):
+@reqschema(
+    UploadSchema(exclude=["name"]), description="The metadata of the new upload."
+)
+@status(
+    201,
+    "Return the new upload. Additionally, the required size for uploading file chunks"
+    " is returned as the ``_meta.chunk_size`` property.",
+)
+@status(413, "An upload quota was exceeded.")
+def edit_file_data(record_id, file_id, schema):
+    """Change the data of a file of a record.
+
+    Will initiate a new upload in the record specified by the given *record_id*
+    replacing the data of the file specified by the given *file_id*. Once the new upload
+    is initiated, the actual file chunks can be uploaded using the endpoint specified in
+    the ``_actions.upload_chunk`` property of the upload.
+    """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
     if file.record != record or file.storage_type != "local":
         abort(404)
 
-    # Files can only be renamed separately.
-    schema = UploadSchema(exclude=["name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     response = check_max_upload_size(data["size"])
     if response is not None:
@@ -70,17 +86,37 @@ def edit_file_data(record_id, file_id):
     )
     db.session.commit()
 
-    schema = UploadSchema()
-    upload = schema.dump(upload)
-    upload["_meta"] = {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]}
+    data = {
+        **UploadSchema().dump(upload),
+        "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
+    }
 
-    return json_response(201, upload)
+    return json_response(201, data)
 
 
 @api("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
+@reqbody(
+    {
+        "blob": {"type": "file", "required": True},
+        "index": {"type": "integer", "required": True},
+        "size": {"type": "integer", "required": True},
+        "checksum": {"type": "string"},
+    },
+    type="form",
+    description="The actual data and metadata of the chunk to upload.",
+)
+@status(200, "Return the updated upload.")
+@status(413, "An upload quota was exceeded.")
 def upload_chunk(record_id, upload_id):
+    """Upload a chunk of an upload.
+
+    Will upload a chunk of the upload specified by the given *upload_id* of the record
+    specified by the given *record_id*. Once all chunks have been uploaded, the upload
+    can be finished using the endpoint specified in the ``_actions.finish_upload``
+    property of the upload. Only uploads owned by the current user can be updated.
+    """
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_active_or_404(upload_id)
 

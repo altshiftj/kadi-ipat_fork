@@ -123,6 +123,11 @@ class BaseRecordForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
+            # Make sure to convert empty string data into None to keep missing type
+            # values consistent.
+            if not self.type.data:
+                self.type.data = None
+
             if self.type.data is not None:
                 self.type.initial = (self.type.data, self.type.data)
 

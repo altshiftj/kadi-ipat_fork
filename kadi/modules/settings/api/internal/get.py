@@ -78,11 +78,7 @@ def get_deleted_resources(page, per_page):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        resources.total, page, per_page, "api.get_deleted_resources"
-    )
-
-    date_field = DateTime()
+    items = []
     for resource in resources.items:
         # Probably not worth it to create a separate schema for this.
         item = {
@@ -90,13 +86,20 @@ def get_deleted_resources(page, per_page):
             "title": resource.title,
             "identifier": resource.identifier,
             "type": resource.type,
-            "deleted_at": date_field.serialize("deleted_at", resource),
+            "deleted_at": DateTime().serialize("deleted_at", resource),
             "_links": {
                 "restore": url_for("api.restore_" + resource.type, id=resource.id),
                 "purge": url_for("api.purge_" + resource.type, id=resource.id),
             },
         }
 
-        data["items"].append(item)
+        items.append(item)
+
+    data = {
+        "items": items,
+        **create_pagination_data(
+            resources.total, page, per_page, "api.get_deleted_resources"
+        ),
+    }
 
     return json_response(200, data)

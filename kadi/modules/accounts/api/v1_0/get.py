@@ -52,14 +52,7 @@ api = partial(api.route, methods=["GET"])
 @paginated
 @qparam("filter", "", parse=strip)
 def get_users(page, per_page, qparams):
-    """Get all users.
-
-    This endpoint supports pagination.
-
-    :query filter: (optional) Filter users by username and displayname of their
-        identity.
-    :status 200: Return the users, ordered by creation date.
-    """
+    """Get all users."""
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
@@ -97,10 +90,7 @@ def get_users(page, per_page, qparams):
 @login_required
 @scopes_required("user.read")
 def get_user(id):
-    """Get the user with the given ID.
-
-    :status 200: Return the user.
-    """
+    """Get the user with the given ID."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -115,10 +105,7 @@ def get_user(id):
 @login_required
 @scopes_required("user.read")
 def get_user_identities(id):
-    """Get all identities of the user with the given ID.
-
-    :status 200: Return the identities, ordered by type.
-    """
+    """Get all identities of the user with the given ID."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -138,10 +125,7 @@ def get_user_identities(id):
 @qparam("filter", "", parse=strip)
 @qparam("shared", "")
 def get_user_records(id, page, per_page, qparams):
-    """Get all created or shared records of the user with the given ID.
-
-    :status 200: Return the records, ordered by last modification date.
-    """
+    """Get all created or shared records of the user with the given ID."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -194,10 +178,7 @@ def get_user_records(id, page, per_page, qparams):
 @qparam("filter", "", parse=strip)
 @qparam("shared", "")
 def get_user_collections(id, page, per_page, qparams):
-    """Get all created or shared collections of the user with the given ID.
-
-    :status 200: Return the collections, ordered by last modification date.
-    """
+    """Get all created or shared collections of the user with the given ID."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -250,10 +231,7 @@ def get_user_collections(id, page, per_page, qparams):
 @qparam("filter", "", parse=strip)
 @qparam("shared", "")
 def get_user_templates(id, page, per_page, qparams):
-    """Get all created or shared templates of the user with the given ID.
-
-    :status 200: Return the templates, ordered by last modification date.
-    """
+    """Get all created or shared templates of the user with the given ID."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -300,10 +278,7 @@ def get_user_templates(id, page, per_page, qparams):
 @paginated
 @qparam("filter", "", parse=strip)
 def get_user_groups(id, page, per_page, qparams):
-    """Get all groups the user with the given ID is a member of.
-
-    :status 200: Return the groups, ordered by last modification date.
-    """
+    """Get all groups the user with the given ID is a member of."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -346,10 +321,7 @@ def get_user_groups(id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read")
 def preview_user_image(id):
-    """Get the profile image of the user with the given ID.
-
-    :status 200: Return the image.
-    """
+    """Get the profile image of the user with the given ID."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)

@@ -90,7 +90,7 @@ def qparam(
     Convenience decorator to get and parse a specified query parameter from the current
     request. The decorator can be applied multiple times. Each parameter will be
     injected into the decorated function as part a dictionary inside the keyword
-    argument ``_qparams``. The dictionary maps each given parameter name to its
+    argument ``qparams``. The dictionary maps each given parameter name to its
     respective value.
 
     :param name: The name of the parameter to inject into the decorated function. Will
@@ -106,13 +106,15 @@ def qparam(
     :param parse: (optional) A function to further parse the parameter value after the
         coercion. Must take and return a single parameter value.
     :param description: (optional) A description of the query parameter, which may be
-        used for generating an API documentation of the query parameters in the
-        documentation. Supports reST syntax.
+        used for generating the API documentation. Supports reST syntax.
     """
 
     def decorator(func):
         nonlocal location
+        nonlocal default
+
         location = location if location is not None else name
+        default = [default] if multiple and not isinstance(default, list) else default
 
         apidoc_meta = {
             "multiple": multiple,

@@ -30,7 +30,6 @@ def get_endpoints():
     endpoints = {
         "collections": url_for("api.get_collections"),
         "groups": url_for("api.get_groups"),
-        "permissions": url_for("api.get_permissions"),
         "records": url_for("api.get_records"),
         "templates": url_for("api.get_templates"),
         "users": url_for("api.get_users"),

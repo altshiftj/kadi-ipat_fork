@@ -26,7 +26,7 @@ class NotificationSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    name = fields.Str(dump_only=True)
+    name = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 

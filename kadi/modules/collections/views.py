@@ -277,9 +277,6 @@ def manage_permissions(id):
         title="Permissions",
         form=form,
         collection=collection,
-        js_resources={
-            "get_collection_roles_endpoint": url_for("api.get_collection_roles"),
-        },
     )
 
 

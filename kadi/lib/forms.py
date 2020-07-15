@@ -224,7 +224,7 @@ def field_to_dict(field):
             data["data"] = field._value()
 
     # Separate value used to potentially prefill such fields, as the data itself does
-    # not containg enough information for that task.
+    # not contain enough information for that task.
     if isinstance(field, (DynamicSelectField, DynamicMultiSelectField)):
         data["initial"] = field.initial
 
@@ -254,4 +254,4 @@ def json_field(field):
     :param field: The form field to convert.
     :return: The converted form field.
     """
-    return json.dumps(field_to_dict(field))
+    return json.dumps(field_to_dict(field), separators=(",", ":"))

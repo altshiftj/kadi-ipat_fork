@@ -14,8 +14,6 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
@@ -39,27 +37,13 @@ api = partial(api.route, methods=["PATCH"])
 @permission_required("update", "collection", "id")
 @scopes_required("collection.update")
 def edit_collection(id):
-    """Update an existing collection.
-
-    :reqjson string identifier: (optional) See :attr:`.Collection.identifier`.
-    :reqjson string title: (optional) See :attr:`.Collection.title`.
-    :reqjson string description: (optional) See :attr:`.Collection.description`.
-    :reqjson string visibility: (optional) See :attr:`.Collection.visibility`.
-    :reqjson array tags: (optional) Array of strings.
-
-    :status 201: Return the updated collection.
-    :status 400: Invalid request object.
-    :status 409: A conflict occured while trying to update the collection.
-    """
+    """Update an existing collection."""
     collection = Collection.query.get_active_or_404(id)
 
     schema = CollectionSchema(
         previous_collection=collection, exclude=["id"], partial=True
     )
-    data = schema.load_or_400(request.get_json())
-
-    if "tags" in data:
-        data["tags"] = [tag["name"] for tag in data["tags"]]
+    data = schema.load_or_400()
 
     if not update_collection(collection, **data):
         return json_error_response(409, description="Error updating collection.")
@@ -80,7 +64,7 @@ def change_collection_user_role(collection_id, user_id):
     user = User.query.get_or_404(user_id)
 
     schema = UserRoleSchema(only=["role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     return change_role(user, collection, data["role"]["name"])
 
@@ -93,6 +77,6 @@ def change_collection_group_role(collection_id, group_id):
     group = Group.query.get_active_or_404(group_id)
 
     schema = GroupRoleSchema(only=["role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     return change_role(group, collection, data["role"]["name"])

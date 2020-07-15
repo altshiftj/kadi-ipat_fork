@@ -25,6 +25,14 @@ PATCH
    :methods: patch
    :autoquickref:
 
+PUT
+---
+
+.. autoflask:: kadi.wsgi:app
+   :package: kadi.modules.records.api
+   :methods: put
+   :autoquickref:
+
 DELETE
 ------
 

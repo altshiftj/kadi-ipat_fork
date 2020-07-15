@@ -21,11 +21,11 @@ from kadi.lib.schemas import KadiSchema
 
 
 class ArgumentSchema(KadiSchema):
-    name = fields.Str(dump_only=True)
+    name = fields.String(dump_only=True)
 
-    title = fields.Str(dump_only=True)
+    title = fields.String(dump_only=True)
 
-    description = fields.Str(dump_only=True)
+    description = fields.String(dump_only=True)
 
     required = fields.Boolean(dump_only=True)
 
@@ -42,12 +42,12 @@ class ArgumentSchema(KadiSchema):
 
 
 class CalculationToolSchema(KadiSchema):
-    name = fields.Str(dump_only=True)
+    name = fields.String(dump_only=True)
 
-    title = fields.Str(dump_only=True)
+    title = fields.String(dump_only=True)
 
-    description = fields.Str(dump_only=True)
+    description = fields.String(dump_only=True)
 
-    version = fields.Str(dump_only=True)
+    version = fields.String(dump_only=True)
 
     args = fields.Nested(ArgumentSchema, many=True, dump_only=True)

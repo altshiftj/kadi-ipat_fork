@@ -14,8 +14,6 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
@@ -37,22 +35,11 @@ api = partial(api.route, methods=["PATCH"])
 @permission_required("update", "group", "id")
 @scopes_required("group.update")
 def edit_group(id):
-    """Update an existing group.
-
-    :reqjson string identifier: (optional) See :attr:`.Group.identifier`.
-    :reqjson string title: (optional) See :attr:`.Group.title`.
-    :reqjson string description: (optional) See :attr:`.Group.description`.
-    :reqjson string visibility: (optional) See :attr:`.Group.visibility`.
-    :reqjson array tags: (optional) Array of strings.
-
-    :status 201: Return the updated group.
-    :status 400: Invalid request object.
-    :status 409: A conflict occured while trying to update the group.
-    """
+    """Update an existing group."""
     group = Group.query.get_active_or_404(id)
 
     schema = GroupSchema(previous_group=group, exclude=["id"], partial=True)
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     if not update_group(group, **data):
         return json_error_response(409, description="Error updating group.")
@@ -73,6 +60,6 @@ def change_group_member(group_id, user_id):
     user = User.query.get_or_404(user_id)
 
     schema = UserRoleSchema(only=["role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     return change_role(user, group, data["role"]["name"])

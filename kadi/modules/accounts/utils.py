@@ -71,4 +71,4 @@ def json_user(user):
     :return: The converted user.
     """
     schema = UserSchema(_internal=True, exclude=["about"])
-    return json.dumps(schema.dump(user))
+    return json.dumps(schema.dump(user), separators=(",", ":"))

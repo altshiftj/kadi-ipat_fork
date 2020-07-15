@@ -92,7 +92,7 @@
 
       {% if resource.extras %}
         <div class="collapse mt-2" id="{{ resource.id }}">
-          <metadata-viewer :extras="{{ resource.extras | tojson | forceescape }}"></metadata-viewer>
+          <metadata-viewer :extras="{{ resource.extras | force_json }}"></metadata-viewer>
         </div>
       {% endif %}
     </div>

@@ -203,11 +203,7 @@ def manage_members(id):
         db.session.commit()
 
     return render_template(
-        "groups/manage_members.html",
-        title="Members",
-        form=form,
-        group=group,
-        js_resources={"get_group_roles_endpoint": url_for("api.get_group_roles")},
+        "groups/manage_members.html", title="Members", form=form, group=group
     )
 
 

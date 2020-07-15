@@ -14,8 +14,6 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
@@ -42,20 +40,9 @@ api = partial(api.route, methods=["POST"])
 @permission_required("create", "group", None)
 @scopes_required("group.create")
 def new_group():
-    """Create a new group.
-
-    :reqjson string identifier: See :attr:`.Group.identifier`.
-    :reqjson string title: See :attr:`.Group.title`.
-    :reqjson string description: (optional) See :attr:`.Group.description`.
-    :reqjson string visibility: (optional) See :attr:`.Group.visibility`.
-    :reqjson array tags: (optional) Array of strings.
-
-    :status 201: Return the created group.
-    :status 400: Invalid request object.
-    :status 409: A conflict occured while trying to create the group.
-    """
+    """Create a new group."""
     schema = GroupSchema(exclude=["id"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     group = create_group(**data)
     if not group:
@@ -76,7 +63,7 @@ def add_group_record(id):
     group = Group.query.get_active_or_404(id)
 
     schema = RecordSchema(only=["id"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     record = Record.query.get_active_or_404(data["id"])
     return add_link(group.records, record)
@@ -88,7 +75,7 @@ def add_group_record(id):
 def add_group_collection(id):
     group = Group.query.get_active_or_404(id)
 
-    data = CollectionSchema(only=["id"]).load_or_400(request.get_json())
+    data = CollectionSchema(only=["id"]).load_or_400()
     collection = Collection.query.get_active_or_404(data["id"])
 
     return add_link(group.collections, collection)
@@ -101,7 +88,7 @@ def add_group_member(id):
     group = Group.query.get_active_or_404(id)
 
     schema = UserRoleSchema(only=["user.id", "role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     user = User.query.get_or_404(data["user"]["id"])
     return add_role(user, group, data["role"]["name"])

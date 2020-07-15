@@ -130,9 +130,9 @@ def records(page, per_page, qparams):
     mimetypes = [mimetype[0] for mimetype in mimetypes]
 
     query_params = {
+        **qparams,
         "page": page,
         "per_page": per_page,
-        **qparams,
         "extras": json.dumps(qparams["extras"], separators=(",", ":")),
     }
 
@@ -391,11 +391,7 @@ def manage_permissions(id):
         flash("Changes saved successfully.", "success")
 
     return render_template(
-        "records/manage_permissions.html",
-        title="Permissions",
-        form=form,
-        record=record,
-        js_resources={"get_record_roles_endpoint": url_for("api.get_record_roles")},
+        "records/manage_permissions.html", title="Permissions", form=form, record=record
     )
 
 

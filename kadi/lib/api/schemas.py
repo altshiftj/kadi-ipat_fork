@@ -23,9 +23,9 @@ class AccessTokenScopeSchema(KadiSchema):
     See :class:`.AccessTokenScope`.
     """
 
-    object = fields.Str(dump_only=True)
+    object = fields.String(dump_only=True)
 
-    action = fields.Str(dump_only=True)
+    action = fields.String(dump_only=True)
 
 
 class AccessTokenSchema(KadiSchema):
@@ -36,7 +36,7 @@ class AccessTokenSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    name = fields.Str(dump_only=True)
+    name = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 

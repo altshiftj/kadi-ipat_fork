@@ -18,7 +18,7 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import NonEmptyString
 
 
 class TagSchema(KadiSchema):
@@ -27,7 +27,7 @@ class TagSchema(KadiSchema):
     See :class:`.Tag`.
     """
 
-    name = NonEmptyStr(
+    name = NonEmptyString(
         required=True,
         filters=[lower, normalize, strip],
         validate=Length(max=Tag.Meta.check_constraints["name"]["length"]["max"]),

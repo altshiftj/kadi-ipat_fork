@@ -18,7 +18,7 @@ from .models import Workflow
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import NonEmptyString
 from kadi.lib.web import url_for
 
 
@@ -30,7 +30,7 @@ class WorkflowSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    name = NonEmptyStr(
+    name = NonEmptyString(
         required=True,
         filters=[strip, normalize],
         validate=Length(max=Workflow.Meta.check_constraints["name"]["length"]["max"]),

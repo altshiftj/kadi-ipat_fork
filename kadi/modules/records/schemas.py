@@ -27,7 +27,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import validate_mimetype
@@ -53,7 +53,7 @@ class RecordSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = NonEmptyStr(
+    identifier = NonEmptyString(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -62,25 +62,25 @@ class RecordSchema(KadiSchema):
         ],
     )
 
-    title = NonEmptyStr(
+    title = NonEmptyString(
         required=True,
         filters=[strip, normalize],
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
-    type = NonEmptyStr(
+    type = NonEmptyString(
         allow_none=True,
         filters=[strip, normalize],
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
     )
 
-    description = fields.Str(
+    description = fields.String(
         validate=Length(
             max=Record.Meta.check_constraints["description"]["length"]["max"]
         )
     )
 
-    visibility = fields.Str(
+    visibility = fields.String(
         validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
     )
 
@@ -88,9 +88,9 @@ class RecordSchema(KadiSchema):
 
     tags = SortedPluck(TagSchema, "name", many=True)
 
-    plain_description = fields.Str(dump_only=True)
+    plain_description = fields.String(dump_only=True)
 
-    state = fields.Str(dump_only=True)
+    state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
@@ -113,6 +113,10 @@ class RecordSchema(KadiSchema):
     @post_load
     def _post_load(self, data, **kwargs):
         check_duplicate_identifier(data, Record, self.previous_record)
+
+        if "tags" in data:
+            data["tags"] = [tag["name"] for tag in data["tags"]]
+
         return data
 
     def _serialize_extras(self, obj):
@@ -183,7 +187,7 @@ class RecordLinkSchema(KadiSchema):
 
     record_to = fields.Nested(RecordSchema, required=True)
 
-    name = fields.Str(required=True)
+    name = fields.String(required=True)
 
     created_at = fields.DateTime(dump_only=True)
 
@@ -217,9 +221,9 @@ class FileSchema(KadiSchema):
         for duplicates while deserializing.
     """
 
-    id = fields.Str(required=True, validate=ValidateUUID(version=4))
+    id = fields.String(required=True, validate=ValidateUUID(version=4))
 
-    name = NonEmptyStr(
+    name = NonEmptyString(
         required=True,
         filters=[strip, normalize],
         validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
@@ -230,7 +234,7 @@ class FileSchema(KadiSchema):
         validate=Range(min=File.Meta.check_constraints["size"]["range"]["min"]),
     )
 
-    mimetype = NonEmptyStr(
+    mimetype = NonEmptyString(
         filters=[lower, strip, normalize],
         validate=[
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
@@ -238,12 +242,12 @@ class FileSchema(KadiSchema):
         ],
     )
 
-    checksum = NonEmptyStr(
+    checksum = NonEmptyString(
         filters=[strip],
         validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
     )
 
-    state = fields.Str(dump_only=True)
+    state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
@@ -283,7 +287,7 @@ class FileSchema(KadiSchema):
             ),
         }
 
-        if get_preview_type(obj):
+        if get_preview_type(obj) is not None:
             links["preview"] = url_for(
                 "api.get_file_preview", record_id=obj.record_id, file_id=obj.id
             )
@@ -333,7 +337,7 @@ class ChunkSchema(KadiSchema):
 
     size = fields.Integer(dump_only=True)
 
-    state = fields.Str(dump_only=True)
+    state = fields.String(dump_only=True)
 
 
 class UploadSchema(KadiSchema):
@@ -342,9 +346,9 @@ class UploadSchema(KadiSchema):
     See :class:`.Upload`.
     """
 
-    id = fields.Str(dump_only=True)
+    id = fields.String(dump_only=True)
 
-    name = NonEmptyStr(
+    name = NonEmptyString(
         required=True,
         filters=[strip, normalize],
         validate=Length(max=Upload.Meta.check_constraints["name"]["length"]["max"]),
@@ -355,7 +359,7 @@ class UploadSchema(KadiSchema):
         validate=Range(min=Upload.Meta.check_constraints["size"]["range"]["min"]),
     )
 
-    mimetype = NonEmptyStr(
+    mimetype = NonEmptyString(
         filters=[lower, strip, normalize],
         validate=[
             Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
@@ -363,14 +367,14 @@ class UploadSchema(KadiSchema):
         ],
     )
 
-    checksum = NonEmptyStr(
+    checksum = NonEmptyString(
         filters=[strip],
         validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
     )
 
     chunk_count = fields.Integer(dump_only=True)
 
-    state = fields.Str(dump_only=True)
+    state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 

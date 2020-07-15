@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import abort
 from flask import render_template
-from flask import request
 from flask_login import current_user
 
 from .utils import add_link as _add_link
@@ -27,23 +26,24 @@ from kadi.modules.permissions.utils import add_role as _add_role
 from kadi.modules.permissions.utils import remove_role as _remove_role
 
 
-def get_selected_resources(model, user=None):
+def get_selected_resources(
+    model, page=1, term="", exclude=None, actions=None, user=None
+):
     """Convenience function to search resources for use in dynamic selections.
 
     Used in conjunction with "Select2" to dynamically populate and search through
     dropdown menus or similar fields.
 
-    The following URL query parameters are supported:
-
-    - **page**: The current page.
-    - **term**: The search term. Will be used to search the title and identifier of the
-      resource (case insensitive).
-    - **exclude**: One or multiple resource IDs to exclude in the results.
-    - **action**: One or multiple actions to restrict the returned resources to specific
-      permissions of the given user, see :class:`.Permission`.
-
     :param model: The resource model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
+    :param page: (optional) The current page.
+    :param term: (optional) The search term. Will be used to search the title and
+        identifier of the resource (case insensitive).
+    :param exclude: (optional) A list of one or multiple resource IDs to exclude in the
+        results. Defaults to an empty list.
+    :param actions: (optional) One or multiple actions to restrict the returned
+        resources to specific permissions of the given user, see :class:`.Permission`.
+        Defaults to ``["read"]``.
     :param user: (optional) The user performing the search. Defaults to the current
         user.
     :return: A JSON response containing the results in the following form, assuming the
@@ -62,12 +62,9 @@ def get_selected_resources(model, user=None):
                 "pagination": {"more": false},
             }
     """
+    exclude = exclude if exclude is not None else []
+    actions = actions if actions is not None else ["read"]
     user = user if user is not None else current_user
-
-    page = request.args.get("page", 1, type=int)
-    term = request.args.get("term", "")
-    exclude = request.args.getlist("exclude", type=int)
-    actions = request.args.getlist("action") or ["read"]
 
     queries = []
     for action in actions:

@@ -35,12 +35,7 @@ api = partial(api.route, methods=["DELETE"])
 @permission_required("delete", "group", "id")
 @scopes_required("group.delete")
 def delete_group(id):
-    """Delete the group with the given ID.
-
-    The groups will simply be marked as deleted. See :attr:`.Group.state`.
-
-    :status 204: Group deleted.
-    """
+    """Delete the group with the given ID."""
     group = Group.query.get_active_or_404(id)
 
     _delete_group(group)

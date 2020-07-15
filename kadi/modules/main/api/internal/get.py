@@ -43,12 +43,18 @@ def select_tags(qparams):
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
     for tags of records and collections. Does not support the ``action`` and ``exclude``
-    query parameters.
+    query parameters. Only the tags of resources the current user has read permission
+    for are returned.
     """
     queries = []
     for model in [Record, Collection]:
-        tags_query = Tag.query.join(model.tags).filter(model.state == "active")
+        filter_query = get_permitted_objects(
+            current_user, "read", model.__tablename__
+        ).with_entities(model.id)
 
+        tags_query = Tag.query.join(model.tags).filter(
+            model.state == "active", model.id.in_(filter_query)
+        )
         queries.append(tags_query)
 
     tags = (
@@ -56,12 +62,13 @@ def select_tags(qparams):
         .union(*queries[1:])
         .filter(Tag.name.ilike(f"%{qparams['term']}%"))
         .order_by(Tag.name)
+        .with_entities(Tag.name)
         .paginate(qparams["page"], 10, False)
     )
 
     data = {"results": [], "pagination": {"more": tags.has_next}}
     for tag in tags.items:
-        data["results"].append({"id": tag.name, "text": tag.name})
+        data["results"].append({"id": tag[0], "text": tag[0]})
 
     return json_response(200, data)
 

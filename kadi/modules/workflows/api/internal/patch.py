@@ -15,7 +15,6 @@
 from functools import partial
 
 from flask import abort
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 
@@ -40,7 +39,7 @@ def edit_workflow(id):
         abort(404)
 
     schema = WorkflowSchema(partial=True)
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     update_object(workflow, **data)
     db.session.commit()

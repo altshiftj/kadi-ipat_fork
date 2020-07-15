@@ -313,7 +313,8 @@ def search_records(
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
-    :param query: The search query as string.
+    :param query: The search query as string to search for the title, identifier and
+        plain description of the record.
     :param extras: (optional) A list of dictionaries to specifiy a search within the
         extra metadata. Each entry can contain a link, a key, a type and one or multiple
         values depending on the type. See also :attr:`.Record.extras`.

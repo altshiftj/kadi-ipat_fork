@@ -42,7 +42,6 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
@@ -59,19 +58,7 @@ api = partial(api.route, methods=["GET"])
 @qparam("sort", "_score")
 @qparam("tag", [], multiple=True)
 def get_collections(page, per_page, qparams):
-    """Search and filter for collections.
-
-    This endpoint supports pagination.
-
-    :query query: (optional) A search query.
-    :query sort: (optional) Order of the results, one of ``"_score"``,
-        ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
-        ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
-        ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
-    :query tag: (optional) Tags to filter for. Can be specified more than once in which
-        case all given tags are filtered using an *OR* operation.
-    :status 200: Return the search results.
-    """
+    """Search and filter for collections."""
     collections, total_collections = search_collections(
         qparams["query"],
         sort=qparams["sort"],
@@ -98,10 +85,7 @@ def get_collections(page, per_page, qparams):
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read")
 def get_collection(id):
-    """Get the collection with the given ID.
-
-    :status 200: Return the collection.
-    """
+    """Get the collection with the given ID."""
     collection = Collection.query.get_active_or_404(id)
 
     schema = CollectionSchema()
@@ -125,13 +109,6 @@ def get_collection_by_identifier(identifier):
     collection = schema.dump(collection)
 
     return json_response(200, collection)
-
-
-@api("/collections/roles")
-@login_required
-def get_collection_roles():
-    roles = get_object_roles("collection")
-    return json_response(200, roles)
 
 
 @api("/collections/<int:id>/export/<export_type>")

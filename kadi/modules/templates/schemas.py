@@ -22,7 +22,7 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import NonEmptyString
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
@@ -40,13 +40,13 @@ class TemplateSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    name = NonEmptyStr(
+    name = NonEmptyString(
         required=True,
         filters=[strip, normalize],
         validate=Length(max=Template.Meta.check_constraints["name"]["length"]["max"]),
     )
 
-    type = NonEmptyStr(
+    type = NonEmptyString(
         required=True,
         filters=[lower, strip],
         validate=OneOf(Template.Meta.check_constraints["type"]["values"]),

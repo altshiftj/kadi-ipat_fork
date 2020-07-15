@@ -13,15 +13,23 @@
 # limitations under the License.
 import itertools
 import re
+from collections import OrderedDict
 
 from docutils.parsers.rst import directives
+from marshmallow import fields
 from sphinxcontrib.autohttp.common import import_object
 from sphinxcontrib.autohttp.flask import AutoflaskDirective
 from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
 from sphinxcontrib.autohttp.flask_base import get_routes
 from sphinxcontrib.autohttp.flask_base import prepare_docstring
+from werkzeug.http import HTTP_STATUS_CODES
+from wtforms import FileField
+from wtforms import IntegerField
+from wtforms import StringField
 
 from kadi.config import BaseConfig
+from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import NonEmptyString
 
 
 # The following codes are slightly modified versions of httpdomain's "autoflask"
@@ -57,36 +65,175 @@ from kadi.config import BaseConfig
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
+def _reqbody_field(name, meta, indent=4):
+    line = f"{indent * ' '}* **{name}**"
+    if meta.get("required", False):
+        line += " (*required*)"
+
+    if meta.get("many", False):
+        line += f" - [{meta['type']}]"
+    else:
+        line += f" - {meta['type']}"
+
+    yield line
+
+
+def _reqschema(fields, indent=4):
+    for name, reqschema_meta in fields.items():
+        yield from _reqbody_field(name, reqschema_meta, indent=indent)
+
+        if "nested" in reqschema_meta:
+            yield ""
+            yield from _reqschema(reqschema_meta["nested"], indent + 2)
+            yield ""
+
+
+def _get_reqschema_fields(schema):
+    # We only care about the types currently in use and just use "object" as fallback.
+    type_mapping = {
+        NonEmptyString: "string",
+        fields.String: "string",
+        fields.Integer: "integer",
+    }
+
+    fields_meta = OrderedDict()
+
+    for name, field in schema.fields.items():
+        if not field.dump_only:
+            field_meta = {
+                "type": type_mapping.get(field.__class__, "object"),
+                "required": field.required,
+            }
+
+            if schema.partial == True or (
+                isinstance(schema.partial, tuple) and name in schema.partial
+            ):
+                field_meta["required"] = False
+
+            if isinstance(field, fields.Pluck):
+                field_meta["many"] = field.many
+                field_meta["type"] = type_mapping.get(
+                    field.schema.fields[field.field_name].__class__, "object"
+                )
+
+            elif isinstance(field, fields.Nested):
+                field_meta["many"] = field.many
+                field_meta["nested"] = _get_reqschema_fields(field.schema)
+
+            fields_meta[name] = field_meta
+
+    sorted_by_name = sorted(fields_meta.items(), key=lambda field: field[0])
+
+    return OrderedDict(
+        sorted(sorted_by_name, key=lambda field: field[1]["required"], reverse=True)
+    )
+
+
 def http_directive(method, paths, docstring, apidoc_meta):
+    # Method and endpoint
     method = method.lower().strip()
+    paths = [paths] if isinstance(paths, str) else paths
+
+    for path in paths:
+        yield f".. http:{method}:: {path}"
+
+    # Docstring
     if isinstance(docstring, str):
         docstring = docstring.splitlines()
 
     yield ""
-    paths = [paths] if isinstance(paths, str) else paths
-    for path in paths:
-        yield f".. http:{method}:: {path}"
+    for line in docstring:
+        yield f"  {line}"
 
+    # Versions
     yield ""
     versions = apidoc_meta.get("versions", BaseConfig.API_VERSIONS)
     versions = [
-        f"``{v}``" + " *(latest)*" if v == BaseConfig.API_VERSIONS[-1] else str(v)
+        f"``{v}``" + " (*latest*)" if v == BaseConfig.API_VERSIONS[-1] else str(v)
         for v in versions
     ]
     versions.reverse()
-    yield f"   **Versions:** {', '.join(versions)}"
+    yield f"  *Versions:* {', '.join(versions)}"
 
+    # Required scopes
     if "scopes_required" in apidoc_meta:
         scopes = apidoc_meta["scopes_required"]["scopes"]
         operator = apidoc_meta["scopes_required"]["operator"]
         required_scopes = f"`` *{operator}* ``".join(scopes)
 
         yield ""
-        yield f"   **Required scopes:** ``{required_scopes}``"
+        yield f"  *Required scopes:* ``{required_scopes}``"
 
-    yield ""
-    for line in docstring:
-        yield "   " + line
+    # Query parameters
+    if "qparams" in apidoc_meta or "pagination" in apidoc_meta:
+        yield ""
+        yield "  **Query parameters**"
+        yield ""
+
+        # Pagination
+        pagination_meta = apidoc_meta.get("pagination")
+        if pagination_meta:
+            page = "    * **page** - The current result page."
+            if pagination_meta["page_max"]:
+                page += f" Limited to a maximum of ``{pagination_meta['page_max']}``."
+
+            page += " (*default:* ``1``)"
+            yield page
+
+            per_page = "    * **per_page** - Number of results per page."
+            if pagination_meta["per_page_max"]:
+                per_page += (
+                    f" Limited to a maximum of ``{pagination_meta['per_page_max']}``."
+                )
+
+            per_page += " (*default:* ``10``)"
+            yield per_page
+
+        # Others
+        for name, qparam_meta in apidoc_meta.get("qparams", {}).items():
+            default = qparam_meta["default"]
+            if isinstance(default, str):
+                default = f'"{default}"'
+
+            qparam = f"    * **{name}** - {qparam_meta['description']}"
+
+            if qparam_meta["multiple"]:
+                qparam += " Can be specified more than once."
+
+            qparam += f" (*default:* ``{default}``)"
+            yield qparam
+
+    # Request body, either given directly or via schema
+    if "reqbody" in apidoc_meta or "reqschema" in apidoc_meta:
+        reqbody_meta = apidoc_meta.get("reqbody") or apidoc_meta["reqschema"]
+        reqbody_types = {"form": "form data", "json": "JSON object"}
+
+        yield ""
+        yield f"  **Request {reqbody_types[reqbody_meta.get('type', 'json')]}**"
+        yield ""
+
+        if reqbody_meta["description"]:
+            yield f"    {reqbody_meta['description']}"
+            yield ""
+
+        if "reqbody" in apidoc_meta:
+            for name, meta in reqbody_meta["data"].items():
+                yield from _reqbody_field(name, meta)
+        else:
+            fields = _get_reqschema_fields(reqbody_meta["schema"])
+            yield from _reqschema(fields)
+
+    # Status codes
+    if "status_codes" in apidoc_meta:
+        yield ""
+        yield "  **Status codes**"
+        yield ""
+
+        for status, description in apidoc_meta["status_codes"].items():
+            yield (
+                f"    * **{status}** (*{HTTP_STATUS_CODES.get(status, 'Unknown')}*)"
+                f" - {description}"
+            )
 
     yield ""
 
@@ -230,7 +377,7 @@ class AutoflaskBase(_AutoflaskBase):
 class Autoflask(AutoflaskBase, AutoflaskDirective):
     """Modified ``autoflask`` directive.
 
-    Has some modified default values and filters and additionaly provides the
+    Has some modified output, default values and filters and additionaly provides the
     following options:
 
     - ``:version:`` Specify a single API version that should be documented (based on the

@@ -32,7 +32,6 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
@@ -77,13 +76,6 @@ def get_template(id):
     template = schema.dump(template)
 
     return json_response(200, template)
-
-
-@api("/templates/roles")
-@login_required
-def get_template_roles():
-    roles = get_object_roles("template")
-    return json_response(200, roles)
 
 
 @api("/templates/<int:id>/roles/users")

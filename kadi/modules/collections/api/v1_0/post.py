@@ -14,8 +14,6 @@
 # pylint: disable=missing-function-docstring
 from functools import partial
 
-from flask import request
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
@@ -43,23 +41,9 @@ api = partial(api.route, methods=["POST"])
 @permission_required("create", "collection", None)
 @scopes_required("collection.create")
 def new_collection():
-    """Create a new collection.
-
-    :reqjson string identifier: See :attr:`.Collection.identifier`.
-    :reqjson string title: See :attr:`.Collection.title`.
-    :reqjson string description: (optional) See :attr:`.Collection.description`.
-    :reqjson string visibility: (optional) See :attr:`.Collection.visibility`.
-    :reqjson array tags: (optional) Array of strings.
-
-    :status 201: Return the created collection.
-    :status 400: Invalid request object.
-    :status 409: A conflict occured while trying to create the collection.
-    """
+    """Create a new collection."""
     schema = CollectionSchema(exclude=["id"])
-    data = schema.load_or_400(request.get_json())
-
-    if "tags" in data:
-        data["tags"] = [tag["name"] for tag in data["tags"]]
+    data = schema.load_or_400()
 
     collection = create_collection(**data)
     if not collection:
@@ -80,7 +64,7 @@ def add_collection_record(id):
     collection = Collection.query.get_active_or_404(id)
 
     schema = RecordSchema(only=["id"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     record = Record.query.get_active_or_404(data["id"])
     return add_link(collection.records, record)
@@ -93,7 +77,7 @@ def add_collection_group(id):
     collection = Collection.query.get_active_or_404(id)
 
     schema = GroupSchema(only=["id"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     group = Group.query.get_active_or_404(data["id"])
     return add_link(collection.groups, group)
@@ -106,7 +90,7 @@ def add_collection_user_role(id):
     collection = Collection.query.get_active_or_404(id)
 
     schema = UserRoleSchema(only=["user.id", "role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     user = User.query.get_or_404(data["user"]["id"])
     return add_role(user, collection, data["role"]["name"])
@@ -119,7 +103,7 @@ def add_collection_group_role(id):
     collection = Collection.query.get_active_or_404(id)
 
     schema = GroupRoleSchema(only=["group.id", "role.name"])
-    data = schema.load_or_400(request.get_json())
+    data = schema.load_or_400()
 
     group = Group.query.get_active_or_404(data["group"]["id"])
     return add_role(group, collection, data["role"]["name"])

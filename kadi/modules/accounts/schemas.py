@@ -24,11 +24,11 @@ class IdentitySchema(KadiSchema):
     See :class:`.Identity`.
     """
 
-    type = fields.Str(dump_only=True, data_key="identity_type")
+    type = fields.String(dump_only=True, data_key="identity_type")
 
-    displayname = fields.Str(dump_only=True)
+    displayname = fields.String(dump_only=True)
 
-    username = fields.Str(dump_only=True)
+    username = fields.String(dump_only=True)
 
     identity_name = fields.Method("_get_identity_name")
 
@@ -59,7 +59,7 @@ class UserSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    about = fields.Str(dump_only=True)
+    about = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 

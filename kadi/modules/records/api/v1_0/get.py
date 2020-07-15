@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 import json
 from functools import partial
 
@@ -24,15 +23,12 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
-from kadi.lib.plugins.schemas import CalculationToolSchema
-from kadi.lib.plugins.utils import get_calculation_tools as _get_calculation_tools
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
-from kadi.lib.tasks.schemas import TaskSchema
-from kadi.lib.web import download_string
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -47,28 +43,18 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.core import search_records
 from kadi.modules.records.extras import parse_extra_search_queries
 from kadi.modules.records.files import download_file as _download_file
-from kadi.modules.records.files import (
-    download_temporary_file as _download_temporary_file,
-)
-from kadi.modules.records.files import get_archive_contents
-from kadi.modules.records.files import get_preview_type
-from kadi.modules.records.files import get_text_contents
-from kadi.modules.records.files import preview_file as _preview_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
-from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
-from kadi.modules.records.utils import get_export_data
 
 
 api = partial(api.route, methods=["GET"])
@@ -78,28 +64,25 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @scopes_required("record.read")
 @paginated(page_max=100)
-@qparam("query", "")
-@qparam("sort", "_score")
-@qparam("tag", [], multiple=True)
-@qparam("mimetype", [], multiple=True)
-@qparam("extras", "[]", parse=parse_extra_search_queries)
+@qparam("query", "", description="The search query.")
+@qparam(
+    "extras",
+    "[]",
+    parse=parse_extra_search_queries,
+    description="A list of encoded dictionaries to specify the search within the extra"
+    " metadata of a record.",
+)
+@qparam("sort", "_score", description="The order of the search results.")
+@qparam("tag", [], multiple=True, description="Tags to filter the records with.")
+@qparam(
+    "mimetype", [], multiple=True, description="MIME types to filter the records with."
+)
+@status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
-    """Search and filter for records.
+    """Get all records or search and filter for specific records.
 
-    This endpoint supports pagination.
-
-    :query query: (optional) A search query.
-    :query extras: (optional) A list of encoded dictionaries to specify the search
-        within the extra metadata.
-    :query sort: (optional) Order of the results, one of ``"_score"``,
-        ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
-        ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
-        ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
-    :query tag: (optional) Tags to filter for. Can be specified more than once in which
-        case all given tags are filtered using an *OR* operation.
-    :query mimetype: (optional) MIME types to filter for. Can be specified more than
-        once in which case all given MIME types are filtered using an *OR* operation.
-    :status 200: Return the search results.
+    See :func:`kadi.modules.records.core.search_records` for a more detailed explanation
+    of the query parameters.
     """
     records, total_records = search_records(
         qparams["query"],
@@ -111,20 +94,20 @@ def get_records(page, per_page, qparams):
         per_page=per_page,
     )
 
-    data = create_pagination_data(
-        total_records,
-        page,
-        per_page,
-        "api.get_records",
-        **{**qparams, "extras": json.dumps(qparams["extras"], separators=(",", ":"))},
-    )
-
-    schema = RecordSchema(many=True)
-    records = schema.dump(records)
-
-    data["items"] = records
-    data["_links"] = {"roles": url_for("api.get_record_roles")}
-    data["_actions"] = {"new_record": url_for("api.new_record")}
+    data = {
+        "items": RecordSchema(many=True).dump(records),
+        "_actions": {"new_record": url_for("api.new_record")},
+        **create_pagination_data(
+            total_records,
+            page,
+            per_page,
+            "api.get_records",
+            **{
+                **qparams,
+                "extras": json.dumps(qparams["extras"], separators=(",", ":")),
+            },
+        ),
+    }
 
     return json_response(200, data)
 
@@ -132,23 +115,19 @@ def get_records(page, per_page, qparams):
 @api("/records/<int:id>")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
+@status(200, "Return the record.")
 def get_record(id):
-    """Get the record with the given ID.
-
-    :status 200: Return the record.
-    """
+    """Get the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
-
-    schema = RecordSchema()
-    record = schema.dump(record)
-
-    return json_response(200, record)
+    return json_response(200, RecordSchema().dump(record))
 
 
 @api("/records/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("record.read")
+@status(200, "Return the record.")
 def get_record_by_identifier(identifier):
+    """Get the record specified by the given *identifier*."""
     record = Record.query.filter_by(
         identifier=identifier, state="active"
     ).first_or_404()
@@ -156,42 +135,33 @@ def get_record_by_identifier(identifier):
     if not has_permission(current_user, "read", "record", object_id=record.id):
         abort(403)
 
-    schema = RecordSchema()
-    record = schema.dump(record)
-
-    return json_response(200, record)
-
-
-@api("/records/roles")
-@login_required
-def get_record_roles():
-    roles = get_object_roles("record")
-    return json_response(200, roles)
-
-
-@api("/records/<int:id>/export/<export_type>")
-@permission_required("read", "record", "id")
-@scopes_required("record.read")
-def download_record_export(id, export_type):
-    record = Record.query.get_active_or_404(id)
-    data = get_export_data(record, export_type)
-
-    if export_type == "json":
-        filename = record.identifier + ".json"
-        mimetype = "application/json"
-    else:
-        abort(404)
-
-    return download_string(data, filename, mimetype)
+    return json_response(200, RecordSchema().dump(record))
 
 
 @api("/records/<int:id>/records")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
-@qparam("linkable", "")
-@qparam("direction", "to")
+@qparam(
+    "linkable",
+    "",
+    description="Flag indicating wether only records that are linkable by the current"
+    " user should be returned. Specifying any non-empty value will activate this flag.",
+)
+@qparam(
+    "direction",
+    "to",
+    description="The direction of the record links. ``to`` will return (outgoing)"
+    " records linked to from the current record, while ``from`` will return (incoming)"
+    " records that link to the current record.",
+)
+@status(
+    200,
+    "Return a paginated list of record links, sorted by creation date in descending"
+    " order.",
+)
 def get_record_links(id, page, per_page, qparams):
+    """Get the record links of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     filter_query = (
@@ -220,18 +190,17 @@ def get_record_links(id, page, per_page, qparams):
         page, per_page, False
     )
 
-    data = create_pagination_data(
-        record_links.total,
-        page,
-        per_page,
-        "api.get_record_links",
-        id=record.id,
-        **qparams,
-    )
-
-    schema = RecordLinkSchema(many=True)
-    record_links = schema.dump(record_links.items)
-    data["items"] = record_links
+    data = {
+        "items": RecordLinkSchema(many=True).dump(record_links.items),
+        **create_pagination_data(
+            record_links.total,
+            page,
+            per_page,
+            "api.get_record_links",
+            id=record.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -239,7 +208,13 @@ def get_record_links(id, page, per_page, qparams):
 @api("/records/<int:record_id>/records/<int:link_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@status(200, "Return the record link.")
 def get_record_link(record_id, link_id):
+    """Get a record link.
+
+    Will return the (outgoing) record link specified by the given *link_id* from the
+    record specified by the given *record_id*.
+    """
     record = Record.query.get_active_or_404(record_id)
     record_link = RecordLink.query.get_or_404(link_id)
 
@@ -251,36 +226,44 @@ def get_record_link(record_id, link_id):
     ):
         abort(403)
 
-    schema = RecordLinkSchema()
-    record_link = schema.dump(record_link)
-
-    return json_response(200, record_link)
+    return json_response(200, RecordLinkSchema().dump(record_link))
 
 
 @api("/records/<int:id>/collections")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "collection.read")
 @paginated
-@qparam("linkable", "")
+@qparam(
+    "linkable",
+    "",
+    description="Flag indicating wether only collections that are linkable by the"
+    " current user should be returned. Specifying any non-empty value will activate"
+    " this flag.",
+)
+@status(
+    200, "Return a paginated list of collections, sorted by title in ascending order."
+)
 def get_record_collections(id, page, per_page, qparams):
+    """Get the collections the record specified by the given *id* is part of."""
     record = Record.query.get_active_or_404(id)
 
     paginated_collections = get_linked_resources(
         Collection, record.collections, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
-    data = create_pagination_data(
-        paginated_collections.total,
-        page,
-        per_page,
-        "api.get_record_collections",
-        id=record.id,
-        **qparams,
-    )
-
-    schema = CollectionSchema(many=True, linked_record=record)
-    collections = schema.dump(paginated_collections.items)
-    data["items"] = collections
+    data = {
+        "items": CollectionSchema(many=True, linked_record=record).dump(
+            paginated_collections.items
+        ),
+        **create_pagination_data(
+            paginated_collections.total,
+            page,
+            per_page,
+            "api.get_record_collections",
+            id=record.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -289,26 +272,34 @@ def get_record_collections(id, page, per_page, qparams):
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "group.read")
 @paginated
-@qparam("linkable", "")
+@qparam(
+    "linkable",
+    "",
+    description="Flag indicating wether only groups that are linkable by the current"
+    " user should be returned. Specifying any non-empty value will activate this flag.",
+)
+@status(200, "Return a paginated list of groups, sorted by title in ascending order.")
 def get_record_groups(id, page, per_page, qparams):
+    """Get the groups the record specified by the given *id* is linked with."""
     record = Record.query.get_active_or_404(id)
 
     paginated_groups = get_linked_resources(
         Group, record.groups, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
-    data = create_pagination_data(
-        paginated_groups.total,
-        page,
-        per_page,
-        "api.get_record_groups",
-        id=record.id,
-        **qparams,
-    )
-
-    schema = GroupSchema(many=True, linked_record=record)
-    groups = schema.dump(paginated_groups.items)
-    data["items"] = groups
+    data = {
+        "items": GroupSchema(many=True, linked_record=record).dump(
+            paginated_groups.items
+        ),
+        **create_pagination_data(
+            paginated_groups.total,
+            page,
+            per_page,
+            "api.get_record_groups",
+            id=record.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -317,7 +308,11 @@ def get_record_groups(id, page, per_page, qparams):
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "user.read")
 @paginated
+@status(
+    200, "Return a paginated list of user roles, sorted by user ID in ascending order.",
+)
 def get_record_user_roles(id, page, per_page):
+    """Get the user roles of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     paginated_user_roles = (
@@ -327,17 +322,18 @@ def get_record_user_roles(id, page, per_page):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_user_roles.total,
-        page,
-        per_page,
-        "api.get_record_user_roles",
-        id=record.id,
-    )
-
-    schema = UserRoleSchema(obj=record)
-    user_roles = schema.dump_from_iterable(paginated_user_roles.items)
-    data["items"] = user_roles
+    data = {
+        "items": UserRoleSchema(obj=record).dump_from_iterable(
+            paginated_user_roles.items
+        ),
+        **create_pagination_data(
+            paginated_user_roles.total,
+            page,
+            per_page,
+            "api.get_record_user_roles",
+            id=record.id,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -346,7 +342,12 @@ def get_record_user_roles(id, page, per_page):
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "group.read")
 @paginated
+@status(
+    200,
+    "Return a paginated list of group roles, sorted by group ID in ascending order.",
+)
 def get_record_group_roles(id, page, per_page):
+    """Get the group roles of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
@@ -361,67 +362,39 @@ def get_record_group_roles(id, page, per_page):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_group_roles.total,
-        page,
-        per_page,
-        "api.get_record_group_roles",
-        id=record.id,
-    )
-
-    schema = GroupRoleSchema(obj=record)
-    group_roles = schema.dump_from_iterable(paginated_group_roles.items)
-    data["items"] = group_roles
+    data = {
+        "items": GroupRoleSchema(obj=record).dump_from_iterable(
+            paginated_group_roles.items
+        ),
+        **create_pagination_data(
+            paginated_group_roles.total,
+            page,
+            per_page,
+            "api.get_record_group_roles",
+            id=record.id,
+        ),
+    }
 
     return json_response(200, data)
-
-
-@api("/records/<int:id>/tools")
-@permission_required("update", "record", "id")
-@scopes_required("record.update")
-def get_calculation_tools(id):
-    Record.query.get_active_or_404(id)
-    tools = _get_calculation_tools()
-
-    schema = CalculationToolSchema(many=True)
-    tools = schema.dump(tools)
-
-    return json_response(200, tools)
-
-
-@api("/records/<int:id>/tools/tasks")
-@permission_required("update", "record", "id")
-@scopes_required("record.update")
-def get_calculation_tasks(id):
-    record = Record.query.get_active_or_404(id)
-    tasks = Task.query.filter(
-        Task.name == "kadi.plugins.run_calculation",
-        Task.creator == current_user,
-        Task.state == "success",
-        Task.arguments["args"][1].astext == str(record.id),
-    ).order_by(Task.created_at.desc())
-
-    schema = TaskSchema(many=True, exclude=["creator"])
-    tasks = schema.dump(tasks)
-
-    return json_response(200, tasks)
 
 
 @api("/records/<int:id>/revisions")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
+@status(
+    200,
+    "Return a paginated list of record revisions, sorted by revision timestamp in"
+    " descending order.",
+)
 def get_record_revisions(id, page, per_page):
+    """Get the record revisions of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
-    revisions = (
+    paginated_revisions = (
         record.revisions.join(Revision)
         .order_by(Revision.timestamp.desc())
         .paginate(page, per_page, False)
-    )
-
-    data = create_pagination_data(
-        revisions.total, page, per_page, "api.get_record_revisions", id=record.id
     )
 
     schema = ObjectRevisionSchema(
@@ -431,8 +404,17 @@ def get_record_revisions(id, page, per_page):
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": record.id},
     )
-    revisions = schema.dump(revisions.items)
-    data["items"] = revisions
+
+    data = {
+        "items": schema.dump(paginated_revisions.items),
+        **create_pagination_data(
+            paginated_revisions.total,
+            page,
+            per_page,
+            "api.get_record_revisions",
+            id=record.id,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -440,7 +422,13 @@ def get_record_revisions(id, page, per_page):
 @api("/records/<int:record_id>/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@status(200, "Return the record revision.")
 def get_record_revision(record_id, revision_id):
+    """Get a record revision.
+
+    Will return the record revision specified by the given *revision_id* of the record
+    specified by the given *record_id*.
+    """
     record = Record.query.get_active_or_404(record_id)
     revision = Record._revision_class.query.get_or_404(revision_id)
 
@@ -453,17 +441,24 @@ def get_record_revision(record_id, revision_id):
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": record.id},
     )
-    revision = schema.dump(revision)
 
-    return json_response(200, revision)
+    return json_response(200, schema.dump(revision))
 
 
 @api("/records/<int:id>/files")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
-@qparam("filter", "", parse=strip)
+@qparam(
+    "filter", "", parse=strip, description="A simple query to filter the files by name."
+)
+@status(
+    200,
+    "Return a paginated list of files, sorted by last modification date in descending"
+    " order.",
+)
 def get_files(id, page, per_page, qparams):
+    """Get the files of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     paginated_files = (
@@ -472,15 +467,18 @@ def get_files(id, page, per_page, qparams):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_files.total, page, per_page, "api.get_files", id=record.id, **qparams
-    )
-
-    schema = FileSchema(many=True)
-    files = schema.dump(paginated_files.items)
-
-    data["items"] = files
-    data["_actions"] = {"new_upload": url_for("api.new_upload", id=record.id)}
+    data = {
+        "items": FileSchema(many=True).dump(paginated_files.items),
+        "_actions": {"new_upload": url_for("api.new_upload", id=record.id)},
+        **create_pagination_data(
+            paginated_files.total,
+            page,
+            per_page,
+            "api.get_files",
+            id=record.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -488,86 +486,51 @@ def get_files(id, page, per_page, qparams):
 @api("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@status(200, "Return the file.")
 def get_file(record_id, file_id):
+    """Get a file of a record.
+
+    Will return the file specified by the given *file_id* of the record specified by the
+    given *record_id*.
+    """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
     if file.record != record:
         abort(404)
 
-    schema = FileSchema()
-    file = schema.dump(file)
-
-    return json_response(200, file)
+    return json_response(200, FileSchema().dump(file))
 
 
 @api("/records/<int:record_id>/files/name/<path:filename>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@status(200, "Return the file.")
 def get_file_by_name(record_id, filename):
+    """Get a file of a record by its name.
+
+    Will return the file specified by the given *filename* of the record specified by
+    the given *record_id*.
+    """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.filter_by(name=filename, state="active").first_or_404()
 
     if file.record != record:
         abort(404)
 
-    schema = FileSchema()
-    file = schema.dump(file)
-
-    return json_response(200, file)
-
-
-@api("/records/<int:record_id>/files/<uuid:file_id>/preview")
-@permission_required("read", "record", "record_id")
-@scopes_required("record.read")
-def get_file_preview(record_id, file_id):
-    record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if file.record != record:
-        abort(404)
-
-    preview_type = get_preview_type(file)
-    if preview_type is None:
-        abort(404)
-
-    data = {"type": preview_type}
-
-    if preview_type in ["image", "pdf"]:
-        if file.size > current_app.config["PREVIEW_MAX_SIZE"]:
-            abort(404)
-
-        data["data"] = url_for("api.preview_file", record_id=record.id, file_id=file.id)
-    elif preview_type == "archive":
-        data["data"] = get_archive_contents(file)
-    else:
-        # We found textual data as a fallback.
-        data["data"] = get_text_contents(file, encoding=preview_type.split(";")[1])
-
-    return json_response(200, data)
-
-
-@api("/records/<int:record_id>/files/<uuid:file_id>/preview/file")
-@permission_required("read", "record", "record_id")
-@scopes_required("record.read")
-def preview_file(record_id, file_id):
-    record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if file.record != record or file.size > current_app.config["PREVIEW_MAX_SIZE"]:
-        abort(404)
-
-    preview_type = get_preview_type(file, use_fallback=False)
-    if preview_type in ["image", "pdf"]:
-        return _preview_file(file)
-
-    abort(404)
+    return json_response(200, FileSchema().dump(file))
 
 
 @api("/records/<int:record_id>/files/<uuid:file_id>/download")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@status(200, "Return the file as attachment.")
 def download_file(record_id, file_id):
+    """Download a file.
+
+    Will return the file specified by the given *file_id* of the record specified by the
+    given *record_id* as attachment.
+    """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
@@ -577,36 +540,25 @@ def download_file(record_id, file_id):
     return _download_file(file)
 
 
-@api("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>")
-@permission_required("read", "record", "record_id")
-@scopes_required("record.read")
-def download_temporary_file(record_id, temporary_file_id):
-    record = Record.query.get_active_or_404(record_id)
-    temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
-
-    if temporary_file.record != record:
-        abort(404)
-
-    return _download_temporary_file(temporary_file)
-
-
 @api("/records/<int:id>/files/revisions")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
+@status(
+    200,
+    "Return a paginated list of file revisions, sorted by revision timestamp in"
+    " descending order.",
+)
 def get_file_revisions(id, page, per_page):
+    """Get the file revisions of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
-    revisions = (
+    paginated_revisions = (
         File._revision_class.query.join(File)
         .join(Revision)
         .filter(File.record_id == record.id)
         .order_by(Revision.timestamp.desc())
         .paginate(page, per_page, False)
-    )
-
-    data = create_pagination_data(
-        revisions.total, page, per_page, "api.get_file_revisions", id=record.id
     )
 
     schema = ObjectRevisionSchema(
@@ -616,8 +568,17 @@ def get_file_revisions(id, page, per_page):
         view_endpoint="records.view_file_revision",
         endpoint_args={"record_id": record.id},
     )
-    revisions = schema.dump(revisions.items)
-    data["items"] = revisions
+
+    data = {
+        "items": schema.dump(paginated_revisions.items),
+        **create_pagination_data(
+            paginated_revisions.total,
+            page,
+            per_page,
+            "api.get_file_revisions",
+            id=record.id,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -625,7 +586,13 @@ def get_file_revisions(id, page, per_page):
 @api("/records/<int:record_id>/files/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@status(200, "Return the file revision.")
 def get_file_revision(record_id, revision_id):
+    """Get a file revision.
+
+    Will return the file revision specified by the given *revision_id* of the record
+    specified by the given *record_id*.
+    """
     record = Record.query.get_active_or_404(record_id)
     revision = File._revision_class.query.get_or_404(revision_id)
 
@@ -647,23 +614,26 @@ def get_file_revision(record_id, revision_id):
         endpoint_args={"record_id": record.id},
         view_object_url=view_file_url,
     )
-    revision = schema.dump(revision)
 
-    return json_response(200, revision)
+    return json_response(200, schema.dump(revision))
 
 
 @api("/records/<int:id>/uploads")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
+@status(200, "Return the uploads, sorted by creation date in ascending order.")
 def get_uploads(id):
+    """Get all uploads of the record specified by the given *id*.
+
+    Only uploads owned by the current user will be returned.
+    """
     record = Record.query.get_active_or_404(id)
     uploads = current_user.uploads.filter(
         Upload.record_id == record.id, Upload.state != "inactive"
     ).order_by(Upload.created_at)
 
-    schema = UploadSchema(many=True)
     data = {
-        "items": schema.dump(uploads),
+        "items": UploadSchema(many=True).dump(uploads),
         "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
     }
 
@@ -673,15 +643,22 @@ def get_uploads(id):
 @api("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
+@status(200, "Return the upload and additional metadata depending on its state.")
 def get_upload_status(record_id, upload_id):
+    """Get the status of an upload.
+
+    Will return the status of the upload specified by the given *upload_id* of the
+    record specified by the given *record_id*. Depending on the state of the upload,
+    additional metadata will be returned in the ``_meta`` property. Only the status of
+    uploads owned by the current user can be queried.
+    """
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_or_404(upload_id)
 
     if upload.record != record or upload.creator != current_user:
         abort(404)
 
-    schema = UploadSchema()
-    upload_data = schema.dump(upload)
+    data = UploadSchema().dump(upload)
 
     if upload.state != "active":
         task = Task.query.filter(
@@ -694,12 +671,11 @@ def get_upload_status(record_id, upload_id):
             abort(404)
 
         if task.state in ["pending", "running"]:
-            upload_data["_meta"] = {"progress": task.progress}
+            data["_meta"] = {"progress": task.progress}
         elif task.state == "failure":
-            upload_data["_meta"] = {"error": task.result["error"]}
+            data["_meta"] = {"error": task.result["error"]}
         elif task.state == "success":
             file = File.query.get(task.result["file"])
-            schema = FileSchema()
-            upload_data["_meta"] = {"file": schema.dump(file)}
+            data["_meta"] = {"file": FileSchema().dump(file)}
 
-    return json_response(200, upload_data)
+    return json_response(200, data)

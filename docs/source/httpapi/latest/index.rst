@@ -11,4 +11,3 @@ version ``1.0``.
    Collections <collections>
    Groups <groups>
    Users <users>
-   Permissions <permissions>

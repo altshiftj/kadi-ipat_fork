@@ -78,6 +78,7 @@ from kadi.modules.notifications.tasks import _send_mail_task
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
+from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.records.blueprint import bp as records_bp
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
@@ -287,6 +288,7 @@ def _setup_jinja(app):
         {
             "contains_query_param": contains_query_param,
             "get_locale": get_locale,
+            "get_object_roles": get_object_roles,
             "has_permission": has_permission,
             "json_field": json_field,
             "json_user": json_user,
@@ -302,6 +304,7 @@ def _setup_jinja(app):
     app.jinja_env.filters.update(
         {
             "durationformat": durationformat,
+            "force_json": lambda data: json.dumps(data, separators=(",", ":")),
             "pluralize": pluralize,
             "pretty_type_name": pretty_type_name,
             "timestamp": timestamp,

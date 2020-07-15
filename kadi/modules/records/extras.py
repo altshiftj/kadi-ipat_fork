@@ -27,7 +27,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyStr
+from kadi.lib.schemas import NonEmptyString
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import is_special_float
 from kadi.lib.utils import named_tuple
@@ -79,13 +79,13 @@ class ExtraSchema(KadiSchema):
     :attr:`.Record.extras`.
     """
 
-    key = NonEmptyStr(required=True, filters=[strip, normalize])
+    key = NonEmptyString(required=True, filters=[strip, normalize])
 
     value = fields.Raw(missing=None, allow_none=True)
 
-    unit = NonEmptyStr(missing=None, filters=[strip, normalize])
+    unit = NonEmptyString(missing=None, filters=[strip, normalize])
 
-    type = NonEmptyStr(required=True, filters=[strip])
+    type = NonEmptyString(required=True, filters=[strip])
 
     def _validation_error(self, message, index, field=None):
         if field is not None:
