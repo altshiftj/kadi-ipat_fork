@@ -284,6 +284,7 @@ class AutoflaskBase(_AutoflaskBase):
         if autoquickref:
             yield ""
             yield ".. list-table::"
+            yield "    :class: narrow-table"
             yield ""
 
             routes_iter = self.get_routes_iter(app)

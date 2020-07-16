@@ -173,7 +173,7 @@ def delete_file(record_id, file_id):
 @scopes_required("record.update")
 @status(204, "Upload deleted successfully.")
 def delete_upload(record_id, upload_id):
-    """Delete a upload from a record.
+    """Delete an upload from a record.
 
     Will delete the upload specified by the given *upload_id* from the record specified
     by the given *record_id*. Only uploads owned by the current user can be deleted.

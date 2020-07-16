@@ -621,7 +621,12 @@ def get_file_revision(record_id, revision_id):
 @api("/records/<int:id>/uploads")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
-@status(200, "Return the uploads, sorted by creation date in ascending order.")
+@status(
+    200,
+    "Return the uploads, sorted by creation date in ascending order. Additionally, the"
+    " required size for uploading file chunks is returned as the ``_meta.chunk_size``"
+    " property.",
+)
 def get_uploads(id):
     """Get all uploads of the record specified by the given *id*.
 
@@ -634,6 +639,7 @@ def get_uploads(id):
 
     data = {
         "items": UploadSchema(many=True).dump(uploads),
+        "_actions": {"new_upload": url_for("api.new_upload", id=record.id)},
         "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
     }
 
@@ -643,14 +649,17 @@ def get_uploads(id):
 @api("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-@status(200, "Return the upload and additional metadata depending on its state.")
+@status(
+    200,
+    "Return the upload and additional metadata in the ``_meta`` property, depending on"
+    " the state of the upload.",
+)
 def get_upload_status(record_id, upload_id):
     """Get the status of an upload.
 
     Will return the status of the upload specified by the given *upload_id* of the
-    record specified by the given *record_id*. Depending on the state of the upload,
-    additional metadata will be returned in the ``_meta`` property. Only the status of
-    uploads owned by the current user can be queried.
+    record specified by the given *record_id*. Only the status of uploads owned by the
+    current user can be queried.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_or_404(upload_id)

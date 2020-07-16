@@ -354,7 +354,7 @@ def modify_query_params(
 
 
 def download_string(data, filename, mimetype="text/plain"):
-    """Send string data as file to a client.
+    """Send string data as UTF-8 encoded file to a client.
 
     :param data: The string data.
     :param filename: The name of the file.
