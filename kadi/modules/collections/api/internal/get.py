@@ -13,16 +13,40 @@
 # limitations under the License.
 from functools import partial
 
+from flask import abort
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.web import download_string
 from kadi.lib.web import qparam
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.utils import get_export_data
+from kadi.modules.permissions.core import permission_required
 
 
 api = partial(api.route, methods=["GET"])
+
+
+@api("/collections/<int:id>/export/<export_type>", v=None)
+@permission_required("read", "collection", "id")
+@internal_endpoint
+def download_collection_export(id, export_type):
+    """Export and download a collection in a specific format.
+
+    Currently only ``json`` is supported as export type.
+    """
+    collection = Collection.query.get_active_or_404(id)
+    data = get_export_data(collection, export_type)
+
+    if export_type == "json":
+        filename = collection.identifier + ".json"
+        mimetype = "application/json"
+    else:
+        abort(404)
+
+    return download_string(data, filename, mimetype)
 
 
 @api("/collections/select", v=None)

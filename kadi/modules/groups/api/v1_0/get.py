@@ -66,7 +66,6 @@ def get_groups(page, per_page, qparams):
     groups = schema.dump(groups)
 
     data["items"] = groups
-    data["_links"] = {"roles": url_for("api.get_group_roles")}
     data["_actions"] = {"new_group": url_for("api.new_group")}
 
     return json_response(200, data)

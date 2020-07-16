@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import abort
@@ -35,6 +34,7 @@ api = partial(api.route, methods=["POST"])
 @login_required
 @internal_endpoint
 def restore_collection(id):
+    """Restore a deleted collection."""
     collection = Collection.query.get_or_404(id)
 
     if collection.state != "deleted" or current_user != collection.creator:
@@ -53,6 +53,7 @@ def restore_collection(id):
 @login_required
 @internal_endpoint
 def purge_collection(id):
+    """Purge a deleted collection."""
     collection = Collection.query.get_or_404(id)
 
     if collection.state != "deleted" or current_user != collection.creator:

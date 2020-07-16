@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import reqschema
+from kadi.lib.api.utils import status
 from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import update_collection
@@ -36,47 +37,59 @@ api = partial(api.route, methods=["PATCH"])
 @api("/collections/<int:id>")
 @permission_required("update", "collection", "id")
 @scopes_required("collection.update")
+@reqschema(
+    CollectionSchema(exclude=["id"], partial=True),
+    description="The new metadata of the collection.",
+    bind=False,
+)
+@status(201, "Return the updated collection.")
+@status(409, "A conflict occured while trying to update the collection.")
 def edit_collection(id):
-    """Update an existing collection."""
+    """Update the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
 
-    schema = CollectionSchema(
+    data = CollectionSchema(
         previous_collection=collection, exclude=["id"], partial=True
-    )
-    data = schema.load_or_400()
+    ).load_or_400()
 
     if not update_collection(collection, **data):
         return json_error_response(409, description="Error updating collection.")
 
     db.session.commit()
 
-    schema = CollectionSchema()
-    collection = schema.dump(collection)
-
-    return json_response(200, collection)
+    return json_response(200, CollectionSchema().dump(collection))
 
 
 @api("/collections/<int:collection_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
-def change_collection_user_role(collection_id, user_id):
+@reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
+@status(201, "User role successfully changed.")
+@status(409, "When trying to change the creator's role.")
+def change_collection_user_role(collection_id, user_id, schema):
+    """Change a user role of a collection.
+
+    Will change the role of the user specified by the given *user_id* of the collection
+    specified by the given *collection_id*.
+    """
     collection = Collection.query.get_active_or_404(collection_id)
     user = User.query.get_or_404(user_id)
 
-    schema = UserRoleSchema(only=["role.name"])
-    data = schema.load_or_400()
-
-    return change_role(user, collection, data["role"]["name"])
+    return change_role(user, collection, schema.load_or_400()["role"]["name"])
 
 
 @api("/collections/<int:collection_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
-def change_collection_group_role(collection_id, group_id):
+@reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")
+@status(201, "Group role successfully changed.")
+def change_collection_group_role(collection_id, group_id, schema):
+    """Change a group role of a collection.
+
+    Will change the role of the group specified by the given *group_id* of the
+    collection specified by the given *collection_id*.
+    """
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)
 
-    schema = GroupRoleSchema(only=["role.name"])
-    data = schema.load_or_400()
-
-    return change_role(group, collection, data["role"]["name"])
+    return change_role(group, collection, schema.load_or_400()["role"]["name"])

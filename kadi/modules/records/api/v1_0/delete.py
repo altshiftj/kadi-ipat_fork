@@ -102,10 +102,10 @@ def remove_record_collection(record_id, collection_id):
 @scopes_required("record.link")
 @status(204, "Record successfully removed from group.")
 def remove_record_group(record_id, group_id):
-    """Remove a record from a group.
+    """Remove a record link from a group.
 
-    Will remove the record specified by the given *record_id* from the group specified
-    by the given *group_id*.
+    Will remove the record specified by the given *record_id* from the linked group
+    specified by the given *group_id*.
     """
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
