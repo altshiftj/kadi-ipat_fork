@@ -23,8 +23,8 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
-from kadi.lib.storage.local import preview_thumbnail
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.accounts.models import Identity
@@ -50,7 +50,16 @@ route = partial(api.route, methods=["GET"])
 @login_required
 @scopes_required("user.read")
 @paginated
-@qparam("filter", "", parse=strip)
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the users by their display name or username.",
+)
+@status(
+    200,
+    "Return a paginated list of users, sorted by creation date in descending order.",
+)
 def get_users(page, per_page, qparams):
     """Get all users."""
     identity_queries = []
@@ -65,23 +74,22 @@ def get_users(page, per_page, qparams):
 
         identity_queries.append(identities_query)
 
-    user_ids_query = identity_queries[0].union(*identity_queries[1:])
+    user_ids = identity_queries[0].union(*identity_queries[1:])
 
     # No need to filter out merged users, as they do not have any identities and
     # therefore should not appear here anyway.
-    users = (
-        User.query.filter(User.id.in_(user_ids_query))
+    paginated_users = (
+        User.query.filter(User.id.in_(user_ids))
         .order_by(User.created_at.desc())
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        users.total, page, per_page, "api.get_users", **qparams
-    )
-
-    schema = UserSchema(many=True)
-    users = schema.dump(users.items)
-    data["items"] = users
+    data = {
+        "items": UserSchema(many=True).dump(paginated_users.items),
+        **create_pagination_data(
+            paginated_users.total, page, per_page, "api.get_users", **qparams
+        ),
+    }
 
     return json_response(200, data)
 
@@ -89,43 +97,54 @@ def get_users(page, per_page, qparams):
 @route("/users/<int:id>")
 @login_required
 @scopes_required("user.read")
+@status(200, "Return the user.")
 def get_user(id):
-    """Get the user with the given ID."""
+    """Get the user specified by the given *id*."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
 
-    schema = UserSchema()
-    user = schema.dump(user)
-
-    return json_response(200, user)
+    return json_response(200, UserSchema().dump(user))
 
 
 @route("/users/<int:id>/identities")
 @login_required
 @scopes_required("user.read")
+@status(200, "Return a list of identities, sorted by type.")
 def get_user_identities(id):
-    """Get all identities of the user with the given ID."""
+    """Get all identities of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
 
     identities = user.identities.order_by(Identity.type)
-
-    schema = IdentitySchema(many=True)
-    identities = schema.dump(identities)
-
-    return json_response(200, identities)
+    return json_response(200, IdentitySchema(many=True).dump(identities))
 
 
 @route("/users/<int:id>/records")
 @login_required
 @scopes_required("user.read", "record.read")
 @paginated
-@qparam("filter", "", parse=strip)
-@qparam("shared", "")
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the records by their title or identifier.",
+)
+@qparam(
+    "shared",
+    "",
+    description="Flag indicating wether records the current user created should be"
+    " returned or records the current user shared with the specified user. Specifying"
+    " any non-empty value will activate this flag.",
+)
+@status(
+    200,
+    "Return a list of paginated records, sorted by last modification date in descending"
+    " order.",
+)
 def get_user_records(id, page, per_page, qparams):
-    """Get all created or shared records of the user with the given ID."""
+    """Get all created or shared records of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -155,18 +174,17 @@ def get_user_records(id, page, per_page, qparams):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_records.total,
-        page,
-        per_page,
-        "api.get_user_records",
-        id=resource_creator.id,
-        **qparams,
-    )
-
-    schema = RecordSchema(many=True)
-    records = schema.dump(paginated_records.items)
-    data["items"] = records
+    data = {
+        "items": RecordSchema(many=True).dump(paginated_records.items),
+        **create_pagination_data(
+            paginated_records.total,
+            page,
+            per_page,
+            "api.get_user_records",
+            id=resource_creator.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -175,10 +193,26 @@ def get_user_records(id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read", "collection.read")
 @paginated
-@qparam("filter", "", parse=strip)
-@qparam("shared", "")
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the collections by their title or identifier.",
+)
+@qparam(
+    "shared",
+    "",
+    description="Flag indicating wether collections the current user created should be"
+    " returned or collections the current user shared with the specified user."
+    " Specifying any non-empty value will activate this flag.",
+)
+@status(
+    200,
+    "Return a list of paginated collections, sorted by last modification date in"
+    " descending order.",
+)
 def get_user_collections(id, page, per_page, qparams):
-    """Get all created or shared collections of the user with the given ID."""
+    """Get all created or shared collections of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -208,18 +242,17 @@ def get_user_collections(id, page, per_page, qparams):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_collections.total,
-        page,
-        per_page,
-        "api.get_user_collections",
-        id=resource_creator.id,
-        **qparams,
-    )
-
-    schema = CollectionSchema(many=True)
-    collections = schema.dump(paginated_collections.items)
-    data["items"] = collections
+    data = {
+        "items": CollectionSchema(many=True).dump(paginated_collections.items),
+        **create_pagination_data(
+            paginated_collections.total,
+            page,
+            per_page,
+            "api.get_user_collections",
+            id=resource_creator.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -228,10 +261,26 @@ def get_user_collections(id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read", "template.read")
 @paginated
-@qparam("filter", "", parse=strip)
-@qparam("shared", "")
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the templates by their name.",
+)
+@qparam(
+    "shared",
+    "",
+    description="Flag indicating wether templates the current user created should be"
+    " returned or templates the current user shared with the specified user. Specifying"
+    " any non-empty value will activate this flag.",
+)
+@status(
+    200,
+    "Return a list of paginated templates, sorted by last modification date in"
+    " descending order.",
+)
 def get_user_templates(id, page, per_page, qparams):
-    """Get all created or shared templates of the user with the given ID."""
+    """Get all created or shared templates of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -256,18 +305,17 @@ def get_user_templates(id, page, per_page, qparams):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_templates.total,
-        page,
-        per_page,
-        "api.get_user_templates",
-        id=resource_creator.id,
-        **qparams,
-    )
-
-    schema = TemplateSchema(many=True)
-    templates = schema.dump(paginated_templates.items)
-    data["items"] = templates
+    data = {
+        "items": TemplateSchema(many=True).dump(paginated_templates.items),
+        **create_pagination_data(
+            paginated_templates.total,
+            page,
+            per_page,
+            "api.get_user_templates",
+            id=resource_creator.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -276,9 +324,19 @@ def get_user_templates(id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read", "group.read")
 @paginated
-@qparam("filter", "", parse=strip)
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the groups by their title or identifier.",
+)
+@status(
+    200,
+    "Return a list of paginated groups, sorted by last modification date in descending"
+    " order.",
+)
 def get_user_groups(id, page, per_page, qparams):
-    """Get all groups the user with the given ID is a member of."""
+    """Get all groups the user specified by the given *id* is a member of."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -301,32 +359,16 @@ def get_user_groups(id, page, per_page, qparams):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_groups.total,
-        page,
-        per_page,
-        "api.get_user_groups",
-        id=user.id,
-        **qparams,
-    )
-
-    schema = GroupSchema(many=True)
-    groups = schema.dump(paginated_groups.items)
-    data["items"] = groups
+    data = {
+        "items": GroupSchema(many=True).dump(paginated_groups.items),
+        **create_pagination_data(
+            paginated_groups.total,
+            page,
+            per_page,
+            "api.get_user_groups",
+            id=user.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
-
-
-@route("/users/<int:id>/image")
-@login_required
-@scopes_required("user.read")
-def preview_user_image(id):
-    """Get the profile image of the user with the given ID."""
-    user = User.query.get_or_404(id)
-    if user.is_merged:
-        abort(404)
-
-    if user.image_name:
-        return preview_thumbnail(str(user.image_name))
-
-    abort(404)

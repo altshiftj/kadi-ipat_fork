@@ -13,6 +13,7 @@
 # limitations under the License.
 from functools import partial
 
+from flask import abort
 from flask import current_app
 from flask import render_template
 from flask_login import login_required
@@ -21,10 +22,27 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.storage.local import preview_thumbnail
 from kadi.lib.web import qparam
+from kadi.modules.accounts.models import User
 
 
 route = partial(api.route, methods=["GET"])
+
+
+@route("/users/<int:id>/image", v=None)
+@login_required
+@internal_endpoint
+def preview_user_image(id):
+    """Download a users's image thumbnail for direct preview in the browser."""
+    user = User.query.get_or_404(id)
+    if user.is_merged:
+        abort(404)
+
+    if user.image_name:
+        return preview_thumbnail(str(user.image_name))
+
+    abort(404)
 
 
 @route("/users/select", v=None)
@@ -34,12 +52,7 @@ route = partial(api.route, methods=["GET"])
 @qparam("term", "")
 @qparam("exclude", [], multiple=True, type=int)
 def select_users(qparams):
-    """Search users in dynamic selections.
-
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
-    for users having different identities. The ``exclude`` query parameter refers to the
-    user ID of each identity. Does not support the ``action`` query parameter.
-    """
+    """Search users in dynamic selections."""
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
