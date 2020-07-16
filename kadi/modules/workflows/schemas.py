@@ -49,6 +49,7 @@ class WorkflowSchema(KadiSchema):
     def _generate_links(self, obj):
         links = {
             "self": url_for("api.get_workflow", id=obj.id),
+            "download": url_for("api.download_workflow", id=obj.id),
         }
 
         return links

@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
+import json
 from functools import partial
 
 from flask import abort
@@ -21,6 +22,7 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.web import download_string
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.workflows.models import Workflow
@@ -67,3 +69,20 @@ def select_workflows(qparams):
         )
 
     return json_response(200, data)
+
+
+@api("/workflows/<int:id>/download")
+@login_required
+@internal_endpoint
+def download_workflow(id):
+    workflow = Workflow.query.get_or_404(id)
+    if workflow.creator != current_user:
+        abort(404)
+
+    schema = WorkflowSchema()
+    workflow = schema.dump(workflow)
+    name = workflow.get("name") + ".flow"
+    data = workflow.get("data")
+    data = json.dumps(data)
+
+    return download_string(data, name)

@@ -76,6 +76,12 @@
                   <i class="fas fa-save"></i>
                   Save as copy
                 </button>
+                <a v-if="currentWorkflow"
+                  :href="currentWorkflow._links.download"
+                  :class="toolbarBtnClass">
+                   <i class="fas fa-download"></i>
+                  Download
+                </a>
                 <button :class="toolbarBtnClass"
                         :disabled="requestInProgress || !currentWorkflow"
                         @click="deleteWorkflow">
