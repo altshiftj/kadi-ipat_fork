@@ -103,12 +103,8 @@ Improvements
     especially for production environments (e.g. basic security considerations,
     possible backup strategies, ...)
   * Development: Developing tests and plugins, other general topics
-  * API reference: Extracting all necessary docstrings once those have been
-    written for backend and possibly also frontend code (maybe using JSDoc
-    which can also be integrated with Sphinx)
-  * HTTP API: General usage, formats, common responses (e.g. for insufficient
-    permissions) and extracting all necessary docstrings once those have been
-    written
+  * API reference: Document the frontend code/extract the appropriate
+    docstrings (e.g. using JSDoc which can also be integrated with Sphinx)
 
 * ``Files`` More powerful quota system
 

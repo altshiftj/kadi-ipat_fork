@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import reqschema
+from kadi.lib.api.utils import status
 from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -35,42 +36,56 @@ route = partial(api.route, methods=["PATCH"])
 @route("/templates/<int:id>")
 @permission_required("update", "template", "id")
 @scopes_required("template.update")
+@reqschema(
+    TemplateSchema(exclude=["type"], partial=True),
+    description="The new data of the template, depending on its type.",
+    bind=False,
+)
+@status(201, "Return the updated template.")
 def edit_template(id):
+    """Update the template specified by the given *id*."""
     template = Template.query.get_or_404(id)
 
-    schema = TemplateSchema(type=template.type, exclude=["id", "type"], partial=True)
-    data = schema.load_or_400()
+    data = TemplateSchema(
+        type=template.type, exclude=["type"], partial=True
+    ).load_or_400()
 
     update_template(template, **data)
     db.session.commit()
 
-    schema = TemplateSchema()
-    template = schema.dump(template)
-
-    return json_response(200, template)
+    return json_response(200, TemplateSchema().dump(template))
 
 
 @route("/templates/<int:template_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
-def change_template_user_role(template_id, user_id):
+@reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
+@status(201, "User role successfully changed.")
+@status(409, "When trying to change the creator's role.")
+def change_template_user_role(template_id, user_id, schema):
+    """Change a user role of a template.
+
+    Will change the role of the user specified by the given *user_id* of the template
+    specified by the given *template_id*.
+    """
     template = Template.query.get_or_404(template_id)
     user = User.query.get_or_404(user_id)
 
-    schema = UserRoleSchema(only=["role.name"])
-    data = schema.load_or_400()
-
-    return change_role(user, template, data["role"]["name"])
+    return change_role(user, template, schema.load_or_400()["role"]["name"])
 
 
 @route("/templates/<int:template_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
-def change_template_group_role(template_id, group_id):
+@reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")
+@status(201, "Group role successfully changed.")
+def change_template_group_role(template_id, group_id, schema):
+    """Change a group role of a template.
+
+    Will change the role of the group specified by the given *group_id* of the template
+    specified by the given *template_id*.
+    """
     template = Template.query.get_or_404(template_id)
     group = Group.query.get_active_or_404(group_id)
 
-    schema = GroupRoleSchema(only=["role.name"])
-    data = schema.load_or_400()
-
-    return change_role(group, template, data["role"]["name"])
+    return change_role(group, template, schema.load_or_400()["role"]["name"])

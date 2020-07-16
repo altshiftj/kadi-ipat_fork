@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask_login import current_user
@@ -21,6 +20,7 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -44,8 +44,19 @@ route = partial(api.route, methods=["GET"])
 @login_required
 @scopes_required("template.read")
 @paginated
-@qparam("filter", "", parse=strip)
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the templates by their name.",
+)
+@status(
+    200,
+    "Return a paginated list of templates, sorted by last modification date in"
+    " descending order.",
+)
 def get_templates(page, per_page, qparams):
+    """Get all templates."""
     paginated_templates = (
         get_permitted_objects(current_user, "read", "template")
         .filter(Template.name.ilike(f"%{qparams['filter']}%"))
@@ -53,15 +64,13 @@ def get_templates(page, per_page, qparams):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_templates.total, page, per_page, "api.get_templates", **qparams
-    )
-
-    schema = TemplateSchema(many=True)
-    templates = schema.dump(paginated_templates.items)
-
-    data["items"] = templates
-    data["_actions"] = {"new_template": url_for("api.new_template")}
+    data = {
+        "items": TemplateSchema(many=True).dump(paginated_templates.items),
+        "_actions": {"new_template": url_for("api.new_template")},
+        **create_pagination_data(
+            paginated_templates.total, page, per_page, "api.get_templates", **qparams
+        ),
+    }
 
     return json_response(200, data)
 
@@ -69,20 +78,22 @@ def get_templates(page, per_page, qparams):
 @route("/templates/<int:id>")
 @permission_required("read", "template", "id")
 @scopes_required("template.read")
+@status(200, "Return the template.")
 def get_template(id):
+    """Get the template specified by the given *id*."""
     template = Template.query.get_or_404(id)
-
-    schema = TemplateSchema()
-    template = schema.dump(template)
-
-    return json_response(200, template)
+    return json_response(200, TemplateSchema().dump(template))
 
 
 @route("/templates/<int:id>/roles/users")
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "user.read")
 @paginated
+@status(
+    200, "Return a paginated list of user roles, sorted by user ID in ascending order.",
+)
 def get_template_user_roles(id, page, per_page):
+    """Get the user roles of the template specified by the given *id*."""
     template = Template.query.get_or_404(id)
 
     paginated_user_roles = (
@@ -92,17 +103,18 @@ def get_template_user_roles(id, page, per_page):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_user_roles.total,
-        page,
-        per_page,
-        "api.get_template_user_roles",
-        id=template.id,
-    )
-
-    schema = UserRoleSchema(obj=template)
-    user_roles = schema.dump_from_iterable(paginated_user_roles.items)
-    data["items"] = user_roles
+    data = {
+        "items": UserRoleSchema(obj=template).dump_from_iterable(
+            paginated_user_roles.items
+        ),
+        **create_pagination_data(
+            paginated_user_roles.total,
+            page,
+            per_page,
+            "api.get_template_user_roles",
+            id=template.id,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -111,7 +123,12 @@ def get_template_user_roles(id, page, per_page):
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "group.read")
 @paginated
+@status(
+    200,
+    "Return a paginated list of group roles, sorted by group ID in ascending order.",
+)
 def get_template_group_roles(id, page, per_page):
+    """Get the group roles of the template specified by the given *id*."""
     template = Template.query.get_or_404(id)
 
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
@@ -126,16 +143,17 @@ def get_template_group_roles(id, page, per_page):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_group_roles.total,
-        page,
-        per_page,
-        "api.get_template_group_roles",
-        id=template.id,
-    )
-
-    schema = GroupRoleSchema(obj=template)
-    group_roles = schema.dump_from_iterable(paginated_group_roles.items)
-    data["items"] = group_roles
+    data = {
+        "items": GroupRoleSchema(obj=template).dump_from_iterable(
+            paginated_group_roles.items
+        ),
+        **create_pagination_data(
+            paginated_group_roles.total,
+            page,
+            per_page,
+            "api.get_template_group_roles",
+            id=template.id,
+        ),
+    }
 
     return json_response(200, data)
