@@ -72,6 +72,8 @@ deploy-docs:
     - docker
   only:
     - master@iam-cms/kadi
+  except:
+    - schedules
   script:
     - pip install -e .[docs]
     - make -C docs/ html
