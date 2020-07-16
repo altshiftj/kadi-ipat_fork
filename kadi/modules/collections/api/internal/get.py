@@ -26,10 +26,10 @@ from kadi.modules.collections.utils import get_export_data
 from kadi.modules.permissions.core import permission_required
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/collections/<int:id>/export/<export_type>", v=None)
+@route("/collections/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "collection", "id")
 @internal_endpoint
 def download_collection_export(id, export_type):
@@ -49,7 +49,7 @@ def download_collection_export(id, export_type):
     return download_string(data, filename, mimetype)
 
 
-@api("/collections/select", v=None)
+@route("/collections/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)

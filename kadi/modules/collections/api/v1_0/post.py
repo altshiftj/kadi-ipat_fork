@@ -35,10 +35,10 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/collections")
+@route("/collections")
 @permission_required("create", "collection", None)
 @scopes_required("collection.create")
 @reqschema(
@@ -57,7 +57,7 @@ def new_collection(schema):
     return json_response(201, CollectionSchema().dump(collection))
 
 
-@api("/collections/<int:id>/records")
+@route("/collections/<int:id>/records")
 @permission_required("link", "collection", "id")
 @scopes_required("collection.link")
 @reqschema(
@@ -72,7 +72,7 @@ def add_collection_record(id, schema):
     return add_link(collection.records, record)
 
 
-@api("/collections/<int:id>/groups")
+@route("/collections/<int:id>/groups")
 @permission_required("link", "collection", "id")
 @scopes_required("collection.link")
 @reqschema(
@@ -87,7 +87,7 @@ def add_collection_group(id, schema):
     return add_link(collection.groups, group)
 
 
-@api("/collections/<int:id>/roles/users")
+@route("/collections/<int:id>/roles/users")
 @permission_required("permissions", "collection", "id")
 @scopes_required("collection.permissions")
 @reqschema(
@@ -105,7 +105,7 @@ def add_collection_user_role(id, schema):
     return add_role(user, collection, data["role"]["name"])
 
 
-@api("/collections/<int:id>/roles/groups")
+@route("/collections/<int:id>/roles/groups")
 @permission_required("permissions", "collection", "id")
 @scopes_required("collection.permissions")
 @reqschema(

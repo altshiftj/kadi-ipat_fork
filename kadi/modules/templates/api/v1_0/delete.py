@@ -26,10 +26,10 @@ from kadi.modules.templates.core import delete_template as _delete_template
 from kadi.modules.templates.models import Template
 
 
-api = partial(api.route, methods=["DELETE"])
+route = partial(api.route, methods=["DELETE"])
 
 
-@api("/templates/<int:id>")
+@route("/templates/<int:id>")
 @permission_required("delete", "template", "id")
 @scopes_required("template.delete")
 def delete_template(id):
@@ -41,7 +41,7 @@ def delete_template(id):
     return json_response(204)
 
 
-@api("/templates/<int:template_id>/roles/users/<int:user_id>")
+@route("/templates/<int:template_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 def remove_template_user_role(template_id, user_id):
@@ -51,7 +51,7 @@ def remove_template_user_role(template_id, user_id):
     return remove_role(user, template)
 
 
-@api("/templates/<int:template_id>/roles/groups/<int:group_id>")
+@route("/templates/<int:template_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 def remove_template_group_role(template_id, group_id):

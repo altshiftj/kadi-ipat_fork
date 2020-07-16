@@ -29,10 +29,10 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/templates")
+@route("/templates")
 @permission_required("create", "template", None)
 @scopes_required("template.create")
 def new_template():
@@ -46,7 +46,7 @@ def new_template():
     return json_response(201, template)
 
 
-@api("/templates/<int:id>/roles/users")
+@route("/templates/<int:id>/roles/users")
 @permission_required("permissions", "template", "id")
 @scopes_required("template.permissions")
 def add_template_user_role(id):
@@ -59,7 +59,7 @@ def add_template_user_role(id):
     return add_role(user, template, data["role"]["name"])
 
 
-@api("/templates/<int:id>/roles/groups")
+@route("/templates/<int:id>/roles/groups")
 @permission_required("permissions", "template", "id")
 @scopes_required("template.permissions")
 def add_template_group_role(id):

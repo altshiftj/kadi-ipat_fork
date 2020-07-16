@@ -31,10 +31,10 @@ from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 
 
-api = partial(api.route, methods=["PATCH"])
+route = partial(api.route, methods=["PATCH"])
 
 
-@api("/collections/<int:id>")
+@route("/collections/<int:id>")
 @permission_required("update", "collection", "id")
 @scopes_required("collection.update")
 @reqschema(
@@ -59,7 +59,7 @@ def edit_collection(id):
     return json_response(200, CollectionSchema().dump(collection))
 
 
-@api("/collections/<int:collection_id>/roles/users/<int:user_id>")
+@route("/collections/<int:collection_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
@@ -77,7 +77,7 @@ def change_collection_user_role(collection_id, user_id, schema):
     return change_role(user, collection, schema.load_or_400()["role"]["name"])
 
 
-@api("/collections/<int:collection_id>/roles/groups/<int:group_id>")
+@route("/collections/<int:collection_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")

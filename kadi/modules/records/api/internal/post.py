@@ -31,10 +31,10 @@ from kadi.modules.records.tasks import start_package_files_task
 from kadi.modules.records.tasks import start_purge_record_task
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/records/<int:id>/files/download", v=None)
+@route("/records/<int:id>/files/download", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
 def download_record_files(id):
@@ -64,7 +64,7 @@ def download_record_files(id):
     return json_response(202)
 
 
-@api("/records/<int:id>/restore", v=None)
+@route("/records/<int:id>/restore", v=None)
 @login_required
 @internal_endpoint
 def restore_record(id):
@@ -83,7 +83,7 @@ def restore_record(id):
     return json_response(200, record)
 
 
-@api("/records/<int:id>/purge", v=None)
+@route("/records/<int:id>/purge", v=None)
 @login_required
 @internal_endpoint
 def purge_record(id):

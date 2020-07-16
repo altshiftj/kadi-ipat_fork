@@ -42,10 +42,10 @@ from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import save_chunk
 
 
-api = partial(api.route, methods=["PUT"])
+route = partial(api.route, methods=["PUT"])
 
 
-@api("/records/<int:record_id>/files/<uuid:file_id>")
+@route("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqschema(
@@ -94,7 +94,7 @@ def edit_file_data(record_id, file_id, schema):
     return json_response(201, data)
 
 
-@api("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@route("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqbody(

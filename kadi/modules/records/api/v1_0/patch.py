@@ -36,10 +36,10 @@ from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordSchema
 
 
-api = partial(api.route, methods=["PATCH"])
+route = partial(api.route, methods=["PATCH"])
 
 
-@api("/records/<int:id>")
+@route("/records/<int:id>")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
 @reqschema(
@@ -64,7 +64,7 @@ def edit_record(id):
     return json_response(200, RecordSchema().dump(record))
 
 
-@api("/records/<int:record_id>/roles/users/<int:user_id>")
+@route("/records/<int:record_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
@@ -82,7 +82,7 @@ def change_record_user_role(record_id, user_id, schema):
     return change_role(user, record, schema.load_or_400()["role"]["name"])
 
 
-@api("/records/<int:record_id>/roles/groups/<int:group_id>")
+@route("/records/<int:record_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")
@@ -99,7 +99,7 @@ def change_record_group_role(record_id, group_id, schema):
     return change_role(group, record, schema.load_or_400()["role"]["name"])
 
 
-@api("/records/<int:record_id>/files/<uuid:file_id>")
+@route("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqschema(

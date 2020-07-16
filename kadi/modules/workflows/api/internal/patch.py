@@ -27,10 +27,10 @@ from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
 
-api = partial(api.route, methods=["PATCH"])
+route = partial(api.route, methods=["PATCH"])
 
 
-@api("/workflows/<int:id>", v=None)
+@route("/workflows/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def edit_workflow(id):

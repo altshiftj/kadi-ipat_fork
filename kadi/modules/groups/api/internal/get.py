@@ -25,10 +25,10 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/groups/<int:id>/image", v=None)
+@route("/groups/<int:id>/image", v=None)
 @permission_required("read", "group", "id")
 @internal_endpoint
 def preview_group_image(id):
@@ -41,7 +41,7 @@ def preview_group_image(id):
     abort(404)
 
 
-@api("/groups/select", v=None)
+@route("/groups/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)

@@ -28,10 +28,10 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import Record
 
 
-api = partial(api.route, methods=["DELETE"])
+route = partial(api.route, methods=["DELETE"])
 
 
-@api("/collections/<int:id>")
+@route("/collections/<int:id>")
 @permission_required("delete", "collection", "id")
 @scopes_required("collection.delete")
 @status(204, "Collection deleted successfully.")
@@ -45,7 +45,7 @@ def delete_collection(id):
     return json_response(204)
 
 
-@api("/collections/<int:collection_id>/records/<int:record_id>")
+@route("/collections/<int:collection_id>/records/<int:record_id>")
 @permission_required("link", "collection", "collection_id")
 @scopes_required("collection.link")
 @status(204, "Record successfully removed from collection.")
@@ -61,7 +61,7 @@ def remove_collection_record(collection_id, record_id):
     return remove_link(collection.records, record)
 
 
-@api("/collections/<int:collection_id>/groups/<int:group_id>")
+@route("/collections/<int:collection_id>/groups/<int:group_id>")
 @permission_required("link", "collection", "collection_id")
 @scopes_required("collection.link")
 @status(204, "Collection successfully removed from group.")
@@ -77,7 +77,7 @@ def remove_collection_group(collection_id, group_id):
     return remove_link(collection.groups, group)
 
 
-@api("/collections/<int:collection_id>/roles/users/<int:user_id>")
+@route("/collections/<int:collection_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @status(204, "User role successfully removed from collection.")
@@ -94,7 +94,7 @@ def remove_collection_user_role(collection_id, user_id):
     return remove_role(user, collection)
 
 
-@api("/collections/<int:collection_id>/roles/groups/<int:group_id>")
+@route("/collections/<int:collection_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @status(204, "Group role successfully removed from collection.")

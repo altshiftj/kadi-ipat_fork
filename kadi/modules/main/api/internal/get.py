@@ -30,10 +30,10 @@ from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/tags/select", v=None)
+@route("/tags/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
@@ -73,7 +73,7 @@ def select_tags(qparams):
     return json_response(200, data)
 
 
-@api("/search", v=None)
+@route("/search", v=None)
 @login_required
 @internal_endpoint
 @qparam("query", "")

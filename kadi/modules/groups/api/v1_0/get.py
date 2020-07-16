@@ -42,10 +42,10 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/groups")
+@route("/groups")
 @login_required
 @scopes_required("group.read")
 @paginated(page_max=100)
@@ -73,7 +73,7 @@ def get_groups(page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/groups/<int:id>")
+@route("/groups/<int:id>")
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
 @status(200, "Return the group.")
@@ -83,7 +83,7 @@ def get_group(id):
     return json_response(200, GroupSchema().dump(group))
 
 
-@api("/groups/identifier/<identifier:identifier>")
+@route("/groups/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("group.read")
 @status(200, "Return the group.")
@@ -97,7 +97,7 @@ def get_group_by_identifier(identifier):
     return json_response(200, GroupSchema().dump(group))
 
 
-@api("/groups/<int:id>/records")
+@route("/groups/<int:id>/records")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "record.read")
 @paginated
@@ -133,7 +133,7 @@ def get_group_records(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/groups/<int:id>/collections")
+@route("/groups/<int:id>/collections")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "collection.read")
 @paginated
@@ -172,7 +172,7 @@ def get_group_collections(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/groups/<int:id>/members")
+@route("/groups/<int:id>/members")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "user.read")
 @paginated
@@ -206,7 +206,7 @@ def get_group_members(id, page, per_page):
     return json_response(200, data)
 
 
-@api("/groups/<int:id>/revisions")
+@route("/groups/<int:id>/revisions")
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
 @paginated
@@ -247,7 +247,7 @@ def get_group_revisions(id, page, per_page):
     return json_response(200, data)
 
 
-@api("/groups/<int:group_id>/revisions/<int:revision_id>")
+@route("/groups/<int:group_id>/revisions/<int:revision_id>")
 @permission_required("read", "group", "group_id")
 @scopes_required("group.read")
 @status(200, "Return the revision.")

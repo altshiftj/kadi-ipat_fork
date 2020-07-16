@@ -32,10 +32,10 @@ from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/settings/access_tokens", v=None)
+@route("/settings/access_tokens", v=None)
 @login_required
 @internal_endpoint
 @paginated
@@ -53,7 +53,7 @@ def get_access_tokens(page, per_page):
     return json_response(200, data)
 
 
-@api("/settings/deleted_resources", v=None)
+@route("/settings/deleted_resources", v=None)
 @login_required
 @internal_endpoint
 @paginated

@@ -24,10 +24,10 @@ from kadi.lib.api.core import json_response
 from kadi.lib.web import qparam
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/users/select", v=None)
+@route("/users/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)

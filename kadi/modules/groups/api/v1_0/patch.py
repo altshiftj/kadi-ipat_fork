@@ -29,10 +29,10 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
 
 
-api = partial(api.route, methods=["PATCH"])
+route = partial(api.route, methods=["PATCH"])
 
 
-@api("/groups/<int:id>")
+@route("/groups/<int:id>")
 @permission_required("update", "group", "id")
 @scopes_required("group.update")
 @reqschema(
@@ -55,7 +55,7 @@ def edit_group(id, schema):
     return json_response(200, GroupSchema().dump(group))
 
 
-@api("/groups/<int:group_id>/members/<int:user_id>")
+@route("/groups/<int:group_id>/members/<int:user_id>")
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
 @reqschema(UserRoleSchema(only=["role.name"]), description="The new member.")

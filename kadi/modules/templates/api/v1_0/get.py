@@ -37,10 +37,10 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/templates")
+@route("/templates")
 @login_required
 @scopes_required("template.read")
 @paginated
@@ -66,7 +66,7 @@ def get_templates(page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/templates/<int:id>")
+@route("/templates/<int:id>")
 @permission_required("read", "template", "id")
 @scopes_required("template.read")
 def get_template(id):
@@ -78,7 +78,7 @@ def get_template(id):
     return json_response(200, template)
 
 
-@api("/templates/<int:id>/roles/users")
+@route("/templates/<int:id>/roles/users")
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "user.read")
 @paginated
@@ -107,7 +107,7 @@ def get_template_user_roles(id, page, per_page):
     return json_response(200, data)
 
 
-@api("/templates/<int:id>/roles/groups")
+@route("/templates/<int:id>/roles/groups")
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "group.read")
 @paginated

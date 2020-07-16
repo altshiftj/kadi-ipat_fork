@@ -44,10 +44,10 @@ from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.utils import get_export_data
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/records/<int:id>/export/<export_type>", v=None)
+@route("/records/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
 def download_record_export(id, export_type):
@@ -67,7 +67,7 @@ def download_record_export(id, export_type):
     return download_string(data, filename, mimetype)
 
 
-@api("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
+@route("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
 def get_file_preview(record_id, file_id):
@@ -103,7 +103,7 @@ def get_file_preview(record_id, file_id):
     return json_response(200, data)
 
 
-@api("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
+@route("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
 def preview_file(record_id, file_id):
@@ -121,7 +121,7 @@ def preview_file(record_id, file_id):
     abort(404)
 
 
-@api("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
+@route("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
 def download_temporary_file(record_id, temporary_file_id):
@@ -135,7 +135,7 @@ def download_temporary_file(record_id, temporary_file_id):
     return _download_temporary_file(temporary_file)
 
 
-@api("/records/select", v=None)
+@route("/records/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
@@ -156,7 +156,7 @@ def select_records(qparams):
     )
 
 
-@api("/records/select/types", v=None)
+@route("/records/select/types", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
@@ -191,7 +191,7 @@ def select_record_types(qparams):
 # pylint: disable=missing-function-docstring
 
 
-@api("/records/<int:id>/tools", v=None)
+@route("/records/<int:id>/tools", v=None)
 @permission_required("update", "record", "id")
 @internal_endpoint
 def get_calculation_tools(id):
@@ -204,7 +204,7 @@ def get_calculation_tools(id):
     return json_response(200, tools)
 
 
-@api("/records/<int:id>/tools/tasks", v=None)
+@route("/records/<int:id>/tools/tasks", v=None)
 @permission_required("update", "record", "id")
 @internal_endpoint
 def get_calculation_tasks(id):

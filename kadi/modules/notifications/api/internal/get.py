@@ -24,10 +24,10 @@ from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.schemas import NotificationSchema
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/notifications", v=None)
+@route("/notifications", v=None)
 @login_required
 @internal_endpoint
 def get_notifications():
@@ -40,7 +40,7 @@ def get_notifications():
     return json_response(200, notifications)
 
 
-@api("/notifications/<int:id>", v=None)
+@route("/notifications/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def get_notification(id):

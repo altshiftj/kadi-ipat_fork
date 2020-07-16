@@ -50,10 +50,10 @@ from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.tasks import start_merge_chunks_task
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/records")
+@route("/records")
 @permission_required("create", "record", None)
 @scopes_required("record.create")
 @reqschema(RecordSchema(exclude=["id"]), description="The metadata of the new record.")
@@ -70,7 +70,7 @@ def new_record(schema):
     return json_response(201, RecordSchema().dump(record))
 
 
-@api("/records/<int:id>/records")
+@route("/records/<int:id>/records")
 @permission_required("link", "record", "id")
 @scopes_required("record.link")
 @reqschema(
@@ -104,7 +104,7 @@ def add_record_link(id, schema):
     return json_response(201, RecordLinkSchema().dump(record_link))
 
 
-@api("/records/<int:id>/collections")
+@route("/records/<int:id>/collections")
 @permission_required("link", "record", "id")
 @scopes_required("record.link")
 @reqschema(
@@ -119,7 +119,7 @@ def add_record_collection(id, schema):
     return add_link(record.collections, collection)
 
 
-@api("/records/<int:id>/groups")
+@route("/records/<int:id>/groups")
 @permission_required("link", "record", "id")
 @scopes_required("record.link")
 @reqschema(GroupSchema(only=["id"]), description="The group to link the record with.")
@@ -132,7 +132,7 @@ def add_record_group(id, schema):
     return add_link(record.groups, group)
 
 
-@api("/records/<int:id>/roles/users")
+@route("/records/<int:id>/roles/users")
 @permission_required("permissions", "record", "id")
 @scopes_required("record.permissions")
 @reqschema(
@@ -150,7 +150,7 @@ def add_record_user_role(id, schema):
     return add_role(user, record, data["role"]["name"])
 
 
-@api("/records/<int:id>/roles/groups")
+@route("/records/<int:id>/roles/groups")
 @permission_required("permissions", "record", "id")
 @scopes_required("record.permissions")
 @reqschema(
@@ -168,7 +168,7 @@ def add_record_group_role(id, schema):
     return add_role(group, record, data["role"]["name"])
 
 
-@api("/records/<int:id>/uploads")
+@route("/records/<int:id>/uploads")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
 @reqschema(UploadSchema(), description="The metadata of the new upload.")
@@ -219,7 +219,7 @@ def new_upload(id, schema):
     return json_response(201, data)
 
 
-@api("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@route("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @status(202, "The upload processing task was started successfully.")

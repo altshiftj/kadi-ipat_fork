@@ -43,10 +43,10 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/users")
+@route("/users")
 @login_required
 @scopes_required("user.read")
 @paginated
@@ -86,7 +86,7 @@ def get_users(page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/users/<int:id>")
+@route("/users/<int:id>")
 @login_required
 @scopes_required("user.read")
 def get_user(id):
@@ -101,7 +101,7 @@ def get_user(id):
     return json_response(200, user)
 
 
-@api("/users/<int:id>/identities")
+@route("/users/<int:id>/identities")
 @login_required
 @scopes_required("user.read")
 def get_user_identities(id):
@@ -118,7 +118,7 @@ def get_user_identities(id):
     return json_response(200, identities)
 
 
-@api("/users/<int:id>/records")
+@route("/users/<int:id>/records")
 @login_required
 @scopes_required("user.read", "record.read")
 @paginated
@@ -171,7 +171,7 @@ def get_user_records(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/users/<int:id>/collections")
+@route("/users/<int:id>/collections")
 @login_required
 @scopes_required("user.read", "collection.read")
 @paginated
@@ -224,7 +224,7 @@ def get_user_collections(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/users/<int:id>/templates")
+@route("/users/<int:id>/templates")
 @login_required
 @scopes_required("user.read", "template.read")
 @paginated
@@ -272,7 +272,7 @@ def get_user_templates(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/users/<int:id>/groups")
+@route("/users/<int:id>/groups")
 @login_required
 @scopes_required("user.read", "group.read")
 @paginated
@@ -317,7 +317,7 @@ def get_user_groups(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@api("/users/<int:id>/image")
+@route("/users/<int:id>/image")
 @login_required
 @scopes_required("user.read")
 def preview_user_image(id):

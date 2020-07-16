@@ -20,10 +20,10 @@ from kadi.lib.api.core import json_response
 from kadi.lib.web import url_for
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("")
+@route("")
 @login_required
 def get_endpoints():
     """Get the base API endpoint that might be relevant for a client."""

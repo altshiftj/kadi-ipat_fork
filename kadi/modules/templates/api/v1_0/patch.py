@@ -29,10 +29,10 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-api = partial(api.route, methods=["PATCH"])
+route = partial(api.route, methods=["PATCH"])
 
 
-@api("/templates/<int:id>")
+@route("/templates/<int:id>")
 @permission_required("update", "template", "id")
 @scopes_required("template.update")
 def edit_template(id):
@@ -50,7 +50,7 @@ def edit_template(id):
     return json_response(200, template)
 
 
-@api("/templates/<int:template_id>/roles/users/<int:user_id>")
+@route("/templates/<int:template_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 def change_template_user_role(template_id, user_id):
@@ -63,7 +63,7 @@ def change_template_user_role(template_id, user_id):
     return change_role(user, template, data["role"]["name"])
 
 
-@api("/templates/<int:template_id>/roles/groups/<int:group_id>")
+@route("/templates/<int:template_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 def change_template_group_role(template_id, group_id):

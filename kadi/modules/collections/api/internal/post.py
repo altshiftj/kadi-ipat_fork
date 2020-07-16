@@ -27,10 +27,10 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/collections/<int:id>/restore", v=None)
+@route("/collections/<int:id>/restore", v=None)
 @login_required
 @internal_endpoint
 def restore_collection(id):
@@ -49,7 +49,7 @@ def restore_collection(id):
     return json_response(200, collection)
 
 
-@api("/collections/<int:id>/purge", v=None)
+@route("/collections/<int:id>/purge", v=None)
 @login_required
 @internal_endpoint
 def purge_collection(id):

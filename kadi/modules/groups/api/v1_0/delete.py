@@ -28,10 +28,10 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import Record
 
 
-api = partial(api.route, methods=["DELETE"])
+route = partial(api.route, methods=["DELETE"])
 
 
-@api("/groups/<int:id>")
+@route("/groups/<int:id>")
 @permission_required("delete", "group", "id")
 @scopes_required("group.delete")
 @status(204, "Group deleted successfully.")
@@ -45,7 +45,7 @@ def delete_group(id):
     return json_response(204)
 
 
-@api("/groups/<int:group_id>/records/<int:record_id>")
+@route("/groups/<int:group_id>/records/<int:record_id>")
 @permission_required("link", "group", "group_id")
 @scopes_required("group.link")
 @status(204, "Record successfully removed from group.")
@@ -61,7 +61,7 @@ def remove_group_record(group_id, record_id):
     return remove_link(group.records, record)
 
 
-@api("/groups/<int:group_id>/collections/<int:collection_id>")
+@route("/groups/<int:group_id>/collections/<int:collection_id>")
 @permission_required("link", "group", "group_id")
 @scopes_required("group.link")
 @status(204, "Collection successfully removed from group.")
@@ -77,7 +77,7 @@ def remove_group_collection(group_id, collection_id):
     return remove_link(group.collections, collection)
 
 
-@api("/groups/<int:group_id>/members/<int:user_id>")
+@route("/groups/<int:group_id>/members/<int:user_id>")
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
 @status(204, "Member successfully removed from group.")

@@ -25,10 +25,10 @@ from kadi.lib.api.core import json_response
 from kadi.modules.workflows.models import Workflow
 
 
-api = partial(api.route, methods=["DELETE"])
+route = partial(api.route, methods=["DELETE"])
 
 
-@api("/workflows/<int:id>", v=None)
+@route("/workflows/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def remove_workflow(id):

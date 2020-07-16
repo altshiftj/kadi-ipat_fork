@@ -27,10 +27,10 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/groups/<int:id>/restore", v=None)
+@route("/groups/<int:id>/restore", v=None)
 @login_required
 @internal_endpoint
 def restore_group(id):
@@ -49,7 +49,7 @@ def restore_group(id):
     return json_response(200, group)
 
 
-@api("/groups/<int:id>/purge", v=None)
+@route("/groups/<int:id>/purge", v=None)
 @login_required
 @internal_endpoint
 def purge_group(id):

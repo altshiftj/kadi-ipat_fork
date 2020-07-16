@@ -27,10 +27,10 @@ from kadi.modules.notifications.core import (
 from kadi.modules.notifications.models import Notification
 
 
-api = partial(api.route, methods=["DELETE"])
+route = partial(api.route, methods=["DELETE"])
 
 
-@api("/notifications/<int:id>", v=None)
+@route("/notifications/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def dismiss_notification(id):

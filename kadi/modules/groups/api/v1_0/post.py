@@ -34,10 +34,10 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/groups")
+@route("/groups")
 @permission_required("create", "group", None)
 @scopes_required("group.create")
 @reqschema(GroupSchema(exclude=["id"]), description="The metadata of the new group.")
@@ -54,7 +54,7 @@ def new_group(schema):
     return json_response(201, GroupSchema().dump(group))
 
 
-@api("/groups/<int:id>/records")
+@route("/groups/<int:id>/records")
 @permission_required("link", "group", "id")
 @scopes_required("group.link")
 @reqschema(RecordSchema(only=["id"]), description="The record to link with the group.")
@@ -67,7 +67,7 @@ def add_group_record(id, schema):
     return add_link(group.records, record)
 
 
-@api("/groups/<int:id>/collections")
+@route("/groups/<int:id>/collections")
 @permission_required("link", "group", "id")
 @scopes_required("group.link")
 @reqschema(
@@ -82,7 +82,7 @@ def add_group_collection(id, schema):
     return add_link(group.collections, collection)
 
 
-@api("/groups/<int:id>/members")
+@route("/groups/<int:id>/members")
 @permission_required("members", "group", "id")
 @scopes_required("group.members")
 @reqschema(

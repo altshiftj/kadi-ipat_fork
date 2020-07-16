@@ -29,10 +29,10 @@ from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/workflows/<int:id>", v=None)
+@route("/workflows/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def get_workflow(id):
@@ -46,7 +46,7 @@ def get_workflow(id):
     return json_response(200, workflow)
 
 
-@api("/workflows/select", v=None)
+@route("/workflows/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
@@ -71,7 +71,7 @@ def select_workflows(qparams):
     return json_response(200, data)
 
 
-@api("/workflows/<int:id>/download", v=None)
+@route("/workflows/<int:id>/download", v=None)
 @login_required
 @internal_endpoint
 def download_workflow(id):

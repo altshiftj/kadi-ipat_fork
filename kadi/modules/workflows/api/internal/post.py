@@ -25,10 +25,10 @@ from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
 
-api = partial(api.route, methods=["POST"])
+route = partial(api.route, methods=["POST"])
 
 
-@api("/workflows", v=None)
+@route("/workflows", v=None)
 @login_required
 @internal_endpoint
 def new_workflow():

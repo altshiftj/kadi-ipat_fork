@@ -25,10 +25,10 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
 
 
-api = partial(api.route, methods=["DELETE"])
+route = partial(api.route, methods=["DELETE"])
 
 
-@api("/settings/access_tokens/<int:id>", v=None)
+@route("/settings/access_tokens/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def remove_access_token(id):

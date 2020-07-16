@@ -25,10 +25,10 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.templates.models import Template
 
 
-api = partial(api.route, methods=["GET"])
+route = partial(api.route, methods=["GET"])
 
 
-@api("/templates/select", v=None)
+@route("/templates/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
