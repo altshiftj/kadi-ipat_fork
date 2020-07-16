@@ -281,25 +281,25 @@ def save_as_thumbnail(filename, file, image_size=(512, 512)):
     return False
 
 
-def delete_thumbnail(filename):
+def delete_thumbnail(image_name):
     """Delete a saved thumbnail file.
 
     This is the inverse operation of :func:`save_as_thumbnail`.
 
-    :param filename: The name of the file.
+    :param image_name: The unique name of the thumbnail.
     """
-    filepath = _create_uploads_path(filename)
+    filepath = _create_uploads_path(image_name)
 
     storage = LocalStorage()
     storage.delete(filepath)
     storage.remove_empty_parent_dirs(filepath, num_dirs=2)
 
 
-def preview_thumbnail(filename):
+def preview_thumbnail(image_name):
     """Send a thumbnail to a client.
 
-    :param filename: The name of the thumbnail.
+    :param image_name: The unique name of the thumbnail.
     :return: The response object.
     """
-    filepath = _create_uploads_path(filename)
+    filepath = _create_uploads_path(image_name)
     return send_file(filepath, mimetype="image/jpeg")

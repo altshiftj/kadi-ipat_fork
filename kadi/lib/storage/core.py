@@ -87,11 +87,11 @@ def create_storage(storage_type="local", **kwargs):
     return None
 
 
-def create_filepath(filename, storage_type="local"):
-    """Create a file path from a filename suitable for storage.
+def create_filepath(file_identifier, storage_type="local"):
+    """Create a file path from a file identifier suitable for storage.
 
-    :param filename: The name of the file. This should generally be a file's internal,
-        unique ID suitable for an actual file name (e.g. a UUID like in
+    :param file_identifier: The identifier of the file. This should generally be a
+        file's internal, unique ID suitable for an actual file name (e.g. a UUID like in
         :attr:`.File.id`).
     :param storage_type: (optional) The type of the file's storage.
     :return: The created file path or ``None`` if the given storage type is invalid.
@@ -99,7 +99,9 @@ def create_filepath(filename, storage_type="local"):
     from .local import LocalStorage
 
     if storage_type == "local":
-        filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=3)
+        filepath = LocalStorage.filepath_from_name(
+            file_identifier, dir_len=2, num_dirs=3
+        )
         return os.path.join(current_app.config["STORAGE_PATH"], filepath)
 
     return None

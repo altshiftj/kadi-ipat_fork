@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import abort
@@ -35,6 +34,7 @@ api = partial(api.route, methods=["POST"])
 @login_required
 @internal_endpoint
 def restore_group(id):
+    """Restore a deleted group."""
     group = Group.query.get_or_404(id)
 
     if group.state != "deleted" or current_user != group.creator:
@@ -53,6 +53,7 @@ def restore_group(id):
 @login_required
 @internal_endpoint
 def purge_group(id):
+    """Purge a deleted group."""
     group = Group.query.get_or_404(id)
 
     if group.state != "deleted" or current_user != group.creator:

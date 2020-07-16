@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import abort
@@ -22,10 +21,10 @@ from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.api.utils import status
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
-from kadi.lib.storage.local import preview_thumbnail
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -50,23 +49,26 @@ api = partial(api.route, methods=["GET"])
 @login_required
 @scopes_required("group.read")
 @paginated(page_max=100)
-@qparam("query", "")
-@qparam("sort", "_score")
+@qparam("query", "", description="The search query.")
+@qparam("sort", "_score", description="The order of the search results.")
+@status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
-    """Search and filter for groups."""
+    """Get all groups or search and filter for specific groups.
+
+    See :func:`kadi.modules.groups.core.search_groups` for a more detailed explanation
+    of the query parameters.
+    """
     groups, total_groups = search_groups(
         qparams["query"], sort=qparams["sort"], page=page, per_page=per_page
     )
 
-    data = create_pagination_data(
-        total_groups, page, per_page, "api.get_groups", **qparams
-    )
-
-    schema = GroupSchema(many=True)
-    groups = schema.dump(groups)
-
-    data["items"] = groups
-    data["_actions"] = {"new_group": url_for("api.new_group")}
+    data = {
+        "items": GroupSchema(many=True).dump(groups),
+        "_actions": {"new_group": url_for("api.new_group")},
+        **create_pagination_data(
+            total_groups, page, per_page, "api.get_groups", **qparams
+        ),
+    }
 
     return json_response(200, data)
 
@@ -74,55 +76,59 @@ def get_groups(page, per_page, qparams):
 @api("/groups/<int:id>")
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
+@status(200, "Return the group.")
 def get_group(id):
-    """Get the group with the given ID."""
+    """Get the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
-
-    schema = GroupSchema()
-    group = schema.dump(group)
-
-    return json_response(200, group)
+    return json_response(200, GroupSchema().dump(group))
 
 
 @api("/groups/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("group.read")
+@status(200, "Return the group.")
 def get_group_by_identifier(identifier):
+    """Get the group specified by the given *identifier*."""
     group = Group.query.filter_by(identifier=identifier, state="active").first_or_404()
 
     if not has_permission(current_user, "read", "group", object_id=group.id):
         abort(403)
 
-    schema = GroupSchema()
-    group = schema.dump(group)
-
-    return json_response(200, group)
+    return json_response(200, GroupSchema().dump(group))
 
 
 @api("/groups/<int:id>/records")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "record.read")
 @paginated
-@qparam("linkable", "")
+@qparam(
+    "linkable",
+    "",
+    description="Flag indicating wether only records that are linkable by the current"
+    " user should be returned. Specifying any non-empty value will activate this flag.",
+)
+@status(200, "Return a paginated list of records, sorted by title in ascending order.")
 def get_group_records(id, page, per_page, qparams):
+    """Get the records the group specified by the given *id* is linked with."""
     group = Group.query.get_active_or_404(id)
 
     paginated_records = get_linked_resources(
         Record, group.records, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
-    data = create_pagination_data(
-        paginated_records.total,
-        page,
-        per_page,
-        "api.get_group_records",
-        id=group.id,
-        **qparams,
-    )
-
-    schemas = RecordSchema(many=True, linked_group=group)
-    records = schemas.dump(paginated_records.items)
-    data["items"] = records
+    data = {
+        "items": RecordSchema(many=True, linked_group=group).dump(
+            paginated_records.items
+        ),
+        **create_pagination_data(
+            paginated_records.total,
+            page,
+            per_page,
+            "api.get_group_records",
+            id=group.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -131,26 +137,37 @@ def get_group_records(id, page, per_page, qparams):
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "collection.read")
 @paginated
-@qparam("linkable", "")
+@qparam(
+    "linkable",
+    "",
+    description="Flag indicating wether only collections that are linkable by the"
+    " current user should be returned. Specifying any non-empty value will activate"
+    " this flag.",
+)
+@status(
+    200, "Return a paginated list of collections, sorted by title in ascending order."
+)
 def get_group_collections(id, page, per_page, qparams):
+    """Get the collections the group specified by the given *id* is linked with."""
     group = Group.query.get_active_or_404(id)
 
     paginated_collections = get_linked_resources(
         Collection, group.collections, linkable_only=bool(qparams["linkable"])
     ).paginate(page, per_page, False)
 
-    data = create_pagination_data(
-        paginated_collections.total,
-        page,
-        per_page,
-        "api.get_group_collections",
-        id=group.id,
-        **qparams,
-    )
-
-    schema = CollectionSchema(many=True, linked_group=group)
-    collections = schema.dump(paginated_collections.items)
-    data["items"] = collections
+    data = {
+        "items": CollectionSchema(many=True, linked_group=group).dump(
+            paginated_collections.items
+        ),
+        **create_pagination_data(
+            paginated_collections.total,
+            page,
+            per_page,
+            "api.get_group_collections",
+            id=group.id,
+            **qparams,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -159,7 +176,11 @@ def get_group_collections(id, page, per_page, qparams):
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "user.read")
 @paginated
+@status(
+    200, "Return a paginated list of members, sorted by user ID in ascending order.",
+)
 def get_group_members(id, page, per_page):
+    """Get the members of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
 
     paginated_user_roles = (
@@ -169,48 +190,39 @@ def get_group_members(id, page, per_page):
         .paginate(page, per_page, False)
     )
 
-    data = create_pagination_data(
-        paginated_user_roles.total,
-        page,
-        per_page,
-        "api.get_group_members",
-        id=group.id,
-    )
-
-    schema = UserRoleSchema(group=group)
-    members = schema.dump_from_iterable(paginated_user_roles.items)
-    data["items"] = members
+    data = {
+        "items": UserRoleSchema(group=group).dump_from_iterable(
+            paginated_user_roles.items
+        ),
+        **create_pagination_data(
+            paginated_user_roles.total,
+            page,
+            per_page,
+            "api.get_group_members",
+            id=group.id,
+        ),
+    }
 
     return json_response(200, data)
-
-
-@api("/groups/<int:id>/image")
-@permission_required("read", "group", "id")
-@scopes_required("group.read")
-def preview_group_image(id):
-    group = Group.query.get_active_or_404(id)
-
-    if group.image_name:
-        return preview_thumbnail(str(group.image_name))
-
-    abort(404)
 
 
 @api("/groups/<int:id>/revisions")
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
 @paginated
+@status(
+    200,
+    "Return a paginated list of revisions, sorted by revision timestamp in descending"
+    " order.",
+)
 def get_group_revisions(id, page, per_page):
+    """Get the revisions of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
 
-    revisions = (
+    paginated_revisions = (
         group.revisions.join(Revision)
         .order_by(Revision.timestamp.desc())
         .paginate(page, per_page, False)
-    )
-
-    data = create_pagination_data(
-        revisions.total, page, per_page, "api.get_group_revisions", id=group.id
     )
 
     schema = ObjectRevisionSchema(
@@ -220,8 +232,17 @@ def get_group_revisions(id, page, per_page):
         view_endpoint="groups.view_revision",
         endpoint_args={"group_id": group.id},
     )
-    revisions = schema.dump(revisions.items)
-    data["items"] = revisions
+
+    data = {
+        "items": schema.dump(paginated_revisions.items),
+        **create_pagination_data(
+            paginated_revisions.total,
+            page,
+            per_page,
+            "api.get_group_revisions",
+            id=group.id,
+        ),
+    }
 
     return json_response(200, data)
 
@@ -229,7 +250,13 @@ def get_group_revisions(id, page, per_page):
 @api("/groups/<int:group_id>/revisions/<int:revision_id>")
 @permission_required("read", "group", "group_id")
 @scopes_required("group.read")
+@status(200, "Return the revision.")
 def get_group_revision(group_id, revision_id):
+    """Get a revision.
+
+    Will return the revision specified by the given *revision_id* of the group specified
+    by the given *group_id*.
+    """
     group = Group.query.get_active_or_404(group_id)
     revision = Group._revision_class.query.get_or_404(revision_id)
 
@@ -242,6 +269,5 @@ def get_group_revision(group_id, revision_id):
         view_endpoint="groups.view_revision",
         endpoint_args={"group_id": group.id},
     )
-    revision = schema.dump(revision)
 
-    return json_response(200, revision)
+    return json_response(200, schema.dump(revision))

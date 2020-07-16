@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import reqschema
+from kadi.lib.api.utils import status
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
@@ -39,44 +40,44 @@ api = partial(api.route, methods=["POST"])
 @api("/groups")
 @permission_required("create", "group", None)
 @scopes_required("group.create")
-def new_group():
+@reqschema(GroupSchema(exclude=["id"]), description="The metadata of the new group.")
+@status(201, "Return the new group.")
+@status(409, "A conflict occured while trying to create the group.")
+def new_group(schema):
     """Create a new group."""
-    schema = GroupSchema(exclude=["id"])
-    data = schema.load_or_400()
-
-    group = create_group(**data)
+    group = create_group(**schema.load_or_400())
     if not group:
         return json_error_response(409, description="Error creating group.")
 
     db.session.commit()
 
-    schema = GroupSchema()
-    group = schema.dump(group)
-
-    return json_response(201, group)
+    return json_response(201, GroupSchema().dump(group))
 
 
 @api("/groups/<int:id>/records")
 @permission_required("link", "group", "id")
 @scopes_required("group.link")
-def add_group_record(id):
+@reqschema(RecordSchema(only=["id"]), description="The record to link with the group.")
+@status(201, "Record successfully linked with group.")
+def add_group_record(id, schema):
+    """Link a record with the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
+    record = Record.query.get_active_or_404(schema.load_or_400()["id"])
 
-    schema = RecordSchema(only=["id"])
-    data = schema.load_or_400()
-
-    record = Record.query.get_active_or_404(data["id"])
     return add_link(group.records, record)
 
 
 @api("/groups/<int:id>/collections")
 @permission_required("link", "group", "id")
 @scopes_required("group.link")
-def add_group_collection(id):
+@reqschema(
+    CollectionSchema(only=["id"]), description="The collection to link with the group."
+)
+@status(201, "Collection successfully linked with group.")
+def add_group_collection(id, schema):
+    """Link a collection with the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
-
-    data = CollectionSchema(only=["id"]).load_or_400()
-    collection = Collection.query.get_active_or_404(data["id"])
+    collection = Collection.query.get_active_or_404(schema.load_or_400()["id"])
 
     return add_link(group.collections, collection)
 
@@ -84,11 +85,16 @@ def add_group_collection(id):
 @api("/groups/<int:id>/members")
 @permission_required("members", "group", "id")
 @scopes_required("group.members")
-def add_group_member(id):
+@reqschema(
+    UserRoleSchema(only=["user.id", "role.name"]),
+    description="The member and corresponding role to add.",
+)
+@status(201, "Member successfully added to group.")
+@status(409, "Member already exists.")
+def add_group_member(id, schema):
+    """Add a member to the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
-
-    schema = UserRoleSchema(only=["user.id", "role.name"])
     data = schema.load_or_400()
-
     user = User.query.get_or_404(data["user"]["id"])
+
     return add_role(user, group, data["role"]["name"])

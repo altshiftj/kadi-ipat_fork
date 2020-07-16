@@ -105,10 +105,10 @@ class GroupSchema(KadiSchema):
             "revisions": url_for("api.get_group_revisions", id=obj.id),
         }
 
-        if obj.image_name:
-            links["image"] = url_for("api.preview_group_image", id=obj.id)
-
         if self._internal:
+            if obj.image_name:
+                links["image"] = url_for("api.preview_group_image", id=obj.id)
+
             links["view"] = url_for("groups.view_group", id=obj.id, _external=True)
 
         return links

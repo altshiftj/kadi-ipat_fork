@@ -13,16 +13,32 @@
 # limitations under the License.
 from functools import partial
 
+from flask import abort
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.storage.local import preview_thumbnail
 from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import permission_required
 
 
 api = partial(api.route, methods=["GET"])
+
+
+@api("/groups/<int:id>/image", v=None)
+@permission_required("read", "group", "id")
+@internal_endpoint
+def preview_group_image(id):
+    """Download a group's image thumbnail for direct preview in the browser."""
+    group = Group.query.get_active_or_404(id)
+
+    if group.image_name:
+        return preview_thumbnail(str(group.image_name))
+
+    abort(404)
 
 
 @api("/groups/select", v=None)

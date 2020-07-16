@@ -47,7 +47,6 @@ api = partial(api.route, methods=["PATCH"])
 def edit_collection(id):
     """Update the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
-
     data = CollectionSchema(
         previous_collection=collection, exclude=["id"], partial=True
     ).load_or_400()

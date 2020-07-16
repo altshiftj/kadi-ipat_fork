@@ -259,11 +259,11 @@ def get_collection_group_roles(id, page, per_page):
 @paginated
 @status(
     200,
-    "Return a paginated list of collection revisions, sorted by revision timestamp in"
-    " descending order.",
+    "Return a paginated list of revisions, sorted by revision timestamp in descending"
+    " order.",
 )
 def get_collection_revisions(id, page, per_page):
-    """Get the collection revisions of the collection specified by the given *id*."""
+    """Get the revisions of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
 
     paginated_revisions = (
@@ -297,12 +297,12 @@ def get_collection_revisions(id, page, per_page):
 @api("/collections/<int:collection_id>/revisions/<int:revision_id>")
 @permission_required("read", "collection", "collection_id")
 @scopes_required("collection.read")
-@status(200, "Return the collection revision.")
+@status(200, "Return the revision.")
 def get_collection_revision(collection_id, revision_id):
-    """Get a collection revision.
+    """Get a revision.
 
-    Will return the collection revision specified by the given *revision_id* of the
-    collection specified by the given *collection_id*.
+    Will return the revision specified by the given *revision_id* of the collection
+    specified by the given *collection_id*.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     revision = Collection._revision_class.query.get_or_404(revision_id)

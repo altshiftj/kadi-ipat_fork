@@ -52,7 +52,6 @@ api = partial(api.route, methods=["PATCH"])
 def edit_record(id):
     """Update the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
-
     data = RecordSchema(
         previous_record=record, exclude=["id"], partial=True
     ).load_or_400()
