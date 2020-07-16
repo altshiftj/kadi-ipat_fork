@@ -71,7 +71,7 @@ def select_workflows(qparams):
     return json_response(200, data)
 
 
-@api("/workflows/<int:id>/download")
+@api("/workflows/<int:id>/download", v=None)
 @login_required
 @internal_endpoint
 def download_workflow(id):
@@ -79,10 +79,4 @@ def download_workflow(id):
     if workflow.creator != current_user:
         abort(404)
 
-    schema = WorkflowSchema()
-    workflow = schema.dump(workflow)
-    name = workflow.get("name") + ".flow"
-    data = workflow.get("data")
-    data = json.dumps(data)
-
-    return download_string(data, name)
+    return download_string(json.dumps(workflow.data), f"{workflow.name}.flow")

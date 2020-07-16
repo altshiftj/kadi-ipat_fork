@@ -15,5 +15,8 @@
 {% extends "workflows/base.html" %}
 
 {% block content %}
-  <a href="{{ url_for('workflows.editor') }}" class="btn btn-primary text-white">Workflow editor</a>
+  <a href="{{ url_for('workflows.editor') }}" class="btn btn-primary text-white">
+    <i class="fas fa-edit"></i>
+    Workflow editor
+  </a>
 {% endblock %}

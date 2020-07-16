@@ -24,7 +24,7 @@
     <div id="vm">
       <div class="card-header" v-cloak>
         <div class="row" v-if="!loadingWorkflow">
-          <div class="col-5">
+          <div class="col-xl-4">
             <div  v-if="!currentWorkflow">
               <span class="text-primary">{$ name $}</span>
               <br>
@@ -49,7 +49,7 @@
             </div>
           </div>
 
-          <div class="col-7">
+          <div class="col-xl-8">
             <input type="text"
                    class="form-control form-control-sm text-primary mb-2"
                    v-model="name"
@@ -76,12 +76,6 @@
                   <i class="fas fa-save"></i>
                   Save as copy
                 </button>
-                <a v-if="currentWorkflow"
-                  :href="currentWorkflow._links.download"
-                  :class="toolbarBtnClass">
-                   <i class="fas fa-download"></i>
-                  Download
-                </a>
                 <button :class="toolbarBtnClass"
                         :disabled="requestInProgress || !currentWorkflow"
                         @click="deleteWorkflow">
@@ -89,6 +83,14 @@
                   <i class="fas fa-trash"></i>
                   Delete
                 </button>
+                <button :class="toolbarBtnClass"
+                        :disabled="!currentWorkflow || unsavedChanges"
+                        @click="downloadWorkflow">
+
+                  <i class="fas fa-download"></i>
+                  Download
+                </button>
+                <a :href="currentWorkflow._links.download" class="d-none" v-if="currentWorkflow" ref="download"></a>
               </div>
               <div>
                 <button :class="toolbarBtnClass" :disabled="requestInProgress" @click="resetView">

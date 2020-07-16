@@ -49,6 +49,12 @@ FILE_TYPE_CONFIG = {
         "comment_end": " */",
         "empty_lines": 1,
     },
+    ".css": {
+        "comment_start": "/* ",
+        "comment_middle": " * ",
+        "comment_end": " */",
+        "empty_lines": 1,
+    },
     ".scss": {
         "comment_start": "/* ",
         "comment_middle": " * ",
@@ -78,7 +84,7 @@ def apply_license(path, apply):
 
     The given PATH can be either a file or a path that will be searched recursively for
     suitable file types to apply the header on. The supported file types are: *.py,
-    *.js, *.scss, *.vue and *.html.
+    *.js, *.css, *.scss, *.vue and *.html.
     """
     if os.path.isfile(path):
         files = [path]

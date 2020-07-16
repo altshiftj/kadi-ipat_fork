@@ -264,6 +264,10 @@ new Vue({
         .finally(() => this.requestInProgress = false);
     },
 
+    downloadWorkflow() {
+      this.$refs.download.click();
+    },
+
     resetView() {
       AreaPlugin.zoomAt(editor);
     },
