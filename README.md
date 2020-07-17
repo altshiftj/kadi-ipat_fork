@@ -15,7 +15,7 @@ The source files of the current work in progress documentation can be found in
 Python-based documentation tool. It can be installed using the extra `[docs]`
 dependencies defined in `setup.py` after cloning the repository:
 
-`pip install -e <src>[docs]`
+`pip3 install -e <src>[docs]`
 
 This will install Sphinx along with all other dependencies and the project
 itself. Note that Kadi4Mat requires Python >=3.6. It is also recommended to use
