@@ -42,10 +42,10 @@ are selected, the token will have full access by default.
 
 After the PAT has been created, it has to be included as bearer token in an
 ``Authorization`` header for each request that should use the token. In the
-end, the header should look like the following: ``Authorization: Bearer
-<token>``. Without this header, including the valid PAT, all endpoints will
-return a ``404`` status code by default. See the section below about other
-common error status codes.
+end, the header should look like the following:
+``Authorization: Bearer <token>``. Without this header, including the valid
+PAT, all endpoints will return a ``404`` status code by default. See the
+section below about other common error status codes.
 
 Common request formats
 ----------------------
