@@ -10,17 +10,17 @@ More information as well as a restricted prototypical installation can be found
 ## Documentation
 
 The source files of the current work in progress documentation can be found in
-`docs/source`. Generating HTML from those files requires Python >=3.5 as well
-as [Sphinx](https://www.sphinx-doc.org/en/master/index.html "Sphinx"), which
-can be installed using the extra `[docs]` dependencies defined in `setup.py`
-after cloning the repository:
+`docs/source`. Generating HTML from those files requires
+[Sphinx](https://www.sphinx-doc.org/en/master/index.html "Sphinx"), a
+Python-based documentation tool. It can be installed using the extra `[docs]`
+dependencies defined in `setup.py` after cloning the repository:
 
 `pip install -e <src>[docs]`
 
 This will install Sphinx along with all other dependencies and the project
-itself. Running this command inside a virtual environment is recommended, see
-[Virtualenv](https://virtualenv.pypa.io/en/latest/ "Virtualenv") for more
-information.
+itself. Note that Kadi4Mat requires Python >=3.6. It is also recommended to use
+a virtual environment, see [Virtualenv](https://virtualenv.pypa.io/en/latest/
+"Virtualenv") for more information.
 
 Afterwards, the documentation can be built running `make` in the project's root
 directory:
