@@ -32,21 +32,11 @@ class NotificationSchema(KadiSchema):
 
     data = fields.Method("_generate_data")
 
-    _links = fields.Method("_generate_links")
-
     _actions = fields.Method("_generate_actions")
 
     def _generate_data(self, obj):
         title, body = create_notification_data(obj)
         return {"title": title, "body": body}
-
-    def _generate_links(self, obj):
-        links = {
-            "self": url_for("api.get_notification", id=obj.id),
-            "user": url_for("api.get_user", id=obj.user_id),
-        }
-
-        return links
 
     def _generate_actions(self, obj):
         actions = {

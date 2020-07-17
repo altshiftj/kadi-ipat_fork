@@ -116,10 +116,7 @@ def new_group():
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "group", "id")
 def edit_group(id):
-    """Page to edit an existing group with the given ID.
-
-    :param id: The ID of the group.
-    """
+    """Page to edit an existing group."""
     group = Group.query.get_active_or_404(id)
     form = EditGroupForm(group)
 
@@ -158,10 +155,7 @@ def edit_group(id):
 @bp.route("/<int:id>")
 @permission_required("read", "group", "id")
 def view_group(id):
-    """Page to view the group with the given ID.
-
-    :param id: The ID of the group.
-    """
+    """Page to view a group."""
     group = Group.query.get_active_or_404(id)
     return render_template("groups/view_group.html", group=group)
 
@@ -169,10 +163,7 @@ def view_group(id):
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "group", "id")
 def manage_links(id):
-    """Page to link the group with the given ID to other resources.
-
-    :param id: The ID of the group.
-    """
+    """Page to link a group to other resources."""
     group = Group.query.get_active_or_404(id)
 
     form = LinkResourcesForm()
@@ -190,10 +181,7 @@ def manage_links(id):
 @bp.route("/<int:id>/members", methods=["GET", "POST"])
 @permission_required("members", "group", "id")
 def manage_members(id):
-    """Page to manage members of the group with the given ID.
-
-    :param id: The ID of the group.
-    """
+    """Page to manage members of a group."""
     group = Group.query.get_active_or_404(id)
 
     form = AddMembersForm()
@@ -210,11 +198,7 @@ def manage_members(id):
 @bp.route("/<int:group_id>/revisions/<int:revision_id>")
 @permission_required("read", "group", "group_id")
 def view_revision(group_id, revision_id):
-    """Page to view a specific revision of the group with the given ID.
-
-    :param group_id: The ID of the group.
-    :param revision_id: The ID of the group revision.
-    """
+    """Page to view a specific revision of a group."""
     group = Group.query.get_active_or_404(group_id)
     revision = Group._revision_class.query.get_or_404(revision_id)
 
@@ -229,11 +213,9 @@ def view_revision(group_id, revision_id):
 @bp.route("/<int:id>/delete", methods=["POST"])
 @permission_required("delete", "group", "id")
 def delete_group(id):
-    """Convenience endpoint to delete an existing group.
+    """Endpoint to delete an existing group.
 
     For use in an HTML form. Does basically the same as the corresponding API endpoint.
-
-    :param id: The ID of the group.
     """
     group = Group.query.get_active_or_404(id)
 

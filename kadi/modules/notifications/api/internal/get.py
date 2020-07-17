@@ -13,7 +13,6 @@
 # limitations under the License.
 from functools import partial
 
-from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
@@ -33,23 +32,4 @@ route = partial(api.route, methods=["GET"])
 def get_notifications():
     """Get all notifications of the current user."""
     notifications = current_user.notifications.order_by(Notification.created_at.desc())
-
-    schema = NotificationSchema(many=True)
-    notifications = schema.dump(notifications)
-
-    return json_response(200, notifications)
-
-
-@route("/notifications/<int:id>", v=None)
-@login_required
-@internal_endpoint
-def get_notification(id):
-    """Get the notification of the current user with the given ID."""
-    notification = Notification.query.get_or_404(id)
-    if notification.user != current_user:
-        abort(404)
-
-    schema = NotificationSchema()
-    notification = schema.dump(notification)
-
-    return json_response(200, notification)
+    return json_response(200, NotificationSchema(many=True).dump(notifications))

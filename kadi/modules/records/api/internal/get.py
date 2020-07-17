@@ -164,9 +164,8 @@ def select_records(qparams):
 def select_record_types(qparams):
     """Search record types in dynamic selections.
 
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
-    for record types. Only the types of records the current user has read permission for
-    are returned.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the types of
+    records the current user has read permission for are returned.
     """
     record_types = (
         get_permitted_objects(current_user, "read", "record")

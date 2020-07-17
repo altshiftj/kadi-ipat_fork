@@ -232,10 +232,7 @@ def new_record(qparams):
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "record", "id")
 def edit_record(id):
-    """Page to edit an existing record with the given ID.
-
-    :param id: The ID of the record.
-    """
+    """Page to edit an existing record."""
     record = Record.query.get_active_or_404(id)
     form = EditRecordForm(record)
     extra_metadata = record.extras
@@ -277,10 +274,7 @@ def edit_record(id):
 @bp.route("/<int:id>")
 @permission_required("read", "record", "id")
 def view_record(id):
-    """Page to view the record with the given ID.
-
-    :param id: The ID of the record.
-    """
+    """Page to view a record."""
     record = Record.query.get_active_or_404(id)
     return render_template(
         "records/view_record.html",
@@ -302,11 +296,9 @@ def view_record(id):
 @bp.route("/<int:id>/export/<export_type>")
 @permission_required("read", "record", "id")
 def export_record(id, export_type):
-    """Page to view the exported data of a record with the given ID.
+    """Page to view the exported data of a record.
 
-    :param id: The ID of the record.
-    :param export_type: The export format. See
-        :func:`kadi.modules.records.core.get_export_data`.
+    Currently only ``json`` is supported as export type.
     """
     record = Record.query.get_active_or_404(id)
 
@@ -330,10 +322,7 @@ def export_record(id, export_type):
 @permission_required("link", "record", "id")
 @qparam("tab", "records")
 def manage_links(id, qparams):
-    """Page to link the record with the given ID to other resources.
-
-    :param id: The ID of the record.
-    """
+    """Page to link a record to other resources."""
     record = Record.query.get_active_or_404(id)
 
     record_form = LinkRecordForm()
@@ -377,10 +366,7 @@ def manage_links(id, qparams):
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])
 @permission_required("permissions", "record", "id")
 def manage_permissions(id):
-    """Page to manage access permissions of the record with the given ID.
-
-    :param id: The ID of the record.
-    """
+    """Page to manage access permissions of a record."""
     record = Record.query.get_active_or_404(id)
 
     form = AddPermissionsForm()
@@ -398,10 +384,7 @@ def manage_permissions(id):
 @bp.route("/<int:id>/files")
 @permission_required("update", "record", "id")
 def add_files(id):
-    """Page to add files to the record with the given ID.
-
-    :param id: The ID of the record.
-    """
+    """Page to add files to a record."""
     record = Record.query.get_active_or_404(id)
     return render_template("records/add_files.html", title="Files", record=record)
 
@@ -409,10 +392,7 @@ def add_files(id):
 @bp.route("/<int:id>/tools", methods=["GET", "POST"])
 @permission_required("update", "record", "id")
 def manage_tools(id):
-    """Page to manage the calculation tools of the record with the given ID.
-
-    :param id: The ID of the record.
-    """
+    """Page to manage the tools of a record."""
     record = Record.query.get_active_or_404(id)
 
     tools = [tool.name for tool in get_calculation_tools()]
@@ -463,11 +443,7 @@ def manage_tools(id):
 @bp.route("/<int:record_id>/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 def view_record_revision(record_id, revision_id):
-    """Page to view a specific revision of the record with the given ID.
-
-    :param record_id: The ID of the record.
-    :param revision_id: The ID of the record revision.
-    """
+    """Page to view a specific revision of a record."""
     record = Record.query.get_active_or_404(record_id)
     revision = Record._revision_class.query.get_or_404(revision_id)
 
@@ -485,11 +461,7 @@ def view_record_revision(record_id, revision_id):
 @bp.route("/<int:record_id>/files/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 def view_file_revision(record_id, revision_id):
-    """Page to view a specific file revision of the record with the given ID.
-
-    :param record_id: The ID of the record.
-    :param revision_id: The ID of the file revision.
-    """
+    """Page to view a specific file revision of a record."""
     record = Record.query.get_active_or_404(record_id)
     revision = File._revision_class.query.get_or_404(revision_id)
 
@@ -507,11 +479,9 @@ def view_file_revision(record_id, revision_id):
 @bp.route("/<int:id>/delete", methods=["POST"])
 @permission_required("delete", "record", "id")
 def delete_record(id):
-    """Convenience endpoint to delete an existing record.
+    """Endpoint to delete an existing record.
 
     For use in an HTML form. Does basically the same as the corresponding API endpoint.
-
-    :param id: The ID of the record.
     """
     record = Record.query.get_active_or_404(id)
 
@@ -525,11 +495,7 @@ def delete_record(id):
 @bp.route("/<int:record_id>/files/<uuid:file_id>")
 @permission_required("read", "record", "record_id")
 def view_file(record_id, file_id):
-    """Page to view a specific file of the record with the given ID.
-
-    :param record_id: The ID of the record.
-    :param file_id: The ID of the file.
-    """
+    """Page to view a file of a record."""
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
@@ -551,11 +517,7 @@ def view_file(record_id, file_id):
 @bp.route("/<int:record_id>/files/<uuid:file_id>/edit", methods=["GET", "POST"])
 @permission_required("update", "record", "record_id")
 def edit_file(record_id, file_id):
-    """Page to edit a specific file of the record with the given ID.
-
-    :param record_id: The ID of the record.
-    :param file_id: The ID of the file.
-    """
+    """Page to edit an existing file of a record."""
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
@@ -582,12 +544,9 @@ def edit_file(record_id, file_id):
 @bp.route("/<int:record_id>/files/<uuid:file_id>/delete", methods=["POST"])
 @permission_required("update", "record", "record_id")
 def delete_file(record_id, file_id):
-    """Convenience endpoint to delete an existing file.
+    """Endpoint to delete an existing file.
 
     For use in an HTML form. Does basically the same as the corresponding API endpoint.
-
-    :param record_id: The ID of the record.
-    :param file_id: The ID of the file.
     """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)

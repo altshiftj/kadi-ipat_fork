@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 import json
 from functools import partial
 
@@ -36,14 +35,24 @@ route = partial(api.route, methods=["GET"])
 @login_required
 @internal_endpoint
 def get_workflow(id):
+    """Get a workflow."""
     workflow = Workflow.query.get_or_404(id)
     if workflow.creator != current_user:
         abort(404)
 
-    schema = WorkflowSchema()
-    workflow = schema.dump(workflow)
+    return json_response(200, WorkflowSchema().dump(workflow))
 
-    return json_response(200, workflow)
+
+@route("/workflows/<int:id>/download", v=None)
+@login_required
+@internal_endpoint
+def download_workflow(id):
+    """Download a workflow."""
+    workflow = Workflow.query.get_or_404(id)
+    if workflow.creator != current_user:
+        abort(404)
+
+    return download_string(json.dumps(workflow.data), f"{workflow.name}.flow")
 
 
 @route("/workflows/select", v=None)
@@ -52,6 +61,10 @@ def get_workflow(id):
 @qparam("page", 1, type=int)
 @qparam("term", "")
 def select_workflows(qparams):
+    """Search workflows in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
+    """
     workflows = (
         current_user.workflows.filter(Workflow.name.ilike(f"%{qparams['term']}%"))
         .order_by(Workflow.name)
@@ -69,14 +82,3 @@ def select_workflows(qparams):
         )
 
     return json_response(200, data)
-
-
-@route("/workflows/<int:id>/download", v=None)
-@login_required
-@internal_endpoint
-def download_workflow(id):
-    workflow = Workflow.query.get_or_404(id)
-    if workflow.creator != current_user:
-        abort(404)
-
-    return download_string(json.dumps(workflow.data), f"{workflow.name}.flow")

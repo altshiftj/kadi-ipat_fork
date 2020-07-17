@@ -41,7 +41,7 @@ route = partial(api.route, methods=["POST"])
 )
 @status(201, "Return the new template.")
 def new_template(schema):
-    """Create a new collection."""
+    """Create a new template."""
     template = create_template(**schema.load_or_400())
     db.session.commit()
 

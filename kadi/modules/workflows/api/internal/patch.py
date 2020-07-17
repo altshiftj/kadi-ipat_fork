@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import abort
@@ -34,17 +33,12 @@ route = partial(api.route, methods=["PATCH"])
 @login_required
 @internal_endpoint
 def edit_workflow(id):
+    """Update a workflow."""
     workflow = Workflow.query.get_or_404(id)
     if workflow.creator != current_user:
         abort(404)
 
-    schema = WorkflowSchema(partial=True)
-    data = schema.load_or_400()
-
-    update_object(workflow, **data)
+    update_object(workflow, **WorkflowSchema(partial=True).load_or_400())
     db.session.commit()
 
-    schema = WorkflowSchema()
-    workflow = schema.dump(workflow)
-
-    return json_response(200, workflow)
+    return json_response(200, WorkflowSchema().dump(workflow))

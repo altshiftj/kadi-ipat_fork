@@ -41,10 +41,8 @@ route = partial(api.route, methods=["GET"])
 def select_tags(qparams):
     """Search tags in dynamic selections.
 
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources` but specifically
-    for tags of records and collections. Does not support the ``action`` and ``exclude``
-    query parameters. Only the tags of resources the current user has read permission
-    for are returned.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the tags of
+    resources the current user has read permission for are returned.
     """
     queries = []
     for model in [Record, Collection]:
@@ -78,12 +76,11 @@ def select_tags(qparams):
 @internal_endpoint
 @qparam("query", "")
 def search_resources(qparams):
-    """Quick search different resources.
+    """Search for different resources.
 
-    Supports the URL query parameter ``query`` to search different resources, currently
-    of type :class:`.Record`, :class:`.Collection`, :class:`.Group` or
-    :class:`.Template`. The attributes that will be searched depend on the model. Only
-    the top five results are returned, ordered by their ``last_modified`` date.
+    Currently used in the base navigation quick search. Supports resources of type
+    :class:`.Record`, :class:`.Collection`, :class:`.Group` and :class:`.Template`. The
+    attributes that will be searched depend on the model.
     """
     records_query = get_permitted_objects(current_user, "read", "record")
     collections_query = get_permitted_objects(current_user, "read", "collection")

@@ -151,10 +151,7 @@ def new_collection(qparams):
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "collection", "id")
 def edit_collection(id):
-    """Page to edit an existing collection with the given ID.
-
-    :param id: The ID of the collection.
-    """
+    """Page to edit an existing collection."""
     collection = Collection.query.get_active_or_404(id)
     form = EditCollectionForm(collection)
 
@@ -189,10 +186,7 @@ def edit_collection(id):
 @bp.route("/<int:id>")
 @permission_required("read", "collection", "id")
 def view_collection(id):
-    """Page to view the collection with the given ID.
-
-    :param id: The ID of the collection.
-    """
+    """Page to view a collection."""
     collection = Collection.query.get_active_or_404(id)
     return render_template(
         "collections/view_collection.html",
@@ -208,11 +202,9 @@ def view_collection(id):
 @bp.route("/<int:id>/export/<export_type>")
 @permission_required("read", "collection", "id")
 def export_collection(id, export_type):
-    """Page to view the exported data of a collection with the given ID.
+    """Page to view the exported data of a collection.
 
-    :param id: The ID of the collection.
-    :param export_type: The export format. See
-        :func:`kadi.modules.collections.core.get_export_data`.
+    Currently only ``json`` is supported as export type.
     """
     collection = Collection.query.get_active_or_404(id)
 
@@ -235,10 +227,7 @@ def export_collection(id, export_type):
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "collection", "id")
 def manage_links(id):
-    """Page to link the collection with the given ID to other resources.
-
-    :param id: The ID of the collection.
-    """
+    """Page to link a collection to other resources."""
     collection = Collection.query.get_active_or_404(id)
 
     form = LinkResourcesForm()
@@ -259,10 +248,7 @@ def manage_links(id):
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])
 @permission_required("permissions", "collection", "id")
 def manage_permissions(id):
-    """Page to manage access permissions of the collection with the given ID.
-
-    :param id: The ID of the collection.
-    """
+    """Page to manage access permissions of a collection."""
     collection = Collection.query.get_active_or_404(id)
 
     form = AddPermissionsForm()
@@ -283,11 +269,7 @@ def manage_permissions(id):
 @bp.route("/<int:collection_id>/revisions/<int:revision_id>")
 @permission_required("read", "collection", "collection_id")
 def view_revision(collection_id, revision_id):
-    """Page to view a specific revision of the collection with the given ID.
-
-    :param collection_id: The ID of the collection.
-    :param revision_id: The ID of the collection revision.
-    """
+    """Page to view a specific revision of a collection."""
     collection = Collection.query.get_active_or_404(collection_id)
     revision = Collection._revision_class.query.get_or_404(revision_id)
 
@@ -305,11 +287,9 @@ def view_revision(collection_id, revision_id):
 @bp.route("/<int:id>/delete", methods=["POST"])
 @permission_required("delete", "collection", "id")
 def delete_collection(id):
-    """Convenience endpoint to delete an existing collection.
+    """Endpoint to delete an existing collection.
 
     For use in an HTML form. Does basically the same as the corresponding API endpoint.
-
-    :param id: The ID of the collection.
     """
     collection = Collection.query.get_active_or_404(id)
 

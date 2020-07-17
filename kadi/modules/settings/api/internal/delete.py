@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask import abort
@@ -32,6 +31,7 @@ route = partial(api.route, methods=["DELETE"])
 @login_required
 @internal_endpoint
 def remove_access_token(id):
+    """Remove an access token."""
     token = AccessToken.query.get_or_404(id)
     if token.user != current_user:
         abort(404)

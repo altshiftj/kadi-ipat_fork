@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask_login import current_user
@@ -32,11 +31,10 @@ route = partial(api.route, methods=["POST"])
 @login_required
 @internal_endpoint
 def new_workflow():
+    """Create a new workflow."""
     schema = WorkflowSchema()
-    data = schema.load_or_400()
 
-    workflow = Workflow.create(creator=current_user, **data)
+    workflow = Workflow.create(creator=current_user, **schema.load_or_400())
     db.session.commit()
 
-    workflow = schema.dump(workflow)
-    return json_response(201, workflow)
+    return json_response(201, schema.dump(workflow))

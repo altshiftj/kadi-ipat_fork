@@ -54,7 +54,7 @@ def templates():
 @bp.route("/new/<type>", methods=["GET", "POST"])
 @permission_required("create", "template", None)
 def new_template(type):
-    """Page to create a new template of different types."""
+    """Page to create a new template."""
     if type == "record":
         return _new_record_template()
     if type == "extras":
@@ -107,9 +107,9 @@ def _new_extras_template():
         extra_metadata = parsed_extras.formdata
 
         if form.validate() and parsed_extras.is_valid:
-            data = parsed_extras.values
-
-            template = create_template(name=form.name.data, data=data, type="extras")
+            template = create_template(
+                name=form.name.data, data=parsed_extras.values, type="extras"
+            )
             db.session.commit()
 
             flash("Template created successfully.", "success")
@@ -129,10 +129,7 @@ def _new_extras_template():
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "template", "id")
 def edit_template(id):
-    """Page to edit an existing template of different types with the given ID.
-
-    :param id: The ID of the template.
-    """
+    """Page to edit an existing template."""
     template = Template.query.get_or_404(id)
 
     if template.type == "record":
@@ -187,9 +184,7 @@ def _edit_extras_template(template):
         extra_metadata = parsed_extras.formdata
 
         if form.validate() and parsed_extras.is_valid:
-            data = parsed_extras.values
-
-            update_template(template, name=form.name.data, data=data)
+            update_template(template, name=form.name.data, data=parsed_extras.values)
             db.session.commit()
 
             flash("Changes saved successfully.", "success")
@@ -209,10 +204,7 @@ def _edit_extras_template(template):
 @bp.route("/<int:id>")
 @permission_required("read", "template", "id")
 def view_template(id):
-    """Page to view the template with the given ID.
-
-    :param id: The ID of the template.
-    """
+    """Page to view a template."""
     template = Template.query.get_or_404(id)
     return render_template("templates/view_template.html", template=template)
 
@@ -220,10 +212,7 @@ def view_template(id):
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])
 @permission_required("permissions", "template", "id")
 def manage_permissions(id):
-    """Page to manage access permissions of the template with the given ID.
-
-    :param id: The ID of the template.
-    """
+    """Page to manage access permissions of a template."""
     template = Template.query.get_or_404(id)
 
     form = AddPermissionsForm()
@@ -244,11 +233,9 @@ def manage_permissions(id):
 @bp.route("/<int:id>/delete", methods=["POST"])
 @permission_required("delete", "template", "id")
 def delete_template(id):
-    """Convenience endpoint to delete an existing template.
+    """Endpoint to delete an existing template.
 
     For use in an HTML form. Does basically the same as the corresponding API endpoint.
-
-    :param id: The ID of the template.
     """
     template = Template.query.get_or_404(id)
 

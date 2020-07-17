@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from functools import partial
 
 from flask_login import current_user
@@ -40,15 +39,17 @@ route = partial(api.route, methods=["GET"])
 @internal_endpoint
 @paginated
 def get_access_tokens(page, per_page):
-    tokens = current_user.access_tokens.order_by(
+    """Get all access tokens of the current user."""
+    paginated_tokens = current_user.access_tokens.order_by(
         AccessToken.created_at.desc()
     ).paginate(page, per_page, False)
 
-    data = create_pagination_data(tokens.total, page, per_page, "api.get_access_tokens")
-
-    schema = AccessTokenSchema(many=True)
-    tokens = schema.dump(tokens.items)
-    data["items"] = tokens
+    data = {
+        "items": AccessTokenSchema(many=True).dump(paginated_tokens.items),
+        **create_pagination_data(
+            paginated_tokens.total, page, per_page, "api.get_access_tokens"
+        ),
+    }
 
     return json_response(200, data)
 
@@ -58,6 +59,7 @@ def get_access_tokens(page, per_page):
 @internal_endpoint
 @paginated
 def get_deleted_resources(page, per_page):
+    """Get all deleted resources of the current user."""
     queries = []
     for model in [Record, Collection, Group]:
         resources_query = model.query.filter(

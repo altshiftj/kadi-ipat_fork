@@ -35,7 +35,10 @@ route = partial(api.route, methods=["GET"])
 @qparam("term", "")
 @qparam("type", None)
 def select_templates(qparams):
-    """Search templates in a dynamic selection."""
+    """Search templates in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
+    """
     templates_query = get_permitted_objects(current_user, "read", "template").filter(
         Template.name.ilike(f"%{qparams['term']}%")
     )

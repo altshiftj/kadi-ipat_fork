@@ -63,11 +63,7 @@ def login():
 
 @bp.route("/login/<provider>", methods=["GET", "POST"])
 def login_with_provider(provider):
-    """Page to log in with a specific authentication provider.
-
-    :param provider: An authentication provider as specificed in ``AUTH_PROVIDER_TYPES``
-        in the application's configuration.
-    """
+    """Page to log in with a specific authentication provider."""
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
@@ -263,9 +259,10 @@ def request_email_confirmation():
 
 @bp.route("/confirm_email/<token>")
 def confirm_email(token):
-    """Page ot confirm a local user's email address.
+    """Page to confirm a local user's email address.
 
-    :param token: A JWT obtained from :func:`request_email_confirmation`.
+    The token to confirm the email address must be a JWT obtained from
+    :func:`request_email_confirmation`.
     """
     if not LocalProvider.is_registered():
         abort(404)
@@ -323,7 +320,8 @@ def request_password_reset():
 def reset_password(token):
     """Page to reset a local user's password.
 
-    :param token: A JWT obtained from :func:`request_password_reset`.
+    The token to reset the password must be a JWT obtained from
+    :func:`request_password_reset`.
     """
     if not LocalProvider.is_registered():
         abort(404)
@@ -379,10 +377,7 @@ def users():
 @bp.route("/users/<int:id>")
 @login_required
 def view_user(id):
-    """Page to view the profile of a user with the given ID.
-
-    :param id: The ID of the user.
-    """
+    """Page to view the profile of a user."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -393,10 +388,7 @@ def view_user(id):
 @bp.route("/users/<int:id>/resources")
 @login_required
 def view_resources(id):
-    """Page to view the resources of a user with the given ID.
-
-    :param id: The ID of the user.
-    """
+    """Page to view the created and shared resources of a user."""
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)

@@ -26,13 +26,13 @@ route = partial(api.route, methods=["GET"])
 @route("")
 @login_required
 def get_endpoints():
-    """Get the base API endpoint that might be relevant for a client."""
+    """Get all (public) base API endpoints."""
     endpoints = {
+        "records": url_for("api.get_records"),
         "collections": url_for("api.get_collections"),
         "groups": url_for("api.get_groups"),
-        "records": url_for("api.get_records"),
-        "templates": url_for("api.get_templates"),
         "users": url_for("api.get_users"),
+        "templates": url_for("api.get_templates"),
     }
 
     return json_response(200, endpoints)

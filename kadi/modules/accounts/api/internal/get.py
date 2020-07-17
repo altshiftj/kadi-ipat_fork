@@ -52,7 +52,10 @@ def preview_user_image(id):
 @qparam("term", "")
 @qparam("exclude", [], multiple=True, type=int)
 def select_users(qparams):
-    """Search users in dynamic selections."""
+    """Search users in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
+    """
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
