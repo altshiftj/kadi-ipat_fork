@@ -52,6 +52,9 @@ class WorkflowSchema(KadiSchema):
             "download": url_for("api.download_workflow", id=obj.id),
         }
 
+        if self._internal:
+            links["edit"] = url_for("workflows.editor", workflow=obj.id, _external=True)
+
         return links
 
     def _generate_actions(self, obj):

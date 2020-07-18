@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input type="text" class="form-control time-picker-input" ref="input">
+  <input class="form-control time-picker-input" ref="input">
 </template>
 
 <!-- Not scoped on purpose, as the new elements are attached to the body. -->

@@ -14,7 +14,7 @@
 
 <template>
   <div class="input-group input-group-sm" v-if="list.length > 1">
-    <input id="filter-input" type="text" class="form-control" placeholder="Filter" v-model="filter">
+    <input id="filter-input" class="form-control" placeholder="Filter" v-model="filter">
     <clear-button input-id="filter-input" :input="filter" :small="true" @clear-input="filter = ''"></clear-button>
   </div>
 </template>

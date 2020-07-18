@@ -14,9 +14,7 @@
 
 <div class="float-md-right mb-3 mb-md-0">
   <div class="btn-group">
-    <button type="button" class="btn btn-sm btn-light text-left dropdown-toggle" data-toggle="dropdown">
-      Export
-    </button>
+    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">Export</button>
 
     <div class="dropdown-menu">
       <a href="{{ url_for('records.export_record', id=record.id, export_type='json') }}"

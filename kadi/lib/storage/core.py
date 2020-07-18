@@ -74,8 +74,7 @@ def create_storage(storage_type="local", **kwargs):
     r"""Create a storage provider based on a given storage type.
 
     :param storage_type: (optional) The type of storage provider to create.
-    :param \**kwargs: (optional) Additional keyword arguments to pass on to the storage
-        provider.
+    :param \**kwargs: Additional keyword arguments to pass on to the storage provider.
     :return: The new storage provider instance or ``None`` if the given storage type is
         invalid.
     """

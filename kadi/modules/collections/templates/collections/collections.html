@@ -20,10 +20,9 @@
   <div class="row">
     <div class="col-lg-4">
       {% if has_permission(current_user, "create", "collection", None) %}
-        <a class="btn btn-primary text-white d-flex align-items-center mb-4"
-           href="{{ url_for('collections.new_collection') }}">
-            <i class="fas fa-plus-square mr-2"></i>
-            Create new collection
+        <a class="btn btn-primary btn-block mb-4" href="{{ url_for('collections.new_collection') }}">
+          <i class="fas fa-plus-square"></i>
+          Create new collection
         </a>
       {% endif %}
 
@@ -48,9 +47,8 @@
 
     <div class="col-lg-8">
       <div class="card">
-        <div class="card-header">
+        <div class="card-header py-2">
           {{ total_collections }} {{ "collection" | pluralize(total_collections) }} found
-          {% if query_params.query %}for "{{ query_params.query }}"{% endif %}
         </div>
 
         <div class="list-group list-group-flush">

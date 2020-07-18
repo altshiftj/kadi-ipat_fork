@@ -55,8 +55,8 @@ def make_server(hosts, strategy="FIRST", active=2, exhaust=60, **kwargs):
         availability in the pool before giving up.
     :param exhaust: (optional) Number of seconds an unreachable server in the pool will
         be considered offline.
-    :param \**kwargs: (optional) Additional keyword arguments to initialize each
-        ``Server`` object with.
+    :param \**kwargs: Additional keyword arguments to initialize each ``Server`` object
+        with.
     :return: The new ``ServerPool`` object.
     """
     if not isinstance(hosts, list):
@@ -89,8 +89,7 @@ def make_connection(
     :param password: (optional) The password for simple BIND.
     :param read_only: (optional) Flag to indicate if operations that modify data should
         be permitted.
-    :param \**kwargs: (optional) Additional keyword arguments to pass to the
-        ``Connection`` object.
+    :param \**kwargs: Additional keyword arguments to pass to the ``Connection`` object.
     :return: The new ``Connection`` object.
     """
     return ldap.Connection(

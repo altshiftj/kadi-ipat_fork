@@ -21,7 +21,10 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.conversion import strip
 from kadi.lib.web import download_string
+from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.workflows.models import Workflow
@@ -29,6 +32,29 @@ from kadi.modules.workflows.schemas import WorkflowSchema
 
 
 route = partial(api.route, methods=["GET"])
+
+
+@route("/workflows", v=None)
+@login_required
+@internal_endpoint
+@paginated
+@qparam("filter", "", parse=strip)
+def get_workflows(page, per_page, qparams):
+    """Get all workflows of the current user."""
+    paginated_workflows = (
+        current_user.workflows.filter(Workflow.name.ilike(f"%{qparams['filter']}%"))
+        .order_by(Workflow.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = {
+        "items": WorkflowSchema(many=True).dump(paginated_workflows.items),
+        **create_pagination_data(
+            paginated_workflows.total, page, per_page, "api.get_workflows"
+        ),
+    }
+
+    return json_response(200, data)
 
 
 @route("/workflows/<int:id>", v=None)

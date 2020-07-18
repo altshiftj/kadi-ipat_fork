@@ -16,8 +16,7 @@
   <base-field :field="field" ref="base">
     <template #default="props">
       <div class="input-group">
-        <input type="text"
-               :id="field.id"
+        <input :id="field.id"
                :name="field.name"
                :required="field.validation.required"
                :class="[{'has-error': props.hasError}, classes]"

@@ -13,7 +13,7 @@
  # limitations under the License. #}
 
 <div class="card mb-4">
-  <div class="card-header py-1 d-flex justify-content-between">
+  <div class="card-header py-2 d-flex justify-content-between">
     {{ title }}
     {% if contains_query_param(query_params, param) %}
       <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={param: None})) }}">

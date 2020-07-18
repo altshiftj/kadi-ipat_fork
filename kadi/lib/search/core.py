@@ -264,7 +264,7 @@ def add_to_index(obj, index=None):
     """Add an object to its corresponding search index.
 
     :param obj: The object to index. See also :class:`.SearchableMixin`.
-    :param index: (optional): The name of an index that should be used instead of the
+    :param index: (optional) The name of an index that should be used instead of the
         alias corresponding to the given object. See also :func:`create_index`.
     :return: ``True`` if the object was indexed successfully, ``False`` otherwise.
     """
@@ -285,7 +285,7 @@ def remove_from_index(obj, index=None):
     """Remove an object from its corresponding search index.
 
     :param obj: The object to remove from the index. See also :class:`.SearchableMixin`.
-    :param index: (optional): The name of an index that should be used instead of the
+    :param index: (optional) The name of an index that should be used instead of the
         alias corresponding to the given object. See also :func:`create_index`.
     :return: ``True`` if the object was removed successfully, ``False`` otherwise.
     """

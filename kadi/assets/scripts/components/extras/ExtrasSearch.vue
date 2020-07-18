@@ -27,7 +27,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Key</span>
             </div>
-            <input type="text" class="form-control" v-model="query.key">
+            <input class="form-control" v-model="query.key">
           </div>
         </div>
 
@@ -73,15 +73,13 @@
 
         <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
           <div class="input-group input-group-sm">
-            <input type="text"
-                   class="form-control"
+            <input class="form-control"
                    key="numMin"
                    placeholder="Minimum"
                    v-model="query.numeric.min"
                    v-if="['gt', 'bt'].includes(query.range)">
 
-            <input type="text"
-                   class="form-control"
+            <input class="form-control"
                    key="numMax"
                    placeholder="Maximum"
                    v-model="query.numeric.max"
@@ -94,7 +92,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Unit</span>
             </div>
-            <input type="text" class="form-control" key="numUnit" v-model="query.numeric.unit">
+            <input class="form-control" key="numUnit" v-model="query.numeric.unit">
           </div>
         </div>
 
@@ -114,7 +112,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Value</span>
             </div>
-            <input type="text" class="form-control" v-model="query.str">
+            <input class="form-control" v-model="query.str">
           </div>
         </div>
 

@@ -30,7 +30,7 @@
       <span class="input-group-text bg-light text-primary">Page</span>
     </div>
 
-    <input class="num-control" type="text" v-model.number="inputPage">
+    <input class="num-control" v-model.number="inputPage">
 
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">of {{ totalPages }}</span>

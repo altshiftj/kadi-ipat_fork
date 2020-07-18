@@ -15,8 +15,59 @@
 {% extends "workflows/base.html" %}
 
 {% block content %}
-  <a href="{{ url_for('workflows.editor') }}" class="btn btn-primary text-white">
-    <i class="fas fa-edit"></i>
-    Workflow editor
-  </a>
+  <div class="row">
+    <div class="col-lg-4 mb-4 mb-lg-0">
+      <a class="btn btn-primary btn-block" href="{{ url_for('workflows.editor') }}">
+        <i class="fas fa-edit"></i>
+        Workflow editor
+      </a>
+    </div>
+    <div class="col-lg-8">
+      <div class="input-group">
+        <input id="filter-input" class="form-control" placeholder="Filter workflows by name" v-model="filter">
+        <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
+      </div>
+    </div>
+  </div>
+
+  <br>
+
+  <dynamic-pagination placeholder="No workflows." :endpoint="getWorkflowsEndpoint" :per-page="12">
+    <template #default="paginationProps">
+      <card-deck :items="paginationProps.items">
+        <template #default="props">
+          <div class="card-body">
+            <a :href="props.item._links.edit" class="stretched-link">
+              <span class="h5">
+                <strong>{$ props.item.name $}</strong>
+              </span>
+            </a>
+          </div>
+          <div class="card-footer bg-white py-1">
+            <small class="text-muted">
+              Last modified
+              <from-now :timestamp="props.item.last_modified"></from-now>
+            </small>
+          </div>
+        </template>
+      </card-deck>
+    </template>
+  </dynamic-pagination>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      data: {
+        filter: '',
+        getWorkflowsEndpoint: kadi.js_resources.get_workflows_endpoint,
+      },
+      watch: {
+        filter() {
+          this.getWorkflowsEndpoint = `${kadi.js_resources.get_workflows_endpoint}?filter=${this.filter}`;
+        },
+      },
+    });
+  </script>
 {% endblock %}

@@ -61,8 +61,8 @@ def json_error_response(
     :param description: (optional) The error description. Defaults to the result of
         :func:`get_error_description` using the given status code.
     :param headers: (optional) A list of additional response headers.
-    :param \**kwargs: (optional): Additional error information that will be included in
-        the response including each key and value. All values need to be serializable.
+    :param \**kwargs: Additional error information that will be included in the response
+        including each key and value. All values need to be serializable.
     :return: The JSON response.
     """
     body = {

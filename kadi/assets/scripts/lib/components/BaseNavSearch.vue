@@ -16,8 +16,7 @@
   <div>
     <div class="input-group input-group-sm reponsive-width" data-toggle="dropdown">
       <input id="input"
-             type="text"
-             class="form-control"
+             class="form-control custom-input"
              placeholder="Quick search"
              v-model="query"
              ref="input"
@@ -114,22 +113,25 @@ export default {
   },
   methods: {
     showDropdown() {
-      this.$refs.dropdownMenu.style.display = 'block';
-    },
-    toggleDropdown() {
       if (!this.initialized) {
         this.search();
       }
-
+      this.$refs.dropdownMenu.style.display = 'block';
+    },
+    hideDropdown() {
+      this.$refs.dropdownMenu.style.display = 'none';
+    },
+    toggleDropdown() {
       if (this.$refs.dropdownMenu.style.display === 'block') {
-        this.$refs.dropdownMenu.style.display = 'none';
+        this.hideDropdown();
       } else {
-        this.$refs.dropdownMenu.style.display = 'block';
+        this.showDropdown();
       }
     },
     clearQuery() {
       this.query = '';
       this.$refs.input.focus();
+      this.showDropdown();
     },
     search() {
       if (this.timeoutHandle !== null) {

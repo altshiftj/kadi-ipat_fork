@@ -19,7 +19,7 @@
     {% if has_permission(current_user, "create", "template", None) %}
       <div class="col-lg-4 mb-4 mb-lg-0">
         <div class="dropdown">
-          <button class="btn btn-block btn-primary text-left dropdown-toggle" data-toggle="dropdown">
+          <button class="btn btn-primary btn-block dropdown-toggle" data-toggle="dropdown">
             <i class="fas fa-plus-square"></i>
             Create new template
           </button>
@@ -34,12 +34,7 @@
       <div class="col-lg-12">
     {% endif %}
         <div class="input-group">
-          <input id="filter-input"
-                 type="text"
-                 class="form-control"
-                 placeholder="Filter templates by name"
-                 v-model="filter">
-
+          <input id="filter-input" class="form-control" placeholder="Filter templates by name" v-model="filter">
           <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
         </div>
       </div>
@@ -53,14 +48,12 @@
         <template #default="props">
           <div class="card-body">
             <a :href="props.item._links.view" class="stretched-link">
-              <p>
-                <span class="h5">
-                  <strong>{$ props.item.name $}</strong>
-                </span>
-                <span class="badge badge-primary font-weight-normal float-right">
-                  {$ props.item.type | capitalize $}
-                </span>
-              </p>
+              <span class="h5">
+                <strong>{$ props.item.name $}</strong>
+              </span>
+              <span class="badge badge-primary font-weight-normal float-right">
+                {$ props.item.type | capitalize $}
+              </span>
             </a>
           </div>
           <div class="card-footer bg-white py-1">

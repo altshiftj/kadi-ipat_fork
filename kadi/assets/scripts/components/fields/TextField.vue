@@ -15,8 +15,7 @@
 <template>
   <base-field :field="field" ref="base">
     <template #default="props">
-      <input type="text"
-             :id="field.id"
+      <input :id="field.id"
              :name="field.name"
              :required="field.validation.required"
              :disabled="disabled"

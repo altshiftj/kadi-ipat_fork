@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input type="text" :readonly="readonly" :value="value" @input="change($event)">
+  <input :readonly="readonly" :value="value" @input="change($event)">
 </template>
 
 <script>

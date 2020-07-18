@@ -236,7 +236,7 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
     :param per_page: Items per page.
     :param endpoint: The endpoint of the current request to build links to the current,
         next and previous page.
-    :param \**kwargs: (optional) Additional keyword arguments to build the links with.
+    :param \**kwargs: Additional keyword arguments to build the links with.
     :return: The pagination information as dictionary in the following form:
 
         .. code-block:: python3

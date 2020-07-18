@@ -319,5 +319,9 @@ new Vue({
       }
     });
     /* eslint-enable consistent-return */
+
+    if (kadi.js_resources.current_workflow) {
+      this.loadWorkflow(kadi.js_resources.current_workflow);
+    }
   },
 });

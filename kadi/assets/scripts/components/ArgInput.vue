@@ -25,8 +25,7 @@
     </div>
 
     <div class="col-lg-9">
-      <input type="text"
-             class="form-control"
+      <input class="form-control"
              :class="{'has-error': data.error}"
              :name="arg.name"
              :value="data.input || ''"

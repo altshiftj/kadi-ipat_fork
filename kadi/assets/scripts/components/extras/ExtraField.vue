@@ -21,7 +21,6 @@
             <span class="input-group-text">Key</span>
           </div>
           <input name="extra_key"
-                 type="text"
                  class="form-control"
                  v-model="keyModel"
                  :class="{'has-error': extra.key.errors.length > 0 && !extra.isDragging,
@@ -44,7 +43,6 @@
           </div>
 
           <input name="extra_value"
-                 type="text"
                  class="form-control"
                  v-model="valueModel"
                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
@@ -83,7 +81,6 @@
             <span class="input-group-text">Unit</span>
           </div>
           <input name="extra_unit"
-                 type="text"
                  class="form-control"
                  v-model="unitModel"
                  :class="{'has-error': extra.unit.errors.length > 0 && !extra.isDragging}"
