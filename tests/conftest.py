@@ -12,15 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=unused-import
-from .fixtures.api import api_client
-from .fixtures.api import new_access_token
-from .fixtures.app import app
-from .fixtures.app import app_context
-from .fixtures.app import client
-from .fixtures.app import request_context
-from .fixtures.db import _db
-from .fixtures.db import db
-from .fixtures.db import new_resource
-from .fixtures.db import new_user
-from .fixtures.search import _search
-from .fixtures.users import user_context
+from .fixtures.core import _app
+from .fixtures.core import _app_context
+from .fixtures.core import _db
+from .fixtures.core import _search
+from .fixtures.core import api_client
+from .fixtures.core import client
+from .fixtures.core import db
+from .fixtures.core import getfixture
+from .fixtures.core import request_context
+from .fixtures.core import set_user_context
+from .fixtures.resources import dummy_access_token
+from .fixtures.resources import dummy_collection
+from .fixtures.resources import dummy_group
+from .fixtures.resources import dummy_record
+from .fixtures.resources import dummy_template
+from .fixtures.resources import dummy_user
+from .fixtures.resources import new_access_token
+from .fixtures.resources import new_collection
+from .fixtures.resources import new_group
+from .fixtures.resources import new_record
+from .fixtures.resources import new_template
+from .fixtures.resources import new_user

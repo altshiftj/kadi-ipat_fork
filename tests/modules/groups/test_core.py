@@ -11,47 +11,44 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# pylint: disable=missing-function-docstring
 from kadi.lib.resources.utils import add_link
-from kadi.modules.collections.models import Collection
 from kadi.modules.groups.core import delete_group
 from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.core import restore_group
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.utils import add_role
-from kadi.modules.records.models import Record
 
 
-def test_purge_group(db, new_resource, new_user, user_context):
-    creator = new_user()
-    test_user = new_user()
-    user_context(creator)
+def test_purge_group(
+    db,
+    dummy_collection,
+    dummy_group,
+    dummy_record,
+    dummy_user,
+    new_user,
+    set_user_context,
+):
+    """Test if groups are purged correctly."""
+    permitted_user = new_user()
+    set_user_context(dummy_user)
 
-    group = new_resource(Group, creator)
-    record = new_resource(Record, creator)
-    collection = new_resource(Collection, creator)
-
-    add_link(group.records, record)
-    add_link(group.collections, collection)
-    add_role(test_user, "group", group.id, "member")
-
-    # TODO: Also add an image to the group, once setting an image has been tested
-    # separately
-
+    add_link(dummy_group.records, dummy_record)
+    add_link(dummy_group.collections, dummy_collection)
+    add_role(permitted_user, "group", dummy_group.id, "member")
     db.session.commit()
 
     # Create some revisions.
-    delete_group(group)
+    delete_group(dummy_group)
     db.session.commit()
 
-    restore_group(group)
+    restore_group(dummy_group)
     db.session.commit()
 
-    purge_group(group)
+    purge_group(dummy_group)
     db.session.commit()
 
-    assert Group.query.get(group.id) is None
-    assert record.groups.count() == 0
-    assert collection.groups.count() == 0
+    assert Group.query.get(dummy_group.id) is None
+    assert dummy_record.groups.count() == 0
+    assert dummy_collection.groups.count() == 0
     # Only the system role should remain.
-    assert test_user.roles.count() == 1
+    assert permitted_user.roles.count() == 1

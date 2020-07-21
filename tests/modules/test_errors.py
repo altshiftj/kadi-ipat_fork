@@ -11,21 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import pytest
 
 
-@pytest.fixture(autouse=True)
-def _search(monkeypatch):
-    """Fixture to patch Elasticsearch to return empty results on search.
+def test_error_page(client):
+    """Test if error views work correctly."""
+    response = client.get("/404")
 
-    Will patch the Elasticsearch instance in all relevant modules where it is used.
+    assert response.status_code == 404
+    assert response.content_type == "text/html; charset=utf-8"
 
-    Executed automatically for each test.
-    """
+    response = client.post("/")
 
-    class _Elasticsearch:
-        # pylint: disable=missing-function-docstring
-        def search(self, *args, **kwargs):
-            return {"hits": {"hits": {}}}
-
-    monkeypatch.setattr("kadi.lib.search.core.es", _Elasticsearch())
+    assert response.status_code == 405
+    assert response.content_type == "text/html; charset=utf-8"

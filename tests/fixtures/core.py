@@ -1,0 +1,145 @@
+# Copyright 2020 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+from functools import partial
+
+import pytest
+from flask.testing import FlaskClient
+
+from kadi.app import create_app
+from kadi.ext.db import db as database
+from kadi.modules.accounts.utils import login_user
+from kadi.modules.permissions.utils import setup_system_role
+
+
+@pytest.fixture
+def getfixture(request):
+    """Fixture to create a factory to get other fixture values."""
+
+    def _getfixture(name):
+        return request.getfixturevalue(name)
+
+    return _getfixture
+
+
+@pytest.fixture(scope="session")
+def _app():
+    """Fixture to create a new application using the "testing" environment."""
+    return create_app("testing")
+
+
+@pytest.fixture(autouse=True)
+def _app_context(_app):
+    """Fixture to push a new application context.
+
+    Executed automatically for each test.
+    """
+    with _app.app_context():
+        yield _app
+
+
+@pytest.fixture
+def request_context(_app):
+    """Fixture to push a new test request context."""
+    with _app.test_request_context():
+        yield
+
+
+@pytest.fixture
+def set_user_context(request_context):
+    """Fixture to set a new user context."""
+
+    def _user_context(user):
+        return login_user(user.identity)
+
+    yield _user_context
+
+
+@pytest.fixture
+def client(_app):
+    """Fixture to create a new client for testing requests."""
+    return _app.test_client()
+
+
+@pytest.fixture
+def api_client(_app):
+    """Fixture to create a client for testing API request.
+
+    The client has to be instantiated with a personal API access token.
+    """
+
+    class _APIClient:
+        def __init__(self, token=None, **kwargs):
+            self.client = FlaskClient(_app, _app.response_class, **kwargs)
+            self.token = token
+
+        def __getattr__(self, attr):
+            if attr in ["get", "post", "put", "patch", "delete"]:
+                return partial(
+                    getattr(self.client, attr),
+                    headers={"Authorization": f"Bearer {self.token}"},
+                )
+
+            return getattr(self.client, attr)
+
+    return _APIClient
+
+
+@pytest.fixture(scope="session")
+def _db(_app):
+    with _app.app_context():
+        database.create_all()
+
+        for role_name in _app.config["SYSTEM_ROLES"]:
+            setup_system_role(role_name)
+
+        database.session.commit()
+
+    yield database
+
+    with _app.app_context():
+        # Close the session explicitely, otherwise the database can hang.
+        database.session.close()
+
+        tables = list(database.metadata.tables.keys())
+        tables = ",".join([f'"{table}"' for table in tables])
+        # Force drop all tables regardless of any constraints.
+        database.engine.execute(f"DROP TABLE {tables} CASCADE")
+
+
+@pytest.fixture
+def db(_db, monkeypatch):
+    """Fixture to create a new temporary database.
+
+    All changes will be rolled back after each test.
+    """
+    monkeypatch.setattr(_db.session, "commit", _db.session.flush)
+
+    yield _db
+
+
+@pytest.fixture(autouse=True)
+def _search(monkeypatch):
+    """Fixture to patch Elasticsearch to return empty results on search.
+
+    Will patch the Elasticsearch instance in all relevant modules where it is used.
+
+    Executed automatically for each test.
+    """
+
+    class _Elasticsearch:
+        def search(self, *args, **kwargs):
+            # pylint: disable=missing-function-docstring
+            return {"hits": {"hits": {}}}
+
+    monkeypatch.setattr("kadi.lib.search.core.es", _Elasticsearch())

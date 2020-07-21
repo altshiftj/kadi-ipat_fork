@@ -1,0 +1,230 @@
+# Copyright 2020 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import pytest
+
+from kadi.lib.api.core import create_access_token
+from kadi.lib.api.models import AccessToken
+from kadi.modules.accounts.providers import LocalProvider
+from kadi.modules.collections.core import create_collection
+from kadi.modules.groups.core import create_group
+from kadi.modules.records.core import create_record
+from kadi.modules.templates.core import create_template
+
+
+@pytest.fixture
+def new_access_token(db):
+    """Fixture to create a new personal access token factory."""
+
+    def _new_token(user, name=None, token=None, **kwargs):
+        name = name if name is not None else "dummy"
+        token = token if token is not None else AccessToken.new_token()
+
+        create_access_token(name=name, user=user, token=token, **kwargs)
+        db.session.commit()
+
+        return token
+
+    yield _new_token
+
+
+@pytest.fixture
+def dummy_access_token(db, dummy_user):
+    """Fixture to create a new dummy personal access token."""
+    token = AccessToken.new_token()
+    create_access_token(name="dummy", token=token, user=dummy_user)
+    db.session.commit()
+
+    return token
+
+
+@pytest.fixture
+def new_user(db):
+    """Fixture to create a new local user factory."""
+    count = 0
+
+    def _new_user(
+        username=None, email=None, password=None, displayname=None, system_role=None
+    ):
+        nonlocal count
+        count += 1
+
+        username = username if username is not None else f"user_{count}"
+        email = email if email is not None else username + "@example.com"
+        password = password if password is not None else username
+        displayname = displayname if displayname is not None else username
+
+        identity = LocalProvider.register(
+            username=username,
+            email=email,
+            password=password,
+            displayname=username,
+            system_role=system_role,
+        )
+        db.session.commit()
+
+        return identity.user
+
+    yield _new_user
+
+
+@pytest.fixture
+def dummy_user(db):
+    """Fixture to create a new local dummy user."""
+    identity = LocalProvider.register(
+        username="user", email="user@example.com", password="user", displayname="user"
+    )
+    db.session.commit()
+
+    return identity.user
+
+
+@pytest.fixture
+def new_record(db, dummy_user):
+    """Fixture to create a new record factory."""
+    count = 0
+
+    def _new_record(creator=None, **kwargs):
+        nonlocal count
+        count += 1
+
+        creator = creator if creator is not None else dummy_user
+
+        record = create_record(
+            creator=creator,
+            identifier=f"record_{count}",
+            title=f"Record {count}",
+            **kwargs,
+        )
+        db.session.commit()
+
+        return record
+
+    yield _new_record
+
+
+@pytest.fixture
+def dummy_record(db, dummy_user):
+    """Fixture to create a new dummy record."""
+    record = create_record(
+        creator=dummy_user, identifier="dummy-record", title="Dummy record"
+    )
+    db.session.commit()
+
+    return record
+
+
+@pytest.fixture
+def new_collection(db, dummy_user):
+    """Fixture to create a new collection factory."""
+    count = 0
+
+    def _new_collection(creator=None, **kwargs):
+        nonlocal count
+        count += 1
+
+        creator = creator if creator is not None else dummy_user
+
+        collection = create_collection(
+            creator=creator,
+            identifier=f"collection_{count}",
+            title=f"Collection {count}",
+            **kwargs,
+        )
+        db.session.commit()
+
+        return collection
+
+    yield _new_collection
+
+
+@pytest.fixture
+def dummy_collection(db, dummy_user):
+    """Fixture to create a new dummy collection."""
+    collection = create_collection(
+        creator=dummy_user, identifier="dummy-collection", title="Dummy collection"
+    )
+    db.session.commit()
+
+    return collection
+
+
+@pytest.fixture
+def new_group(db, dummy_user):
+    """Fixture to create a new group factory."""
+    count = 0
+
+    def _new_group(creator=None, **kwargs):
+        nonlocal count
+        count += 1
+
+        creator = creator if creator is not None else dummy_user
+
+        group = create_group(
+            creator=creator,
+            identifier=f"group_{count}",
+            title=f"Group {count}",
+            **kwargs,
+        )
+        db.session.commit()
+
+        return group
+
+    yield _new_group
+
+
+@pytest.fixture
+def dummy_group(db, dummy_user):
+    """Fixture to create a new dummy group."""
+    group = create_group(
+        creator=dummy_user, identifier="dummy-group", title="Dummy group"
+    )
+    db.session.commit()
+
+    return group
+
+
+@pytest.fixture
+def new_template(db, dummy_user):
+    """Fixture to create a new template factory."""
+    count = 0
+
+    def _new_template(creator=None, type="record", data=None, **kwargs):
+        nonlocal count
+        count += 1
+
+        creator = creator if creator is not None else dummy_user
+
+        template = create_template(
+            creator=creator,
+            name=f"Template {count}",
+            type=type,
+            data=data if data is not None else {},
+            **kwargs,
+        )
+        db.session.commit()
+
+        return template
+
+    yield _new_template
+
+
+@pytest.fixture
+def dummy_template(db, dummy_user):
+    """Fixture to create a new dummy template."""
+    template = create_template(
+        creator=dummy_user, name="dummy-template", type="record", data={}
+    )
+    db.session.commit()
+
+    return template
