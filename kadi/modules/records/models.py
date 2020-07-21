@@ -744,32 +744,34 @@ class Chunk(SimpleReprMixin, db.Model):
     upload = db.relationship("Upload", back_populates="chunks")
 
     @classmethod
-    def create(cls, *, upload, index, size):
+    def create(cls, *, upload, index, size, state="inactive"):
         """Create a new chunk and add it to the database session.
 
         :param upload: The upload the chunk belongs to.
         :param index: The index of the chunk.
         :param size: The size of the chunk in bytes.
+        :param state: (optional) The state of the chunk.
         :return: The new :class:`.Chunk` object.
         """
-        chunk = cls(upload=upload, index=index, size=size)
+        chunk = cls(upload=upload, index=index, size=size, state=state)
         db.session.add(chunk)
         return chunk
 
     @classmethod
-    def update_or_create(cls, *, upload, index, size):
+    def update_or_create(cls, *, upload, index, size, state="inactive"):
         """Update an existing chunk or create one if it does not exist yet.
 
         :param upload: The upload the chunk belongs to.
         :param index: The index of the chunk.
         :param size: The size of the chunk in bytes.
-        :return: New or updated Chunk object.
+        :param state: (optional) The state of the chunk.
+        :return: The new or updated :class:`.Chunk` object.
         """
         chunk_query = cls.query.filter_by(upload=upload, index=index)
         chunk = chunk_query.first()
 
         if not chunk:
-            chunk = cls.create(upload=upload, index=index, size=size)
+            chunk = cls.create(upload=upload, index=index, size=size, state=state)
 
             try:
                 db.session.flush()
@@ -778,10 +780,10 @@ class Chunk(SimpleReprMixin, db.Model):
 
                 chunk = chunk_query.first()
                 chunk.size = size
-                chunk.state = "inactive"
+                chunk.state = state
         else:
             chunk.size = size
-            chunk.state = "inactive"
+            chunk.state = state
 
         return chunk
 

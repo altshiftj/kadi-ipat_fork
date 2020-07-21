@@ -153,6 +153,7 @@ def _load_config(app, flask_env):
     max_size = max(app.config["UPLOAD_CHUNK_SIZE"], app.config["MAX_IMAGE_SIZE"])
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 
+    # See also: kadi.cli.commands.i18n
     translations_path = app.config["TRANSLATIONS_PATH"]
     app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
 

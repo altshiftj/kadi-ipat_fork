@@ -31,9 +31,15 @@ def create_template(*, name, type, data, creator=None):
     :param data: See :attr:`.Template.data`.
     :param creator: (optional) The user that created the template. Defaults to the
         current user.
-    :return: The created template.
+    :return: The created template or ``None`` if the template could not be created.
     """
     creator = creator if creator is not None else current_user
+
+    # Basic sanity check of the data.
+    if (type == "record" and not isinstance(data, dict)) or (
+        type == "extras" and not isinstance(data, list)
+    ):
+        return None
 
     template = Template.create(name=name, type=type, data=data, creator=creator)
     db.session.flush()

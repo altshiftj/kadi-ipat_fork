@@ -69,7 +69,7 @@ class Tag(SimpleReprMixin, db.Model):
         """Return an existing tag or create one if it does not exist yet.
 
         :param name: The name of the tag.
-        :return: New or existing Tag object.
+        :return: The new or existing :class:`.Tag` object.
         """
         tag_query = cls.query.filter_by(name=name)
         tag = tag_query.first()

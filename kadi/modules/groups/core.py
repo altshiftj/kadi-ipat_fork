@@ -48,7 +48,7 @@ def create_group(
     :param description: (optional) See :attr:`.Group.description`.
     :param state: (optional) See :attr:`.Group.state`.
     :param visibility: (optional) See :attr:`.Group.visibility`.
-    :return: The created group.
+    :return: The created group  or ``None`` if the group could not be created.
     """
     creator = creator if creator is not None else current_user
 

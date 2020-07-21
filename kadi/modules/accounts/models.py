@@ -256,6 +256,8 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     inheritance.
     """
 
+    # post_update is needed so both objects of the relationship can be updated
+    # simultaneously.
     user = db.relationship(
         "User",
         foreign_keys="Identity.user_id",

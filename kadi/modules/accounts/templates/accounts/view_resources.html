@@ -126,7 +126,7 @@
           <resource-view title="Groups"
                          placeholder="No groups."
                          endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}"
-                         :per-page="12"
+                         :per-page="6"
                          :enable-filter="true">
           </resource-view>
         </div>

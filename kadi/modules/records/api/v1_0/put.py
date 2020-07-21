@@ -131,11 +131,11 @@ def upload_chunk(record_id, upload_id):
 
     size = upload.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar() or 0
 
-    response = check_max_upload_size(size)
+    response = check_max_upload_size(size + form.size.data)
     if response is not None:
         return response
 
-    response = check_upload_user_quota(current_user, size)
+    response = check_upload_user_quota(current_user, size + form.size.data)
     if response is not None:
         return response
 
@@ -148,10 +148,7 @@ def upload_chunk(record_id, upload_id):
             checksum=form.checksum.data if form.checksum.data else None,
         )
 
-        schema = UploadSchema()
-        upload = schema.dump(upload)
-
-        return json_response(200, upload)
+        return json_response(200, UploadSchema().dump(upload))
 
     except KadiFilesizeExceededError:
         return json_error_response(

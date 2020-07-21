@@ -51,7 +51,7 @@ def create_collection(
         :meth:`.Tag.tag_object`.
     :param state: (optional) See :attr:`.Collection.state`.
     :param visibility: (optional) See :attr:`.Collection.visibility`.
-    :return: The created collection.
+    :return: The created collection or ``None`` if the collection could not be created.
     """
     creator = creator if creator is not None else current_user
 

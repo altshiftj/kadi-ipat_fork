@@ -61,7 +61,7 @@ def create_record(
         :meth:`.Tag.tag_object`.
     :param state: (optional) See :attr:`.Record.state`.
     :param visibility: (optional) See :attr:`.Record.visibility`.
-    :return: The created record.
+    :return: The created record or ``None`` if the record could not be created.
     """
     creator = creator if creator is not None else current_user
 

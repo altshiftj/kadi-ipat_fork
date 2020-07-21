@@ -15,13 +15,13 @@
 <template>
   <div class="input-group input-group-sm" v-if="totalPages > 1">
     <div class="input-group-prepend">
-      <button type="button" class="btn btn-light" @click="inputPage = 1" :disabled="page === 1">
+      <button type="button" class="btn btn-light" @click="page = 1" :disabled="page === 1">
         <i class="fas fa-angle-double-left"></i>
       </button>
     </div>
 
     <div class="input-group-prepend">
-      <button type="button" class="btn btn-light" @click="inputPage--" :disabled="page === 1">
+      <button type="button" class="btn btn-light" @click="page--" :disabled="page === 1">
         <i class="fas fa-angle-left"></i>
       </button>
     </div>
@@ -30,20 +30,20 @@
       <span class="input-group-text bg-light text-primary">Page</span>
     </div>
 
-    <input class="num-control" v-model.number="inputPage">
+    <input class="num-control" v-model.number="page">
 
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">of {{ totalPages }}</span>
     </div>
 
     <div class="input-group-append">
-      <button type="button" class="btn btn-light" @click="inputPage++" :disabled="page === totalPages">
+      <button type="button" class="btn btn-light" @click="page++" :disabled="page === totalPages">
         <i class="fas fa-angle-right"></i>
       </button>
     </div>
 
     <div class="input-group-append">
-      <button type="button" class="btn btn-light" @click="inputPage = totalPages" :disabled="page === totalPages">
+      <button type="button" class="btn btn-light" @click="page = totalPages" :disabled="page === totalPages">
         <i class="fas fa-angle-double-right"></i>
       </button>
     </div>
@@ -66,7 +66,6 @@ export default {
   data() {
     return {
       page: 1,
-      inputPage: 1,
       prevPage: 1,
     };
   },
@@ -76,7 +75,7 @@ export default {
   },
   methods: {
     updatePage(page, forceUpdate = false) {
-      this.page = this.inputPage = page;
+      this.page = page;
       if (this.page !== this.prevPage || forceUpdate) {
         this.prevPage = this.page;
         this.$emit('update-page', this.page);
@@ -93,20 +92,20 @@ export default {
       } else if (this.page > totalPages) {
         this.updatePage(totalPages);
       }
+
       return totalPages;
     },
   },
   watch: {
-    inputPage() {
-      let page = this.inputPage;
+    page() {
+      let page = this.page;
 
-      if (this.inputPage < 1 || isNaN(this.inputPage)) {
+      if (page < 1 || isNaN(page)) {
         page = 1;
       } else if (page > this.totalPages) {
         page = this.totalPages;
-      } else {
-        page = this.inputPage;
       }
+
       this.updatePage(Math.round(page));
     },
   },

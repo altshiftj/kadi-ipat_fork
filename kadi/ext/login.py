@@ -16,13 +16,13 @@ from flask import flash
 from flask import g
 from flask import redirect
 from flask import request
-from flask import url_for
 from flask_login import LoginManager
 from flask_login import make_next_param
 
 from kadi.ext.csrf import csrf
 from kadi.lib.api.utils import get_api_access_token
 from kadi.lib.api.utils import is_api_request
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.errors.utils import json_error_response
 

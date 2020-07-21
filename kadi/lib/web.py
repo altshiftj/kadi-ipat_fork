@@ -173,7 +173,7 @@ def url_for(endpoint, **values):
     Wraps Flask's ``url_for`` function with additional support for API versioning. If
     the endpoint is an API endpoint (starting with ``"api."``) and the current request
     includes an API version, then this version will also be included in the resulting
-    URL again. Such URLs will also always be "external", i.e. absolute.
+    URL again. API URLs will also always be "external", i.e. absolute.
 
     Note that setting ``SERVER_NAME`` to an appropriate value in the application's
     configuration is necessary to use this function outside of a request context.
@@ -369,11 +369,8 @@ def download_string(data, filename, mimetype="text/plain"):
     # See also:
     # https://github.com/unbit/uwsgi/issues/1126
     # https://www.pythonanywhere.com/forums/topic/13570/
-    mem = BytesIO()
-    mem.write(data.encode())
-    mem.seek(0)
 
-    file_wrapper = FileWrapper(mem)
+    file_wrapper = FileWrapper(BytesIO(data.encode()))
     headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
 
     response = current_app.response_class(
