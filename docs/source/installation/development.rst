@@ -152,8 +152,8 @@ following can be used on the command line assuming the file
 
   export KADI_CONFIG_FILE=${HOME}/kadi/config/development.py
 
-Similarly, the same can be specified in the :file:`.env` file instead. See how
-to :ref:`configure Kadi4Mat in a production environment
+Similarly, the same can again be specified in the :file:`.env` file instead.
+See how to :ref:`configure Kadi4Mat in a production environment
 <installation-production-configuration-kadi4mat>` for an example of how some
 configuration values can be overridden.
 

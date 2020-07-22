@@ -15,10 +15,12 @@ import pytest
 
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
+from kadi.lib.revisions.core import create_revision
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
 from kadi.modules.records.core import create_record
+from kadi.modules.records.models import File
 from kadi.modules.templates.core import create_template
 
 
@@ -122,6 +124,49 @@ def dummy_record(db, dummy_user):
     db.session.commit()
 
     return record
+
+
+@pytest.fixture
+def new_file(db, dummy_record, dummy_user):
+    """Fixture to create a new file factory."""
+    count = 0
+
+    def _new_file(creator=None, record=None, **kwargs):
+        nonlocal count
+        count += 1
+
+        creator = creator if creator is not None else dummy_user
+        record = record if record is not None else dummy_record
+
+        file = File.create(
+            creator=creator,
+            record=record,
+            state="active",
+            name=f"dummy_{count}.txt",
+            size=1,
+        )
+        create_revision(file, user=creator)
+        db.session.commit()
+
+        return file
+
+    yield _new_file
+
+
+@pytest.fixture
+def dummy_file(db, dummy_record, dummy_user):
+    """Fixture to create a new local dummy file."""
+    file = File.create(
+        creator=dummy_user,
+        record=dummy_record,
+        state="active",
+        name="dummy.txt",
+        size=1,
+    )
+    create_revision(file, user=dummy_user)
+    db.session.commit()
+
+    return file
 
 
 @pytest.fixture

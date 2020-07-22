@@ -20,36 +20,30 @@ from kadi.modules.records.models import Record
 
 
 def test_purge_record(
-    db,
-    dummy_collection,
-    dummy_group,
-    dummy_record,
-    dummy_user,
-    new_user,
-    set_user_context,
+    db, dummy_collection, dummy_group, dummy_record, new_user, user_context
 ):
     """Test if records are purged correctly."""
-    permitted_user = new_user()
-    set_user_context(dummy_user)
+    with user_context():
+        permitted_user = new_user()
 
-    add_link(dummy_record.collections, dummy_collection)
-    add_link(dummy_record.groups, dummy_group)
-    add_role(permitted_user, "record", dummy_record.id, "member")
+        add_link(dummy_record.collections, dummy_collection)
+        add_link(dummy_record.groups, dummy_group)
+        add_role(permitted_user, "record", dummy_record.id, "member")
 
-    db.session.commit()
+        db.session.commit()
 
-    # Create some revisions.
-    delete_record(dummy_record)
-    db.session.commit()
+        # Create some revisions.
+        delete_record(dummy_record)
+        db.session.commit()
 
-    restore_record(dummy_record)
-    db.session.commit()
+        restore_record(dummy_record)
+        db.session.commit()
 
-    purge_record(dummy_record)
-    db.session.commit()
+        purge_record(dummy_record)
+        db.session.commit()
 
-    assert Record.query.get(dummy_record.id) is None
-    assert dummy_collection.records.count() == 0
-    assert dummy_group.records.count() == 0
-    # Only the system role should remain.
-    assert permitted_user.roles.count() == 1
+        assert Record.query.get(dummy_record.id) is None
+        assert dummy_collection.records.count() == 0
+        assert dummy_group.records.count() == 0
+        # Only the system role should remain.
+        assert permitted_user.roles.count() == 1

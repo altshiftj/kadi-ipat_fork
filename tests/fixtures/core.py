@@ -11,13 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from contextlib import contextmanager
 from functools import partial
 
 import pytest
 from flask.testing import FlaskClient
+from flask_login import logout_user
 
 from kadi.app import create_app
 from kadi.ext.db import db as database
+from kadi.lib.web import url_for
 from kadi.modules.accounts.utils import login_user
 from kadi.modules.permissions.utils import setup_system_role
 
@@ -56,13 +59,45 @@ def request_context(_app):
 
 
 @pytest.fixture
-def set_user_context(request_context):
-    """Fixture to set a new user context."""
+def user_context(_app, dummy_user):
+    """Fixture to create a context with the current user set.
 
-    def _user_context(user):
-        return login_user(user.identity)
+    If no user is given, the current user will be set to the dummy user.
+    """
+
+    @contextmanager
+    def _user_context(user=None):
+        user = user if user is not None else dummy_user
+
+        with _app.test_request_context():
+            login_user(user.identity)
+            yield
+            logout_user()
 
     yield _user_context
+
+
+@pytest.fixture
+def user_session(client, dummy_user):
+    """Fixture to create a new session with a logged in user.
+
+    If no user is given, the logged in user will be the dummy user.
+    """
+
+    @contextmanager
+    def _user_session(username=None, password=None):
+        if username is None or password is None:
+            username = password = "user"
+
+        with client:
+            client.post(
+                url_for("accounts.login_with_provider", provider="local"),
+                data={"username": username, "password": password},
+            )
+            yield
+            client.post(url_for("accounts.logout"))
+
+    yield _user_session
 
 
 @pytest.fixture
