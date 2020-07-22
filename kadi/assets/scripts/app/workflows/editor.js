@@ -42,6 +42,7 @@ import StartReportData from 'scripts/lib/workflows/xml/StartReport';
 import TextReportData from 'scripts/lib/workflows/xml/TextReport';
 import EndReportData from 'scripts/lib/workflows/xml/EndReport';
 import ImageJMacroData from 'scripts/lib/workflows/xml/ImageJMacro';
+import mkdirData from 'scripts/lib/workflows/xml/systemMkdir';
 
 import 'styles/workflows/workflow-editor.scss';
 
@@ -63,9 +64,11 @@ editor.use(ContextMenuPlugin, {
   searchBar: false,
   delay: 10,
   items: {
-    'Dump JSON': () => {
+    'Debug': {
       // eslint-disable-next-line no-console
-      console.log(editor.toJSON());
+      'Dump JSONflow': () => console.log(editor.toJSON()),
+      // eslint-disable-next-line no-console
+      'Dump JSONrete': () => console.log(editor.toJSONrete()),
     },
   },
   allocate(component) {
@@ -133,6 +136,7 @@ const StartReport = new CustomComponent(StartReportData, ...customComponentSocke
 const TextReport = new CustomComponent(TextReportData, ...customComponentSockets);
 const EndReport = new CustomComponent(EndReportData, ...customComponentSockets);
 const ImageJMacro = new CustomComponent(ImageJMacroData, ...customComponentSockets);
+const mkdir = new CustomComponent(mkdirData, ...customComponentSockets);
 
 [
   numComponent,
@@ -152,6 +156,7 @@ const ImageJMacro = new CustomComponent(ImageJMacroData, ...customComponentSocke
   TextReport,
   EndReport,
   ImageJMacro,
+  mkdir,
 ].forEach((c) => {
   editor.register(c);
   engine.register(c);

@@ -13,6 +13,7 @@
  * limitations under the License. */
 
 import Rete from 'rete';
+import {v4 as uuidv4} from 'uuid';
 
 export default class WorkflowEditor extends Rete.NodeEditor {
   fromJSONrete(data) {
@@ -29,7 +30,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
       id: data.id,
       nodes: {},
     };
-
+    const uuidArray = [];
     // Include all nodes.
     for (let index = 0; index < data.nodes.length; index++) {
       const currentNode = {
@@ -37,11 +38,11 @@ export default class WorkflowEditor extends Rete.NodeEditor {
         data: {},
         inputs: {},
         outputs: {},
-        position: data.nodes[index].position,
+        position: [data.nodes[index].position.x, data.nodes[index].position.y],
         name: data.nodes[index].model.name === 'ToolNode' ? data.nodes[index].model.tool.name
           : data.nodes[index].model.name,
       };
-
+      uuidArray.push(data.nodes[index].id);
       // The node type can currently only be derived using the node's name.
       const nodeName = data.nodes[index].model.name;
 
@@ -78,6 +79,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
           value: {connections: []},
         };
       } else if (nodeName === 'String') {
+        currentNode.name = 'String';
         currentNode.inputs = {};
         currentNode.outputs = {
           str: {connections: []},
@@ -87,6 +89,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
           str: data.nodes[index].model.value,
         };
       } else if (nodeName === 'Float' || nodeName === 'Number') {
+        currentNode.name = 'Number';
         currentNode.inputs = {};
         currentNode.outputs = {
           num: {connections: []},
@@ -96,6 +99,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
           num: data.nodes[index].model.value,
         };
       } else if (nodeName === 'Boolean' || nodeName === 'Bool') {
+        currentNode.name = 'Bool';
         currentNode.inputs = {};
         currentNode.outputs = {
           flag: {connections: []},
@@ -183,47 +187,32 @@ export default class WorkflowEditor extends Rete.NodeEditor {
     }
 
     // Include all connections.
+
     for (let index = 0; index < data.connections.length; index++) {
       const currentConnection = data.connections[index];
-      const inId = currentConnection.in_id; // ID of the input node.
+      const inId = uuidArray.findIndex((element) => element === currentConnection.in_id); // ID of the input node.
       const inIndex = currentConnection.in_index; // Index of the used port.
-      const outId = currentConnection.out_id; // ID of the output node.
+      const outId = uuidArray.findIndex((element) => element === currentConnection.out_id); // ID of the output node.
       const outIndex = currentConnection.out_index; // Index of the used port.
 
-      let counter = 0;
-      let inNode = null;
-      let outNode = null;
-
-      // Another loop to find the corresponding in/output node.
-      for (const node in data.nodes) {
-        if (data.nodes[node].id === inId) {
-          inNode = counter;
-        }
-        if (data.nodes[node].id === outId) {
-          outNode = counter;
-        }
-        counter++;
-      }
-
       // At this point the input and output nodes used in the connection are known.
-      const inputName = Object.keys(convertedData.nodes[inNode].inputs)[inIndex];
-      const outputName = Object.keys(convertedData.nodes[outNode].outputs)[outIndex];
+      const inputName = Object.keys(convertedData.nodes[inId].inputs)[inIndex];
+      const outputName = Object.keys(convertedData.nodes[outId].outputs)[outIndex];
 
       const nodeInput = {
-        node: outNode,
+        node: outId,
         output: outputName,
         data: {},
       };
-      convertedData.nodes[inNode].inputs[inputName].connections.push(nodeInput);
+      convertedData.nodes[inId].inputs[inputName].connections.push(nodeInput);
 
       const nodeOutput = {
-        node: inNode,
+        node: inId,
         input: inputName,
         data: {},
       };
-      convertedData.nodes[outNode].outputs[outputName].connections.push(nodeOutput);
+      convertedData.nodes[outId].outputs[outputName].connections.push(nodeOutput);
     }
-
     return super.fromJSON(convertedData);
   }
 
@@ -238,12 +227,24 @@ export default class WorkflowEditor extends Rete.NodeEditor {
     for (let i = 0; i < this.nodes.length; i++) {
       const oldNode = this.nodes[i];
       const newNode = {
-        id: oldNode.id.toString(),
+        id: '',
         model: {},
       };
+      if (!oldNode.uuid) {
+        newNode.id = `{${uuidv4().toString()}}`;
+        oldNode.uuid = newNode.id;
+      } else {
+        newNode.id = oldNode.uuid;
+      }
 
       if (oldNode.componentType === 'SourceNode') {
-        newNode.model.name = oldNode.name;
+        if (oldNode.name === 'Number') {
+          newNode.model.name = 'Float';
+        } else if (oldNode.name === 'Bool') {
+          newNode.model.name = 'Boolean';
+        } else {
+          newNode.model.name = oldNode.name;
+        }
         newNode.model.value = oldNode.data.str || oldNode.data.num || oldNode.data.flag;
       } else if (oldNode.componentType === 'ToolNode') {
         newNode.model.name = oldNode.componentType;
@@ -318,7 +319,10 @@ export default class WorkflowEditor extends Rete.NodeEditor {
         }
       }
 
-      newNode.position = oldNode.position;
+      newNode.position = {
+        x: oldNode.position[0],
+        y: oldNode.position[1],
+      };
       transformedData.nodes.push(newNode);
 
       // Connections.
@@ -330,20 +334,21 @@ export default class WorkflowEditor extends Rete.NodeEditor {
           const oldConnection = oldPortOut.connections[connectionIndex];
           const connectionKeys = [...oldConnection.input.node.inputs.keys()];
 
+          if (!oldConnection.input.node.uuid) {
+            oldConnection.input.node.uuid = `{${uuidv4().toString()}}`;
+          }
           const newConnection = {
-            in_id: oldConnection.input.node.id.toString(),
+            in_id: oldConnection.input.node.uuid,
             in_key: oldConnection.input.key,
-            out_id: oldNode.id.toString(),
+            out_id: oldNode.uuid,
             out_key: oldPortOut.key,
             out_index: outputIndex,
           };
-
           newConnection.in_index = connectionKeys.findIndex((element) => element === newConnection.in_key);
           transformedData.connections.push(newConnection);
         }
       }
     }
-
     return transformedData;
   }
 }
