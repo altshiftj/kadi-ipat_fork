@@ -308,6 +308,8 @@ new Vue({
         document.getElementById('editor-wrapper').style.borderRadius = '0.25rem';
         document.getElementById('editor-container').style.height = '75vh';
       }
+
+      setTimeout(() => this.resetView(), 100);
     });
 
     /* eslint-disable consistent-return */
