@@ -1,0 +1,147 @@
+# Copyright 2020 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+from kadi.lib.web import url_for
+from kadi.modules.collections.models import Collection
+from kadi.modules.permissions.core import has_permission
+
+
+def _check_response(response, status_code=200):
+    assert response.status_code == status_code
+    assert response.content_type == "text/html; charset=utf-8"
+
+
+def test_collections(client, user_session):
+    """Test the "collections.collections" endpoint."""
+    with user_session():
+        response = client.get(url_for("collections.collections"))
+        _check_response(response)
+
+
+def test_new_collection(client, user_session):
+    """Test the "collections.new_collection" endpoint."""
+    with user_session():
+        response = client.get(url_for("collections.new_collection"))
+        _check_response(response)
+
+        response = client.post(
+            url_for("collections.new_collection"),
+            data={"identifier": "test", "title": "test", "visibility": "private"},
+        )
+
+        _check_response(response, status_code=302)
+        assert Collection.query.filter_by(identifier="test").first() is not None
+
+
+def test_edit_collection(client, dummy_collection, user_session):
+    """Test the "collections.edit_collection" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for("collections.edit_collection", id=dummy_collection.id)
+        )
+        _check_response(response)
+
+        response = client.post(
+            url_for("collections.edit_collection", id=dummy_collection.id),
+            data={"identifier": "test"},
+        )
+
+        _check_response(response, status_code=302)
+        assert dummy_collection.identifier == "test"
+
+
+def test_view_collection(client, dummy_collection, user_session):
+    """Test the "collections.view_collection" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for("collections.view_collection", id=dummy_collection.id)
+        )
+        _check_response(response)
+
+
+def test_export_collection(client, dummy_collection, user_session):
+    """Test the "collections.export_collection" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "collections.export_collection",
+                id=dummy_collection.id,
+                export_type="json",
+            )
+        )
+        _check_response(response)
+
+
+def test_manage_links(
+    client, dummy_collection, dummy_group, dummy_record, new_record, user_session
+):
+    """Test the "collections.manage_links" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for("collections.manage_links", id=dummy_collection.id)
+        )
+        _check_response(response)
+
+        response = client.post(
+            url_for("collections.manage_links", id=dummy_collection.id),
+            data={"records": [dummy_record.id], "groups": [dummy_group.id]},
+        )
+
+        _check_response(response)
+        assert dummy_collection.records[0].id == dummy_record.id
+        assert dummy_collection.groups[0].id == dummy_group.id
+
+
+def test_manage_permissions(
+    client, dummy_collection, dummy_group, new_user, user_session
+):
+    """Test the "collections.manage_permissions" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for("collections.manage_permissions", id=dummy_collection.id)
+        )
+        _check_response(response)
+
+        user = new_user()
+        response = client.post(
+            url_for("collections.manage_permissions", id=dummy_collection.id),
+            data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
+        )
+
+        _check_response(response)
+        assert has_permission(user, "read", "collection", dummy_collection.id)
+        assert has_permission(dummy_group, "read", "collection", dummy_collection.id)
+
+
+def test_view_revision(client, dummy_collection, user_session):
+    """Test the "collections.view_revision" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "collections.view_revision",
+                collection_id=dummy_collection.id,
+                revision_id=dummy_collection.revisions[0].id,
+            )
+        )
+        _check_response(response)
+
+
+def test_delete_collection(client, dummy_collection, user_session):
+    """Test the "collections.delete_collection" endpoint."""
+    with user_session():
+        response = client.post(
+            url_for("collections.delete_collection", id=dummy_collection.id)
+        )
+
+        _check_response(response, status_code=302)
+        assert dummy_collection.state == "deleted"

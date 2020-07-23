@@ -65,7 +65,7 @@ class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         }
         """Possible permissions and roles for collections.
 
-        See also :mod:`kadi.modules.permissions`.
+        See :mod:`kadi.modules.permissions`.
         """
 
         check_constraints = {

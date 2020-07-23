@@ -79,7 +79,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         }
         """Possible permissions and roles for records.
 
-        See also :mod:`kadi.modules.permissions`.
+        See :mod:`kadi.modules.permissions`.
         """
 
         check_constraints = {
