@@ -30,12 +30,14 @@ def test_collections(client, user_session):
 
 def test_new_collection(client, user_session):
     """Test the "collections.new_collection" endpoint."""
+    endpoint = url_for("collections.new_collection")
+
     with user_session():
-        response = client.get(url_for("collections.new_collection"))
+        response = client.get(endpoint)
         _check_response(response)
 
         response = client.post(
-            url_for("collections.new_collection"),
+            endpoint,
             data={"identifier": "test", "title": "test", "visibility": "private"},
         )
 
@@ -45,16 +47,13 @@ def test_new_collection(client, user_session):
 
 def test_edit_collection(client, dummy_collection, user_session):
     """Test the "collections.edit_collection" endpoint."""
+    endpoint = url_for("collections.edit_collection", id=dummy_collection.id)
+
     with user_session():
-        response = client.get(
-            url_for("collections.edit_collection", id=dummy_collection.id)
-        )
+        response = client.get(endpoint)
         _check_response(response)
 
-        response = client.post(
-            url_for("collections.edit_collection", id=dummy_collection.id),
-            data={"identifier": "test"},
-        )
+        response = client.post(endpoint, data={"identifier": "test"})
 
         _check_response(response, status_code=302)
         assert dummy_collection.identifier == "test"
@@ -86,15 +85,14 @@ def test_manage_links(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session
 ):
     """Test the "collections.manage_links" endpoint."""
+    endpoint = url_for("collections.manage_links", id=dummy_collection.id)
+
     with user_session():
-        response = client.get(
-            url_for("collections.manage_links", id=dummy_collection.id)
-        )
+        response = client.get(endpoint)
         _check_response(response)
 
         response = client.post(
-            url_for("collections.manage_links", id=dummy_collection.id),
-            data={"records": [dummy_record.id], "groups": [dummy_group.id]},
+            endpoint, data={"records": [dummy_record.id], "groups": [dummy_group.id]}
         )
 
         _check_response(response)
@@ -106,15 +104,15 @@ def test_manage_permissions(
     client, dummy_collection, dummy_group, new_user, user_session
 ):
     """Test the "collections.manage_permissions" endpoint."""
+    endpoint = url_for("collections.manage_permissions", id=dummy_collection.id)
+
     with user_session():
-        response = client.get(
-            url_for("collections.manage_permissions", id=dummy_collection.id)
-        )
+        response = client.get(endpoint)
         _check_response(response)
 
         user = new_user()
         response = client.post(
-            url_for("collections.manage_permissions", id=dummy_collection.id),
+            endpoint,
             data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
         )
 

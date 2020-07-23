@@ -91,7 +91,7 @@ class ShibProvider(AuthProviderBase):
         config = cls.get_config()
 
         choices = []
-        for idp in config.getlist("idps"):
+        for idp in config["idps"]:
             choices.append((idp["entity_id"], idp["name"]))
 
         choices = sorted(choices, key=lambda x: x[1])
@@ -132,8 +132,7 @@ class ShibProvider(AuthProviderBase):
         if not cls.is_registered():
             return ""
 
-        config = cls.get_config()
-        return f"{config['sp_logout_initiator']}?return={target}"
+        return f"{cls.get_config()['sp_logout_initiator']}?return={target}"
 
     @classmethod
     def contains_valid_idp(cls):
@@ -156,7 +155,7 @@ class ShibProvider(AuthProviderBase):
 
         entity_id = environ.get(config["idp_entity_id_attr"])
         if entity_id is not None:
-            idp = find_dict_in_list(config.getlist("idps"), "entity_id", entity_id)
+            idp = find_dict_in_list(config["idps"], "entity_id", entity_id)
             return idp is not None
 
         return False
@@ -227,7 +226,7 @@ class ShibProvider(AuthProviderBase):
         """Register a new Shibboleth user.
 
         If an identity with the given ``username`` already exists, that identity will be
-        updated with the given ``username`` and ``email``.
+        updated with the given ``email``.
 
         :param username: The user's unique name.
         :param email: The user's email address.

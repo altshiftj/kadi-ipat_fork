@@ -14,11 +14,10 @@
 import warnings
 from abc import ABC
 from abc import abstractmethod
+from collections import OrderedDict
 
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
-from werkzeug.datastructures import MultiDict
-from werkzeug.datastructures import OrderedMultiDict
 
 from kadi.ext.db import db
 from kadi.lib.utils import get_class_by_name
@@ -92,7 +91,8 @@ class AuthProviderBase(ABC):
         config = auth_providers.get(cls.Meta.provider_type["type"])
 
         for key, value in cls.Meta.defaults.items():
-            config.setdefault(key, value)
+            if key not in config:
+                config[key] = value
 
     @classmethod
     def is_registered(cls):
@@ -128,60 +128,20 @@ class AuthProviderBase(ABC):
 def init_auth_providers(app):
     """Initialize all authentication providers for use in the application.
 
-    This function will make use of and modify the following configuration values in the
-    application's configuration (so all necessary state will be stored in the
-    application configuration object itself):
-
-    - ``AUTH_PROVIDER_TYPES``: A dictionary specifying all valid authentication provider
-      types, including their provider, model and form class for logging in. An example
-      as defined in the application's base configuration:
-
-      .. code-block:: python3
-
-        AUTH_PROVIDER_TYPES = {
-            "local": {
-                "provider": "kadi.modules.accounts.providers.LocalProvider",
-                "identity": "kadi.modules.accounts.models.LocalIdentity",
-                "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
-            },
-            "ldap": {
-                "provider": "kadi.modules.accounts.providers.LDAPProvider",
-                "identity": "kadi.modules.accounts.models.LDAPIdentity",
-                "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
-            },
-            "shib": {
-                "provider": "kadi.modules.accounts.providers.ShibProvider",
-                "identity": "kadi.modules.accounts.models.ShibIdentity",
-                "form": "kadi.modules.accounts.forms.ShibLoginForm",
-            },
-        }
-
-    - ``AUTH_PROVIDERS``: A list of dictionaries specyfing the registered provider types
-      to use in the application. Each dictionary has to specify the provider type to use
-      as well as any configuration that should be overridden from the provider's
-      defaults. Example as defined in the application's base configuration, specifying a
-      single ``"local"`` provider with default configuration:
-
-      .. code-block:: python3
-
-        AUTH_PROVIDERS = [{"type": "local"}]
-
-      Since the example above does not contain any further configuration values, all
-      default values of the respective provider will be used instead (see
-      :attr:`AuthProviderBase.Meta.defaults`). This will also be reflected in the above
-      dictionary, which will be updated with the corresponding key/value pairs.
-      Additionally, each provider dictionary will contain references to the provider and
-      identity classes as specified in ``AUTH_PROVIDER_TYPES`` for convenient access,
-      using the keys ``"provider_class"`` and ``"identity_class"`` respectively.
+    Makes use of the ``AUTH_PROVIDER_TYPES`` and ``AUTH_PROVIDERS`` specified in the
+    application's configuration. Additionally, the ``AUTH_PROVIDERS`` configuration will
+    be modified to use an ordered dictionary instead and will also include references to
+    the provider and identity classes as specified in ``AUTH_PROVIDER_TYPES`` for
+    convenient access, using the keys ``"provider_class"`` and ``"identity_class"``
+    respectively.
 
     :param app: The application object.
     """
     auth_providers = app.config["AUTH_PROVIDERS"]
     auth_provider_types = app.config["AUTH_PROVIDER_TYPES"]
 
-    # Rebuild the configuration using an ordered dict including additional
-    # data.
-    app.config["AUTH_PROVIDERS"] = OrderedMultiDict()
+    # Rebuild the configuration using an ordered dict including additional metadata.
+    app.config["AUTH_PROVIDERS"] = OrderedDict()
 
     for config in auth_providers:
         provider_type = config.get("type")
@@ -200,6 +160,6 @@ def init_auth_providers(app):
         form_class = get_class_by_name(auth_classes["form"])
         config["form_class"] = form_class
 
-        app.config["AUTH_PROVIDERS"][config["type"]] = MultiDict(config)
+        app.config["AUTH_PROVIDERS"][provider_type] = config
 
         provider_class._set_defaults(app)

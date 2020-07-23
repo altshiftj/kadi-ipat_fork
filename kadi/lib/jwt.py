@@ -41,6 +41,6 @@ def decode_jwt(token):
     :return: The decoded payload dictionary or ``None`` if the token was invalid.
     """
     try:
-        return decode(token, current_app.config["SECRET_KEY"], algorithm="HS256")
+        return decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])
     except InvalidTokenError:
         return None

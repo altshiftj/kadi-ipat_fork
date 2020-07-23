@@ -49,7 +49,7 @@ class LDAPProvider(AuthProviderBase):
         """Register a new LDAP user.
 
         If an identity with the given ``username`` already exists, that identity will be
-        updated with the given ``username`` and ``email``.
+        updated with the given ``email``.
 
         :param username: The user's unique name.
         :param email: The user's email address.
@@ -99,7 +99,7 @@ class LDAPProvider(AuthProviderBase):
             return None
 
         config = cls.get_config()
-        server = make_server(config.getlist("hosts"))
+        server = make_server(config["hosts"])
 
         user = f"{config['username_attr']}={username},{config['users_dn']}"
 

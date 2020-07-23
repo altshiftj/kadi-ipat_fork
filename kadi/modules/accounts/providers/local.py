@@ -42,8 +42,7 @@ class LocalProvider(AuthProviderBase):
         if not cls.is_registered():
             return False
 
-        config = cls.get_config()
-        return config["allow_registration"]
+        return cls.get_config()["allow_registration"]
 
     @classmethod
     def email_confirmation_required(cls):
@@ -55,8 +54,7 @@ class LocalProvider(AuthProviderBase):
         if not cls.is_registered():
             return False
 
-        config = cls.get_config()
-        return config["email_confirmation_required"]
+        return cls.get_config()["email_confirmation_required"]
 
     @classmethod
     def register(

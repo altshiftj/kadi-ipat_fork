@@ -247,6 +247,7 @@ def request_email_confirmation():
         token = identity.get_email_confirmation_token(email=email)
 
         _send_email_confirmation_mail(email, identity.displayname, token)
+        # Redirect to clear the form.
         return redirect(url_for("accounts.request_email_confirmation"))
 
     return render_template(
@@ -353,8 +354,7 @@ def logout():
     """Endpoint to log a user out of the application."""
     if current_user.is_authenticated and current_user.identity.type == "shib":
         logout_user()
-        url = ShibProvider.get_logout_initiator(url_for("main.index"))
-        return redirect(url)
+        return redirect(ShibProvider.get_logout_initiator(url_for("main.index")))
 
     logout_user()
     return redirect(url_for("main.index"))

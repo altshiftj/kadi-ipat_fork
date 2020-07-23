@@ -326,6 +326,19 @@ class TestingConfig(BaseConfig):
 
     WTF_CSRF_ENABLED = False
 
+    ########
+    # Kadi #
+    ########
+
+    AUTH_PROVIDERS = [
+        {"type": "local", "allow_registration": True},
+        {"type": "ldap"},
+        {
+            "type": "shib",
+            "idps": [{"name": "Test", "entity_id": "https://idp.example.com"}],
+        },
+    ]
+
 
 configs = {
     "production": ProductionConfig,

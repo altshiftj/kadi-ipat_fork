@@ -29,7 +29,7 @@ def new_access_token(db):
     """Fixture to create a new personal access token factory."""
 
     def _new_token(user, name=None, token=None, **kwargs):
-        name = name if name is not None else "dummy"
+        name = name if name is not None else "token"
         token = token if token is not None else AccessToken.new_token()
 
         create_access_token(name=name, user=user, token=token, **kwargs)
@@ -44,7 +44,7 @@ def new_access_token(db):
 def dummy_access_token(db, dummy_user):
     """Fixture to create a new dummy personal access token."""
     token = AccessToken.new_token()
-    create_access_token(name="dummy", token=token, user=dummy_user)
+    create_access_token(name="dummy-token", token=token, user=dummy_user)
     db.session.commit()
 
     return token
@@ -83,8 +83,13 @@ def new_user(db):
 @pytest.fixture
 def dummy_user(db):
     """Fixture to create a new local dummy user."""
+    username = password = "dummy-user"
+
     identity = LocalProvider.register(
-        username="user", email="user@example.com", password="user", displayname="user"
+        username=username,
+        password=password,
+        email="dummy-user@example.com",
+        displayname="Dummy user",
     )
     db.session.commit()
 

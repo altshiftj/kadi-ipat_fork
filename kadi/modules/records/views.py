@@ -345,7 +345,7 @@ def manage_links(id, qparams):
                     db.session.commit()
                     flash("Changes saved successfully.", "success")
 
-                # Simply redirecting to clear the form works here.
+                # Redirect to clear the form.
                 return redirect(url_for("records.manage_links", id=record.id))
 
         elif resources_form.validate():

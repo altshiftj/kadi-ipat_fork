@@ -30,12 +30,14 @@ def test_groups(client, user_session):
 
 def test_new_group(client, user_session):
     """Test the "groups.new_group" endpoint."""
+    endpoint = url_for("groups.new_group")
+
     with user_session():
-        response = client.get(url_for("groups.new_group"))
+        response = client.get(endpoint)
         _check_response(response)
 
         response = client.post(
-            url_for("groups.new_group"),
+            endpoint,
             data={"identifier": "test", "title": "test", "visibility": "private"},
         )
 
@@ -45,14 +47,13 @@ def test_new_group(client, user_session):
 
 def test_edit_group(client, dummy_group, user_session):
     """Test the "groups.edit_group" endpoint."""
+    endpoint = url_for("groups.edit_group", id=dummy_group.id)
+
     with user_session():
-        response = client.get(url_for("groups.edit_group", id=dummy_group.id))
+        response = client.get(endpoint)
         _check_response(response)
 
-        response = client.post(
-            url_for("groups.edit_group", id=dummy_group.id),
-            data={"identifier": "test"},
-        )
+        response = client.post(endpoint, data={"identifier": "test"})
 
         _check_response(response, status_code=302)
         assert dummy_group.identifier == "test"
@@ -69,12 +70,14 @@ def test_manage_links(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session
 ):
     """Test the "groups.manage_links" endpoint."""
+    endpoint = url_for("groups.manage_links", id=dummy_group.id)
+
     with user_session():
-        response = client.get(url_for("groups.manage_links", id=dummy_group.id))
+        response = client.get(endpoint)
         _check_response(response)
 
         response = client.post(
-            url_for("groups.manage_links", id=dummy_group.id),
+            endpoint,
             data={"records": [dummy_record.id], "collections": [dummy_collection.id]},
         )
 
@@ -85,15 +88,14 @@ def test_manage_links(
 
 def test_manage_members(client, dummy_group, new_user, user_session):
     """Test the "groups.manage_members" endpoint."""
+    endpoint = url_for("groups.manage_members", id=dummy_group.id)
+
     with user_session():
-        response = client.get(url_for("groups.manage_members", id=dummy_group.id))
+        response = client.get(endpoint)
         _check_response(response)
 
         user = new_user()
-        response = client.post(
-            url_for("groups.manage_members", id=dummy_group.id),
-            data={"users": [user.id], "role": "member"},
-        )
+        response = client.post(endpoint, data={"users": [user.id], "role": "member"})
 
         _check_response(response)
         assert has_permission(user, "read", "group", dummy_group.id)

@@ -30,12 +30,14 @@ def test_records(client, user_session):
 
 def test_new_record(client, user_session):
     """Test the "records.new_record" endpoint."""
+    endpoint = url_for("records.new_record")
+
     with user_session():
-        response = client.get(url_for("records.new_record"))
+        response = client.get(endpoint)
         _check_response(response)
 
         response = client.post(
-            url_for("records.new_record"),
+            endpoint,
             data={"identifier": "test", "title": "test", "visibility": "private"},
         )
 
@@ -45,14 +47,13 @@ def test_new_record(client, user_session):
 
 def test_edit_record(client, dummy_record, user_session):
     """Test the "records.edit_record" endpoint."""
+    endpoint = url_for("records.edit_record", id=dummy_record.id)
+
     with user_session():
-        response = client.get(url_for("records.edit_record", id=dummy_record.id))
+        response = client.get(endpoint)
         _check_response(response)
 
-        response = client.post(
-            url_for("records.edit_record", id=dummy_record.id),
-            data={"identifier": "test"},
-        )
+        response = client.post(endpoint, data={"identifier": "test"},)
 
         _check_response(response, status_code=302)
         assert dummy_record.identifier == "test"
@@ -103,13 +104,15 @@ def test_manage_links(
 
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):
     """Test the "records.manage_permissions" endpoint."""
+    endpoint = url_for("records.manage_permissions", id=dummy_record.id)
+
     with user_session():
-        response = client.get(url_for("records.manage_permissions", id=dummy_record.id))
+        response = client.get(endpoint)
         _check_response(response)
 
         user = new_user()
         response = client.post(
-            url_for("records.manage_permissions", id=dummy_record.id),
+            endpoint,
             data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
         )
 
@@ -173,20 +176,15 @@ def test_view_file(client, dummy_file, dummy_record, user_session):
 
 def test_edit_file(client, dummy_file, dummy_record, user_session):
     """Test the "records.edit_file" endpoint."""
+    endpoint = url_for(
+        "records.edit_file", record_id=dummy_record.id, file_id=dummy_file.id
+    )
+
     with user_session():
-        response = client.get(
-            url_for(
-                "records.edit_file", record_id=dummy_record.id, file_id=dummy_file.id
-            )
-        )
+        response = client.get(endpoint)
         _check_response(response)
 
-        response = client.post(
-            url_for(
-                "records.edit_file", record_id=dummy_record.id, file_id=dummy_file.id
-            ),
-            data={"name": "test.txt"},
-        )
+        response = client.post(endpoint, data={"name": "test.txt"})
 
         _check_response(response, status_code=302)
         assert dummy_file.name == "test.txt"

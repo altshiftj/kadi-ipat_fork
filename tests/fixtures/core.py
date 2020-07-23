@@ -20,6 +20,7 @@ from flask_login import logout_user
 
 from kadi.app import create_app
 from kadi.ext.db import db as database
+from kadi.lib.search.elasticsearch import Elasticsearch
 from kadi.lib.web import url_for
 from kadi.modules.accounts.utils import login_user
 from kadi.modules.permissions.utils import setup_system_role
@@ -87,7 +88,7 @@ def user_session(client, dummy_user):
     @contextmanager
     def _user_session(username=None, password=None):
         if username is None or password is None:
-            username = password = "user"
+            username = password = dummy_user.identity.username
 
         with client:
             client.post(
@@ -95,7 +96,7 @@ def user_session(client, dummy_user):
                 data={"username": username, "password": password},
             )
             yield
-            client.post(url_for("accounts.logout"))
+            client.get(url_for("accounts.logout"))
 
     yield _user_session
 
@@ -152,7 +153,7 @@ def _db(_app):
         database.engine.execute(f"DROP TABLE {tables} CASCADE")
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def db(_db, monkeypatch):
     """Fixture to create a new temporary database.
 
@@ -164,7 +165,7 @@ def db(_db, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _search(monkeypatch):
+def _elasticsearch(monkeypatch):
     """Fixture to patch Elasticsearch to return empty results on search.
 
     Will patch the Elasticsearch instance in all relevant modules where it is used.
@@ -172,7 +173,7 @@ def _search(monkeypatch):
     Executed automatically for each test.
     """
 
-    class _Elasticsearch:
+    class _Elasticsearch(Elasticsearch):
         def search(self, *args, **kwargs):
             # pylint: disable=missing-function-docstring
             return {"hits": {"hits": {}}}
