@@ -47,7 +47,7 @@ route = partial(api.route, methods=["PATCH"])
     description="The new metadata of the record.",
     bind=False,
 )
-@status(201, "Return the updated record.")
+@status(200, "Return the updated record.")
 @status(409, "A conflict occured while trying to update the record.")
 def edit_record(id):
     """Update the record specified by the given *id*."""
@@ -68,7 +68,7 @@ def edit_record(id):
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
-@status(201, "User role successfully changed.")
+@status(200, "User role successfully changed.")
 @status(409, "When trying to change the creator's role.")
 def change_record_user_role(record_id, user_id, schema):
     """Change a user role of a record.
@@ -86,7 +86,7 @@ def change_record_user_role(record_id, user_id, schema):
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")
-@status(201, "Group role successfully changed.")
+@status(200, "Group role successfully changed.")
 def change_record_group_role(record_id, group_id, schema):
     """Change a group role of a record.
 
@@ -107,7 +107,7 @@ def change_record_group_role(record_id, group_id, schema):
     description="The new metadata of the file.",
     bind=False,
 )
-@status(201, "Return the updated file.")
+@status(200, "Return the updated file.")
 @status(409, "A conflict occured while trying to update the file.")
 def edit_file_metadata(record_id, file_id):
     """Update the metadata of a file of a record.

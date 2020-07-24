@@ -40,7 +40,7 @@ route = partial(api.route, methods=["PATCH"])
     description="The new metadata of the group.",
     bind=False,
 )
-@status(201, "Return the updated group.")
+@status(200, "Return the updated group.")
 @status(409, "A conflict occured while trying to update the group.")
 def edit_group(id, schema):
     """Update the group specified by the given *id*."""
@@ -59,7 +59,7 @@ def edit_group(id, schema):
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
 @reqschema(UserRoleSchema(only=["role.name"]), description="The new member.")
-@status(201, "Member's role successfully changed.")
+@status(200, "Member's role successfully changed.")
 @status(409, "When trying to change the creator's role.")
 def change_group_member(group_id, user_id, schema):
     """Change a member's role of a group.

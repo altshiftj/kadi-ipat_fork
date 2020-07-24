@@ -41,7 +41,7 @@ route = partial(api.route, methods=["PATCH"])
     description="The new data of the template, depending on its type.",
     bind=False,
 )
-@status(201, "Return the updated template.")
+@status(200, "Return the updated template.")
 def edit_template(id):
     """Update the template specified by the given *id*."""
     template = Template.query.get_or_404(id)
@@ -60,7 +60,7 @@ def edit_template(id):
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 @reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
-@status(201, "User role successfully changed.")
+@status(200, "User role successfully changed.")
 @status(409, "When trying to change the creator's role.")
 def change_template_user_role(template_id, user_id, schema):
     """Change a user role of a template.
@@ -78,7 +78,7 @@ def change_template_user_role(template_id, user_id, schema):
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 @reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")
-@status(201, "Group role successfully changed.")
+@status(200, "Group role successfully changed.")
 def change_template_group_role(template_id, group_id, schema):
     """Change a group role of a template.
 
