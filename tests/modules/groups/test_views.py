@@ -14,18 +14,14 @@
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import has_permission
-
-
-def _check_response(response, status_code=200):
-    assert response.status_code == status_code
-    assert response.content_type == "text/html; charset=utf-8"
+from tests.utils import check_view_response
 
 
 def test_groups(client, user_session):
     """Test the "groups.groups" endpoint."""
     with user_session():
         response = client.get(url_for("groups.groups"))
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_new_group(client, user_session):
@@ -34,14 +30,14 @@ def test_new_group(client, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(
             endpoint,
             data={"identifier": "test", "title": "test", "visibility": "private"},
         )
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert Group.query.filter_by(identifier="test").first() is not None
 
 
@@ -51,11 +47,11 @@ def test_edit_group(client, dummy_group, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(endpoint, data={"identifier": "test"})
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert dummy_group.identifier == "test"
 
 
@@ -63,7 +59,7 @@ def test_view_group(client, dummy_group, user_session):
     """Test the "groups.view_group" endpoint."""
     with user_session():
         response = client.get(url_for("groups.view_group", id=dummy_group.id))
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_manage_links(
@@ -74,14 +70,14 @@ def test_manage_links(
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(
             endpoint,
             data={"records": [dummy_record.id], "collections": [dummy_collection.id]},
         )
 
-        _check_response(response)
+        check_view_response(response)
         assert dummy_group.records[0].id == dummy_record.id
         assert dummy_group.collections[0].id == dummy_collection.id
 
@@ -92,12 +88,12 @@ def test_manage_members(client, dummy_group, new_user, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         user = new_user()
         response = client.post(endpoint, data={"users": [user.id], "role": "member"})
 
-        _check_response(response)
+        check_view_response(response)
         assert has_permission(user, "read", "group", dummy_group.id)
 
 
@@ -111,7 +107,7 @@ def test_view_revision(client, dummy_group, user_session):
                 revision_id=dummy_group.revisions[0].id,
             )
         )
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_delete_group(client, dummy_group, user_session):
@@ -119,5 +115,5 @@ def test_delete_group(client, dummy_group, user_session):
     with user_session():
         response = client.post(url_for("groups.delete_group", id=dummy_group.id))
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert dummy_group.state == "deleted"

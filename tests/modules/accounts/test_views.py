@@ -17,17 +17,13 @@ from flask_login import current_user
 
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import LocalIdentity
-
-
-def _check_response(response, status_code=200):
-    assert response.status_code == status_code
-    assert response.content_type == "text/html; charset=utf-8"
+from tests.utils import check_view_response
 
 
 def test_login(client):
     """Test the "accounts.login" endpoint."""
     response = client.get(url_for("accounts.login"))
-    _check_response(response)
+    check_view_response(response)
 
 
 def test_login_with_provider_local(client, dummy_user, request_context):
@@ -35,7 +31,7 @@ def test_login_with_provider_local(client, dummy_user, request_context):
     endpoint = url_for("accounts.login_with_provider", provider="local")
 
     response = client.get(endpoint)
-    _check_response(response, status_code=302)
+    check_view_response(response, status_code=302)
 
     with client:
         # The current user is only available here because of the dummy request context.
@@ -47,7 +43,7 @@ def test_login_with_provider_local(client, dummy_user, request_context):
             endpoint, data={"username": username, "password": password}
         )
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert current_user.is_authenticated
 
 
@@ -56,7 +52,7 @@ def test_login_with_provider_ldap(client, request_context):
     endpoint = url_for("accounts.login_with_provider", provider="ldap")
 
     response = client.get(endpoint)
-    _check_response(response, status_code=302)
+    check_view_response(response, status_code=302)
 
     with client:
         assert not current_user.is_authenticated
@@ -65,7 +61,7 @@ def test_login_with_provider_ldap(client, request_context):
         # the provider is mocked.
         response = client.post(endpoint, data={"username": "test", "password": "test"})
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert current_user.is_authenticated
 
 
@@ -76,7 +72,7 @@ def test_login_with_provider_shib(client, request_context):
 
     response = client.post(endpoint, data={"idp": idp})
 
-    _check_response(response, status_code=302)
+    check_view_response(response, status_code=302)
     assert idp in response.location
 
     with client:
@@ -84,7 +80,7 @@ def test_login_with_provider_shib(client, request_context):
 
         response = client.get(endpoint)
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert current_user.is_authenticated
 
 
@@ -101,7 +97,7 @@ def test_register(client):
         },
     )
 
-    _check_response(response, status_code=302)
+    check_view_response(response, status_code=302)
     assert LocalIdentity.query.filter_by(username="test").first() is not None
 
 
@@ -117,11 +113,11 @@ def test_request_email_confirmation(monkeypatch, client, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(endpoint)
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert response.location == endpoint
 
 
@@ -149,13 +145,13 @@ def test_request_password_reset(client, dummy_user):
     endpoint = url_for("accounts.request_password_reset")
 
     response = client.get(endpoint)
-    _check_response(response)
+    check_view_response(response)
 
     with client:
         response = client.post(
             endpoint, data={"username": dummy_user.identity.username}
         )
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         # Just checking for the redirection is not enough here.
         assert "A password reset email has been sent." in get_flashed_messages()
 
@@ -165,14 +161,14 @@ def test_reset_password(client, dummy_user):
     token = dummy_user.identity.get_password_reset_token()
 
     response = client.get(url_for("accounts.reset_password", token=token))
-    _check_response(response)
+    check_view_response(response)
 
     response = client.post(
         url_for("accounts.reset_password", token=token),
         data={"password": "test1234", "password2": "test1234"},
     )
 
-    _check_response(response, status_code=302)
+    check_view_response(response, status_code=302)
     assert response.location == url_for("accounts.login")
     assert dummy_user.identity.check_password("test1234")
 
@@ -191,18 +187,18 @@ def test_users(client, user_session):
     """Test the "accounts.users" endpoint."""
     with user_session():
         response = client.get(url_for("accounts.users"))
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_view_user(client, dummy_user, user_session):
     """Test the "accounts.view_user" endpoint."""
     with user_session():
         response = client.get(url_for("accounts.view_user", id=dummy_user.id))
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_view_resources(client, dummy_user, user_session):
     """Test the "accounts.view_resources" endpoint."""
     with user_session():
         response = client.get(url_for("accounts.view_resources", id=dummy_user.id))
-        _check_response(response)
+        check_view_response(response)

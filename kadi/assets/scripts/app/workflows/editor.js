@@ -314,7 +314,7 @@ new Vue({
         document.getElementById('editor-container').style.height = '75vh';
       }
 
-      setTimeout(() => this.resetView(), 100);
+      setTimeout(() => this.resetView(), 200);
     });
 
     /* eslint-disable consistent-return */

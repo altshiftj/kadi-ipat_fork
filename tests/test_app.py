@@ -15,39 +15,15 @@ from flask import current_app
 from flask_login import make_next_param
 
 from kadi.lib.web import url_for
-
-
-def _get_cookie(client, name):
-    for cookie in client.cookie_jar:
-        if cookie.name == name:
-            return cookie
-
-    return None
+from tests.utils import get_cookie
 
 
 def test_session_cookie(client):
     """Test if the session cookie is set correctly."""
     client.get("/")
-    session_cookie = _get_cookie(client, current_app.config["SESSION_COOKIE_NAME"])
+    session_cookie = get_cookie(client, current_app.config["SESSION_COOKIE_NAME"])
 
     assert session_cookie is not None
-
-
-def test_locale_cookie(client):
-    """Test if the locale cookie is set correctly."""
-    default_locale = current_app.config["LOCALE_DEFAULT"]
-    client.get("/", headers={"Accept-Language": default_locale})
-    cookie = _get_cookie(client, "locale")
-
-    assert cookie is not None
-    assert cookie.value == default_locale
-
-    for locale in current_app.config["LOCALES"]:
-        client.get("/?locale=" + locale)
-        cookie = _get_cookie(client, "locale")
-
-        assert cookie is not None
-        assert cookie.value == locale
 
 
 def test_next_param(client):

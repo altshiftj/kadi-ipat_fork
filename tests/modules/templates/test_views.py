@@ -16,18 +16,14 @@ import pytest
 from kadi.lib.web import url_for
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.templates.models import Template
-
-
-def _check_response(response, status_code=200):
-    assert response.status_code == status_code
-    assert response.content_type == "text/html; charset=utf-8"
+from tests.utils import check_view_response
 
 
 def test_templates(client, user_session):
     """Test the "templates.templates" endpoint."""
     with user_session():
         response = client.get(url_for("templates.templates"))
-        _check_response(response)
+        check_view_response(response)
 
 
 @pytest.mark.parametrize("type", ["record", "extras"])
@@ -37,11 +33,11 @@ def test_new_template(type, client, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(endpoint, data={"name": "test"})
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert Template.query.filter_by(name="test").first() is not None
 
 
@@ -51,11 +47,11 @@ def test_edit_template(client, dummy_template, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(endpoint, data={"name": "test"})
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert dummy_template.name == "test"
 
 
@@ -63,7 +59,7 @@ def test_view_template(client, dummy_template, user_session):
     """Test the "templates.view_template" endpoint."""
     with user_session():
         response = client.get(url_for("templates.view_template", id=dummy_template.id))
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_manage_permissions(
@@ -74,7 +70,7 @@ def test_manage_permissions(
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         user = new_user()
         response = client.post(
@@ -82,7 +78,7 @@ def test_manage_permissions(
             data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
         )
 
-        _check_response(response)
+        check_view_response(response)
         assert has_permission(user, "read", "template", dummy_template.id)
         assert has_permission(dummy_group, "read", "template", dummy_template.id)
 
@@ -94,5 +90,5 @@ def test_delete_template(client, dummy_template, user_session):
             url_for("templates.delete_template", id=dummy_template.id)
         )
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert Template.query.get(dummy_template.id) is None

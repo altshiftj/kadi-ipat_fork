@@ -13,28 +13,24 @@
 # limitations under the License.
 from kadi.lib.api.models import AccessToken
 from kadi.lib.web import url_for
-
-
-def _check_response(response, status_code=200):
-    assert response.status_code == status_code
-    assert response.content_type == "text/html; charset=utf-8"
+from tests.utils import check_view_response
 
 
 def test_edit_profile(client, dummy_user, user_session):
     """Test the "settings.edit_profile" endpoint."""
     with user_session():
         response = client.get(url_for("settings.edit_profile"))
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(url_for("settings.edit_profile", action="confirm_email"))
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(
             url_for("settings.edit_profile", action="edit_profile"),
             data={"email": "test@example.com"},
         )
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert dummy_user.identity.email == "test@example.com"
 
 
@@ -44,7 +40,7 @@ def test_change_password(client, dummy_user, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(
             endpoint,
@@ -55,7 +51,7 @@ def test_change_password(client, dummy_user, user_session):
             },
         )
 
-        _check_response(response)
+        check_view_response(response)
         assert dummy_user.identity.check_password("test1234")
 
 
@@ -65,11 +61,11 @@ def test_manage_tokens(client, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(endpoint, data={"name": "test"})
 
-        _check_response(response)
+        check_view_response(response)
         assert AccessToken.query.filter_by(name="test").first() is not None
 
 
@@ -77,4 +73,4 @@ def test_manage_trash(client, user_session):
     """Test the "settings.manage_trash" endpoint."""
     with user_session():
         response = client.get(url_for("settings.manage_trash"))
-        _check_response(response)
+        check_view_response(response)

@@ -37,7 +37,7 @@ def new_access_token(db):
 
         return token
 
-    yield _new_token
+    return _new_token
 
 
 @pytest.fixture
@@ -77,7 +77,7 @@ def new_user(db):
 
         return identity.user
 
-    yield _new_user
+    return _new_user
 
 
 @pytest.fixture
@@ -117,7 +117,7 @@ def new_record(db, dummy_user):
 
         return record
 
-    yield _new_record
+    return _new_record
 
 
 @pytest.fixture
@@ -155,7 +155,7 @@ def new_file(db, dummy_record, dummy_user):
 
         return file
 
-    yield _new_file
+    return _new_file
 
 
 @pytest.fixture
@@ -195,7 +195,7 @@ def new_collection(db, dummy_user):
 
         return collection
 
-    yield _new_collection
+    return _new_collection
 
 
 @pytest.fixture
@@ -230,7 +230,7 @@ def new_group(db, dummy_user):
 
         return group
 
-    yield _new_group
+    return _new_group
 
 
 @pytest.fixture
@@ -266,7 +266,7 @@ def new_template(db, dummy_user):
 
         return template
 
-    yield _new_template
+    return _new_template
 
 
 @pytest.fixture

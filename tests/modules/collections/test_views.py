@@ -14,18 +14,14 @@
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import has_permission
-
-
-def _check_response(response, status_code=200):
-    assert response.status_code == status_code
-    assert response.content_type == "text/html; charset=utf-8"
+from tests.utils import check_view_response
 
 
 def test_collections(client, user_session):
     """Test the "collections.collections" endpoint."""
     with user_session():
         response = client.get(url_for("collections.collections"))
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_new_collection(client, user_session):
@@ -34,14 +30,14 @@ def test_new_collection(client, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(
             endpoint,
             data={"identifier": "test", "title": "test", "visibility": "private"},
         )
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert Collection.query.filter_by(identifier="test").first() is not None
 
 
@@ -51,11 +47,11 @@ def test_edit_collection(client, dummy_collection, user_session):
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(endpoint, data={"identifier": "test"})
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert dummy_collection.identifier == "test"
 
 
@@ -65,7 +61,7 @@ def test_view_collection(client, dummy_collection, user_session):
         response = client.get(
             url_for("collections.view_collection", id=dummy_collection.id)
         )
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_export_collection(client, dummy_collection, user_session):
@@ -78,7 +74,7 @@ def test_export_collection(client, dummy_collection, user_session):
                 export_type="json",
             )
         )
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_manage_links(
@@ -89,13 +85,13 @@ def test_manage_links(
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         response = client.post(
             endpoint, data={"records": [dummy_record.id], "groups": [dummy_group.id]}
         )
 
-        _check_response(response)
+        check_view_response(response)
         assert dummy_collection.records[0].id == dummy_record.id
         assert dummy_collection.groups[0].id == dummy_group.id
 
@@ -108,7 +104,7 @@ def test_manage_permissions(
 
     with user_session():
         response = client.get(endpoint)
-        _check_response(response)
+        check_view_response(response)
 
         user = new_user()
         response = client.post(
@@ -116,7 +112,7 @@ def test_manage_permissions(
             data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
         )
 
-        _check_response(response)
+        check_view_response(response)
         assert has_permission(user, "read", "collection", dummy_collection.id)
         assert has_permission(dummy_group, "read", "collection", dummy_collection.id)
 
@@ -131,7 +127,7 @@ def test_view_revision(client, dummy_collection, user_session):
                 revision_id=dummy_collection.revisions[0].id,
             )
         )
-        _check_response(response)
+        check_view_response(response)
 
 
 def test_delete_collection(client, dummy_collection, user_session):
@@ -141,5 +137,5 @@ def test_delete_collection(client, dummy_collection, user_session):
             url_for("collections.delete_collection", id=dummy_collection.id)
         )
 
-        _check_response(response, status_code=302)
+        check_view_response(response, status_code=302)
         assert dummy_collection.state == "deleted"

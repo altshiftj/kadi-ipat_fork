@@ -75,7 +75,7 @@ def user_context(_app, dummy_user):
             yield
             logout_user()
 
-    yield _user_context
+    return _user_context
 
 
 @pytest.fixture
@@ -98,7 +98,7 @@ def user_session(client, dummy_user):
             yield
             client.get(url_for("accounts.logout"))
 
-    yield _user_session
+    return _user_session
 
 
 @pytest.fixture
@@ -161,7 +161,7 @@ def db(_db, monkeypatch):
     """
     monkeypatch.setattr(_db.session, "commit", _db.session.flush)
 
-    yield _db
+    return _db
 
 
 @pytest.fixture(autouse=True)
