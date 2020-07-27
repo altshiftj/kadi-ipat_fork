@@ -24,11 +24,21 @@ repos:
   - repo: https://github.com/pre-commit/mirrors-eslint
     rev: v7.3.0
     hooks:
-    -   id: eslint
+      - id: eslint
         args: ["--quiet"]
         files: \.(js|vue|html)$
         types: [file]
         additional_dependencies:
-        - eslint@7.3.0
-        - eslint-plugin-html@6.0.2
-        - eslint-plugin-vue@6.2.2
+          - eslint@7.3.0
+          - eslint-plugin-html@6.0.2
+          - eslint-plugin-vue@6.2.2
+  - repo: local
+    hooks:
+      - id: apply-license
+        name: Apply Apache 2.0 License
+        language: python
+        entry: ./bin/apply_license.py
+        files: \.(py|js|css|scss|vue|html)$
+        types: [file]
+        args: ["-a", "-x", "bin", "-x", "kadi/migrations", "-x", "kadi/static/dist"]
+        additional_dependencies: ["Click"]

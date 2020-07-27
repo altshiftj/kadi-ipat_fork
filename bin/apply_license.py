@@ -15,6 +15,8 @@
 import glob
 import itertools
 import os
+import sys
+import tempfile
 from datetime import datetime
 from datetime import timezone
 
@@ -77,36 +79,62 @@ FILE_TYPE_CONFIG = {
 
 
 @click.command()
-@click.argument("path", type=click.Path(exists=True))
+@click.argument("paths", type=click.Path(exists=True), nargs=-1)
+@click.option(
+    "-x",
+    "--exclude",
+    multiple=True,
+    help="A path to exclude. A file will be excluded if it starts with the given path."
+    " Can be specified more than once.",
+)
 @click.option("-a", "--apply", is_flag=True, help="Apply all missing license headers.")
-def apply_license(path, apply):
+def apply_license(paths, exclude, apply):
     """Check for Apache 2.0 license headers in one or multiple files.
 
-    The given PATH can be either a file or a path that will be searched recursively for
-    suitable file types to apply the header on. The supported file types are: *.py,
+    The given PATHS can be either files and/or paths that will be searched recursively
+    for suitable file types to apply the header on. The supported file types are: *.py,
     *.js, *.css, *.scss, *.vue and *.html.
     """
-    if os.path.isfile(path):
-        files = [path]
-    else:
-        files = itertools.chain(
-            *[
-                glob.iglob(os.path.join(path, "**", "*" + file_type), recursive=True)
-                for file_type in FILE_TYPE_CONFIG
-            ]
-        )
 
+    file_lists = []
     current_year = datetime.now(timezone.utc).year
     found_missing_headers = False
 
-    for file in files:
+    # Collect all files to check.
+    for path in paths:
+        if os.path.isfile(path):
+            file_lists.append([path])
+        else:
+            for file_type in FILE_TYPE_CONFIG:
+                file_lists.append(
+                    glob.iglob(
+                        os.path.join(path, "**", "*" + file_type), recursive=True
+                    )
+                )
+
+    for file in itertools.chain(*file_lists):
+        found_missing_header = False
+
+        # Ignore globbed directories.
         if os.path.isdir(file):
             continue
 
+        # Check for excluded paths.
+        skip_file = False
+        for e in exclude:
+            if file.startswith(e):
+                skip_file = True
+                break
+
+        if skip_file:
+            continue
+
+        # Ignore files with non-matching extensions.
         _, file_type = os.path.splitext(file)
         if file_type not in FILE_TYPE_CONFIG:
             continue
 
+        # Check the file for an existing header.
         with open(file, "r+") as f:
             config = FILE_TYPE_CONFIG[file_type]
 
@@ -119,41 +147,54 @@ def apply_license(path, apply):
             header = "\n".join([line.rstrip() for line in header.split("\n")])
 
             for line_f, line_header in itertools.zip_longest(f, header.split("\n")):
+                # Finished checking the whole header.
                 if line_header is None:
                     break
 
                 if not line_f == (line_header + "\n"):
-                    found_missing_headers = True
-
-                    if apply:
-                        f.seek(0)
-                        file_content = f.read()
-
-                        f.seek(0)
-                        f.write(header)
-
-                        if file_content:
-                            f.write("\n" * (config["empty_lines"] + 1))
-                        else:
-                            # Empty file, just write a single newline.
-                            f.write("\n")
-
-                        f.write(file_content)
-                        f.truncate()
-
-                        click.secho(f"Applied license header to '{file}'.", fg="green")
-                    else:
-                        click.echo(f"No license header found in '{file}'.")
-
+                    found_missing_header = found_missing_headers = True
                     break
 
-    if apply:
-        click.secho("Finished applying licenses.", fg="green")
-    else:
-        click.secho("Finished checking files.", fg="green")
+        if found_missing_header:
+            if apply:
+                with open(file) as f:
+                    file_content = f.read()
+
+                # Create a new file in the same directory with the header and file
+                # content, then replace the old one.
+                tmp_file = tempfile.NamedTemporaryFile(
+                    mode="w", dir=os.path.dirname(file), delete=False
+                )
+
+                try:
+                    tmp_file.write(header)
+
+                    if file_content:
+                        tmp_file.write("\n" * (config["empty_lines"] + 1))
+                    else:
+                        # Empty file, just write a single newline.
+                        tmp_file.write("\n")
+
+                    tmp_file.write(file_content)
+                    tmp_file.close()
+
+                    os.rename(tmp_file.name, file)
+
+                    click.echo(f"Applied license header to '{file}'.")
+                except Exception as e:
+                    click.secho(str(e), fg="red")
+
+                    try:
+                        os.remove(tmp_file.name)
+                    except FileNotFoundError:
+                        pass
+
+            else:
+                click.echo(f"No license header found in '{file}'.")
 
     if found_missing_headers and not apply:
         click.echo("\nRerun with -a/--apply to apply the missing license headers.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
