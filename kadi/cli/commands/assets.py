@@ -16,7 +16,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 
 import click
@@ -24,6 +23,7 @@ from flask import current_app
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import danger
+from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.lib.storage.local import LocalStorage
 
@@ -75,7 +75,7 @@ def _run_npm(args, prefix):
     else:
         prefix = []
 
-    subprocess.call(["npm"] + args + prefix)
+    run_command(["npm"] + args + prefix)
 
 
 def _is_compiled_file(file_path):

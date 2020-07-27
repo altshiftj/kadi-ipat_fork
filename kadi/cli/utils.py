@@ -11,54 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import subprocess
+import sys
 from functools import wraps
 
 import click
 from flask import current_app
-
-
-def echo(msg="", **kwargs):
-    r"""Print a styled message to a file or stdout.
-
-    Wraps Click's ``secho`` function.
-
-    :param msg: (optional) The message to print.
-    :param \**kwargs: Additional keyword arguments to pass to ``secho``.
-    """
-    click.secho(msg, **kwargs)
-
-
-def warning(msg="", **kwargs):
-    r"""Print a warning message to a file or stdout.
-
-    Uses :func:`echo` with a fixed yellow foreground color.
-
-    :param msg: (optional) The message to print.
-    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
-    """
-    echo(msg, fg="yellow", **kwargs)
-
-
-def danger(msg="", **kwargs):
-    r"""Print an error message to a file or stdout.
-
-    Uses :func:`echo` with a fixed red foreground color.
-
-    :param msg: (optional) The message to print.
-    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
-    """
-    echo(msg, fg="red", **kwargs)
-
-
-def success(msg="", **kwargs):
-    r"""Print a success message to a file or stdout.
-
-    Uses :func:`echo` with a fixed green foreground color.
-
-    :param msg: (optional) The message to print.
-    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
-    """
-    echo(msg, fg="green", **kwargs)
 
 
 def ensure_not_prod(allow_force=False):
@@ -105,3 +63,58 @@ def ensure_not_prod(allow_force=False):
         return decorated_command
 
     return decorator
+
+
+def echo(msg="", **kwargs):
+    r"""Print a styled message to a file or stdout.
+
+    Wraps Click's ``secho`` function.
+
+    :param msg: (optional) The message to print.
+    :param \**kwargs: Additional keyword arguments to pass to ``secho``.
+    """
+    click.secho(msg, **kwargs)
+
+
+def warning(msg="", **kwargs):
+    r"""Print a warning message to a file or stdout.
+
+    Uses :func:`echo` with a fixed yellow foreground color.
+
+    :param msg: (optional) The message to print.
+    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
+    """
+    echo(msg, fg="yellow", **kwargs)
+
+
+def danger(msg="", **kwargs):
+    r"""Print an error message to a file or stdout.
+
+    Uses :func:`echo` with a fixed red foreground color.
+
+    :param msg: (optional) The message to print.
+    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
+    """
+    echo(msg, fg="red", **kwargs)
+
+
+def success(msg="", **kwargs):
+    r"""Print a success message to a file or stdout.
+
+    Uses :func:`echo` with a fixed green foreground color.
+
+    :param msg: (optional) The message to print.
+    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
+    """
+    echo(msg, fg="green", **kwargs)
+
+
+def run_command(cmd):
+    """Run an external command and exit if it returns a non-zero status code.
+
+    :param cmd: The command to run as a list of arguments.
+    """
+    result = subprocess.run(cmd)
+
+    if result.returncode != 0:
+        sys.exit(result.returncode)

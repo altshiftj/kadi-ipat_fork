@@ -11,16 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from tests.utils import check_view_response
 
 
 def test_error_page(client):
-    """Test if error views work correctly."""
+    """Test if the error page works correctly."""
     response = client.get("/404")
-
-    assert response.status_code == 404
-    assert response.content_type == "text/html; charset=utf-8"
+    check_view_response(response, status_code=404)
 
     response = client.post("/")
-
-    assert response.status_code == 405
-    assert response.content_type == "text/html; charset=utf-8"
+    check_view_response(response, status_code=405)

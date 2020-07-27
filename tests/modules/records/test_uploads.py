@@ -18,6 +18,7 @@ import pytest
 from flask import current_app
 
 from kadi.lib.web import url_for
+from tests.utils import check_api_response
 
 
 def _checksum(data):
@@ -106,7 +107,7 @@ def test_upload_successful(
 
     data = response.get_json()
 
-    assert response.status_code == 200
+    check_api_response(response)
     assert "_meta" in data and "file" in data["_meta"]
 
     response = _upload_file(
@@ -118,7 +119,7 @@ def test_upload_successful(
 
     data = response.get_json()
 
-    assert response.status_code == 200
+    check_api_response(response)
     assert "_meta" in data and "file" in data["_meta"]
 
 
@@ -154,5 +155,5 @@ def test_upload_quotas_error(
         client, data["_actions"]["upload_chunk"], chunk_data=b"x" * 11, size=chunk_size
     )
 
-    assert response.status_code == error_status
+    check_api_response(response, status_code=error_status)
     assert error_msg in response.get_json()["description"]

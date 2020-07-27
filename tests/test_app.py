@@ -15,6 +15,7 @@ from flask import current_app
 from flask_login import make_next_param
 
 from kadi.lib.web import url_for
+from tests.utils import check_view_response
 from tests.utils import get_cookie
 
 
@@ -32,5 +33,5 @@ def test_next_param(client):
     response = client.get(records_url)
     next_url = make_next_param(url_for("accounts.login"), records_url)
 
-    assert response.status_code == 302
+    check_view_response(response, status_code=302)
     assert response.location == url_for("accounts.login", next=next_url)

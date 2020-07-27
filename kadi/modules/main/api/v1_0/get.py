@@ -25,7 +25,7 @@ route = partial(api.route, methods=["GET"])
 
 @route("")
 @login_required
-def get_endpoints():
+def index():
     """Get all (public) base API endpoints."""
     endpoints = {
         "records": url_for("api.get_records"),

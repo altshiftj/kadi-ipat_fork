@@ -29,11 +29,13 @@ def test_before_app_request_session(monkeypatch, client, user_session):
         True,
     )
 
+    endpoint = url_for("main.index")
+
     with user_session():
         response = client.get(url_for("accounts.request_email_confirmation"))
         check_view_response(response)
 
-        response = client.get(url_for("main.index"))
+        response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
         assert response.location == url_for(
@@ -44,7 +46,7 @@ def test_before_app_request_session(monkeypatch, client, user_session):
     with user_session():
         monkeypatch.delitem(current_app.config["AUTH_PROVIDERS"], "local")
 
-        response = client.get(url_for("main.index"))
+        response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
         assert response.location == url_for("main.index", _external=True)
@@ -61,11 +63,13 @@ def test_before_app_request_api(monkeypatch, api_client, dummy_access_token):
         True,
     )
 
-    response = api_client(dummy_access_token).get(url_for("api.get_endpoints"))
+    endpoint = url_for("api.index")
+
+    response = api_client(dummy_access_token).get(endpoint)
     check_api_response(response, status_code=401)
 
     # Check if an inactive identity provider is handled correctly.
     monkeypatch.delitem(current_app.config["AUTH_PROVIDERS"], "local")
 
-    response = api_client(dummy_access_token).get(url_for("api.get_endpoints"))
+    response = api_client(dummy_access_token).get(endpoint)
     check_api_response(response, status_code=401)

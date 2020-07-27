@@ -12,13 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
-import subprocess
 
 import click
 from flask import current_app
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import ensure_not_prod
+from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 
@@ -32,7 +32,7 @@ def _run_extract(translations_path):
     babel_cfg = os.path.join(translations_path, "babel.cfg")
     messages_pot = os.path.join(translations_path, "messages.pot")
 
-    command = [
+    cmd = [
         "pybabel",
         "extract",
         "-F",
@@ -47,7 +47,7 @@ def _run_extract(translations_path):
         "Kadi4Mat",
         "kadi",
     ]
-    subprocess.call(command)
+    run_command(cmd)
 
 
 @i18n.command()
@@ -73,7 +73,7 @@ def init(lang, i_am_sure):
 
     _run_extract(translations_path)
 
-    command = [
+    cmd = [
         "pybabel",
         "init",
         "-i",
@@ -83,7 +83,7 @@ def init(lang, i_am_sure):
         "-l",
         lang,
     ]
-    subprocess.call(command)
+    run_command(cmd)
 
     success("Initialization completed successfully.")
 
@@ -102,8 +102,8 @@ def update():
 
     _run_extract(translations_path)
 
-    command = ["pybabel", "update", "-i", messages_pot, "-d", translations_path]
-    subprocess.call(command)
+    cmd = ["pybabel", "update", "-i", messages_pot, "-d", translations_path]
+    run_command(cmd)
 
     success("Update completed successfully.")
 
@@ -113,7 +113,7 @@ def compile():
     """Compile all existing translations."""
     translations_path = current_app.config["TRANSLATIONS_PATH"]
 
-    command = ["pybabel", "compile", "-d", translations_path]
-    subprocess.call(command)
+    cmd = ["pybabel", "compile", "-d", translations_path]
+    run_command(cmd)
 
     success("Compilation completed successfully.")
