@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import current_app
 from flask import flash
 from flask import g
 from flask import redirect
@@ -32,8 +33,8 @@ login = LoginManager()
 
 @login.user_loader
 def _load_user_from_session(user_id):
-    # Also use CSRF protection when using the API through the session.
-    if is_api_request():
+    # Also use CSRF protection (if enabled) when using the API through the session.
+    if is_api_request() and current_app.config["WTF_CSRF_ENABLED"]:
         csrf.protect()
 
     user = User.query.get(int(user_id))

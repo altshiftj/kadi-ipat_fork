@@ -65,6 +65,14 @@ class BaseConfig:
 
     SESSION_COOKIE_SAMESITE = "Lax"
 
+    #########
+    # Login #
+    #########
+
+    # Makes a stolen cookie much harder to use. Should work without problems as we do
+    # not use the remember cookie.
+    SESSION_PROTECTION = "strong"
+
     ################
     # PluginEngine #
     ################
@@ -257,13 +265,14 @@ class DevelopmentConfig(BaseConfig):
 
     BROKER_URL = "amqp://kadi:kadi@localhost:5672/kadi"
 
-    # Flask
+    #########
+    # Flask #
+    #########
+
     SECRET_KEY = "s3cr3t"
 
     SERVER_NAME = "localhost:5000"
 
-    # Workaround to make use of "localhost" as domain, which seems to work as long as we
-    # do not need to deal with subdomains.
     SESSION_COOKIE_DOMAIN = False
 
     ##############
@@ -306,8 +315,6 @@ class TestingConfig(BaseConfig):
 
     SERVER_NAME = "localhost"
 
-    # Workaround to make use of "localhost" as domain, which seems to work as long as we
-    # do not need to deal with subdomains.
     SESSION_COOKIE_DOMAIN = False
 
     TESTING = True
