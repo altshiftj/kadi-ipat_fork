@@ -307,6 +307,7 @@ def search_records(
     highlight=False,
     tags=None,
     mimetypes=None,
+    record_types=None,
     records_query=None,
 ):
     """Convenience function to search for and filter records.
@@ -347,6 +348,8 @@ def search_records(
     :param mimetypes: (optional) A list of MIME types to filter the records with before
         searching based on a record's files. All given MIME types are filtered using an
         *OR* operation.
+    :param record_types: (optional) A list of record types to filter the records with
+        before searching. All given types are filtered using an *OR* operation.
     :param records_query: (optional) The base query to filter the search results with.
         Defaults to a query containing all records the current user has permission to
         read.
@@ -363,6 +366,9 @@ def search_records(
 
     if tags:
         records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
+
+    if record_types:
+        records_query = records_query.filter(Record.type.in_(record_types))
 
     record_ids = records_query.with_entities(Record.id)
     record_ids = [record_id[0] for record_id in record_ids]

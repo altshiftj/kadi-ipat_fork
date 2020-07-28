@@ -57,6 +57,17 @@
         total=total_mimetypes,
         query_params=query_params %}
 
+      {% snippet "resources/search/filter",
+        title="Filter by record type",
+        placeholder="No record types.",
+        param="type",
+        limit_param="type_limit",
+        endpoint="records.records",
+        values=record_types,
+        limit=25,
+        total=total_record_types,
+        query_params=query_params %}
+
       <div class="card mb-4">
         <div class="card-body text-muted">
           <i class="fas fa-question-circle"></i>
