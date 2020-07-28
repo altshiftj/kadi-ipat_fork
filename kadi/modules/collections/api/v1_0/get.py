@@ -17,6 +17,7 @@ from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -37,9 +38,11 @@ from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import get_group_roles
+from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
@@ -183,17 +186,28 @@ def get_collection_groups(id, page, per_page, qparams):
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "user.read")
 @paginated
+@qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
 @status(
-    200, "Return a paginated list of user roles, sorted by user ID in ascending order.",
+    200,
+    "Return a paginated list of user roles, sorted by role name and then by user ID in"
+    " ascending order. The creator will always be listed first.",
 )
-def get_collection_user_roles(id, page, per_page):
+def get_collection_user_roles(id, page, per_page, qparams):
     """Get the user roles of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
 
+    when = []
+    for index, role in enumerate(get_object_roles("collection")):
+        when.append((role["name"], index))
+
     paginated_user_roles = (
         get_user_roles("collection", object_id=id)
-        .filter(User.id != collection.creator.id)
-        .order_by(User.id)
+        .filter(User.id.notin_(qparams["exclude"]))
+        .order_by(
+            (User.id == collection.creator.id).desc(),
+            db.case(when, value=Role.name).desc(),
+            User.id,
+        )
         .paginate(page, per_page, False)
     )
 
@@ -219,11 +233,16 @@ def get_collection_user_roles(id, page, per_page):
 @paginated
 @status(
     200,
-    "Return a paginated list of group roles, sorted by group ID in ascending order.",
+    "Return a paginated list of group roles, sorted by role name and then by group ID"
+    " in ascending order.",
 )
 def get_collection_group_roles(id, page, per_page):
     """Get the group roles of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
+
+    when = []
+    for index, role in enumerate(get_object_roles("collection")):
+        when.append((role["name"], index))
 
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
         Group.id
@@ -233,7 +252,7 @@ def get_collection_group_roles(id, page, per_page):
     paginated_group_roles = (
         get_group_roles("collection", object_id=id)
         .filter(Group.id.in_(group_ids))
-        .order_by(Group.id)
+        .order_by(db.case(when, value=Role.name).desc(), Group.id)
         .paginate(page, per_page, False)
     )
 

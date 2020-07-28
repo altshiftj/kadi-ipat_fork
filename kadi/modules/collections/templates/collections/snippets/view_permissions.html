@@ -14,7 +14,8 @@
 
 <resource-permissions-view title="User roles"
                            placeholder="No users."
-                           endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}">
+                           endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}"
+                           :creator="{{ collection.creator.id }}">
 </resource-permissions-view>
 
 <hr>

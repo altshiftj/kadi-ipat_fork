@@ -24,5 +24,6 @@
 
 <resource-permissions-view title="Members"
                            placeholder="No members."
-                           endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}">
+                           endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
+                           :creator="{{ group.creator.id }}">
 </resource-permissions-view>

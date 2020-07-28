@@ -34,6 +34,7 @@
                class="stretched-link">
               <div v-if="props.item.user">
                 <strong>{{ props.item.user.identity.displayname }}</strong>
+                <span v-if="props.item.user && creator === props.item.user.id">(Creator)</span>
                 <br>
                 <small>
                   @{{ props.item.user.identity.username }}
@@ -68,6 +69,10 @@ export default {
     title: String,
     placeholder: String,
     endpoint: String,
+    creator: {
+      type: Number,
+      default: null,
+    },
     perPage: {
       type: Number,
       default: 6,

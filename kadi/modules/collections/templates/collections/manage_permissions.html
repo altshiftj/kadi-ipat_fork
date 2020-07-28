@@ -52,7 +52,8 @@
 
       <resource-permissions title="User roles"
                             placeholder="No users."
-                            endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id, _internal=True) }}"
+                            endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id,
+                                                 exclude=[collection.creator.id], _internal=True) }}"
                             :roles="{{ get_object_roles('collection') | force_json }}">
       </resource-permissions>
 

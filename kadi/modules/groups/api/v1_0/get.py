@@ -17,6 +17,7 @@ from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -36,7 +37,9 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.schemas import UserRoleSchema
+from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
@@ -176,17 +179,28 @@ def get_group_collections(id, page, per_page, qparams):
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "user.read")
 @paginated
+@qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
 @status(
-    200, "Return a paginated list of members, sorted by user ID in ascending order.",
+    200,
+    "Return a paginated list of members, sorted by role name and then by user ID in"
+    " ascending order. The creator will always be listed first.",
 )
-def get_group_members(id, page, per_page):
+def get_group_members(id, page, per_page, qparams):
     """Get the members of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
 
+    when = []
+    for index, role in enumerate(get_object_roles("group")):
+        when.append((role["name"], index))
+
     paginated_user_roles = (
         get_user_roles("group", object_id=id)
-        .filter(User.id != group.creator.id)
-        .order_by(User.id)
+        .filter(User.id.notin_(qparams["exclude"]))
+        .order_by(
+            (User.id == group.creator.id).desc(),
+            db.case(when, value=Role.name).desc(),
+            User.id,
+        )
         .paginate(page, per_page, False)
     )
 

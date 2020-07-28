@@ -46,7 +46,8 @@
 
       <resource-permissions title="Members"
                             placeholder="No members."
-                            endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
+                            endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.creator.id],
+                                                 _internal=True) }}"
                             :roles="{{ get_object_roles('group') | force_json }}">
       </resource-permissions>
     </div>

@@ -52,7 +52,8 @@
 
       <resource-permissions title="User roles"
                             placeholder="No users."
-                            endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}"
+                            endpoint="{{ url_for('api.get_record_user_roles', id=record.id, exclude=[record.creator.id],
+                                                 _internal=True) }}"
                             :roles="{{ get_object_roles('record') | force_json }}">
       </resource-permissions>
 
