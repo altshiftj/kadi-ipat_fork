@@ -37,7 +37,11 @@
               {% snippet "resources/visibility", resource=resource %}
             </small>
             <strong>{{ resource.title }}</strong>
-            {% snippet "resources/type", resource=resource %}
+
+            {% if resource.__class__.__tablename__ == "record" %}
+              {% snippet "type", _module="records", resource=resource %}
+            {% endif %}
+
             <p>@{{ resource.identifier }}</p>
           </div>
 

@@ -25,7 +25,7 @@
   <div class="list-group list-group-flush">
     <div class="list-group-item">
       {% if len(values) > 0 %}
-        {% for value in values %}
+        {% for value, count in values %}
           {% set active = contains_query_param(query_params, param, value=value) %}
 
           <h5 class="d-inline">
@@ -33,6 +33,7 @@
                href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
                title="{{ value }}">
                 {{ value | truncate(20, True) }}
+                <small class="text-muted">({{ count }})</small>
             </a>
           </h5>
         {% endfor %}

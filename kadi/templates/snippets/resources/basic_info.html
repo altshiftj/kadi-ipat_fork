@@ -15,7 +15,10 @@
 <p>
   {% snippet "resources/visibility", resource=resource %}
   <span class="h5 font-weight-bold">{{ resource.title }}</span>
-  {% snippet "resources/type", resource=resource %}
+
+  {% if resource.__class__.__tablename__ == "record" %}
+    {% snippet "type", _module="records", resource=resource, clickable=True  %}
+  {% endif %}
 </p>
 
 <p>

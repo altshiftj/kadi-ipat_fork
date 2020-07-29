@@ -36,37 +36,37 @@
       {% endif %}
 
       {% snippet "resources/search/filter",
-        title="Filter by tag",
-        placeholder="No tags.",
-        param="tag",
-        limit_param="tag_limit",
-        endpoint="records.records",
-        values=tags,
-        limit=25,
-        total=total_tags,
-        query_params=query_params %}
+                 title="Filter by tag",
+                 placeholder="No tags.",
+                 param="tag",
+                 limit_param="tag_limit",
+                 endpoint="records.records",
+                 values=tags,
+                 limit=25,
+                 total=total_tags,
+                 query_params=query_params %}
 
       {% snippet "resources/search/filter",
-        title="Filter by MIME type",
-        placeholder="No MIME types.",
-        param="mimetype",
-        limit_param="mimetype_limit",
-        endpoint="records.records",
-        values=mimetypes,
-        limit=25,
-        total=total_mimetypes,
-        query_params=query_params %}
+                 title="Filter by type",
+                 placeholder="No types.",
+                 param="type",
+                 limit_param="type_limit",
+                 endpoint="records.records",
+                 values=record_types,
+                 limit=25,
+                 total=total_record_types,
+                 query_params=query_params %}
 
       {% snippet "resources/search/filter",
-        title="Filter by record type",
-        placeholder="No record types.",
-        param="type",
-        limit_param="type_limit",
-        endpoint="records.records",
-        values=record_types,
-        limit=25,
-        total=total_record_types,
-        query_params=query_params %}
+                 title="Filter by MIME type",
+                 placeholder="No MIME types.",
+                 param="mimetype",
+                 limit_param="mimetype_limit",
+                 endpoint="records.records",
+                 values=mimetypes,
+                 limit=25,
+                 total=total_mimetypes,
+                 query_params=query_params %}
 
       <div class="card mb-4">
         <div class="card-body text-muted">

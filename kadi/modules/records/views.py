@@ -70,11 +70,11 @@ from kadi.modules.templates.models import Template
 @qparam("sort", "_score")
 @qparam("tag", [], multiple=True)
 @qparam("tag_limit", 25, type=int)
+@qparam("type", [], multiple=True)
+@qparam("type_limit", 25, type=int)
 @qparam("mimetype", [], multiple=True)
 @qparam("mimetype_limit", 25, type=int)
 @qparam("extras", "[]", parse=parse_extra_search_queries)
-@qparam("type", [], multiple=True)
-@qparam("type_limit", 25, type=int)
 def records(page, per_page, qparams):
     """Record overview page.
 
@@ -87,10 +87,10 @@ def records(page, per_page, qparams):
         extras=qparams["extras"],
         sort=qparams["sort"],
         tags=qparams["tag"],
+        record_types=qparams["type"],
         mimetypes=qparams["mimetype"],
         page=page,
         per_page=per_page,
-        record_types=qparams["type"],
         records_query=records_query,
         highlight=True,
     )
@@ -98,10 +98,9 @@ def records(page, per_page, qparams):
 
     tags = (
         records_query.join(Record.tags)
-        .filter(Record.state == "active")
+        .group_by(Tag.name)
+        .with_entities(Tag.name, db.func.count(Tag.name))
         .order_by(Tag.name)
-        .with_entities(Tag.name)
-        .distinct()
     )
 
     total_tags = tags.count()
@@ -110,16 +109,16 @@ def records(page, per_page, qparams):
     if tag_limit > 0:
         tags = tags.limit(tag_limit)
     else:
-        tag_limit = 0
+        qparams["tag_limit"] = 0
 
-    tags = [tag[0] for tag in tags]
+    tags = tags.all()
 
     mimetypes = (
         records_query.join(Record.files)
         .filter(File.state == "active")
+        .group_by(File.mimetype)
+        .with_entities(File.mimetype, db.func.count(File.mimetype))
         .order_by(File.mimetype)
-        .with_entities(File.mimetype)
-        .distinct()
     )
 
     total_mimetypes = mimetypes.count()
@@ -128,12 +127,15 @@ def records(page, per_page, qparams):
     if mimetype_limit > 0:
         mimetypes = mimetypes.limit(mimetype_limit)
     else:
-        mimetype_limit = 0
+        qparams["mimetype_limit"] = 0
 
-    mimetypes = [mimetype[0] for mimetype in mimetypes]
+    mimetypes = mimetypes.all()
 
     record_types = (
-        records_query.order_by(Record.type).with_entities(Record.type).distinct()
+        records_query.filter(Record.type != None)
+        .group_by(Record.type)
+        .with_entities(Record.type, db.func.count(Record.type))
+        .order_by(Record.type)
     )
 
     total_record_types = record_types.count()
@@ -142,9 +144,9 @@ def records(page, per_page, qparams):
     if record_type_limit > 0:
         record_types = record_types.limit(record_type_limit)
     else:
-        record_type_limit = 0
+        qparams["type_limit"] = 0
 
-    record_types = [record_type[0] for record_type in record_types]
+    record_types = record_types.all()
 
     query_params = {
         **qparams,

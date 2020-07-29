@@ -75,10 +75,10 @@ route = partial(api.route, methods=["GET"])
 @qparam("sort", "_score", description="The order of the search results.")
 @qparam("tag", [], multiple=True, description="Tags to filter the records with.")
 @qparam(
-    "mimetype", [], multiple=True, description="MIME types to filter the records with."
+    "type", [], multiple=True, description="Record types to filter the records with."
 )
 @qparam(
-    "type", [], multiple=True, description="Record types to filter the records with."
+    "mimetype", [], multiple=True, description="MIME types to filter the records with."
 )
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
@@ -92,10 +92,10 @@ def get_records(page, per_page, qparams):
         extras=qparams["extras"],
         sort=qparams["sort"],
         tags=qparams["tag"],
+        record_types=qparams["type"],
         mimetypes=qparams["mimetype"],
         page=page,
         per_page=per_page,
-        record_types=qparams["type"],
     )
 
     data = {

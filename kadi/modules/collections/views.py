@@ -77,10 +77,9 @@ def collections(page, per_page, qparams):
 
     tags = (
         collections_query.join(Collection.tags)
-        .filter(Collection.state == "active")
+        .group_by(Tag.name)
+        .with_entities(Tag.name, db.func.count(Tag.name))
         .order_by(Tag.name)
-        .with_entities(Tag.name)
-        .distinct()
     )
 
     total_tags = tags.count()
@@ -89,9 +88,9 @@ def collections(page, per_page, qparams):
     if tag_limit > 0:
         tags = tags.limit(tag_limit)
     else:
-        tag_limit = 0
+        qparams["tag_limit"] = 0
 
-    tags = [tag[0] for tag in tags]
+    tags = tags.all()
 
     return render_template(
         "collections/collections.html",
