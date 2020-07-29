@@ -60,14 +60,14 @@ export default {
       'description': 'scaling factor',
       'type': 'real',
       'interval': '(0.0,#]',
-      'default': '1.000000',
+      'default': 1.000000,
     },
     {
       'param_name': 'layer',
       'char': 'l',
       'description': 'layer used for the image',
       'type': 'long',
-      'default': '0',
+      'default': 0,
     },
     {
       'param_name': 'threshold',
@@ -75,7 +75,7 @@ export default {
       'description': 'draw boundary, e.g -t 10.0',
       'type': 'real',
       'interval': '(0.0,#]',
-      'default': 'inf',
+      'default': Infinity,
     },
     {
       'param_name': 'colormap',
@@ -106,7 +106,7 @@ export default {
       'description': 'minimum value',
       'type': 'real',
       'relations': 'M',
-      'default': '340282346638528859811704183484516925440.000000',
+      'default': 340282346638528859811704183484516925440.000000,
     },
     {
       'param_name': 'max',
@@ -114,7 +114,7 @@ export default {
       'description': 'maximum value',
       'type': 'real',
       'relations': 'm',
-      'default': '340282346638528859811704183484516925440.000000',
+      'default': 340282346638528859811704183484516925440.000000,
     },
     {
       'param_name': 'frames',
@@ -127,7 +127,7 @@ export default {
       'char': 'v',
       'description': 'enable the output (stderr) of some (helpful) log messages with log-level &lt;i&gt;, a higher level &lt;i&gt; will create more messages.',
       'type': 'long',
-      'default': '1',
+      'default': 1,
     },
     {
       'param_name': 'help',

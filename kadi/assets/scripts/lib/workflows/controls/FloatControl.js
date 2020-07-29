@@ -13,12 +13,12 @@
  * limitations under the License. */
 
 import Rete from 'rete';
-import VueNumControl from 'scripts/lib/workflows/controls/NumControl.vue';
+import VueFloatControl from 'scripts/lib/workflows/controls/FloatControl.vue';
 
-export default class NumControl extends Rete.Control {
-  constructor(emitter, key, defaultValue = '0', readonly = false) {
+export default class FloatControl extends Rete.Control {
+  constructor(emitter, key, defaultValue = 0.0, readonly = false) {
     super(key);
-    this.component = VueNumControl;
+    this.component = VueFloatControl;
     this.props = {
       emitter,
       ikey: key,

@@ -63,7 +63,7 @@ export default {
       'char': 'v',
       'description': 'Enable the output (stderr) of some (helpful) log messages with log-level <i>, a higher level <i> will create more messages.',
       'type': 'long',
-      'default': '1',
+      'default': 1,
     },
     {
       'param_name': 'help',

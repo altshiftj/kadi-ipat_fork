@@ -36,7 +36,7 @@
           <button class="btn btn-link text-white" @click="restoreDefault(input)">
             <div>
               <i class="fas fa-undo"
-                 v-if="input.param.default && (String(input.param.value) !== input.param.default)"
+                 v-if="input.param.defaultVal && (String(input.param.value) !== input.param.defaultVal)"
                  title="Restore default value">
               </i>
             </div>
@@ -85,7 +85,7 @@ export default {
       const correspIndex = keysArray.findIndex((element) => element === restoreParam.key);
       const currparam = this.node.inputs.get(keysArray[correspIndex]);
       if (currparam) {
-        currparam.control.setValue(currparam.param.default);
+        currparam.control.setValue(currparam.param.defaultVal);
       }
     },
   },

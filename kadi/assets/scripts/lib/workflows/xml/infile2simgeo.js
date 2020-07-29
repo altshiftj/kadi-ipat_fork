@@ -36,7 +36,7 @@ export default {
       'description': 'Generate boundary layers for D dimensional simgeo',
       'type': 'long',
       'interval': '[1,3]',
-      'default': '3',
+      'default': 3,
     },
     {
       'param_name': 'force',
@@ -57,7 +57,7 @@ export default {
       'char': 'v',
       'description': 'Enable the output (stderr) of some (helpful) log messages with log-level <i>, a higher level <i> will create more messages.',
       'type': 'long',
-      'default': '1',
+      'default': 1,
     },
     {
       'param_name': 'help',

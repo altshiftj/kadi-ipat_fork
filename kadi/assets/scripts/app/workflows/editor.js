@@ -23,7 +23,8 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 import WorkflowEditor from 'scripts/lib/workflows/WorkflowEditor';
 import Menu from 'scripts/lib/workflows/Menu.vue';
 
-import NumComponent from 'scripts/lib/workflows/components/NumComponent';
+import IntComponent from 'scripts/lib/workflows/components/IntComponent';
+import FloatComponent from 'scripts/lib/workflows/components/FloatComponent';
 import StringComponent from 'scripts/lib/workflows/components/StringComponent';
 import DynamicComponent from 'scripts/lib/workflows/components/DynamicComponent';
 import FileOutComponent from 'scripts/lib/workflows/components/FileOutComponent';
@@ -117,7 +118,8 @@ anyTypeSocket.combineWith(numSocket);
 anyTypeSocket.combineWith(strSocket);
 anyTypeSocket.combineWith(flagSocket);
 
-const numComponent = new NumComponent(numSocket);
+const intComponent = new IntComponent(numSocket);
+const floatComponent = new FloatComponent(numSocket);
 const strComponent = new StringComponent(strSocket);
 const flagComponent = new DynamicComponent(flagSocket);
 const fileOutComponent = new FileOutComponent(strSocket, flagSocket, depSocket, anyTypeSocket);
@@ -139,7 +141,8 @@ const ImageJMacro = new CustomComponent(ImageJMacroData, ...customComponentSocke
 const mkdir = new CustomComponent(mkdirData, ...customComponentSockets);
 
 [
-  numComponent,
+  intComponent,
+  floatComponent,
   strComponent,
   flagComponent,
   fileOutComponent,

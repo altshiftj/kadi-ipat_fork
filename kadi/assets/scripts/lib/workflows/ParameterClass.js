@@ -20,11 +20,11 @@ export class Parameter {
     this.required = par.required || false;
     this.type = par.type || 'string';
     this.relations = par.relations || '';
-    this.default = par.default || null;
+    this.defaultVal = (typeof par.default !== 'undefined') ? par.default : null;
     this.paramDependenceError = false; // Default. When the node is created (no connections = no errors)
     // This.separator = par.separator || null;
     this.portId = portId;
-    this.value = this.default;
+    this.value = this.defaultVal;
   }
 }
 

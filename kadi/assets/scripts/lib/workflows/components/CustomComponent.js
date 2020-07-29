@@ -15,7 +15,8 @@
 import Rete from 'rete';
 import CheckboxControl from 'scripts/lib/workflows/controls/CheckboxControl';
 import TextControl from 'scripts/lib/workflows/controls/TextControl';
-import NumControl from 'scripts/lib/workflows/controls/NumControl';
+import IntControl from 'scripts/lib/workflows/controls/IntControl';
+import FloatControl from 'scripts/lib/workflows/controls/FloatControl';
 import Node from 'scripts/lib/workflows/Node.vue';
 import {Parameter, Relation} from 'scripts/lib/workflows/ParameterClass';
 
@@ -31,6 +32,7 @@ export default class CustomComponent extends Rete.Component {
     this.depSocket = depSocket;
     this.anyTypeSocket = anyTypeSocket;
     this.data.component = Node;
+    this.showParam = false;
     this.Parameters = [];
     this.Relations = [];
     for (let i = 0; i < this.tool.parameters.length; i++) {
@@ -76,23 +78,29 @@ export default class CustomComponent extends Rete.Component {
     inpdep.param = '';
 
     for (let i = 0; i < this.tool.parameters.length; i++) {
-      if ((this.Parameters[i].type === 'long') || (this.Parameters[i].type === 'real')) {
-        const inpNum = new Rete.Input(`input${i}`, `num: ${this.Parameters[i].name}`, this.numSocket);
+      if (this.Parameters[i].type === 'long') {
+        const inpNum = new Rete.Input(`input${i}`, `int: ${this.Parameters[i].name}`, this.numSocket);
         inpNum.param = this.Parameters[i];
         inpNum.param.portId = `input${i}`;
-        inpNum.addControl(new NumControl(this.editor, `input${i}`, this.Parameters[i].default));
+        inpNum.addControl(new IntControl(this.editor, `input${i}`, this.Parameters[i].defaultVal));
         node.addInput(inpNum);
+      } else if (this.Parameters[i].type === 'real') {
+        const inpFloat = new Rete.Input(`input${i}`, `float: ${this.Parameters[i].name}`, this.numSocket);
+        inpFloat.param = this.Parameters[i];
+        inpFloat.param.portId = `input${i}`;
+        inpFloat.addControl(new FloatControl(this.editor, `input${i}`, this.Parameters[i].defaultVal));
+        node.addInput(inpFloat);
       } else if (this.Parameters[i].type === 'flag') {
         const inpBool = new Rete.Input(`input${i}`, `bool: ${this.Parameters[i].name}`, this.flagSocket);
         inpBool.param = this.Parameters[i];
         inpBool.param.portId = `input${i}`;
-        inpBool.addControl(new CheckboxControl(this.editor, `input${i}`, this.Parameters[i].default));
+        inpBool.addControl(new CheckboxControl(this.editor, `input${i}`, this.Parameters[i].defaultVal));
         node.addInput(inpBool);
       } else {
         const inpStr = new Rete.Input(`input${i}`, `str: ${this.Parameters[i].name}`, this.strSocket);
         inpStr.param = this.Parameters[i];
         inpStr.param.portId = `input${i}`;
-        inpStr.addControl(new TextControl(this.editor, `input${i}`, this.Parameters[i].default));
+        inpStr.addControl(new TextControl(this.editor, `input${i}`, this.Parameters[i].defaultVal));
         node.addInput(inpStr);
       }
     }

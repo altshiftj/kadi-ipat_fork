@@ -46,7 +46,7 @@ export default {
       'type': 'real',
       'relations': '!a',
       'interval': '[0.0,#]',
-      'default': '0.000000',
+      'default': 0.000000,
     },
     {
       'param_name': 'phases',
@@ -104,7 +104,7 @@ export default {
       'char': 'v',
       'description': 'enable the output (stderr) of some (helpful) log messages with log-level &lt;i&gt;, a higher level &lt;i&gt; will create more messages.',
       'type': 'long',
-      'default': '1',
+      'default': 1,
     },
     {
       'param_name': 'help',
