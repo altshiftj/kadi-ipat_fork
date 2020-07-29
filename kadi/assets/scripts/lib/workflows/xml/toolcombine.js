@@ -67,14 +67,14 @@ export default {
       'required': true,
       'type': 'long',
       'interval': '[1,4]',
-      'default': '0',
+      'default': 0,
     },
     {
       'param_name': 'section',
       'char': 's',
       'description': 'x-Wert, wo der Schnitt gemacht wird',
       'type': 'real',
-      'default': '0.000000',
+      'default': 0.000000,
     },
     {
       'param_name': 'accuracy',
@@ -82,7 +82,7 @@ export default {
       'description': 'accuracy of the results in mode 2:&#10;0 - integer, 1 - floating point',
       'type': 'long',
       'interval': '[0,1]',
-      'default': '1',
+      'default': 1,
     },
     {
       'param_name': 'plotter',
@@ -98,7 +98,7 @@ export default {
       'char': 'v',
       'description': 'enable the output (stderr) of some (helpful) log messages with log-level &lt;i&gt;, a higher level &lt;i&gt; will create more messages.',
       'type': 'long',
-      'default': '1',
+      'default': 1,
     },
     {
       'param_name': 'help',

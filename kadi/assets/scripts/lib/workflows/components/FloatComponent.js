@@ -13,30 +13,30 @@
  * limitations under the License. */
 
 import Rete from 'rete';
-import NumControl from 'scripts/lib/workflows/controls/NumControl';
+import FloatControl from 'scripts/lib/workflows/controls/FloatControl';
 import Node from 'scripts/lib/workflows/Node.vue';
 
-export default class NumComponent extends Rete.Component {
+export default class FloatComponent extends Rete.Component {
   constructor(numSocket) {
-    super('Number');
+    super('Float');
     this.componentType = 'SourceNode';
     this.numSocket = numSocket;
     this.data.component = Node;
   }
 
   builder(node) {
-    const out1 = new Rete.Output('num', 'Number', this.numSocket);
+    const out = new Rete.Output('float', 'Float', this.numSocket);
     node.componentType = this.componentType;
-    node.nodeDescription = 'Source data type Number';
+    node.nodeDescription = 'Source data type Float';
 
     return node
-      .addControl(new NumControl(this.editor, 'num'))
-      .addOutput(out1);
+      .addControl(new FloatControl(this.editor, 'float'))
+      .addOutput(out);
   }
 
   /* eslint-disable class-methods-use-this */
   worker(node, inputs, outputs) {
-    outputs.num = node.data.num;
+    outputs.float = node.data.float;
   }
   /* eslint-enable class-methods-use-this */
 }

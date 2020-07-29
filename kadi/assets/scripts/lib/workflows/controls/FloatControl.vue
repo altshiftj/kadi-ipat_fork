@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input type="number" :readonly="readonly" :value="value" @input="change($event)" @dblclick.stop>
+  <input :readonly="readonly" v-model.number="value">
 </template>
 
 
@@ -24,24 +24,28 @@ export default {
     ikey: String,
     getData: Function,
     putData: Function,
-    defaultValue: String, // Number?
+    defaultValue: Number,
     readonly: Boolean,
   },
   data() {
     return {
-      value: this.initial || 0,
+      value: 0,
     };
   },
   methods: {
-    change(e) {
-      this.value = Number(e.target.value);
-      this.update();
-    },
     update() {
       if (this.ikey) {
         this.putData(this.ikey, this.value);
       }
       this.emitter.trigger('process');
+    },
+  },
+  watch: {
+    value() {
+      if (isNaN(this.value)) {
+        this.value = this.defaultValue;
+      }
+      this.update();
     },
   },
   mounted() {

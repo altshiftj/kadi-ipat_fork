@@ -268,7 +268,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
             port_index: j,
             position: j,
             required: oldPortIn.param.required || false,
-            default_value: oldPortIn.param.default || null,
+            default_value: oldPortIn.param.defaultVal || null,
           };
 
           newPort.value = oldNode.data[oldPortIn.key] || newPort.default_value;
