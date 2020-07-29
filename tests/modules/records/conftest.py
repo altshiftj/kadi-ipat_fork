@@ -18,7 +18,7 @@ from kadi.modules.records.uploads import merge_chunks
 
 
 @pytest.fixture(autouse=True)
-def _merge_chunks_task(monkeypatch, db):
+def _merge_chunks_task(monkeypatch):
     """Fixture to patch the task "kadi.records.merge_chunks".
 
     Will simulate the code the actual Celery task would run. The function to lanch the
@@ -39,7 +39,6 @@ def _merge_chunks_task(monkeypatch, db):
 
         task.state = "success"
         task.result = {"file": str(file.id)}
-        db.session.commit()
 
         return task
 

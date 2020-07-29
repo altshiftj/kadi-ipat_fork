@@ -30,7 +30,7 @@ def test_api_access_token(api_client, dummy_access_token):
     check_api_response(response)
 
 
-def test_api_access_token_scope(api_client, db, dummy_user, new_access_token):
+def test_api_access_token_scope(api_client, dummy_user, new_access_token):
     """Test if scopes of personal access tokens work correctly."""
     token = new_access_token(dummy_user)
     access_token = AccessToken.filter_by_token(token)
@@ -42,7 +42,6 @@ def test_api_access_token_scope(api_client, db, dummy_user, new_access_token):
         access_token=access_token, object="invalid", action="invalid"
     )
     access_token.scopes.append(dummy_scope)
-    db.session.commit()
 
     response = api_client(token).get(endpoint)
     check_api_response(response, status_code=401)

@@ -115,6 +115,16 @@ def delete_group(group):
     create_revision(group)
 
 
+def restore_group(group):
+    """Restore a deleted group.
+
+    :param group: The group to restore.
+    """
+    if group.state == "deleted":
+        group.state = "active"
+        create_revision(group)
+
+
 def purge_group(group):
     """Purge an existing group.
 
@@ -131,16 +141,6 @@ def purge_group(group):
     delete_group_image(group)
 
     db.session.delete(group)
-
-
-def restore_group(group):
-    """Restore a deleted group.
-
-    :param group: The group to restore.
-    """
-    if group.state == "deleted":
-        group.state = "active"
-        create_revision(group)
 
 
 def search_groups(

@@ -13,7 +13,6 @@
 # limitations under the License.
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import has_permission
 from tests.utils import check_view_response
 
 
@@ -85,6 +84,7 @@ def test_manage_links(
 def test_manage_members(client, dummy_group, new_user, user_session):
     """Test the "groups.manage_members" endpoint."""
     endpoint = url_for("groups.manage_members", id=dummy_group.id)
+    new_role = "member"
 
     with user_session():
         response = client.get(endpoint)
@@ -94,7 +94,12 @@ def test_manage_members(client, dummy_group, new_user, user_session):
         response = client.post(endpoint, data={"users": [user.id], "role": "member"})
 
         check_view_response(response)
-        assert has_permission(user, "read", "group", dummy_group.id)
+        assert (
+            user.roles.filter_by(
+                object="group", object_id=dummy_group.id, name=new_role
+            ).first()
+            is not None
+        )
 
 
 def test_view_revision(client, dummy_group, user_session):

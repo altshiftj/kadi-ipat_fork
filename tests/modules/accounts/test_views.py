@@ -151,6 +151,7 @@ def test_request_password_reset(client, dummy_user):
         response = client.post(
             endpoint, data={"username": dummy_user.identity.username}
         )
+
         check_view_response(response, status_code=302)
         # Just checking for the redirection is not enough here.
         assert "A password reset email has been sent." in get_flashed_messages()

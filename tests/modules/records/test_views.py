@@ -11,8 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 from kadi.lib.web import url_for
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.records.models import Record
 from tests.utils import check_view_response
 
@@ -62,11 +63,14 @@ def test_view_record(client, dummy_record, user_session):
         check_view_response(response)
 
 
-def test_export_record(client, dummy_record, user_session):
+@pytest.mark.parametrize("export_type", ["json"])
+def test_export_record(export_type, client, dummy_record, user_session):
     """Test the "records.export_record" endpoint."""
     with user_session():
         response = client.get(
-            url_for("records.export_record", id=dummy_record.id, export_type="json")
+            url_for(
+                "records.export_record", id=dummy_record.id, export_type=export_type
+            )
         )
         check_view_response(response)
 
@@ -101,6 +105,7 @@ def test_manage_links(
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):
     """Test the "records.manage_permissions" endpoint."""
     endpoint = url_for("records.manage_permissions", id=dummy_record.id)
+    new_role = "member"
 
     with user_session():
         response = client.get(endpoint)
@@ -109,12 +114,22 @@ def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_se
         user = new_user()
         response = client.post(
             endpoint,
-            data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
+            data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
         )
 
         check_view_response(response)
-        assert has_permission(user, "read", "record", dummy_record.id)
-        assert has_permission(dummy_group, "read", "record", dummy_record.id)
+        assert (
+            user.roles.filter_by(
+                object="record", object_id=dummy_record.id, name=new_role
+            ).first()
+            is not None
+        )
+        assert (
+            dummy_group.roles.filter_by(
+                object="record", object_id=dummy_record.id, name=new_role
+            ).first()
+            is not None
+        )
 
 
 def test_add_files(client, dummy_record, user_session):

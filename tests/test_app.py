@@ -22,13 +22,13 @@ from tests.utils import get_cookie
 def test_session_cookie(client):
     """Test if the session cookie is set correctly."""
     client.get("/")
-    session_cookie = get_cookie(client, current_app.config["SESSION_COOKIE_NAME"])
 
+    session_cookie = get_cookie(client, current_app.config["SESSION_COOKIE_NAME"])
     assert session_cookie is not None
 
 
 def test_next_param(client):
-    """Test if the next parameter works correctly."""
+    """Test if the "next" parameter works correctly."""
     records_url = url_for("records.records")
     response = client.get(records_url)
     next_url = make_next_param(url_for("accounts.login"), records_url)

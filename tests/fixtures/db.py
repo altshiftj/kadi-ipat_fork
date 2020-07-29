@@ -25,7 +25,7 @@ from kadi.modules.templates.core import create_template
 
 
 @pytest.fixture
-def new_access_token(db):
+def new_access_token():
     """Fixture to create a new personal access token factory."""
 
     def _new_token(user, name=None, token=None, **kwargs):
@@ -33,7 +33,6 @@ def new_access_token(db):
         token = token if token is not None else AccessToken.new_token()
 
         create_access_token(name=name, user=user, token=token, **kwargs)
-        db.session.commit()
 
         return token
 
@@ -41,17 +40,16 @@ def new_access_token(db):
 
 
 @pytest.fixture
-def dummy_access_token(db, dummy_user):
+def dummy_access_token(dummy_user):
     """Fixture to create a new dummy personal access token."""
     token = AccessToken.new_token()
     create_access_token(name="dummy-token", token=token, user=dummy_user)
-    db.session.commit()
 
     return token
 
 
 @pytest.fixture
-def new_user(db):
+def new_user():
     """Fixture to create a new local user factory."""
     count = 0
 
@@ -73,7 +71,6 @@ def new_user(db):
             displayname=username,
             system_role=system_role,
         )
-        db.session.commit()
 
         return identity.user
 
@@ -81,7 +78,7 @@ def new_user(db):
 
 
 @pytest.fixture
-def dummy_user(db):
+def dummy_user():
     """Fixture to create a new local dummy user."""
     username = password = "dummy-user"
 
@@ -91,13 +88,12 @@ def dummy_user(db):
         email="dummy-user@example.com",
         displayname="Dummy user",
     )
-    db.session.commit()
 
     return identity.user
 
 
 @pytest.fixture
-def new_record(db, dummy_user):
+def new_record(dummy_user):
     """Fixture to create a new record factory."""
     count = 0
 
@@ -113,7 +109,6 @@ def new_record(db, dummy_user):
             title=f"Record {count}",
             **kwargs,
         )
-        db.session.commit()
 
         return record
 
@@ -121,18 +116,17 @@ def new_record(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_record(db, dummy_user):
+def dummy_record(dummy_user):
     """Fixture to create a new dummy record."""
     record = create_record(
         creator=dummy_user, identifier="dummy-record", title="Dummy record"
     )
-    db.session.commit()
 
     return record
 
 
 @pytest.fixture
-def new_file(db, dummy_record, dummy_user):
+def new_file(dummy_record, dummy_user):
     """Fixture to create a new file factory."""
     count = 0
 
@@ -151,7 +145,6 @@ def new_file(db, dummy_record, dummy_user):
             size=1,
         )
         create_revision(file, user=creator)
-        db.session.commit()
 
         return file
 
@@ -159,7 +152,7 @@ def new_file(db, dummy_record, dummy_user):
 
 
 @pytest.fixture
-def dummy_file(db, dummy_record, dummy_user):
+def dummy_file(dummy_record, dummy_user):
     """Fixture to create a new local dummy file."""
     file = File.create(
         creator=dummy_user,
@@ -169,13 +162,12 @@ def dummy_file(db, dummy_record, dummy_user):
         size=1,
     )
     create_revision(file, user=dummy_user)
-    db.session.commit()
 
     return file
 
 
 @pytest.fixture
-def new_collection(db, dummy_user):
+def new_collection(dummy_user):
     """Fixture to create a new collection factory."""
     count = 0
 
@@ -191,7 +183,6 @@ def new_collection(db, dummy_user):
             title=f"Collection {count}",
             **kwargs,
         )
-        db.session.commit()
 
         return collection
 
@@ -199,18 +190,17 @@ def new_collection(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_collection(db, dummy_user):
+def dummy_collection(dummy_user):
     """Fixture to create a new dummy collection."""
     collection = create_collection(
         creator=dummy_user, identifier="dummy-collection", title="Dummy collection"
     )
-    db.session.commit()
 
     return collection
 
 
 @pytest.fixture
-def new_group(db, dummy_user):
+def new_group(dummy_user):
     """Fixture to create a new group factory."""
     count = 0
 
@@ -226,7 +216,6 @@ def new_group(db, dummy_user):
             title=f"Group {count}",
             **kwargs,
         )
-        db.session.commit()
 
         return group
 
@@ -234,18 +223,17 @@ def new_group(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_group(db, dummy_user):
+def dummy_group(dummy_user):
     """Fixture to create a new dummy group."""
     group = create_group(
         creator=dummy_user, identifier="dummy-group", title="Dummy group"
     )
-    db.session.commit()
 
     return group
 
 
 @pytest.fixture
-def new_template(db, dummy_user):
+def new_template(dummy_user):
     """Fixture to create a new template factory."""
     count = 0
 
@@ -262,7 +250,6 @@ def new_template(db, dummy_user):
             data=data if data is not None else {},
             **kwargs,
         )
-        db.session.commit()
 
         return template
 
@@ -270,11 +257,10 @@ def new_template(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_template(db, dummy_user):
+def dummy_template(dummy_user):
     """Fixture to create a new dummy template."""
     template = create_template(
         creator=dummy_user, name="dummy-template", type="record", data={}
     )
-    db.session.commit()
 
     return template

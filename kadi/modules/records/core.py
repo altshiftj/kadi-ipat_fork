@@ -138,6 +138,16 @@ def delete_record(record):
     create_revision(record)
 
 
+def restore_record(record):
+    """Restore a deleted record.
+
+    :param record: The record to restore.
+    """
+    if record.state == "deleted":
+        record.state = "active"
+        create_revision(record)
+
+
 def purge_record(record):
     """Purge an existing record.
 
@@ -160,16 +170,6 @@ def purge_record(record):
     remove_uploads(uploads)
 
     db.session.delete(record)
-
-
-def restore_record(record):
-    """Restore a deleted record.
-
-    :param record: The record to restore.
-    """
-    if record.state == "deleted":
-        record.state = "active"
-        create_revision(record)
 
 
 def _make_extra_key_query(extra_type, extra_key):

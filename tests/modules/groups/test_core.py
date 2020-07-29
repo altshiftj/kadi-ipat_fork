@@ -19,24 +19,32 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.utils import add_role
 
 
+def test_delete_group(dummy_group, user_context):
+    """Test if groups are deleted correctly."""
+    with user_context():
+        delete_group(dummy_group)
+        assert dummy_group.state == "deleted"
+
+
+def test_restore_group(dummy_group, user_context):
+    """Test if groups are restored correctly."""
+    with user_context():
+        delete_group(dummy_group)
+        restore_group(dummy_group)
+
+        assert dummy_group.state == "active"
+
+
 def test_purge_group(
     db, dummy_collection, dummy_group, dummy_record, new_user, user_context
 ):
     """Test if groups are purged correctly."""
     with user_context():
-        permitted_user = new_user()
+        user = new_user()
 
         add_link(dummy_group.records, dummy_record)
         add_link(dummy_group.collections, dummy_collection)
-        add_role(permitted_user, "group", dummy_group.id, "member")
-        db.session.commit()
-
-        # Create some revisions.
-        delete_group(dummy_group)
-        db.session.commit()
-
-        restore_group(dummy_group)
-        db.session.commit()
+        add_role(user, "group", dummy_group.id, "member")
 
         purge_group(dummy_group)
         db.session.commit()
@@ -45,4 +53,4 @@ def test_purge_group(
         assert dummy_record.groups.count() == 0
         assert dummy_collection.groups.count() == 0
         # Only the system role should remain.
-        assert permitted_user.roles.count() == 1
+        assert user.roles.count() == 1

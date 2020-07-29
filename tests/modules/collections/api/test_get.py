@@ -1,0 +1,89 @@
+# Copyright 2020 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import pytest
+
+from kadi.lib.web import url_for
+from tests.utils import check_api_response
+
+
+@pytest.mark.parametrize("export_type", ["json"])
+def test_download_collection_export(
+    export_type, client, dummy_collection, user_session
+):
+    """Test the internal "api.download_collection_export" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "api.download_collection_export",
+                id=dummy_collection.id,
+                export_type=export_type,
+            )
+        )
+        check_api_response(response)
+
+
+def test_select_collections(client, user_session):
+    """Test the internal "api.select_collections" endpoint."""
+    with user_session():
+        response = client.get(url_for("api.select_collections"))
+        check_api_response(response)
+
+
+def test_get_collections(api_client, dummy_access_token):
+    """Test the "api.get_collections" endpoint."""
+    response = api_client(dummy_access_token).get(url_for("api.get_collections"))
+    check_api_response(response)
+
+
+def test_get_collection_by_identifier(api_client, dummy_access_token, dummy_collection):
+    """Test the "api.get_collection_by_identifier" endpoint."""
+    response = api_client(dummy_access_token).get(
+        url_for(
+            "api.get_collection_by_identifier", identifier=dummy_collection.identifier
+        )
+    )
+    check_api_response(response)
+
+
+def test_get_collection_revision(api_client, dummy_access_token, dummy_collection):
+    """Test the "api.get_collection_revision" endpoint."""
+    response = api_client(dummy_access_token).get(
+        url_for(
+            "api.get_collection_revision",
+            collection_id=dummy_collection.id,
+            revision_id=dummy_collection.revisions[0].id,
+        )
+    )
+    check_api_response(response)
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "get_collection",
+        "get_collection_records",
+        "get_collection_groups",
+        "get_collection_user_roles",
+        "get_collection_group_roles",
+        "get_collection_revisions",
+    ],
+)
+def test_get_collection_endpoints(
+    endpoint, api_client, dummy_access_token, dummy_collection
+):
+    """Test the "api.get_collection*" endpoints."""
+    response = api_client(dummy_access_token).get(
+        url_for(f"api.{endpoint}", id=dummy_collection.id)
+    )
+    check_api_response(response)

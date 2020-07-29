@@ -19,24 +19,32 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.utils import add_role
 
 
+def test_delete_collection(dummy_collection, user_context):
+    """Test if collections are deleted correctly."""
+    with user_context():
+        delete_collection(dummy_collection)
+        assert dummy_collection.state == "deleted"
+
+
+def test_restore_collection(dummy_collection, user_context):
+    """Test if collections are restored correctly."""
+    with user_context():
+        delete_collection(dummy_collection)
+        restore_collection(dummy_collection)
+
+        assert dummy_collection.state == "active"
+
+
 def test_purge_collection(
     db, dummy_collection, dummy_group, dummy_record, new_user, user_context
 ):
     """Test if collections are purged correctly."""
     with user_context():
-        permitted_user = new_user()
+        user = new_user()
 
         add_link(dummy_collection.records, dummy_record)
         add_link(dummy_collection.groups, dummy_group)
-        add_role(permitted_user, "collection", dummy_collection.id, "member")
-        db.session.commit()
-
-        # Create some revisions.
-        delete_collection(dummy_collection)
-        db.session.commit()
-
-        restore_collection(dummy_collection)
-        db.session.commit()
+        add_role(user, "collection", dummy_collection.id, "member")
 
         purge_collection(dummy_collection)
         db.session.commit()
@@ -45,4 +53,4 @@ def test_purge_collection(
         assert dummy_record.collections.count() == 0
         assert dummy_group.collections.count() == 0
         # Only the system role should remain.
-        assert permitted_user.roles.count() == 1
+        assert user.roles.count() == 1

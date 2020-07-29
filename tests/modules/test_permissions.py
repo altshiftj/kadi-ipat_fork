@@ -32,11 +32,10 @@ DUMMY_RESOURCE_FIXTURES = [
 SUBJECT_FACTORY_FIXTURES = ["new_user", "new_group"]
 
 
-def test_system_role_permissions(db, new_user):
+def test_system_role_permissions(new_user):
     """Test the permissions of system roles."""
     for role_name, permissions in current_app.config["SYSTEM_ROLES"].items():
         user = new_user(system_role=role_name)
-        db.session.commit()
 
         # Check if the user has only the correct global permissions.
         for object_name, global_actions in permissions.items():
@@ -106,7 +105,7 @@ def test_resource_user_role_permissions(
 @pytest.mark.parametrize("resource_fixture", DUMMY_RESOURCE_FIXTURES)
 @pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
 def test_default_permissions(
-    resource_fixture, subject_factory_fixture, getfixture, db, new_user
+    resource_fixture, subject_factory_fixture, getfixture, new_user
 ):
     """Test the default permissions of resources."""
     resource = getfixture(resource_fixture)
@@ -122,7 +121,6 @@ def test_default_permissions(
         for attr, value in attrs.items():
             prev_value = getattr(resource, attr)
             setattr(resource, attr, value)
-            db.session.commit()
 
             for action, _ in permissions["actions"]:
                 subject_has_permission = has_permission(
@@ -141,4 +139,3 @@ def test_default_permissions(
                     assert resource not in permitted_objects
 
             setattr(resource, attr, prev_value)
-            db.session.commit()

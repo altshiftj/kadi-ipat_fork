@@ -14,7 +14,6 @@
 import pytest
 
 from kadi.lib.web import url_for
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.templates.models import Template
 from tests.utils import check_view_response
 
@@ -67,6 +66,7 @@ def test_manage_permissions(
 ):
     """Test the "templates.manage_permissions" endpoint."""
     endpoint = url_for("templates.manage_permissions", id=dummy_template.id)
+    new_role = "member"
 
     with user_session():
         response = client.get(endpoint)
@@ -75,12 +75,22 @@ def test_manage_permissions(
         user = new_user()
         response = client.post(
             endpoint,
-            data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
+            data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
         )
 
         check_view_response(response)
-        assert has_permission(user, "read", "template", dummy_template.id)
-        assert has_permission(dummy_group, "read", "template", dummy_template.id)
+        assert (
+            user.roles.filter_by(
+                object="template", object_id=dummy_template.id, name=new_role
+            ).first()
+            is not None
+        )
+        assert (
+            dummy_group.roles.filter_by(
+                object="template", object_id=dummy_template.id, name=new_role
+            ).first()
+            is not None
+        )
 
 
 def test_delete_template(client, dummy_template, user_session):

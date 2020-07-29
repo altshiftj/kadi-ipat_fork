@@ -11,9 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.core import has_permission
 from tests.utils import check_view_response
 
 
@@ -64,14 +65,15 @@ def test_view_collection(client, dummy_collection, user_session):
         check_view_response(response)
 
 
-def test_export_collection(client, dummy_collection, user_session):
+@pytest.mark.parametrize("export_type", ["json"])
+def test_export_collection(export_type, client, dummy_collection, user_session):
     """Test the "collections.export_collection" endpoint."""
     with user_session():
         response = client.get(
             url_for(
                 "collections.export_collection",
                 id=dummy_collection.id,
-                export_type="json",
+                export_type=export_type,
             )
         )
         check_view_response(response)
@@ -101,6 +103,7 @@ def test_manage_permissions(
 ):
     """Test the "collections.manage_permissions" endpoint."""
     endpoint = url_for("collections.manage_permissions", id=dummy_collection.id)
+    new_role = "member"
 
     with user_session():
         response = client.get(endpoint)
@@ -109,12 +112,22 @@ def test_manage_permissions(
         user = new_user()
         response = client.post(
             endpoint,
-            data={"users": [user.id], "groups": [dummy_group.id], "role": "member"},
+            data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
         )
 
         check_view_response(response)
-        assert has_permission(user, "read", "collection", dummy_collection.id)
-        assert has_permission(dummy_group, "read", "collection", dummy_collection.id)
+        assert (
+            user.roles.filter_by(
+                object="collection", object_id=dummy_collection.id, name=new_role
+            ).first()
+            is not None
+        )
+        assert (
+            dummy_group.roles.filter_by(
+                object="collection", object_id=dummy_collection.id, name=new_role
+            ).first()
+            is not None
+        )
 
 
 def test_view_revision(client, dummy_collection, user_session):

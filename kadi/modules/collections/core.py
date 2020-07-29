@@ -126,6 +126,16 @@ def delete_collection(collection):
     create_revision(collection)
 
 
+def restore_collection(collection):
+    """Restore a deleted collection.
+
+    :param collection: The collection to restore.
+    """
+    if collection.state == "deleted":
+        collection.state = "active"
+        create_revision(collection)
+
+
 def purge_collection(collection):
     """Purge an existing collection.
 
@@ -142,16 +152,6 @@ def purge_collection(collection):
     delete_permissions("collection", collection.id)
 
     db.session.delete(collection)
-
-
-def restore_collection(collection):
-    """Restore a deleted collection.
-
-    :param collection: The collection to restore.
-    """
-    if collection.state == "deleted":
-        collection.state = "active"
-        create_revision(collection)
 
 
 def search_collections(
