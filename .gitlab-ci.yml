@@ -12,8 +12,23 @@ before_script:
   - export KADI_CONFIG_FILE=/.config.py
 
 stages:
+  - lint
   - test
   - deploy
+
+lint-pylint:
+  stage: lint
+  tags:
+    - docker
+  script:
+    - tox -e pylint
+
+lint-pre-commit:
+  stage: lint
+  tags:
+    - docker
+  script:
+    - tox -e pre-commit
 
 test-python36:
   stage: test
@@ -44,20 +59,6 @@ test-python38:
     - postgres:11
   script:
     - tox -e py38
-
-test-pylint:
-  stage: test
-  tags:
-    - docker
-  script:
-    - tox -e pylint
-
-test-pre-commit:
-  stage: test
-  tags:
-    - docker
-  script:
-    - tox -e pre-commit
 
 test-docs:
   stage: test
