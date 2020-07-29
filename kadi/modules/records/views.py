@@ -73,6 +73,8 @@ from kadi.modules.templates.models import Template
 @qparam("mimetype", [], multiple=True)
 @qparam("mimetype_limit", 25, type=int)
 @qparam("extras", "[]", parse=parse_extra_search_queries)
+@qparam("type", [], multiple=True)
+@qparam("type_limit", 25, type=int)
 def records(page, per_page, qparams):
     """Record overview page.
 
@@ -88,6 +90,7 @@ def records(page, per_page, qparams):
         mimetypes=qparams["mimetype"],
         page=page,
         per_page=per_page,
+        record_types=qparams["type"],
         records_query=records_query,
         highlight=True,
     )
@@ -129,6 +132,20 @@ def records(page, per_page, qparams):
 
     mimetypes = [mimetype[0] for mimetype in mimetypes]
 
+    record_types = (
+        records_query.order_by(Record.type).with_entities(Record.type).distinct()
+    )
+
+    total_record_types = record_types.count()
+
+    record_type_limit = qparams["type_limit"]
+    if record_type_limit > 0:
+        record_types = record_types.limit(record_type_limit)
+    else:
+        record_type_limit = 0
+
+    record_types = [record_type[0] for record_type in record_types]
+
     query_params = {
         **qparams,
         "page": page,
@@ -145,6 +162,8 @@ def records(page, per_page, qparams):
         total_mimetypes=total_mimetypes,
         tags=tags,
         total_tags=total_tags,
+        record_types=record_types,
+        total_record_types=total_record_types,
         pagination=pagination,
         query_params=query_params,
         js_resources={

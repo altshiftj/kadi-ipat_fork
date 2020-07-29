@@ -77,6 +77,9 @@ route = partial(api.route, methods=["GET"])
 @qparam(
     "mimetype", [], multiple=True, description="MIME types to filter the records with."
 )
+@qparam(
+    "type", [], multiple=True, description="Record types to filter the records with."
+)
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
     """Get all records or search and filter for specific records.
@@ -92,6 +95,7 @@ def get_records(page, per_page, qparams):
         mimetypes=qparams["mimetype"],
         page=page,
         per_page=per_page,
+        record_types=qparams["type"],
     )
 
     data = {
