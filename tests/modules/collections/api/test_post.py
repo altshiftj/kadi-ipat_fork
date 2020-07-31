@@ -14,6 +14,7 @@
 from kadi.lib.web import url_for
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
+from tests.modules.resources import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
@@ -79,20 +80,11 @@ def test_add_collection_user_role(
     api_client, dummy_access_token, dummy_collection, new_user
 ):
     """Test the "api.add_collection_user_role" endpoint."""
-    user = new_user()
-    new_role = "member"
-
-    response = api_client(dummy_access_token).post(
+    check_api_post_subject_resource_role(
+        api_client(dummy_access_token),
         url_for("api.add_collection_user_role", id=dummy_collection.id),
-        json={"user": {"id": user.id}, "role": {"name": new_role}},
-    )
-
-    check_api_response(response, status_code=201)
-    assert (
-        user.roles.filter_by(
-            object="collection", object_id=dummy_collection.id, name=new_role
-        ).first()
-        is not None
+        new_user(),
+        dummy_collection,
     )
 
 
@@ -100,17 +92,9 @@ def test_add_collection_group_role(
     api_client, dummy_access_token, dummy_collection, dummy_group
 ):
     """Test the "api.add_collection_group_role" endpoint."""
-    new_role = "member"
-
-    response = api_client(dummy_access_token).post(
+    check_api_post_subject_resource_role(
+        api_client(dummy_access_token),
         url_for("api.add_collection_group_role", id=dummy_collection.id),
-        json={"group": {"id": dummy_group.id}, "role": {"name": new_role}},
-    )
-
-    check_api_response(response, status_code=201)
-    assert (
-        dummy_group.roles.filter_by(
-            object="collection", object_id=dummy_collection.id, name=new_role
-        ).first()
-        is not None
+        dummy_group,
+        dummy_collection,
     )

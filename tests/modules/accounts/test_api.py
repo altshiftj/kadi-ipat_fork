@@ -25,9 +25,9 @@ def test_preview_user_image(
     """Test the internal "api.preview_user_image" endpoint."""
     monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
 
-    with user_session():
-        save_user_image(dummy_user, dummy_image)
+    save_user_image(dummy_user, dummy_image)
 
+    with user_session():
         response = client.get(url_for("api.preview_user_image", id=dummy_user.id))
         check_api_response(response, content_type="image/jpeg")
 
@@ -60,7 +60,7 @@ def test_get_users(api_client, dummy_access_token):
     ],
 )
 def test_get_user_endpoints(endpoint, args, api_client, dummy_access_token, dummy_user):
-    """Test the "api.get_user*" endpoints."""
+    """Test the remaining "api.get_user*" endpoints."""
     response = api_client(dummy_access_token).get(
         url_for(f"api.{endpoint}", id=dummy_user.id, **args)
     )

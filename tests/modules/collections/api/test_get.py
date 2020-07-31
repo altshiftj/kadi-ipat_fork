@@ -82,7 +82,7 @@ def test_get_collection_revision(api_client, dummy_access_token, dummy_collectio
 def test_get_collection_endpoints(
     endpoint, api_client, dummy_access_token, dummy_collection
 ):
-    """Test the "api.get_collection*" endpoints."""
+    """Test the remaining "api.get_collection*" endpoints."""
     response = api_client(dummy_access_token).get(
         url_for(f"api.{endpoint}", id=dummy_collection.id)
     )

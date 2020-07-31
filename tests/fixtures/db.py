@@ -11,11 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
+
 import pytest
+from flask import current_app
 
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.storage.core import create_filepath
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
@@ -126,24 +131,37 @@ def dummy_record(dummy_user):
 
 
 @pytest.fixture
-def new_file(dummy_record, dummy_user):
-    """Fixture to create a new file factory."""
+def new_file(db, dummy_record, dummy_image, dummy_user):
+    """Fixture to create a new local file factory.
+
+    The storage path to use has to be set before creating a new file.
+    """
     count = 0
 
-    def _new_file(creator=None, record=None, **kwargs):
+    def _new_file(creator=None, record=None, file_data=None, **kwargs):
         nonlocal count
         count += 1
 
         creator = creator if creator is not None else dummy_user
         record = record if record is not None else dummy_record
+        file_data = file_data if file_data is not None else dummy_image
 
         file = File.create(
             creator=creator,
             record=record,
+            name=f"dummy_{count}.jpg",
+            size=0,
             state="active",
-            name=f"dummy_{count}.txt",
-            size=1,
         )
+        db.session.flush()
+
+        storage = LocalStorage()
+
+        filepath = create_filepath(str(file.id))
+        storage.save(filepath, dummy_image)
+
+        file.size = os.path.getsize(filepath)
+        file.magic_mimetype = storage.get_mimetype(filepath)
         create_revision(file, user=creator)
 
         return file
@@ -152,15 +170,28 @@ def new_file(dummy_record, dummy_user):
 
 
 @pytest.fixture
-def dummy_file(dummy_record, dummy_user):
-    """Fixture to create a new local dummy file."""
+def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user):
+    """Fixture to create a new local dummy file.
+
+    Will automatically patch the current storage path to a temporary location. The
+    contents of the file consists of the contents of the "dummy_image" fixture.
+    """
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+
     file = File.create(
         creator=dummy_user,
         record=dummy_record,
+        name="dummy.jpg",
+        size=0,
+        magic_mimetype="image/jpeg",
         state="active",
-        name="dummy.txt",
-        size=1,
     )
+    db.session.flush()
+
+    filepath = create_filepath(str(file.id))
+    LocalStorage().save(filepath, dummy_image)
+
+    file.size = os.path.getsize(filepath)
     create_revision(file, user=dummy_user)
 
     return file

@@ -13,7 +13,7 @@
 # limitations under the License.
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
-from kadi.modules.permissions.utils import add_role
+from tests.modules.resources import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
 
@@ -64,33 +64,25 @@ def test_remove_collection_group(
 
 
 def test_remove_collection_user_role(
-    api_client, dummy_access_token, dummy_collection, new_user, dummy_user
+    api_client, dummy_access_token, dummy_collection, dummy_user, new_user
 ):
     """Test the "api.remove_collection_user_role" endpoint."""
     user = new_user()
-    add_role(user, "collection", dummy_collection.id, "member")
 
-    response = api_client(dummy_access_token).delete(
-        url_for(
-            "api.remove_collection_user_role",
-            collection_id=dummy_collection.id,
-            user_id=dummy_user.id,
-        )
-    )
-    check_api_response(response, status_code=409)
-
-    response = api_client(dummy_access_token).delete(
+    check_api_delete_subject_resource_role(
+        api_client(dummy_access_token),
         url_for(
             "api.remove_collection_user_role",
             collection_id=dummy_collection.id,
             user_id=user.id,
-        )
-    )
-
-    check_api_response(response, status_code=204)
-    assert (
-        user.roles.filter_by(object="collection", object_id=dummy_collection.id).first()
-        is None
+        ),
+        user,
+        dummy_collection,
+        remove_creator_endpoint=url_for(
+            "api.remove_collection_user_role",
+            collection_id=dummy_collection.id,
+            user_id=dummy_user.id,
+        ),
     )
 
 
@@ -98,20 +90,13 @@ def test_remove_collection_group_role(
     api_client, dummy_access_token, dummy_collection, dummy_group
 ):
     """Test the "api.remove_collection_group_role" endpoint."""
-    add_role(dummy_group, "collection", dummy_collection.id, "member")
-
-    response = api_client(dummy_access_token).delete(
+    check_api_delete_subject_resource_role(
+        api_client(dummy_access_token),
         url_for(
             "api.remove_collection_group_role",
             collection_id=dummy_collection.id,
             group_id=dummy_group.id,
-        )
-    )
-
-    check_api_response(response, status_code=204)
-    assert (
-        dummy_group.roles.filter_by(
-            object="collection", object_id=dummy_collection.id
-        ).first()
-        is None
+        ),
+        dummy_group,
+        dummy_collection,
     )

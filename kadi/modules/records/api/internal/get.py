@@ -67,6 +67,58 @@ def download_record_export(id, export_type):
     return download_string(data, filename, mimetype)
 
 
+@route("/records/select", v=None)
+@login_required
+@internal_endpoint
+@qparam("page", 1, type=int)
+@qparam("term", "")
+@qparam("exclude", [], multiple=True, type=int)
+@qparam("action", ["read"], multiple=True)
+def select_records(qparams):
+    """Search records in dynamic selections.
+
+    See :func:`kadi.lib.resources.api.get_selected_resources`.
+    """
+    return get_selected_resources(
+        Record,
+        page=qparams["page"],
+        term=qparams["term"],
+        exclude=qparams["exclude"],
+        actions=qparams["action"],
+    )
+
+
+@route("/records/select/types", v=None)
+@login_required
+@internal_endpoint
+@qparam("page", 1, type=int)
+@qparam("term", "")
+def select_record_types(qparams):
+    """Search record types in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the types of
+    records the current user has read permission for are returned.
+    """
+    record_types = (
+        get_permitted_objects(current_user, "read", "record")
+        .filter(
+            Record.state == "active",
+            Record.type != None,
+            Record.type.ilike(f"%{qparams['term']}%"),
+        )
+        .with_entities(Record.type)
+        .distinct()
+        .order_by(Record.type)
+        .paginate(qparams["page"], 10, False)
+    )
+
+    data = {"results": [], "pagination": {"more": record_types.has_next}}
+    for record_type in record_types.items:
+        data["results"].append({"id": record_type[0], "text": record_type[0]})
+
+    return json_response(200, data)
+
+
 @route("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
@@ -133,58 +185,6 @@ def download_temporary_file(record_id, temporary_file_id):
         abort(404)
 
     return _download_temporary_file(temporary_file)
-
-
-@route("/records/select", v=None)
-@login_required
-@internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "")
-@qparam("exclude", [], multiple=True, type=int)
-@qparam("action", ["read"], multiple=True)
-def select_records(qparams):
-    """Search records in dynamic selections.
-
-    See :func:`kadi.lib.resources.api.get_selected_resources`.
-    """
-    return get_selected_resources(
-        Record,
-        page=qparams["page"],
-        term=qparams["term"],
-        exclude=qparams["exclude"],
-        actions=qparams["action"],
-    )
-
-
-@route("/records/select/types", v=None)
-@login_required
-@internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "")
-def select_record_types(qparams):
-    """Search record types in dynamic selections.
-
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the types of
-    records the current user has read permission for are returned.
-    """
-    record_types = (
-        get_permitted_objects(current_user, "read", "record")
-        .filter(
-            Record.state == "active",
-            Record.type != None,
-            Record.type.ilike(f"%{qparams['term']}%"),
-        )
-        .with_entities(Record.type)
-        .distinct()
-        .order_by(Record.type)
-        .paginate(qparams["page"], 10, False)
-    )
-
-    data = {"results": [], "pagination": {"more": record_types.has_next}}
-    for record_type in record_types.items:
-        data["results"].append({"id": record_type[0], "text": record_type[0]})
-
-    return json_response(200, data)
 
 
 # pylint: disable=missing-function-docstring

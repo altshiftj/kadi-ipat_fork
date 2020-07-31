@@ -14,7 +14,29 @@
 import pytest
 
 from kadi.lib.tasks.models import Task
+from kadi.modules.records.core import purge_record
+from kadi.modules.records.files import package_files
 from kadi.modules.records.uploads import merge_chunks
+
+
+@pytest.fixture(autouse=True)
+def _purge_record_task(monkeypatch):
+    """Fixture to patch the task "kadi.records.purge_record".
+
+    Will simulate the code the actual Celery task would run. The function to lanch the
+    task will be patched in all relevant modules where it is used.
+
+    Executed automatically for each test.
+    """
+
+    def _start_purge_record_task(record):
+        purge_record(record)
+        return True
+
+    monkeypatch.setattr(
+        "kadi.modules.records.api.internal.post.start_purge_record_task",
+        _start_purge_record_task,
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -45,4 +67,33 @@ def _merge_chunks_task(monkeypatch):
     monkeypatch.setattr(
         "kadi.modules.records.api.v1_0.post.start_merge_chunks_task",
         _start_merge_chunks_task,
+    )
+
+
+@pytest.fixture
+def package_files_task(monkeypatch, dummy_file):
+    """Fixture to patch the task "kadi.records.package_files".
+
+    Will simulate the code the actual Celery task would run. The function to lanch the
+    task will be patched in all relevant modules where it is used.
+    """
+
+    def _start_package_files_task(record, user):
+        task = Task.create(
+            name="kadi.records.package_files",
+            creator=user,
+            args=[record.id],
+            state="running",
+        )
+
+        temporary_file = package_files(record, user)
+
+        task.state = "success"
+        task.result = {"temporary_file_id": str(temporary_file.id)}
+
+        return task
+
+    monkeypatch.setattr(
+        "kadi.modules.records.api.internal.post.start_package_files_task",
+        _start_package_files_task,
     )

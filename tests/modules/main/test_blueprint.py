@@ -13,8 +13,6 @@
 # limitations under the License.
 from flask import current_app
 
-from kadi.lib.web import url_for
-from tests.utils import check_view_response
 from tests.utils import get_cookie
 
 
@@ -33,27 +31,3 @@ def test_locale_cookie(client):
 
         assert cookie is not None
         assert cookie.value == locale
-
-
-def test_index(client, user_session):
-    """Test the "main.index" endpoint."""
-    endpoint = url_for("main.index")
-
-    response = client.get(endpoint)
-    check_view_response(response)
-
-    with user_session():
-        response = client.get(endpoint)
-        check_view_response(response)
-
-
-def test_about(client):
-    """Test the "main.about" endpoint."""
-    response = client.get(url_for("main.about"))
-    check_view_response(response)
-
-
-def test_help(client):
-    """Test the "main.help" endpoint."""
-    response = client.get(url_for("main.help"))
-    check_view_response(response)

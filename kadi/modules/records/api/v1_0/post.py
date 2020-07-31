@@ -259,9 +259,11 @@ def finish_upload(record_id, upload_id):
     db.session.commit()
 
     additional_size = 0
-    # If the upload replaces a file the quota check needs to take this into account.
+    # If the upload replaces a file the quota check needs to take this into account. The
+    # processing upload already counts to the total, so only the size of the replaced
+    # file needs to be subtracted.
     if upload.file is not None:
-        additional_size = -upload.file.size + (upload.size - upload.file.size)
+        additional_size = -upload.file.size
 
     response = check_upload_user_quota(current_user, additional_size)
     if response is not None:

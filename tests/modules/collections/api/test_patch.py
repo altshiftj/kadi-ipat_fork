@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.web import url_for
-from kadi.modules.permissions.utils import add_role
+from tests.modules.resources import check_api_patch_subject_resource_role
 from tests.utils import check_api_response
 
 
@@ -32,34 +32,21 @@ def test_change_collection_user_role(
 ):
     """Test the "api.change_collection_user_role" endpoint."""
     user = new_user()
-    add_role(user, "collection", dummy_collection.id, "member")
-    new_role = "editor"
 
-    response = api_client(dummy_access_token).patch(
-        url_for(
-            "api.change_collection_user_role",
-            collection_id=dummy_collection.id,
-            user_id=dummy_user.id,
-        ),
-        json={"role": {"name": new_role}},
-    )
-    check_api_response(response, status_code=409)
-
-    response = api_client(dummy_access_token).patch(
+    check_api_patch_subject_resource_role(
+        api_client(dummy_access_token),
         url_for(
             "api.change_collection_user_role",
             collection_id=dummy_collection.id,
             user_id=user.id,
         ),
-        json={"role": {"name": new_role}},
-    )
-
-    check_api_response(response)
-    assert (
-        user.roles.filter_by(
-            object="collection", object_id=dummy_collection.id, name=new_role
-        ).first()
-        is not None
+        user,
+        dummy_collection,
+        change_creator_endpoint=url_for(
+            "api.change_collection_user_role",
+            collection_id=dummy_collection.id,
+            user_id=dummy_user.id,
+        ),
     )
 
 
@@ -67,22 +54,13 @@ def test_change_collection_group_role(
     api_client, dummy_access_token, dummy_collection, dummy_group
 ):
     """Test the "api.change_collection_group_role" endpoint."""
-    add_role(dummy_group, "collection", dummy_collection.id, "member")
-    new_role = "editor"
-
-    response = api_client(dummy_access_token).patch(
+    check_api_patch_subject_resource_role(
+        api_client(dummy_access_token),
         url_for(
             "api.change_collection_group_role",
             collection_id=dummy_collection.id,
             group_id=dummy_group.id,
         ),
-        json={"role": {"name": new_role}},
-    )
-
-    check_api_response(response)
-    assert (
-        dummy_group.roles.filter_by(
-            object="collection", object_id=dummy_collection.id, name=new_role
-        ).first()
-        is not None
+        dummy_group,
+        dummy_collection,
     )

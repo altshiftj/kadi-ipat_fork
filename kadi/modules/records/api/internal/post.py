@@ -34,36 +34,6 @@ from kadi.modules.records.tasks import start_purge_record_task
 route = partial(api.route, methods=["POST"])
 
 
-@route("/records/<int:id>/files/download", v=None)
-@permission_required("read", "record", "id")
-@internal_endpoint
-def download_record_files(id):
-    """Prepare a download of all local files of a record.
-
-    The archive to be downloaded will be created in a background task, which the user
-    will be notified about.
-    """
-    record = Record.query.get_active_or_404(id)
-
-    task = Task.query.filter(
-        Task.name == "kadi.records.package_files",
-        Task.creator == current_user,
-        Task.state.in_(["pending", "running"]),
-    ).first()
-
-    if task:
-        return json_error_response(
-            429, description=f"A packaging task is already {task.state}."
-        )
-
-    task = start_package_files_task(record, current_user)
-
-    if not task:
-        return json_error_response(503, description="Error starting packaging task.")
-
-    return json_response(202)
-
-
 @route("/records/<int:id>/restore", v=None)
 @login_required
 @internal_endpoint
@@ -104,4 +74,34 @@ def purge_record(id):
         return json_error_response(503, description="Error starting purge record task.")
 
     db.session.commit()
+    return json_response(202)
+
+
+@route("/records/<int:id>/files/download", v=None)
+@permission_required("read", "record", "id")
+@internal_endpoint
+def download_record_files(id):
+    """Prepare a download of all local files of a record.
+
+    The archive to be downloaded will be created in a background task, which the user
+    will be notified about.
+    """
+    record = Record.query.get_active_or_404(id)
+
+    task = Task.query.filter(
+        Task.name == "kadi.records.package_files",
+        Task.creator == current_user,
+        Task.state.in_(["pending", "running"]),
+    ).first()
+
+    if task:
+        return json_error_response(
+            429, description=f"A packaging task is already {task.state}."
+        )
+
+    task = start_package_files_task(record, current_user)
+
+    if not task:
+        return json_error_response(503, description="Error starting packaging task.")
+
     return json_response(202)

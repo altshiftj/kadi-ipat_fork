@@ -17,6 +17,7 @@ from kadi.modules.records.core import delete_record
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.core import restore_record
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 
 
 def test_delete_record(dummy_record, user_context):
@@ -36,14 +37,24 @@ def test_restore_record(dummy_record, user_context):
 
 
 def test_purge_record(
-    db, dummy_collection, dummy_group, dummy_record, new_user, user_context
+    db,
+    dummy_collection,
+    dummy_file,
+    dummy_group,
+    dummy_record,
+    new_user,
+    user_context,
+    new_record,
 ):
     """Test if records are purged correctly."""
     with user_context():
         user = new_user()
+        record = new_record()
+        db.session.flush()
 
         add_link(dummy_record.collections, dummy_collection)
         add_link(dummy_record.groups, dummy_group)
+        RecordLink.create(name="test", record_from=dummy_record, record_to=record)
         add_role(user, "record", dummy_record.id, "member")
 
         purge_record(dummy_record)

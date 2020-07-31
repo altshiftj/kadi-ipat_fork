@@ -42,7 +42,7 @@ route = partial(api.route, methods=["PATCH"])
 )
 @status(200, "Return the updated group.")
 @status(409, "A conflict occured while trying to update the group.")
-def edit_group(id, schema):
+def edit_group(id):
     """Update the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
     data = GroupSchema(previous_group=group, exclude=["id"], partial=True).load_or_400()

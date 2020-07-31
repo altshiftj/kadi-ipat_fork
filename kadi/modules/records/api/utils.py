@@ -58,8 +58,8 @@ def check_upload_user_quota(user, additional_size=0):
             .scalar()
         )
 
-        # Processing uploads are taken into account as well, even if they might not
-        # actually finish.
+        # Processing uploads are taken into account as well, even if there is the
+        # possibility that they might not actually finish.
         total_upload_size = (
             user.uploads.filter(Upload.state == "processing")
             .with_entities(db.func.sum(Upload.size))

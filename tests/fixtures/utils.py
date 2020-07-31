@@ -19,7 +19,7 @@ from PIL import Image
 
 @pytest.fixture
 def dummy_image():
-    """Fixture to create an in memory JPEG image with a single white pixel."""
+    """Fixture to create an in-memory JPEG image with a single white pixel."""
     image = Image.new("RGB", size=(1, 1), color=(255, 255, 255))
 
     file = BytesIO()

@@ -77,7 +77,8 @@ def edit_file_data(record_id, file_id, schema):
     if response is not None:
         return response
 
-    response = check_upload_user_quota(current_user, data["size"])
+    # If the upload replaces a file the quota check needs to take this into account.
+    response = check_upload_user_quota(current_user, data["size"] - file.size)
     if response is not None:
         return response
 
@@ -135,7 +136,12 @@ def upload_chunk(record_id, upload_id):
     if response is not None:
         return response
 
-    response = check_upload_user_quota(current_user, size + form.size.data)
+    additional_size = size + form.size.data
+    # If the upload replaces a file the quota check needs to take this into account.
+    if upload.file is not None:
+        additional_size = size + form.size.data - upload.file.size
+
+    response = check_upload_user_quota(current_user, additional_size)
     if response is not None:
         return response
 
