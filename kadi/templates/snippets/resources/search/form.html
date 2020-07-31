@@ -32,7 +32,7 @@
       </div>
 
       {% for arg, values in query_params.items() %}
-        {% if arg not in ["query", "sort", "page", "extras"] %}
+        {% if arg not in ["query", "sort", "page", "per_page", "extras"] %}
           {% if isinstance(values, list) %}
             {% for val in values %}
               <input type="hidden" name="{{ arg }}" value="{{ val }}">
@@ -88,4 +88,6 @@
       </extras-search>
     </div>
   {% endif %}
+
+  <input type="hidden" name="per_page" :value="perPage">
 </form>

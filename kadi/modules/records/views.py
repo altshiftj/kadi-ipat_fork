@@ -171,6 +171,7 @@ def records(page, per_page, qparams):
         js_resources={
             "new_record_endpoint": url_for("records.new_record"),
             "extras_search_enabled": bool(qparams["extras"]),
+            "per_page": per_page,
         },
     )
 

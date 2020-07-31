@@ -101,6 +101,7 @@ def collections(page, per_page, qparams):
         total_tags=total_tags,
         pagination=pagination,
         query_params={"page": page, "per_page": per_page, **qparams},
+        js_resources={"per_page": per_page},
     )
 
 

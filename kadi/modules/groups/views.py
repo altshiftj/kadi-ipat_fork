@@ -76,6 +76,7 @@ def groups(page, per_page, qparams):
         total_groups=total_groups,
         pagination=pagination,
         query_params={"page": page, "per_page": per_page, **qparams},
+        js_resources={"per_page": per_page},
     )
 
 
