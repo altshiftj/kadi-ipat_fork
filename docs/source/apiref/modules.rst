@@ -56,13 +56,6 @@ Collections
    :members:
    :show-inheritance:
 
-Errors
-------
-
-.. automodule:: kadi.modules.errors.utils
-   :members:
-   :show-inheritance:
-
 Groups
 ------
 

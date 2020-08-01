@@ -17,13 +17,13 @@ from flask import abort
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
-from kadi.modules.errors.utils import json_error_response
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema

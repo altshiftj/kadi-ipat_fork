@@ -67,7 +67,6 @@ from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.utils import json_user
 from kadi.modules.collections.blueprint import bp as collections_bp
 from kadi.modules.collections.models import Collection
-from kadi.modules.errors.blueprint import bp as errors_bp
 from kadi.modules.groups.blueprint import bp as groups_bp
 from kadi.modules.groups.models import Group
 from kadi.modules.main.blueprint import bp as main_bp
@@ -243,7 +242,6 @@ def _register_blueprints(app):
     app.register_blueprint(api_bp, url_prefix="/api")
     app.register_blueprint(accounts_bp)
     app.register_blueprint(collections_bp, url_prefix="/collections")
-    app.register_blueprint(errors_bp)
     app.register_blueprint(groups_bp, url_prefix="/groups")
     app.register_blueprint(main_bp)
     app.register_blueprint(notifications_bp)

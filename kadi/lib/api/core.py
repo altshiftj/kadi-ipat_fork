@@ -23,6 +23,8 @@ from .models import AccessToken
 from .models import AccessTokenScope
 from .utils import get_access_token_scopes
 from kadi.ext.db import db
+from kadi.lib.web import get_error_description
+from kadi.lib.web import get_error_message
 
 
 def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=None):
@@ -87,6 +89,46 @@ def json_response(status_code, body=None, headers=None):
     return response
 
 
+def json_error_response(
+    status_code, message=None, description=None, headers=None, **kwargs
+):
+    r"""Return a JSON error response to a client.
+
+    Uses :func:`json_response` with the given headers and a body in the following form,
+    assuming no additional error information was provided:
+
+    .. code-block:: js
+
+        {
+            "code": 404,
+            "message": "<message>",
+            "description": "<description>",
+        }
+
+    :param status_code: The HTTP status code.
+    :param message: (optional) The error message. Defaults to the result of
+        :func:`kadi.lib.web.get_error_message` using the given status code.
+    :param description: (optional) The error description. Defaults to the result of
+        :func:`kadi.lib.web.get_error_description` using the given status code.
+    :param headers: (optional) A list of additional response headers.
+    :param \**kwargs: Additional error information that will be included in the response
+        including each key and value. All values need to be serializable.
+    :return: The JSON response.
+    """
+    body = {
+        "code": status_code,
+        "message": (message if message is not None else get_error_message(status_code)),
+        "description": (
+            description
+            if description is not None
+            else get_error_description(status_code)
+        ),
+        **kwargs,
+    }
+
+    return json_response(status_code, body=body, headers=headers)
+
+
 def internal_endpoint(func):
     """Decorator to mark an API endpoint as internal.
 
@@ -135,8 +177,6 @@ def scopes_required(*scopes, operator="AND"):
 
         @wraps(func)
         def decorated_view(*args, **kwargs):
-            from kadi.modules.errors.utils import json_error_response
-
             current_token = getattr(g, "access_token", None)
             if current_token is not None:
                 # No scopes means full access.

@@ -13,14 +13,46 @@
 # limitations under the License.
 from flask import Blueprint
 from flask import current_app
+from flask import render_template
 from flask import request
+from werkzeug.exceptions import HTTPException
 
 import kadi.lib.constants as const
+from kadi.ext.talisman import talisman
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
+from kadi.lib.web import get_error_message
 from kadi.lib.web import get_locale
+from kadi.lib.web import request_wants_type
 
 
 bp = Blueprint("main", __name__, template_folder="templates")
+
+
+@bp.app_errorhandler(HTTPException)
+def _app_errorhandler(e):
+    # If another pre-request handler aborts with an exception, the nonce will never get
+    # created, so we call all Flask-Talisman handlers manually again just in case.
+    talisman._make_nonce()
+    talisman._force_https()
+
+    if is_api_request() or request_wants_type("application/json"):
+        response = json_error_response(
+            e.code, message=get_error_message(e.code), description=e.description
+        )
+    else:
+        template = render_template(
+            "main/error.html",
+            title=e.code,
+            status_code=e.code,
+            message=get_error_message(e.code),
+            description=e.description,
+        )
+
+        response = current_app.response_class(response=template, status=e.code)
+
+    talisman._set_response_headers(response)
+    return response
 
 
 @bp.after_app_request

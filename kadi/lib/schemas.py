@@ -21,8 +21,8 @@ from .validation import validate_identifier as _validate_identifier
 from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_uuid
 from .validation import validator
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_internal_api_request
-from kadi.modules.errors.utils import json_error_response
 
 
 class KadiSchema(Schema):

@@ -15,7 +15,7 @@ from flask import current_app
 from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
-from kadi.modules.errors.utils import json_error_response
+from kadi.lib.api.core import json_error_response
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Upload
 

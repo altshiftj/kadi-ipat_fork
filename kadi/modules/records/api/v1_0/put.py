@@ -21,6 +21,7 @@ from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqbody
@@ -29,7 +30,6 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
-from kadi.modules.errors.utils import json_error_response
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota

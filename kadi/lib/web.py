@@ -20,6 +20,8 @@ from urllib.parse import urlparse
 from flask import current_app
 from flask import request
 from flask import url_for as _url_for
+from werkzeug.exceptions import default_exceptions
+from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
 from werkzeug.wsgi import FileWrapper
 
@@ -427,3 +429,25 @@ def get_next_url(fallback=None):
             return next_url
 
     return fallback if fallback is not None else url_for("main.index")
+
+
+def get_error_message(status_code):
+    """Get an error message corresponding to an HTTP status code.
+
+    :param status_code: The HTTP status code.
+    :return: The error message.
+    """
+    return HTTP_STATUS_CODES.get(status_code, "Unknown error")
+
+
+def get_error_description(status_code):
+    """Get an error description corresponding to an HTTP status code.
+
+    :param status_code: The HTTP status code.
+    :return: The error description.
+    """
+    exc = default_exceptions.get(status_code, None)
+    if exc is not None:
+        return exc.description
+
+    return "An unknown error occured."

@@ -19,9 +19,9 @@ from flask import request
 from flask_login import current_user
 from flask_login import logout_user
 
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.web import url_for
-from kadi.modules.errors.utils import json_error_response
 from kadi.plugins.utils import run_hook
 
 
