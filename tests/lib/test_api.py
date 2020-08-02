@@ -52,7 +52,7 @@ def test_api_access_token_scope(api_client, dummy_user, new_access_token):
     response = api_client(token).get(endpoint)
 
     check_api_response(response)
-    assert access_token.scopes.count() > 0
+    assert access_token.scopes.count() == 1
 
     # Check if a token with full access (i.e. without scopes) works.
     token = new_access_token(dummy_user)

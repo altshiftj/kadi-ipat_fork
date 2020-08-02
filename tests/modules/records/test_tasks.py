@@ -1,0 +1,60 @@
+# Copyright 2020 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+from flask import current_app
+
+from kadi.modules.records.files import delete_file
+from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import Upload
+from kadi.modules.records.tasks import clean_files
+from kadi.modules.records.uploads import delete_upload
+
+
+def test_clean_files(
+    monkeypatch,
+    dummy_file,
+    dummy_record,
+    dummy_upload,
+    dummy_user,
+    new_upload,
+    user_context,
+):
+    """Test if cleaning files works correctly."""
+    monkeypatch.setitem(current_app.config, "UPLOADS_MAX_AGE", 0)
+    monkeypatch.setitem(current_app.config, "TEMPORARY_FILES_MAX_AGE", 0)
+    monkeypatch.setitem(current_app.config, "INACTIVE_FILES_MAX_AGE", 0)
+
+    with user_context():
+        # To simulate an expired upload.
+        new_upload()
+
+        # To simulate an inactive upload.
+        delete_upload(dummy_upload)
+
+        # To simulate an expired temporary file.
+        TemporaryFile.create(
+            record=dummy_record,
+            creator=dummy_user,
+            name="test.txt",
+            size=0,
+            state="active",
+        )
+
+        # To simulate an inactive file.
+        delete_file(dummy_file)
+
+        clean_files()
+
+        assert not Upload.query.all()
+        assert not TemporaryFile.query.all()
+        assert dummy_file.state == "deleted"

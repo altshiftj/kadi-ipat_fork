@@ -98,7 +98,7 @@ LDAP
 Mails
 -----
 
-.. automodule:: kadi.lib.mails.utils
+.. automodule:: kadi.lib.mails.core
    :members:
    :show-inheritance:
 

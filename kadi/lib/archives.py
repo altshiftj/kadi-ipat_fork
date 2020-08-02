@@ -149,7 +149,9 @@ def create_archive(filename, entries, callback=None):
     :return: ``True`` if the archive was created successfully, ``False`` otherwise.
     """
     current_size = 0
-    with zipfile.ZipFile(filename, "w", zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(
+        filename, mode="w", compression=zipfile.ZIP_DEFLATED
+    ) as archive:
         for count, entry in enumerate(entries, 1):
             entry_path = entry["path"]
             entry_name = entry["name"]
@@ -165,7 +167,7 @@ def create_archive(filename, entries, callback=None):
                 except KeyError:
                     break
 
-            archive.write(entry_path, entry_name)
+            archive.write(entry_path, arcname=entry_name)
             current_size += entry["size"]
 
             if callback is not None and not callback(count, current_size):

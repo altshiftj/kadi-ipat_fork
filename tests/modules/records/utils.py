@@ -14,8 +14,6 @@
 import hashlib
 from io import BytesIO
 
-from flask import current_app
-
 
 def initiate_upload(
     client,
@@ -59,28 +57,3 @@ def upload_chunk(client, endpoint, chunk_data=b"", index=0, size=None, checksum=
     )
 
     return response
-
-
-def upload_file(
-    client,
-    endpoint,
-    file_data=b"",
-    name="test.txt",
-    mimetype="text/plain",
-    replaces_file=False,
-):
-    """Upload a new file or replace an existing file."""
-    data = initiate_upload(
-        client, endpoint, file_data=file_data, replaces_file=replaces_file
-    ).get_json()
-
-    for index in range(data["chunk_count"]):
-        chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
-        chunk_data = file_data[index * chunk_size : (index + 1) * chunk_size]
-
-        upload_chunk(
-            client, data["_actions"]["upload_chunk"], chunk_data=chunk_data, index=index
-        )
-
-    client.post(data["_actions"]["finish_upload"])
-    return client.get(data["_links"]["status"])

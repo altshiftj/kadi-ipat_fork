@@ -66,7 +66,7 @@ def remove_uploads(uploads):
 
 
 def save_chunk(*, upload, file_object, index, size, checksum=None):
-    """Save a chunk of a local file upload.
+    """Save a chunk of an upload.
 
     Each chunk uses the UUID of the given upload (see :attr:`.Upload.id`) combined with
     its index as base name in the form of ``"<uuid>-<index>"``. The complete path of the
@@ -114,7 +114,7 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
 
 
 def merge_chunks(upload, task=None):
-    """Merge the chunks of a local file upload.
+    """Merge the chunks of an upload.
 
     :param upload: The :class:`.Upload` the chunks belong to.
     :param task: (optional) A :class:`.Task` object that can be provided if this

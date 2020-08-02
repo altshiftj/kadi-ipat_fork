@@ -116,10 +116,6 @@ class ExtraSchema(KadiSchema):
                         field="unit",
                     )
 
-                # If no unit can be given it should not be included in the output at
-                # all.
-                del extra["unit"]
-
             if key in prev_keys:
                 self._validation_error("Duplicate value.", index, field="key")
 
@@ -169,12 +165,15 @@ class ExtraSchema(KadiSchema):
                             validation_error = True
 
                     elif type_value == "float":
-                        # Do not allow special float values.
-                        if is_special_float(value):
-                            validation_error = True
                         # Allow integer values as well.
-                        elif type(value).__name__ in ["int", "float"]:
-                            extra["value"] = float(value)
+                        if type(value).__name__ in ["int", "float"]:
+                            value = float(value)
+
+                            # Do not allow special float values.
+                            if is_special_float(value):
+                                validation_error = True
+
+                            extra["value"] = value
                         else:
                             validation_error = True
 
@@ -345,13 +344,15 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False, current_depth=0)
     return is_valid, extra_formdata
 
 
-def parse_extra_formdata():
-    """Parse form data of extra record metadata from the current request.
+def parse_extra_formdata(formdata=None):
+    """Parse form data of extra record metadata.
 
     Form data needs some special handling, mainly since everything is a string. For
     general validation of extras, :class:`ExtraSchema` is more suitable. See also
     :attr:`.Record.extras`.
 
+    :param formdata: (optional) The form data to parse as a werkzeug ``MultiDict``.
+        Defaults to the form data of the current request.
     :return: An object with the following attributes:
 
         - **is_valid**: ``True`` if the extras are valid, ``False`` otherwise.
@@ -370,12 +371,14 @@ def parse_extra_formdata():
                     }
                 ]
     """
+    form = formdata if formdata is not None else request.form
+
     formdata = zip(
-        request.form.getlist("extra_key"),
-        request.form.getlist("extra_value"),
-        request.form.getlist("extra_unit"),
-        request.form.getlist("extra_type"),
-        request.form.getlist("extra_depth"),
+        form.getlist("extra_key"),
+        form.getlist("extra_value"),
+        form.getlist("extra_unit"),
+        form.getlist("extra_type"),
+        form.getlist("extra_depth"),
     )
 
     is_valid, formdata = _parse_formdata(list(formdata))

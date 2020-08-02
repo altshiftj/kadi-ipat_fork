@@ -159,8 +159,18 @@ def start_purge_record_task(record):
     return launch_task("kadi.records.purge_record", args=(record.id,))
 
 
-@celery.task(name="kadi.records.clean_files")
-def _clean_files_task(**kwargs):
+def clean_files(inside_task=False):
+    """Clean all deleted and expired files.
+
+    Cleaned files include expired and inactive uploads, expired temporary files and
+    expired inactive files. The expiration dates are defined as ``UPLOADS_MAX_AGE``,
+    ``TEMPORARY_FILES_MAX_AGE`` and ``INACTIVE_FILES_MAX_AGE`` in the application's
+    configuration respectively.
+
+    :param inside_task: (optional) A flag indicating wether the function is executed in
+        a task. In that case, additional information will be logged.
+    """
+
     # Delete expired and inactive uploads.
     too_old = utcnow() - timedelta(seconds=current_app.config["UPLOADS_MAX_AGE"])
     uploads = Upload.query.filter(
@@ -170,9 +180,10 @@ def _clean_files_task(**kwargs):
         )
     )
 
-    current_app.logger.info(
-        f"Deleting {uploads.count()} expired or inactive upload(s)."
-    )
+    if inside_task:
+        current_app.logger.info(
+            f"Deleting {uploads.count()} expired or inactive upload(s)."
+        )
 
     remove_uploads(uploads)
 
@@ -182,9 +193,10 @@ def _clean_files_task(**kwargs):
     )
     temporary_files = TemporaryFile.query.filter(TemporaryFile.last_modified < too_old)
 
-    current_app.logger.info(
-        f"Deleting {temporary_files.count()} expired temporary file(s)."
-    )
+    if inside_task:
+        current_app.logger.info(
+            f"Deleting {temporary_files.count()} expired temporary file(s)."
+        )
 
     remove_temporary_files(temporary_files)
 
@@ -192,6 +204,12 @@ def _clean_files_task(**kwargs):
     too_old = utcnow() - timedelta(seconds=current_app.config["INACTIVE_FILES_MAX_AGE"])
     files = File.query.filter(File.state == "inactive", File.last_modified < too_old)
 
-    current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
+    if inside_task:
+        current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
 
     remove_files(files, delete_from_db=False)
+
+
+@celery.task(name="kadi.records.clean_files")
+def _clean_files_task(**kwargs):
+    clean_files(inside_task=True)

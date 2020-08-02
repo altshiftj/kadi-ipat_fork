@@ -14,7 +14,7 @@
 from flask import current_app
 
 from kadi.ext.celery import celery
-from kadi.lib.mails.utils import send_mail
+from kadi.lib.mails.core import send_mail
 from kadi.lib.tasks.core import launch_task
 
 

@@ -12,9 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
+from io import BytesIO
 
 import pytest
 from flask import current_app
+from PIL import Image
 
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
@@ -26,6 +28,7 @@ from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
 from kadi.modules.records.core import create_record
 from kadi.modules.records.models import File
+from kadi.modules.records.models import Upload
 from kadi.modules.templates.core import create_template
 
 
@@ -144,7 +147,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
 
         creator = creator if creator is not None else dummy_user
         record = record if record is not None else dummy_record
-        file_data = file_data if file_data is not None else dummy_image
+        file_data = BytesIO(file_data) if file_data is not None else dummy_image
 
         file = File.create(
             creator=creator,
@@ -158,7 +161,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         storage = LocalStorage()
 
         filepath = create_filepath(str(file.id))
-        storage.save(filepath, dummy_image)
+        storage.save(filepath, file_data)
 
         file.size = os.path.getsize(filepath)
         file.magic_mimetype = storage.get_mimetype(filepath)
@@ -195,6 +198,41 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
     create_revision(file, user=dummy_user)
 
     return file
+
+
+@pytest.fixture
+def new_upload(dummy_record, dummy_user):
+    """Fixture to create a new upload factory."""
+    count = 0
+
+    def _new_upload(creator=None, record=None, size=0, **kwargs):
+        nonlocal count
+        count += 1
+
+        creator = creator if creator is not None else dummy_user
+        record = record if record is not None else dummy_record
+
+        upload = Upload.create(
+            creator=creator,
+            record=dummy_record,
+            name=f"dummy_{count}.txt",
+            size=size,
+            **kwargs,
+        )
+
+        return upload
+
+    return _new_upload
+
+
+@pytest.fixture
+def dummy_upload(dummy_record, dummy_user):
+    """Fixture to create a new dummy upload."""
+    upload = Upload.create(
+        creator=dummy_user, record=dummy_record, name=f"dummy.txt", size=0
+    )
+
+    return upload
 
 
 @pytest.fixture
@@ -295,3 +333,15 @@ def dummy_template(dummy_user):
     )
 
     return template
+
+
+@pytest.fixture
+def dummy_image():
+    """Fixture to create an in-memory JPEG image with a single white pixel."""
+    image = Image.new("RGB", size=(1, 1), color=(255, 255, 255))
+
+    file = BytesIO()
+    image.save(file, "JPEG")
+    file.seek(0)
+
+    return file

@@ -84,7 +84,7 @@ def create_notification_data(notification):
 def dismiss_notification(notification):
     """Dismiss a notification.
 
-    If the notification is of type "task_status", the references task will be revoked as
+    If the notification is of type "task_status", the referenced task will be revoked as
     well.
 
     :param notification: The :class:`.Notification` to dismiss.

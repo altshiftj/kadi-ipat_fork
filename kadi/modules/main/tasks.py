@@ -26,8 +26,17 @@ from kadi.modules.records.core import purge_record
 from kadi.modules.records.models import Record
 
 
-@celery.task(name="kadi.main.clean_resources")
-def _clean_resources_task(**kwargs):
+def clean_resources(inside_task=False):
+    """Clean all deleted and expired resources.
+
+    A resource's expiration date is defined as ``RESOURCES_MAX_AGE`` in the
+    application's configuration. The resources that will be cleaned currently consist of
+    soft-deleted instances of :class:`.Record`, :class:`.Collection` and
+    :class:`.Group`.
+
+    :param inside_task: (optional) A flag indicating wether the function is executed in
+        a task. In that case, additional information will be logged.
+    """
     max_age = current_app.config["RESOURCES_MAX_AGE"]
     too_old = utcnow() - timedelta(seconds=max_age)
 
@@ -36,7 +45,8 @@ def _clean_resources_task(**kwargs):
         Record.state == "deleted", Record.last_modified < too_old
     )
 
-    current_app.logger.info(f"Deleting {records.count()} expired record(s).")
+    if inside_task:
+        current_app.logger.info(f"Deleting {records.count()} expired record(s).")
 
     for record in records:
         purge_record(record)
@@ -46,7 +56,10 @@ def _clean_resources_task(**kwargs):
         Collection.state == "deleted", Collection.last_modified < too_old
     )
 
-    current_app.logger.info(f"Deleting {collections.count()} expired collection(s).")
+    if inside_task:
+        current_app.logger.info(
+            f"Deleting {collections.count()} expired collection(s)."
+        )
 
     for collection in collections:
         purge_collection(collection)
@@ -54,9 +67,15 @@ def _clean_resources_task(**kwargs):
     # Delete expired groups.
     groups = Group.query.filter(Group.state == "deleted", Group.last_modified < too_old)
 
-    current_app.logger.info(f"Deleting {groups.count()} expired group(s).")
+    if inside_task:
+        current_app.logger.info(f"Deleting {groups.count()} expired group(s).")
 
     for group in groups:
         purge_group(group)
 
     db.session.commit()
+
+
+@celery.task(name="kadi.main.clean_resources")
+def _clean_resources_task(**kwargs):
+    clean_resources(inside_task=True)

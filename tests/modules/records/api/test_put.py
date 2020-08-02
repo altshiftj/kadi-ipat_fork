@@ -21,19 +21,15 @@ from tests.utils import check_api_response
 
 
 def test_edit_file_data_success(
-    monkeypatch, tmp_path, api_client, dummy_access_token, dummy_record, new_file
+    monkeypatch, api_client, dummy_access_token, dummy_file, dummy_record
 ):
     """Test the success behaviour of the "api.edit_file_data" endpoint."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", 10)
-
-    file_data = 10 * b"x"
-    file = new_file(file_data=file_data)
 
     response = initiate_upload(
         api_client(dummy_access_token),
-        url_for("api.edit_file_data", record_id=dummy_record.id, file_id=file.id),
-        file_data=file_data,
+        url_for("api.edit_file_data", record_id=dummy_record.id, file_id=dummy_file.id),
+        file_data=10 * b"x",
         replaces_file=True,
     )
     check_api_response(response, status_code=201)
@@ -57,7 +53,7 @@ def test_edit_file_data_error(
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, conf_key, 10)
 
-    file = new_file(file_data=b"")
+    file = new_file(file_data=10 * b"")
 
     response = initiate_upload(
         api_client(dummy_access_token),

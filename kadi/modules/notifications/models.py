@@ -51,12 +51,12 @@ class Notification(SimpleReprMixin, db.Model):
     user = db.relationship("User", back_populates="notifications")
 
     @classmethod
-    def create(cls, *, user, name, data):
+    def create(cls, *, user, name, data=None):
         """Create a new notification and add it to the database session.
 
         :param user: The user that should receive the notification.
         :param name: The name/type of the notification.
-        :param data: The data of the notification.
+        :param data: (optional) The data of the notification.
         :return: The new :class:`.Notification` object.
         """
         notification = cls(user=user, name=name, data=data)

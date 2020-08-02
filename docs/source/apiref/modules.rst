@@ -75,6 +75,13 @@ Groups
    :members:
    :show-inheritance:
 
+Main
+----
+
+.. automodule:: kadi.modules.main.tasks
+   :members:
+   :show-inheritance:
+
 Notifications
 -------------
 

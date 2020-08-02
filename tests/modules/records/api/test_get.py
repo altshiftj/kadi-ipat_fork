@@ -20,7 +20,7 @@ from kadi.lib.web import url_for
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import TemporaryFile
 from tests.modules.records.utils import initiate_upload
-from tests.modules.records.utils import upload_file
+from tests.modules.records.utils import upload_chunk
 from tests.utils import check_api_response
 
 
@@ -78,7 +78,7 @@ def test_download_temporary_file(
     client, db, dummy_file, dummy_record, dummy_user, user_session
 ):
     """Test the internal "api.download_temporary_file" endpoint."""
-    temporary_file = TemporaryFile(
+    temporary_file = TemporaryFile.create(
         record=dummy_record,
         creator=dummy_user,
         name=dummy_file.name,
@@ -237,22 +237,33 @@ def test_get_upload_status(
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
     client = api_client(dummy_access_token)
-    response = initiate_upload(client, url_for("api.new_upload", id=dummy_record.id))
-    upload_id = response.get_json()["id"]
+    file_data = 10 * b"x"
 
-    response = client.get(
-        url_for("api.get_upload_status", record_id=dummy_record.id, upload_id=upload_id)
+    response = initiate_upload(
+        client, url_for("api.new_upload", id=dummy_record.id), file_data=file_data
     )
+    response = client.get(
+        url_for(
+            "api.get_upload_status",
+            record_id=dummy_record.id,
+            upload_id=response.get_json()["id"],
+        )
+    )
+    data = response.get_json()
 
     check_api_response(response)
-    assert "_meta" not in response.get_json()
+    assert "_meta" not in data
 
-    response = upload_file(client, url_for("api.new_upload", id=dummy_record.id))
-    upload_id = response.get_json()["id"]
+    for index in range(data["chunk_count"]):
+        chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
+        chunk_data = file_data[index * chunk_size : (index + 1) * chunk_size]
 
-    response = client.get(
-        url_for("api.get_upload_status", record_id=dummy_record.id, upload_id=upload_id)
-    )
+        upload_chunk(
+            client, data["_actions"]["upload_chunk"], chunk_data=chunk_data, index=index
+        )
+
+    client.post(data["_actions"]["finish_upload"])
+    response = client.get(data["_links"]["status"])
     data = response.get_json()
 
     check_api_response(response)

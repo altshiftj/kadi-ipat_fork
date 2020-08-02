@@ -15,7 +15,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _send_mail_task(monkeypatch, db):
+def _send_mail_task(monkeypatch):
     """Fixture to patch the task "kadi.notifications.send_mail".
 
     Will simulate the code the actual Celery task would run. The function to lanch the

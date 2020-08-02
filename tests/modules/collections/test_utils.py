@@ -11,19 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from io import BytesIO
-
 import pytest
-from PIL import Image
+
+from kadi.modules.collections.utils import get_export_data
 
 
-@pytest.fixture
-def dummy_image():
-    """Fixture to create an in-memory JPEG image with a single white pixel."""
-    image = Image.new("RGB", size=(1, 1), color=(255, 255, 255))
-
-    file = BytesIO()
-    image.save(file, "JPEG")
-    file.seek(0)
-
-    return file
+@pytest.mark.parametrize("export_type", [None, "json"])
+def test_get_export_data(export_type, dummy_collection, user_context):
+    """Test if collections are exported correctly."""
+    with user_context():
+        assert get_export_data(dummy_collection, export_type=export_type) is not None

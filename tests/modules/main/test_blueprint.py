@@ -13,11 +13,28 @@
 # limitations under the License.
 from flask import current_app
 
+from tests.utils import check_api_response
+from tests.utils import check_view_response
 from tests.utils import get_cookie
 
 
-def test_locale_cookie(client):
-    """Test if the locale cookie is set correctly."""
+def test_app_errorhandler(api_client, client):
+    """Test if the error handler of the app works correctly."""
+    response = client.get("/404")
+
+    check_view_response(response, status_code=404)
+    # Check for the talisman headers.
+    assert "Content-Security-Policy" in response.headers
+
+    response = api_client().get("/api/404")
+
+    check_api_response(response, status_code=404)
+    # Check for the talisman headers.
+    assert "Content-Security-Policy" in response.headers
+
+
+def test_after_app_request(client):
+    """Test if the after_app_request handler works correctly."""
     default_locale = current_app.config["LOCALE_DEFAULT"]
     client.get("/", headers={"Accept-Language": default_locale})
     cookie = get_cookie(client, "locale")

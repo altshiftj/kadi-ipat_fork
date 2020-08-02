@@ -12,18 +12,46 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.resources.utils import add_link
+from kadi.modules.groups.core import create_group
 from kadi.modules.groups.core import delete_group
 from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.core import restore_group
+from kadi.modules.groups.core import update_group
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.utils import add_role
+
+
+def test_create_group(dummy_user):
+    """Test if groups are created correctly."""
+    group = create_group(
+        creator=dummy_user,
+        identifier="test",
+        title="test",
+        description="# test",
+        visibility="private",
+    )
+
+    assert group.query.filter_by(identifier="test").first().id == group.id
+    assert group.plain_description == "test"
+    assert group.revisions.count() == 1
+
+
+def test_update_group(db, dummy_group, user_context):
+    """Test if groups are updated correctly."""
+    with user_context():
+        update_group(dummy_group, description="# test")
+
+        assert dummy_group.plain_description == "test"
+        assert dummy_group.revisions.count() == 2
 
 
 def test_delete_group(dummy_group, user_context):
     """Test if groups are deleted correctly."""
     with user_context():
         delete_group(dummy_group)
+
         assert dummy_group.state == "deleted"
+        assert dummy_group.revisions.count() == 2
 
 
 def test_restore_group(dummy_group, user_context):
@@ -33,6 +61,7 @@ def test_restore_group(dummy_group, user_context):
         restore_group(dummy_group)
 
         assert dummy_group.state == "active"
+        assert dummy_group.revisions.count() == 3
 
 
 def test_purge_group(
@@ -50,7 +79,5 @@ def test_purge_group(
         db.session.commit()
 
         assert Group.query.get(dummy_group.id) is None
-        assert dummy_record.groups.count() == 0
-        assert dummy_collection.groups.count() == 0
         # Only the system role should remain.
         assert user.roles.count() == 1
