@@ -118,6 +118,7 @@ def create_pagination(total, page, per_page, num_pages=10):
     pages = []
     for i in range(max(page - num_pages // 2, 1), total_pages + 1):
         pages.append(i)
+
         if len(pages) == num_pages:
             break
 
@@ -174,23 +175,6 @@ def is_special_float(value):
     :return: ``True`` if the value is a special float value, ``False`` otherwise.
     """
     return math.isnan(value) or math.isinf(value)
-
-
-def flatten_list(value):
-    """Flatten a list of lists.
-
-    :param value: The list to flatten.
-    :return: A flattened copy of the list.
-    """
-    result = []
-
-    for item in value:
-        if isinstance(item, list):
-            result += flatten_list(item)
-        else:
-            result.append(item)
-
-    return result
 
 
 def is_iterable(value, include_string=False):

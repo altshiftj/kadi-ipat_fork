@@ -33,30 +33,6 @@ from kadi.modules.templates.core import create_template
 
 
 @pytest.fixture
-def new_access_token():
-    """Fixture to create a new personal access token factory."""
-
-    def _new_token(user, name=None, token=None, **kwargs):
-        name = name if name is not None else "token"
-        token = token if token is not None else AccessToken.new_token()
-
-        create_access_token(name=name, user=user, token=token, **kwargs)
-
-        return token
-
-    return _new_token
-
-
-@pytest.fixture
-def dummy_access_token(dummy_user):
-    """Fixture to create a new dummy personal access token."""
-    token = AccessToken.new_token()
-    create_access_token(name="dummy-token", token=token, user=dummy_user)
-
-    return token
-
-
-@pytest.fixture
 def new_user():
     """Fixture to create a new local user factory."""
     count = 0
@@ -98,6 +74,31 @@ def dummy_user():
     )
 
     return identity.user
+
+
+@pytest.fixture
+def new_access_token(dummy_user):
+    """Fixture to create a new personal access token factory."""
+
+    def _new_token(user=None, name=None, token=None, **kwargs):
+        user = user if user is not None else dummy_user
+        name = name if name is not None else "token"
+        token = token if token is not None else AccessToken.new_token()
+
+        create_access_token(name=name, user=user, token=token, **kwargs)
+
+        return token
+
+    return _new_token
+
+
+@pytest.fixture
+def dummy_access_token(dummy_user):
+    """Fixture to create a new dummy personal access token."""
+    token = AccessToken.new_token()
+    create_access_token(name="dummy-token", token=token, user=dummy_user)
+
+    return token
 
 
 @pytest.fixture

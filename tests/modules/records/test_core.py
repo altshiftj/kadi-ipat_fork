@@ -37,7 +37,7 @@ def test_create_record(dummy_user):
         visibility="private",
     )
 
-    assert record.query.filter_by(identifier="test").first().id == record.id
+    assert Record.query.filter_by(identifier="test").first().id == record.id
     assert record.plain_description == "test"
     assert record.revisions.count() == 1
     assert Tag.query.filter_by(name="test").first() is not None

@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
+
 def _check_response(response, status_code, content_type):
     assert response.status_code == status_code
     assert response.content_type == content_type

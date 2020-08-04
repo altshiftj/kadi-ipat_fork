@@ -131,7 +131,7 @@ def is_api_request():
     ``"/api"``.
 
     :return: ``True`` if the request is an API request, ``False`` otherwise or
-        if no request context currently exists
+        if no request context currently exists.
     """
     return (
         has_request_context()
@@ -178,10 +178,10 @@ def get_api_access_token():
 
     The API version will be parsed from the current request path.
 
-    :return: The current personal API access token object or ``None`` if the current
-        request is not an API request or no valid token is found.
+    :return: The current personal API access token object or ``None`` if no valid token
+        can be found or no request context currently exists.
     """
-    if is_api_request():
+    if has_request_context():
         auth_header = request.headers.get("Authorization")
         if not auth_header:
             return None

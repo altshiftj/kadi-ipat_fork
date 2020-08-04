@@ -14,8 +14,8 @@
 from functools import wraps
 
 from flask import abort
-from flask import current_app
 from flask_login import current_user
+from flask_login import login_required
 
 from .models import Permission
 from .models import Role
@@ -179,11 +179,10 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
 def permission_required(action, object_name, object_id_identifier, status_code=403):
     """Decorator to add access restrictions to a view function.
 
-    Uses :func:`has_permission` to check for access permission. If a user is not
-    authenticated, they will be redirected to the login page first, utilizing the same
-    functionality as Flask-Login's ``login_required`` decorator. If the object instance
-    to check does not exist, the request will automatically get aborted with a 404
-    status code.
+    If a user is not authenticated, the decorater will behave the same as Flask-Login's
+    ``login_required`` decorator. Uses :func:`has_permission` to check for access
+    permission. If the object or object instance to check do not exist, the request will
+    automatically get aborted with a 404 status code.
 
     :param action: The action to check for.
     :param object_name: The type of object.
@@ -196,10 +195,6 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
     def decorator(func):
         @wraps(func)
         def decorated_view(*args, **kwargs):
-            # Redirect anonymous users using Flask-Login's functionality.
-            if not current_user.is_authenticated:
-                return current_app.login_manager.unauthorized()
-
             object_id = None
             if object_id_identifier is not None:
                 object_id = kwargs[object_id_identifier]
@@ -218,6 +213,6 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
 
             return func(*args, **kwargs)
 
-        return decorated_view
+        return login_required(decorated_view)
 
     return decorator

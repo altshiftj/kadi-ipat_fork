@@ -50,7 +50,7 @@ def test_edit_record(client, dummy_record, user_session):
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(endpoint, data={"identifier": "test"},)
+        response = client.post(endpoint, data={"identifier": "test"})
 
         check_view_response(response, status_code=302)
         assert dummy_record.identifier == "test"

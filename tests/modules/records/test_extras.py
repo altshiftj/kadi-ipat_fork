@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import math
-from datetime import datetime
 
 import pytest
 from marshmallow import ValidationError
 from werkzeug.datastructures import MultiDict
 
+from kadi.lib.utils import utcnow
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import parse_extra_formdata
 
@@ -40,7 +40,7 @@ def test_extras_jsonb(db, dummy_record):
         {"key": "test", "type": "int", "value": 123, "unit": "cm"},
         {"key": "test", "type": "float", "value": 1e123, "unit": "cm"},
         {"key": "test", "type": "date", "value": "2020-01-01T00:00:00.000Z"},
-        {"key": "test", "type": "date", "value": datetime.utcnow()},
+        {"key": "test", "type": "date", "value": utcnow()},
         {"key": "test", "type": "bool", "value": True},
         {
             "key": "test",

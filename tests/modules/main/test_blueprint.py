@@ -13,24 +13,73 @@
 # limitations under the License.
 from flask import current_app
 
+from kadi.lib.web import make_next_url
+from kadi.lib.web import url_for
 from tests.utils import check_api_response
 from tests.utils import check_view_response
 from tests.utils import get_cookie
 
 
-def test_app_errorhandler(api_client, client):
-    """Test if the error handler of the app works correctly."""
-    response = client.get("/404")
+def test_app_errorhandler_api(api_client, client, dummy_access_token):
+    """Test if the error handler of the app works correctly for API requests."""
+    endpoint = "/api/404"
 
-    check_view_response(response, status_code=404)
-    # Check for the talisman headers.
-    assert "Content-Security-Policy" in response.headers
+    # Unauthenticated request.
+    response = api_client().get(endpoint)
+    check_api_response(response, status_code=401)
 
-    response = api_client().get("/api/404")
-
+    # Authenticated request.
+    response = api_client(dummy_access_token).get(endpoint)
     check_api_response(response, status_code=404)
-    # Check for the talisman headers.
+    # Check for any of the talisman headers.
     assert "Content-Security-Policy" in response.headers
+
+    endpoint = url_for("api.new_record")
+
+    # Unauthenticated request.
+    response = api_client().put(endpoint)
+    check_api_response(response, status_code=401)
+
+    # Authenticated request.
+    response = api_client(dummy_access_token).put(endpoint)
+    check_api_response(response, status_code=405)
+    # Check for any of the talisman headers.
+    assert "Content-Security-Policy" in response.headers
+
+
+def test_app_errorhandler_views(api_client, client, user_session):
+    """Test if the error handler of the app works correctly for non-API requests."""
+    endpoint = "/404"
+
+    # Unauthenticated request.
+    response = client.get(endpoint)
+
+    check_view_response(response, status_code=302)
+    assert response.location == make_next_url(endpoint)
+
+    # Authenticated request.
+    with user_session():
+        response = client.get(endpoint)
+
+        check_view_response(response, status_code=404)
+        # Check for any of the talisman headers.
+        assert "Content-Security-Policy" in response.headers
+
+    endpoint = url_for("records.new_record")
+
+    # Unauthenticated request.
+    response = client.put(endpoint)
+
+    check_view_response(response, status_code=302)
+    assert response.location == make_next_url(endpoint)
+
+    # Authenticated request.
+    with user_session():
+        response = client.put(endpoint)
+
+        check_view_response(response, status_code=405)
+        # Check for any of the talisman headers.
+        assert "Content-Security-Policy" in response.headers
 
 
 def test_after_app_request(client):

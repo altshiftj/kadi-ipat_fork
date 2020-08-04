@@ -11,27 +11,52 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
-from flask_login import make_next_param
+import zlib
 
-from kadi.lib.web import url_for
-from tests.utils import check_view_response
+from flask import current_app
+from itsdangerous import base64_decode
+
 from tests.utils import get_cookie
 
 
-def test_session_cookie(client):
+def _decode_session_cookie(cookie):
+    compressed = False
+
+    if cookie.startswith("."):
+        compressed = True
+        cookie = cookie[1:]
+
+    data = cookie.split(".")[0]
+
+    data = base64_decode(data)
+    if compressed:
+        data = zlib.decompress(data)
+
+    return data.decode()
+
+
+def test_session_cookie(client, user_session):
     """Test if the session cookie is set correctly."""
+    session_cookie_name = current_app.config["SESSION_COOKIE_NAME"]
+    flask_login_values = ["_id", "_fresh", "_user_id"]
+
     client.get("/")
+    session_cookie = get_cookie(client, session_cookie_name)
+    session_cookie_value = _decode_session_cookie(session_cookie.value)
 
-    session_cookie = get_cookie(client, current_app.config["SESSION_COOKIE_NAME"])
     assert session_cookie is not None
+    assert "csrf_token" in session_cookie_value
 
+    for value in flask_login_values:
+        assert value not in session_cookie_value
 
-def test_next_param(client):
-    """Test if the "next" parameter works correctly."""
-    records_url = url_for("records.records")
-    response = client.get(records_url)
-    next_url = make_next_param(url_for("accounts.login"), records_url)
+    with user_session():
+        client.get("/")
+        session_cookie = get_cookie(client, session_cookie_name)
+        session_cookie_value = _decode_session_cookie(session_cookie.value)
 
-    check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login", next=next_url)
+        assert session_cookie is not None
+        assert "csrf_token" in session_cookie_value
+
+        for value in flask_login_values:
+            assert value in session_cookie_value

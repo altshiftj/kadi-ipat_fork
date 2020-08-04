@@ -14,17 +14,15 @@
 from flask import abort
 from flask import current_app
 from flask import flash
-from flask import g
 from flask import redirect
 from flask import request
 from flask_login import LoginManager
-from flask_login import make_next_param
 
 from kadi.ext.csrf import csrf
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import get_api_access_token
 from kadi.lib.api.utils import is_api_request
-from kadi.lib.web import url_for
+from kadi.lib.web import make_next_url
 from kadi.modules.accounts.models import User
 
 
@@ -37,8 +35,7 @@ def _load_user_from_session(user_id):
     if is_api_request() and current_app.config["WTF_CSRF_ENABLED"]:
         csrf.protect()
 
-    user = User.query.get(int(user_id))
-    return user
+    return User.query.get(int(user_id))
 
 
 @login.request_loader
@@ -51,11 +48,8 @@ def _load_user_from_request(request):
             abort(json_error_response(404))
 
         if access_token.is_expired:
-            abort(json_error_response(401, description="Access Token has expired."))
+            abort(json_error_response(401, description="Access token has expired."))
 
-        # Store the access token for the current request so it does not need to be
-        # queried again.
-        g.access_token = access_token
         return access_token.user
 
     return None
@@ -64,9 +58,9 @@ def _load_user_from_request(request):
 @login.unauthorized_handler
 def _unauthorized():
     if is_api_request():
-        abort(json_error_response(404))
+        return json_error_response(
+            401, description="No valid access token was supplied."
+        )
 
     flash("You have to be logged in to access this page.", "info")
-
-    next_url = make_next_param(url_for("accounts.login"), request.url)
-    return redirect(url_for("accounts.login", next=next_url))
+    return redirect(make_next_url(request.url))

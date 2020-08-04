@@ -18,7 +18,6 @@ from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import delete_permissions
 from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.permissions.utils import remove_role
 
@@ -107,9 +106,3 @@ def test_get_group_roles(dummy_group, dummy_record):
 
     assert group_role[0].id == dummy_group.id
     assert group_role[1].object_id == dummy_record.id
-
-
-@pytest.mark.parametrize("obj", ["record", "collection", "group", "template"])
-def test_get_object_roles(obj):
-    """Test if getting the roles of an object works correctly."""
-    assert get_object_roles(obj) is not None

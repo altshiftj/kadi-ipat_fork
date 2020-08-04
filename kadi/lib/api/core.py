@@ -15,7 +15,6 @@ from functools import wraps
 
 from flask import abort
 from flask import current_app
-from flask import g
 from flask import json
 from flask_login import current_user
 
@@ -23,6 +22,7 @@ from .models import AccessToken
 from .models import AccessTokenScope
 from .utils import get_access_token_scopes
 from kadi.ext.db import db
+from kadi.lib.api.utils import get_api_access_token
 from kadi.lib.web import get_error_description
 from kadi.lib.web import get_error_message
 
@@ -141,9 +141,10 @@ def internal_endpoint(func):
 
     @wraps(func)
     def decorated_view(*args, **kwargs):
-        current_token = getattr(g, "access_token", None)
-        if current_token is not None:
-            abort(404)
+        access_token = get_api_access_token()
+
+        if access_token is not None:
+            abort(json_error_response(404))
 
         return func(*args, **kwargs)
 
@@ -153,11 +154,16 @@ def internal_endpoint(func):
 def scopes_required(*scopes, operator="AND"):
     r"""Decorator to add required access token scopes to an API endpoint.
 
+    The scopes are only checked if the current request actually contains a valid access
+    token. Therefore, this decorator only makes sense for public API endpoints that can
+    be accessed using a token.
+
     **Example:**
 
     .. code-block:: python3
 
         @route("/records")
+        @login_required
         @scopes_required("record.read")
         def get_records():
             pass
@@ -177,11 +183,13 @@ def scopes_required(*scopes, operator="AND"):
 
         @wraps(func)
         def decorated_view(*args, **kwargs):
-            current_token = getattr(g, "access_token", None)
-            if current_token is not None:
+            access_token = get_api_access_token()
+
+            # Do nothing if the current request does not contain a valid access token.
+            if access_token is not None:
                 # No scopes means full access.
-                if current_token.scopes.count() > 0:
-                    current_token_scopes = current_token.scopes.with_entities(
+                if access_token.scopes.count() > 0:
+                    access_token_scopes = access_token.scopes.with_entities(
                         AccessTokenScope.object, AccessTokenScope.action
                     ).all()
 
@@ -190,7 +198,7 @@ def scopes_required(*scopes, operator="AND"):
                         required_scopes.append(tuple(scope.split(".", 1)))
 
                     valid_scopes = [
-                        scope in current_token_scopes for scope in required_scopes
+                        scope in access_token_scopes for scope in required_scopes
                     ]
 
                     if (
@@ -198,7 +206,6 @@ def scopes_required(*scopes, operator="AND"):
                         or (operator == "AND" and not all(valid_scopes))
                         or (operator == "OR" and not any(valid_scopes))
                     ):
-
                         abort(
                             json_error_response(
                                 401, description="Access token has insufficient scope."

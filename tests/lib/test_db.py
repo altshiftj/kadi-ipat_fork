@@ -15,7 +15,7 @@ from kadi.lib.resources.utils import add_link
 from kadi.lib.resources.utils import remove_link
 
 
-def test_timestamp(db, dummy_collection, dummy_record, dummy_user):
+def test_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
     """Test if timestamps of database objects update correctly."""
 
     # Check if the timestamp gets updated when setting the state to deleted.

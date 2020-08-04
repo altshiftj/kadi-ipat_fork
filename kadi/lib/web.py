@@ -20,6 +20,7 @@ from urllib.parse import urlparse
 from flask import current_app
 from flask import request
 from flask import url_for as _url_for
+from flask_login import make_next_param
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
@@ -169,7 +170,7 @@ def request_wants_type(mimetype):
     )
 
 
-def url_for(endpoint, **values):
+def url_for(endpoint, _ignore_version=False, **values):
     r"""Generate an URL based on a given endpoint.
 
     Wraps Flask's ``url_for`` function with additional support for API versioning. If
@@ -181,6 +182,8 @@ def url_for(endpoint, **values):
     configuration is necessary to use this function outside of a request context.
 
     :param endpoint: The endpoint (name of the function) of the URL.
+    :param _ignore_version: (optional) Flag indicating wether the API version should be
+        ignored when building the URL.
     :param \**values: The variable arguments of the URL rule.
     :return: The generated URL string.
     """
@@ -189,9 +192,11 @@ def url_for(endpoint, **values):
     if is_api_request():
         values["_external"] = True
 
-        api_version = get_api_version()
-        if api_version is not None:
-            endpoint = f"{endpoint}_v{api_version.replace('.', '_')}"
+        if not _ignore_version:
+            api_version = get_api_version()
+
+            if api_version is not None:
+                endpoint = f"{endpoint}_v{api_version.replace('.', '_')}"
 
     return _url_for(endpoint, **values)
 
@@ -409,6 +414,15 @@ def get_locale():
         return locale
 
     return current_app.config["LOCALE_DEFAULT"]
+
+
+def make_next_url(next_url):
+    """Create a target URL to redirect a user to after login.
+
+    :param next_url: An internal URL to redirect to.
+    """
+    next_param = make_next_param(url_for("accounts.login"), next_url)
+    return url_for("accounts.login", next=next_param)
 
 
 def get_next_url(fallback=None):

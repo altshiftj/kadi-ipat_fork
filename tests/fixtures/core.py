@@ -95,8 +95,12 @@ def user_session(client, dummy_user):
                 url_for("accounts.login_with_provider", provider="local"),
                 data={"username": username, "password": password},
             )
+
             yield
-            client.get(url_for("accounts.logout"))
+
+            # We need to ignore the version in case the last request was to a versioned
+            # endpoint, as the request context is persistent.
+            client.get(url_for("accounts.logout", _ignore_version=True))
 
     return _user_session
 
@@ -111,22 +115,23 @@ def client(_app):
 def api_client(_app):
     """Fixture to create a client for testing API request.
 
-    The client has to be instantiated with a personal API access token.
+    The client can be instantiated with a personal API access token which will be used
+    for all subsequent requests.
     """
 
-    class _APIClient:
+    class _APIClient(FlaskClient):
         def __init__(self, token=None, **kwargs):
-            self.client = FlaskClient(_app, _app.response_class, **kwargs)
+            super().__init__(_app, _app.response_class, use_cookies=False)
             self.token = token
 
-        def __getattr__(self, attr):
+        def __getattribute__(self, attr):
             if attr in ["get", "post", "put", "patch", "delete"]:
                 return partial(
-                    getattr(self.client, attr),
+                    super().__getattribute__(attr),
                     headers={"Authorization": f"Bearer {self.token}"},
                 )
 
-            return getattr(self.client, attr)
+            return super().__getattribute__(attr)
 
     return _APIClient
 

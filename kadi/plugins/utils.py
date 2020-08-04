@@ -14,8 +14,6 @@
 from flask import current_app
 from jinja2 import Markup
 
-from kadi.lib.utils import flatten_list
-
 
 def run_hook(name, _flatten_results=True, **kwargs):
     r"""Run the plugin hook with the given name.
@@ -32,7 +30,15 @@ def run_hook(name, _flatten_results=True, **kwargs):
         results = hook(**kwargs)
 
         if _flatten_results:
-            results = flatten_list(results)
+            flattened_results = []
+
+            for result in results:
+                if isinstance(result, list):
+                    flattened_results += result
+                else:
+                    flattened_results.append(result)
+
+            results = flattened_results
 
     except AttributeError:
         results = []

@@ -44,8 +44,8 @@ After the PAT has been created, it has to be included as bearer token in an
 ``Authorization`` header for each request that should use the token. In the
 end, the header should look like the following:
 ``Authorization: Bearer <token>``. Without this header, including the valid
-PAT, all endpoints will return a ``404`` status code by default. See the
-section below about other common error status codes.
+PAT, all endpoints will return a ``401`` status code. See the section below
+about other common error status codes.
 
 Common request formats
 ----------------------
@@ -131,8 +131,8 @@ returned by most if not all endpoints.
 
 401 (*Unauthorized*)
   This status code is relevant for every endpoint and will be returned if
-  either the current PAT has expired or if its scope is insufficient for the
-  requested endpoint.
+  either no valid PAT is included in the request, it has expired or its scope
+  is insufficient for the requested endpoint.
 
 403 (*Forbidden*)
   This status code is relevant for any endpoint that requires certain

@@ -15,6 +15,8 @@ from flask import Blueprint
 from flask import current_app
 from flask import render_template
 from flask import request
+from flask_login import current_user
+from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import HTTPException
 
 import kadi.lib.constants as const
@@ -31,6 +33,13 @@ bp = Blueprint("main", __name__, template_folder="templates")
 
 @bp.app_errorhandler(HTTPException)
 def _app_errorhandler(e):
+    # Before returning any error information, we redirect anonymous users using
+    # Flask-Login's functionality to get consistent behaviour with actual unauthorized
+    # requests. We ignore CSRF-related errors as this can interfere with the session
+    # user loader.
+    if not isinstance(e, CSRFError) and not current_user.is_authenticated:
+        return current_app.login_manager.unauthorized()
+
     # If another pre-request handler aborts with an exception, the nonce will never get
     # created, so we call all Flask-Talisman handlers manually again just in case.
     talisman._make_nonce()
