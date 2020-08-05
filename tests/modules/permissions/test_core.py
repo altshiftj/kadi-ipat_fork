@@ -12,136 +12,44 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
-from flask import current_app
 
-from kadi.lib.db import get_class_by_tablename
 from kadi.lib.web import make_next_url
 from kadi.lib.web import url_for
+from kadi.modules.accounts.models import User
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.models import Permission
+from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.utils import add_role
-from kadi.modules.permissions.utils import remove_role
 from tests.utils import check_api_response
 from tests.utils import check_view_response
 
-DUMMY_RESOURCE_FIXTURES = [
-    "dummy_record",
-    "dummy_collection",
-    "dummy_group",
-    "dummy_template",
-]
+
+def test_has_permission(dummy_record, dummy_user):
+    """Test if permissions are determined correctly."""
+    action = "read"
+    object_name = "record"
+    object_id = dummy_record.id
+
+    assert not has_permission(dummy_user, "test", object_name, object_id)
+    assert not has_permission(dummy_user, action, "test", object_id)
+    assert not has_permission(dummy_user, action, object_name, None)
+    assert not has_permission(dummy_user, action, object_name, dummy_record.id + 1)
+    assert has_permission(dummy_user, action, object_name, object_id)
 
 
-SUBJECT_FACTORY_FIXTURES = ["new_user", "new_group"]
+def test_get_permitted_objects(dummy_record, dummy_user):
+    """Test if permitted objects are determined correctly."""
+    action = "read"
+    object_name = "record"
 
+    assert get_permitted_objects(dummy_user, action, "test") is None
+    assert not get_permitted_objects(dummy_user, "test", object_name).all()
 
-def test_system_role_permissions(new_user):
-    """Test the permissions of system roles."""
-    for role_name, permissions in current_app.config["SYSTEM_ROLES"].items():
-        user = new_user(system_role=role_name)
+    permitted_objects = get_permitted_objects(dummy_user, action, object_name)
 
-        # Check if the user has only the correct global permissions.
-        for object_name, global_actions in permissions.items():
-            model = get_class_by_tablename(object_name)
-            permissions = model.Meta.permissions
-
-            for action, _ in permissions["global_actions"]:
-                user_has_permission = has_permission(user, action, object_name, None)
-
-                if action in global_actions:
-                    assert user_has_permission
-                else:
-                    assert not user_has_permission
-
-
-@pytest.mark.parametrize("fixture", DUMMY_RESOURCE_FIXTURES)
-def test_default_resource_creator_permissions(fixture, getfixture, dummy_user):
-    """Test the default permissions of created resources."""
-    resource = getfixture(fixture)
-    object_name = resource.__class__.__tablename__
-    permissions = resource.__class__.Meta.permissions
-
-    # Check if the creator has permissions (or a suitable role) allowing him to perform
-    # any action.
-    for action, _ in permissions["actions"]:
-        creator_has_permission = has_permission(
-            dummy_user, action, object_name, resource.id
-        )
-        permitted_objects = get_permitted_objects(dummy_user, action, object_name)
-
-        assert creator_has_permission
-        assert resource in permitted_objects
-
-
-@pytest.mark.parametrize("resource_fixture", DUMMY_RESOURCE_FIXTURES)
-@pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
-def test_resource_user_role_permissions(
-    resource_fixture, subject_factory_fixture, getfixture, new_user
-):
-    """Test the permissions of permitted subjects."""
-    resource = getfixture(resource_fixture)
-    object_name = resource.__class__.__tablename__
-    permissions = resource.__class__.Meta.permissions
-
-    subject = getfixture(subject_factory_fixture)()
-
-    for role_name, role_actions in permissions["roles"]:
-        add_role(subject, object_name, resource.id, role_name)
-
-        # Check if the role grants only the correct permissions.
-        for action, _ in permissions["actions"]:
-            subject_has_permission = has_permission(
-                subject, action, object_name, resource.id
-            )
-            permitted_objects = get_permitted_objects(subject, action, object_name)
-
-            if action in role_actions:
-                assert subject_has_permission
-                assert resource in permitted_objects
-            else:
-                assert not subject_has_permission
-                assert resource not in permitted_objects
-
-        remove_role(subject, object_name, resource.id)
-
-
-@pytest.mark.parametrize("resource_fixture", DUMMY_RESOURCE_FIXTURES)
-@pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
-def test_default_permissions(
-    resource_fixture, subject_factory_fixture, getfixture, new_user
-):
-    """Test the default permissions of resources."""
-    resource = getfixture(resource_fixture)
-    object_name = resource.__class__.__tablename__
-    permissions = resource.__class__.Meta.permissions
-
-    subject = getfixture(subject_factory_fixture)()
-
-    default_permissions = permissions.get("default_permissions", {})
-    for default_action, attrs in default_permissions.items():
-        # Check if only the correct permissions are granted if the corresponding
-        # attribute values are set.
-        for attr, value in attrs.items():
-            prev_value = getattr(resource, attr)
-            setattr(resource, attr, value)
-
-            for action, _ in permissions["actions"]:
-                subject_has_permission = has_permission(
-                    subject, action, object_name, resource.id
-                )
-
-                permitted_objects = get_permitted_objects(subject, action, object_name)
-
-                # Unfortunately we have to assume the default values of the dummy
-                # resources do not already grant the tested permissions.
-                if default_action == action:
-                    assert subject_has_permission
-                    assert resource in permitted_objects
-                else:
-                    assert not subject_has_permission
-                    assert resource not in permitted_objects
-
-            setattr(resource, attr, prev_value)
+    assert permitted_objects.count() == 1
+    assert permitted_objects.first().id == dummy_record.id
 
 
 def test_permission_required_api(
@@ -196,3 +104,174 @@ def test_permission_required_views(client, dummy_record, new_user, user_session)
         # Invalid object ID.
         response = client.get(url_for("records.view_record", id=dummy_record.id + 1))
         check_view_response(response, status_code=404)
+
+
+def _check_permissions(
+    subject, valid_actions, invalid_actions, resource, check_global_permission=False
+):
+    object_name = resource.__class__.__tablename__
+
+    for action in valid_actions:
+        assert has_permission(subject, action, object_name, resource.id)
+
+        if check_global_permission:
+            assert has_permission(subject, action, object_name, None)
+
+        permitted_objects = get_permitted_objects(subject, action, object_name)
+
+        # For the special case when checking global permissions and the subject is a
+        # group, which will itself be included in the permitted objects.
+        if subject in permitted_objects:
+            assert permitted_objects.count() == 2
+            assert resource in permitted_objects
+        else:
+            assert permitted_objects.one() == resource
+
+    for action in invalid_actions:
+        assert not has_permission(subject, action, object_name, resource.id)
+        assert not has_permission(subject, action, object_name, None)
+
+        assert get_permitted_objects(subject, action, object_name)
+
+
+SUBJECT_FACTORY_FIXTURES = ["new_user", "new_group"]
+
+
+DUMMY_RESOURCES_FIXTURES = [
+    "dummy_record",
+    "dummy_collection",
+    "dummy_group",
+    "dummy_template",
+]
+
+
+@pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
+@pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
+def test_permissions(
+    subject_factory_fixture, dummy_resource_fixture, dummy_group, getfixture
+):
+    """Test if permissions work correctly for different resources."""
+    subject = getfixture(subject_factory_fixture)()
+    resource = getfixture(dummy_resource_fixture)
+    model = resource.__class__
+    object_name = model.__tablename__
+
+    all_actions = [action[0] for action in model.Meta.permissions["actions"]]
+    valid_actions = [all_actions[0]]
+    invalid_actions = [action for action in all_actions if action not in valid_actions]
+
+    permission = Permission.query.filter_by(
+        action=all_actions[0], object=object_name, object_id=resource.id
+    ).first()
+    subject.permissions.append(permission)
+
+    _check_permissions(subject, valid_actions, invalid_actions, resource)
+
+    # In case of a user, test the group permissions as well.
+    if isinstance(subject, User):
+        subject.permissions = []
+        dummy_group.permissions.append(permission)
+        add_role(subject, "group", dummy_group.id, "member")
+
+        _check_permissions(subject, valid_actions, invalid_actions, resource)
+
+
+@pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
+@pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
+def test_global_permissions(
+    subject_factory_fixture, dummy_resource_fixture, dummy_group, getfixture
+):
+    """Test if global permissions work correctly for different resources."""
+    subject = getfixture(subject_factory_fixture)()
+    resource = getfixture(dummy_resource_fixture)
+    model = resource.__class__
+    object_name = model.__tablename__
+
+    all_actions = [action[0] for action in model.Meta.permissions["actions"]]
+    valid_actions = [all_actions[0]]
+    invalid_actions = [action for action in all_actions if action not in valid_actions]
+
+    permission = Permission.query.filter_by(
+        action=all_actions[0], object=object_name, object_id=None
+    ).first()
+    subject.permissions.append(permission)
+
+    _check_permissions(
+        subject, valid_actions, invalid_actions, resource, check_global_permission=True
+    )
+
+    # In case of a user, test the group permissions as well.
+    if isinstance(subject, User):
+        subject.permissions = []
+        dummy_group.permissions.append(permission)
+        add_role(subject, "group", dummy_group.id, "member")
+
+        _check_permissions(
+            subject,
+            valid_actions,
+            invalid_actions,
+            resource,
+            check_global_permission=True,
+        )
+
+
+@pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
+@pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
+def test_default_permissions(
+    subject_factory_fixture, dummy_resource_fixture, getfixture
+):
+    """Test if default permissions work correctly for different resources."""
+    subject = getfixture(subject_factory_fixture)()
+    resource = getfixture(dummy_resource_fixture)
+    model = resource.__class__
+
+    all_actions = [action[0] for action in model.Meta.permissions["actions"]]
+
+    for action, attrs in model.Meta.permissions.get("default_permissions", {}).items():
+        valid_actions = [action]
+        invalid_actions = [
+            action for action in all_actions if action not in valid_actions
+        ]
+
+        for attr, value in attrs.items():
+            prev_value = value
+            setattr(resource, attr, value)
+
+            # Unfortunately we have to assume that no other attributes grant the same
+            # default permission.
+            _check_permissions(subject, valid_actions, invalid_actions, resource)
+
+            setattr(resource, attr, prev_value)
+
+
+@pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
+@pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
+def test_roles(
+    subject_factory_fixture, dummy_resource_fixture, dummy_group, getfixture
+):
+    """Test if roles work correctly for different resources."""
+    subject = getfixture(subject_factory_fixture)()
+    resource = getfixture(dummy_resource_fixture)
+    model = resource.__class__
+    object_name = model.__tablename__
+
+    all_actions = [action[0] for action in model.Meta.permissions["actions"]]
+    valid_actions = model.Meta.permissions["roles"][0][1]
+    invalid_actions = [action for action in all_actions if action not in valid_actions]
+
+    role = Role.query.filter_by(
+        name=model.Meta.permissions["roles"][0][0],
+        object=object_name,
+        object_id=resource.id,
+    ).first()
+    subject.roles.append(role)
+
+    _check_permissions(subject, valid_actions, invalid_actions, resource)
+
+    # In case of a user, test the group permissions as well.
+    if isinstance(subject, User):
+        subject.roles = []
+        dummy_group.roles.append(role)
+        add_role(subject, "group", dummy_group.id, "member")
+
+        _check_permissions(subject, valid_actions, invalid_actions, resource)

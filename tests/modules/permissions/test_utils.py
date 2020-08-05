@@ -12,7 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from flask import current_app
 
+from kadi.lib.db import get_class_by_tablename
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.utils import add_role
@@ -20,6 +24,40 @@ from kadi.modules.permissions.utils import delete_permissions
 from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.permissions.utils import remove_role
+
+
+def test_system_role_permissions(new_user):
+    """Test the permissions of system roles."""
+    for role_name, permissions in current_app.config["SYSTEM_ROLES"].items():
+        user = new_user(system_role=role_name)
+
+        # Check if the user has only the correct global permissions.
+        for object_name, global_actions in permissions.items():
+            model = get_class_by_tablename(object_name)
+
+            for action, _ in model.Meta.permissions["global_actions"]:
+                user_has_permission = has_permission(user, action, object_name, None)
+
+                if action in global_actions:
+                    assert user_has_permission
+                else:
+                    assert not user_has_permission
+
+
+@pytest.mark.parametrize(
+    "fixture", ["dummy_record", "dummy_collection", "dummy_group", "dummy_template"]
+)
+def test_default_resource_creator_permissions(fixture, getfixture, dummy_user):
+    """Test the default permissions of created resources."""
+    resource = getfixture(fixture)
+    model = resource.__class__
+    object_name = model.__tablename__
+
+    # Check if the creator has permissions (or a suitable role) allowing him to perform
+    # any action.
+    for action, _ in model.Meta.permissions["actions"]:
+        assert has_permission(dummy_user, action, object_name, resource.id)
+        assert resource in get_permitted_objects(dummy_user, action, object_name)
 
 
 def test_delete_permissions(dummy_record):

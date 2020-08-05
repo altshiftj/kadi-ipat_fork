@@ -35,14 +35,18 @@ def _get_permissions(subject, action, object_name, check_groups=True):
     if isinstance(subject, User) and check_groups:
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
-        # Fine-grained permissions.
-        group_permissions_query = subject.permissions.filter(
-            Group.id.in_(group_ids_query),
-            Permission.action == action,
-            Permission.object == object_name,
+        # Fine-grained permissions for the user's groups.
+        group_permissions_query = (
+            Permission.query.join(User.groups)
+            .join(Group.permissions)
+            .filter(
+                Group.id.in_(group_ids_query),
+                Permission.action == action,
+                Permission.object == object_name,
+            )
         )
 
-        # Role permissions.
+        # Role permissions for the user's groups.
         group_permissions_query = group_permissions_query.union(
             Permission.query.join(User.groups)
             .join(Group.roles)
@@ -55,7 +59,9 @@ def _get_permissions(subject, action, object_name, check_groups=True):
         )
 
     # Fine-grained permissions.
-    permissions_query = subject.permissions.filter_by(action=action, object=object_name)
+    permissions_query = subject.permissions.filter(
+        Permission.action == action, Permission.object == object_name
+    )
 
     # Role permissions.
     permissions_query = permissions_query.union(
@@ -137,7 +143,8 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
     :param object_name: The type of object.
     :param check_groups: (optional) Flag indicating wether the groups of a user should
         be checked as well for their permissions.
-    :return: The permitted objects as query.
+    :return: The permitted objects as query or ``None`` if the type of object does not
+        exist.
     """
 
     # Check if the object class exists.
