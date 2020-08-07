@@ -189,6 +189,16 @@ class BaseConfig:
 
     PLUGINS = []
 
+    PROXY_FIX_ENABLE = False
+
+    PROXY_FIX_HEADERS = {
+        "x_for": 1,
+        "x_proto": 1,
+        "x_host": 0,
+        "x_port": 0,
+        "x_prefix": 0,
+    }
+
     RESOURCES_MAX_AGE = const.ONE_WEEK
 
     SENTRY_DSN = None

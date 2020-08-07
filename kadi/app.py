@@ -22,6 +22,7 @@ from flask.logging import default_handler
 from flask_pluginengine import PluginFlaskMixin
 from pluggy import PluginManager
 from sentry_sdk.integrations.flask import FlaskIntegration
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 import kadi.lib.constants as const
 from .config import configs
@@ -110,7 +111,7 @@ def create_app(flask_env=None):
         ``"production"``.
     :return: The new application object.
     """
-    app = KadiFlask(__name__, instance_relative_config=False)
+    app = KadiFlask(__name__)
 
     if flask_env is None:
         flask_env = os.environ.get("FLASK_ENV", "production")
@@ -161,10 +162,12 @@ def _load_config(app, flask_env):
     manifest_path = app.config["MANIFEST_PATH"]
 
     if os.path.exists(manifest_path):
-        with app.open_resource(manifest_path, "r") as f:
-            manifest = json.load(f)
+        with open(manifest_path, mode="r") as f:
+            app.config["MANIFEST_MAPPING"] = json.load(f)
 
-        app.config["MANIFEST_MAPPING"] = manifest
+    # Specify the amount of "X-Forwarded-*" header values to trust.
+    if app.config["PROXY_FIX_ENABLE"]:
+        app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
 
 
 def _init_app(app):
