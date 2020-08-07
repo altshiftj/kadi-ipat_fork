@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import hashlib
+
 from flask import abort
 from flask import current_app
 from flask import flash
@@ -26,7 +28,16 @@ from kadi.lib.web import make_next_url
 from kadi.modules.accounts.models import User
 
 
+def _session_identifier_generator():
+    # We use remote_addr directly instead of relying on "X-Forwarded-For" headers. If
+    # any proxies sit in front of the application, the ProxyFix middleware provided by
+    # werkzeug should be used to handle that instead.
+    identifier = f"{request.remote_addr}|{request.user_agent}"
+    return hashlib.sha256(identifier.encode()).hexdigest()
+
+
 login = LoginManager()
+login._session_identifier_generator = _session_identifier_generator
 
 
 @login.user_loader
