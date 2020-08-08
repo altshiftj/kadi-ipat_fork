@@ -104,7 +104,7 @@ class TagsField(DynamicMultiSelectField):
 
 
 class LFTextAreaField(TextAreaField):
-    r"""Custom text area field that converts *CR LF* to *LF*."""
+    r"""Custom text area field that converts *CR* *LF* to *LF*."""
 
     def process_formdata(self, valuelist):
         r"""Convert each occurence of \\r\\n to \\n."""
@@ -223,8 +223,8 @@ def field_to_dict(field):
         elif isinstance(field, UTCDateTimeField):
             data["data"] = field._value()
 
-    # Separate value used to potentially prefill such fields, as the data itself does
-    # not contain enough information for that task.
+    # We use a separate value to prefill those fields, as the data itself does not
+    # contain enough information for that task.
     if isinstance(field, (DynamicSelectField, DynamicMultiSelectField)):
         data["initial"] = field.initial
 

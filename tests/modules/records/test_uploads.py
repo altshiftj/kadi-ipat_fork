@@ -17,6 +17,7 @@ from io import BytesIO
 
 from flask import current_app
 
+from kadi.lib.storage.core import create_filepath
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import merge_chunks
@@ -52,13 +53,16 @@ def test_save_chunk(monkeypatch, tmp_path, new_upload):
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
     file_data = 10 * b"x"
+    index = 0
 
     upload = new_upload(size=len(file_data))
     save_chunk(
-        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data),
+        upload=upload, file_object=BytesIO(file_data), index=index, size=len(file_data)
     )
+    identifier = str(upload.id)
 
-    assert os.listdir(tmp_path)[0] == str(upload.id)[:2]
+    assert os.listdir(tmp_path)[0] == identifier[:2]
+    assert os.path.isfile(create_filepath(f"{identifier}-{index}"))
 
 
 def test_merge_chunks(monkeypatch, tmp_path, new_upload):

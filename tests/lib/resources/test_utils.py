@@ -15,7 +15,10 @@ import pytest
 
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.utils import add_link
+from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.resources.utils import remove_link
+from kadi.modules.collections.models import Collection
+from kadi.modules.permissions.utils import add_role
 
 
 def test_add_link(dummy_collection, dummy_record, dummy_user, new_user):
@@ -43,3 +46,36 @@ def test_remove_link(dummy_collection, dummy_record, dummy_user, new_user):
     assert not dummy_record.collections.all()
     # The second call is expected to fail if the link was removed successfully.
     assert not remove_link(dummy_record.collections, dummy_collection, user=dummy_user)
+
+
+def test_get_linked_resources(
+    dummy_collection, dummy_record, dummy_user, new_user, user_context
+):
+    """Test if determining linked resources works correctly."""
+    user = new_user()
+    add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+
+    # Check the linked resources the resources creator can obtain.
+    linked_resources = get_linked_resources(
+        Collection, dummy_record.collections, user=dummy_user
+    )
+    assert linked_resources.one().id == dummy_collection.id
+
+    linked_resources = get_linked_resources(
+        Collection, dummy_record.collections, user=dummy_user, linkable_only=True
+    )
+    assert linked_resources.one().id == dummy_collection.id
+
+    # Check the linked resources a permitted user can obtain if they can read but not
+    # link the resource.
+    add_role(user, "collection", dummy_collection.id, "member")
+
+    linked_resources = get_linked_resources(
+        Collection, dummy_record.collections, user=user
+    )
+    assert linked_resources.one().id == dummy_collection.id
+
+    linked_resources = get_linked_resources(
+        Collection, dummy_record.collections, user=user, linkable_only=True
+    )
+    assert not linked_resources.all()

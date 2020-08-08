@@ -25,7 +25,6 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.web import get_error_message
 from kadi.lib.web import get_locale
-from kadi.lib.web import request_wants_type
 
 
 bp = Blueprint("main", __name__, template_folder="templates")
@@ -35,17 +34,21 @@ bp = Blueprint("main", __name__, template_folder="templates")
 def _app_errorhandler(e):
     # Before returning any error information, we redirect anonymous users using
     # Flask-Login's functionality to get consistent behaviour with actual unauthorized
-    # requests. We ignore CSRF-related errors as this can interfere with the session
-    # user loader.
-    if not isinstance(e, CSRFError) and not current_user.is_authenticated:
+    # requests. We ignore CSRF-related errors (as this can interfere with the session
+    # user loader) as well as server errors.
+    if (
+        not isinstance(e, CSRFError)
+        and not e.code >= 500
+        and not current_user.is_authenticated
+    ):
         return current_app.login_manager.unauthorized()
 
     # If another pre-request handler aborts with an exception, the nonce will never get
     # created, so we call all Flask-Talisman handlers manually again just in case.
-    talisman._make_nonce()
     talisman._force_https()
+    talisman._make_nonce()
 
-    if is_api_request() or request_wants_type("application/json"):
+    if is_api_request():
         response = json_error_response(
             e.code, message=get_error_message(e.code), description=e.description
         )

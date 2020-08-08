@@ -87,7 +87,9 @@ def create_storage(storage_type="local", **kwargs):
 
 
 def create_filepath(file_identifier, storage_type="local"):
-    """Create a file path from a file identifier suitable for storage.
+    """Create a path from a file identifier suitable for storing files.
+
+    The structure of the path is dependent on the given storage type.
 
     :param file_identifier: The identifier of the file. This should generally be a
         file's internal, unique ID suitable for an actual file name (e.g. a UUID like in

@@ -15,6 +15,7 @@ import os
 
 from flask import current_app
 
+from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.modules.groups.utils import delete_group_image
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.groups.utils import save_group_image
@@ -41,8 +42,10 @@ def test_save_group_image(monkeypatch, tmp_path, dummy_image, dummy_group):
     monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
 
     save_group_image(dummy_group, dummy_image)
+    identifier = str(dummy_group.image_name)
 
-    assert os.listdir(tmp_path)[0] == str(dummy_group.image_name)[:2]
+    assert os.listdir(tmp_path)[0] == identifier[:2]
+    assert os.path.isfile(create_misc_uploads_path(identifier))
 
 
 def test_delete_group_image(monkeypatch, tmp_path, dummy_image, dummy_group):

@@ -16,13 +16,14 @@ from functools import partial
 from flask import abort
 from flask import current_app
 from flask import render_template
+from flask import send_file
 from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import api
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
-from kadi.lib.storage.local import preview_thumbnail
+from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
 from kadi.modules.accounts.models import User
 
@@ -40,7 +41,8 @@ def preview_user_image(id):
         abort(404)
 
     if user.image_name:
-        return preview_thumbnail(str(user.image_name))
+        filepath = create_misc_uploads_path(str(user.image_name))
+        return send_file(filepath, mimetype="image/jpeg")
 
     abort(404)
 

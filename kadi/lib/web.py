@@ -30,8 +30,8 @@ from werkzeug.wsgi import FileWrapper
 class IdentifierConverter(BaseConverter):
     """Custom URL converter for identifiers.
 
-    Automatically applies the same conversions that happen when creating or updating an
-    identifier.
+    Automatically uses the same conversions that are applied when creating or updating
+    an identifier.
     """
 
     regex = r"\s*[a-zA-Z0-9-_]+\s*"
@@ -114,10 +114,7 @@ def qparam(
 
     def decorator(func):
         nonlocal location
-        nonlocal default
-
         location = location if location is not None else name
-        default = [default] if multiple and not isinstance(default, list) else default
 
         apidoc_meta = {
             "multiple": multiple,
@@ -157,19 +154,6 @@ def qparam(
     return decorator
 
 
-def request_wants_type(mimetype):
-    """Check if the current request prefers a specific MIME type.
-
-    :param mimetype: The MIME type to check.
-    :return: ``True`` if the given MIME type is the best match, ``False`` otherwise.
-    """
-    best = request.accept_mimetypes.best_match([mimetype, "text/html"])
-    return (
-        best == mimetype
-        and request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]
-    )
-
-
 def url_for(endpoint, _ignore_version=False, **values):
     r"""Generate an URL based on a given endpoint.
 
@@ -204,16 +188,18 @@ def url_for(endpoint, _ignore_version=False, **values):
 def static_url(filename):
     """Generate a static URL for a given filename.
 
+    Will make use of the ``MANIFEST_MAPPING`` if it is defined in the application's
+    configuration and if an entry exists for the given filename.
+
     :param filename: The name of the file to include in the URL.
     :return: The generated URL string.
     """
-
     manifest_mapping = current_app.config["MANIFEST_MAPPING"]
 
     if manifest_mapping is None:
         return url_for("static", filename=filename)
 
-    return url_for("static", filename=manifest_mapping.get(filename))
+    return url_for("static", filename=manifest_mapping.get(filename, filename))
 
 
 def contains_query_param(query_params, key, value=None):
@@ -284,7 +270,7 @@ def _exclude_query_params(query_params, **kwargs):
                     new_values.append(val)
 
             if new_values:
-                new_params[param] = new_values
+                new_params[param] = new_values if len(new_values) > 1 else new_values[0]
         else:
             new_params[param] = _copy_param_value(value)
 
@@ -334,7 +320,8 @@ def modify_query_params(
     :param exclude: (optional) A dictionary mapping parameter keys to either a single
         value, a list of values or ``None``. All given values will be excluded in the
         original query parameters. ``None`` always excludes all values of the
-        corresponding key.
+        corresponding key. If only a single value remains for a key, the list will be
+        replaced with that value.
     :param toggle: (optional) A dictionary mapping parameter keys to either single
         values or lists. For each key/value pair either an "include" or an "exclude"
         operation will be done, depending on wether the original query parameters
@@ -439,6 +426,7 @@ def get_next_url(fallback=None):
 
         ref_url = urlparse(request.host_url)
         test_url = urlparse(urljoin(request.host_url, next_url))
+
         if test_url.scheme in ["http", "https"] and ref_url.netloc == test_url.netloc:
             return next_url
 

@@ -56,9 +56,9 @@ def validate_uuid(uuid_string, version=4):
 def validate_identifier(value):
     """Validate the format of an "identifier".
 
-    Identifiers are used in multiple objects and resources (e.g. records) to give them a
-    unique identification. An identifier is restricted to alphanumeric characters,
-    hyphens and underscores.
+    Identifiers can be used to give a resources a human readable, unique identification.
+    An identifier is restricted to lowercase alphanumeric characters, hyphens and
+    underscores.
 
     :param value: The identifier string.
     :raises KadiValidationError: If the validation fails.
@@ -74,8 +74,8 @@ def validate_mimetype(value):
     """Validate format of a MIME type.
 
     A MIME type has to start with at least one alphabetical character, followed by a
-    forward slash, followed by alphanumeric characters or the special characters
-    ``"-"``, ``"+"`` or ``"."``.
+    forward slash, followed by lowercase alphanumeric characters or the special
+    characters ``"-"``, ``"+"`` or ``"."``.
 
     :param value: The MIME type string.
     :raises KadiValidationError: If the validation fails.
@@ -87,8 +87,8 @@ def validate_mimetype(value):
 def validate_username(value):
     """Validate format of a local username.
 
-    Local usernames are restricted to alphanumeric characters with single hyphens in
-    between.
+    Local usernames are restricted to lowercase alphanumeric characters with single
+    hyphens in between.
 
     :param value: The username string.
     :raises KadiValidationError: If the validation fails.

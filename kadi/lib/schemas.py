@@ -16,6 +16,7 @@ from flask import request
 from marshmallow import fields
 from marshmallow import Schema
 from marshmallow import ValidationError
+from werkzeug.exceptions import BadRequest
 
 from .validation import validate_identifier as _validate_identifier
 from .validation import validate_mimetype as _validate_mimetype
@@ -52,7 +53,10 @@ class KadiSchema(Schema):
             the current request.
         :return: The deserialized input.
         """
-        data = data if data is not None else request.get_json()
+        try:
+            data = data if data is not None else request.get_json()
+        except BadRequest as e:
+            abort(json_error_response(400, description=e.description))
 
         if data is None:
             abort(json_error_response(400, description="Missing JSON body."))

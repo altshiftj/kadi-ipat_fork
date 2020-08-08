@@ -106,10 +106,10 @@ class Role(SimpleReprMixin, db.Model):
     A role is a grouping of multiple permissions. There are two kinds of roles specified
     through this model:
 
-    - Roles belonging to a specific object instance. Both its :attr:`object` and
+    * Roles belonging to a specific object instance. Both its :attr:`object` and
       :attr:`object_id` are set in this case and all permissions that belong to this
       role have to refer to the same object instance.
-    - Global system roles. Both the :attr:`object` and :attr:`object_id` are not set in
+    * Global system roles. Both the :attr:`object` and :attr:`object_id` are not set in
       this case and the permissions that belong to this role can refer to multiple
       object types and instances (usually to all instances of a specific object type).
     """

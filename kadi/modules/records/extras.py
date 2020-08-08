@@ -355,9 +355,9 @@ def parse_extra_formdata(formdata=None):
         Defaults to the form data of the current request.
     :return: An object with the following attributes:
 
-        - **is_valid**: ``True`` if the extras are valid, ``False`` otherwise.
-        - **values**: The parsed extras if ``is_valid`` is ``True``, ``None`` otherwise.
-        - **formdata**: A list of validated (and possibly converted) formdata in the
+        * **is_valid**: ``True`` if the extras are valid, ``False`` otherwise.
+        * **values**: The parsed extras if ``is_valid`` is ``True``, ``None`` otherwise.
+        * **formdata**: A list of validated (and possibly converted) formdata in the
           following form:
 
             .. code-block:: python3

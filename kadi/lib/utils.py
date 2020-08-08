@@ -95,20 +95,21 @@ def get_truth(left, op, right):
     return ops[op](left, right)
 
 
-def create_pagination(total, page, per_page, num_pages=10):
+def create_pagination(total, page, per_page, num_pages=9):
     """Create pagination information given a total amount of items.
 
     :param total: The total amount of items.
     :param page: The current page.
     :param per_page: Items per page.
-    :param num_pages: (optional) Maximum number of pages in the pagination.
+    :param num_pages: (optional) The maximum number of pages in the pagination based on
+        the position of the current page.
     :return: Pagination object with the following attributes:
 
-        - **pages**: List of pages (integers) in the pagination.
-        - **total_pages**: Total amount of pages.
-        - **has_next**: Flag indicating wether there is another page after the current
+        * **pages**: List of pages in the pagination.
+        * **total_pages**: Total amount of pages.
+        * **has_next**: Flag indicating wether there is another page after the current
           one.
-        - **has_prev**: Flag indicating wether there is another page before the current
+        * **has_prev**: Flag indicating wether there is another page before the current
           one.
     """
     has_next = total > page * per_page
@@ -190,9 +191,10 @@ def is_iterable(value, include_string=False):
 
     try:
         iter(value)
-        return True
     except TypeError:
         return False
+
+    return True
 
 
 def utcnow():

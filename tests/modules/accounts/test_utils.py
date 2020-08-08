@@ -16,6 +16,7 @@ import os
 from flask import current_app
 from flask_login import current_user
 
+from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import login_user
 from kadi.modules.accounts.utils import save_user_image
@@ -35,8 +36,10 @@ def test_save_user_image(monkeypatch, tmp_path, dummy_image, dummy_user):
     monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
 
     save_user_image(dummy_user, dummy_image)
+    identifier = str(dummy_user.image_name)
 
-    assert os.listdir(tmp_path)[0] == str(dummy_user.image_name)[:2]
+    assert os.listdir(tmp_path)[0] == identifier[:2]
+    assert os.path.isfile(create_misc_uploads_path(identifier))
 
 
 def test_delete_user_image(monkeypatch, tmp_path, dummy_image, dummy_user):

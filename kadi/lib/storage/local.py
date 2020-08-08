@@ -15,10 +15,7 @@ import hashlib
 import os
 
 import magic
-from flask import current_app
-from flask import send_file
 from jinja2.filters import do_filesizeformat
-from PIL import Image
 
 from .core import BaseStorage
 from kadi.lib.exceptions import KadiChecksumMismatchError
@@ -41,7 +38,7 @@ class LocalStorage(BaseStorage):
 
     @staticmethod
     def filepath_from_name(filename, dir_len=2, num_dirs=3):
-        r"""Create a file path from a filename.
+        r"""Create a path from a filename.
 
         Splits up a filename ``"abcdefg"`` into the file path ``"ab/cd/ef/g"``, assuming
         default argument values. Useful to avoid storing lots of files in the same
@@ -235,71 +232,3 @@ class LocalStorage(BaseStorage):
         if checksum != expected:
             msg = f"File checksum mismatch (expected: {expected}, actual: {checksum})."
             raise KadiChecksumMismatchError(msg)
-
-
-def _create_uploads_path(filename):
-    filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
-    return os.path.join(current_app.config["MISC_UPLOADS_PATH"], filepath)
-
-
-def save_as_thumbnail(filename, file, image_size=(512, 512)):
-    """Save an image file as a thumbnail.
-
-    Will use the local path set in ``MISC_UPLOADS_PATH`` in the application's
-    configuration as base storage path.
-
-    :param filename: The name of the file.
-    :param file: The image file.
-    :param image_size: (optional) The size of the thumbnail.
-    :return: ``True`` if the thumbnail was saved successfully, ``False`` otherwise.
-    """
-    try:
-        filepath = _create_uploads_path(filename)
-        storage = LocalStorage(max_size=current_app.config["MAX_IMAGE_SIZE"])
-        storage.save(filepath, file)
-
-        mimetype = storage.get_mimetype(filepath)
-        mimetypes = current_app.config["IMAGE_MIMETYPES"]
-
-        if mimetype in mimetypes:
-            with Image.open(filepath) as image:
-                image = image.convert("RGBA")
-                image.thumbnail(image_size)
-
-                # Convert transparent background into white background.
-                bg = Image.new("RGB", image.size, color=(255, 255, 255))
-                bg.paste(image, mask=image.split()[-1])
-                image = bg
-
-                image.save(filepath, "JPEG")
-
-            return True
-
-    except Exception:
-        pass
-
-    return False
-
-
-def delete_thumbnail(image_name):
-    """Delete a saved thumbnail file.
-
-    This is the inverse operation of :func:`save_as_thumbnail`.
-
-    :param image_name: The unique name of the thumbnail.
-    """
-    filepath = _create_uploads_path(image_name)
-
-    storage = LocalStorage()
-    storage.delete(filepath)
-    storage.remove_empty_parent_dirs(filepath, num_dirs=2)
-
-
-def preview_thumbnail(image_name):
-    """Send a thumbnail to a client.
-
-    :param image_name: The unique name of the thumbnail.
-    :return: The response object.
-    """
-    filepath = _create_uploads_path(image_name)
-    return send_file(filepath, mimetype="image/jpeg")

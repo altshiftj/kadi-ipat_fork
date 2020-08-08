@@ -193,7 +193,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
         for name, qparam_meta in apidoc_meta.get("qparams", {}).items():
             default = qparam_meta["default"]
             if isinstance(default, str):
-                default = f'"{default}"'
+                default = f"'{default}'"
 
             qparam = f"    * **{name}** - {qparam_meta['description']}"
 
@@ -381,12 +381,12 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
     Has some modified output, default values and filters and additionaly provides the
     following options:
 
-    - ``:version:`` Specify a single API version that should be documented (based on the
-      associated endpoints). If the option is not provided, all "unversioned" endpoints
+    * ``:version:`` Specify a single API version that should be documented (based on the
+      associated endpoints). If the option is not provided, all unversioned endpoints
       (which automatically point to the latest version) will be taken instead.
-    - ``:package:`` Limits the documented endpoints to those in the specified package
+    * ``:package:`` Limits the documented endpoints to those in the specified package
       and its subpackages.
-    - ``:methods:`` Limits the documented endpoints by specified HTTP methods. Multiple
+    * ``:methods:`` Limits the documented endpoints by specified HTTP methods. Multiple
       methods can be given separated by commas.
 
     **Example:**

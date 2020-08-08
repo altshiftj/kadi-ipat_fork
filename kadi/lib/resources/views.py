@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
+
 from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.permissions.core import has_permission
@@ -19,7 +21,7 @@ from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_user_roles
 
 
-def add_links(model, relationship, resource_ids):
+def add_links(model, relationship, resource_ids, user=None):
     """Convenience function to link multiple resources together.
 
     For ease of use in view functions.
@@ -31,12 +33,16 @@ def add_links(model, relationship, resource_ids):
     :param relationship: The many-to-many relationship to append the new resources to.
     :param resource_ids: A list of resource IDs that should be linked referring to
         instances of the given model.
+    :param user: (optional) The user performing the operation. Defaults to the current
+        user.
     """
+    user = user if user is not None else current_user
+
     resources = model.query.filter(model.id.in_(resource_ids), model.state == "active")
 
     for resource in resources:
         try:
-            add_link(relationship, resource)
+            add_link(relationship, resource, user=user)
         except KadiPermissionError:
             pass
 

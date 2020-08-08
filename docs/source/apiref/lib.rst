@@ -161,6 +161,10 @@ Storage
    :members:
    :show-inheritance:
 
+.. automodule:: kadi.lib.storage.misc
+   :members:
+   :show-inheritance:
+
 Tags
 ----
 
