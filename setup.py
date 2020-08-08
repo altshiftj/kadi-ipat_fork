@@ -62,6 +62,7 @@ setup(
             "pre-commit>=2.3.0",
             "pylint>=2.4.4,<2.5.0",
             "pytest>=6.0.1",
+            "pytest-cov>=2.10.0",
             "python-dotenv>=0.13.0",
             "tox>=3.15.0",
         ],

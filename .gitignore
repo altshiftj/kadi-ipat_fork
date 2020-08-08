@@ -5,7 +5,7 @@ node_modules/
 # Celery
 celerybeat-schedule.db
 
-# User-defined configuration files
+# User-defined config
 /config/
 
 # Flask
@@ -25,15 +25,16 @@ celerybeat-schedule.db
 /build/
 /dist/
 
-# pytest
-.pytest_cache/
-
 # Python
 __pycache__/
 *.pyc
 
 # Sphinx
 /docs/build/
+
+# Testing
+.coverage
+.pytest_cache/
 
 # tox
 /.tox/

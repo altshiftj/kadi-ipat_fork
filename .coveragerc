@@ -1,0 +1,6 @@
+[run]
+branch = true
+source = kadi
+omit =
+  kadi/cli/*
+  kadi/wsgi.py
