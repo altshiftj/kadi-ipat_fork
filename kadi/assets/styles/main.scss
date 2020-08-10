@@ -118,14 +118,6 @@ main {
   text-decoration: none !important;
 }
 
-.card {
-  @extend .card;
-  // Unreleased fix for duplicate borders in card header.
-  > .card-header + .list-group, > .list-group + .card-footer {
-    border-top: 0;
-  }
-}
-
 .card-action .card-body {
   &:active {
     background-color: $list-group-action-active-bg;
@@ -136,11 +128,6 @@ main {
     text-decoration: none;
     z-index: 1;
   }
-}
-
-// Workaround for missing top border in nested list-groups.
-:not(.card-header) + .list-group .list-group-item:first-child {
-  border-top: 1px solid $card-border-color;
 }
 
 .crossed {
