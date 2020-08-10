@@ -11,28 +11,28 @@ before_script:
   - export KADI_CONFIG_FILE=/.config.py
 
 stages:
-  - lint
+  - pre
   - test
   - deploy
 
-pylint:
-  stage: lint
-  tags:
-    - docker
-  script:
-    - pip install tox
-    - tox -e pylint
-
 pre-commit:
-  stage: lint
+  stage: pre
   tags:
     - docker
   script:
     - pip install tox
     - tox -e pre-commit
 
+pylint:
+  stage: pre
+  tags:
+    - docker
+  script:
+    - pip install tox
+    - tox -e pylint
+
 npm-audit:
-  stage: lint
+  stage: pre
   tags:
     - docker
   image: node:14-buster
@@ -72,6 +72,15 @@ test-py38:
   script:
     - pip install tox
     - tox -e py38
+
+test-assets:
+  stage: test
+  tags:
+    - docker
+  image: node:14-buster
+  script:
+    - npm install
+    - npm run build
 
 test-docs:
   stage: test
