@@ -13,32 +13,28 @@
    - limitations under the License. -->
 
 <template>
-  <div>
+  <div class="dropdown" ref="dropdown">
     <div class="input-group input-group-sm reponsive-width" data-toggle="dropdown">
-      <input id="input"
-             class="form-control custom-input"
-             placeholder="Quick search"
-             v-model="query"
-             ref="input"
-             @input="showDropdown"
-             @click="toggleDropdown">
+      <input id="input" class="form-control custom-input" placeholder="Quick search" v-model="query" ref="input">
 
       <div class="input-group-append" v-if="query">
-        <button type="button" class="btn btn-sm input-group-append-content" @click="clearQuery">
+        <button id="clear-btn" type="button" class="btn btn-sm input-group-append-content" @click.stop="clearQuery">
           <i class="fas fa-times"></i>
         </button>
       </div>
 
       <div class="input-group-append" v-else>
-        <span class="input-group-text input-group-append-content">
+        <span id="search-btn" class="input-group-text input-group-append-content">
           <i class="fas fa-sm fa-search"></i>
         </span>
       </div>
     </div>
 
-    <div class="dropdown-menu reponsive-width p-0" ref="dropdownMenu">
+    <div class="dropdown-menu reponsive-width p-0">
       <div v-if="initialized">
-        <strong class="text-muted font-sm p-2" v-if="items.length === 0">No results.</strong>
+        <div class="px-2 my-1" v-if="items.length === 0">
+          <strong class="text-muted font-sm">No results.</strong>
+        </div>
 
         <div v-for="(item, index) in items" :key="item.endpoint" v-else>
           <a class="dropdown-item p-2" :href="item.endpoint">
@@ -54,6 +50,7 @@
               <from-now :timestamp="item.timestamp"></from-now>
             </small>
           </a>
+
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
         </div>
       </div>
@@ -64,11 +61,23 @@
 </template>
 
 <style lang="scss" scoped>
+#clear-btn, #search-btn {
+  background-color: #1a252f;
+  transition: none;
+}
+
 #input {
+  background-color: #1a252f;
   border: none;
   box-shadow: none;
   cursor: pointer;
   -webkit-appearance: none;
+}
+
+.dropdown.show {
+  #input, #clear-btn, #search-btn {
+    background-color: white;
+  }
 }
 
 .dropdown-item {
@@ -105,33 +114,15 @@ export default {
       items: [],
       timeoutHandle: null,
       initialized: false,
-      clickHandler: null,
     };
   },
   props: {
     endpoint: String,
   },
   methods: {
-    showDropdown() {
-      if (!this.initialized) {
-        this.search();
-      }
-      this.$refs.dropdownMenu.style.display = 'block';
-    },
-    hideDropdown() {
-      this.$refs.dropdownMenu.style.display = 'none';
-    },
-    toggleDropdown() {
-      if (this.$refs.dropdownMenu.style.display === 'block') {
-        this.hideDropdown();
-      } else {
-        this.showDropdown();
-      }
-    },
     clearQuery() {
       this.query = '';
       this.$refs.input.focus();
-      this.showDropdown();
     },
     search() {
       if (this.timeoutHandle !== null) {
@@ -153,10 +144,7 @@ export default {
     },
   },
   mounted() {
-    this.clickHandler = window.addEventListener('click', () => this.$refs.dropdownMenu.style.display = 'none');
-  },
-  beforeDestroy() {
-    window.removeEventListener('click', this.clickHandler);
+    $(this.$refs.dropdown).on('show.bs.dropdown', () => this.search());
   },
 };
 </script>
