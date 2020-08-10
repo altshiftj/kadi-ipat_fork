@@ -17,6 +17,8 @@ from functools import partial
 import pytest
 from flask.testing import FlaskClient
 from flask_login import logout_user
+from flask_migrate import downgrade
+from flask_migrate import upgrade
 
 from kadi.app import create_app
 from kadi.ext.db import db as database
@@ -138,8 +140,10 @@ def api_client(_app):
 
 @pytest.fixture(scope="session")
 def _db(_app):
+    migrations_path = _app.config["MIGRATIONS_PATH"]
+
     with _app.app_context():
-        database.create_all()
+        upgrade(directory=migrations_path, revision="head")
 
         for role_name in _app.config["SYSTEM_ROLES"]:
             setup_system_role(role_name)
@@ -151,16 +155,12 @@ def _db(_app):
     with _app.app_context():
         # Close the session explicitely, otherwise the database can hang.
         database.session.close()
-
-        tables = list(database.metadata.tables.keys())
-        tables = ",".join([f'"{table}"' for table in tables])
-        # Force drop all tables regardless of any constraints.
-        database.engine.execute(f"DROP TABLE {tables} CASCADE")
+        downgrade(directory=migrations_path, revision="base")
 
 
 @pytest.fixture(autouse=True)
 def db(_db, monkeypatch):
-    """Fixture to create a new temporary database.
+    """Fixture to create and initialize a new temporary database.
 
     All changes will be rolled back after each test.
     """
