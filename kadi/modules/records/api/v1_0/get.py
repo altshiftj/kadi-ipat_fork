@@ -20,7 +20,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -60,7 +60,7 @@ from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/records")

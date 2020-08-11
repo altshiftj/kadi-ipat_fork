@@ -18,7 +18,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -31,7 +31,7 @@ from kadi.modules.records.tasks import start_package_files_task
 from kadi.modules.records.tasks import start_purge_record_task
 
 
-route = partial(api.route, methods=["POST"])
+route = partial(bp.route, methods=["POST"])
 
 
 @route("/records/<int:id>/restore", v=None)

@@ -14,7 +14,7 @@
 from functools import partial
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
@@ -28,7 +28,7 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import Record
 
 
-route = partial(api.route, methods=["DELETE"])
+route = partial(bp.route, methods=["DELETE"])
 
 
 @route("/groups/<int:id>")

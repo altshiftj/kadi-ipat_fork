@@ -18,7 +18,7 @@ from flask_login import login_required
 from marshmallow.fields import DateTime
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
@@ -31,7 +31,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/settings/access_tokens", v=None)

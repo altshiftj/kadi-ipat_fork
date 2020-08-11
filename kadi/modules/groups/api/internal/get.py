@@ -17,7 +17,7 @@ from flask import abort
 from flask import send_file
 from flask_login import login_required
 
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_uploads_path
@@ -26,7 +26,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/groups/<int:id>/image", v=None)

@@ -15,12 +15,12 @@ from functools import partial
 
 from flask_login import login_required
 
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.web import url_for
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("")

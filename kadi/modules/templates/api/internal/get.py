@@ -16,7 +16,7 @@ from functools import partial
 from flask_login import current_user
 from flask_login import login_required
 
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.web import qparam
@@ -25,7 +25,7 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.templates.models import Template
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/templates/select", v=None)

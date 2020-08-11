@@ -17,7 +17,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.tags.models import Tag
@@ -30,7 +30,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/tags/select", v=None)

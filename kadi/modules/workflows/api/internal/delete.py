@@ -18,13 +18,13 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.modules.workflows.models import Workflow
 
 
-route = partial(api.route, methods=["DELETE"])
+route = partial(bp.route, methods=["DELETE"])
 
 
 @route("/workflows/<int:id>", v=None)

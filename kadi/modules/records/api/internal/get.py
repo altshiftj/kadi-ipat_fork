@@ -18,7 +18,7 @@ from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.plugins.schemas import CalculationToolSchema
@@ -44,7 +44,7 @@ from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.utils import get_export_data
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/records/<int:id>/export/<export_type>", v=None)

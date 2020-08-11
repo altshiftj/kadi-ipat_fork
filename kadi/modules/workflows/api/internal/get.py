@@ -18,7 +18,7 @@ from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
@@ -31,7 +31,7 @@ from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/workflows", v=None)

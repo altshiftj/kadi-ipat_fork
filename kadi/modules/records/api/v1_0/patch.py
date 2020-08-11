@@ -16,7 +16,7 @@ from functools import partial
 from flask import abort
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -36,7 +36,7 @@ from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordSchema
 
 
-route = partial(api.route, methods=["PATCH"])
+route = partial(bp.route, methods=["PATCH"])
 
 
 @route("/records/<int:id>")

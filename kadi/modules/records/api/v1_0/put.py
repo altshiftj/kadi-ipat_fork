@@ -20,7 +20,7 @@ from flask_login import current_user
 from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -42,7 +42,7 @@ from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import save_chunk
 
 
-route = partial(api.route, methods=["PUT"])
+route = partial(bp.route, methods=["PUT"])
 
 
 @route("/records/<int:record_id>/files/<uuid:file_id>")

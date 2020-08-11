@@ -18,7 +18,7 @@ from flask import current_app
 from flask_login import current_user
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -50,7 +50,7 @@ from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.tasks import start_merge_chunks_task
 
 
-route = partial(api.route, methods=["POST"])
+route = partial(bp.route, methods=["POST"])
 
 
 @route("/records")

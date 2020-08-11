@@ -101,7 +101,7 @@ class APIBlueprint(Blueprint):
         return decorator
 
 
-api = APIBlueprint("api", __name__)
+bp = APIBlueprint("api", __name__)
 
 
 # pylint: disable=unused-import

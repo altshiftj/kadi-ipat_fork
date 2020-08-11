@@ -18,7 +18,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.db import update_object
@@ -26,7 +26,7 @@ from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
 
-route = partial(api.route, methods=["PATCH"])
+route = partial(bp.route, methods=["PATCH"])
 
 
 @route("/workflows/<int:id>", v=None)

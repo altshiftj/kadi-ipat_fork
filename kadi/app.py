@@ -34,7 +34,7 @@ from kadi.ext.login import login
 from kadi.ext.migrate import migrate
 from kadi.ext.plugin_engine import plugin_engine
 from kadi.ext.talisman import talisman
-from kadi.lib.api.blueprint import api as api_bp
+from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.models import AccessTokenScope
 from kadi.lib.db import TimestampMixin

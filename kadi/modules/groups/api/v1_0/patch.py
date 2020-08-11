@@ -14,7 +14,7 @@
 from functools import partial
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -29,7 +29,7 @@ from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
 
 
-route = partial(api.route, methods=["PATCH"])
+route = partial(bp.route, methods=["PATCH"])
 
 
 @route("/groups/<int:id>")

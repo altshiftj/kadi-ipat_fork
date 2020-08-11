@@ -16,7 +16,7 @@ from functools import partial
 from flask import abort
 from flask_login import login_required
 
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.web import download_string
@@ -26,7 +26,7 @@ from kadi.modules.collections.utils import get_export_data
 from kadi.modules.permissions.core import permission_required
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/collections/<int:id>/export/<export_type>", v=None)

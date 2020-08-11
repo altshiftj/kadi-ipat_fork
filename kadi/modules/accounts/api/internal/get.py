@@ -20,7 +20,7 @@ from flask import send_file
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.storage.misc import create_misc_uploads_path
@@ -28,7 +28,7 @@ from kadi.lib.web import qparam
 from kadi.modules.accounts.models import User
 
 
-route = partial(api.route, methods=["GET"])
+route = partial(bp.route, methods=["GET"])
 
 
 @route("/users/<int:id>/image", v=None)

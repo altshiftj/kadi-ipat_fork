@@ -17,14 +17,14 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
 
-route = partial(api.route, methods=["POST"])
+route = partial(bp.route, methods=["POST"])
 
 
 @route("/workflows", v=None)

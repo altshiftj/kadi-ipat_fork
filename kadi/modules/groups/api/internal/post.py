@@ -18,7 +18,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.modules.groups.core import purge_group as _purge_group
@@ -27,7 +27,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 
 
-route = partial(api.route, methods=["POST"])
+route = partial(bp.route, methods=["POST"])
 
 
 @route("/groups/<int:id>/restore", v=None)

@@ -17,7 +17,7 @@ from flask import abort
 from flask_login import current_user
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
@@ -37,7 +37,7 @@ from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload as _delete_upload
 
 
-route = partial(api.route, methods=["DELETE"])
+route = partial(bp.route, methods=["DELETE"])
 
 
 @route("/records/<int:id>")

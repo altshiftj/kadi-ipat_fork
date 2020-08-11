@@ -14,7 +14,7 @@
 from functools import partial
 
 from kadi.ext.db import db
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
@@ -30,7 +30,7 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-route = partial(api.route, methods=["POST"])
+route = partial(bp.route, methods=["POST"])
 
 
 @route("/templates")

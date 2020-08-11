@@ -13,8 +13,8 @@
 # limitations under the License.
 from flask_wtf.csrf import CSRFProtect
 
-from kadi.lib.api.blueprint import api
+from kadi.lib.api.blueprint import bp
 
 
 csrf = CSRFProtect()
-csrf.exempt(api)
+csrf.exempt(bp)
