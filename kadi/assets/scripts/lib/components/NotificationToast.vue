@@ -17,20 +17,18 @@
     <div class="toast-header bg-primary">
       <i class="fas fa-exclamation-circle mr-2"></i>
       <span class="mr-auto">{{ notification.data.title }}</span>
-      <button type="button"
-              class="ml-2 close text-white"
-              data-dismiss="toast"
-              @click="dismiss(notification)">
+      <button type="button" class="ml-2 close text-white" data-dismiss="toast" @click="dismiss(notification)">
         <i class="fas fa-xs fa-times"></i>
       </button>
     </div>
 
-    <div class="toast-body">
-      <span v-html="notification.data.body"></span>
-      <br>
-      <small class="text-muted float-right mb-2 mt-1">
-        <from-now :timestamp="notification.created_at"></from-now>
-      </small>
+    <div class="toast-body py-2">
+      <div v-html="notification.data.body"></div>
+      <div class="mt-1">
+        <small class="text-muted">
+          <from-now :timestamp="notification.created_at"></from-now>
+        </small>
+      </div>
     </div>
   </div>
 </template>
