@@ -181,8 +181,8 @@ Shown below is an example of a configuration file:
 
     STORAGE_PATH = "/opt/kadi/storage"
 
-The example shows the most important configuration values, which are briefly
-described below:
+The example shows the most important configuration values that may need to be
+set or changed from the defaults, which are briefly described below:
 
 BROKER_URL
   This value specifies the connection for the message broker used by Celery

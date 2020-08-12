@@ -40,16 +40,6 @@ def test_session_cookie(client, user_session):
     session_cookie_name = current_app.config["SESSION_COOKIE_NAME"]
     flask_login_values = ["_id", "_fresh", "_user_id"]
 
-    client.get("/")
-    session_cookie = get_cookie(client, session_cookie_name)
-    session_cookie_value = _decode_session_cookie(session_cookie.value)
-
-    assert session_cookie is not None
-    assert "csrf_token" in session_cookie_value
-
-    for value in flask_login_values:
-        assert value not in session_cookie_value
-
     with user_session():
         client.get("/")
         session_cookie = get_cookie(client, session_cookie_name)
@@ -60,3 +50,13 @@ def test_session_cookie(client, user_session):
 
         for value in flask_login_values:
             assert value in session_cookie_value
+
+    client.get("/")
+    session_cookie = get_cookie(client, session_cookie_name)
+    session_cookie_value = _decode_session_cookie(session_cookie.value)
+
+    assert session_cookie is not None
+    assert "csrf_token" in session_cookie_value
+
+    for value in flask_login_values:
+        assert value not in session_cookie_value

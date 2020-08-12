@@ -11,7 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
 from contextlib import contextmanager
+from contextlib import redirect_stderr
 from functools import partial
 
 import pytest
@@ -143,7 +145,9 @@ def _db(_app):
     migrations_path = _app.config["MIGRATIONS_PATH"]
 
     with _app.app_context():
-        upgrade(directory=migrations_path, revision="head")
+        with open(os.devnull, "w") as f:
+            with redirect_stderr(f):
+                upgrade(directory=migrations_path, revision="head")
 
         for role_name in _app.config["SYSTEM_ROLES"]:
             setup_system_role(role_name)
@@ -155,7 +159,10 @@ def _db(_app):
     with _app.app_context():
         # Close the session explicitely, otherwise the database can hang.
         database.session.close()
-        downgrade(directory=migrations_path, revision="base")
+
+        with open(os.devnull, "w") as f:
+            with redirect_stderr(f):
+                downgrade(directory=migrations_path, revision="base")
 
 
 @pytest.fixture(autouse=True)

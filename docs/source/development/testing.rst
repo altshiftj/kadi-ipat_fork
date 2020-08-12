@@ -20,7 +20,7 @@ similar to before (see also :ref:`Configuring Postgres
   sudo -u postgres createuser -P kadi_test
   sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
 
-When prompted for a password, it is best to use "kadi_test" (again so the
+When prompted for a password, it is best to use ``kadi_test`` (again so the
 default test configuration can be used).
 
 Running tests
