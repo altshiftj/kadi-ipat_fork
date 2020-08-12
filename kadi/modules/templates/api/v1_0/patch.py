@@ -23,8 +23,7 @@ from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
+from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.templates.core import update_template
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
@@ -59,7 +58,7 @@ def edit_template(id):
 @route("/templates/<int:template_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
-@reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
+@reqschema(RoleSchema(), description="The new user role.")
 @status(200, "User role successfully changed.")
 @status(409, "When trying to change the creator's role.")
 def change_template_user_role(template_id, user_id, schema):
@@ -71,13 +70,13 @@ def change_template_user_role(template_id, user_id, schema):
     template = Template.query.get_or_404(template_id)
     user = User.query.get_or_404(user_id)
 
-    return change_role(user, template, schema.load_or_400()["role"]["name"])
+    return change_role(user, template, schema.load_or_400()["name"])
 
 
 @route("/templates/<int:template_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
-@reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")
+@reqschema(RoleSchema(), description="The new group role.")
 @status(200, "Group role successfully changed.")
 def change_template_group_role(template_id, group_id, schema):
     """Change a group role of a template.
@@ -88,4 +87,4 @@ def change_template_group_role(template_id, group_id, schema):
     template = Template.query.get_or_404(template_id)
     group = Group.query.get_active_or_404(group_id)
 
-    return change_role(group, template, schema.load_or_400()["role"]["name"])
+    return change_role(group, template, schema.load_or_400()["name"])

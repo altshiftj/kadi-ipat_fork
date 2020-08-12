@@ -26,7 +26,7 @@ from kadi.modules.groups.core import update_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.schemas import UserRoleSchema
+from kadi.modules.permissions.schemas import RoleSchema
 
 
 route = partial(bp.route, methods=["PATCH"])
@@ -58,7 +58,7 @@ def edit_group(id):
 @route("/groups/<int:group_id>/members/<int:user_id>")
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
-@reqschema(UserRoleSchema(only=["role.name"]), description="The new member.")
+@reqschema(RoleSchema(), description="The new member.")
 @status(200, "Member's role successfully changed.")
 @status(409, "When trying to change the creator's role.")
 def change_group_member(group_id, user_id, schema):
@@ -70,4 +70,4 @@ def change_group_member(group_id, user_id, schema):
     group = Group.query.get_active_or_404(group_id)
     user = User.query.get_or_404(user_id)
 
-    return change_role(user, group, schema.load_or_400()["role"]["name"])
+    return change_role(user, group, schema.load_or_400()["name"])

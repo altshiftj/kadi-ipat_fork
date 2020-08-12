@@ -50,12 +50,10 @@ def check_api_patch_subject_resource_role(
 
     # Check that changing the creator role does not work, if applicable.
     if change_creator_endpoint is not None:
-        response = client.patch(
-            change_creator_endpoint, json={"role": {"name": new_role}}
-        )
+        response = client.patch(change_creator_endpoint, json={"name": new_role})
         check_api_response(response, status_code=409)
 
-    response = client.patch(endpoint, json={"role": {"name": new_role}})
+    response = client.patch(endpoint, json={"name": new_role})
 
     check_api_response(response)
     assert (

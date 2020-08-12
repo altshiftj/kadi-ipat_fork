@@ -85,7 +85,7 @@ export default {
     changeRole(subject) {
       this.$set(subject, 'disabled', true);
 
-      axios.patch(subject._actions.change_role || subject._actions.change_member, {role: {name: subject.role.name}})
+      axios.patch(subject._actions.change_role || subject._actions.change_member, {name: subject.role.name})
         .catch((error) => kadi.alert('Error changing role.', {xhr: error.request}))
         .finally(() => subject.disabled = false);
     },

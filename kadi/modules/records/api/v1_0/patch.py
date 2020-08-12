@@ -26,8 +26,7 @@ from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
+from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.records.core import update_record
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
@@ -67,7 +66,7 @@ def edit_record(id):
 @route("/records/<int:record_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
-@reqschema(UserRoleSchema(only=["role.name"]), description="The new user role.")
+@reqschema(RoleSchema(), description="The new user role.")
 @status(200, "User role successfully changed.")
 @status(409, "When trying to change the creator's role.")
 def change_record_user_role(record_id, user_id, schema):
@@ -79,13 +78,13 @@ def change_record_user_role(record_id, user_id, schema):
     record = Record.query.get_active_or_404(record_id)
     user = User.query.get_or_404(user_id)
 
-    return change_role(user, record, schema.load_or_400()["role"]["name"])
+    return change_role(user, record, schema.load_or_400()["name"])
 
 
 @route("/records/<int:record_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
-@reqschema(GroupRoleSchema(only=["role.name"]), description="The new group role.")
+@reqschema(RoleSchema(), description="The new group role.")
 @status(200, "Group role successfully changed.")
 def change_record_group_role(record_id, group_id, schema):
     """Change a group role of a record.
@@ -96,7 +95,7 @@ def change_record_group_role(record_id, group_id, schema):
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
 
-    return change_role(group, record, schema.load_or_400()["role"]["name"])
+    return change_role(group, record, schema.load_or_400()["name"])
 
 
 @route("/records/<int:record_id>/files/<uuid:file_id>")
