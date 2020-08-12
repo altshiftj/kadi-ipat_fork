@@ -42,8 +42,6 @@ class BaseConfig:
 
     CELERY_REDIRECT_STDOUTS = False
 
-    CELERY_RESULT_BACKEND = "rpc://"
-
     CELERY_TIMEZONE = "Europe/Berlin"
 
     CELERYBEAT_SCHEDULE = {
