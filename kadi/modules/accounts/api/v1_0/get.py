@@ -94,6 +94,15 @@ def get_users(page, per_page, qparams):
     return json_response(200, data)
 
 
+@route("/users/me")
+@login_required
+@scopes_required("user.read")
+@status(200, "Return the current user.")
+def get_current_user():
+    """Get the current user."""
+    return json_response(200, UserSchema().dump(current_user))
+
+
 @route("/users/<int:id>")
 @login_required
 @scopes_required("user.read")
