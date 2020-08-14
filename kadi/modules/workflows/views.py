@@ -37,18 +37,15 @@ def workflows():
 @qparam("workflow", None, type=int)
 def editor(qparams):
     """Page for the workflow editor application."""
-    current_workflow = None
+    initial_workflow = None
 
     if qparams["workflow"]:
         workflow = Workflow.query.get(qparams["workflow"])
-        if workflow.creator == current_user:
-            current_workflow = url_for("api.get_workflow", id=workflow.id)
+        if workflow is not None and workflow.creator == current_user:
+            initial_workflow = url_for("api.get_workflow", id=workflow.id)
 
     return render_template(
         "workflows/editor.html",
         title="Workflow editor",
-        js_resources={
-            "new_workflow_endpoint": url_for("api.new_workflow"),
-            "current_workflow": current_workflow,
-        },
+        js_resources={"initial_workflow_endpoint": initial_workflow},
     )

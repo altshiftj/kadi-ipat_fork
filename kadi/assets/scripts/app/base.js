@@ -18,7 +18,7 @@ import BaseNavSearch from 'scripts/lib/components/BaseNavSearch.vue';
 import NotificationAlert from 'scripts/lib/components/NotificationAlert.vue';
 import NotificationToast from 'scripts/lib/components/NotificationToast.vue';
 
-// Stop after the current logo animation iteration after the site loaded.
+// Stop the logo animation once the site loaded and the current animation iteration finished.
 const stopAnimation = () => [].forEach.call(document.querySelectorAll('.kadi-logo'), (el) => {
   el.style.animation = 'none';
 });

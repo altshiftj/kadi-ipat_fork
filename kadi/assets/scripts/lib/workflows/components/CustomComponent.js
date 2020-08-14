@@ -18,7 +18,7 @@ import TextControl from 'scripts/lib/workflows/controls/TextControl';
 import IntControl from 'scripts/lib/workflows/controls/IntControl';
 import FloatControl from 'scripts/lib/workflows/controls/FloatControl';
 import Node from 'scripts/lib/workflows/Node.vue';
-import {Parameter, Relation} from 'scripts/lib/workflows/ParameterClass';
+import {Parameter, Relation} from 'scripts/lib/workflows/relations';
 
 export default class CustomComponent extends Rete.Component {
   constructor(tool, numSocket, strSocket, flagSocket, depSocket, anyTypeSocket) {
