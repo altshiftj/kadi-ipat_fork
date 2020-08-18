@@ -88,8 +88,18 @@ export default class WorkflowEditor extends Rete.NodeEditor {
         currentNode.data = {
           str: data.nodes[index].model.value,
         };
-      } else if (nodeName === 'Float' || nodeName === 'Number') {
-        currentNode.name = 'Number';
+      } else if (nodeName === 'Float') {
+        currentNode.name = 'Float';
+        currentNode.inputs = {};
+        currentNode.outputs = {
+          float: {connections: []},
+        };
+
+        currentNode.data = {
+          float: data.nodes[index].model.value,
+        };
+      } else if (nodeName === 'Integer') {
+        currentNode.name = 'Integer';
         currentNode.inputs = {};
         currentNode.outputs = {
           num: {connections: []},
@@ -187,18 +197,15 @@ export default class WorkflowEditor extends Rete.NodeEditor {
     }
 
     // Include all connections.
-
     for (let index = 0; index < data.connections.length; index++) {
       const currentConnection = data.connections[index];
       const inId = uuidArray.findIndex((element) => element === currentConnection.in_id); // ID of the input node.
       const inIndex = currentConnection.in_index; // Index of the used port.
       const outId = uuidArray.findIndex((element) => element === currentConnection.out_id); // ID of the output node.
       const outIndex = currentConnection.out_index; // Index of the used port.
-
       // At this point the input and output nodes used in the connection are known.
       const inputName = Object.keys(convertedData.nodes[inId].inputs)[inIndex];
       const outputName = Object.keys(convertedData.nodes[outId].outputs)[outIndex];
-
       const nodeInput = {
         node: outId,
         output: outputName,
@@ -245,7 +252,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
         } else {
           newNode.model.name = oldNode.name;
         }
-        newNode.model.value = oldNode.data.str || oldNode.data.num || oldNode.data.flag;
+        newNode.model.value = oldNode.data.str || oldNode.data.float || oldNode.data.num || oldNode.data.flag;
       } else if (oldNode.componentType === 'ToolNode') {
         newNode.model.name = oldNode.componentType;
         newNode.model.tool = {
