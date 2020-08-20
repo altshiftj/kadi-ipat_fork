@@ -57,8 +57,8 @@ def create_record(
     :param type: (optional) See :attr:`.Record.type`.
     :param description: (optional) See :attr:`.Record.description`.
     :param extras: (optional) See :attr:`.Record.extras`.
-    :param tags: (optional) A list of tag names to tag the record with. See
-        :meth:`.Tag.tag_object`.
+    :param tags: (optional) A list of tag names to tag the record with. See also
+        :class:`.Tag`.
     :param state: (optional) See :attr:`.Record.state`.
     :param visibility: (optional) See :attr:`.Record.visibility`.
     :return: The created record or ``None`` if the record could not be created.
@@ -78,7 +78,7 @@ def create_record(
     )
 
     if tags is not None:
-        Tag.tag_object(record, tags)
+        record.set_tags(tags)
 
     try:
         db.session.flush()
@@ -98,8 +98,8 @@ def update_record(record, tags=None, **kwargs):
     r"""Update an existing record.
 
     :param record: The record to update.
-    :param tags: (optional) A list of tag names to tag the record with. See
-        :meth:`.Tag.tag_object`.
+    :param tags: (optional) A list of tag names to tag the record with. See also
+        :class:`.Tag`.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the record was updated successfully, ``False`` otherwise.
@@ -113,7 +113,7 @@ def update_record(record, tags=None, **kwargs):
         record.plain_description = strip_markdown(kwargs["description"])
 
     if tags is not None:
-        Tag.tag_object(record, tags)
+        record.set_tags(tags)
 
     try:
         db.session.flush()

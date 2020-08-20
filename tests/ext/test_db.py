@@ -18,7 +18,7 @@ from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
 
 
-def test_get_active_or_404(dummy_record, user_context):
+def test_query_get_active_or_404(dummy_record, user_context):
     """Test if the "get_active_or_404" query shortcut works correctly."""
     with user_context():
         assert Record.query.get_active_or_404(dummy_record.id).id == dummy_record.id
@@ -29,7 +29,7 @@ def test_get_active_or_404(dummy_record, user_context):
             Record.query.get_active_or_404(dummy_record.id)
 
 
-def test_active(dummy_record, user_context):
+def test_query_active(dummy_record, user_context):
     """Test if the "active" query shortcut works correctly."""
     with user_context():
         assert Record.query.active().first().id == dummy_record.id

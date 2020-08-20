@@ -54,7 +54,7 @@ def test_before_app_request_session(monkeypatch, client, user_session):
 
 
 def test_before_app_request_api(monkeypatch, api_client, dummy_access_token):
-    """Test the before_app_request handler using a personal access token."""
+    """Test the before_app_request handler using a personal API access token."""
 
     # Check if an unconfirmed email is handled correctly.
     monkeypatch.setitem(

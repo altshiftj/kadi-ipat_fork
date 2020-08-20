@@ -59,7 +59,7 @@ def test_get_api_version(client, user_session):
 
 
 def test_get_api_access_token(api_client, dummy_access_token):
-    """Test if the API access token is retrieved correctly."""
+    """Test if the personal API access token is retrieved correctly."""
     assert get_api_access_token() is None
 
     with api_client() as client:

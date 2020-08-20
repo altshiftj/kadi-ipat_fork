@@ -101,7 +101,7 @@ class EditGroupForm(BaseGroupForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Group, self.group)
+        check_duplicate_identifier(identifier, Group, exclude=self.group)
 
 
 class LinkResourcesForm(FlaskForm):

@@ -93,7 +93,7 @@ class GroupSchema(KadiSchema):
 
     @post_load
     def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Group, self.previous_group)
+        check_duplicate_identifier(data, Group, exclude=self.previous_group)
         return data
 
     def _generate_links(self, obj):

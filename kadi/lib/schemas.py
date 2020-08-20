@@ -95,15 +95,12 @@ class NonEmptyString(fields.String):
 
 
 class SortedPluck(fields.Pluck):
-    """Pluck field that sorts its serialized output.
-
-    Only applies sorting if the output is a list. The list entries have to be sortable.
-    """
+    """Pluck field that sorts its serialized output in case ``many`` is set."""
 
     def _serialize(self, nested_obj, attr, obj, **kwargs):
         output = super()._serialize(nested_obj, attr, obj, **kwargs)
 
-        if isinstance(output, list):
+        if self.many:
             return sorted(output)
 
         return output
@@ -145,7 +142,7 @@ def validate_mimetype(value):
     _validate_mimetype(value)
 
 
-def check_duplicate_identifier(data, model, obj):
+def check_duplicate_identifier(data, model, exclude=None):
     """Check for a duplicate identifier in a schema.
 
     Has to be called manually after the usual validation as further arguments are needed
@@ -153,11 +150,13 @@ def check_duplicate_identifier(data, model, obj):
 
     :param data: The schema's data.
     :param model: The model the check the identifier in.
-    :param obj: (optional) The current object if editing an existing one.
+    :param exclude: (optional) An object that should be excluded in the check.
     """
-    identifier = data.get("identifier", None)
+    identifier = data.get("identifier")
     if identifier is not None:
         obj_to_check = model.query.filter_by(identifier=identifier).first()
 
-        if obj_to_check and (not obj or obj.identifier != identifier):
+        if obj_to_check is not None and (
+            exclude is None or exclude.id != obj_to_check.id
+        ):
             raise ValidationError("Identifier is already in use.", "identifier")

@@ -84,23 +84,3 @@ class Tag(SimpleReprMixin, db.Model):
                 return tag_query.first()
 
         return tag
-
-    @classmethod
-    def tag_object(cls, obj, names):
-        """Tag an object with one or multiple tags.
-
-        The given object needs a ``tags`` relationship. Will create a new tag object for
-        each tag name that does not yet exist in the database and remove tags from the
-        given object that are not in the given list.
-
-        :param obj: The object to tag.
-        :param names: A list of tag names.
-        """
-        for tag in obj.tags:
-            if tag.name not in names:
-                obj.tags.remove(tag)
-
-        for name in names:
-            tag = cls.get_or_create(name)
-            if tag not in obj.tags:
-                obj.tags.append(tag)

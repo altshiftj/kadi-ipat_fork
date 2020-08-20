@@ -67,7 +67,6 @@ class EditProfileForm(FlaskForm):
     submit = SubmitField("Save changes")
 
     def __init__(self, user, *args, **kwargs):
-        # Prepopulate using the user data if the form was not submitted.
         data = {
             "displayname": user.identity.displayname,
             "email": user.identity.email,
@@ -78,19 +77,18 @@ class EditProfileForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if user.identity.type != "local":
-            description = (
+            self.email.description = (
                 "Automatically set based on your"
                 f" {user.identity.Meta.identity_type['name']} account."
             )
-            self.email.description = description
 
-        identity_class = current_app.config["AUTH_PROVIDERS"][user.identity.type][
-            "identity_class"
-        ]
-        validator = Length(
-            max=identity_class.Meta.check_constraints["displayname"]["length"]["max"]
+        self.displayname.validators.append(
+            Length(
+                max=current_app.config["AUTH_PROVIDERS"][user.identity.type][
+                    "identity_class"
+                ].Meta.check_constraints["displayname"]["length"]["max"]
+            )
         )
-        self.displayname.validators.append(validator)
 
 
 class ChangePasswordForm(FlaskForm):

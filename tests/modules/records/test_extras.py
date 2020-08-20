@@ -12,12 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import math
+from datetime import datetime
+from datetime import timezone
 
 import pytest
 from marshmallow import ValidationError
 from werkzeug.datastructures import MultiDict
 
-from kadi.lib.utils import utcnow
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import parse_extra_formdata
 
@@ -32,31 +33,59 @@ def test_extras_jsonb(db, dummy_record):
 
 
 @pytest.mark.parametrize(
-    "extra",
+    "data,extra",
     [
-        {"key": "test", "type": "str"},
-        {"key": "test", "type": "str", "value": None},
-        {"key": "test", "type": "str", "value": "test"},
-        {"key": "test", "type": "int", "value": 123, "unit": "cm"},
-        {"key": "test", "type": "float", "value": 1e123, "unit": "cm"},
-        {"key": "test", "type": "date", "value": "2020-01-01T00:00:00.000Z"},
-        {"key": "test", "type": "date", "value": utcnow()},
-        {"key": "test", "type": "bool", "value": True},
-        {
-            "key": "test",
-            "type": "dict",
-            "value": [{"key": "test", "type": "str", "value": "test"}],
-        },
-        {"key": "test", "type": "list", "value": [{"type": "str", "value": "test"}]},
+        ({"key": "test", "type": "str"}, {"key": "test", "type": "str", "value": None}),
+        ({"key": "test", "type": "str", "value": None}, None),
+        ({"key": "test", "type": "str", "value": "test"}, None),
+        (
+            {"key": "test", "type": "int", "value": 123},
+            {"key": "test", "type": "int", "value": 123, "unit": None},
+        ),
+        ({"key": "test", "type": "float", "value": 1e123, "unit": "cm"}, None),
+        (
+            {"key": "test", "type": "date", "value": "2020-01-01T00:00:00.000Z"},
+            {"key": "test", "type": "date", "value": "2020-01-01T00:00:00+00:00"},
+        ),
+        (
+            {
+                "key": "test",
+                "type": "date",
+                "value": datetime.strptime(
+                    "2020-01-01T00:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"
+                ).replace(tzinfo=timezone.utc),
+            },
+            {"key": "test", "type": "date", "value": "2020-01-01T00:00:00+00:00"},
+        ),
+        ({"key": "test", "type": "bool", "value": True}, None),
+        (
+            {
+                "key": "test",
+                "type": "dict",
+                "value": [{"key": "test", "type": "str", "value": "test"}],
+            },
+            None,
+        ),
+        (
+            {
+                "key": "test",
+                "type": "list",
+                "value": [{"type": "str", "value": "test"}],
+            },
+            None,
+        ),
     ],
 )
-def test_extra_schema_success(extra):
+def test_extra_schema_success(data, extra):
     """Test if the extra schema validates valid extras correctly."""
-    ExtraSchema().load(extra)
+    if extra is None:
+        extra = data
+
+    assert ExtraSchema().load(data) == extra
 
 
 @pytest.mark.parametrize(
-    "extra",
+    "data",
     [
         {"type": "str", "value": "test"},
         {"key": " ", "type": "str"},
@@ -81,10 +110,10 @@ def test_extra_schema_success(extra):
         {"key": "test", "type": "list", "value": [{"key": "test"}]},
     ],
 )
-def test_extra_schema_error(extra):
+def test_extra_schema_error(data):
     """Test if the extra schema validates invalid extras correctly."""
     with pytest.raises(ValidationError):
-        ExtraSchema().load(extra)
+        ExtraSchema().load(data)
 
 
 @pytest.mark.parametrize(

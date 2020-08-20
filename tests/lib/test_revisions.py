@@ -12,9 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.revisions.models import Revision
+from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.revisions.utils import get_revision_columns
-from kadi.lib.tags.models import Tag
+from kadi.modules.records.core import update_record
 from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import RecordSchema
 
 
 def test_create_revision(dummy_record, dummy_user):
@@ -32,7 +35,7 @@ def test_create_revision(dummy_record, dummy_user):
     assert dummy_record.revisions.count() == 1
 
     dummy_record.identifier = "test"
-    Tag.tag_object(dummy_record, ["test"])
+    dummy_record.set_tags(["test"])
     create_revision(dummy_record, user=dummy_user)
     second_revision = dummy_record.revisions[1]
 
@@ -41,6 +44,26 @@ def test_create_revision(dummy_record, dummy_user):
     assert second_revision.parent.id == first_revision.id
     assert second_revision.identifier == "test"
     assert second_revision.tags == [{"name": "test"}]
+
+
+def test_object_revision_schema(dummy_record, dummy_user, user_context):
+    """Test if the object revision schema works correctly."""
+    with user_context():
+        update_record(dummy_record, tags=["test"])
+
+    revision = dummy_record.revisions.join(Revision).order_by(Revision.timestamp)[-1]
+
+    schema = ObjectRevisionSchema(
+        schema=RecordSchema,
+        api_endpoint="api.get_record_revision",
+        view_endpoint="records.view_record_revision",
+        endpoint_args={"record_id": dummy_record.id},
+    )
+    data = schema.dump(revision)
+
+    assert data["object_id"] == dummy_record.id
+    assert "test" in data["data"]["tags"]
+    assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
 
 
 def test_get_revision_columns(monkeypatch):

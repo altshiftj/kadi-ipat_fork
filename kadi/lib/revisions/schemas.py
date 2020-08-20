@@ -39,10 +39,11 @@ class ObjectRevisionSchema(KadiSchema):
     :param schema: (optional) The schema to represent the revisioned object with.
     :param api_endpoint: (optional) An API endpoint to get the current object revision.
     :param view_endpoint: (optional) An endpoint to view the current object revision.
+        Only relevant for internal usage.
     :param endpoint_args: (optional) Additional keyword arguments to append to the API
         and/or view endpoints when building the corresponding URL.
     :param view_object_url: (optional) A URL to view the actual object the current
-        revision refers to.
+        revision refers to. Only relevant for internal usage.
     """
 
     id = fields.Integer(dump_only=True)

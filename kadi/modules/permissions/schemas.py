@@ -33,9 +33,6 @@ class PermissionSchema(KadiSchema):
     description = fields.Method("_generate_description")
 
     def _generate_description(self, obj):
-        if isinstance(obj, dict):
-            return obj["description"]
-
         return get_action_description(obj.action, obj.object)
 
 
@@ -82,6 +79,7 @@ class UserRoleSchema(KadiSchema):
     def _generate_actions(self, obj):
         actions = {}
 
+        # Only supported when used in tandem with "dump_from_iterable".
         if not isinstance(obj, dict):
             return actions
 
@@ -140,6 +138,7 @@ class GroupRoleSchema(KadiSchema):
     def _generate_actions(self, obj):
         actions = {}
 
+        # Only supported when used in tandem with "dump_from_iterable".
         if not isinstance(obj, dict) or not self.obj:
             return actions
 

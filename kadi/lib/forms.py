@@ -41,8 +41,11 @@ class DynamicSelectField(SelectField):
 
     def __init__(self, *args, **kwargs):
         self.initial = None
+
         kwargs["default"] = None
+        kwargs["choices"] = None
         kwargs["validate_choice"] = False
+
         super().__init__(*args, **kwargs)
 
 
@@ -55,7 +58,10 @@ class DynamicMultiSelectField(SelectMultipleField):
 
     def __init__(self, *args, **kwargs):
         self.initial = []
+
         kwargs["default"] = []
+        kwargs["choices"] = None
+
         super().__init__(*args, **kwargs)
 
     def pre_validate(self, form):
@@ -85,7 +91,9 @@ class TagsField(DynamicMultiSelectField):
                 return False
 
             if self.max_len is not None and len(value) > self.max_len:
-                self.errors = [f"Tags must be smaller than {self.max_len} characters."]
+                self.errors = [
+                    f"Tags must be smaller than {self.max_len} character(s)."
+                ]
                 return False
 
         return True
@@ -98,6 +106,7 @@ class TagsField(DynamicMultiSelectField):
         for value in self.data:
             for converter in [lower, strip, normalize]:
                 value = converter(value)
+
             data.append(value)
 
         self.data = data
@@ -182,7 +191,7 @@ def validate_username(form, field):
     _validate_username(field.data)
 
 
-def check_duplicate_identifier(field, model, obj=None):
+def check_duplicate_identifier(field, model, exclude=None):
     """Check for a duplicate identifier in a form field.
 
     Has to be called manually after the usual validation as further arguments are needed
@@ -190,13 +199,15 @@ def check_duplicate_identifier(field, model, obj=None):
 
     :param field: The identifier field.
     :param model: The model the check the identifier in.
-    :param obj: (optional) The current object if editing an existing one.
+    :param exclude: (optional) An object that should be excluded in the check.
     """
     identifier = field.data
     if identifier is not None:
         obj_to_check = model.query.filter_by(identifier=identifier).first()
 
-        if obj_to_check and (not obj or obj.identifier != identifier):
+        if obj_to_check is not None and (
+            exclude is None or exclude.id != obj_to_check.id
+        ):
             raise StopValidation("Identifier is already in use.")
 
 

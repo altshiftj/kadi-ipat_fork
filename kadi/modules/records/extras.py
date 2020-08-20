@@ -81,7 +81,7 @@ class ExtraSchema(KadiSchema):
 
     key = NonEmptyString(required=True, filters=[strip, normalize])
 
-    value = fields.Raw(missing=None, allow_none=True)
+    value = fields.Raw(missing=None)
 
     unit = NonEmptyString(missing=None, filters=[strip, normalize])
 
@@ -115,6 +115,10 @@ class ExtraSchema(KadiSchema):
                         index,
                         field="unit",
                     )
+
+                # If no unit can be given it should not be included in the output at
+                # all.
+                del extra["unit"]
 
             if key in prev_keys:
                 self._validation_error("Duplicate value.", index, field="key")

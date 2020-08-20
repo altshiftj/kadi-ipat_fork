@@ -136,38 +136,42 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     )
 
     @property
-    def needs_email_confirmation(self):
-        """Check if a user needs email confirmation.
-
-        Note that ``False`` will also be returned if the :class:`.LocalProvider` is not
-        registered in the application.
-        """
-        from .providers.local import LocalProvider
-
-        return (
-            not self.is_merged
-            and self.identity.type == "local"
-            and not self.identity.email_confirmed
-            and LocalProvider.email_confirmation_required()
-        )
-
-    @property
-    def email_confirmed(self):
-        """Check if a user's email is confirmed."""
-        return not self.identity.type == "local" or self.identity.email_confirmed
-
-    @property
     def is_merged(self):
         """Check if a user was merged."""
         return self.new_user_id is not None
 
     @property
+    def email_confirmed(self):
+        """Check if a local user's email is confirmed.
+
+        This is the case if the user's current identity is not of type "local" or if
+        their email address was confirmed.
+        """
+        return not self.identity.type == "local" or self.identity.email_confirmed
+
+    @property
+    def needs_email_confirmation(self):
+        """Check if a user needs email confirmation.
+
+        This is the case if the user is not merged, their email address is not yet
+        confirmed and email confirmation is required by the local authentication
+        provider.
+        """
+        from .providers.local import LocalProvider
+
+        return (
+            not self.is_merged
+            and not self.email_confirmed
+            and LocalProvider.email_confirmation_required()
+        )
+
+    @property
     def is_active(self):
         """Check is a user is active.
 
-        A user is active if their authentication provider is registered, the user is not
-        merged and does not need email confirmation. See also :attr:`is_merged` and
-        :attr:`needs_email_confirmation`.
+        This is the case if the authentication provider of their current identity is
+        registered in the application, the user is not merged and does not need email
+        confirmation.
         """
         return (
             self.identity.type in current_app.config["AUTH_PROVIDERS"]
@@ -182,6 +186,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         :return: The new :class:`.User` object.
         """
         user = cls()
+
         db.session.add(user)
         return user
 
@@ -194,23 +199,28 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
         :param user: The user to be merged into the current one.
         """
-        update_dict = {"user_id": self.id}
 
-        # Note that this will only trigger bulk ORM events.
-        user.identities.update(update_dict)
-        user.records.update(update_dict)
-        user.files.update(update_dict)
-        user.temporary_files.update(update_dict)
-        user.uploads.update(update_dict)
-        user.collections.update(update_dict)
-        user.groups.update(update_dict)
-        user.tasks.update(update_dict)
-        user.notifications.update(update_dict)
-        user.access_tokens.update(update_dict)
-        user.templates.update(update_dict)
-        user.revisions.update(update_dict)
-        user.workflows.update(update_dict)
+        # Migrate identities and resources.
+        relationships = [
+            "identities",
+            "records",
+            "files",
+            "temporary_files",
+            "uploads",
+            "collections",
+            "groups",
+            "tasks",
+            "notifications",
+            "access_tokens",
+            "templates",
+            "revisions",
+            "workflows",
+        ]
 
+        for relationship in relationships:
+            getattr(user, relationship).update({"user_id": self.id})
+
+        # Migrate permissions and roles.
         for permission in user.permissions:
             if permission not in self.permissions:
                 self.permissions.append(permission)
@@ -223,6 +233,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
         user.roles = []
 
+        # Set the ID of the new user, marking the old user as merged.
         user.new_user_id = self.id
 
 

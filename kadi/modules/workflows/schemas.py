@@ -58,9 +58,7 @@ class WorkflowSchema(KadiSchema):
         return links
 
     def _generate_actions(self, obj):
-        actions = {
+        return {
             "edit": url_for("api.edit_workflow", id=obj.id),
             "remove": url_for("api.remove_workflow", id=obj.id),
         }
-
-        return actions

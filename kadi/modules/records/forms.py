@@ -49,9 +49,9 @@ from kadi.modules.permissions.core import has_permission
 class BaseRecordForm(FlaskForm):
     """Base form class for use in creating or updating records.
 
-    :param record: (optional) A record used for prefilling the form.
     :param template: (optional) A record template used for prefilling the form. Will
         take precedence over the ``record`` parameter.
+    :param record: (optional) A record used for prefilling the form.
     """
 
     title = StringField(
@@ -103,7 +103,7 @@ class BaseRecordForm(FlaskForm):
         "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
-    def __init__(self, *args, record=None, template=None, **kwargs):
+    def __init__(self, *args, template=None, record=None, **kwargs):
         data = None
 
         if template is not None:
@@ -123,7 +123,7 @@ class BaseRecordForm(FlaskForm):
         super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
-            # Make sure to convert empty string data into None to keep missing type
+            # Make sure to convert empty string data into "None" to keep missing type
             # values consistent.
             if not self.type.data:
                 self.type.data = None
@@ -156,8 +156,8 @@ class BaseRecordForm(FlaskForm):
 class NewRecordForm(BaseRecordForm):
     """A form for use in creating new records.
 
-    :param record: (optional) See :class:`BaseRecordForm`.
     :param template: (optional) See :class:`BaseRecordForm`.
+    :param record: (optional) See :class:`BaseRecordForm`.
     :param collection: (optional) A collection used for prefilling the linked
         collections. When ``record`` is given, the collections of the record will take
         precedence.
@@ -180,7 +180,7 @@ class NewRecordForm(BaseRecordForm):
     submit = SubmitField("Create record")
 
     def __init__(
-        self, *args, record=None, collection=None, template=None, user=None, **kwargs
+        self, *args, template=None, record=None, collection=None, user=None, **kwargs
     ):
         user = user if user is not None else current_user
 
@@ -195,11 +195,9 @@ class NewRecordForm(BaseRecordForm):
 
         super().__init__(*args, record=record, template=template, **kwargs)
 
-        readable_collections = get_permitted_objects(user, "read", "collection")
-        linkable_collections = get_permitted_objects(user, "link", "collection")
-
         permitted_collections = (
-            readable_collections.intersect(linkable_collections)
+            get_permitted_objects(user, "read", "collection")
+            .intersect(get_permitted_objects(user, "link", "collection"))
             .filter(Collection.state == "active")
             .with_entities(Collection.id)
         )
@@ -230,17 +228,17 @@ class NewRecordForm(BaseRecordForm):
         # arguments.
         else:
             if record is not None:
-                self._fields["copy_permission"].initial = (
-                    record.id,
-                    "@" + record.identifier,
-                )
-
                 collections = record.collections.filter(
                     Collection.id.in_(permitted_collection_ids)
                 )
                 self._fields["linked_collections"].initial = [
                     (c.id, "@" + c.identifier) for c in collections
                 ]
+
+                self._fields["copy_permission"].initial = (
+                    record.id,
+                    "@" + record.identifier,
+                )
 
             elif collection is not None and collection.id in permitted_collection_ids:
                 self._fields["linked_collections"].initial = [
@@ -266,7 +264,7 @@ class EditRecordForm(BaseRecordForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Record, self.record)
+        check_duplicate_identifier(identifier, Record, exclude=self.record)
 
 
 class LinkRecordForm(FlaskForm):
@@ -438,5 +436,5 @@ class EditFileForm(FlaskForm):
                 File.name == name,
             ).first()
 
-            if file is not None and file != self.file:
+            if file is not None and self.file.id != file.id:
                 raise ValidationError("Name is already in use.")

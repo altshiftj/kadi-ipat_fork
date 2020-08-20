@@ -49,7 +49,4 @@ class AccessTokenSchema(KadiSchema):
     _actions = fields.Method("_generate_actions")
 
     def _generate_actions(self, obj):
-        actions = {
-            "remove": url_for("api.remove_access_token", id=obj.id),
-        }
-        return actions
+        return {"remove": url_for("api.remove_access_token", id=obj.id)}

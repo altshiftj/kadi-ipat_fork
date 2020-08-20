@@ -92,7 +92,6 @@ class BaseCollectionForm(FlaskForm):
     def __init__(self, *args, collection=None, **kwargs):
         data = None
         if collection is not None:
-            # Only copy simple fields directly for prefilling.
             data = {
                 "title": collection.title,
                 "identifier": collection.identifier,
@@ -142,17 +141,15 @@ class NewCollectionForm(BaseCollectionForm):
         ):
             collection = None
 
-        readable_records = get_permitted_objects(user, "read", "record")
-        linkable_records = get_permitted_objects(user, "link", "record")
+        super().__init__(*args, collection=collection, **kwargs)
 
         permitted_records = (
-            readable_records.intersect(linkable_records)
+            get_permitted_objects(user, "read", "record")
+            .intersect(get_permitted_objects(user, "link", "record"))
             .filter(Record.state == "active")
             .with_entities(Record.id)
         )
         permitted_record_ids = [r.id for r in permitted_records]
-
-        super().__init__(*args, collection=collection, **kwargs)
 
         # Set the initial values of the dynamic selections based on the submitted form
         # data.
@@ -181,15 +178,15 @@ class NewCollectionForm(BaseCollectionForm):
         # Set the initial values of the dynamic selections based on the given
         # arguments.
         elif collection is not None:
-            self._fields["copy_permission"].initial = (
-                collection.id,
-                "@" + collection.identifier,
-            )
-
             records = collection.records.filter(Record.id.in_(permitted_record_ids))
             self._fields["linked_records"].initial = [
                 (r.id, "@" + r.identifier) for r in records
             ]
+
+            self._fields["copy_permission"].initial = (
+                collection.id,
+                "@" + collection.identifier,
+            )
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
@@ -210,7 +207,7 @@ class EditCollectionForm(BaseCollectionForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Collection, self.collection)
+        check_duplicate_identifier(identifier, Collection, exclude=self.collection)
 
 
 class LinkResourcesForm(FlaskForm):

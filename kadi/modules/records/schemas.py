@@ -112,7 +112,7 @@ class RecordSchema(KadiSchema):
 
     @post_load
     def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Record, self.previous_record)
+        check_duplicate_identifier(data, Record, exclude=self.previous_record)
 
         if "tags" in data:
             data["tags"] = [tag["name"] for tag in data["tags"]]
@@ -196,20 +196,18 @@ class RecordLinkSchema(KadiSchema):
     _actions = fields.Method("_generate_actions")
 
     def _generate_links(self, obj):
-        links = {
+        return {
             "self": url_for(
                 "api.get_record_link", record_id=obj.record_from_id, link_id=obj.id
-            ),
+            )
         }
-        return links
 
     def _generate_actions(self, obj):
-        actions = {
+        return {
             "remove_link": url_for(
                 "api.remove_record_link", record_id=obj.record_from_id, link_id=obj.id
-            ),
+            )
         }
-        return actions
 
 
 class FileSchema(KadiSchema):
@@ -217,8 +215,10 @@ class FileSchema(KadiSchema):
 
     See :class:`.File`.
 
-    :param previous_file: (optional) A file whose name should be excluded when checking
-        for duplicates while deserializing.
+    :param record: (optional) A record the file to be deserialized belongs to. Will be
+        used to check for duplicate filenames while deserializing.
+    :param previous_file: (optional) A file that will be excluded when checking for
+        duplicate filenames while deserializing.
     """
 
     id = fields.String(required=True, validate=ValidateUUID(version=4))
@@ -259,21 +259,24 @@ class FileSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(self, previous_file=None, **kwargs):
+    def __init__(self, record=None, previous_file=None, **kwargs):
         super().__init__(**kwargs)
+        self.record = record
         self.previous_file = previous_file
 
     @post_load
     def _post_load(self, data, **kwargs):
-        name = data.get("name", None)
-        if name is not None:
+        name = data.get("name")
+        if name is not None and self.record is not None:
             file = File.query.filter(
-                File.record_id == self.previous_file.record_id,
+                File.record_id == self.record.id,
                 File.state == "active",
                 File.name == name,
             ).first()
 
-            if file is not None and file != self.previous_file:
+            if file is not None and (
+                self.previous_file is None or self.previous_file.id != file.id
+            ):
                 raise ValidationError("Name is already in use.", "name")
 
         return data
@@ -391,17 +394,15 @@ class UploadSchema(KadiSchema):
     _actions = fields.Method("_generate_actions")
 
     def _generate_links(self, obj):
-        links = {
+        return {
             "status": url_for(
                 "api.get_upload_status", record_id=obj.record_id, upload_id=obj.id
             ),
             "record": url_for("api.get_record", id=obj.record_id),
         }
 
-        return links
-
     def _generate_actions(self, obj):
-        actions = {
+        return {
             "upload_chunk": url_for(
                 "api.upload_chunk", record_id=obj.record_id, upload_id=obj.id
             ),
@@ -412,5 +413,3 @@ class UploadSchema(KadiSchema):
                 "api.delete_upload", record_id=obj.record_id, upload_id=obj.id
             ),
         }
-
-        return actions

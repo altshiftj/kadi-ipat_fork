@@ -55,6 +55,7 @@ def select_tags(qparams):
         )
         queries.append(tags_query)
 
+    # The union already selects distinct values.
     tags = (
         queries[0]
         .union(*queries[1:])

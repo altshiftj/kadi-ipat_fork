@@ -62,7 +62,7 @@ def new_user():
 
 
 @pytest.fixture
-def dummy_user():
+def dummy_user(db):
     """Fixture to create a new local dummy user."""
     username = password = "dummy-user"
 
@@ -72,13 +72,14 @@ def dummy_user():
         email="dummy-user@example.com",
         displayname="Dummy user",
     )
+    db.session.commit()
 
     return identity.user
 
 
 @pytest.fixture
 def new_access_token(dummy_user):
-    """Fixture to create a new personal access token factory."""
+    """Fixture to create a new personal API access token factory."""
 
     def _new_token(user=None, name=None, token=None, **kwargs):
         user = user if user is not None else dummy_user
@@ -93,10 +94,11 @@ def new_access_token(dummy_user):
 
 
 @pytest.fixture
-def dummy_access_token(dummy_user):
-    """Fixture to create a new dummy personal access token."""
+def dummy_access_token(db, dummy_user):
+    """Fixture to create a new dummy personal API access token."""
     token = AccessToken.new_token()
     create_access_token(name="dummy-token", token=token, user=dummy_user)
+    db.session.commit()
 
     return token
 
@@ -125,11 +127,12 @@ def new_record(dummy_user):
 
 
 @pytest.fixture
-def dummy_record(dummy_user):
+def dummy_record(db, dummy_user):
     """Fixture to create a new dummy record."""
     record = create_record(
         creator=dummy_user, identifier="dummy-record", title="Dummy record"
     )
+    db.session.commit()
 
     return record
 
@@ -197,6 +200,7 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
 
     file.size = os.path.getsize(filepath)
     create_revision(file, user=dummy_user)
+    db.session.commit()
 
     return file
 
@@ -227,11 +231,12 @@ def new_upload(dummy_record, dummy_user):
 
 
 @pytest.fixture
-def dummy_upload(dummy_record, dummy_user):
+def dummy_upload(db, dummy_record, dummy_user):
     """Fixture to create a new dummy upload."""
     upload = Upload.create(
         creator=dummy_user, record=dummy_record, name=f"dummy.txt", size=0
     )
+    db.session.commit()
 
     return upload
 
@@ -260,11 +265,12 @@ def new_collection(dummy_user):
 
 
 @pytest.fixture
-def dummy_collection(dummy_user):
+def dummy_collection(db, dummy_user):
     """Fixture to create a new dummy collection."""
     collection = create_collection(
         creator=dummy_user, identifier="dummy-collection", title="Dummy collection"
     )
+    db.session.commit()
 
     return collection
 
@@ -293,11 +299,12 @@ def new_group(dummy_user):
 
 
 @pytest.fixture
-def dummy_group(dummy_user):
+def dummy_group(db, dummy_user):
     """Fixture to create a new dummy group."""
     group = create_group(
         creator=dummy_user, identifier="dummy-group", title="Dummy group"
     )
+    db.session.commit()
 
     return group
 
@@ -327,11 +334,12 @@ def new_template(dummy_user):
 
 
 @pytest.fixture
-def dummy_template(dummy_user):
+def dummy_template(db, dummy_user):
     """Fixture to create a new dummy template."""
     template = create_template(
         creator=dummy_user, name="dummy-template", type="record", data={}
     )
+    db.session.commit()
 
     return template
 

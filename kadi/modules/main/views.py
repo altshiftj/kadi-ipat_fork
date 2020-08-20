@@ -41,7 +41,7 @@ def index():
         (Record, records_query, "records.view_record"),
         (Collection, collections_query, "collections.view_collection"),
     ]:
-        ressources_query = query.with_entities(
+        resources_query = query.with_entities(
             model.id,
             model.title,
             model.identifier,
@@ -52,7 +52,7 @@ def index():
             db.literal(endpoint).label("endpoint"),
         ).filter(model.state == "active")
 
-        resource_queries.append(ressources_query)
+        resource_queries.append(resources_query)
 
     resources = (
         resource_queries[0]

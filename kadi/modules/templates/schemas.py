@@ -72,7 +72,7 @@ class TemplateSchema(KadiSchema):
     def _post_load(self, data, **kwargs):
         current_type = data.get("type") or self.type
 
-        # Both fields could be missing if the schema is loaded partially.
+        # The data field could also be missing if the schema is loaded partially.
         if current_type is None or "data" not in data:
             return data
 
@@ -120,11 +120,9 @@ class TemplateSchema(KadiSchema):
         return links
 
     def _generate_actions(self, obj):
-        actions = {
+        return {
             "edit": url_for("api.edit_template", id=obj.id),
             "delete": url_for("api.delete_template", id=obj.id),
             "add_user_role": url_for("api.add_template_user_role", id=obj.id),
             "add_group_role": url_for("api.add_template_group_role", id=obj.id),
         }
-
-        return actions

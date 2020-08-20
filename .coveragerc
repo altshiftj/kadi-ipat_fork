@@ -3,4 +3,8 @@ branch = true
 source = kadi
 omit =
   kadi/cli/*
+  kadi/lib/mails/backend.py
+  kadi/lib/mails/message.py
+  kadi/lib/plugins/*
+  kadi/migrations/*
   kadi/wsgi.py

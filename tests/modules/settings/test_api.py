@@ -36,4 +36,6 @@ def test_remove_access_token(client, dummy_access_token, user_session):
 
     with user_session():
         response = client.delete(url_for("api.remove_access_token", id=access_token.id))
+
         check_api_response(response, status_code=204)
+        assert not AccessToken.query.all()

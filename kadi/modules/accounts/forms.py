@@ -49,7 +49,7 @@ def get_login_form(provider):
     if provider in auth_providers:
         form = auth_providers[provider]["form_class"]()
 
-        # Save the provider on the form so it can be referenced easily in a template.
+        # Save the provider on the form so it can be referenced later on.
         form._provider = provider
 
         for field in form._fields.values():

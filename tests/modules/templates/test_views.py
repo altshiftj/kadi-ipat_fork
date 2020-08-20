@@ -101,4 +101,4 @@ def test_delete_template(client, dummy_template, user_session):
         )
 
         check_view_response(response, status_code=302)
-        assert Template.query.get(dummy_template.id) is None
+        assert not Template.query.all()

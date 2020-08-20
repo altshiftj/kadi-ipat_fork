@@ -168,6 +168,10 @@ Storage
 Tags
 ----
 
+.. automodule:: kadi.lib.tags.core
+   :members:
+   :show-inheritance:
+
 .. automodule:: kadi.lib.tags.schemas
    :members:
    :show-inheritance:

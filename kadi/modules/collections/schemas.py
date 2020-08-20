@@ -102,7 +102,7 @@ class CollectionSchema(KadiSchema):
 
     @post_load
     def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Collection, self.previous_collection)
+        check_duplicate_identifier(data, Collection, exclude=self.previous_collection)
 
         if "tags" in data:
             data["tags"] = [tag["name"] for tag in data["tags"]]

@@ -15,10 +15,13 @@ from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import TimestampMixin
 from kadi.lib.search.core import SearchableMixin
+from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
-class Collection(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
+class Collection(
+    SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.Model
+):
     """Model to represent record collections."""
 
     class Meta:

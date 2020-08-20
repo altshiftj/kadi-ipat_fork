@@ -47,8 +47,8 @@ def create_collection(
     :param creator: (optional) The user that created the collection. Defaults to the
         current user.
     :param description: (optional) See :attr:`.Collection.description`.
-    :param tags: (optional) A list of tag names to tag the collection with. See
-        :meth:`.Tag.tag_object`.
+    :param tags: (optional) A list of tag names to tag the collection with. See also
+        :class:`.Tag`.
     :param state: (optional) See :attr:`.Collection.state`.
     :param visibility: (optional) See :attr:`.Collection.visibility`.
     :return: The created collection or ``None`` if the collection could not be created.
@@ -66,7 +66,7 @@ def create_collection(
     )
 
     if tags is not None:
-        Tag.tag_object(collection, tags)
+        collection.set_tags(tags)
 
     try:
         db.session.flush()
@@ -86,8 +86,8 @@ def update_collection(collection, tags=None, **kwargs):
     r"""Update an existing collection.
 
     :param collection: The collection to update.
-    :param tags: (optional) A list of tag names to tag the collection with. See
-        :meth:`.Tag.tag_object`.
+    :param tags: (optional) A list of tag names to tag the collection with. See also
+        :class:`.Tag`.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the collection was updated successfully, ``False`` otherwise.
@@ -101,7 +101,7 @@ def update_collection(collection, tags=None, **kwargs):
         collection.plain_description = strip_markdown(kwargs["description"])
 
     if tags is not None:
-        Tag.tag_object(collection, tags)
+        collection.set_tags(tags)
 
     try:
         db.session.flush()
