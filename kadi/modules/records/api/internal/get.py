@@ -104,7 +104,7 @@ def select_record_types(qparams):
         .filter(
             Record.state == "active",
             Record.type != None,
-            Record.type.ilike(f"%{qparams['term']}%"),
+            Record.type.like(f"%{qparams['term']}%"),
         )
         .with_entities(Record.type)
         .distinct()
