@@ -153,9 +153,7 @@ def is_internal_api_request():
 
 
 def get_api_version():
-    """Get the API version from the current request.
-
-    The API version will be parsed from the current request path.
+    """Get the API version from the current request path.
 
     :return: The current API version or ``None`` if the current request is not an API
         request or no valid version is found.
@@ -174,12 +172,10 @@ def get_api_version():
 
 
 def get_api_access_token():
-    """Get a personal API access token from the current request.
+    """Get a personal access token from the current request.
 
-    The API version will be parsed from the current request path.
-
-    :return: The current personal API access token object or ``None`` if no valid token
-        can be found or no request context currently exists.
+    :return: An access token object or ``None`` if no valid token can be found or no
+        request context currently exists.
     """
     if has_request_context():
         auth_header = request.headers.get("Authorization")

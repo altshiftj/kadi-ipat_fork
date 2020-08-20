@@ -28,7 +28,7 @@ from kadi.lib.web import get_error_message
 
 
 def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=None):
-    """Convenience function to create a new access token including its scopes.
+    """Convenience function to create a new personal access token including its scopes.
 
     Uses :meth:`.AccessToken.create` to create the access token and also creates and
     links all given scopes.
@@ -132,7 +132,7 @@ def json_error_response(
 def internal_endpoint(func):
     """Decorator to mark an API endpoint as internal.
 
-    Internal endpoints cannot be accessed by using a personal API access token.
+    Internal endpoints cannot be accessed by using a personal access token.
     """
 
     # Save the information about an endpoint being internal for use in the API

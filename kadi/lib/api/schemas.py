@@ -18,7 +18,7 @@ from kadi.lib.web import url_for
 
 
 class AccessTokenScopeSchema(KadiSchema):
-    """Schema to represent scopes of personal API access tokens.
+    """Schema to represent access token scopes.
 
     See :class:`.AccessTokenScope`.
     """
@@ -29,7 +29,7 @@ class AccessTokenScopeSchema(KadiSchema):
 
 
 class AccessTokenSchema(KadiSchema):
-    """Schema to represent personal API access tokens.
+    """Schema to represent personal access tokens.
 
     See :class:`.AccessToken`.
     """

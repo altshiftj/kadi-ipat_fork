@@ -22,7 +22,7 @@ from kadi.lib.utils import utcnow
 
 
 class AccessToken(SimpleReprMixin, db.Model):
-    """Model to represent personal API access tokens."""
+    """Model to represent personal access tokens."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -52,7 +52,7 @@ class AccessToken(SimpleReprMixin, db.Model):
     """
 
     token_hash = db.Column(db.Text, nullable=True, index=True)
-    """The hashed access token."""
+    """The actual, hashed token."""
 
     created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time the token was created at."""
@@ -79,7 +79,7 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     @staticmethod
     def new_token(num_bytes=24):
-        """Create a new random access token.
+        """Create a new random token.
 
         :param num_bytes: (optional) The number of bytes the generated token should
             have.
@@ -89,7 +89,7 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     @staticmethod
     def hash_token(token):
-        """Create a secure hash of an access token.
+        """Create a secure hash of a token.
 
         Simply uses SHA256 to hash the token, which should be enough in this case since
         the tokens themselves are randomly generated.
@@ -101,7 +101,7 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     @classmethod
     def filter_by_token(cls, token):
-        """Get an access token object from the database by a provided token.
+        """Get an access token object from the database using a token.
 
         :param token: The token to search for.
         :return: The access token object or ``None``.
@@ -111,7 +111,7 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     @classmethod
     def create(cls, *, user, name, expires_at=None, token=None):
-        """Create a new access token and add it to the database session.
+        """Create a new personal access token and add it to the database session.
 
         :param user: The user the access token should belong to.
         :param name: The access token's name.
@@ -137,7 +137,7 @@ class AccessToken(SimpleReprMixin, db.Model):
 
 
 class AccessTokenScope(SimpleReprMixin, db.Model):
-    """Model to represent personal API access token scopes."""
+    """Model to represent access token scopes."""
 
     class Meta:
         """Container to store meta class attributes."""

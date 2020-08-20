@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("settings.manage_tokens"), title="API access tokens" %}
+  {% snippet "breadcrumb", url=url_for("settings.manage_tokens"), title="Access tokens" %}
 {% endblock %}
 
 {% block content %}
@@ -24,6 +24,23 @@
     {% include "settings/snippets/settings_menu.html" %}
 
     <div class="card-body">
+      <div v-if="token">
+        <p class="text-muted">
+          <i class="fas fa-info-circle"></i>
+          A new personal access token has been created.
+          Please keep it somewhere safe as you will not be able to access it again.
+        </p>
+
+        <strong>Your personal access token</strong>
+        <div class="input-group input-group-sm">
+          <input class="form-control" readonly="true" :value="token">
+          <div class="input-group-append">
+            <clipboard-button :content="token" class="input-group-text"></clipboard-button>
+          </div>
+        </div>
+        <hr>
+      </div>
+
       <submission-form>
         {{ render_csrf() }}
 
@@ -73,23 +90,6 @@
 
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
-
-      <div v-if="token">
-        <hr>
-        <p class="text-muted">
-          <i class="fas fa-info-circle"></i>
-          A new personal API access token has been created.
-          Please keep it somewhere safe as you will not be able to access it again.
-        </p>
-
-        <strong>Your personal API access token</strong>
-        <div class="input-group input-group-sm">
-          <input class="form-control" readonly="true" :value="token">
-          <div class="input-group-append">
-            <clipboard-button :content="token" class="input-group-text"></clipboard-button>
-          </div>
-        </div>
-      </div>
 
       <hr>
 

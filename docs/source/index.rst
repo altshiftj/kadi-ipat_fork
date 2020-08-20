@@ -16,9 +16,8 @@ Technology (KIT) <https://www.iam.kit.edu/cms/english/index.php>`__.
 
 .. note::
 
-  This documentation is still a work in progress, see :ref:`Todos
-  <development-todos>` for an overview about incomplete/missing chapters, among
-  others.
+  This documentation is still a work in progress and does not cover all aspects
+  of Kadi4Mat yet.
 
 Table of Contents
 =================

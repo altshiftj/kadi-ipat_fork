@@ -115,7 +115,7 @@ def change_password():
 @bp.route("/access_tokens", methods=["GET", "POST"])
 @login_required
 def manage_tokens():
-    """Page for a user to manage their personal API access tokens."""
+    """Page for a user to manage their personal access tokens."""
     token = None
     form = NewAccessTokenForm()
     current_scopes = request.form.getlist("scopes")
@@ -143,7 +143,7 @@ def manage_tokens():
 
     return render_template(
         "settings/manage_tokens.html",
-        title="API access tokens",
+        title="Access tokens",
         form=form,
         js_resources={
             "token": token,

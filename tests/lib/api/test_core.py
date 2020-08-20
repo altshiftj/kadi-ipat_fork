@@ -21,7 +21,7 @@ from tests.utils import check_api_response
 
 
 def test_create_access_token(dummy_user):
-    """Test if personal API access tokens are created correctly."""
+    """Test if access tokens are created correctly."""
     token = AccessToken.new_token()
     access_token = create_access_token(
         name="test",
@@ -84,7 +84,7 @@ def test_internal_endpoint(api_client, client, dummy_access_token, user_session)
 
 
 def test_scopes_required(api_client, client, new_access_token, user_session):
-    """Test if scopes of personal API access tokens work correctly."""
+    """Test if scopes of access tokens work correctly."""
     endpoint = url_for("api.get_users")
 
     # Check if a token with a wrong scope does not work. Has to be done manually, as

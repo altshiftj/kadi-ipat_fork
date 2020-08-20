@@ -333,6 +333,23 @@ Celery beat, used to execute periodic tasks, needs its own unit file as well:
 
   kadi $ kadi utils celerybeat --out kadi-celerybeat.service
 
+The generated configurations should be rechecked as further customization may
+be necessary. Once both configurations are suitable, they can be enabled like
+this:
+
+.. code-block:: bash
+
+  sudo mv kadi-celery.service /etc/systemd/system/
+  sudo mv kadi-celerybeat.service /etc/systemd/system/
+
+To let systemd know about the new services and also configure them to start
+automatically when the system boots, the following commands can be used:
+
+.. code-block:: bash
+
+  sudo systemctl daemon-reload
+  sudo systemctl enable kadi-celery kadi-celerybeat
+
 The services need access to the ``/var/log/celery`` directory to store logs,
 which has to be created with the appropriate permissions:
 
@@ -354,23 +371,6 @@ created in ``/usr/lib/tmpfiles.d``:
   echo "d /var/run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf > /dev/null
 
 Again, the user and group need to be set appropriately.
-
-The generated configurations should be rechecked as further customization may
-be necessary. Once both configurations are suitable, they can be enabled like
-this:
-
-.. code-block:: bash
-
-  sudo mv kadi-celery.service /etc/systemd/system/
-  sudo mv kadi-celerybeat.service /etc/systemd/system/
-
-To let systemd know about the new services and also configure them to start
-automatically when the system boots, the following commands can be used:
-
-.. code-block:: bash
-
-  sudo systemctl daemon-reload
-  sudo systemctl enable kadi-celery kadi-celerybeat
 
 Setting up the application
 --------------------------

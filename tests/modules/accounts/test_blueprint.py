@@ -20,7 +20,7 @@ from tests.utils import check_view_response
 
 
 def test_before_app_request_session(monkeypatch, client, user_session):
-    """Test the before_app_request handler using a session."""
+    """Test the "before_app_request" handler using a session."""
 
     # Check if an unconfirmed email is handled correctly.
     monkeypatch.setitem(
@@ -54,7 +54,7 @@ def test_before_app_request_session(monkeypatch, client, user_session):
 
 
 def test_before_app_request_api(monkeypatch, api_client, dummy_access_token):
-    """Test the before_app_request handler using a personal API access token."""
+    """Test the "before_app_request" handler using an access token."""
 
     # Check if an unconfirmed email is handled correctly.
     monkeypatch.setitem(

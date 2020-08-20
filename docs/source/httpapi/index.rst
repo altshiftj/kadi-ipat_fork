@@ -31,7 +31,7 @@ accustomed to the API.
 While using the API via the browser simply requires being logged in, using it
 from another client requires creating a personal access token (PAT) first. Such
 a token can be created via the web interface in the menu found in *Settings >
-API access tokens* and will operate with the same permissions as the user that
+Access tokens* and will operate with the same permissions as the user that
 created the token. Besides specifying the name of the token, which only becomes
 important when managing multiple tokens, an expiration date can be set. This
 date can optionally be used to prohibit the usage of the token beyond the

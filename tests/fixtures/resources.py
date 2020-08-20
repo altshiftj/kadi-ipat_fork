@@ -79,7 +79,7 @@ def dummy_user(db):
 
 @pytest.fixture
 def new_access_token(dummy_user):
-    """Fixture to create a new personal API access token factory."""
+    """Fixture to create a new access token factory."""
 
     def _new_token(user=None, name=None, token=None, **kwargs):
         user = user if user is not None else dummy_user
@@ -95,7 +95,7 @@ def new_access_token(dummy_user):
 
 @pytest.fixture
 def dummy_access_token(db, dummy_user):
-    """Fixture to create a new dummy personal API access token."""
+    """Fixture to create a new dummy access token."""
     token = AccessToken.new_token()
     create_access_token(name="dummy-token", token=token, user=dummy_user)
     db.session.commit()
