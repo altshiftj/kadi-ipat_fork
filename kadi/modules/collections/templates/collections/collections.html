@@ -22,19 +22,19 @@
       {% if has_permission(current_user, "create", "collection", None) %}
         <a class="btn btn-primary btn-block mb-4" href="{{ url_for('collections.new_collection') }}">
           <i class="fas fa-plus-square"></i>
-          Create new collection
+          {% trans %}Create new collection{% endtrans %}
         </a>
       {% endif %}
 
       <div class="card mb-4">
-        <div class="card-header py-2">Results per page: {$ perPage $}</div>
+        <div class="card-header py-2">{% trans %}Results per page{% endtrans %}: {$ perPage $}</div>
         <range-slider class="mt-3 mx-2 mb-2" :min="10" :initial-value="perPage" @input="perPage = $event">
         </range-slider>
       </div>
 
       {% snippet "resources/search/filter",
-                 title="Filter by tag",
-                 placeholder="No tags.",
+                 title=_("Filter by tag"),
+                 placeholder="{}.".format(_("No tags")),
                  param="tag",
                  limit_param="tag_limit",
                  endpoint="collections.collections",
@@ -46,7 +46,7 @@
       <div class="card mb-4">
         <div class="card-body text-muted">
           <i class="fas fa-question-circle"></i>
-          Collections represent simple, logical groupings of multiple records.
+          {% trans %}Collections represent simple, logical groupings of multiple records.{% endtrans %}
         </div>
       </div>
     </div>
@@ -54,7 +54,8 @@
     <div class="col-lg-8">
       <div class="card">
         <div class="card-header py-2">
-          {{ total_collections }} {{ "collection" | pluralize(total_collections) }} found
+          {{ total_collections }} {{ ngettext("collection", "collections", total_collections) }}
+          {% trans %}found{% endtrans %}
         </div>
 
         <div class="list-group list-group-flush">

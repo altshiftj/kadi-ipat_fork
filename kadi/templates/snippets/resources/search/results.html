@@ -48,12 +48,12 @@
           <div class="col-sm-5 d-sm-flex justify-content-end">
             <div class="text-sm-right">
               <small class="text-muted">
-                Created
+                {% trans %}Created{% endtrans %}
                 <from-now timestamp="{{ resource.created_at }}"></from-now>
               </small>
               <br>
               <small class="text-muted">
-                Last modified
+                {% trans %}Last modified{% endtrans %}
                 <from-now timestamp="{{ resource.last_modified }}"></from-now>
               </small>
             </div>
@@ -75,14 +75,14 @@
                   {% endif %}
                 </span>
               {% else %}
-                <em class="text-muted">No description.</em>
+                <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
               {% endif %}
             </div>
 
           {% if resource.extras %}
             <div class="col-sm-3 justify-content-sm-end d-flex align-items-end mt-2">
               <collapse-item id="{{ resource.id }}" :is-collapsed="true">
-                Extra metadata
+                {% trans %}Extra metadata{% endtrans %}
               </collapse-item>
             </div>
           {% endif %}
@@ -105,7 +105,7 @@
 {% else %}
 
   <div class="list-group-item">
-    <em class="text-muted">No results.</em>
+    <em class="text-muted">{% trans %}No results{% endtrans %}.</em>
   </div>
 
 {% endif %}

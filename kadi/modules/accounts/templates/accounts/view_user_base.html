@@ -16,7 +16,7 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ user.identity.displayname | truncate(50, True) }} - Users - Kadi4Mat
+  {{ user.identity.displayname | truncate(50, True) }} - {% trans %}Users{% endtrans %} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

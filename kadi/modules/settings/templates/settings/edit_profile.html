@@ -12,11 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "settings/settings_base.html" %}
+{% extends "settings/base.html" %}
 
 {% block content %}
   <div class="card">
-    {% include "settings/snippets/settings_menu.html" %}
+    {% include "settings/snippets/menu.html" %}
 
     <div class="card-body">
       {% if identity.type == "local" and not identity.email_confirmed %}

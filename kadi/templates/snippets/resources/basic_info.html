@@ -24,7 +24,7 @@
 <p>
   @{{ resource.identifier }}
   <br>
-  <small class="text-muted">Persistent ID: {{ resource.id }}</small>
+  <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ resource.id }}</small>
 </p>
 
 <br>
@@ -34,7 +34,7 @@
     <markdown-preview input="{{ resource.description }}"></markdown-preview>
   {% else %}
     <p>
-      <em class="text-muted">No description.</em>
+      <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
     </p>
   {% endif %}
 </div>
@@ -43,13 +43,13 @@
 
 <div class="d-md-flex justify-content-between align-items-end">
   <div class="mb-3 mb-md-0">
-    Created by
+    {% trans %}Created by{% endtrans %}
     <identity-popover :user="{{ json_user(resource.creator) }}"></identity-popover>
   </div>
 
   <div>
     <small>
-      Created at
+      {% trans %}Created at{% endtrans %}
       <local-timestamp timestamp="{{ resource.created_at }}"></local-timestamp>
       <span class="text-muted">
         (<from-now timestamp="{{ resource.created_at }}"></from-now>)
@@ -59,7 +59,7 @@
     <br>
 
     <small>
-      Last modified at
+      {% trans %}Last modified at{% endtrans %}
       <local-timestamp timestamp="{{ resource.last_modified }}"></local-timestamp>
       <span class="text-muted">
         (<from-now timestamp="{{ resource.last_modified }}"></from-now>)

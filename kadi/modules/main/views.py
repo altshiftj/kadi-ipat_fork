@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import render_template
+from flask_babel import gettext as _
 from flask_login import current_user
 
 from .blueprint import bp
@@ -71,7 +72,7 @@ def index():
 
     return render_template(
         "main/home.html",
-        title="Home",
+        title=_("Home"),
         groups=paginated_groups.items,
         has_more_groups=paginated_groups.has_next,
         latest_updates=resources.all(),
@@ -81,10 +82,10 @@ def index():
 @bp.route("/about")
 def about():
     """The about page."""
-    return render_template("main/about.html", title="About", version=__version__)
+    return render_template("main/about.html", title=_("About"), version=__version__)
 
 
 @bp.route("/help")
 def help():
     """The help page."""
-    return render_template("main/help.html", title="Help")
+    return render_template("main/help.html", title=_("Help"))

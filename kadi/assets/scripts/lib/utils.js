@@ -114,12 +114,6 @@ export default {
     return list.slice(start, end);
   },
 
-  /** Pluralize a string based on a number of items. */
-  pluralize(string, number, singular = '', plural = 's') {
-    const suffix = number === 1 ? singular : plural;
-    return string + suffix;
-  },
-
   /** Return a pretty type name based on a Python-like type string. */
   prettyTypeName(type) {
     switch (type) {

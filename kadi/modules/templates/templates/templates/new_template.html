@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("templates.new_template", type=type), title="New {} template".format(type) %}
+  {% snippet "breadcrumb", url=url_for("templates.new_template", type=type), title=title %}
 {% endblock %}
 
 {% block content %}

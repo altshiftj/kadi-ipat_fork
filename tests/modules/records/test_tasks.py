@@ -55,6 +55,8 @@ def test_clean_files(
 
         clean_files()
 
-        assert not Upload.query.all()
+        # The inactive upload should still remain.
+        assert Upload.query.count() == 1
+        assert Upload.query.first().id == dummy_upload.id
         assert not TemporaryFile.query.all()
         assert dummy_file.state == "deleted"

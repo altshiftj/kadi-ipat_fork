@@ -16,6 +16,7 @@ from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import gettext as _
 from flask_login import login_required
 
 from .blueprint import bp
@@ -46,7 +47,7 @@ def templates():
     """
     return render_template(
         "templates/templates.html",
-        title="Templates",
+        title=_("Templates"),
         js_resources={"get_templates_endpoint": url_for("api.get_templates")},
     )
 
@@ -91,7 +92,7 @@ def _new_record_template():
 
     return render_template(
         "templates/new_template.html",
-        title="New record template",
+        title=_("New record template"),
         type="record",
         form=form,
         js_resources={"extras": extra_metadata},
@@ -119,7 +120,7 @@ def _new_extras_template():
 
     return render_template(
         "templates/new_template.html",
-        title="New extras template",
+        title=_("New extras template"),
         type="extras",
         form=form,
         js_resources={"extras": extra_metadata},
@@ -168,7 +169,7 @@ def _edit_record_template(template):
 
     return render_template(
         "templates/edit_template.html",
-        title="Edit",
+        title=_("Edit"),
         template=template,
         form=form,
         js_resources={"extras": extra_metadata},
@@ -194,7 +195,7 @@ def _edit_extras_template(template):
 
     return render_template(
         "templates/edit_template.html",
-        title="Edit",
+        title=_("Edit"),
         template=template,
         form=form,
         js_resources={"extras": extra_metadata},
@@ -224,7 +225,7 @@ def manage_permissions(id):
 
     return render_template(
         "templates/manage_permissions.html",
-        title="Permissions",
+        title=_("Permissions"),
         template=template,
         form=form,
     )

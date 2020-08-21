@@ -16,6 +16,7 @@ from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
@@ -88,7 +89,7 @@ def edit_profile(qparams):
             _send_email_confirmation_mail(identity)
 
     return render_template(
-        "settings/edit_profile.html", title="Profile", form=form, identity=identity
+        "settings/edit_profile.html", title=_("Profile"), form=form, identity=identity
     )
 
 
@@ -109,7 +110,9 @@ def change_password():
         else:
             flash("Invalid password.", "danger")
 
-    return render_template("settings/change_password.html", title="Password", form=form)
+    return render_template(
+        "settings/change_password.html", title=_("Password"), form=form
+    )
 
 
 @bp.route("/access_tokens", methods=["GET", "POST"])
@@ -143,7 +146,7 @@ def manage_tokens():
 
     return render_template(
         "settings/manage_tokens.html",
-        title="Access tokens",
+        title=_("Access tokens"),
         form=form,
         js_resources={
             "token": token,
@@ -157,4 +160,4 @@ def manage_tokens():
 @login_required
 def manage_trash():
     """Page for a user to manage their deleted resources."""
-    return render_template("settings/manage_trash.html", title="Trash")
+    return render_template("settings/manage_trash.html", title=_("Trash"))

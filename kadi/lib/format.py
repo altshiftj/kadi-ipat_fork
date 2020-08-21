@@ -13,57 +13,47 @@
 # limitations under the License.
 from datetime import timezone
 
+from kadi.ext.babel import safe_gettext as _
 from kadi.lib.utils import utcnow
 
 
 def durationformat(seconds):
-    """Create a human-readable duration string from an amount of seconds.
+    """Create a human-readable, translated duration string from an amount of seconds.
+
+    Translations are only supported when having an active request context.
 
     :param seconds: The amount of seconds.
     :return: The formatted string.
     """
     if seconds <= 0:
-        return "0 seconds"
+        return f"0 {_('seconds')}"
 
     units = [
-        ("second", 60),
-        ("minute", 60),
-        ("hour", 24),
-        ("day", 7),
-        ("week", None),
+        (_("second"), _("seconds"), 60),
+        (_("minute"), _("minutes"), 60),
+        (_("hour"), _("hours"), 24),
+        (_("day"), _("days"), 7),
+        (_("week"), _("weeks"), None),
     ]
 
     result = ""
     current_value = new_value = seconds
 
-    for unit, factor in units:
+    for singular, plural, factor in units:
         if factor is not None:
             new_value = current_value // factor
             current_value = current_value % factor
 
         if current_value > 0:
-            plural = ""
+            unit = singular
             if current_value > 1:
-                plural = "s"
+                unit = plural
 
-            result = f"{current_value} {unit}{plural}{', ' + result if result else ''}"
+            result = f"{current_value} {unit}{', ' + result if result else ''}"
 
         current_value = new_value
 
     return result
-
-
-def pluralize(string, number, singular="", plural="s"):
-    """Pluralize a string based on a number of items.
-
-    :param string: The string to pluralize.
-    :param number: The number of items to check for pluralization.
-    :param singular: (optional) The string to append in the "singular" case.
-    :param plural: (optional) The string to append in the "plural" case.
-    :return: The pluralized string.
-    """
-    suffix = singular if number == 1 else plural
-    return string + suffix
 
 
 def pretty_type_name(cls_or_string):
@@ -73,20 +63,21 @@ def pretty_type_name(cls_or_string):
         (e.g. ``"str"``).
     :return: The pretty type name.
     """
-    type_str = cls_or_string
-    if not isinstance(type_str, str):
-        type_str = type_str.__name__
+    type_name = cls_or_string
 
-    if type_str == "str":
+    if not isinstance(type_name, str):
+        type_name = type_name.__name__
+
+    if type_name == "str":
         return "string"
-    if type_str == "int":
+    if type_name == "int":
         return "integer"
-    if type_str == "bool":
+    if type_name == "bool":
         return "boolean"
-    if type_str == "dict":
+    if type_name == "dict":
         return "dictionary"
 
-    return type_str
+    return type_name
 
 
 def timestamp(date_time=None, include_micro=False):

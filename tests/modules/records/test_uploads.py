@@ -15,7 +15,9 @@ import hashlib
 import os
 from io import BytesIO
 
+import pytest
 from flask import current_app
+from sqlalchemy.exc import IntegrityError
 
 from kadi.lib.storage.core import create_filepath
 from kadi.modules.records.models import Upload
@@ -65,11 +67,12 @@ def test_save_chunk(monkeypatch, tmp_path, new_upload):
     assert os.path.isfile(create_filepath(f"{identifier}-{index}"))
 
 
-def test_merge_chunks(monkeypatch, tmp_path, new_upload):
-    """Test if merging chunks works correctly."""
+def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):
+    """Test if merging chunk data works correctly."""
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
     file_data = 10 * b"x"
+    prev_timestamp = dummy_record.last_modified
 
     upload = new_upload(
         size=len(file_data), checksum=hashlib.md5(file_data).hexdigest()
@@ -81,4 +84,42 @@ def test_merge_chunks(monkeypatch, tmp_path, new_upload):
 
     assert upload.state == "inactive"
     assert file.state == "active"
+    assert file.revisions.count() == 1
+    assert dummy_record.last_modified > prev_timestamp
     assert str(file.id)[:2] in os.listdir(tmp_path)
+
+    # Replace the previous file.
+    file_data = 20 * b"x"
+    prev_timestamp = dummy_record.last_modified
+    prev_file_id = file.id
+
+    upload = new_upload(
+        size=len(file_data), checksum=hashlib.md5(file_data).hexdigest(), file=file
+    )
+    save_chunk(
+        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data),
+    )
+    file = merge_chunks(upload)
+
+    assert upload.state == "inactive"
+    assert file.state == "active"
+    assert file.revisions.count() == 2
+    assert file.id == prev_file_id
+    assert dummy_record.last_modified > prev_timestamp
+    assert str(file.id)[:2] in os.listdir(tmp_path)
+
+
+def test_merge_chunks_error(db, dummy_file, new_upload):
+    """Test if merging erroneous chunk data works correctly."""
+    upload = new_upload()
+    upload.name = dummy_file.name
+    save_chunk(upload=upload, file_object=BytesIO(b""), index=0, size=0)
+
+    # Start a new savepoint, so only the latest changes get rolled back.
+    db.session.begin_nested()
+    with pytest.raises(IntegrityError):
+        merge_chunks(upload)
+
+    assert upload.state == "inactive"
+    assert dummy_file.state == "active"
+    assert dummy_file.revisions.count() == 1

@@ -1,7 +1,12 @@
 {
   "dropzone": "Drop files here or click to upload.",
+  "lastModified": "Last modified",
   "maxFieldLengthWarning": "Field cannot be longer than {{maxLength}} characters.",
   "minFieldLengthWarning": "Field must be at least {{minLength}} characters long.",
   "minMaxFieldLengthWarning": "Field must be between {{minLength}} and {{maxLength}} characters long.",
-  "removeWarning": "Are you sure you want to remove '{{identifier}}'?"
+  "noResults": "No results",
+  "quickSearch": "Quick search",
+  "removeWarning": "Are you sure you want to remove '{{identifier}}'?",
+  "uploadCompleted": "upload completed",
+  "uploadCompleted_plural": "uploads completed"
 }

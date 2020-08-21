@@ -17,7 +17,7 @@
     <div class="{{ 'col-xl-6' if query_params.extras is defined else 'col-xl-8' }}">
       <div class="form-group">
         <div class="input-group">
-          <input name="query" value="{{ query_params.query }}" class="form-control" placeholder="Search">
+          <input name="query" value="{{ query_params.query }}" class="form-control" placeholder="{{ _('Search') }}">
 
           {% if query_params.extras is not defined %}
             <div class="input-group-append">
@@ -47,19 +47,19 @@
     <div class="col-xl-4">
       <div class="input-group">
         <div class="input-group-prepend">
-          <label class="input-group-text" for="sort">Sort by</label>
+          <label class="input-group-text" for="sort">{% trans %}Sort by{% endtrans %}</label>
         </div>
 
         {% set options = [
-            ("_score", "Relevance"),
-            ("-last_modified", "Last modified (newest first)"),
-            ("last_modified", "Last modified (oldest first)"),
-            ("-created_at", "Created at (newest first)"),
-            ("created_at", "Created at (oldest first)"),
-            ("title", "Title (ascending)"),
-            ("-title", "Title (descending)"),
-            ("identifier", "Identifier (ascending)"),
-            ("-identifier", "Identifier (descending)"),
+            ("_score", _("Relevance")),
+            ("-last_modified", _("Last modified (newest first)")),
+            ("last_modified", _("Last modified (oldest first)")),
+            ("-created_at", _("Created at (newest first)")),
+            ("created_at", _("Created at (oldest first)")),
+            ("title", _("Title (ascending)")),
+            ("-title", _("Title (descending)")),
+            ("identifier", _("Identifier (ascending)")),
+            ("-identifier", _("Identifier (descending)")),
           ] %}
 
         <select name="sort" class="custom-select" @change="changeSort">
@@ -76,7 +76,7 @@
                        class="btn btn-block btn-light text-nowrap"
                        :is-collapsed="!extrasSearchEnabled"
                        @collapse="extrasSearchEnabled = !$event">
-          Search extras
+          {% trans %}Search extras{% endtrans %}
         </collapse-item>
       </div>
     {% endif %}

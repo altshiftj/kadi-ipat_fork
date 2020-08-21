@@ -15,7 +15,11 @@
 <template>
   <div class="dropdown" ref="dropdown">
     <div class="input-group input-group-sm reponsive-width" data-toggle="dropdown">
-      <input id="input" class="form-control custom-input" placeholder="Quick search" v-model="query" ref="input">
+      <input id="input"
+             class="form-control custom-input"
+             :placeholder="i18n.t('quickSearch')"
+             v-model="query"
+             ref="input">
 
       <div class="input-group-append" v-if="query">
         <button id="clear-btn" type="button" class="btn btn-sm input-group-append-content" @click.stop="clearQuery">
@@ -33,7 +37,7 @@
     <div class="dropdown-menu reponsive-width p-0">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
-          <strong class="text-muted font-sm">No results.</strong>
+          <strong class="text-muted font-sm">{{ `${i18n.t('noResults')}.` }}</strong>
         </div>
 
         <div v-for="(item, index) in items" :key="item.endpoint" v-else>
@@ -46,7 +50,7 @@
             </div>
 
             <small>
-              Last modified
+              {{ i18n.t('lastModified') }}
               <from-now :timestamp="item.timestamp"></from-now>
             </small>
           </a>

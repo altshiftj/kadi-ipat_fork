@@ -32,8 +32,8 @@
             <a class="badge {% if active %}badge-primary{% else %}badge-light border border-muted{% endif %} font-weight-normal my-1 mx-1"
                href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
                title="{{ value }}">
-                {{ value | truncate(20, True) }}
-                <small class="text-muted">({{ count }})</small>
+              {{ value | truncate(20, True) }}
+              <small class="text-muted">({{ count }})</small>
             </a>
           </h5>
         {% endfor %}
@@ -45,12 +45,12 @@
     {% if len(values) > limit %}
       <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: limit})) }}"
          class="list-group-item list-group-item-action py-1">
-        <span class="text-muted">Show less</span>
+        <span class="text-muted">{% trans %}Show less{% endtrans %}</span>
       </a>
     {% elif total > limit %}
       <a href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, replace={limit_param: 0})) }}"
          class="list-group-item list-group-item-action py-1">
-        <span class="text-muted">Show all</span>
+        <span class="text-muted">{% trans %}Show all{% endtrans %}</span>
       </a>
     {% endif %}
   </div>

@@ -16,5 +16,5 @@
 
 {% block breadcrumbs %}
   {% snippet "breadcrumb_home" %}
-  {% snippet "breadcrumb", url=url_for("collections.collections"), title="Collections" %}
+  {% snippet "breadcrumb", url=url_for("collections.collections"), title=_("Collections") %}
 {% endblock %}

@@ -16,10 +16,10 @@
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("accounts.view_user", id=user.id),
-               body="<strong>Profile</strong>" %}
+               body="<strong>{}</strong>".format(_('Profile')) %}
 
     {% snippet "nav_item",
                url=url_for("accounts.view_resources", id=user.id),
-               body='<i class="fas fa-database"></i> Resources' %}
+               body='<i class="fas fa-database"></i> {}'.format(_('Resources')) %}
   </ul>
 </div>

@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.manage_permissions", id=record.id), title="Permissions" %}
+  {% snippet "breadcrumb", url=url_for("records.manage_permissions", id=record.id), title=title %}
 {% endblock %}
 
 {% block content %}

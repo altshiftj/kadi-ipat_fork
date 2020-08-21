@@ -16,10 +16,10 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  Settings - Kadi4Mat
+  {% trans %}Settings{% endtrans %} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}
   {% snippet "breadcrumb_home" %}
-  {% snippet "breadcrumb", url=url_for("settings.edit_profile"), title="Settings" %}
+  {% snippet "breadcrumb", url=url_for("settings.edit_profile"), title=_("Settings") %}
 {% endblock %}

@@ -252,7 +252,7 @@ Planned features
 * ``Other`` ``Plugins`` Improved internationalization and localization
 
   * Unify translations of frontend and backend
-  * Preparing all missing strings in the code, template, etc. for translating
+  * Preparing all missing strings in the code, templates, etc. for translating
   * Actually translating all strings while making sure the UI does not break
   * Allow for plugins to specifiy their own translations
   * Possibly allow translations for generic metadata entries

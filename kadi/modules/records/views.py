@@ -18,6 +18,7 @@ from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
@@ -157,7 +158,7 @@ def records(page, per_page, qparams):
 
     return render_template(
         "records/records.html",
-        title="Records",
+        title=_("Records"),
         records=search_results,
         total_records=total_records,
         mimetypes=mimetypes,
@@ -242,7 +243,7 @@ def new_record(qparams):
 
     return render_template(
         "records/new_record.html",
-        title="New record",
+        title=_("New record"),
         form=form,
         js_resources={
             "extras": extra_metadata,
@@ -283,7 +284,7 @@ def edit_record(id):
 
     return render_template(
         "records/edit_record.html",
-        title="Edit",
+        title=_("Edit"),
         form=form,
         record=record,
         js_resources={
@@ -325,7 +326,7 @@ def export_record(id, export_type):
     record = Record.query.get_active_or_404(id)
 
     if export_type == "json":
-        title = "JSON export"
+        title = _("JSON export")
     else:
         abort(404)
 
@@ -378,7 +379,7 @@ def manage_links(id, qparams):
 
     return render_template(
         "records/manage_links.html",
-        title="Links",
+        title=_("Links"),
         record_form=record_form,
         resources_form=resources_form,
         record=record,
@@ -399,7 +400,10 @@ def manage_permissions(id):
         flash("Changes saved successfully.", "success")
 
     return render_template(
-        "records/manage_permissions.html", title="Permissions", form=form, record=record
+        "records/manage_permissions.html",
+        title=_("Permissions"),
+        form=form,
+        record=record,
     )
 
 
@@ -408,7 +412,7 @@ def manage_permissions(id):
 def add_files(id):
     """Page to add files to a record."""
     record = Record.query.get_active_or_404(id)
-    return render_template("records/add_files.html", title="Files", record=record)
+    return render_template("records/add_files.html", title=_("Files"), record=record)
 
 
 @bp.route("/<int:id>/tools", methods=["GET", "POST"])
@@ -474,7 +478,7 @@ def view_record_revision(record_id, revision_id):
 
     return render_template(
         "records/view_revision.html",
-        title="Revision",
+        title=_("Revision"),
         record=record,
         revision=revision,
     )
@@ -492,7 +496,7 @@ def view_file_revision(record_id, revision_id):
 
     return render_template(
         "records/view_revision.html",
-        title="Revision",
+        title=_("Revision"),
         record=record,
         revision=revision,
     )
@@ -559,7 +563,7 @@ def edit_file(record_id, file_id):
         flash("Error editing file.", "danger")
 
     return render_template(
-        "records/edit_file.html", title="Edit", form=form, record=record, file=file
+        "records/edit_file.html", title=_("Edit"), form=form, record=record, file=file
     )
 
 

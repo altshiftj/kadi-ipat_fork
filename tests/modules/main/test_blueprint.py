@@ -82,17 +82,26 @@ def test_app_errorhandler_views(api_client, client, user_session):
         assert "Content-Security-Policy" in response.headers
 
 
-def test_after_app_request(client):
-    """Test if the after_app_request handler works correctly."""
-    default_locale = current_app.config["LOCALE_DEFAULT"]
-    client.get("/", headers={"Accept-Language": default_locale})
-    cookie = get_cookie(client, "locale")
-
-    assert cookie is not None
-    assert cookie.value == default_locale
-
+def test_after_app_request_locale_cookie(client):
+    """Test if the locale cookie is set correctly."""
     for locale in current_app.config["LOCALES"]:
+        client.cookie_jar.clear()
+
+        client.get("/")
+        cookie = get_cookie(client, "locale")
+
+        assert cookie is not None
+        assert cookie.value == current_app.config["LOCALE_DEFAULT"]
+
+        # Using the request argument.
         client.get("/?locale=" + locale)
+        cookie = get_cookie(client, "locale")
+
+        assert cookie is not None
+        assert cookie.value == locale
+
+        # Using the cookie.
+        client.get("/")
         cookie = get_cookie(client, "locale")
 
         assert cookie is not None

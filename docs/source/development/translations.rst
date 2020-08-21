@@ -11,11 +11,14 @@ Translations in the backend refer to both backend code itself as well as
 server-side rendered templates.
 
 For the backend code, the functions offered by Babel (see also `Flask-Babel
-<https://pythonhosted.org/Flask-Babel/>`__) can be used, such as ``gettext``
-(often imported as ``_``), ``ngettext`` or ``lazy_gettext``.
+<https://pythonhosted.org/Flask-Babel/>`__) can be used, namely ``gettext``
+(usually imported as ``_``), ``lazy_gettext`` (usually imported as ``_l``) and
+``ngettext``.
 
 For server-side rendered templates using Jinja, the same functions can be used
-as well. Additionally, there is the following special i18n directive:
+as well. Additionally, there is the following special directive provided by the
+`i18n Jinja extension
+<https://jinja.palletsprojects.com/en/2.11.x/templates/#i18n>`__:
 
 .. code-block:: jinja
 

@@ -378,12 +378,12 @@ def get_locale():
     """Get the current locale.
 
     The ``locale`` query parameter of the current request will take precedence, followed
-    by a cookie (``locale``) and finally the ``Accept-Language`` header of the current
-    request. The chosen locale has to be configured in the application's configuration
-    in ``LOCALES``.
+    by the ``locale`` cookie and finally the default locale. The chosen locale has to be
+    valid, i.e. it has to be configured in the application's configuration in
+    ``LOCALES``.
 
-    :return: The current locale string as IETF language tag. If no valid locale could be
-        found, ``LOCALE_DEFAULT`` will be returned.
+    :return: The current locale. If no valid locale could be found, ``LOCALE_DEFAULT``
+        will be returned.
     """
     locales = list(current_app.config["LOCALES"].keys())
 
@@ -392,9 +392,6 @@ def get_locale():
     elif "locale" in request.cookies:
         locale = request.cookies.get("locale")
     else:
-        # TODO: As long as other languages are still in a very early stage we better use
-        # the default locale.
-        # locale = request.accept_languages.best_match(locales)
         locale = current_app.config["LOCALE_DEFAULT"]
 
     if locale in locales:

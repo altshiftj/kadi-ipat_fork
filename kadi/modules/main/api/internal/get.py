@@ -13,6 +13,7 @@
 # limitations under the License.
 from functools import partial
 
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
@@ -83,6 +84,13 @@ def search_resources(qparams):
     :class:`.Record`, :class:`.Collection`, :class:`.Group` and :class:`.Template`. The
     attributes that will be searched depend on the model.
     """
+    resource_types = {
+        "record": _("Record"),
+        "collection": _("Collection"),
+        "group": _("Group"),
+        "template": _("Template"),
+    }
+
     records_query = get_permitted_objects(current_user, "read", "record")
     collections_query = get_permitted_objects(current_user, "read", "collection")
     groups_query = get_permitted_objects(current_user, "read", "group")
@@ -132,7 +140,7 @@ def search_resources(qparams):
         data.append(
             {
                 "identifier": resource.affix + resource.identifier,
-                "type": resource.type.capitalize(),
+                "type": resource_types[resource.type],
                 "timestamp": resource.last_modified,
                 "endpoint": url_for(resource.endpoint, id=resource.id),
             }

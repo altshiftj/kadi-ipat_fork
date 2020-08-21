@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "settings/settings_base.html" %}
+{% extends "settings/base.html" %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("settings.manage_trash"), title="Trash" %}
+  {% snippet "breadcrumb", url=url_for("settings.manage_trash"), title=title %}
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    {% include "settings/snippets/settings_menu.html" %}
+    {% include "settings/snippets/menu.html" %}
 
     <div class="card-body">
       <dynamic-pagination endpoint="{{ url_for('api.get_deleted_resources') }}"

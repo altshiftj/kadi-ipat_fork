@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("templates.manage_permissions", id=template.id), title="Permissions" %}
+  {% snippet "breadcrumb", url=url_for("templates.manage_permissions", id=template.id), title=title %}
 {% endblock %}
 
 {% block content %}

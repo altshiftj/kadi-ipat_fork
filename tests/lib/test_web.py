@@ -117,24 +117,24 @@ def test_download_string():
 
 def test_get_locale(client):
     """Test if determining the locale works correctly."""
+    new_locale = "de"
+    default_locale = current_app.config["LOCALE_DEFAULT"]
+
     with client:
-        # Using the default locale.
         client.get(url_for("main.index"))
-        assert get_locale() == current_app.config["LOCALE_DEFAULT"]
+        assert get_locale() == default_locale
 
-        new_locale = "de"
-
-        # Loading the locale from the request argument.
+        # Using the request argument.
         client.get(url_for("main.index", locale=new_locale))
         assert get_locale() == new_locale
 
-        # Loading the locale from the cookie.
+        # Using the cookie.
         client.get(url_for("main.index"))
         assert get_locale() == new_locale
 
         # Using the default locale as fallback for an invalid value.
         client.get(url_for("main.index", locale="invalid"))
-        assert get_locale() == current_app.config["LOCALE_DEFAULT"]
+        assert get_locale() == default_locale
 
 
 def test_next_url(client):

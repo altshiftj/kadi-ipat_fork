@@ -37,12 +37,13 @@ def clean_resources(inside_task=False):
     :param inside_task: (optional) A flag indicating wether the function is executed in
         a task. In that case, additional information will be logged.
     """
-    max_age = current_app.config["RESOURCES_MAX_AGE"]
-    too_old = utcnow() - timedelta(seconds=max_age)
+    expiration_date = utcnow() - timedelta(
+        seconds=current_app.config["RESOURCES_MAX_AGE"]
+    )
 
     # Delete expired records.
     records = Record.query.filter(
-        Record.state == "deleted", Record.last_modified < too_old
+        Record.state == "deleted", Record.last_modified < expiration_date
     )
 
     if inside_task:
@@ -53,7 +54,7 @@ def clean_resources(inside_task=False):
 
     # Delete expired collections.
     collections = Collection.query.filter(
-        Collection.state == "deleted", Collection.last_modified < too_old
+        Collection.state == "deleted", Collection.last_modified < expiration_date
     )
 
     if inside_task:
@@ -65,7 +66,9 @@ def clean_resources(inside_task=False):
         purge_collection(collection)
 
     # Delete expired groups.
-    groups = Group.query.filter(Group.state == "deleted", Group.last_modified < too_old)
+    groups = Group.query.filter(
+        Group.state == "deleted", Group.last_modified < expiration_date
+    )
 
     if inside_task:
         current_app.logger.info(f"Deleting {groups.count()} expired group(s).")

@@ -16,6 +16,7 @@ from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
@@ -94,7 +95,7 @@ def collections(page, per_page, qparams):
 
     return render_template(
         "collections/collections.html",
-        title="Collections",
+        title=_("Collections"),
         collections=search_results,
         total_collections=total_collections,
         tags=tags,
@@ -142,7 +143,7 @@ def new_collection(qparams):
 
     return render_template(
         "collections/new_collection.html",
-        title="New collection",
+        title=_("New collection"),
         form=form,
         js_resources={"title_field": field_to_dict(form.title)},
     )
@@ -176,7 +177,7 @@ def edit_collection(id):
 
     return render_template(
         "collections/edit_collection.html",
-        title="Edit",
+        title=_("Edit"),
         form=form,
         collection=collection,
         js_resources={"title_field": field_to_dict(form.title)},
@@ -209,7 +210,7 @@ def export_collection(id, export_type):
     collection = Collection.query.get_active_or_404(id)
 
     if export_type == "json":
-        title = "JSON export"
+        title = _("JSON export")
     else:
         abort(404)
 
@@ -239,7 +240,7 @@ def manage_links(id):
 
     return render_template(
         "collections/manage_links.html",
-        title="Links",
+        title=_("Links"),
         form=form,
         collection=collection,
     )
@@ -260,7 +261,7 @@ def manage_permissions(id):
 
     return render_template(
         "collections/manage_permissions.html",
-        title="Permissions",
+        title=_("Permissions"),
         form=form,
         collection=collection,
     )
@@ -278,7 +279,7 @@ def view_revision(collection_id, revision_id):
 
     return render_template(
         "collections/view_revision.html",
-        title="Revision",
+        title=_("Revision"),
         collection=collection,
         revision=revision,
     )

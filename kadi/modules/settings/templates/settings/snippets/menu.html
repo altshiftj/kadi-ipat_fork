@@ -16,20 +16,20 @@
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("settings.edit_profile"),
-               body='<i class="fas fa-user-cog"></i> Profile' %}
+               body='<i class="fas fa-user-cog"></i> {}'.format(_("Profile")) %}
 
     {% if current_user.identity.type == "local" %}
       {% snippet "nav_item",
                  url=url_for("settings.change_password"),
-                 body='<i class="fas fa-lock"></i> Password' %}
+                 body='<i class="fas fa-lock"></i> {}'.format(_("Password")) %}
     {% endif %}
 
     {% snippet "nav_item",
                url=url_for("settings.manage_tokens"),
-               body='<i class="fas fa-key"></i> Access tokens' %}
+               body='<i class="fas fa-key"></i> {}'.format(_("Access tokens")) %}
 
     {% snippet "nav_item",
                url=url_for("settings.manage_trash"),
-               body='<i class="fas fa-trash"></i> Trash' %}
+               body='<i class="fas fa-trash"></i> {}'.format(_("Trash")) %}
   </ul>
 </div>

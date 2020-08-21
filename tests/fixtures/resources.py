@@ -210,7 +210,7 @@ def new_upload(dummy_record, dummy_user):
     """Fixture to create a new upload factory."""
     count = 0
 
-    def _new_upload(creator=None, record=None, size=0, **kwargs):
+    def _new_upload(creator=None, record=None, size=0, file=None, **kwargs):
         nonlocal count
         count += 1
 
@@ -222,6 +222,7 @@ def new_upload(dummy_record, dummy_user):
             record=dummy_record,
             name=f"dummy_{count}.txt",
             size=size,
+            file=file,
             **kwargs,
         )
 

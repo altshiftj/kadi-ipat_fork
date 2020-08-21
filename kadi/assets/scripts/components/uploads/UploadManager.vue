@@ -20,7 +20,7 @@
     <div class="card bg-light py-2 px-4 mt-4 mb-3" v-if="uploads.length > 0">
       <div class="form-row align-items-center">
         <div class="col-xl-8">
-          {{ `${completedUploadsCount}/${uploads.length} upload` | pluralize(uploads.length) }} completed
+          {{ `${completedUploadsCount}/${uploads.length} ${i18n.t('uploadCompleted', {count: uploads.length})}` }}
           <i class="fas fa-xs fa-check ml-2" v-if="completedUploadsCount === uploads.length"></i>
         </div>
 
@@ -481,7 +481,6 @@ export default {
           axios.delete(_upload.deleteUploadEndpoint)
             .then(() => _removeUpload(_upload))
             .catch((error) => {
-              // If the upload is already processing at this point in time, we just ignore the cancel request.
               if (error.request.status !== 404) {
                 kadi.alert('Error removing upload.', {xhr: error.request});
               } else {

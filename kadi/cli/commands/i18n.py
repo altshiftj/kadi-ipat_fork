@@ -39,6 +39,8 @@ def _run_extract(translations_path):
         babel_cfg,
         "-k",
         "lazy_gettext",
+        "-k",
+        "_l",
         "-o",
         messages_pot,
         "--copyright-holder",

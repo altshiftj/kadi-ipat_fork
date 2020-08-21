@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.edit_file", record_id=record.id, file_id=file.id), title="Edit" %}
+  {% snippet "breadcrumb", url=url_for("records.edit_file", record_id=record.id, file_id=file.id), title=title %}
 {% endblock %}
 
 {% block content %}

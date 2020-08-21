@@ -17,6 +17,7 @@ from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 from flask_login import logout_user
@@ -57,7 +58,7 @@ def login():
         forms.append(form)
 
     return render_template(
-        "accounts/login.html", title="Login", forms=forms, next_url=get_next_url()
+        "accounts/login.html", title=_("Login"), forms=forms, next_url=get_next_url()
     )
 
 
@@ -167,7 +168,7 @@ def _login_shib(form, next_url):
 
                 return render_template(
                     "accounts/shib_missing_attributes.html",
-                    title="Login failed",
+                    title=_("Login failed"),
                     sp_entity_id=shib_meta.sp_entity_id,
                     idp_entity_id=shib_meta.idp_entity_id,
                     idp_displayname=shib_meta.idp_displayname,
@@ -225,7 +226,7 @@ def register():
 
         flash("Error registering user.", "danger")
 
-    return render_template("accounts/register.html", title="Register", form=form)
+    return render_template("accounts/register.html", title=_("Register"), form=form)
 
 
 @bp.route("/confirm_email", methods=["GET", "POST"])
@@ -252,7 +253,7 @@ def request_email_confirmation():
 
     return render_template(
         "accounts/request_email_confirmation.html",
-        title="Email confirmation",
+        title=_("Email confirmation"),
         form=form,
         email=email,
     )
@@ -312,7 +313,7 @@ def request_password_reset():
 
     return render_template(
         "accounts/request_password_reset.html",
-        title="Password reset request",
+        title=_("Password reset request"),
         form=form,
     )
 
@@ -345,7 +346,7 @@ def reset_password(token):
         return redirect(url_for("accounts.login"))
 
     return render_template(
-        "accounts/reset_password.html", title="Password reset", form=form
+        "accounts/reset_password.html", title=_("Password reset"), form=form
     )
 
 
@@ -369,7 +370,7 @@ def users():
     """
     return render_template(
         "accounts/users.html",
-        title="Users",
+        title=_("Users"),
         js_resources={"get_users_endpoint": url_for("api.get_users")},
     )
 
@@ -393,4 +394,6 @@ def view_resources(id):
     if user.is_merged:
         abort(404)
 
-    return render_template("accounts/view_resources.html", title="Resources", user=user)
+    return render_template(
+        "accounts/view_resources.html", title=_("Resources"), user=user
+    )

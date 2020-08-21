@@ -172,11 +172,21 @@ def clean_files(inside_task=False):
     """
 
     # Delete expired and inactive uploads.
-    too_old = utcnow() - timedelta(seconds=current_app.config["UPLOADS_MAX_AGE"])
+    active_expiration_date = utcnow() - timedelta(
+        seconds=current_app.config["UPLOADS_MAX_AGE"]
+    )
+    # Leave inactive uploads intact for at least the specified amount of time, so their
+    # status can always be queried.
+    inactive_expiration_date = utcnow() - timedelta(minutes=5)
     uploads = Upload.query.filter(
         db.or_(
-            db.and_(Upload.state == "active", Upload.last_modified < too_old),
-            Upload.state == "inactive",
+            db.and_(
+                Upload.state == "active", Upload.last_modified < active_expiration_date
+            ),
+            db.and_(
+                Upload.state == "inactive",
+                Upload.last_modified < inactive_expiration_date,
+            ),
         )
     )
 
@@ -188,10 +198,12 @@ def clean_files(inside_task=False):
     remove_uploads(uploads)
 
     # Delete expired temporary files.
-    too_old = utcnow() - timedelta(
+    expiration_date = utcnow() - timedelta(
         seconds=current_app.config["TEMPORARY_FILES_MAX_AGE"]
     )
-    temporary_files = TemporaryFile.query.filter(TemporaryFile.last_modified < too_old)
+    temporary_files = TemporaryFile.query.filter(
+        TemporaryFile.last_modified < expiration_date
+    )
 
     if inside_task:
         current_app.logger.info(
@@ -201,8 +213,12 @@ def clean_files(inside_task=False):
     remove_temporary_files(temporary_files)
 
     # Delete expired inactive files.
-    too_old = utcnow() - timedelta(seconds=current_app.config["INACTIVE_FILES_MAX_AGE"])
-    files = File.query.filter(File.state == "inactive", File.last_modified < too_old)
+    expiration_date = utcnow() - timedelta(
+        seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
+    )
+    files = File.query.filter(
+        File.state == "inactive", File.last_modified < expiration_date
+    )
 
     if inside_task:
         current_app.logger.info(f"Deleting {files.count()} inactive file(s).")

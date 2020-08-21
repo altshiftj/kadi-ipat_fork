@@ -16,7 +16,7 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ group.title | truncate(50, True) }} - Groups - Kadi4Mat
+  {{ group.title | truncate(50, True) }} - {% trans %}Groups{% endtrans %} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("accounts.view_resources", id=user.id), title="Resources" %}
+  {% snippet "breadcrumb", url=url_for("accounts.view_resources", id=user.id), title=title %}
 {% endblock %}
 
 {% block content %}
@@ -25,10 +25,10 @@
 
     <div class="card-header">
       <nav-tabs class="card-header-tabs"
-                :items="[{id: 'view-records', param: 'records', content: 'Records'},
-                         {id: 'view-collections', param: 'collections', content: 'Collections'},
-                         {id: 'view-templates', param: 'templates', content: 'Templates'},
-                         {id: 'view-groups', param: 'groups', content: 'Groups'}]">
+                :items="[{id: 'view-records', param: 'records', content: '{{ _('Records') }}'},
+                         {id: 'view-collections', param: 'collections', content: '{{ _('Collections') }}'},
+                         {id: 'view-templates', param: 'templates', content: '{{ _('Templates') }}'},
+                         {id: 'view-groups', param: 'groups', content: '{{ _('Groups') }}'}]">
       </nav-tabs>
     </div>
 

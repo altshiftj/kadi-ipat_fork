@@ -16,6 +16,7 @@ from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
@@ -71,7 +72,7 @@ def groups(page, per_page, qparams):
 
     return render_template(
         "groups/groups.html",
-        title="Groups",
+        title=_("Groups"),
         groups=search_results,
         total_groups=total_groups,
         pagination=pagination,
@@ -108,7 +109,7 @@ def new_group():
 
     return render_template(
         "groups/new_group.html",
-        title="New Group",
+        title=_("New group"),
         form=form,
         js_resources={"title_field": field_to_dict(form.title)},
     )
@@ -146,7 +147,7 @@ def edit_group(id):
 
     return render_template(
         "groups/edit_group.html",
-        title="Edit",
+        title=_("Edit"),
         form=form,
         group=group,
         js_resources={"title_field": field_to_dict(form.title)},
@@ -175,7 +176,7 @@ def manage_links(id):
         flash("Changes saved successfully.", "success")
 
     return render_template(
-        "groups/manage_links.html", title="Links", form=form, group=group
+        "groups/manage_links.html", title=_("Links"), form=form, group=group
     )
 
 
@@ -192,7 +193,7 @@ def manage_members(id):
         db.session.commit()
 
     return render_template(
-        "groups/manage_members.html", title="Members", form=form, group=group
+        "groups/manage_members.html", title=_("Members"), form=form, group=group
     )
 
 
@@ -207,7 +208,7 @@ def view_revision(group_id, revision_id):
         abort(404)
 
     return render_template(
-        "groups/view_revision.html", title="Revision", group=group, revision=revision
+        "groups/view_revision.html", title=_("Revision"), group=group, revision=revision
     )
 
 
