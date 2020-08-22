@@ -53,16 +53,18 @@ system boots, the following commands can be used:
   sudo systemctl enable elasticsearch.service
   sudo systemctl start elasticsearch.service
 
-RabbitMQ
-~~~~~~~~
+Redis
+~~~~~
 
-`RabbitMQ <https://www.rabbitmq.com/>`__ is the message broker software needed
-for running asynchronous tasks with Celery (a distributed task queue) and can
-be installed like this:
+`Redis <https://redis.io/>`__ is an in-memory data structure that can be used
+for different purposes. Currently it is used as cache for rate limits and as a
+message broker for running asynchronous tasks with `Celery
+<https://docs.celeryproject.org/en/stable/>`__, a distributed task queue. It
+can be installed like this:
 
 .. code-block:: bash
 
-  sudo apt install rabbitmq-server
+  sudo apt install redis-server
 
 Node.js
 ~~~~~~~

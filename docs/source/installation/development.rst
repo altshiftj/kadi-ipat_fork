@@ -92,21 +92,6 @@ created:
 When prompted for a password, use ``kadi``. This way, the default configuration
 of the application does not need to be changed later on.
 
-RabbitMQ
-~~~~~~~~
-
-RabbitMQ uses virtual hosts to manage permissions. Such a virtual host has to
-be created first, afterwards a new user can be given the appropriate
-permissions for it. It is best to delete the guest user as well that exists per
-default:
-
-.. code-block:: bash
-
-  sudo rabbitmqctl delete_user guest
-  sudo rabbitmqctl add_user kadi kadi
-  sudo rabbitmqctl add_vhost kadi
-  sudo rabbitmqctl set_permissions -p kadi kadi ".*" ".*" ".*"
-
 .. _installation-development-configuration-kadi4mat:
 
 Kadi4Mat

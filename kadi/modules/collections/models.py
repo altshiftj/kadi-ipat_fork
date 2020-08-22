@@ -91,7 +91,7 @@ class Collection(
     """The ID of the user that created the collection."""
 
     parent_id = db.Column(db.Integer, db.ForeignKey("collection.id"), nullable=True)
-    """The ID of the parent collection."""
+    """The ID of the parent collection. Currently unused."""
 
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the collection.

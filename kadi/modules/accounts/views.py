@@ -35,6 +35,7 @@ from .providers import LocalProvider
 from .providers import ShibProvider
 from .utils import login_user
 from kadi.ext.db import db
+from kadi.ext.limiter import limiter
 from kadi.lib.db import update_object
 from kadi.lib.utils import utcnow
 from kadi.lib.web import get_next_url
@@ -63,6 +64,7 @@ def login():
 
 
 @bp.route("/login/<provider>", methods=["GET", "POST"])
+@limiter.limit("10/minute")
 def login_with_provider(provider):
     """Page to log in with a specific authentication provider."""
     if current_user.is_authenticated:

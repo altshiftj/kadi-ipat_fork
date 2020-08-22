@@ -33,6 +33,8 @@ class BaseConfig:
         "interval_max": 0.5,
     }
 
+    BROKER_URL = "redis://"
+
     CELERY_ANNOTATIONS = {
         "kadi.records.merge_chunks": {"soft_time_limit": const.ONE_HOUR},
         "kadi.records.package_files": {"soft_time_limit": const.ONE_HOUR},
@@ -62,6 +64,14 @@ class BaseConfig:
     SESSION_COOKIE_NAME = "kadi_session"
 
     SESSION_COOKIE_SAMESITE = "Lax"
+
+    ###########
+    # Limiter #
+    ###########
+
+    RATELIMIT_HEADERS_ENABLED = True
+
+    RATELIMIT_STORAGE_URL = "redis://"
 
     #########
     # Login #
@@ -197,6 +207,14 @@ class BaseConfig:
         "x_prefix": 0,
     }
 
+    # Global rate limit for anonymous users.
+    RATELIMIT_ANONYMOUS_USER = "100/minute;5/second"
+
+    # Global rate limit for authenticated users.
+    RATELIMIT_AUTHENTICATED_USER = "1000/minute;50/second"
+
+    RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
+
     RESOURCES_MAX_AGE = const.ONE_WEEK
 
     SENTRY_DSN = None
@@ -267,12 +285,6 @@ class ProductionConfig(BaseConfig):
 class DevelopmentConfig(BaseConfig):
     """Development configuration."""
 
-    ##########
-    # Celery #
-    ##########
-
-    BROKER_URL = "amqp://kadi:kadi@localhost:5672/kadi"
-
     #########
     # Flask #
     #########
@@ -307,6 +319,12 @@ class DevelopmentConfig(BaseConfig):
 class TestingConfig(BaseConfig):
     """Testing configuration."""
 
+    ##########
+    # Celery #
+    ##########
+
+    BROKER_URL = None
+
     #################
     # Elasticsearch #
     #################
@@ -326,6 +344,12 @@ class TestingConfig(BaseConfig):
     SESSION_COOKIE_DOMAIN = False
 
     TESTING = True
+
+    ###########
+    # Limiter #
+    ###########
+
+    RATELIMIT_STORAGE_URL = "memory://"
 
     ##############
     # SQLAlchemy #

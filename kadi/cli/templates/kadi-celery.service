@@ -3,7 +3,7 @@ Description=Kadi Celery service
 After=network.target
 After=postgresql.service
 After=elasticsearch.service
-After=rabbitmq-server.service
+After=redis-server.service
 
 [Service]
 ExecStart={{ kadi_bin }} celery worker --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/var/run/celery/%n.pid

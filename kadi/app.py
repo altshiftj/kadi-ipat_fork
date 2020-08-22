@@ -31,6 +31,7 @@ from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
 from kadi.ext.db import db
+from kadi.ext.limiter import limiter
 from kadi.ext.login import login
 from kadi.ext.migrate import migrate
 from kadi.ext.plugin_engine import plugin_engine
@@ -186,6 +187,7 @@ def _init_extensions(app):
     babel.init_app(app)
     csrf.init_app(app)
     db.init_app(app)
+    limiter.init_app(app)
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config["MIGRATIONS_PATH"])
     plugin_engine.init_app(app)

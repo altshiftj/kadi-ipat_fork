@@ -95,21 +95,6 @@ created:
   sudo -u postgres createuser -P <username>
   sudo -u postgres createdb -O <username> kadi -E utf-8
 
-RabbitMQ
-~~~~~~~~
-
-RabbitMQ uses virtual hosts to manage permissions. Such a virtual host has to
-be created first, afterwards a new user can be given the appropriate
-permissions for it. It is best to delete the guest user as well that exists per
-default:
-
-.. code-block:: bash
-
-  sudo rabbitmqctl delete_user guest
-  sudo rabbitmqctl add_user <username> <password>
-  sudo rabbitmqctl add_vhost kadi
-  sudo rabbitmqctl set_permissions -p kadi <username> ".*" ".*" ".*"
-
 .. _installation-production-configuration-kadi4mat:
 
 Kadi4Mat
@@ -154,8 +139,6 @@ Shown below is an example of a configuration file:
 
     import kadi.lib.constants as const
 
-    BROKER_URL = "amqp://<username>:<password>@localhost:5672/kadi"
-
     MAIL_NO_REPLY = "no-reply@kadi4mat.edu"
 
     MAIL_ERROR_LOGS = ["admin@kadi4mat.edu"]
@@ -183,11 +166,6 @@ Shown below is an example of a configuration file:
 
 The example shows the most important configuration values that may need to be
 set or changed from the defaults, which are briefly described below:
-
-BROKER_URL
-  This value specifies the connection for the message broker used by Celery
-  (which is RabbitMQ in our case). The placeholder values have to be set
-  according to the values used for setting up RabbitMQ.
 
 MAIL_NO_REPLY
   The email address that will be used to send no-reply emails from, defaults to

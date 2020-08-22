@@ -15,6 +15,7 @@ from flask import Blueprint
 from flask import current_app
 from flask import render_template
 from flask import request
+from flask_limiter.errors import RateLimitExceeded
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import HTTPException
@@ -35,9 +36,9 @@ def _app_errorhandler(e):
     # Before returning any error information, we redirect anonymous users using
     # Flask-Login's functionality to get consistent behaviour with actual unauthorized
     # requests. We ignore CSRF-related errors (as this can interfere with the session
-    # user loader) as well as server errors.
+    # user loader) as well as rate limit and server errors.
     if (
-        not isinstance(e, CSRFError)
+        not isinstance(e, (CSRFError, RateLimitExceeded))
         and not e.code >= 500
         and not current_user.is_authenticated
     ):
@@ -48,9 +49,14 @@ def _app_errorhandler(e):
     talisman._force_https()
     talisman._make_nonce()
 
+    if isinstance(e, RateLimitExceeded):
+        description = f"Rate limit exceeded ({e.description}). Please try again later."
+    else:
+        description = e.description
+
     if is_api_request():
         response = json_error_response(
-            e.code, message=get_error_message(e.code), description=e.description
+            e.code, message=get_error_message(e.code), description=description
         )
     else:
         template = render_template(
@@ -58,7 +64,7 @@ def _app_errorhandler(e):
             title=e.code,
             status_code=e.code,
             message=get_error_message(e.code),
-            description=e.description,
+            description=description,
         )
 
         response = current_app.response_class(response=template, status=e.code)
