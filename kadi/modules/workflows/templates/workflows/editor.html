@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("workflows.editor"), title="Workflow editor" %}
+  {% snippet "breadcrumb", url=url_for("workflows.editor"), title=title %}
 {% endblock %}
 
 {% block content %}

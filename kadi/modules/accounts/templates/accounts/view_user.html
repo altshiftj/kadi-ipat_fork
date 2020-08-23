@@ -30,7 +30,7 @@
         @{{ user.identity.username }}
         <span class="text-muted">({{ user.identity.Meta.identity_type["name"] }} account)</span>
         <br>
-        <small class="text-muted">Persistent ID: {{ user.id }}</small>
+        <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ user.id }}</small>
       </p>
 
       {% if current_user == user or not user.email_is_private %}

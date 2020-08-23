@@ -50,7 +50,7 @@
 {% if record.extras %}
   <metadata-viewer :extras="kadi.js_resources.extras">
     <p>
-      <strong>Extra metadata</strong>
+      <strong>{% trans %}Extra metadata{% endtrans %}</strong>
       <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
     </p>
   </metadata-viewer>
@@ -62,8 +62,8 @@
   </div>
 {% else %}
   <p>
-    <strong>Extra metadata</strong>
+    <strong>{% trans %}Extra metadata{% endtrans %}</strong>
     <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
   </p>
-  <em class="text-muted">No extra metadata.</em>
+  <em class="text-muted">{% trans %}No extra metadata{% endtrans %}.</em>
 {% endif %}

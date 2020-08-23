@@ -133,7 +133,7 @@
 
           <div>
             <small class="text-muted" v-if="upload.createdAt !== null">
-              Created at
+              {{ i18n.t('createdAt') }}
               <local-timestamp :timestamp="upload.createdAt"></local-timestamp>
             </small>
           </div>

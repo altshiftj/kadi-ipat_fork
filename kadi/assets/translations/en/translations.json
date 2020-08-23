@@ -1,6 +1,8 @@
 {
+  "createdAt": "Created at",
   "dropzone": "Drop files here or click to upload.",
   "lastModified": "Last modified",
+  "lastModifiedAt": "Last modified at",
   "maxFieldLengthWarning": "Field cannot be longer than {{maxLength}} characters.",
   "minFieldLengthWarning": "Field must be at least {{minLength}} characters long.",
   "minMaxFieldLengthWarning": "Field must be between {{minLength}} and {{maxLength}} characters long.",

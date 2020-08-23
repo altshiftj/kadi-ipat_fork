@@ -52,14 +52,14 @@
 
         {% set options = [
             ("_score", _("Relevance")),
-            ("-last_modified", _("Last modified (newest first)")),
-            ("last_modified", _("Last modified (oldest first)")),
-            ("-created_at", _("Created at (newest first)")),
-            ("created_at", _("Created at (oldest first)")),
-            ("title", _("Title (ascending)")),
-            ("-title", _("Title (descending)")),
-            ("identifier", _("Identifier (ascending)")),
-            ("-identifier", _("Identifier (descending)")),
+            ("-last_modified", "{} ({})".format(_("Last modified"), _("newest first"))),
+            ("last_modified", "{} ({})".format(_("Last modified"), _("oldest first"))),
+            ("-created_at", "{} ({})".format(_("Created at"), _("newest first"))),
+            ("created_at", "{} ({})".format(_("Created at"), _("oldest first"))),
+            ("title", "{} ({})".format(_("Title"), _("ascending"))),
+            ("-title", "{} ({})".format(_("Title"), _("descending"))),
+            ("identifier", "{} ({})".format(_("Identifier"), _("ascending"))),
+            ("-identifier", "{} ({})".format(_("Identifier"), _("descending"))),
           ] %}
 
         <select name="sort" class="custom-select" @change="changeSort">

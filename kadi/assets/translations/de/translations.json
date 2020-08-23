@@ -1,6 +1,8 @@
 {
+  "createdAt": "Erstellt am",
   "dropzone": "Dateien hier ablegen oder klicken zum Hochladen.",
   "lastModified": "Zuletzt geändert",
+  "lastModifiedAt": "Zuletzt geändert am",
   "maxFieldLengthWarning": "Feld kann nicht länger als {{maxLength}} Zeichen sein.",
   "minFieldLengthWarning": "Feld muss mindestens {{minLength}} Zeichen beinhalten.",
   "minMaxFieldLengthWarning": "Feld muss zwischen {{minLength}} und {{maxLength}} Zeichen beinhalten.",

@@ -25,12 +25,12 @@
             {{ currentWorkflow.name }}
             <br>
             <small class="text-muted">
-              Created at
+              {{ i18n.t('createdAt') }}
               <local-timestamp :timestamp="currentWorkflow.created_at"></local-timestamp>
             </small>
             <br>
             <small class="text-muted">
-              Last modified at
+              {{ i18n.t('lastModifiedAt') }}
               <local-timestamp :timestamp="currentWorkflow.last_modified"></local-timestamp>
             </small>
           </div>

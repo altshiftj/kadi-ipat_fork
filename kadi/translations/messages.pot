@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-08-21 23:16+0200\n"
+"POT-Creation-Date: 2020-08-23 16:13+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,79 +17,79 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.8.0\n"
 
-#: kadi/lib/format.py:32
+#: kadi/lib/format.py:33
 msgid "second"
 msgstr ""
 
-#: kadi/lib/format.py:32
+#: kadi/lib/format.py:33
 msgid "seconds"
 msgstr ""
 
-#: kadi/lib/format.py:33
+#: kadi/lib/format.py:34
 msgid "minute"
 msgstr ""
 
-#: kadi/lib/format.py:33
+#: kadi/lib/format.py:34
 msgid "minutes"
 msgstr ""
 
-#: kadi/lib/format.py:34
+#: kadi/lib/format.py:35
 msgid "hour"
 msgstr ""
 
-#: kadi/lib/format.py:34
+#: kadi/lib/format.py:35
 msgid "hours"
 msgstr ""
 
-#: kadi/lib/format.py:35
+#: kadi/lib/format.py:36
 msgid "day"
 msgstr ""
 
-#: kadi/lib/format.py:35
+#: kadi/lib/format.py:36
 msgid "days"
 msgstr ""
 
-#: kadi/lib/format.py:36
+#: kadi/lib/format.py:37
 msgid "week"
 msgstr ""
 
-#: kadi/lib/format.py:36
+#: kadi/lib/format.py:37
 msgid "weeks"
 msgstr ""
 
-#: kadi/modules/accounts/views.py:61
+#: kadi/modules/accounts/views.py:62
 #: kadi/modules/main/templates/main/index.html:62 kadi/templates/base.html:148
 msgid "Login"
 msgstr ""
 
-#: kadi/modules/accounts/views.py:171
+#: kadi/modules/accounts/views.py:173
 msgid "Login failed"
 msgstr ""
 
-#: kadi/modules/accounts/views.py:229
+#: kadi/modules/accounts/views.py:231
 msgid "Register"
 msgstr ""
 
-#: kadi/modules/accounts/views.py:256
+#: kadi/modules/accounts/views.py:258
 msgid "Email confirmation"
 msgstr ""
 
-#: kadi/modules/accounts/views.py:316
+#: kadi/modules/accounts/views.py:318
 msgid "Password reset request"
 msgstr ""
 
-#: kadi/modules/accounts/views.py:349
+#: kadi/modules/accounts/views.py:351
 msgid "Password reset"
 msgstr ""
 
 #: kadi/modules/accounts/templates/accounts/base.html:19
 #: kadi/modules/accounts/templates/accounts/view_user_base.html:19
-#: kadi/modules/accounts/views.py:373 kadi/templates/base.html:48
+#: kadi/modules/accounts/views.py:375 kadi/templates/base.html:48
 msgid "Users"
 msgstr ""
 
 #: kadi/modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: kadi/modules/accounts/views.py:398
+#: kadi/modules/accounts/views.py:400
 msgid "Resources"
 msgstr ""
 
@@ -133,6 +133,25 @@ msgstr ""
 #: kadi/modules/groups/templates/groups/manage_group_base.html:19
 #: kadi/modules/groups/views.py:75 kadi/templates/base.html:47
 msgid "Groups"
+msgstr ""
+
+#: kadi/modules/accounts/templates/accounts/view_resources.html:109
+#: kadi/modules/main/templates/main/home.html:99
+#: kadi/modules/main/templates/main/home.html:151
+#: kadi/modules/records/templates/records/snippets/view_files.html:62
+#: kadi/modules/templates/templates/templates/templates.html:64
+#: kadi/modules/workflows/templates/workflows/workflows.html:51
+#: kadi/templates/snippets/resources/search/form.html:55
+#: kadi/templates/snippets/resources/search/form.html:56
+#: kadi/templates/snippets/resources/search/results.html:56
+msgid "Last modified"
+msgstr ""
+
+#: kadi/modules/accounts/templates/accounts/view_user.html:33
+#: kadi/modules/records/templates/records/view_file.html:38
+#: kadi/modules/templates/templates/templates/snippets/view_overview.html:21
+#: kadi/templates/snippets/resources/basic_info.html:27
+msgid "Persistent ID"
 msgstr ""
 
 #: kadi/modules/accounts/templates/accounts/snippets/view_user_menu.html:19
@@ -338,13 +357,6 @@ msgstr ""
 msgid "No description"
 msgstr ""
 
-#: kadi/modules/main/templates/main/home.html:99
-#: kadi/modules/main/templates/main/home.html:151
-#: kadi/modules/templates/templates/templates/templates.html:64
-#: kadi/templates/snippets/resources/search/results.html:56
-msgid "Last modified"
-msgstr ""
-
 #: kadi/modules/main/templates/main/home.html:113
 msgid "Latest updates"
 msgstr ""
@@ -424,6 +436,28 @@ msgid_plural "records"
 msgstr[0] ""
 msgstr[1] ""
 
+#: kadi/modules/records/templates/records/view_file.html:68
+#: kadi/modules/templates/templates/templates/snippets/view_overview.html:81
+#: kadi/templates/snippets/resources/basic_info.html:46
+msgid "Created by"
+msgstr ""
+
+#: kadi/modules/records/templates/records/snippets/link_records.html:46
+#: kadi/modules/records/templates/records/view_file.html:74
+#: kadi/modules/settings/templates/settings/manage_tokens.html:110
+#: kadi/modules/templates/templates/templates/snippets/view_overview.html:87
+#: kadi/templates/snippets/resources/basic_info.html:52
+#: kadi/templates/snippets/resources/search/form.html:57
+#: kadi/templates/snippets/resources/search/form.html:58
+msgid "Created at"
+msgstr ""
+
+#: kadi/modules/records/templates/records/view_file.html:84
+#: kadi/modules/templates/templates/templates/snippets/view_overview.html:97
+#: kadi/templates/snippets/resources/basic_info.html:62
+msgid "Last modified at"
+msgstr ""
+
 #: kadi/modules/records/templates/records/snippets/manage_file_menu.html:25
 msgid "File"
 msgstr ""
@@ -438,6 +472,16 @@ msgstr ""
 
 #: kadi/modules/records/templates/records/snippets/manage_record_menu.html:28
 msgid "Edit record"
+msgstr ""
+
+#: kadi/modules/records/templates/records/snippets/view_overview.html:53
+#: kadi/modules/records/templates/records/snippets/view_overview.html:65
+#: kadi/templates/snippets/resources/search/results.html:85
+msgid "Extra metadata"
+msgstr ""
+
+#: kadi/modules/records/templates/records/snippets/view_overview.html:68
+msgid "No extra metadata"
 msgstr ""
 
 #: kadi/modules/settings/templates/settings/snippets/menu.html:24
@@ -485,6 +529,24 @@ msgstr ""
 msgid "Edit template"
 msgstr ""
 
+#: kadi/modules/workflows/templates/workflows/base.html:19
+#: kadi/modules/workflows/views.py:31
+msgid "Workflows"
+msgstr ""
+
+#: kadi/modules/workflows/templates/workflows/workflows.html:22
+#: kadi/modules/workflows/views.py:50
+msgid "Workflow editor"
+msgstr ""
+
+#: kadi/modules/workflows/templates/workflows/workflows.html:29
+msgid "Filter workflows by name"
+msgstr ""
+
+#: kadi/modules/workflows/templates/workflows/workflows.html:38
+msgid "No workflows"
+msgstr ""
+
 #: kadi/templates/base.html:72
 msgid "New resource"
 msgstr ""
@@ -517,22 +579,6 @@ msgstr ""
 msgid "Karlsruhe Institute of Technology"
 msgstr ""
 
-#: kadi/templates/snippets/resources/basic_info.html:27
-msgid "Persistent ID"
-msgstr ""
-
-#: kadi/templates/snippets/resources/basic_info.html:46
-msgid "Created by"
-msgstr ""
-
-#: kadi/templates/snippets/resources/basic_info.html:52
-msgid "Created at"
-msgstr ""
-
-#: kadi/templates/snippets/resources/basic_info.html:62
-msgid "Last modified at"
-msgstr ""
-
 #: kadi/templates/snippets/resources/search/filter.html:48
 msgid "Show less"
 msgstr ""
@@ -554,35 +600,33 @@ msgid "Relevance"
 msgstr ""
 
 #: kadi/templates/snippets/resources/search/form.html:55
-msgid "Last modified (newest first)"
+#: kadi/templates/snippets/resources/search/form.html:57
+msgid "newest first"
 msgstr ""
 
 #: kadi/templates/snippets/resources/search/form.html:56
-msgid "Last modified (oldest first)"
-msgstr ""
-
-#: kadi/templates/snippets/resources/search/form.html:57
-msgid "Created at (newest first)"
-msgstr ""
-
 #: kadi/templates/snippets/resources/search/form.html:58
-msgid "Created at (oldest first)"
+msgid "oldest first"
 msgstr ""
 
 #: kadi/templates/snippets/resources/search/form.html:59
-msgid "Title (ascending)"
+#: kadi/templates/snippets/resources/search/form.html:60
+msgid "Title"
+msgstr ""
+
+#: kadi/templates/snippets/resources/search/form.html:59
+#: kadi/templates/snippets/resources/search/form.html:61
+msgid "ascending"
 msgstr ""
 
 #: kadi/templates/snippets/resources/search/form.html:60
-msgid "Title (descending)"
+#: kadi/templates/snippets/resources/search/form.html:62
+msgid "descending"
 msgstr ""
 
 #: kadi/templates/snippets/resources/search/form.html:61
-msgid "Identifier (ascending)"
-msgstr ""
-
 #: kadi/templates/snippets/resources/search/form.html:62
-msgid "Identifier (descending)"
+msgid "Identifier"
 msgstr ""
 
 #: kadi/templates/snippets/resources/search/form.html:79
@@ -591,10 +635,6 @@ msgstr ""
 
 #: kadi/templates/snippets/resources/search/results.html:51
 msgid "Created"
-msgstr ""
-
-#: kadi/templates/snippets/resources/search/results.html:85
-msgid "Extra metadata"
 msgstr ""
 
 #: kadi/templates/snippets/resources/search/results.html:108

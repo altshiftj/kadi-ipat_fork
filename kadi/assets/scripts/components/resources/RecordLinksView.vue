@@ -40,7 +40,7 @@
           </div>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
-              Link created at
+              {{ i18n.t('createdAt') }}
               <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
             </small>
           </div>

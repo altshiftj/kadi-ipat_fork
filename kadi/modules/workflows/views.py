@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import render_template
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
@@ -27,7 +28,7 @@ def workflows():
     """Workflow overview page."""
     return render_template(
         "workflows/workflows.html",
-        title="Workflows",
+        title=_("Workflows"),
         js_resources={"get_workflows_endpoint": url_for("api.get_workflows")},
     )
 
@@ -46,6 +47,6 @@ def editor(qparams):
 
     return render_template(
         "workflows/editor.html",
-        title="Workflow editor",
+        title=_("Workflow editor"),
         js_resources={"initial_workflow_endpoint": initial_workflow},
     )
