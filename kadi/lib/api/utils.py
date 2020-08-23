@@ -130,8 +130,7 @@ def is_api_request():
     A request is an API request if the path of the current request path starts with
     ``"/api"``.
 
-    :return: ``True`` if the request is an API request, ``False`` otherwise or
-        if no request context currently exists.
+    :return: ``True`` if the request is an API request, ``False`` otherwise.
     """
     return (
         has_request_context()

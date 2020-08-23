@@ -18,6 +18,7 @@ from urllib.parse import urljoin
 from urllib.parse import urlparse
 
 from flask import current_app
+from flask import has_request_context
 from flask import request
 from flask import url_for as _url_for
 from flask_login import make_next_param
@@ -385,6 +386,11 @@ def get_locale():
     :return: The current locale. If no valid locale could be found, ``LOCALE_DEFAULT``
         will be returned.
     """
+    default_locale = current_app.config["LOCALE_DEFAULT"]
+
+    if not has_request_context():
+        return default_locale
+
     locales = list(current_app.config["LOCALES"].keys())
 
     if "locale" in request.args:
@@ -392,12 +398,12 @@ def get_locale():
     elif "locale" in request.cookies:
         locale = request.cookies.get("locale")
     else:
-        locale = current_app.config["LOCALE_DEFAULT"]
+        locale = default_locale
 
     if locale in locales:
         return locale
 
-    return current_app.config["LOCALE_DEFAULT"]
+    return default_locale
 
 
 def make_next_url(next_url):
@@ -418,7 +424,7 @@ def get_next_url(fallback=None):
     :param fallback: (optional) The fallback URL to use in case the target URL was
         invalid or could not be found. Defaults to the index page.
     """
-    if "next" in request.args:
+    if has_request_context() and "next" in request.args:
         next_url = request.args.get("next")
 
         ref_url = urlparse(request.host_url)

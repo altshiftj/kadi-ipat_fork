@@ -11,9 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import has_request_context
 from flask_babel import Babel
-from flask_babel import gettext
 
 from kadi.lib.web import get_locale
 
@@ -24,16 +22,3 @@ babel = Babel()
 @babel.localeselector
 def _localeselector():
     return get_locale().replace("-", "_")
-
-
-def safe_gettext(string):
-    """Wrapper for Flask-Babel's "gettext" that can be used outside a request context.
-
-    :param string: The string to translate.
-    :return: The translated string or the given string if working outside a request
-        context.
-    """
-    if has_request_context():
-        return gettext(string)
-
-    return string

@@ -13,7 +13,8 @@
 # limitations under the License.
 from datetime import timezone
 
-from kadi.ext.babel import safe_gettext as _
+from flask_babel import gettext as _
+
 from kadi.lib.utils import utcnow
 
 

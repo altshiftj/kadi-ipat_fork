@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from urllib.parse import urlparse
+
 from flask import current_app
 
 from kadi.lib.web import contains_query_param
@@ -121,6 +123,9 @@ def test_get_locale(client):
     default_locale = current_app.config["LOCALE_DEFAULT"]
 
     with client:
+        # Outside a request context.
+        assert get_locale() == default_locale
+
         client.get(url_for("main.index"))
         assert get_locale() == default_locale
 
@@ -139,15 +144,24 @@ def test_get_locale(client):
 
 def test_next_url(client):
     """Test if creating and validating the "next" URL works correctly."""
+    fallback_url = url_for("main.index")
     valid_url = url_for("records.records")
     invalid_url = "http://example.com"
 
-    assert make_next_url(valid_url) == url_for("accounts.login", next="/records")
+    assert make_next_url(valid_url) == url_for(
+        "accounts.login", next=urlparse(valid_url).path
+    )
     assert make_next_url(invalid_url) == url_for("accounts.login", next=invalid_url)
 
     with client:
+        # Outside a request context.
+        assert get_next_url() == fallback_url
+
         client.get(url_for("main.index", next=valid_url))
         assert get_next_url() == valid_url
 
+        client.get(url_for("main.index", next=urlparse(valid_url).path))
+        assert get_next_url() == urlparse(valid_url).path
+
         client.get(url_for("main.index", next=invalid_url))
-        assert get_next_url() == url_for("main.index")
+        assert get_next_url() == urlparse(fallback_url).path
