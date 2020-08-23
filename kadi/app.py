@@ -155,8 +155,7 @@ def _load_config(app, flask_env):
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 
     # See also: kadi.cli.commands.i18n
-    translations_path = app.config["TRANSLATIONS_PATH"]
-    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
+    app.config["BABEL_TRANSLATION_DIRECTORIES"] = app.config["TRANSLATIONS_PATH"]
 
     # See also: kadi.cli.commands.assets
     app.config["MANIFEST_MAPPING"] = None

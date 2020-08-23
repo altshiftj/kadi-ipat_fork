@@ -73,6 +73,14 @@ test-py38:
     - pip install tox
     - tox -e py38
 
+test-i18n:
+  stage: test
+  tags:
+    - docker
+  script:
+    - pip install tox
+    - tox -e i18n
+
 test-assets:
   stage: test
   tags:
