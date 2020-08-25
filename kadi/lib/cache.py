@@ -49,9 +49,13 @@ def memoize_request(func):
         except AttributeError:
             g.memoize_cache = cache = {}
 
-        bound = signature(func).bind(*args, **kwargs)
-        arguments = _make_hashable(dict(bound.arguments))
-        key = (func.__module__, func.__name__, arguments)
+        bound_args = signature(func).bind(*args, **kwargs)
+        bound_args.apply_defaults()
+        key = (
+            func.__module__,
+            func.__name__,
+            _make_hashable(dict(bound_args.arguments)),
+        )
 
         if key not in cache:
             cache[key] = func(*args, **kwargs)

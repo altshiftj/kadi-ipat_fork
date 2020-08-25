@@ -21,6 +21,7 @@ from flask import request
 
 from .models import AccessToken
 from kadi.ext.db import db
+from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import create_pagination
 from kadi.lib.utils import rgetattr
@@ -170,6 +171,7 @@ def get_api_version():
     return None
 
 
+@memoize_request
 def get_api_access_token():
     """Get a personal access token from the current request.
 
