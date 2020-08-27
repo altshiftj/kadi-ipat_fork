@@ -59,7 +59,7 @@ def index():
         resource_queries[0]
         .union(*resource_queries[1:])
         .order_by(db.desc("last_modified"))
-        .limit(10)
+        .limit(8)
     )
 
     # No need to filter permitted groups, as the current user will have at least read
