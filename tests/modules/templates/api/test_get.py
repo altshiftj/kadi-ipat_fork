@@ -31,7 +31,7 @@ def test_get_templates(api_client, dummy_access_token):
 
 
 @pytest.mark.parametrize(
-    "endpoint", ["get_template", "get_template_user_roles", "get_template_group_roles"],
+    "endpoint", ["get_template", "get_template_user_roles", "get_template_group_roles"]
 )
 def test_get_template_endpoints(
     endpoint, api_client, dummy_access_token, dummy_template

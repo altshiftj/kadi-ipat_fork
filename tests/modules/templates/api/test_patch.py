@@ -19,7 +19,7 @@ from tests.utils import check_api_response
 def test_edit_template(api_client, dummy_access_token, dummy_template):
     """Test the "api.edit_template" endpoint."""
     response = api_client(dummy_access_token).patch(
-        url_for("api.edit_template", id=dummy_template.id), json={"name": "test"},
+        url_for("api.edit_template", id=dummy_template.id), json={"name": "test"}
     )
 
     check_api_response(response)
@@ -50,7 +50,7 @@ def test_change_template_user_role(
 
 
 def test_change_template_group_role(
-    api_client, dummy_access_token, dummy_group, dummy_template,
+    api_client, dummy_access_token, dummy_group, dummy_template
 ):
     """Test the "api.change_template_group_role" endpoint."""
     check_api_patch_subject_resource_role(

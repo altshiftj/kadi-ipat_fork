@@ -65,7 +65,7 @@ def check_api_patch_subject_resource_role(
 
 
 def check_api_delete_subject_resource_role(
-    client, endpoint, subject, obj, remove_creator_endpoint=None, role="member",
+    client, endpoint, subject, obj, remove_creator_endpoint=None, role="member"
 ):
     """Common function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, role)

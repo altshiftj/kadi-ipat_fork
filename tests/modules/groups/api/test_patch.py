@@ -19,7 +19,7 @@ from tests.utils import check_api_response
 def test_edit_group(api_client, dummy_access_token, dummy_group):
     """Test the "api.edit_group" endpoint."""
     response = api_client(dummy_access_token).patch(
-        url_for("api.edit_group", id=dummy_group.id), json={"identifier": "test"},
+        url_for("api.edit_group", id=dummy_group.id), json={"identifier": "test"}
     )
 
     check_api_response(response)

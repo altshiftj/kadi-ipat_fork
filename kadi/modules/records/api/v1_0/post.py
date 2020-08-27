@@ -97,7 +97,7 @@ def add_record_link(id, schema):
         )
 
     record_link = RecordLink.create(
-        name=data["name"], record_from=record, record_to=linked_record,
+        name=data["name"], record_from=record, record_to=linked_record
     )
     db.session.commit()
 

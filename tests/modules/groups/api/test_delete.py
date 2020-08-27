@@ -71,10 +71,10 @@ def test_remove_group_member(
 
     check_api_delete_subject_resource_role(
         api_client(dummy_access_token),
-        url_for("api.remove_group_member", group_id=dummy_group.id, user_id=user.id,),
+        url_for("api.remove_group_member", group_id=dummy_group.id, user_id=user.id),
         user,
         dummy_group,
         remove_creator_endpoint=url_for(
-            "api.remove_group_member", group_id=dummy_group.id, user_id=dummy_user.id,
+            "api.remove_group_member", group_id=dummy_group.id, user_id=dummy_user.id
         ),
     )

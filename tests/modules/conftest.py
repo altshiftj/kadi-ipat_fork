@@ -36,5 +36,5 @@ def _send_mail_task(monkeypatch):
         _start_send_mail_task,
     )
     monkeypatch.setattr(
-        "kadi.modules.accounts.views.send_password_reset_mail", _start_send_mail_task,
+        "kadi.modules.accounts.views.send_password_reset_mail", _start_send_mail_task
     )

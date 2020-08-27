@@ -69,7 +69,7 @@ def test_remove_files(monkeypatch, tmp_path, new_file, new_upload):
     file = new_file()
     upload = new_upload(file=file, size=len(file_data))
     save_chunk(
-        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data),
+        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
 
     remove_files(file, delete_from_db=False)

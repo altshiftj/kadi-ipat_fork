@@ -192,7 +192,7 @@ def upgrade():
     op.drop_column("file", "chunk_count")
     op.drop_constraint("ck_state_values", "file", type_="check")
     op.create_check_constraint(
-        "ck_state_values", "file", "state IN ('active', 'inactive', 'deleted')",
+        "ck_state_values", "file", "state IN ('active', 'inactive', 'deleted')"
     )
 
     # Modify file revision table.

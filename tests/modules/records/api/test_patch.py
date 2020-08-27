@@ -35,7 +35,7 @@ def test_change_record_user_role(
     check_api_patch_subject_resource_role(
         api_client(dummy_access_token),
         url_for(
-            "api.change_record_user_role", record_id=dummy_record.id, user_id=user.id,
+            "api.change_record_user_role", record_id=dummy_record.id, user_id=user.id
         ),
         user,
         dummy_record,
@@ -69,7 +69,7 @@ def test_edit_file_metadata(api_client, dummy_access_token, dummy_file, dummy_re
 
     response = api_client(dummy_access_token).patch(
         url_for(
-            "api.edit_file_metadata", record_id=dummy_record.id, file_id=dummy_file.id,
+            "api.edit_file_metadata", record_id=dummy_record.id, file_id=dummy_file.id
         ),
         json={"name": new_name},
     )

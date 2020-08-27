@@ -60,8 +60,8 @@ setup(
     ],
     extras_require={
         "dev": [
-            "black>=19.10b0",
-            "pre-commit>=2.3.0",
+            "black==20.8b1",
+            "pre-commit>=2.7.0",
             "pylint>=2.4.4,<2.5.0",
             "pytest>=6.0.1",
             "pytest-cov>=2.10.0",

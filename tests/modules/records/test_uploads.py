@@ -41,7 +41,7 @@ def test_remove_uploads(monkeypatch, tmp_path, new_upload):
 
     upload = new_upload(size=len(file_data))
     save_chunk(
-        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data),
+        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
 
     remove_uploads(upload)
@@ -78,7 +78,7 @@ def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):
         size=len(file_data), checksum=hashlib.md5(file_data).hexdigest()
     )
     save_chunk(
-        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data),
+        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
     file = merge_chunks(upload)
 
@@ -97,7 +97,7 @@ def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):
         size=len(file_data), checksum=hashlib.md5(file_data).hexdigest(), file=file
     )
     save_chunk(
-        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data),
+        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
     file = merge_chunks(upload)
 
