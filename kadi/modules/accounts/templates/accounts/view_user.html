@@ -36,7 +36,7 @@
       {% if current_user == user or not user.email_is_private %}
         <p>
           {% if user.email_is_private %}
-            <tooltip-item title="Only you can view your email address.">
+            <tooltip-item title="{% trans %}Only you can view your email address.{% endtrans %}">
               <i class="fas fa-lock"></i>
             </tooltip-item>
           {% endif %}
@@ -46,7 +46,9 @@
           </a>
 
           {% if user.email_confirmed %}
-            <span class="badge badge-light border border-muted font-weight-normal">Confirmed</span>
+            <span class="badge badge-light border border-muted font-weight-normal">
+              {% trans %}Confirmed{% endtrans %}
+            </span>
           {% endif %}
         </p>
       {% endif %}
@@ -56,19 +58,16 @@
           <markdown-preview input="{{ user.about }}"></markdown-preview>
         {% else %}
           <p>
-            <em class="text-muted">No information provided.</em>
+            <em class="text-muted">{% trans %}No information provided.{% endtrans %}</em>
           </p>
         {% endif %}
       </div>
-
       <br>
-
       <div class="row align-items-end">
         {% if current_user.id == user.id %}
           <div class="col-4">
             <a href="{{ url_for('settings.edit_profile') }}" class="btn btn-sm btn-light">
-              <i class="fas fa-edit"></i>
-              Edit profile
+              <i class="fas fa-edit"></i> {% trans %}Edit profile{% endtrans %}
             </a>
           </div>
         {% endif %}
@@ -79,23 +78,22 @@
           <div class="col-12">
         {% endif %}
             <small>
-              Member since
+              {% trans %}Member since{% endtrans %}
               <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
               <span class="text-muted">
                 (<from-now timestamp="{{ user.created_at }}"></from-now>)
               </span>
             </small>
-        </div>
+          </div>
       </div>
 
       {% if user.identities.count() > 1 %}
         <hr>
-        <strong>Also known as:</strong>
+        <strong>{% trans %}Also known as:{% endtrans %}</strong>
         {% for identity in user.identities %}
           {% if identity != user.identity %}
             <br>
-            {{ identity.displayname }}
-            @{{ identity.username }}
+            {{ identity.displayname }} @{{ identity.username }}
             <span class="text-muted">({{ identity.Meta.identity_type["name"] }} account)</span>
           {% endif %}
         {% endfor %}

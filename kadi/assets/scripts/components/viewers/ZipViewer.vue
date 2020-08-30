@@ -18,18 +18,15 @@
       <div v-if="!entry.is_dir">
         <div class="d-flex justify-content-between">
           <div>
-            <i class="fas fa-file"></i>
-            {{ entry.name }}
+            <i class="fas fa-file"></i> {{ entry.name }}
           </div>
           <small>{{ entry.size | filesizeFormat }}</small>
         </div>
       </div>
-
       <div v-if="entry.is_dir">
         <collapse-item :id="entry.id" show-icon-class="fas fa-folder" hide-icon-class="fas fa-folder-open">
           <strong>{{ entry.name }}</strong>
         </collapse-item>
-
         <zip-viewer class="collapse show" :id="entry.id" :entries="entry.files"></zip-viewer>
       </div>
     </li>

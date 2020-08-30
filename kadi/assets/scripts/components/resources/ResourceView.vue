@@ -19,7 +19,6 @@
                       :enable-filter="enableFilter"
                       :filter-placeholder="filterPlaceholder"
                       :filter-param="filterParam">
-
     <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
@@ -32,7 +31,6 @@
           <slot></slot>
         </div>
       </div>
-
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
@@ -41,7 +39,6 @@
                    width="75"
                    v-if="props.item._links.image"
                    :src="props.item._links.image + '?ts=' + kadi.utils.timestamp(props.item.last_modified)">
-
               <p>
                 <basic-resource-info :resource="props.item" :description="true"></basic-resource-info>
               </p>
@@ -49,8 +46,7 @@
           </div>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
-              {{ i18n.t('lastModified') }}
-              <from-now :timestamp="props.item.last_modified"></from-now>
+              {{ i18n.t('misc.lastModified') }} <from-now :timestamp="props.item.last_modified"></from-now>
             </small>
           </div>
         </template>

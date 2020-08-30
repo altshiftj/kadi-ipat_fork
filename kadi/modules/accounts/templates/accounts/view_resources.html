@@ -25,23 +25,22 @@
 
     <div class="card-header">
       <nav-tabs class="card-header-tabs"
-                :items="[{id: 'view-records', param: 'records', content: '{{ _('Records') }}'},
-                         {id: 'view-collections', param: 'collections', content: '{{ _('Collections') }}'},
-                         {id: 'view-templates', param: 'templates', content: '{{ _('Templates') }}'},
-                         {id: 'view-groups', param: 'groups', content: '{{ _('Groups') }}'}]">
+                :items="[{id: 'view-records', param: 'records', content: '{% trans %}Records{% endtrans %}'},
+                         {id: 'view-collections', param: 'collections', content: '{% trans %}Collections{% endtrans %}'},
+                         {id: 'view-templates', param: 'templates', content: '{% trans %}Templates{% endtrans %}'},
+                         {id: 'view-groups', param: 'groups', content: '{% trans %}Groups{% endtrans %}'}]">
       </nav-tabs>
     </div>
-
     <div class="card-body">
       <div class="tab-content">
         <div id="view-records" class="tab-pane">
           {% for title, endpoint in [
-            ("Created records", url_for('api.get_user_records', id=user.id, _internal=True)),
-            ("Records shared with this user", url_for('api.get_user_records', id=user.id, shared=True, _internal=True)),
+            (_("Created records"), url_for('api.get_user_records', id=user.id, _internal=True)),
+            (_("Records shared with this user"), url_for('api.get_user_records', id=user.id, shared=True, _internal=True)),
           ] %}
             {% if not loop.last or user.id != current_user.id %}
               <resource-view title="{{ title }}"
-                             placeholder="No records."
+                             placeholder="{% trans %}No records.{% endtrans %}"
                              endpoint="{{ endpoint }}"
                              :per-page="6"
                              :enable-filter="true">
@@ -53,15 +52,14 @@
             {% endif %}
           {% endfor %}
         </div>
-
         <div id="view-collections" class="tab-pane">
           {% for title, endpoint in [
-            ("Created collections", url_for('api.get_user_collections', id=user.id, _internal=True)),
-            ("Collections shared with this user", url_for('api.get_user_collections', id=user.id, shared=True, _internal=True)),
+            (_("Created collections"), url_for('api.get_user_collections', id=user.id, _internal=True)),
+            (_("Collections shared with this user"), url_for('api.get_user_collections', id=user.id, shared=True, _internal=True)),
           ] %}
             {% if not loop.last or user.id != current_user.id %}
               <resource-view title="{{ title }}"
-                             placeholder="No collections."
+                             placeholder="{% trans %}No collections.{% endtrans %}"
                              endpoint="{{ endpoint }}"
                              :per-page="6"
                              :enable-filter="true">
@@ -73,15 +71,14 @@
             {% endif %}
           {% endfor %}
         </div>
-
         <div id="view-templates" class="tab-pane">
           {% for title, endpoint in [
-            ("Created templates", url_for('api.get_user_templates', id=user.id, _internal=True)),
-            ("Templates shared with this user", url_for('api.get_user_templates', id=user.id, shared=True, _internal=True)),
+            (_("Created templates"), url_for('api.get_user_templates', id=user.id, _internal=True)),
+            (_("Templates shared with this user"), url_for('api.get_user_templates', id=user.id, shared=True, _internal=True)),
           ] %}
             {% if not loop.last or user.id != current_user.id %}
               <dynamic-pagination endpoint="{{ endpoint }}"
-                                  placeholder="No templates."
+                                  placeholder="{% trans %}No templates.{% endtrans %}"
                                   :per-page="6"
                                   :enable-filter="true">
                 <template #default="paginationProps">
@@ -121,10 +118,9 @@
             {% endif %}
           {% endfor %}
         </div>
-
         <div id="view-groups" class="tab-pane">
-          <resource-view title="Groups"
-                         placeholder="No groups."
+          <resource-view title="{% trans %}Groups{% endtrans %}"
+                         placeholder="{% trans %}No groups.{% endtrans %}"
                          endpoint="{{ url_for('api.get_user_groups', id=user.id, _internal=True) }}"
                          :per-page="6"
                          :enable-filter="true">

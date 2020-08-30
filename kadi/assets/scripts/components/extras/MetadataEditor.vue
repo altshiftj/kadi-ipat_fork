@@ -17,12 +17,10 @@
     <div class="row mb-2">
       <div class="col-lg-4">
         <collapse-item :id="id">{{ label }}</collapse-item>
-
         <popover-toggle toggle-class="btn btn-sm btn-link text-primary" width="375px">
           <template #toggle>
             <i class="fas fa-question-circle"></i>
           </template>
-
           <template #content>
             <p>
               An entry's position can be changed by dragging an add-on of any input (e.g. the grey 'Key' label).
@@ -51,62 +49,50 @@
                   tabindex="-1"
                   :disabled="!undoable"
                   @click="undo">
-            <i class="fas fa-undo"></i>
-            Undo
+            <i class="fas fa-undo"></i> Undo
           </button>
-
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Redo (Ctrl+Y)"
                   tabindex="-1"
                   :disabled="!redoable"
                   @click="redo">
-            <i class="fas fa-redo"></i>
-            Redo
+            <i class="fas fa-redo"></i> Redo
           </button>
-
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Toggle copy/remove button (Ctrl+B)"
                   tabindex="-1"
                   @click="toggleCopy = !toggleCopy">
             <span v-if="toggleCopy">
-              <i class="fas fa-times"></i>
-              Remove
+              <i class="fas fa-times"></i> Remove
             </span>
             <span v-else>
-              <i class="fas fa-copy"></i>
-              Copy
+              <i class="fas fa-copy"></i> Copy
             </span>
           </button>
-
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Reset editor"
                   tabindex="-1"
                   @click="resetEditor">
-            <i class="fas fa-sync-alt"></i>
-            Reset
+            <i class="fas fa-sync-alt"></i> Reset
           </button>
-
           <button type="button"
                   class="btn btn-link text-muted"
                   title="Toggle view (Ctrl+E)"
                   tabindex="-1"
                   @click="showTree = !showTree">
             <span v-if="showTree">
-              <i class="fas fa-edit"></i>
-              Editor view
+              <i class="fas fa-edit"></i> Editor view
             </span>
             <span v-else>
-              <i class="fas fa-list"></i>
-              Tree view
+              <i class="fas fa-list"></i> Tree view
             </span>
           </button>
         </div>
       </div>
     </div>
-
     <div :id="id" class="collapse show">
       <div v-show="!showTree">
         <extra-metadata :extras="extras" :toggle-copy="toggleCopy" @save-checkpoint="saveCheckpoint" ref="extras">
@@ -122,7 +108,6 @@
           </div>
         </extra-metadata>
       </div>
-
       <div class="card" v-show="showTree">
         <div class="card-body text-break py-3 px-3">
           <extra-tree-view :extras="extras" @focus-extra="focusExtra"></extra-tree-view>

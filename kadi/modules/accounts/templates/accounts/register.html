@@ -21,7 +21,7 @@
         <div class="card-header">
           <ul class="nav nav-tabs card-header-tabs">
             {% snippet "nav_item", url=url_for("accounts.login"), body='<i class="fas fa-chevron-left"></i>' %}
-            {% snippet "nav_item", url=url_for("accounts.register"), body="Register" %}
+            {% snippet "nav_item", url=url_for("accounts.register"), body=_("Register") %}
           </ul>
         </div>
 
@@ -32,13 +32,10 @@
             <text-field :field="{{ json_field(form.username) }}"></text-field>
             <text-field :field="{{ json_field(form.displayname) }}"></text-field>
             <text-field :field="{{ json_field(form.email) }}"></text-field>
-
             <password-field :field="{{ json_field(form.password) }}" @input="password = $event">
               <password-strength :input="password"></password-strength>
             </password-field>
-
             <password-field :field="{{ json_field(form.password2) }}"></password-field>
-
             <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
           </submission-form>
         </div>

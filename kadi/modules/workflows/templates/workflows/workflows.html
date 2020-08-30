@@ -18,24 +18,21 @@
   <div class="row">
     <div class="col-lg-4 mb-4 mb-lg-0">
       <a class="btn btn-primary btn-block" href="{{ url_for('workflows.editor') }}">
-        <i class="fas fa-edit"></i>
-        {% trans %}Workflow editor{% endtrans %}
+        <i class="fas fa-edit"></i> {% trans %}Workflow editor{% endtrans %}
       </a>
     </div>
     <div class="col-lg-8">
       <div class="input-group">
         <input id="filter-input"
                class="form-control"
-               placeholder="{{ _('Filter workflows by name') }}"
+               placeholder="{% trans %}Filter workflows by name{% endtrans %}"
                v-model="filter">
         <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
       </div>
     </div>
   </div>
-
   <br>
-
-  <dynamic-pagination placeholder="{{ _('No workflows') }}." :endpoint="getWorkflowsEndpoint" :per-page="12">
+  <dynamic-pagination placeholder="{% trans %}No workflows.{% endtrans %}" :endpoint="getWorkflowsEndpoint" :per-page="12">
     <template #default="paginationProps">
       <card-deck :items="paginationProps.items">
         <template #default="props">
@@ -48,8 +45,7 @@
           </div>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
-              {% trans %}Last modified{% endtrans %}
-              <from-now :timestamp="props.item.last_modified"></from-now>
+              {% trans %}Last modified{% endtrans %} <from-now :timestamp="props.item.last_modified"></from-now>
             </small>
           </div>
         </template>

@@ -34,12 +34,11 @@
 
           {% if has_permission(current_user, "delete", "collection", collection.id) %}
             <button type="button" class="btn btn-danger" @click="deleteCollection">
-              Delete collection
+              {% trans %}Delete collection{% endtrans %}
             </button>
           {% endif %}
         </div>
       </submission-form>
-
       <form action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
       </form>
@@ -57,7 +56,7 @@
       },
       methods: {
         deleteCollection() {
-          if (confirm('Are you sure you want to move this collection to the trash?')) {
+          if (confirm(i18n.t('warning.deleteCollection'))) {
             this.$refs.delete.submit();
           }
         },

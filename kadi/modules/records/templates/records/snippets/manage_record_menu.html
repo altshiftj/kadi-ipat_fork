@@ -16,7 +16,7 @@
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("records.view_record", id=record.id),
-               body="<strong>Record</strong>" %}
+               body="<strong>{}</strong>".format(_("Record")) %}
 
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",

@@ -17,7 +17,10 @@
     <div class="{{ 'col-xl-6' if query_params.extras is defined else 'col-xl-8' }}">
       <div class="form-group">
         <div class="input-group">
-          <input name="query" value="{{ query_params.query }}" class="form-control" placeholder="{{ _('Search') }}">
+          <input name="query"
+                 value="{{ query_params.query }}"
+                 class="form-control"
+                 placeholder="{% trans %}Search{% endtrans %}">
 
           {% if query_params.extras is not defined %}
             <div class="input-group-append">
@@ -42,8 +45,8 @@
           {% endif %}
         {% endif %}
       {% endfor %}
+      <input type="hidden" name="per_page" :value="perPage">
     </div>
-
     <div class="col-xl-4">
       <div class="input-group">
         <div class="input-group-prepend">
@@ -51,18 +54,18 @@
         </div>
 
         {% set options = [
-            ("_score", _("Relevance")),
-            ("-last_modified", "{} ({})".format(_("Last modified"), _("newest first"))),
-            ("last_modified", "{} ({})".format(_("Last modified"), _("oldest first"))),
-            ("-created_at", "{} ({})".format(_("Created at"), _("newest first"))),
-            ("created_at", "{} ({})".format(_("Created at"), _("oldest first"))),
-            ("title", "{} ({})".format(_("Title"), _("ascending"))),
-            ("-title", "{} ({})".format(_("Title"), _("descending"))),
-            ("identifier", "{} ({})".format(_("Identifier"), _("ascending"))),
-            ("-identifier", "{} ({})".format(_("Identifier"), _("descending"))),
-          ] %}
+          ("_score", _("Relevance")),
+          ("-last_modified", "{} ({})".format(_("Last modified"), _("newest first"))),
+          ("last_modified", "{} ({})".format(_("Last modified"), _("oldest first"))),
+          ("-created_at", "{} ({})".format(_("Created at"), _("newest first"))),
+          ("created_at", "{} ({})".format(_("Created at"), _("oldest first"))),
+          ("title", "{} ({})".format(_("Title"), _("ascending"))),
+          ("-title", "{} ({})".format(_("Title"), _("descending"))),
+          ("identifier", "{} ({})".format(_("Identifier"), _("ascending"))),
+          ("-identifier", "{} ({})".format(_("Identifier"), _("descending"))),
+        ] %}
 
-        <select name="sort" class="custom-select" @change="changeSort">
+        <select id="sort" name="sort" class="custom-select" @change="changeSort">
           {% for key, value in options %}
             <option value="{{ key }}" {% if query_params.sort == key %} selected {% endif %}>{{ value }}</option>
           {% endfor %}
@@ -84,10 +87,7 @@
 
   {% if query_params.extras is defined %}
     <div id="extras-search" class="mt-4 mt-xl-0 collapse {{ 'show' if query_params.extras != '[]' }}">
-      <extras-search :queries="{{ query_params.extras }}" :is-enabled="extrasSearchEnabled">
-      </extras-search>
+      <extras-search :queries="{{ query_params.extras }}" :is-enabled="extrasSearchEnabled"></extras-search>
     </div>
   {% endif %}
-
-  <input type="hidden" name="per_page" :value="perPage">
 </form>

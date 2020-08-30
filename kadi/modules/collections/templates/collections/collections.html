@@ -21,8 +21,7 @@
     <div class="col-lg-4">
       {% if has_permission(current_user, "create", "collection", None) %}
         <a class="btn btn-primary btn-block mb-4" href="{{ url_for('collections.new_collection') }}">
-          <i class="fas fa-plus-square"></i>
-          {% trans %}Create new collection{% endtrans %}
+          <i class="fas fa-plus-square"></i> {% trans %}Create new collection{% endtrans %}
         </a>
       {% endif %}
 
@@ -34,7 +33,7 @@
 
       {% snippet "resources/search/filter",
                  title=_("Filter by tag"),
-                 placeholder="{}.".format(_("No tags")),
+                 placeholder=_("No tags."),
                  param="tag",
                  limit_param="tag_limit",
                  endpoint="collections.collections",
@@ -50,14 +49,12 @@
         </div>
       </div>
     </div>
-
     <div class="col-lg-8">
       <div class="card">
         <div class="card-header py-2">
           {{ total_collections }} {{ ngettext("collection", "collections", total_collections) }}
           {% trans %}found{% endtrans %}
         </div>
-
         <div class="list-group list-group-flush">
           {% snippet "resources/search/results",
                       resources=collections,

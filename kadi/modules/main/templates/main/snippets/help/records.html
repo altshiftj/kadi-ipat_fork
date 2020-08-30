@@ -19,7 +19,6 @@
   multiple files (e.g. a series of multiple images) all sharing the same metadata. Records can also be grouped into
   collections or linked to groups, as described later.
 </p>
-
 <h5 id="new-record">Creating a new record</h5>
 <p>
   Creating a new record first requires entering its metadata. This includes basic information, like a title, a (unique)
@@ -30,29 +29,18 @@
     <dt class="col-3"><strong>String</strong></dt>
     <dd class="col-9">A single text value.</dd>
     <dt class="col-3"><strong>Integer</strong></dt>
-    <dd class="col-9">
-      A single integer value. Integer values can optionally have a unit further describing it.
-    </dd>
+    <dd class="col-9">A single integer value. Integer values can optionally have a unit further describing it.</dd>
     <dt class="col-3"><strong>Float</strong></dt>
-    <dd class="col-9">
-      A single floating point value. Float values can optionally have a unit further describing it.
-    </dd>
+    <dd class="col-9">A single floating point value. Float values can optionally have a unit further describing it.</dd>
     <dt class="col-3"><strong>Boolean</strong></dt>
-    <dd class="col-9">
-      A single boolean value which can either be true or false.
-    </dd>
+    <dd class="col-9">A single boolean value which can either be true or false.</dd>
     <dt class="col-3"><strong>Date</strong></dt>
-    <dd class="col-9">
-      A date and time value which is selected from a date picker.
-    </dd>
+    <dd class="col-9">A date and time value which is selected from a date picker.</dd>
     <dt class="col-3"><strong>Dictionary</strong></dt>
-    <dd class="col-9">
-      A nested value which can be used to combine multiple values ​​under a single key.
-    </dd>
+    <dd class="col-9">A nested value which can be used to combine multiple values ​​under a single key.</dd>
     <dt class="col-3"><strong>List</strong></dt>
     <dd class="col-9">
-      A nested value which is similar to dictionaries with the difference that none of the values ​​in a list
-      has a key.
+      A nested value which is similar to dictionaries with the difference that none of the values ​​in a list has a key.
     </dd>
   </dl>
   This custom metadata can be searched for using the <em>Search extras</em> toggle of the search form in the record
@@ -62,51 +50,43 @@
   keys are replaced by the corresponding index in the list instead, starting at 1. It is also possible to create
   templates for this custom metadata, as described in <a href="#templates"><strong>Templates</strong></a>.
 </p>
-
 <p>
   Aside from the metadata, it is possible to set the visibility of the record to either <em>private</em> or
   <em>public</em>, the latter giving every logged in user the ability to search for the record and view its contents
   without requiring explicit permission to do so. Finally, the record can be linked to one or more collections while
   creating it, which of course may also be done later on instead.
 </p>
-
 <p>
   Once the metadata of the record has been created, the actual data of the record can be uploaded and managed in a
   separate view, which the application will redirect to. Files can either be managed in bulk or individually by clicking
   on an already uploaded file. This view is just one part of the record menu, the next section describes the purpose of
   the others.
 </p>
-
 <h5 id="manage-record">Managing existing records</h5>
 <p>
   Aside from managing the files of a record there are also some other views, each of which can be accessed through the
   respective item in the navigation menu of a record. The menu items are briefly described below:
 </p>
-
 <dl class="row">
   <dt class="col-lg-2">Record</dt>
   <dd class="col-lg-10">
     This view gives an overview of the whole record, including all of its metadata and uploaded files, as well as export
     and download functionality. Each file also has another navigation menu similar to that of a record, accessed by
     clicking on the respective file. This menu provides the following two views:
-
     <dl class="row mt-2">
       <dt class="col-lg-2">File</dt>
       <dd class="col-lg-10">
         Shows an overview about the file with some additional information. For certain file types (namely, some image
         types, archives and PDF files) a basic preview functionality is already built-in as well.
       </dd>
-
       <dt class="col-lg-2">Edit</dt>
       <dd class="col-lg-10">
         Allows editing the basic file metadata. Optionally, a description can also be specified.
       </dd>
     </dl>
-
     Additionally, all linked collections, groups as well as permissions granted to individual users or whole groups of
     users are shown.
   </dd>
-
   <dt class="col-lg-2">Tools</dt>
   <dd class="col-lg-10">
     This view provides access to calculation and analysis tools, if any of such tools are installed and registered in
@@ -116,13 +96,11 @@
     and metadata. Note that this feature is only experimental at the moment and therefore should be regarded as only the
     first step of the future implementation of a more complex and powerful data analysis workflow.
   </dd>
-
   <dt class="col-lg-2">Files</dt>
   <dd class="col-lg-10">
     The <em>Files</em> view is essential when <a href="#new-record"><strong>creating a new record</strong></a> for
     uploading the actual data but can of course also be used to manage existing data.
   </dd>
-
   <dt class="col-lg-2">Links</dt>
   <dd class="col-lg-10">
     In this view, a record can be linked to other resources, namely collections, groups or other records. While
@@ -132,20 +110,17 @@
     Linking resources requires permission to link in both resources that should be linked together. Also, users still
     won't be able to view any linked resources if they have no explicit permission to do so.
   </dd>
-
   <dt class="col-lg-2">Permissions</dt>
   <dd class="col-lg-10">
     This view allows to explicitly set access permissions for the record to individual users or groups. Currently, this
     works through using predefined roles. Details about the specific actions each role provides can be found using the
     <em>Role Permissions</em> popover in this view.
   </dd>
-
   <dt class="col-lg-2">Edit</dt>
   <dd class="col-lg-10">
     This view allows editing the metadata of the record, which is mostly identical to creating a record. The main
     difference is that it is also possible to delete the record.
   </dd>
-
   <dt class="col-lg-2">Revisions</dt>
   <dd class="col-lg-10">
     The revisions view allows viewing a history of edits to the metadata of a record as well as to its files. Each

@@ -19,10 +19,7 @@
       <!-- Inputs-->
       <div class="inputs" v-for="input in inputs()" :key="input.title" style="text-align: left">
         <div class="column" v-if="node.controls.size > 0 || node.inputs.size > 0">
-          <socket v-socket:input="input"
-                  type="input"
-                  :socket="input.socket"
-                  :used="input.connections.length > 0">
+          <socket v-socket:input="input" type="input" :socket="input.socket" :used="input.connections.length > 0">
           </socket>
           <div class="input-title" v-if="input.param.required" :title="input.param.description || 'none'">
             {{ input.name + "*" }}
@@ -55,10 +52,7 @@
       <div class="column">
         <div class="outputs" v-for="output in outputs()" :key="output.key" style="text-align: right">
           <div class="output-title" style="margin-left:-30px">{{ output.name }}</div>
-          <socket v-socket:output="output"
-                  type="output"
-                  :socket="output.socket"
-                  :used="output.connections.length > 0">
+          <socket v-socket:output="output" type="output" :socket="output.socket" :used="output.connections.length > 0">
           </socket>
         </div>
       </div>

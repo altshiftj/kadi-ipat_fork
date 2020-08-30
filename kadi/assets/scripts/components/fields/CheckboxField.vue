@@ -21,7 +21,6 @@
              :disabled="disabled"
              :class="classes"
              v-model="input">
-
       <label class="form-check-label" :for="field.id">{{ field.label }}</label>
     </div>
     <br>

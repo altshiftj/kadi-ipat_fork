@@ -21,7 +21,6 @@
             <option v-for="(title, value) in selectors.links" :key="value" :value="value">{{ title }}</option>
           </select>
         </div>
-
         <div class="col-xl-3 mb-1 mb-xl-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
@@ -30,7 +29,6 @@
             <input class="form-control" v-model="query.key">
           </div>
         </div>
-
         <div class="col-xl-2 mb-1 mb-xl-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
@@ -42,17 +40,14 @@
             </select>
           </div>
         </div>
-
         <div class="col-xl-1 mb-1 mb-xl-0" v-if="['numeric', 'date'].includes(query.type)">
           <select class="custom-select custom-select-sm" v-model="query.range" v-if="query.type === 'date'">
             <option v-for="(title, value) in selectors.dateRanges" :key="value" :value="value">{{ title }}</option>
           </select>
-
           <select class="custom-select custom-select-sm" v-model="query.range" v-if="query.type === 'numeric'">
             <option v-for="(title, value) in selectors.numRanges" :key="value" :value="value">{{ title }}</option>
           </select>
         </div>
-
         <div class="col-xl-4 mb-1 mb-xl-0" v-if="query.type === 'date'">
           <div class="input-group input-group-sm">
             <date-time-picker key="dateMin"
@@ -61,7 +56,6 @@
                               @input="query.date.min = $event"
                               v-if="['gt', 'bt'].includes(query.range)">
             </date-time-picker>
-
             <date-time-picker key="dateMax"
                               placeholder="End date"
                               :initial-value="query.date.max"
@@ -70,7 +64,6 @@
             </date-time-picker>
           </div>
         </div>
-
         <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
           <div class="input-group input-group-sm">
             <input class="form-control"
@@ -78,7 +71,6 @@
                    placeholder="Minimum"
                    v-model="query.numeric.min"
                    v-if="['gt', 'bt'].includes(query.range)">
-
             <input class="form-control"
                    key="numMax"
                    placeholder="Maximum"
@@ -86,7 +78,6 @@
                    v-if="['lt', 'bt'].includes(query.range)">
           </div>
         </div>
-
         <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
@@ -95,8 +86,6 @@
             <input class="form-control" key="numUnit" v-model="query.numeric.unit">
           </div>
         </div>
-
-
         <div class="col-xl-5 mb-1 mb-xl-0" v-if="['bool', 'str'].includes(query.type)">
           <div class="input-group input-group-sm" v-if="query.type === 'bool'">
             <div class="input-group-prepend">
@@ -107,7 +96,6 @@
               <option v-for="(title, value) in selectors.boolValues" :key="value" :value="value">{{ title }}</option>
             </select>
           </div>
-
           <div class="input-group input-group-sm" v-if="query.type === 'str'">
             <div class="input-group-prepend">
               <span class="input-group-text">Value</span>
@@ -115,33 +103,26 @@
             <input class="form-control" v-model="query.str">
           </div>
         </div>
-
         <div class="btn-group btn-group-sm col-xl-1">
           <button type="button" class="btn btn-light" title="Add query" @click="addQuery(null, index)">
             <i class="fas fa-plus"></i>
           </button>
-
           <button type="button" class="btn btn-light" title="Remove query" @click="removeQuery(index)">
             <i class="fas fa-times"></i>
           </button>
         </div>
       </div>
     </div>
-
     <input type="hidden" name="extras" :value="serializedQuery" :disabled="!isEnabled">
-
     <div class="form-row my-4">
       <div class="col-md-10 mb-4 mb-md-0">
         <button type="button" class="btn btn-link text-muted p-0" @click="addQuery">
-          <i class="fas fa-plus mr-1"></i>
-          Add search field
+          <i class="fas fa-plus mr-1"></i> Add search field
         </button>
       </div>
-
       <div class="col-md-2">
         <button class="btn btn-block btn-light" type="submit">
-          <i class="fas fa-search"></i>
-          Search
+          <i class="fas fa-search"></i> Search
         </button>
       </div>
     </div>

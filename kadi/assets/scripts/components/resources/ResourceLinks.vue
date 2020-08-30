@@ -26,14 +26,12 @@
           <slot></slot>
         </div>
       </div>
-
       <ul class="list-group">
         <li class="list-group-item py-1" v-for="resource in props.items" :key="resource.id">
           <div class="d-sm-flex justify-content-between align-items-center">
             <a :href="resource._links.view">
               <basic-resource-info :resource="resource"></basic-resource-info>
             </a>
-
             <button type="button"
                     class="btn btn-sm btn-light"
                     :disabled="resource.disabled"

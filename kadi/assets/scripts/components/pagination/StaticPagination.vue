@@ -15,17 +15,13 @@
 <template>
   <div>
     <slot :items="items" :paginated-items="paginatedItems"></slot>
-
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
     <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
-
     <div class="row align-items-end"
          :class="{'mt-4': total > perPage || (enableFilter && initialized && items.length > 1)}">
-
       <div class="col-sm-8 mb-2 mb-sm-0" v-show="total > perPage">
         <pagination-control :total="total" :per-page="perPage" @update-page="updatePage"></pagination-control>
       </div>
-
       <div class="col-sm-4" v-if="enableFilter && initialized && items.length > 1">
         <div class="input-group input-group-sm">
           <input id="filter-input" class="form-control" :placeholder="filterPlaceholder" v-model="filter">

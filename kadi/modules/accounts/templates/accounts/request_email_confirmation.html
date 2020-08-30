@@ -18,15 +18,17 @@
   <div class="row justify-content-center">
     <div class="col-lg-6">
       <div class="card">
-        <div class="card-header">Confirm your email address</div>
+        <div class="card-header">{% trans %}Confirm your email address{% endtrans %}</div>
         <div class="card-body">
           <p>
-            Your registered email address <strong>{{ email }}</strong> needs to be confirmed before proceeding.
-            If you have not received a confirmation email yet, please click the button below to resend it.
+            {% trans trimmed %}
+              Your registered email address <strong>{{ email }}</strong> needs to be confirmed before proceeding.
+            {% endtrans %}
+            {% trans trimmed %}
+              If you have not received a confirmation email yet, please click the button below to resend it.
+            {% endtrans %}
           </p>
-
           <hr>
-
           <submission-form>
             {{ render_csrf() }}
 

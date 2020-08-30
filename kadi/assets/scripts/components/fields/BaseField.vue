@@ -15,9 +15,7 @@
 <template>
   <div class="form-group" :class="{'required': field.validation.required}">
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
-
     <slot :errors="errors" :has-error="hasError"></slot>
-
     <div v-for="error in errors" :key="error" class="invalid-feedback">{{ error }}</div>
     <small class="form-text text-muted" v-if="errors.length === 0">{{ field.description }}</small>
   </div>
@@ -99,16 +97,16 @@ export default {
 
     // Assuming the messages set via server-side validation are the same.
     if (this.field.validation.min && this.field.validation.max) {
-      const message = i18n.t('minMaxFieldLengthWarning', {
+      const message = i18n.t('warning.minMaxFieldLength', {
         maxLength: this.field.validation.max,
         minLength: this.field.validation.min,
       });
       this.initializeData('minMaxLengthInvalid', 'minMaxLengthWarning', message);
     } else if (this.field.validation.max) {
-      const message = i18n.t('maxFieldLengthWarning', {maxLength: this.field.validation.max});
+      const message = i18n.t('warning.maxFieldLength', {length: this.field.validation.max});
       this.initializeData('maxLengthInvalid', 'maxLengthWarning', message);
     } else if (this.field.validation.min) {
-      const message = i18n.t('minFieldLengthWarning', {minLength: this.field.validation.min});
+      const message = i18n.t('warning.minFieldLength', {length: this.field.validation.min});
       this.initializeData('minLengthInvalid', 'minLengthWarning', message);
     }
   },

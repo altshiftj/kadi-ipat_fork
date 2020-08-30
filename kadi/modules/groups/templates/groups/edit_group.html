@@ -43,11 +43,12 @@
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
           {% if has_permission(current_user, "delete", "group", group.id) %}
-            <button type="button" class="btn btn-danger" @click="deleteGroup">Delete group</button>
+            <button type="button" class="btn btn-danger" @click="deleteGroup">
+              {% trans %}Delete group{% endtrans %}
+            </button>
           {% endif %}
         </div>
       </submission-form>
-
       <form id="delete-group" action="{{ url_for('groups.delete_group', id=group.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
       </form>
@@ -66,7 +67,7 @@
       },
       methods: {
         deleteGroup() {
-          if (confirm('Are you sure you want to move this group to the trash?')) {
+          if (confirm(i18n.t('warning.deleteGroup'))) {
             this.$refs.delete.submit();
           }
         },

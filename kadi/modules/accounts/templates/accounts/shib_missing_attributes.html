@@ -22,11 +22,7 @@
         Your home organization <strong>{{ idp_displayname }}</strong> ({{ idp_entity_id}}) did not provide all
         information about you that is required to log in to Kadi4Mat.
       </p>
-
-      <p>
-        The following user information in form of SAML attributes is required by this service:
-      </p>
-
+      <p>The following user information in form of SAML attributes is required by this service:</p>
       <ul class="list-group">
         <li class="list-group-item bg-light py-2">
           <div class="row">
@@ -47,9 +43,7 @@
           </li>
         {% endfor %}
       </ul>
-
       <hr>
-
       <p>
         Please contact your home organization's help desk at
         <a href="mailto:{{ idp_support_contact }}"><strong>{{ idp_support_contact }}</strong></a> and request release
@@ -72,13 +66,8 @@ Connection summary:
 Best Regards</textarea>
 
       <br>
-
-      <a id="email" class="btn btn-primary" href="#">
-        Report problem to your home organization's help desk
-      </a>
-
+      <a id="email" class="btn btn-primary" href="#">Report problem to your home organization's help desk</a>
       <hr>
-
       Return to the
       <a href="{{ url_for('main.index') }}">
         <strong>homepage.</strong>

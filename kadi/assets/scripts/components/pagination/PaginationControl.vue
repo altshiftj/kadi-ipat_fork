@@ -19,35 +19,28 @@
         <i class="fas fa-angle-double-left"></i>
       </button>
     </div>
-
     <div class="input-group-prepend">
       <button type="button" class="btn btn-light" @click="page--" :disabled="page === 1">
         <i class="fas fa-angle-left"></i>
       </button>
     </div>
-
     <div class="input-group-prepend">
       <span class="input-group-text bg-light text-primary">Page</span>
     </div>
-
     <input class="num-control" v-model.number="page">
-
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">of {{ totalPages }}</span>
     </div>
-
     <div class="input-group-append">
       <button type="button" class="btn btn-light" @click="page++" :disabled="page === totalPages">
         <i class="fas fa-angle-right"></i>
       </button>
     </div>
-
     <div class="input-group-append">
       <button type="button" class="btn btn-light" @click="page = totalPages" :disabled="page === totalPages">
         <i class="fas fa-angle-double-right"></i>
       </button>
     </div>
-
     <slot></slot>
   </div>
 </template>

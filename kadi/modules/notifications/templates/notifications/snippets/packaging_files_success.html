@@ -14,6 +14,5 @@
 
 <a href="{{ url_for('api.download_temporary_file', record_id=temporary_file.record.id,
                     temporary_file_id=temporary_file.id) }}">
-  <strong>Click here</strong>
+  <strong>{% trans %}Click here to start downloading.{% endtrans %}</strong>
 </a>
-to start downloading.

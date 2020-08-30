@@ -22,7 +22,6 @@
              :disabled="disabled"
              :class="[{'has-error': props.hasError}, classes]"
              v-model="input">
-
       <slot></slot>
     </template>
   </base-field>

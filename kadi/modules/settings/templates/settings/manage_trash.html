@@ -25,45 +25,42 @@
 
     <div class="card-body">
       <dynamic-pagination endpoint="{{ url_for('api.get_deleted_resources') }}"
-                          placeholder="No deleted resources."
+                          placeholder="{% trans %}No deleted resources.{% endtrans %}"
                           :per-page="5"
                           ref="pagination">
         <template #default="props">
           <div class="row mb-3">
             <div class="col-lg-4">
-              <strong>Deleted resources</strong>
+              <strong>{% trans %}Deleted resources{% endtrans %}</strong>
               <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
             </div>
             <div class="col-lg-8 d-lg-flex justify-content-end">
               <small class="text-muted">
                 <i class="fas fa-exclamation-circle"></i>
-                Resources will be deleted permanently after {{ config["RESOURCES_MAX_AGE"] | durationformat }}.
+                {% trans duration=config["RESOURCES_MAX_AGE"] | durationformat, trimmed %}
+                  Resources will be deleted permanently after {{ duration }}.
+                {% endtrans %}
               </small>
             </div>
           </div>
-
           <ul class="list-group" v-if="props.total > 0">
             <li class="list-group-item bg-light py-2">
               <div class="row">
-                <span class="col-xl-3">Title</span>
-                <span class="col-xl-3">Identifier</span>
-                <span class="col-xl-1">Type</span>
-                <span class="col-xl-3">Deleted at</span>
+                <span class="col-xl-3">{% trans %}Title{% endtrans %}</span>
+                <span class="col-xl-3">{% trans %}Identifier{% endtrans %}</span>
+                <span class="col-xl-1">{% trans %}Type{% endtrans %}</span>
+                <span class="col-xl-3">{% trans %}Deleted at{% endtrans %}</span>
               </div>
             </li>
-
             <li class="list-group-item py-2" v-for="resource in props.items" :key="`${resource.type}${resource.id}`">
               <div class="row align-items-center">
                 <div class="col-xl-3">
                   <strong>{$ resource.title $}</strong>
                 </div>
-
                 <span class="col-xl-3">@{$ resource.identifier $}</span>
-
                 <div class="col-xl-1">
                   <span class="badge badge-primary">{$ resource.type | capitalize $}</span>
                 </div>
-
                 <div class="col-xl-3">
                   <local-timestamp :timestamp="resource.deleted_at"></local-timestamp>
                   <br>
@@ -71,22 +68,18 @@
                     (<from-now :timestamp="resource.deleted_at"></from-now>)
                   </small>
                 </div>
-
                 <div class="col-xl-2 d-xl-flex justify-content-end">
                   <div class="btn-group">
                     <button class="btn btn-sm btn-light"
-                            title="Restore"
+                            title="{% trans %}Restore{% endtrans %}"
                             :disabled="resource.disabled"
                             @click="restoreResource(resource)">
-
-                      <i class="fas fa-trash-restore"></i>
-                      Restore
+                      <i class="fas fa-trash-restore"></i> {% trans %}Restore{% endtrans %}
                     </button>
                     <button class="btn btn-sm btn-danger"
-                            title="Delete"
+                            title="{% trans %}Delete{% endtrans %}"
                             :disabled="resource.disabled"
                             @click="purgeResource(resource)">
-
                       <i class="fas fa-trash"></i>
                     </button>
                   </div>

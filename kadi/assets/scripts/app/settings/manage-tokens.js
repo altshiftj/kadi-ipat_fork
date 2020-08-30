@@ -21,7 +21,7 @@ new Vue({
   },
   methods: {
     removeToken(token) {
-      if (!confirm(i18n.t('removeWarning', {identifier: token.name}))) {
+      if (!confirm(i18n.t('warning.removeIdentifier', {identifier: token.name}))) {
         return;
       }
 

@@ -26,7 +26,6 @@
           <slot></slot>
         </div>
       </div>
-
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-header py-1">{{ props.item.name }}</div>
@@ -40,8 +39,7 @@
           </div>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
-              {{ i18n.t('createdAt') }}
-              <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
+              {{ i18n.t('misc.createdAt') }} <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
             </small>
           </div>
         </template>

@@ -18,12 +18,10 @@
          :class="{'mb-4': groupIndex < groupedItems.length - 1}"
          v-for="(itemGroup, groupIndex) in groupedItems"
          :key="itemGroup.id">
-
       <div class="card card-action"
            :class="index - 1 < itemGroup.items.length ? classes : 'border-0'"
            v-for="index in numCards_"
            :key="index">
-
         <slot :item="itemGroup.items[index - 1]" v-if="index - 1 < itemGroup.items.length"></slot>
       </div>
     </div>

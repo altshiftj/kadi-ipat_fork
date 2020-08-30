@@ -15,7 +15,6 @@
 <template>
   <div>
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
-
     <div class="form-group" :class="{'required': field.validation.required}">
       <div class="input-group">
         <div class="custom-file">
@@ -28,13 +27,11 @@
                  :disabled="disabled"
                  @change="previewFile"
                  ref="files">
-
           <label class="custom-file-label" :class="{'has-error': field.errors.length > 0 || errorMessage}">
             {{ message }}
           </label>
         </div>
       </div>
-
       <div v-for="error in field.errors" :key="error" class="invalid-feedback">{{ error }}</div>
       <div class="invalid-feedback">{{ errorMessage }}</div>
       <small class="form-text text-muted" v-if="field.errors.length === 0 && !errorMessage">{{ description }}</small>

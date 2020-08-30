@@ -20,27 +20,23 @@
 
     <div class="card-header">
       <nav-tabs class="card-header-tabs"
-                :items="[{id: 'view-overview', param: 'overview', content: '<strong>{{ _('Overview') }}</strong>'},
-                         {id: 'view-links', param: 'links', content: '{{ _('Links') }}'},
-                         {id: 'view-permissions', param: 'permissions', content: '{{ _('Permissions') }}'},
-                         {id: 'view-revisions', param: 'revisions', content: '{{ _('Revisions') }}'}]">
+                :items="[{id: 'view-overview', param: 'overview', content: '<strong>{% trans %}Overview{% endtrans %}</strong>'},
+                         {id: 'view-links', param: 'links', content: '{% trans %}Links{% endtrans %}'},
+                         {id: 'view-permissions', param: 'permissions', content: '{% trans %}Permissions{% endtrans %}'},
+                         {id: 'view-revisions', param: 'revisions', content: '{% trans %}Revisions{% endtrans %}'}]">
       </nav-tabs>
     </div>
-
     <div class="card-body">
       <div class="tab-content">
         <div id="view-overview" class="tab-pane">
           {% include "collections/snippets/view_overview.html" %}
         </div>
-
         <div id="view-links" class="tab-pane">
           {% include "collections/snippets/view_links.html" %}
         </div>
-
         <div id="view-permissions" class="tab-pane">
           {% include "collections/snippets/view_permissions.html" %}
         </div>
-
         <div id="view-revisions" class="tab-pane">
           {% include "collections/snippets/view_revisions.html" %}
         </div>

@@ -22,14 +22,11 @@
   <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
   {% if registration_allowed() %}
-    <a class="btn btn-primary" href="{{ url_for('accounts.register') }}">Register</a>
+    <a class="btn btn-primary" href="{{ url_for('accounts.register') }}">{% trans %}Register{% endtrans %}</a>
   {% endif %}
-
   <hr>
-
-  Forgot your password?
+  {% trans %}Forgot your password?{% endtrans %}
   <a href="{{ url_for('accounts.request_password_reset') }}">
-    <strong>Click here</strong>
+    <strong>{% trans %}Click here to reset it.{% endtrans %}</strong>
   </a>
-  to reset it.
 </submission-form>

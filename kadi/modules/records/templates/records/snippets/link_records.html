@@ -16,33 +16,28 @@
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
-                        placeholder="Search for records"
+                        placeholder="{% trans %}Search for records{% endtrans %}"
                         :field="{{ json_field(record_form.record) }}"
                         :request-params="{action: ['read', 'link'], exclude: [{{ record.id }}]}">
   </dynamic-select-field>
-
   <text-field :field="{{ json_field(record_form.name) }}"></text-field>
-
   <submit-field :field="{{ json_field(record_form.submit_record) }}"></submit-field>
 </submission-form>
-
 <hr>
-
 <dynamic-pagination endpoint="{{ url_for('api.get_record_links', id=record.id, linkable=True, _internal=True) }}"
-                    placeholder="No records."
+                    placeholder="{% trans %}No records.{% endtrans %}"
                     :per-page="5"
                     ref="pagination">
   <template #default="props">
     <p>
-      <strong>Linked records</strong>
+      <strong>{% trans %}Linked records{% endtrans %}</strong>
       <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
     </p>
-
     <ul class="list-group" v-if="props.total > 0">
       <li class="list-group-item bg-light py-2">
         <div class="row">
-          <div class="col-lg-3">Name</div>
-          <div class="col-lg-4">Record</div>
+          <div class="col-lg-3">{% trans %}Name{% endtrans %}</div>
+          <div class="col-lg-4">{% trans %}Record{% endtrans %}</div>
           <div class="col-lg-3">{% trans %}Created at{% endtrans %}</div>
         </div>
       </li>

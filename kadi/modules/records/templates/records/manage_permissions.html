@@ -28,39 +28,32 @@
         {{ form.csrf_token }}
 
         <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                              placeholder="Search for users"
+                              placeholder="{% trans %}Search for users{% endtrans %}"
                               :field="{{ json_field(form.users) }}"
                               :request-params="{exclude: [{{ record.creator.id }}]}"
                               :multiple="true">
         </dynamic-select-field>
-
         <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                              placeholder="Search for groups"
+                              placeholder="{% trans %}Search for groups{% endtrans %}"
                               :field="{{ json_field(form.groups) }}"
                               :multiple="true">
         </dynamic-select-field>
-
         <select-field :field="{{ json_field(form.role) }}"></select-field>
-
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
           <roles-popover :roles="{{ get_object_roles('record') | force_json }}"></roles-popover>
         </div>
       </submission-form>
-
       <hr>
-
-      <resource-permissions title="User roles"
-                            placeholder="No users."
+      <resource-permissions title="{% trans %}User roles{% endtrans %}"
+                            placeholder="{% trans %}No users.{% endtrans %}"
                             endpoint="{{ url_for('api.get_record_user_roles', id=record.id, exclude=[record.creator.id],
                                                  _internal=True) }}"
                             :roles="{{ get_object_roles('record') | force_json }}">
       </resource-permissions>
-
       <hr>
-
-      <resource-permissions title="Group roles"
-                            placeholder="No groups."
+      <resource-permissions title="{% trans %}Group roles{% endtrans %}"
+                            placeholder="{% trans %}No groups.{% endtrans %}"
                             endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}"
                             :roles="{{ get_object_roles('record') | force_json }}">
       </resource-permissions>

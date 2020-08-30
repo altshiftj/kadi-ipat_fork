@@ -20,13 +20,11 @@
          :class="{'hover-extra': extra === hoverExtra}"
          @mouseover.stop="hoverExtra = extra"
          @mouseout="hoverExtra = null">
-
       <span v-if="isNestedType(extra)" class="mr-2">
         <collapse-item :id="extra.id" show-icon-class="fas fa-plus-square" hide-icon-class="fas fa-minus-square">
           <span></span>
         </collapse-item>
       </span>
-
       <button type="button" class="btn btn-link text-primary pl-0 py-1" @click="$emit('focus-extra', extra)">
         <strong>
           <span v-if="extra.key.value.trim() && nestedType !== 'list'">{{ extra.key.value }}</span>
@@ -36,7 +34,6 @@
           <small>({{ extra.type.value | prettyTypeName | capitalize }})</small>
         </span>
       </button>
-
       <div v-if="isNestedType(extra)">
         <div :id="extra.id" class="border-dotted pl-5 ml-1 collapse show">
           <extra-tree-view :extras="extra.value.value"

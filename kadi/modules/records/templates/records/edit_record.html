@@ -33,11 +33,12 @@
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
           {% if has_permission(current_user, "delete", "record", record.id) %}
-            <button type="button" class="btn btn-danger" @click="deleteRecord">Delete record</button>
+            <button type="button" class="btn btn-danger" @click="deleteRecord">
+              {% trans %}Delete record{% endtrans %}
+            </button>
           {% endif %}
         </div>
       </submission-form>
-
       <form action="{{ url_for('records.delete_record', id=record.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
       </form>
@@ -55,7 +56,7 @@
       },
       methods: {
         deleteRecord() {
-          if (confirm('Are you sure you want to move this record to the trash?')) {
+          if (confirm(i18n.t('warning.deleteRecord'))) {
             this.$refs.delete.submit();
           }
         },

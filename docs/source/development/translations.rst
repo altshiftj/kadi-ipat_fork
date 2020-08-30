@@ -56,4 +56,4 @@ specified key as well as interpolation:
 
 .. code-block:: js
 
-  i18n.t('warningMessage', {name: 'foo'})
+  i18n.t('warning', {identifier: 'foo'})

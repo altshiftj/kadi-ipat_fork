@@ -27,15 +27,14 @@
         {% if revision._model_class.__tablename__ == "record" %}
           {% snippet "nav_item",
                      url=url_for("records.view_record_revision", record_id=record.id, revision_id=revision.id),
-                     body="<strong>Revision</strong>" %}
+                     body="<strong>{}</strong>".format(_("Revision")) %}
         {% else %}
           {% snippet "nav_item",
                      url=url_for("records.view_file_revision", record_id=record.id, revision_id=revision.id),
-                     body="<strong>Revision</strong>" %}
+                     body="<strong>{}</strong>".format(_("Revision")) %}
         {% endif %}
       </ul>
     </div>
-
     <div class="card-body">
       {% if revision._model_class.__tablename__ == "record" %}
         <revision-info endpoint="{{ url_for('api.get_record_revision', record_id=record.id, revision_id=revision.id,

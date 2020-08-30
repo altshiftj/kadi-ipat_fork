@@ -27,10 +27,11 @@
       <div class="mb-2">
         <small class="text-muted">
           <i class="fas fa-exclamation-circle"></i>
-          Inactive uploads will be deleted automatically after {{ config["UPLOADS_MAX_AGE"] | durationformat }}.
+          {% trans duration=config["UPLOADS_MAX_AGE"] | durationformat, trimmed %}
+            Inactive uploads will be deleted automatically after {{ duration }}.
+          {% endtrans %}
         </small>
       </div>
-
       <upload-manager new-upload-endpoint="{{ url_for('api.new_upload', id=record.id, _internal=True) }}"
                       get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id, _internal=True) }}">
       </upload-manager>

@@ -1,14 +1,30 @@
 {
-  "createdAt": "Created at",
-  "dropzone": "Drop files here or click to upload.",
-  "lastModified": "Last modified",
-  "lastModifiedAt": "Last modified at",
-  "maxFieldLengthWarning": "Field cannot be longer than {{maxLength}} characters.",
-  "minFieldLengthWarning": "Field must be at least {{minLength}} characters long.",
-  "minMaxFieldLengthWarning": "Field must be between {{minLength}} and {{maxLength}} characters long.",
-  "noResults": "No results",
-  "quickSearch": "Quick search",
-  "removeWarning": "Are you sure you want to remove '{{identifier}}'?",
-  "uploadCompleted": "upload completed",
-  "uploadCompleted_plural": "uploads completed"
+  "error": {
+    "loadFilePreview": "Error loading file preview.",
+    "removeRecordLink": "Error removing record link."
+  },
+  "misc": {
+    "createdAt": "Created at",
+    "lastModified": "Last modified",
+    "lastModifiedAt": "Last modified at",
+    "noResults": "No results.",
+    "quickSearch": "Quick search",
+    "uploadCompleted": "upload completed",
+    "uploadCompleted_plural": "uploads completed",
+    "uploadDropzone": "Drop files here or click to upload."
+  },
+  "success": {
+    "removeRecordLink": "Record link removed successfully."
+  },
+  "warning": {
+    "deleteCollection": "Are you sure you want to move this collection to the trash?",
+    "deleteFile": "Are you sure you want to delete this file?",
+    "deleteGroup": "Are you sure you want to move this group to the trash?",
+    "deleteRecord": "Are you sure you want to move this record to the trash?",
+    "deleteTemplate": "Are you sure you want to delete this template?",
+    "maxFieldLength": "Field cannot be longer than {{length}} characters.",
+    "minFieldLength": "Field must be at least {{length}} characters long.",
+    "minMaxFieldLength": "Field must be between {{minLength}} and {{maxLength}} characters long.",
+    "removeIdentifier": "Are you sure you want to remove '{{identifier}}'?"
+  }
 }

@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<resource-view title="Linked groups"
-               placeholder="No groups."
+<resource-view title="{% trans %}Linked groups{% endtrans %}"
+               placeholder="{% trans %}No groups.{% endtrans %}"
                endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}">
 </resource-view>

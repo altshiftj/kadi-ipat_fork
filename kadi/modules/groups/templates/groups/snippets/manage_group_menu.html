@@ -16,7 +16,7 @@
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("groups.view_group", id=group.id),
-               body="<strong>Group</strong>" %}
+               body="<strong>{}</strong>".format(_("Group")) %}
 
     {% if has_permission(current_user, "update", "group", group.id) %}
       {% snippet "nav_item",

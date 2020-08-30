@@ -12,15 +12,13 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<resource-permissions-view title="User roles"
-                           placeholder="No users."
+<resource-permissions-view title="{% trans %}User roles{% endtrans %}"
+                           placeholder="{% trans %}No users.{% endtrans %}"
                            endpoint="{{ url_for('api.get_record_user_roles', id=record.id, _internal=True) }}"
                            :creator="{{ record.creator.id }}">
 </resource-permissions-view>
-
 <hr>
-
-<resource-permissions-view title="Group roles"
-                           placeholder="No groups."
+<resource-permissions-view title="{% trans %}Group roles{% endtrans %}"
+                           placeholder="{% trans %}No groups.{% endtrans %}"
                            endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}">
 </resource-permissions-view>

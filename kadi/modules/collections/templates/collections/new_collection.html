@@ -21,31 +21,28 @@
 
 {% block content %}
   <div class="card">
-    <span class="card-header">New collection</span>
+    <span class="card-header">{{ title }}</span>
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}
 
-        <h5 class="font-weight-bold">Metadata</h5>
+        <h5 class="font-weight-bold">{% trans %}Metadata{% endtrans %}</h5>
         <hr class="mt-0">
 
         {% include "collections/snippets/base_collection_form.html" %}
 
-        <h5 class="font-weight-bold">Additional settings</h5>
+        <h5 class="font-weight-bold">{% trans %}Additional settings{% endtrans %}</h5>
         <hr class="mt-0">
-
         <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
-                              placeholder="Search for records"
+                              placeholder="{% trans %}Search for records{% endtrans %}"
                               :field="{{ json_field(form.linked_records) }}"
                               :request-params="{action: ['read', 'link']}"
                               :multiple="true">
         </dynamic-select-field>
-
         <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
-                              placeholder="Search for collections"
+                              placeholder="{% trans %}Search for collections{% endtrans %}"
                               :field="{{ json_field(form.copy_permission) }}">
         </dynamic-select-field>
-
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
     </div>

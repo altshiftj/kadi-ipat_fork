@@ -21,7 +21,6 @@
        --><strong>{{ user.identity.displayname }}</strong><!--
      --></a><!--
    --></template><!--
-
    --><template #content><!--
      --><span class="row"><!--
        --><span :class="{'col-4': user._links.image}"><!--
@@ -30,7 +29,6 @@
                 v-if="user._links.image"
                 width="75"><!--
        --></span><!--
-
        --><span :class="{'col-8': user._links.image, 'col-12': !user._links.image}"><!--
          --><strong>{{ user.identity.displayname }}</strong><!--
          --><br><!--

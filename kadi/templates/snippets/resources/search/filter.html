@@ -21,7 +21,6 @@
       </a>
     {% endif %}
   </div>
-
   <div class="list-group list-group-flush">
     <div class="list-group-item">
       {% if len(values) > 0 %}
@@ -32,8 +31,7 @@
             <a class="badge {% if active %}badge-primary{% else %}badge-light border border-muted{% endif %} font-weight-normal my-1 mx-1"
                href="{{ url_for(endpoint, **modify_query_params(query_params, exclude={'page': None}, toggle={param: value})) }}"
                title="{{ value }}">
-              {{ value | truncate(20, True) }}
-              <small class="text-muted">({{ count }})</small>
+              {{ value | truncate(20, True) }} <small class="text-muted">({{ count }})</small>
             </a>
           </h5>
         {% endfor %}

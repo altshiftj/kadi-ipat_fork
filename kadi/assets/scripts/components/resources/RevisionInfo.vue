@@ -24,15 +24,12 @@
           <a class="btn btn-sm btn-light" :href="revision._links.view_object">View object</a>
         </div>
       </div>
-
       <div class="row mt-2">
         <span class="col-md-2">Object ID</span>
         <span class="col-md-10">{{ revision.object_id }}</span>
       </div>
-
       <div class="row mt-2">
         <span class="col-md-2">Timestamp</span>
-
         <div class="col-md-10">
           <local-timestamp :timestamp="revision.revision.timestamp"></local-timestamp>
           <br>
@@ -41,38 +38,31 @@
           </small>
         </div>
       </div>
-
       <hr>
-
       <div v-for="(value, prop) in revision.data" :key="prop">
         <div class="row">
           <span class="col-md-2">
             <strong>{{ prop | capitalize }}</strong>
           </span>
-
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
             <pre class="crossed d-inline"
                  v-if="revision.diff[prop]['prev'] !== null">{{ revision.diff[prop]['prev'] }}</pre>
             <pre class="crossed text-muted d-inline" v-else>null</pre>
           </div>
-
           <div class="col-md-10" v-if="!revision.diff[prop]">
             <pre class="d-inline" v-if="value !== null">{{ value }}</pre>
             <pre class="d-inline" v-else>null</pre>
           </div>
         </div>
-
         <div class="row" v-if="revision.diff[prop]">
           <span class="col-md-2">&nbsp;</span>
           <div class="col-md-10 diff-add">
             <pre class="d-inline">{{ revision.diff[prop]['new'] }}</pre>
           </div>
         </div>
-
         <br>
       </div>
     </div>
-
     <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
   </div>
 </template>

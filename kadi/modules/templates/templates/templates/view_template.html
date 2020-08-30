@@ -20,17 +20,15 @@
 
     <div class="card-header">
       <nav-tabs class="card-header-tabs"
-                :items="[{id: 'view-overview', param: 'overview', content: '<strong>{{ _('Overview') }}</strong>'},
-                         {id: 'view-permissions', param: 'permissions', content: '{{ _('Permissions') }}'}]">
+                :items="[{id: 'view-overview', param: 'overview', content: '<strong>{% trans %}Overview{% endtrans %}</strong>'},
+                         {id: 'view-permissions', param: 'permissions', content: '{% trans %}Permissions{% endtrans %}'}]">
       </nav-tabs>
     </div>
-
     <div class="card-body">
       <div class="tab-content">
         <div id="view-overview" class="tab-pane">
           {% include "templates/snippets/view_overview.html" %}
         </div>
-
         <div id="view-permissions" class="tab-pane">
           {% include "templates/snippets/view_permissions.html" %}
         </div>

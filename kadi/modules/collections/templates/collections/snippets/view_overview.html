@@ -14,8 +14,9 @@
 
 <div class="float-md-right mb-3 mb-md-0">
   <div class="btn-group">
-    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">Export</button>
-
+    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+      {% trans %}Export{% endtrans %}
+    </button>
     <div class="dropdown-menu">
       <a href="{{ url_for('collections.export_collection', id=collection.id, export_type='json') }}"
          class="dropdown-item dropdown-item-sm text-primary bg-white">
@@ -23,9 +24,8 @@
       </a>
     </div>
   </div>
-
   <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-light">
-    Copy collection
+    {% trans %}Copy collection{% endtrans %}
   </a>
 </div>
 
@@ -33,34 +33,28 @@
 
 {% if collection.tags.count() > 0 %}
   <hr>
-  <strong class="mr-3">Tags</strong>
+  <strong class="mr-3">{% trans %}Tags{% endtrans %}</strong>
   {% for tag in collection.tags.order_by("name") %}
     <h5 class="d-inline">
       <a href="{{ url_for('collections.collections', tag=tag.name) }}"
          class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
          title="{{ tag.name }}">
-           {{ tag.name | truncate(20, True) }}
+        {{ tag.name | truncate(20, True) }}
       </a>
     </h5>
   {% endfor %}
 {% endif %}
-
 <hr>
-
-
-<resource-view title="Records"
-               placeholder="No records."
+<resource-view title="{% trans %}Records{% endtrans %}"
+               placeholder="{% trans %}No records.{% endtrans %}"
                endpoint="{{ url_for('api.get_collection_records', id=collection.id, _internal=True) }}">
-
   {% if has_permission(current_user, "link", "collection", collection.id) %}
     <div class="form-row mb-3">
       <div class="col-lg-5 mb-2 mb-lg-0 d-lg-flex justify-content-end">
-        <a class="btn btn-sm btn-light" :href="addRecordEndpoint">
-          Add new record
-        </a>
+        <a class="btn btn-sm btn-light" :href="addRecordEndpoint">{% trans %}Add new record{% endtrans %}</a>
       </div>
       <div class="col-lg-7">
-        <dynamic-selection placeholder="Select a record template"
+        <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
                            endpoint="{{ url_for('api.select_templates', type='record') }}"
                            container-classes="select2-single-sm"
                            @select="selectTemplate"

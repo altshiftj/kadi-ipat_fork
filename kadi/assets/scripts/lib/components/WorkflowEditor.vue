@@ -21,81 +21,65 @@
             <tooltip-item title="Unsaved changes." v-if="unsavedChanges">
               <i class="fas fa-exclamation-triangle"></i>
             </tooltip-item>
-
             {{ currentWorkflow.name }}
             <br>
             <small class="text-muted">
-              {{ i18n.t('createdAt') }}
+              {{ i18n.t('misc.createdAt') }}
               <local-timestamp :timestamp="currentWorkflow.created_at"></local-timestamp>
             </small>
             <br>
             <small class="text-muted">
-              {{ i18n.t('lastModifiedAt') }}
+              {{ i18n.t('misc.lastModifiedAt') }}
               <local-timestamp :timestamp="currentWorkflow.last_modified"></local-timestamp>
             </small>
           </div>
-
           <div v-else>
             {{ name }}
             <br>
             <small class="text-muted">(Unsaved)</small>
           </div>
         </div>
-
         <div class="col-xl-7">
           <input class="form-control form-control-sm text-primary mb-2" v-model="name" @input="unsavedChanges = true">
-
           <div class="btn-group btn-group-sm d-flex">
             <button class="btn btn-sm btn-light"
                     :disabled="requestInProgress"
                     @click="newWorkflow">
-              <i class="fas fa-plus-square"></i>
-              New
+              <i class="fas fa-plus-square"></i> New
             </button>
-
             <button class="btn btn-sm btn-light"
                     :disabled="requestInProgress"
                     @click="loadingWorkflow = true"
                     v-if="selectWorkflowsEndpoint">
-              <i class="fas fa-file"></i>
-              Load
+              <i class="fas fa-file"></i> Load
             </button>
-
             <button class="btn btn-sm btn-light"
                     :disabled="requestInProgress"
                     @click="saveWorkflow(false)"
                     v-if="newWorkflowEndpoint">
-              <i class="fas fa-save"></i>
-              Save
+              <i class="fas fa-save"></i> Save
             </button>
-
             <button class="btn btn-sm btn-light"
                     :disabled="requestInProgress || !currentWorkflow"
                     @click="saveWorkflow(true)"
                     v-if="newWorkflowEndpoint">
-              <i class="fas fa-save"></i>
-              Save as copy
+              <i class="fas fa-save"></i> Save as copy
             </button>
-
             <button class="btn btn-sm btn-light"
                     :disabled="requestInProgress || !currentWorkflow"
                     @click="deleteWorkflow">
-              <i class="fas fa-trash"></i>
-              Delete
+              <i class="fas fa-trash"></i> Delete
             </button>
           </div>
         </div>
       </div>
-
       <div v-if="loadingWorkflow">
         <div class="row">
           <div class="col-sm-2">
             <button class="btn btn-sm btn-light" @click="loadingWorkflow = false">
-              <i class="fas fa-chevron-left"></i>
-              Back
+              <i class="fas fa-chevron-left"></i> Back
             </button>
           </div>
-
           <div class="col-sm-10">
             <dynamic-selection placeholder="Select a workflow"
                                container-classes="select2-single-sm"
@@ -107,7 +91,6 @@
         </div>
       </div>
     </div>
-
     <div style="height: 75vh;" ref="editorContainer">
       <div class="position-absolute" style="right: 0; z-index: 1;" ref="editorToolbar">
         <button class="btn btn-link text-muted"
@@ -116,14 +99,12 @@
                 @click="resetView">
           <i class="fas fa-eye"></i>
         </button>
-
         <button class="btn btn-link text-muted"
                 title="Toggle fullscreen"
                 :disabled="requestInProgress"
                 @click="toggleFullscreen">
           <i class="fas fa-expand"></i>
         </button>
-
         <button class="btn btn-link text-muted"
                 title="Download"
                 :disabled="requestInProgress"
@@ -133,7 +114,6 @@
         </button>
         <a :href="currentWorkflow._links.download" class="d-none" v-if="currentWorkflow" ref="download"></a>
       </div>
-
       <div ref="editor"></div>
     </div>
   </div>

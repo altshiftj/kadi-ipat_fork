@@ -23,9 +23,9 @@
           {% if has_preview %}
             <div class="row">
               <div class="col-sm-2">
-                  <img class="img-thumbnail"
-                       width="100"
-                       src="{{ url_for(preview_image_endpoint, id=resource.id, ts=resource.last_modified | timestamp) }}">
+                <img class="img-thumbnail"
+                     width="100"
+                     src="{{ url_for(preview_image_endpoint, id=resource.id, ts=resource.last_modified | timestamp) }}">
               </div>
             <div class="col-sm-10">
           {% endif %}
@@ -48,18 +48,15 @@
           <div class="col-sm-5 d-sm-flex justify-content-end">
             <div class="text-sm-right">
               <small class="text-muted">
-                {% trans %}Created{% endtrans %}
-                <from-now timestamp="{{ resource.created_at }}"></from-now>
+                {% trans %}Created{% endtrans %} <from-now timestamp="{{ resource.created_at }}"></from-now>
               </small>
               <br>
               <small class="text-muted">
-                {% trans %}Last modified{% endtrans %}
-                <from-now timestamp="{{ resource.last_modified }}"></from-now>
+                {% trans %}Last modified{% endtrans %} <from-now timestamp="{{ resource.last_modified }}"></from-now>
               </small>
             </div>
           </div>
         </div>
-
         <div class="row">
           {% if resource.extras %}
             <div class="{{'col-sm-12' if not resource.extras else 'col-sm-9'}}">
@@ -75,7 +72,7 @@
                   {% endif %}
                 </span>
               {% else %}
-                <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
+                <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
               {% endif %}
             </div>
 
@@ -105,7 +102,7 @@
 {% else %}
 
   <div class="list-group-item">
-    <em class="text-muted">{% trans %}No results{% endtrans %}.</em>
+    <em class="text-muted">{% trans %}No results.{% endtrans %}</em>
   </div>
 
 {% endif %}

@@ -33,11 +33,12 @@
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 
           {% if has_permission(current_user, "delete", "template", template.id) %}
-            <button type="button" class="btn btn-danger" @click="deleteTemplate">Delete template</button>
+            <button type="button" class="btn btn-danger" @click="deleteTemplate">
+              {% trans %}Delete template{% endtrans %}
+            </button>
           {% endif %}
         </div>
       </submission-form>
-
       <form action="{{ url_for('templates.delete_template', id=template.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
       </form>
@@ -51,7 +52,7 @@
       el: '#vm',
       methods: {
         deleteTemplate() {
-          if (confirm('Are you sure you want to permanently remove this template?')) {
+          if (confirm(i18n.t('warning.deleteTemplate'))) {
             this.$refs.delete.submit();
           }
         },

@@ -24,7 +24,6 @@
                      handle=".sort-handle"
                      @start="startDrag"
                      @end="endDrag">
-
         <div v-for="(extra, index) in extras" :key="`${extra.id}`">
           <extra-field :extra="extra"
                        :index="index"
@@ -39,7 +38,6 @@
         </div>
       </vue-draggable>
     </div>
-
     <div class="row align-items-center">
       <div class="col-xl-3">
         <button type="button"
@@ -47,11 +45,9 @@
                 tabindex="-1"
                 title="Add entry (Ctrl+I)"
                 @click="addExtra(null)">
-          <i class="fas fa-plus mr-1"></i>
-          Add entry
+          <i class="fas fa-plus mr-1"></i> Add entry
         </button>
       </div>
-
       <div class="col-xl-9">
         <slot></slot>
       </div>

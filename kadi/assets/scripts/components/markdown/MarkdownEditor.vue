@@ -24,22 +24,17 @@
                   :disabled="previewActive"
                   @click="handleToolbarButton(button.handler)"
                   v-else>
-
             <i :class="button.icon"></i>
           </button>
         </span>
-
         <span class="separator"></span>
-
         <button type="button"
                 title="Preview (Ctrl+P)"
                 :class="toolbarBtnClasses"
                 @click="previewActive = !previewActive">
           <i class="fas fa-eye"></i>
         </button>
-
         <span class="separator"></span>
-
         <button type="button" title="Undo (Ctrl+Z)" :class="toolbarBtnClasses" :disabled="!undoable" @click="undo">
           <i class="fas fa-undo"></i>
         </button>
@@ -48,7 +43,6 @@
         </button>
       </div>
     </div>
-
     <div v-show="!previewActive">
       <textarea class="form-control editor"
                 :id="id"
@@ -63,7 +57,6 @@
                 ref="editor">
       </textarea>
     </div>
-
     <div v-show="previewActive">
       <div class="card preview" tabindex="-1" ref="preview">
         <div class="card-body pb-0">

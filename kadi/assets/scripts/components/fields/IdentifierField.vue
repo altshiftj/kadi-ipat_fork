@@ -23,7 +23,6 @@
                :readonly="!editIdentifier"
                v-model="identifier"
                ref="input">
-
         <div class="input-group-append">
           <button type="button"
                   class="input-group-text btn"

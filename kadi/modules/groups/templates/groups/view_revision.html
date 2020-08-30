@@ -26,10 +26,9 @@
 
         {% snippet "nav_item",
                    url=url_for("groups.view_revision", group_id=group.id, revision_id=revision.id),
-                   body="<strong>Revision</strong>" %}
+                   body="<strong>{}</strong>".format(_("Revision")) %}
       </ul>
     </div>
-
     <div class="card-body">
       <revision-info endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id,
                                           _internal=True) }}">

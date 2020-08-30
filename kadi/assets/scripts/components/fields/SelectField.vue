@@ -22,10 +22,7 @@
               :class="[{'has-error': props.hasError}, enableSearch ? 'select2-hidden-accessible' : classes]"
               v-model="input"
               ref="select">
-
-        <option v-for="choice in field.choices" :key="choice[0]" :value="choice[0]">
-          {{ choice[1] }}
-        </option>
+        <option v-for="choice in field.choices" :key="choice[0]" :value="choice[0]">{{ choice[1] }}</option>
       </select>
     </template>
   </base-field>

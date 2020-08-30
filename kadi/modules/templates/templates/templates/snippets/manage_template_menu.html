@@ -16,7 +16,7 @@
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("templates.view_template", id=template.id),
-               body='<strong>Template</strong>' %}
+               body="<strong>{}</strong>".format(_("Template")) %}
 
     {% if has_permission(current_user, "update", "template", template.id) %}
       {% snippet "nav_item",

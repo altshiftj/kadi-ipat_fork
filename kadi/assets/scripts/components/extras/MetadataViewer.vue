@@ -19,36 +19,30 @@
         <div>
           <slot></slot>
         </div>
-
         <div v-if="hasNestedType">
           <div class="btn-group">
             <button type="button"
                     class="btn btn-link text-muted py-0 pl-0"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, true)">
-              <i class="fas fa-minus-square"></i>
-              Collapse all
+              <i class="fas fa-minus-square"></i> Collapse all
             </button>
-
             <button type="button"
                     class="btn btn-link text-muted py-0 pr-0"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, false)">
-              <i class="fas fa-plus-square"></i>
-              Expand all
+              <i class="fas fa-plus-square"></i> Expand all
             </button>
           </div>
         </div>
       </div>
     </div>
-
     <ul class="list-group mb-2">
       <li v-for="(extra, index) in extras_"
           :key="extra.id"
           class="list-group-item py-1 pl-3 pr-0"
           :class="{'bg-nested': depth % 2 == 1}"
           style="margin-right: -1px;">
-
         <div v-if="isNestedType(extra)">
           <div class="row align-items-center" :class="{'mb-1': extra.value.length > 0 && !extra.isCollapsed}">
             <div class="col-md-5">
@@ -60,7 +54,6 @@
                 <strong>{{ extra.key || `(${index + 1})` }}</strong>
               </collapse-item>
             </div>
-
             <div class="col-md-6">
               <collapse-item :id="extra.id"
                              :is-collapsed="extra.isCollapsed"
@@ -71,25 +64,19 @@
                 <strong>{...}</strong>
               </collapse-item>
             </div>
-
             <div class="col-md-1 text-muted d-md-flex justify-content-end">
               <small class="mr-3">{{ extra.type | prettyTypeName | capitalize }}</small>
             </div>
           </div>
-
           <div v-if="extra.value.length > 0">
             <div :id="extra.id" class="collapse show">
               <metadata-viewer :extras="extra.value" :nested-type="extra.type" :depth="depth + 1"></metadata-viewer>
             </div>
           </div>
         </div>
-
         <div v-if="!isNestedType(extra)">
           <div class="row align-items-center">
-            <div class="col-md-5">
-              {{ extra.key || `(${index + 1})` }}
-            </div>
-
+            <div class="col-md-5">{{ extra.key || `(${index + 1})` }}</div>
             <div class="col-md-6">
               <span v-if="extra.value !== null">
                 <span v-if="extra.type === 'date'">
@@ -102,7 +89,6 @@
               </span>
               <span class="text-muted">{{ extra.unit }}</span>
             </div>
-
             <div class="col-md-1 text-muted d-md-flex justify-content-end">
               <small class="mr-3">{{ extra.type | prettyTypeName | capitalize }}</small>
             </div>

@@ -16,18 +16,15 @@
   <div>
     <upload-dropzone @add-file="addFile"></upload-dropzone>
     <input class="input" type="file" @change="inputChange" ref="input">
-
     <div class="card bg-light py-2 px-4 mt-4 mb-3" v-if="uploads.length > 0">
       <div class="form-row align-items-center">
         <div class="col-xl-8">
-          {{ `${completedUploadsCount}/${uploads.length} ${i18n.t('uploadCompleted', {count: uploads.length})}` }}
+          {{ `${completedUploadsCount}/${uploads.length} ${i18n.t('misc.uploadCompleted', {count: uploads.length})}` }}
           <i class="fas fa-xs fa-check ml-2" v-if="completedUploadsCount === uploads.length"></i>
         </div>
-
         <div class="col-xl-2 d-xl-flex justify-content-end">
           <small class="text-muted">{{ totalUploadSize | filesizeFormat }}</small>
         </div>
-
         <div class="col-xl-2 d-xl-flex justify-content-end">
           <div class="btn-group btn-group-sm">
             <button class="btn btn-primary"
@@ -36,14 +33,12 @@
                     @click="resumeUploads(null)">
               <i class="fas fa-play"></i>
             </button>
-
             <button class="btn btn-primary"
                     title="Pause all uploads"
                     :disabled="!pausable"
                     @click="pauseUploads(false)">
               <i class="fas fa-pause"></i>
             </button>
-
             <button class="btn btn-primary"
                     title="Cancel all uploads"
                     :disabled="!cancelable"
@@ -54,12 +49,10 @@
         </div>
       </div>
     </div>
-
     <div class="card"
          :class="{'mb-3': index < uploads.length - 1}"
          v-for="(upload, index) in paginatedUploads"
          :key="upload.id">
-
       <div class="card-body py-2">
         <div class="form-row align-items-center" :class="{'mb-2': upload.state !== 'completed'}">
           <div class="col-xl-5">
@@ -69,18 +62,14 @@
             </strong>
             <span class="text-muted" v-else>{{ upload.name }}</span>
           </div>
-
           <div class="col-xl-3">{{ upload.mimetype }}</div>
-
           <div class="col-xl-2 d-xl-flex justify-content-end">
             <small class="text-muted">{{ upload.size | filesizeFormat }}</small>
           </div>
-
           <div class="col-xl-2 d-xl-flex justify-content-end">
             <span class="badge badge-primary">{{ upload.state | capitalize }}</span>
           </div>
         </div>
-
         <div class="form-row align-items-center" v-if="upload.state !== 'completed'">
           <div class="col-xl-10 py-1">
             <div class="progress border border-muted" style="height: 17px;">
@@ -89,10 +78,8 @@
               </div>
             </div>
           </div>
-
           <div class="col-xl-2 mt-2 mt-xl-0 d-xl-flex justify-content-end">
             <i class="fas fa-circle-notch fa-spin" v-if="upload.state === 'processing'"></i>
-
             <div class="btn-group btn-group-sm">
               <button class="btn btn-light"
                       title="Pause upload"
@@ -100,7 +87,6 @@
                       v-if="['pending', 'uploading'].includes(upload.state)">
                 <i class="fas fa-pause"></i>
               </button>
-
               <button class="btn btn-light"
                       title="Resume upload"
                       @click="resumeUploads(upload)"
@@ -108,7 +94,6 @@
                 <i class="fas fa-play" v-if="isResumable(upload)"></i>
                 <i class="fas fa-folder-open" v-else></i>
               </button>
-
               <button class="btn btn-light"
                       title="Cancel upload"
                       @click="cancelUploads(false, upload)"
@@ -119,7 +104,6 @@
           </div>
         </div>
       </div>
-
       <div class="card-footer bg-white py-1" v-if="upload.replacedFile !== null || upload.createdAt !== null">
         <div class="d-flex justify-content-between">
           <div>
@@ -130,17 +114,14 @@
               </a>
             </div>
           </div>
-
           <div>
             <small class="text-muted" v-if="upload.createdAt !== null">
-              {{ i18n.t('createdAt') }}
-              <local-timestamp :timestamp="upload.createdAt"></local-timestamp>
+              {{ i18n.t('misc.createdAt') }} <local-timestamp :timestamp="upload.createdAt"></local-timestamp>
             </small>
           </div>
         </div>
       </div>
     </div>
-
     <pagination-control :total="uploads.length" :per-page="perPage" @update-page="page = $event"></pagination-control>
   </div>
 </template>

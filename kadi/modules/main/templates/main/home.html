@@ -20,16 +20,13 @@
   <div class="card-deck mb-4">
     <div class="card">
       <div class="card-header bg-primary text-white">
-        <h5 class="mt-2">
-          {% trans %}Welcome to{% endtrans %} <strong>Kadi4Mat</strong>
-        </h5>
+        <h5 class="mt-2">{% trans %}Welcome to{% endtrans %} <strong>Kadi4Mat</strong></h5>
       </div>
       <div class="card-body">
         {% trans %}You are currently logged in as{% endtrans %}
         <identity-popover :user="{{ json_user(current_user) }}"></identity-popover>.
       </div>
     </div>
-
     <div class="card">
       <div class="card-body d-flex align-items-center">
         <div class="w-100">
@@ -37,19 +34,18 @@
             {% trans %}About{% endtrans %} Kadi4Mat
           </a>
           <a href="{{ url_for('main.help') }}" class="btn btn-block btn-primary">
-            <i class="fas fa-question-circle"></i>
-            {% trans %}Help{% endtrans %}
+            <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
           </a>
         </div>
       </div>
     </div>
   </div>
-
   <h4>
     <strong class="text-primary">{% trans %}Latest updates{% endtrans %}</strong>
   </h4>
   {% if len(latest_updates) > 0 %}
     {% set num_cards = len(latest_updates) if len(latest_updates) % 2 == 0 else len(latest_updates) + 1 %}
+
     {% for index in range(num_cards) %}
       {% if index % 2 == 0 %}
         <div class="card-deck {% if index < num_cards - 2 %}mb-4{% endif %}">
@@ -57,35 +53,30 @@
           <div class="card card-action {% if index >= len(latest_updates) %}border-0{% endif %}">
             {% if index < len(latest_updates) %}
               {% set resource = latest_updates[index] %}
+
               <div class="card-body pb-0">
                 <a href="{{ url_for(resource.endpoint, id=resource.id) }}" class="stretched-link">
                   <span class="badge badge-light border border-muted font-weight-normal mb-2 mb-xl-0 float-xl-right">
                     {{ resource.type | capitalize }}
                   </span>
-
                   <p>
-                    <small>
-                      {% snippet "resources/visibility", resource=resource %}
-                    </small>
+                    <small>{% snippet "resources/visibility", resource=resource %}</small>
                     <strong>{{ resource.title }}</strong>
                     <br>
                     @{{ resource.identifier }}
                   </p>
-
                   <p>
                     {% if resource.plain_description %}
                       <span class="text-muted">{{ resource.plain_description | truncate(200, True) }}</span>
                     {% else %}
-                      <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
+                      <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
                     {% endif %}
                   </p>
                 </a>
               </div>
-
               <div class="card-footer bg-white py-1">
                 <small class="text-muted">
-                  {% trans %}Last modified{% endtrans %}
-                  <from-now timestamp="{{ resource.last_modified }}"></from-now>
+                  {% trans %}Last modified{% endtrans %} <from-now timestamp="{{ resource.last_modified }}"></from-now>
                 </small>
               </div>
             {% endif %}
@@ -95,11 +86,9 @@
       {% endif %}
     {% endfor %}
   {% else %}
-    <em class="text-muted">{% trans %}None yet{% endtrans %}.</em>
+    <em class="text-muted">{% trans %}None yet.{% endtrans %}</em>
   {% endif %}
-
   <br>
-
   {% if len(groups) > 0 %}
     <div class="d-flex justify-content-between">
       <h4>
@@ -116,6 +105,7 @@
     </div>
 
     {% set num_cards = len(groups) if len(groups) % 2 == 0 else len(groups) + 1 %}
+
     {% for index in range(num_cards) %}
       {% if index % 2 == 0 %}
         <div class="card-deck {% if index < num_cards - 2 %}mb-4{% endif %}">
@@ -133,9 +123,7 @@
                   {% endif %}
 
                   <p>
-                    <small>
-                      {% snippet "resources/visibility", resource=group %}
-                    </small>
+                    <small>{% snippet "resources/visibility", resource=group %}</small>
                     <strong>{{ group.title }}</strong>
                     <br>
                     @{{ group.identifier }}
@@ -144,15 +132,13 @@
                   {% if group.plain_description %}
                     <span class="text-muted">{{ group.plain_description | truncate(200, True) }}</span>
                   {% else %}
-                    <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
+                    <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
                   {% endif %}
                 </a>
               </div>
-
               <div class="card-footer bg-white py-1">
                 <small class="text-muted">
-                  {% trans %}Last modified{% endtrans %}
-                  <from-now timestamp="{{ group.last_modified }}"></from-now>
+                  {% trans %}Last modified{% endtrans %} <from-now timestamp="{{ group.last_modified }}"></from-now>
                 </small>
               </div>
             {% endif %}

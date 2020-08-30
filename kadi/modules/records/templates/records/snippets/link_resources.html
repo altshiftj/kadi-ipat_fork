@@ -16,32 +16,26 @@
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
-                        placeholder="Search for collections"
+                        placeholder="{% trans %}Search for collections{% endtrans %}"
                         :field="{{ json_field(resources_form.collections) }}"
                         :request-params="{action: ['read', 'link']}"
                         :multiple="true">
   </dynamic-select-field>
-
   <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                        placeholder="Search for groups"
+                        placeholder="{% trans %}Search for groups{% endtrans %}"
                         :field="{{ json_field(resources_form.groups) }}"
                         :request-params="{action: ['read', 'link']}"
                         :multiple="true">
   </dynamic-select-field>
-
   <submit-field :field="{{ json_field(resources_form.submit_resources) }}"></submit-field>
 </submission-form>
-
 <hr>
-
-<resource-links title="Collections"
-                placeholder="No collections."
+<resource-links title="{% trans %}Collections{% endtrans %}"
+                placeholder="{% trans %}No collections.{% endtrans %}"
                 endpoint="{{ url_for('api.get_record_collections', id=record.id, linkable=True, _internal=True) }}">
 </resource-links>
-
 <hr>
-
-<resource-links title="Linked groups"
-                placeholder="No groups."
+<resource-links title="{% trans %}Linked groups{% endtrans %}"
+                placeholder="{% trans %}No groups.{% endtrans %}"
                 endpoint="{{ url_for('api.get_record_groups', id=record.id, linkable=True, _internal=True) }}">
 </resource-links>

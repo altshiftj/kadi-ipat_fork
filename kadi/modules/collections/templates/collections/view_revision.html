@@ -27,10 +27,9 @@
         {% snippet "nav_item",
                    url=url_for("collections.view_revision", collection_id=collection.id,
                                revision_id=revision.id),
-                   body="<strong>Revision</strong>" %}
+                   body="<strong>{}</strong>".format(_("Revision")) %}
       </ul>
     </div>
-
     <div class="card-body">
       <revision-info endpoint="{{ url_for('api.get_collection_revision', collection_id=collection.id,
                                           revision_id=revision.id, _internal=True) }}">

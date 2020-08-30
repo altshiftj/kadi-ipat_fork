@@ -25,17 +25,15 @@
 
     <div class="card-header">
       <nav-tabs class="card-header-tabs"
-                :items="[{id: 'link-records', param: 'records', content: '{{ _('Records') }}'},
-                         {id: 'link-resources', param: 'resources', content: '{{ _('Other resources') }}'}]">
+                :items="[{id: 'link-records', param: 'records', content: '{% trans %}Records{% endtrans %}'},
+                         {id: 'link-resources', param: 'resources', content: '{% trans %}Other resources{% endtrans %}'}]">
       </nav-tabs>
     </div>
-
     <div class="card-body">
       <div class="tab-content">
         <div id="link-records" class="tab-pane">
           {% include "records/snippets/link_records.html" %}
         </div>
-
         <div id="link-resources" class="tab-pane">
           {% include "records/snippets/link_resources.html" %}
         </div>
@@ -50,7 +48,7 @@
       el: '#vm',
       methods: {
         removeRecordLink(recordLink) {
-          if (!confirm(`Are you sure you want to remove '${recordLink.name}'?`)) {
+          if (!confirm(i18n.t('warning.removeIdentifier', {identifier: recordLink.name}))) {
             return;
           }
 
@@ -59,10 +57,10 @@
           axios.delete(recordLink._actions.remove_link)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
+              kadi.alert(i18n.t('success.removeRecordLink'), {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert('Error removing link.', {xhr: error.request});
+              kadi.alert(i18n.t('error.removeRecordLink'), {xhr: error.request});
               recordLink.disabled = false;
             });
         },

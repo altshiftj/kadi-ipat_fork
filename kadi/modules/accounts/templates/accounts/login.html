@@ -19,9 +19,7 @@
     <div class="col-lg-6">
       {% for form in forms %}
         <div class="card">
-          <div class="card-header">
-            {{ config["AUTH_PROVIDERS"][form._provider]["title"] }}
-          </div>
+          <div class="card-header">{{ config["AUTH_PROVIDERS"][form._provider]["title"] }}</div>
           <div class="card-body">
             {% include "accounts/snippets/login_{}.html".format(form._provider) %}
           </div>

@@ -26,19 +26,17 @@
 
         {% snippet "nav_item",
                    url=url_for("records.export_record", id=record.id, export_type=export_type),
-                   body="<strong>Export</strong>" %}
+                   body="<strong>{}</strong>".format(_("Export")) %}
       </ul>
     </div>
-
     <div class="card-body">
       <div class="d-flex align-items-center justify-content-between">
         <h5>{{ title}}</h5>
         <a class="btn btn-sm btn-light mb-3"
            href="{{ url_for('api.download_record_export', id=record.id, export_type=export_type) }}">
-           Download
+          {% trans %}Download{% endtrans %}
          </a>
       </div>
-
       <div class="card bg-light">
         <div class="card-body">
           <pre style="max-height: 75vh;">{{ data }}</pre>

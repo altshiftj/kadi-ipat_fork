@@ -20,44 +20,34 @@
     {% snippet "type", _module="records", resource=resource, clickable=True  %}
   {% endif %}
 </p>
-
 <p>
   @{{ resource.identifier }}
   <br>
   <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ resource.id }}</small>
 </p>
-
 <br>
-
 <div class="my-3">
   {% if resource.description %}
     <markdown-preview input="{{ resource.description }}"></markdown-preview>
   {% else %}
     <p>
-      <em class="text-muted">{% trans %}No description{% endtrans %}.</em>
+      <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
     </p>
   {% endif %}
 </div>
-
 <br>
-
 <div class="d-md-flex justify-content-between align-items-end">
   <div class="mb-3 mb-md-0">
-    {% trans %}Created by{% endtrans %}
-    <identity-popover :user="{{ json_user(resource.creator) }}"></identity-popover>
+    {% trans %}Created by{% endtrans %} <identity-popover :user="{{ json_user(resource.creator) }}"></identity-popover>
   </div>
-
   <div>
     <small>
-      {% trans %}Created at{% endtrans %}
-      <local-timestamp timestamp="{{ resource.created_at }}"></local-timestamp>
+      {% trans %}Created at{% endtrans %} <local-timestamp timestamp="{{ resource.created_at }}"></local-timestamp>
       <span class="text-muted">
         (<from-now timestamp="{{ resource.created_at }}"></from-now>)
       </span>
     </small>
-
     <br>
-
     <small>
       {% trans %}Last modified at{% endtrans %}
       <local-timestamp timestamp="{{ resource.last_modified }}"></local-timestamp>

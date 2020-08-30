@@ -20,7 +20,6 @@
   <br>
   <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ template.id }}</small>
 </p>
-
 <div class="card bg-light">
   <div class="card-body">
     {% if template.type == "record" %}
@@ -49,14 +48,14 @@
 
         {% if not template.data.get("extras") %}
           <div class="col-lg-2 mb-2">
-            <strong>Extras</strong>
+            <strong>{% trans %}Extras{% endtrans %}</strong>
           </div>
           <div class="col-lg-10 mb-2">-</div>
         {% endif %}
       </div>
 
       {% if template.data.get("extras") %}
-        <strong>Extras</strong>
+        <strong>{% trans %}Extras{% endtrans %}</strong>
         <metadata-viewer :extras="{{ template.data.extras | force_json }}"></metadata-viewer>
       {% endif %}
 
@@ -64,35 +63,28 @@
 
       {% if template.data %}
         <metadata-viewer :extras="{{ template.data | force_json }}">
-          <strong>Extras</strong>
+          <strong>{% trans %}Extras{% endtrans %}</strong>
         </metadata-viewer>
       {% else %}
-        <em class="text-muted">No extras.</em>
+        <em class="text-muted">{% trans %}No extras.{% endtrans %}</em>
       {% endif %}
 
     {% endif %}
   </div>
 </div>
-
 <br>
-
 <div class="d-md-flex justify-content-between align-items-end">
   <div class="mb-3 mb-md-0">
-    {% trans %}Created by{% endtrans %}
-    <identity-popover :user="{{ json_user(template.creator) }}"></identity-popover>
+    {% trans %}Created by{% endtrans %} <identity-popover :user="{{ json_user(template.creator) }}"></identity-popover>
   </div>
-
   <div>
     <small>
-      {% trans %}Created at{% endtrans %}
-      <local-timestamp timestamp="{{ template.created_at }}"></local-timestamp>
+      {% trans %}Created at{% endtrans %} <local-timestamp timestamp="{{ template.created_at }}"></local-timestamp>
       <span class="text-muted">
         (<from-now timestamp="{{ template.created_at }}"></from-now>)
       </span>
     </small>
-
     <br>
-
     <small>
       {% trans %}Last modified at{% endtrans %}
       <local-timestamp timestamp="{{ template.last_modified }}"></local-timestamp>

@@ -19,7 +19,7 @@
 
   <select-field :field="{{ json_field(form.idp) }}"
                 :enable-search="true"
-                search-placeholder="Please select your institution">
+                search-placeholder="{% trans %}Please select your institution{% endtrans %}">
   </select-field>
   <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
 </submission-form>

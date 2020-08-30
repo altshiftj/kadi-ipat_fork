@@ -13,17 +13,14 @@
  # limitations under the License. #}
 
 <text-field :field="{{ json_field(form.name) }}"></text-field>
-
 <hr>
-
 <text-field :field="{{ json_field(form.title) }}"></text-field>
-
 <div class="row">
   <div class="col-lg">
     <text-field :field="{{ json_field(form.identifier) }}" classes="form-control form-control-sm"></text-field>
   </div>
   <div class="col-lg">
-    <dynamic-select-field placeholder="Enter or search for a record type"
+    <dynamic-select-field placeholder="{% trans %}Enter or search for a record type{% endtrans %}"
                           endpoint="{{ url_for('api.select_record_types') }}"
                           container-classes="select2-single-sm"
                           :field="{{ json_field(form.type) }}"
@@ -31,16 +28,13 @@
     </dynamic-select-field>
   </div>
 </div>
-
 <markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
-
 <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
                       :field="{{ json_field(form.tags) }}"
                       :max-input-length="{{ form.tags.max_len }}"
                       :multiple="true"
                       :tags="true"
-                      placeholder="Enter or search for tags">
+                      placeholder="{% trans %}Enter or search for tags{% endtrans %}">
 </dynamic-select-field>
-
 <metadata-editor template-endpoint="{{ url_for('api.select_templates', type='extras') }}" ref="editor">
 </metadata-editor>

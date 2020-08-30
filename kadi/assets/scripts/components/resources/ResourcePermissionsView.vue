@@ -26,7 +26,6 @@
           <slot></slot>
         </div>
       </div>
-
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
@@ -41,14 +40,12 @@
                   <span class="text-muted">({{ props.item.user.identity.identity_name }} account)</span>
                 </small>
               </div>
-
               <div v-if="props.item.group">
                 <img class="img-thumbnail float-xl-right mb-2"
                      width="75"
                      v-if="props.item.group._links.image"
                      :src="props.item.group._links.image + '?ts='
                        + kadi.utils.timestamp(props.item.group.last_modified)">
-
                 <p>
                   <basic-resource-info :resource="props.item.group"></basic-resource-info>
                 </p>

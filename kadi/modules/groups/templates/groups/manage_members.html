@@ -28,24 +28,20 @@
         {{ render_csrf() }}
 
         <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                              placeholder="Search for users"
+                              placeholder="{% trans %}Search for users{% endtrans %}"
                               :field="{{ json_field(form.users) }}"
                               :request-params="{exclude: [{{ group.creator.id }}]}"
                               :multiple="true">
         </dynamic-select-field>
-
         <select-field :field="{{ json_field(form.role) }}"></select-field>
-
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
           <roles-popover :roles="{{ get_object_roles('group') | force_json }}"></roles-popover>
         </div>
       </submission-form>
-
       <hr>
-
-      <resource-permissions title="Members"
-                            placeholder="No members."
+      <resource-permissions title="{% trans %}Members{% endtrans %}"
+                            placeholder="{% trans %}No members.{% endtrans %}"
                             endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.creator.id],
                                                  _internal=True) }}"
                             :roles="{{ get_object_roles('group') | force_json }}">

@@ -22,11 +22,9 @@
       {% if has_permission(current_user, "create", "record", None) %}
         <div class="mb-4">
           <a class="btn btn-primary btn-block mb-2" :href="newRecordEndpoint">
-            <i class="fas fa-plus-square"></i>
-            {% trans %}Create new record{% endtrans %}
+            <i class="fas fa-plus-square"></i> {% trans %}Create new record{% endtrans %}
           </a>
-
-          <dynamic-selection placeholder="{{ _('Select a record template') }}"
+          <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
                              endpoint="{{ url_for('api.select_templates', type='record') }}"
                              container-classes="select2-single-sm"
                              @select="selectTemplate"
@@ -43,7 +41,7 @@
 
       {% snippet "resources/search/filter",
                  title=_("Filter by tag"),
-                 placeholder="{}.".format(_("No tags")),
+                 placeholder=_("No tags."),
                  param="tag",
                  limit_param="tag_limit",
                  endpoint="records.records",
@@ -54,7 +52,7 @@
 
       {% snippet "resources/search/filter",
                  title=_("Filter by type"),
-                 placeholder="{}.".format(_("No types")),
+                 placeholder=_("No types."),
                  param="type",
                  limit_param="type_limit",
                  endpoint="records.records",
@@ -65,7 +63,7 @@
 
       {% snippet "resources/search/filter",
                  title=_("Filter by MIME type"),
-                 placeholder="{}.".format(_("No MIME types")),
+                 placeholder=_("No MIME types."),
                  param="mimetype",
                  limit_param="mimetype_limit",
                  endpoint="records.records",
@@ -77,10 +75,13 @@
       <div class="card mb-4">
         <div class="card-body text-muted">
           <i class="fas fa-question-circle"></i>
-          {% trans trimmed %}Records are the basic components of Kadi4Mat, as they contain data and connect it with
-          metadata.{% endtrans %}
-          {% trans trimmed %}The data of a record can either consist of a single file or of multiple files (e.g. a
-          series of multiple images) all sharing the same metadata.{% endtrans %}
+          {% trans trimmed %}
+            Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata.
+          {% endtrans %}
+          {% trans trimmed %}
+            The data of a record can either consist of a single file or of multiple files (e.g. a series of multiple
+            images) all sharing the same metadata.
+          {% endtrans %}
         </div>
       </div>
     </div>
@@ -90,7 +91,6 @@
         <div class="card-header py-2">
           {{ total_records }} {{ ngettext("record", "records", total_records) }} {% trans %}found{% endtrans %}
         </div>
-
         <div class="list-group list-group-flush">
           {% snippet "resources/search/results",
                       resources=records,

@@ -21,7 +21,6 @@
         <i class="fas fa-xs fa-times"></i>
       </button>
     </div>
-
     <div class="toast-body py-2">
       <div v-html="notification.data.body"></div>
       <div class="mt-1">

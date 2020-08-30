@@ -26,25 +26,21 @@
           <slot></slot>
         </div>
       </div>
-
       <ul class="list-group">
         <li class="list-group-item py-1"
             v-for="subject in paginationProps.items"
             :key="subject.user ? subject.user.id : subject.group.id">
-
           <div class="row align-items-center">
             <div class="col-md-7" v-if="subject.user">
               <identity-popover :user="subject.user"></identity-popover>
               <br>
               <small>@{{ subject.user.identity.username }}</small>
             </div>
-
             <div class="col-md-7" v-if="subject.group">
               <a :href="subject.group._links.view">
                 <basic-resource-info :resource="subject.group"></basic-resource-info>
               </a>
             </div>
-
             <div class="col-md-4">
               <select class="custom-select custom-select-sm role-select"
                       v-model="subject.role.name"
@@ -53,7 +49,6 @@
                 <option v-for="role in roles" :key="role.name" :value="role.name">{{ role.name | capitalize }}</option>
               </select>
             </div>
-
             <div class="col-md-1 d-md-flex justify-content-end">
               <button type="button"
                       class="btn btn-sm btn-light"

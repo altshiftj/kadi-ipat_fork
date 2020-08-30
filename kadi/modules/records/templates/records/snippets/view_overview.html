@@ -14,8 +14,9 @@
 
 <div class="float-md-right mb-3 mb-md-0">
   <div class="btn-group">
-    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">Export</button>
-
+    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+      {% trans %}Export{% endtrans %}
+    </button>
     <div class="dropdown-menu">
       <a href="{{ url_for('records.export_record', id=record.id, export_type='json') }}"
          class="dropdown-item dropdown-item-sm text-primary bg-white">
@@ -23,9 +24,8 @@
       </a>
     </div>
   </div>
-
   <a href="{{ url_for('records.new_record', record=record.id) }}" class="btn btn-sm btn-light">
-    Copy record
+    {% trans %}Copy record{% endtrans %}
   </a>
 </div>
 
@@ -39,7 +39,7 @@
       <a href="{{ url_for('records.records', tag=tag.name) }}"
          class="badge badge-light border border-muted font-weight-normal my-1 mx-1"
          title="{{ tag.name }}">
-          {{ tag.name | truncate(20, True) }}
+        {{ tag.name | truncate(20, True) }}
       </a>
     </h5>
   {% endfor %}
@@ -54,10 +54,9 @@
       <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
     </p>
   </metadata-viewer>
-
   <div class="mt-3">
     <button class="btn btn-sm btn-light" :disabled="requestInProgress" @click="exportExtras">
-      Export as template
+      {% trans %}Export as template{% endtrans %}
     </button>
   </div>
 {% else %}
@@ -65,5 +64,5 @@
     <strong>{% trans %}Extra metadata{% endtrans %}</strong>
     <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
   </p>
-  <em class="text-muted">{% trans %}No extra metadata{% endtrans %}.</em>
+  <em class="text-muted">{% trans %}No extra metadata.{% endtrans %}</em>
 {% endif %}

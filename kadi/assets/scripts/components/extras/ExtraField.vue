@@ -34,14 +34,12 @@
           <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-
       <div class="mb-1 mb-xl-0"
            :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">Value</span>
           </div>
-
           <input name="extra_value"
                  class="form-control"
                  v-model="valueModel"
@@ -50,19 +48,16 @@
                  :tabindex="isNestedType ? -1 : 0"
                  v-if="!['bool', 'date'].includes(extra.type.value)"
                  @change="$emit('save-checkpoint')">
-
           <select name="extra_value"
                   class="custom-select"
                   v-model="extra.value.value"
                   :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                   v-if="extra.type.value === 'bool'"
                   @change="$emit('save-checkpoint')">
-
             <option value=""></option>
             <option value="true">true</option>
             <option value="false">false</option>
           </select>
-
           <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
           <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                             :initial-value="extra.value.value"
@@ -74,7 +69,6 @@
           <div class="invalid-feedback" v-for="error in extra.value.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}" v-show="showUnit">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -90,7 +84,6 @@
           <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-
       <div class="col-xl-3" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="form-row">
           <div class="col-xl-9 mb-1 mb-xl-0">
@@ -100,7 +93,6 @@
                     v-model="extra.type.value"
                     :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
                     @change="changeType">
-
               <option value="str">String</option>
               <option value="int">Integer</option>
               <option value="float">Float</option>
@@ -113,7 +105,6 @@
               <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
             </div>
           </div>
-
           <div class="col-xl-3">
             <div class="d-none d-xl-block pr-2">
               <button type="button"
@@ -123,14 +114,12 @@
                       @click="toggleCopy ? $emit('copy-extra') : $emit('remove-extra')">
                 <i class="fas fa-times" v-if="!toggleCopy"></i>
                 <i class="fas fa-copy" v-else></i>
-
                 <span class="d-xl-none pl-1">
                   <span v-if="!toggleCopy">Remove</span>
                   <span v-else>Copy</span>
                 </span>
               </button>
             </div>
-
             <div class="btn-group w-100 d-xl-none">
               <button type="button"
                       class="btn btn-sm btn-light"
@@ -139,7 +128,6 @@
                       @click="$emit('remove-extra')">
                 <i class="fas fa-times pr-1"></i> Remove
               </button>
-
               <button type="button"
                       class="btn btn-sm btn-light"
                       tabindex="-1"
@@ -151,16 +139,13 @@
           </div>
         </div>
       </div>
-
       <input name="extra_depth" type="hidden" :value="depth">
     </div>
-
     <div class="card mt-1 pl-3 py-2"
          :class="{'bg-nested': depth % 2 == 0}"
          style="margin-right: -1px;"
          v-if="isNestedType"
          v-show="!extra.isDragging">
-
       <extra-metadata :extras="extra.value.value"
                       :toggle-copy="toggleCopy"
                       :nested-type="extra.type.value"

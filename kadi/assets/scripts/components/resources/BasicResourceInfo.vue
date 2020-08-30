@@ -25,10 +25,8 @@
           v-if="resource.type">
       {{ resource.type }}
     </span>
-
     <br>
     <small>@{{ resource.identifier }}</small>
-
     <span v-if="description">
       <br>
       <small class="text-muted" v-if="resource.plain_description">

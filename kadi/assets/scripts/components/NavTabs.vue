@@ -20,7 +20,6 @@
             :data-target="'#' + item.id"
             @click="changeTab(item)"
             style="cursor: pointer;">
-
         <span v-html="item.content"></span>
       </span>
     </li>

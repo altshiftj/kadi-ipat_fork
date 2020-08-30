@@ -21,9 +21,8 @@
 {% snippet "resources/basic_info", resource=group %}
 
 <hr>
-
-<resource-permissions-view title="Members"
-                           placeholder="No members."
+<resource-permissions-view title="{% trans %}Members{% endtrans %}"
+                           placeholder="{% trans %}No members.{% endtrans %}"
                            endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
                            :creator="{{ group.creator.id }}">
 </resource-permissions-view>

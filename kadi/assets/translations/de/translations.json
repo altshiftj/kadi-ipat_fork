@@ -1,14 +1,30 @@
 {
-  "createdAt": "Erstellt am",
-  "dropzone": "Dateien hier ablegen oder klicken zum Hochladen.",
-  "lastModified": "Zuletzt geändert",
-  "lastModifiedAt": "Zuletzt geändert am",
-  "maxFieldLengthWarning": "Feld kann nicht länger als {{maxLength}} Zeichen sein.",
-  "minFieldLengthWarning": "Feld muss mindestens {{minLength}} Zeichen beinhalten.",
-  "minMaxFieldLengthWarning": "Feld muss zwischen {{minLength}} und {{maxLength}} Zeichen beinhalten.",
-  "noResults": "Keine Ergebnisse",
-  "quickSearch": "Schnellsuche",
-  "removeWarning": "Möchten Sie '{{identifier}}' wirklich entfernen?",
-  "uploadCompleted": "Upload abgeschlossen",
-  "uploadCompleted_plural": "Uploads abgeschlossen"
+  "error": {
+    "error.loadFilePreview": "Fehler beim Laden der Dateivorschau.",
+    "error.removeRecordLink": "Fehler beim Entfernen des Record-Links."
+  },
+  "misc": {
+    "createdAt": "Erstellt am",
+    "lastModified": "Zuletzt geändert",
+    "lastModifiedAt": "Zuletzt geändert am",
+    "noResults": "Keine Ergebnisse.",
+    "quickSearch": "Schnellsuche",
+    "uploadCompleted": "Upload abgeschlossen",
+    "uploadCompleted_plural": "Uploads abgeschlossen",
+    "uploadDropzone": "Dateien hier ablegen oder klicken zum Hochladen."
+  },
+  "success": {
+    "removeRecordLink": "Record-Link erfolgreich entfernt."
+  },
+  "warning": {
+    "deleteCollection": "Möchten Sie diese Collection wirklich in den Papierkorb verschieben?",
+    "deleteFile": "Möchten Sie diese Datei wirklich löschen?",
+    "deleteGroup": "Möchten Sie diese Gruppe wirklich in den Papierkorb verschieben?",
+    "deleteRecord": "Möchten Sie diesen Record wirklich in den Papierkorb verschieben?",
+    "deleteTemplate": "Möchten Sie dieses Template wirklich löschen?",
+    "maxFieldLength": "Feld kann nicht länger als {{length}} Zeichen sein.",
+    "minFieldLength": "Feld muss mindestens {{length}} Zeichen beinhalten.",
+    "minMaxFieldLength": "Feld muss zwischen {{minLength}} und {{maxLength}} Zeichen beinhalten.",
+    "removeIdentifier": "Möchten Sie '{{identifier}}' wirklich entfernen?"
+  }
 }

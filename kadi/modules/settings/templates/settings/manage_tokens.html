@@ -27,11 +27,10 @@
       <div v-if="token">
         <p class="text-muted">
           <i class="fas fa-info-circle"></i>
-          A new personal access token has been created.
-          Please keep it somewhere safe as you will not be able to access it again.
+          {% trans %}A new personal access token has been created.{% endtrans %}
+          {% trans %}Please keep it somewhere safe as you will not be able to access it again.{% endtrans %}
         </p>
-
-        <strong>Your personal access token</strong>
+        <strong>{% trans %}Your personal access token{% endtrans %}</strong>
         <div class="input-group input-group-sm">
           <input class="form-control" readonly="true" :value="token">
           <div class="input-group-append">
@@ -40,7 +39,6 @@
         </div>
         <hr>
       </div>
-
       <submission-form>
         {{ render_csrf() }}
 
@@ -48,79 +46,66 @@
           <text-field class="col-lg-8" :field="{{ json_field(form.name) }}"></text-field>
           <date-time-field class="col-lg-4" :field="{{ json_field(form.expires_at) }}"></date-time-field>
         </div>
-
         <div class="mb-3">
-          <collapse-item id="scopes" :is-collapsed="scopesCollapsed">
-            Scopes
-          </collapse-item>
+          <collapse-item id="scopes" :is-collapsed="scopesCollapsed">{% trans %}Scopes{% endtrans %}</collapse-item>
         </div>
-
         <div id="scopes" class="collapse hide mb-2">
           <p class="text-muted">
             <i class="fas fa-info-circle"></i>
-            Scopes can restrict a token's access to specific resources or actions.
+            {% trans %}Scopes can restrict a token's access to specific resources or actions.{% endtrans %}
           </p>
           <div class="d-sm-flex justify-content-between">
             <div class="mt-4 mt-sm-0" v-for="(actions, model) in scopes" :key="model">
               <p>
-                <input :id="model"
-                       type="checkbox"
+                <input type="checkbox"
                        class="align-middle"
-                       @click="checkAllScopes(model, $event)"
-                       :checked="allScopesChecked(model)">
-
+                       :id="model"
+                       :checked="allScopesChecked(model)"
+                       @click="checkAllScopes(model, $event)">
                 <label :for="model">
                   <strong>{$ model | capitalize $}</strong>
                 </label>
               </p>
-
               <div v-for="(obj, action) in actions" :key="`${model}.${action}`">
-                <input :id="`${model}.${action}`"
-                       type="checkbox"
+                <input type="checkbox"
                        class="align-middle"
                        name="scopes"
                        v-model="obj.checked"
+                       :id="`${model}.${action}`"
                        :value="`${model}.${action}`">
-
                 <label :for="`${model}.${action}`">{$ action $}</label>
               </div>
             </div>
           </div>
         </div>
-
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
-
       <hr>
-
       <dynamic-pagination endpoint="{{ url_for('api.get_access_tokens') }}"
-                          placeholder="No access tokens."
+                          placeholder="{% trans %}No access tokens.{% endtrans %}"
                           :per-page="5"
                           ref="pagination">
         <template #default="props">
           <p>
-            <strong>Access tokens</strong>
+            <strong>{% trans %}Access tokens{% endtrans %}</strong>
             <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
           </p>
-
           <ul class="list-group" v-if="props.total > 0">
             <li class="list-group-item py-2 bg-light">
               <div class="row align-items-center">
-                <div class="col-md-2">Name</div>
+                <div class="col-md-2">{% trans %}Name{% endtrans %}</div>
                 <div class="col-md-3">{% trans %}Created at{% endtrans %}</div>
-                <div class="col-md-3">Expires at</div>
-                <div class="col-md-3">Scopes</div>
+                <div class="col-md-3">{% trans %}Expires at{% endtrans %}</div>
+                <div class="col-md-3">{% trans %}Scopes{% endtrans %}</div>
               </div>
             </li>
-
             <li class="list-group-item" v-for="token in props.items" :key="token.id">
               <div class="row align-items-center">
                 <div class="col-md-2">
                   <strong :class="{'crossed': token.is_expired}">{$ token.name $}</strong>
                   <br>
-                  <span class="text-danger" v-if="token.is_expired">Expired</span>
+                  <span class="text-danger" v-if="token.is_expired">{% trans %}Expired{% endtrans %}</span>
                 </div>
-
                 <div class="col-md-3">
                   <local-timestamp :timestamp="token.created_at"></local-timestamp>
                   <br>
@@ -128,28 +113,22 @@
                     (<from-now :timestamp="token.created_at"></from-now>)
                   </small>
                 </div>
-
                 <div class="col-md-3">
                   <div v-if="token.expires_at">
                     <local-timestamp :timestamp="token.expires_at" format="LL"></local-timestamp>
                   </div>
-                  <span v-if="!token.expires_at">Never</span>
+                  <span v-if="!token.expires_at">{% trans %}Never{% endtrans %}</span>
                 </div>
-
                 <div class="col-md-3">
                   <div v-if="token.scopes.length > 0">
                     <span v-for="(scope, index) in token.scopes" :key="`${scope.object}.${scope.action}`">
                       {$ `${scope.object}.${scope.action}` $}<span v-if="index < token.scopes.length - 1">,</span>
                     </span>
                   </div>
-                  <span v-if="token.scopes.length === 0">Full access</span>
+                  <span v-if="token.scopes.length === 0">{% trans %}Full access{% endtrans %}</span>
                 </div>
-
                 <div class="col-md-1 d-md-flex justify-content-end">
-                  <button class="btn btn-sm btn-light"
-                          @click="removeToken(token)"
-                          :disabled="token.disabled">
-
+                  <button class="btn btn-sm btn-light" @click="removeToken(token)" :disabled="token.disabled">
                     <i class="fas fa-trash"></i>
                   </button>
                 </div>
