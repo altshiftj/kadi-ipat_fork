@@ -40,24 +40,29 @@
       </div>
       <hr>
       <div v-for="(value, prop) in revision.data" :key="prop">
+        <!-- First line, containing the prop and either the unchanged value or the potential previous value. -->
         <div class="row">
           <span class="col-md-2">
             <strong>{{ prop | capitalize }}</strong>
           </span>
+          <!-- Unchanged value. -->
+          <div class="col-md-10" v-if="!revision.diff[prop]">
+            <pre class="d-inline wrap" v-if="value !== null">{{ value }}</pre>
+            <pre class="d-inline" v-else>null</pre>
+          </div>
+          <!-- Potential previous value. -->
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
-            <pre class="crossed d-inline"
+            <pre class="crossed d-inline wrap"
                  v-if="revision.diff[prop]['prev'] !== null">{{ revision.diff[prop]['prev'] }}</pre>
             <pre class="crossed text-muted d-inline" v-else>null</pre>
           </div>
-          <div class="col-md-10" v-if="!revision.diff[prop]">
-            <pre class="d-inline" v-if="value !== null">{{ value }}</pre>
-            <pre class="d-inline" v-else>null</pre>
-          </div>
         </div>
+        <!-- Second line, containing the potential new value. -->
         <div class="row" v-if="revision.diff[prop]">
           <span class="col-md-2">&nbsp;</span>
+          <!-- Potential new value. -->
           <div class="col-md-10 diff-add">
-            <pre class="d-inline">{{ revision.diff[prop]['new'] }}</pre>
+            <pre class="d-inline wrap">{{ revision.diff[prop]['new'] }}</pre>
           </div>
         </div>
         <br>
@@ -74,6 +79,10 @@
 
 .diff-delete {
   background-color: #fbe9eb;
+}
+
+.wrap {
+  white-space: pre-wrap;
 }
 </style>
 
