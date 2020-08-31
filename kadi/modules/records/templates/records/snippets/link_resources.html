@@ -32,10 +32,10 @@
 <hr>
 <resource-links title="{% trans %}Collections{% endtrans %}"
                 placeholder="{% trans %}No collections.{% endtrans %}"
-                endpoint="{{ url_for('api.get_record_collections', id=record.id, linkable=True, _internal=True) }}">
+                endpoint="{{ url_for('api.get_record_collections', id=record.id, action=['link'], _internal=True) }}">
 </resource-links>
 <hr>
 <resource-links title="{% trans %}Linked groups{% endtrans %}"
                 placeholder="{% trans %}No groups.{% endtrans %}"
-                endpoint="{{ url_for('api.get_record_groups', id=record.id, linkable=True, _internal=True) }}">
+                endpoint="{{ url_for('api.get_record_groups', id=record.id, action=['link'], _internal=True) }}">
 </resource-links>

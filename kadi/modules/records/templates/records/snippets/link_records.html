@@ -24,7 +24,7 @@
   <submit-field :field="{{ json_field(record_form.submit_record) }}"></submit-field>
 </submission-form>
 <hr>
-<dynamic-pagination endpoint="{{ url_for('api.get_record_links', id=record.id, linkable=True, _internal=True) }}"
+<dynamic-pagination endpoint="{{ url_for('api.get_record_links', id=record.id, action=['link'], _internal=True) }}"
                     placeholder="{% trans %}No records.{% endtrans %}"
                     :per-page="5"
                     ref="pagination">

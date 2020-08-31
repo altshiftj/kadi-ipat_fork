@@ -115,10 +115,11 @@ def get_collection_by_identifier(identifier):
 @scopes_required("collection.read", "record.read")
 @paginated
 @qparam(
-    "linkable",
-    "",
-    description="Flag indicating wether only records that are linkable by the current"
-    " user should be returned. Specifying any non-empty value will activate this flag.",
+    "action",
+    [],
+    multiple=True,
+    description="Further actions the current user needs permission to perform in the"
+    "linked records.",
 )
 @status(200, "Return a paginated list of records, sorted by title in ascending order.")
 def get_collection_records(id, page, per_page, qparams):
@@ -126,7 +127,7 @@ def get_collection_records(id, page, per_page, qparams):
     collection = Collection.query.get_active_or_404(id)
 
     paginated_records = get_linked_resources(
-        Record, collection.records, linkable_only=bool(qparams["linkable"])
+        Record, collection.records, actions=qparams["action"]
     ).paginate(page, per_page, False)
 
     data = {
@@ -151,10 +152,11 @@ def get_collection_records(id, page, per_page, qparams):
 @scopes_required("collection.read", "group.read")
 @paginated
 @qparam(
-    "linkable",
-    "",
-    description="Flag indicating wether only groups that are linkable by the current"
-    " user should be returned. Specifying any non-empty value will activate this flag.",
+    "action",
+    [],
+    multiple=True,
+    description="Further actions the current user needs permission to perform in the"
+    "linked groups.",
 )
 @status(200, "Return a paginated list of groups, sorted by title in ascending order.")
 def get_collection_groups(id, page, per_page, qparams):
@@ -162,7 +164,7 @@ def get_collection_groups(id, page, per_page, qparams):
     collection = Collection.query.get_active_or_404(id)
 
     paginated_groups = get_linked_resources(
-        Group, collection.groups, linkable_only=bool(qparams["linkable"])
+        Group, collection.groups, actions=qparams["action"]
     ).paginate(page, per_page, False)
 
     data = {

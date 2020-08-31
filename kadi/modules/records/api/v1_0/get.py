@@ -150,10 +150,11 @@ def get_record_by_identifier(identifier):
 @scopes_required("record.read")
 @paginated
 @qparam(
-    "linkable",
-    "",
-    description="Flag indicating wether only records that are linkable by the current"
-    " user should be returned. Specifying any non-empty value will activate this flag.",
+    "action",
+    [],
+    multiple=True,
+    description="Further actions the current user needs permission to perform in the"
+    "linked collections.",
 )
 @qparam(
     "direction",
@@ -177,9 +178,9 @@ def get_record_links(id, page, per_page, qparams):
         .with_entities(Record.id)
     )
 
-    if qparams["linkable"]:
+    for action in qparams["action"]:
         filter_query = (
-            get_permitted_objects(current_user, "link", "record")
+            get_permitted_objects(current_user, action, "record")
             .with_entities(Record.id)
             .intersect(filter_query)
         )
@@ -241,11 +242,11 @@ def get_record_link(record_id, link_id):
 @scopes_required("record.read", "collection.read")
 @paginated
 @qparam(
-    "linkable",
-    "",
-    description="Flag indicating wether only collections that are linkable by the"
-    " current user should be returned. Specifying any non-empty value will activate"
-    " this flag.",
+    "action",
+    [],
+    multiple=True,
+    description="Further actions the current user needs permission to perform in the"
+    "linked collections.",
 )
 @status(
     200, "Return a paginated list of collections, sorted by title in ascending order."
@@ -255,7 +256,7 @@ def get_record_collections(id, page, per_page, qparams):
     record = Record.query.get_active_or_404(id)
 
     paginated_collections = get_linked_resources(
-        Collection, record.collections, linkable_only=bool(qparams["linkable"])
+        Collection, record.collections, actions=qparams["action"]
     ).paginate(page, per_page, False)
 
     data = {
@@ -280,10 +281,11 @@ def get_record_collections(id, page, per_page, qparams):
 @scopes_required("record.read", "group.read")
 @paginated
 @qparam(
-    "linkable",
-    "",
-    description="Flag indicating wether only groups that are linkable by the current"
-    " user should be returned. Specifying any non-empty value will activate this flag.",
+    "action",
+    [],
+    multiple=True,
+    description="Further actions the current user needs permission to perform in the"
+    "linked groups.",
 )
 @status(200, "Return a paginated list of groups, sorted by title in ascending order.")
 def get_record_groups(id, page, per_page, qparams):
@@ -291,7 +293,7 @@ def get_record_groups(id, page, per_page, qparams):
     record = Record.query.get_active_or_404(id)
 
     paginated_groups = get_linked_resources(
-        Group, record.groups, linkable_only=bool(qparams["linkable"])
+        Group, record.groups, actions=qparams["action"]
     ).paginate(page, per_page, False)
 
     data = {

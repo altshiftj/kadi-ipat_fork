@@ -62,12 +62,18 @@ def test_get_linked_resources(
     assert linked_resources.one().id == dummy_collection.id
 
     linked_resources = get_linked_resources(
-        Collection, dummy_record.collections, user=dummy_user, linkable_only=True
+        Collection, dummy_record.collections, user=dummy_user, actions=["link"]
     )
     assert linked_resources.one().id == dummy_collection.id
 
-    # Check the linked resources a permitted user can obtain if they can read but not
-    # link the resource.
+    # Check the resources if the given actions are invalid.
+    linked_resources = get_linked_resources(
+        Collection, dummy_record.collections, user=dummy_user, actions=["invalid"]
+    )
+    assert not linked_resources.all()
+
+    # Check the resources a permitted user can obtain if they can read but not link the
+    # resource.
     add_role(user, "collection", dummy_collection.id, "member")
 
     linked_resources = get_linked_resources(
@@ -76,6 +82,6 @@ def test_get_linked_resources(
     assert linked_resources.one().id == dummy_collection.id
 
     linked_resources = get_linked_resources(
-        Collection, dummy_record.collections, user=user, linkable_only=True
+        Collection, dummy_record.collections, user=user, actions=["link"]
     )
     assert not linked_resources.all()

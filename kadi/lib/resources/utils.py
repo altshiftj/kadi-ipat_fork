@@ -68,7 +68,7 @@ def remove_link(relationship, resource, user=None):
     return False
 
 
-def get_linked_resources(model, relationship, linkable_only=False, user=None):
+def get_linked_resources(model, relationship, actions=None, user=None):
     """Convenience function to get all linked resources that a user can access.
 
     In this context having access to a resource means having read permission for that
@@ -78,12 +78,12 @@ def get_linked_resources(model, relationship, linkable_only=False, user=None):
         :class:`.Record`, :class:`.Collection` or :class:`.Group`.
     :param relationship: The many-to-many relationship that represents the linked
         resources to get.
-    :param linkable_only: (optional) If ``True``, only resources that the user also has
-        the permission to link will be returned.
+    :param actions: (optional) Further actions to check the access permissions for.
     :param user: (optional) The user that will be checked for access permission.
         Defaults to the current user.
     :return: The resulting query of the linked resources, ordered by their title.
     """
+    actions = actions if actions is not None else []
     user = user if user is not None else current_user
     object_name = model.__tablename__
 
@@ -93,9 +93,9 @@ def get_linked_resources(model, relationship, linkable_only=False, user=None):
         .with_entities(model.id)
     )
 
-    if linkable_only:
+    for action in actions:
         filter_query = (
-            get_permitted_objects(user, "link", object_name)
+            get_permitted_objects(user, action, object_name)
             .with_entities(model.id)
             .intersect(filter_query)
         )

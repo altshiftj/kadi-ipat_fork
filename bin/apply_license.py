@@ -95,7 +95,6 @@ def apply_license(paths, exclude, apply):
     for suitable file types to apply the header on. The supported file types are: *.py,
     *.js, *.css, *.scss, *.vue and *.html.
     """
-
     file_lists = []
     current_year = datetime.now(timezone.utc).year
     found_missing_headers = False
