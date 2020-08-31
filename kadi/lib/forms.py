@@ -14,6 +14,7 @@
 import json
 from datetime import timezone
 
+from flask_wtf import FlaskForm
 from wtforms import DateTimeField
 from wtforms import FileField
 from wtforms import SelectField
@@ -30,6 +31,23 @@ from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_username as _validate_username
 from .validation import validate_uuid
 from .validation import validator
+
+
+class KadiForm(FlaskForm):
+    """Base class for all forms.
+
+    :param _suffix: (optional) A suffix that will be appended to all field IDs in the
+        form of ``"<id>_<suffix>"``. This is especially useful when dealing with
+        multiple forms on the same page.
+    """
+
+    def __init__(self, *args, _suffix=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if _suffix is not None:
+            for field in self._fields.values():
+                field.id = f"{field.id}_{_suffix}"
+                field.label.field_id = field.id
 
 
 class DynamicSelectField(SelectField):

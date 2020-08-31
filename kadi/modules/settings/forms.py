@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from flask_wtf import FlaskForm
 from wtforms import BooleanField
 from wtforms import FileField
 from wtforms import PasswordField
@@ -27,13 +26,14 @@ from wtforms.validators import Optional
 from kadi.lib.api.models import AccessToken
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import UTCDateTimeField
 from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.accounts.models import User
 
 
-class EditProfileForm(FlaskForm):
+class EditProfileForm(KadiForm):
     """A form for use in editing a user's profile information.
 
     :param user: The user to prepopulate the fields with.
@@ -91,7 +91,7 @@ class EditProfileForm(FlaskForm):
         )
 
 
-class ChangePasswordForm(FlaskForm):
+class ChangePasswordForm(KadiForm):
     """A form for use in changing a local user's password."""
 
     password = PasswordField("Current password", validators=[DataRequired()])
@@ -111,7 +111,7 @@ class ChangePasswordForm(FlaskForm):
     submit = SubmitField("Save changes")
 
 
-class NewAccessTokenForm(FlaskForm):
+class NewAccessTokenForm(KadiForm):
     """A form for use in creating new acces tokens."""
 
     name = StringField(

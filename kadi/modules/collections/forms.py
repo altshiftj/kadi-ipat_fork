@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_login import current_user
-from flask_wtf import FlaskForm
 from wtforms import SelectField
 from wtforms import StringField
 from wtforms import SubmitField
@@ -27,6 +26,7 @@ from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
@@ -36,7 +36,7 @@ from kadi.modules.permissions.core import has_permission
 from kadi.modules.records.models import Record
 
 
-class BaseCollectionForm(FlaskForm):
+class BaseCollectionForm(KadiForm):
     """Base form class for use in creating or updating collections.
 
     :param collection: (optional) A collection used for prefilling the form.
@@ -210,7 +210,7 @@ class EditCollectionForm(BaseCollectionForm):
         check_duplicate_identifier(identifier, Collection, exclude=self.collection)
 
 
-class LinkResourcesForm(FlaskForm):
+class LinkResourcesForm(KadiForm):
     """A form for use in linking collections with records or groups."""
 
     records = DynamicMultiSelectField("Records", coerce=int)
@@ -228,7 +228,7 @@ class LinkResourcesForm(FlaskForm):
         return False
 
 
-class AddPermissionsForm(FlaskForm):
+class AddPermissionsForm(KadiForm):
     """A form for use in adding user or group roles to a collection."""
 
     users = DynamicMultiSelectField("Users", coerce=int)

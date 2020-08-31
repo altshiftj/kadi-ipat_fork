@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from flask_wtf import FlaskForm
 from wtforms import PasswordField
 from wtforms import SelectField
 from wtforms import StringField
@@ -29,6 +28,7 @@ from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import validate_username as _validate_username
 
 
@@ -36,8 +36,8 @@ def get_login_form(provider):
     """Get a login form based on a given authentication provider.
 
     All fields and labels will have the given provider's type appended to their IDs in
-    the form of ``<field_id>_<provider>``, so rendering multiple forms on a single page
-    does not lead to issues because of duplicate IDs.
+    the form of ``"<field_id>_<provider>"``, so rendering multiple forms on a single
+    page does not lead to issues because of duplicate IDs.
 
     :param provider: An authentication provider as specificed in ``AUTH_PROVIDER_TYPES``
         in the application's configuration.
@@ -47,20 +47,14 @@ def get_login_form(provider):
     auth_providers = current_app.config["AUTH_PROVIDERS"]
 
     if provider in auth_providers:
-        form = auth_providers[provider]["form_class"]()
-
+        form = auth_providers[provider]["form_class"](_suffix=provider)
         # Save the provider on the form so it can be referenced later on.
         form._provider = provider
-
-        for field in form._fields.values():
-            # Prevent duplicate ids.
-            field.id = f"{field.id}_{provider}"
-            field.label.field_id = field.id
 
     return form
 
 
-class CredentialsLoginForm(FlaskForm):
+class CredentialsLoginForm(KadiForm):
     """A general login form using a username and a password."""
 
     username = StringField(
@@ -72,7 +66,7 @@ class CredentialsLoginForm(FlaskForm):
     submit = SubmitField("Login")
 
 
-class ShibLoginForm(FlaskForm):
+class ShibLoginForm(KadiForm):
     """A login form for use in Shibboleth.
 
     The form uses a selection field which has to be populated with the entity IDs and
@@ -88,7 +82,7 @@ class ShibLoginForm(FlaskForm):
         self.idp.choices = ShibProvider.get_choices()
 
 
-class RegistrationForm(FlaskForm):
+class RegistrationForm(KadiForm):
     """A form for use in registering new local users."""
 
     username = StringField(
@@ -145,7 +139,7 @@ class RegistrationForm(FlaskForm):
             raise ValidationError("Username is already in use.")
 
 
-class EmailConfirmationForm(FlaskForm):
+class EmailConfirmationForm(KadiForm):
     """A form for use in mandatory email confirmation for local users.
 
     Offers an optional email field to let a user change their current email address.
@@ -164,7 +158,7 @@ class EmailConfirmationForm(FlaskForm):
     submit = SubmitField("Resend")
 
 
-class RequestPasswordResetForm(FlaskForm):
+class RequestPasswordResetForm(KadiForm):
     """A form for use in requesting a password reset for local users."""
 
     username = StringField(
@@ -174,7 +168,7 @@ class RequestPasswordResetForm(FlaskForm):
     submit = SubmitField("Submit request")
 
 
-class ResetPasswordForm(FlaskForm):
+class ResetPasswordForm(KadiForm):
     """A form for use in changing a local user's password."""
 
     password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])

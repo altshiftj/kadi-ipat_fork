@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_wtf import FlaskForm
 from wtforms import BooleanField
 from wtforms import FileField
 from wtforms import SelectField
@@ -26,11 +25,12 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import validate_identifier
 
 
-class BaseGroupForm(FlaskForm):
+class BaseGroupForm(KadiForm):
     """Base form class for use in creating or updating groups."""
 
     title = StringField(
@@ -104,7 +104,7 @@ class EditGroupForm(BaseGroupForm):
         check_duplicate_identifier(identifier, Group, exclude=self.group)
 
 
-class LinkResourcesForm(FlaskForm):
+class LinkResourcesForm(KadiForm):
     """A form for use in linking groups with records or collections."""
 
     records = DynamicMultiSelectField("Records", coerce=int)
@@ -122,7 +122,7 @@ class LinkResourcesForm(FlaskForm):
         return False
 
 
-class AddMembersForm(FlaskForm):
+class AddMembersForm(KadiForm):
     """A form for use in adding members (i.e. user roles) to a group."""
 
     users = DynamicMultiSelectField("Users", coerce=int)

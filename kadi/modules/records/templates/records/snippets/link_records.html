@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<submission-form selector="#submit_record">
+<submission-form selector="#{{ record_form.submit.id }}">
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
@@ -21,7 +21,7 @@
                         :request-params="{action: ['read', 'link'], exclude: [{{ record.id }}]}">
   </dynamic-select-field>
   <text-field :field="{{ json_field(record_form.name) }}"></text-field>
-  <submit-field :field="{{ json_field(record_form.submit_record) }}"></submit-field>
+  <submit-field :field="{{ json_field(record_form.submit) }}"></submit-field>
 </submission-form>
 <hr>
 <dynamic-pagination endpoint="{{ url_for('api.get_record_links', id=record.id, action=['link'], _internal=True) }}"

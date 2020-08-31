@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<submission-form selector="#submit_resources">
+<submission-form selector="#{{ resources_form.submit.id }}">
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
@@ -27,7 +27,7 @@
                         :request-params="{action: ['read', 'link']}"
                         :multiple="true">
   </dynamic-select-field>
-  <submit-field :field="{{ json_field(resources_form.submit_resources) }}"></submit-field>
+  <submit-field :field="{{ json_field(resources_form.submit) }}"></submit-field>
 </submission-form>
 <hr>
 <resource-links title="{% trans %}Collections{% endtrans %}"

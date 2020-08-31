@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_login import current_user
-from flask_wtf import FlaskForm
 from jinja2.filters import do_filesizeformat
 from wtforms import FileField
 from wtforms import IntegerField
@@ -36,6 +35,7 @@ from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
@@ -46,7 +46,7 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 
 
-class BaseRecordForm(FlaskForm):
+class BaseRecordForm(KadiForm):
     """Base form class for use in creating or updating records.
 
     :param template: (optional) A record template used for prefilling the form. Will
@@ -267,7 +267,7 @@ class EditRecordForm(BaseRecordForm):
         check_duplicate_identifier(identifier, Record, exclude=self.record)
 
 
-class LinkRecordForm(FlaskForm):
+class LinkRecordForm(KadiForm):
     """A form for use in linking records with other records.
 
     :param user: (optional) A user that will be used for checking various permissions
@@ -286,7 +286,7 @@ class LinkRecordForm(FlaskForm):
         description="The name or type of the link.",
     )
 
-    submit_record = SubmitField("Link record")
+    submit = SubmitField("Link record")
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -300,14 +300,14 @@ class LinkRecordForm(FlaskForm):
                 self.record.initial = (record.id, "@" + record.identifier)
 
 
-class LinkResourcesForm(FlaskForm):
+class LinkResourcesForm(KadiForm):
     """A form for use in linking records with collections or groups."""
 
     collections = DynamicMultiSelectField("Collections", coerce=int)
 
     groups = DynamicMultiSelectField("Groups", coerce=int)
 
-    submit_resources = SubmitField("Link resources")
+    submit = SubmitField("Link resources")
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -318,7 +318,7 @@ class LinkResourcesForm(FlaskForm):
         return False
 
 
-class AddPermissionsForm(FlaskForm):
+class AddPermissionsForm(KadiForm):
     """A form for use in adding user or group roles to a record."""
 
     users = DynamicMultiSelectField("Users", coerce=int)
@@ -341,7 +341,7 @@ class AddPermissionsForm(FlaskForm):
         return False
 
 
-class ChunkMetaForm(FlaskForm):
+class ChunkMetaForm(KadiForm):
     """A form for use in uploading file chunks.
 
     :param chunk_count: The total amount of chunks that the upload this chunk is part of
@@ -394,7 +394,7 @@ class ChunkMetaForm(FlaskForm):
             )
 
 
-class EditFileForm(FlaskForm):
+class EditFileForm(KadiForm):
     """A form for use in editing file metadata.
 
     :param file: A file used for prefilling the form and checking for duplicate file

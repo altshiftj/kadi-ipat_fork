@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_wtf import FlaskForm
 from wtforms import StringField
 from wtforms import SubmitField
 from wtforms.validators import DataRequired
@@ -23,6 +22,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import TagsField
@@ -30,7 +30,7 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 
 
-class BaseTemplateForm(FlaskForm):
+class BaseTemplateForm(KadiForm):
     """Base form class for use in creating new templates."""
 
     name = StringField(
@@ -140,7 +140,7 @@ class EditExtrasTemplateForm(BaseTemplateForm):
         super().__init__(*args, data=data, **kwargs)
 
 
-class AddPermissionsForm(FlaskForm):
+class AddPermissionsForm(KadiForm):
     """A form for use in adding user or group roles to a record."""
 
     users = DynamicMultiSelectField("Users", coerce=int)

@@ -348,8 +348,8 @@ def manage_links(id, qparams):
     """Page to link a record to other resources."""
     record = Record.query.get_active_or_404(id)
 
-    record_form = LinkRecordForm()
-    resources_form = LinkResourcesForm()
+    record_form = LinkRecordForm(_suffix="record")
+    resources_form = LinkResourcesForm(_suffix="resources")
 
     if request.method == "POST":
         if qparams["tab"] == "records":

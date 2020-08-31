@@ -14,13 +14,14 @@
 from datetime import timezone
 
 import pytest
-from flask_wtf import FlaskForm
 from werkzeug.datastructures import MultiDict
+from wtforms import StringField
 from wtforms.validators import StopValidation
 
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import UTCDateTimeField
@@ -28,10 +29,23 @@ from kadi.lib.utils import named_tuple
 from kadi.modules.records.models import Record
 
 
+def test_kadi_form():
+    """Test if the custom form base class works correctly."""
+
+    class _TestForm(KadiForm):
+        test = StringField()
+
+    form = _TestForm()
+    assert form.test.id == form.test.label.field_id == "test"
+
+    form = _TestForm(_suffix="suffix")
+    assert form.test.label.field_id == form.test.label.field_id == "test_suffix"
+
+
 def test_dynamic_select_field():
     """Test if the custom "DynamicSelectField" works correctly."""
 
-    class _TestForm(FlaskForm):
+    class _TestForm(KadiForm):
         test = DynamicSelectField("Test", coerce=int)
 
     form = _TestForm(formdata=MultiDict({"test": "1"}))
@@ -48,7 +62,7 @@ def test_dynamic_select_field():
 def test_dynamic_multi_select_field():
     """Test if the custom "DynamicMultiSelectField" works correctly."""
 
-    class _TestForm(FlaskForm):
+    class _TestForm(KadiForm):
         test = DynamicMultiSelectField("Test", coerce=int)
 
     form = _TestForm(formdata=MultiDict({"test": ["1", "2"]}))
@@ -66,7 +80,7 @@ def test_tags_field():
     """Test if the custom "TagsField" works correctly."""
     max_len = 3
 
-    class _TestForm(FlaskForm):
+    class _TestForm(KadiForm):
         test = TagsField("Test", max_len=max_len)
 
     form = _TestForm(formdata=MultiDict({"test": [" A ", "a   b"]}))
@@ -88,7 +102,7 @@ def test_tags_field():
 def test_lf_text_area_field():
     """Test if the custom "LFTextAreaField" works correctly."""
 
-    class _TestForm(FlaskForm):
+    class _TestForm(KadiForm):
         test = LFTextAreaField("Test")
 
     form = _TestForm(formdata=MultiDict({"test": "a\r\nb"}))
@@ -100,7 +114,7 @@ def test_lf_text_area_field():
 def test_utc_date_time_field():
     """Test if the custom "UTCDateTimeField" works correctly."""
 
-    class _TestForm(FlaskForm):
+    class _TestForm(KadiForm):
         test = UTCDateTimeField("Test")
 
     form = _TestForm(formdata=MultiDict({"test": "2020-01-01T00:00:00.000Z"}))
