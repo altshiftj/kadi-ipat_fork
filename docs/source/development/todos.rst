@@ -73,7 +73,7 @@ Improvements
   * Make roles configurable if necessary (when considering only *rwx*
     permissions, static roles probably make more sense)
   * Ability to assign fine-grained permissions in addition to roles
-  * Easier way to grant access to sub-resources (e.g. records inside
+  * Better way to grant access to sub-resources (e.g. records inside
     collections)
   * Ability to define some kind of permission hierarchy, so data of inactive
     users can still be accessed if needed

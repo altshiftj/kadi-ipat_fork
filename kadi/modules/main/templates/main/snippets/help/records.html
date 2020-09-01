@@ -58,9 +58,8 @@
 </p>
 <p>
   Once the metadata of the record has been created, the actual data of the record can be uploaded and managed in a
-  separate view, which the application will redirect to. Files can either be managed in bulk or individually by clicking
-  on an already uploaded file. This view is just one part of the record menu, the next section describes the purpose of
-  the others.
+  separate view, which the application will redirect to. This view is just one part of the record menu, the next section
+  describes the purpose of the others.
 </p>
 <h5 id="manage-record">Managing existing records</h5>
 <p>
@@ -70,22 +69,45 @@
 <dl class="row">
   <dt class="col-lg-2">Record</dt>
   <dd class="col-lg-10">
-    This view gives an overview of the whole record, including all of its metadata and uploaded files, as well as export
-    and download functionality. Each file also has another navigation menu similar to that of a record, accessed by
-    clicking on the respective file. This menu provides the following two views:
+    This view gives an overview of the whole record, divided into different tabs, including all of its metadata and
+    files, linked resources and access permissions. Each file of a record also has another navigation menu similar to
+    that of a record, accessed by clicking on the respective file. This menu provides the following two views:
     <dl class="row mt-2">
       <dt class="col-lg-2">File</dt>
       <dd class="col-lg-10">
-        Shows an overview about the file with some additional information. For certain file types (namely, some image
-        types, archives and PDF files) a basic preview functionality is already built-in as well.
+        Shows an overview about the file with some additional information. For certain file types a basic preview
+        functionality is already built-in as well.
       </dd>
-      <dt class="col-lg-2">Edit</dt>
+      <dt class="col-lg-2">Edit file</dt>
       <dd class="col-lg-10">
         Allows editing the basic file metadata. Optionally, a description can also be specified.
       </dd>
     </dl>
-    Additionally, all linked collections, groups as well as permissions granted to individual users or whole groups of
-    users are shown.
+  </dd>
+  <dt class="col-lg-2">Add files</dt>
+  <dd class="col-lg-10">
+    The <em>Add files</em> view is essential when <a href="#new-record"><strong>creating a new record</strong></a>, but
+    can also be used to manage existing files.
+  </dd>
+  <dt class="col-lg-2">Edit record</dt>
+  <dd class="col-lg-10">
+    This view allows editing the metadata of the record, which is mostly identical to creating a record. The main
+    difference is that it is also possible to delete the record.
+  </dd>
+  <dt class="col-lg-2">Manage links</dt>
+  <dd class="col-lg-10">
+    In this view, a record can be linked to other resources, namely collections, groups or other records. While
+    collections are simply logical groupings of multiple records, linking to a group affiliates a record with that group
+    and also makes it accessible from the group overview. Links to another record can also contain additional
+    information. Currently this only includes the name/type of the link and a timestamp, which is set automatically.
+    Linking resources requires permission to link in both resources that should be linked together. Also, users still
+    won't be able to view any linked resources if they have no explicit permission to do so.
+  </dd>
+  <dt class="col-lg-2">Manage permissions</dt>
+  <dd class="col-lg-10">
+    This view allows to explicitly set access permissions for the record to individual users or groups. Currently, this
+    works through using predefined roles. Details about the specific actions each role provides can be found using the
+    <em>Role permissions</em> popover in this view.
   </dd>
   <dt class="col-lg-2">Tools</dt>
   <dd class="col-lg-10">
@@ -95,36 +117,5 @@
     and can add one or more metadata entries to the record as a result or one or more new records containing output data
     and metadata. Note that this feature is only experimental at the moment and therefore should be regarded as only the
     first step of the future implementation of a more complex and powerful data analysis workflow.
-  </dd>
-  <dt class="col-lg-2">Files</dt>
-  <dd class="col-lg-10">
-    The <em>Files</em> view is essential when <a href="#new-record"><strong>creating a new record</strong></a> for
-    uploading the actual data but can of course also be used to manage existing data.
-  </dd>
-  <dt class="col-lg-2">Links</dt>
-  <dd class="col-lg-10">
-    In this view, a record can be linked to other resources, namely collections, groups or other records. While
-    collections are simply logical groupings of multiple records, linking to a group affiliates a record with that group
-    and also makes it accessible from the group overview. Links to another record can also contain additional
-    information. Currently this only includes the name/type of the link and a timestamp, which is set automatically.
-    Linking resources requires permission to link in both resources that should be linked together. Also, users still
-    won't be able to view any linked resources if they have no explicit permission to do so.
-  </dd>
-  <dt class="col-lg-2">Permissions</dt>
-  <dd class="col-lg-10">
-    This view allows to explicitly set access permissions for the record to individual users or groups. Currently, this
-    works through using predefined roles. Details about the specific actions each role provides can be found using the
-    <em>Role Permissions</em> popover in this view.
-  </dd>
-  <dt class="col-lg-2">Edit</dt>
-  <dd class="col-lg-10">
-    This view allows editing the metadata of the record, which is mostly identical to creating a record. The main
-    difference is that it is also possible to delete the record.
-  </dd>
-  <dt class="col-lg-2">Revisions</dt>
-  <dd class="col-lg-10">
-    The revisions view allows viewing a history of edits to the metadata of a record as well as to its files. Each
-    revision is linked to the user that is responsible for the respective change. Clicking on a revision shows more
-    information about the changed values.
   </dd>
 </dl>
