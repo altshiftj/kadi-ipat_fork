@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from tests.utils import check_view_response
@@ -98,18 +99,20 @@ def test_manage_links(
         assert dummy_collection.groups[0].id == dummy_group.id
 
 
-def test_manage_permissions(
+def test_manage_permissions_collection(
     client, dummy_collection, dummy_group, new_user, user_session
 ):
-    """Test the "collections.manage_permissions" endpoint."""
-    endpoint = url_for("collections.manage_permissions", id=dummy_collection.id)
+    """Test the "collection" tab of the "collections.manage_permissions" endpoint."""
+    endpoint = url_for(
+        "collections.manage_permissions", id=dummy_collection.id, tab="collection"
+    )
     new_role = "member"
+    user = new_user()
 
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
 
-        user = new_user()
         response = client.post(
             endpoint,
             data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
@@ -127,6 +130,79 @@ def test_manage_permissions(
                 object="collection", object_id=dummy_collection.id, name=new_role
             ).first()
             is not None
+        )
+
+
+def test_manage_permissions_records(
+    client,
+    dummy_collection,
+    dummy_group,
+    dummy_record,
+    dummy_user,
+    new_record,
+    new_user,
+    user_session,
+):
+    """Test the "records" tab of the "collections.manage_permissions" endpoint."""
+    endpoint = url_for(
+        "collections.manage_permissions", id=dummy_collection.id, tab="records"
+    )
+    new_role = "member"
+    user = new_user()
+
+    add_link(dummy_collection.records, dummy_record, user=dummy_user)
+
+    # Append that link directly, without checking permissions, so we can test if
+    # permissions of that record are actually not granted.
+    record = new_record(creator=new_user())
+    dummy_collection.records.append(record)
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        # Add a role.
+        response = client.post(
+            endpoint,
+            data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
+        )
+
+        check_view_response(response)
+        assert (
+            user.roles.filter_by(
+                object="record", object_id=dummy_record.id, name=new_role
+            ).first()
+            is not None
+        )
+        assert (
+            user.roles.filter_by(object="record", object_id=record.id).first() is None
+        )
+        assert (
+            dummy_group.roles.filter_by(
+                object="record", object_id=dummy_record.id, name=new_role
+            ).first()
+            is not None
+        )
+        assert (
+            dummy_group.roles.filter_by(object="record", object_id=record.id).first()
+            is None
+        )
+
+        # Remove the role again.
+        response = client.post(
+            endpoint, data={"users": [user.id], "groups": [dummy_group.id], "role": ""}
+        )
+
+        check_view_response(response)
+        assert (
+            user.roles.filter_by(object="record", object_id=dummy_record.id).first()
+            is None
+        )
+        assert (
+            dummy_group.roles.filter_by(
+                object="record", object_id=dummy_record.id
+            ).first()
+            is None
         )
 
 

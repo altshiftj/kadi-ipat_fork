@@ -228,19 +228,12 @@ class LinkResourcesForm(KadiForm):
         return False
 
 
-class AddPermissionsForm(KadiForm):
-    """A form for use in adding user or group roles to a collection."""
+class AddPermissionsBaseForm(KadiForm):
+    """Base form class for use in adding user or group roles concerning collections."""
 
     users = DynamicMultiSelectField("Users", coerce=int)
 
     groups = DynamicMultiSelectField("Groups", coerce=int)
-
-    role = SelectField(
-        "Role",
-        choices=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
-    )
-
-    submit = SubmitField("Add permissions")
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -249,3 +242,28 @@ class AddPermissionsForm(KadiForm):
             return True
 
         return False
+
+
+class AddCollectionPermissionsForm(AddPermissionsBaseForm):
+    """A form for use in adding user or group roles to a collection."""
+
+    role = SelectField(
+        "Role",
+        choices=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
+    )
+
+    submit = SubmitField("Add permissions")
+
+
+class AddRecordsPermissionsForm(AddPermissionsBaseForm):
+    """A form for use in adding or removing user or group roles of linked records."""
+
+    records = DynamicMultiSelectField("Records", coerce=int)
+
+    role = SelectField(
+        "Role",
+        choices=[("", "")]
+        + [(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+    )
+
+    submit = SubmitField("Apply permissions")

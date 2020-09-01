@@ -25,7 +25,8 @@ from .core import create_collection
 from .core import delete_collection as _delete_collection
 from .core import search_collections
 from .core import update_collection
-from .forms import AddPermissionsForm
+from .forms import AddCollectionPermissionsForm
+from .forms import AddRecordsPermissionsForm
 from .forms import EditCollectionForm
 from .forms import LinkResourcesForm
 from .forms import NewCollectionForm
@@ -36,6 +37,7 @@ from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
+from kadi.lib.resources.views import remove_roles
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import create_pagination
 from kadi.lib.web import paginated
@@ -248,21 +250,52 @@ def manage_links(id):
 
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])
 @permission_required("permissions", "collection", "id")
-def manage_permissions(id):
+@qparam("tab", "collection")
+def manage_permissions(id, qparams):
     """Page to manage access permissions of a collection."""
     collection = Collection.query.get_active_or_404(id)
 
-    form = AddPermissionsForm()
-    if form.validate_on_submit():
-        add_roles(User, form.users.data, collection, form.role.data)
-        add_roles(Group, form.groups.data, collection, form.role.data)
+    collection_form = AddCollectionPermissionsForm(_suffix="collection")
+    records_form = AddRecordsPermissionsForm(_suffix="records")
+
+    if qparams["tab"] == "collection" and collection_form.validate_on_submit():
+        add_roles(
+            User, collection_form.users.data, collection, collection_form.role.data
+        )
+        add_roles(
+            Group, collection_form.groups.data, collection, collection_form.role.data
+        )
+        flash("Changes saved successfully.", "success")
+        db.session.commit()
+
+    elif records_form.validate_on_submit():
+        records = collection.records.filter(
+            Record.id.in_(
+                get_permitted_objects(
+                    current_user, "permissions", "record"
+                ).with_entities(Record.id)
+            )
+        )
+        for record in records:
+            # Always remove the roles first, which easily allows changing existing roles
+            # as well.
+            remove_roles(User, records_form.users.data, record)
+            remove_roles(Group, records_form.groups.data, record)
+
+            if records_form.role.data:
+                add_roles(User, records_form.users.data, record, records_form.role.data)
+                add_roles(
+                    Group, records_form.groups.data, record, records_form.role.data
+                )
+
         flash("Changes saved successfully.", "success")
         db.session.commit()
 
     return render_template(
         "collections/manage_permissions.html",
         title=_("Permissions"),
-        form=form,
+        collection_form=collection_form,
+        records_form=records_form,
         collection=collection,
     )
 

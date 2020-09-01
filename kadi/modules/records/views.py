@@ -351,31 +351,29 @@ def manage_links(id, qparams):
     record_form = LinkRecordForm(_suffix="record")
     resources_form = LinkResourcesForm(_suffix="resources")
 
-    if request.method == "POST":
-        if qparams["tab"] == "records":
-            if record_form.validate():
-                linked_record = Record.query.get(record_form.record.data)
-                if (
-                    linked_record is not None
-                    and linked_record != record
-                    and has_permission(current_user, "link", "record", linked_record.id)
-                ):
-                    RecordLink.create(
-                        name=record_form.name.data,
-                        record_from=record,
-                        record_to=linked_record,
-                    )
-                    db.session.commit()
-                    flash("Changes saved successfully.", "success")
-
-                # Redirect to clear the form.
-                return redirect(url_for("records.manage_links", id=record.id))
-
-        elif resources_form.validate():
-            add_links(Group, record.groups, resources_form.groups.data)
-            add_links(Collection, record.collections, resources_form.collections.data)
+    if qparams["tab"] == "records" and record_form.validate_on_submit():
+        linked_record = Record.query.get(record_form.record.data)
+        if (
+            linked_record is not None
+            and linked_record != record
+            and has_permission(current_user, "link", "record", linked_record.id)
+        ):
+            RecordLink.create(
+                name=record_form.name.data,
+                record_from=record,
+                record_to=linked_record,
+            )
             db.session.commit()
             flash("Changes saved successfully.", "success")
+
+        # Redirect to easily clear the form.
+        return redirect(url_for("records.manage_links", id=record.id))
+
+    if resources_form.validate_on_submit():
+        add_links(Group, record.groups, resources_form.groups.data)
+        add_links(Collection, record.collections, resources_form.collections.data)
+        db.session.commit()
+        flash("Changes saved successfully.", "success")
 
     return render_template(
         "records/manage_links.html",

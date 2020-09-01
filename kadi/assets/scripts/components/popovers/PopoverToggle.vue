@@ -47,7 +47,7 @@ export default {
     },
     width: {
       type: String,
-      default: '300px',
+      default: '350px',
     },
     placement: {
       type: String,

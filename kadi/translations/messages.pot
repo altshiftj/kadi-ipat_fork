@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-08-29 18:45+0200\n"
+"POT-Creation-Date: 2020-09-01 11:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -132,7 +132,7 @@ msgid "Filter users by name"
 msgstr ""
 
 #: kadi/modules/accounts/templates/accounts/users.html:26
-#: kadi/modules/collections/templates/collections/manage_permissions.html:49
+#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:37
 #: kadi/modules/collections/templates/collections/snippets/view_permissions.html:16
 #: kadi/modules/records/templates/records/manage_permissions.html:49
 #: kadi/modules/records/templates/records/snippets/view_permissions.html:16
@@ -160,7 +160,7 @@ msgstr ""
 #: kadi/modules/accounts/templates/accounts/view_resources.html:29
 #: kadi/modules/collections/templates/collections/base.html:19
 #: kadi/modules/collections/templates/collections/manage_collection_base.html:19
-#: kadi/modules/collections/views.py:98
+#: kadi/modules/collections/views.py:100
 #: kadi/modules/records/templates/records/snippets/link_resources.html:33
 #: kadi/templates/base.html:42
 msgid "Collections"
@@ -191,6 +191,7 @@ msgstr ""
 
 #: kadi/modules/accounts/templates/accounts/view_resources.html:43
 #: kadi/modules/collections/templates/collections/manage_links.html:46
+#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:55
 #: kadi/modules/collections/templates/collections/snippets/view_overview.html:49
 #: kadi/modules/groups/templates/groups/manage_links.html:46
 #: kadi/modules/groups/templates/groups/snippets/view_links.html:16
@@ -208,7 +209,7 @@ msgstr ""
 
 #: kadi/modules/accounts/templates/accounts/view_resources.html:62
 #: kadi/modules/groups/templates/groups/manage_links.html:51
-#: kadi/modules/groups/templates/groups/snippets/view_links.html:21
+#: kadi/modules/groups/templates/groups/snippets/view_links.html:22
 #: kadi/modules/records/templates/records/snippets/link_resources.html:34
 #: kadi/modules/records/templates/records/snippets/view_links.html:26
 msgid "No collections."
@@ -241,12 +242,12 @@ msgstr ""
 
 #: kadi/modules/accounts/templates/accounts/view_resources.html:123
 #: kadi/modules/collections/templates/collections/manage_links.html:52
-#: kadi/modules/collections/templates/collections/manage_permissions.html:56
+#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:44
 #: kadi/modules/collections/templates/collections/snippets/view_links.html:16
 #: kadi/modules/collections/templates/collections/snippets/view_permissions.html:22
 #: kadi/modules/records/templates/records/manage_permissions.html:56
 #: kadi/modules/records/templates/records/snippets/link_resources.html:39
-#: kadi/modules/records/templates/records/snippets/view_links.html:31
+#: kadi/modules/records/templates/records/snippets/view_links.html:32
 #: kadi/modules/records/templates/records/snippets/view_permissions.html:22
 #: kadi/modules/templates/templates/templates/manage_permissions.html:56
 #: kadi/modules/templates/templates/templates/snippets/view_permissions.html:22
@@ -298,46 +299,46 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
-#: kadi/modules/collections/views.py:146
+#: kadi/modules/collections/views.py:148
 msgid "New collection"
 msgstr ""
 
-#: kadi/modules/collections/views.py:180 kadi/modules/groups/views.py:150
+#: kadi/modules/collections/views.py:182 kadi/modules/groups/views.py:150
 #: kadi/modules/records/templates/records/snippets/view_files.html:59
-#: kadi/modules/records/views.py:287 kadi/modules/records/views.py:566
+#: kadi/modules/records/views.py:287 kadi/modules/records/views.py:564
 #: kadi/modules/templates/views.py:172 kadi/modules/templates/views.py:198
 msgid "Edit"
 msgstr ""
 
-#: kadi/modules/collections/views.py:213 kadi/modules/records/views.py:329
+#: kadi/modules/collections/views.py:215 kadi/modules/records/views.py:329
 msgid "JSON export"
 msgstr ""
 
 #: kadi/modules/collections/templates/collections/view_collection.html:24
-#: kadi/modules/collections/views.py:243
+#: kadi/modules/collections/views.py:245
 #: kadi/modules/groups/templates/groups/view_group.html:24
 #: kadi/modules/groups/views.py:179
 #: kadi/modules/records/templates/records/view_record.html:25
-#: kadi/modules/records/views.py:382
+#: kadi/modules/records/views.py:380
 msgid "Links"
 msgstr ""
 
 #: kadi/modules/collections/templates/collections/view_collection.html:25
-#: kadi/modules/collections/views.py:264
+#: kadi/modules/collections/views.py:296
 #: kadi/modules/records/templates/records/view_record.html:26
-#: kadi/modules/records/views.py:404
+#: kadi/modules/records/views.py:402
 #: kadi/modules/templates/templates/templates/view_template.html:24
 #: kadi/modules/templates/views.py:228
 msgid "Permissions"
 msgstr ""
 
 #: kadi/modules/collections/templates/collections/view_revision.html:30
-#: kadi/modules/collections/views.py:282
+#: kadi/modules/collections/views.py:315
 #: kadi/modules/groups/templates/groups/view_revision.html:29
 #: kadi/modules/groups/views.py:211
 #: kadi/modules/records/templates/records/view_revision.html:30
 #: kadi/modules/records/templates/records/view_revision.html:34
-#: kadi/modules/records/views.py:481 kadi/modules/records/views.py:499
+#: kadi/modules/records/views.py:479 kadi/modules/records/views.py:497
 msgid "Revision"
 msgstr ""
 
@@ -404,7 +405,8 @@ msgid "Search for records"
 msgstr ""
 
 #: kadi/modules/collections/templates/collections/manage_links.html:37
-#: kadi/modules/collections/templates/collections/manage_permissions.html:37
+#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:25
+#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:43
 #: kadi/modules/records/templates/records/manage_permissions.html:37
 #: kadi/modules/records/templates/records/snippets/link_resources.html:25
 #: kadi/modules/templates/templates/templates/manage_permissions.html:37
@@ -414,33 +416,22 @@ msgstr ""
 #: kadi/modules/collections/templates/collections/manage_links.html:51
 #: kadi/modules/collections/templates/collections/snippets/view_links.html:15
 #: kadi/modules/records/templates/records/snippets/link_resources.html:38
-#: kadi/modules/records/templates/records/snippets/view_links.html:30
+#: kadi/modules/records/templates/records/snippets/view_links.html:31
 msgid "Linked groups"
 msgstr ""
 
-#: kadi/modules/collections/templates/collections/manage_permissions.html:31
-#: kadi/modules/groups/templates/groups/manage_members.html:31
-#: kadi/modules/records/templates/records/manage_permissions.html:31
-#: kadi/modules/templates/templates/templates/manage_permissions.html:31
-msgid "Search for users"
+#: kadi/modules/collections/templates/collections/manage_permissions.html:28
+#: kadi/modules/collections/templates/collections/snippets/manage_collection_menu.html:19
+#: kadi/modules/main/api/internal/get.py:89 kadi/templates/base.html:76
+msgid "Collection"
 msgstr ""
 
-#: kadi/modules/collections/templates/collections/manage_permissions.html:48
-#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:15
-#: kadi/modules/records/templates/records/manage_permissions.html:48
-#: kadi/modules/records/templates/records/snippets/view_permissions.html:15
-#: kadi/modules/templates/templates/templates/manage_permissions.html:48
-#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:15
-msgid "User roles"
-msgstr ""
-
-#: kadi/modules/collections/templates/collections/manage_permissions.html:55
-#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:21
-#: kadi/modules/records/templates/records/manage_permissions.html:55
-#: kadi/modules/records/templates/records/snippets/view_permissions.html:21
-#: kadi/modules/templates/templates/templates/manage_permissions.html:55
-#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:21
-msgid "Group roles"
+#: kadi/modules/collections/templates/collections/manage_permissions.html:29
+#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:54
+#: kadi/modules/groups/templates/groups/manage_links.html:45
+#: kadi/modules/groups/templates/groups/snippets/view_links.html:15
+#: kadi/modules/records/templates/records/snippets/link_records.html:33
+msgid "Linked records"
 msgstr ""
 
 #: kadi/modules/collections/templates/collections/new_collection.html:29
@@ -481,11 +472,6 @@ msgstr ""
 msgid "Enter or search for tags"
 msgstr ""
 
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: kadi/modules/main/api/internal/get.py:89 kadi/templates/base.html:76
-msgid "Collection"
-msgstr ""
-
 #: kadi/modules/collections/templates/collections/snippets/manage_collection_menu.html:24
 msgid "Edit collection"
 msgstr ""
@@ -502,6 +488,50 @@ msgstr ""
 msgid "Manage permissions"
 msgstr ""
 
+#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:19
+#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:37
+#: kadi/modules/groups/templates/groups/manage_members.html:31
+#: kadi/modules/records/templates/records/manage_permissions.html:31
+#: kadi/modules/templates/templates/templates/manage_permissions.html:31
+msgid "Search for users"
+msgstr ""
+
+#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:36
+#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:15
+#: kadi/modules/records/templates/records/manage_permissions.html:48
+#: kadi/modules/records/templates/records/snippets/view_permissions.html:15
+#: kadi/modules/templates/templates/templates/manage_permissions.html:48
+#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:15
+msgid "User roles"
+msgstr ""
+
+#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:43
+#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:21
+#: kadi/modules/records/templates/records/manage_permissions.html:55
+#: kadi/modules/records/templates/records/snippets/view_permissions.html:21
+#: kadi/modules/templates/templates/templates/manage_permissions.html:55
+#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:21
+msgid "Group roles"
+msgstr ""
+
+#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:20
+msgid ""
+"This view allows easier management of access rights of records inside "
+"this collection."
+msgstr ""
+
+#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:23
+msgid ""
+"The selected role is applied to all records listed below, which are all "
+"linked records whose permissions can be changed by the current user."
+msgstr ""
+
+#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:28
+msgid ""
+"When selecting an empty role, the existing roles of all selected users "
+"and groups are removed instead."
+msgstr ""
+
 #: kadi/modules/collections/templates/collections/snippets/view_overview.html:28
 msgid "Copy collection"
 msgstr ""
@@ -510,11 +540,11 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:54
+#: kadi/modules/collections/templates/collections/snippets/view_overview.html:55
 msgid "Add new record"
 msgstr ""
 
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:57
+#: kadi/modules/collections/templates/collections/snippets/view_overview.html:58
 #: kadi/modules/records/templates/records/records.html:27
 msgid "Select a record template"
 msgstr ""
@@ -555,14 +585,8 @@ msgid_plural "groups"
 msgstr[0] ""
 msgstr[1] ""
 
-#: kadi/modules/groups/templates/groups/manage_links.html:45
-#: kadi/modules/groups/templates/groups/snippets/view_links.html:15
-#: kadi/modules/records/templates/records/snippets/link_records.html:33
-msgid "Linked records"
-msgstr ""
-
 #: kadi/modules/groups/templates/groups/manage_links.html:50
-#: kadi/modules/groups/templates/groups/snippets/view_links.html:20
+#: kadi/modules/groups/templates/groups/snippets/view_links.html:21
 #: kadi/modules/records/templates/records/snippets/view_links.html:25
 msgid "Linked collections"
 msgstr ""
@@ -687,7 +711,7 @@ msgstr ""
 
 #: kadi/modules/records/templates/records/snippets/view_files.html:24
 #: kadi/modules/records/templates/records/view_record.html:24
-#: kadi/modules/records/views.py:415
+#: kadi/modules/records/views.py:413
 msgid "Files"
 msgstr ""
 

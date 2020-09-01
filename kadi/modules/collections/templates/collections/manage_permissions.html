@@ -23,40 +23,21 @@
   <div class="card">
     {% include "collections/snippets/manage_collection_menu.html" %}
 
+    <div class="card-header">
+      <nav-tabs class="card-header-tabs"
+                :items="[{id: 'manage-collection', param: 'collection', content: '{% trans %}Collection{% endtrans %}'},
+                         {id: 'manage-records', param: 'records', content: '{% trans %}Linked records{% endtrans %}'}]">
+      </nav-tabs>
+    </div>
     <div class="card-body">
-      <submission-form>
-        {{ render_csrf() }}
-
-        <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                              placeholder="{% trans %}Search for users{% endtrans %}"
-                              :field="{{ json_field(form.users) }}"
-                              :request-params="{exclude: [{{ collection.creator.id }}]}"
-                              :multiple="true">
-        </dynamic-select-field>
-        <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                              placeholder="{% trans %}Search for groups{% endtrans %}"
-                              :field="{{ json_field(form.groups) }}"
-                              :multiple="true">
-        </dynamic-select-field>
-        <select-field :field="{{ json_field(form.role) }}"></select-field>
-        <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-          <roles-popover :roles="{{ get_object_roles('collection') | force_json }}"></roles-popover>
+      <div class="tab-content">
+        <div id="manage-collection" class="tab-pane">
+          {% include "collections/snippets/manage_collection_permissions.html" %}
         </div>
-      </submission-form>
-      <hr>
-      <resource-permissions title="{% trans %}User roles{% endtrans %}"
-                            placeholder="{% trans %}No users.{% endtrans %}"
-                            endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id,
-                                                 exclude=[collection.creator.id], _internal=True) }}"
-                            :roles="{{ get_object_roles('collection') | force_json }}">
-      </resource-permissions>
-      <hr>
-      <resource-permissions title="{% trans %}Group roles{% endtrans %}"
-                            placeholder="{% trans %}No groups.{% endtrans %}"
-                            endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}"
-                            :roles="{{ get_object_roles('collection') | force_json }}">
-      </resource-permissions>
+        <div id="manage-records" class="tab-pane">
+          {% include "collections/snippets/manage_record_permissions.html" %}
+        </div>
+      </div>
     </div>
   </div>
 {% endblock %}

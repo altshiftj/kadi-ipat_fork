@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <popover-toggle title="Role permissions" toggle-class="btn btn-light" width="350px" v-if="roles.length > 0">
+  <popover-toggle title="Role permissions" toggle-class="btn btn-light" v-if="roles.length > 0">
     <template #toggle>
       <i class="fas fa-info-circle"></i> Role permissions
     </template>

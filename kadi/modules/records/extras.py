@@ -409,7 +409,7 @@ def parse_extra_search_queries(extras_str):
             if not isinstance(extra, dict):
                 return []
 
-    except json.decoder.JSONDecodeError:
+    except json.JSONDecodeError:
         return []
 
     return extras

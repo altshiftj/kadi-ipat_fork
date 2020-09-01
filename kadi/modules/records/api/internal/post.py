@@ -41,7 +41,7 @@ def restore_record(id):
     """Restore a deleted record."""
     record = Record.query.get_or_404(id)
 
-    if record.state != "deleted" or current_user != record.creator:
+    if record.state != "deleted" or record.creator != current_user:
         abort(404)
 
     _restore_record(record)
@@ -63,7 +63,7 @@ def purge_record(id):
     """
     record = Record.query.get_or_404(id)
 
-    if record.state != "deleted" or current_user != record.creator:
+    if record.state != "deleted" or record.creator != current_user:
         abort(404)
 
     # In case it takes longer to actually purge the record, this way it will not show up

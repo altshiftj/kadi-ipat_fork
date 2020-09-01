@@ -107,7 +107,7 @@ def reindex(i_am_sure):
 
         for obj in model.query:
             if not add_to_index(obj, index=new_index):
-                danger(f"Error indexing {obj!r}'.")
+                danger(f"Error indexing {obj!r}.")
                 es.indices.delete(new_index)
                 sys.exit(1)
 

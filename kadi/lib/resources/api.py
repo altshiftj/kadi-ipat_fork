@@ -20,6 +20,7 @@ from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.modules.accounts.models import User
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import add_role as _add_role
 from kadi.modules.permissions.utils import remove_role as _remove_role
@@ -28,10 +29,7 @@ from kadi.modules.permissions.utils import remove_role as _remove_role
 def add_link(relationship, resource, user=None):
     """Convenience function to link two resources together.
 
-    For use in API endpoints, as this function already returns a fitting JSON response
-    depending on the success of the operation.
-
-    Uses :func:`kadi.lib.resources.utils.add_link`.
+    For ease of use in API endpoints. Uses :func:`kadi.lib.resources.utils.add_link`.
 
     :param relationship: The many-to-many relationship to append the resource to.
     :param resource: The resource to link, an instance of :class:`.Record`,
@@ -56,10 +54,7 @@ def add_link(relationship, resource, user=None):
 def remove_link(relationship, resource, user=None):
     """Convenience function to remove the link between two resources.
 
-    Uses :func:`kadi.lib.resources.utils.remove_link`.
-
-    For use in API endpoints, as this function already returns a fitting JSON response
-    depending on the success of the operation.
+    For ease of use in API endpoints. Uses :func:`kadi.lib.resources.utils.remove_link`.
 
     :param relationship: The many-to-many relationship to remove the resource from.
     :param resource: The resource to remove, an instance of :class:`.Record`,
@@ -84,10 +79,8 @@ def remove_link(relationship, resource, user=None):
 def add_role(subject, resource, role_name):
     """Convenience function to add an existing role to a user or group.
 
-    For use in API endpoints, as this function already returns a fitting JSON response
-    depending on the success of the operation.
-
-    Uses :func:`kadi.modules.permissions.utils.add_role`.
+    For ease of use in API endpoints. Uses
+    :func:`kadi.modules.permissions.utils.add_role`.
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
@@ -113,18 +106,16 @@ def add_role(subject, resource, role_name):
 def remove_role(subject, resource):
     """Convenience function to remove an existing role of a user or group.
 
-    Uses :func:`kadi.modules.permissions.utils.remove_role`. If the given subject is the
+    For ease of use in API endpoints. Uses
+    :func:`kadi.modules.permissions.utils.remove_role`. If the given subject is the
     creator of the given resource, the role will not be removed.
-
-    For use in API endpoints, as this function already returns a fitting JSON response
-    depending on the success of the operation.
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :return: A JSON response depending on the success of the operation.
     """
-    if subject == resource.creator:
+    if isinstance(subject, User) and subject == resource.creator:
         return json_error_response(409, description="Cannot remove the creator's role.")
 
     if _remove_role(subject, resource.__tablename__, resource.id):
@@ -137,11 +128,9 @@ def remove_role(subject, resource):
 def change_role(subject, resource, role_name):
     """Convenience function to change an existing role of a user or group.
 
-    For use in API endpoints, as this function already returns a fitting JSON response
-    depending on the success of the operation. If the given subject is the creator of
-    the given resource, the role will not be changed.
-
-    Uses :func:`kadi.modules.permissions.utils.remove_role` and
+    For ease of use in API endpoints. If the given subject is the creator of the given
+    resource, the role will not be changed. Uses
+    :func:`kadi.modules.permissions.utils.remove_role` and
     :func:`kadi.modules.permissions.utils.add_role`.
 
     :param subject: The user or group.
@@ -150,7 +139,7 @@ def change_role(subject, resource, role_name):
     :param role_name: The name of the role to exchange.
     :return: A JSON response depending on the success of the operation.
     """
-    if subject == resource.creator:
+    if isinstance(subject, User) and subject == resource.creator:
         return json_error_response(409, description="Cannot change the creator's role.")
 
     if _remove_role(subject, resource.__tablename__, resource.id):
@@ -172,8 +161,8 @@ def get_selected_resources(
 ):
     """Convenience function to search resources for use in dynamic selections.
 
-    Used in conjunction with "Select2" to dynamically populate and search through
-    dropdown menus or similar fields.
+    For ease of use in API endpoints. Used in conjunction with "Select2" to dynamically
+    populate and search through dropdown menus or similar fields.
 
     :param model: The resource model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.

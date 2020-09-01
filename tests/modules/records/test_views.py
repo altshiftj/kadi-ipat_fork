@@ -75,16 +75,35 @@ def test_export_record(export_type, client, dummy_record, user_session):
         check_view_response(response)
 
 
-def test_manage_links(
+def test_manage_links_records(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session
 ):
-    """Test the "records.manage_links" endpoint."""
+    """Test the "records" tab of the "records.manage_links" endpoint."""
+    endpoint = url_for("records.manage_links", id=dummy_record.id, tab="records")
+
     with user_session():
-        response = client.get(url_for("records.manage_links", id=dummy_record.id))
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        record = new_record()
+        response = client.post(endpoint, data={"name": "test", "record": record.id})
+
+        check_view_response(response, status_code=302)
+        assert dummy_record.links_to[0].record_to.id == record.id
+
+
+def test_manage_links_resources(
+    client, dummy_collection, dummy_group, dummy_record, new_record, user_session
+):
+    """Test the "resources" tab of the "records.manage_links" endpoint."""
+    endpoint = url_for("records.manage_links", id=dummy_record.id, tab="resources")
+
+    with user_session():
+        response = client.get(endpoint)
         check_view_response(response)
 
         response = client.post(
-            url_for("records.manage_links", id=dummy_record.id, tab="resources"),
+            endpoint,
             data={"collections": [dummy_collection.id], "groups": [dummy_group.id]},
         )
 
@@ -92,26 +111,17 @@ def test_manage_links(
         assert dummy_record.collections[0].id == dummy_collection.id
         assert dummy_record.groups[0].id == dummy_group.id
 
-        record = new_record()
-        response = client.post(
-            url_for("records.manage_links", id=dummy_record.id, tab="records"),
-            data={"name": "test", "record": record.id},
-        )
-
-        check_view_response(response, status_code=302)
-        assert dummy_record.links_to[0].record_to.id == record.id
-
 
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):
     """Test the "records.manage_permissions" endpoint."""
     endpoint = url_for("records.manage_permissions", id=dummy_record.id)
     new_role = "member"
+    user = new_user()
 
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
 
-        user = new_user()
         response = client.post(
             endpoint,
             data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},

@@ -17,7 +17,7 @@
     <div class="row mb-2">
       <div class="col-lg-4">
         <collapse-item :id="id">{{ label }}</collapse-item>
-        <popover-toggle toggle-class="btn btn-sm btn-link text-primary" width="375px">
+        <popover-toggle toggle-class="btn btn-sm btn-link text-primary">
           <template #toggle>
             <i class="fas fa-question-circle"></i>
           </template>

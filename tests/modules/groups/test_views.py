@@ -85,12 +85,12 @@ def test_manage_members(client, dummy_group, new_user, user_session):
     """Test the "groups.manage_members" endpoint."""
     endpoint = url_for("groups.manage_members", id=dummy_group.id)
     new_role = "member"
+    user = new_user()
 
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
 
-        user = new_user()
         response = client.post(endpoint, data={"users": [user.id], "role": "member"})
 
         check_view_response(response)

@@ -46,9 +46,7 @@
                      v-if="props.item.group._links.image"
                      :src="props.item.group._links.image + '?ts='
                        + kadi.utils.timestamp(props.item.group.last_modified)">
-                <p>
-                  <basic-resource-info :resource="props.item.group"></basic-resource-info>
-                </p>
+                <basic-resource-info :resource="props.item.group"></basic-resource-info>
               </div>
               <br>
               <strong>{{ props.item.role.name | capitalize }}</strong>

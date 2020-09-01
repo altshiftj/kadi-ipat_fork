@@ -67,12 +67,12 @@ def test_manage_permissions(
     """Test the "templates.manage_permissions" endpoint."""
     endpoint = url_for("templates.manage_permissions", id=dummy_template.id)
     new_role = "member"
+    user = new_user()
 
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
 
-        user = new_user()
         response = client.post(
             endpoint,
             data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
