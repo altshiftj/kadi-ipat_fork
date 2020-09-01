@@ -323,7 +323,7 @@ def view_revision(collection_id, revision_id):
 def delete_collection(id):
     """Endpoint to delete an existing collection.
 
-    For use in an HTML form. Does basically the same as the corresponding API endpoint.
+    Does basically the same as the corresponding API endpoint.
     """
     collection = Collection.query.get_active_or_404(id)
 

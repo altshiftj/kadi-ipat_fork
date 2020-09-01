@@ -106,7 +106,7 @@ export default {
             this.items = response.data.items;
             this.total = response.data._pagination.total_items;
 
-            if (this.totalUnfiltered === null) {
+            if (!this.filter) {
               this.totalUnfiltered = this.total;
             }
           })

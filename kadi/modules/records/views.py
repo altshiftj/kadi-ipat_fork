@@ -505,7 +505,7 @@ def view_file_revision(record_id, revision_id):
 def delete_record(id):
     """Endpoint to delete an existing record.
 
-    For use in an HTML form. Does basically the same as the corresponding API endpoint.
+    Does basically the same as the corresponding API endpoint.
     """
     record = Record.query.get_active_or_404(id)
 
@@ -570,7 +570,7 @@ def edit_file(record_id, file_id):
 def delete_file(record_id, file_id):
     """Endpoint to delete an existing file.
 
-    For use in an HTML form. Does basically the same as the corresponding API endpoint.
+    Does basically the same as the corresponding API endpoint.
     """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)

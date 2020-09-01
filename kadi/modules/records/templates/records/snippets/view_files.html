@@ -55,14 +55,16 @@
             </small>
           </div>
           <div class="col-md-6 d-md-flex justify-content-end">
-            <a class="btn btn-sm btn-link text-primary py-0" :href="file._links.edit">
-              <i class="fas fa-edit"></i> {% trans %}Edit{% endtrans %}
-            </a>
-            <button class="btn btn-sm btn-link text-primary py-0 ml-3"
-                    :disabled="file.disabled"
-                    @click="deleteFile(file)">
-              <i class="fas fa-trash"></i> {% trans %}Delete{% endtrans %}
-            </button>
+            {% if has_permission(current_user, "update", "record", record.id) %}
+              <a class="btn btn-sm btn-link text-primary py-0" :href="file._links.edit">
+                <i class="fas fa-edit"></i> {% trans %}Edit{% endtrans %}
+              </a>
+              <button class="btn btn-sm btn-link text-primary py-0 ml-3"
+                      :disabled="file.disabled"
+                      @click="deleteFile(file)">
+                <i class="fas fa-trash"></i> {% trans %}Delete{% endtrans %}
+              </button>
+            {% endif %}
             <a class="btn btn-sm btn-link text-primary py-0 ml-3" :href="file._links.download">
               <i class="fas fa-download"></i> {% trans %}Download{% endtrans %}
             </a>

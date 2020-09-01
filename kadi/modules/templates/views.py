@@ -236,7 +236,7 @@ def manage_permissions(id):
 def delete_template(id):
     """Endpoint to delete an existing template.
 
-    For use in an HTML form. Does basically the same as the corresponding API endpoint.
+    Does basically the same as the corresponding API endpoint.
     """
     template = Template.query.get_or_404(id)
 
