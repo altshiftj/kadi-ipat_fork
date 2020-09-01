@@ -150,18 +150,24 @@ def get_record_by_identifier(identifier):
 @scopes_required("record.read")
 @paginated
 @qparam(
-    "action",
-    [],
-    multiple=True,
-    description="Further actions the current user needs permission to perform in the"
-    "linked collections.",
-)
-@qparam(
     "direction",
     "to",
     description="The direction of the record links. ``to`` will return (outgoing)"
     " records linked to from the current record, while ``from`` will return (incoming)"
     " records that link to the current record.",
+)
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the record links by their name.",
+)
+@qparam(
+    "action",
+    [],
+    multiple=True,
+    description="Further actions the current user needs permission to perform in the"
+    " linked records.",
 )
 @status(
     200,
@@ -194,8 +200,10 @@ def get_record_links(id, page, per_page, qparams):
             RecordLink.record_from_id.in_(filter_query)
         )
 
-    record_links = record_links.order_by(RecordLink.created_at.desc()).paginate(
-        page, per_page, False
+    record_links = (
+        record_links.filter(RecordLink.name.ilike(f"%{qparams['filter']}%"))
+        .order_by(RecordLink.created_at.desc())
+        .paginate(page, per_page, False)
     )
 
     data = {
@@ -242,11 +250,17 @@ def get_record_link(record_id, link_id):
 @scopes_required("record.read", "collection.read")
 @paginated
 @qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the collections by their title or identifier.",
+)
+@qparam(
     "action",
     [],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
-    "linked collections.",
+    " linked collections.",
 )
 @status(
     200, "Return a paginated list of collections, sorted by title in ascending order."
@@ -255,9 +269,16 @@ def get_record_collections(id, page, per_page, qparams):
     """Get the collections the record specified by the given *id* is part of."""
     record = Record.query.get_active_or_404(id)
 
-    paginated_collections = get_linked_resources(
-        Collection, record.collections, actions=qparams["action"]
-    ).paginate(page, per_page, False)
+    paginated_collections = (
+        get_linked_resources(Collection, record.collections, actions=qparams["action"])
+        .filter(
+            db.or_(
+                Collection.title.ilike(f"%{qparams['filter']}%"),
+                Collection.identifier.ilike(f"%{qparams['filter']}%"),
+            ),
+        )
+        .paginate(page, per_page, False)
+    )
 
     data = {
         "items": CollectionSchema(many=True, linked_record=record).dump(
@@ -281,20 +302,33 @@ def get_record_collections(id, page, per_page, qparams):
 @scopes_required("record.read", "group.read")
 @paginated
 @qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the groups by their title or identifier.",
+)
+@qparam(
     "action",
     [],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
-    "linked groups.",
+    " linked groups.",
 )
 @status(200, "Return a paginated list of groups, sorted by title in ascending order.")
 def get_record_groups(id, page, per_page, qparams):
     """Get the groups the record specified by the given *id* is linked with."""
     record = Record.query.get_active_or_404(id)
 
-    paginated_groups = get_linked_resources(
-        Group, record.groups, actions=qparams["action"]
-    ).paginate(page, per_page, False)
+    paginated_groups = (
+        get_linked_resources(Group, record.groups, actions=qparams["action"])
+        .filter(
+            db.or_(
+                Group.title.ilike(f"%{qparams['filter']}%"),
+                Group.identifier.ilike(f"%{qparams['filter']}%"),
+            ),
+        )
+        .paginate(page, per_page, False)
+    )
 
     data = {
         "items": GroupSchema(many=True, linked_record=record).dump(
@@ -474,9 +508,7 @@ def get_record_revision(record_id, revision_id):
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
-@qparam(
-    "filter", "", parse=strip, description="A simple query to filter the files by name."
-)
+@qparam("filter", "", parse=strip, description="A query to filter the files by name.")
 @status(
     200,
     "Return a paginated list of files, sorted by last modification date in descending"

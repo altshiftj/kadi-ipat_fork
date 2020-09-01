@@ -14,10 +14,12 @@
 
 <resource-view title="{% trans %}Linked records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}">
+               endpoint="{{ url_for('api.get_group_records', id=group.id, _internal=True) }}"
+               :enable-filter="true">
 </resource-view>
 <hr>
 <resource-view title="{% trans %}Linked collections{% endtrans %}"
                placeholder="{% trans %}No collections.{% endtrans %}"
-               endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}">
+               endpoint="{{ url_for('api.get_group_collections', id=group.id, _internal=True) }}"
+               :enable-filter="true">
 </resource-view>

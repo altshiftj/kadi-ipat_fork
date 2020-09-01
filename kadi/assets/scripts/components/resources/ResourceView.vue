@@ -40,7 +40,8 @@
                    v-if="props.item._links.image"
                    :src="props.item._links.image + '?ts=' + kadi.utils.timestamp(props.item.last_modified)">
               <p>
-                <basic-resource-info :resource="props.item" :description="true"></basic-resource-info>
+                <basic-resource-info :resource="props.item" :enable-description="enableDescription">
+                </basic-resource-info>
               </p>
             </a>
           </div>
@@ -76,6 +77,10 @@ export default {
     filterParam: {
       type: String,
       default: '&filter',
+    },
+    enableDescription: {
+      type: Boolean,
+      default: true,
     },
   },
 };

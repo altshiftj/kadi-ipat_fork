@@ -27,7 +27,7 @@
     </span>
     <br>
     <small>@{{ resource.identifier }}</small>
-    <span v-if="description">
+    <span v-if="enableDescription">
       <br>
       <small class="text-muted" v-if="resource.plain_description">
         {{ resource.plain_description | truncate(150) }}
@@ -43,7 +43,7 @@
 export default {
   props: {
     resource: Object,
-    description: {
+    enableDescription: {
       type: Boolean,
       default: false,
     },

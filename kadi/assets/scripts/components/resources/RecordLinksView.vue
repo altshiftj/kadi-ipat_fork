@@ -13,7 +13,12 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage">
+  <dynamic-pagination :endpoint="endpoint"
+                      :placeholder="placeholder"
+                      :per-page="perPage"
+                      :enable-filter="enableFilter"
+                      :filter-placeholder="filterPlaceholder"
+                      :filter-param="filterParam">
     <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
@@ -33,7 +38,7 @@
             <a :href="direction === 'to' ? props.item.record_to._links.view : props.item.record_from._links.view"
                class="stretched-link">
               <basic-resource-info :resource="direction === 'to' ? props.item.record_to : props.item.record_from"
-                                   :description="true">
+                                   :enable-description="enableDescription">
               </basic-resource-info>
             </a>
           </div>
@@ -55,7 +60,7 @@ export default {
     endpoint: String,
     placeholder: {
       type: String,
-      default: 'No records.',
+      default: 'No record links.',
     },
     perPage: {
       type: Number,
@@ -64,6 +69,22 @@ export default {
     direction: {
       type: String,
       default: 'to',
+    },
+    enableFilter: {
+      type: Boolean,
+      default: true,
+    },
+    filterPlaceholder: {
+      type: String,
+      default: 'Filter',
+    },
+    filterParam: {
+      type: String,
+      default: '&filter',
+    },
+    enableDescription: {
+      type: Boolean,
+      default: true,
     },
   },
 };

@@ -14,5 +14,6 @@
 
 <resource-view title="{% trans %}Linked groups{% endtrans %}"
                placeholder="{% trans %}No groups.{% endtrans %}"
-               endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}">
+               endpoint="{{ url_for('api.get_collection_groups', id=collection.id, _internal=True) }}"
+               :enable-filter="true">
 </resource-view>

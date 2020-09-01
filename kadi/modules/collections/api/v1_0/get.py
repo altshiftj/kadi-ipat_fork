@@ -23,6 +23,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
+from kadi.lib.conversion import strip
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
@@ -115,20 +116,33 @@ def get_collection_by_identifier(identifier):
 @scopes_required("collection.read", "record.read")
 @paginated
 @qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the records by their title or identifier.",
+)
+@qparam(
     "action",
     [],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
-    "linked records.",
+    " linked records.",
 )
 @status(200, "Return a paginated list of records, sorted by title in ascending order.")
 def get_collection_records(id, page, per_page, qparams):
     """Get the records the collection specified by the given *id* contains."""
     collection = Collection.query.get_active_or_404(id)
 
-    paginated_records = get_linked_resources(
-        Record, collection.records, actions=qparams["action"]
-    ).paginate(page, per_page, False)
+    paginated_records = (
+        get_linked_resources(Record, collection.records, actions=qparams["action"])
+        .filter(
+            db.or_(
+                Record.title.ilike(f"%{qparams['filter']}%"),
+                Record.identifier.ilike(f"%{qparams['filter']}%"),
+            ),
+        )
+        .paginate(page, per_page, False)
+    )
 
     data = {
         "items": RecordSchema(many=True, linked_collection=collection).dump(
@@ -152,20 +166,33 @@ def get_collection_records(id, page, per_page, qparams):
 @scopes_required("collection.read", "group.read")
 @paginated
 @qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the groups by their title or identifier.",
+)
+@qparam(
     "action",
     [],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
-    "linked groups.",
+    " linked groups.",
 )
 @status(200, "Return a paginated list of groups, sorted by title in ascending order.")
 def get_collection_groups(id, page, per_page, qparams):
     """Get the groups the collection specified by the given *id* is linked with."""
     collection = Collection.query.get_active_or_404(id)
 
-    paginated_groups = get_linked_resources(
-        Group, collection.groups, actions=qparams["action"]
-    ).paginate(page, per_page, False)
+    paginated_groups = (
+        get_linked_resources(Group, collection.groups, actions=qparams["action"])
+        .filter(
+            db.or_(
+                Group.title.ilike(f"%{qparams['filter']}%"),
+                Group.identifier.ilike(f"%{qparams['filter']}%"),
+            ),
+        )
+        .paginate(page, per_page, False)
+    )
 
     data = {
         "items": GroupSchema(many=True, linked_collection=collection).dump(
