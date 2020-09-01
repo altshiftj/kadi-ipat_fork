@@ -81,8 +81,8 @@ def collections(page, per_page, qparams):
     tags = (
         collections_query.join(Collection.tags)
         .group_by(Tag.name)
-        .with_entities(Tag.name, db.func.count(Tag.name))
-        .order_by(Tag.name)
+        .with_entities(Tag.name, db.func.count(Tag.name).label("count"))
+        .order_by(db.desc("count"))
     )
 
     total_tags = tags.count()

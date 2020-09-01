@@ -100,8 +100,8 @@ def records(page, per_page, qparams):
     tags = (
         records_query.join(Record.tags)
         .group_by(Tag.name)
-        .with_entities(Tag.name, db.func.count(Tag.name))
-        .order_by(Tag.name)
+        .with_entities(Tag.name, db.func.count(Tag.name).label("count"))
+        .order_by(db.desc("count"))
     )
 
     total_tags = tags.count()
@@ -114,29 +114,11 @@ def records(page, per_page, qparams):
 
     tags = tags.all()
 
-    mimetypes = (
-        records_query.join(Record.files)
-        .filter(File.state == "active")
-        .group_by(File.mimetype)
-        .with_entities(File.mimetype, db.func.count(File.mimetype))
-        .order_by(File.mimetype)
-    )
-
-    total_mimetypes = mimetypes.count()
-
-    mimetype_limit = qparams["mimetype_limit"]
-    if mimetype_limit > 0:
-        mimetypes = mimetypes.limit(mimetype_limit)
-    else:
-        qparams["mimetype_limit"] = 0
-
-    mimetypes = mimetypes.all()
-
     record_types = (
         records_query.filter(Record.type != None)
         .group_by(Record.type)
-        .with_entities(Record.type, db.func.count(Record.type))
-        .order_by(Record.type)
+        .with_entities(Record.type, db.func.count(Record.type).label("count"))
+        .order_by(db.desc("count"))
     )
 
     total_record_types = record_types.count()
@@ -148,6 +130,24 @@ def records(page, per_page, qparams):
         qparams["type_limit"] = 0
 
     record_types = record_types.all()
+
+    mimetypes = (
+        records_query.join(Record.files)
+        .filter(File.state == "active")
+        .group_by(File.mimetype)
+        .with_entities(File.mimetype, db.func.count(File.mimetype).label("count"))
+        .order_by(db.desc("count"))
+    )
+
+    total_mimetypes = mimetypes.count()
+
+    mimetype_limit = qparams["mimetype_limit"]
+    if mimetype_limit > 0:
+        mimetypes = mimetypes.limit(mimetype_limit)
+    else:
+        qparams["mimetype_limit"] = 0
+
+    mimetypes = mimetypes.all()
 
     query_params = {
         **qparams,
