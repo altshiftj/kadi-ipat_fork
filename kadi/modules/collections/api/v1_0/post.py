@@ -64,6 +64,7 @@ def new_collection(schema):
     RecordSchema(only=["id"]), description="The record to add to the collection."
 )
 @status(201, "Record successfully added to collection.")
+@status(409, "The link already exists.")
 def add_collection_record(id, schema):
     """Add a record to the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
@@ -79,6 +80,7 @@ def add_collection_record(id, schema):
     GroupSchema(only=["id"]), description="The group to link the collection with."
 )
 @status(201, "Collection successfully linked with group.")
+@status(409, "The link already exists.")
 def add_collection_group(id, schema):
     """Link the collection specified by the given *id* to a group."""
     collection = Collection.query.get_active_or_404(id)

@@ -59,6 +59,7 @@ def new_group(schema):
 @scopes_required("group.link")
 @reqschema(RecordSchema(only=["id"]), description="The record to link with the group.")
 @status(201, "Record successfully linked with group.")
+@status(409, "The link already exists.")
 def add_group_record(id, schema):
     """Link a record with the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
@@ -74,6 +75,7 @@ def add_group_record(id, schema):
     CollectionSchema(only=["id"]), description="The collection to link with the group."
 )
 @status(201, "Collection successfully linked with group.")
+@status(409, "The link already exists.")
 def add_group_collection(id, schema):
     """Link a collection with the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)

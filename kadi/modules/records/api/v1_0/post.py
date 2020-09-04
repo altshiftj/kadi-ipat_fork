@@ -111,6 +111,7 @@ def add_record_link(id, schema):
     CollectionSchema(only=["id"]), description="The collection to add the record to."
 )
 @status(201, "Record successfully added to collection.")
+@status(409, "The link already exists.")
 def add_record_collection(id, schema):
     """Add the record specified by the given *id* to a collection."""
     record = Record.query.get_active_or_404(id)
@@ -124,6 +125,7 @@ def add_record_collection(id, schema):
 @scopes_required("record.link")
 @reqschema(GroupSchema(only=["id"]), description="The group to link the record with.")
 @status(201, "Record successfully linked with group.")
+@status(409, "The link already exists.")
 def add_record_group(id, schema):
     """Link the record specified by the given *id* to a group."""
     record = Record.query.get_active_or_404(id)
