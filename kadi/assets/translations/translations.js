@@ -12,14 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import translationDE from 'translations/de/translations.json';
-import translationEN from 'translations/en/translations.json';
+import de from 'translations/de.json';
+import en from 'translations/en.json';
 
 export default {
   de: {
-    translation: translationDE,
+    translation: de,
   },
   en: {
-    translation: translationEN,
+    translation: en,
   },
 };

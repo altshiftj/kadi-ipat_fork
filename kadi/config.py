@@ -151,7 +151,11 @@ class BaseConfig:
         },
     }
 
+    BACKEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
+
     EXPERIMENTAL_FEATURES = True
+
+    FRONTEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "assets", "translations")
 
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
@@ -250,8 +254,6 @@ class BaseConfig:
     }
 
     TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR
-
-    TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
     UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
 

@@ -211,8 +211,9 @@ export default {
         // Check if the upload was already initiated. We could check any property that will be set from the backend.
         if (!upload.chunkCount) {
           const _errorInitiatingUpload = (error) => {
-            // Some quota was exceeded, use the message from the backend.
+            // Some quota was exceeded.
             if (error.request.status === 413) {
+              // Use the error message from the backend.
               kadi.alert(error.response.data.description, {type: 'warning'});
             } else {
               kadi.alert('Error initiating upload.', {xhr: error.request});
@@ -293,6 +294,7 @@ export default {
 
               // There is no point in retrying when some quota was exceeded.
               if (error.request.status === 413) {
+                // Use the error message from the backend.
                 kadi.alert(error.response.data.description, {type: 'warning'});
                 this.pauseUploads(false, upload);
                 return;
@@ -316,6 +318,7 @@ export default {
           await this.finishUpload(upload);
         } catch (error) {
           if (error.request.status === 413) {
+            // Use the error message from the backend.
             kadi.alert(error.response.data.description, {type: 'warning'});
           } else {
             kadi.alert('Error finishing upload.', {xhr: error.request});

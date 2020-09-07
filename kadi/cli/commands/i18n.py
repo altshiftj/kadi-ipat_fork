@@ -11,7 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 import os
+import sys
+import tempfile
 
 import click
 from flask import current_app
@@ -28,7 +31,12 @@ def i18n():
     """Utility commands for managing translations."""
 
 
-def _run_extract(translations_path):
+def _pybabel_extract(translations_path):
+    cwd = os.getcwd()
+    # Change to the application root path so all extracted strings will be shown as
+    # being relative to that path.
+    os.chdir(current_app.root_path)
+
     babel_cfg = os.path.join(translations_path, "babel.cfg")
     messages_pot = os.path.join(translations_path, "messages.pot")
 
@@ -47,9 +55,11 @@ def _run_extract(translations_path):
         "Karlsruhe Institute of Technology",
         "--project",
         "Kadi4Mat",
-        "kadi",
+        ".",
     ]
     run_command(cmd)
+
+    os.chdir(cwd)
 
 
 @i18n.command()
@@ -57,9 +67,7 @@ def _run_extract(translations_path):
 @click.option("--i-am-sure", is_flag=True)
 @ensure_not_prod()
 def init(lang, i_am_sure):
-    """Add a new language to the translations.
-
-    Will recursively extract all strings from files found in the current directory.
+    """Add a new language to the backend translations.
 
     Cannot be used in production environments.
     """
@@ -70,21 +78,12 @@ def init(lang, i_am_sure):
         )
         return
 
-    translations_path = current_app.config["TRANSLATIONS_PATH"]
+    translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
     messages_pot = os.path.join(translations_path, "messages.pot")
 
-    _run_extract(translations_path)
+    _pybabel_extract(translations_path)
 
-    cmd = [
-        "pybabel",
-        "init",
-        "-i",
-        messages_pot,
-        "-d",
-        translations_path,
-        "-l",
-        lang,
-    ]
+    cmd = ["pybabel", "init", "-i", messages_pot, "-d", translations_path, "-l", lang]
     run_command(cmd)
 
     success("Initialization completed successfully.")
@@ -93,16 +92,14 @@ def init(lang, i_am_sure):
 @i18n.command()
 @ensure_not_prod()
 def update():
-    """Update all existing translations.
-
-    Will recursively extract all strings from files found in the current directory.
+    """Update all existing backend translations.
 
     Cannot be used in production environments.
     """
-    translations_path = current_app.config["TRANSLATIONS_PATH"]
+    translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
     messages_pot = os.path.join(translations_path, "messages.pot")
 
-    _run_extract(translations_path)
+    _pybabel_extract(translations_path)
 
     cmd = ["pybabel", "update", "-i", messages_pot, "-d", translations_path]
     run_command(cmd)
@@ -112,10 +109,87 @@ def update():
 
 @i18n.command()
 def compile():
-    """Compile all existing translations."""
-    translations_path = current_app.config["TRANSLATIONS_PATH"]
+    """Compile all existing backend translations."""
+    translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
 
     cmd = ["pybabel", "compile", "-d", translations_path]
     run_command(cmd)
 
     success("Compilation completed successfully.")
+
+
+def _sync(key, value, old_translation, new_translation):
+    if isinstance(value, dict):
+        _new_translation = new_translation[key] = {}
+
+        # If an old translation exists with the key (and is also a dictionary), then use
+        # it for the subsequent checks of the nested keys.
+        if key in old_translation and isinstance(old_translation[key], dict):
+            _old_translation = old_translation[key]
+        else:
+            _old_translation = {}
+
+        for _key, _value in value.items():
+            _sync(_key, _value, _old_translation, _new_translation)
+    else:
+        # Either copy the old translation or use an empty string.
+        if key in old_translation:
+            new_translation[key] = old_translation[key]
+        else:
+            new_translation[key] = ""
+
+
+@i18n.command()
+def sync():
+    """Synchronize all frontend translation keys based on the default locale."""
+    translations_path = current_app.config["FRONTEND_TRANSLATIONS_PATH"]
+    default_locale = current_app.config["LOCALE_DEFAULT"]
+
+    primary_translation = json.load(
+        open(os.path.join(translations_path, f"{default_locale}.json"))
+    )
+
+    for locale in current_app.config["LOCALES"]:
+        file_path = os.path.join(translations_path, f"{locale}.json")
+
+        if locale == default_locale:
+            # Only sort the keys for the default locale.
+            new_translation = primary_translation
+        else:
+            new_translation = {}
+            old_translation = json.load(open(file_path))
+
+            for key, value in primary_translation.items():
+                _sync(key, value, old_translation, new_translation)
+
+        # Create a new file in the same directory with the new translations, then
+        # replace the old one.
+        tmp_file = tempfile.NamedTemporaryFile(
+            mode="w", dir=translations_path, delete=False
+        )
+
+        try:
+            tmp_file.write(
+                json.dumps(
+                    new_translation, indent=2, sort_keys=True, ensure_ascii=False
+                )
+                + "\n"
+            )
+            tmp_file.close()
+
+            os.rename(tmp_file.name, file_path)
+
+            if locale != default_locale:
+                click.echo(f"Synchronized '{file_path}'.")
+
+        except Exception as e:
+            click.secho(str(e), fg="red")
+
+            try:
+                os.remove(tmp_file.name)
+            except FileNotFoundError:
+                pass
+
+            sys.exit(1)
+
+    success("Synchronization completed successfully.")

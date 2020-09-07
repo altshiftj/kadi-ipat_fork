@@ -20,7 +20,7 @@ import Vue from 'vue';
 import 'bootstrap';
 import 'select2/dist/js/select2.full.js';
 
-import translations from 'translations/all';
+import translations from 'translations/translations';
 import utils from 'scripts/lib/utils';
 import 'styles/main.scss';
 

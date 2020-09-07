@@ -16,7 +16,7 @@ new Vue({
   el: '#vm',
   methods: {
     restoreResource(resource) {
-      if (!confirm(`Are you sure you want to restore '${resource.title}'?`)) {
+      if (!confirm(i18n.t('warning.restoreResourceTitle', {title: resource.title}))) {
         return;
       }
 
@@ -25,15 +25,15 @@ new Vue({
       axios.post(resource._links.restore)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert('Resource restored successfully.', {type: 'success', scrollTo: false});
+          kadi.alert(i18n.t('success.restoreResource'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error restoring resource.', {xhr: error.request});
+          kadi.alert(i18n.t('error.restoreResource'), {xhr: error.request});
           resource.disabled = false;
         });
     },
     purgeResource(resource) {
-      if (!confirm(`Are you sure you want to permanently delete '${resource.title}'?`)) {
+      if (!confirm(i18n.t('warning.purgeResourceTitle'))) {
         return;
       }
 
@@ -42,10 +42,10 @@ new Vue({
       axios.post(resource._links.purge)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert('Resource deleted successfully.', {type: 'success', scrollTo: false});
+          kadi.alert(i18n.t('success.deleteResource'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error deleting resource.', {xhr: error.request});
+          kadi.alert(i18n.t('error.deleteResource'), {xhr: error.request});
           resource.disabled = false;
         });
     },

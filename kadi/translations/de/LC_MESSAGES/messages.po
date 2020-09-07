@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-01 11:14+0200\n"
+"POT-Creation-Date: 2020-09-07 10:09+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -18,90 +18,90 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.8.0\n"
 
-#: kadi/lib/format.py:33
+#: lib/format.py:33
 msgid "second"
 msgstr "Sekunde"
 
-#: kadi/lib/format.py:33
+#: lib/format.py:33
 msgid "seconds"
 msgstr "Sekunden"
 
-#: kadi/lib/format.py:34
+#: lib/format.py:34
 msgid "minute"
 msgstr "Minute"
 
-#: kadi/lib/format.py:34
+#: lib/format.py:34
 msgid "minutes"
 msgstr "Minuten"
 
-#: kadi/lib/format.py:35
+#: lib/format.py:35
 msgid "hour"
 msgstr "Stunde"
 
-#: kadi/lib/format.py:35
+#: lib/format.py:35
 msgid "hours"
 msgstr "Stunden"
 
-#: kadi/lib/format.py:36
+#: lib/format.py:36
 msgid "day"
 msgstr "Tag"
 
-#: kadi/lib/format.py:36
+#: lib/format.py:36
 msgid "days"
 msgstr "Tage"
 
-#: kadi/lib/format.py:37
+#: lib/format.py:37
 msgid "week"
 msgstr "Woche"
 
-#: kadi/lib/format.py:37
+#: lib/format.py:37
 msgid "weeks"
 msgstr "Wochen"
 
-#: kadi/modules/accounts/views.py:62
-#: kadi/modules/main/templates/main/index.html:58 kadi/templates/base.html:141
+#: modules/accounts/views.py:62 modules/main/templates/main/index.html:58
+#: templates/base.html:141
 msgid "Login"
 msgstr "Anmelden"
 
-#: kadi/modules/accounts/views.py:173
+#: modules/accounts/views.py:173
 msgid "Login failed"
 msgstr "Anmeldung fehlgeschlagen"
 
-#: kadi/modules/accounts/templates/accounts/register.html:24
-#: kadi/modules/accounts/templates/accounts/snippets/login_local.html:25
-#: kadi/modules/accounts/views.py:231
+#: modules/accounts/templates/accounts/register.html:24
+#: modules/accounts/templates/accounts/snippets/login_local.html:25
+#: modules/accounts/views.py:231
 msgid "Register"
 msgstr "Registrieren"
 
-#: kadi/modules/accounts/views.py:258
+#: modules/accounts/views.py:258
 msgid "Email confirmation"
 msgstr "E-Mail-Bestätigung"
 
-#: kadi/modules/accounts/templates/accounts/request_password_reset.html:21
-#: kadi/modules/accounts/views.py:318
+#: modules/accounts/templates/accounts/request_password_reset.html:21
+#: modules/accounts/views.py:318
 msgid "Password reset request"
 msgstr "Anforderung zum Zurücksetzen des Passworts"
 
-#: kadi/modules/accounts/views.py:351
+#: modules/accounts/views.py:351
 msgid "Password reset"
 msgstr "Passwort zurücksetzen"
 
-#: kadi/modules/accounts/templates/accounts/base.html:19
-#: kadi/modules/accounts/templates/accounts/view_user_base.html:19
-#: kadi/modules/accounts/views.py:375 kadi/templates/base.html:44
+#: modules/accounts/templates/accounts/base.html:19
+#: modules/accounts/templates/accounts/view_user_base.html:19
+#: modules/accounts/views.py:375 templates/base.html:44
 msgid "Users"
 msgstr "Benutzer"
 
-#: kadi/modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: kadi/modules/accounts/views.py:400
+#: modules/accounts/templates/accounts/snippets/view_user_menu.html:23
+#: modules/accounts/views.py:400
 msgid "Resources"
 msgstr "Ressourcen"
 
-#: kadi/modules/accounts/templates/accounts/request_email_confirmation.html:21
+#: modules/accounts/templates/accounts/request_email_confirmation.html:21
 msgid "Confirm your email address"
 msgstr "Bestätigen Sie ihre E-Mail-Adresse"
 
-#: kadi/modules/accounts/templates/accounts/request_email_confirmation.html:24
+#: modules/accounts/templates/accounts/request_email_confirmation.html:24
 #, python-format
 msgid ""
 "Your registered email address <strong>%(email)s</strong> needs to be "
@@ -110,7 +110,7 @@ msgstr ""
 "Ihre registrierte E-Mail-Adresse <strong>%(email)s</strong> muss "
 "bestätigt werden, bevor Sie fortfahren können."
 
-#: kadi/modules/accounts/templates/accounts/request_email_confirmation.html:27
+#: modules/accounts/templates/accounts/request_email_confirmation.html:27
 msgid ""
 "If you have not received a confirmation email yet, please click the "
 "button below to resend it."
@@ -118,11 +118,11 @@ msgstr ""
 "Wenn Sie noch keine Bestätigungs-E-Mail erhalten haben, klicken Sie bitte"
 " auf die Schaltfläche unten, um sie erneut zu senden."
 
-#: kadi/modules/accounts/templates/accounts/request_password_reset.html:24
+#: modules/accounts/templates/accounts/request_password_reset.html:24
 msgid "Please enter your username below."
 msgstr "Bitte geben Sie unten Ihren Benutzernamen ein."
 
-#: kadi/modules/accounts/templates/accounts/request_password_reset.html:25
+#: modules/accounts/templates/accounts/request_password_reset.html:25
 msgid ""
 "Instructions on how to reset your password will be sent to the email "
 "associated with this username."
@@ -130,400 +130,400 @@ msgstr ""
 "Anweisungen zum Zurücksetzen Ihres Passworts werden an die mit diesem "
 "Benutzernamen verknüpfte E-Mail gesendet."
 
-#: kadi/modules/accounts/templates/accounts/reset_password.html:21
+#: modules/accounts/templates/accounts/reset_password.html:21
 msgid "Enter a new password"
 msgstr "Geben Sie ein neues Passwort ein"
 
-#: kadi/modules/accounts/templates/accounts/users.html:21
+#: modules/accounts/templates/accounts/users.html:21
 msgid "Filter users by name"
 msgstr "Benutzer nach Namen filtern"
 
-#: kadi/modules/accounts/templates/accounts/users.html:26
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:37
-#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:16
-#: kadi/modules/records/templates/records/manage_permissions.html:49
-#: kadi/modules/records/templates/records/snippets/view_permissions.html:16
-#: kadi/modules/templates/templates/templates/manage_permissions.html:49
-#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:16
+#: modules/accounts/templates/accounts/users.html:26
+#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:37
+#: modules/collections/templates/collections/snippets/view_permissions.html:16
+#: modules/records/templates/records/manage_permissions.html:49
+#: modules/records/templates/records/snippets/view_permissions.html:16
+#: modules/templates/templates/templates/manage_permissions.html:49
+#: modules/templates/templates/templates/snippets/view_permissions.html:16
 msgid "No users."
 msgstr "Keine Benutzer."
 
-#: kadi/modules/accounts/templates/accounts/users.html:53
-#: kadi/modules/accounts/templates/accounts/view_user.html:81
+#: modules/accounts/templates/accounts/users.html:53
+#: modules/accounts/templates/accounts/view_user.html:81
 msgid "Member since"
 msgstr "Mitglied seit"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:28
-#: kadi/modules/collections/templates/collections/manage_links.html:45
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:48
-#: kadi/modules/records/templates/records/base.html:19
-#: kadi/modules/records/templates/records/manage_file_base.html:19
-#: kadi/modules/records/templates/records/manage_links.html:28
-#: kadi/modules/records/templates/records/manage_record_base.html:19
-#: kadi/modules/records/views.py:161 kadi/templates/base.html:41
+#: modules/accounts/templates/accounts/view_resources.html:28
+#: modules/collections/templates/collections/manage_links.html:45
+#: modules/collections/templates/collections/snippets/view_overview.html:48
+#: modules/records/templates/records/base.html:19
+#: modules/records/templates/records/manage_file_base.html:19
+#: modules/records/templates/records/manage_links.html:28
+#: modules/records/templates/records/manage_record_base.html:19
+#: modules/records/views.py:161 templates/base.html:41
 msgid "Records"
 msgstr "Records"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:29
-#: kadi/modules/collections/templates/collections/base.html:19
-#: kadi/modules/collections/templates/collections/manage_collection_base.html:19
-#: kadi/modules/collections/views.py:100
-#: kadi/modules/records/templates/records/snippets/link_resources.html:33
-#: kadi/templates/base.html:42
+#: modules/accounts/templates/accounts/view_resources.html:29
+#: modules/collections/templates/collections/base.html:19
+#: modules/collections/templates/collections/manage_collection_base.html:19
+#: modules/collections/views.py:100
+#: modules/records/templates/records/snippets/link_resources.html:33
+#: templates/base.html:42
 msgid "Collections"
 msgstr "Collections"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:30
-#: kadi/modules/templates/templates/templates/base.html:19
-#: kadi/modules/templates/templates/templates/manage_template_base.html:19
-#: kadi/modules/templates/views.py:50
+#: modules/accounts/templates/accounts/view_resources.html:30
+#: modules/templates/templates/templates/base.html:19
+#: modules/templates/templates/templates/manage_template_base.html:19
+#: modules/templates/views.py:50
 msgid "Templates"
 msgstr "Templates"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:31
-#: kadi/modules/accounts/templates/accounts/view_resources.html:122
-#: kadi/modules/groups/templates/groups/base.html:19
-#: kadi/modules/groups/templates/groups/manage_group_base.html:19
-#: kadi/modules/groups/views.py:75 kadi/templates/base.html:43
+#: modules/accounts/templates/accounts/view_resources.html:31
+#: modules/accounts/templates/accounts/view_resources.html:122
+#: modules/groups/templates/groups/base.html:19
+#: modules/groups/templates/groups/manage_group_base.html:19
+#: modules/groups/views.py:75 templates/base.html:43
 msgid "Groups"
 msgstr "Gruppen"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:38
+#: modules/accounts/templates/accounts/view_resources.html:38
 msgid "Created records"
 msgstr "Erstellte Records"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:39
+#: modules/accounts/templates/accounts/view_resources.html:39
 msgid "Records shared with this user"
 msgstr "Mit diesem Benutzer geteilte Records"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:43
-#: kadi/modules/collections/templates/collections/manage_links.html:46
-#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:55
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:49
-#: kadi/modules/groups/templates/groups/manage_links.html:46
-#: kadi/modules/groups/templates/groups/snippets/view_links.html:16
-#: kadi/modules/records/templates/records/snippets/link_records.html:28
+#: modules/accounts/templates/accounts/view_resources.html:43
+#: modules/collections/templates/collections/manage_links.html:46
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:55
+#: modules/collections/templates/collections/snippets/view_overview.html:49
+#: modules/groups/templates/groups/manage_links.html:46
+#: modules/groups/templates/groups/snippets/view_links.html:16
+#: modules/records/templates/records/snippets/link_records.html:28
 msgid "No records."
 msgstr "Keine Records."
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:57
+#: modules/accounts/templates/accounts/view_resources.html:57
 msgid "Created collections"
 msgstr "Erstellte Collections"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:58
+#: modules/accounts/templates/accounts/view_resources.html:58
 msgid "Collections shared with this user"
 msgstr "Mit diesem Benutzer geteilte Collections"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:62
-#: kadi/modules/groups/templates/groups/manage_links.html:51
-#: kadi/modules/groups/templates/groups/snippets/view_links.html:22
-#: kadi/modules/records/templates/records/snippets/link_resources.html:34
-#: kadi/modules/records/templates/records/snippets/view_links.html:26
+#: modules/accounts/templates/accounts/view_resources.html:62
+#: modules/groups/templates/groups/manage_links.html:51
+#: modules/groups/templates/groups/snippets/view_links.html:22
+#: modules/records/templates/records/snippets/link_resources.html:34
+#: modules/records/templates/records/snippets/view_links.html:26
 msgid "No collections."
 msgstr "Keine Collections."
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:76
+#: modules/accounts/templates/accounts/view_resources.html:76
 msgid "Created templates"
 msgstr "Erstellte Templates"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:77
+#: modules/accounts/templates/accounts/view_resources.html:77
 msgid "Templates shared with this user"
 msgstr "Mit diesem Benutzer geteilte Templates"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:81
-#: kadi/modules/templates/templates/templates/templates.html:51
+#: modules/accounts/templates/accounts/view_resources.html:81
+#: modules/templates/templates/templates/templates.html:51
 msgid "No templates."
 msgstr "Keine Templates."
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:106
-#: kadi/modules/main/templates/main/home.html:79
-#: kadi/modules/main/templates/main/home.html:141
-#: kadi/modules/records/templates/records/snippets/view_files.html:54
-#: kadi/modules/templates/templates/templates/templates.html:67
-#: kadi/modules/workflows/templates/workflows/workflows.html:48
-#: kadi/templates/snippets/resources/search/form.html:58
-#: kadi/templates/snippets/resources/search/form.html:59
-#: kadi/templates/snippets/resources/search/results.html:55
+#: modules/accounts/templates/accounts/view_resources.html:106
+#: modules/main/templates/main/home.html:79
+#: modules/main/templates/main/home.html:141
+#: modules/records/templates/records/snippets/view_files.html:54
+#: modules/templates/templates/templates/templates.html:67
+#: modules/workflows/templates/workflows/workflows.html:48
+#: templates/snippets/resources/search/form.html:58
+#: templates/snippets/resources/search/form.html:59
+#: templates/snippets/resources/search/results.html:55
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
-#: kadi/modules/accounts/templates/accounts/view_resources.html:123
-#: kadi/modules/collections/templates/collections/manage_links.html:52
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:44
-#: kadi/modules/collections/templates/collections/snippets/view_links.html:16
-#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:22
-#: kadi/modules/records/templates/records/manage_permissions.html:56
-#: kadi/modules/records/templates/records/snippets/link_resources.html:39
-#: kadi/modules/records/templates/records/snippets/view_links.html:32
-#: kadi/modules/records/templates/records/snippets/view_permissions.html:22
-#: kadi/modules/templates/templates/templates/manage_permissions.html:56
-#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:22
+#: modules/accounts/templates/accounts/view_resources.html:123
+#: modules/collections/templates/collections/manage_links.html:52
+#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:44
+#: modules/collections/templates/collections/snippets/view_links.html:16
+#: modules/collections/templates/collections/snippets/view_permissions.html:22
+#: modules/records/templates/records/manage_permissions.html:56
+#: modules/records/templates/records/snippets/link_resources.html:39
+#: modules/records/templates/records/snippets/view_links.html:32
+#: modules/records/templates/records/snippets/view_permissions.html:22
+#: modules/templates/templates/templates/manage_permissions.html:56
+#: modules/templates/templates/templates/snippets/view_permissions.html:22
 msgid "No groups."
 msgstr "Keine Gruppen."
 
-#: kadi/modules/accounts/templates/accounts/view_user.html:33
-#: kadi/modules/records/templates/records/view_file.html:36
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:21
-#: kadi/templates/snippets/resources/basic_info.html:26
+#: modules/accounts/templates/accounts/view_user.html:33
+#: modules/records/templates/records/view_file.html:36
+#: modules/templates/templates/templates/snippets/view_overview.html:21
+#: templates/snippets/resources/basic_info.html:26
 msgid "Persistent ID"
 msgstr "Persistente ID"
 
-#: kadi/modules/accounts/templates/accounts/view_user.html:39
+#: modules/accounts/templates/accounts/view_user.html:39
 msgid "Only you can view your email address."
 msgstr "Nur Sie können Ihre E-Mail-Adresse sehen."
 
-#: kadi/modules/accounts/templates/accounts/view_user.html:50
+#: modules/accounts/templates/accounts/view_user.html:50
 msgid "Confirmed"
 msgstr "Bestätigt"
 
-#: kadi/modules/accounts/templates/accounts/view_user.html:61
+#: modules/accounts/templates/accounts/view_user.html:61
 msgid "No information provided."
 msgstr "Keine Angaben gemacht."
 
-#: kadi/modules/accounts/templates/accounts/view_user.html:70
+#: modules/accounts/templates/accounts/view_user.html:70
 msgid "Edit profile"
 msgstr "Profil bearbeiten"
 
-#: kadi/modules/accounts/templates/accounts/view_user.html:92
+#: modules/accounts/templates/accounts/view_user.html:92
 msgid "Also known as:"
 msgstr "Auch bekannt als:"
 
-#: kadi/modules/accounts/templates/accounts/snippets/login_local.html:28
+#: modules/accounts/templates/accounts/snippets/login_local.html:28
 msgid "Forgot your password?"
 msgstr "Haben Sie Ihr Passwort vergessen?"
 
-#: kadi/modules/accounts/templates/accounts/snippets/login_local.html:30
+#: modules/accounts/templates/accounts/snippets/login_local.html:30
 msgid "Click here to reset it."
 msgstr "Klicken Sie hier um es zurückzusetzen."
 
-#: kadi/modules/accounts/templates/accounts/snippets/login_shib.html:22
+#: modules/accounts/templates/accounts/snippets/login_shib.html:22
 msgid "Please select your institution"
 msgstr "Bitte wählen Sie ihre Institution aus"
 
-#: kadi/modules/accounts/templates/accounts/snippets/view_user_menu.html:19
-#: kadi/modules/settings/templates/settings/snippets/menu.html:19
-#: kadi/modules/settings/views.py:92 kadi/templates/base.html:121
+#: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
+#: modules/settings/templates/settings/snippets/menu.html:19
+#: modules/settings/views.py:92 templates/base.html:121
 msgid "Profile"
 msgstr "Profil"
 
-#: kadi/modules/collections/views.py:148
+#: modules/collections/views.py:148
 msgid "New collection"
 msgstr "Neue Collection"
 
-#: kadi/modules/collections/views.py:182 kadi/modules/groups/views.py:150
-#: kadi/modules/records/templates/records/snippets/view_files.html:59
-#: kadi/modules/records/views.py:287 kadi/modules/records/views.py:564
-#: kadi/modules/templates/views.py:172 kadi/modules/templates/views.py:198
+#: modules/collections/views.py:182 modules/groups/views.py:150
+#: modules/records/templates/records/snippets/view_files.html:60
+#: modules/records/views.py:287 modules/records/views.py:564
+#: modules/templates/views.py:172 modules/templates/views.py:198
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: kadi/modules/collections/views.py:215 kadi/modules/records/views.py:329
+#: modules/collections/views.py:215 modules/records/views.py:329
 msgid "JSON export"
 msgstr "JSON Export"
 
-#: kadi/modules/collections/templates/collections/view_collection.html:24
-#: kadi/modules/collections/views.py:245
-#: kadi/modules/groups/templates/groups/view_group.html:24
-#: kadi/modules/groups/views.py:179
-#: kadi/modules/records/templates/records/view_record.html:25
-#: kadi/modules/records/views.py:380
+#: modules/collections/templates/collections/view_collection.html:24
+#: modules/collections/views.py:245
+#: modules/groups/templates/groups/view_group.html:24
+#: modules/groups/views.py:179
+#: modules/records/templates/records/view_record.html:25
+#: modules/records/views.py:380
 msgid "Links"
 msgstr "Links"
 
-#: kadi/modules/collections/templates/collections/view_collection.html:25
-#: kadi/modules/collections/views.py:296
-#: kadi/modules/records/templates/records/view_record.html:26
-#: kadi/modules/records/views.py:402
-#: kadi/modules/templates/templates/templates/view_template.html:24
-#: kadi/modules/templates/views.py:228
+#: modules/collections/templates/collections/view_collection.html:25
+#: modules/collections/views.py:296
+#: modules/records/templates/records/view_record.html:26
+#: modules/records/views.py:402
+#: modules/templates/templates/templates/view_template.html:24
+#: modules/templates/views.py:228
 msgid "Permissions"
 msgstr "Zugriffsrechte"
 
-#: kadi/modules/collections/templates/collections/view_revision.html:30
-#: kadi/modules/collections/views.py:315
-#: kadi/modules/groups/templates/groups/view_revision.html:29
-#: kadi/modules/groups/views.py:211
-#: kadi/modules/records/templates/records/view_revision.html:30
-#: kadi/modules/records/templates/records/view_revision.html:34
-#: kadi/modules/records/views.py:479 kadi/modules/records/views.py:497
+#: modules/collections/templates/collections/view_revision.html:30
+#: modules/collections/views.py:315
+#: modules/groups/templates/groups/view_revision.html:29
+#: modules/groups/views.py:211
+#: modules/records/templates/records/view_revision.html:30
+#: modules/records/templates/records/view_revision.html:34
+#: modules/records/views.py:479 modules/records/views.py:497
 msgid "Revision"
 msgstr "Revision"
 
-#: kadi/modules/collections/templates/collections/collections.html:24
+#: modules/collections/templates/collections/collections.html:24
 msgid "Create new collection"
 msgstr "Neue Collection erstellen"
 
-#: kadi/modules/collections/templates/collections/collections.html:29
-#: kadi/modules/groups/templates/groups/groups.html:29
-#: kadi/modules/records/templates/records/records.html:37
+#: modules/collections/templates/collections/collections.html:29
+#: modules/groups/templates/groups/groups.html:29
+#: modules/records/templates/records/records.html:37
 msgid "Results per page"
 msgstr "Ergebnisse pro Seite"
 
-#: kadi/modules/collections/templates/collections/collections.html:35
-#: kadi/modules/records/templates/records/records.html:43
+#: modules/collections/templates/collections/collections.html:35
+#: modules/records/templates/records/records.html:43
 msgid "Filter by tag"
 msgstr "Nach Tag filtern"
 
-#: kadi/modules/collections/templates/collections/collections.html:36
-#: kadi/modules/records/templates/records/records.html:44
+#: modules/collections/templates/collections/collections.html:36
+#: modules/records/templates/records/records.html:44
 msgid "No tags."
 msgstr "Keine Tags."
 
-#: kadi/modules/collections/templates/collections/collections.html:48
+#: modules/collections/templates/collections/collections.html:48
 msgid "Collections represent simple, logical groupings of multiple records."
 msgstr ""
 "Collections repräsentieren einfache, logische Gruppierungen mehrerer "
 "Records."
 
-#: kadi/modules/collections/templates/collections/collections.html:55
+#: modules/collections/templates/collections/collections.html:55
 msgid "collection"
 msgid_plural "collections"
 msgstr[0] "Collection"
 msgstr[1] "Collections"
 
-#: kadi/modules/collections/templates/collections/collections.html:56
-#: kadi/modules/groups/templates/groups/groups.html:50
-#: kadi/modules/records/templates/records/records.html:92
+#: modules/collections/templates/collections/collections.html:56
+#: modules/groups/templates/groups/groups.html:50
+#: modules/records/templates/records/records.html:92
 msgid "found"
 msgstr "gefunden"
 
-#: kadi/modules/collections/templates/collections/edit_collection.html:37
+#: modules/collections/templates/collections/edit_collection.html:37
 msgid "Delete collection"
 msgstr "Collection löschen"
 
-#: kadi/modules/collections/templates/collections/export_collection.html:29
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:18
-#: kadi/modules/records/templates/records/export_record.html:29
-#: kadi/modules/records/templates/records/snippets/view_overview.html:18
+#: modules/collections/templates/collections/export_collection.html:29
+#: modules/collections/templates/collections/snippets/view_overview.html:18
+#: modules/records/templates/records/export_record.html:29
+#: modules/records/templates/records/snippets/view_overview.html:18
 msgid "Export"
 msgstr "Exportieren"
 
-#: kadi/modules/collections/templates/collections/export_collection.html:37
-#: kadi/modules/records/templates/records/export_record.html:37
-#: kadi/modules/records/templates/records/snippets/view_files.html:67
-#: kadi/modules/records/templates/records/view_file.html:52
+#: modules/collections/templates/collections/export_collection.html:37
+#: modules/records/templates/records/export_record.html:37
+#: modules/records/templates/records/snippets/view_files.html:69
+#: modules/records/templates/records/view_file.html:52
 msgid "Download"
 msgstr "Download"
 
-#: kadi/modules/collections/templates/collections/manage_links.html:31
-#: kadi/modules/collections/templates/collections/new_collection.html:37
-#: kadi/modules/groups/templates/groups/manage_links.html:31
-#: kadi/modules/records/templates/records/new_record.html:43
-#: kadi/modules/records/templates/records/snippets/link_records.html:19
+#: modules/collections/templates/collections/manage_links.html:31
+#: modules/collections/templates/collections/new_collection.html:37
+#: modules/groups/templates/groups/manage_links.html:31
+#: modules/records/templates/records/new_record.html:43
+#: modules/records/templates/records/snippets/link_records.html:19
 msgid "Search for records"
 msgstr "Nach Records suchen"
 
-#: kadi/modules/collections/templates/collections/manage_links.html:37
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:25
-#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:43
-#: kadi/modules/records/templates/records/manage_permissions.html:37
-#: kadi/modules/records/templates/records/snippets/link_resources.html:25
-#: kadi/modules/templates/templates/templates/manage_permissions.html:37
+#: modules/collections/templates/collections/manage_links.html:37
+#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:25
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:43
+#: modules/records/templates/records/manage_permissions.html:37
+#: modules/records/templates/records/snippets/link_resources.html:25
+#: modules/templates/templates/templates/manage_permissions.html:37
 msgid "Search for groups"
 msgstr "Nach Gruppen suchen"
 
-#: kadi/modules/collections/templates/collections/manage_links.html:51
-#: kadi/modules/collections/templates/collections/snippets/view_links.html:15
-#: kadi/modules/records/templates/records/snippets/link_resources.html:38
-#: kadi/modules/records/templates/records/snippets/view_links.html:31
+#: modules/collections/templates/collections/manage_links.html:51
+#: modules/collections/templates/collections/snippets/view_links.html:15
+#: modules/records/templates/records/snippets/link_resources.html:38
+#: modules/records/templates/records/snippets/view_links.html:31
 msgid "Linked groups"
 msgstr "Verlinkte Gruppen"
 
-#: kadi/modules/collections/templates/collections/manage_permissions.html:28
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: kadi/modules/main/api/internal/get.py:89 kadi/templates/base.html:76
+#: modules/collections/templates/collections/manage_permissions.html:28
+#: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
+#: modules/main/api/internal/get.py:89 templates/base.html:76
 msgid "Collection"
 msgstr "Collection"
 
-#: kadi/modules/collections/templates/collections/manage_permissions.html:29
-#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:54
-#: kadi/modules/groups/templates/groups/manage_links.html:45
-#: kadi/modules/groups/templates/groups/snippets/view_links.html:15
-#: kadi/modules/records/templates/records/snippets/link_records.html:33
+#: modules/collections/templates/collections/manage_permissions.html:29
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:54
+#: modules/groups/templates/groups/manage_links.html:45
+#: modules/groups/templates/groups/snippets/view_links.html:15
+#: modules/records/templates/records/snippets/link_records.html:33
 msgid "Linked records"
 msgstr "Verlinkte Records"
 
-#: kadi/modules/collections/templates/collections/new_collection.html:29
-#: kadi/modules/records/templates/records/new_record.html:29
+#: modules/collections/templates/collections/new_collection.html:29
+#: modules/records/templates/records/new_record.html:29
 msgid "Metadata"
 msgstr "Metadaten"
 
-#: kadi/modules/collections/templates/collections/new_collection.html:34
-#: kadi/modules/records/templates/records/new_record.html:34
+#: modules/collections/templates/collections/new_collection.html:34
+#: modules/records/templates/records/new_record.html:34
 msgid "Additional settings"
 msgstr "Weitere Einstellungen"
 
-#: kadi/modules/collections/templates/collections/new_collection.html:43
-#: kadi/modules/groups/templates/groups/manage_links.html:37
-#: kadi/modules/records/templates/records/new_record.html:37
-#: kadi/modules/records/templates/records/snippets/link_resources.html:19
+#: modules/collections/templates/collections/new_collection.html:43
+#: modules/groups/templates/groups/manage_links.html:37
+#: modules/records/templates/records/new_record.html:37
+#: modules/records/templates/records/snippets/link_resources.html:19
 msgid "Search for collections"
 msgstr "Nach Collections suchen"
 
-#: kadi/modules/collections/templates/collections/view_collection.html:23
-#: kadi/modules/groups/templates/groups/view_group.html:23
-#: kadi/modules/records/templates/records/view_record.html:23
-#: kadi/modules/templates/templates/templates/view_template.html:23
+#: modules/collections/templates/collections/view_collection.html:23
+#: modules/groups/templates/groups/view_group.html:23
+#: modules/records/templates/records/view_record.html:23
+#: modules/templates/templates/templates/view_template.html:23
 msgid "Overview"
 msgstr "Übersicht"
 
-#: kadi/modules/collections/templates/collections/snippets/view_revisions.html:15
-#: kadi/modules/collections/templates/collections/view_collection.html:26
-#: kadi/modules/groups/templates/groups/snippets/view_revisions.html:15
-#: kadi/modules/groups/templates/groups/view_group.html:25
-#: kadi/modules/records/templates/records/view_record.html:27
+#: modules/collections/templates/collections/snippets/view_revisions.html:15
+#: modules/collections/templates/collections/view_collection.html:26
+#: modules/groups/templates/groups/snippets/view_revisions.html:15
+#: modules/groups/templates/groups/view_group.html:25
+#: modules/records/templates/records/view_record.html:27
 msgid "Revisions"
 msgstr "Revisionen"
 
-#: kadi/modules/collections/templates/collections/snippets/base_collection_form.html:24
-#: kadi/modules/records/templates/records/snippets/base_record_form.html:32
-#: kadi/modules/templates/templates/templates/snippets/record_template_form.html:37
+#: modules/collections/templates/collections/snippets/base_collection_form.html:24
+#: modules/records/templates/records/snippets/base_record_form.html:32
+#: modules/templates/templates/templates/snippets/record_template_form.html:37
 msgid "Enter or search for tags"
 msgstr "Tags eingeben oder suchen"
 
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_menu.html:24
+#: modules/collections/templates/collections/snippets/manage_collection_menu.html:24
 msgid "Edit collection"
 msgstr "Collection bearbeiten"
 
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_menu.html:30
-#: kadi/modules/groups/templates/groups/snippets/manage_group_menu.html:30
-#: kadi/modules/records/templates/records/snippets/manage_record_menu.html:34
+#: modules/collections/templates/collections/snippets/manage_collection_menu.html:30
+#: modules/groups/templates/groups/snippets/manage_group_menu.html:30
+#: modules/records/templates/records/snippets/manage_record_menu.html:34
 msgid "Manage links"
 msgstr "Links verwalten"
 
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_menu.html:36
-#: kadi/modules/records/templates/records/snippets/manage_record_menu.html:40
-#: kadi/modules/templates/templates/templates/snippets/manage_template_menu.html:30
+#: modules/collections/templates/collections/snippets/manage_collection_menu.html:36
+#: modules/records/templates/records/snippets/manage_record_menu.html:40
+#: modules/templates/templates/templates/snippets/manage_template_menu.html:30
 msgid "Manage permissions"
 msgstr "Zugriffsrechte verwalten"
 
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:19
-#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:37
-#: kadi/modules/groups/templates/groups/manage_members.html:31
-#: kadi/modules/records/templates/records/manage_permissions.html:31
-#: kadi/modules/templates/templates/templates/manage_permissions.html:31
+#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:19
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:37
+#: modules/groups/templates/groups/manage_members.html:31
+#: modules/records/templates/records/manage_permissions.html:31
+#: modules/templates/templates/templates/manage_permissions.html:31
 msgid "Search for users"
 msgstr "Nach Benutzern suchen"
 
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:36
-#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:15
-#: kadi/modules/records/templates/records/manage_permissions.html:48
-#: kadi/modules/records/templates/records/snippets/view_permissions.html:15
-#: kadi/modules/templates/templates/templates/manage_permissions.html:48
-#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:15
+#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:36
+#: modules/collections/templates/collections/snippets/view_permissions.html:15
+#: modules/records/templates/records/manage_permissions.html:48
+#: modules/records/templates/records/snippets/view_permissions.html:15
+#: modules/templates/templates/templates/manage_permissions.html:48
+#: modules/templates/templates/templates/snippets/view_permissions.html:15
 msgid "User roles"
 msgstr "Benutzerrollen"
 
-#: kadi/modules/collections/templates/collections/snippets/manage_collection_permissions.html:43
-#: kadi/modules/collections/templates/collections/snippets/view_permissions.html:21
-#: kadi/modules/records/templates/records/manage_permissions.html:55
-#: kadi/modules/records/templates/records/snippets/view_permissions.html:21
-#: kadi/modules/templates/templates/templates/manage_permissions.html:55
-#: kadi/modules/templates/templates/templates/snippets/view_permissions.html:21
+#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:43
+#: modules/collections/templates/collections/snippets/view_permissions.html:21
+#: modules/records/templates/records/manage_permissions.html:55
+#: modules/records/templates/records/snippets/view_permissions.html:21
+#: modules/templates/templates/templates/manage_permissions.html:55
+#: modules/templates/templates/templates/snippets/view_permissions.html:21
 msgid "Group roles"
 msgstr "Gruppenrollen"
 
-#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:20
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:20
 msgid ""
 "This view allows easier management of access rights of records inside "
 "this collection."
@@ -531,7 +531,7 @@ msgstr ""
 "Diese Ansicht ermöglicht die einfachere Verwaltung von Zugriffsrechten "
 "der Records innerhalb dieser Collection."
 
-#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:23
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:23
 msgid ""
 "The selected role is applied to all records listed below, which are all "
 "linked records whose permissions can be changed by the current user."
@@ -540,7 +540,7 @@ msgstr ""
 "angewendet, wobei es sich um sämtliche verlinkten Records handelt, deren "
 "Berechtigungen vom aktuellen Benutzer geändert werden können."
 
-#: kadi/modules/collections/templates/collections/snippets/manage_record_permissions.html:28
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:28
 msgid ""
 "When selecting an empty role, the existing roles of all selected users "
 "and groups are removed instead."
@@ -548,42 +548,42 @@ msgstr ""
 "Beim Auswählen einer leeren Rolle werden stattdessen die vorhandenen "
 "Rollen aller ausgewählten Benutzer und Gruppen entfernt."
 
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:28
+#: modules/collections/templates/collections/snippets/view_overview.html:28
 msgid "Copy collection"
 msgstr "Collection kopieren"
 
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:36
+#: modules/collections/templates/collections/snippets/view_overview.html:36
 msgid "Tags"
 msgstr "Tags"
 
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:55
+#: modules/collections/templates/collections/snippets/view_overview.html:55
 msgid "Add new record"
 msgstr "Neuen Record hinzufügen"
 
-#: kadi/modules/collections/templates/collections/snippets/view_overview.html:58
-#: kadi/modules/records/templates/records/records.html:27
+#: modules/collections/templates/collections/snippets/view_overview.html:58
+#: modules/records/templates/records/records.html:27
 msgid "Select a record template"
 msgstr "Wählen Sie ein Record-Template aus"
 
-#: kadi/modules/groups/views.py:112
+#: modules/groups/views.py:112
 msgid "New group"
 msgstr "Neue Gruppe"
 
-#: kadi/modules/groups/templates/groups/manage_members.html:43
-#: kadi/modules/groups/templates/groups/snippets/view_overview.html:24
-#: kadi/modules/groups/views.py:196
+#: modules/groups/templates/groups/manage_members.html:43
+#: modules/groups/templates/groups/snippets/view_overview.html:24
+#: modules/groups/views.py:196
 msgid "Members"
 msgstr "Mitglieder"
 
-#: kadi/modules/groups/templates/groups/edit_group.html:47
+#: modules/groups/templates/groups/edit_group.html:47
 msgid "Delete group"
 msgstr "Gruppe löschen"
 
-#: kadi/modules/groups/templates/groups/groups.html:24
+#: modules/groups/templates/groups/groups.html:24
 msgid "Create new group"
 msgstr "Neue Gruppe erstellen"
 
-#: kadi/modules/groups/templates/groups/groups.html:36
+#: modules/groups/templates/groups/groups.html:36
 msgid ""
 "Groups can be used to group several users together, allowing for easier "
 "access management."
@@ -591,7 +591,7 @@ msgstr ""
 "Gruppen können verwendet werden, um mehrere Benutzer zu gruppieren, was "
 "die Zugriffsverwaltung vereinfacht."
 
-#: kadi/modules/groups/templates/groups/groups.html:40
+#: modules/groups/templates/groups/groups.html:40
 msgid ""
 "Other resources can also be linked to a group so that they can be reached"
 " from the group overview."
@@ -599,113 +599,113 @@ msgstr ""
 "Andere Ressourcen können auch mit einer Gruppe verknüpft werden, sodass "
 "sie über die Gruppenübersicht erreichbar sind."
 
-#: kadi/modules/groups/templates/groups/groups.html:50
+#: modules/groups/templates/groups/groups.html:50
 msgid "group"
 msgid_plural "groups"
 msgstr[0] "Gruppe"
 msgstr[1] "Gruppen"
 
-#: kadi/modules/groups/templates/groups/manage_links.html:50
-#: kadi/modules/groups/templates/groups/snippets/view_links.html:21
-#: kadi/modules/records/templates/records/snippets/view_links.html:25
+#: modules/groups/templates/groups/manage_links.html:50
+#: modules/groups/templates/groups/snippets/view_links.html:21
+#: modules/records/templates/records/snippets/view_links.html:25
 msgid "Linked collections"
 msgstr "Verlinkte Collections"
 
-#: kadi/modules/groups/templates/groups/manage_members.html:44
-#: kadi/modules/groups/templates/groups/snippets/view_overview.html:25
+#: modules/groups/templates/groups/manage_members.html:44
+#: modules/groups/templates/groups/snippets/view_overview.html:25
 msgid "No members."
 msgstr "Keine Mitglieder."
 
-#: kadi/modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: kadi/modules/main/api/internal/get.py:90 kadi/templates/base.html:81
+#: modules/groups/templates/groups/snippets/manage_group_menu.html:19
+#: modules/main/api/internal/get.py:90 templates/base.html:81
 msgid "Group"
 msgstr "Gruppe"
 
-#: kadi/modules/groups/templates/groups/snippets/manage_group_menu.html:24
+#: modules/groups/templates/groups/snippets/manage_group_menu.html:24
 msgid "Edit group"
 msgstr "Gruppe bearbeiten"
 
-#: kadi/modules/groups/templates/groups/snippets/manage_group_menu.html:36
+#: modules/groups/templates/groups/snippets/manage_group_menu.html:36
 msgid "Manage members"
 msgstr "Mitglieder verwalten"
 
-#: kadi/modules/main/views.py:75 kadi/templates/base.html:36
-#: kadi/templates/base.html:214 kadi/templates/snippets/breadcrumb_home.html:16
+#: modules/main/views.py:75 templates/base.html:36 templates/base.html:214
+#: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr "Home"
 
-#: kadi/modules/main/templates/main/about.html:19
-#: kadi/modules/main/templates/main/home.html:34
-#: kadi/modules/main/templates/main/index.html:46 kadi/modules/main/views.py:85
-#: kadi/templates/base.html:215
+#: modules/main/templates/main/about.html:19
+#: modules/main/templates/main/home.html:34
+#: modules/main/templates/main/index.html:46 modules/main/views.py:85
+#: templates/base.html:215
 msgid "About"
 msgstr "Über"
 
-#: kadi/modules/main/templates/main/help.html:19
-#: kadi/modules/main/templates/main/home.html:37
-#: kadi/modules/main/templates/main/index.html:49 kadi/modules/main/views.py:91
-#: kadi/templates/base.html:216
+#: modules/main/templates/main/help.html:19
+#: modules/main/templates/main/home.html:37
+#: modules/main/templates/main/index.html:49 modules/main/views.py:91
+#: templates/base.html:216
 msgid "Help"
 msgstr "Hilfe"
 
-#: kadi/modules/main/api/internal/get.py:88
-#: kadi/modules/records/templates/records/snippets/link_records.html:40
-#: kadi/modules/records/templates/records/snippets/manage_record_menu.html:19
-#: kadi/modules/templates/templates/templates/templates.html:27
-#: kadi/templates/base.html:71
+#: modules/main/api/internal/get.py:88
+#: modules/records/templates/records/snippets/link_records.html:40
+#: modules/records/templates/records/snippets/manage_record_menu.html:19
+#: modules/templates/templates/templates/templates.html:27
+#: templates/base.html:71
 msgid "Record"
 msgstr "Record"
 
-#: kadi/modules/main/api/internal/get.py:91
-#: kadi/modules/templates/templates/templates/snippets/manage_template_menu.html:19
+#: modules/main/api/internal/get.py:91
+#: modules/templates/templates/templates/snippets/manage_template_menu.html:19
 msgid "Template"
 msgstr "Template"
 
-#: kadi/modules/main/templates/main/error.html:25
+#: modules/main/templates/main/error.html:25
 msgid "Return to the homepage."
 msgstr "Zurück zur Homepage."
 
-#: kadi/modules/main/templates/main/home.html:23
-#: kadi/modules/main/templates/main/index.html:37
+#: modules/main/templates/main/home.html:23
+#: modules/main/templates/main/index.html:37
 msgid "Welcome to"
 msgstr "Willkommen bei"
 
-#: kadi/modules/main/templates/main/home.html:26
+#: modules/main/templates/main/home.html:26
 msgid "You are currently logged in as"
 msgstr "Sie sind momentan eingeloggt als"
 
-#: kadi/modules/main/templates/main/home.html:44
+#: modules/main/templates/main/home.html:44
 msgid "Latest updates"
 msgstr "Neueste Updates"
 
-#: kadi/modules/main/templates/main/home.html:72
-#: kadi/modules/main/templates/main/home.html:135
-#: kadi/templates/snippets/resources/basic_info.html:34
-#: kadi/templates/snippets/resources/search/results.html:75
+#: modules/main/templates/main/home.html:72
+#: modules/main/templates/main/home.html:135
+#: templates/snippets/resources/basic_info.html:34
+#: templates/snippets/resources/search/results.html:75
 msgid "No description."
 msgstr "Keine Beschreibung."
 
-#: kadi/modules/main/templates/main/home.html:89
+#: modules/main/templates/main/home.html:89
 msgid "None yet."
 msgstr "Noch keine."
 
-#: kadi/modules/main/templates/main/home.html:95
+#: modules/main/templates/main/home.html:95
 msgid "My groups"
 msgstr "Meine Gruppen"
 
-#: kadi/modules/main/templates/main/home.html:101
+#: modules/main/templates/main/home.html:101
 msgid "View all"
 msgstr "Alle anzeigen"
 
-#: kadi/modules/main/templates/main/index.html:26
+#: modules/main/templates/main/index.html:26
 msgid "Karlsruhe Data Infrastructure"
 msgstr "Karlsruher Dateninfrastruktur"
 
-#: kadi/modules/main/templates/main/index.html:28
+#: modules/main/templates/main/index.html:28
 msgid "for Materials Science"
 msgstr "für die Materialwissenschaften"
 
-#: kadi/modules/main/templates/main/index.html:38
+#: modules/main/templates/main/index.html:38
 msgid ""
 "Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials "
 "Science</strong>, a software for managing research data with the aim of "
@@ -717,66 +717,66 @@ msgstr ""
 "Forschungsdaten mit dem Ziel, neue Konzepte mit etablierten Technologien "
 "und bestehenden Lösungen zu kombinieren."
 
-#: kadi/modules/notifications/templates/notifications/snippets/packaging_files_running.html:15
+#: modules/notifications/templates/notifications/snippets/packaging_files_running.html:15
 msgid "Packaging files..."
 msgstr "Dateien verpacken..."
 
-#: kadi/modules/notifications/templates/notifications/snippets/packaging_files_running.html:17
+#: modules/notifications/templates/notifications/snippets/packaging_files_running.html:17
 msgid "Press x to cancel."
 msgstr "Drücken Sie x, um abzubrechen."
 
-#: kadi/modules/notifications/templates/notifications/snippets/packaging_files_success.html:17
+#: modules/notifications/templates/notifications/snippets/packaging_files_success.html:17
 msgid "Click here to start downloading."
 msgstr "Hier klicken, um den Download zu starten."
 
-#: kadi/modules/records/views.py:246
+#: modules/records/views.py:246
 msgid "New record"
 msgstr "Neuer Record"
 
-#: kadi/modules/records/templates/records/snippets/view_files.html:24
-#: kadi/modules/records/templates/records/view_record.html:24
-#: kadi/modules/records/views.py:413
+#: modules/records/templates/records/snippets/view_files.html:24
+#: modules/records/templates/records/view_record.html:24
+#: modules/records/views.py:413
 msgid "Files"
 msgstr "Dateien"
 
-#: kadi/modules/records/templates/records/add_files.html:30
+#: modules/records/templates/records/add_files.html:30
 #, python-format
 msgid "Inactive uploads will be deleted automatically after %(duration)s."
 msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
 
-#: kadi/modules/records/templates/records/edit_file.html:34
+#: modules/records/templates/records/edit_file.html:34
 msgid "Delete file"
 msgstr "Datei löschen"
 
-#: kadi/modules/records/templates/records/edit_record.html:37
+#: modules/records/templates/records/edit_record.html:37
 msgid "Delete record"
 msgstr "Record löschen"
 
-#: kadi/modules/records/templates/records/manage_links.html:29
+#: modules/records/templates/records/manage_links.html:29
 msgid "Other resources"
 msgstr "Andere Ressourcen"
 
-#: kadi/modules/records/templates/records/records.html:25
+#: modules/records/templates/records/records.html:25
 msgid "Create new record"
 msgstr "Neuen Record erstellen"
 
-#: kadi/modules/records/templates/records/records.html:54
+#: modules/records/templates/records/records.html:54
 msgid "Filter by type"
 msgstr "Nach Typ filtern"
 
-#: kadi/modules/records/templates/records/records.html:55
+#: modules/records/templates/records/records.html:55
 msgid "No types."
 msgstr "Keine Typen."
 
-#: kadi/modules/records/templates/records/records.html:65
+#: modules/records/templates/records/records.html:65
 msgid "Filter by MIME type"
 msgstr "Nach MIME-Typ filtern"
 
-#: kadi/modules/records/templates/records/records.html:66
+#: modules/records/templates/records/records.html:66
 msgid "No MIME types."
 msgstr "Keine MIME-Typen."
 
-#: kadi/modules/records/templates/records/records.html:78
+#: modules/records/templates/records/records.html:78
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
 "connect it with metadata."
@@ -784,7 +784,7 @@ msgstr ""
 "Records sind die Grundkomponenten von Kadi4Mat, da sie Daten enthalten "
 "und diese mit Metadaten verknüpfen."
 
-#: kadi/modules/records/templates/records/records.html:81
+#: modules/records/templates/records/records.html:81
 msgid ""
 "The data of a record can either consist of a single file or of multiple "
 "files (e.g. a series of multiple images) all sharing the same metadata."
@@ -793,363 +793,362 @@ msgstr ""
 "aus mehreren Dateien bestehen (z.B. einer Reihe mehrerer Bilder), die "
 "alle dieselben Metadaten gemeinsam nutzen."
 
-#: kadi/modules/records/templates/records/records.html:92
+#: modules/records/templates/records/records.html:92
 msgid "record"
 msgid_plural "records"
 msgstr[0] "Record"
 msgstr[1] "Records"
 
-#: kadi/modules/records/templates/records/view_file.html:41
+#: modules/records/templates/records/view_file.html:41
 msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
 msgstr ""
 "Diese Prüfsumme (MD5-Hash) kann verwendet werden, um die Integrität "
 "dieser Datei zu überprüfen."
 
-#: kadi/modules/records/templates/records/view_file.html:61
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:78
-#: kadi/templates/snippets/resources/basic_info.html:41
+#: modules/records/templates/records/view_file.html:61
+#: modules/templates/templates/templates/snippets/view_overview.html:78
+#: templates/snippets/resources/basic_info.html:41
 msgid "Created by"
 msgstr "Erstellt von"
 
-#: kadi/modules/records/templates/records/snippets/link_records.html:41
-#: kadi/modules/records/templates/records/view_file.html:66
-#: kadi/modules/settings/templates/settings/manage_tokens.html:97
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:82
-#: kadi/templates/snippets/resources/basic_info.html:45
-#: kadi/templates/snippets/resources/search/form.html:60
-#: kadi/templates/snippets/resources/search/form.html:61
+#: modules/records/templates/records/snippets/link_records.html:41
+#: modules/records/templates/records/view_file.html:66
+#: modules/settings/templates/settings/manage_tokens.html:97
+#: modules/templates/templates/templates/snippets/view_overview.html:82
+#: templates/snippets/resources/basic_info.html:45
+#: templates/snippets/resources/search/form.html:60
+#: templates/snippets/resources/search/form.html:61
 msgid "Created at"
 msgstr "Erstellt am"
 
-#: kadi/modules/records/templates/records/view_file.html:74
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:89
-#: kadi/templates/snippets/resources/basic_info.html:52
+#: modules/records/templates/records/view_file.html:74
+#: modules/templates/templates/templates/snippets/view_overview.html:89
+#: templates/snippets/resources/basic_info.html:52
 msgid "Last modified at"
 msgstr "Zuletzt geändert am"
 
-#: kadi/modules/records/templates/records/view_file.html:100
+#: modules/records/templates/records/view_file.html:100
 msgid "Note that preview data may be truncated."
 msgstr "Vorschaudaten sind möglicherweise gekürzt."
 
-#: kadi/modules/records/templates/records/view_file.html:102
+#: modules/records/templates/records/view_file.html:102
 msgid "No preview available."
 msgstr "Keine Vorschau vorhanden."
 
-#: kadi/modules/records/templates/records/snippets/base_record_form.html:22
-#: kadi/modules/templates/templates/templates/snippets/record_template_form.html:23
+#: modules/records/templates/records/snippets/base_record_form.html:22
+#: modules/templates/templates/templates/snippets/record_template_form.html:23
 msgid "Enter or search for a record type"
 msgstr "Record-Typ eingeben oder suchen"
 
-#: kadi/modules/records/templates/records/snippets/link_records.html:39
-#: kadi/modules/settings/templates/settings/manage_tokens.html:96
+#: modules/records/templates/records/snippets/link_records.html:39
+#: modules/settings/templates/settings/manage_tokens.html:96
 msgid "Name"
 msgstr "Name"
 
-#: kadi/modules/records/templates/records/snippets/manage_file_menu.html:25
+#: modules/records/templates/records/snippets/manage_file_menu.html:25
 msgid "File"
 msgstr "Datei"
 
-#: kadi/modules/records/templates/records/snippets/manage_file_menu.html:30
+#: modules/records/templates/records/snippets/manage_file_menu.html:30
 msgid "Edit file"
 msgstr "Datei editieren"
 
-#: kadi/modules/records/templates/records/snippets/manage_record_menu.html:24
+#: modules/records/templates/records/snippets/manage_record_menu.html:24
 msgid "Add files"
 msgstr "Dateien hinzufügen"
 
-#: kadi/modules/records/templates/records/snippets/manage_record_menu.html:28
+#: modules/records/templates/records/snippets/manage_record_menu.html:28
 msgid "Edit record"
 msgstr "Record bearbeiten"
 
-#: kadi/modules/records/templates/records/snippets/view_files.html:32
+#: modules/records/templates/records/snippets/view_files.html:32
 msgid "Download all"
 msgstr "Alle runterladen"
 
-#: kadi/modules/records/templates/records/snippets/view_files.html:64
-#: kadi/modules/settings/templates/settings/manage_trash.html:80
+#: modules/records/templates/records/snippets/view_files.html:65
+#: modules/settings/templates/settings/manage_trash.html:80
 msgid "Delete"
 msgstr "Löschen"
 
-#: kadi/modules/records/templates/records/snippets/view_links.html:16
+#: modules/records/templates/records/snippets/view_links.html:16
 msgid "Linked to this record"
 msgstr "Mit diesem Record verlinkt"
 
-#: kadi/modules/records/templates/records/snippets/view_links.html:21
+#: modules/records/templates/records/snippets/view_links.html:21
 msgid "Linked from these records"
 msgstr "Von diesen Records verlinkt"
 
-#: kadi/modules/records/templates/records/snippets/view_overview.html:28
+#: modules/records/templates/records/snippets/view_overview.html:28
 msgid "Copy record"
 msgstr "Record kopieren"
 
-#: kadi/modules/records/templates/records/snippets/view_overview.html:53
-#: kadi/modules/records/templates/records/snippets/view_overview.html:64
-#: kadi/templates/snippets/resources/search/results.html:82
+#: modules/records/templates/records/snippets/view_overview.html:53
+#: modules/records/templates/records/snippets/view_overview.html:64
+#: templates/snippets/resources/search/results.html:82
 msgid "Extra metadata"
 msgstr "Extra-Metadaten"
 
-#: kadi/modules/records/templates/records/snippets/view_overview.html:59
+#: modules/records/templates/records/snippets/view_overview.html:59
 msgid "Export as template"
 msgstr "Als Template exportieren"
 
-#: kadi/modules/records/templates/records/snippets/view_overview.html:67
+#: modules/records/templates/records/snippets/view_overview.html:67
 msgid "No extra metadata."
 msgstr "Keine Extra-Metadaten."
 
-#: kadi/modules/records/templates/records/snippets/view_revisions.html:17
+#: modules/records/templates/records/snippets/view_revisions.html:17
 msgid "Record revisions"
 msgstr "Recordrevisionen"
 
-#: kadi/modules/records/templates/records/snippets/view_revisions.html:22
+#: modules/records/templates/records/snippets/view_revisions.html:22
 msgid "File revisions"
 msgstr "Dateirevisionen"
 
-#: kadi/modules/settings/templates/settings/snippets/menu.html:24
-#: kadi/modules/settings/views.py:114
+#: modules/settings/templates/settings/snippets/menu.html:24
+#: modules/settings/views.py:114
 msgid "Password"
 msgstr "Passwort"
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:90
-#: kadi/modules/settings/templates/settings/snippets/menu.html:29
-#: kadi/modules/settings/views.py:149
+#: modules/settings/templates/settings/manage_tokens.html:90
+#: modules/settings/templates/settings/snippets/menu.html:29
+#: modules/settings/views.py:149
 msgid "Access tokens"
 msgstr "Access Tokens"
 
-#: kadi/modules/settings/templates/settings/snippets/menu.html:33
-#: kadi/modules/settings/views.py:163
+#: modules/settings/templates/settings/snippets/menu.html:33
+#: modules/settings/views.py:163
 msgid "Trash"
 msgstr "Papierkorb"
 
-#: kadi/modules/settings/templates/settings/base.html:19
-#: kadi/modules/settings/templates/settings/base.html:24
-#: kadi/templates/base.html:127
+#: modules/settings/templates/settings/base.html:19
+#: modules/settings/templates/settings/base.html:24 templates/base.html:127
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: kadi/modules/settings/templates/settings/edit_profile.html:29
+#: modules/settings/templates/settings/edit_profile.html:29
 msgid "Your email address has not yet been confirmed."
 msgstr "Ihre E-Mail-Adresse wurde noch nicht bestätigt."
 
-#: kadi/modules/settings/templates/settings/edit_profile.html:32
+#: modules/settings/templates/settings/edit_profile.html:32
 msgid "Confirm email address"
 msgstr "E-Mail-Adresse bestätigen"
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:30
+#: modules/settings/templates/settings/manage_tokens.html:30
 msgid "A new personal access token has been created."
 msgstr "Ein neues persönliches Access Token wurde erstellt."
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:31
+#: modules/settings/templates/settings/manage_tokens.html:31
 msgid "Please keep it somewhere safe as you will not be able to access it again."
 msgstr ""
 "Bitte bewahren Sie es an einem sicheren Ort auf, da Sie später nicht mehr"
 " darauf zugreifen können."
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:33
+#: modules/settings/templates/settings/manage_tokens.html:33
 msgid "Your personal access token"
 msgstr "Ihr persönliches Access Token"
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:50
-#: kadi/modules/settings/templates/settings/manage_tokens.html:99
+#: modules/settings/templates/settings/manage_tokens.html:50
+#: modules/settings/templates/settings/manage_tokens.html:99
 msgid "Scopes"
 msgstr "Scopes"
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:55
+#: modules/settings/templates/settings/manage_tokens.html:55
 msgid "Scopes can restrict a token's access to specific resources or actions."
 msgstr ""
 "Scopes können den Zugriff eines Tokens auf bestimmte Ressourcen oder "
 "Aktionen einschränken."
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:85
+#: modules/settings/templates/settings/manage_tokens.html:85
 msgid "No access tokens."
 msgstr "Keine Access Tokens."
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:98
+#: modules/settings/templates/settings/manage_tokens.html:98
 msgid "Expires at"
 msgstr "Läuft ab am"
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:107
+#: modules/settings/templates/settings/manage_tokens.html:107
 msgid "Expired"
 msgstr "Abgelaufen"
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:120
+#: modules/settings/templates/settings/manage_tokens.html:120
 msgid "Never"
 msgstr "Nie"
 
-#: kadi/modules/settings/templates/settings/manage_tokens.html:128
+#: modules/settings/templates/settings/manage_tokens.html:128
 msgid "Full access"
 msgstr "Vollzugriff"
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:28
+#: modules/settings/templates/settings/manage_trash.html:28
 msgid "No deleted resources."
 msgstr "Keine gelöschten Ressourcen."
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:34
+#: modules/settings/templates/settings/manage_trash.html:34
 msgid "Deleted resources"
 msgstr "Gelöschte Ressourcen"
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:40
+#: modules/settings/templates/settings/manage_trash.html:40
 #, python-format
 msgid "Resources will be deleted permanently after %(duration)s."
 msgstr "Ressourcen werden nach %(duration)s dauerhaft gelöscht."
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:49
-#: kadi/templates/snippets/resources/search/form.html:62
-#: kadi/templates/snippets/resources/search/form.html:63
+#: modules/settings/templates/settings/manage_trash.html:49
+#: templates/snippets/resources/search/form.html:62
+#: templates/snippets/resources/search/form.html:63
 msgid "Title"
 msgstr "Titel"
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:50
-#: kadi/templates/snippets/resources/search/form.html:64
-#: kadi/templates/snippets/resources/search/form.html:65
+#: modules/settings/templates/settings/manage_trash.html:50
+#: templates/snippets/resources/search/form.html:64
+#: templates/snippets/resources/search/form.html:65
 msgid "Identifier"
 msgstr "Identifier"
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:51
+#: modules/settings/templates/settings/manage_trash.html:51
 msgid "Type"
 msgstr "Typ"
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:52
+#: modules/settings/templates/settings/manage_trash.html:52
 msgid "Deleted at"
 msgstr "Gelöscht am"
 
-#: kadi/modules/settings/templates/settings/manage_trash.html:74
-#: kadi/modules/settings/templates/settings/manage_trash.html:77
+#: modules/settings/templates/settings/manage_trash.html:74
+#: modules/settings/templates/settings/manage_trash.html:77
 msgid "Restore"
 msgstr "Wiederherstellen"
 
-#: kadi/modules/templates/views.py:95
+#: modules/templates/views.py:95
 msgid "New record template"
 msgstr "Neues Record-Template"
 
-#: kadi/modules/templates/views.py:123
+#: modules/templates/views.py:123
 msgid "New extras template"
 msgstr "Neues Extras-Template"
 
-#: kadi/modules/templates/templates/templates/edit_template.html:37
+#: modules/templates/templates/templates/edit_template.html:37
 msgid "Delete template"
 msgstr "Template löschen"
 
-#: kadi/modules/templates/templates/templates/templates.html:23
+#: modules/templates/templates/templates/templates.html:23
 msgid "Create new template"
 msgstr "Neues Template erstellen"
 
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:51
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:58
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:66
-#: kadi/modules/templates/templates/templates/templates.html:30
+#: modules/templates/templates/templates/snippets/view_overview.html:51
+#: modules/templates/templates/templates/snippets/view_overview.html:58
+#: modules/templates/templates/templates/snippets/view_overview.html:66
+#: modules/templates/templates/templates/templates.html:30
 msgid "Extras"
 msgstr "Extras"
 
-#: kadi/modules/templates/templates/templates/templates.html:42
+#: modules/templates/templates/templates/templates.html:42
 msgid "Filter templates by name"
 msgstr "Templates nach Namen filtern"
 
-#: kadi/modules/templates/templates/templates/snippets/manage_template_menu.html:24
+#: modules/templates/templates/templates/snippets/manage_template_menu.html:24
 msgid "Edit template"
 msgstr "Template bearbeiten"
 
-#: kadi/modules/templates/templates/templates/snippets/view_overview.html:69
+#: modules/templates/templates/templates/snippets/view_overview.html:69
 msgid "No extras."
 msgstr "Keine Extras."
 
-#: kadi/modules/workflows/templates/workflows/base.html:19
-#: kadi/modules/workflows/views.py:31
+#: modules/workflows/templates/workflows/base.html:19
+#: modules/workflows/views.py:31
 msgid "Workflows"
 msgstr "Workflows"
 
-#: kadi/modules/workflows/templates/workflows/workflows.html:21
-#: kadi/modules/workflows/views.py:50
+#: modules/workflows/templates/workflows/workflows.html:21
+#: modules/workflows/views.py:50
 msgid "Workflow editor"
 msgstr "Workflow-Editor"
 
-#: kadi/modules/workflows/templates/workflows/workflows.html:28
+#: modules/workflows/templates/workflows/workflows.html:28
 msgid "Filter workflows by name"
 msgstr "Workflows nach Namen filtern"
 
-#: kadi/modules/workflows/templates/workflows/workflows.html:35
+#: modules/workflows/templates/workflows/workflows.html:35
 msgid "No workflows."
 msgstr "Keine Workflows."
 
-#: kadi/templates/base.html:67
+#: templates/base.html:67
 msgid "New resource"
 msgstr "Neue Ressource"
 
-#: kadi/templates/base.html:89
+#: templates/base.html:89
 msgid "New template"
 msgstr "Neues Template"
 
-#: kadi/templates/base.html:124
+#: templates/base.html:124
 msgid "My resources"
 msgstr "Meine Ressourcen"
 
-#: kadi/templates/base.html:131 kadi/templates/base.html:139
+#: templates/base.html:131 templates/base.html:139
 msgid "Logout"
 msgstr "Ausloggen"
 
-#: kadi/templates/base.html:223
+#: templates/base.html:223
 msgid "Language"
 msgstr "Sprache"
 
-#: kadi/templates/base.html:226
+#: templates/base.html:226
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: kadi/templates/base.html:239
+#: templates/base.html:239
 msgid "https://www.kit.edu/english"
 msgstr "https://www.kit.edu"
 
-#: kadi/templates/base.html:240
+#: templates/base.html:240
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
 
-#: kadi/templates/snippets/resources/search/filter.html:46
+#: templates/snippets/resources/search/filter.html:46
 msgid "Show less"
 msgstr "Weniger anzeigen"
 
-#: kadi/templates/snippets/resources/search/filter.html:51
+#: templates/snippets/resources/search/filter.html:51
 msgid "Show all"
 msgstr "Mehr anzeigen"
 
-#: kadi/templates/snippets/resources/search/form.html:23
+#: templates/snippets/resources/search/form.html:23
 msgid "Search"
 msgstr "Suchen"
 
-#: kadi/templates/snippets/resources/search/form.html:53
+#: templates/snippets/resources/search/form.html:53
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-#: kadi/templates/snippets/resources/search/form.html:57
+#: templates/snippets/resources/search/form.html:57
 msgid "Relevance"
 msgstr "Relevanz"
 
-#: kadi/templates/snippets/resources/search/form.html:58
-#: kadi/templates/snippets/resources/search/form.html:60
+#: templates/snippets/resources/search/form.html:58
+#: templates/snippets/resources/search/form.html:60
 msgid "newest first"
 msgstr "neueste zuerst"
 
-#: kadi/templates/snippets/resources/search/form.html:59
-#: kadi/templates/snippets/resources/search/form.html:61
+#: templates/snippets/resources/search/form.html:59
+#: templates/snippets/resources/search/form.html:61
 msgid "oldest first"
 msgstr "älteste zuerst"
 
-#: kadi/templates/snippets/resources/search/form.html:62
-#: kadi/templates/snippets/resources/search/form.html:64
+#: templates/snippets/resources/search/form.html:62
+#: templates/snippets/resources/search/form.html:64
 msgid "ascending"
 msgstr "aufsteigend"
 
-#: kadi/templates/snippets/resources/search/form.html:63
-#: kadi/templates/snippets/resources/search/form.html:65
+#: templates/snippets/resources/search/form.html:63
+#: templates/snippets/resources/search/form.html:65
 msgid "descending"
 msgstr "absteigend"
 
-#: kadi/templates/snippets/resources/search/form.html:82
+#: templates/snippets/resources/search/form.html:82
 msgid "Search extras"
 msgstr "Extras durchsuchen"
 
-#: kadi/templates/snippets/resources/search/results.html:51
+#: templates/snippets/resources/search/results.html:51
 msgid "Created"
 msgstr "Erstellt"
 
-#: kadi/templates/snippets/resources/search/results.html:105
+#: templates/snippets/resources/search/results.html:105
 msgid "No results."
 msgstr "Keine Ergebnisse."

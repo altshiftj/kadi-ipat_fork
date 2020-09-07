@@ -24,9 +24,10 @@ new Vue({
         .then(() => kadi.getNotifications())
         .catch((error) => {
           if (error.request.status === 429) {
+            // Use the error message from the backend.
             kadi.alert(error.response.data.description, {type: 'info'});
           } else {
-            kadi.alert(error.response.data.description, {xhr: error.request});
+            kadi.alert(i18n.t('error.packageFiles'), {xhr: error.request});
           }
         })
         .finally(() => this.requestInProgress = false);
@@ -58,12 +59,12 @@ new Vue({
       const identifier = kadi.js_resources.identifier;
 
       axios.post(kadi.js_resources.new_template_endpoint, {name: identifier, type: 'extras', data: extras})
-        .then(() => kadi.alert(`Template '${identifier}' created successfully.`, {type: 'success'}))
-        .catch((error) => kadi.alert('Error creating template.', {xhr: error.request}))
+        .then(() => kadi.alert(i18n.t('success.createTemplateIdentifier', {identifier}), {type: 'success'}))
+        .catch((error) => kadi.alert(i18n.t('error.createTemplate'), {xhr: error.request}))
         .finally(() => this.requestInProgress = false);
     },
     deleteFile(file) {
-      if (!confirm(`Are you sure you want to delete '${file.name}'?`)) {
+      if (!confirm(i18n.t('warning.deleteIdentifier', {identifier: file.name}))) {
         return;
       }
 
@@ -73,10 +74,10 @@ new Vue({
         .then(() => {
           this.$refs.filesPagination.update();
           this.$refs.fileRevisionsPagination.update();
-          kadi.alert('File deleted successfully.', {type: 'success', scrollTo: false});
+          kadi.alert(i18n.t('success.deleteFile'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error removing file.', {xhr: error.request});
+          kadi.alert(i18n.t('error.deleteFile'), {xhr: error.request});
           file.disabled = false;
         });
     },

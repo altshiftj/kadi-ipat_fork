@@ -46,14 +46,28 @@ Translations in the frontend refer to both frontend code itself as well as
 client-side rendered templates and components.
 
 For all frontend translations, the ``i18next`` library is used, which requires
-translations in JSON format. Those translations can be found inside the
-``assets/translations`` directory, which also contains the default language.
-The reason is that the library uses keys for each string to translate, instead
-of using the strings of the default language directly.
+translations in JSON format. The translations can be found inside the
+``assets/translations`` directory and also contain the default language, since
+the library uses keys for each string to translate, instead of using the
+strings to translate directly.
 
 The following example illustrates how a translation can be loaded using a
 specified key as well as interpolation:
 
 .. code-block:: js
 
-  i18n.t('warning', {identifier: 'foo'})
+  i18n.t('warning.removeIdentifier', {identifier: 'foo'})
+
+The respective key (which is a nested key in this case) has to be added
+manually to the translation file of the default language. To synchronize the
+new key with all other translation files, the following command can be used
+instead of doing that step manually as well:
+
+.. code-block:: bash
+
+  kadi i18n sync
+
+This will add any new key from the default translation file to all other
+translation files with an empty string as value. Furthermore, all keys will be
+sorted alphabetically. Note that keys that are not part of the default
+translation file will be removed.

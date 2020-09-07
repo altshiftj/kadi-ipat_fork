@@ -30,10 +30,10 @@ new Vue({
       axios.delete(token._actions.remove)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert('Access token removed successfully.', {type: 'success', scrollTo: false});
+          kadi.alert(i18n.t('success.removeToken'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error removing access token.', {xhr: error.request});
+          kadi.alert(i18n.t('error.removeToken'), {xhr: error.request});
           token.disabled = false;
         });
     },
