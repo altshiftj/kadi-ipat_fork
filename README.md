@@ -4,8 +4,10 @@
 software for managing research data with the aim of combining new concepts with
 established technologies and existing solutions.
 
-More information as well as a restricted prototypical installation can be found
-[here](https://kadi4mat.iam-cms.kit.edu/ "Kadi4Mat").
+More information as well as a restricted demo installation can be found
+[here](https://kadi4mat.iam-cms.kit.edu/ "Kadi4Mat"). The work in progress
+developer documentation can be found
+[here](https://kadi4mat.readthedocs.io/en/latest/ "Kadi4Mat Documentation").
 
 ## Documentation
 

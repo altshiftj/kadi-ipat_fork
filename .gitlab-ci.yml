@@ -13,7 +13,6 @@ before_script:
 stages:
   - pre
   - test
-  - deploy
 
 pre-commit:
   stage: pre
@@ -97,17 +96,3 @@ test-docs:
   script:
     - pip install tox
     - tox -e docs
-
-deploy-docs:
-  stage: deploy
-  tags:
-    - docker
-  only:
-    - master@iam-cms/kadi
-  except:
-    - schedules
-  script:
-    - pip install -e .[docs]
-    - make -C docs/ html
-    - rm -rf /kadi-docs/*
-    - cp -r docs/build/html/* /kadi-docs
