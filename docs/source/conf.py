@@ -76,8 +76,8 @@ html_theme_options = {"navigation_depth": 5}
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
 
-# Custom css files relative to the static path
+# Custom CSS files relative to the static path.
 html_css_files = ["custom.css"]
 
-# Change master doc from 'contents' to 'index'
+# Change master doc from 'contents' to 'index'.
 master_doc = "index"

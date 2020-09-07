@@ -21,17 +21,30 @@ with open(os.path.join("kadi", "version.py")) as f:
     exec(f.read())
 
 
+with open("README.md") as f:
+    long_description = f.read()
+
+
 setup(
     name="kadi",
     version=__version__,
-    url="https://kadi4mat.iam-cms.kit.edu",
     license="Apache-2.0",
     author="Karlsruhe Institute of Technology",
     description="Kadi4Mat, the Karlsruhe Data Infrastructure for Materials Science.",
+    long_description=long_description,
+    long_description_content_type="text/markdown",
+    url="https://gitlab.com/iam-cms/kadi",
     packages=find_packages(exclude=("tests", "tests.*")),
     include_package_data=True,
     python_requires=">=3.6",
     zip_safe=False,
+    classifiers=[
+        "Development Status :: 4 - Beta",
+        "License :: OSI Approved :: Apache Software License",
+        "Operating System :: POSIX :: Linux",
+        "Programming Language :: JavaScript",
+        "Programming Language :: Python :: 3",
+    ],
     install_requires=[
         "celery>=4.4.7",
         "chardet>=3.0.4",

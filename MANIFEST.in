@@ -1,13 +1,3 @@
-recursive-include kadi *.html *.txt
+global-exclude *.pyc __pycache__
 
-graft kadi/assets
-graft kadi/cli/templates
-graft kadi/migrations
-graft kadi/static
-graft kadi/templates
-graft kadi/translations
-
-global-exclude *.pyc __pycache__ *.mo
-
-prune kadi/static/dist
-prune kadi/static/manifest.json
+graft kadi

@@ -361,8 +361,9 @@ class AutoflaskBase(_AutoflaskBase):
             if self.version:
                 if not re.match(f"^.*_v{self.version.replace('.', '_')}$", endpoint):
                     continue
+            # Otherwise skip all versioned endpoints.
             else:
-                if re.match("^.*_v[0-9]+.[0-9]+$", endpoint):
+                if re.match("^.*_v[0-9]+_[0-9]+$", endpoint):
                     continue
 
             view_doc = view.__doc__ or ""

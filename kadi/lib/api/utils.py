@@ -134,8 +134,7 @@ def is_api_request():
     :return: ``True`` if the request is an API request, ``False`` otherwise.
     """
     return (
-        has_request_context()
-        and re.match("^\\/api($|\\/.*)$", request.path) is not None
+        has_request_context() and re.match(r"^\/api($|\/.*)$", request.path) is not None
     )
 
 
@@ -162,7 +161,7 @@ def get_api_version():
         api_versions = current_app.config["API_VERSIONS"]
 
         parts = request.path[1:].split("/")
-        if len(parts) > 1 and re.match("^v[0-9]+.[0-9]+$", parts[1]):
+        if len(parts) > 1 and re.match(r"^v[0-9]+\.[0-9]+$", parts[1]):
             api_version = parts[1][1:]
 
             if api_version in api_versions:
