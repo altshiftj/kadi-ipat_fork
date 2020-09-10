@@ -83,7 +83,7 @@ def test_tags_field():
     class _TestForm(KadiForm):
         test = TagsField("Test", max_len=max_len)
 
-    form = _TestForm(formdata=MultiDict({"test": [" A ", "a   b"]}))
+    form = _TestForm(formdata=MultiDict({"test": [" A ", "a", "a   b"]}))
 
     assert form.validate()
     assert form.test.data == ["a", "a b"]

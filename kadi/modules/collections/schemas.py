@@ -105,7 +105,7 @@ class CollectionSchema(KadiSchema):
         check_duplicate_identifier(data, Collection, exclude=self.previous_collection)
 
         if "tags" in data:
-            data["tags"] = [tag["name"] for tag in data["tags"]]
+            data["tags"] = list({tag["name"] for tag in data["tags"]})
 
         return data
 

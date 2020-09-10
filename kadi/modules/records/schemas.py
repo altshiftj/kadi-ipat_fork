@@ -115,7 +115,7 @@ class RecordSchema(KadiSchema):
         check_duplicate_identifier(data, Record, exclude=self.previous_record)
 
         if "tags" in data:
-            data["tags"] = [tag["name"] for tag in data["tags"]]
+            data["tags"] = list({tag["name"] for tag in data["tags"]})
 
         return data
 
