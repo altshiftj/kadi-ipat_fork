@@ -14,10 +14,9 @@
 
 <h4 id="records">Records</h4>
 <p>
-  Records are the basic components of Kadi4Mat, since they contain data and connect it with metadata. They also act as
-  input and output for calculations and analysis tools. The data of a record can either consist of a single file or of
-  multiple files (e.g. a series of multiple images) all sharing the same metadata. Records can also be grouped into
-  collections or linked to groups, as described later.
+  Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata. The data of a record
+  can either consist of a single file or of multiple files (e.g. a series of multiple images) all sharing the same
+  metadata. Records can also be grouped into collections or linked to groups, as described later.
 </p>
 <h5 id="new-record">Creating a new record</h5>
 <p>
@@ -26,20 +25,20 @@
   kind of record. This custom metadata consists of key-value pairs, where each entry has at least a unique key, a type
   and a corresponding value. The following types can be used:
   <dl class="row mb-0">
-    <dt class="col-3"><strong>String</strong></dt>
-    <dd class="col-9">A single text value.</dd>
-    <dt class="col-3"><strong>Integer</strong></dt>
-    <dd class="col-9">A single integer value. Integer values can optionally have a unit further describing it.</dd>
-    <dt class="col-3"><strong>Float</strong></dt>
-    <dd class="col-9">A single floating point value. Float values can optionally have a unit further describing it.</dd>
-    <dt class="col-3"><strong>Boolean</strong></dt>
-    <dd class="col-9">A single boolean value which can either be true or false.</dd>
-    <dt class="col-3"><strong>Date</strong></dt>
-    <dd class="col-9">A date and time value which is selected from a date picker.</dd>
-    <dt class="col-3"><strong>Dictionary</strong></dt>
-    <dd class="col-9">A nested value which can be used to combine multiple values ​​under a single key.</dd>
-    <dt class="col-3"><strong>List</strong></dt>
-    <dd class="col-9">
+    <dt class="col-md-2"><strong>String</strong></dt>
+    <dd class="col-md-10">A single text value.</dd>
+    <dt class="col-md-2"><strong>Integer</strong></dt>
+    <dd class="col-md-10">A single integer value. Integer values can optionally have a unit further describing it.</dd>
+    <dt class="col-md-2"><strong>Float</strong></dt>
+    <dd class="col-md-10">A single floating point value. Float values can optionally have a unit further describing it.</dd>
+    <dt class="col-md-2"><strong>Boolean</strong></dt>
+    <dd class="col-md-10">A single boolean value which can either be true or false.</dd>
+    <dt class="col-md-2"><strong>Date</strong></dt>
+    <dd class="col-md-10">A date and time value which is selected from a date picker.</dd>
+    <dt class="col-md-2"><strong>Dictionary</strong></dt>
+    <dd class="col-md-10">A nested value which can be used to combine multiple values ​​under a single key.</dd>
+    <dt class="col-md-2"><strong>List</strong></dt>
+    <dd class="col-md-10">
       A nested value which is similar to dictionaries with the difference that none of the values ​​in a list has a key.
     </dd>
   </dl>
@@ -67,35 +66,35 @@
   respective item in the navigation menu of a record. The menu items are briefly described below:
 </p>
 <dl class="row">
-  <dt class="col-lg-2">Record</dt>
-  <dd class="col-lg-10">
+  <dt class="col-md-2">Record</dt>
+  <dd class="col-md-10">
     This view gives an overview of the whole record, divided into different tabs, including all of its metadata and
     files, linked resources and access permissions. Each file of a record also has another navigation menu similar to
     that of a record, accessed by clicking on the respective file. This menu provides the following two views:
     <dl class="row mt-2">
-      <dt class="col-lg-2">File</dt>
-      <dd class="col-lg-10">
+      <dt class="col-md-2">File</dt>
+      <dd class="col-md-10">
         Shows an overview about the file with some additional information. For certain file types a basic preview
         functionality is already built-in as well.
       </dd>
-      <dt class="col-lg-2">Edit file</dt>
-      <dd class="col-lg-10">
+      <dt class="col-md-2">Edit file</dt>
+      <dd class="col-md-10">
         Allows editing the basic file metadata. Optionally, a description can also be specified.
       </dd>
     </dl>
   </dd>
-  <dt class="col-lg-2">Add files</dt>
-  <dd class="col-lg-10">
+  <dt class="col-md-2">Add files</dt>
+  <dd class="col-md-10">
     The <em>Add files</em> view is essential when <a href="#new-record"><strong>creating a new record</strong></a>, but
     can also be used to manage existing files.
   </dd>
-  <dt class="col-lg-2">Edit record</dt>
-  <dd class="col-lg-10">
+  <dt class="col-md-2">Edit record</dt>
+  <dd class="col-md-10">
     This view allows editing the metadata of the record, which is mostly identical to creating a record. The main
     difference is that it is also possible to delete the record.
   </dd>
-  <dt class="col-lg-2">Manage links</dt>
-  <dd class="col-lg-10">
+  <dt class="col-md-2">Manage links</dt>
+  <dd class="col-md-10">
     In this view, a record can be linked to other resources, namely collections, groups or other records. While
     collections are simply logical groupings of multiple records, linking to a group affiliates a record with that group
     and also makes it accessible from the group overview. Links to another record can also contain additional
@@ -103,19 +102,10 @@
     Linking resources requires permission to link in both resources that should be linked together. Also, users still
     won't be able to view any linked resources if they have no explicit permission to do so.
   </dd>
-  <dt class="col-lg-2">Manage permissions</dt>
-  <dd class="col-lg-10">
+  <dt class="col-md-2">Manage permissions</dt>
+  <dd class="col-md-10">
     This view allows to explicitly set access permissions for the record to individual users or groups. Currently, this
     works through using predefined roles. Details about the specific actions each role provides can be found using the
     <em>Role permissions</em> popover in this view.
-  </dd>
-  <dt class="col-lg-2">Tools</dt>
-  <dd class="col-lg-10">
-    This view provides access to calculation and analysis tools, if any of such tools are installed and registered in
-    the application, as well as an overview about one's previous, successful calculations. The current record,
-    specifically its data and metadata, acts as input for such a tool, which runs some calculations in the background
-    and can add one or more metadata entries to the record as a result or one or more new records containing output data
-    and metadata. Note that this feature is only experimental at the moment and therefore should be regarded as only the
-    first step of the future implementation of a more complex and powerful data analysis workflow.
   </dd>
 </dl>

@@ -247,13 +247,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         db.session.add(record)
         return record
 
-    def get_files(self):
-        # pylint: disable=missing-function-docstring
-
-        # Note: This function is only for convenience for calculation tools and can most
-        # likely be removed later.
-        return self.active_files.all()
-
 
 class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
     """Model to represent links between records containing metadata."""

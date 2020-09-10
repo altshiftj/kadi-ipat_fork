@@ -58,7 +58,6 @@ setup(
         "Flask-Limiter>=1.3.1",
         "Flask-Login>=0.5.0",
         "Flask-Migrate>=2.5.3",
-        "Flask-PluginEngine>=0.3.1",
         "Flask-SQLAlchemy>=2.4.4",
         "flask-talisman>=0.7.0",
         "Flask-WTF>=0.14.3",

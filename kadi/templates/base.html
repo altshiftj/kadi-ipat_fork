@@ -164,8 +164,7 @@
           <div class="col-lg-2 order-1 order-lg-1">
             <div id="notification-alerts" class="container" v-cloak>
               {% for category, message in get_flashed_messages(with_categories=true) %}
-                <notification-alert message="{{ message }}" type="{{ category }}">
-                </notification-alert>
+                <notification-alert message="{{ message }}" type="{{ category }}"></notification-alert>
               {% endfor %}
               <notification-alert v-for="alert in alerts"
                                   :key="alert.id"
@@ -186,8 +185,8 @@
                   </ol>
                 </nav>
               {% endif %}
-              {# As most pages use Vue, the wrapper below is inserted into every page. In cases where this is not
-                 needed/wanted, the content_wrapper block can be used instead. #}
+              {# As most pages use Vue, the wrapper below is inserted into every page. In cases where this is not needed
+                 or wanted, the content_wrapper block can be used instead. #}
               {% block content_wrapper %}
                 <div id="vm" v-cloak>
                   {% block content %}{% endblock %}

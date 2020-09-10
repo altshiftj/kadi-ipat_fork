@@ -20,7 +20,6 @@ import sentry_sdk
 from flask import Flask
 from flask.logging import default_handler
 from flask_babel import lazy_gettext
-from flask_pluginengine import PluginFlaskMixin
 from pluggy import PluginManager
 from sentry_sdk.integrations.flask import FlaskIntegration
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -34,7 +33,6 @@ from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.ext.login import login
 from kadi.ext.migrate import migrate
-from kadi.ext.plugin_engine import plugin_engine
 from kadi.ext.talisman import talisman
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.models import AccessToken
@@ -44,7 +42,6 @@ from kadi.lib.format import durationformat
 from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
 from kadi.lib.forms import json_field
-from kadi.lib.plugins.tasks import _run_calculation_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
 from kadi.lib.search.core import SearchableMixin
@@ -100,10 +97,6 @@ from kadi.plugins import hookspecs
 from kadi.plugins.utils import template_hook
 
 
-class KadiFlask(PluginFlaskMixin, Flask):
-    """Main application class."""
-
-
 def create_app(flask_env=None):
     """Create a new Flask application object.
 
@@ -112,7 +105,7 @@ def create_app(flask_env=None):
         ``"production"``.
     :return: The new application object.
     """
-    app = KadiFlask(__name__)
+    app = Flask(__name__)
 
     if flask_env is None:
         flask_env = os.environ.get("FLASK_ENV", "production")
@@ -191,8 +184,6 @@ def _init_extensions(app):
     limiter.init_app(app)
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config["MIGRATIONS_PATH"])
-    plugin_engine.init_app(app)
-    plugin_engine.load_plugins(app)
     talisman.init_app(app, **app.config["FLASK_TALISMAN_OPTIONS"])
 
     sentry_dsn = app.config["SENTRY_DSN"]
@@ -235,7 +226,6 @@ def _init_celery(app):
     celery.tasks.register(_merge_chunks_task)
     celery.tasks.register(_package_files_task)
     celery.tasks.register(_purge_record_task)
-    celery.tasks.register(_run_calculation_task)
     celery.tasks.register(_send_mail_task)
 
 

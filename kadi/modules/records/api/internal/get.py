@@ -21,11 +21,7 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
-from kadi.lib.plugins.schemas import CalculationToolSchema
-from kadi.lib.plugins.utils import get_calculation_tools as _get_calculation_tools
 from kadi.lib.resources.api import get_selected_resources
-from kadi.lib.tasks.models import Task
-from kadi.lib.tasks.schemas import TaskSchema
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -185,37 +181,3 @@ def download_temporary_file(record_id, temporary_file_id):
         abort(404)
 
     return _download_temporary_file(temporary_file)
-
-
-# pylint: disable=missing-function-docstring
-
-
-@route("/records/<int:id>/tools", v=None)
-@permission_required("update", "record", "id")
-@internal_endpoint
-def get_calculation_tools(id):
-    Record.query.get_active_or_404(id)
-    tools = _get_calculation_tools()
-
-    schema = CalculationToolSchema(many=True)
-    tools = schema.dump(tools)
-
-    return json_response(200, tools)
-
-
-@route("/records/<int:id>/tools/tasks", v=None)
-@permission_required("update", "record", "id")
-@internal_endpoint
-def get_calculation_tasks(id):
-    record = Record.query.get_active_or_404(id)
-    tasks = Task.query.filter(
-        Task.name == "kadi.plugins.run_calculation",
-        Task.creator == current_user,
-        Task.state == "success",
-        Task.arguments["args"][1].astext == str(record.id),
-    ).order_by(Task.created_at.desc())
-
-    schema = TaskSchema(many=True, exclude=["creator"])
-    tasks = schema.dump(tasks)
-
-    return json_response(200, tasks)

@@ -43,14 +43,10 @@ from .models import RecordLink
 from .utils import get_export_data
 from kadi.ext.db import db
 from kadi.lib.forms import field_to_dict
-from kadi.lib.plugins.tasks import start_run_calculation_task
-from kadi.lib.plugins.utils import get_calculation_tools
-from kadi.lib.plugins.utils import parse_calculation_args
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.tags.models import Tag
-from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -411,57 +407,6 @@ def add_files(id):
     """Page to add files to a record."""
     record = Record.query.get_active_or_404(id)
     return render_template("records/add_files.html", title=_("Files"), record=record)
-
-
-@bp.route("/<int:id>/tools", methods=["GET", "POST"])
-@permission_required("update", "record", "id")
-def manage_tools(id):
-    """Page to manage the tools of a record."""
-    record = Record.query.get_active_or_404(id)
-
-    tools = [tool.name for tool in get_calculation_tools()]
-    tool = request.form.get("_tool")
-    validated_args = {}
-
-    if request.method == "POST" and tool in tools:
-        parsed_args = parse_calculation_args(tool, request.form)
-
-        if parsed_args.has_error:
-            validated_args = parsed_args.results
-            flash("Error parsing arguments.", "danger")
-        else:
-            task = Task.query.filter(
-                Task.name == "kadi.plugins.run_calculation",
-                Task.creator == current_user,
-                Task.state.in_(["pending", "running"]),
-            ).first()
-
-            if task:
-                flash("A calculation task is already running.", "info")
-            else:
-                task = start_run_calculation_task(
-                    tool, record.id, parsed_args.data, current_user
-                )
-
-                if task:
-                    flash("Calculation task started successfully.", "success")
-                else:
-                    flash("Error starting calculation task.", "danger")
-
-            return redirect(url_for("records.manage_tools", id=record.id))
-
-    return render_template(
-        "records/manage_tools.html",
-        title="Tools",
-        record=record,
-        js_resources={
-            "record_base_url": url_for("records.records"),
-            "get_tasks_endpoint": url_for("api.get_calculation_tasks", id=record.id),
-            "get_tools_endpoint": url_for("api.get_calculation_tools", id=record.id),
-            "tool": tool,
-            "validated_args": validated_args,
-        },
-    )
 
 
 @bp.route("/<int:record_id>/revisions/<int:revision_id>")

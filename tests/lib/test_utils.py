@@ -22,15 +22,15 @@ from kadi.modules.records.models import Record
 def test_simple_repr_mixin():
     """Test if the "SimpleReprMixin" works correctly."""
 
-    # pylint: disable=missing-class-docstring
-    class Test(SimpleReprMixin):
+    class _Test(SimpleReprMixin):
+        # pylint: disable=missing-class-docstring
         class Meta:
             representation = ["a", "b"]
 
         a = 1
         b = 2
 
-    assert repr(Test()) == "Test(a=1, b=2)"
+    assert repr(_Test()) == "_Test(a=1, b=2)"
 
 
 def test_named_tuple():

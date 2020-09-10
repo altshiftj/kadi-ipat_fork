@@ -38,7 +38,6 @@ class BaseConfig:
     CELERY_ANNOTATIONS = {
         "kadi.records.merge_chunks": {"soft_time_limit": const.ONE_HOUR},
         "kadi.records.package_files": {"soft_time_limit": const.ONE_HOUR},
-        "kadi.plugins.run_calculation": {"soft_time_limit": const.ONE_HOUR},
         "kadi.notifications.send_mail": {"max_retries": 10},
     }
 
@@ -80,13 +79,6 @@ class BaseConfig:
     # Makes a stolen cookie much harder to use. Should work without problems as we do
     # not use the remember cookie.
     SESSION_PROTECTION = "strong"
-
-    ################
-    # PluginEngine #
-    ################
-
-    # Note: Can be removed once the old plugin system is gone.
-    PLUGINENGINE_NAMESPACE = "kadi.plugins"
 
     ##############
     # SQLAlchemy #

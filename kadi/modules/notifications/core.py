@@ -57,22 +57,6 @@ def create_notification_data(notification):
             else:
                 body = "Error while packaging files."
 
-        elif task.name == "kadi.plugins.run_calculation":
-            title = f"'{task.arguments['args'][0]}'"
-
-            if task.state == "running":
-                body = render_template(
-                    "notifications/snippets/calculation_running.html",
-                    progress=task.progress,
-                )
-            elif task.state == "success":
-                body = render_template(
-                    "notifications/snippets/calculation_success.html",
-                    record=task.arguments["args"][1],
-                )
-            else:
-                body = "Error while running calculation."
-
         if task.state == "pending":
             body = "Waiting for available resources..."
 

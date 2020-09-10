@@ -23,6 +23,9 @@
           <nav class="nav nav-pills flex-column">
             {{ template_hook("kadi_template_help_nav_before") }}
 
+            <a class="nav-link my-1" href="#login">
+              <strong>Logging in</strong>
+            </a>
             <a class="nav-link my-1" href="#navigation">
               <strong>Navigation</strong>
             </a>
@@ -68,6 +71,8 @@
           <div class="mx-3 mt-3 ml-lg-0">
             {{ template_hook("kadi_template_help_content_before") }}
 
+            {% include "main/snippets/help/login.html" %}
+            <hr>
             {% include "main/snippets/help/navigation.html" %}
             <hr>
             {% include "main/snippets/help/records.html" %}
