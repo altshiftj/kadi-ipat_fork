@@ -17,8 +17,8 @@ from flask_migrate import downgrade as downgrade_db
 from flask_migrate import upgrade as upgrade_db
 
 from kadi.cli.main import kadi
+from kadi.cli.utils import check_env
 from kadi.cli.utils import echo
-from kadi.cli.utils import ensure_not_prod
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db as database
@@ -49,13 +49,11 @@ def upgrade(revision):
 @db.command()
 @click.argument("revision", default="-1")
 @click.option("--i-am-sure", is_flag=True)
-@ensure_not_prod()
+@check_env
 def downgrade(revision, i_am_sure):
     """Downgrade the database schema to a specified revision.
 
     The default behaviour is to downgrade a single revision.
-
-    Cannot be used in production environments.
     """
     if not i_am_sure:
         warning(
@@ -96,12 +94,9 @@ def init():
 
 @db.command()
 @click.option("--i-am-sure", is_flag=True)
-@ensure_not_prod()
+@check_env
 def reset(i_am_sure):
-    """Reset and reinitialize the database.
-
-    Cannot be used in production environments.
-    """
+    """Reset and reinitialize the database."""
     if not i_am_sure:
         warning(
             "This will erase all data of database"
@@ -122,12 +117,9 @@ def reset(i_am_sure):
 
 @db.command()
 @click.option("--i-am-sure", is_flag=True)
-@ensure_not_prod()
+@check_env
 def test_data(i_am_sure):
-    """Reset the database and setup sample data.
-
-    Cannot be used in production environments.
-    """
+    """Reset the database and setup sample data."""
     if not i_am_sure:
         warning(
             "This will erase all data of database"

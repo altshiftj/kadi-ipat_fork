@@ -19,50 +19,36 @@ import click
 from flask import current_app
 
 
-def ensure_not_prod(allow_force=False):
-    """Decorator to ensure a command is not used in a production environment.
+def check_env(func):
+    """Decorator to check if a command is run inside a production environment.
 
     This can prevent potentially unsafe commands to be accidentally run when working
     inside a production environment. The environment that is checked is the one the
-    current app is configured with.
-
-    :param allow_force: (optional) Flag indicating wether the command can be forced to
-        run regardless using the ``--force`` flag.
+    current app is configured with. A command may still be run by using the --force
+    flag.
     """
+    click.option(
+        "--force",
+        is_flag=True,
+        help="Force this command to run even if inside a production environment.",
+    )(func)
 
-    def decorator(func):
-        if allow_force:
-            click.option(
-                "--force",
-                is_flag=True,
-                help="Force this command to run even if inside a production"
-                " environment.",
-            )(func)
-
-        @wraps(func)
-        def decorated_command(*args, **kwargs):
-            force = kwargs.pop("force", False)
-            if current_app.env == "production":
-                if allow_force:
-                    if force:
-                        func(*args, **kwargs)
-                    else:
-                        warning(
-                            "You are working inside a production environment and"
-                            " running this command could be dangerous. If you want to"
-                            " run it regardless, use the flag --force."
-                        )
-                else:
-                    danger(
-                        "This command cannot be used when working inside a production"
-                        " environment."
-                    )
-            else:
+    @wraps(func)
+    def decorated_command(*args, **kwargs):
+        force = kwargs.pop("force", False)
+        if current_app.env == "production":
+            if force:
                 func(*args, **kwargs)
+            else:
+                warning(
+                    "This command should normally not be run in a production"
+                    " environment. If you want to run it regardless, use the flag"
+                    " --force."
+                )
+        else:
+            func(*args, **kwargs)
 
-        return decorated_command
-
-    return decorator
+    return decorated_command
 
 
 def echo(msg="", **kwargs):

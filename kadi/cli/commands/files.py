@@ -21,9 +21,9 @@ import click
 from flask import current_app
 
 from kadi.cli.main import kadi
+from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import echo
-from kadi.cli.utils import ensure_not_prod
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db
@@ -48,14 +48,12 @@ def _onerror(function, path, excinfo):
 
 @files.command()
 @click.option("--i-am-sure", is_flag=True)
-@ensure_not_prod()
+@check_env
 def clean(i_am_sure):
     """Remove all files in the configured local storage paths.
 
     Besides the record files stored in STORAGE_PATH, this command will also delete all
     general user uploads stored in MISC_UPLOADS_PATH.
-
-    Cannot be used in production environments.
     """
     storage_path = current_app.config["STORAGE_PATH"]
     misc_uploads_path = current_app.config["MISC_UPLOADS_PATH"]

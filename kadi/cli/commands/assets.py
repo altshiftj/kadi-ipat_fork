@@ -22,11 +22,11 @@ import click
 from flask import current_app
 
 from kadi.cli.main import kadi
+from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.lib.storage.local import LocalStorage
-
 
 # The following codes are slightly modified versions of flask-static-digest, which is
 # available at the following URL: https://github.com/nickjj/flask-static-digest
@@ -139,6 +139,7 @@ prefix_option = click.option(
 
 @assets.command()
 @prefix_option
+@check_env
 def build(prefix):
     """Build and compile all static assets for use in production.
 
@@ -159,6 +160,7 @@ def build(prefix):
 
 @assets.command()
 @prefix_option
+@check_env
 def dev(prefix):
     """Build all static assets for use in development.
 
@@ -175,6 +177,7 @@ def dev(prefix):
 
 @assets.command()
 @prefix_option
+@check_env
 def watch(prefix):
     """Build and watch all static assets for use in development.
 
@@ -188,6 +191,7 @@ def watch(prefix):
 
 
 @assets.command()
+@check_env
 def clean():
     """Remove all compiled static assets."""
     _clean_assets()

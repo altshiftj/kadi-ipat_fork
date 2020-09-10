@@ -17,9 +17,9 @@ import click
 from flask import current_app
 
 from kadi.cli.main import kadi
+from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import echo
-from kadi.cli.utils import ensure_not_prod
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db
@@ -51,12 +51,9 @@ def init():
 
 @search.command()
 @click.option("--i-am-sure", is_flag=True)
-@ensure_not_prod()
+@check_env
 def clean(i_am_sure):
-    """Remove all search indices.
-
-    Cannot be used in production environments.
-    """
+    """Remove all search indices."""
     if not i_am_sure:
         warning(
             "This will remove all search indices of instance(s)"
@@ -72,7 +69,7 @@ def clean(i_am_sure):
 
 @search.command()
 @click.option("--i-am-sure", is_flag=True)
-@ensure_not_prod(True)
+@check_env
 def reindex(i_am_sure):
     """Rebuild the search index.
 

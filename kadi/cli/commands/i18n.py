@@ -20,7 +20,7 @@ import click
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import ensure_not_prod
+from kadi.cli.utils import check_env
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
@@ -65,12 +65,9 @@ def _pybabel_extract(translations_path):
 @i18n.command()
 @click.argument("lang")
 @click.option("--i-am-sure", is_flag=True)
-@ensure_not_prod()
+@check_env
 def init(lang, i_am_sure):
-    """Add a new language to the backend translations.
-
-    Cannot be used in production environments.
-    """
+    """Add a new language to the backend translations."""
     if not i_am_sure:
         warning(
             f"This might replace existing translations for language '{lang}'. If you"
@@ -90,12 +87,9 @@ def init(lang, i_am_sure):
 
 
 @i18n.command()
-@ensure_not_prod()
+@check_env
 def update():
-    """Update all existing backend translations.
-
-    Cannot be used in production environments.
-    """
+    """Update all existing backend translations."""
     translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
     messages_pot = os.path.join(translations_path, "messages.pot")
 
@@ -108,6 +102,7 @@ def update():
 
 
 @i18n.command()
+@check_env
 def compile():
     """Compile all existing backend translations."""
     translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
@@ -140,6 +135,7 @@ def _sync(key, value, old_translation, new_translation):
 
 
 @i18n.command()
+@check_env
 def sync():
     """Synchronize all frontend translation keys based on the default locale."""
     translations_path = current_app.config["FRONTEND_TRANSLATIONS_PATH"]
