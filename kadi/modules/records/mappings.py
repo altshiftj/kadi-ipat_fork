@@ -14,10 +14,10 @@
 from elasticsearch_dsl import Boolean
 from elasticsearch_dsl import Date
 from elasticsearch_dsl import Document
-from elasticsearch_dsl import Float
+from elasticsearch_dsl import Double
 from elasticsearch_dsl import InnerDoc
-from elasticsearch_dsl import Integer
 from elasticsearch_dsl import Keyword
+from elasticsearch_dsl import Long
 from elasticsearch_dsl import MetaField
 from elasticsearch_dsl import Nested
 from elasticsearch_dsl import Text
@@ -59,10 +59,10 @@ class ExtraMappingDate(ExtraMapping):
 class ExtraMappingFloat(ExtraMapping):
     """Search mapping for extra record metadata as float.
 
-    See :attr:`.Record.extras`.
+    Uses double values for the internal representation. See :attr:`.Record.extras`.
     """
 
-    value = Float()
+    value = Double()
 
     unit = Text()
 
@@ -70,10 +70,10 @@ class ExtraMappingFloat(ExtraMapping):
 class ExtraMappingInteger(ExtraMapping):
     """Search mapping for extra record metadata as integer.
 
-    See :attr:`.Record.extras`.
+    Uses long values for the internal representation. See :attr:`.Record.extras`.
     """
 
-    value = Integer()
+    value = Long()
 
     unit = Text()
 
