@@ -147,6 +147,8 @@ class BaseConfig:
 
     EXPERIMENTAL_FEATURES = True
 
+    FOOTER_NAV_ITEMS = []
+
     FRONTEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "assets", "translations")
 
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]

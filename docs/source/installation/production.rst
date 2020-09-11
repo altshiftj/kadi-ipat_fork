@@ -11,7 +11,7 @@ additional, manual steps.
   The described steps only cover installing and setting up the application and
   its dependencies. Keep in mind that, once deployed, there are other aspects
   to consider as well, most importantly securing the server and services (e.g.
-  keeping packages up to date, using a firewall, ...) and regularly creating
+  keeping packages up to date, using a firewall, etc.) and regularly creating
   backups of the database and files.
 
 .. include:: _dependencies.rst
@@ -139,6 +139,13 @@ Shown below is an example of a configuration file:
 
     import kadi.lib.constants as const
 
+    AUTH_PROVIDERS = [{"type": "local", "allow_registration": True}]
+
+    FOOTER_NAV_ITEMS = [
+        ("http://example.com", {"en": "Legals", "de": "Impressum"}),
+        ("http://example.com", {"en": "Privacy policy", "de": "Datenschutz"}),
+    ]
+
     MAIL_NO_REPLY = "no-reply@kadi4mat.edu"
 
     MAIL_ERROR_LOGS = ["admin@kadi4mat.edu"]
@@ -166,6 +173,18 @@ Shown below is an example of a configuration file:
 
 The example shows the most important configuration values that may need to be
 set or changed from the defaults, which are briefly described below:
+
+AUTH_PROVIDERS
+  This configuration value specifies the authentication providers to be used in
+  the application. Each entry at least requires specifying an authentication
+  provider type. All other configuration values differ for each provider.
+
+FOOTER_NAV_ITEMS
+  This configuration value allows to specify additional items for the
+  navigation footer without the need to write a separate plugin. Besides the
+  URL, a title for the navigation item can be provided in different languages.
+  The default language always has to be provided as it will be used as
+  fallback.
 
 MAIL_NO_REPLY
   The email address that will be used to send no-reply emails from, defaults to

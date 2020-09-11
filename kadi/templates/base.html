@@ -214,6 +214,10 @@
         <a class="text-white mr-4" href="{{ url_for('main.about') }}">{% trans %}About{% endtrans %}</a>
         <a class="text-white mr-4" href="{{ url_for('main.help') }}">{% trans %}Help{% endtrans %}</a>
 
+        {% for url, title in config["FOOTER_NAV_ITEMS"] %}
+          <a class="text-white mr-4" href="{{ url }}">{{ title.get(get_locale(), title[config["LOCALE_DEFAULT"]]) }}</a>
+        {% endfor %}
+
         {{ template_hook("kadi_template_base_footer_nav_after") }}
 
         <div class="float-md-right d-flex d-md-block justify-content-between">
