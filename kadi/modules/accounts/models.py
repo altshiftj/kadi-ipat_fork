@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy.dialects.postgresql import UUID
 from werkzeug.security import check_password_hash
@@ -37,11 +36,12 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "new_user_id", "latest_identity_id"]
+        representation = ["id", "new_user_id", "latest_identity_id", "state"]
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {
             "about": {"length": {"max": 10000}},
+            "state": {"values": ["active", "inactive"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -82,6 +82,12 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
     latest_identity_id = db.Column(db.Integer, nullable=True)
     """Points to the ID of the latest identity the user logged in with."""
+
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the user.
+
+    One of ``"active"`` or ``"inactive"``.
+    """
 
     identity = db.relationship("Identity", foreign_keys="User.latest_identity_id")
 
@@ -153,39 +159,30 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     def needs_email_confirmation(self):
         """Check if a user needs email confirmation.
 
-        This is the case if the user is not merged, their email address is not yet
-        confirmed and email confirmation is required by the local authentication
-        provider.
+        This is the case if the user's email has not yet been confirmed and email
+        confirmation is required by the local authentication provider.
         """
         from .providers.local import LocalProvider
 
-        return (
-            not self.is_merged
-            and not self.email_confirmed
-            and LocalProvider.email_confirmation_required()
-        )
+        return not self.email_confirmed and LocalProvider.email_confirmation_required()
 
     @property
     def is_active(self):
         """Check is a user is active.
 
-        This is the case if the authentication provider of their current identity is
-        registered in the application, the user is not merged and does not need email
+        This is the case if the user is authenticated and does not need email
         confirmation.
         """
-        return (
-            self.identity.type in current_app.config["AUTH_PROVIDERS"]
-            and not self.is_merged
-            and not self.needs_email_confirmation
-        )
+        return self.is_authenticated and not self.needs_email_confirmation
 
     @classmethod
-    def create(cls):
+    def create(cls, state="active"):
         """Create a new user and add it to the database session.
 
+        :param state: (optional) The state of the user.
         :return: The new :class:`.User` object.
         """
-        user = cls()
+        user = cls(state=state)
 
         db.session.add(user)
         return user

@@ -11,9 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import Blueprint
 from flask import current_app
+from flask import flash
 from flask import redirect
 from flask import request
 from flask_login import current_user
@@ -33,12 +33,18 @@ def _before_app_request():
     if current_user.is_authenticated:
         auth_providers = current_app.config["AUTH_PROVIDERS"]
 
-        if current_user.identity.type not in auth_providers or current_user.is_merged:
+        if (
+            current_user.state != "active"
+            or current_user.is_merged
+            or current_user.identity.type not in auth_providers
+        ):
+            msg = "This account is currently inactive."
             logout_user()
 
             if is_api_request():
-                abort(401)
+                return json_error_response(401, description=msg)
 
+            flash(msg, "danger")
             return redirect(url_for("main.index"))
 
         # The listed endpoints should still work even if the current user does require
@@ -59,10 +65,8 @@ def _before_app_request():
             and request.endpoint not in excluded_endpoints
         ):
             if is_api_request():
-                abort(
-                    json_error_response(
-                        401, description="Please confirm your email address."
-                    )
+                return json_error_response(
+                    401, description="Please confirm your email address."
                 )
 
             return redirect(url_for("accounts.request_email_confirmation"))

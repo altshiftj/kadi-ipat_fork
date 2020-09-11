@@ -75,7 +75,7 @@ const alertsVm = new Vue({
 
 kadi.alert = alertsVm.alert;
 
-if (kadi.js_resources.user_is_active) {
+if (kadi.js_resources.user_active) {
   // Base navigation bar quick search.
   new Vue({
     el: '#base-nav-search',
