@@ -26,11 +26,18 @@ def kadi_register_blueprints(app):
 
 
 @hookspec
-def kadi_email_confirmation_excluded_endpoints():
-    """Hook for adding endpoints a user may always access.
+def kadi_template_index_before():
+    """Template hook for prepending snippets to the index page.
 
-    Specifically, all given endpoints will be accessible even if the current user does
-    require email confirmation before continuing.
+    Used in :file:`modules/main/templates/main/index.html`.
+    """
+
+
+@hookspec
+def kadi_template_home_before():
+    """Template hook for prepending snippets to the home page.
+
+    Used in :file:`modules/main/templates/main/home.html`.
     """
 
 
@@ -47,14 +54,6 @@ def kadi_template_base_footer_nav_after():
     """Template hook for appending additional footer navigation items.
 
     Used in :file:`templates/base.html`.
-    """
-
-
-@hookspec
-def kadi_template_home_before():
-    """Template hook for prepending snippets to the home page.
-
-    Used in :file:`modules/main/templates/main/home.html`.
     """
 
 

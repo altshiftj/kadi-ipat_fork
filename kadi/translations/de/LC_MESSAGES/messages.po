@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-10 20:06+0200\n"
+"POT-Creation-Date: 2020-09-11 12:22+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -58,7 +58,7 @@ msgstr "Woche"
 msgid "weeks"
 msgstr "Wochen"
 
-#: modules/accounts/views.py:62 modules/main/templates/main/index.html:58
+#: modules/accounts/views.py:62 modules/main/templates/main/index.html:60
 #: templates/base.html:141
 msgid "Login"
 msgstr "Anmelden"
@@ -638,14 +638,14 @@ msgstr "Home"
 
 #: modules/main/templates/main/about.html:19
 #: modules/main/templates/main/home.html:34
-#: modules/main/templates/main/index.html:46 modules/main/views.py:85
+#: modules/main/templates/main/index.html:48 modules/main/views.py:85
 #: templates/base.html:214
 msgid "About"
 msgstr "Über"
 
 #: modules/main/templates/main/help.html:19
 #: modules/main/templates/main/home.html:37
-#: modules/main/templates/main/index.html:49 modules/main/views.py:91
+#: modules/main/templates/main/index.html:51 modules/main/views.py:91
 #: templates/base.html:215
 msgid "Help"
 msgstr "Hilfe"
@@ -668,7 +668,7 @@ msgid "Return to the homepage."
 msgstr "Zurück zur Homepage."
 
 #: modules/main/templates/main/home.html:23
-#: modules/main/templates/main/index.html:37
+#: modules/main/templates/main/index.html:39
 msgid "Welcome to"
 msgstr "Willkommen bei"
 
@@ -699,15 +699,15 @@ msgstr "Meine Gruppen"
 msgid "View all"
 msgstr "Alle anzeigen"
 
-#: modules/main/templates/main/index.html:26
+#: modules/main/templates/main/index.html:28
 msgid "Karlsruhe Data Infrastructure"
 msgstr "Karlsruher Dateninfrastruktur"
 
-#: modules/main/templates/main/index.html:28
+#: modules/main/templates/main/index.html:30
 msgid "for Materials Science"
 msgstr "für die Materialwissenschaften"
 
-#: modules/main/templates/main/index.html:38
+#: modules/main/templates/main/index.html:40
 msgid ""
 "Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials "
 "Science</strong>, a software for managing research data with the aim of "
