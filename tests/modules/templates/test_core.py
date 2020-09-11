@@ -22,15 +22,17 @@ from kadi.modules.templates.models import Template
 @pytest.mark.parametrize("type,data", [("record", {}), ("extras", [])])
 def test_create_template(type, data, dummy_user):
     """Test if templates are created correctly."""
-    template = create_template(creator=dummy_user, name="test", type=type, data=data)
-    assert Template.query.filter_by(name="test").first().id == template.id
+    template = create_template(
+        creator=dummy_user, identifier="test", title="test", type=type, data=data
+    )
+    assert Template.query.filter_by(identifier="test").first().id == template.id
 
 
 def test_update_template(dummy_template, user_context):
     """Test if templates are updated correctly."""
     with user_context():
-        update_template(dummy_template, name="test")
-        assert dummy_template.name == "test"
+        update_template(dummy_template, identifier="test")
+        assert dummy_template.identifier == "test"
 
 
 def test_delete_template(db, dummy_template, user_context):

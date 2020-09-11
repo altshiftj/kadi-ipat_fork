@@ -30,6 +30,7 @@ from .forms import NewExtrasTemplateForm
 from .forms import NewRecordTemplateForm
 from .models import Template
 from kadi.ext.db import db
+from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_roles
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -74,15 +75,20 @@ def _new_record_template():
 
         if form.validate() and parsed_extras.is_valid:
             data = {
-                "title": form.title.data,
-                "identifier": form.identifier.data,
-                "type": form.type.data,
-                "description": form.description.data,
-                "tags": form.tags.data,
+                "title": form.record_title.data,
+                "identifier": form.record_identifier.data,
+                "type": form.record_type.data,
+                "description": form.record_description.data,
+                "tags": form.record_tags.data,
                 "extras": parsed_extras.values,
             }
 
-            template = create_template(name=form.name.data, data=data, type="record")
+            template = create_template(
+                identifier=form.identifier.data,
+                title=form.title.data,
+                data=data,
+                type="record",
+            )
             db.session.commit()
 
             flash("Template created successfully.", "success")
@@ -95,7 +101,10 @@ def _new_record_template():
         title=_("New record template"),
         type="record",
         form=form,
-        js_resources={"extras": extra_metadata},
+        js_resources={
+            "extras": extra_metadata,
+            "title_field": field_to_dict(form.title),
+        },
     )
 
 
@@ -109,7 +118,10 @@ def _new_extras_template():
 
         if form.validate() and parsed_extras.is_valid:
             template = create_template(
-                name=form.name.data, data=parsed_extras.values, type="extras"
+                identifier=form.identifier.data,
+                title=form.title.data,
+                data=parsed_extras.values,
+                type="extras",
             )
             db.session.commit()
 
@@ -123,7 +135,10 @@ def _new_extras_template():
         title=_("New extras template"),
         type="extras",
         form=form,
-        js_resources={"extras": extra_metadata},
+        js_resources={
+            "extras": extra_metadata,
+            "title_field": field_to_dict(form.title),
+        },
     )
 
 
@@ -151,15 +166,20 @@ def _edit_record_template(template):
 
         if form.validate() and parsed_extras.is_valid:
             data = {
-                "title": form.title.data,
-                "identifier": form.identifier.data,
-                "type": form.type.data,
-                "description": form.description.data,
-                "tags": form.tags.data,
+                "title": form.record_title.data,
+                "identifier": form.record_identifier.data,
+                "type": form.record_type.data,
+                "description": form.record_description.data,
+                "tags": form.record_tags.data,
                 "extras": parsed_extras.values,
             }
 
-            update_template(template, name=form.name.data, data=data)
+            update_template(
+                template,
+                identifier=form.identifier.data,
+                title=form.title.data,
+                data=data,
+            )
             db.session.commit()
 
             flash("Changes saved successfully.", "success")
@@ -172,7 +192,10 @@ def _edit_record_template(template):
         title=_("Edit"),
         template=template,
         form=form,
-        js_resources={"extras": extra_metadata},
+        js_resources={
+            "extras": extra_metadata,
+            "title_field": field_to_dict(form.title),
+        },
     )
 
 
@@ -185,7 +208,12 @@ def _edit_extras_template(template):
         extra_metadata = parsed_extras.formdata
 
         if form.validate() and parsed_extras.is_valid:
-            update_template(template, name=form.name.data, data=parsed_extras.values)
+            update_template(
+                template,
+                identifier=form.identifier.data,
+                title=form.title.data,
+                data=parsed_extras.values,
+            )
             db.session.commit()
 
             flash("Changes saved successfully.", "success")
@@ -198,7 +226,10 @@ def _edit_extras_template(template):
         title=_("Edit"),
         template=template,
         form=form,
-        js_resources={"extras": extra_metadata},
+        js_resources={
+            "extras": extra_metadata,
+            "title_field": field_to_dict(form.title),
+        },
     )
 
 

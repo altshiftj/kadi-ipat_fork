@@ -19,11 +19,11 @@ from tests.utils import check_api_response
 def test_edit_template(api_client, dummy_access_token, dummy_template):
     """Test the "api.edit_template" endpoint."""
     response = api_client(dummy_access_token).patch(
-        url_for("api.edit_template", id=dummy_template.id), json={"name": "test"}
+        url_for("api.edit_template", id=dummy_template.id), json={"identifier": "test"}
     )
 
     check_api_response(response)
-    assert dummy_template.name == "test"
+    assert dummy_template.identifier == "test"
 
 
 def test_change_template_user_role(

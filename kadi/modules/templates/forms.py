@@ -20,12 +20,14 @@ from .models import Template
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import TagsField
+from kadi.lib.forms import validate_identifier
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 
@@ -33,21 +35,47 @@ from kadi.modules.records.models import Record
 class BaseTemplateForm(KadiForm):
     """Base form class for use in creating new templates."""
 
-    name = StringField(
-        "Name",
+    title = StringField(
+        "Title",
         filters=[strip, normalize],
         validators=[
             DataRequired(),
-            Length(max=Template.Meta.check_constraints["name"]["length"]["max"]),
+            Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
         ],
-        description="The name of the template.",
     )
+
+    identifier = StringField(
+        "Identifier",
+        filters=[lower, strip],
+        validators=[
+            DataRequired(),
+            Length(max=Template.Meta.check_constraints["identifier"]["length"]["max"]),
+            validate_identifier,
+        ],
+        description="Unique identifier of this template.",
+    )
+
+
+class NewTemplateFormMixin:
+    """Mixin class for forms used in creating new templates."""
+
+    def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
+        check_duplicate_identifier(identifier, Template)
+
+
+class EditTemplateFormMixin:
+    """Mixin class for forms used in editing existing templates."""
+
+    def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
+        check_duplicate_identifier(identifier, Template, exclude=self.template)
 
 
 class BaseRecordTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating record templates."""
 
-    title = StringField(
+    record_title = StringField(
         "Title",
         filters=[strip, normalize],
         validators=[
@@ -55,7 +83,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         ],
     )
 
-    identifier = StringField(
+    record_identifier = StringField(
         "Identifier",
         filters=[lower, strip],
         validators=[
@@ -64,20 +92,20 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         description="Unique identifier of a record.",
     )
 
-    type = DynamicSelectField(
+    record_type = DynamicSelectField(
         "Type",
         filters=[strip, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
     )
 
-    description = LFTextAreaField(
+    record_description = LFTextAreaField(
         "Description",
         validators=[
             Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
         ],
     )
 
-    tags = TagsField(
+    record_tags = TagsField(
         "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
@@ -85,58 +113,70 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
-            if self.type.data is not None:
-                self.type.initial = (self.type.data, self.type.data)
+            if self.record_type.data is not None:
+                self.record_type.initial = (
+                    self.record_type.data,
+                    self.record_type.data,
+                )
 
-            self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
+            self.record_tags.initial = [
+                (tag, tag) for tag in sorted(self.record_tags.data)
+            ]
 
 
-class NewRecordTemplateForm(BaseRecordTemplateForm):
+class NewRecordTemplateForm(BaseRecordTemplateForm, NewTemplateFormMixin):
     """A form for use in creating new record templates."""
 
     submit = SubmitField("Create template")
 
 
-class EditRecordTemplateForm(BaseRecordTemplateForm):
-    """A form for use in updating record templates."""
+class EditRecordTemplateForm(BaseRecordTemplateForm, EditTemplateFormMixin):
+    """A form for use in updating record templates.
+
+    :param template: The template to edit, used for prefilling the form.
+    """
 
     submit = SubmitField("Save changes")
 
     def __init__(self, template, *args, **kwargs):
+        self.template = template
         data = {
-            "name": template.name,
-            "title": template.data.get("title", ""),
-            "identifier": template.data.get("identifier", ""),
-            "description": template.data.get("description", ""),
+            "title": template.title,
+            "identifier": template.identifier,
+            "record_title": template.data.get("title", ""),
+            "record_identifier": template.data.get("identifier", ""),
+            "record_description": template.data.get("description", ""),
         }
 
         super().__init__(*args, data=data, **kwargs)
 
         if not self.is_submitted():
             if template.data.get("type") is not None:
-                self._fields["type"].initial = (
+                self._fields["record_type"].initial = (
                     template.data["type"],
                     template.data["type"],
                 )
 
-            self._fields["tags"].initial = [
+            self._fields["record_tags"].initial = [
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
 
 
-class NewExtrasTemplateForm(BaseTemplateForm):
+class NewExtrasTemplateForm(BaseTemplateForm, NewTemplateFormMixin):
     """A form for use in creating new extras templates."""
 
     submit = SubmitField("Create template")
 
 
-class EditExtrasTemplateForm(BaseTemplateForm):
+class EditExtrasTemplateForm(BaseTemplateForm, EditTemplateFormMixin):
     """A form for use in updating extras templates."""
 
     submit = SubmitField("Save changes")
 
     def __init__(self, template, *args, **kwargs):
-        data = {"name": template.name}
+        self.template = template
+        data = {"title": template.title, "identifier": template.identifier}
+
         super().__init__(*args, data=data, **kwargs)
 
 

@@ -21,8 +21,10 @@ from .models import Template
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
+from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
@@ -34,16 +36,27 @@ class TemplateSchema(KadiSchema):
 
     See :class:`.Template`.
 
+    :param previous_template: (optional) A template whose identifier should be excluded
+        when checking for duplicates while deserializing.
     :param type: (optional) The type of the template. Used when deserializing the data
         and no type is given.
     """
 
     id = fields.Integer(dump_only=True)
 
-    name = NonEmptyString(
+    identifier = NonEmptyString(
+        required=True,
+        filters=[lower, strip],
+        validate=[
+            Length(max=Template.Meta.check_constraints["identifier"]["length"]["max"]),
+            validate_identifier,
+        ],
+    )
+
+    title = NonEmptyString(
         required=True,
         filters=[strip, normalize],
-        validate=Length(max=Template.Meta.check_constraints["name"]["length"]["max"]),
+        validate=Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
     )
 
     type = NonEmptyString(
@@ -64,17 +77,22 @@ class TemplateSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(self, type=None, **kwargs):
+    def __init__(self, previous_template=None, type=None, **kwargs):
         super().__init__(**kwargs)
+        self.previous_template = previous_template
         self.type = type
 
     @post_load
     def _post_load(self, data, **kwargs):
-        current_type = data.get("type") or self.type
+        check_duplicate_identifier(data, Template, exclude=self.previous_template)
 
-        # The data field could also be missing if the schema is loaded partially.
-        if current_type is None or "data" not in data:
+        if "data" not in data:
             return data
+
+        # Remove the data if it cannot be validated against a given type.
+        current_type = data.get("type") or self.type
+        if current_type is None and "data" in data:
+            del data["data"]
 
         try:
             if current_type == "record":

@@ -16,6 +16,7 @@ from functools import partial
 from flask_login import current_user
 from flask_login import login_required
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
@@ -40,13 +41,16 @@ def select_templates(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
     templates_query = get_permitted_objects(current_user, "read", "template").filter(
-        Template.name.ilike(f"%{qparams['term']}%")
+        db.or_(
+            Template.title.ilike(f"%{qparams['term']}%"),
+            Template.identifier.ilike(f"%{qparams['term']}%"),
+        )
     )
 
     if qparams["type"] is not None:
         templates_query = templates_query.filter(Template.type == qparams["type"])
 
-    templates = templates_query.order_by(Template.name).paginate(
+    templates = templates_query.order_by(Template.title).paginate(
         qparams["page"], 10, False
     )
 
@@ -55,7 +59,7 @@ def select_templates(qparams):
         data["results"].append(
             {
                 "id": template.id,
-                "text": template.name,
+                "text": template.title,
                 "endpoint": url_for("api.get_template", id=template.id),
             }
         )

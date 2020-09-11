@@ -13,6 +13,7 @@
 # limitations under the License.
 from functools import partial
 
+from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
@@ -29,6 +30,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.schemas import GroupRoleSchema
@@ -51,7 +53,7 @@ route = partial(bp.route, methods=["GET"])
     "filter",
     "",
     parse=strip,
-    description="A query to filter the templates by their name.",
+    description="A query to filter the templates by their title or identifier.",
 )
 @status(
     200,
@@ -62,7 +64,12 @@ def get_templates(page, per_page, qparams):
     """Get all templates."""
     paginated_templates = (
         get_permitted_objects(current_user, "read", "template")
-        .filter(Template.name.ilike(f"%{qparams['filter']}%"))
+        .filter(
+            db.or_(
+                Template.title.ilike(f"%{qparams['filter']}%"),
+                Template.identifier.ilike(f"%{qparams['filter']}%"),
+            )
+        )
         .order_by(Template.last_modified.desc())
         .paginate(page, per_page, False)
     )
@@ -85,6 +92,20 @@ def get_templates(page, per_page, qparams):
 def get_template(id):
     """Get the template specified by the given *id*."""
     template = Template.query.get_or_404(id)
+    return json_response(200, TemplateSchema().dump(template))
+
+
+@route("/templates/identifier/<identifier:identifier>")
+@login_required
+@scopes_required("template.read")
+@status(200, "Return the template.")
+def get_template_by_identifier(identifier):
+    """Get the template specified by the given *identifier*."""
+    template = Template.query.filter_by(identifier=identifier).first_or_404()
+
+    if not has_permission(current_user, "read", "template", object_id=template.id):
+        abort(403)
+
     return json_response(200, TemplateSchema().dump(template))
 
 

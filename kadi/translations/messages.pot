@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-07 10:09+0200\n"
+"POT-Creation-Date: 2020-09-10 20:06+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -153,7 +153,7 @@ msgstr ""
 #: modules/records/templates/records/manage_file_base.html:19
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
-#: modules/records/views.py:161 templates/base.html:41
+#: modules/records/views.py:157 templates/base.html:41
 msgid "Records"
 msgstr ""
 
@@ -169,12 +169,12 @@ msgstr ""
 #: modules/accounts/templates/accounts/view_resources.html:30
 #: modules/templates/templates/templates/base.html:19
 #: modules/templates/templates/templates/manage_template_base.html:19
-#: modules/templates/views.py:50
+#: modules/templates/views.py:51
 msgid "Templates"
 msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:31
-#: modules/accounts/templates/accounts/view_resources.html:122
+#: modules/accounts/templates/accounts/view_resources.html:124
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
 #: modules/groups/views.py:75 templates/base.html:43
@@ -191,7 +191,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:43
 #: modules/collections/templates/collections/manage_links.html:46
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:55
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:57
 #: modules/collections/templates/collections/snippets/view_overview.html:49
 #: modules/groups/templates/groups/manage_links.html:46
 #: modules/groups/templates/groups/snippets/view_links.html:16
@@ -228,11 +228,11 @@ msgstr ""
 msgid "No templates."
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:106
+#: modules/accounts/templates/accounts/view_resources.html:108
 #: modules/main/templates/main/home.html:79
 #: modules/main/templates/main/home.html:141
 #: modules/records/templates/records/snippets/view_files.html:54
-#: modules/templates/templates/templates/templates.html:67
+#: modules/templates/templates/templates/templates.html:69
 #: modules/workflows/templates/workflows/workflows.html:48
 #: templates/snippets/resources/search/form.html:58
 #: templates/snippets/resources/search/form.html:59
@@ -240,7 +240,7 @@ msgstr ""
 msgid "Last modified"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:123
+#: modules/accounts/templates/accounts/view_resources.html:125
 #: modules/collections/templates/collections/manage_links.html:52
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:44
 #: modules/collections/templates/collections/snippets/view_links.html:16
@@ -256,7 +256,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/view_user.html:33
 #: modules/records/templates/records/view_file.html:36
-#: modules/templates/templates/templates/snippets/view_overview.html:21
+#: modules/templates/templates/templates/snippets/view_overview.html:24
 #: templates/snippets/resources/basic_info.html:26
 msgid "Persistent ID"
 msgstr ""
@@ -305,12 +305,12 @@ msgstr ""
 
 #: modules/collections/views.py:182 modules/groups/views.py:150
 #: modules/records/templates/records/snippets/view_files.html:60
-#: modules/records/views.py:287 modules/records/views.py:564
-#: modules/templates/views.py:172 modules/templates/views.py:198
+#: modules/records/views.py:283 modules/records/views.py:510
+#: modules/templates/views.py:192 modules/templates/views.py:226
 msgid "Edit"
 msgstr ""
 
-#: modules/collections/views.py:215 modules/records/views.py:329
+#: modules/collections/views.py:215 modules/records/views.py:326
 msgid "JSON export"
 msgstr ""
 
@@ -319,16 +319,16 @@ msgstr ""
 #: modules/groups/templates/groups/view_group.html:24
 #: modules/groups/views.py:179
 #: modules/records/templates/records/view_record.html:25
-#: modules/records/views.py:380
+#: modules/records/views.py:377
 msgid "Links"
 msgstr ""
 
 #: modules/collections/templates/collections/view_collection.html:25
 #: modules/collections/views.py:296
 #: modules/records/templates/records/view_record.html:26
-#: modules/records/views.py:402
+#: modules/records/views.py:399
 #: modules/templates/templates/templates/view_template.html:24
-#: modules/templates/views.py:228
+#: modules/templates/views.py:259
 msgid "Permissions"
 msgstr ""
 
@@ -338,7 +338,7 @@ msgstr ""
 #: modules/groups/views.py:211
 #: modules/records/templates/records/view_revision.html:30
 #: modules/records/templates/records/view_revision.html:34
-#: modules/records/views.py:479 modules/records/views.py:497
+#: modules/records/views.py:425 modules/records/views.py:443
 msgid "Revision"
 msgstr ""
 
@@ -406,7 +406,7 @@ msgstr ""
 
 #: modules/collections/templates/collections/manage_links.html:37
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:25
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:43
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:45
 #: modules/records/templates/records/manage_permissions.html:37
 #: modules/records/templates/records/snippets/link_resources.html:25
 #: modules/templates/templates/templates/manage_permissions.html:37
@@ -427,7 +427,7 @@ msgid "Collection"
 msgstr ""
 
 #: modules/collections/templates/collections/manage_permissions.html:29
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:54
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:56
 #: modules/groups/templates/groups/manage_links.html:45
 #: modules/groups/templates/groups/snippets/view_links.html:15
 #: modules/records/templates/records/snippets/link_records.html:33
@@ -436,6 +436,8 @@ msgstr ""
 
 #: modules/collections/templates/collections/new_collection.html:29
 #: modules/records/templates/records/new_record.html:29
+#: modules/templates/templates/templates/edit_template.html:30
+#: modules/templates/templates/templates/new_template.html:29
 msgid "Metadata"
 msgstr ""
 
@@ -468,7 +470,7 @@ msgstr ""
 
 #: modules/collections/templates/collections/snippets/base_collection_form.html:24
 #: modules/records/templates/records/snippets/base_record_form.html:32
-#: modules/templates/templates/templates/snippets/record_template_form.html:37
+#: modules/templates/templates/templates/snippets/record_template_form.html:35
 msgid "Enter or search for tags"
 msgstr ""
 
@@ -489,7 +491,7 @@ msgid "Manage permissions"
 msgstr ""
 
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:19
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:37
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:39
 #: modules/groups/templates/groups/manage_members.html:31
 #: modules/records/templates/records/manage_permissions.html:31
 #: modules/templates/templates/templates/manage_permissions.html:31
@@ -514,19 +516,19 @@ msgstr ""
 msgid "Group roles"
 msgstr ""
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:20
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:22
 msgid ""
 "This view allows easier management of access rights of records inside "
 "this collection."
 msgstr ""
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:23
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:25
 msgid ""
 "The selected role is applied to all records listed below, which are all "
 "linked records whose permissions can be changed by the current user."
 msgstr ""
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:28
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:30
 msgid ""
 "When selecting an empty role, the existing roles of all selected users "
 "and groups are removed instead."
@@ -609,7 +611,7 @@ msgstr ""
 msgid "Manage members"
 msgstr ""
 
-#: modules/main/views.py:75 templates/base.html:36 templates/base.html:214
+#: modules/main/views.py:75 templates/base.html:36 templates/base.html:213
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr ""
@@ -617,14 +619,14 @@ msgstr ""
 #: modules/main/templates/main/about.html:19
 #: modules/main/templates/main/home.html:34
 #: modules/main/templates/main/index.html:46 modules/main/views.py:85
-#: templates/base.html:215
+#: templates/base.html:214
 msgid "About"
 msgstr ""
 
 #: modules/main/templates/main/help.html:19
 #: modules/main/templates/main/home.html:37
 #: modules/main/templates/main/index.html:49 modules/main/views.py:91
-#: templates/base.html:216
+#: templates/base.html:215
 msgid "Help"
 msgstr ""
 
@@ -705,13 +707,13 @@ msgstr ""
 msgid "Click here to start downloading."
 msgstr ""
 
-#: modules/records/views.py:246
+#: modules/records/views.py:242
 msgid "New record"
 msgstr ""
 
 #: modules/records/templates/records/snippets/view_files.html:24
 #: modules/records/templates/records/view_record.html:24
-#: modules/records/views.py:413
+#: modules/records/views.py:410
 msgid "Files"
 msgstr ""
 
@@ -775,7 +777,7 @@ msgid "This checksum (MD5 hash) can be used to verify the integrity of this file
 msgstr ""
 
 #: modules/records/templates/records/view_file.html:61
-#: modules/templates/templates/templates/snippets/view_overview.html:78
+#: modules/templates/templates/templates/snippets/view_overview.html:82
 #: templates/snippets/resources/basic_info.html:41
 msgid "Created by"
 msgstr ""
@@ -783,7 +785,7 @@ msgstr ""
 #: modules/records/templates/records/snippets/link_records.html:41
 #: modules/records/templates/records/view_file.html:66
 #: modules/settings/templates/settings/manage_tokens.html:97
-#: modules/templates/templates/templates/snippets/view_overview.html:82
+#: modules/templates/templates/templates/snippets/view_overview.html:86
 #: templates/snippets/resources/basic_info.html:45
 #: templates/snippets/resources/search/form.html:60
 #: templates/snippets/resources/search/form.html:61
@@ -791,7 +793,7 @@ msgid "Created at"
 msgstr ""
 
 #: modules/records/templates/records/view_file.html:74
-#: modules/templates/templates/templates/snippets/view_overview.html:89
+#: modules/templates/templates/templates/snippets/view_overview.html:93
 #: templates/snippets/resources/basic_info.html:52
 msgid "Last modified at"
 msgstr ""
@@ -805,7 +807,7 @@ msgid "No preview available."
 msgstr ""
 
 #: modules/records/templates/records/snippets/base_record_form.html:22
-#: modules/templates/templates/templates/snippets/record_template_form.html:23
+#: modules/templates/templates/templates/snippets/record_template_form.html:21
 msgid "Enter or search for a record type"
 msgstr ""
 
@@ -981,15 +983,20 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: modules/templates/views.py:95
+#: modules/templates/views.py:101
 msgid "New record template"
 msgstr ""
 
-#: modules/templates/views.py:123
+#: modules/templates/views.py:135
 msgid "New extras template"
 msgstr ""
 
-#: modules/templates/templates/templates/edit_template.html:37
+#: modules/templates/templates/templates/edit_template.html:35
+#: modules/templates/templates/templates/new_template.html:34
+msgid "Template data"
+msgstr ""
+
+#: modules/templates/templates/templates/edit_template.html:45
 msgid "Delete template"
 msgstr ""
 
@@ -997,22 +1004,22 @@ msgstr ""
 msgid "Create new template"
 msgstr ""
 
-#: modules/templates/templates/templates/snippets/view_overview.html:51
-#: modules/templates/templates/templates/snippets/view_overview.html:58
-#: modules/templates/templates/templates/snippets/view_overview.html:66
+#: modules/templates/templates/templates/snippets/view_overview.html:55
+#: modules/templates/templates/templates/snippets/view_overview.html:62
+#: modules/templates/templates/templates/snippets/view_overview.html:70
 #: modules/templates/templates/templates/templates.html:30
 msgid "Extras"
 msgstr ""
 
 #: modules/templates/templates/templates/templates.html:42
-msgid "Filter templates by name"
+msgid "Filter templates by title or identifier"
 msgstr ""
 
 #: modules/templates/templates/templates/snippets/manage_template_menu.html:24
 msgid "Edit template"
 msgstr ""
 
-#: modules/templates/templates/templates/snippets/view_overview.html:69
+#: modules/templates/templates/templates/snippets/view_overview.html:73
 msgid "No extras."
 msgstr ""
 
@@ -1050,19 +1057,19 @@ msgstr ""
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:223
+#: templates/base.html:222
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:226
+#: templates/base.html:225
 msgid "Select a language"
 msgstr ""
 
-#: templates/base.html:239
+#: templates/base.html:238
 msgid "https://www.kit.edu/english"
 msgstr ""
 
-#: templates/base.html:240
+#: templates/base.html:239
 msgid "Karlsruhe Institute of Technology"
 msgstr ""
 

@@ -274,7 +274,7 @@ def get_user_collections(id, page, per_page, qparams):
     "filter",
     "",
     parse=strip,
-    description="A query to filter the templates by their name.",
+    description="A query to filter the templates by their title or identifier.",
 )
 @qparam(
     "shared",
@@ -308,7 +308,10 @@ def get_user_templates(id, page, per_page, qparams):
     paginated_templates = (
         resource_creator.templates.filter(
             Template.id.in_(template_ids),
-            Template.name.ilike(f"%{qparams['filter']}%"),
+            db.or_(
+                Template.title.ilike(f"%{qparams['filter']}%"),
+                Template.identifier.ilike(f"%{qparams['filter']}%"),
+            ),
         )
         .order_by(Template.last_modified.desc())
         .paginate(page, per_page, False)

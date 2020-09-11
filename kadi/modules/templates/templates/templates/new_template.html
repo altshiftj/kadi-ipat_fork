@@ -26,6 +26,14 @@
       <submission-form>
         {{ render_csrf() }}
 
+        <h5 class="font-weight-bold">{% trans %}Metadata{% endtrans %}</h5>
+        <hr class="mt-0">
+
+        {% include "templates/snippets/base_template_form.html" %}
+
+        <h5 class="font-weight-bold">{% trans %}Template data{% endtrans %}</h5>
+        <hr class="mt-0">
+
         {% include "templates/snippets/{}_template_form.html".format(type) %}
 
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
@@ -38,7 +46,13 @@
   <script type="application/javascript" nonce="{{ csp_nonce() }}">
     new Vue({
       el: '#vm',
+      data: {
+        title: '',
+        titleField: kadi.js_resources.title_field,
+      },
       mounted() {
+        this.title = this.titleField.data;
+
         const extras = kadi.js_resources.extras;
         if (extras && extras.length > 0) {
           this.$refs.editor.initializeEditor(extras);

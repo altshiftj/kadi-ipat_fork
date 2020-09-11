@@ -39,7 +39,7 @@
         <div class="input-group">
           <input id="filter-input"
                  class="form-control"
-                 placeholder="{% trans %}Filter templates by name{% endtrans %}"
+                 placeholder="{% trans %}Filter templates by title or identifier{% endtrans %}"
                  v-model="filter">
           <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
         </div>
@@ -56,10 +56,12 @@
         <template #default="props">
           <div class="card-body">
             <a :href="props.item._links.view" class="stretched-link">
-              <span class="h5">
-                <strong>{$ props.item.name $}</strong>
-              </span>
               <span class="badge badge-primary font-weight-normal float-right">{$ props.item.type | capitalize $}</span>
+              <span class="h5">
+                <strong>{$ props.item.title $}</strong>
+              </span>
+              <br>
+              @{$ props.item.identifier $}
             </a>
           </div>
           <div class="card-footer bg-white py-1">

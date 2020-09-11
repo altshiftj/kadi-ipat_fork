@@ -323,7 +323,8 @@ def new_template(dummy_user):
 
         template = create_template(
             creator=creator,
-            name=f"Template {count}",
+            identifier=f"template_{count}",
+            title=f"Template {count}",
             type=type,
             data=data if data is not None else {},
             **kwargs,
@@ -338,7 +339,11 @@ def new_template(dummy_user):
 def dummy_template(db, dummy_user):
     """Fixture to create a new dummy template."""
     template = create_template(
-        creator=dummy_user, name="dummy-template", type="record", data={}
+        creator=dummy_user,
+        identifier="dummy-template",
+        title="Dummy template",
+        type="record",
+        data={},
     )
     db.session.commit()
 

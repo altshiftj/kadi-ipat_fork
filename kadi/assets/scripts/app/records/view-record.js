@@ -56,11 +56,19 @@ new Vue({
     exportExtras() {
       this.requestInProgress = true;
       const extras = this.templateFromExtras(kadi.js_resources.extras);
+      const title = kadi.js_resources.title;
       const identifier = kadi.js_resources.identifier;
 
-      axios.post(kadi.js_resources.new_template_endpoint, {name: identifier, type: 'extras', data: extras})
+      axios.post(kadi.js_resources.new_template_endpoint, {title, identifier, type: 'extras', data: extras})
         .then(() => kadi.alert(i18n.t('success.createTemplateIdentifier', {identifier}), {type: 'success'}))
-        .catch((error) => kadi.alert(i18n.t('error.createTemplate'), {xhr: error.request}))
+        .catch((error) => {
+          // Assume the duplicate identifier is the problem in this case.
+          if (error.request.status === 400) {
+            kadi.alert(i18n.t('error.createTemplateDuplicateIdentifier'));
+          } else {
+            kadi.alert(i18n.t('error.createTemplate'), {xhr: error.request});
+          }
+        })
         .finally(() => this.requestInProgress = false);
     },
     deleteFile(file) {

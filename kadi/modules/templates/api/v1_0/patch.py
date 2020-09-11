@@ -37,7 +37,7 @@ route = partial(bp.route, methods=["PATCH"])
 @scopes_required("template.update")
 @reqschema(
     TemplateSchema(exclude=["type"], partial=True),
-    description="The new data of the template, depending on its type.",
+    description="The new metadata and data of the template, depending on its type.",
     bind=False,
 )
 @status(200, "Return the updated template.")
@@ -46,7 +46,7 @@ def edit_template(id):
     template = Template.query.get_or_404(id)
 
     data = TemplateSchema(
-        type=template.type, exclude=["type"], partial=True
+        previous_template=template, type=template.type, exclude=["type"], partial=True
     ).load_or_400()
 
     update_template(template, **data)

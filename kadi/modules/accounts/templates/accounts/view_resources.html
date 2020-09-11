@@ -94,10 +94,12 @@
                       <div class="card-body pt-3 pb-1">
                         <a :href="props.item._links.view" class="stretched-link">
                           <p>
-                            <strong>{$ props.item.name $}</strong>
                             <span class="badge badge-primary font-weight-normal float-right">
                               {$ props.item.type | capitalize $}
                             </span>
+                            <strong>{$ props.item.title $}</strong>
+                            <br>
+                            <small>@{$ props.item.identifier $}</small>
                           </p>
                         </a>
                       </div>

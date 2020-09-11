@@ -23,11 +23,12 @@ from tests.utils import check_api_response
 def test_new_template(type, data, api_client, dummy_access_token):
     """Test the "api.new_template" endpoint."""
     response = api_client(dummy_access_token).post(
-        url_for("api.new_template"), json={"type": type, "name": "test", "data": data}
+        url_for("api.new_template"),
+        json={"type": type, "identifier": "test", "title": "test", "data": data},
     )
 
     check_api_response(response, status_code=201)
-    assert Template.query.filter_by(name="test").first() is not None
+    assert Template.query.filter_by(identifier="test").first() is not None
 
 
 def test_add_template_user_role(

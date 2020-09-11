@@ -1,6 +1,7 @@
 {
   "error": {
     "createTemplate": "Fehler beim Erstellen des Templates.",
+    "createTemplateDuplicateIdentifier": "Ein Template mit diesem Identifier existiert bereits.",
     "deleteFile": "Fehler beim Löschen der Datei.",
     "deleteResource": "Fehler beim Löschen der Ressource.",
     "loadFilePreview": "Fehler beim Laden der Dateivorschau.",

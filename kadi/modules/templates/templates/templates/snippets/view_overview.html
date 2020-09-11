@@ -13,13 +13,17 @@
  # limitations under the License. #}
 
 <p>
-  <span class="h5 font-weight-bold">{{ template.name }}</span>
+  <span class="h5 font-weight-bold">{{ template.title }}</span>
   <span class="badge badge-primary font-weight-normal ml-2" style="vertical-align: middle; margin-top: -0.4em;">
     {{ template.type | capitalize }}
   </span>
+</p>
+<p>
+  @{{ template.identifier }}
   <br>
   <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ template.id }}</small>
 </p>
+<br>
 <div class="card bg-light">
   <div class="card-body">
     {% if template.type == "record" %}

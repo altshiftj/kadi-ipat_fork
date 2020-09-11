@@ -299,6 +299,7 @@ def view_record(id):
         "records/view_record.html",
         record=record,
         js_resources={
+            "title": record.title,
             "identifier": record.identifier,
             "extras": record.extras,
             "download_files_endpoint": url_for(

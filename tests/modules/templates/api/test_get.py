@@ -30,6 +30,14 @@ def test_get_templates(api_client, dummy_access_token):
     check_api_response(response)
 
 
+def test_get_template_by_identifier(api_client, dummy_access_token, dummy_template):
+    """Test the "api.get_template_by_identifier" endpoint."""
+    response = api_client(dummy_access_token).get(
+        url_for("api.get_template_by_identifier", identifier=dummy_template.identifier)
+    )
+    check_api_response(response)
+
+
 @pytest.mark.parametrize(
     "endpoint", ["get_template", "get_template_user_roles", "get_template_group_roles"]
 )

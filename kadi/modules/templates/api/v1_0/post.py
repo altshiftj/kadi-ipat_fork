@@ -37,7 +37,8 @@ route = partial(bp.route, methods=["POST"])
 @permission_required("create", "template", None)
 @scopes_required("template.create")
 @reqschema(
-    TemplateSchema(), description="The data of the new template, depending on its type."
+    TemplateSchema(),
+    description="The metadata and data of the new template, depending on its type.",
 )
 @status(201, "Return the new template.")
 def new_template(schema):

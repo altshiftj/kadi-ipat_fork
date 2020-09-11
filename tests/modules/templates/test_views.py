@@ -34,10 +34,10 @@ def test_new_template(type, client, user_session):
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(endpoint, data={"name": "test"})
+        response = client.post(endpoint, data={"identifier": "test", "title": "test"})
 
         check_view_response(response, status_code=302)
-        assert Template.query.filter_by(name="test").first() is not None
+        assert Template.query.filter_by(identifier="test").first() is not None
 
 
 def test_edit_template(client, dummy_template, user_session):
@@ -48,10 +48,10 @@ def test_edit_template(client, dummy_template, user_session):
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(endpoint, data={"name": "test"})
+        response = client.post(endpoint, data={"identifier": "test"})
 
         check_view_response(response, status_code=302)
-        assert dummy_template.name == "test"
+        assert dummy_template.identifier == "test"
 
 
 def test_view_template(client, dummy_template, user_session):

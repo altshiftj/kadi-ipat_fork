@@ -1,6 +1,7 @@
 {
   "error": {
     "createTemplate": "Error creating template.",
+    "createTemplateDuplicateIdentifier": "A template with that identifier already exists.",
     "deleteFile": "Error deleting file.",
     "deleteResource": "Error deleting resource.",
     "loadFilePreview": "Error loading file preview.",

@@ -24,7 +24,7 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "name", "type"]
+        representation = ["id", "user_id", "identifier", "type"]
         """See :class:`.SimpleReprMixin`."""
 
         permissions = {
@@ -53,7 +53,8 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
         """
 
         check_constraints = {
-            "name": {"length": {"max": 150}},
+            "identifier": {"length": {"max": 50}},
+            "title": {"length": {"max": 150}},
             "type": {"values": ["record", "extras"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -68,8 +69,14 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     """The ID of the user that created the template."""
 
-    name = db.Column(db.Text, nullable=False)
-    """The name of the template.
+    identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
+    """The unique identifier of the template.
+
+    Restricted to a maximum length of 50 characters.
+    """
+
+    title = db.Column(db.Text, nullable=False)
+    """The title of the template.
 
     Restricted to a maximum length of 150 characters.
     """
@@ -86,16 +93,19 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     creator = db.relationship("User", back_populates="templates")
 
     @classmethod
-    def create(cls, *, creator, name, type, data):
+    def create(cls, *, creator, identifier, title, type, data):
         """Create a new template and add it to the database session.
 
         :param creator: The user that created the template.
-        :param name: The name of the template.
+        :param identifier: The identifier of the template.
+        :param title: The title of the template.
         :param type: The type of the template.
         :param data: The data of the template.
         :return: The new :class:`.Template` object.
         """
-        template = cls(creator=creator, name=name, type=type, data=data)
+        template = cls(
+            creator=creator, identifier=identifier, title=title, type=type, data=data
+        )
 
         db.session.add(template)
         return template

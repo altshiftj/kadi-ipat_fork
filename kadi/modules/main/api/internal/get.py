@@ -97,29 +97,25 @@ def search_resources(qparams):
     templates_query = get_permitted_objects(current_user, "read", "template")
 
     resource_queries = []
-    resource_args = ["identifier", "@", ["title", "identifier"]]
-
-    for model, query, identifier, affix, filter_attrs, endpoint in [
-        (Record, records_query, *resource_args, "records.view_record"),
-        (Collection, collections_query, *resource_args, "collections.view_collection"),
-        (Group, groups_query, *resource_args, "groups.view_group"),
-        (Template, templates_query, "name", "", ["name"], "templates.view_template"),
+    for model, query, endpoint in [
+        (Record, records_query, "records.view_record"),
+        (Collection, collections_query, "collections.view_collection"),
+        (Group, groups_query, "groups.view_group"),
+        (Template, templates_query, "templates.view_template"),
     ]:
         resources_query = query.with_entities(
             model.id,
+            model.title,
+            model.identifier,
             model.last_modified.label("last_modified"),
-            getattr(model, identifier).label("identifier"),
             db.literal(model.__tablename__).label("type"),
             db.literal(endpoint).label("endpoint"),
-            db.literal(affix).label("affix"),
         )
 
         resources_query = resources_query.filter(
             db.or_(
-                *[
-                    getattr(model, attr).ilike(f"%{qparams['query']}%")
-                    for attr in filter_attrs
-                ]
+                model.title.ilike(f"%{qparams['query']}%"),
+                model.identifier.ilike(f"%{qparams['query']}%"),
             )
         )
 
@@ -139,7 +135,7 @@ def search_resources(qparams):
     for resource in resources:
         data.append(
             {
-                "identifier": resource.affix + resource.identifier,
+                "identifier": f"@{resource.identifier}",
                 "type": resource_types[resource.type],
                 "timestamp": resource.last_modified,
                 "endpoint": url_for(resource.endpoint, id=resource.id),
