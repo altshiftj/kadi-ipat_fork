@@ -22,7 +22,6 @@ from flask import current_app
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
-from kadi.cli.utils import danger
 from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
@@ -42,8 +41,13 @@ def files():
     """Utility commands for local file management."""
 
 
-def _onerror(function, path, excinfo):
-    danger(f"Error deleting {path}: {excinfo[1]}")
+def _remove_path(path):
+    if os.path.isdir(path):
+        shutil.rmtree(path)
+    else:
+        # Normally there should be only folders, but we check for files anyway just in
+        # case.
+        os.remove(path)
 
 
 @files.command()
@@ -54,6 +58,8 @@ def clean(i_am_sure):
 
     Besides the record files stored in STORAGE_PATH, this command will also delete all
     general user uploads stored in MISC_UPLOADS_PATH.
+
+    Should only be run while the application and celery are not running.
     """
     storage_path = current_app.config["STORAGE_PATH"]
     misc_uploads_path = current_app.config["MISC_UPLOADS_PATH"]
@@ -65,14 +71,19 @@ def clean(i_am_sure):
         )
         return
 
-    shutil.rmtree(storage_path, onerror=_onerror)
-    shutil.rmtree(misc_uploads_path, onerror=_onerror)
+    for item in os.listdir(storage_path):
+        _remove_path(os.path.join(storage_path, item))
+
+    for item in os.listdir(misc_uploads_path):
+        _remove_path(os.path.join(misc_uploads_path, item))
 
     success("Storage cleaned successfully.")
 
 
 def _collect_files():
-    """Collect all local files, temporary files, uploads and chunks from the file system
+    """Collect all information of files stored in STORAGE_PATH and the database.
+
+    Collects all local files, temporary files, uploads and chunks from the file system
     and database. The information will be returned in the following form:
 
     "<obj_uuid>": {
