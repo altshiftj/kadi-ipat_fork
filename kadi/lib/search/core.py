@@ -269,6 +269,10 @@ def add_to_index(obj, index=None):
     :return: ``True`` if the object was indexed successfully, ``False`` otherwise.
     """
     index = index if index is not None else obj.__tablename__
+    # Check if the index actually exists, as it will be created dynamically otherwise
+    # (even if dynamic mapping is turned off for newly added fields).
+    if not es.indices.exists(index):
+        return False
 
     document = obj.get_mapping_class().create_document(obj)
 
@@ -353,6 +357,8 @@ def search_index(
 
     try:
         response = search.execute()
+    # We just ignore malformed requests and return an empty result instead of validating
+    # the query by hand.
     except RequestError:
         return None
     except ElasticsearchException as e:
