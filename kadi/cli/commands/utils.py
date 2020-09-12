@@ -75,7 +75,6 @@ def _generate_config(template_name, outfile=None, **kwargs):
 @click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.conf).")
 def apache(out):
     """Generate a basic Apache web server configuration."""
-    root_path = click.prompt("Root installation path", default="/opt/kadi")
     cert_file = click.prompt(
         "SSL/TLS certificate file", default="/etc/ssl/certs/kadi.crt"
     )
@@ -108,7 +107,8 @@ def apache(out):
         outfile=out,
         kadi_root=current_app.root_path,
         server_name=current_app.config["SERVER_NAME"],
-        root_path=root_path,
+        storage_path=current_app.config["STORAGE_PATH"],
+        misc_uploads_path=current_app.config["MISC_UPLOADS_PATH"],
         cert_file=cert_file,
         key_file=key_file,
         chain_file=chain_file,
