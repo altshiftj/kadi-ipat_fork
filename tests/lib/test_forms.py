@@ -91,7 +91,7 @@ def test_tags_field():
     form = _TestForm(formdata=MultiDict({"test": ["abcd"]}))
 
     assert not form.validate()
-    assert f"Tags must be smaller than {max_len} character(s)." in form.errors["test"]
+    assert f"Tags cannot be longer than {max_len} characters." in form.errors["test"]
 
     form = _TestForm(formdata=MultiDict({"test": [" "]}))
 

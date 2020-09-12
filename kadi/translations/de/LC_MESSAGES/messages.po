@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-11 12:22+0200\n"
+"POT-Creation-Date: 2020-09-12 14:01+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -58,10 +58,82 @@ msgstr "Woche"
 msgid "weeks"
 msgstr "Wochen"
 
+#: lib/forms.py:109
+msgid "Tags must not be empty."
+msgstr "Tags dürfen nicht leer sein."
+
+#: lib/forms.py:114
+#, python-format
+msgid "Tags cannot be longer than %(num)d character."
+msgid_plural "Tags cannot be longer than %(num)d characters."
+msgstr[0] "Tags können nicht länger als %(num)d Zeichen sein."
+msgstr[1] "Tags können nicht länger als %(num)d Zeichen sein."
+
+#: lib/forms.py:235
+msgid "Identifier is already in use."
+msgstr "Identifier wird bereits verwendet."
+
+#: modules/accounts/forms.py:62 modules/accounts/forms.py:166
+msgid "Username"
+msgstr "Benutzername"
+
+#: modules/accounts/forms.py:65 modules/accounts/forms.py:126
+#: modules/accounts/forms.py:175
+#: modules/settings/templates/settings/snippets/menu.html:24
+#: modules/settings/views.py:114
+msgid "Password"
+msgstr "Passwort"
+
+#: modules/accounts/forms.py:67 modules/accounts/forms.py:79
 #: modules/accounts/views.py:62 modules/main/templates/main/index.html:60
 #: templates/base.html:141
 msgid "Login"
 msgstr "Anmelden"
+
+#: modules/accounts/forms.py:77
+msgid "Institution"
+msgstr "Institution"
+
+#: modules/accounts/forms.py:101
+msgid "Allowed are alphanumeric characters with single hyphens in between."
+msgstr "Erlaubt sind alphanumerische Zeichen mit einzelnen Bindestrichen dazwischen."
+
+#: modules/accounts/forms.py:106 modules/settings/forms.py:44
+msgid "Display name"
+msgstr "Anzeigename"
+
+#: modules/accounts/forms.py:117 modules/settings/forms.py:48
+msgid "Email"
+msgstr "E-Mail"
+
+#: modules/accounts/forms.py:129
+msgid "Repeat password"
+msgstr "Passwort wiederholen"
+
+#: modules/accounts/forms.py:130 modules/accounts/forms.py:179
+#: modules/settings/forms.py:108
+msgid "Passwords do not match."
+msgstr "Passwörter stimmen nicht überein."
+
+#: modules/accounts/forms.py:140
+msgid "Username is already in use."
+msgstr "Benutzername wird bereits verwendet."
+
+#: modules/accounts/forms.py:150
+msgid "Wrong email address? Enter your new email address here:"
+msgstr "Falsche E-Mail-Adresse? Geben Sie hier Ihre neue E-Mail-Adresse ein:"
+
+#: modules/accounts/forms.py:159
+msgid "Resend"
+msgstr "Erneut senden"
+
+#: modules/accounts/forms.py:169
+msgid "Submit request"
+msgstr "Anfrage absenden"
+
+#: modules/accounts/forms.py:182
+msgid "Save new password"
+msgstr "Neues Passwort speichern"
 
 #: modules/accounts/views.py:173
 msgid "Login failed"
@@ -88,7 +160,9 @@ msgstr "Passwort zurücksetzen"
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:375 templates/base.html:44
+#: modules/accounts/views.py:375 modules/collections/forms.py:237
+#: modules/groups/forms.py:131 modules/records/forms.py:327
+#: modules/templates/forms.py:187 templates/base.html:44
 msgid "Users"
 msgstr "Benutzer"
 
@@ -154,9 +228,10 @@ msgid "Member since"
 msgstr "Mitglied seit"
 
 #: modules/accounts/templates/accounts/view_resources.html:28
+#: modules/collections/forms.py:219 modules/collections/forms.py:264
 #: modules/collections/templates/collections/manage_links.html:45
 #: modules/collections/templates/collections/snippets/view_overview.html:48
-#: modules/records/templates/records/base.html:19
+#: modules/groups/forms.py:113 modules/records/templates/records/base.html:19
 #: modules/records/templates/records/manage_file_base.html:19
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
@@ -167,7 +242,8 @@ msgstr "Records"
 #: modules/accounts/templates/accounts/view_resources.html:29
 #: modules/collections/templates/collections/base.html:19
 #: modules/collections/templates/collections/manage_collection_base.html:19
-#: modules/collections/views.py:100
+#: modules/collections/views.py:100 modules/groups/forms.py:115
+#: modules/records/forms.py:309
 #: modules/records/templates/records/snippets/link_resources.html:33
 #: templates/base.html:42
 msgid "Collections"
@@ -182,9 +258,12 @@ msgstr "Templates"
 
 #: modules/accounts/templates/accounts/view_resources.html:31
 #: modules/accounts/templates/accounts/view_resources.html:124
+#: modules/collections/forms.py:221 modules/collections/forms.py:239
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:75 templates/base.html:43
+#: modules/groups/views.py:75 modules/records/forms.py:311
+#: modules/records/forms.py:329 modules/templates/forms.py:189
+#: templates/base.html:43
 msgid "Groups"
 msgstr "Gruppen"
 
@@ -306,6 +385,110 @@ msgstr "Bitte wählen Sie ihre Institution aus"
 msgid "Profile"
 msgstr "Profil"
 
+#: modules/collections/forms.py:47 modules/groups/forms.py:38
+#: modules/records/forms.py:59
+#: modules/settings/templates/settings/manage_trash.html:49
+#: modules/templates/forms.py:40 modules/templates/forms.py:80
+#: templates/snippets/resources/search/form.html:62
+#: templates/snippets/resources/search/form.html:63
+msgid "Title"
+msgstr "Titel"
+
+#: modules/collections/forms.py:56 modules/groups/forms.py:47
+#: modules/records/forms.py:68
+#: modules/settings/templates/settings/manage_trash.html:50
+#: modules/templates/forms.py:49 modules/templates/forms.py:88
+#: templates/snippets/resources/search/form.html:64
+#: templates/snippets/resources/search/form.html:65
+msgid "Identifier"
+msgstr "Identifier"
+
+#: modules/collections/forms.py:65
+msgid "Unique identifier of this collection."
+msgstr "Eindeutiger Identifier dieser Collection."
+
+#: modules/collections/forms.py:69 modules/groups/forms.py:58
+#: modules/records/forms.py:85 modules/templates/forms.py:103
+msgid "Description"
+msgstr "Beschreibung"
+
+#: modules/collections/forms.py:78 modules/groups/forms.py:65
+#: modules/records/forms.py:92
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+#: modules/collections/forms.py:84
+msgid ""
+"Public visibility makes the content of this collection visible to every "
+"logged in user."
+msgstr ""
+"Öffentliche Sichtbarkeit macht den Inhalt dieser Collection für jeden "
+"eingeloggten Benutzer sichtbar."
+
+#: modules/collections/forms.py:92
+#: modules/collections/templates/collections/snippets/view_overview.html:36
+#: modules/records/forms.py:106 modules/templates/forms.py:110
+msgid "Tags"
+msgstr "Tags"
+
+#: modules/collections/forms.py:124
+#: modules/collections/templates/collections/manage_permissions.html:29
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:56
+#: modules/groups/templates/groups/manage_links.html:45
+#: modules/groups/templates/groups/snippets/view_links.html:15
+#: modules/records/templates/records/snippets/link_records.html:33
+msgid "Linked records"
+msgstr "Verlinkte Records"
+
+#: modules/collections/forms.py:126
+msgid "Link this collection with one or multiple records."
+msgstr "Diese Collection mit einem oder mehreren Records verlinken."
+
+#: modules/collections/forms.py:130
+#: modules/collections/templates/collections/view_collection.html:25
+#: modules/collections/views.py:296 modules/records/forms.py:178
+#: modules/records/templates/records/view_record.html:26
+#: modules/records/views.py:399
+#: modules/templates/templates/templates/view_template.html:24
+#: modules/templates/views.py:259
+msgid "Permissions"
+msgstr "Zugriffsrechte"
+
+#: modules/collections/forms.py:132
+msgid "Copy the permissions of another collection."
+msgstr "Zugriffsrechte einer anderen Collection kopieren."
+
+#: modules/collections/forms.py:135
+msgid "Create Collection"
+msgstr "Collection erstellen"
+
+#: modules/collections/forms.py:205 modules/groups/forms.py:99
+#: modules/records/forms.py:262 modules/records/forms.py:426
+#: modules/settings/forms.py:68 modules/settings/forms.py:112
+#: modules/templates/forms.py:140 modules/templates/forms.py:175
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+#: modules/collections/forms.py:223 modules/groups/forms.py:117
+#: modules/records/forms.py:313
+msgid "Link resources"
+msgstr "Ressourcen verlinken"
+
+#: modules/collections/forms.py:254 modules/collections/forms.py:267
+#: modules/groups/forms.py:134 modules/records/forms.py:332
+#: modules/templates/forms.py:192
+msgid "Role"
+msgstr "Rolle"
+
+#: modules/collections/forms.py:258 modules/records/forms.py:336
+#: modules/templates/forms.py:196
+msgid "Add permissions"
+msgstr "Zugriffsrechte hinzufügen"
+
+#: modules/collections/forms.py:272
+msgid "Apply permissions"
+msgstr "Zugriffsrechte anwenden"
+
 #: modules/collections/views.py:148
 msgid "New collection"
 msgstr "Neue Collection"
@@ -329,15 +512,6 @@ msgstr "JSON Export"
 #: modules/records/views.py:377
 msgid "Links"
 msgstr "Links"
-
-#: modules/collections/templates/collections/view_collection.html:25
-#: modules/collections/views.py:296
-#: modules/records/templates/records/view_record.html:26
-#: modules/records/views.py:399
-#: modules/templates/templates/templates/view_template.html:24
-#: modules/templates/views.py:259
-msgid "Permissions"
-msgstr "Zugriffsrechte"
 
 #: modules/collections/templates/collections/view_revision.html:30
 #: modules/collections/views.py:315
@@ -434,14 +608,6 @@ msgstr "Verlinkte Gruppen"
 #: modules/main/api/internal/get.py:89 templates/base.html:76
 msgid "Collection"
 msgstr "Collection"
-
-#: modules/collections/templates/collections/manage_permissions.html:29
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:56
-#: modules/groups/templates/groups/manage_links.html:45
-#: modules/groups/templates/groups/snippets/view_links.html:15
-#: modules/records/templates/records/snippets/link_records.html:33
-msgid "Linked records"
-msgstr "Verlinkte Records"
 
 #: modules/collections/templates/collections/new_collection.html:29
 #: modules/records/templates/records/new_record.html:29
@@ -554,10 +720,6 @@ msgstr ""
 msgid "Copy collection"
 msgstr "Collection kopieren"
 
-#: modules/collections/templates/collections/snippets/view_overview.html:36
-msgid "Tags"
-msgstr "Tags"
-
 #: modules/collections/templates/collections/snippets/view_overview.html:55
 msgid "Add new record"
 msgstr "Neuen Record hinzufügen"
@@ -566,6 +728,34 @@ msgstr "Neuen Record hinzufügen"
 #: modules/records/templates/records/records.html:27
 msgid "Select a record template"
 msgstr "Wählen Sie ein Record-Template aus"
+
+#: modules/groups/forms.py:54
+msgid "Unique identifier of this group."
+msgstr "Eindeutiger Identifier dieser Gruppe."
+
+#: modules/groups/forms.py:71
+msgid ""
+"Public visibility makes the content of this group visible to every logged"
+" in user."
+msgstr ""
+"Öffentliche Sichtbarkeit macht den Inhalt dieser Gruppe für jeden "
+"eingeloggten Benutzer sichtbar."
+
+#: modules/groups/forms.py:78
+msgid "Image"
+msgstr "Bild"
+
+#: modules/groups/forms.py:84
+msgid "Create group"
+msgstr "Gruppe erstellen"
+
+#: modules/groups/forms.py:97
+msgid "Remove current image"
+msgstr "Aktuelles Bild entfernen"
+
+#: modules/groups/forms.py:138
+msgid "Add members"
+msgstr "Mitglieder hinzufügen"
 
 #: modules/groups/views.py:112
 msgid "New group"
@@ -598,8 +788,8 @@ msgid ""
 "Other resources can also be linked to a group so that they can be reached"
 " from the group overview."
 msgstr ""
-"Andere Ressourcen können auch mit einer Gruppe verknüpft werden, sodass "
-"sie über die Gruppenübersicht erreichbar sind."
+"Andere Ressourcen können auch mit einer Gruppe verlinkt werden, sodass "
+"diese über die Gruppenübersicht erreichbar sind."
 
 #: modules/groups/templates/groups/groups.html:50
 msgid "group"
@@ -609,6 +799,7 @@ msgstr[1] "Gruppen"
 
 #: modules/groups/templates/groups/manage_links.html:50
 #: modules/groups/templates/groups/snippets/view_links.html:21
+#: modules/records/forms.py:172
 #: modules/records/templates/records/snippets/view_links.html:25
 msgid "Linked collections"
 msgstr "Verlinkte Collections"
@@ -639,7 +830,7 @@ msgstr "Home"
 #: modules/main/templates/main/about.html:19
 #: modules/main/templates/main/home.html:34
 #: modules/main/templates/main/index.html:48 modules/main/views.py:85
-#: templates/base.html:214
+#: modules/settings/forms.py:60 templates/base.html:214
 msgid "About"
 msgstr "Über"
 
@@ -650,7 +841,7 @@ msgstr "Über"
 msgid "Help"
 msgstr "Hilfe"
 
-#: modules/main/api/internal/get.py:88
+#: modules/main/api/internal/get.py:88 modules/records/forms.py:280
 #: modules/records/templates/records/snippets/link_records.html:40
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
@@ -730,6 +921,63 @@ msgstr "Drücken Sie x, um abzubrechen."
 #: modules/notifications/templates/notifications/snippets/packaging_files_success.html:17
 msgid "Click here to start downloading."
 msgstr "Hier klicken, um den Download zu starten."
+
+#: modules/records/forms.py:75
+msgid "Unique identifier of this record."
+msgstr "Eindeutiger Identifier dieses Records."
+
+#: modules/records/forms.py:79
+#: modules/settings/templates/settings/manage_trash.html:51
+#: modules/templates/forms.py:97
+msgid "Type"
+msgstr "Typ"
+
+#: modules/records/forms.py:98
+msgid ""
+"Public visibility makes the content of this record visible to every "
+"logged in user."
+msgstr ""
+"Öffentliche Sichtbarkeit macht den Inhalt dieses Records für jeden "
+"eingeloggten Benutzer sichtbar."
+
+#: modules/records/forms.py:174
+msgid "Link this record with one or multiple collections."
+msgstr "Record mit einer oder mehreren Collections verlinken."
+
+#: modules/records/forms.py:180
+msgid "Copy the permissions of another record."
+msgstr "Zugriffsrechte eines anderen Records kopieren."
+
+#: modules/records/forms.py:183
+msgid "Create record"
+msgstr "Record erstellen"
+
+#: modules/records/forms.py:283
+#: modules/records/templates/records/snippets/link_records.html:39
+#: modules/settings/forms.py:119
+#: modules/settings/templates/settings/manage_tokens.html:96
+msgid "Name"
+msgstr "Name"
+
+#: modules/records/forms.py:289
+msgid "The name or type of the link."
+msgstr "Der Name oder Typ des Links."
+
+#: modules/records/forms.py:292
+msgid "Link record"
+msgstr "Record verlinken"
+
+#: modules/records/forms.py:408
+msgid "Filename"
+msgstr "Dateiname"
+
+#: modules/records/forms.py:417
+msgid "MIME type"
+msgstr "MIME-Typ"
+
+#: modules/records/forms.py:443
+msgid "Name is already in use."
+msgstr "Name wird bereits verwendet."
 
 #: modules/records/views.py:242
 msgid "New record"
@@ -842,11 +1090,6 @@ msgstr "Keine Vorschau vorhanden."
 msgid "Enter or search for a record type"
 msgstr "Record-Typ eingeben oder suchen"
 
-#: modules/records/templates/records/snippets/link_records.html:39
-#: modules/settings/templates/settings/manage_tokens.html:96
-msgid "Name"
-msgstr "Name"
-
 #: modules/records/templates/records/snippets/manage_file_menu.html:25
 msgid "File"
 msgstr "Datei"
@@ -906,10 +1149,43 @@ msgstr "Recordrevisionen"
 msgid "File revisions"
 msgstr "Dateirevisionen"
 
-#: modules/settings/templates/settings/snippets/menu.html:24
-#: modules/settings/views.py:114
-msgid "Password"
-msgstr "Passwort"
+#: modules/settings/forms.py:57
+msgid "Show email address on profile"
+msgstr "E-Mail-Adresse im Profil anzeigen"
+
+#: modules/settings/forms.py:64
+msgid "Profile picture"
+msgstr "Profilbild"
+
+#: modules/settings/forms.py:66
+msgid "Remove current profile picture"
+msgstr "Aktuelles Profilbild entfernen"
+
+#: modules/settings/forms.py:81
+#, python-format
+msgid "Automatically set based on your %(type)s account."
+msgstr "Automatisch festgelegt auf der Grundlage Ihres %(type)s-Accounts."
+
+#: modules/settings/forms.py:98
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+#: modules/settings/forms.py:101
+msgid "New password"
+msgstr "Neues Passwort"
+
+#: modules/settings/forms.py:105
+msgid "Repeat new password"
+msgstr "Neues Passwort wiederholen"
+
+#: modules/settings/forms.py:127
+#: modules/settings/templates/settings/manage_tokens.html:98
+msgid "Expires at"
+msgstr "Läuft ab am"
+
+#: modules/settings/forms.py:129
+msgid "Create token"
+msgstr "Token erstellen"
 
 #: modules/settings/templates/settings/manage_tokens.html:90
 #: modules/settings/templates/settings/snippets/menu.html:29
@@ -964,10 +1240,6 @@ msgstr ""
 msgid "No access tokens."
 msgstr "Keine Access Tokens."
 
-#: modules/settings/templates/settings/manage_tokens.html:98
-msgid "Expires at"
-msgstr "Läuft ab am"
-
 #: modules/settings/templates/settings/manage_tokens.html:107
 msgid "Expired"
 msgstr "Abgelaufen"
@@ -993,22 +1265,6 @@ msgstr "Gelöschte Ressourcen"
 msgid "Resources will be deleted permanently after %(duration)s."
 msgstr "Ressourcen werden nach %(duration)s dauerhaft gelöscht."
 
-#: modules/settings/templates/settings/manage_trash.html:49
-#: templates/snippets/resources/search/form.html:62
-#: templates/snippets/resources/search/form.html:63
-msgid "Title"
-msgstr "Titel"
-
-#: modules/settings/templates/settings/manage_trash.html:50
-#: templates/snippets/resources/search/form.html:64
-#: templates/snippets/resources/search/form.html:65
-msgid "Identifier"
-msgstr "Identifier"
-
-#: modules/settings/templates/settings/manage_trash.html:51
-msgid "Type"
-msgstr "Typ"
-
 #: modules/settings/templates/settings/manage_trash.html:52
 msgid "Deleted at"
 msgstr "Gelöscht am"
@@ -1017,6 +1273,18 @@ msgstr "Gelöscht am"
 #: modules/settings/templates/settings/manage_trash.html:77
 msgid "Restore"
 msgstr "Wiederherstellen"
+
+#: modules/templates/forms.py:56
+msgid "Unique identifier of this template."
+msgstr "Eindeutiger Identifier dieses Templates."
+
+#: modules/templates/forms.py:93
+msgid "Unique identifier of a record."
+msgstr "Eindeutiger Identifier eines Records."
+
+#: modules/templates/forms.py:131 modules/templates/forms.py:169
+msgid "Create template"
+msgstr "Template erstellen"
 
 #: modules/templates/views.py:101
 msgid "New record template"
@@ -1092,19 +1360,19 @@ msgstr "Meine Ressourcen"
 msgid "Logout"
 msgstr "Ausloggen"
 
-#: templates/base.html:222
+#: templates/base.html:226
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:225
+#: templates/base.html:229
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: templates/base.html:238
+#: templates/base.html:242
 msgid "https://www.kit.edu/english"
 msgstr "https://www.kit.edu"
 
-#: templates/base.html:239
+#: templates/base.html:243
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
 

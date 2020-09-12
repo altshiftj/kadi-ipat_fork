@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 from wtforms import PasswordField
 from wtforms import SelectField
 from wtforms import StringField
@@ -58,12 +60,12 @@ class CredentialsLoginForm(KadiForm):
     """A general login form using a username and a password."""
 
     username = StringField(
-        "Username", filters=[lower, strip], validators=[DataRequired()]
+        _l("Username"), filters=[lower, strip], validators=[DataRequired()]
     )
 
-    password = PasswordField("Password", validators=[DataRequired()])
+    password = PasswordField(_l("Password"), validators=[DataRequired()])
 
-    submit = SubmitField("Login")
+    submit = SubmitField(_l("Login"))
 
 
 class ShibLoginForm(KadiForm):
@@ -73,9 +75,9 @@ class ShibLoginForm(KadiForm):
     display names of all valid identity providers.
     """
 
-    idp = SelectField("Institution", choices=[], validators=[DataRequired()])
+    idp = SelectField(_l("Institution"), choices=[], validators=[DataRequired()])
 
-    submit = SubmitField("Login")
+    submit = SubmitField(_l("Login"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -97,12 +99,12 @@ class RegistrationForm(KadiForm):
             _validate_username,
         ],
         description=(
-            "Allowed are alphanumeric characters with single hyphens in between."
+            _l("Allowed are alphanumeric characters with single hyphens in between.")
         ),
     )
 
     displayname = StringField(
-        "Display name",
+        _l("Display name"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
@@ -113,7 +115,7 @@ class RegistrationForm(KadiForm):
     )
 
     email = StringField(
-        "Email",
+        _l("Email"),
         filters=[strip],
         validators=[
             DataRequired(),
@@ -122,11 +124,11 @@ class RegistrationForm(KadiForm):
         ],
     )
 
-    password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])
+    password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
 
     password2 = PasswordField(
-        "Repeat password",
-        validators=[DataRequired(), EqualTo("password", "Passwords do not match.")],
+        _l("Repeat password"),
+        validators=[DataRequired(), EqualTo("password", _l("Passwords do not match."))],
     )
 
     submit = SubmitField("Register")
@@ -136,7 +138,7 @@ class RegistrationForm(KadiForm):
         identity = LocalIdentity.query.filter_by(username=username.data).first()
 
         if identity is not None:
-            raise ValidationError("Username is already in use.")
+            raise ValidationError(_("Username is already in use."))
 
 
 class EmailConfirmationForm(KadiForm):
@@ -146,7 +148,7 @@ class EmailConfirmationForm(KadiForm):
     """
 
     email = StringField(
-        "Wrong email address? Enter your new email address here:",
+        _l("Wrong email address? Enter your new email address here:"),
         filters=[strip],
         validators=[
             Optional(),
@@ -155,27 +157,27 @@ class EmailConfirmationForm(KadiForm):
         ],
     )
 
-    submit = SubmitField("Resend")
+    submit = SubmitField(_l("Resend"))
 
 
 class RequestPasswordResetForm(KadiForm):
     """A form for use in requesting a password reset for local users."""
 
     username = StringField(
-        "Username", filters=[lower, strip], validators=[DataRequired()]
+        _l("Username"), filters=[lower, strip], validators=[DataRequired()]
     )
 
-    submit = SubmitField("Submit request")
+    submit = SubmitField(_l("Submit request"))
 
 
 class ResetPasswordForm(KadiForm):
     """A form for use in changing a local user's password."""
 
-    password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])
+    password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
 
     password2 = PasswordField(
         "Repeat password",
-        validators=[DataRequired(), EqualTo("password", "Passwords do not match.")],
+        validators=[DataRequired(), EqualTo("password", _l("Passwords do not match."))],
     )
 
-    submit = SubmitField("Save new password")
+    submit = SubmitField(_l("Save new password"))

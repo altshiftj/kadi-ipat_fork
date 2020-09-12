@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 from wtforms import SelectField
 from wtforms import StringField
@@ -43,7 +44,7 @@ class BaseCollectionForm(KadiForm):
     """
 
     title = StringField(
-        "Title",
+        _l("Title"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
@@ -52,7 +53,7 @@ class BaseCollectionForm(KadiForm):
     )
 
     identifier = StringField(
-        "Identifier",
+        _l("Identifier"),
         filters=[strip, lower],
         validators=[
             DataRequired(),
@@ -61,11 +62,11 @@ class BaseCollectionForm(KadiForm):
             ),
             validate_identifier,
         ],
-        description="Unique identifier of this collection.",
+        description=_l("Unique identifier of this collection."),
     )
 
     description = LFTextAreaField(
-        "Description",
+        _l("Description"),
         validators=[
             Length(
                 max=Collection.Meta.check_constraints["description"]["length"]["max"]
@@ -74,19 +75,21 @@ class BaseCollectionForm(KadiForm):
     )
 
     visibility = SelectField(
-        "Visibility",
+        _l("Visibility"),
         choices=[
             (v, v.capitalize())
             for v in Collection.Meta.check_constraints["visibility"]["values"]
         ],
         description=(
-            "Public visibility makes the content of this collection visible to every"
-            " logged in user."
+            _l(
+                "Public visibility makes the content of this collection visible to"
+                " every logged in user."
+            )
         ),
     )
 
     tags = TagsField(
-        "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
+        _l("Tags"), max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
     def __init__(self, *args, collection=None, **kwargs):
@@ -118,18 +121,18 @@ class NewCollectionForm(BaseCollectionForm):
     """
 
     linked_records = DynamicMultiSelectField(
-        "Linked records",
+        _l("Linked records"),
         coerce=int,
-        description="Link this collection with one or multiple records.",
+        description=_l("Link this collection with one or multiple records."),
     )
 
     copy_permission = DynamicSelectField(
-        "Permissions",
+        _l("Permissions"),
         coerce=int,
-        description="Copy the permissions of another collection.",
+        description=_l("Copy the permissions of another collection."),
     )
 
-    submit = SubmitField("Create Collection")
+    submit = SubmitField(_l("Create Collection"))
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
@@ -199,7 +202,7 @@ class EditCollectionForm(BaseCollectionForm):
     :param collection: The collection to edit, used for prefilling the form.
     """
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
     def __init__(self, collection, *args, **kwargs):
         self.collection = collection
@@ -213,11 +216,11 @@ class EditCollectionForm(BaseCollectionForm):
 class LinkResourcesForm(KadiForm):
     """A form for use in linking collections with records or groups."""
 
-    records = DynamicMultiSelectField("Records", coerce=int)
+    records = DynamicMultiSelectField(_l("Records"), coerce=int)
 
-    groups = DynamicMultiSelectField("Groups", coerce=int)
+    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
 
-    submit = SubmitField("Link resources")
+    submit = SubmitField(_l("Link resources"))
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -231,9 +234,9 @@ class LinkResourcesForm(KadiForm):
 class AddPermissionsBaseForm(KadiForm):
     """Base form class for use in adding user or group roles concerning collections."""
 
-    users = DynamicMultiSelectField("Users", coerce=int)
+    users = DynamicMultiSelectField(_l("Users"), coerce=int)
 
-    groups = DynamicMultiSelectField("Groups", coerce=int)
+    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -248,22 +251,22 @@ class AddCollectionPermissionsForm(AddPermissionsBaseForm):
     """A form for use in adding user or group roles to a collection."""
 
     role = SelectField(
-        "Role",
+        _l("Role"),
         choices=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
     )
 
-    submit = SubmitField("Add permissions")
+    submit = SubmitField(_l("Add permissions"))
 
 
 class AddRecordsPermissionsForm(AddPermissionsBaseForm):
     """A form for use in adding or removing user or group roles of linked records."""
 
-    records = DynamicMultiSelectField("Records", coerce=int)
+    records = DynamicMultiSelectField(_l("Records"), coerce=int)
 
     role = SelectField(
-        "Role",
+        _l("Role"),
         choices=[("", "")]
         + [(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
     )
 
-    submit = SubmitField("Apply permissions")
+    submit = SubmitField(_l("Apply permissions"))

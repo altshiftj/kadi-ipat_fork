@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 from jinja2.filters import do_filesizeformat
 from wtforms import FileField
@@ -55,7 +57,7 @@ class BaseRecordForm(KadiForm):
     """
 
     title = StringField(
-        "Title",
+        _l("Title"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
@@ -64,43 +66,45 @@ class BaseRecordForm(KadiForm):
     )
 
     identifier = StringField(
-        "Identifier",
+        _l("Identifier"),
         filters=[lower, strip],
         validators=[
             DataRequired(),
             Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"]),
             validate_identifier,
         ],
-        description="Unique identifier of this record.",
+        description=_l("Unique identifier of this record."),
     )
 
     type = DynamicSelectField(
-        "Type",
+        _l("Type"),
         filters=[strip, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
     )
 
     description = LFTextAreaField(
-        "Description",
+        _l("Description"),
         validators=[
             Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
         ],
     )
 
     visibility = SelectField(
-        "Visibility",
+        _l("Visibility"),
         choices=[
             (v, v.capitalize())
             for v in Record.Meta.check_constraints["visibility"]["values"]
         ],
         description=(
-            "Public visibility makes the content of this record visible to every logged"
-            " in user."
+            _l(
+                "Public visibility makes the content of this record visible to every"
+                " logged in user."
+            )
         ),
     )
 
     tags = TagsField(
-        "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
+        _l("Tags"), max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
     def __init__(self, *args, template=None, record=None, **kwargs):
@@ -166,18 +170,18 @@ class NewRecordForm(BaseRecordForm):
     """
 
     linked_collections = DynamicMultiSelectField(
-        "Linked collections",
+        _l("Linked collections"),
         coerce=int,
-        description="Link this record with one or multiple collections.",
+        description=_l("Link this record with one or multiple collections."),
     )
 
     copy_permission = DynamicSelectField(
-        "Permissions",
+        _l("Permissions"),
         coerce=int,
-        description="Copy the permissions of another record.",
+        description=_l("Copy the permissions of another record."),
     )
 
-    submit = SubmitField("Create record")
+    submit = SubmitField(_l("Create record"))
 
     def __init__(
         self, *args, template=None, record=None, collection=None, user=None, **kwargs
@@ -256,7 +260,7 @@ class EditRecordForm(BaseRecordForm):
     :param record: The record to edit, used for prefilling the form.
     """
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
     def __init__(self, record, *args, **kwargs):
         self.record = record
@@ -274,19 +278,19 @@ class LinkRecordForm(KadiForm):
         when prefilling the form. Defaults to the current user.
     """
 
-    record = DynamicSelectField("Record", validators=[DataRequired()], coerce=int)
+    record = DynamicSelectField(_l("Record"), validators=[DataRequired()], coerce=int)
 
     name = StringField(
-        "Name",
+        _l("Name"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
             Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
         ],
-        description="The name or type of the link.",
+        description=_l("The name or type of the link."),
     )
 
-    submit = SubmitField("Link record")
+    submit = SubmitField(_l("Link record"))
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -303,11 +307,11 @@ class LinkRecordForm(KadiForm):
 class LinkResourcesForm(KadiForm):
     """A form for use in linking records with collections or groups."""
 
-    collections = DynamicMultiSelectField("Collections", coerce=int)
+    collections = DynamicMultiSelectField(_l("Collections"), coerce=int)
 
-    groups = DynamicMultiSelectField("Groups", coerce=int)
+    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
 
-    submit = SubmitField("Link resources")
+    submit = SubmitField(_l("Link resources"))
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -321,16 +325,16 @@ class LinkResourcesForm(KadiForm):
 class AddPermissionsForm(KadiForm):
     """A form for use in adding user or group roles to a record."""
 
-    users = DynamicMultiSelectField("Users", coerce=int)
+    users = DynamicMultiSelectField(_l("Users"), coerce=int)
 
-    groups = DynamicMultiSelectField("Groups", coerce=int)
+    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
 
     role = SelectField(
-        "Role",
+        _l("Role"),
         choices=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
     )
 
-    submit = SubmitField("Add permissions")
+    submit = SubmitField(_l("Add permissions"))
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -402,7 +406,7 @@ class EditFileForm(KadiForm):
     """
 
     name = StringField(
-        "Filename",
+        _l("Filename"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
@@ -411,7 +415,7 @@ class EditFileForm(KadiForm):
     )
 
     mimetype = StringField(
-        "MIME type",
+        _l("MIME type"),
         filters=[lower, strip, normalize],
         validators=[
             DataRequired(),
@@ -420,7 +424,7 @@ class EditFileForm(KadiForm):
         ],
     )
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
     def __init__(self, file, *args, **kwargs):
         self.file = file
@@ -437,4 +441,4 @@ class EditFileForm(KadiForm):
             ).first()
 
             if file is not None and self.file.id != file.id:
-                raise ValidationError("Name is already in use.")
+                raise ValidationError(_("Name is already in use."))

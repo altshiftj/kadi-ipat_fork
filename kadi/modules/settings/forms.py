@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 from wtforms import BooleanField
 from wtforms import FileField
 from wtforms import PasswordField
@@ -40,11 +42,11 @@ class EditProfileForm(KadiForm):
     """
 
     displayname = StringField(
-        "Display name", filters=[strip, normalize], validators=[DataRequired()]
+        _l("Display name"), filters=[strip, normalize], validators=[DataRequired()]
     )
 
     email = StringField(
-        "Email",
+        _l("Email"),
         filters=[strip],
         validators=[
             DataRequired(),
@@ -53,18 +55,18 @@ class EditProfileForm(KadiForm):
         ],
     )
 
-    show_email = BooleanField("Show email address on profile")
+    show_email = BooleanField(_l("Show email address on profile"))
 
     about = LFTextAreaField(
-        "About",
+        _l("About"),
         validators=[Length(max=User.Meta.check_constraints["about"]["length"]["max"])],
     )
 
-    image = FileField("Profile picture")
+    image = FileField(_l("Profile picture"))
 
-    remove_image = BooleanField("Remove current profile picture")
+    remove_image = BooleanField(_l("Remove current profile picture"))
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
     def __init__(self, user, *args, **kwargs):
         data = {
@@ -77,9 +79,9 @@ class EditProfileForm(KadiForm):
         super().__init__(*args, data=data, **kwargs)
 
         if user.identity.type != "local":
-            self.email.description = (
-                "Automatically set based on your"
-                f" {user.identity.Meta.identity_type['name']} account."
+            self.email.description = _(
+                "Automatically set based on your %(type)s account.",
+                type=user.identity.Meta.identity_type["name"],
             )
 
         self.displayname.validators.append(
@@ -94,28 +96,28 @@ class EditProfileForm(KadiForm):
 class ChangePasswordForm(KadiForm):
     """A form for use in changing a local user's password."""
 
-    password = PasswordField("Current password", validators=[DataRequired()])
+    password = PasswordField(_l("Current password"), validators=[DataRequired()])
 
     new_password = PasswordField(
-        "New password", validators=[DataRequired(), Length(min=8)]
+        _l("New password"), validators=[DataRequired(), Length(min=8)]
     )
 
     new_password2 = PasswordField(
-        "Repeat new password",
+        _l("Repeat new password"),
         validators=[
             DataRequired(),
-            EqualTo("new_password", "Passwords do not match."),
+            EqualTo("new_password", _l("Passwords do not match.")),
         ],
     )
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
 
 class NewAccessTokenForm(KadiForm):
     """A form for use in creating new acces tokens."""
 
     name = StringField(
-        "Name",
+        _l("Name"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
@@ -123,6 +125,6 @@ class NewAccessTokenForm(KadiForm):
         ],
     )
 
-    expires_at = UTCDateTimeField("Expires at", validators=[Optional()])
+    expires_at = UTCDateTimeField(_l("Expires at"), validators=[Optional()])
 
-    submit = SubmitField("Create token")
+    submit = SubmitField(_l("Create token"))

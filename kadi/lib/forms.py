@@ -14,6 +14,8 @@
 import json
 from datetime import timezone
 
+from flask_babel import gettext as _
+from flask_babel import ngettext
 from flask_wtf import FlaskForm
 from wtforms import DateTimeField
 from wtforms import FileField
@@ -105,12 +107,16 @@ class TagsField(DynamicMultiSelectField):
         """
         for value in self.data:
             if not value:
-                self.errors = ["Tags must not be empty."]
+                self.errors = [_("Tags must not be empty.")]
                 return False
 
             if self.max_len is not None and len(value) > self.max_len:
                 self.errors = [
-                    f"Tags must be smaller than {self.max_len} character(s)."
+                    ngettext(
+                        "Tags cannot be longer than %(num)d character.",
+                        "Tags cannot be longer than %(num)d characters.",
+                        num=self.max_len,
+                    )
                 ]
                 return False
 
@@ -227,7 +233,7 @@ def check_duplicate_identifier(field, model, exclude=None):
         if obj_to_check is not None and (
             exclude is None or exclude.id != obj_to_check.id
         ):
-            raise StopValidation("Identifier is already in use.")
+            raise StopValidation(_("Identifier is already in use."))
 
 
 def field_to_dict(field):
@@ -239,8 +245,8 @@ def field_to_dict(field):
     data = {
         "id": field.id,
         "name": field.name,
-        "label": field.label.text,
-        "description": field.description,
+        "label": str(field.label.text),
+        "description": str(field.description),
         "errors": field.errors or [],
         "data": field.data,
     }

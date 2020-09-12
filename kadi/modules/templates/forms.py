@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
 from wtforms import StringField
 from wtforms import SubmitField
 from wtforms.validators import DataRequired
@@ -36,7 +37,7 @@ class BaseTemplateForm(KadiForm):
     """Base form class for use in creating new templates."""
 
     title = StringField(
-        "Title",
+        _l("Title"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
@@ -45,14 +46,14 @@ class BaseTemplateForm(KadiForm):
     )
 
     identifier = StringField(
-        "Identifier",
+        _l("Identifier"),
         filters=[lower, strip],
         validators=[
             DataRequired(),
             Length(max=Template.Meta.check_constraints["identifier"]["length"]["max"]),
             validate_identifier,
         ],
-        description="Unique identifier of this template.",
+        description=_l("Unique identifier of this template."),
     )
 
 
@@ -76,7 +77,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating record templates."""
 
     record_title = StringField(
-        "Title",
+        _l("Title"),
         filters=[strip, normalize],
         validators=[
             Length(max=Record.Meta.check_constraints["title"]["length"]["max"])
@@ -84,29 +85,29 @@ class BaseRecordTemplateForm(BaseTemplateForm):
     )
 
     record_identifier = StringField(
-        "Identifier",
+        _l("Identifier"),
         filters=[lower, strip],
         validators=[
             Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"])
         ],
-        description="Unique identifier of a record.",
+        description=_l("Unique identifier of a record."),
     )
 
     record_type = DynamicSelectField(
-        "Type",
+        _l("Type"),
         filters=[strip, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
     )
 
     record_description = LFTextAreaField(
-        "Description",
+        _l("Description"),
         validators=[
             Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
         ],
     )
 
     record_tags = TagsField(
-        "Tags", max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
+        _l("Tags"), max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
     def __init__(self, *args, data=None, **kwargs):
@@ -127,7 +128,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 class NewRecordTemplateForm(BaseRecordTemplateForm, NewTemplateFormMixin):
     """A form for use in creating new record templates."""
 
-    submit = SubmitField("Create template")
+    submit = SubmitField(_l("Create template"))
 
 
 class EditRecordTemplateForm(BaseRecordTemplateForm, EditTemplateFormMixin):
@@ -136,7 +137,7 @@ class EditRecordTemplateForm(BaseRecordTemplateForm, EditTemplateFormMixin):
     :param template: The template to edit, used for prefilling the form.
     """
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
     def __init__(self, template, *args, **kwargs):
         self.template = template
@@ -165,13 +166,13 @@ class EditRecordTemplateForm(BaseRecordTemplateForm, EditTemplateFormMixin):
 class NewExtrasTemplateForm(BaseTemplateForm, NewTemplateFormMixin):
     """A form for use in creating new extras templates."""
 
-    submit = SubmitField("Create template")
+    submit = SubmitField(_l("Create template"))
 
 
 class EditExtrasTemplateForm(BaseTemplateForm, EditTemplateFormMixin):
     """A form for use in updating extras templates."""
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
     def __init__(self, template, *args, **kwargs):
         self.template = template
@@ -183,16 +184,16 @@ class EditExtrasTemplateForm(BaseTemplateForm, EditTemplateFormMixin):
 class AddPermissionsForm(KadiForm):
     """A form for use in adding user or group roles to a record."""
 
-    users = DynamicMultiSelectField("Users", coerce=int)
+    users = DynamicMultiSelectField(_l("Users"), coerce=int)
 
-    groups = DynamicMultiSelectField("Groups", coerce=int)
+    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
 
     role = SelectField(
-        "Role",
+        _l("Role"),
         choices=[(r, r.capitalize()) for r, _ in Template.Meta.permissions["roles"]],
     )
 
-    submit = SubmitField("Add permissions")
+    submit = SubmitField(_l("Add permissions"))
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)

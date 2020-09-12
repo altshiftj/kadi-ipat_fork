@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
 from wtforms import BooleanField
 from wtforms import FileField
 from wtforms import SelectField
@@ -34,7 +35,7 @@ class BaseGroupForm(KadiForm):
     """Base form class for use in creating or updating groups."""
 
     title = StringField(
-        "Title",
+        _l("Title"),
         filters=[strip, normalize],
         validators=[
             DataRequired(),
@@ -43,42 +44,44 @@ class BaseGroupForm(KadiForm):
     )
 
     identifier = StringField(
-        "Identifier",
+        _l("Identifier"),
         filters=[lower, strip],
         validators=[
             DataRequired(),
             Length(max=Group.Meta.check_constraints["identifier"]["length"]["max"]),
             validate_identifier,
         ],
-        description="Unique identifier of this group.",
+        description=_l("Unique identifier of this group."),
     )
 
     description = LFTextAreaField(
-        "Description",
+        _l("Description"),
         validators=[
             Length(max=Group.Meta.check_constraints["description"]["length"]["max"])
         ],
     )
 
     visibility = SelectField(
-        "Visibility",
+        _l("Visibility"),
         choices=[
             (v, v.capitalize())
             for v in Group.Meta.check_constraints["visibility"]["values"]
         ],
         description=(
-            "Public visibility makes the content of this group visible to every logged"
-            " in user."
+            _l(
+                "Public visibility makes the content of this group visible to every"
+                " logged in user."
+            )
         ),
     )
 
-    image = FileField("Image")
+    image = FileField(_l("Image"))
 
 
 class NewGroupForm(BaseGroupForm):
     """A form for use in creating new groups."""
 
-    submit = SubmitField("Create group")
+    submit = SubmitField(_l("Create group"))
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
@@ -91,9 +94,9 @@ class EditGroupForm(BaseGroupForm):
     :param group: The group to edit, used for prefilling the form.
     """
 
-    remove_image = BooleanField("Remove current image")
+    remove_image = BooleanField(_l("Remove current image"))
 
-    submit = SubmitField("Save changes")
+    submit = SubmitField(_l("Save changes"))
 
     def __init__(self, group, *args, **kwargs):
         self.group = group
@@ -107,11 +110,11 @@ class EditGroupForm(BaseGroupForm):
 class LinkResourcesForm(KadiForm):
     """A form for use in linking groups with records or collections."""
 
-    records = DynamicMultiSelectField("Records", coerce=int)
+    records = DynamicMultiSelectField(_l("Records"), coerce=int)
 
-    collections = DynamicMultiSelectField("Collections", coerce=int)
+    collections = DynamicMultiSelectField(_l("Collections"), coerce=int)
 
-    submit = SubmitField("Link resources")
+    submit = SubmitField(_l("Link resources"))
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
@@ -125,14 +128,14 @@ class LinkResourcesForm(KadiForm):
 class AddMembersForm(KadiForm):
     """A form for use in adding members (i.e. user roles) to a group."""
 
-    users = DynamicMultiSelectField("Users", coerce=int)
+    users = DynamicMultiSelectField(_l("Users"), coerce=int)
 
     role = SelectField(
-        "Role",
+        _l("Role"),
         choices=[(r, r.capitalize()) for r, _ in Group.Meta.permissions["roles"]],
     )
 
-    submit = SubmitField("Add members")
+    submit = SubmitField(_l("Add members"))
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
