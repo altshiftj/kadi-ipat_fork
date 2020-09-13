@@ -31,7 +31,7 @@ class KadiGroup(FlaskGroup):
             add_default_commands=False,
             add_version_option=False,
             create_app=create_app,
-            **kwargs,
+            **kwargs
         )
 
     def _load_plugin_commands(self):

@@ -15,6 +15,8 @@ import re
 import uuid
 from functools import wraps
 
+from flask_babel import _
+
 from .exceptions import KadiValidationError
 
 
@@ -50,7 +52,7 @@ def validate_uuid(uuid_string, version=4):
     try:
         uuid.UUID(uuid_string, version=version)
     except ValueError:
-        raise KadiValidationError(f"Not a valid UUIDv{version}.")
+        raise KadiValidationError(_("Not a valid UUIDv%(version)s.", version=version))
 
 
 def validate_identifier(value):
@@ -65,8 +67,10 @@ def validate_identifier(value):
     """
     if not re.match("^[a-z0-9-_]+$", value):
         raise KadiValidationError(
-            "Not a valid identifier, valid are alphanumeric characters, hyphens and"
-            " underscores."
+            _(
+                "Not a valid identifier, valid are alphanumeric characters, hyphens and"
+                " underscores."
+            )
         )
 
 
@@ -81,7 +85,7 @@ def validate_mimetype(value):
     :raises KadiValidationError: If the validation fails.
     """
     if not re.match("^[a-z]+/[a-z0-9-+.]+$", value):
-        raise KadiValidationError("Not a valid MIME type.")
+        raise KadiValidationError(_("Not a valid MIME type."))
 
 
 def validate_username(value):
@@ -95,6 +99,8 @@ def validate_username(value):
     """
     if not re.match("^[a-z0-9](-?[a-z0-9]+)*$", value):
         raise KadiValidationError(
-            "Not a valid username, valid are alphanumeric characters with single"
-            " hyphens in between."
+            _(
+                "Not a valid username, valid are alphanumeric characters with single"
+                " hyphens in between."
+            )
         )

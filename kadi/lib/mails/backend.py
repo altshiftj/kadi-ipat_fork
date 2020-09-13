@@ -136,7 +136,7 @@ class EmailBackend(BaseEmailBackend):
         timeout=None,
         ssl_keyfile=None,
         ssl_certfile=None,
-        **kwargs,
+        **kwargs
     ):
         super().__init__(fail_silently=fail_silently)
         self.host = host if host is not None else current_app.config["SMTP_HOST"]

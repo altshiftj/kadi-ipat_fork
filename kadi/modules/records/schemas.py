@@ -49,6 +49,8 @@ class RecordSchema(KadiSchema):
         should be serialized. Will be used to build endpoints for corresponding actions.
     :param linked_group: (optional) A group that is linked to each record that should be
         serialized. Will be used to build endpoints for corresponding actions.
+    :param check_identifier: (optional) Flag indicating wether the identifier should be
+        checked for duplicates.
     """
 
     id = fields.Integer(required=True)
@@ -103,16 +105,23 @@ class RecordSchema(KadiSchema):
     _actions = fields.Method("_generate_actions")
 
     def __init__(
-        self, previous_record=None, linked_collection=None, linked_group=None, **kwargs
+        self,
+        previous_record=None,
+        linked_collection=None,
+        linked_group=None,
+        check_identifier=True,
+        **kwargs
     ):
         super().__init__(**kwargs)
         self.previous_record = previous_record
         self.linked_collection = linked_collection
         self.linked_group = linked_group
+        self.check_identifier = check_identifier
 
     @post_load
     def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Record, exclude=self.previous_record)
+        if self.check_identifier:
+            check_duplicate_identifier(data, Record, exclude=self.previous_record)
 
         if "tags" in data:
             data["tags"] = list({tag["name"] for tag in data["tags"]})

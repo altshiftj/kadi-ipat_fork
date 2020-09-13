@@ -98,7 +98,7 @@ def make_connection(
         user=user,
         password=password,
         read_only=read_only,
-        **kwargs,
+        **kwargs
     )
 
 

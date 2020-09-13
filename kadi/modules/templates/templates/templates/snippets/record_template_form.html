@@ -15,7 +15,7 @@
 <text-field :field="{{ json_field(form.record_title) }}"></text-field>
 <div class="row">
   <div class="col-lg">
-    <text-field :field="{{ json_field(form.record_identifier) }}" classes="form-control form-control-sm"></text-field>
+    <identifier-field :field="{{ json_field(form.record_identifier) }}"></identifier-field>
   </div>
   <div class="col-lg">
     <dynamic-select-field placeholder="{% trans %}Enter or search for a record type{% endtrans %}"

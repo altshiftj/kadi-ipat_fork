@@ -10,7 +10,7 @@ of the project. Specifically, the focus lies on everything contained inside the
 assets
 ------
 
-This directory is not a python package, but instead contains all frontend code,
+This directory is not a Python package, but instead contains all frontend code,
 namely JavaScript code (not including smaller scripts written directly in some
 HTML templates) and stylesheets, found in the ``scripts`` and ``styles``
 directories respectively, as well as some related configuration files.
@@ -40,7 +40,7 @@ directory where they can be served directly by a web server.
 cli
 ---
 
-This directory is a python package that contains code relevant for the command
+This directory is a Python package that contains code relevant for the command
 line interface. The command line interface provides multiple tools inside
 different subcommands that can be utilized by using the ``kadi`` command, which
 is available after installing the package. This is done by using the
@@ -51,7 +51,7 @@ setuptools. For building the actual interface, the `Click
 ext
 ---
 
-This directory is a python package that contains code relevant for all
+This directory is a Python package that contains code relevant for all
 extensions used in the application. Most of them are Flask extensions, which
 are specifically made to be used inside an existing Flask application. They are
 often just wrappers over other libraries, making the integration into a web
@@ -63,7 +63,7 @@ current application object.
 lib
 ---
 
-This directory is a python package that contains code that provides general or
+This directory is a Python package that contains code that provides general or
 common functionality as well as miscellaneous helper functions.
 
 See also :ref:`Lib <apiref-lib>`.
@@ -73,7 +73,7 @@ See also :ref:`Lib <apiref-lib>`.
 migrations
 ----------
 
-This directory is not a python package, but instead contains multiple scripts
+This directory is not a Python package, but instead contains multiple scripts
 and configuration files relevant for running database schema migrations using
 `Alembic <https://alembic.sqlalchemy.org/en/latest/>`__. Schema migrations help
 managing incremental changes to a relational database schema. This way, each
@@ -89,29 +89,29 @@ function, to apply or revert changes to a database schema respectively.
 modules
 -------
 
-This directory is a python package that structures code and templates relating
-together into different *modules*. This is not to be confused with python
-modules, i.e. a single file containing python code.
+This directory is a Python package that structures code and templates relating
+together into different *modules*. This is not to be confused with Python
+modules, i.e. a single file containing Python code.
 
 See also :ref:`Modules <apiref-modules>`.
 
 plugins
 -------
 
-This directory is a python package that contains code used for writing plugins.
+This directory is a Python package that contains code used for writing plugins.
 
 See also :ref:`Plugins <apiref-plugins>`.
 
 static
 ------
 
-This directory is not a python package, but instead contains static files that
+This directory is not a Python package, but instead contains static files that
 can be served directly by a web server, like scripts and stylesheets (once they
 are compiled) or images and fonts.
 
 templates
 ---------
 
-This directory is not a python package, but instead contains different HTML
+This directory is not a Python package, but instead contains different HTML
 templates, snippets and macros that are used in multiple places instead of just
 in a single module.

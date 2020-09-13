@@ -97,7 +97,7 @@ class TemplateSchema(KadiSchema):
         try:
             if current_type == "record":
                 data["data"] = RecordSchema(
-                    exclude=["id", "visibility"], partial=True
+                    check_identifier=False, exclude=["id", "visibility"], partial=True
                 ).load(data["data"])
 
                 # Since the RecordSchema is loaded partially, we fill any missing

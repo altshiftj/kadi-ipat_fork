@@ -23,7 +23,7 @@
                :readonly="!editIdentifier"
                v-model="identifier"
                ref="input">
-        <div class="input-group-append">
+        <div class="input-group-append" v-if="input !== null">
           <button type="button"
                   class="input-group-text btn"
                   :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
@@ -47,7 +47,10 @@ export default {
   },
   props: {
     field: Object,
-    input: String,
+    input: {
+      type: String,
+      default: null,
+    },
     classes: {
       type: String,
       default: 'form-control form-control-sm',
@@ -94,7 +97,7 @@ export default {
     },
   },
   mounted() {
-    if (this.identifier !== '') {
+    if (this.identifier !== '' || this.input === null) {
       this.editIdentifier = true;
     }
   },

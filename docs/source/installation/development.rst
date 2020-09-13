@@ -126,7 +126,7 @@ set which correspond to the configuration values used in this documentation, so
 no further changes should be necessary. However, if any of those values need to
 be changed regardless, it is best done using the ``KADI_CONFIG_FILE``
 environment variable. This variable needs to point to a valid configuration
-python file (which also needs to be created first) in which the desired values
+Python file (which also needs to be created first) in which the desired values
 can be specified. This file can be treated like a normal Python file, i.e.
 calculating values or importing other modules will work, however, the
 syntactical rules and formatting of Python also apply. For example, the

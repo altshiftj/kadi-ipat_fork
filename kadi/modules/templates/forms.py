@@ -124,6 +124,11 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                 (tag, tag) for tag in sorted(self.record_tags.data)
             ]
 
+    def validate_record_identifier(self, record_identifier):
+        # pylint: disable=missing-function-docstring
+        if record_identifier.data:
+            validate_identifier(self, record_identifier)
+
 
 class NewRecordTemplateForm(BaseRecordTemplateForm, NewTemplateFormMixin):
     """A form for use in creating new record templates."""
