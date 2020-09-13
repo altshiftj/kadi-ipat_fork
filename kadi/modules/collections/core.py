@@ -143,7 +143,6 @@ def purge_collection(collection):
 
     :param collection: The collection to purge.
     """
-    collection.children = []
     collection.records = []
     collection.groups = []
 

@@ -90,9 +90,6 @@ class Collection(
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     """The ID of the user that created the collection."""
 
-    parent_id = db.Column(db.Integer, db.ForeignKey("collection.id"), nullable=True)
-    """The ID of the parent collection. Currently unused."""
-
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the collection.
 
@@ -131,10 +128,6 @@ class Collection(
     """
 
     creator = db.relationship("User", back_populates="collections")
-
-    parent = db.relationship("Collection", remote_side=[id], back_populates="children")
-
-    children = db.relationship("Collection", lazy="dynamic", back_populates="parent")
 
     records = db.relationship(
         "Record",
