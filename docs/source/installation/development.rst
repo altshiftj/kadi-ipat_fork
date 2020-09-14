@@ -21,9 +21,9 @@ Installing Kadi4Mat
 The first step to installing Kadi4Mat is to get the source code using `git
 <https://git-scm.com>`__. For this, it is recommended to create a fork of the
 `main repository <https://gitlab.com/iam-cms/kadi>`__ first. Afterwards, the
-code can be cloned into a local directory (note that the *<username>*
-placeholder needs to be substituted with the correct username/namespace that
-the new fork sits in):
+code can be cloned into a local directory via SSH or HTTPS, although SSH is
+generally recommended. Note that the *<username>* placeholder needs to be
+substituted with the correct username/namespace that the new fork sits in:
 
 .. code-block:: bash
 
@@ -232,7 +232,7 @@ again:
   kadi i18n compile                    # Recompile any new backend translations
 
 In case there are changes in the search mappings, it may also be necessary to
-manually rebuild the search index:
+rebuild the search index:
 
 .. code-block:: bash
 
@@ -241,6 +241,6 @@ manually rebuild the search index:
 The command will create a new index using the updated search mappings and also
 repopulate it. Until then, the old search index should still be usable.
 
-Note that any plugins that might have new dependencies will need to be updated
-separately. Furthermore, configuration options may have been changed, which
-need to be updated manually in any configuration file.
+Note that any plugins that might have changed will need to be updated
+separately. Furthermore, configuration options or templates may have been
+changed, which need to be updated manually in any configuration file.

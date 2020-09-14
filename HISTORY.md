@@ -1,5 +1,19 @@
 # Release history
 
-## 0.1.0 (Unreleased)
+## 0.1.0 (2020-09-14)
 
-* [Changes and new features will be briefly documented here.]
+* Data and corresponding metadata can be created, managed, linked and searched
+  using records, collections and templates.
+* Data can be exchanged by granting access permissions to single users or
+  groups.
+* Authentication is possible using the application's database, LDAP or
+  Shibboleth.
+* Most features can be used through both the web interface and a REST-like API.
+* Most text of the application is translatable and translated into german.
+* A CLI for managing the most important aspects of the application is provided.
+* A basic developer documentation is provided, covering installation,
+  development and API references.
+* A simple plugin system is in place to easily hook into existing
+  functionality, currently mostly for overriding template content.
+* As an experimental feature, workflows can be created, but are not yet
+  executable.

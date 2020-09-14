@@ -20,7 +20,7 @@ uWSGI
 ~~~~~
 
 `uWSGI <https://uwsgi-docs.readthedocs.io/en/latest/>`__ is an application
-server implementing the WSGI interface, used to serve the actual python
+server implementing the WSGI interface, used to serve the actual Python
 application. It can be installed like this:
 
 .. code-block:: bash
@@ -69,17 +69,12 @@ following commands can be used:
 
 This will create and activate a new virtual environment named *venv* using
 Python 3 as interpreter. For all following steps requiring the newly created
-user, the virtual environment is assumed to be active.
-
-Since the application has to be installed from source, the following command
-has to be used, assuming the code has been checked out into the ``${HOME}/src``
-directory:
+user, the virtual environment is assumed to be active. Afterwards, the
+application can be installed like this:
 
 .. code-block:: bash
 
-  kadi $ pip install -e ${HOME}/src
-
-Installing the application in editable mode still is necessary for now.
+  kadi $ pip install kadi
 
 Configuration
 -------------
@@ -133,7 +128,7 @@ virtual environment:
   export KADI_CONFIG_FILE=${HOME}/config/kadi.py
   test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate
 
-Shown below is an example of a configuration file:
+Shown below is an example of such a configuration file:
 
 .. code-block:: python3
 
@@ -291,12 +286,12 @@ a self signed certificate may be used which can be generated like this:
 
   Using a self signed certificate will lead to warnings when accessing the
   application through the web browser, so for actual production use, a real
-  certificate signed by a public Certificate Authority should be used.
+  certificate signed by a public certificate authority should be used.
 
 Alternatively, an official certificate may be obtained from `Let's Encrypt
 <https://letsencrypt.org/>`__ for free. This is easiest done using their
-`Certbot <https://certbot.eff.org/>`__ utility. For this to work however, the
-server has to be reachable externally on port 80.
+`Certbot <https://certbot.eff.org/>`__ utility. For this to work, the server
+needs to be reachable externally on port 80.
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:
@@ -347,8 +342,8 @@ automatically when the system boots, the following commands can be used:
   sudo systemctl daemon-reload
   sudo systemctl enable kadi-celery kadi-celerybeat
 
-The services need access to the ``/var/log/celery`` directory to store logs,
-which has to be created with the appropriate permissions:
+The services also need access to the ``/var/log/celery`` directory to store
+logs, which has to be created with the appropriate permissions:
 
 .. code-block:: bash
 
@@ -377,10 +372,8 @@ using the Kadi CLI again:
 
 .. code-block:: bash
 
-  kadi assets build # Install the frontend dependencies and build the static assets
-  kadi db init      # Initialize the database
-  kadi search init  # Initialize the search indices
-  kadi i18n compile # Compile the backend translations
+  kadi db init     # Initialize the database
+  kadi search init # Initialize the search indices
 
 Finally, all new and modified services have to be restarted:
 
@@ -392,47 +385,37 @@ Updating the application
 ------------------------
 
 When updating the application code, it is recommended to first stop the Celery
-services and afterwards the web server (or to make it point to some maintenance
-page instead):
+services and afterwards the web and application server:
 
 .. code-block:: bash
 
   sudo systemctl stop kadi-celery kadi-celerybeat
-  sudo systemctl stop apache2
+  sudo systemctl stop apache2 uwsgi
 
-After updating the application code, the following commands may have to be run
-again:
+Afterwards, the application can be updated:
 
 .. code-block:: bash
 
-  kadi $ pip install -e ${HOME}/src # Install any new backend dependencies
-  kadi $ kadi assets build          # Install any new frontend dependencies and rebuild the static assets
-  kadi $ kadi db upgrade            # Upgrade the database schema
-  kadi $ kadi i18n compile          # Recompile any new backend translations
+  kadi $ pip install kadi -U # Update the application code
+  kadi $ kadi db upgrade     # Upgrade the database schema
 
 In case there are changes in the search mappings, it may also be necessary to
-manually rebuild the search index:
+rebuild the search index:
 
 .. code-block:: bash
 
   kadi $ kadi search reindex --force
 
-The ``--force`` flag is needed here when working inside a production
-environment. The command will create a new index using the updated search
-mappings and also repopulate it. Until then, the old search index should still
-be usable.
+The ``--force`` flag is needed when working inside a production environment.
+The command will create a new index using the updated search mappings and also
+repopulate it. Until then, the old search index should still be usable.
 
-Note that any plugins that might have changed will need to be updated and
-reinstalled separately. Furthermore, configuration options or templates may
-have been changed, which need to be updated manually in any configuration file.
+Note that any plugins that might have changed will need to be updated
+separately. Furthermore, configuration options or templates may have been
+changed, which need to be updated manually in any configuration file.
 
-Afterwards, the application server can be restarted and the web server and
-Celery services can be started again as well:
+Finally, all services can be started again:
 
 .. code-block:: bash
 
-  sudo systemctl restart uwsgi
-  sudo systemctl start apache2 kadi-celery kadi-celerybeat
-
-The web server or other services may have to be restarted as well to pick up
-any new configuration files.
+  sudo systemctl start apache2 uwsgi kadi-celery kadi-celerybeat
