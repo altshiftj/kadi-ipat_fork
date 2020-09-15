@@ -101,6 +101,7 @@ this, a separate configuration file has to be created, for example:
 
 .. code-block:: bash
 
+  kadi $ mkdir ${HOME}/config
   kadi $ touch ${HOME}/config/kadi.py
   kadi $ chmod 640 ${HOME}/config/kadi.py
 
@@ -118,15 +119,14 @@ variable:
 
   kadi $ export KADI_CONFIG_FILE=${HOME}/config/kadi.py
 
-Assuming this value stays the same, the above line could also be added to
-:file:`.profile` or a similar configuration file for convenience, so it is
-always executed when switching to the new user together with activating the
-virtual environment:
+The above line could also be added to :file:`.profile` or a similar
+configuration file for convenience, so it is always executed when switching to
+the new user, together with activating the virtual environment:
 
 .. code-block:: bash
 
-  export KADI_CONFIG_FILE=${HOME}/config/kadi.py
-  test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate
+  kadi $ echo 'export KADI_CONFIG_FILE=${HOME}/config/kadi.py' >> ~/.profile
+  kadi $ echo 'test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate' >> ~/.profile
 
 Shown below is an example of such a configuration file:
 
@@ -262,7 +262,7 @@ necessary. Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
-  sudo mv kadi.ini /etc/uwsgi/apps-available/
+  sudo mv /opt/kadi/kadi.ini /etc/uwsgi/apps-available/
   sudo ln -s /etc/uwsgi/apps-available/kadi.ini /etc/uwsgi/apps-enabled/
 
 Apache
@@ -276,7 +276,7 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
 
 The command will ask, among others, for a certificate and a key file, used to
 encrypt the HTTP traffic using SSL/TLS (HTTPS). For testing or internal usage,
-a self signed certificate may be used which can be generated like this:
+a self signed certificate may be used, which can be generated like this:
 
 .. code-block:: bash
 
@@ -298,7 +298,7 @@ necessary. Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
-  sudo mv kadi.conf /etc/apache2/sites-available/
+  sudo mv /opt/kadi/kadi.conf /etc/apache2/sites-available/
   sudo a2dissite 000-default
   sudo a2ensite kadi
 
@@ -331,8 +331,8 @@ this:
 
 .. code-block:: bash
 
-  sudo mv kadi-celery.service /etc/systemd/system/
-  sudo mv kadi-celerybeat.service /etc/systemd/system/
+  sudo mv /opt/kadi/kadi-celery.service /etc/systemd/system/
+  sudo mv /opt/kadi/kadi-celerybeat.service /etc/systemd/system/
 
 To let systemd know about the new services and also configure them to start
 automatically when the system boots, the following commands can be used:
@@ -360,7 +360,8 @@ created in ``/usr/lib/tmpfiles.d``:
 
 .. code-block:: bash
 
-  echo "d /var/run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf > /dev/null
+  echo "d /run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf > /dev/null
+  sudo systemd-tmpfiles --create
 
 Again, the user and group need to be set appropriately.
 

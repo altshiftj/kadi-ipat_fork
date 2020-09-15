@@ -45,8 +45,8 @@ supported, which can be installed like this:
 
 .. code-block:: bash
 
+  sudo apt install apt-transport-https gnupg
   wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
-  sudo apt install apt-transport-https
   echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
   sudo apt update && sudo apt install elasticsearch
 
@@ -80,15 +80,9 @@ bundled with Node.js) and can be installed using:
 
 .. code-block:: bash
 
+  sudo apt install curl
   curl -sL https://deb.nodesource.com/setup_14.x | sudo bash -
   sudo apt install nodejs
-
-Note that running the first command requires curl. If curl is missing, it has
-to be installed first using:
-
-.. code-block:: bash
-
-  sudo apt install curl
 
 Others
 ~~~~~~
