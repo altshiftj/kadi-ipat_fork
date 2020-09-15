@@ -1,5 +1,10 @@
 # Release history
 
+## 0.1.1 (2020-09-15)
+
+* Cookies are now set only for the current domain.
+* Small updates to the documentation and configuration templates.
+
 ## 0.1.0 (2020-09-14)
 
 * Data and corresponding metadata can be created, managed, linked and searched
