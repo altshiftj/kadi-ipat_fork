@@ -76,15 +76,10 @@ def _app_errorhandler(e):
 @bp.after_app_request
 def _after_app_request(response):
     if not is_api_request() and request.endpoint != "static":
-        domain = None
-        if current_app.env == "production":
-            domain = "." + current_app.config["SERVER_NAME"]
-
         response.set_cookie(
             "locale",
             value=get_locale(),
             max_age=365 * const.ONE_DAY,
-            domain=domain,
             samesite="Lax",
             secure=current_app.config["LOCALE_COOKIE_SECURE"],
         )

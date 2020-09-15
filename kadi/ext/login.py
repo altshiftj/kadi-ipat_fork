@@ -36,8 +36,14 @@ def _session_identifier_generator():
     return hashlib.sha256(identifier.encode()).hexdigest()
 
 
+def _update_remember_cookie(response):
+    # Flask-Login still seems to set an empty "remember_me" cookie otherwise.
+    return response
+
+
 login = LoginManager()
 login._session_identifier_generator = _session_identifier_generator
+login._update_remember_cookie = _update_remember_cookie
 
 
 @login.user_loader

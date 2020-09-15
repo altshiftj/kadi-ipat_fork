@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 import zlib
 
 from flask import current_app
@@ -32,7 +33,7 @@ def _decode_session_cookie(cookie):
     if compressed:
         data = zlib.decompress(data)
 
-    return data.decode()
+    return json.loads(data.decode())
 
 
 def test_session_cookie(client, user_session):
@@ -43,20 +44,20 @@ def test_session_cookie(client, user_session):
     with user_session():
         client.get("/")
         session_cookie = get_cookie(client, session_cookie_name)
-        session_cookie_value = _decode_session_cookie(session_cookie.value)
+        session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
         assert session_cookie is not None
-        assert "csrf_token" in session_cookie_value
+        assert "csrf_token" in session_cookie_dict
 
         for value in flask_login_values:
-            assert value in session_cookie_value
+            assert value in session_cookie_dict
 
     client.get("/")
     session_cookie = get_cookie(client, session_cookie_name)
-    session_cookie_value = _decode_session_cookie(session_cookie.value)
+    session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
     assert session_cookie is not None
-    assert "csrf_token" in session_cookie_value
+    assert "csrf_token" in session_cookie_dict
 
     for value in flask_login_values:
-        assert value not in session_cookie_value
+        assert value not in session_cookie_dict

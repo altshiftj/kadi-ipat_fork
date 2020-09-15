@@ -60,6 +60,8 @@ class BaseConfig:
     # Flask #
     #########
 
+    SESSION_COOKIE_DOMAIN = False
+
     SESSION_COOKIE_NAME = "kadi_session"
 
     SESSION_COOKIE_SAMESITE = "Lax"
@@ -289,8 +291,6 @@ class DevelopmentConfig(BaseConfig):
 
     SERVER_NAME = "localhost:5000"
 
-    SESSION_COOKIE_DOMAIN = False
-
     ##############
     # SQLAlchemy #
     ##############
@@ -336,8 +336,6 @@ class TestingConfig(BaseConfig):
     SECRET_KEY = "s3cr3t"
 
     SERVER_NAME = "localhost"
-
-    SESSION_COOKIE_DOMAIN = False
 
     TESTING = True
 
