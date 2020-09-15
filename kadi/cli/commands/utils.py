@@ -21,6 +21,7 @@ from jinja2 import Template
 from kadi.cli.main import kadi
 from kadi.cli.utils import danger
 from kadi.cli.utils import echo
+from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 
 
@@ -75,10 +76,14 @@ def _generate_config(template_name, outfile=None, **kwargs):
 @click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.conf).")
 def apache(out):
     """Generate a basic Apache web server configuration."""
+    server_name = current_app.config["SERVER_NAME"]
+
     cert_file = click.prompt(
-        "SSL/TLS certificate file", default="/etc/ssl/certs/kadi.crt"
+        "SSL/TLS certificate file", default=f"/etc/ssl/certs/{server_name}.pem"
     )
-    key_file = click.prompt("SSL/TLS key file", default="/etc/ssl/private/kadi.key")
+    key_file = click.prompt(
+        "SSL/TLS key file", default=f"/etc/ssl/private/{server_name}.key"
+    )
     chain_file = click.prompt(
         "SSL/TLS intermediate certificates chain file (optional)", default=""
     )
@@ -90,23 +95,14 @@ def apache(out):
         " 'anonip' package in the current virtual environment if it is not installed"
         " already."
     ):
-        try:
-            import anonip  # pylint: disable=unused-import
-        except ImportError:
-            try:
-                from pip import main as pipmain
-            except:
-                from pip._internal import main as pipmain
-
-            pipmain(["install", "anonip"])
-
+        run_command(["pip", "install", "anonip"])
         anonip_bin = os.path.join(sys.base_prefix, "bin", "anonip")
 
     _generate_config(
         "kadi.conf",
         outfile=out,
+        server_name=server_name,
         kadi_root=current_app.root_path,
-        server_name=current_app.config["SERVER_NAME"],
         storage_path=current_app.config["STORAGE_PATH"],
         misc_uploads_path=current_app.config["MISC_UPLOADS_PATH"],
         cert_file=cert_file,
