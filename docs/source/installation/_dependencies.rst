@@ -26,6 +26,18 @@ is highly recommended to use `Virtualenv
 
 The rest of the documentation assumes virtualenv is installed.
 
+Libraries
+~~~~~~~~~
+
+Some libraries used in the project depend on external libraries themselves.
+Those should normally be installed already, but may have to be installed
+seperately in some cases. The following install command lists all of those
+libraries:
+
+.. code-block:: bash
+
+  sudo apt install libmagic1
+
 Postgres
 ~~~~~~~~
 
@@ -70,28 +82,3 @@ can be installed like this:
 .. code-block:: bash
 
   sudo apt install redis-server
-
-Node.js
-~~~~~~~
-
-`Node.js <https://nodejs.org/en/>`__ is used to manage the frontend
-dependencies (or more specifically `npm <https://www.npmjs.com/>`__, which is
-bundled with Node.js) and can be installed using:
-
-.. code-block:: bash
-
-  sudo apt install curl
-  curl -sL https://deb.nodesource.com/setup_14.x | sudo bash -
-  sudo apt install nodejs
-
-Others
-~~~~~~
-
-Some libraries used in the project depend on external libraries themselves.
-Those should normally be installed already, but may have to be installed
-seperately in some cases. The following install command lists all of those
-libraries:
-
-.. code-block:: bash
-
-  sudo apt install libmagic1

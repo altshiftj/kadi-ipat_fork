@@ -15,6 +15,19 @@ development and testing.
 
 .. include:: _dependencies.rst
 
+Node.js
+~~~~~~~
+
+`Node.js <https://nodejs.org/en/>`__, including `npm
+<https://www.npmjs.com/>`__, are used for managing the frontend dependencies
+and building the assets bundles. They can be installed using:
+
+.. code-block:: bash
+
+  sudo apt install curl
+  curl -sL https://deb.nodesource.com/setup_14.x | sudo bash -
+  sudo apt install nodejs
+
 Installing Kadi4Mat
 -------------------
 
