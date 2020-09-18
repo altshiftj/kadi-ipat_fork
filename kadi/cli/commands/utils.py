@@ -76,14 +76,10 @@ def _generate_config(template_name, outfile=None, **kwargs):
 @click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.conf).")
 def apache(out):
     """Generate a basic Apache web server configuration."""
-    server_name = current_app.config["SERVER_NAME"]
-
     cert_file = click.prompt(
-        "SSL/TLS certificate file", default=f"/etc/ssl/certs/{server_name}.pem"
+        "SSL/TLS certificate file", default=f"/etc/ssl/certs/kadi.crt"
     )
-    key_file = click.prompt(
-        "SSL/TLS key file", default=f"/etc/ssl/private/{server_name}.key"
-    )
+    key_file = click.prompt("SSL/TLS key file", default=f"/etc/ssl/private/kadi.key")
     chain_file = click.prompt(
         "SSL/TLS intermediate certificates chain file (optional)", default=""
     )
@@ -101,10 +97,10 @@ def apache(out):
     _generate_config(
         "kadi.conf",
         outfile=out,
-        server_name=server_name,
-        kadi_root=current_app.root_path,
+        server_name=current_app.config["SERVER_NAME"],
         storage_path=current_app.config["STORAGE_PATH"],
         misc_uploads_path=current_app.config["MISC_UPLOADS_PATH"],
+        kadi_root=current_app.root_path,
         cert_file=cert_file,
         key_file=key_file,
         chain_file=chain_file,

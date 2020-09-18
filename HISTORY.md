@@ -1,5 +1,9 @@
 # Release history
 
+## 0.2.0 (Unreleased)
+
+* Small updates to the documentation and configuration templates.
+
 ## 0.1.1 (2020-09-15)
 
 * Cookies are now set only for the current domain.

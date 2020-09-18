@@ -373,8 +373,8 @@ using the Kadi CLI again:
 
 .. code-block:: bash
 
-  kadi db init     # Initialize the database
-  kadi search init # Initialize the search indices
+  kadi $ kadi db init     # Initialize the database
+  kadi $ kadi search init # Initialize the search indices
 
 Finally, all new and modified services have to be restarted:
 
