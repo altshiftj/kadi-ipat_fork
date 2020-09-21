@@ -227,7 +227,7 @@ class BaseConfig:
 
     SMTP_TIMEOUT = 60
 
-    SMTP_USE_TLS = False
+    SMTP_USE_TLS = True
 
     SMTP_USERNAME = None
 
@@ -308,6 +308,8 @@ class DevelopmentConfig(BaseConfig):
     SMTP_HOST = "localhost"
 
     SMTP_PORT = 8025
+
+    SMTP_USE_TLS = False
 
     STORAGE_PATH = os.path.join("{instance_path}", "storage")
 

@@ -28,6 +28,8 @@ from kadi.cli.utils import success
 DEFAULT_USER = "kadi"
 DEFAULT_GROUP = "www-data"
 DEFAULT_CONFIG_FILE = "/opt/kadi/config/kadi.py"
+DEFAULT_CERT_FILE = "/etc/ssl/certs/kadi.crt"
+DEFAULT_KEY_FILE = "/etc/ssl/private/kadi.key"
 
 
 @kadi.group()
@@ -73,17 +75,20 @@ def _generate_config(template_name, outfile=None, **kwargs):
 
 
 @utils.command()
+@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
 @click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.conf).")
-def apache(out):
+def apache(default, out):
     """Generate a basic Apache web server configuration."""
-    cert_file = click.prompt(
-        "SSL/TLS certificate file", default=f"/etc/ssl/certs/kadi.crt"
-    )
-    key_file = click.prompt("SSL/TLS key file", default=f"/etc/ssl/private/kadi.key")
-    chain_file = click.prompt(
-        "SSL/TLS intermediate certificates chain file (optional)", default=""
-    )
-    log_dir = click.prompt("Base directory for server logs", default="/var/log/apache2")
+    if default:
+        cert_file = DEFAULT_CERT_FILE
+        key_file = DEFAULT_KEY_FILE
+        chain_file = ""
+    else:
+        cert_file = click.prompt("SSL certificate file", default=DEFAULT_CERT_FILE)
+        key_file = click.prompt("SSL key file", default=DEFAULT_KEY_FILE)
+        chain_file = click.prompt(
+            "SSL intermediate certificates chain file (optional)", default=""
+        )
 
     anonip_bin = None
     if click.confirm(
@@ -104,18 +109,23 @@ def apache(out):
         cert_file=cert_file,
         key_file=key_file,
         chain_file=chain_file,
-        log_dir=log_dir,
         anonip_bin=anonip_bin,
     )
 
 
 @utils.command()
+@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
 @click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.ini).")
-def uwsgi(out):
+def uwsgi(default, out):
     """Generate a basic uWSGI application server configuration."""
-    uid = click.prompt("User the server will run under", default=DEFAULT_USER)
-    gid = click.prompt("Group the server will run under", default=DEFAULT_GROUP)
-    kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
+    if default:
+        uid = DEFAULT_USER
+        gid = DEFAULT_GROUP
+        kadi_config = DEFAULT_CONFIG_FILE
+    else:
+        uid = click.prompt("User the server will run under", default=DEFAULT_USER)
+        gid = click.prompt("Group the server will run under", default=DEFAULT_GROUP)
+        kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
 
     _generate_config(
         "kadi.ini",
@@ -129,14 +139,20 @@ def uwsgi(out):
 
 
 @utils.command()
+@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
 @click.option(
     "--out", type=click.File(mode="w"), help="Output file (e.g. kadi-celery.service)."
 )
-def celery(out):
+def celery(default, out):
     """Generate a basic systemd unit file for Celery."""
-    uid = click.prompt("User the service will run under", default=DEFAULT_USER)
-    gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
-    kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
+    if default:
+        uid = DEFAULT_USER
+        gid = DEFAULT_GROUP
+        kadi_config = DEFAULT_CONFIG_FILE
+    else:
+        uid = click.prompt("User the service will run under", default=DEFAULT_USER)
+        gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
+        kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
 
     _generate_config(
         "kadi-celery.service",
@@ -149,16 +165,22 @@ def celery(out):
 
 
 @utils.command()
+@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
 @click.option(
     "--out",
     type=click.File(mode="w"),
     help="Output file (e.g. kadi-celerybeat.service).",
 )
-def celerybeat(out):
+def celerybeat(default, out):
     """Generate a basic systemd unit file for Celery beat."""
-    uid = click.prompt("User the service will run under", default=DEFAULT_USER)
-    gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
-    kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
+    if default:
+        uid = DEFAULT_USER
+        gid = DEFAULT_GROUP
+        kadi_config = DEFAULT_CONFIG_FILE
+    else:
+        uid = click.prompt("User the service will run under", default=DEFAULT_USER)
+        gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
+        kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
 
     _generate_config(
         "kadi-celerybeat.service",

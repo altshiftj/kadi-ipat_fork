@@ -1,10 +1,6 @@
 Installing the dependencies
 ---------------------------
 
-So far, dependencies have to be installed manually. The following sections will
-go through the necessary steps to install them. It is recommended to use APT to
-install packages.
-
 Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
 
@@ -57,7 +53,7 @@ supported, which can be installed like this:
 
 .. code-block:: bash
 
-  sudo apt install apt-transport-https gnupg
+  sudo apt install wget apt-transport-https gnupg
   wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
   echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
   sudo apt update && sudo apt install elasticsearch

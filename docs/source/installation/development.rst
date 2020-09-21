@@ -13,7 +13,7 @@ development and testing.
   can of course be changed if it is not desirable, as in practice a different
   structure may be more convenient.
 
-.. include:: _dependencies.rst
+.. include:: dependencies.rst
 
 Node.js
 ~~~~~~~

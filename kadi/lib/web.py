@@ -163,9 +163,6 @@ def url_for(endpoint, _ignore_version=False, **values):
     includes an API version, then this version will also be included in the resulting
     URL again. API URLs will also always be "external", i.e. absolute.
 
-    Note that setting ``SERVER_NAME`` to an appropriate value in the application's
-    configuration is necessary to use this function outside of a request context.
-
     :param endpoint: The endpoint (name of the function) of the URL.
     :param _ignore_version: (optional) Flag indicating wether the API version should be
         ignored when building the URL.

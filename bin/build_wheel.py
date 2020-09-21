@@ -43,7 +43,7 @@ def build_wheel():
     shutil.rmtree("kadi.egg-info", ignore_errors=True)
 
     # Build the wheel.
-    _run_command(["python", "setup.py", "bdist_wheel"])
+    _run_command(["python3", "setup.py", "bdist_wheel"])
 
     # Rebuild the assets for development.
     _run_command(["kadi", "assets", "dev"])

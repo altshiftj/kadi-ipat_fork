@@ -2,7 +2,8 @@
 
 ## 0.2.0 (Unreleased)
 
-* Small updates to the documentation and configuration templates.
+* Added an installation script for production environments and instructions.
+* Some other updates to the documentation and configuration templates.
 
 ## 0.1.1 (2020-09-15)
 
