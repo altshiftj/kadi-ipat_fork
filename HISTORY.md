@@ -1,6 +1,6 @@
 # Release history
 
-## 0.2.0 (Unreleased)
+## 0.1.2 (2020-09-22)
 
 * Added an installation script for production environments and instructions.
 * Some other updates to the documentation and configuration templates.

@@ -218,7 +218,7 @@ SENTRY_DSN
   <https://sentry.io/>`__ error monitoring tool with the application.
 
 SERVER_NAME
-  The name of the host the application is bound to.
+  The name or IP of the host.
 
 SQLALCHEMY_DATABASE_URI
   This value specifies the database connection to use. The placeholder values
@@ -274,7 +274,7 @@ a self signed certificate may be used, which can be generated like this:
 
   sudo openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt
 
-.. warning::
+.. note::
 
   Using a self signed certificate will lead to warnings when accessing the
   application through the web browser, so for actual production use, a real

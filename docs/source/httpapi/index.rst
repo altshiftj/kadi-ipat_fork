@@ -7,6 +7,19 @@ makes it possible to programmatically interact with most of the resources that
 can be used through the web interface by sending suitable HTTP requests to the
 different endpoints the API provides.
 
+Parallel to the API itself, a Python library on top of the API is also under
+development, which makes it especially easy to use. This library can be used as
+an alternative to directly using the API. More information can be found `here
+<https://gitlab.com/iam-cms/kadi-apy>`__.
+
+.. note::
+
+  As long as Kadi4Mat is still in beta, the HTTP API is considered beta as
+  well. Once Kadi4Mat version 1.0+ is released, version 1.0 of the API will be
+  considered stable and backwards incompatible changes will be reflected in a
+  new API version. Until then, endpoints and/or resource representations might
+  still change.
+
 Using the API
 -------------
 

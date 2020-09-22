@@ -144,7 +144,7 @@ info "Creating Kadi configuration file..."
 
 if [[ ! -f $KADI_CONFIG_FILE ]]; then
   while [[ -z $SERVER_NAME ]]; do
-    read -p "Enter the name of the host: " SERVER_NAME
+    read -p "Enter the name or IP of the host: " SERVER_NAME
   done
 
   read -p "Enter the path for storing data [${STORAGE_PATH_DEFAULT}]: " STORAGE_PATH
@@ -209,7 +209,7 @@ info "Configuring Apache..."
 
 if [[ ! -f "$APACHE_CONFIG_FILE" ]]; then
   while [[ -z $SERVER_NAME ]]; do
-    read -p "Enter the name of the host: " SERVER_NAME
+    read -p "Enter the name or IP of the host: " SERVER_NAME
   done
 
   openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout $DEFAULT_KEY_FILE -out $DEFAULT_CERT_FILE -subj "/CN=${SERVER_NAME}"
