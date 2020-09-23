@@ -54,7 +54,6 @@ module.exports = {
     'block-spacing': 'error',
     'brace-style': 'error',
     'camelcase': ['error', {'properties': 'never'}],
-    'capitalized-comments': 'error',
     'class-methods-use-this': 'error',
     'comma-dangle': ['error', 'always-multiline'],
     'comma-spacing': 'error',
