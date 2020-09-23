@@ -34,8 +34,8 @@ from .files import update_file
 from .forms import AddPermissionsForm
 from .forms import EditFileForm
 from .forms import EditRecordForm
+from .forms import LinkCollectionsForm
 from .forms import LinkRecordForm
-from .forms import LinkResourcesForm
 from .forms import NewRecordForm
 from .models import File
 from .models import Record
@@ -342,11 +342,11 @@ def export_record(id, export_type):
 @permission_required("link", "record", "id")
 @qparam("tab", "records")
 def manage_links(id, qparams):
-    """Page to link a record to other resources."""
+    """Page to link a record to other records or collections."""
     record = Record.query.get_active_or_404(id)
 
     record_form = LinkRecordForm(_suffix="record")
-    resources_form = LinkResourcesForm(_suffix="resources")
+    collections_form = LinkCollectionsForm(_suffix="collections")
 
     if qparams["tab"] == "records" and record_form.validate_on_submit():
         linked_record = Record.query.get(record_form.record.data)
@@ -366,9 +366,8 @@ def manage_links(id, qparams):
         # Redirect to easily clear the form.
         return redirect(url_for("records.manage_links", id=record.id))
 
-    if resources_form.validate_on_submit():
-        add_links(Group, record.groups, resources_form.groups.data)
-        add_links(Collection, record.collections, resources_form.collections.data)
+    if collections_form.validate_on_submit():
+        add_links(Collection, record.collections, collections_form.collections.data)
         db.session.commit()
         flash("Changes saved successfully.", "success")
 
@@ -376,7 +375,7 @@ def manage_links(id, qparams):
         "records/manage_links.html",
         title=_("Links"),
         record_form=record_form,
-        resources_form=resources_form,
+        collections_form=collections_form,
         record=record,
     )
 

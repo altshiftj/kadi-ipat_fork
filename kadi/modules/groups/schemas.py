@@ -35,11 +35,6 @@ class GroupSchema(KadiSchema):
 
     :param previous_group: (optional) A group whose identifier should be excluded when
         checking for duplicates while deserializing.
-    :param linked_record: (optional) A record that is linked to each group that should
-        be serialized. Will be used to build endpoints for corresponding actions.
-    :param linked_collection: (optional) A collection that is linked to each group that
-        should be serialized. Will be used to build endpoints for corresponding
-        actions.
     """
 
     id = fields.Integer(required=True)
@@ -83,13 +78,9 @@ class GroupSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(
-        self, previous_group=None, linked_record=None, linked_collection=None, **kwargs
-    ):
+    def __init__(self, previous_group=None, **kwargs):
         super().__init__(**kwargs)
         self.previous_group = previous_group
-        self.linked_record = linked_record
-        self.linked_collection = linked_collection
 
     @post_load
     def _post_load(self, data, **kwargs):
@@ -99,8 +90,6 @@ class GroupSchema(KadiSchema):
     def _generate_links(self, obj):
         links = {
             "self": url_for("api.get_group", id=obj.id),
-            "records": url_for("api.get_group_records", id=obj.id),
-            "collections": url_for("api.get_group_collections", id=obj.id),
             "members": url_for("api.get_group_members", id=obj.id),
             "revisions": url_for("api.get_group_revisions", id=obj.id),
         }
@@ -114,26 +103,8 @@ class GroupSchema(KadiSchema):
         return links
 
     def _generate_actions(self, obj):
-        actions = {
+        return {
             "edit": url_for("api.edit_group", id=obj.id),
             "delete": url_for("api.delete_group", id=obj.id),
-            "link_record": url_for("api.add_group_record", id=obj.id),
-            "link_collection": url_for("api.add_group_collection", id=obj.id),
             "add_member": url_for("api.add_group_member", id=obj.id),
         }
-
-        if self.linked_record:
-            actions["remove_link"] = url_for(
-                "api.remove_record_group",
-                record_id=self.linked_record.id,
-                group_id=obj.id,
-            )
-
-        if self.linked_collection:
-            actions["remove_link"] = url_for(
-                "api.remove_collection_group",
-                collection_id=self.linked_collection.id,
-                group_id=obj.id,
-            )
-
-        return actions

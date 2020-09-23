@@ -88,17 +88,6 @@ def test_add_record_collection(
     assert dummy_record.collections[0].id == dummy_collection.id
 
 
-def test_add_record_group(api_client, dummy_access_token, dummy_record, dummy_group):
-    """Test the "api.add_record_group" endpoint."""
-    response = api_client(dummy_access_token).post(
-        url_for("api.add_record_group", id=dummy_record.id),
-        json={"id": dummy_group.id},
-    )
-
-    check_api_response(response, status_code=201)
-    assert dummy_record.groups[0].id == dummy_group.id
-
-
 def test_add_record_user_role(api_client, dummy_access_token, dummy_record, new_user):
     """Test the "api.add_record_user_role" endpoint."""
     check_api_post_subject_resource_role(

@@ -48,30 +48,6 @@ def test_new_group(api_client, dummy_access_token):
     assert Group.query.filter_by(identifier="test").first() is not None
 
 
-def test_add_group_record(api_client, dummy_access_token, dummy_group, dummy_record):
-    """Test the "api.add_group_record" endpoint."""
-    response = api_client(dummy_access_token).post(
-        url_for("api.add_group_record", id=dummy_group.id),
-        json={"id": dummy_record.id},
-    )
-
-    check_api_response(response, status_code=201)
-    assert dummy_group.records[0].id == dummy_record.id
-
-
-def test_add_group_collection(
-    api_client, dummy_access_token, dummy_collection, dummy_group
-):
-    """Test the "api.add_group_collection" endpoint."""
-    response = api_client(dummy_access_token).post(
-        url_for("api.add_group_collection", id=dummy_group.id),
-        json={"id": dummy_collection.id},
-    )
-
-    check_api_response(response, status_code=201)
-    assert dummy_group.collections[0].id == dummy_collection.id
-
-
 def test_add_group_member(api_client, dummy_access_token, dummy_group, new_user):
     """Test the "api.add_group_member" endpoint."""
     check_api_post_subject_resource_role(

@@ -30,7 +30,7 @@ def add_links(model, relationship, resource_ids, user=None):
     but silently ignores any errors.
 
     :param model: The model of which the resources to append are instances of, one of
-        :class:`.Record`, :class:`.Collection` or :class:`.Group`.
+        :class:`.Record` or :class:`.Collection`.
     :param relationship: The many-to-many relationship to append the new resources to.
     :param resource_ids: A list of resource IDs that should be linked referring to
         instances of the given model.

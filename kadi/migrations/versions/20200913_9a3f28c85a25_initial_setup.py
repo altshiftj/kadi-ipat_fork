@@ -11,6 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 import kadi.lib.migration_types
 
+
 # revision identifiers, used by Alembic.
 revision = "9a3f28c85a25"
 down_revision = None

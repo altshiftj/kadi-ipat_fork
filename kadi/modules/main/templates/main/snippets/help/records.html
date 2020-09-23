@@ -16,7 +16,7 @@
 <p>
   Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata. The data of a record
   can either consist of a single file or of multiple files (e.g. a series of multiple images) all sharing the same
-  metadata. Records can also be grouped into collections or linked to groups, as described later.
+  metadata. Records can also be grouped into collections or linked to other records, as described later.
 </p>
 <h5 id="new-record">Creating a new record</h5>
 <p>
@@ -95,12 +95,11 @@
   </dd>
   <dt class="col-md-2">Manage links</dt>
   <dd class="col-md-10">
-    In this view, a record can be linked to other resources, namely collections, groups or other records. While
-    collections are simply logical groupings of multiple records, linking to a group affiliates a record with that group
-    and also makes it accessible from the group overview. Links to another record can also contain additional
-    information. Currently this only includes the name/type of the link and a timestamp, which is set automatically.
-    Linking resources requires permission to link in both resources that should be linked together. Also, users still
-    won't be able to view any linked resources if they have no explicit permission to do so.
+    In this view, a record can be linked to collections or other records. Collections are simple, logical groupings of
+    multiple records, while links to another record can also contain additional information. Currently this only
+    includes the name/type of the link and a timestamp, which is set automatically. Linking resources requires
+    permission to link in both resources that should be linked together. Also, users still won't be able to view any
+    linked resources if they have no explicit permission to do so.
   </dd>
   <dt class="col-md-2">Manage permissions</dt>
   <dd class="col-md-10">

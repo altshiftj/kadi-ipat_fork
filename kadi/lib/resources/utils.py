@@ -22,8 +22,8 @@ def add_link(relationship, resource, user=None):
     """Convenience function to link two resources together.
 
     :param relationship: The many-to-many relationship to append the resource to.
-    :param resource: The resource to link, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+    :param resource: The resource to link, an instance of :class:`.Record` or
+        :class:`.Collection`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     :return: ``True`` if the link was established successfully, ``False`` if the link
@@ -47,8 +47,8 @@ def remove_link(relationship, resource, user=None):
     """Convenience function to remove the link between two resources.
 
     :param relationship: The many-to-many relationship to remove the resource from.
-    :param resource: The resource to remove, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+    :param resource: The resource to remove, an instance of :class:`.Record` or
+        :class:`.Collection`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     :return: ``True`` if the link was removed successfully, ``False`` if the link does
@@ -75,7 +75,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
     resource.
 
     :param model: The resource model of which to get the links from, one of
-        :class:`.Record`, :class:`.Collection` or :class:`.Group`.
+        :class:`.Record` or :class:`.Collection`.
     :param relationship: The many-to-many relationship that represents the linked
         resources to get.
     :param actions: (optional) Further actions to check the access permissions for.

@@ -24,12 +24,6 @@
                  body='<i class="fas fa-edit"></i> {}'.format(_("Edit group")) %}
     {% endif %}
 
-    {% if has_permission(current_user, "link", "group", group.id) %}
-      {% snippet "nav_item",
-                 url=url_for("groups.manage_links", id=group.id),
-                 body='<i class="fas fa-link"></i> {}'.format(_("Manage links")) %}
-    {% endif %}
-
     {% if has_permission(current_user, "members", "group", group.id) %}
       {% snippet "nav_item",
                  url=url_for("groups.manage_members", id=group.id),

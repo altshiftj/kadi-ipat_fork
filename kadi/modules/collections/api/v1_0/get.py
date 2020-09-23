@@ -35,7 +35,6 @@ from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
@@ -153,56 +152,6 @@ def get_collection_records(id, page, per_page, qparams):
             page,
             per_page,
             "api.get_collection_records",
-            id=collection.id,
-            **qparams,
-        ),
-    }
-
-    return json_response(200, data)
-
-
-@route("/collections/<int:id>/groups")
-@permission_required("read", "collection", "id")
-@scopes_required("collection.read", "group.read")
-@paginated
-@qparam(
-    "filter",
-    "",
-    parse=strip,
-    description="A query to filter the groups by their title or identifier.",
-)
-@qparam(
-    "action",
-    [],
-    multiple=True,
-    description="Further actions the current user needs permission to perform in the"
-    " linked groups.",
-)
-@status(200, "Return a paginated list of groups, sorted by title in ascending order.")
-def get_collection_groups(id, page, per_page, qparams):
-    """Get the groups the collection specified by the given *id* is linked with."""
-    collection = Collection.query.get_active_or_404(id)
-
-    paginated_groups = (
-        get_linked_resources(Group, collection.groups, actions=qparams["action"])
-        .filter(
-            db.or_(
-                Group.title.ilike(f"%{qparams['filter']}%"),
-                Group.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
-        )
-        .paginate(page, per_page, False)
-    )
-
-    data = {
-        "items": GroupSchema(many=True, linked_collection=collection).dump(
-            paginated_groups.items
-        ),
-        **create_pagination_data(
-            paginated_groups.total,
-            page,
-            per_page,
-            "api.get_collection_groups",
             id=collection.id,
             **qparams,
         ),

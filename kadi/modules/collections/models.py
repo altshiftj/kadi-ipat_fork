@@ -136,13 +136,6 @@ class Collection(
         back_populates="collections",
     )
 
-    groups = db.relationship(
-        "Group",
-        secondary="group_collection",
-        lazy="dynamic",
-        back_populates="collections",
-    )
-
     tags = db.relationship(
         "Tag", secondary="collection_tag", lazy="dynamic", back_populates="collections"
     )

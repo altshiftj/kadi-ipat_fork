@@ -27,24 +27,20 @@ from .core import search_groups
 from .core import update_group
 from .forms import AddMembersForm
 from .forms import EditGroupForm
-from .forms import LinkResourcesForm
 from .forms import NewGroupForm
 from .models import Group
 from .utils import delete_group_image
 from .utils import save_group_image
 from kadi.ext.db import db
 from kadi.lib.forms import field_to_dict
-from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.utils import create_pagination
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.records.models import Record
 
 
 @bp.route("")
@@ -160,24 +156,6 @@ def view_group(id):
     """Page to view a group."""
     group = Group.query.get_active_or_404(id)
     return render_template("groups/view_group.html", group=group)
-
-
-@bp.route("/<int:id>/links", methods=["GET", "POST"])
-@permission_required("link", "group", "id")
-def manage_links(id):
-    """Page to link a group to other resources."""
-    group = Group.query.get_active_or_404(id)
-
-    form = LinkResourcesForm()
-    if form.validate_on_submit():
-        add_links(Record, group.records, form.records.data)
-        add_links(Collection, group.collections, form.collections.data)
-        db.session.commit()
-        flash("Changes saved successfully.", "success")
-
-    return render_template(
-        "groups/manage_links.html", title=_("Links"), form=form, group=group
-    )
 
 
 @bp.route("/<int:id>/members", methods=["GET", "POST"])

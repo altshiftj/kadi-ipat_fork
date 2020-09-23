@@ -61,26 +61,6 @@ def test_view_group(client, dummy_group, user_session):
         check_view_response(response)
 
 
-def test_manage_links(
-    client, dummy_collection, dummy_group, dummy_record, new_record, user_session
-):
-    """Test the "groups.manage_links" endpoint."""
-    endpoint = url_for("groups.manage_links", id=dummy_group.id)
-
-    with user_session():
-        response = client.get(endpoint)
-        check_view_response(response)
-
-        response = client.post(
-            endpoint,
-            data={"records": [dummy_record.id], "collections": [dummy_collection.id]},
-        )
-
-        check_view_response(response)
-        assert dummy_group.records[0].id == dummy_record.id
-        assert dummy_group.collections[0].id == dummy_collection.id
-
-
 def test_manage_members(client, dummy_group, new_user, user_session):
     """Test the "groups.manage_members" endpoint."""
     endpoint = url_for("groups.manage_members", id=dummy_group.id)

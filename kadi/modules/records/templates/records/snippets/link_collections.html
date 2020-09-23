@@ -12,30 +12,19 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<submission-form selector="#{{ resources_form.submit.id }}">
+<submission-form selector="#{{ collections_form.submit.id }}">
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
                         placeholder="{% trans %}Search for collections{% endtrans %}"
-                        :field="{{ json_field(resources_form.collections) }}"
+                        :field="{{ json_field(collections_form.collections) }}"
                         :request-params="{action: ['read', 'link']}"
                         :multiple="true">
   </dynamic-select-field>
-  <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                        placeholder="{% trans %}Search for groups{% endtrans %}"
-                        :field="{{ json_field(resources_form.groups) }}"
-                        :request-params="{action: ['read', 'link']}"
-                        :multiple="true">
-  </dynamic-select-field>
-  <submit-field :field="{{ json_field(resources_form.submit) }}"></submit-field>
+  <submit-field :field="{{ json_field(collections_form.submit) }}"></submit-field>
 </submission-form>
 <hr>
-<resource-links title="{% trans %}Collections{% endtrans %}"
+<resource-links title="{% trans %}Linked collections{% endtrans %}"
                 placeholder="{% trans %}No collections.{% endtrans %}"
                 endpoint="{{ url_for('api.get_record_collections', id=record.id, action=['link'], _internal=True) }}">
-</resource-links>
-<hr>
-<resource-links title="{% trans %}Linked groups{% endtrans %}"
-                placeholder="{% trans %}No groups.{% endtrans %}"
-                endpoint="{{ url_for('api.get_record_groups', id=record.id, action=['link'], _internal=True) }}">
 </resource-links>

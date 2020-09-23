@@ -132,9 +132,6 @@ def purge_group(group):
 
     :param group: The group to purge.
     """
-    group.records = []
-    group.collections = []
-
     group.revisions.delete(synchronize_session="fetch")
 
     delete_permissions("group", group.id)

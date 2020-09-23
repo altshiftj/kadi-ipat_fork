@@ -95,7 +95,6 @@ def test_purge_record(
         )
         RecordLink.create(name="test", record_from=dummy_record, record_to=record)
         add_link(dummy_record.collections, dummy_collection)
-        add_link(dummy_record.groups, dummy_group)
         add_role(user, "record", dummy_record.id, "member")
 
         purge_record(dummy_record)

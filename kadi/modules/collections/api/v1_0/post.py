@@ -27,7 +27,6 @@ from kadi.modules.collections.core import create_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
@@ -71,22 +70,6 @@ def add_collection_record(id, schema):
     record = Record.query.get_active_or_404(schema.load_or_400()["id"])
 
     return add_link(collection.records, record)
-
-
-@route("/collections/<int:id>/groups")
-@permission_required("link", "collection", "id")
-@scopes_required("collection.link")
-@reqschema(
-    GroupSchema(only=["id"]), description="The group to link the collection with."
-)
-@status(201, "Collection successfully linked with group.")
-@status(409, "The link already exists.")
-def add_collection_group(id, schema):
-    """Link the collection specified by the given *id* to a group."""
-    collection = Collection.query.get_active_or_404(id)
-    group = Group.query.get_active_or_404(schema.load_or_400()["id"])
-
-    return add_link(collection.groups, group)
 
 
 @route("/collections/<int:id>/roles/users")

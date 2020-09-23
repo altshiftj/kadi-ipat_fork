@@ -1,5 +1,12 @@
 # Release history
 
+## 0.2.0 (Unreleased)
+
+* Removed linking resources with groups. Group links did not add much value in
+  their current form but rather lead to confusion. Something similar might be
+  brought back in the future again.
+* Added and improved some more translations.
+
 ## 0.1.2 (2020-09-22)
 
 * Added an installation script for production environments and instructions.

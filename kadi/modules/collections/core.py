@@ -144,7 +144,6 @@ def purge_collection(collection):
     :param collection: The collection to purge.
     """
     collection.records = []
-    collection.groups = []
 
     collection.revisions.delete(synchronize_session="fetch")
 

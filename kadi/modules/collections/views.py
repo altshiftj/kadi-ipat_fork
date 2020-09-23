@@ -28,7 +28,7 @@ from .core import update_collection
 from .forms import AddCollectionPermissionsForm
 from .forms import AddRecordsPermissionsForm
 from .forms import EditCollectionForm
-from .forms import LinkResourcesForm
+from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
 from .models import Collection
 from .utils import get_export_data
@@ -230,13 +230,12 @@ def export_collection(id, export_type):
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "collection", "id")
 def manage_links(id):
-    """Page to link a collection to other resources."""
+    """Page to link a collection to records."""
     collection = Collection.query.get_active_or_404(id)
 
-    form = LinkResourcesForm()
+    form = LinkRecordsForm()
     if form.validate_on_submit():
         add_links(Record, collection.records, form.records.data)
-        add_links(Group, collection.groups, form.groups.data)
         db.session.commit()
         flash("Changes saved successfully.", "success")
 

@@ -107,24 +107,6 @@ class EditGroupForm(BaseGroupForm):
         check_duplicate_identifier(identifier, Group, exclude=self.group)
 
 
-class LinkResourcesForm(KadiForm):
-    """A form for use in linking groups with records or collections."""
-
-    records = DynamicMultiSelectField(_l("Records"), coerce=int)
-
-    collections = DynamicMultiSelectField(_l("Collections"), coerce=int)
-
-    submit = SubmitField(_l("Link resources"))
-
-    def validate(self, extra_validators=None):
-        success = super().validate(extra_validators=extra_validators)
-
-        if success and (self.records.data or self.collections.data):
-            return True
-
-        return False
-
-
 class AddMembersForm(KadiForm):
     """A form for use in adding members (i.e. user roles) to a group."""
 

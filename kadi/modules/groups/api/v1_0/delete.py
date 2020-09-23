@@ -18,14 +18,11 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
-from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.models import Collection
 from kadi.modules.groups.core import delete_group as _delete_group
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.records.models import Record
 
 
 route = partial(bp.route, methods=["DELETE"])
@@ -43,38 +40,6 @@ def delete_group(id):
     db.session.commit()
 
     return json_response(204)
-
-
-@route("/groups/<int:group_id>/records/<int:record_id>")
-@permission_required("link", "group", "group_id")
-@scopes_required("group.link")
-@status(204, "Record successfully removed from group.")
-def remove_group_record(group_id, record_id):
-    """Remove a record link from a group.
-
-    Will remove the record specified by the given *record_id* from the linked group
-    specified by the given *group_id*.
-    """
-    group = Group.query.get_active_or_404(group_id)
-    record = Record.query.get_active_or_404(record_id)
-
-    return remove_link(group.records, record)
-
-
-@route("/groups/<int:group_id>/collections/<int:collection_id>")
-@permission_required("link", "group", "group_id")
-@scopes_required("group.link")
-@status(204, "Collection successfully removed from group.")
-def remove_group_collection(group_id, collection_id):
-    """Remove a collection link from a group.
-
-    Will remove the collection specified by the given *collection_id* from the linked
-    group specified by the given *group_id*.
-    """
-    group = Group.query.get_active_or_404(group_id)
-    collection = Collection.query.get_active_or_404(collection_id)
-
-    return remove_link(group.collections, collection)
 
 
 @route("/groups/<int:group_id>/members/<int:user_id>")

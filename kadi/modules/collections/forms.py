@@ -213,22 +213,14 @@ class EditCollectionForm(BaseCollectionForm):
         check_duplicate_identifier(identifier, Collection, exclude=self.collection)
 
 
-class LinkResourcesForm(KadiForm):
-    """A form for use in linking collections with records or groups."""
+class LinkRecordsForm(KadiForm):
+    """A form for use in linking collections with records."""
 
-    records = DynamicMultiSelectField(_l("Records"), coerce=int)
+    records = DynamicMultiSelectField(
+        _l("Records"), validators=[DataRequired()], coerce=int
+    )
 
-    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
-
-    submit = SubmitField(_l("Link resources"))
-
-    def validate(self, extra_validators=None):
-        success = super().validate(extra_validators=extra_validators)
-
-        if success and (self.records.data or self.groups.data):
-            return True
-
-        return False
+    submit = SubmitField(_l("Link records"))
 
 
 class AddPermissionsBaseForm(KadiForm):

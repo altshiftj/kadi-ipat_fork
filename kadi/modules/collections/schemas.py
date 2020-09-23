@@ -40,9 +40,6 @@ class CollectionSchema(KadiSchema):
     :param linked_record: (optional) A record that is linked to each collection that
         should be serialized. Will be used to build endpoints for corresponding
         actions.
-    :param linked_group: (optional) A group that is linked to each collection that
-        should be serialized. Will be used to build endpoints for corresponding
-        actions.
     """
 
     id = fields.Integer(required=True)
@@ -92,13 +89,10 @@ class CollectionSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(
-        self, previous_collection=None, linked_record=None, linked_group=None, **kwargs
-    ):
+    def __init__(self, previous_collection=None, linked_record=None, **kwargs):
         super().__init__(**kwargs)
         self.previous_collection = previous_collection
         self.linked_record = linked_record
-        self.linked_group = linked_group
 
     @post_load
     def _post_load(self, data, **kwargs):
@@ -113,7 +107,6 @@ class CollectionSchema(KadiSchema):
         links = {
             "self": url_for("api.get_collection", id=obj.id),
             "records": url_for("api.get_collection_records", id=obj.id),
-            "groups": url_for("api.get_collection_groups", id=obj.id),
             "user_roles": url_for("api.get_collection_user_roles", id=obj.id),
             "group_roles": url_for("api.get_collection_group_roles", id=obj.id),
             "revisions": url_for("api.get_collection_revisions", id=obj.id),
@@ -131,7 +124,6 @@ class CollectionSchema(KadiSchema):
             "edit": url_for("api.edit_collection", id=obj.id),
             "delete": url_for("api.delete_collection", id=obj.id),
             "link_record": url_for("api.add_collection_record", id=obj.id),
-            "link_group": url_for("api.add_collection_group", id=obj.id),
             "add_user_role": url_for("api.add_collection_user_role", id=obj.id),
             "add_group_role": url_for("api.add_collection_group_role", id=obj.id),
         }
@@ -140,13 +132,6 @@ class CollectionSchema(KadiSchema):
             actions["remove_link"] = url_for(
                 "api.remove_record_collection",
                 record_id=self.linked_record.id,
-                collection_id=obj.id,
-            )
-
-        if self.linked_group:
-            actions["remove_link"] = url_for(
-                "api.remove_group_collection",
-                group_id=self.linked_group.id,
                 collection_id=obj.id,
             )
 

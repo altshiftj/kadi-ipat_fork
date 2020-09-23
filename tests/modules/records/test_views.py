@@ -92,24 +92,20 @@ def test_manage_links_records(
         assert dummy_record.links_to[0].record_to.id == record.id
 
 
-def test_manage_links_resources(
+def test_manage_links_collections(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session
 ):
-    """Test the "resources" tab of the "records.manage_links" endpoint."""
+    """Test the "collections" tab of the "records.manage_links" endpoint."""
     endpoint = url_for("records.manage_links", id=dummy_record.id, tab="resources")
 
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(
-            endpoint,
-            data={"collections": [dummy_collection.id], "groups": [dummy_group.id]},
-        )
+        response = client.post(endpoint, data={"collections": [dummy_collection.id]})
 
         check_view_response(response)
         assert dummy_record.collections[0].id == dummy_collection.id
-        assert dummy_record.groups[0].id == dummy_group.id
 
 
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):

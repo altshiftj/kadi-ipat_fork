@@ -156,7 +156,6 @@ def purge_record(record):
     :param record: The record to delete.
     """
     record.collections = []
-    record.groups = []
 
     record.revisions.delete(synchronize_session="fetch")
 

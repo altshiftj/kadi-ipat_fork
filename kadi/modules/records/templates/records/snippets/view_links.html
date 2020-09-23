@@ -27,9 +27,3 @@
                endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}"
                :enable-filter="true">
 </resource-view>
-<hr>
-<resource-view title="{% trans %}Linked groups{% endtrans %}"
-               placeholder="{% trans %}No groups.{% endtrans %}"
-               endpoint="{{ url_for('api.get_record_groups', id=record.id, _internal=True) }}"
-               :enable-filter="true">
-</resource-view>

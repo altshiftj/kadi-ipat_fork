@@ -73,7 +73,6 @@ def test_get_collection_revision(api_client, dummy_access_token, dummy_collectio
     [
         "get_collection",
         "get_collection_records",
-        "get_collection_groups",
         "get_collection_user_roles",
         "get_collection_group_roles",
         "get_collection_revisions",

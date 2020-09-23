@@ -304,22 +304,14 @@ class LinkRecordForm(KadiForm):
                 self.record.initial = (record.id, "@" + record.identifier)
 
 
-class LinkResourcesForm(KadiForm):
-    """A form for use in linking records with collections or groups."""
+class LinkCollectionsForm(KadiForm):
+    """A form for use in linking records with collections."""
 
-    collections = DynamicMultiSelectField(_l("Collections"), coerce=int)
+    collections = DynamicMultiSelectField(
+        _l("Collections"), validators=[DataRequired()], coerce=int
+    )
 
-    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
-
-    submit = SubmitField(_l("Link resources"))
-
-    def validate(self, extra_validators=None):
-        success = super().validate(extra_validators=extra_validators)
-
-        if success and (self.collections.data or self.groups.data):
-            return True
-
-        return False
+    submit = SubmitField(_l("Link collections"))
 
 
 class AddPermissionsForm(KadiForm):

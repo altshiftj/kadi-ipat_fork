@@ -90,13 +90,10 @@ def test_manage_links(
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(
-            endpoint, data={"records": [dummy_record.id], "groups": [dummy_group.id]}
-        )
+        response = client.post(endpoint, data={"records": [dummy_record.id]})
 
         check_view_response(response)
         assert dummy_collection.records[0].id == dummy_record.id
-        assert dummy_collection.groups[0].id == dummy_group.id
 
 
 def test_manage_permissions_collection(

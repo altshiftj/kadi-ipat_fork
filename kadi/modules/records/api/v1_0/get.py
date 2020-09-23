@@ -37,7 +37,6 @@ from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
@@ -289,56 +288,6 @@ def get_record_collections(id, page, per_page, qparams):
             page,
             per_page,
             "api.get_record_collections",
-            id=record.id,
-            **qparams,
-        ),
-    }
-
-    return json_response(200, data)
-
-
-@route("/records/<int:id>/groups")
-@permission_required("read", "record", "id")
-@scopes_required("record.read", "group.read")
-@paginated
-@qparam(
-    "filter",
-    "",
-    parse=strip,
-    description="A query to filter the groups by their title or identifier.",
-)
-@qparam(
-    "action",
-    [],
-    multiple=True,
-    description="Further actions the current user needs permission to perform in the"
-    " linked groups.",
-)
-@status(200, "Return a paginated list of groups, sorted by title in ascending order.")
-def get_record_groups(id, page, per_page, qparams):
-    """Get the groups the record specified by the given *id* is linked with."""
-    record = Record.query.get_active_or_404(id)
-
-    paginated_groups = (
-        get_linked_resources(Group, record.groups, actions=qparams["action"])
-        .filter(
-            db.or_(
-                Group.title.ilike(f"%{qparams['filter']}%"),
-                Group.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
-        )
-        .paginate(page, per_page, False)
-    )
-
-    data = {
-        "items": GroupSchema(many=True, linked_record=record).dump(
-            paginated_groups.items
-        ),
-        **create_pagination_data(
-            paginated_groups.total,
-            page,
-            per_page,
-            "api.get_record_groups",
             id=record.id,
             **qparams,
         ),

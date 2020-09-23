@@ -39,21 +39,19 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             "actions": [
                 ("read", "View this group."),
                 ("update", "Edit this group."),
-                ("link", "Manage links of this group with other resources."),
                 ("members", "Manage members of this group."),
                 ("delete", "Delete this group."),
             ],
             "roles": [
                 ("member", ["read"]),
-                ("editor", ["read", "update", "link"]),
-                ("admin", ["read", "update", "link", "members", "delete"]),
+                ("editor", ["read", "update"]),
+                ("admin", ["read", "update", "members", "delete"]),
             ],
             "default_permissions": {"read": {"visibility": "public"}},
             "global_actions": [
                 ("create", "Create groups."),
                 ("read", "View any group."),
                 ("update", "Edit any group."),
-                ("link", "Manage links of any group with other resources."),
                 ("members", "Manage members of any group."),
                 ("delete", "Delete any group."),
             ],
@@ -128,17 +126,6 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
     creator = db.relationship("User", back_populates="groups")
 
-    records = db.relationship(
-        "Record", secondary="group_record", lazy="dynamic", back_populates="groups"
-    )
-
-    collections = db.relationship(
-        "Collection",
-        secondary="group_collection",
-        lazy="dynamic",
-        back_populates="groups",
-    )
-
     permissions = db.relationship(
         "Permission",
         secondary="group_permission",
@@ -202,22 +189,4 @@ db.Table(
     "group_role",
     db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
     db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
-)
-
-
-# Auxiliary table to associate records with groups.
-db.Table(
-    "group_record",
-    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
-    db.Column("record_id", db.Integer, db.ForeignKey("record.id"), primary_key=True),
-)
-
-
-# Auxiliary table to associate collections with groups.
-db.Table(
-    "group_collection",
-    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
-    db.Column(
-        "collection_id", db.Integer, db.ForeignKey("collection.id"), primary_key=True
-    ),
 )

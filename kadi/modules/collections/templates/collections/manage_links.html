@@ -33,24 +33,12 @@
                               :request-params="{action: ['read', 'link']}"
                               :multiple="true">
         </dynamic-select-field>
-        <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                              placeholder="{% trans %}Search for groups{% endtrans %}"
-                              :field="{{ json_field(form.groups) }}"
-                              :request-params="{action: ['read', 'link']}"
-                              :multiple="true">
-        </dynamic-select-field>
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
       <hr>
-      <resource-links title="{% trans %}Records{% endtrans %}"
+      <resource-links title="{% trans %}Linked records{% endtrans %}"
                       placeholder="{% trans %}No records.{% endtrans %}"
                       endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['link'],
-                                           _internal=True) }}">
-      </resource-links>
-      <hr>
-      <resource-links title="{% trans %}Linked groups{% endtrans %}"
-                      placeholder="{% trans %}No groups.{% endtrans %}"
-                      endpoint="{{ url_for('api.get_collection_groups', id=collection.id, action=['link'],
                                            _internal=True) }}">
       </resource-links>
     </div>

@@ -20,18 +20,13 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
-from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.models import Collection
-from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import create_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
 
 
 route = partial(bp.route, methods=["POST"])
@@ -52,36 +47,6 @@ def new_group(schema):
     db.session.commit()
 
     return json_response(201, GroupSchema().dump(group))
-
-
-@route("/groups/<int:id>/records")
-@permission_required("link", "group", "id")
-@scopes_required("group.link")
-@reqschema(RecordSchema(only=["id"]), description="The record to link with the group.")
-@status(201, "Record successfully linked with group.")
-@status(409, "The link already exists.")
-def add_group_record(id, schema):
-    """Link a record with the group specified by the given *id*."""
-    group = Group.query.get_active_or_404(id)
-    record = Record.query.get_active_or_404(schema.load_or_400()["id"])
-
-    return add_link(group.records, record)
-
-
-@route("/groups/<int:id>/collections")
-@permission_required("link", "group", "id")
-@scopes_required("group.link")
-@reqschema(
-    CollectionSchema(only=["id"]), description="The collection to link with the group."
-)
-@status(201, "Collection successfully linked with group.")
-@status(409, "The link already exists.")
-def add_group_collection(id, schema):
-    """Link a collection with the group specified by the given *id*."""
-    group = Group.query.get_active_or_404(id)
-    collection = Collection.query.get_active_or_404(schema.load_or_400()["id"])
-
-    return add_link(group.collections, collection)
 
 
 @route("/groups/<int:id>/members")

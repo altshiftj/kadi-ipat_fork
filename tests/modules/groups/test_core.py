@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.lib.resources.utils import add_link
 from kadi.modules.groups.core import create_group
 from kadi.modules.groups.core import delete_group
 from kadi.modules.groups.core import purge_group
@@ -71,8 +70,6 @@ def test_purge_group(
     with user_context():
         user = new_user()
 
-        add_link(dummy_group.records, dummy_record)
-        add_link(dummy_group.collections, dummy_collection)
         add_role(user, "group", dummy_group.id, "member")
 
         purge_group(dummy_group)

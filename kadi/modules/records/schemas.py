@@ -47,8 +47,6 @@ class RecordSchema(KadiSchema):
         checking for duplicates while deserializing.
     :param linked_collection: (optional) A collection that is linked to each record that
         should be serialized. Will be used to build endpoints for corresponding actions.
-    :param linked_group: (optional) A group that is linked to each record that should be
-        serialized. Will be used to build endpoints for corresponding actions.
     :param check_identifier: (optional) Flag indicating wether the identifier should be
         checked for duplicates.
     """
@@ -108,14 +106,12 @@ class RecordSchema(KadiSchema):
         self,
         previous_record=None,
         linked_collection=None,
-        linked_group=None,
         check_identifier=True,
         **kwargs
     ):
         super().__init__(**kwargs)
         self.previous_record = previous_record
         self.linked_collection = linked_collection
-        self.linked_group = linked_group
         self.check_identifier = check_identifier
 
     @post_load
@@ -143,7 +139,6 @@ class RecordSchema(KadiSchema):
                 "api.get_record_links", id=obj.id, direction="from"
             ),
             "collections": url_for("api.get_record_collections", id=obj.id),
-            "groups": url_for("api.get_record_groups", id=obj.id),
             "user_roles": url_for("api.get_record_user_roles", id=obj.id),
             "group_roles": url_for("api.get_record_group_roles", id=obj.id),
             "revisions": url_for("api.get_record_revisions", id=obj.id),
@@ -162,7 +157,6 @@ class RecordSchema(KadiSchema):
             "new_upload": url_for("api.new_upload", id=obj.id),
             "link_record": url_for("api.add_record_link", id=obj.id),
             "link_collection": url_for("api.add_record_collection", id=obj.id),
-            "link_group": url_for("api.add_record_group", id=obj.id),
             "add_user_role": url_for("api.add_record_user_role", id=obj.id),
             "add_group_role": url_for("api.add_record_group_role", id=obj.id),
         }
@@ -171,13 +165,6 @@ class RecordSchema(KadiSchema):
             actions["remove_link"] = url_for(
                 "api.remove_collection_record",
                 collection_id=self.linked_collection.id,
-                record_id=obj.id,
-            )
-
-        if self.linked_group:
-            actions["remove_link"] = url_for(
-                "api.remove_group_record",
-                group_id=self.linked_group.id,
                 record_id=obj.id,
             )
 

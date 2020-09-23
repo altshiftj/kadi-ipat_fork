@@ -152,7 +152,6 @@ def test_get_record_revision(api_client, dummy_access_token, dummy_record):
         ("get_record_links", {"direction": "to"}),
         ("get_record_links", {"direction": "from"}),
         ("get_record_collections", {}),
-        ("get_record_groups", {}),
         ("get_record_user_roles", {}),
         ("get_record_group_roles", {}),
         ("get_record_revisions", {}),

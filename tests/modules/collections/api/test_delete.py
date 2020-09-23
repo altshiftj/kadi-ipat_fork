@@ -45,24 +45,6 @@ def test_remove_collection_record(
     assert not dummy_collection.records.all()
 
 
-def test_remove_collection_group(
-    api_client, dummy_access_token, dummy_collection, dummy_group, dummy_user
-):
-    """Test the "api.remove_collection_group" endpoint."""
-    add_link(dummy_collection.groups, dummy_group, user=dummy_user)
-
-    response = api_client(dummy_access_token).delete(
-        url_for(
-            "api.remove_collection_group",
-            collection_id=dummy_collection.id,
-            group_id=dummy_group.id,
-        )
-    )
-
-    check_api_response(response, status_code=204)
-    assert not dummy_collection.groups.all()
-
-
 def test_remove_collection_user_role(
     api_client, dummy_access_token, dummy_collection, dummy_user, new_user
 ):

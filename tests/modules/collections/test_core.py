@@ -76,7 +76,6 @@ def test_purge_collection(
         user = new_user()
 
         add_link(dummy_collection.records, dummy_record)
-        add_link(dummy_collection.groups, dummy_group)
         add_role(user, "collection", dummy_collection.id, "member")
 
         purge_collection(dummy_collection)

@@ -23,16 +23,12 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
-from kadi.lib.conversion import strip
-from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
-from kadi.modules.collections.models import Collection
-from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import search_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
@@ -42,8 +38,6 @@ from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
-from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
 
 
 route = partial(bp.route, methods=["GET"])
@@ -99,108 +93,6 @@ def get_group_by_identifier(identifier):
         abort(403)
 
     return json_response(200, GroupSchema().dump(group))
-
-
-@route("/groups/<int:id>/records")
-@permission_required("read", "group", "id")
-@scopes_required("group.read", "record.read")
-@paginated
-@qparam(
-    "filter",
-    "",
-    parse=strip,
-    description="A query to filter the records by their title and identifier.",
-)
-@qparam(
-    "action",
-    [],
-    multiple=True,
-    description="Further actions the current user needs permission to perform in the"
-    " linked records.",
-)
-@status(200, "Return a paginated list of records, sorted by title in ascending order.")
-def get_group_records(id, page, per_page, qparams):
-    """Get the records the group specified by the given *id* is linked with."""
-    group = Group.query.get_active_or_404(id)
-
-    paginated_records = (
-        get_linked_resources(Record, group.records, actions=qparams["action"])
-        .filter(
-            db.or_(
-                Record.title.ilike(f"%{qparams['filter']}%"),
-                Record.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
-        )
-        .paginate(page, per_page, False)
-    )
-
-    data = {
-        "items": RecordSchema(many=True, linked_group=group).dump(
-            paginated_records.items
-        ),
-        **create_pagination_data(
-            paginated_records.total,
-            page,
-            per_page,
-            "api.get_group_records",
-            id=group.id,
-            **qparams,
-        ),
-    }
-
-    return json_response(200, data)
-
-
-@route("/groups/<int:id>/collections")
-@permission_required("read", "group", "id")
-@scopes_required("group.read", "collection.read")
-@paginated
-@qparam(
-    "filter",
-    "",
-    parse=strip,
-    description="A query to filter the collections by their title and identifier.",
-)
-@qparam(
-    "action",
-    [],
-    multiple=True,
-    description="Further actions the current user needs permission to perform in the"
-    " linked collections.",
-)
-@status(
-    200, "Return a paginated list of collections, sorted by title in ascending order."
-)
-def get_group_collections(id, page, per_page, qparams):
-    """Get the collections the group specified by the given *id* is linked with."""
-    group = Group.query.get_active_or_404(id)
-
-    paginated_collections = (
-        get_linked_resources(Collection, group.collections, actions=qparams["action"])
-        .filter(
-            db.or_(
-                Collection.title.ilike(f"%{qparams['filter']}%"),
-                Collection.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
-        )
-        .paginate(page, per_page, False)
-    )
-
-    data = {
-        "items": CollectionSchema(many=True, linked_group=group).dump(
-            paginated_collections.items
-        ),
-        **create_pagination_data(
-            paginated_collections.total,
-            page,
-            per_page,
-            "api.get_group_collections",
-            id=group.id,
-            **qparams,
-        ),
-    }
-
-    return json_response(200, data)
 
 
 @route("/groups/<int:id>/members")

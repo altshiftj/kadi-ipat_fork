@@ -32,8 +32,8 @@ def add_link(relationship, resource, user=None):
     For ease of use in API endpoints. Uses :func:`kadi.lib.resources.utils.add_link`.
 
     :param relationship: The many-to-many relationship to append the resource to.
-    :param resource: The resource to link, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+    :param resource: The resource to link, an instance of :class:`.Record` or
+        :class:`.Collection`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     :return: A JSON response depending on the success of the operation.
@@ -57,8 +57,8 @@ def remove_link(relationship, resource, user=None):
     For ease of use in API endpoints. Uses :func:`kadi.lib.resources.utils.remove_link`.
 
     :param relationship: The many-to-many relationship to remove the resource from.
-    :param resource: The resource to remove, an instance of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+    :param resource: The resource to remove, an instance of :class:`.Record` or
+        :class:`.Collection`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     :return: A JSON response depending on the success of the operation.

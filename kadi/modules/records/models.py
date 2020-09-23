@@ -190,10 +190,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         back_populates="records",
     )
 
-    groups = db.relationship(
-        "Group", secondary="group_record", lazy="dynamic", back_populates="records"
-    )
-
     tags = db.relationship(
         "Tag", secondary="record_tag", lazy="dynamic", back_populates="records"
     )
