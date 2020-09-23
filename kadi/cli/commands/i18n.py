@@ -134,6 +134,20 @@ def _sync(key, value, old_translation, new_translation):
             new_translation[key] = ""
 
 
+def _get_missing_entries(old_translation, new_translation):
+    entries = {}
+
+    for key, value in old_translation.items():
+        if key not in new_translation:
+            entries[key] = value
+        elif isinstance(value, dict):
+            results = _get_missing_entries(old_translation[key], new_translation[key])
+            if results:
+                entries[key] = results
+
+    return entries
+
+
 @i18n.command()
 @check_env
 def sync():
@@ -157,6 +171,12 @@ def sync():
 
             for key, value in primary_translation.items():
                 _sync(key, value, old_translation, new_translation)
+
+            # List any missing entries separately instead of removing them, in case they
+            # were just moved to another key.
+            entries = _get_missing_entries(old_translation, new_translation)
+            if entries:
+                new_translation["_old"] = entries
 
         # Create a new file in the same directory with the new translations, then
         # replace the old one.

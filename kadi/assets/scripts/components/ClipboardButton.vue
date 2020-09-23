@@ -48,7 +48,7 @@ export default {
     },
   },
   mounted() {
-    $(this.$refs.trigger).tooltip({title: 'Copy to clipboard'});
+    $(this.$refs.trigger).tooltip({title: i18n.t('misc.copyToClipboard')});
   },
   beforeDestroy() {
     $(this.$refs.trigger).tooltip('dispose');

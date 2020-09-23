@@ -76,9 +76,9 @@ export default {
   watch: {
     isCollapsed() {
       if (this.isCollapsed) {
-        this.collapseItem('hide');
+        this.collapseItem(i18n.t('misc.hide'));
       } else {
-        this.collapseItem('show');
+        this.collapseItem(i18n.t('misc.show'));
       }
     },
   },

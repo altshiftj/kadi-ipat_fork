@@ -4,21 +4,28 @@
     "createTemplateDuplicateIdentifier": "A template with that identifier already exists.",
     "deleteFile": "Error deleting file.",
     "deleteResource": "Error deleting resource.",
+    "finishUpload": "Error finishing upload.",
+    "initiateUpload": "Error initiating upload.",
     "loadFilePreview": "Error loading file preview.",
     "packageFiles": "Error starting packaging task.",
     "removeRecordLink": "Error removing record link.",
     "removeToken": "Error removing access token.",
-    "restoreResource": "Error restoring resource."
+    "removeUploads": "Error removing upload.",
+    "restoreResource": "Error restoring resource.",
+    "updateStatus": "Error updating upload status.",
+    "uploadChunk": "Error uploading chunk. Retrying in {{timeout}} seconds."
   },
   "misc": {
+    "clearSelection": "Clear selection",
+    "copyToClipboard": "Copy to clipboard",
     "createdAt": "Created at",
+    "detectedEncoding": "Detected encoding:",
+    "hide": "Hide",
     "lastModified": "Last modified",
     "lastModifiedAt": "Last modified at",
     "noResults": "No results.",
     "quickSearch": "Quick search",
-    "uploadCompleted": "upload completed",
-    "uploadCompleted_plural": "uploads completed",
-    "uploadDropzone": "Drop files here or click to upload."
+    "show": "Show"
   },
   "success": {
     "createTemplateIdentifier": "Template '{{identifier}}' created successfully.",
@@ -28,7 +35,26 @@
     "removeToken": "Access token removed successfully.",
     "restoreResource": "Resource restored successfully."
   },
+  "uploads": {
+    "cancel": "Cancel upload",
+    "cancelAll": "Cancel all uploads",
+    "completed": "upload completed",
+    "completed_plural": "uploads completed",
+    "dropzone": "Drop files here or click to upload.",
+    "pause": "Pause upload",
+    "pauseAll": "Pause all uploads",
+    "replaces": "Replaces",
+    "resume": "Resume upload",
+    "resumeAll": "Resume all uploads",
+    "stateCompleted": "Completed",
+    "statePaused": "Paused",
+    "statePending": "Pending",
+    "stateProcessing": "Processing",
+    "stateUploading": "Uploading"
+  },
   "warning": {
+    "cancelUpload": "Are you sure you want to cancel uploading '{{filename}}'?",
+    "cancelUploads": "Are you sure you want to cancel all uploads?",
     "deleteCollection": "Are you sure you want to move this collection to the trash?",
     "deleteFile": "Are you sure you want to delete this file?",
     "deleteGroup": "Are you sure you want to move this group to the trash?",
@@ -40,6 +66,8 @@
     "minMaxFieldLength": "Field must be between {{minLength}} and {{maxLength}} characters long.",
     "purgeResourceTitle": "Are you sure you want to permanently delete '{{title}}'?",
     "removeIdentifier": "Are you sure you want to remove '{{identifier}}'?",
-    "restoreResourceTitle": "Are you sure you want to restore '{{title}}'?"
+    "replaceUpload": "A file with the name '{{filename}}' already exists in the current record.\nDo you want to replace it?",
+    "restoreResourceTitle": "Are you sure you want to restore '{{title}}'?",
+    "uploadSizeDiffers": "The file you have selected has a different size than the previous upload.\nDo you still want to continue?"
   }
 }

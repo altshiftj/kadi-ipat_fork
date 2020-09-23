@@ -18,7 +18,7 @@
     <!-- Using the index as key should be fine in this case. -->
     <pre><div v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}</span>  {{ `${line}\n` }}</div></pre>
     <!-- eslint-enable max-len -->
-    <small class="text-muted" v-if="encoding">Detected encoding: {{ encoding }}</small>
+    <small class="text-muted" v-if="encoding">{{ i18n.t('misc.detectedEncoding') }} {{ encoding }}</small>
   </div>
 </template>
 

@@ -84,7 +84,7 @@ export default {
       },
       language: {
         removeAllItems() {
-          return 'Clear selection';
+          return i18n.t('misc.clearSelection');
         },
       },
     });

@@ -19,7 +19,7 @@
     <div class="card bg-light py-2 px-4 mt-4 mb-3" v-if="uploads.length > 0">
       <div class="form-row align-items-center">
         <div class="col-xl-8">
-          {{ `${completedUploadsCount}/${uploads.length} ${i18n.t('misc.uploadCompleted', {count: uploads.length})}` }}
+          {{ `${completedUploadsCount}/${uploads.length} ${i18n.t('uploads.completed', {count: uploads.length})}` }}
           <i class="fas fa-xs fa-check ml-2" v-if="completedUploadsCount === uploads.length"></i>
         </div>
         <div class="col-xl-2 d-xl-flex justify-content-end">
@@ -28,19 +28,19 @@
         <div class="col-xl-2 d-xl-flex justify-content-end">
           <div class="btn-group btn-group-sm">
             <button class="btn btn-primary"
-                    title="Resume all uploads"
+                    :title="i18n.t('uploads.resumeAll')"
                     :disabled="!resumable"
                     @click="resumeUploads(null)">
               <i class="fas fa-play"></i>
             </button>
             <button class="btn btn-primary"
-                    title="Pause all uploads"
+                    :title="i18n.t('uploads.pauseAll')"
                     :disabled="!pausable"
                     @click="pauseUploads(false)">
               <i class="fas fa-pause"></i>
             </button>
             <button class="btn btn-primary"
-                    title="Cancel all uploads"
+                    :title="i18n.t('uploads.cancelAll')"
                     :disabled="!cancelable"
                     @click="cancelUploads(false)">
               <i class="fas fa-ban"></i>
@@ -67,7 +67,7 @@
             <small class="text-muted">{{ upload.size | filesizeFormat }}</small>
           </div>
           <div class="col-xl-2 d-xl-flex justify-content-end">
-            <span class="badge badge-primary">{{ upload.state | capitalize }}</span>
+            <span class="badge badge-primary">{{ stateNames[upload.state] }}</span>
           </div>
         </div>
         <div class="form-row align-items-center" v-if="upload.state !== 'completed'">
@@ -82,20 +82,20 @@
             <i class="fas fa-circle-notch fa-spin" v-if="upload.state === 'processing'"></i>
             <div class="btn-group btn-group-sm">
               <button class="btn btn-light"
-                      title="Pause upload"
+                      :title="i18n.t('uploads.pause')"
                       @click="pauseUploads(false, upload)"
                       v-if="['pending', 'uploading'].includes(upload.state)">
                 <i class="fas fa-pause"></i>
               </button>
               <button class="btn btn-light"
-                      title="Resume upload"
+                      :title="i18n.t('uploads.resume')"
                       @click="resumeUploads(upload)"
                       v-if="upload.state === 'paused'">
                 <i class="fas fa-play" v-if="isResumable(upload)"></i>
                 <i class="fas fa-folder-open" v-else></i>
               </button>
               <button class="btn btn-light"
-                      title="Cancel upload"
+                      :title="i18n.t('uploads.cancel')"
                       @click="cancelUploads(false, upload)"
                       v-if="['pending', 'paused', 'uploading'].includes(upload.state)">
                 <i class="fas fa-ban"></i>
@@ -108,7 +108,7 @@
         <div class="d-flex justify-content-between">
           <div>
             <div v-if="upload.replacedFile !== null">
-              <span class="text-muted">Replaces</span>
+              <span class="text-muted">{{ i18n.t('uploads.replaces') }}</span>
               <a class="text-muted" :href="upload.replacedFile._links.view">
                 <strong>{{ upload.replacedFile.name }}</strong>
               </a>
@@ -142,6 +142,13 @@ export default {
       addedFileTimeoutHandle: null,
       resumedUpload: null,
       page: 1,
+      stateNames: {
+        paused: i18n.t('uploads.statePaused'),
+        pending: i18n.t('uploads.statePending'),
+        uploading: i18n.t('uploads.stateUploading'),
+        processing: i18n.t('uploads.stateProcessing'),
+        completed: i18n.t('uploads.stateCompleted'),
+      },
     };
   },
   props: {
@@ -191,9 +198,7 @@ export default {
     inputChange(e) {
       const file = e.target.files[0];
       if (file.size !== this.resumedUpload.size) {
-        const message = 'The file you have selected has a different size than the previous upload.\n'
-                      + 'Do you still want to continue?';
-        if (!confirm(message)) {
+        if (!confirm(i18n.t('warning.uploadSizeDiffers'))) {
           return;
         }
       }
@@ -216,7 +221,7 @@ export default {
               // Use the error message from the backend.
               kadi.alert(error.response.data.description, {type: 'warning'});
             } else {
-              kadi.alert('Error initiating upload.', {xhr: error.request});
+              kadi.alert(i18n.t('error.initiateUpload'), {xhr: error.request});
             }
             this.cancelUploads(true, upload);
           };
@@ -226,9 +231,7 @@ export default {
           } catch (error) {
             // A file with that name already exists in the current record.
             if (error.request.status === 409) {
-              const message = `A file with the name '${upload.name}' already exists in the current record.\n`
-                            + 'Do you want to replace it?';
-              if (!confirm(message)) {
+              if (!confirm(i18n.t('warning.replaceUpload', {filename: upload.name}))) {
                 this.cancelUploads(true, upload);
                 return;
               }
@@ -301,10 +304,7 @@ export default {
               }
 
               timeout += 5000;
-              kadi.alert(
-                `Error uploading chunk. Retrying in ${timeout / 1000} seconds.`,
-                {xhr: error.request, timeout},
-              );
+              kadi.alert(i18n.t('error.uploadChunk', {timeout: timeout / 1000}), {xhr: error.request, timeout});
               await kadi.utils.sleep(timeout);
               /* eslint-enable no-await-in-loop */
             }
@@ -321,7 +321,7 @@ export default {
             // Use the error message from the backend.
             kadi.alert(error.response.data.description, {type: 'warning'});
           } else {
-            kadi.alert('Error finishing upload.', {xhr: error.request});
+            kadi.alert(i18n.t('error.finishUpload'), {xhr: error.request});
           }
           this.pauseUploads(true, upload);
           return;
@@ -421,7 +421,7 @@ export default {
               }
             }
           })
-          .catch((error) => kadi.alert('Error updating upload status.', {xhr: error.request}));
+          .catch((error) => kadi.alert(i18n.t('error.updateStatus'), {xhr: error.request}));
       };
 
       setTimeout(_updateStatus, timeout);
@@ -438,10 +438,10 @@ export default {
 
       if (upload === null) {
         uploads = this.uploads.slice();
-        message = 'Are you sure you want to cancel all uploads?';
+        message = i18n.t('warning.cancelUploads');
       } else {
         uploads.push(upload);
-        message = `Are you sure you want to cancel '${upload.name}'?`;
+        message = i18n.t('warning.cancelUpload', {filename: upload.name});
       }
 
       if (!force && !confirm(message)) {
@@ -466,7 +466,7 @@ export default {
             .then(() => _removeUpload(_upload))
             .catch((error) => {
               if (error.request.status !== 404) {
-                kadi.alert('Error removing upload.', {xhr: error.request});
+                kadi.alert(i18n.t('error.removeUpload'), {xhr: error.request});
               } else {
                 _removeUpload(_upload);
               }

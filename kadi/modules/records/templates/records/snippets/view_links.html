@@ -13,16 +13,16 @@
  # limitations under the License. #}
 
 <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='to', _internal=True) }}"
-                   title="{% trans %}Linked to this record{% endtrans %}"
+                   title="{% trans %}Outgoing record links{% endtrans %}"
                    direction="to">
 </record-links-view>
 <hr>
 <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='from', _internal=True) }}"
-                   title="{% trans %}Linked from these records{% endtrans %}"
+                   title="{% trans %}Incoming record links{% endtrans %}"
                    direction="from">
 </record-links-view>
 <hr>
-<resource-view title="{% trans %}Linked collections{% endtrans %}"
+<resource-view title="{% trans %}Collections{% endtrans %}"
                placeholder="{% trans %}No collections.{% endtrans %}"
                endpoint="{{ url_for('api.get_record_collections', id=record.id, _internal=True) }}"
                :enable-filter="true">
