@@ -125,37 +125,25 @@ Shown below is an example of such a configuration file:
 .. code-block:: python3
 
     import kadi.lib.constants as const
-
     AUTH_PROVIDERS = [{"type": "local", "allow_registration": True}]
-
     FOOTER_NAV_ITEMS = [
-        ("http://example.com", {"en": "Legals", "de": "Impressum"}),
-        ("http://example.com", {"en": "Privacy policy", "de": "Datenschutz"}),
+        ("https://example.com/legals", {"en": "Legals", "de": "Impressum"}),
+        ("https://example.com/privacy", {"en": "Privacy policy", "de": "Datenschutz"}),
     ]
-
     MAIL_ERROR_LOGS = ["admin@kadi4mat.edu"]
-
     MAIL_NO_REPLY = "no-reply@kadi4mat.edu"
-
     MAX_UPLOAD_SIZE = const.ONE_GB
     MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
-
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
-
     SECRET_KEY = "<secret_key>"
-
-    SENTRY_DSN = "http://http://<key>@localhost:9000/1"
-
+    SENTRY_DSN = None
     SERVER_NAME = "kadi4mat.edu"
-
-    SMTP_HOST = "smtp.example.com"
+    SMTP_HOST = "smtp.kadi4mat.edu"
+    SMTP_PASSWORD = ""
     SMTP_PORT = 25
-    SMTP_USERNAME = "<username>"
-    SMTP_PASSWORD = "<password>"
-    SMTP_USE_TLS = True
-
+    SMTP_USE_TLS = False
+    SMTP_USERNAME = ""
     SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
-
     STORAGE_PATH = "/opt/kadi/storage"
 
 The example shows the most important configuration values that may need to be
@@ -164,7 +152,8 @@ set or changed from the defaults, which are briefly described below:
 AUTH_PROVIDERS
   This configuration value specifies the authentication providers to be used in
   the application. Each entry at least requires specifying an authentication
-  provider type. All other configuration values differ for each provider.
+  provider type. All other configuration values differ for each provider, e.g.
+  the local provider offers an option to enable registration of users.
 
 FOOTER_NAV_ITEMS
   This configuration value allows to specify additional items for the
@@ -221,8 +210,8 @@ SERVER_NAME
   The name or IP of the host.
 
 SQLALCHEMY_DATABASE_URI
-  This value specifies the database connection to use. The placeholder values
-  have to be set according to the values used for setting up PostgresQL.
+  This value specifies the database connection to use. The password has to be
+  set according to the value used for setting up the database user.
 
 SMTP_*
   These values specify the SMTP connection needed to send emails, most

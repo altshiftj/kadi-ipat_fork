@@ -219,17 +219,17 @@ class BaseConfig:
 
     SENTRY_DSN = None
 
-    SMTP_HOST = None
+    SMTP_HOST = "localhost"
 
-    SMTP_PASSWORD = None
+    SMTP_PASSWORD = ""
 
-    SMTP_PORT = None
+    SMTP_PORT = 25
 
     SMTP_TIMEOUT = 60
 
-    SMTP_USE_TLS = True
+    SMTP_USE_TLS = False
 
-    SMTP_USERNAME = None
+    SMTP_USERNAME = ""
 
     STORAGE_PATH = None
 
@@ -305,11 +305,7 @@ class DevelopmentConfig(BaseConfig):
 
     MISC_UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
 
-    SMTP_HOST = "localhost"
-
     SMTP_PORT = 8025
-
-    SMTP_USE_TLS = False
 
     STORAGE_PATH = os.path.join("{instance_path}", "storage")
 
