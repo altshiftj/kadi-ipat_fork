@@ -533,7 +533,7 @@ class ShibIdentity(Identity):
         return shib_identity
 
 
-# Auxiliary table for fine-grained user permissions.
+# Auxiliary table for fine granular user permissions.
 db.Table(
     "user_permission",
     db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),

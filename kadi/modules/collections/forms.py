@@ -80,11 +80,9 @@ class BaseCollectionForm(KadiForm):
             (v, v.capitalize())
             for v in Collection.Meta.check_constraints["visibility"]["values"]
         ],
-        description=(
-            _l(
-                "Public visibility makes the content of this collection visible to"
-                " every logged in user."
-            )
+        description=_l(
+            "Public visibility makes the content of this collection visible to every"
+            " logged in user. Fine granular permissions can be specified later on."
         ),
     )
 

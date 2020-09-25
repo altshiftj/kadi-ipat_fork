@@ -35,7 +35,7 @@ def _get_permissions(subject, action, object_name, check_groups=True):
     if isinstance(subject, User) and check_groups:
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
-        # Fine-grained permissions for the user's groups.
+        # Fine granular permissions for the user's groups.
         group_permissions_query = (
             Permission.query.join(User.groups)
             .join(Group.permissions)
@@ -58,7 +58,7 @@ def _get_permissions(subject, action, object_name, check_groups=True):
             )
         )
 
-    # Fine-grained permissions.
+    # Fine granular permissions.
     permissions_query = subject.permissions.filter(
         Permission.action == action, Permission.object == object_name
     )
@@ -84,7 +84,7 @@ def _get_permissions(subject, action, object_name, check_groups=True):
 def has_permission(subject, action, object_name, object_id, check_groups=True):
     """Check if a user or group has permission to perform a specific action.
 
-    Includes all fine-grained permissions as well as all permissions from the roles of
+    Includes all fine granular permissions as well as all permissions from the roles of
     the user or group.
 
     :param subject: The user or group object.
@@ -135,7 +135,7 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
 def get_permitted_objects(subject, action, object_name, check_groups=True):
     """Get all objects a user or group has a specific permission for.
 
-    Includes all fine-grained permissions as well as all permissions from the roles of
+    Includes all fine granular permissions as well as all permissions from the roles of
     the user or group.
 
     :param subject: The user or group object.

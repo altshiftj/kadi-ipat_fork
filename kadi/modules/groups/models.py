@@ -174,7 +174,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         return group
 
 
-# Auxiliary table for fine-grained group permissions.
+# Auxiliary table for fine granular group permissions.
 db.Table(
     "group_permission",
     db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),

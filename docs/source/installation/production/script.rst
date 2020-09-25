@@ -11,10 +11,10 @@ the script from the command line:
 .. code-block:: bash
 
   sudo apt install curl
-  curl https://gitlab.com/iam-cms/kadi/-/raw/master/bin/setup.sh > setup.sh
-  less setup.sh # Let's get an overview about what it does before running it as root
-  chmod +x setup.sh
-  sudo ./setup.sh
+  curl https://gitlab.com/iam-cms/kadi/-/raw/master/bin/setup.sh > kadi_setup.sh
+  less kadi_setup.sh # Let's get an overview about what it does before running it as root
+  chmod +x kadi_setup.sh
+  sudo ./kadi_setup.sh
 
 The script should mostly run through autonomously, prompting for input at some
 steps where necessary. Once it is complete, some further post-installation

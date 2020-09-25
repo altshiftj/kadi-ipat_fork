@@ -80,6 +80,7 @@ class BaseRecordForm(KadiForm):
         _l("Type"),
         filters=[strip, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
+        description=_l("Optional type of this record, e.g. dataset, device, etc."),
     )
 
     description = LFTextAreaField(
@@ -95,11 +96,9 @@ class BaseRecordForm(KadiForm):
             (v, v.capitalize())
             for v in Record.Meta.check_constraints["visibility"]["values"]
         ],
-        description=(
-            _l(
-                "Public visibility makes the content of this record visible to every"
-                " logged in user."
-            )
+        description=_l(
+            "Public visibility makes the content of this record visible to every logged"
+            " in user. Fine granular permissions can be specified later on."
         ),
     )
 

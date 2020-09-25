@@ -72,7 +72,7 @@ Improvements
 
   * Make roles configurable if necessary (when considering only *rwx*
     permissions, static roles probably make more sense)
-  * Ability to assign fine-grained permissions in addition to roles
+  * Ability to assign fine granular permissions in addition to roles
   * Better way to grant access to sub-resources (e.g. records inside
     collections)
   * Ability to define some kind of permission hierarchy, so data of inactive
@@ -140,8 +140,9 @@ Improvements
 * ``Other`` ``API`` ``Plugins`` Improved export functionality of data and
   metadata for interoperability and archiving
 
-  * Provide more ways to export and/or package data and metadata, e.g. OAI-PMH
-    interfaces, Bagit, Frictionless Data, etc.
+  * Provide suitable endpoints for bulk export and import of data
+  * Offer more formats/interfaces to export and/or package data and metadata,
+    e.g. OAI-PMH interfaces, Bagit, Frictionless Data, etc.
   * Most of these export providers could be good candidates to be developed as
     plugins
 
