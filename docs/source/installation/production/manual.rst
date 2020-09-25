@@ -261,15 +261,18 @@ a self signed certificate may be used, which can be generated like this:
 
 .. code-block:: bash
 
-  sudo openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt
+  sudo openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt -subj "/CN=<server_name>" -addext "subjectAltName=DNS:<server_name>"
+
+The server name placeholder has to be substituted with the actual name or IP of
+the host.
 
 .. note::
 
   Using a self signed certificate will lead to warnings when accessing the
-  application through the web browser, so for actual production use, a real
+  application through the web browser. For actual production use, a real
   certificate signed by a public certificate authority should be used.
 
-Alternatively, an official certificate may be obtained from `Let's Encrypt
+Alternatively, a real certificate may be obtained from `Let's Encrypt
 <https://letsencrypt.org/>`__ for free. This is easiest done using their
 `Certbot <https://certbot.eff.org/>`__ utility. For this to work, the server
 needs to be reachable externally on port 80.
