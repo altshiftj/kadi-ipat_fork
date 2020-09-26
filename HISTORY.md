@@ -6,6 +6,7 @@
   their current form but rather lead to confusion. Something similar might be
   brought back in the future again.
 * Added and improved some more translations.
+* Migrate Celery configuration to new format.
 
 ## 0.1.2 (2020-09-22)
 

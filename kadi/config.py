@@ -26,26 +26,24 @@ class BaseConfig:
     # Celery #
     ##########
 
-    BROKER_TRANSPORT_OPTIONS = {
+    CELERY_BROKER_TRANSPORT_OPTIONS = {
         "max_retries": 3,
         "interval_start": 0,
         "interval_step": 0.2,
         "interval_max": 0.5,
     }
 
-    BROKER_URL = "redis://"
+    CELERY_BROKER_URL = "redis://"
 
-    CELERY_ANNOTATIONS = {
+    CELERY_TASK_ANNOTATIONS = {
         "kadi.records.merge_chunks": {"soft_time_limit": const.ONE_HOUR},
         "kadi.records.package_files": {"soft_time_limit": const.ONE_HOUR},
         "kadi.notifications.send_mail": {"max_retries": 10},
     }
 
-    CELERY_REDIRECT_STDOUTS = False
+    CELERY_WORKER_REDIRECT_STDOUTS = False
 
-    CELERY_TIMEZONE = "Europe/Berlin"
-
-    CELERYBEAT_SCHEDULE = {
+    CELERY_BEAT_SCHEDULE = {
         "clean-files-periodically": {
             "task": "kadi.records.clean_files",
             "schedule": crontab(minute="*/30"),
@@ -317,7 +315,7 @@ class TestingConfig(BaseConfig):
     # Celery #
     ##########
 
-    BROKER_URL = None
+    CELERY_BROKER_URL = None
 
     #################
     # Elasticsearch #

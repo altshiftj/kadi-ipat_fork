@@ -204,7 +204,11 @@ def _init_plugins(app):
 def _init_celery(app):
     # This function will initialize Celery for use in both the application and the
     # actual worker processes to start and execute tasks respectively.
-    celery.conf.update(app.config)
+    prefix = "CELERY_"
+
+    for key, value in app.config.items():
+        if key.startswith(prefix):
+            setattr(celery.conf, key[len(prefix) :].lower(), value)
 
     TaskBase = celery.Task
 
