@@ -50,7 +50,7 @@ setup(
         "Programming Language :: Python :: 3",
     ],
     install_requires=[
-        "celery>=4.4.7",
+        "celery>=4.4.7,<5.0.0",
         "chardet>=3.0.4",
         "elasticsearch-dsl>=7.0.0,<8.0.0",
         "Flask>=1.1.2",
