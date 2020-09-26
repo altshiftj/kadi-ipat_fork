@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-25 16:55+0200\n"
+"POT-Creation-Date: 2020-09-26 14:13+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -93,7 +93,8 @@ msgid ""
 "hyphens in between."
 msgstr ""
 
-#: modules/accounts/forms.py:63 modules/accounts/forms.py:167
+#: modules/accounts/forms.py:63 modules/accounts/forms.py:91
+#: modules/accounts/forms.py:167
 msgid "Username"
 msgstr ""
 
@@ -126,13 +127,20 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: modules/accounts/forms.py:130
+#: modules/accounts/forms.py:130 modules/accounts/forms.py:179
 msgid "Repeat password"
 msgstr ""
 
 #: modules/accounts/forms.py:131 modules/accounts/forms.py:180
 #: modules/settings/forms.py:109
 msgid "Passwords do not match."
+msgstr ""
+
+#: modules/accounts/forms.py:134
+#: modules/accounts/templates/accounts/register.html:24
+#: modules/accounts/templates/accounts/snippets/login_local.html:25
+#: modules/accounts/views.py:231
+msgid "Register"
 msgstr ""
 
 #: modules/accounts/forms.py:141
@@ -157,12 +165,6 @@ msgstr ""
 
 #: modules/accounts/views.py:173
 msgid "Login failed"
-msgstr ""
-
-#: modules/accounts/templates/accounts/register.html:24
-#: modules/accounts/templates/accounts/snippets/login_local.html:25
-#: modules/accounts/views.py:231
-msgid "Register"
 msgstr ""
 
 #: modules/accounts/views.py:258

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-25 16:55+0200\n"
+"POT-Creation-Date: 2020-09-26 14:13+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -98,7 +98,8 @@ msgstr ""
 "Kein gültiger Benutzername, gültig sind alphanumerische Zeichen mit "
 "einzelnen Bindestrichen dazwischen."
 
-#: modules/accounts/forms.py:63 modules/accounts/forms.py:167
+#: modules/accounts/forms.py:63 modules/accounts/forms.py:91
+#: modules/accounts/forms.py:167
 msgid "Username"
 msgstr "Benutzername"
 
@@ -133,7 +134,7 @@ msgstr "Anzeigename"
 msgid "Email"
 msgstr "E-Mail"
 
-#: modules/accounts/forms.py:130
+#: modules/accounts/forms.py:130 modules/accounts/forms.py:179
 msgid "Repeat password"
 msgstr "Passwort wiederholen"
 
@@ -141,6 +142,13 @@ msgstr "Passwort wiederholen"
 #: modules/settings/forms.py:109
 msgid "Passwords do not match."
 msgstr "Passwörter stimmen nicht überein."
+
+#: modules/accounts/forms.py:134
+#: modules/accounts/templates/accounts/register.html:24
+#: modules/accounts/templates/accounts/snippets/login_local.html:25
+#: modules/accounts/views.py:231
+msgid "Register"
+msgstr "Registrieren"
 
 #: modules/accounts/forms.py:141
 msgid "Username is already in use."
@@ -165,12 +173,6 @@ msgstr "Neues Passwort speichern"
 #: modules/accounts/views.py:173
 msgid "Login failed"
 msgstr "Anmeldung fehlgeschlagen"
-
-#: modules/accounts/templates/accounts/register.html:24
-#: modules/accounts/templates/accounts/snippets/login_local.html:25
-#: modules/accounts/views.py:231
-msgid "Register"
-msgstr "Registrieren"
 
 #: modules/accounts/views.py:258
 msgid "Email confirmation"

@@ -88,7 +88,7 @@ class RegistrationForm(KadiForm):
     """A form for use in registering new local users."""
 
     username = StringField(
-        "Username",
+        _l("Username"),
         filters=[lower, strip],
         validators=[
             DataRequired(),
@@ -131,7 +131,7 @@ class RegistrationForm(KadiForm):
         validators=[DataRequired(), EqualTo("password", _l("Passwords do not match."))],
     )
 
-    submit = SubmitField("Register")
+    submit = SubmitField(_l("Register"))
 
     def validate_username(self, username):
         # pylint: disable=missing-function-docstring
@@ -176,7 +176,7 @@ class ResetPasswordForm(KadiForm):
     password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
 
     password2 = PasswordField(
-        "Repeat password",
+        _l("Repeat password"),
         validators=[DataRequired(), EqualTo("password", _l("Passwords do not match."))],
     )
 
