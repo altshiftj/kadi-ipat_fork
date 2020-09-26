@@ -40,9 +40,9 @@ from kadi.modules.notifications.mails import send_email_confirmation_mail
 def _send_email_confirmation_mail(identity):
     token = identity.get_email_confirmation_token()
     if send_email_confirmation_mail(identity.email, identity.displayname, token):
-        flash("A confirmation email has been sent.", "success")
+        flash(_("A confirmation email has been sent."), "success")
     else:
-        flash("Could not send confirmation email.", "danger")
+        flash(_("Could not send confirmation email."), "danger")
 
 
 @bp.route("", methods=["GET", "POST"])
@@ -80,10 +80,10 @@ def edit_profile(qparams):
 
                 db.session.commit()
 
-                flash("Changes saved successfully.", "success")
+                flash(_("Changes saved successfully."), "success")
                 return redirect(url_for("settings.edit_profile"))
 
-            flash("Error updating profile.", "danger")
+            flash(_("Error updating profile."), "danger")
 
         elif identity.type == "local" and not identity.email_confirmed:
             _send_email_confirmation_mail(identity)
@@ -106,9 +106,9 @@ def change_password():
         if identity.check_password(form.password.data):
             identity.set_password(form.new_password.data)
             db.session.commit()
-            flash("Password changed successfully.", "success")
+            flash(_("Password changed successfully."), "success")
         else:
-            flash("Invalid password.", "danger")
+            flash(_("Invalid password."), "danger")
 
     return render_template(
         "settings/change_password.html", title=_("Password"), form=form
@@ -134,7 +134,7 @@ def manage_tokens():
                 scopes=current_scopes,
             )
             db.session.commit()
-            flash("Access token created successfully.", "success")
+            flash(_("Access token created successfully."), "success")
 
             # Manually clear all fields, as redirecting would also clear the new token
             # value.
@@ -142,7 +142,7 @@ def manage_tokens():
             form.expires_at.data = None
             current_scopes = []
         else:
-            flash("Error creating access token.", "danger")
+            flash(_("Error creating access token."), "danger")
 
     return render_template(
         "settings/manage_tokens.html",

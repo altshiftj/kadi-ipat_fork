@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-26 14:13+0200\n"
+"POT-Creation-Date: 2020-09-26 17:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.8.0\n"
+
+#: ext/login.py:83
+msgid "You have to be logged in to access this page."
+msgstr ""
 
 #: lib/format.py:33
 msgid "second"
@@ -93,6 +97,10 @@ msgid ""
 "hyphens in between."
 msgstr ""
 
+#: modules/accounts/blueprint.py:48
+msgid "This account is currently inactive."
+msgstr ""
+
 #: modules/accounts/forms.py:63 modules/accounts/forms.py:91
 #: modules/accounts/forms.py:167
 msgid "Username"
@@ -163,17 +171,62 @@ msgstr ""
 msgid "Save new password"
 msgstr ""
 
+#: modules/accounts/views.py:103 modules/accounts/views.py:131
+msgid "Invalid credentials."
+msgstr ""
+
+#: modules/accounts/views.py:128 modules/accounts/views.py:165
+#: modules/accounts/views.py:229
+msgid "Error registering user."
+msgstr ""
+
+#: modules/accounts/views.py:145 modules/accounts/views.py:183
+msgid "Invalid identity provider."
+msgstr ""
+
 #: modules/accounts/views.py:173
 msgid "Login failed"
+msgstr ""
+
+#: modules/accounts/views.py:192 modules/settings/views.py:43
+msgid "A confirmation email has been sent."
+msgstr ""
+
+#: modules/accounts/views.py:194 modules/settings/views.py:45
+msgid "Could not send confirmation email."
+msgstr ""
+
+#: modules/accounts/views.py:226
+msgid "You are now a registered user."
 msgstr ""
 
 #: modules/accounts/views.py:258
 msgid "Email confirmation"
 msgstr ""
 
+#: modules/accounts/views.py:279 modules/accounts/views.py:338
+msgid "Token invalid or expired."
+msgstr ""
+
+#: modules/accounts/views.py:287
+msgid "Email confirmed successfully."
+msgstr ""
+
+#: modules/accounts/views.py:310
+msgid "Could not send password reset email."
+msgstr ""
+
+#: modules/accounts/views.py:313
+msgid "A password reset email has been sent."
+msgstr ""
+
 #: modules/accounts/templates/accounts/request_password_reset.html:21
 #: modules/accounts/views.py:318
 msgid "Password reset request"
+msgstr ""
+
+#: modules/accounts/views.py:347 modules/settings/views.py:109
+msgid "Password changed successfully."
 msgstr ""
 
 #: modules/accounts/views.py:351
@@ -491,8 +544,31 @@ msgstr ""
 msgid "Apply permissions"
 msgstr ""
 
+#: modules/collections/views.py:139
+msgid "Collection created successfully."
+msgstr ""
+
+#: modules/collections/views.py:144
+msgid "Error creating collection."
+msgstr ""
+
 #: modules/collections/views.py:148
 msgid "New collection"
+msgstr ""
+
+#: modules/collections/views.py:173 modules/collections/views.py:240
+#: modules/collections/views.py:267 modules/collections/views.py:290
+#: modules/groups/views.py:139 modules/groups/views.py:170
+#: modules/records/views.py:276 modules/records/views.py:364
+#: modules/records/views.py:372 modules/records/views.py:394
+#: modules/records/views.py:501 modules/settings/views.py:83
+#: modules/templates/views.py:185 modules/templates/views.py:219
+#: modules/templates/views.py:255
+msgid "Changes saved successfully."
+msgstr ""
+
+#: modules/collections/views.py:178
+msgid "Error editing collection."
 msgstr ""
 
 #: modules/collections/views.py:182 modules/groups/views.py:146
@@ -520,6 +596,10 @@ msgstr ""
 #: modules/records/templates/records/view_revision.html:34
 #: modules/records/views.py:424 modules/records/views.py:442
 msgid "Revision"
+msgstr ""
+
+#: modules/collections/views.py:332
+msgid "Collection deleted successfully."
 msgstr ""
 
 #: modules/collections/templates/collections/collections.html:24
@@ -733,14 +813,30 @@ msgstr ""
 msgid "Add members"
 msgstr ""
 
+#: modules/groups/views.py:101
+msgid "Group created successfully."
+msgstr ""
+
+#: modules/groups/views.py:104
+msgid "Error creating group."
+msgstr ""
+
 #: modules/groups/views.py:108
 msgid "New group"
+msgstr ""
+
+#: modules/groups/views.py:142
+msgid "Error editing group."
 msgstr ""
 
 #: modules/groups/templates/groups/manage_members.html:43
 #: modules/groups/templates/groups/snippets/view_overview.html:24
 #: modules/groups/views.py:174
 msgid "Members"
+msgstr ""
+
+#: modules/groups/views.py:205
+msgid "Group deleted successfully."
 msgstr ""
 
 #: modules/groups/templates/groups/edit_group.html:47
@@ -945,14 +1041,38 @@ msgstr ""
 msgid "Name is already in use."
 msgstr ""
 
+#: modules/records/views.py:235
+msgid "Record created successfully."
+msgstr ""
+
+#: modules/records/views.py:238
+msgid "Error creating record."
+msgstr ""
+
 #: modules/records/views.py:242
 msgid "New record"
+msgstr ""
+
+#: modules/records/views.py:279
+msgid "Error editing record."
 msgstr ""
 
 #: modules/records/templates/records/snippets/view_files.html:24
 #: modules/records/templates/records/view_record.html:24
 #: modules/records/views.py:409
 msgid "Files"
+msgstr ""
+
+#: modules/records/views.py:460
+msgid "Record deleted successfully."
+msgstr ""
+
+#: modules/records/views.py:506
+msgid "Error editing file."
+msgstr ""
+
+#: modules/records/views.py:529
+msgid "File deleted successfully."
 msgstr ""
 
 #: modules/records/templates/records/add_files.html:30
@@ -1142,6 +1262,22 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
+#: modules/settings/views.py:86
+msgid "Error updating profile."
+msgstr ""
+
+#: modules/settings/views.py:111
+msgid "Invalid password."
+msgstr ""
+
+#: modules/settings/views.py:137
+msgid "Access token created successfully."
+msgstr ""
+
+#: modules/settings/views.py:145
+msgid "Error creating access token."
+msgstr ""
+
 #: modules/settings/templates/settings/manage_tokens.html:90
 #: modules/settings/templates/settings/snippets/menu.html:29
 #: modules/settings/views.py:149
@@ -1241,12 +1377,28 @@ msgstr ""
 msgid "Create template"
 msgstr ""
 
+#: modules/templates/views.py:94 modules/templates/views.py:128
+msgid "Template created successfully."
+msgstr ""
+
+#: modules/templates/views.py:97 modules/templates/views.py:131
+msgid "Error creating template."
+msgstr ""
+
 #: modules/templates/views.py:101
 msgid "New record template"
 msgstr ""
 
 #: modules/templates/views.py:135
 msgid "New extras template"
+msgstr ""
+
+#: modules/templates/views.py:188 modules/templates/views.py:222
+msgid "Error editing template."
+msgstr ""
+
+#: modules/templates/views.py:277
+msgid "Template deleted successfully."
 msgstr ""
 
 #: modules/templates/templates/templates/edit_template.html:35

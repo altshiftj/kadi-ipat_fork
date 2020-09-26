@@ -16,6 +16,7 @@ from flask import current_app
 from flask import flash
 from flask import redirect
 from flask import request
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import logout_user
 
@@ -37,13 +38,14 @@ def _before_app_request():
             or current_user.is_merged
             or current_user.identity.type not in auth_providers
         ):
-            msg = "This account is currently inactive."
             logout_user()
 
             if is_api_request():
-                return json_error_response(401, description=msg)
+                return json_error_response(
+                    401, description="This account is currently inactive."
+                )
 
-            flash(msg, "danger")
+            flash(_("This account is currently inactive."), "danger")
             return redirect(url_for("main.index"))
 
         # The listed endpoints should still work even if the current user does require

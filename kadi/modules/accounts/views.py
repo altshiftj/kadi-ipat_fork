@@ -100,7 +100,7 @@ def _login_local(form, next_url):
 
             return redirect(next_url)
 
-        flash("Invalid credentials.", "danger")
+        flash(_("Invalid credentials."), "danger")
 
     return redirect(url_for("accounts.login", next=next_url))
 
@@ -125,10 +125,10 @@ def _login_ldap(form, next_url):
                 db.session.commit()
                 return redirect(next_url)
 
-            flash("Error registering user.", "danger")
+            flash(_("Error registering user."), "danger")
 
         else:
-            flash("Invalid credentials.", "danger")
+            flash(_("Invalid credentials."), "danger")
 
     return redirect(url_for("accounts.login", next=next_url))
 
@@ -142,7 +142,7 @@ def _login_shib(form, next_url):
             url = ShibProvider.get_session_initiator(form.idp.data, target)
             return redirect(url)
 
-        flash("Invalid identity provider.", "danger")
+        flash(_("Invalid identity provider."), "danger")
 
     elif request.method == "GET":
         if ShibProvider.contains_valid_idp():
@@ -162,7 +162,7 @@ def _login_shib(form, next_url):
                     db.session.commit()
                     return redirect(next_url)
 
-                flash("Error registering user.", "danger")
+                flash(_("Error registering user."), "danger")
 
             else:
                 shib_meta = ShibProvider.get_metadata()
@@ -180,7 +180,7 @@ def _login_shib(form, next_url):
                 )
 
         else:
-            flash("Invalid identity provider.", "danger")
+            flash(_("Invalid identity provider."), "danger")
             url = ShibProvider.get_logout_initiator(url_for("accounts.login"))
             return redirect(url)
 
@@ -189,9 +189,9 @@ def _login_shib(form, next_url):
 
 def _send_email_confirmation_mail(email, displayname, token):
     if send_email_confirmation_mail(email, displayname, token):
-        flash("A confirmation email has been sent.", "success")
+        flash(_("A confirmation email has been sent."), "success")
     else:
-        flash("Could not send confirmation email.", "danger")
+        flash(_("Could not send confirmation email."), "danger")
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -223,10 +223,10 @@ def register():
                         identity.get_email_confirmation_token(),
                     )
 
-                flash("You are now a registered user.", "success")
+                flash(_("You are now a registered user."), "success")
                 return redirect(url_for("accounts.login"))
 
-        flash("Error registering user.", "danger")
+        flash(_("Error registering user."), "danger")
 
     return render_template("accounts/register.html", title=_("Register"), form=form)
 
@@ -276,7 +276,7 @@ def confirm_email(token):
 
     payload = LocalIdentity.decode_email_confirmation_token(token)
     if not payload:
-        flash("Token invalid or expired.", "danger")
+        flash(_("Token invalid or expired."), "danger")
         return redirect(url_for("main.index"))
 
     identity = LocalIdentity.query.get(payload["id"])
@@ -284,7 +284,7 @@ def confirm_email(token):
         update_object(identity, email=payload["email"], email_confirmed=True)
         db.session.commit()
 
-        flash("Email confirmed successfully.", "success")
+        flash(_("Email confirmed successfully."), "success")
 
     return redirect(url_for("main.index"))
 
@@ -307,10 +307,10 @@ def request_password_reset():
             if not send_password_reset_mail(
                 identity.email, identity.displayname, token
             ):
-                flash("Could not send password reset email.", "danger")
+                flash(_("Could not send password reset email."), "danger")
                 return redirect(url_for("accounts.login"))
 
-        flash("A password reset email has been sent.", "success")
+        flash(_("A password reset email has been sent."), "success")
         return redirect(url_for("accounts.login"))
 
     return render_template(
@@ -335,7 +335,7 @@ def reset_password(token):
 
     payload = LocalIdentity.decode_password_reset_token(token)
     if not payload:
-        flash("Token invalid or expired.", "danger")
+        flash(_("Token invalid or expired."), "danger")
         return redirect(url_for("main.index"))
 
     form = ResetPasswordForm()
@@ -344,7 +344,7 @@ def reset_password(token):
         identity.set_password(form.password.data)
         db.session.commit()
 
-        flash("Password changed successfully.", "success")
+        flash(_("Password changed successfully."), "success")
         return redirect(url_for("accounts.login"))
 
     return render_template(

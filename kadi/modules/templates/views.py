@@ -91,10 +91,10 @@ def _new_record_template():
             )
             db.session.commit()
 
-            flash("Template created successfully.", "success")
+            flash(_("Template created successfully."), "success")
             return redirect(url_for("templates.view_template", id=template.id))
 
-        flash("Error creating template.", "danger")
+        flash(_("Error creating template."), "danger")
 
     return render_template(
         "templates/new_template.html",
@@ -125,10 +125,10 @@ def _new_extras_template():
             )
             db.session.commit()
 
-            flash("Template created successfully.", "success")
+            flash(_("Template created successfully."), "success")
             return redirect(url_for("templates.view_template", id=template.id))
 
-        flash("Error creating template.", "danger")
+        flash(_("Error creating template."), "danger")
 
     return render_template(
         "templates/new_template.html",
@@ -182,10 +182,10 @@ def _edit_record_template(template):
             )
             db.session.commit()
 
-            flash("Changes saved successfully.", "success")
+            flash(_("Changes saved successfully."), "success")
             return redirect(url_for("templates.view_template", id=template.id))
 
-        flash("Error editing template.", "danger")
+        flash(_("Error editing template."), "danger")
 
     return render_template(
         "templates/edit_template.html",
@@ -216,10 +216,10 @@ def _edit_extras_template(template):
             )
             db.session.commit()
 
-            flash("Changes saved successfully.", "success")
+            flash(_("Changes saved successfully."), "success")
             return redirect(url_for("templates.view_template", id=template.id))
 
-        flash("Error editing template.", "danger")
+        flash(_("Error editing template."), "danger")
 
     return render_template(
         "templates/edit_template.html",
@@ -252,7 +252,7 @@ def manage_permissions(id):
         add_roles(User, form.users.data, template, form.role.data)
         add_roles(Group, form.groups.data, template, form.role.data)
         db.session.commit()
-        flash("Changes saved successfully.", "success")
+        flash(_("Changes saved successfully."), "success")
 
     return render_template(
         "templates/manage_permissions.html",
@@ -274,5 +274,5 @@ def delete_template(id):
     _delete_template(template)
     db.session.commit()
 
-    flash("Template deleted successfully.", "success")
+    flash(_("Template deleted successfully."), "success")
     return redirect(url_for("templates.templates"))

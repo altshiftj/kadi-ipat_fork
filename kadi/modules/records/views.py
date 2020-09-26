@@ -232,10 +232,10 @@ def new_record(qparams):
                 copy_roles(record, form.copy_permission.data)
                 db.session.commit()
 
-                flash("Record created successfully.", "success")
+                flash(_("Record created successfully."), "success")
                 return redirect(url_for("records.add_files", id=record.id))
 
-        flash("Error creating record.", "danger")
+        flash(_("Error creating record."), "danger")
 
     return render_template(
         "records/new_record.html",
@@ -273,10 +273,10 @@ def edit_record(id):
             ):
                 db.session.commit()
 
-                flash("Changes saved successfully.", "success")
+                flash(_("Changes saved successfully."), "success")
                 return redirect(url_for("records.view_record", id=record.id))
 
-        flash("Error editing record.", "danger")
+        flash(_("Error editing record."), "danger")
 
     return render_template(
         "records/edit_record.html",
@@ -361,7 +361,7 @@ def manage_links(id, qparams):
                 record_to=linked_record,
             )
             db.session.commit()
-            flash("Changes saved successfully.", "success")
+            flash(_("Changes saved successfully."), "success")
 
         # Redirect to easily clear the form.
         return redirect(url_for("records.manage_links", id=record.id))
@@ -369,7 +369,7 @@ def manage_links(id, qparams):
     if collections_form.validate_on_submit():
         add_links(Collection, record.collections, collections_form.collections.data)
         db.session.commit()
-        flash("Changes saved successfully.", "success")
+        flash(_("Changes saved successfully."), "success")
 
     return render_template(
         "records/manage_links.html",
@@ -391,7 +391,7 @@ def manage_permissions(id):
         add_roles(User, form.users.data, record, form.role.data)
         add_roles(Group, form.groups.data, record, form.role.data)
         db.session.commit()
-        flash("Changes saved successfully.", "success")
+        flash(_("Changes saved successfully."), "success")
 
     return render_template(
         "records/manage_permissions.html",
@@ -457,7 +457,7 @@ def delete_record(id):
     _delete_record(record)
     db.session.commit()
 
-    flash("Record deleted successfully.", "success")
+    flash(_("Record deleted successfully."), "success")
     return redirect(url_for("records.records"))
 
 
@@ -498,12 +498,12 @@ def edit_file(record_id, file_id):
         if update_file(file, name=form.name.data, mimetype=form.mimetype.data):
             db.session.commit()
 
-            flash("Changes saved successfully.", "success")
+            flash(_("Changes saved successfully."), "success")
             return redirect(
                 url_for("records.view_file", record_id=record.id, file_id=file.id)
             )
 
-        flash("Error editing file.", "danger")
+        flash(_("Error editing file."), "danger")
 
     return render_template(
         "records/edit_file.html", title=_("Edit"), form=form, record=record, file=file
@@ -526,5 +526,5 @@ def delete_file(record_id, file_id):
     _delete_file(file)
     db.session.commit()
 
-    flash("File deleted successfully.", "success")
+    flash(_("File deleted successfully."), "success")
     return redirect(url_for("records.view_record", id=record.id, tab="files"))

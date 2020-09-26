@@ -98,10 +98,10 @@ def new_group():
 
                 db.session.commit()
 
-                flash("Group created successfully.", "success")
+                flash(_("Group created successfully."), "success")
                 return redirect(url_for("groups.view_group", id=group.id))
 
-        flash("Error creating group.", "danger")
+        flash(_("Error creating group."), "danger")
 
     return render_template(
         "groups/new_group.html",
@@ -136,10 +136,10 @@ def edit_group(id):
 
                 db.session.commit()
 
-                flash("Changes saved successfully.", "success")
+                flash(_("Changes saved successfully."), "success")
                 return redirect(url_for("groups.view_group", id=group.id))
 
-        flash("Error editing group.", "danger")
+        flash(_("Error editing group."), "danger")
 
     return render_template(
         "groups/edit_group.html",
@@ -167,7 +167,7 @@ def manage_members(id):
     form = AddMembersForm()
     if form.validate_on_submit():
         add_roles(User, form.users.data, group, form.role.data)
-        flash("Changes saved successfully.", "success")
+        flash(_("Changes saved successfully."), "success")
         db.session.commit()
 
     return render_template(
@@ -202,5 +202,5 @@ def delete_group(id):
     _delete_group(group)
     db.session.commit()
 
-    flash("Group deleted successfully.", "success")
+    flash(_("Group deleted successfully."), "success")
     return redirect(url_for("groups.groups"))

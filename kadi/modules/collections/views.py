@@ -136,12 +136,12 @@ def new_collection(qparams):
                 copy_roles(collection, form.copy_permission.data)
                 db.session.commit()
 
-                flash("Collection created successfully.", "success")
+                flash(_("Collection created successfully."), "success")
                 return redirect(
                     url_for("collections.view_collection", id=collection.id)
                 )
 
-        flash("Error creating collection.", "danger")
+        flash(_("Error creating collection."), "danger")
 
     return render_template(
         "collections/new_collection.html",
@@ -170,12 +170,12 @@ def edit_collection(id):
             ):
                 db.session.commit()
 
-                flash("Changes saved successfully.", "success")
+                flash(_("Changes saved successfully."), "success")
                 return redirect(
                     url_for("collections.view_collection", id=collection.id)
                 )
 
-        flash("Error editing collection.", "danger")
+        flash(_("Error editing collection."), "danger")
 
     return render_template(
         "collections/edit_collection.html",
@@ -237,7 +237,7 @@ def manage_links(id):
     if form.validate_on_submit():
         add_links(Record, collection.records, form.records.data)
         db.session.commit()
-        flash("Changes saved successfully.", "success")
+        flash(_("Changes saved successfully."), "success")
 
     return render_template(
         "collections/manage_links.html",
@@ -264,7 +264,7 @@ def manage_permissions(id, qparams):
         add_roles(
             Group, collection_form.groups.data, collection, collection_form.role.data
         )
-        flash("Changes saved successfully.", "success")
+        flash(_("Changes saved successfully."), "success")
         db.session.commit()
 
     elif records_form.validate_on_submit():
@@ -287,7 +287,7 @@ def manage_permissions(id, qparams):
                     Group, records_form.groups.data, record, records_form.role.data
                 )
 
-        flash("Changes saved successfully.", "success")
+        flash(_("Changes saved successfully."), "success")
         db.session.commit()
 
     return render_template(
@@ -329,5 +329,5 @@ def delete_collection(id):
     _delete_collection(collection)
     db.session.commit()
 
-    flash("Collection deleted successfully.", "success")
+    flash(_("Collection deleted successfully."), "success")
     return redirect(url_for("collections.collections"))

@@ -18,6 +18,7 @@ from flask import current_app
 from flask import flash
 from flask import redirect
 from flask import request
+from flask_babel import gettext as _
 from flask_login import LoginManager
 
 from kadi.ext.csrf import csrf
@@ -79,5 +80,5 @@ def _unauthorized():
             401, description="No valid access token was supplied."
         )
 
-    flash("You have to be logged in to access this page.", "info")
+    flash(_("You have to be logged in to access this page."), "info")
     return redirect(make_next_url(request.url))
