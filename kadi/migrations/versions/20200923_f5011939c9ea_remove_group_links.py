@@ -19,7 +19,7 @@ depends_on = None
 
 
 def upgrade():
-    # Remove all group link permissions.
+    # Remove all possible group link permissions.
     op.execute(
         """
         DELETE FROM role_permission
@@ -55,41 +55,36 @@ def upgrade():
 def downgrade():
     conn = op.get_bind()
 
-    # Add back the global link group permission for the "admin" role.
-    permission_id = (
-        conn.execute(
+    # Add back the global link group permission for the "admin" role, if it exists (i.e.
+    # the database was initialized beforehand).
+    role = conn.execute(
+        """
+        SELECT id
+        FROM role
+        WHERE name='admin' AND object IS NULL AND object_id IS NULL
+        """
+    ).fetchone()
+
+    if role is not None:
+        permission = conn.execute(
             """
             INSERT INTO permission (action, object, object_id)
             VALUES ('link', 'group', NULL)
             RETURNING id
             """
-        )
-        .fetchone()
-        .id
-    )
+        ).fetchone()
 
-    role_id = (
-        conn.execute(
+        op.execute(
             """
-            SELECT id
-            FROM role
-            WHERE name='admin' AND object IS NULL AND object_id IS NULL
-            """
+            INSERT INTO role_permission (role_id, permission_id)
+            VALUES ({role_id}, {permission_id})
+            """.format(
+                role_id=role.id, permission_id=permission.id
+            )
         )
-        .fetchone()
-        .id
-    )
 
-    op.execute(
-        """
-        INSERT INTO role_permission (role_id, permission_id)
-        VALUES ({role_id}, {permission_id})
-        """.format(
-            role_id=role_id, permission_id=permission_id
-        )
-    )
-
-    # Add back the regular link group permissions for the "editor" and "admin" roles.
+    # Add back the regular link group permissions for existing groups for the "editor"
+    # and "admin" roles.
     groups = conn.execute(
         """
         SELECT id
@@ -98,19 +93,15 @@ def downgrade():
     )
 
     for group in groups:
-        permission_id = (
-            conn.execute(
-                """
-                INSERT INTO permission (action, object, object_id)
-                VALUES ('link', 'group', {object_id})
-                RETURNING id
-                """.format(
-                    object_id=group.id
-                )
+        permission = conn.execute(
+            """
+            INSERT INTO permission (action, object, object_id)
+            VALUES ('link', 'group', {object_id})
+            RETURNING id
+            """.format(
+                object_id=group.id
             )
-            .fetchone()
-            .id
-        )
+        ).fetchone()
 
         roles = conn.execute(
             """
@@ -129,7 +120,7 @@ def downgrade():
                 INSERT INTO role_permission (role_id, permission_id)
                 VALUES ({role_id}, {permission_id})
                 """.format(
-                    role_id=role.id, permission_id=permission_id
+                    role_id=role.id, permission_id=permission.id
                 )
             )
 
