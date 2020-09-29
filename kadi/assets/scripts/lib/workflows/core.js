@@ -27,7 +27,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
   /** Convert our own workflow representation into one that Rete can use. */
   fromJSON(data) {
     const convertedData = {
-      id: data.id,
+      id: data.id || this.id, // Use the default ID as fallback.
       nodes: {},
     };
     const uuidArray = [];
@@ -220,6 +220,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
       };
       convertedData.nodes[outId].outputs[outputName].connections.push(nodeOutput);
     }
+
     return super.fromJSON(convertedData);
   }
 

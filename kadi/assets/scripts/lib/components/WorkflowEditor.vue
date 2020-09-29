@@ -264,22 +264,20 @@ export default {
 
       axios.get(endpoint)
         .then((response) => {
-          // Catches errors in both our custom and Rete's parsing.
-          try {
-            this.editor.fromJSON(response.data.data)
-              .then((success) => {
-                if (!success) {
-                  kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
-                }
-              })
-              .finally(() => {
-                this.resetView();
-                this.updateCurrentWorkflow(response.data);
-              });
-          } catch (error) {
-            console.error(error);
-            kadi.alert('Error parsing workflow data.');
-          }
+          this.editor.fromJSON(response.data.data)
+            .then((success) => {
+              if (!success) {
+                kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
+              }
+            })
+            .catch((error) => {
+              console.error(error);
+              kadi.alert('Error parsing workflow data.');
+            })
+            .finally(() => {
+              this.resetView();
+              this.updateCurrentWorkflow(response.data);
+            });
         })
         .catch((error) => kadi.alert('Error loading workflow.', {xhr: error.request}));
     },
