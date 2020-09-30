@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-26 17:14+0200\n"
+"POT-Creation-Date: 2020-09-29 21:39+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -939,6 +939,16 @@ msgstr "Record"
 msgid "Template"
 msgstr "Template"
 
+#: modules/main/templates/main/about.html:24
+#: modules/main/templates/main/about.html:51 templates/base.html:242
+msgid "https://www.kit.edu/english"
+msgstr "https://www.kit.edu"
+
+#: modules/main/templates/main/about.html:27
+#: modules/main/templates/main/about.html:47
+msgid "https://www.iam.kit.edu/cms/english"
+msgstr "https://www.iam.kit.edu/cms"
+
 #: modules/main/templates/main/error.html:25
 msgid "Return to the homepage."
 msgstr "Zurück zur Homepage."
@@ -1522,10 +1532,6 @@ msgstr "Sprache"
 #: templates/base.html:229
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
-
-#: templates/base.html:242
-msgid "https://www.kit.edu/english"
-msgstr "https://www.kit.edu"
 
 #: templates/base.html:243
 msgid "Karlsruhe Institute of Technology"

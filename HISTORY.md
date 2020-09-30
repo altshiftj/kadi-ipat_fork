@@ -7,6 +7,7 @@
   brought back in the future again.
 * Added and improved some more translations.
 * Migrate Celery configuration to new format.
+* Various smaller bug fixes and improvements.
 
 ## 0.1.2 (2020-09-22)
 

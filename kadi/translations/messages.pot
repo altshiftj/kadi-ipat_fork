@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-26 17:14+0200\n"
+"POT-Creation-Date: 2020-09-29 21:39+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -909,6 +909,16 @@ msgstr ""
 msgid "Template"
 msgstr ""
 
+#: modules/main/templates/main/about.html:24
+#: modules/main/templates/main/about.html:51 templates/base.html:242
+msgid "https://www.kit.edu/english"
+msgstr ""
+
+#: modules/main/templates/main/about.html:27
+#: modules/main/templates/main/about.html:47
+msgid "https://www.iam.kit.edu/cms/english"
+msgstr ""
+
 #: modules/main/templates/main/error.html:25
 msgid "Return to the homepage."
 msgstr ""
@@ -1473,10 +1483,6 @@ msgstr ""
 
 #: templates/base.html:229
 msgid "Select a language"
-msgstr ""
-
-#: templates/base.html:242
-msgid "https://www.kit.edu/english"
 msgstr ""
 
 #: templates/base.html:243

@@ -33,10 +33,10 @@ setup(
     description="Kadi4Mat, the Karlsruhe Data Infrastructure for Materials Science.",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://kadi4mat.iam-cms.kit.edu",
+    url="https://kadi.iam-cms.kit.edu",
     project_urls={
         "Code": "https://gitlab.com/iam-cms/kadi",
-        "Documentation": "https://kadi4mat.readthedocs.io/en/latest/",
+        "Documentation": "https://kadi4mat.readthedocs.io/en/latest",
     },
     packages=find_packages(exclude=("tests", "tests.*")),
     include_package_data=True,
