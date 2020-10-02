@@ -1,6 +1,6 @@
 # Release history
 
-## 0.2.0 (Unreleased)
+## 0.2.0 (2020-10-02)
 
 * Removed linking resources with groups. Group links did not add much value in
   their current form but rather lead to confusion. Something similar might be
