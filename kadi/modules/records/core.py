@@ -172,31 +172,41 @@ def purge_record(record):
 
 
 def _make_extra_key_query(extra_type, extra_key):
-    return Q(
-        "bool",
-        should=[
-            Q("match", **{f"extras_{extra_type}.key": extra_key}),
-            Q("term", **{f"extras_{extra_type}.key.keyword": extra_key}),
-        ],
-    )
+    should_query = []
+
+    if extra_key.startswith('"') and extra_key.endswith('"') and len(extra_key) >= 2:
+        extra_key = extra_key[1:-1]
+    else:
+        should_query.append(Q("match", **{f"extras_{extra_type}.key": extra_key}))
+
+    should_query.append(Q("term", **{f"extras_{extra_type}.key.keyword": extra_key}))
+
+    return Q("bool", should=should_query)
 
 
 def _make_nested_extra_key_query(extra_type, extra_key):
-    return Q(
-        "bool",
-        should=[
+    should_query = []
+
+    if extra_key.startswith('"') and extra_key.endswith('"') and len(extra_key) >= 2:
+        extra_key = extra_key[1:-1]
+    else:
+        should_query.append(
             Q(
                 "nested",
                 path=f"extras_{extra_type}",
                 query=Q("match", **{f"extras_{extra_type}.key": extra_key}),
-            ),
-            Q(
-                "nested",
-                path=f"extras_{extra_type}",
-                query=Q("term", **{f"extras_{extra_type}.key.keyword": extra_key}),
-            ),
-        ],
+            )
+        )
+
+    should_query.append(
+        Q(
+            "nested",
+            path=f"extras_{extra_type}",
+            query=Q("term", **{f"extras_{extra_type}.key.keyword": extra_key}),
+        )
     )
+
+    return Q("bool", should=should_query)
 
 
 def _dict_to_query(query_dict):
@@ -270,15 +280,20 @@ def _dict_to_query(query_dict):
         str_value = query_dict.get("str")
 
         if str_value:
-            str_query.append(
-                Q(
-                    "bool",
-                    should=[
-                        Q("match", extras_str__value=str_value),
-                        Q("term", extras_str__value__keyword=str_value),
-                    ],
-                )
-            )
+            should_query = []
+
+            if (
+                str_value.startswith('"')
+                and str_value.endswith('"')
+                and len(str_value) >= 2
+            ):
+                str_value = str_value[1:-1]
+            else:
+                should_query.append(Q("match", extras_str__value=str_value))
+
+            should_query.append(Q("term", extras_str__value__keyword=str_value))
+
+            str_query.append(Q("bool", should=should_query))
 
         if extra_key:
             str_query.append(_make_extra_key_query("str", extra_key))
