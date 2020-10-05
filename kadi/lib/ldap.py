@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import ssl
+
 import ldap3 as ldap
 from flask import current_app
 
@@ -22,8 +24,7 @@ def bind(connection):
     authentication state between a client and a server.
 
     :param connection: The connection object, see also :func:`make_connection`.
-    :return: ``True`` if the BIND operation was successful, ``False``
-        otherwise.
+    :return: ``True`` if the BIND operation was successful, ``False`` otherwise.
     """
     try:
         return connection.bind()
@@ -44,7 +45,9 @@ def unbind(connection):
         pass
 
 
-def make_server(hosts, strategy="FIRST", active=2, exhaust=60, **kwargs):
+def make_server(
+    hosts, strategy="FIRST", active=2, exhaust=60, validate="CERT_REQUIRED", **kwargs
+):
     r"""Create a new LDAP ``ServerPool`` object.
 
     :param hosts: The host names to use in the form of ``"ldap(s)://<host>:<port>"``,
@@ -55,6 +58,8 @@ def make_server(hosts, strategy="FIRST", active=2, exhaust=60, **kwargs):
         availability in the pool before giving up.
     :param exhaust: (optional) Number of seconds an unreachable server in the pool will
         be considered offline.
+    :param validate: (optional) Wether the SSL/TLS certificate of the server should be
+        validated. One of "CERT_NONE", "CERT_OPTIONAL" or "CERT_REQUIRED".
     :param \**kwargs: Additional keyword arguments to initialize each ``Server`` object
         with.
     :return: The new ``ServerPool`` object.
@@ -65,7 +70,8 @@ def make_server(hosts, strategy="FIRST", active=2, exhaust=60, **kwargs):
     servers = []
     for host in hosts:
         try:
-            server = ldap.Server(host, **kwargs)
+            tls = ldap.Tls(validate=getattr(ssl, validate, ssl.CERT_REQUIRED))
+            server = ldap.Server(host, tls=tls, **kwargs)
             servers.append(server)
         except ldap.core.exceptions.LDAPInvalidServerError:
             pass

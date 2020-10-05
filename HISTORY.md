@@ -4,6 +4,7 @@
 
 * Allow exact matches for keys and string values in the extra metadata search
   by using double quotes.
+* Various smaller bug fixes and improvements.
 
 ## 0.2.0 (2020-10-02)
 

@@ -84,10 +84,10 @@ def apache(default, out):
         key_file = DEFAULT_KEY_FILE
         chain_file = ""
     else:
-        cert_file = click.prompt("SSL certificate file", default=DEFAULT_CERT_FILE)
-        key_file = click.prompt("SSL key file", default=DEFAULT_KEY_FILE)
+        cert_file = click.prompt("SSL/TLS certificate file", default=DEFAULT_CERT_FILE)
+        key_file = click.prompt("SSL/TLS key file", default=DEFAULT_KEY_FILE)
         chain_file = click.prompt(
-            "SSL intermediate certificates chain file (optional)", default=""
+            "SSL/TLS intermediate certificates chain file (optional)", default=""
         )
 
     anonip_bin = None

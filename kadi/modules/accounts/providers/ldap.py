@@ -35,6 +35,7 @@ class LDAPProvider(AuthProviderBase):
             "default_system_role": "member",
             "hosts": [],
             "version": 3,
+            "validate": True,
             "users_dn": "",
             "username_attr": "uid",
             "email_attr": "mail",
@@ -99,12 +100,16 @@ class LDAPProvider(AuthProviderBase):
             return None
 
         config = cls.get_config()
-        server = make_server(config["hosts"])
-
-        user = f"{config['username_attr']}={username},{config['users_dn']}"
+        server = make_server(
+            config["hosts"],
+            validate="CERT_REQUIRED" if config["validate"] else "CERT_NONE",
+        )
 
         connection = make_connection(
-            server, version=config["version"], user=user, password=password
+            server,
+            version=config["version"],
+            user=f"{config['username_attr']}={username},{config['users_dn']}",
+            password=password,
         )
 
         if bind(connection):
