@@ -106,7 +106,11 @@ class ExtraSchema(KadiSchema):
             type_value = extra.get("type")
 
             if isinstance(value, str):
-                value = extra["value"] = value.strip()
+                value = value.strip()
+                if not value:
+                    value = None
+
+                extra["value"] = value
 
             if type_value not in ["int", "float"]:
                 if unit is not None:
