@@ -1,5 +1,10 @@
 # Release history
 
+## 0.3.0 (Unreleased)
+
+* Allow exact matches for keys and string values in the extra metadata search
+  by using double quotes.
+
 ## 0.2.0 (2020-10-02)
 
 * Removed linking resources with groups. Group links did not add much value in

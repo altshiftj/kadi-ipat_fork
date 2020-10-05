@@ -174,6 +174,7 @@ def purge_record(record):
 def _make_extra_key_query(extra_type, extra_key):
     should_query = []
 
+    # Check if the value should be matched exactly.
     if extra_key.startswith('"') and extra_key.endswith('"') and len(extra_key) >= 2:
         extra_key = extra_key[1:-1]
     else:
@@ -187,6 +188,7 @@ def _make_extra_key_query(extra_type, extra_key):
 def _make_nested_extra_key_query(extra_type, extra_key):
     should_query = []
 
+    # Check if the value should be matched exactly.
     if extra_key.startswith('"') and extra_key.endswith('"') and len(extra_key) >= 2:
         extra_key = extra_key[1:-1]
     else:
@@ -282,6 +284,7 @@ def _dict_to_query(query_dict):
         if str_value:
             should_query = []
 
+            # Check if the value should be matched exactly.
             if (
                 str_value.startswith('"')
                 and str_value.endswith('"')
@@ -292,7 +295,6 @@ def _dict_to_query(query_dict):
                 should_query.append(Q("match", extras_str__value=str_value))
 
             should_query.append(Q("term", extras_str__value__keyword=str_value))
-
             str_query.append(Q("bool", should=should_query))
 
         if extra_key:
