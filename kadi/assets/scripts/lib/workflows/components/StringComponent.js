@@ -17,26 +17,23 @@ import TextControl from 'scripts/lib/workflows/controls/TextControl';
 import Node from 'scripts/lib/workflows/Node.vue';
 
 export default class StringComponent extends Rete.Component {
-  constructor(strSocket) {
+  constructor(socket) {
     super('String');
     this.componentType = 'SourceNode';
-    this.strSocket = strSocket;
+    this.socket = socket;
     this.data.component = Node;
   }
 
   builder(node) {
-    const out1 = new Rete.Output('str', 'String', this.strSocket);
+    const output = new Rete.Output('str', 'String', this.socket);
     node.componentType = this.componentType;
     node.nodeDescription = 'Source data type String';
 
-    return node
-      .addControl(new TextControl(this.editor, 'str'))
-      .addOutput(out1);
+    return node.addControl(new TextControl(this.editor, 'str')).addOutput(output);
   }
 
-  /* eslint-disable class-methods-use-this */
+  // eslint-disable-next-line class-methods-use-this
   worker(node, inputs, outputs) {
     outputs.str = node.data.str;
   }
-  /* eslint-enable class-methods-use-this */
 }

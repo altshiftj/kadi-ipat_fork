@@ -13,46 +13,48 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-check">
-    <input class="form-check-input" type="checkbox" v-model="checked" style="vertical-align: middle">
-    <label class="form-check-label"></label>
-  </div>
+  <input type="checkbox" v-model="value" @pointerdown.stop>
 </template>
 
-<script>
+<style scoped>
+  input {
+    vertical-align: middle;
+  }
+</style>
 
+<script>
 export default {
   props: {
+    readonly: Boolean,
     emitter: Object,
     ikey: String,
     getData: Function,
     putData: Function,
-    defaultValue: Boolean,
-    readonly: Boolean,
+    defaultValue: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
-      checked: this.initial || false,
+      value: false,
     };
-  },
-  watch: {
-    checked() {
-      this.update();
-    },
   },
   methods: {
     update() {
       if (this.ikey) {
-        this.putData(this.ikey, this.checked);
+        this.putData(this.ikey, this.value);
       }
       this.emitter.trigger('process');
     },
   },
+  watch: {
+    value() {
+      this.update();
+    },
+  },
   mounted() {
-    this.checked = this.getData(this.ikey) || this.defaultValue;
-    if (this.ikey) {
-      this.putData(this.ikey, this.checked);
-    }
+    this.value = this.getData(this.ikey) || this.defaultValue;
   },
 };
 </script>

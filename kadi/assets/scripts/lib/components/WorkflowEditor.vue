@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-light" ref="container">
+  <div class="card" ref="container">
     <div class="card-header" v-if="editable">
       <div class="row" v-if="!loadingWorkflow">
         <div class="col-xl-5">
@@ -134,7 +134,7 @@ import Menu from 'scripts/lib/workflows/Menu.vue';
 import IntComponent from 'scripts/lib/workflows/components/IntComponent';
 import FloatComponent from 'scripts/lib/workflows/components/FloatComponent';
 import StringComponent from 'scripts/lib/workflows/components/StringComponent';
-import DynamicComponent from 'scripts/lib/workflows/components/DynamicComponent';
+import BoolComponent from 'scripts/lib/workflows/components/BoolComponent';
 import FileOutComponent from 'scripts/lib/workflows/components/FileOutComponent';
 import FileInComponent from 'scripts/lib/workflows/components/FileInComponent';
 import UserInputTextComponent from 'scripts/lib/workflows/components/UserInputTextComponent';
@@ -402,7 +402,7 @@ export default {
     const intComponent = new IntComponent(numSocket);
     const floatComponent = new FloatComponent(numSocket);
     const strComponent = new StringComponent(strSocket);
-    const flagComponent = new DynamicComponent(flagSocket);
+    const boolComponent = new BoolComponent(flagSocket);
     const fileOutComponent = new FileOutComponent(strSocket, flagSocket, depSocket, anyTypeSocket);
     const fileInComponent = new FileInComponent(strSocket, depSocket, anyTypeSocket);
     const userInputTextComponent = new UserInputTextComponent(strSocket, depSocket);
@@ -425,7 +425,7 @@ export default {
       intComponent,
       floatComponent,
       strComponent,
-      flagComponent,
+      boolComponent,
       fileOutComponent,
       fileInComponent,
       userInputTextComponent,

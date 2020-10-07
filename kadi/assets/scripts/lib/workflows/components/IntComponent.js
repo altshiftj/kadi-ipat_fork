@@ -17,26 +17,23 @@ import IntControl from 'scripts/lib/workflows/controls/IntControl';
 import Node from 'scripts/lib/workflows/Node.vue';
 
 export default class IntComponent extends Rete.Component {
-  constructor(numSocket) {
+  constructor(socket) {
     super('Integer');
     this.componentType = 'SourceNode';
-    this.numSocket = numSocket;
+    this.socket = socket;
     this.data.component = Node;
   }
 
   builder(node) {
-    const out1 = new Rete.Output('num', 'Integer', this.numSocket);
+    const output = new Rete.Output('num', 'Integer', this.socket);
     node.componentType = this.componentType;
     node.nodeDescription = 'Source data type Integer';
 
-    return node
-      .addControl(new IntControl(this.editor, 'num'))
-      .addOutput(out1);
+    return node.addControl(new IntControl(this.editor, 'num')).addOutput(output);
   }
 
-  /* eslint-disable class-methods-use-this */
+  // eslint-disable-next-line class-methods-use-this
   worker(node, inputs, outputs) {
     outputs.num = node.data.num;
   }
-  /* eslint-enable class-methods-use-this */
 }

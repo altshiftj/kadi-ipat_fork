@@ -16,22 +16,20 @@ import Rete from 'rete';
 import CheckboxControl from 'scripts/lib/workflows/controls/CheckboxControl';
 import Node from 'scripts/lib/workflows/Node.vue';
 
-export default class DynamicComponent extends Rete.Component {
-  constructor(flagSocket) {
+export default class BoolComponent extends Rete.Component {
+  constructor(socket) {
     super('Bool');
     this.componentType = 'SourceNode';
-    this.flagSocket = flagSocket;
+    this.socket = socket;
     this.data.component = Node;
   }
 
   builder(node) {
-    const out1 = new Rete.Output('flag', 'Bool', this.flagSocket);
+    const output = new Rete.Output('flag', 'Bool', this.socket);
     node.componentType = this.componentType;
     node.nodeDescription = 'Source data type Bool';
 
-    return node
-      .addControl(new CheckboxControl(this.editor, 'flag'))
-      .addOutput(out1);
+    return node.addControl(new CheckboxControl(this.editor, 'flag')).addOutput(output);
   }
 
   // eslint-disable-next-line class-methods-use-this

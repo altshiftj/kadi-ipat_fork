@@ -13,18 +13,21 @@
    - limitations under the License. -->
 
 <template>
-  <input :readonly="readonly" :value="value" @input="change($event)">
+  <input :readonly="readonly" v-model="value" @pointerdown.stop>
 </template>
 
 <script>
 export default {
   props: {
+    readonly: Boolean,
     emitter: Object,
     ikey: String,
     getData: Function,
     putData: Function,
-    defaultValue: String,
-    readonly: Boolean,
+    defaultValue: {
+      type: String,
+      default: '',
+    },
   },
   data() {
     return {
@@ -32,10 +35,6 @@ export default {
     };
   },
   methods: {
-    change(e) {
-      this.value = e.target.value;
-      this.update();
-    },
     update() {
       if (this.ikey) {
         this.putData(this.ikey, this.value);
@@ -43,14 +42,13 @@ export default {
       this.emitter.trigger('process');
     },
   },
+  watch: {
+    value() {
+      this.update();
+    },
+  },
   mounted() {
     this.value = this.getData(this.ikey) || this.defaultValue;
   },
 };
 </script>
-
-<style scoped>
-  input {
-    width: 150px;
-  }
-</style>

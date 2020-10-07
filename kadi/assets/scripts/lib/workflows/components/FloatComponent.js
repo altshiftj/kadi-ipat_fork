@@ -17,26 +17,23 @@ import FloatControl from 'scripts/lib/workflows/controls/FloatControl';
 import Node from 'scripts/lib/workflows/Node.vue';
 
 export default class FloatComponent extends Rete.Component {
-  constructor(numSocket) {
+  constructor(socket) {
     super('Float');
     this.componentType = 'SourceNode';
-    this.numSocket = numSocket;
+    this.socket = socket;
     this.data.component = Node;
   }
 
   builder(node) {
-    const out = new Rete.Output('float', 'Float', this.numSocket);
+    const output = new Rete.Output('float', 'Float', this.socket);
     node.componentType = this.componentType;
     node.nodeDescription = 'Source data type Float';
 
-    return node
-      .addControl(new FloatControl(this.editor, 'float'))
-      .addOutput(out);
+    return node.addControl(new FloatControl(this.editor, 'float')).addOutput(output);
   }
 
-  /* eslint-disable class-methods-use-this */
+  // eslint-disable-next-line class-methods-use-this
   worker(node, inputs, outputs) {
     outputs.float = node.data.float;
   }
-  /* eslint-enable class-methods-use-this */
 }

@@ -19,19 +19,14 @@ export default class CheckboxControl extends Rete.Control {
   constructor(emitter, key, defaultValue = false, readonly = false) {
     super(key);
     this.component = VueCheckboxControl;
-    this.props = {
-      emitter,
-      ikey: key,
-      defaultValue,
-      readonly,
-    };
+    this.props = {emitter, ikey: key, defaultValue, readonly};
   }
 
-  setValue(val) {
-    this.vueContext.checked = val;
+  setValue(value) {
+    this.vueContext.value = value;
   }
 
   getValue() {
-    return this.vueContext.checked;
+    return this.vueContext.value;
   }
 }

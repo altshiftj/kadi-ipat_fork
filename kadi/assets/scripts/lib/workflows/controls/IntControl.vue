@@ -13,19 +13,21 @@
    - limitations under the License. -->
 
 <template>
-  <input :readonly="readonly" v-model.number="value">
+  <input :readonly="readonly" v-model.number="value" @pointerdown.stop>
 </template>
-
 
 <script>
 export default {
   props: {
+    readonly: Boolean,
     emitter: Object,
     ikey: String,
     getData: Function,
     putData: Function,
-    defaultValue: Number,
-    readonly: Boolean,
+    defaultValue: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
@@ -44,7 +46,7 @@ export default {
     value() {
       if (isNaN(this.value)) {
         this.value = this.defaultValue;
-      } else if (this.value % 1) {
+      } else {
         this.value = parseInt(this.value, 10);
       }
       this.update();
@@ -52,13 +54,6 @@ export default {
   },
   mounted() {
     this.value = this.getData(this.ikey) || this.defaultValue;
-    this.update();
   },
 };
 </script>
-
-<style scoped>
-  input {
-    width: 150px;
-  }
-</style>

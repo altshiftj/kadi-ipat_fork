@@ -164,7 +164,9 @@ export default {
   .title {
     font-size: 18px;
     font-weight: bold;
-    padding: 8px;
+    padding-bottom: 8px;
+    padding-left: 15px;
+    padding-top: 8px;
   }
 
   .output {

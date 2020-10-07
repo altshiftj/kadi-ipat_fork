@@ -19,16 +19,11 @@ export default class IntControl extends Rete.Control {
   constructor(emitter, key, defaultValue = 0, readonly = false) {
     super(key);
     this.component = VueIntControl;
-    this.props = {
-      emitter,
-      ikey: key,
-      defaultValue,
-      readonly,
-    };
+    this.props = {emitter, ikey: key, defaultValue, readonly};
   }
 
-  setValue(val) {
-    this.vueContext.value = val;
+  setValue(value) {
+    this.vueContext.value = value;
   }
 
   getValue() {
