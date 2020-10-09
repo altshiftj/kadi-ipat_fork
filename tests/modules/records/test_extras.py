@@ -39,6 +39,10 @@ def test_extras_jsonb(db, dummy_record):
         ({"key": "test", "type": "str", "value": None}, None),
         ({"key": "test", "type": "str", "value": "test"}, None),
         (
+            {"key": "test", "type": "str", "value": " "},
+            {"key": "test", "type": "str", "value": None},
+        ),
+        (
             {"key": "test", "type": "int", "value": 123},
             {"key": "test", "type": "int", "value": 123, "unit": None},
         ),

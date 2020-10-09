@@ -39,7 +39,3 @@ class KadiValidationError(KadiException):
 
 class KadiPermissionError(KadiException):
     """For general permissions errors."""
-
-
-class KadiArgParseError(KadiException):
-    """For general argument parsing errors."""
