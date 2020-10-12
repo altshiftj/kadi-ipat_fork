@@ -103,7 +103,7 @@ def qparam(
         missing.
     :param location: (optional) The name of the query parameter to use instead of
         ``name``.
-    :param multiple: (optional) Flag indicating wether the query parameter can be
+    :param multiple: (optional) Flag indicating whether the query parameter can be
         specified multiple times and should be retrieved as list value.
     :param type: (optional) A type to coerce the value/each value of the query
         parameter into. If the coercion fails, the default value will be taken instead.
@@ -164,7 +164,7 @@ def url_for(endpoint, _ignore_version=False, **values):
     URL again. API URLs will also always be "external", i.e. absolute.
 
     :param endpoint: The endpoint (name of the function) of the URL.
-    :param _ignore_version: (optional) Flag indicating wether the API version should be
+    :param _ignore_version: (optional) Flag indicating whether the API version should be
         ignored when building the URL.
     :param \**values: The variable arguments of the URL rule.
     :return: The generated URL string.
@@ -322,7 +322,7 @@ def modify_query_params(
         replaced with that value.
     :param toggle: (optional) A dictionary mapping parameter keys to either single
         values or lists. For each key/value pair either an "include" or an "exclude"
-        operation will be done, depending on wether the original query parameters
+        operation will be done, depending on whether the original query parameters
         already contain the respective key/value pair or not.
     :param replace: (optional)  A dictionary mapping parameter keys to either single
         values or lists. For each key that already exists in the original query

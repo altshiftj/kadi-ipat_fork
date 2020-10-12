@@ -231,7 +231,7 @@ def create_index(model, force=False):
     actual index will also be created automatically if it does not exist yet.
 
     :param model: The model to create the index of. See also :class:`.SearchableMixin`.
-    :param force: (optional) Flag indicating wether a new index should be created even
+    :param force: (optional) Flag indicating whether a new index should be created even
         if one already exists. Note that if an alias already exists it will not be
         updated automatically to point to the new index.
     :return: The name of the newly created or existing index or ``None`` if no new index

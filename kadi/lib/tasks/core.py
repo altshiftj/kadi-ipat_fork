@@ -61,14 +61,14 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False)
     :param args: (optional) Positional arguments to pass to the task as tuple.
     :param kwargs: (optional) Keyword arguments to pass to the task as dictionary.
     :param user: (optional) The user that started the task.
-    :param keep: (optional) Flag indicating wether the task should be kept in the
+    :param keep: (optional) Flag indicating whether the task should be kept in the
         database. See also :class:`.Task`.
-    :param notify: (optional) Flag indicating wether the user that started the task
+    :param notify: (optional) Flag indicating whether the user that started the task
         should be notified about its status, in which case a new instance of
         :class:`.Notification` of type ``"task_status"`` will be created for that user.
         This requires that a valid user is passed and ``keep`` must be ``True`` as
         well.
-    :return: A boolean indicating wether the task was launched successfully or not if
+    :return: A boolean indicating whether the task was launched successfully or not if
         ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if ``keep`` is
         ``True``.
     """

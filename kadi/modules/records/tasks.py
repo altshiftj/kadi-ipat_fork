@@ -167,7 +167,7 @@ def clean_files(inside_task=False):
     ``TEMPORARY_FILES_MAX_AGE`` and ``INACTIVE_FILES_MAX_AGE`` in the application's
     configuration respectively.
 
-    :param inside_task: (optional) A flag indicating wether the function is executed in
+    :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
     """
 

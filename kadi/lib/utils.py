@@ -107,9 +107,9 @@ def create_pagination(total, page, per_page, num_pages=9):
 
         * **pages**: List of pages in the pagination.
         * **total_pages**: Total amount of pages.
-        * **has_next**: Flag indicating wether there is another page after the current
+        * **has_next**: Flag indicating whether there is another page after the current
           one.
-        * **has_prev**: Flag indicating wether there is another page before the current
+        * **has_prev**: Flag indicating whether there is another page before the current
           one.
     """
     has_next = total > page * per_page
@@ -182,7 +182,7 @@ def is_iterable(value, include_string=False):
     """Check if a value is an iterable.
 
     :param value: The value to check.
-    :param include_string: (optional) Flag indicating wether a string value should be
+    :param include_string: (optional) Flag indicating whether a string value should be
         treated as a valid iterable or not.
     :return: ``True`` if the value is iterable, ``False`` otherwise.
     """

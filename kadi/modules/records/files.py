@@ -94,7 +94,7 @@ def remove_files(files, delete_from_db=True):
     """Remove multiple files from storage.
 
     :param files: A single :class:`.File` or an iterable of files.
-    :param delete_from_db: (optional) A flag indicating wether the file should be
+    :param delete_from_db: (optional) A flag indicating whether the file should be
         deleted from the database as well, instead of just doing a soft deletion (i.e.
         setting the file's state to ``"deleted"``).
     """
@@ -205,7 +205,7 @@ def get_preview_type(file, use_fallback=True):
     preview type if one exists (see :attr:`.File.magic_mimetype`).
 
     :param file: The :class:`.File` to get the preview type of.
-    :param use_fallback: (optional) Flag indicating wether the file should be checked
+    :param use_fallback: (optional) Flag indicating whether the file should be checked
         for textual data as fallback by trying to detect its encoding.
     :return: The preview type or ``None`` if no preview type exists. In case the file
         was detected to have textual content, the preview type will also include the

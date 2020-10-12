@@ -91,7 +91,7 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
     :param action: The action to check for.
     :param object_name: The type of object.
     :param object_id: The ID of a specific object or ``None`` for a global permission.
-    :param check_groups: (optional) Flag indicating wether the groups of a user should
+    :param check_groups: (optional) Flag indicating whether the groups of a user should
         be checked as well for their permissions.
     :return: ``True`` if permission is granted, ``False`` otherwise or if the object
         instance to check does not exist.
@@ -141,7 +141,7 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
     :param subject: The user or group object.
     :param action: The action to check for.
     :param object_name: The type of object.
-    :param check_groups: (optional) Flag indicating wether the groups of a user should
+    :param check_groups: (optional) Flag indicating whether the groups of a user should
         be checked as well for their permissions.
     :return: The permitted objects as query or ``None`` if the type of object does not
         exist.

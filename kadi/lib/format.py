@@ -88,7 +88,7 @@ def timestamp(date_time=None, include_micro=False):
 
     :param date_time: (optional) A datetime object as specified in Python's ``datetime``
         module. Defaults to the current time.
-    :param include_micro: (optional) Flag indicating wether to include microseconds in
+    :param include_micro: (optional) Flag indicating whether to include microseconds in
         the timestamp or not.
     :return: The timestamp as string.
     """

@@ -143,7 +143,7 @@ def get_user_identities(id):
 @qparam(
     "shared",
     "",
-    description="Flag indicating wether records the current user created should be"
+    description="Flag indicating whether records the current user created should be"
     " returned or records the current user shared with the specified user. Specifying"
     " any non-empty value will activate this flag.",
 )
@@ -211,7 +211,7 @@ def get_user_records(id, page, per_page, qparams):
 @qparam(
     "shared",
     "",
-    description="Flag indicating wether collections the current user created should be"
+    description="Flag indicating whether collections the current user created should be"
     " returned or collections the current user shared with the specified user."
     " Specifying any non-empty value will activate this flag.",
 )
@@ -279,7 +279,7 @@ def get_user_collections(id, page, per_page, qparams):
 @qparam(
     "shared",
     "",
-    description="Flag indicating wether templates the current user created should be"
+    description="Flag indicating whether templates the current user created should be"
     " returned or templates the current user shared with the specified user. Specifying"
     " any non-empty value will activate this flag.",
 )

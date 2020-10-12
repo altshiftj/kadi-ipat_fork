@@ -19,7 +19,7 @@ def run_hook(name, _flatten_results=True, **kwargs):
     r"""Run the plugin hook with the given name.
 
     :param name: The name of the hook.
-    :param _flatten_results: (optional) A bool indicating wether the results of each
+    :param _flatten_results: (optional) A bool indicating whether the results of each
         plugin should be flattened into a single, non-nested list.
     :param \**kwargs: Additional keyword arguments that will be passed to the hook.
     :return: The results of all hooks as a list or an empty list if the given hook was

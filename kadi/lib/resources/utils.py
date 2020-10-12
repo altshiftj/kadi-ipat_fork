@@ -130,8 +130,8 @@ def search_resources(
         ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
     :param page: (optional) The current page.
     :param per_page: (optional) Search results per page.
-    :param highlight: (optional) Flag indicating wether any fields should be highlighted
-        or not.
+    :param highlight: (optional) Flag indicating whether any fields should be
+        highlighted or not.
     :return: A tuple containing a list of the search results and the total amount of
         hits.
     """

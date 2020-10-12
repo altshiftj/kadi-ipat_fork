@@ -162,7 +162,7 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     :param object_name: The type of object the role refers to.
     :param object_id: The ID of the object.
     :param role_name: The name of the role.
-    :param update_timestamp: (optional) Flag indicating wether the timestamp of the
+    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
         :class:`TimestampMixin` in that case.
     :return: ``True`` if the role was added successfully, ``False`` if the subject
@@ -205,7 +205,7 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
     :param subject: The user or group.
     :param object_name: The type of object the role refers to.
     :param object_id: The ID of the object.
-    :param update_timestamp: (optional) Flag indicating wether the timestamp of the
+    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
         :class:`TimestampMixin` in that case.
     :return: ``True`` if the role was removed successfully, ``False`` if there was no

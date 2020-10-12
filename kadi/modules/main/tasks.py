@@ -34,7 +34,7 @@ def clean_resources(inside_task=False):
     soft-deleted instances of :class:`.Record`, :class:`.Collection` and
     :class:`.Group`.
 
-    :param inside_task: (optional) A flag indicating wether the function is executed in
+    :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
     """
     expiration_date = utcnow() - timedelta(

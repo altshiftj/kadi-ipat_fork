@@ -47,7 +47,7 @@ class RecordSchema(KadiSchema):
         checking for duplicates while deserializing.
     :param linked_collection: (optional) A collection that is linked to each record that
         should be serialized. Will be used to build endpoints for corresponding actions.
-    :param check_identifier: (optional) Flag indicating wether the identifier should be
+    :param check_identifier: (optional) Flag indicating whether the identifier should be
         checked for duplicates.
     """
 

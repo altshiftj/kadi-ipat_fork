@@ -29,7 +29,7 @@ from kadi.lib.api.utils import is_internal_api_request
 class KadiSchema(Schema):
     """Base class for all schemas.
 
-    :param _internal: (optional) Flag indicating wether additional data that's only
+    :param _internal: (optional) Flag indicating whether additional data that's only
         relevant for internal usage should be included when serializing objects. If
         ``False``, the value returned by
         :func:`kadi.lib.api.utils.is_internal_api_request` will be taken instead.

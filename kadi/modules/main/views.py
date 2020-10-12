@@ -29,7 +29,7 @@ from kadi.version import __version__
 def index():
     """The index/home page.
 
-    Will change depending on wether the current user is authenticated or not.
+    Will change depending on whether the current user is authenticated or not.
     """
     if not current_user.is_authenticated:
         return render_template("main/index.html", version=__version__)

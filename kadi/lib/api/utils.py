@@ -42,7 +42,7 @@ def reqbody(data, description="", type="json"):
                     "type": "integer",
                     # Can be omitted, defaults to False.
                     "required": True,
-                    # Flag indicating wether multiple values for the same key can be
+                    # Flag indicating whether multiple values for the same key can be
                     # given or not. Can be omitted, defaults to False.
                     "many": False,
                 }
@@ -75,7 +75,7 @@ def reqschema(schema, description="", bind=True):
     :param schema: The schema instance to use as base for the request body information.
     :param description: (optional) Additional description of the request body. Supports
         reST syntax.
-    :param bind: (optional) Flag indicating wether the schema should also be injected
+    :param bind: (optional) Flag indicating whether the schema should also be injected
         into the decorated function as keyword argument ``schema``. That way it can be
         reused more easily.
     """
@@ -106,7 +106,7 @@ def status(status_code, description):
 
     :param status_code: The status code of the response.
     :param description: The description corresponding to the status code, describing
-        when the status code occurs or wether there is a response body. Supports reST
+        when the status code occurs or whether there is a response body. Supports reST
         syntax.
     """
 
