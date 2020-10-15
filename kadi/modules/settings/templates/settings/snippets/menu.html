@@ -18,7 +18,7 @@
                url=url_for("settings.edit_profile"),
                body='<i class="fas fa-user-cog"></i> {}'.format(_("Profile")) %}
 
-    {% if current_user.identity.type == "local" %}
+    {% if config["AUTH_PROVIDERS"][current_user.identity.type]["provider_class"].allow_password_change() %}
       {% snippet "nav_item",
                  url=url_for("settings.change_password"),
                  body='<i class="fas fa-lock"></i> {}'.format(_("Password")) %}

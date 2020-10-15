@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-09-29 21:39+0200\n"
+"POT-Creation-Date: 2020-10-15 14:06+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -109,7 +109,7 @@ msgstr ""
 #: modules/accounts/forms.py:66 modules/accounts/forms.py:127
 #: modules/accounts/forms.py:176
 #: modules/settings/templates/settings/snippets/menu.html:24
-#: modules/settings/views.py:114
+#: modules/settings/views.py:124
 msgid "Password"
 msgstr ""
 
@@ -188,11 +188,11 @@ msgstr ""
 msgid "Login failed"
 msgstr ""
 
-#: modules/accounts/views.py:192 modules/settings/views.py:43
+#: modules/accounts/views.py:192 modules/settings/views.py:44
 msgid "A confirmation email has been sent."
 msgstr ""
 
-#: modules/accounts/views.py:194 modules/settings/views.py:45
+#: modules/accounts/views.py:194 modules/settings/views.py:46
 msgid "Could not send confirmation email."
 msgstr ""
 
@@ -225,7 +225,7 @@ msgstr ""
 msgid "Password reset request"
 msgstr ""
 
-#: modules/accounts/views.py:347 modules/settings/views.py:109
+#: modules/accounts/views.py:347 modules/settings/views.py:118
 msgid "Password changed successfully."
 msgstr ""
 
@@ -440,7 +440,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:92 templates/base.html:121
+#: modules/settings/views.py:98 templates/base.html:121
 msgid "Profile"
 msgstr ""
 
@@ -561,7 +561,7 @@ msgstr ""
 #: modules/groups/views.py:139 modules/groups/views.py:170
 #: modules/records/views.py:276 modules/records/views.py:364
 #: modules/records/views.py:372 modules/records/views.py:394
-#: modules/records/views.py:501 modules/settings/views.py:83
+#: modules/records/views.py:501 modules/settings/views.py:89
 #: modules/templates/views.py:185 modules/templates/views.py:219
 #: modules/templates/views.py:255
 msgid "Changes saved successfully."
@@ -1272,30 +1272,30 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
-#: modules/settings/views.py:86
+#: modules/settings/views.py:92
 msgid "Error updating profile."
 msgstr ""
 
-#: modules/settings/views.py:111
-msgid "Invalid password."
+#: modules/settings/views.py:121
+msgid "Error changing password."
 msgstr ""
 
-#: modules/settings/views.py:137
+#: modules/settings/views.py:147
 msgid "Access token created successfully."
 msgstr ""
 
-#: modules/settings/views.py:145
+#: modules/settings/views.py:155
 msgid "Error creating access token."
 msgstr ""
 
 #: modules/settings/templates/settings/manage_tokens.html:90
 #: modules/settings/templates/settings/snippets/menu.html:29
-#: modules/settings/views.py:149
+#: modules/settings/views.py:159
 msgid "Access tokens"
 msgstr ""
 
 #: modules/settings/templates/settings/snippets/menu.html:33
-#: modules/settings/views.py:163
+#: modules/settings/views.py:173
 msgid "Trash"
 msgstr ""
 

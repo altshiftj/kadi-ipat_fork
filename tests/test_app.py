@@ -39,25 +39,19 @@ def _decode_session_cookie(cookie):
 def test_session_cookie(client, user_session):
     """Test if the session cookie is set correctly."""
     session_cookie_name = current_app.config["SESSION_COOKIE_NAME"]
-    flask_login_values = ["_id", "_fresh", "_user_id"]
 
     with user_session():
         client.get("/")
         session_cookie = get_cookie(client, session_cookie_name)
         session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
-        assert session_cookie is not None
-        assert "csrf_token" in session_cookie_dict
+        for key in session_cookie_dict.keys():
+            # Flask-Login values and the CSRF token from Flask-WTF.
+            assert key in ["_id", "_fresh", "_user_id", "csrf_token"]
 
-        for value in flask_login_values:
-            assert value in session_cookie_dict
-
-    client.get("/")
     session_cookie = get_cookie(client, session_cookie_name)
     session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
-    assert session_cookie is not None
-    assert "csrf_token" in session_cookie_dict
-
-    for value in flask_login_values:
-        assert value not in session_cookie_dict
+    for key in session_cookie_dict.keys():
+        # Only the CSRF token should remain.
+        assert key in ["csrf_token"]

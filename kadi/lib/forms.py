@@ -138,7 +138,7 @@ class TagsField(DynamicMultiSelectField):
 
 
 class LFTextAreaField(TextAreaField):
-    r"""Custom text area field that converts *CR* *LF* to *LF*."""
+    """Custom text area field that converts *CR* *LF* to *LF*."""
 
     def process_formdata(self, valuelist):
         r"""Convert each occurence of \\r\\n to \\n."""

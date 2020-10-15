@@ -30,7 +30,11 @@ class AuthProviderBase(ABC):
 
     Each provider should override :meth:`register` and :meth:`authenticate` and specify
     its meta attributes in :class:`Meta`. Those methods should return an identity object
-    subclassing :class:`.Identity` or a :class:`UserInfo` object respectively.
+    subclassing :class:`.Identity` or a :class:`UserInfo` object respectively. If
+    passwords are allowed to be changed by users, :meth:`allow_password_change` and
+    :meth:`change_password` need to be overridden as well, returning a boolean value
+    indicating whether passwords can be changed and whether the change was successful
+    repectively.
 
     The function :func:`init_auth_providers` needs to be called beforehand to initialize
     the application's configuration for use with the registered authentication
@@ -113,6 +117,14 @@ class AuthProviderBase(ABC):
         return auth_providers.get(cls.Meta.provider_type["type"])
 
     @classmethod
+    def allow_password_change(cls):
+        """Check whether a provider supports changing passwords.
+
+        :return: Flag indicating whether the provider supports changing passwords.
+        """
+        return False
+
+    @classmethod
     @abstractmethod
     def register(cls, **kwargs):
         # pylint: disable=missing-function-docstring
@@ -122,6 +134,20 @@ class AuthProviderBase(ABC):
     @abstractmethod
     def authenticate(cls, **kwargs):
         # pylint: disable=missing-function-docstring
+        raise NotImplementedError
+
+    @classmethod
+    @abstractmethod
+    def change_password(cls, username, old_password, new_password):
+        """Change a password of an existing user if supported by a provider.
+
+        :param username: The unique username of the user.
+        :param old_password: The current password of the user.
+        :param new_password: The new password of the user.
+        :return: A boolean value indicating whether the password change was successful.
+        :raises NotImplementedError: If changing a user's password is not supported by
+            the provider.
+        """
         raise NotImplementedError
 
 

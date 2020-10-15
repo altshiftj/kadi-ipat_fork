@@ -4,6 +4,8 @@
 
 * Allow exact matches for keys and string values in the extra metadata search
   by using double quotes.
+* Improved LDAP authentication and added the option to allow LDAP users to
+  change their password.
 * Various smaller bug fixes and improvements.
 
 ## 0.2.0 (2020-10-02)

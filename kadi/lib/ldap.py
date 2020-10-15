@@ -45,67 +45,39 @@ def unbind(connection):
         pass
 
 
-def make_server(
-    hosts, strategy="FIRST", active=2, exhaust=60, validate="CERT_REQUIRED", **kwargs
-):
-    r"""Create a new LDAP ``ServerPool`` object.
+def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED"):
+    r"""Create a new LDAP ``Server`` object.
 
-    :param hosts: The host names to use in the form of ``"ldap(s)://<host>:<port>"``,
-        either as a single string or a list of strings for multiple hosts.
-    :param strategy: (optional) The high availability strategy for the server pool. One
-        of ``"FIRST"``, ``"ROUND_ROBIN"`` or ``"RANDOM"``.
-    :param active: (optional) Maximum number of cycles to check each server for
-        availability in the pool before giving up.
-    :param exhaust: (optional) Number of seconds an unreachable server in the pool will
-        be considered offline.
-    :param validate: (optional) Wether the SSL/TLS certificate of the server should be
-        validated. One of "CERT_NONE", "CERT_OPTIONAL" or "CERT_REQUIRED".
-    :param \**kwargs: Additional keyword arguments to initialize each ``Server`` object
-        with.
-    :return: The new ``ServerPool`` object.
+    :param host: The host name or IP address of the LDAP server.
+    :param port: (optional) The port the LDAP server is listening on.
+    :param use_ssl: (optional) Flag indicating whether the whole connection should be
+        secured via SSL.
+    :param validate_cert: (optional) Whether the certificate of the server should be
+        validated. One of ``"NONE"``, ``"OPTIONAL"`` or ``"REQUIRED"``.
+    :return: The new ``Server`` object.
     """
-    if not isinstance(hosts, list):
-        hosts = [hosts]
-
-    servers = []
-    for host in hosts:
-        try:
-            tls = ldap.Tls(validate=getattr(ssl, validate, ssl.CERT_REQUIRED))
-            server = ldap.Server(host, tls=tls, **kwargs)
-            servers.append(server)
-        except ldap.core.exceptions.LDAPInvalidServerError:
-            pass
-
-    if not servers:
-        return None
-
-    return ldap.ServerPool(
-        servers, getattr(ldap, strategy, ldap.FIRST), active=active, exhaust=exhaust
-    )
+    tls = ldap.Tls(validate=getattr(ssl, f"CERT_{validate_cert}", ssl.CERT_REQUIRED))
+    return ldap.Server(host, port=port, use_ssl=use_ssl, tls=tls)
 
 
-def make_connection(
-    server, version=3, user=None, password=None, read_only=True, **kwargs
-):
+def make_connection(server, user=None, password=None, use_starttls=False):
     r"""Create a new LDAP ``Connection`` object.
 
-    :param server: The server pool to use for the connection. See :func:`make_server`.
-    :param version: (optional) The LDAP protocol version.
-    :param user: (optional) The user name for simple BIND.
-    :param password: (optional) The password for simple BIND.
-    :param read_only: (optional) Flag to indicate if operations that modify data should
-        be permitted.
-    :param \**kwargs: Additional keyword arguments to pass to the ``Connection`` object.
+    :param server: The server object to use for the connection. See :func:`make_server`.
+    :param user: (optional) The user for simple BIND.
+    :param password: (optional) The password of the user for simple BIND.
+    :param use_starttls: (optional) Flag indicating whether the connection should be
+        secured via STARTTLS.
     :return: The new ``Connection`` object.
     """
-    return ldap.Connection(
-        server,
-        version=version,
-        user=user,
-        password=password,
-        read_only=read_only,
-        **kwargs
+    connection = ldap.Connection(
+        server, user=user, password=password, fast_decoder=False, read_only=True
     )
+
+    if use_starttls:
+        connection.start_tls()
+
+    return connection
 
 
 def search(
@@ -113,7 +85,7 @@ def search(
 ):
     """Perform a search in an LDAP database given a connection.
 
-    :param connection: The LDAP connection. See :func:`make_connection`.
+    :param connection: The LDAP connection to use. See :func:`make_connection`.
     :param search_base: The base of the search request.
     :param search_filter: The filter of the search request.
     :param attribute_map: A dictionary mapping arbitrary names to LDAP attribute names.
@@ -149,3 +121,31 @@ def search(
             results[attr] = None
 
     return results
+
+
+def modify_password(
+    connection, user, new_password, old_password=None, standard_exop=True
+):
+    """Modify a user's LDAP password using an extended password modification operation.
+
+    :param connection: The LDAP connection to use. See :func:`make_connection`.
+    :param user: The user whose password should be changed.
+    :param new_password: The new password of the user.
+    :param old_password: (optional) The old password of the user, if the LDAP server
+        requires it.
+    :param standard_exop: (optional) Flag indicating whether the LDAP server supports
+        the standard extended password modification operation. If ``False``, an Active
+        Directory server is assumed instead.
+    :return: A boolean value indicating whether the change was successful.
+    """
+    if not connection.bound and not bind(connection):
+        return False
+
+    if standard_exop:
+        return connection.extend.standard.modify_password(
+            user=user, new_password=new_password, old_password=old_password
+        )
+
+    return connection.extend.microsoft.modify_password(
+        user, new_password, old_password=old_password
+    )

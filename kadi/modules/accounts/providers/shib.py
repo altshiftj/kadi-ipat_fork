@@ -298,3 +298,7 @@ class ShibProvider(AuthProviderBase):
         )
 
         return cls.UserInfo(True, shib_info)
+
+    @classmethod
+    def change_password(cls, username, old_password, new_password):
+        raise NotImplementedError

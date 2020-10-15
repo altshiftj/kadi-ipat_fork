@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import current_app
 from flask import flash
 from flask import redirect
 from flask import render_template
@@ -56,20 +57,12 @@ def edit_profile(qparams):
     if request.method == "POST":
         if qparams["action"] == "edit_profile":
             if form.validate():
+                # User attributes are always editable.
                 update_object(
                     current_user,
                     about=form.about.data,
                     email_is_private=not form.show_email.data,
                 )
-                identity.displayname = form.displayname.data
-
-                if identity.type == "local" and identity.email != form.email.data:
-                    update_object(
-                        identity, email=form.email.data, email_confirmed=False
-                    )
-
-                    if LocalProvider.email_confirmation_required():
-                        _send_email_confirmation_mail(identity)
 
                 if form.remove_image.data:
                     delete_user_image(current_user)
@@ -77,6 +70,19 @@ def edit_profile(qparams):
                 elif form.image.data:
                     delete_user_image(current_user)
                     save_user_image(current_user, request.files[form.image.name])
+
+                # Currently, we assume the display name is always editable.
+                identity.displayname = form.displayname.data
+
+                # Currently, we assume only emails of local accounts are editable and
+                # possibly need to be (re-)confirmed after changing them.
+                if identity.type == "local" and identity.email != form.email.data:
+                    update_object(
+                        identity, email=form.email.data, email_confirmed=False
+                    )
+
+                    if LocalProvider.email_confirmation_required():
+                        _send_email_confirmation_mail(identity)
 
                 db.session.commit()
 
@@ -98,17 +104,21 @@ def edit_profile(qparams):
 def change_password():
     """Page for a local user to change their password."""
     identity = current_user.identity
-    if identity.type != "local":
+    provider = current_app.config["AUTH_PROVIDERS"][identity.type]["provider_class"]
+
+    if not provider.allow_password_change():
         abort(404)
 
     form = ChangePasswordForm()
-    if form.validate_on_submit():
-        if identity.check_password(form.password.data):
-            identity.set_password(form.new_password.data)
+    if request.method == "POST":
+        if form.validate() and provider.change_password(
+            identity.username, form.password.data, form.new_password.data
+        ):
             db.session.commit()
             flash(_("Password changed successfully."), "success")
-        else:
-            flash(_("Invalid password."), "danger")
+            return redirect(url_for("settings.change_password"))
+
+        flash(_("Error changing password."), "danger")
 
     return render_template(
         "settings/change_password.html", title=_("Password"), form=form

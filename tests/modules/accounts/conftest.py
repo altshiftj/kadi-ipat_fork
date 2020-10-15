@@ -39,6 +39,10 @@ def _auth_providers(monkeypatch):
             return True
 
         @classmethod
+        def change_password(cls, username, old_password, new_password):
+            raise NotImplementedError
+
+        @classmethod
         def authenticate(cls, **kwargs):
             shib_info = named_tuple("ShibInfo", username="", email="", displayname="")
             return cls.UserInfo(True, shib_info)

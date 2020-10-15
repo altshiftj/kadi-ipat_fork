@@ -54,7 +54,7 @@ def test_change_password(client, dummy_user, user_session):
             },
         )
 
-        check_view_response(response)
+        check_view_response(response, status_code=302)
         assert dummy_user.identity.check_password("test1234")
 
 

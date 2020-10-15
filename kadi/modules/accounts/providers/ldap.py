@@ -15,6 +15,7 @@ from .core import AuthProviderBase
 from kadi.lib.ldap import bind
 from kadi.lib.ldap import make_connection
 from kadi.lib.ldap import make_server
+from kadi.lib.ldap import modify_password
 from kadi.lib.ldap import search
 from kadi.lib.ldap import unbind
 from kadi.lib.utils import named_tuple
@@ -33,9 +34,13 @@ class LDAPProvider(AuthProviderBase):
         defaults = {
             "title": "Login with LDAP",
             "default_system_role": "member",
-            "hosts": [],
-            "version": 3,
-            "validate": True,
+            "host": "",
+            "port": 389,
+            "encryption": None,
+            "validate_cert": True,
+            "allow_password_change": False,
+            "supports_std_exop": True,
+            "send_old_password": False,
             "users_dn": "",
             "username_attr": "uid",
             "email_attr": "mail",
@@ -44,6 +49,33 @@ class LDAPProvider(AuthProviderBase):
             "lastname_attr": "sn",
         }
         """The default configuration values of the provider."""
+
+    @classmethod
+    def _make_connection(cls, username, password):
+        config = cls.get_config()
+        encryption = config["encryption"]
+
+        use_ssl = encryption.lower() == "ldaps" if encryption is not None else False
+        server = make_server(
+            config["host"],
+            port=config["port"],
+            use_ssl=use_ssl,
+            validate_cert="REQUIRED" if config["validate_cert"] else "NONE",
+        )
+
+        use_starttls = (
+            encryption.lower() == "starttls" if encryption is not None else False
+        )
+        return make_connection(
+            server,
+            user=f"{config['username_attr']}={username},{config['users_dn']}",
+            password=password,
+            use_starttls=use_starttls,
+        )
+
+    @classmethod
+    def allow_password_change(cls):
+        return cls.get_config()["allow_password_change"]
 
     @classmethod
     def register(cls, *, username, email, displayname, system_role=None, **kwargs):
@@ -100,17 +132,7 @@ class LDAPProvider(AuthProviderBase):
             return None
 
         config = cls.get_config()
-        server = make_server(
-            config["hosts"],
-            validate="CERT_REQUIRED" if config["validate"] else "CERT_NONE",
-        )
-
-        connection = make_connection(
-            server,
-            version=config["version"],
-            user=f"{config['username_attr']}={username},{config['users_dn']}",
-            password=password,
-        )
+        connection = cls._make_connection(username, password)
 
         if bind(connection):
             search_filter = f"({config['username_attr']}={username})"
@@ -125,7 +147,6 @@ class LDAPProvider(AuthProviderBase):
             results = search(
                 connection, config["users_dn"], search_filter, attribute_map
             )
-
             unbind(connection)
 
             username = results["username"]
@@ -150,3 +171,29 @@ class LDAPProvider(AuthProviderBase):
             return cls.UserInfo(True, ldap_info)
 
         return cls.UserInfo(False)
+
+    @classmethod
+    def change_password(cls, username, old_password, new_password):
+        if not cls.is_registered():
+            return False
+
+        config = cls.get_config()
+        connection = cls._make_connection(username, old_password)
+
+        if bind(connection):
+            kwargs = {}
+            if config["send_old_password"]:
+                kwargs["old_password"] = old_password
+
+            result = modify_password(
+                connection,
+                f"{config['username_attr']}={username},{config['users_dn']}",
+                new_password,
+                standard_exop=config["supports_std_exop"],
+                **kwargs,
+            )
+            unbind(connection)
+
+            return result
+
+        return False

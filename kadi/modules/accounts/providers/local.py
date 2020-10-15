@@ -57,6 +57,10 @@ class LocalProvider(AuthProviderBase):
         return cls.get_config()["email_confirmation_required"]
 
     @classmethod
+    def allow_password_change(cls):
+        return True
+
+    @classmethod
     def register(
         cls, *, username, email, displayname, password, system_role=None, **kwargs
     ):
@@ -109,3 +113,16 @@ class LocalProvider(AuthProviderBase):
             return cls.UserInfo(True, identity)
 
         return cls.UserInfo(False)
+
+    @classmethod
+    def change_password(cls, username, old_password, new_password):
+        if not cls.is_registered():
+            return False
+
+        identity = LocalIdentity.query.filter_by(username=username).first()
+
+        if identity.check_password(old_password):
+            identity.set_password(new_password)
+            return True
+
+        return False
