@@ -33,6 +33,9 @@ def build_wheel():
     """Build a Python wheel including packaged assets and compiled translations."""
     os.chdir(os.path.join(pathlib.Path(__file__).parent.absolute(), ".."))
 
+    # Install or update the application.
+    _run_command(["pip", "install", "-e", "."])
+
     # Build all assets and translations.
     _run_command(["kadi", "assets", "build"])
     _run_command(["kadi", "i18n", "compile"])
