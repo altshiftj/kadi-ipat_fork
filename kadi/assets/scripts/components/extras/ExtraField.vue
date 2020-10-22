@@ -12,6 +12,7 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<!-- eslint-disable vue/no-mutating-props -->
 <template>
   <div class="form-group mb-4">
     <div class="form-row" :class="{'drag-extra': extra.isDragging}">
@@ -172,6 +173,7 @@
 }
 </style>
 
+<!-- eslint-disable vue/no-mutating-props -->
 <script>
 export default {
   data() {

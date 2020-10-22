@@ -29,9 +29,9 @@ repos:
         files: \.(js|vue|html)$
         types: [file]
         additional_dependencies:
-          - eslint@7.3.0
-          - eslint-plugin-html@6.0.2
-          - eslint-plugin-vue@6.2.2
+          - eslint@7.11.0
+          - eslint-plugin-html@6.1.0
+          - eslint-plugin-vue@7.1.0
   - repo: local
     hooks:
       - id: apply-license
