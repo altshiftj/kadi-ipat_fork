@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-10-15 14:06+0200\n"
+"POT-Creation-Date: 2020-10-23 09:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -127,11 +127,11 @@ msgstr ""
 msgid "Allowed are alphanumeric characters with single hyphens in between."
 msgstr ""
 
-#: modules/accounts/forms.py:107 modules/settings/forms.py:45
+#: modules/accounts/forms.py:107 modules/settings/forms.py:47
 msgid "Display name"
 msgstr ""
 
-#: modules/accounts/forms.py:118 modules/settings/forms.py:49
+#: modules/accounts/forms.py:118 modules/settings/forms.py:51
 msgid "Email"
 msgstr ""
 
@@ -140,7 +140,7 @@ msgid "Repeat password"
 msgstr ""
 
 #: modules/accounts/forms.py:131 modules/accounts/forms.py:180
-#: modules/settings/forms.py:109
+#: modules/settings/forms.py:111
 msgid "Passwords do not match."
 msgstr ""
 
@@ -520,7 +520,7 @@ msgstr ""
 
 #: modules/collections/forms.py:203 modules/groups/forms.py:97
 #: modules/records/forms.py:262 modules/records/forms.py:418
-#: modules/settings/forms.py:69 modules/settings/forms.py:113
+#: modules/settings/forms.py:71 modules/settings/forms.py:115
 #: modules/templates/forms.py:146 modules/templates/forms.py:181
 msgid "Save changes"
 msgstr ""
@@ -885,7 +885,7 @@ msgstr ""
 #: modules/main/templates/main/about.html:19
 #: modules/main/templates/main/home.html:34
 #: modules/main/templates/main/index.html:48 modules/main/views.py:85
-#: modules/settings/forms.py:61 templates/base.html:214
+#: modules/settings/forms.py:63 templates/base.html:214
 msgid "About"
 msgstr ""
 
@@ -1022,8 +1022,8 @@ msgstr ""
 
 #: modules/records/forms.py:283
 #: modules/records/templates/records/snippets/link_records.html:39
-#: modules/settings/forms.py:120
-#: modules/settings/templates/settings/manage_tokens.html:96
+#: modules/settings/forms.py:122
+#: modules/settings/templates/settings/manage_tokens.html:98
 msgid "Name"
 msgstr ""
 
@@ -1148,7 +1148,7 @@ msgstr ""
 
 #: modules/records/templates/records/snippets/link_records.html:41
 #: modules/records/templates/records/view_file.html:66
-#: modules/settings/templates/settings/manage_tokens.html:97
+#: modules/settings/templates/settings/manage_tokens.html:99
 #: modules/templates/templates/templates/snippets/view_overview.html:86
 #: templates/snippets/resources/basic_info.html:45
 #: templates/snippets/resources/search/form.html:60
@@ -1234,41 +1234,46 @@ msgstr ""
 msgid "File revisions"
 msgstr ""
 
-#: modules/settings/forms.py:58
+#: modules/settings/forms.py:60
 msgid "Show email address on profile"
 msgstr ""
 
-#: modules/settings/forms.py:65
+#: modules/settings/forms.py:67
 msgid "Profile picture"
 msgstr ""
 
-#: modules/settings/forms.py:67
+#: modules/settings/forms.py:69
 msgid "Remove current profile picture"
 msgstr ""
 
-#: modules/settings/forms.py:82
+#: modules/settings/forms.py:84
 #, python-format
 msgid "Automatically set based on your %(type)s account."
 msgstr ""
 
-#: modules/settings/forms.py:99
+#: modules/settings/forms.py:101
 msgid "Current password"
 msgstr ""
 
-#: modules/settings/forms.py:102
+#: modules/settings/forms.py:104
 msgid "New password"
 msgstr ""
 
-#: modules/settings/forms.py:106
+#: modules/settings/forms.py:108
 msgid "Repeat new password"
 msgstr ""
 
-#: modules/settings/forms.py:128
-#: modules/settings/templates/settings/manage_tokens.html:98
+#: modules/settings/forms.py:131
+#: modules/settings/templates/settings/manage_tokens.html:100
 msgid "Expires at"
 msgstr ""
 
-#: modules/settings/forms.py:130
+#: modules/settings/forms.py:133
+#, python-format
+msgid "The default expiration date is %(num)d weeks."
+msgstr ""
+
+#: modules/settings/forms.py:139
 msgid "Create token"
 msgstr ""
 
@@ -1288,7 +1293,7 @@ msgstr ""
 msgid "Error creating access token."
 msgstr ""
 
-#: modules/settings/templates/settings/manage_tokens.html:90
+#: modules/settings/templates/settings/manage_tokens.html:92
 #: modules/settings/templates/settings/snippets/menu.html:29
 #: modules/settings/views.py:159
 msgid "Access tokens"
@@ -1324,8 +1329,8 @@ msgstr ""
 msgid "Your personal access token"
 msgstr ""
 
-#: modules/settings/templates/settings/manage_tokens.html:50
-#: modules/settings/templates/settings/manage_tokens.html:99
+#: modules/settings/templates/settings/manage_tokens.html:51
+#: modules/settings/templates/settings/manage_tokens.html:101
 msgid "Scopes"
 msgstr ""
 
@@ -1333,19 +1338,19 @@ msgstr ""
 msgid "Scopes can restrict a token's access to specific resources or actions."
 msgstr ""
 
-#: modules/settings/templates/settings/manage_tokens.html:85
+#: modules/settings/templates/settings/manage_tokens.html:87
 msgid "No access tokens."
 msgstr ""
 
-#: modules/settings/templates/settings/manage_tokens.html:107
+#: modules/settings/templates/settings/manage_tokens.html:109
 msgid "Expired"
 msgstr ""
 
-#: modules/settings/templates/settings/manage_tokens.html:120
+#: modules/settings/templates/settings/manage_tokens.html:122
 msgid "Never"
 msgstr ""
 
-#: modules/settings/templates/settings/manage_tokens.html:128
+#: modules/settings/templates/settings/manage_tokens.html:130
 msgid "Full access"
 msgstr ""
 

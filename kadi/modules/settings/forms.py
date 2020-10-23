@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from datetime import timedelta
+
 from flask import current_app
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
@@ -31,6 +33,7 @@ from kadi.lib.conversion import strip
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import UTCDateTimeField
+from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.accounts.models import User
 
@@ -125,6 +128,11 @@ class NewAccessTokenForm(KadiForm):
         ],
     )
 
-    expires_at = UTCDateTimeField(_l("Expires at"), validators=[Optional()])
+    expires_at = UTCDateTimeField(
+        _l("Expires at"),
+        validators=[Optional()],
+        description=_l("The default expiration date is %(num)d weeks.", num=4),
+        default=lambda: utcnow() + timedelta(days=28),
+    )
 
     submit = SubmitField(_l("Create token"))
