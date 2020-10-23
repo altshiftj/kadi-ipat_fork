@@ -20,7 +20,7 @@ from kadi.modules.records.uploads import merge_chunks
 
 
 @pytest.fixture(autouse=True)
-def _purge_record_task(monkeypatch):
+def _purge_record_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.purge_record".
 
     Will simulate the code the actual Celery task would run. The function to lanch the
@@ -31,6 +31,7 @@ def _purge_record_task(monkeypatch):
 
     def _start_purge_record_task(record):
         purge_record(record)
+        db.session.commit()
         return True
 
     monkeypatch.setattr(
@@ -40,7 +41,7 @@ def _purge_record_task(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _merge_chunks_task(monkeypatch):
+def _merge_chunks_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.merge_chunks".
 
     Will simulate the code the actual Celery task would run. The function to lanch the
@@ -61,6 +62,7 @@ def _merge_chunks_task(monkeypatch):
 
         task.state = "success"
         task.result = {"file": str(file.id)}
+        db.session.commit()
 
         return task
 
@@ -71,7 +73,7 @@ def _merge_chunks_task(monkeypatch):
 
 
 @pytest.fixture
-def package_files_task(monkeypatch, dummy_file):
+def package_files_task(monkeypatch, db, dummy_file):
     """Fixture to patch the task "kadi.records.package_files".
 
     Will simulate the code the actual Celery task would run. The function to lanch the
@@ -90,6 +92,7 @@ def package_files_task(monkeypatch, dummy_file):
 
         task.state = "success"
         task.result = {"temporary_file_id": str(temporary_file.id)}
+        db.session.commit()
 
         return task
 

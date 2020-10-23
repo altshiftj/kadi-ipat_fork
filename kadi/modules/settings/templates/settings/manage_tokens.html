@@ -102,7 +102,7 @@
               </div>
             </li>
             <li class="list-group-item" v-for="token in props.items" :key="token.id">
-              <div class="row align-items-center">
+              <div class="row align-items-center mb-2">
                 <div class="col-md-2">
                   <strong :class="{'crossed': token.is_expired}">{$ token.name $}</strong>
                   <br>
@@ -118,6 +118,10 @@
                 <div class="col-md-3">
                   <div v-if="token.expires_at">
                     <local-timestamp :timestamp="token.expires_at" format="LL"></local-timestamp>
+                    <br>
+                    <small class="text-muted">
+                      (<from-now :timestamp="token.expires_at"></from-now>)
+                    </small>
                   </div>
                   <span v-if="!token.expires_at">{% trans %}Never{% endtrans %}</span>
                 </div>
@@ -135,6 +139,14 @@
                   </button>
                 </div>
               </div>
+              <small class="text-muted">
+                <i class="fas fa-info-circle"></i>
+                {% trans %}Last used:{% endtrans %}
+                <span v-if="token.last_used === null">{% trans %}Never{% endtrans %}</span>
+                <span v-else>
+                  <local-timestamp :timestamp="token.last_used"></local-timestamp>
+                </span>
+              </small>
             </li>
           </ul>
         </template>

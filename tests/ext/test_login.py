@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.api.models import AccessToken
 from kadi.lib.utils import utcnow
 from kadi.lib.web import make_next_url
 from kadi.lib.web import url_for
@@ -55,6 +56,24 @@ def test_load_user_from_request(api_client, dummy_access_token, new_access_token
 
     check_api_response(response, status_code=401)
     assert "Access token has expired." in response.get_json()["description"]
+
+
+def test_access_token_last_used(api_client, new_access_token):
+    """Test if the last used date of access tokens is updated correctly."""
+    endpoint = url_for("api.index")
+    token = new_access_token()
+    access_token = AccessToken.filter_by_token(token)
+
+    assert access_token.last_used is None
+
+    api_client(token).get(endpoint)
+    last_used = access_token.last_used
+
+    assert last_used is not None
+
+    api_client(token).get(endpoint)
+
+    assert access_token.last_used > last_used
 
 
 def test_unauthorized(api_client, client, dummy_user, user_session):

@@ -22,9 +22,11 @@ from flask_babel import gettext as _
 from flask_login import LoginManager
 
 from kadi.ext.csrf import csrf
+from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import get_api_access_token
 from kadi.lib.api.utils import is_api_request
+from kadi.lib.utils import utcnow
 from kadi.lib.web import make_next_url
 from kadi.modules.accounts.models import User
 
@@ -67,6 +69,9 @@ def _load_user_from_request(request):
 
         if access_token.is_expired:
             abort(json_error_response(401, description="Access token has expired."))
+
+        access_token.last_used = utcnow()
+        db.session.commit()
 
         return access_token.user
 

@@ -44,6 +44,8 @@ class AccessTokenSchema(KadiSchema):
 
     is_expired = fields.Boolean(dump_only=True)
 
+    last_used = fields.DateTime(dump_only=True)
+
     scopes = fields.Nested(AccessTokenScopeSchema, many=True, dump_only=True)
 
     _actions = fields.Method("_generate_actions")

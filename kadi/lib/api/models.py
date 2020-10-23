@@ -60,6 +60,9 @@ class AccessToken(SimpleReprMixin, db.Model):
     expires_at = db.Column(UTCDateTime, nullable=True)
     """The optional date and time the token expires in."""
 
+    last_used = db.Column(UTCDateTime, nullable=True)
+    """The date and time the token was last used."""
+
     user = db.relationship("User", back_populates="access_tokens")
 
     scopes = db.relationship(
