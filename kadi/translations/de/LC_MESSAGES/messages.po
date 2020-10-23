@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-10-23 09:37+0200\n"
+"POT-Creation-Date: 2020-10-23 14:13+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.8.0\n"
 
-#: ext/login.py:83
+#: ext/login.py:88
 msgid "You have to be logged in to access this page."
 msgstr "Sie müssen eingeloggt sein, um auf diese Seite zugreifen zu können."
 
@@ -134,11 +134,11 @@ msgstr ""
 "Erlaubt sind alphanumerische Zeichen mit einzelnen Bindestrichen "
 "dazwischen."
 
-#: modules/accounts/forms.py:107 modules/settings/forms.py:47
+#: modules/accounts/forms.py:107 modules/settings/forms.py:48
 msgid "Display name"
 msgstr "Anzeigename"
 
-#: modules/accounts/forms.py:118 modules/settings/forms.py:51
+#: modules/accounts/forms.py:118 modules/settings/forms.py:52
 msgid "Email"
 msgstr "E-Mail"
 
@@ -147,7 +147,7 @@ msgid "Repeat password"
 msgstr "Passwort wiederholen"
 
 #: modules/accounts/forms.py:131 modules/accounts/forms.py:180
-#: modules/settings/forms.py:111
+#: modules/settings/forms.py:112
 msgid "Passwords do not match."
 msgstr "Passwörter stimmen nicht überein."
 
@@ -536,7 +536,7 @@ msgstr "Collection erstellen"
 
 #: modules/collections/forms.py:203 modules/groups/forms.py:97
 #: modules/records/forms.py:262 modules/records/forms.py:418
-#: modules/settings/forms.py:71 modules/settings/forms.py:115
+#: modules/settings/forms.py:72 modules/settings/forms.py:116
 #: modules/templates/forms.py:146 modules/templates/forms.py:181
 msgid "Save changes"
 msgstr "Änderungen speichern"
@@ -915,7 +915,7 @@ msgstr "Home"
 #: modules/main/templates/main/about.html:19
 #: modules/main/templates/main/home.html:34
 #: modules/main/templates/main/index.html:48 modules/main/views.py:85
-#: modules/settings/forms.py:63 templates/base.html:214
+#: modules/settings/forms.py:64 templates/base.html:214
 msgid "About"
 msgstr "Über"
 
@@ -1059,7 +1059,7 @@ msgstr "Record erstellen"
 
 #: modules/records/forms.py:283
 #: modules/records/templates/records/snippets/link_records.html:39
-#: modules/settings/forms.py:122
+#: modules/settings/forms.py:123
 #: modules/settings/templates/settings/manage_tokens.html:98
 msgid "Name"
 msgstr "Name"
@@ -1278,46 +1278,46 @@ msgstr "Recordrevisionen"
 msgid "File revisions"
 msgstr "Dateirevisionen"
 
-#: modules/settings/forms.py:60
+#: modules/settings/forms.py:61
 msgid "Show email address on profile"
 msgstr "E-Mail-Adresse im Profil anzeigen"
 
-#: modules/settings/forms.py:67
+#: modules/settings/forms.py:68
 msgid "Profile picture"
 msgstr "Profilbild"
 
-#: modules/settings/forms.py:69
+#: modules/settings/forms.py:70
 msgid "Remove current profile picture"
 msgstr "Aktuelles Profilbild entfernen"
 
-#: modules/settings/forms.py:84
+#: modules/settings/forms.py:85
 #, python-format
 msgid "Automatically set based on your %(type)s account."
 msgstr "Automatisch festgelegt auf der Grundlage Ihres %(type)s-Accounts."
 
-#: modules/settings/forms.py:101
+#: modules/settings/forms.py:102
 msgid "Current password"
 msgstr "Aktuelles Passwort"
 
-#: modules/settings/forms.py:104
+#: modules/settings/forms.py:105
 msgid "New password"
 msgstr "Neues Passwort"
 
-#: modules/settings/forms.py:108
+#: modules/settings/forms.py:109
 msgid "Repeat new password"
 msgstr "Neues Passwort wiederholen"
 
-#: modules/settings/forms.py:131
+#: modules/settings/forms.py:132
 #: modules/settings/templates/settings/manage_tokens.html:100
 msgid "Expires at"
 msgstr "Läuft ab am"
 
-#: modules/settings/forms.py:133
+#: modules/settings/forms.py:134
 #, python-format
 msgid "The default expiration date is %(num)d weeks."
 msgstr "Das standardmäßige Ablaufdatum beträgt %(num)d Wochen."
 
-#: modules/settings/forms.py:139
+#: modules/settings/forms.py:138
 msgid "Create token"
 msgstr "Token erstellen"
 
@@ -1394,13 +1394,18 @@ msgstr "Keine Access Tokens."
 msgid "Expired"
 msgstr "Abgelaufen"
 
-#: modules/settings/templates/settings/manage_tokens.html:122
+#: modules/settings/templates/settings/manage_tokens.html:126
+#: modules/settings/templates/settings/manage_tokens.html:145
 msgid "Never"
 msgstr "Nie"
 
-#: modules/settings/templates/settings/manage_tokens.html:130
+#: modules/settings/templates/settings/manage_tokens.html:134
 msgid "Full access"
 msgstr "Vollzugriff"
+
+#: modules/settings/templates/settings/manage_tokens.html:144
+msgid "Last used:"
+msgstr "Zuletzt verwendet:"
 
 #: modules/settings/templates/settings/manage_trash.html:28
 msgid "No deleted resources."
