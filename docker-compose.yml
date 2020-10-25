@@ -1,0 +1,44 @@
+version: "3"
+
+services:
+  postgres:
+    image: postgres:11
+    environment:
+      - "POSTGRES_DB=kadi"
+      - "POSTGRES_USER=kadi"
+      - "POSTGRES_PASSWORD=kadi"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+
+  elasticsearch:
+    image: elasticsearch:7.9.1
+    environment:
+      - "discovery.type=single-node"
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - elasticsearch:/usr/share/elasticsearch/data
+
+  redis:
+    image: redis:5
+    volumes:
+      - redis:/data
+
+  kadi:
+    build: ./docker
+    environment:
+      - "FLASK_APP=/home/kadi/src/kadi/wsgi.py"
+      - "FLASK_ENV=development"
+      - "KADI_CONFIG_FILE=/home/kadi/src/docker/config.py"
+    volumes:
+      - .:/home/kadi/src
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+      - elasticsearch
+      - redis
+
+volumes:
+  postgres:
+  elasticsearch:
+  redis:
