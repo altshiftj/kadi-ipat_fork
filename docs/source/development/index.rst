@@ -1,8 +1,12 @@
+.. development:
+
 Development
 ===========
 
 This chapter covers various information about developing or contributing to
-Kadi4Mat.
+Kadi4Mat. Before reading, make sure you have a working :ref:`development
+environment <installation-development>`, preferably using the manual
+installation.
 
 .. toctree::
    :maxdepth: 2

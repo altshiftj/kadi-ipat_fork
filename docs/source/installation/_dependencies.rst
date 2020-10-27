@@ -20,7 +20,7 @@ is highly recommended to use `Virtualenv
 
   sudo apt install virtualenv
 
-The rest of the documentation assumes virtualenv is installed.
+The rest of the documentation assumes Virtualenv is installed.
 
 Libraries
 ~~~~~~~~~
@@ -37,7 +37,7 @@ libraries:
 Postgres
 ~~~~~~~~
 
-The RDBMS used in the application is `PostgresQL
+The RDBMS used in the application is `PostgreSQL
 <https://www.postgresql.org/>`__ 11, which can be installed like this:
 
 .. code-block:: bash
@@ -48,7 +48,7 @@ Elasticsearch
 ~~~~~~~~~~~~~
 
 `Elasticsearch <https://www.elastic.co/products/elasticsearch>`__ is the
-full-text search engine used in the application. Currently only version 7 is
+full-text search engine used in the application. Currently, only version 7 is
 supported, which can be installed like this:
 
 .. code-block:: bash

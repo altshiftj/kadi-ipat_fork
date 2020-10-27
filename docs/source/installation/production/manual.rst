@@ -6,7 +6,7 @@ necessary steps are explained in more detail. The installation steps are
 supposed to be run on a freshly installed server or virtual machine running a
 current version of Debian or Ubuntu.
 
-.. include:: ../dependencies.rst
+.. include:: ../_dependencies.rst
 
 uWSGI
 ~~~~~
@@ -82,7 +82,7 @@ created:
   sudo -u postgres createuser -P kadi
   sudo -u postgres createdb -O kadi kadi -E utf-8
 
-.. _installation-production-configuration-kadi4mat:
+.. _installation-production-manual-configuration-kadi4mat:
 
 Kadi4Mat
 ~~~~~~~~

@@ -1,26 +1,23 @@
-.. _installation-development:
+.. _installation-development-manual:
 
-Development
-===========
+Manual installation
+===================
 
-This section describes how to get a complete working environment running for
-development and testing.
+Manual installation is currently the recommended way of installation, as it
+offers more flexibility in terms of how the development environment is set up
+and will lead to a more *complete* environment. If you are interested in
+running some of the listed dependencies in Docker containers, without losing
+any flexibility, please refer to the :ref:`hybrid installation
+<installation-development-hybrid>` as well.
 
-.. note::
-
-  This section uses a special directory structure in its examples, which should
-  make it very easy to follow along with all the steps. However, this structure
-  can of course be changed if it is not desirable, as in practice a different
-  structure may be more convenient.
-
-.. include:: dependencies.rst
+.. include:: ../_dependencies.rst
 
 Node.js
 ~~~~~~~
 
 `Node.js <https://nodejs.org/en/>`__, including `npm
 <https://www.npmjs.com/>`__, are used for managing the frontend dependencies
-and building the assets bundles. They can be installed using:
+and building the asset bundles. They can be installed using:
 
 .. code-block:: bash
 
@@ -31,65 +28,45 @@ and building the assets bundles. They can be installed using:
 Installing Kadi4Mat
 -------------------
 
-The first step to installing Kadi4Mat is to get the source code using `git
-<https://git-scm.com>`__. For this, it is recommended to create a fork of the
-`main repository <https://gitlab.com/iam-cms/kadi>`__ first. Afterwards, the
-code can be cloned into a local directory via SSH or HTTPS, although SSH is
-generally recommended. Note that the *<username>* placeholder needs to be
-substituted with the correct username/namespace that the new fork sits in:
-
-.. code-block:: bash
-
-  mkdir ${HOME}/kadi
-  git clone git@gitlab.com:<username>/kadi.git ${HOME}/kadi/src
-
-This will copy the code into the ``kadi/src`` directory in the current user's
-home directory. To be able to get code changes from the central repository, it
-should be added as an additional remote called *upstream* for example (note
-that the default remote after cloning, pointing to the new fork, is always
-called *origin*):
-
-.. code-block:: bash
-
-  cd ${HOME}/kadi/src
-  git remote add upstream git@gitlab.com:iam-cms/kadi.git
-
 To create and activate a new virtual environment for the application, the
 following commands can be used:
 
 .. code-block:: bash
 
-  virtualenv -p python3 ${HOME}/kadi/venv
-  source ${HOME}/kadi/venv/bin/activate
+  virtualenv -p python3 ${HOME}/venvs/kadi
+  source ${HOME}/venvs/kadi/bin/activate
 
-This will create and activate a new virtual environment named *venv* using
-Python 3 as interpreter. For all following steps the virtual environment is
-assumed to be active.
+This will create and activate a new virtual environment named ``kadi`` using
+Python 3 as interpreter. The environment is stored inside the ``venvs``
+directory in the current user's home directory. This directory can of course be
+changed freely. For all following steps, the virtual environment is assumed to
+be active. For an easier way to manage virtual environments, a tool like
+:ref:`virtualenvwrapper <development-general-virtualenvwrapper>` can also be
+helpful.
 
-To install the application, the following command can be used:
+Afterwards, the application can be installed using the previously checked out
+source code:
 
 .. code-block:: bash
 
-  pip install -e ${HOME}/kadi/src[dev]
+  pip install -e ${HOME}/workspace/kadi[dev]
 
 This will install the application in editable mode, which simply creates a link
 to the sources so all changes are reflected in the installed package
-immediately. Using *[dev]* also installs all development dependencies listed in
-:file:`setup.py`.
+immediately. By specifying the ``[dev]`` modifier, all development dependencies
+listed in :file:`setup.py` are installed as well.
 
-At this point, it is also recommended to already install the pre-commit hooks
-by running:
+At this point, it is also recommended to install the :ref:`pre-commit
+<development-general-pre-commit>` hooks already by running:
 
 .. code-block:: bash
 
   pre-commit install
 
-For more information please refer to :ref:`Tools <development-general-tools>`.
-
 Configuration
 -------------
 
-.. _installation-development-configuration-postgres:
+.. _installation-development-manual-configuration-postgres:
 
 Postgres
 ~~~~~~~~
@@ -105,16 +82,16 @@ created:
 When prompted for a password, use ``kadi``. This way, the default configuration
 of the application does not need to be changed later on.
 
-.. _installation-development-configuration-kadi4mat:
+.. _installation-development-manual-configuration-kadi4mat:
 
 Kadi4Mat
 ~~~~~~~~
 
 Some environment variables need to be set in order to use the application and
-the correct configuration. Those can be either set directly on the command line
+the correct configuration. Those can be set either directly on the command line
 each time or in a :file:`.env` file (which needs to be created first),
 preferably residing in the project's root directory (meaning
-``${HOME}/kadi/src`` when following along with the example directory
+``${HOME}/workspace/kadi`` when following along with the example directory
 structure). More details about this can be found in the `Flask Documentation
 <https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
 -dotenv>`__.
@@ -124,14 +101,14 @@ the application and to set the correct environment for development:
 
 .. code-block:: bash
 
-  export FLASK_APP=${HOME}/kadi/src/kadi/wsgi.py
+  export FLASK_APP=${HOME}/workspace/kadi/kadi/wsgi.py
   export FLASK_ENV=development
 
 Alternatively when using the :file:`.env` file instead:
 
 .. code-block:: none
 
-  FLASK_APP=${HOME}/kadi/src/kadi/wsgi.py
+  FLASK_APP=${HOME}/workspace/kadi/kadi/wsgi.py
   FLASK_ENV=development
 
 For the development environment all configuration values have default values
@@ -143,17 +120,22 @@ Python file (which also needs to be created first) in which the desired values
 can be specified. This file can be treated like a normal Python file, i.e.
 calculating values or importing other modules will work, however, the
 syntactical rules and formatting of Python also apply. For example, the
-following can be used on the command line assuming the file
-:file:`config/development.py` is our configuration file:
+following can be used on the command line assuming the specified file is our
+configuration file:
 
 .. code-block:: bash
 
-  export KADI_CONFIG_FILE=${HOME}/kadi/config/development.py
+  export KADI_CONFIG_FILE=${HOME}/workspace/kadi/config/config.py
 
-Similarly, the same can again be specified in the :file:`.env` file instead.
+Similarly, the same can again be specified in the :file:`.env` file instead:
+
+.. code-block:: none
+
+  KADI_CONFIG_FILE=${HOME}/workspace/kadi/config/config.py
+
 See how to :ref:`configure Kadi4Mat in a production environment
-<installation-production-configuration-kadi4mat>` for an example of how some
-configuration values can be overridden.
+<installation-production-manual-configuration-kadi4mat>` for an example of how
+some configuration values can be overridden.
 
 Setting up the application
 --------------------------
@@ -176,9 +158,9 @@ section. When using the :file:`.env` file instead, this means that the commands
 have to be run inside the directory that contains this file (or in any child
 directory, actually).
 
-Another useful command when setting up the appliction for the first time is the
-following one, which can be used to set up some initial local dummy users and
-resources:
+Another useful command when setting up the application for the first time is
+the following one, which can be used to set up some initial local dummy users
+and resources:
 
 .. code-block:: bash
 
@@ -189,7 +171,7 @@ The three main dummy users useful for testing are:
 ========   =========   =================================
 Username   Password    System Role
 ========   =========   =================================
-admin      admin123    Admin  (Can modify any resource)
+admin      admin123    Admin  (Can manage any resource)
 member     member123   Member (Can create new resources)
 guest      guest123    Guest  (Read only access)
 ========   =========   =================================
@@ -234,22 +216,22 @@ already configured as default when developing):
 Updating the application
 ------------------------
 
-After updating the application code, the following commands may have to be run
-again:
+After updating the application code via git, the following commands may have to
+be run again:
 
 .. code-block:: bash
 
-  pip install -e ${HOME}/kadi/src[dev] # Install any new backend dependencies
-  kadi assets dev                      # Install any new frontend dependencies and rebuild the static assets
-  kadi db upgrade                      # Upgrade the database schema
-  kadi i18n compile                    # Recompile any new backend translations
+  pip install -e ${HOME}/workspace/kadi[dev] # Install any new backend dependencies
+  kadi assets dev                            # Install any new frontend dependencies and rebuild the static assets
+  kadi db upgrade                            # Upgrade the database schema
+  kadi i18n compile                          # Recompile any new backend translations
 
 In case there are changes in the search mappings, it may also be necessary to
 rebuild the search index:
 
 .. code-block:: bash
 
-  kadi search reindex
+  kadi search reindex --i-am-sure
 
 The command will create a new index using the updated search mappings and also
 repopulate it. Until then, the old search index should still be usable.

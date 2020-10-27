@@ -1,23 +1,25 @@
+.. _development-translations:
+
 Translations
 ============
 
 This section describes different aspects about translating the application,
-also referred to as "i18n".
+also referred to as *i18n*. It is assumed that either a manual or a hybrid
+development installation is being used. However, most aspects mentioned here
+should also apply to Docker installations with some variations.
 
 Backend
 ~~~~~~~
 
 Translations in the backend refer to both backend code itself as well as
-server-side rendered templates.
+server-side rendered templates. For the backend code, the functions offered by
+Babel (see also `Flask-Babel <https://pythonhosted.org/Flask-Babel/>`__) can be
+used, namely ``gettext`` (usually imported as ``_``), ``lazy_gettext`` (usually
+imported as ``_l``) and ``ngettext``.
 
-For the backend code, the functions offered by Babel (see also `Flask-Babel
-<https://pythonhosted.org/Flask-Babel/>`__) can be used, namely ``gettext``
-(usually imported as ``_``), ``lazy_gettext`` (usually imported as ``_l``) and
-``ngettext``.
-
-For server-side rendered templates using Jinja, the same functions can be used
-as well. Additionally, there is the following special directive provided by the
-`i18n Jinja extension
+For server-side rendered templates using Jinja, the same functions can be used.
+Additionally, there is the following special directive provided by the `i18n
+Jinja extension
 <https://jinja.palletsprojects.com/en/2.11.x/templates/#i18n>`__:
 
 .. code-block:: jinja

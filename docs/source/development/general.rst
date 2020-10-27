@@ -1,9 +1,10 @@
 General
 =======
 
-This section describes some generally useful information for development.
-Before reading, make sure you have a working :ref:`development environment
-<installation-development>` and the correct virtual environment active.
+This section describes some generally useful information for development. It is
+assumed that either a manual or a hybrid development installation is being
+used. However, most aspects mentioned here should also apply to Docker
+installations with some variations.
 
 .. _development-general-tools:
 
@@ -18,6 +19,8 @@ line endings, the settings in the :file:`.editorconfig` file should be applied.
 The file can be used in combination with a text editor or IDE that supports it.
 For more information, take a look at the `EditorConfig
 <https://editorconfig.org/>`__ documentation.
+
+.. _development-general-pre-commit:
 
 pre-commit
 ~~~~~~~~~~
@@ -127,6 +130,8 @@ following will suppress errors for unused variables in the specified function:
 ESLint is also part of the pre-commit hooks. As such, it will run automatically
 on each commit or when running the pre-commit hooks manually.
 
+.. _development-general-virtualenvwrapper:
+
 virtualenvwrapper
 ~~~~~~~~~~~~~~~~~
 
@@ -186,29 +191,9 @@ The Kadi CLI also ensures that each command runs inside an application context,
 i.e. all commands will have access to the application's configuration, which
 can be modified as usual by changing the environment or overriding default
 configuration values (see :ref:`Configuring Kadi4Mat
-<installation-development-configuration-kadi4mat>`). For this reason, some
-(sub)commands are simply wrappers over existing ones, making their use easier
-in certain scenarios or environments.
-
-Scripts
--------
-
-Some additional utility scripts that are not part of the CLI can be found in
-the :file:`bin` directory in the project's root directory. Generally, each
-script should offer a helpful description when running it with ``--help``, for
-example:
-
-.. code-block:: bash
-
-  bin/apply_license.py --help
-
-The scripts make use of the Click library which may not be present if not
-working inside an active virtual environment. In that case, it can also be
-installed globally:
-
-.. code-block:: bash
-
-  pip3 install click
+<installation-development-manual-configuration-kadi4mat>`). For this reason,
+some (sub)commands are simply wrappers over existing ones, making their use
+easier in certain scenarios or environments.
 
 Backend
 -------

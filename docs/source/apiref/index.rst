@@ -1,8 +1,8 @@
 API reference
 =============
 
-This chapter serves as an API reference for the code in Kadi4Mat, as well as
-the project's general structure.
+This chapter serves as an API reference for the source code of Kadi4Mat, as
+well as the project's general structure.
 
 .. toctree::
    :maxdepth: 1

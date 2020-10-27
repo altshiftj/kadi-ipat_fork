@@ -12,28 +12,19 @@ assets
 
 This directory is not a Python package, but instead contains all frontend code,
 namely JavaScript code (not including smaller scripts written directly in some
-HTML templates) and stylesheets, found in the ``scripts`` and ``styles``
-directories respectively, as well as some related configuration files.
+HTML templates), stylesheets and frontend translations, found in the
+``scripts``, ``styles`` and ``translations`` directories respectively.
 
-Most code inside the ``scripts`` directory is written in plain old (ES6)
-JavaScript that is either used globally or only in certain pages. All files
-using the ``.vue`` file extension instead contain `Vue.js
-<https://vuejs.org>`__ components, which can be used to build custom, reusable
-HTML tags.
+Most code inside the ``scripts`` directory is written in plain (ES6) JavaScript
+that is either used globally or only in certain pages. All files using the
+``.vue`` file extension instead contain `Vue.js <https://vuejs.org>`__
+components, which can be used to build custom, reusable HTML tags.
 
 The ``styles`` directory contains all stylesheets used by the application.
 Those can be either normal CSS files or ``.scss`` files using the `Sass
 <https://sass-lang.com/>`__ language.
 
-The configuration files are used to install all needed frontend dependencies
-and to compile and bundle the sources. The dependencies are listed in
-:file:`package.json`, which is used by `npm <https://www.npmjs.com>`__, while
-the compilation is done using `webpack <https://webpack.js.org/>`__ as
-specified in :file:`webpack.config.js`. Essentially, all files that or not
-either plain JavaScript or CSS files will be compiled into code executable by
-the browser. Furthermore, in a production environment those files will be
-minified as well. All resulting files will be put into the ``kadi/static/dist``
-directory where they can be served directly by a web server.
+For the translations, see :ref:`translations <development-translations>`.
 
 .. _apiref-project_structure-cli:
 
@@ -107,7 +98,7 @@ static
 
 This directory is not a Python package, but instead contains static files that
 can be served directly by a web server, like scripts and stylesheets (once they
-are compiled) or images and fonts.
+are compiled and bundled) as well as images and fonts.
 
 templates
 ---------
@@ -115,3 +106,11 @@ templates
 This directory is not a Python package, but instead contains different HTML
 templates, snippets and macros that are used in multiple places instead of just
 in a single module.
+
+translations
+------------
+
+This directory is not a Python package, but instead contains different files
+needed for the backend translations.
+
+See also :ref:`translations <development-translations>`.

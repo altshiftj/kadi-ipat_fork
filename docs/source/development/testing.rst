@@ -1,10 +1,10 @@
 Testing
 =======
 
-This section describes different aspects about testing the application code.
-
-Tests are currently focused on the backend (i.e. Python) code and can be found
-in the :file:`tests` directory. For writing and running tests, `pytest
+This section describes different aspects about testing the application code. It
+is assumed that a manual development installation is being used. Tests are
+currently focused on the backend (i.e. Python) code and can be found in the
+:file:`tests` directory. For writing and running tests, `pytest
 <https://docs.pytest.org/en/latest/>`__ is used, in combination with `tox
 <https://tox.readthedocs.io/en/latest/>`__.
 
@@ -12,8 +12,8 @@ Setting up the environment
 --------------------------
 
 For testing code locally, a separate database needs to be created. The setup is
-similar to before (see also :ref:`Configuring Postgres
-<installation-development-configuration-postgres>`):
+similar to before (see also :ref:`configuring Postgres
+<installation-development-manual-configuration-postgres>`):
 
 .. code-block:: bash
 

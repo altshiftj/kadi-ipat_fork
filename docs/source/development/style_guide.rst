@@ -5,12 +5,12 @@ Style guide
 
 This section describes some general guidelines on coding style in this project.
 Various :ref:`Tools <development-general-tools>` related to this task are
-already used for Python, JavaScript and Vue code. It is recommended to check
-them out first.
+already used for Python and JavaScript code. It is recommended to check them
+out first.
 
-For code that is not covered by the style guide or any formatting tool yet, it
-is recommended to simply take a look at existing code, since consistency is the
-most important aspect.
+For anything that is not covered by the style guide or any formatting tool yet,
+it is recommended to simply take a look at existing code, since consistency is
+always the most important aspect.
 
 Comments
 --------

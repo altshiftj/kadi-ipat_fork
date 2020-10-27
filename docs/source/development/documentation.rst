@@ -2,6 +2,8 @@ Documentation
 =============
 
 This section describes different aspects about the application's documentation.
+It is assumed that either a manual or a hybrid development installation is
+being used.
 
 Documenting source code
 -----------------------
@@ -21,7 +23,7 @@ using the extra ``[docs]`` dependencies defined in :file:`setup.py`:
 
 .. code-block:: bash
 
-  pip install -e ${HOME}/kadi/src[docs]
+  pip install -e ${HOME}/workspace/kadi[docs]
 
 Afterwards, the documentation can be built using:
 

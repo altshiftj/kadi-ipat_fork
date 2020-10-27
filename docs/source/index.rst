@@ -1,18 +1,21 @@
 .. image:: /images/kadi.png
-   :width: 150 px
+   :width: 175 px
    :align: right
 
 Welcome to Kadi4Mat's documentation!
 ====================================
 
-**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, a
-software for managing research data with the aim of combining new concepts with
-established technologies and existing solutions.
+**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an
+open source software for managing research data. The goal of this project is to
+combine the ability to manage and exchange data (the *Repository*) with the
+possibility to analyze, visualize and transform said data (the *Electronic Lab
+Notebook*). More information can be found `here
+<https://kadi.iam-cms.kit.edu/>`__.
 
-Kadi4Mat is being developed as part of several research projects at the
-`Institute for Applied Materials - Computational Materials Science (IAM-CMS)
-<https://www.kit.edu/english/index.php>`__ of the `Karlsruhe Institute of
-Technology (KIT) <https://www.iam.kit.edu/cms/english/index.php>`__.
+The following chapters contain a description on how to install Kadi4Mat, either
+inside a development or production environment, some general topics and useful
+tools for development, the usage and endpoints of the HTTP API and also a
+(mostly) complete API reference of the project itself.
 
 .. note::
 
@@ -27,5 +30,5 @@ Table of Contents
 
    Installation <installation/index>
    Development <development/index>
-   API reference <apiref/index>
    HTTP API <httpapi/index>
+   API reference <apiref/index>

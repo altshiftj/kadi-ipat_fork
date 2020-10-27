@@ -4,6 +4,10 @@ Plugins
 This section describes how different aspects of the application can be extended
 or overridden using plugins, i.e. without touching the actual application code.
 
+.. note::
+
+  This chapter is not complete yet.
+
 Plugin hooks
 ------------
 

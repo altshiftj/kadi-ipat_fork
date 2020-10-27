@@ -19,6 +19,6 @@ content of the script to see what it does.
 .. toctree::
    :maxdepth: 2
 
-   Manual installation <production/manual>
-   Installation via setup script <production/script>
-   Updating the application <production/updating>
+   Manual installation <manual>
+   Installation via setup script <script>
+   Updating the application <updating>

@@ -79,15 +79,18 @@ def _generate_config(template_name, outfile=None, **kwargs):
 @click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.conf).")
 def apache(default, out):
     """Generate a basic Apache web server configuration."""
+    DEFAULT_CHAIN_FILE = ""
+
     if default:
         cert_file = DEFAULT_CERT_FILE
         key_file = DEFAULT_KEY_FILE
-        chain_file = ""
+        chain_file = DEFAULT_CHAIN_FILE
     else:
         cert_file = click.prompt("SSL/TLS certificate file", default=DEFAULT_CERT_FILE)
         key_file = click.prompt("SSL/TLS key file", default=DEFAULT_KEY_FILE)
         chain_file = click.prompt(
-            "SSL/TLS intermediate certificates chain file (optional)", default=""
+            "SSL/TLS intermediate certificates chain file (optional)",
+            default=DEFAULT_CHAIN_FILE,
         )
 
     anonip_bin = None

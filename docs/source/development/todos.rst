@@ -4,7 +4,8 @@ Todos
 =====
 
 This section contains planned features or ideas that will, should or could be
-implemented in the future. The features are grouped into the three following
+implemented in the future, which are not already listed as a separate issue in
+the project's repository. The features are grouped into the three following
 lists:
 
 1) Improvements and changes to the existing code or to existing features.
@@ -59,10 +60,9 @@ Improvements
 * ``API`` Implement more ways to parametrize the content that is returned by
   endpoints where necessary
 
-* ``API`` Allow API access for third party applications using OAuth2/OIDC
-
 * ``Authentication`` ``Plugins`` More generic authentication system, so
-  existing and custom authentication systems can be implemented as plugins
+  existing and custom authentication systems (e.g. using OIDC/OAuth2) can be
+  implemented as plugins
 
 * ``Authorization`` Improve the current way global access permissions are
   handled (e.g. by setting the visibility of a resource), but provide
@@ -132,11 +132,6 @@ Improvements
   * Provide a central config file to configure logging levels, formats, files,
     etc.
 
-* ``Other`` Allow for a more strict content security policy
-
-  * This would require rewriting/restructuring different aspects of the
-    frontend assets pipeline, the assets themselves and also templates
-
 * ``Other`` ``API`` ``Plugins`` Improved export functionality of data and
   metadata for interoperability and archiving
 
@@ -182,6 +177,8 @@ Improvements
 
 Planned features
 ----------------
+
+* ``API`` Allow API access for third party applications using OAuth2/OIDC
 
 * ``Architecture`` Decentralized peer-to-peer infrastructure
 
@@ -231,16 +228,6 @@ Planned features
     functionality of the different resources again, i.e. users, groups/roles,
     records and collections
 
-* ``Deployment`` Package the application for use in PyPI, once a first stable
-  version should be released
-
-  * Add some custom build steps for building the package to reduce manual setup
-    after installation (e.g. prebuilding assets and translations)
-  * Add utility scripts and corresponding documentation to establish a
-    well-defined release process
-  * Use a well-defined versioning scheme like semantic versioning and include
-    changelogs of important changes and fixes
-
 * ``Files`` Custom data type/MIME type registry
 
   * A central place to register well-known MIME types, either based on file
@@ -264,29 +251,12 @@ Planned features
     status
   * Basic quality control should be automated in some way if possible
 
-* ``Other`` Add project views
-
-  * Project views can simply be logical groupings of different resources
-    (users, groups, records, etc.), allowing easier resource organization and
-    management
-
 * ``Plugins`` Provide a project template for easier development of plugins
 
 * ``Publishing`` Ability to publish data
 
-  * Registering published datasets with a persistent identifier (e.g. a DOI)
-    and versioning changes to such datasets
-  * Allow users to at least set embargos on their publications, possibly other
-    authorization mechanisms as well
-  * Enrich landing pages of public, published datasets with structured, linked
-    data (e.g. using JSON-LD)
-  * Ability to clearly indicate authorship (could also be partially automated
-    by associating users with workflows etc.)
-  * Ability to set arbitrary licenses for data (e.g. creative commons, open
-    source licenses)
-  * Could make use of an existing system designed for long-term storage (as
-    well as for registering a DOI etc.) and just provide a custom view on top
-    of that
+  * Should make use of an existing system designed for long-term storage (as
+    well as for registering a DOI etc.) and just provide a view on top of that
 
 * ``UI`` Quality of life changes for improved/more efficient usability
 
@@ -332,15 +302,15 @@ Ideas
   providing an HTTP API and using a single authorization service (and possibly
   other shared services)
 
-* ``Authentication`` Integrate third-party services for authentication or
-  simply linking to third party accounts (ORCID, GitHub, etc.)
-
 * ``Authentication`` Provide the ability for "administrators" to manually
   activate user accounts
 
 * ``Authorization`` Temporary access links for specific resources, giving
   external users access (with configurable duration and the possibility of
   revoking them)
+
+* ``Deployment`` Better and more automated release process, possibly including
+  publishing the code on Zenodo as well
 
 * ``Other`` Following users/subscribing to resources (integrated into the
   existing notification system)
@@ -365,14 +335,6 @@ Ideas
 
   * Start to use type hints consistently across all backend code
   * Use some static type checker tool like mypy
-
-* ``Other`` Improved installation process
-
-  * Many steps necessary for installation (both for development and production
-    environments) could be automated using scripts or a setup wizard, prompting
-    for user input where necessary
-  * At least for development, a simple Dockerfile could be provided to quickly
-    get an installation up and running
 
 * ``Other`` Ability to save resource as drafts
 
@@ -400,6 +362,17 @@ Ideas
 
 * ``Other`` Add support for trusted timestamping to records or other
   resources according to RFC3161
+
+* ``Other`` Allow for a more strict content security policy
+
+  * This would require rewriting/restructuring different aspects of the
+    frontend assets pipeline, the assets themselves and also templates
+
+* ``Other`` Add project views
+
+  * Project views can simply be logical groupings of different resources
+    (users, groups, records, etc.), allowing easier resource organization and
+    management
 
 * ``Search`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
