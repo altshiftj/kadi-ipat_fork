@@ -146,10 +146,10 @@ def manage_tokens():
             db.session.commit()
             flash(_("Access token created successfully."), "success")
 
-            # Manually clear all fields, as redirecting would also clear the new token
+            # Manually reset all fields, as redirecting would also clear the new token
             # value.
             form.name.data = form.expires_at.raw_data = ""
-            form.expires_at.data = None
+            form.expires_at.data = form.expires_at.default()
             current_scopes = []
         else:
             flash(_("Error creating access token."), "danger")

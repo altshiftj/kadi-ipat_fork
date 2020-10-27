@@ -183,7 +183,7 @@ def get_api_access_token():
             return None
 
         parts = auth_header.split(None, 1)
-        if len(parts) == 2 and parts[0] == "Bearer":
+        if len(parts) == 2 and parts[0].lower() == "bearer":
             return AccessToken.filter_by_token(parts[1])
 
     return None
