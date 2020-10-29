@@ -63,7 +63,7 @@ def index():
     )
 
     # No need to filter permitted groups, as the current user will have at least read
-    # permission for his own groups.
+    # permission for their own groups.
     paginated_groups = (
         get_user_groups(current_user)
         .order_by(Group.last_modified.desc())

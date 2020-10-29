@@ -115,7 +115,7 @@ def test_merge_chunks_error(db, dummy_file, new_upload):
     upload.name = dummy_file.name
     save_chunk(upload=upload, file_object=BytesIO(b""), index=0, size=0)
 
-    # Start a new savepoint, so only the latest changes get rolled back.
+    # Start a new savepoint, so only the latest changes are rolled back.
     db.session.begin_nested()
     with pytest.raises(IntegrityError):
         merge_chunks(upload)

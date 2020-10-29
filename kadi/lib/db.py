@@ -13,6 +13,7 @@
 # limitations under the License.
 from datetime import timezone
 
+from sqlalchemy import UniqueConstraint
 from sqlalchemy.orm.properties import ColumnProperty
 from sqlalchemy.orm.properties import RelationshipProperty
 from sqlalchemy.schema import CheckConstraint
@@ -122,6 +123,90 @@ def update_object(obj, **kwargs):
             setattr(obj, key, value)
 
 
+def composite_index(*cols):
+    r"""Generate a composite index.
+
+    :param \*cols: The names of the columns.
+    :return: The Index instance.
+    """
+    return Index(f"ix_{'_'.join(cols)}", *cols)
+
+
+def unique_constraint(tablename, *cols):
+    r"""Generate a unique constraint.
+
+    :param tablename: The name of the table.
+    :param \*cols: The names of the columns.
+    :return: The UniqueConstraint instance.
+    """
+    return UniqueConstraint(*cols, name=f"uq_{tablename}_{'_'.join(cols)}")
+
+
+def check_constraint(constraint, name):
+    """Generate a check constraint.
+
+    :param constraint: The constraint expression as string.
+    :param name: The name of the constraint.
+    :return: The CheckConstraint instance.
+    """
+    return CheckConstraint(constraint, name=f"ck_{name}")
+
+
+def length_constraint(col, min_value=None, max_value=None):
+    """Generate a length check constraint for a column.
+
+    :param col: The name of the column.
+    :param min_value: (optional) Minimum length.
+    :param max_value: (optional) Maximum length.
+    :return: The CheckConstraint instance.
+    """
+    constraint = ""
+    if min_value is not None:
+        constraint += f"char_length({col}) >= {min_value}"
+
+    if max_value is not None:
+        if min_value is not None:
+            constraint += " AND "
+        constraint += f"char_length({col}) <= {max_value}"
+
+    return check_constraint(constraint, name=f"{col}_length")
+
+
+def range_constraint(col, min_value=None, max_value=None):
+    """Generate a range check constraint for a column.
+
+    :param col: The name of the column.
+    :param min_value: (optional) Minimum value.
+    :param max_value: (optional) Maximum value.
+    :return: The CheckConstraint instance.
+    """
+    constraint = ""
+
+    if min_value is not None:
+        constraint += f"{col} >= {min_value}"
+
+    if max_value is not None:
+        if min_value is not None:
+            constraint += " AND "
+        constraint += f"{col} <= {max_value}"
+
+    return check_constraint(constraint, name=f"{col}_range")
+
+
+def values_constraint(col, values):
+    """Generate a values check constraint for a column.
+
+    :param col: The name of the column.
+    :param values: List of values.
+    :return: The CheckConstraint instance.
+    """
+    values = values if values is not None else []
+    values = ", ".join(f"'{value}'" for value in values)
+
+    constraint = f"{col} IN ({values})"
+    return check_constraint(constraint, name=f"{col}_values")
+
+
 def generate_check_constraints(constraints):
     """Generate database check constraints.
 
@@ -158,70 +243,6 @@ def generate_check_constraints(constraints):
                 results.append(values_constraint(col, args))
 
     return tuple(results)
-
-
-def length_constraint(col, min_value=None, max_value=None):
-    """Generate a length constraint for a column.
-
-    :param col: The name of the column.
-    :param min_value: (optional) Minimum length.
-    :param max_value: (optional) Maximum length.
-    :return: CheckConstraint instance.
-    """
-    constraint = ""
-    if min_value is not None:
-        constraint += f"char_length({col}) >= {min_value}"
-
-    if max_value is not None:
-        if min_value is not None:
-            constraint += " AND "
-        constraint += f"char_length({col}) <= {max_value}"
-
-    return CheckConstraint(constraint, name=f"ck_{col}_length")
-
-
-def range_constraint(col, min_value=None, max_value=None):
-    """Generate a range constraint for a column.
-
-    :param col: The name of the column.
-    :param min_value: (optional) Minimum value.
-    :param max_value: (optional) Maximum value.
-    :return: CheckConstraint instance.
-    """
-    constraint = ""
-
-    if min_value is not None:
-        constraint += f"{col} >= {min_value}"
-
-    if max_value is not None:
-        if min_value is not None:
-            constraint += " AND "
-        constraint += f"{col} <= {max_value}"
-
-    return CheckConstraint(constraint, name=f"ck_{col}_range")
-
-
-def values_constraint(col, values):
-    """Generate a values constraint for a column.
-
-    :param col: The name of the column.
-    :param values: List of values.
-    :return: CheckConstraint instance.
-    """
-    values = values if values is not None else []
-    values = ", ".join(f"'{value}'" for value in values)
-
-    constraint = f"{col} IN ({values})"
-    return CheckConstraint(constraint, name=f"ck_{col}_values")
-
-
-def composite_index(*cols):
-    r"""Generate a composite index.
-
-    :param \*cols: The names of the columns.
-    :return: Index instance.
-    """
-    return Index("ix_" + "_".join(cols), *cols)
 
 
 def get_class_by_tablename(tablename):

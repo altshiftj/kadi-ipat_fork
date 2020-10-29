@@ -7,7 +7,7 @@ Manual installation is currently the recommended way of installation, as it
 offers more flexibility in terms of how the development environment is set up
 and will lead to a more *complete* environment. If you are interested in
 running some of the listed dependencies in Docker containers, without losing
-any flexibility, please refer to the :ref:`hybrid installation
+much flexibility, please refer to the :ref:`hybrid installation
 <installation-development-hybrid>` as well.
 
 .. include:: ../_dependencies.rst

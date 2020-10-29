@@ -26,7 +26,7 @@ def get_user_groups(user=None):
     """Get all groups a user is a member of.
 
     Group membership currently works through roles. As long as a user has any role
-    inside a group, he is a member of it.
+    inside a group, they are a member of it.
 
     :param user: (optional) The user to get the groups for. Defaults to the current
         user.

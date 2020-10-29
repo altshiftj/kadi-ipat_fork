@@ -18,7 +18,6 @@ from uuid import uuid4
 from flask import current_app
 from sqlalchemy import Column
 from sqlalchemy import Index
-from sqlalchemy import UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.exc import IntegrityError
 
@@ -26,6 +25,7 @@ from .extras import ExtrasJSONB
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import TimestampMixin
+from kadi.lib.db import unique_constraint
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
@@ -702,7 +702,7 @@ class Chunk(SimpleReprMixin, db.Model):
     __tablename__ = "chunk"
 
     __table_args__ = generate_check_constraints(Meta.check_constraints) + (
-        UniqueConstraint("upload_id", "index", name="uq_chunk_upload_id_index"),
+        unique_constraint("chunk", "upload_id", "index"),
     )
 
     id = db.Column(db.Integer, primary_key=True)

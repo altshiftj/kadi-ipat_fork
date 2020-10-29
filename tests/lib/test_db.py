@@ -14,6 +14,7 @@
 from datetime import datetime
 from datetime import timezone
 
+from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_class_of_relationship
@@ -23,6 +24,7 @@ from kadi.lib.db import is_many_relationship
 from kadi.lib.db import is_relationship
 from kadi.lib.db import length_constraint
 from kadi.lib.db import range_constraint
+from kadi.lib.db import unique_constraint
 from kadi.lib.db import values_constraint
 from kadi.lib.resources.utils import add_link
 from kadi.lib.resources.utils import remove_link
@@ -86,6 +88,24 @@ def test_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
     assert dummy_record.last_modified == prev_timestamp
 
 
+def test_composite_index():
+    """Test if composite indices are generated correctly."""
+    assert composite_index("test1", "test2").name == "ix_test1_test2"
+
+
+def test_unique_constraint():
+    """Test if unique constraints are generated correctly."""
+    assert unique_constraint("table", "test1", "test2").name == "uq_table_test1_test2"
+
+
+def test_check_constraint():
+    """Test if check constraints are generated correctly."""
+    assert (
+        check_constraint("char_length(test) >= 0", "test_length").name
+        == "ck_test_length"
+    )
+
+
 def test_length_constraint():
     """Test if length constraints are generated correctly."""
     constraint = length_constraint("test", min_value=0, max_value=1)
@@ -110,11 +130,6 @@ def test_values_constraint():
 
     assert constraint.name == "ck_test_values"
     assert str(constraint.sqltext) == "test IN ('test1', 'test2')"
-
-
-def test_composite_index():
-    """Test if composite indices are generated correctly."""
-    assert composite_index("test1", "test2").name == "ix_test1_test2"
 
 
 def test_get_class_by_tablename():

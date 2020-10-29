@@ -18,7 +18,7 @@ class KadiException(Exception):
 
 
 class KadiStorageError(KadiException):
-    """For general errors relating to file storage."""
+    """For general file storage errors."""
 
 
 class KadiFilesizeExceededError(KadiStorageError):

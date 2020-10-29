@@ -108,6 +108,7 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
 
     check_api_response(response, status_code=409)
     assert dummy_user.roles.filter_by(object=object_name).one().name == "admin"
+
     response = change_role(user, dummy_record, "member")
 
     check_api_response(response, status_code=404)
@@ -119,7 +120,7 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
     check_api_response(response, status_code=200)
     assert user.roles.filter_by(object=object_name).one().name == "editor"
 
-    # Start a new savepoint, so only the latest changes get rolled back.
+    # Start a new savepoint, so only the latest changes are rolled back.
     db.session.begin_nested()
     response = change_role(user, dummy_record, "test")
     db.session.rollback()

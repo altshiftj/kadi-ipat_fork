@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from sqlalchemy import UniqueConstraint
 from sqlalchemy.orm import validates
-from sqlalchemy.schema import CheckConstraint
 
 from kadi.ext.db import db
+from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
+from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
 
 
@@ -37,12 +37,7 @@ class Permission(SimpleReprMixin, db.Model):
 
     __table_args__ = (
         composite_index("action", "object"),
-        UniqueConstraint(
-            "action",
-            "object",
-            "object_id",
-            name="uq_permission_action_object_object_id",
-        ),
+        unique_constraint("permission", "action", "object", "object_id"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
@@ -124,13 +119,11 @@ class Role(SimpleReprMixin, db.Model):
 
     __table_args__ = (
         composite_index("object", "object_id"),
-        UniqueConstraint(
-            "name", "object", "object_id", name="uq_role_name_object_object_id"
-        ),
-        CheckConstraint(
+        unique_constraint("role", "name", "object", "object_id"),
+        check_constraint(
             "(object IS NULL AND object_id IS NULL)"
             " OR (object IS NOT NULL AND object_id IS NOT NULL)",
-            name="ck_system_role",
+            "system_role",
         ),
     )
 
