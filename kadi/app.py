@@ -210,7 +210,7 @@ def _init_i18n(app):
     translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
 
     with app.app_context():
-        plugin_translations_paths = run_hook("kadi_get_translations_path")
+        plugin_translations_paths = run_hook("kadi_get_translations_paths")
 
     if plugin_translations_paths:
         translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"

@@ -67,8 +67,8 @@ def _get_translations_path(plugin):
     if plugin:
         plugin = current_app.plugin_manager.get_plugin(plugin)
         if plugin is not None:
-            if hasattr(plugin, "kadi_get_translations_path"):
-                return plugin.kadi_get_translations_path()
+            if hasattr(plugin, "kadi_get_translations_paths"):
+                return plugin.kadi_get_translations_paths()
 
             danger("The given plugin does not specify a translations path.")
         else:
