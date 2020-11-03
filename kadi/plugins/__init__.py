@@ -13,5 +13,7 @@
 # limitations under the License.
 from pluggy import HookimplMarker
 
+from .core import get_plugin_config as get_config
+
 
 hookimpl = HookimplMarker("kadi")

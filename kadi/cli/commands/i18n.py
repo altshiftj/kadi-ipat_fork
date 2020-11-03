@@ -21,6 +21,7 @@ from flask import current_app
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
+from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
@@ -62,11 +63,28 @@ def _pybabel_extract(translations_path):
     os.chdir(cwd)
 
 
+def _get_translations_path(plugin):
+    if plugin:
+        plugin = current_app.plugin_manager.get_plugin(plugin)
+        if plugin is not None:
+            if hasattr(plugin, "kadi_get_translations_path"):
+                return plugin.kadi_get_translations_path()
+
+            danger("The given plugin does not specify a translations path.")
+        else:
+            danger("No plugin with that name could be found.")
+
+        sys.exit(1)
+
+    return current_app.config["BACKEND_TRANSLATIONS_PATH"]
+
+
 @i18n.command()
 @click.argument("lang")
+@click.option("--plugin", help="The name of a plugin to initialize instead.")
 @click.option("--i-am-sure", is_flag=True)
 @check_env
-def init(lang, i_am_sure):
+def init(lang, plugin, i_am_sure):
     """Add a new language to the backend translations."""
     if not i_am_sure:
         warning(
@@ -75,39 +93,39 @@ def init(lang, i_am_sure):
         )
         return
 
-    translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
+    translations_path = _get_translations_path(plugin)
     messages_pot = os.path.join(translations_path, "messages.pot")
+    cmd = ["pybabel", "init", "-i", messages_pot, "-d", translations_path, "-l", lang]
 
     _pybabel_extract(translations_path)
-
-    cmd = ["pybabel", "init", "-i", messages_pot, "-d", translations_path, "-l", lang]
     run_command(cmd)
 
     success("Initialization completed successfully.")
 
 
 @i18n.command()
+@click.option("--plugin", help="The name of a plugin to update instead.")
 @check_env
-def update():
+def update(plugin):
     """Update all existing backend translations."""
-    translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
+    translations_path = _get_translations_path(plugin)
     messages_pot = os.path.join(translations_path, "messages.pot")
+    cmd = ["pybabel", "update", "-i", messages_pot, "-d", translations_path]
 
     _pybabel_extract(translations_path)
-
-    cmd = ["pybabel", "update", "-i", messages_pot, "-d", translations_path]
     run_command(cmd)
 
     success("Update completed successfully.")
 
 
 @i18n.command()
+@click.option("--plugin", help="The name of a plugin to compile instead.")
 @check_env
-def compile():
+def compile(plugin):
     """Compile all existing backend translations."""
-    translations_path = current_app.config["BACKEND_TRANSLATIONS_PATH"]
-
+    translations_path = _get_translations_path(plugin)
     cmd = ["pybabel", "compile", "-d", translations_path]
+
     run_command(cmd)
 
     success("Compilation completed successfully.")

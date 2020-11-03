@@ -21,8 +21,6 @@
       <div class="d-none d-lg-block col-lg-4 col-xl-3">
         <nav id="help-navbar" class="navbar flex-column bg-light overflow-auto" style="height: 75vh;">
           <nav class="nav nav-pills flex-column">
-            {{ template_hook("kadi_template_help_nav_before") }}
-
             <a class="nav-link my-1" href="#login">
               <strong>Logging in</strong>
             </a>
@@ -60,8 +58,6 @@
             <a class="nav-link my-1" href="#settings">
               <strong>Settings</strong>
             </a>
-
-            {{ template_hook("kadi_template_help_nav_after") }}
           </nav>
         </nav>
       </div>
@@ -69,8 +65,6 @@
       <div class="col-12 col-lg-8 col-xl-9">
         <div class="overflow-auto" data-spy="scroll" data-target="#help-navbar" data-offset="20" style="height: 75vh;">
           <div class="mx-3 mt-3 ml-lg-0">
-            {{ template_hook("kadi_template_help_content_before") }}
-
             {% include "main/snippets/help/login.html" %}
             <hr>
             {% include "main/snippets/help/navigation.html" %}
@@ -84,8 +78,6 @@
             {% include "main/snippets/help/templates.html" %}
             <hr>
             {% include "main/snippets/help/settings.html" %}
-
-            {{ template_hook("kadi_template_help_content_after") }}
           </div>
         </div>
       </div>

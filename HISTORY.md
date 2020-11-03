@@ -6,6 +6,7 @@
   by using double quotes.
 * Improved LDAP authentication and added the option to allow LDAP users to
   change their password.
+* Slightly improved plugin infrastructure and hooks.
 * Various smaller bug fixes and improvements.
 
 ## 0.2.0 (2020-10-02)

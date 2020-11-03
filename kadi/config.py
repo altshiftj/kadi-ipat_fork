@@ -193,6 +193,10 @@ class BaseConfig:
         "pdf": ["application/pdf"],
     }
 
+    PLUGIN_CONFIG = {}
+
+    PLUGIN_ENTRYPOINT = "kadi_plugins"
+
     PLUGINS = []
 
     PROXY_FIX_ENABLE = False

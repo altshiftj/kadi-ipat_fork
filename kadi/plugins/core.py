@@ -16,11 +16,11 @@ from jinja2 import Markup
 
 
 def run_hook(name, _flatten_results=True, **kwargs):
-    r"""Run the plugin hook with the given name.
+    r"""Run the plugin hook with the given name for all registered plugins.
 
     :param name: The name of the hook.
-    :param _flatten_results: (optional) A bool indicating whether the results of each
-        plugin should be flattened into a single, non-nested list.
+    :param _flatten_results: (optional) A bool indicating whether the results (which are
+        not ``None``) of each plugin should be flattened into a single, non-nested list.
     :param \**kwargs: Additional keyword arguments that will be passed to the hook.
     :return: The results of all hooks as a list or an empty list if the given hook was
         not found.
@@ -58,3 +58,13 @@ def template_hook(name, **kwargs):
     """
     results = run_hook(name, **kwargs)
     return Markup("\n".join(results))
+
+
+def get_plugin_config(name):
+    """Get the configuration of a plugin.
+
+    :param name: The name of the plugin.
+    :return: The plugin configuration or an empty dictionary if none could be found or
+        none was specified.
+    """
+    return current_app.config["PLUGIN_CONFIG"].get(name, {})

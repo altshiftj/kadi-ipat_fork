@@ -148,7 +148,8 @@ Improvements
 
   * Implement more hooks for plugins to extend or override core functionality,
     including templates, custom frontend assets, static files (especially using
-    a uniform caching strategy), database models, tasks, CLI commands, etc.
+    a uniform caching strategy), database models (using branching migrations),
+    tasks, CLI commands, etc.
   * Add a way to configure installed plugins similar to the main application
     configuration
 
@@ -242,7 +243,7 @@ Planned features
   * Unify translations of frontend and backend
   * Preparing all missing strings in the code, templates, etc. for translating
   * Actually translating all strings while making sure the UI does not break
-  * Allow for plugins to specifiy their own translations
+  * Allow plugins to specifiy their own translations in a separate domain
   * Possibly allow translations for generic metadata entries
 
 * ``Other`` Quality management/peer review system for resources

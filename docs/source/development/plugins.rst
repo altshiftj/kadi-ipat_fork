@@ -17,6 +17,6 @@ system that enables function hooking. In short, plugins can implement different
 hook specifications which will be called in certain places in the application
 flow. The following hook specifications currently exist:
 
-.. automodule:: kadi.plugins.hookspecs
+.. automodule:: kadi.plugins.spec
    :members:
    :show-inheritance:

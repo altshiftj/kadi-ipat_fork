@@ -93,7 +93,7 @@ def get_archive_contents(filename, mimetype, max_entries=100):
                     "name": "cat.png",
                     "is_dir": False,
                     "size": 12345,
-                }
+                },
             ]
     """
     if mimetype == "application/zip":

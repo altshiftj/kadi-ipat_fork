@@ -93,8 +93,9 @@ from kadi.modules.templates.blueprint import bp as templates_bp
 from kadi.modules.templates.models import Template
 from kadi.modules.workflows.blueprint import bp as workflows_bp
 from kadi.modules.workflows.models import Workflow
-from kadi.plugins import hookspecs
-from kadi.plugins.utils import template_hook
+from kadi.plugins import spec
+from kadi.plugins.core import run_hook
+from kadi.plugins.core import template_hook
 
 
 def create_app(flask_env=None):
@@ -114,6 +115,7 @@ def create_app(flask_env=None):
     _init_app(app)
     _init_extensions(app)
     _init_plugins(app)
+    _init_i18n(app)
     _init_celery(app)
     _register_blueprints(app)
     _setup_jinja(app)
@@ -146,11 +148,6 @@ def _load_config(app, flask_env):
     # size and maximum image size plus some additional padding of 1 MB.
     max_size = max(app.config["UPLOAD_CHUNK_SIZE"], app.config["MAX_IMAGE_SIZE"])
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
-
-    # See also: kadi.cli.commands.i18n
-    app.config["BABEL_TRANSLATION_DIRECTORIES"] = app.config[
-        "BACKEND_TRANSLATIONS_PATH"
-    ]
 
     # See also: kadi.cli.commands.assets
     app.config["MANIFEST_MAPPING"] = None
@@ -193,12 +190,32 @@ def _init_extensions(app):
 
 def _init_plugins(app):
     plugin_manager = PluginManager("kadi")
-    plugin_manager.add_hookspecs(hookspecs)
+    plugin_manager.add_hookspecs(spec)
 
     for plugin in app.config["PLUGINS"]:
-        plugin_manager.load_setuptools_entrypoints("kadi_plugins", name=plugin)
+        plugin_manager.load_setuptools_entrypoints(
+            app.config["PLUGIN_ENTRYPOINT"], name=plugin
+        )
 
     app.plugin_manager = plugin_manager
+
+    with app.app_context():
+        # Register plugin blueprints.
+        run_hook("kadi_register_blueprints", app=app)
+
+
+def _init_i18n(app):
+    # Done here, since both the extension and the plugins need to be initialized. See
+    # also: kadi.cli.commands.i18n
+    translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
+
+    with app.app_context():
+        plugin_translations_paths = run_hook("kadi_get_translations_path")
+
+    if plugin_translations_paths:
+        translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"
+
+    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
 
 
 def _init_celery(app):
@@ -248,9 +265,6 @@ def _register_blueprints(app):
     app.register_blueprint(records_bp, url_prefix="/records")
     app.register_blueprint(settings_bp, url_prefix="/settings")
     app.register_blueprint(templates_bp, url_prefix="/templates")
-
-    # Register plugin blueprints.
-    app.plugin_manager.hook.kadi_register_blueprints(app=app)
 
 
 def _setup_jinja(app):
