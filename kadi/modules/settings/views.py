@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from authlib.integrations.base_client.errors import OAuthError
 from flask import abort
 from flask import current_app
 from flask import flash
@@ -26,10 +27,14 @@ from .forms import ChangePasswordForm
 from .forms import EditProfileForm
 from .forms import NewAccessTokenForm
 from kadi.ext.db import db
+from kadi.ext.oauth import oauth
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
+from kadi.lib.oauth.core import create_oauth2_token
+from kadi.lib.oauth.utils import get_oauth2_providers
+from kadi.lib.oauth.utils import get_oauth2_token
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
@@ -164,6 +169,87 @@ def manage_tokens():
             "access_token_scopes": get_access_token_scopes(),
         },
     )
+
+
+@bp.route("/services", methods=["GET", "POST"])
+@login_required
+@qparam("disconnect", "")
+def manage_services(qparams):
+    """Page for a user to manage their connected services."""
+    if request.method == "POST":
+        oauth2_token = get_oauth2_token(qparams["disconnect"], delete_on_error=True)
+        db.session.commit()
+
+        if oauth2_token is not None:
+            db.session.delete(oauth2_token)
+            db.session.commit()
+
+            flash(_("Service disconnected successfully."), "success")
+            return redirect(url_for("settings.manage_services"))
+
+    providers = get_oauth2_providers()
+
+    return render_template(
+        "settings/manage_services.html",
+        title=_("Connected services"),
+        providers=providers,
+    )
+
+
+@bp.route("/services/login/<provider>")
+@login_required
+def oauth2_login(provider):
+    """Endpoint to initiate the OAuth2 flow to connect a service."""
+    oauth_provider = oauth.create_client(provider)
+    if oauth_provider is None:
+        abort(404)
+
+    oauth2_token = get_oauth2_token(provider, delete_on_error=True)
+    db.session.commit()
+
+    if oauth2_token is not None:
+        return redirect(url_for("settings.manage_services"))
+
+    redirect_uri = url_for(
+        "settings.oauth2_authorize", provider=provider, _external=True
+    )
+    return oauth_provider.authorize_redirect(redirect_uri)
+
+
+@bp.route("/services/authorize/<provider>")
+@login_required
+def oauth2_authorize(provider):
+    """Redirect endpoint to handle the OAuth2 authorization code."""
+    oauth_provider = oauth.create_client(provider)
+    if oauth_provider is None:
+        abort(404)
+
+    oauth2_token = get_oauth2_token(provider, delete_on_error=True)
+    db.session.commit()
+
+    if oauth2_token is not None:
+        return redirect(url_for("settings.manage_services"))
+
+    try:
+        token = oauth_provider.authorize_access_token()
+    except OAuthError as e:
+        current_app.logger.exception(e)
+
+        flash(_("Error connecting service."), "danger")
+        return redirect(url_for("settings.manage_services"))
+
+    create_oauth2_token(
+        user=current_user,
+        name=provider,
+        access_token=token.get("access_token"),
+        refresh_token=token.get("refresh_token"),
+        expires_at=token.get("expires_at"),
+        expires_in=token.get("expires_in"),
+    )
+    db.session.commit()
+
+    flash(_("Service connected successfully."), "success")
+    return redirect(url_for("settings.manage_services"))
 
 
 @bp.route("/trash")

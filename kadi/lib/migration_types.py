@@ -12,5 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=unused-import
+from sqlalchemy_utils.types.encrypted.encrypted_type import StringEncryptedType
+
 from kadi.lib.db import UTCDateTime
 from kadi.modules.records.extras import ExtrasJSONB

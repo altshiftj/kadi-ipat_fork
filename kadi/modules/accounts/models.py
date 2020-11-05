@@ -114,6 +114,10 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
     groups = db.relationship("Group", lazy="dynamic", back_populates="creator")
 
+    templates = db.relationship("Template", lazy="dynamic", back_populates="creator")
+
+    workflows = db.relationship("Workflow", lazy="dynamic", back_populates="creator")
+
     tasks = db.relationship("Task", lazy="dynamic", back_populates="creator")
 
     notifications = db.relationship(
@@ -124,11 +128,11 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         "AccessToken", lazy="dynamic", back_populates="user"
     )
 
-    templates = db.relationship("Template", lazy="dynamic", back_populates="creator")
+    oauth2_tokens = db.relationship(
+        "OAuth2Token", lazy="dynamic", back_populates="user"
+    )
 
     revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
-
-    workflows = db.relationship("Workflow", lazy="dynamic", back_populates="creator")
 
     permissions = db.relationship(
         "Permission",
@@ -206,12 +210,13 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
             "uploads",
             "collections",
             "groups",
+            "templates",
+            "workflows",
             "tasks",
             "notifications",
             "access_tokens",
-            "templates",
+            "oauth2_tokens",
             "revisions",
-            "workflows",
         ]
 
         for relationship in relationships:

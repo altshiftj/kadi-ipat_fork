@@ -29,6 +29,10 @@
                body='<i class="fas fa-key"></i> {}'.format(_("Access tokens")) %}
 
     {% snippet "nav_item",
+               url=url_for("settings.manage_services"),
+               body='<i class="fas fa-link"></i> {}'.format(_("Connected services")) %}
+
+    {% snippet "nav_item",
                url=url_for("settings.manage_trash"),
                body='<i class="fas fa-trash"></i> {}'.format(_("Trash")) %}
   </ul>

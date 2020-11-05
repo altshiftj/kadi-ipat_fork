@@ -50,6 +50,7 @@ setup(
         "Programming Language :: Python :: 3",
     ],
     install_requires=[
+        "Authlib[client]>=0.15.1,<1.0.0",
         "celery>=4.4.7,<5.0.0",
         "chardet>=3.0.4,<4.0.0",
         "elasticsearch-dsl>=7.0.0,<8.0.0",
@@ -71,6 +72,7 @@ setup(
         "python-magic>=0.4.15,<1.0.0",
         "redis>=3.5.3,<4.0.0",
         "sentry-sdk[flask]>=0.18.0,<1.0.0",
+        "SQLAlchemy-Utils[encrypted]>=0.36.8,<1.0.0",
         "Werkzeug[watchdog]>=1.0.1,<2.0.0",
         "WTForms[email]>=2.3.3,<2.4.0",
     ],

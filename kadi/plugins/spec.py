@@ -48,3 +48,36 @@ def kadi_get_translations_paths():
     Note that currently translations of the main application and plugins are simply
     merged together. Translations of the main application will always take precedence.
     """
+
+
+@hookspec
+def kadi_register_oauth2_providers(registry):
+    """Hook for registering OAuth2 providers.
+
+    Currently, only the authorization code grant is supported, which a provider must
+    support as well. Each provider needs to register itself to the given registry
+    provided by the Authlib library using a unique name.
+
+    :param registry: The OAuth2 provider registry.
+    """
+
+
+@hookspec
+def kadi_get_oauth2_providers():
+    """Hook for collecting OAuth2 providers.
+
+    The providers have to be returned as either a single dictionary or a list of
+    dictionaries, containing various information about the provider, but at least the
+    unique name that was also used to register it.
+
+    For example:
+
+    .. code-block:: python3
+
+        {
+            "name": "my_provider",
+            "title": "My provider",
+            "website": "https://example.com",
+            "description": "My provider.",
+        }
+    """

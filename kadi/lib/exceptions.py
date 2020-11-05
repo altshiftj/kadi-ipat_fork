@@ -39,3 +39,11 @@ class KadiValidationError(KadiException):
 
 class KadiPermissionError(KadiException):
     """For general permissions errors."""
+
+
+class KadiDatabaseError(KadiException):
+    """For general database errors."""
+
+
+class KadiDecryptionKeyError(KadiDatabaseError):
+    """For errors relating to an invalid decryption key for encrypted fields."""

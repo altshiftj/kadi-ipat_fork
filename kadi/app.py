@@ -33,6 +33,7 @@ from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.ext.login import login
 from kadi.ext.migrate import migrate
+from kadi.ext.oauth import oauth
 from kadi.ext.talisman import talisman
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.models import AccessToken
@@ -42,6 +43,7 @@ from kadi.lib.format import durationformat
 from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
 from kadi.lib.forms import json_field
+from kadi.lib.oauth.models import OAuth2Token
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
 from kadi.lib.search.core import SearchableMixin
@@ -181,6 +183,7 @@ def _init_extensions(app):
     limiter.init_app(app)
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config["MIGRATIONS_PATH"])
+    oauth.init_app(app)
     talisman.init_app(app, **app.config["FLASK_TALISMAN_OPTIONS"])
 
     sentry_dsn = app.config["SENTRY_DSN"]
@@ -202,6 +205,8 @@ def _init_plugins(app):
     with app.app_context():
         # Register plugin blueprints.
         run_hook("kadi_register_blueprints", app=app)
+        # Register plugin OAuth2 providers.
+        run_hook("kadi_register_oauth2_providers", registry=oauth)
 
 
 def _init_i18n(app):
@@ -379,6 +384,7 @@ def _setup_shell_context(app):
             "LocalIdentity": LocalIdentity,
             "Template": Template,
             "Notification": Notification,
+            "OAuth2Token": OAuth2Token,
             "Permission": Permission,
             "Record": Record,
             "RecordLink": RecordLink,
