@@ -49,6 +49,10 @@ test-py36:
   script:
     - pip install tox
     - tox -e py36
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
 
 test-py37:
   stage: test
@@ -60,6 +64,10 @@ test-py37:
   script:
     - pip install tox
     - tox -e py37
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
 
 test-py38:
   stage: test
@@ -71,6 +79,10 @@ test-py38:
   script:
     - pip install tox
     - tox -e py38
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
 
 test-i18n:
   stage: test
