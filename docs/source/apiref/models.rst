@@ -12,6 +12,10 @@ General
    :members:
    :show-inheritance:
 
+.. automodule:: kadi.lib.oauth.models
+   :members:
+   :show-inheritance:
+
 .. automodule:: kadi.lib.revisions.models
    :members:
    :show-inheritance:

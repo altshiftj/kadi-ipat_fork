@@ -102,6 +102,17 @@ Mails
    :members:
    :show-inheritance:
 
+OAuth
+-----
+
+.. automodule:: kadi.lib.oauth.core
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.oauth.utils
+   :members:
+   :show-inheritance:
+
 Resources
 ---------
 
