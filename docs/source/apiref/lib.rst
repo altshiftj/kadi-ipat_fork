@@ -194,10 +194,6 @@ Tasks
    :members:
    :show-inheritance:
 
-.. automodule:: kadi.lib.tasks.schemas
-   :members:
-   :show-inheritance:
-
 Utils
 -----
 
