@@ -12,3 +12,4 @@ version ``1.0``.
    Groups <groups>
    Users <users>
    Templates <templates>
+   Miscellaneous <misc>

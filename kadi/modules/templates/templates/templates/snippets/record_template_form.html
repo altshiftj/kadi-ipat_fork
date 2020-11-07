@@ -27,6 +27,10 @@
   </div>
 </div>
 <markdown-field :field="{{ json_field(form.record_description) }}"></markdown-field>
+<dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"
+                      placeholder="{% trans %}Search for a license{% endtrans %}"
+                      :field="{{ json_field(form.record_license) }}">
+</dynamic-select-field>
 <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
                       :field="{{ json_field(form.record_tags) }}"
                       :max-input-length="{{ form.record_tags.max_len }}"

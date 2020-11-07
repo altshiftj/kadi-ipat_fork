@@ -22,6 +22,7 @@ from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db as database
+from kadi.lib.licenses.utils import update_licenses
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
@@ -34,14 +35,30 @@ def db():
     """Utility commands for database management."""
 
 
+def _update_licenses():
+    try:
+        update_licenses()
+        return True
+    except Exception as e:
+        warning(f"Error updating licenses: {e}")
+
+    return False
+
+
 @db.command()
 @click.argument("revision", default="head")
 def upgrade(revision):
     """Upgrade the database schema to a specified revision.
 
-    The default behaviour is to upgrade to the latest revision.
+    The default behaviour is to upgrade to the latest revision. Will also update the
+    licenses stored in the database using the configured LICENSE_URL.
     """
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
+
+    if _update_licenses():
+        echo("Updated licenses.")
+
+    database.session.commit()
 
     success("Upgrade completed successfully.")
 
@@ -77,6 +94,9 @@ def _initialize_db():
         if role is not None:
             echo(f"Initialized system role '{role_name}'.")
 
+    if _update_licenses():
+        echo("Initialized licenses.")
+
     database.session.commit()
 
 
@@ -84,9 +104,6 @@ def _initialize_db():
 def init():
     """Initialize the database."""
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
-
-    echo()
-
     _initialize_db()
 
     success("Initialization completed successfully.")
@@ -107,9 +124,6 @@ def reset(i_am_sure):
 
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="base")
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
-
-    echo()
-
     _initialize_db()
 
     success("Reset completed successfully.")
@@ -131,12 +145,9 @@ def test_data(i_am_sure):
 
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="base")
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
-
-    echo()
-
     _initialize_db()
 
-    echo("\nSetting up sample data...")
+    echo("Setting up sample data...")
 
     # Set up an admin that can do anything.
     LocalProvider.register(

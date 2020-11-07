@@ -23,20 +23,22 @@ def test_new_record_form_template(
     dummy_template, dummy_user, new_collection, new_template, new_user
 ):
     """Test if prefilling a "NewRecordForm" with a template works correctly."""
-    template_data = {"type": "test", "tags": ["test"]}
+    template_data = {"type": "test", "license": "invalid", "tags": ["test"]}
     template = new_template(data=template_data)
     form = NewRecordForm(template=template, user=dummy_user)
 
     type = template.data["type"]
-    assert form.type.initial == (type, type)
-
     tag = template.data["tags"][0]
+
+    assert form.type.initial == (type, type)
+    assert form.license.initial is None
     assert form.tags.initial == [(tag, tag)]
 
     template = new_template(data=template_data, creator=new_user())
     form = NewRecordForm(template=template, user=dummy_user)
 
     assert form.type.initial is None
+    assert form.license.initial is None
     assert form.tags.initial == []
 
 

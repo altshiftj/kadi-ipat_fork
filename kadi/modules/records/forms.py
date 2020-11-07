@@ -42,6 +42,7 @@ from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.forms import validate_mimetype
+from kadi.lib.licenses.models import License
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects
@@ -90,6 +91,16 @@ class BaseRecordForm(KadiForm):
         ],
     )
 
+    license = DynamicSelectField(
+        _l("License"),
+        description=_l(
+            "Specifying a license can determine the conditions for the correct reuse of"
+            " data and metadata when the record is shared with other users. A license"
+            " can also be uploaded as a file, in which case one of the 'Other' licenses"
+            " can be chosen."
+        ),
+    )
+
     visibility = SelectField(
         _l("Visibility"),
         choices=[
@@ -126,13 +137,18 @@ class BaseRecordForm(KadiForm):
         super().__init__(*args, data=data, **kwargs)
 
         if self.is_submitted():
-            # Make sure to convert empty string data into "None" to keep missing type
+            # Make sure to convert empty string data into None to keep missing type
             # values consistent.
             if not self.type.data:
                 self.type.data = None
 
             if self.type.data is not None:
                 self.type.initial = (self.type.data, self.type.data)
+
+            if self.license.data is not None:
+                license = License.query.filter_by(name=self.license.data).first()
+                if license is not None:
+                    self.license.initial = (license.name, license.title)
 
             self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
 
@@ -143,6 +159,11 @@ class BaseRecordForm(KadiForm):
                     template.data["type"],
                 )
 
+            if template.data.get("license") is not None:
+                license = License.query.filter_by(name=template.data["license"]).first()
+                if license is not None:
+                    self._fields["license"].initial = (license.name, license.title)
+
             self._fields["tags"].initial = [
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
@@ -151,9 +172,23 @@ class BaseRecordForm(KadiForm):
             if record.type is not None:
                 self._fields["type"].initial = (record.type, record.type)
 
+            if record.license is not None:
+                self._fields["license"].initial = (
+                    record.license.name,
+                    record.license.title,
+                )
+
             self._fields["tags"].initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
             ]
+
+    def validate_license(self, license):
+        # pylint: disable=missing-function-docstring
+        if (
+            license.data is not None
+            and License.query.filter_by(name=license.data).first() is None
+        ):
+            raise ValidationError(_("Not a valid license."))
 
 
 class NewRecordForm(BaseRecordForm):

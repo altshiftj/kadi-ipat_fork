@@ -21,6 +21,7 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.licenses.models import License
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -69,6 +70,34 @@ def select_tags(qparams):
     data = {"results": [], "pagination": {"more": tags.has_next}}
     for tag in tags.items:
         data["results"].append({"id": tag[0], "text": tag[0]})
+
+    return json_response(200, data)
+
+
+@route("/licenses/select", v=None)
+@login_required
+@internal_endpoint
+@qparam("page", 1, type=int)
+@qparam("term", "")
+def select_licenses(qparams):
+    """Search licenses in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
+    """
+    licenses = (
+        License.query.filter(
+            db.or_(
+                License.name.ilike(f"%{qparams['term']}%"),
+                License.title.ilike(f"%{qparams['term']}%"),
+            )
+        )
+        .order_by(License.title)
+        .paginate(qparams["page"], 10, False)
+    )
+
+    data = {"results": [], "pagination": {"more": licenses.has_next}}
+    for license in licenses.items:
+        data["results"].append({"id": license.name, "text": license.title})
 
     return json_response(200, data)
 

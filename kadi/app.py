@@ -43,6 +43,7 @@ from kadi.lib.format import durationformat
 from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
 from kadi.lib.forms import json_field
+from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2Token
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
@@ -381,6 +382,7 @@ def _setup_shell_context(app):
             "Group": Group,
             "Identity": Identity,
             "LDAPIdentity": LDAPIdentity,
+            "License": License,
             "LocalIdentity": LocalIdentity,
             "Template": Template,
             "Notification": Notification,

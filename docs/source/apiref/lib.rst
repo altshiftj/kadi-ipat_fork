@@ -88,6 +88,17 @@ JWT
    :members:
    :show-inheritance:
 
+Licenses
+--------
+
+.. automodule:: kadi.lib.licenses.schemas
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.lib.licenses.utils
+   :members:
+   :show-inheritance:
+
 LDAP
 ----
 

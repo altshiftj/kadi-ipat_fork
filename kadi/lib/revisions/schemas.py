@@ -65,7 +65,7 @@ class ObjectRevisionSchema(KadiSchema):
         view_endpoint=None,
         endpoint_args=None,
         view_object_url=None,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(**kwargs)
         self.schema = schema

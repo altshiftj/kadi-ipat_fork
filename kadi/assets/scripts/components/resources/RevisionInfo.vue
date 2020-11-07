@@ -48,13 +48,13 @@
           <!-- Unchanged value. -->
           <div class="col-md-10" v-if="!revision.diff[prop]">
             <pre class="d-inline wrap" v-if="value !== null">{{ value }}</pre>
-            <pre class="d-inline" v-else>null</pre>
+            <pre class="d-inline" v-else><em>null</em></pre>
           </div>
           <!-- Potential previous value. -->
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
             <pre class="crossed d-inline wrap"
                  v-if="revision.diff[prop]['prev'] !== null">{{ revision.diff[prop]['prev'] }}</pre>
-            <pre class="crossed text-muted d-inline" v-else>null</pre>
+            <pre class="crossed text-muted d-inline" v-else><em>null</em></pre>
           </div>
         </div>
         <!-- Second line, containing the potential new value. -->
@@ -62,7 +62,8 @@
           <span class="col-md-2">&nbsp;</span>
           <!-- Potential new value. -->
           <div class="col-md-10 diff-add">
-            <pre class="d-inline wrap">{{ revision.diff[prop]['new'] }}</pre>
+            <pre class="d-inline wrap" v-if="revision.diff[prop]['new'] !== null">{{ revision.diff[prop]['new'] }}</pre>
+            <pre class="text-muted d-inline" v-else><em>null</em></pre>
           </div>
         </div>
         <br>

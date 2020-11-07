@@ -11,11 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from wtforms import StringField
 from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
+from wtforms.validators import ValidationError
 
 from .models import Template
 from kadi.lib.conversion import lower
@@ -29,12 +31,16 @@ from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
+from kadi.lib.licenses.models import License
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 
 
 class BaseTemplateForm(KadiForm):
-    """Base form class for use in creating new templates."""
+    """Base form class for use in creating or updating templates.
+
+    :param template: (optional) A template used for prefilling the form.
+    """
 
     title = StringField(
         _l("Title"),
@@ -56,6 +62,16 @@ class BaseTemplateForm(KadiForm):
         description=_l("Unique identifier of this template."),
     )
 
+    def __init__(self, *args, template=None, data=None, **kwargs):
+        if template is not None:
+            if data is not None:
+                data["title"] = template.title
+                data["identifier"] = template.identifier
+            else:
+                data = {"title": template.title, "identifier": template.identifier}
+
+        super().__init__(*args, data=data, **kwargs)
+
 
 class NewTemplateFormMixin:
     """Mixin class for forms used in creating new templates."""
@@ -74,7 +90,10 @@ class EditTemplateFormMixin:
 
 
 class BaseRecordTemplateForm(BaseTemplateForm):
-    """Base form class for use in creating or updating record templates."""
+    """Base form class for use in creating or updating record templates.
+
+    :param template: (optional) See :class:`BaseTemplateForm`.
+    """
 
     record_title = StringField(
         _l("Title"),
@@ -107,28 +126,84 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         ],
     )
 
+    record_license = DynamicSelectField(
+        _l("License"),
+        description=_l(
+            "Specifying a license can determine the conditions for the correct reuse of"
+            " data and metadata when the record is shared with other users. A license"
+            " can also be uploaded as a file, in which case one of the 'Other' licenses"
+            " can be chosen."
+        ),
+    )
+
     record_tags = TagsField(
         _l("Tags"), max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
     )
 
-    def __init__(self, *args, data=None, **kwargs):
-        super().__init__(*args, data=data, **kwargs)
+    def __init__(self, *args, template=None, **kwargs):
+        data = None
+
+        if template is not None:
+            data = {
+                "record_title": template.data.get("title", ""),
+                "record_identifier": template.data.get("identifier", ""),
+                "record_description": template.data.get("description", ""),
+            }
+
+        super().__init__(*args, template=template, data=data, **kwargs)
 
         if self.is_submitted():
+            # Make sure to convert empty string data into None to keep missing type
+            # values consistent.
+            if not self.record_type.data:
+                self.record_type.data = None
+
             if self.record_type.data is not None:
                 self.record_type.initial = (
                     self.record_type.data,
                     self.record_type.data,
                 )
 
+            if self.record_license.data is not None:
+                license = License.query.filter_by(name=self.record_license.data).first()
+                if license is not None:
+                    self.record_license.initial = (license.name, license.title)
+
             self.record_tags.initial = [
                 (tag, tag) for tag in sorted(self.record_tags.data)
+            ]
+
+        elif template is not None:
+            if template.data.get("type") is not None:
+                self._fields["record_type"].initial = (
+                    template.data["type"],
+                    template.data["type"],
+                )
+
+            if template.data.get("license") is not None:
+                license = License.query.filter_by(name=template.data["license"]).first()
+                if license is not None:
+                    self._fields["record_license"].initial = (
+                        license.name,
+                        license.title,
+                    )
+
+            self._fields["record_tags"].initial = [
+                (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
 
     def validate_record_identifier(self, record_identifier):
         # pylint: disable=missing-function-docstring
         if record_identifier.data:
             validate_identifier(self, record_identifier)
+
+    def validate_record_license(self, record_license):
+        # pylint: disable=missing-function-docstring
+        if (
+            record_license.data is not None
+            and License.query.filter_by(name=record_license.data).first() is None
+        ):
+            raise ValidationError(_("Not a valid license."))
 
 
 class NewRecordTemplateForm(BaseRecordTemplateForm, NewTemplateFormMixin):
@@ -147,26 +222,7 @@ class EditRecordTemplateForm(BaseRecordTemplateForm, EditTemplateFormMixin):
 
     def __init__(self, template, *args, **kwargs):
         self.template = template
-        data = {
-            "title": template.title,
-            "identifier": template.identifier,
-            "record_title": template.data.get("title", ""),
-            "record_identifier": template.data.get("identifier", ""),
-            "record_description": template.data.get("description", ""),
-        }
-
-        super().__init__(*args, data=data, **kwargs)
-
-        if not self.is_submitted():
-            if template.data.get("type") is not None:
-                self._fields["record_type"].initial = (
-                    template.data["type"],
-                    template.data["type"],
-                )
-
-            self._fields["record_tags"].initial = [
-                (tag, tag) for tag in sorted(template.data.get("tags", []))
-            ]
+        super().__init__(*args, template=template, **kwargs)
 
 
 class NewExtrasTemplateForm(BaseTemplateForm, NewTemplateFormMixin):
@@ -176,15 +232,16 @@ class NewExtrasTemplateForm(BaseTemplateForm, NewTemplateFormMixin):
 
 
 class EditExtrasTemplateForm(BaseTemplateForm, EditTemplateFormMixin):
-    """A form for use in updating extras templates."""
+    """A form for use in updating extras templates.
+
+    :param template: The template to edit, used for prefilling the form.
+    """
 
     submit = SubmitField(_l("Save changes"))
 
     def __init__(self, template, *args, **kwargs):
         self.template = template
-        data = {"title": template.title, "identifier": template.identifier}
-
-        super().__init__(*args, data=data, **kwargs)
+        super().__init__(*args, template=template, **kwargs)
 
 
 class AddPermissionsForm(KadiForm):

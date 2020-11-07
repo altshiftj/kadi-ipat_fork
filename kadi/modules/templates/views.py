@@ -79,6 +79,7 @@ def _new_record_template():
                 "identifier": form.record_identifier.data,
                 "type": form.record_type.data,
                 "description": form.record_description.data,
+                "license": form.record_license.data,
                 "tags": form.record_tags.data,
                 "extras": parsed_extras.values,
             }
@@ -170,6 +171,7 @@ def _edit_record_template(template):
                 "identifier": form.record_identifier.data,
                 "type": form.record_type.data,
                 "description": form.record_description.data,
+                "license": form.record_license.data,
                 "tags": form.record_tags.data,
                 "extras": parsed_extras.values,
             }

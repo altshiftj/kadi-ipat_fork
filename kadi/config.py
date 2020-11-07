@@ -155,6 +155,8 @@ class BaseConfig:
 
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
 
+    LICENSE_URL = "https://licenses.opendefinition.org/licenses/groups/all.json"
+
     LOCALES = {
         "de": "Deutsch (beta)",
         "en": "English",

@@ -51,6 +51,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
             "extras",
             "state",
             "visibility",
+            "license[name]",
             "tags[name]",
         ]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
@@ -134,6 +135,9 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
     out.
     """
 
+    license_id = db.Column(db.Integer, db.ForeignKey("license.id"), nullable=True)
+    """The ID of the license of the record."""
+
     extras = db.Column(ExtrasJSONB, nullable=False)
     """The extra metadata of the record.
 
@@ -165,7 +169,20 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
 
     creator = db.relationship("User", back_populates="records")
 
+    license = db.relationship("License", back_populates="records")
+
     files = db.relationship("File", lazy="dynamic", back_populates="record")
+
+    tags = db.relationship(
+        "Tag", secondary="record_tag", lazy="dynamic", back_populates="records"
+    )
+
+    collections = db.relationship(
+        "Collection",
+        secondary="record_collection",
+        lazy="dynamic",
+        back_populates="records",
+    )
 
     links_to = db.relationship(
         "RecordLink",
@@ -183,17 +200,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         cascade="all, delete-orphan",
     )
 
-    collections = db.relationship(
-        "Collection",
-        secondary="record_collection",
-        lazy="dynamic",
-        back_populates="records",
-    )
-
-    tags = db.relationship(
-        "Tag", secondary="record_tag", lazy="dynamic", back_populates="records"
-    )
-
     @property
     def active_files(self):
         """Get all active files of a record as a query."""
@@ -209,6 +215,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         type=None,
         description="",
         plain_description="",
+        license=None,
         extras=None,
         state="active",
         visibility="private",
@@ -221,6 +228,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         :param type: (optional) The type of the record.
         :param description: (optional) The description of the record.
         :param plain_description: (optional) The plain description of the record.
+        :param license: (optional) The license of the record.
         :param extras: (optional) The extra metadata of the record.
         :param state: (optional) The state of the record.
         :param visibility: (optional) The default visibility of the record.
@@ -235,6 +243,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
             type=type,
             description=description,
             plain_description=plain_description,
+            license=license,
             extras=extras,
             state=state,
             visibility=visibility,

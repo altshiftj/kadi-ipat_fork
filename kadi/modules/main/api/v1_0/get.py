@@ -15,8 +15,16 @@ from functools import partial
 
 from flask_login import login_required
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
+from kadi.lib.api.utils import create_pagination_data
+from kadi.lib.api.utils import status
+from kadi.lib.conversion import strip
+from kadi.lib.licenses.models import License
+from kadi.lib.licenses.schemas import LicenseSchema
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 
 
@@ -26,13 +34,47 @@ route = partial(bp.route, methods=["GET"])
 @route("")
 @login_required
 def index():
-    """Get all (public) base API endpoints."""
+    """Get all base API endpoints."""
     endpoints = {
         "records": url_for("api.get_records"),
         "collections": url_for("api.get_collections"),
         "groups": url_for("api.get_groups"),
         "users": url_for("api.get_users"),
         "templates": url_for("api.get_templates"),
+        "licenses": url_for("api.get_licenses"),
     }
 
     return json_response(200, endpoints)
+
+
+@route("/licenses")
+@login_required
+@paginated
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the licenses by their name or title.",
+)
+@status(200, "Return a paginated list of licenses, sorted by name in ascending order.")
+def get_licenses(page, per_page, qparams):
+    """Get all licenses or search and filter for specific licenses."""
+    licenses = (
+        License.query.filter(
+            db.or_(
+                License.name.ilike(f"%{qparams['filter']}%"),
+                License.title.ilike(f"%{qparams['filter']}%"),
+            )
+        )
+        .order_by(License.name)
+        .paginate(page, per_page, False)
+    )
+
+    data = {
+        "items": LicenseSchema(many=True).dump(licenses.items),
+        **create_pagination_data(
+            licenses.total, page, per_page, "api.get_licenses", **qparams
+        ),
+    }
+
+    return json_response(200, data)

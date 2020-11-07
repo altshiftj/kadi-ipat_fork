@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_login import current_user
+from sqlalchemy import null
 from sqlalchemy.dialects.postgresql import JSONB
 
 from .models import Revision
@@ -51,11 +52,15 @@ def _has_changes(obj, parent, columns, relationships):
 
                 values.append(values_dict)
 
-        # Get a single dictionary of all revisioned relationship columns.
+        # Get a dictionary of all revisioned relationship columns or None in case the
+        # object is None as well.
         else:
-            values = {}
-            for attr in attrs:
-                values[attr] = to_primitive_type(getattr(relationship_obj, attr))
+            if relationship_obj is None:
+                values = None
+            else:
+                values = {}
+                for attr in attrs:
+                    values[attr] = to_primitive_type(getattr(relationship_obj, attr))
 
         if values != getattr(parent, relationship):
             return True
@@ -117,11 +122,17 @@ def create_revision(obj, user=None):
 
                 values.append(values_dict)
 
-        # Save a single dictionary of all revisioned relationship columns.
+        # Save a dictionary of all revisioned relationship columns or None in case the
+        # object is None as well.
         else:
-            values = {}
-            for attr in attrs:
-                values[attr] = to_primitive_type(getattr(relationship_obj, attr))
+            if relationship_obj is None:
+                # We have to use this special null value, since the normal None value
+                # will be represented as a JSON null value otherwise.
+                values = null()
+            else:
+                values = {}
+                for attr in attrs:
+                    values[attr] = to_primitive_type(getattr(relationship_obj, attr))
 
         setattr(object_revision, relationship, values)
 

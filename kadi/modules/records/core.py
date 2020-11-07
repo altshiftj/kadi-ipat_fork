@@ -25,6 +25,7 @@ from .uploads import remove_uploads
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
+from kadi.lib.licenses.models import License
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.tags.models import Tag
@@ -41,6 +42,7 @@ def create_record(
     creator=None,
     type=None,
     description="",
+    license=None,
     extras=None,
     tags=None,
     state="active",
@@ -56,6 +58,8 @@ def create_record(
         current user.
     :param type: (optional) See :attr:`.Record.type`.
     :param description: (optional) See :attr:`.Record.description`.
+    :param license: (optional) The name of the license to reference the record with. See
+        also :class:`.License`.
     :param extras: (optional) See :attr:`.Record.extras`.
     :param tags: (optional) A list of tag names to tag the record with. See also
         :class:`.Tag`.
@@ -64,6 +68,7 @@ def create_record(
     :return: The created record or ``None`` if the record could not be created.
     """
     creator = creator if creator is not None else current_user
+    license = License.query.filter_by(name=license).first()
 
     record = Record.create(
         creator=creator,
@@ -72,6 +77,7 @@ def create_record(
         type=type,
         description=description,
         plain_description=strip_markdown(description),
+        license=license,
         extras=extras,
         state=state,
         visibility=visibility,
@@ -101,11 +107,15 @@ def update_record(record, tags=None, **kwargs):
     :param tags: (optional) A list of tag names to tag the record with. See also
         :class:`.Tag`.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.db.update_object`.
+        :func:`kadi.lib.db.update_object`. If the name of a license is given via
+        ``license``, the reference to the license object will be updated accordingly.
     :return: ``True`` if the record was updated successfully, ``False`` otherwise.
     """
     if record.state != "active":
         return False
+
+    if kwargs.get("license") is not None:
+        kwargs["license"] = License.query.filter_by(name=kwargs["license"]).first()
 
     update_object(record, **kwargs)
 

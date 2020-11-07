@@ -68,8 +68,8 @@ class BaseGroupForm(KadiForm):
             for v in Group.Meta.check_constraints["visibility"]["values"]
         ],
         description=_l(
-            "Public visibility makes the content of this group visible to every logged"
-            " in user. Fine granular permissions can be specified later on."
+            "Public visibility makes this group visible to every logged in user. Fine"
+            " granular permissions can be specified later on."
         ),
     )
 

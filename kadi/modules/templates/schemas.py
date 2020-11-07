@@ -107,6 +107,7 @@ class TemplateSchema(KadiSchema):
                     "identifier": "",
                     "type": None,
                     "description": "",
+                    "license": None,
                     "tags": [],
                     "extras": [],
                 }

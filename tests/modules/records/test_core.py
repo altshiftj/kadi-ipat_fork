@@ -32,6 +32,7 @@ def test_create_record(dummy_user):
         title="test",
         type="test",
         description="# test",
+        license="invalid",
         extras=[{"key": "sample_key", "value": "sample_value", "type": "str"}],
         tags=["test"],
         visibility="private",
@@ -39,6 +40,7 @@ def test_create_record(dummy_user):
 
     assert Record.query.filter_by(identifier="test").first().id == record.id
     assert record.plain_description == "test"
+    assert record.license is None
     assert record.revisions.count() == 1
     assert Tag.query.filter_by(name="test").first() is not None
 
@@ -46,9 +48,12 @@ def test_create_record(dummy_user):
 def test_update_record(dummy_record, user_context):
     """Test if records are updated correctly."""
     with user_context():
-        update_record(dummy_record, description="# test", tags=["test"])
+        update_record(
+            dummy_record, description="# test", license="invalid", tags=["test"]
+        )
 
         assert dummy_record.plain_description == "test"
+        assert dummy_record.license is None
         assert dummy_record.revisions.count() == 2
         assert Tag.query.filter_by(name="test").first() is not None
 

@@ -31,8 +31,25 @@
 
 {% snippet "resources/basic_info", resource=record %}
 
-{% if record.tags.count() > 0 %}
+{% set num_tags = record.tags.count() %}
+
+{% if record.license or num_tags > 0 %}
   <hr>
+{% endif %}
+
+{% if record.license %}
+  <p>
+    <strong class="mr-3">{% trans %}License{% endtrans %}</strong>
+    <small>
+      <i class="fas fa-external-link-alt mr-1"></i>
+    </small>
+    <a href="{{ record.license.url or '' }}">
+      <strong>{{ record.license.title }}</strong>
+    </a>
+  </p>
+{% endif %}
+
+{% if num_tags > 0 %}
   <strong class="mr-3">Tags</strong>
   {% for tag in record.tags.order_by("name") %}
     <h5 class="d-inline">

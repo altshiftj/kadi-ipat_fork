@@ -25,6 +25,7 @@ from .models import Upload
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
@@ -80,6 +81,8 @@ class RecordSchema(KadiSchema):
         )
     )
 
+    license = fields.Pluck(LicenseSchema, "name")
+
     visibility = fields.String(
         validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
     )
@@ -107,7 +110,7 @@ class RecordSchema(KadiSchema):
         previous_record=None,
         linked_collection=None,
         check_identifier=True,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(**kwargs)
         self.previous_record = previous_record
@@ -118,6 +121,9 @@ class RecordSchema(KadiSchema):
     def _post_load(self, data, **kwargs):
         if self.check_identifier:
             check_duplicate_identifier(data, Record, exclude=self.previous_record)
+
+        if "license" in data:
+            data["license"] = data["license"]["name"]
 
         if "tags" in data:
             data["tags"] = list({tag["name"] for tag in data["tags"]})

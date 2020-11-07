@@ -21,6 +21,7 @@ def test_template_schema_post_load_record():
         "identifier": "",
         "type": None,
         "description": "",
+        "license": None,
         "tags": [],
         "extras": [],
     }
