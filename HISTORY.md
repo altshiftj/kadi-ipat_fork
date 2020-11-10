@@ -1,6 +1,6 @@
 # Release history
 
-## 0.3.0 (Unreleased)
+## 0.3.0 (2020-11-10)
 
 * Allow exact matches for keys and string values in the extra metadata search
   by using double quotes.
