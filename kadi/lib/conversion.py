@@ -58,6 +58,18 @@ def lower(string):
     return string
 
 
+def markdown_to_html(string):
+    """Render a markdown string as HTML.
+
+    :param string: The string to render.
+    :return: The rendered string or ``None`` if the input was ``None`` as well.
+    """
+    if string is not None:
+        string = markdown(string, extensions=["tables"])
+
+    return string
+
+
 def strip_markdown(string):
     """Strip a string of its markdown directives.
 
@@ -71,7 +83,7 @@ def strip_markdown(string):
         # First, escape the string to preserve manually entered HTML.
         string = Markup.escape(string)
         # Second, render markdown tags.
-        string = markdown(string, extensions=["tables"])
+        string = markdown_to_html(string)
         # Third, strip resulting HTML tags, newlines and normalize whitespace.
         string = Markup.striptags(string)
         # Finally, undo the first step by unescaping.

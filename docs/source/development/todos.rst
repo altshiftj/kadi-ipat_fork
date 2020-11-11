@@ -4,8 +4,7 @@ Todos
 =====
 
 This section contains planned features or ideas that will, should or could be
-implemented in the future, which are not already listed as a separate issue in
-the project's repository. The features are grouped into the three following
+implemented in the future. The features are grouped into the three following
 lists:
 
 1) Improvements and changes to the existing code or to existing features.
@@ -130,7 +129,7 @@ Improvements
 * ``Other`` Improved logging configuration
 
   * Provide a central config file to configure logging levels, formats, files,
-    etc.
+    and possible Sentry configuration as well
 
 * ``Other`` ``API`` ``Plugins`` Improved export functionality of data and
   metadata for interoperability and archiving
@@ -152,6 +151,13 @@ Improvements
     tasks, CLI commands, etc.
   * Add a way to configure installed plugins similar to the main application
     configuration
+
+* ``Publishing`` ``Plugins`` ``API`` Improved publishing infrastructure
+
+  * Give providers the ability to specify various custom settings (e.g. via
+    forms)
+  * Enable publishing through Kadi4Mat via the API
+  * Possibly save information like the DOI of a publication automatically
 
 * ``UI`` Improved form generation and validation
 
@@ -253,11 +259,6 @@ Planned features
   * Basic quality control should be automated in some way if possible
 
 * ``Plugins`` Provide a project template for easier development of plugins
-
-* ``Publishing`` Ability to publish data
-
-  * Should make use of an existing system designed for long-term storage (as
-    well as for registering a DOI etc.) and just provide a view on top of that
 
 * ``UI`` Quality of life changes for improved/more efficient usability
 

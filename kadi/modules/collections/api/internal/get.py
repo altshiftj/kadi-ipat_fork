@@ -38,7 +38,6 @@ def download_collection_export(id, export_type):
     Currently only ``json`` is supported as export type.
     """
     collection = Collection.query.get_active_or_404(id)
-    data = get_export_data(collection, export_type)
 
     if export_type == "json":
         filename = collection.identifier + ".json"
@@ -46,6 +45,7 @@ def download_collection_export(id, export_type):
     else:
         abort(404)
 
+    data = get_export_data(collection, export_type)
     return download_string(data, filename, mimetype)
 
 

@@ -381,7 +381,7 @@ def get_locale():
     ``LOCALES``.
 
     :return: The current locale. If no valid locale could be found, ``LOCALE_DEFAULT``
-        will be returned.
+        will be returned as configured in the application's configuration.
     """
     default_locale = current_app.config["LOCALE_DEFAULT"]
 

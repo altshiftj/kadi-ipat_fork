@@ -101,7 +101,7 @@ multiple files using:
 
   npx eslint <path> --ext .js,.vue,.html
 
-Per default, ESLint will only run on JavaScript files, which is why the
+By default, ESLint will only run on JavaScript files, which is why the
 ``--ext`` parameter is used here. Aside from linting, ESLint will also check
 some basic code formatting rules. Many of them can be applied automatically
 running ESLint again with the ``--fix`` parameter. Keep in mind that this does
@@ -275,7 +275,7 @@ The Flask dev server and/or the webpack watcher are not working properly
 Both the Flask development server and webpack use inotify to efficiently watch
 for any file changes to automatically restart the server/rebuild the asset
 bundles. The number of file watches that inotify can use may be limited by the
-operating system per default. In that case, the limit can be increased
+operating system by default. In that case, the limit can be increased
 permanently by running:
 
 .. code-block:: bash

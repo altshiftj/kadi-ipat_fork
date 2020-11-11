@@ -163,6 +163,8 @@ def purge_record(record):
 
     This will completely delete the record from the database including all its files.
 
+    Note that this function may issue one or more database commits.
+
     :param record: The record to delete.
     """
     record.collections = []

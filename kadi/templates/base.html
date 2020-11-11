@@ -216,11 +216,11 @@
         {% endfor %}
         <div class="float-md-right d-flex d-md-block justify-content-between">
           <span class="dropup mr-4">
-            <a class="text-muted dropdown-toggle" href="#" data-toggle="dropdown">
+            <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
               <i class="fas fa-globe"></i> {% trans %}Language{% endtrans %}
             </a>
             <div class="dropdown-menu">
-              <span class="dropdown-header">{% trans %}Select a language{% endtrans %}</span>
+              <strong class="dropdown-header text-primary">{% trans %}Select a language{% endtrans %}</strong>
               {% for locale, language in config["LOCALES"].items() %}
                 <a class="dropdown-item" href="?locale={{ locale }}">
                   {{ language }}
@@ -233,7 +233,7 @@
               {% endfor %}
             </div>
           </span>
-          <a class="text-muted" href="{% trans %}https://www.kit.edu/english{% endtrans %}">
+          <a class="text-white" href="{% trans %}https://www.kit.edu/english{% endtrans %}">
             <small>© 2020 {% trans %}Karlsruhe Institute of Technology{% endtrans %}</small>
           </a>
         </div>

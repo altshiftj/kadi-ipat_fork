@@ -26,12 +26,10 @@ def get_export_data(record, export_type=None):
         given, defaults to the "raw" serialized data.
     :return: The exported data.
     """
-    schema = RecordSchema(
-        exclude=["_actions", "_links", "creator", "plain_description"]
-    )
+    schema = RecordSchema(exclude=["_actions", "_links", "creator._links"])
     data = schema.dump(record)
 
-    schema = FileSchema(many=True, exclude=["_actions", "_links", "creator"])
+    schema = FileSchema(many=True, exclude=["_actions", "_links", "creator._links"])
     data["files"] = schema.dump(record.active_files.order_by(File.last_modified.desc()))
 
     if export_type == "json":

@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from flask_login import current_user
 
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.core import purge_record
@@ -23,7 +24,7 @@ from kadi.modules.records.uploads import merge_chunks
 def _purge_record_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.purge_record".
 
-    Will simulate the code the actual Celery task would run. The function to lanch the
+    Will simulate the code the actual Celery task would run. The function to launch the
     task will be patched in all relevant modules where it is used.
 
     Executed automatically for each test.
@@ -44,13 +45,15 @@ def _purge_record_task(monkeypatch, db):
 def _merge_chunks_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.merge_chunks".
 
-    Will simulate the code the actual Celery task would run. The function to lanch the
+    Will simulate the code the actual Celery task would run. The function to launch the
     task will be patched in all relevant modules where it is used.
 
     Executed automatically for each test.
     """
 
-    def _start_merge_chunks_task(upload, user):
+    def _start_merge_chunks_task(upload, user=None):
+        user = user if user is not None else current_user
+
         task = Task.create(
             name="kadi.records.merge_chunks",
             creator=user,
@@ -58,7 +61,7 @@ def _merge_chunks_task(monkeypatch, db):
             state="running",
         )
 
-        file = merge_chunks(upload)
+        file = merge_chunks(upload, task=task)
 
         task.state = "success"
         task.result = {"file": str(file.id)}
@@ -76,11 +79,13 @@ def _merge_chunks_task(monkeypatch, db):
 def package_files_task(monkeypatch, db, dummy_file):
     """Fixture to patch the task "kadi.records.package_files".
 
-    Will simulate the code the actual Celery task would run. The function to lanch the
+    Will simulate the code the actual Celery task would run. The function to launch the
     task will be patched in all relevant modules where it is used.
     """
 
-    def _start_package_files_task(record, user):
+    def _start_package_files_task(record, user=None):
+        user = user if user is not None else current_user
+
         task = Task.create(
             name="kadi.records.package_files",
             creator=user,
@@ -88,7 +93,7 @@ def package_files_task(monkeypatch, db, dummy_file):
             state="running",
         )
 
-        temporary_file = package_files(record, user)
+        temporary_file = package_files(record, user, task=task)
 
         task.state = "success"
         task.result = {"temporary_file_id": str(temporary_file.id)}

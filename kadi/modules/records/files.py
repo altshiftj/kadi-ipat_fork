@@ -93,6 +93,8 @@ def delete_file(file, revision_user=None):
 def remove_files(files, delete_from_db=True):
     """Remove multiple files from storage.
 
+    Note that this function may issue one or more database commits.
+
     :param files: A single :class:`.File` or an iterable of files.
     :param delete_from_db: (optional) A flag indicating whether the file should be
         deleted from the database as well, instead of just doing a soft deletion (i.e.
@@ -276,13 +278,16 @@ def get_text_contents(file, length=16384, encoding=None):
 def package_files(record, creator, task=None):
     """Package multiple local files of a record together in a ZIP archive.
 
+    Note that this function may issue one or more database commits.
+
     Uses :func:`kadi.lib.archives.create_archive`.
 
     :param record: The record the files belong to.
     :param creator: The user that will be set as the creator of the archive.
     :param task: (optional) A :class:`.Task` object that can be provided if this
-        function is executed in a task. In that case, the progress of the given task
-        will be updated.
+        function is executed in a task.
+    :return: The archive as a :class:`TemporaryFile` object or ``None`` if the archive
+        was not packaged successfully.
     """
     files = record.active_files.filter(File.storage_type == "local")
     size = files.with_entities(db.func.sum(File.size)).scalar() or 0
@@ -335,6 +340,8 @@ def download_temporary_file(temporary_file):
 
 def remove_temporary_files(temporary_files):
     """Remove multiple temporary files from storage.
+
+    Note that this function may issue one or more database commits.
 
     :param temporary_files: A single :class:`.TemporaryFile` or an iterable of temporary
         files.

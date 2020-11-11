@@ -191,7 +191,7 @@ def new_upload(id, schema):
     if response is not None:
         return response
 
-    response = check_upload_user_quota(current_user, data["size"])
+    response = check_upload_user_quota(additional_size=data["size"])
     if response is not None:
         return response
 
@@ -252,13 +252,13 @@ def finish_upload(record_id, upload_id):
     if upload.file is not None:
         additional_size = -upload.file.size
 
-    response = check_upload_user_quota(current_user, additional_size)
+    response = check_upload_user_quota(additional_size=additional_size)
     if response is not None:
         upload.state = "active"
         db.session.commit()
         return response
 
-    task = start_merge_chunks_task(upload, current_user)
+    task = start_merge_chunks_task(upload)
 
     if not task:
         upload.state = "active"

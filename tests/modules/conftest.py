@@ -18,7 +18,7 @@ import pytest
 def _send_mail_task(monkeypatch):
     """Fixture to patch the task "kadi.notifications.send_mail".
 
-    Will simulate the code the actual Celery task would run. The function to lanch the
+    Will simulate the code the actual Celery task would run. The function to launch the
     task will be patched in all relevant modules where it is used.
 
     Executed automatically for each test.

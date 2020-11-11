@@ -35,6 +35,7 @@ from kadi.lib.db import update_object
 from kadi.lib.oauth.core import create_oauth2_token
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import get_oauth2_token
+from kadi.lib.utils import find_dict_in_list
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
@@ -200,38 +201,36 @@ def manage_services(qparams):
 @login_required
 def oauth2_login(provider):
     """Endpoint to initiate the OAuth2 flow to connect a service."""
-    oauth_provider = oauth.create_client(provider)
-    if oauth_provider is None:
+    oauth2_providers = get_oauth2_providers()
+    oauth2_provider = find_dict_in_list(oauth2_providers, "name", provider)
+
+    if oauth2_provider is None:
         abort(404)
 
-    oauth2_token = get_oauth2_token(provider, delete_on_error=True)
-    db.session.commit()
-
-    if oauth2_token is not None:
+    if oauth2_provider["is_connected"]:
         return redirect(url_for("settings.manage_services"))
 
     redirect_uri = url_for(
         "settings.oauth2_authorize", provider=provider, _external=True
     )
-    return oauth_provider.authorize_redirect(redirect_uri)
+    return oauth.create_client(provider).authorize_redirect(redirect_uri)
 
 
 @bp.route("/services/authorize/<provider>")
 @login_required
 def oauth2_authorize(provider):
     """Redirect endpoint to handle the OAuth2 authorization code."""
-    oauth_provider = oauth.create_client(provider)
-    if oauth_provider is None:
+    oauth2_providers = get_oauth2_providers()
+    oauth2_provider = find_dict_in_list(oauth2_providers, "name", provider)
+
+    if oauth2_provider is None:
         abort(404)
 
-    oauth2_token = get_oauth2_token(provider, delete_on_error=True)
-    db.session.commit()
-
-    if oauth2_token is not None:
+    if oauth2_provider["is_connected"]:
         return redirect(url_for("settings.manage_services"))
 
     try:
-        token = oauth_provider.authorize_access_token()
+        token = oauth.create_client(provider).authorize_access_token()
     except OAuthError as e:
         current_app.logger.exception(e)
 

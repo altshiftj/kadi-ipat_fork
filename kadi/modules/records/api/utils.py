@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask_login import current_user
 from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
@@ -40,16 +41,19 @@ def check_max_upload_size(size):
     return None
 
 
-def check_upload_user_quota(user, additional_size=0):
+def check_upload_user_quota(user=None, additional_size=0):
     """Check the maximum configured size of a user's upload quota.
 
     Uses the value ``MAX_UPLOAD_USER_QUOTA`` in the application's configuration.
 
-    :param user: The user to check the quota of.
+    :param user: (optional) The user to check the quota of. Defaults to the current
+        user.
     :param additional_size: (optional) Additional size to add to or subtract from the
         user's total.
     :return: An error response or ``None`` if the size is not exceeded.
     """
+    user = user if user is not None else current_user
+
     max_quota = current_app.config["MAX_UPLOAD_USER_QUOTA"]
     if max_quota is not None:
         total_file_size = (

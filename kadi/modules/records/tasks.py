@@ -14,6 +14,7 @@
 from datetime import timedelta
 
 from flask import current_app
+from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .core import purge_record
@@ -31,6 +32,7 @@ from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.publications import publish_record
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import utcnow
@@ -64,7 +66,7 @@ def _package_files_task(self, record_id, **kwargs):
     return None
 
 
-def start_package_files_task(record, user):
+def start_package_files_task(record, user=None):
     """Package all local files of a record together in a background task.
 
     Uses :func:`kadi.modules.records.files.package_files`.
@@ -73,10 +75,13 @@ def start_package_files_task(record, user):
     will get notified about its current status as well.
 
     :param record: The record whose files should be packaged.
-    :param user: The user that started the task.
+    :param user: (optional) The user that started the task. Defaults to the current
+        user.
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """
+    user = user if user is not None else current_user
+
     return launch_task(
         "kadi.records.package_files",
         args=(record.id,),
@@ -124,7 +129,7 @@ def _merge_chunks_task(self, upload_id, **kwargs):
     return str(file.id) if file is not None else None
 
 
-def start_merge_chunks_task(upload, user):
+def start_merge_chunks_task(upload, user=None):
     """Merge the chunks of a local file upload in a background task.
 
     Uses :func:`kadi.modules.records.files.merge_chunks`.
@@ -132,10 +137,13 @@ def start_merge_chunks_task(upload, user):
     The created task will be kept in the database.
 
     :param upload: The upload that the chunks belong to.
-    :param user: The user that started the task.
+    :param user: (optional) The user that started the task. Defaults to the current
+        user.
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """
+    user = user if user is not None else current_user
+
     return launch_task(
         "kadi.records.merge_chunks", args=(str(upload.id),), user=user, keep=True
     )
@@ -161,6 +169,8 @@ def start_purge_record_task(record):
 
 def clean_files(inside_task=False):
     """Clean all deleted and expired files.
+
+    Note that this function may issue one or more database commits.
 
     Cleaned files include expired and inactive uploads, expired temporary files and
     expired inactive files. The expiration dates are defined as ``UPLOADS_MAX_AGE``,
@@ -229,3 +239,47 @@ def clean_files(inside_task=False):
 @celery.task(name="kadi.records.clean_files")
 def _clean_files_task(**kwargs):
     clean_files(inside_task=True)
+
+
+@celery.task(name="kadi.records.publish_record", bind=True)
+def _publish_record_task(self, record_id, provider, **kwargs):
+    task = Task.query.get(self.request.id)
+
+    if task.is_revoked:
+        return None
+
+    record = Record.query.get(record_id)
+    user = User.query.get(kwargs["_meta"]["user"])
+
+    success, result_template = publish_record(record, provider, user=user, task=task)
+
+    if not task.is_revoked:
+        if not success:
+            task.state = "failure"
+
+        task.result = {"template": result_template}
+        db.session.commit()
+
+    return success
+
+
+def start_publish_record_task(record, provider, user=None):
+    """Publish a record using a given provider in a background task.
+
+    The created task will be kept in the database and the user that started the task
+    will get notified about its current status as well.
+
+    :param record: The record to publish.
+    :param provider: The provider to use for publishing.
+    :param user: (optional) The user that started the task. Defaults to the current
+        user.
+    """
+    user = user if user is not None else current_user
+
+    return launch_task(
+        "kadi.records.publish_record",
+        args=(record.id, provider),
+        user=user,
+        keep=True,
+        notify=True,
+    )

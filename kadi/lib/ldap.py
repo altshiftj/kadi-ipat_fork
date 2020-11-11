@@ -20,7 +20,7 @@ from flask import current_app
 def bind(connection):
     """Try to authenticate with a server given an LDAP connection.
 
-    Per default, LDAP connections are anonymous. The BIND operation establishes an
+    By default, LDAP connections are anonymous. The BIND operation establishes an
     authentication state between a client and a server.
 
     :param connection: The connection object, see also :func:`make_connection`.

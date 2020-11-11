@@ -12,33 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from authlib.integrations.flask_client import OAuth
-from flask_login import current_user
-
-from kadi.ext.db import db
-from kadi.lib.oauth.core import update_oauth2_token
 
 
-def _update_token(name, token, access_token=None, refresh_token=None):
-    oauth2_token = None
-
-    if access_token:
-        oauth2_token = current_user.oauth2_tokens.filter_by(
-            name=name, access_token=access_token
-        ).first()
-    elif refresh_token:
-        oauth2_token = current_user.oauth2_tokens.filter_by(
-            name=name, refresh_token=refresh_token
-        ).first()
-
-    if oauth2_token is not None:
-        update_oauth2_token(
-            oauth2_token,
-            access_token=token.get("access_token"),
-            refresh_token=token.get("refresh_token"),
-            expires_at=token.get("expires_at"),
-            expires_in=token.get("expires_in"),
-        )
-        db.session.commit()
-
-
-oauth = OAuth(update_token=_update_token)
+oauth = OAuth()

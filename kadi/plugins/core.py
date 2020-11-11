@@ -15,56 +15,52 @@ from flask import current_app
 from jinja2 import Markup
 
 
-def run_hook(name, _flatten_results=True, **kwargs):
+def run_hook(name, **kwargs):
     r"""Run the plugin hook with the given name for all registered plugins.
 
     :param name: The name of the hook.
-    :param _flatten_results: (optional) A bool indicating whether the results (which are
-        not ``None``) of each plugin should be flattened into a single, non-nested list.
     :param \**kwargs: Additional keyword arguments that will be passed to the hook.
-    :return: The results of all hooks as a list or an empty list if the given hook was
-        not found.
+    :return: A single result, if ``firstresult`` is set to ``True`` in the hook spec, or
+        a list of results.
+    :raises ValueError: If no valid hook with the given name was found.
     """
-    try:
-        hook = getattr(current_app.plugin_manager.hook, name)
-        results = hook(**kwargs)
+    hook = getattr(current_app.plugin_manager.hook, name, None)
 
-        if _flatten_results:
-            flattened_results = []
+    if hook is None:
+        raise ValueError(f"No valid hook with the name '{name}' was found.")
 
-            for result in results:
-                if isinstance(result, list):
-                    flattened_results += result
-                else:
-                    flattened_results.append(result)
-
-            results = flattened_results
-
-    except AttributeError:
-        results = []
-
-    return results
+    return hook(**kwargs)
 
 
 def template_hook(name, **kwargs):
     r"""Run the plugin hook with the given name inside a template.
 
-    Uses :func:`run_hook` and also joins all results together as a string ready to be
+    Uses :func:`run_hook` and joins multiple results together as a string ready to be
     inserted into a template.
 
     :param name: The name of the hook.
     :param \**kwargs: Additional keyword arguments that will be passed to the hook.
     :return: The template string or an empty string if the given hook was not found.
     """
-    results = run_hook(name, **kwargs)
-    return Markup("\n".join(results))
+    result = run_hook(name, **kwargs)
+
+    if isinstance(result, list):
+        result = "\n".join(result)
+    elif result is None:
+        result = ""
+
+    return Markup(result)
 
 
 def get_plugin_config(name):
     """Get the configuration of a plugin.
 
+    For each plugin, configuration can be specified by mapping the name of the plugin to
+    the configuration that the plugin expects in the ``PLUGIN_CONFIG`` value as
+    configured in the application's configuration.
+
     :param name: The name of the plugin.
-    :return: The plugin configuration or an empty dictionary if none could be found or
-        none was specified.
+    :return: The plugin configuration or an empty dictionary if no valid configuration
+        could be found.
     """
     return current_app.config["PLUGIN_CONFIG"].get(name, {})

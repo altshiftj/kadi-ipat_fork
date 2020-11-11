@@ -52,7 +52,6 @@ def download_record_export(id, export_type):
     Currently only ``json`` is supported as export type.
     """
     record = Record.query.get_active_or_404(id)
-    data = get_export_data(record, export_type)
 
     if export_type == "json":
         filename = record.identifier + ".json"
@@ -60,6 +59,7 @@ def download_record_export(id, export_type):
     else:
         abort(404)
 
+    data = get_export_data(record, export_type)
     return download_string(data, filename, mimetype)
 
 

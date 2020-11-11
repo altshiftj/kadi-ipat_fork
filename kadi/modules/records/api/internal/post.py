@@ -90,8 +90,8 @@ def download_record_files(id):
 
     task = Task.query.filter(
         Task.name == "kadi.records.package_files",
-        Task.creator == current_user,
         Task.state.in_(["pending", "running"]),
+        Task.user_id == current_user.id,
     ).first()
 
     if task:
@@ -99,7 +99,7 @@ def download_record_files(id):
             429, description=f"A packaging task is already {task.state}."
         )
 
-    task = start_package_files_task(record, current_user)
+    task = start_package_files_task(record)
 
     if not task:
         return json_error_response(503, description="Error starting packaging task.")

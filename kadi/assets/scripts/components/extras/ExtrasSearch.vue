@@ -104,10 +104,10 @@
           </div>
         </div>
         <div class="btn-group btn-group-sm col-xl-1">
-          <button type="button" class="btn btn-light" title="Add query" @click="addQuery(null, index)">
+          <button type="button" class="btn btn-light" title="Add search field after" @click="addQuery(null, index)">
             <i class="fas fa-plus"></i>
           </button>
-          <button type="button" class="btn btn-light" title="Remove query" @click="removeQuery(index)">
+          <button type="button" class="btn btn-light" title="Remove search field" @click="removeQuery(index)">
             <i class="fas fa-times"></i>
           </button>
         </div>

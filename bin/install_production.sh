@@ -274,7 +274,7 @@ echo "Restarted services."
 
 success "Setup finished successfully!"
 echo "Note that the web server is currently using a self-signed certificate, which should only be used internally or for testing."
-echo "Once you want to use another/a real certificate, make sure to adapt the corresponding values in the Apache configuration file ('${APACHE_CONFIG_FILE}')."
+echo "Once you want to use another certificate, make sure to adapt the corresponding values in the Apache configuration file ('${APACHE_CONFIG_FILE}')."
 echo "The generated certificate file ('${DEFAULT_CERT_FILE}') and key file ('${DEFAULT_KEY_FILE}') can be safely deleted afterwards."
 echo "Also, please recheck and, if necessary, adapt the Kadi ('${KADI_CONFIG_FILE}') and uwsgi ('${UWSGI_CONFIG_FILE}') configuration files."
 

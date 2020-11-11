@@ -74,8 +74,8 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     @property
     def is_expired(self):
-        """Check if a token is expired."""
-        if self.expires_at:
+        """Check if the access token is expired."""
+        if self.expires_at is not None:
             return self.expires_at < utcnow()
 
         return False
@@ -114,7 +114,7 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     @classmethod
     def create(cls, *, user, name, expires_at=None, token=None):
-        """Create a new personal access token and add it to the database session.
+        """Create a new access token and add it to the database session.
 
         :param user: The user the access token should belong to.
         :param name: The access token's name.

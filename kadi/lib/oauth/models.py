@@ -19,6 +19,7 @@ from kadi.ext.db import KadiAesEngine
 from kadi.lib.db import unique_constraint
 from kadi.lib.db import UTCDateTime
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import utcnow
 
 
 class OAuth2Token(SimpleReprMixin, db.Model):
@@ -65,6 +66,14 @@ class OAuth2Token(SimpleReprMixin, db.Model):
 
     user = db.relationship("User", back_populates="oauth2_tokens")
 
+    @property
+    def is_expired(self):
+        """Check if the OAuth2 token is expired."""
+        if self.expires_at is not None:
+            return self.expires_at < utcnow()
+
+        return False
+
     def to_token(self):
         """Convert the OAuth2 token in a format usable by an Authlib client.
 
@@ -83,15 +92,7 @@ class OAuth2Token(SimpleReprMixin, db.Model):
         }
 
     @classmethod
-    def create(
-        cls,
-        *,
-        user,
-        name,
-        access_token,
-        refresh_token=None,
-        expires_at=None,
-    ):
+    def create(cls, *, user, name, access_token, refresh_token=None, expires_at=None):
         """Create a new OAuth2 bearer token and add it to the database session.
 
         :param user: The user the token should belong to.

@@ -13,6 +13,7 @@
 # limitations under the License.
 from uuid import uuid4
 
+from flask_babel import gettext as _
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID
 
@@ -34,7 +35,7 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
 
         check_constraints = {
             "state": {
-                "values": ["pending", "running", "revoked", "success", "failure"]
+                "values": ["pending", "running", "revoked", "success", "failure"],
             },
             "progress": {"range": {"min": 0, "max": 100}},
         }
@@ -95,6 +96,22 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         """
         db.session.refresh(self)
         return self.state == "revoked"
+
+    @property
+    def pretty_state(self):
+        """Return the state of a task in a human readable and translated format."""
+        if self.state == "pending":
+            return _("Pending")
+        if self.state == "running":
+            return _("Running")
+        if self.state == "success":
+            return _("Success")
+        if self.state == "failure":
+            return _("Failure")
+        if self.state == "revoked":
+            return _("Revoked")
+
+        return _("Unknown")
 
     @classmethod
     def create(cls, *, creator, name, args=None, kwargs=None, state="pending"):

@@ -18,12 +18,23 @@
       {% trans %}Export{% endtrans %}
     </button>
     <div class="dropdown-menu">
-      <a href="{{ url_for('records.export_record', id=record.id, export_type='json') }}"
-         class="dropdown-item dropdown-item-sm text-primary bg-white">
-        JSON
-      </a>
+      <a href="{{ url_for('records.export_record', id=record.id, export_type='json') }}" class="dropdown-item">JSON</a>
     </div>
   </div>
+  {% if publication_providers %}
+    <div class="btn-group">
+      <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+        {% trans %}Publish{% endtrans %}
+      </button>
+      <div class="dropdown-menu">
+        {% for provider in publication_providers %}
+          <a href="{{ url_for('records.publish_record', id=record.id, provider=provider.name) }}" class="dropdown-item">
+            {{ provider.title }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
   <a href="{{ url_for('records.new_record', record=record.id) }}" class="btn btn-sm btn-light">
     {% trans %}Copy record{% endtrans %}
   </a>

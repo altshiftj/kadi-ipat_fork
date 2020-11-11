@@ -124,6 +124,13 @@ OAuth
    :members:
    :show-inheritance:
 
+Publications
+------------
+
+.. automodule:: kadi.lib.publications
+   :members:
+   :show-inheritance:
+
 Resources
 ---------
 

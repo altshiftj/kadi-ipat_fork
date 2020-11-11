@@ -75,6 +75,15 @@ def test_export_record(export_type, client, dummy_record, user_session):
         check_view_response(response)
 
 
+def test_publish_record(client, dummy_record, user_session):
+    """Test the "records.publish_record" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for("records.publish_record", id=dummy_record.id, provider="test")
+        )
+        check_view_response(response, status_code=404)
+
+
 def test_manage_links_records(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session
 ):

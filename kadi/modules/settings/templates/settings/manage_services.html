@@ -37,9 +37,9 @@
         {% for provider in providers %}
           <div class="row align-items-center">
             <div class="col-md-8">
-              <strong>{{ provider.title }}</strong>
+              <span class="h5">{{ provider.title }}</span>
               {% if provider.is_connected %}
-                <span class="badge badge-light border border-muted font-weight-normal">
+                <span class="badge badge-light border border-muted font-weight-normal ml-1">
                   {% trans %}Connected{% endtrans %}
                 </span>
               {% endif %}
@@ -52,7 +52,7 @@
                 </a>
               {% endif %}
               {% if provider.description %}
-                <div class="text-muted mt-2">{{ provider.description }}</div>
+                <div class="mt-2">{{ provider.description }}</div>
               {% else %}
                 <div class="text-muted mt-2">
                   <em>{% trans %}No description.{% endtrans %}</em>
@@ -72,8 +72,7 @@
               {% else %}
                 <div>
                   <a href="{{ url_for('settings.oauth2_login', provider=provider.name) }}" class="btn btn-sm btn-light">
-                    <i class="fas fa-link"></i>
-                    {% trans title=provider.title %}Connect to {{ title }}{% endtrans %}
+                    <i class="fas fa-link"></i> {% trans %}Connect to service{% endtrans %}
                   </a>
                 </div>
               {% endif %}
@@ -86,7 +85,7 @@
         {% endfor %}
       {% else %}
         <span class="text-muted">
-          {% trans %}No services have been registered yet with this application.{% endtrans %}
+          <em>{% trans %}No services have been registered yet with this application.{% endtrans %}</em>
         </span>
       {% endif %}
     </div>

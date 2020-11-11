@@ -29,9 +29,7 @@ def get_export_data(collection, export_type=None):
         given, defaults to the "raw" serialized data.
     :return: The exported data.
     """
-    schema = CollectionSchema(
-        exclude=["_actions", "_links", "creator", "plain_description"]
-    )
+    schema = CollectionSchema(exclude=["_actions", "_links", "creator._links"])
     data = schema.dump(collection)
 
     record_ids = (

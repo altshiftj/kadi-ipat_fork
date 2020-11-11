@@ -1,12 +1,17 @@
 # Release history
 
+## 0.4.0 (Unreleased)
+
+* Added the ability to publish records using different providers, which can be
+  registered as plugins.
+
 ## 0.3.0 (2020-11-10)
 
 * Allow exact matches for keys and string values in the extra metadata search
   by using double quotes.
 * Improved LDAP authentication and added the option to allow LDAP users to
   change their password.
-* Slightly improved plugin infrastructure and added additional hooks.
+* Slightly improved plugin infrastructure and additional hooks.
 * Added a new page to the settings page, allowing users to manage connected
   services, which can be registered as plugins.
 * Added a license field to records.

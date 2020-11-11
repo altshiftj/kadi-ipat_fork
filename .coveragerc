@@ -6,4 +6,5 @@ omit =
   kadi/lib/mails/backend.py
   kadi/lib/mails/message.py
   kadi/migrations/*
+  kadi/plugins/*
   kadi/wsgi.py

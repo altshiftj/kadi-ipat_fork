@@ -40,14 +40,18 @@ from .forms import NewRecordForm
 from .models import File
 from .models import Record
 from .models import RecordLink
+from .tasks import start_publish_record_task
 from .utils import get_export_data
 from kadi.ext.db import db
 from kadi.lib.forms import field_to_dict
+from kadi.lib.publications import get_publication_providers
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.tags.models import Tag
+from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
+from kadi.lib.utils import find_dict_in_list
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -300,6 +304,7 @@ def view_record(id):
     return render_template(
         "records/view_record.html",
         record=record,
+        publication_providers=get_publication_providers(),
         js_resources={
             "title": record.title,
             "identifier": record.identifier,
@@ -325,7 +330,7 @@ def export_record(id, export_type):
     record = Record.query.get_active_or_404(id)
 
     if export_type == "json":
-        title = _("JSON export")
+        title = "JSON"
     else:
         abort(404)
 
@@ -337,6 +342,46 @@ def export_record(id, export_type):
         record=record,
         export_type=export_type,
         data=data,
+    )
+
+
+@bp.route("/<int:id>/publish/<provider>", methods=["GET", "POST"])
+@permission_required("read", "record", "id")
+def publish_record(id, provider):
+    """Page to publish a record using a given provider."""
+    record = Record.query.get_active_or_404(id)
+
+    publication_providers = get_publication_providers()
+    publication_provider = find_dict_in_list(publication_providers, "name", provider)
+
+    if publication_provider is None:
+        abort(404)
+
+    if request.method == "POST":
+        endpoint = url_for("records.publish_record", id=record.id, provider=provider)
+
+        if not publication_provider["is_connected"]:
+            return redirect(endpoint)
+
+        task = Task.query.filter(
+            Task.name == "kadi.records.publish_record",
+            Task.state.in_(["pending", "running"]),
+            Task.user_id == current_user.id,
+        ).first()
+
+        if task:
+            flash(_("A publishing task is already in progress."), "info")
+            return redirect(endpoint)
+
+        task = start_publish_record_task(record, provider)
+
+        if not task:
+            flash(_("Error starting publishing task."), "danger")
+        else:
+            flash(_("Publishing task started successfully."), "success")
+
+    return render_template(
+        "records/publish_record.html", record=record, provider=publication_provider
     )
 
 

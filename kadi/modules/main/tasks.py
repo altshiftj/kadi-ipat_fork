@@ -29,6 +29,8 @@ from kadi.modules.records.models import Record
 def clean_resources(inside_task=False):
     """Clean all deleted and expired resources.
 
+    Note that this function may issue one or more database commits.
+
     A resource's expiration date is defined as ``RESOURCES_MAX_AGE`` in the
     application's configuration. The resources that will be cleaned currently consist of
     soft-deleted instances of :class:`.Record`, :class:`.Collection` and

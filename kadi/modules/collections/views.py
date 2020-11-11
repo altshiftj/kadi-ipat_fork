@@ -212,7 +212,7 @@ def export_collection(id, export_type):
     collection = Collection.query.get_active_or_404(id)
 
     if export_type == "json":
-        title = _("JSON export")
+        title = "JSON"
     else:
         abort(404)
 
