@@ -14,6 +14,7 @@
 from datetime import timedelta
 
 from flask import current_app
+from flask_babel import force_locale
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -36,6 +37,7 @@ from kadi.lib.publications import publish_record
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import utcnow
+from kadi.lib.web import get_locale
 from kadi.modules.accounts.models import User
 
 
@@ -242,7 +244,7 @@ def _clean_files_task(**kwargs):
 
 
 @celery.task(name="kadi.records.publish_record", bind=True)
-def _publish_record_task(self, record_id, provider, **kwargs):
+def _publish_record_task(self, record_id, provider, locale, **kwargs):
     task = Task.query.get(self.request.id)
 
     if task.is_revoked:
@@ -251,19 +253,22 @@ def _publish_record_task(self, record_id, provider, **kwargs):
     record = Record.query.get(record_id)
     user = User.query.get(kwargs["_meta"]["user"])
 
-    success, result_template = publish_record(record, provider, user=user, task=task)
+    # Since the result template may contain translatable strings and we cannot get the
+    # user's locale the usual way, we instead force the locale that was given to us.
+    with force_locale(locale):
+        success, template = publish_record(record, provider, user=user, task=task)
 
     if not task.is_revoked:
         if not success:
             task.state = "failure"
 
-        task.result = {"template": result_template}
+        task.result = {"template": template}
         db.session.commit()
 
     return success
 
 
-def start_publish_record_task(record, provider, user=None):
+def start_publish_record_task(record, provider, user=None, force_locale=True):
     """Publish a record using a given provider in a background task.
 
     The created task will be kept in the database and the user that started the task
@@ -273,12 +278,23 @@ def start_publish_record_task(record, provider, user=None):
     :param provider: The provider to use for publishing.
     :param user: (optional) The user that started the task. Defaults to the current
         user.
+    :param force_locale: (optional) Flag indicating whether the current locale as
+        returned by :func:`kadi.lib.web.get_locale` should be used inside the task. If
+        ``False``, the default locale will be used instead given by ``LOCALE_DEFAULT``
+        as configured in the application's configuration.
+    :return: The new task object if the task was started successfully, ``None``
+        otherwise.
     """
     user = user if user is not None else current_user
 
+    if force_locale:
+        locale = get_locale()
+    else:
+        locale = current_app.config["LOCALE_DEFAULT"]
+
     return launch_task(
         "kadi.records.publish_record",
-        args=(record.id, provider),
+        args=(record.id, provider, locale),
         user=user,
         keep=True,
         notify=True,

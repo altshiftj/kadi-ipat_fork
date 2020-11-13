@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-11-11 16:31+0100\n"
+"POT-Creation-Date: 2020-11-13 09:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -274,9 +274,9 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:375 modules/collections/forms.py:227
-#: modules/groups/forms.py:111 modules/records/forms.py:354
-#: modules/templates/forms.py:250 templates/base.html:44
+#: modules/accounts/views.py:375 modules/collections/forms.py:231
+#: modules/groups/forms.py:111 modules/records/forms.py:356
+#: modules/templates/forms.py:252 templates/base.html:44
 msgid "Users"
 msgstr ""
 
@@ -336,7 +336,7 @@ msgid "Member since"
 msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:28
-#: modules/collections/forms.py:218 modules/collections/forms.py:254
+#: modules/collections/forms.py:222 modules/collections/forms.py:258
 #: modules/collections/templates/collections/snippets/view_overview.html:48
 #: modules/records/templates/records/base.html:19
 #: modules/records/templates/records/export_record.html:19
@@ -352,7 +352,7 @@ msgstr ""
 #: modules/collections/templates/collections/base.html:19
 #: modules/collections/templates/collections/export_collection.html:19
 #: modules/collections/templates/collections/manage_collection_base.html:19
-#: modules/collections/views.py:100 modules/records/forms.py:345
+#: modules/collections/views.py:100 modules/records/forms.py:347
 #: modules/records/templates/records/manage_links.html:29
 #: modules/records/templates/records/snippets/view_links.html:25
 #: templates/base.html:42
@@ -368,11 +368,11 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:31
 #: modules/accounts/templates/accounts/view_resources.html:125
-#: modules/collections/forms.py:229
+#: modules/collections/forms.py:233
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:71 modules/records/forms.py:356
-#: modules/templates/forms.py:252 templates/base.html:43
+#: modules/groups/views.py:71 modules/records/forms.py:358
+#: modules/templates/forms.py:254 templates/base.html:43
 msgid "Groups"
 msgstr ""
 
@@ -530,7 +530,11 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: modules/collections/forms.py:122
+#: modules/collections/forms.py:92
+msgid "An optional list of keywords further describing the collection."
+msgstr ""
+
+#: modules/collections/forms.py:126
 #: modules/collections/templates/collections/manage_links.html:39
 #: modules/collections/templates/collections/manage_permissions.html:29
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:56
@@ -538,13 +542,13 @@ msgstr ""
 msgid "Linked records"
 msgstr ""
 
-#: modules/collections/forms.py:124
+#: modules/collections/forms.py:128
 msgid "Link this collection with one or multiple records."
 msgstr ""
 
-#: modules/collections/forms.py:128
+#: modules/collections/forms.py:132
 #: modules/collections/templates/collections/view_collection.html:24
-#: modules/collections/views.py:295 modules/records/forms.py:213
+#: modules/collections/views.py:295 modules/records/forms.py:215
 #: modules/records/templates/records/view_record.html:26
 #: modules/records/views.py:445
 #: modules/templates/templates/templates/view_template.html:24
@@ -552,37 +556,37 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: modules/collections/forms.py:130
+#: modules/collections/forms.py:134
 msgid "Copy the permissions of another collection."
 msgstr ""
 
-#: modules/collections/forms.py:133
+#: modules/collections/forms.py:137
 msgid "Create Collection"
 msgstr ""
 
-#: modules/collections/forms.py:203 modules/groups/forms.py:97
-#: modules/records/forms.py:297 modules/records/forms.py:453
+#: modules/collections/forms.py:207 modules/groups/forms.py:97
+#: modules/records/forms.py:299 modules/records/forms.py:455
 #: modules/settings/forms.py:72 modules/settings/forms.py:116
-#: modules/templates/forms.py:221 modules/templates/forms.py:240
+#: modules/templates/forms.py:223 modules/templates/forms.py:242
 msgid "Save changes"
 msgstr ""
 
-#: modules/collections/forms.py:221
+#: modules/collections/forms.py:225
 msgid "Link records"
 msgstr ""
 
-#: modules/collections/forms.py:244 modules/collections/forms.py:257
-#: modules/groups/forms.py:114 modules/records/forms.py:359
-#: modules/templates/forms.py:255
+#: modules/collections/forms.py:248 modules/collections/forms.py:261
+#: modules/groups/forms.py:114 modules/records/forms.py:361
+#: modules/templates/forms.py:257
 msgid "Role"
 msgstr ""
 
-#: modules/collections/forms.py:248 modules/records/forms.py:363
-#: modules/templates/forms.py:259
+#: modules/collections/forms.py:252 modules/records/forms.py:365
+#: modules/templates/forms.py:261
 msgid "Add permissions"
 msgstr ""
 
-#: modules/collections/forms.py:262
+#: modules/collections/forms.py:266
 msgid "Apply permissions"
 msgstr ""
 
@@ -936,7 +940,7 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: modules/main/api/internal/get.py:117 modules/records/forms.py:315
+#: modules/main/api/internal/get.py:117 modules/records/forms.py:317
 #: modules/records/templates/records/snippets/link_records.html:40
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
@@ -1096,10 +1100,10 @@ msgstr ""
 
 #: modules/records/forms.py:96 modules/templates/forms.py:131
 msgid ""
-"Specifying a license can determine the conditions for the correct reuse "
-"of data and metadata when the record is shared with other users. A "
-"license can also be uploaded as a file, in which case one of the 'Other' "
-"licenses can be chosen."
+"Specifying an optional license can determine the conditions for the "
+"correct reuse of data and metadata when the record is published or simply"
+" shared with other users. A license can also be uploaded as a file, in "
+"which case one of the 'Other' licenses can be chosen."
 msgstr ""
 
 #: modules/records/forms.py:110
@@ -1108,55 +1112,59 @@ msgid ""
 "logged in user. Fine granular permissions can be specified later on."
 msgstr ""
 
-#: modules/records/forms.py:191 modules/templates/forms.py:206
+#: modules/records/forms.py:119 modules/templates/forms.py:142
+msgid "An optional list of keywords further describing the record."
+msgstr ""
+
+#: modules/records/forms.py:193 modules/templates/forms.py:208
 msgid "Not a valid license."
 msgstr ""
 
-#: modules/records/forms.py:207
+#: modules/records/forms.py:209
 #: modules/records/templates/records/snippets/link_collections.html:27
 msgid "Linked collections"
 msgstr ""
 
-#: modules/records/forms.py:209
+#: modules/records/forms.py:211
 msgid "Link this record with one or multiple collections."
 msgstr ""
 
-#: modules/records/forms.py:215
+#: modules/records/forms.py:217
 msgid "Copy the permissions of another record."
 msgstr ""
 
-#: modules/records/forms.py:218
+#: modules/records/forms.py:220
 msgid "Create record"
 msgstr ""
 
-#: modules/records/forms.py:318
+#: modules/records/forms.py:320
 #: modules/records/templates/records/snippets/link_records.html:39
 #: modules/settings/forms.py:123
 #: modules/settings/templates/settings/manage_tokens.html:98
 msgid "Name"
 msgstr ""
 
-#: modules/records/forms.py:324
+#: modules/records/forms.py:326
 msgid "The name or type of the link."
 msgstr ""
 
-#: modules/records/forms.py:327
+#: modules/records/forms.py:329
 msgid "Link record"
 msgstr ""
 
-#: modules/records/forms.py:348
+#: modules/records/forms.py:350
 msgid "Link collections"
 msgstr ""
 
-#: modules/records/forms.py:435
+#: modules/records/forms.py:437
 msgid "Filename"
 msgstr ""
 
-#: modules/records/forms.py:444
+#: modules/records/forms.py:446
 msgid "MIME type"
 msgstr ""
 
-#: modules/records/forms.py:470
+#: modules/records/forms.py:472
 msgid "Name is already in use."
 msgstr ""
 
@@ -1584,7 +1592,7 @@ msgstr ""
 msgid "Optional type of a record, e.g. dataset, device, etc."
 msgstr ""
 
-#: modules/templates/forms.py:212 modules/templates/forms.py:231
+#: modules/templates/forms.py:214 modules/templates/forms.py:233
 msgid "Create template"
 msgstr ""
 

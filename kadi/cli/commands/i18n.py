@@ -25,6 +25,7 @@ from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
+from kadi.plugins.core import run_hook
 
 
 @kadi.group()
@@ -64,7 +65,7 @@ def _pybabel_extract(translations_path):
 
 
 def _get_translations_path(plugin):
-    if plugin:
+    if plugin is not None:
         plugin = current_app.plugin_manager.get_plugin(plugin)
         if plugin is not None:
             if hasattr(plugin, "kadi_get_translations_paths"):
@@ -81,7 +82,7 @@ def _get_translations_path(plugin):
 
 @i18n.command()
 @click.argument("lang")
-@click.option("--plugin", help="The name of a plugin to initialize instead.")
+@click.option("--plugin", help="The name of a plugin to use instead.")
 @click.option("--i-am-sure", is_flag=True)
 @check_env
 def init(lang, plugin, i_am_sure):
@@ -104,7 +105,7 @@ def init(lang, plugin, i_am_sure):
 
 
 @i18n.command()
-@click.option("--plugin", help="The name of a plugin to update instead.")
+@click.option("--plugin", help="The name of a plugin to use instead.")
 @check_env
 def update(plugin):
     """Update all existing backend translations."""
@@ -119,14 +120,16 @@ def update(plugin):
 
 
 @i18n.command()
-@click.option("--plugin", help="The name of a plugin to compile instead.")
 @check_env
-def compile(plugin):
-    """Compile all existing backend translations."""
-    translations_path = _get_translations_path(plugin)
-    cmd = ["pybabel", "compile", "-d", translations_path]
+def compile():
+    """Compile all existing backend translations, including plugins."""
+    translations_paths = [current_app.config["BACKEND_TRANSLATIONS_PATH"]] + run_hook(
+        "kadi_get_translations_paths"
+    )
 
-    run_command(cmd)
+    for path in translations_paths:
+        cmd = ["pybabel", "compile", "-d", path]
+        run_command(cmd)
 
     success("Compilation completed successfully.")
 

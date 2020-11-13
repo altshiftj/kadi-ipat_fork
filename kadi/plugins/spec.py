@@ -40,8 +40,9 @@ def kadi_template_home_before():
 def kadi_get_translations_paths():
     """Hook for collecting translation paths.
 
-    Note that currently translations of the main application and plugins are simply
-    merged together. Translations of the main application will always take precedence.
+    The translations path returned by a plugin must be absolute. Note that currently
+    translations of the main application and plugins are simply merged together, where
+    translations of the main application will always take precedence.
     """
 
 

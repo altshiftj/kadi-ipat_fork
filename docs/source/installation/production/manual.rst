@@ -135,6 +135,8 @@ Shown below is an example of such a configuration file:
     MAX_UPLOAD_SIZE = const.ONE_GB
     MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
+    PLUGIN_CONFIG = {}
+    PLUGINS = []
     SECRET_KEY = "<secret_key>"
     SENTRY_DSN = None
     SERVER_NAME = "kadi4mat.edu"
@@ -191,6 +193,10 @@ MISC_UPLOADS_PATH
 
     kadi $ chown kadi:www-data /opt/kadi/uploads
     kadi $ chmod 750 /opt/kadi/uploads
+
+PLUGIN*
+  These values are used to activate and configure plugins. See the
+  :ref:`Plugins <installation-plugins>` section for more information.
 
 SECRET_KEY
   The secret key is used for anything that requires encryption in the

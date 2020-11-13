@@ -93,5 +93,10 @@ setup(
             "sphinxcontrib-httpdomain>=1.7.0",
         ],
     },
-    entry_points={"console_scripts": ["kadi=kadi.cli.main:kadi"]},
+    entry_points={
+        "console_scripts": ["kadi=kadi.cli.main:kadi"],
+        "kadi_plugins": [
+            "zenodo=kadi.plugins.zenodo.plugin",
+        ],
+    },
 )

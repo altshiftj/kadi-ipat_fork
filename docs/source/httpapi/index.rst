@@ -18,7 +18,7 @@ an alternative to directly using the API. More information can be found `here
   well. Once Kadi4Mat version 1.0+ is released, version 1.0 of the API will be
   considered stable and backwards incompatible changes will be reflected in a
   new API version. Until then, endpoints and/or resource representations might
-  still change.
+  still change between versions.
 
 Using the API
 -------------

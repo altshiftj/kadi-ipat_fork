@@ -189,6 +189,8 @@ if [[ ! -f $KADI_CONFIG_FILE ]]; then
   config "MAX_UPLOAD_SIZE = const.ONE_GB"
   config "MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB"
   config "MISC_UPLOADS_PATH = \"${MISC_UPLOADS_PATH}\""
+  config "PLUGIN_CONFIG = {}"
+  config "PLUGINS = []"
   config "SECRET_KEY = \"$(kadi 'kadi utils secret-key')\""
   config "SENTRY_DSN = None"
   config "SERVER_NAME = \"${SERVER_NAME}\""

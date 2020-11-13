@@ -87,7 +87,11 @@ class BaseCollectionForm(KadiForm):
     )
 
     tags = TagsField(
-        _l("Tags"), max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
+        _l("Tags"),
+        max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
+        description=_l(
+            "An optional list of keywords further describing the collection."
+        ),
     )
 
     def __init__(self, *args, collection=None, **kwargs):

@@ -4,6 +4,8 @@
 
 * Added the ability to publish records using different providers, which can be
   registered as plugins.
+* Added a Zenodo plugin, enabling users to connect their accounts and to
+  publish records.
 
 ## 0.3.0 (2020-11-10)
 

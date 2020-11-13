@@ -97,13 +97,3 @@ services using:
 .. code-block:: bash
 
   docker-compose restart
-
-In case there are changes in the search mappings, it may also be necessary to
-rebuild the search index:
-
-.. code-block:: bash
-
-  docker-compose exec kadi kadi search reindex --i-am-sure
-
-The command will create a new index using the updated search mappings and also
-repopulate it. Until then, the old search index should still be usable.

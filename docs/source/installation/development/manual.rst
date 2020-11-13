@@ -145,7 +145,7 @@ using the Kadi command line interface (CLI):
 
 .. code-block:: bash
 
-  kadi assets dev   # Install the frontend dependencies and build the static assets
+  kadi assets dev   # Install the frontend dependencies and build the assets
   kadi db init      # Initialize the database
   kadi search init  # Initialize the search indices
   kadi i18n compile # Compile the backend translations
@@ -222,20 +222,6 @@ be run again:
 .. code-block:: bash
 
   pip install -e ${HOME}/workspace/kadi[dev] # Install any new backend dependencies
-  kadi assets dev                            # Install any new frontend dependencies and rebuild the static assets
+  kadi assets dev                            # Install any new frontend dependencies and rebuild the assets
   kadi db upgrade                            # Upgrade the database schema
   kadi i18n compile                          # Recompile any new backend translations
-
-In case there are changes in the search mappings, it may also be necessary to
-rebuild the search index:
-
-.. code-block:: bash
-
-  kadi search reindex --i-am-sure
-
-The command will create a new index using the updated search mappings and also
-repopulate it. Until then, the old search index should still be usable.
-
-Note that any plugins that might have changed will need to be updated
-separately. Furthermore, configuration options or templates may have been
-changed, which need to be updated manually in any configuration file.

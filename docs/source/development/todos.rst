@@ -146,11 +146,9 @@ Improvements
 * ``Plugins`` Improved plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
-    including templates, custom frontend assets, static files (especially using
-    a uniform caching strategy), database models (using branching migrations),
-    tasks, CLI commands, etc.
-  * Add a way to configure installed plugins similar to the main application
-    configuration
+    including templates, custom frontend assets, static files, database models
+    (using branching migrations), background tasks, CLI commands, etc.
+  * Add a way to manage and configure installed plugins via the web interface
 
 * ``Publishing`` ``Plugins`` ``API`` Improved publishing infrastructure
 

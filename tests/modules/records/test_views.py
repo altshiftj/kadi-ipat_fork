@@ -83,6 +83,11 @@ def test_publish_record(client, dummy_record, user_session):
         )
         check_view_response(response, status_code=404)
 
+        response = client.post(
+            url_for("records.publish_record", id=dummy_record.id, provider="test")
+        )
+        check_view_response(response, status_code=404)
+
 
 def test_manage_links_records(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session

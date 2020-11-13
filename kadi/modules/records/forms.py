@@ -94,10 +94,10 @@ class BaseRecordForm(KadiForm):
     license = DynamicSelectField(
         _l("License"),
         description=_l(
-            "Specifying a license can determine the conditions for the correct reuse of"
-            " data and metadata when the record is shared with other users. A license"
-            " can also be uploaded as a file, in which case one of the 'Other' licenses"
-            " can be chosen."
+            "Specifying an optional license can determine the conditions for the"
+            " correct reuse of data and metadata when the record is published or simply"
+            " shared with other users. A license can also be uploaded as a file, in"
+            " which case one of the 'Other' licenses can be chosen."
         ),
     )
 
@@ -114,7 +114,9 @@ class BaseRecordForm(KadiForm):
     )
 
     tags = TagsField(
-        _l("Tags"), max_len=Tag.Meta.check_constraints["name"]["length"]["max"]
+        _l("Tags"),
+        max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
+        description=_l("An optional list of keywords further describing the record."),
     )
 
     def __init__(self, *args, template=None, record=None, **kwargs):
