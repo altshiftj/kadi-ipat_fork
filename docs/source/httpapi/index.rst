@@ -173,7 +173,9 @@ The documentation of each endpoint includes its versions (since the
 implementation of an endpoint might not change between versions), required
 access token scopes, query parameters and/or request data as well as status
 codes specific for the endpoint. If not otherwise noted, the common formats and
-status code apply for each of the documented endpoints.
+status code apply for each of the documented endpoints. For the representation
+of any returned resources, please also check out the corresponding :ref:`Models
+<apiref-models>`.
 
 .. toctree::
    :maxdepth: 2

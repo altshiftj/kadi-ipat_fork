@@ -1,3 +1,5 @@
+.. _apiref-models:
+
 Models
 ======
 
