@@ -249,6 +249,8 @@ class FileSchema(KadiSchema):
         validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
     )
 
+    magic_mimetype = fields.String(dump_only=True)
+
     state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
