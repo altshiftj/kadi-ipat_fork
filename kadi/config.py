@@ -38,6 +38,7 @@ class BaseConfig:
     CELERY_TASK_ANNOTATIONS = {
         "kadi.records.merge_chunks": {"soft_time_limit": const.ONE_HOUR},
         "kadi.records.package_files": {"soft_time_limit": const.ONE_HOUR},
+        "kadi.records.publish_record": {"soft_time_limit": const.ONE_HOUR},
         "kadi.notifications.send_mail": {"max_retries": 10},
     }
 

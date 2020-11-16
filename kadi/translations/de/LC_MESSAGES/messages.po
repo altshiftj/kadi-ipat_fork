@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-11-13 09:06+0100\n"
+"POT-Creation-Date: 2020-11-16 17:43+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1415,7 +1415,7 @@ msgstr "Record bearbeiten"
 
 #: modules/records/templates/records/snippets/view_files.html:32
 msgid "Download all"
-msgstr "Alle runterladen"
+msgstr "Alle herunterladen"
 
 #: modules/records/templates/records/snippets/view_files.html:65
 #: modules/settings/templates/settings/manage_trash.html:80

@@ -41,6 +41,66 @@ from kadi.lib.web import get_locale
 from kadi.modules.accounts.models import User
 
 
+@celery.task(name="kadi.records.merge_chunks", bind=True)
+def _merge_chunks_task(self, upload_id, **kwargs):
+    task = Task.query.get(self.request.id)
+    upload = Upload.query.get(upload_id)
+
+    # Check if the upload was not deleted before the task actually started, which will
+    # also be the case if a file to be replaced by the upload was deleted.
+    if task.is_revoked or upload is None or upload.state != "processing":
+        return None
+
+    file = None
+
+    try:
+        file = merge_chunks(upload, task=task)
+        task.result = {"file": str(file.id)}
+
+    # Catches soft time limit exceptions for timed out tasks as well.
+    except Exception as e:
+        if isinstance(
+            e,
+            (
+                KadiFilesizeExceededError,
+                KadiFilesizeMismatchError,
+                KadiChecksumMismatchError,
+            ),
+        ):
+            task.result = {"error": str(e)}
+        elif isinstance(e, IntegrityError):
+            task.result = {"error": "A file with that name already exists."}
+        else:
+            current_app.logger.exception(e)
+            task.result = {"error": "Internal server error."}
+
+        task.state = "failure"
+
+    db.session.commit()
+    return str(file.id) if file is not None else None
+
+
+def start_merge_chunks_task(upload, user=None):
+    """Merge the chunks of a local file upload in a background task.
+
+    Uses :func:`kadi.modules.records.files.merge_chunks`. The created task will be kept
+    in the database.
+
+    Note that this function may issue one or more database commits.
+
+    :param upload: The upload that the chunks belong to.
+    :param user: (optional) The user that started the task. Defaults to the current
+        user.
+    :return: The new task object if the task was started successfully, ``None``
+        otherwise.
+    """
+    user = user if user is not None else current_user
+
+    return launch_task(
+        "kadi.records.merge_chunks", args=(str(upload.id),), user=user, keep=True
+    )
+
+
 @celery.task(name="kadi.records.package_files", bind=True)
 def _package_files_task(self, record_id, **kwargs):
     task = Task.query.get(self.request.id)
@@ -51,30 +111,31 @@ def _package_files_task(self, record_id, **kwargs):
     record = Record.query.get(record_id)
     user = User.query.get(kwargs["_meta"]["user"])
 
+    temporary_file = None
+
     try:
         temporary_file = package_files(record, user, task=task)
 
         if temporary_file is not None and not task.is_revoked:
             task.result = {"temporary_file_id": str(temporary_file.id)}
-            db.session.commit()
-            return str(temporary_file.id)
 
+    # Catches soft time limit exceptions for timed out tasks as well.
     except Exception as e:
         current_app.logger.exception(e)
-
         task.state = "failure"
-        db.session.commit()
 
-    return None
+    db.session.commit()
+    return str(temporary_file.id) if temporary_file is not None else None
 
 
 def start_package_files_task(record, user=None):
     """Package all local files of a record together in a background task.
 
-    Uses :func:`kadi.modules.records.files.package_files`.
+    Uses :func:`kadi.modules.records.files.package_files`. The created task will be kept
+    in the database and the user that started the task will get notified about its
+    current status as well.
 
-    The created task will be kept in the database and the user that started the task
-    will get notified about its current status as well.
+    Note that this function may issue one or more database commits.
 
     :param record: The record whose files should be packaged.
     :param user: (optional) The user that started the task. Defaults to the current
@@ -93,61 +154,72 @@ def start_package_files_task(record, user=None):
     )
 
 
-@celery.task(name="kadi.records.merge_chunks", bind=True)
-def _merge_chunks_task(self, upload_id, **kwargs):
+@celery.task(name="kadi.records.publish_record", bind=True)
+def _publish_record_task(self, record_id, provider, locale, **kwargs):
     task = Task.query.get(self.request.id)
-    upload = Upload.query.get(upload_id)
 
-    # Check if the upload was not deleted before the task actually started, which will
-    # also be the case if a file to be replaced by the upload was deleted.
-    if task.is_revoked or upload is None or upload.state != "processing":
+    if task.is_revoked:
         return None
 
-    file = None
+    record = Record.query.get(record_id)
+    user = User.query.get(kwargs["_meta"]["user"])
+
+    success = False
 
     try:
-        file = merge_chunks(upload, task=task)
-        task.result = {"file": str(file.id)}
+        # Since the result template may contain translatable strings and we cannot get
+        # the user's locale the usual way, we instead force the locale that was given to
+        # us.
+        with force_locale(locale):
+            success, template = publish_record(record, provider, user=user, task=task)
 
+        if not task.is_revoked:
+            if not success:
+                task.state = "failure"
+
+            task.result = {"template": template}
+
+    # Catches soft time limit exceptions for timed out tasks as well.
     except Exception as e:
-        if isinstance(
-            e,
-            (
-                KadiFilesizeExceededError,
-                KadiFilesizeMismatchError,
-                KadiChecksumMismatchError,
-            ),
-        ):
-            task.result = {"error": str(e)}
-        elif isinstance(e, IntegrityError):
-            task.result = {"error": "A file with that name already exists."}
-        else:
-            task.result = {"error": "Internal server error."}
-            current_app.logger.exception(e)
-
+        current_app.logger.exception(e)
         task.state = "failure"
 
     db.session.commit()
-    return str(file.id) if file is not None else None
+    return success
 
 
-def start_merge_chunks_task(upload, user=None):
-    """Merge the chunks of a local file upload in a background task.
+def start_publish_record_task(record, provider, user=None, force_locale=True):
+    """Publish a record using a given provider in a background task.
 
-    Uses :func:`kadi.modules.records.files.merge_chunks`.
+    The created task will be kept in the database and the user that started the task
+    will get notified about its current status as well.
 
-    The created task will be kept in the database.
+    Note that this function may issue one or more database commits.
 
-    :param upload: The upload that the chunks belong to.
+    :param record: The record to publish.
+    :param provider: The provider to use for publishing.
     :param user: (optional) The user that started the task. Defaults to the current
         user.
+    :param force_locale: (optional) Flag indicating whether the current locale as
+        returned by :func:`kadi.lib.web.get_locale` should be used inside the task. If
+        ``False``, the default locale will be used instead given by ``LOCALE_DEFAULT``
+        as configured in the application's configuration.
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """
     user = user if user is not None else current_user
 
+    if force_locale:
+        locale = get_locale()
+    else:
+        locale = current_app.config["LOCALE_DEFAULT"]
+
     return launch_task(
-        "kadi.records.merge_chunks", args=(str(upload.id),), user=user, keep=True
+        "kadi.records.publish_record",
+        args=(record.id, provider, locale),
+        user=user,
+        keep=True,
+        notify=True,
     )
 
 
@@ -172,12 +244,12 @@ def start_purge_record_task(record):
 def clean_files(inside_task=False):
     """Clean all deleted and expired files.
 
-    Note that this function may issue one or more database commits.
-
     Cleaned files include expired and inactive uploads, expired temporary files and
     expired inactive files. The expiration dates are defined as ``UPLOADS_MAX_AGE``,
     ``TEMPORARY_FILES_MAX_AGE`` and ``INACTIVE_FILES_MAX_AGE`` in the application's
     configuration respectively.
+
+    Note that this function may issue one or more database commits.
 
     :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
@@ -241,61 +313,3 @@ def clean_files(inside_task=False):
 @celery.task(name="kadi.records.clean_files")
 def _clean_files_task(**kwargs):
     clean_files(inside_task=True)
-
-
-@celery.task(name="kadi.records.publish_record", bind=True)
-def _publish_record_task(self, record_id, provider, locale, **kwargs):
-    task = Task.query.get(self.request.id)
-
-    if task.is_revoked:
-        return None
-
-    record = Record.query.get(record_id)
-    user = User.query.get(kwargs["_meta"]["user"])
-
-    # Since the result template may contain translatable strings and we cannot get the
-    # user's locale the usual way, we instead force the locale that was given to us.
-    with force_locale(locale):
-        success, template = publish_record(record, provider, user=user, task=task)
-
-    if not task.is_revoked:
-        if not success:
-            task.state = "failure"
-
-        task.result = {"template": template}
-        db.session.commit()
-
-    return success
-
-
-def start_publish_record_task(record, provider, user=None, force_locale=True):
-    """Publish a record using a given provider in a background task.
-
-    The created task will be kept in the database and the user that started the task
-    will get notified about its current status as well.
-
-    :param record: The record to publish.
-    :param provider: The provider to use for publishing.
-    :param user: (optional) The user that started the task. Defaults to the current
-        user.
-    :param force_locale: (optional) Flag indicating whether the current locale as
-        returned by :func:`kadi.lib.web.get_locale` should be used inside the task. If
-        ``False``, the default locale will be used instead given by ``LOCALE_DEFAULT``
-        as configured in the application's configuration.
-    :return: The new task object if the task was started successfully, ``None``
-        otherwise.
-    """
-    user = user if user is not None else current_user
-
-    if force_locale:
-        locale = get_locale()
-    else:
-        locale = current_app.config["LOCALE_DEFAULT"]
-
-    return launch_task(
-        "kadi.records.publish_record",
-        args=(record.id, provider, locale),
-        user=user,
-        keep=True,
-        notify=True,
-    )

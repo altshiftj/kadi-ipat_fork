@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
+import json
 import os
 
 from authlib.common.urls import add_params_to_qs
@@ -24,6 +25,7 @@ from kadi.lib.constants import ONE_GB
 from kadi.lib.conversion import markdown_to_html
 from kadi.modules.records.files import open_file
 from kadi.modules.records.models import File
+from kadi.modules.records.schemas import RecordSchema
 from kadi.plugins import get_config
 from kadi.plugins import hookimpl
 
@@ -166,6 +168,18 @@ def kadi_publish_record(record, provider, client, token, task):
             if task is not None:
                 task.update_progress((index + 1) / num_files * 100)
                 db.session.commit()
+
+        # Upload any extra metadata as JSON file called "_meta.json". If another file
+        # with that name exists, it will be overwritten, which we should probably handle
+        # in the future.
+        if record.extras:
+            response = client.put(
+                f"{deposit['links']['bucket']}/_meta.json",
+                token=token,
+                data=json.dumps(RecordSchema(only=["extras"]).dump(record)["extras"]),
+            )
+            if response.status_code != 200:
+                return False, _render_error(response=response)
 
         if task is not None and task.is_revoked:
             return _delete_deposit(deposit["links"]["self"], client, token)
