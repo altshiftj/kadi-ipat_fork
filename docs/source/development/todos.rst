@@ -76,6 +76,7 @@ Improvements
     collections)
   * Ability to define some kind of permission hierarchy, so data of inactive
     users can still be accessed if needed
+  * Ability to easily change system roles of users
 
 * ``Deployment`` Caching of expensive operations (e.g frequent and complex
   database queries or complete view functions) using an actual caching system
@@ -208,7 +209,7 @@ Planned features
   * Either configurable by users or set automatically depending on the used
     authentication mechanism (e.g. LDAP or Shibboleth)
   * Configurable mapping of affiliations and attributes to specific permissions
-    or roles/groups
+    and (system) roles or groups
 
 * ``Authorization`` Access requests
 
@@ -302,9 +303,6 @@ Ideas
   providing an HTTP API and using a single authorization service (and possibly
   other shared services)
 
-* ``Authentication`` Provide the ability for "administrators" to manually
-  activate user accounts
-
 * ``Authorization`` Temporary access links for specific resources, giving
   external users access (with configurable duration and the possibility of
   revoking them)
@@ -374,6 +372,12 @@ Ideas
     (users, groups, records, etc.), allowing easier resource organization and
     management
 
+* ``Other`` ``UI`` Provide a system administrator view to manage/configure
+  different aspects of the application directly from the frontend
+
+  * Requires the ability to assign users as system administrator
+  * Could also be used to manage users, i.e. (de)activate their accounts
+
 * ``Search`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching
 
@@ -393,9 +397,6 @@ Ideas
 
   * Would at the very least require transpiling all frontend code (in- and
     outside of templates)
-
-* ``UI`` Provide an "administrator" view to manage/configure different aspects
-  of the application directly from the frontend
 
 * ``UI`` Provide a complete visualization of linked and related resources
 

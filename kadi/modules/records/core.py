@@ -410,11 +410,16 @@ def search_records(
         q_or_relations = []
         q_and_relations = []
 
+        # Multiple queries with different link types are effectively combined as:
+        # (Q1 AND Q2) OR (Q3 AND Q4). The first link type does not actually matter.
         for extra in extras:
             extra_query = _dict_to_query(extra)
+
             if extra_query:
                 if extra.get("link") == "or":
-                    q_or_relations.append(Q("bool", must=q_and_relations))
+                    if q_and_relations:
+                        q_or_relations.append(Q("bool", must=q_and_relations))
+
                     q_and_relations = [extra_query]
                 else:
                     q_and_relations.append(extra_query)
@@ -422,6 +427,7 @@ def search_records(
         q_or_relations.append(Q("bool", must=q_and_relations))
         extras_query = Q("bool", should=q_or_relations)
 
+        # The general query string is combined using an AND operation if given.
         if query_str:
             query = Q("bool", must=[query, extras_query])
         else:

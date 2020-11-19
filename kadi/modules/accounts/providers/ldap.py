@@ -38,10 +38,12 @@ class LDAPProvider(AuthProviderBase):
             "port": 389,
             "encryption": None,
             "validate_cert": True,
+            "users_dn": "",
+            "bind_user": None,
+            "bind_pw": None,
             "allow_password_change": False,
             "supports_std_exop": True,
             "send_old_password": False,
-            "users_dn": "",
             "username_attr": "uid",
             "email_attr": "mail",
             "displayname_attr": "displayName",
@@ -51,7 +53,7 @@ class LDAPProvider(AuthProviderBase):
         """The default configuration values of the provider."""
 
     @classmethod
-    def _make_connection(cls, username, password):
+    def _make_connection(cls, user_dn=None, username=None, password=None):
         config = cls.get_config()
         encryption = config["encryption"]
 
@@ -63,18 +65,25 @@ class LDAPProvider(AuthProviderBase):
             validate_cert="REQUIRED" if config["validate_cert"] else "NONE",
         )
 
+        user = None
+        if user_dn is not None:
+            user = user_dn
+        elif username is not None:
+            user = f"{config['username_attr']}={username},{config['users_dn']}"
+
         use_starttls = (
             encryption.lower() == "starttls" if encryption is not None else False
         )
+
         return make_connection(
-            server,
-            user=f"{config['username_attr']}={username},{config['users_dn']}",
-            password=password,
-            use_starttls=use_starttls,
+            server, user=user, password=password, use_starttls=use_starttls
         )
 
     @classmethod
     def allow_password_change(cls):
+        if not cls.is_registered():
+            return False
+
         return cls.get_config()["allow_password_change"]
 
     @classmethod
@@ -132,45 +141,55 @@ class LDAPProvider(AuthProviderBase):
             return None
 
         config = cls.get_config()
-        connection = cls._make_connection(username, password)
 
-        if bind(connection):
-            search_filter = f"({config['username_attr']}={username})"
-            attribute_map = {
-                "username": config["username_attr"],
-                "email": config["email_attr"],
-                "displayname": config["displayname_attr"],
-                "firstname": config["firstname_attr"],
-                "lastname": config["lastname_attr"],
-            }
+        # Try authenticating as the user.
+        connection = cls._make_connection(username=username, password=password)
+        if not bind(connection):
+            return cls.UserInfo(False)
 
-            results = search(
-                connection, config["users_dn"], search_filter, attribute_map
-            )
+        # Then check if another user was configured to use for the LDAP operations.
+        bind_user = config["bind_user"]
+        if bind_user is not None:
             unbind(connection)
+            connection = cls._make_connection(
+                user_dn=bind_user, password=config["bind_pw"]
+            )
 
-            username = results["username"]
-            email = results["email"]
-            if username is None or email is None:
+            if not bind(connection):
                 return cls.UserInfo(False)
 
-            displayname = results["displayname"]
-            if displayname is None:
-                firstname = results["firstname"]
-                lastname = results["lastname"]
+        search_filter = f"({config['username_attr']}={username})"
+        attribute_map = {
+            "username": config["username_attr"],
+            "email": config["email_attr"],
+            "displayname": config["displayname_attr"],
+            "firstname": config["firstname_attr"],
+            "lastname": config["lastname_attr"],
+        }
 
-                if firstname is not None and lastname is not None:
-                    displayname = f"{firstname} {lastname}"
+        results = search(connection, config["users_dn"], search_filter, attribute_map)
+        unbind(connection)
 
-            if displayname is None:
-                displayname = username
+        username = results["username"]
+        email = results["email"]
+        if username is None or email is None:
+            return cls.UserInfo(False)
 
-            ldap_info = named_tuple(
-                "LDAPInfo", username=username, email=email, displayname=displayname
-            )
-            return cls.UserInfo(True, ldap_info)
+        displayname = results["displayname"]
+        if displayname is None:
+            firstname = results["firstname"]
+            lastname = results["lastname"]
 
-        return cls.UserInfo(False)
+            if firstname is not None and lastname is not None:
+                displayname = f"{firstname} {lastname}"
+
+        if displayname is None:
+            displayname = username
+
+        ldap_info = named_tuple(
+            "LDAPInfo", username=username, email=email, displayname=displayname
+        )
+        return cls.UserInfo(True, ldap_info)
 
     @classmethod
     def change_password(cls, username, old_password, new_password):
@@ -178,22 +197,34 @@ class LDAPProvider(AuthProviderBase):
             return False
 
         config = cls.get_config()
-        connection = cls._make_connection(username, old_password)
 
-        if bind(connection):
-            kwargs = {}
-            if config["send_old_password"]:
-                kwargs["old_password"] = old_password
+        # Try authenticating as the user.
+        connection = cls._make_connection(username=username, password=old_password)
+        if not bind(connection):
+            return False
 
-            result = modify_password(
-                connection,
-                f"{config['username_attr']}={username},{config['users_dn']}",
-                new_password,
-                standard_exop=config["supports_std_exop"],
-                **kwargs,
-            )
+        # Then check if another user was configured to use for the LDAP operations.
+        bind_user = config["bind_user"]
+        if bind_user is not None:
             unbind(connection)
+            connection = cls._make_connection(
+                user_dn=bind_user, password=config["bind_pw"]
+            )
 
-            return result
+            if not bind(connection):
+                return False
 
-        return False
+        kwargs = {}
+        if config["send_old_password"]:
+            kwargs["old_password"] = old_password
+
+        result = modify_password(
+            connection,
+            f"{config['username_attr']}={username},{config['users_dn']}",
+            new_password,
+            standard_exop=config["supports_std_exop"],
+            **kwargs,
+        )
+        unbind(connection)
+
+        return result

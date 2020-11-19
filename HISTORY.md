@@ -6,6 +6,8 @@
   registered as plugins.
 * Added a Zenodo plugin, enabling users to connect their accounts and to
   publish records.
+* Added option to specify a common bind user to use for LDAP operations in the
+  LDAP authentication provider.
 
 ## 0.3.0 (2020-11-10)
 

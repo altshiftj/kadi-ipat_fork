@@ -92,7 +92,7 @@ class ShibProvider(AuthProviderBase):
 
         choices = []
         for idp in config["idps"]:
-            choices.append((idp["entity_id"], idp["name"]))
+            choices.append((idp.get("entity_id", ""), idp.get("name", "")))
 
         choices = sorted(choices, key=lambda x: x[1])
         choices.insert(0, ("", ""))

@@ -58,6 +58,9 @@ class LocalProvider(AuthProviderBase):
 
     @classmethod
     def allow_password_change(cls):
+        if not cls.is_registered():
+            return False
+
         return True
 
     @classmethod
