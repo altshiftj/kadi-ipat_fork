@@ -310,6 +310,12 @@ Ideas
 * ``Deployment`` Better and more automated release process, possibly including
   publishing the code on Zenodo as well
 
+* ``Files`` Offer a directory structure for records containing a large amount
+  of files
+
+  * This could be done similarly to Amazon S3, by interpreting slashes in file
+    names as file/folder separators
+
 * ``Other`` Following users/subscribing to resources (integrated into the
   existing notification system)
 
