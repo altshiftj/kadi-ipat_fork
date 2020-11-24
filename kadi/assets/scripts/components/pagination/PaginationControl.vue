@@ -27,7 +27,7 @@
     <div class="input-group-prepend">
       <span class="input-group-text bg-light text-primary">Page</span>
     </div>
-    <input class="num-control" v-model.number="page">
+    <input class="num-control" :autocomplete="autocomplete" v-model.number="page">
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">of {{ totalPages }}</span>
     </div>
@@ -60,6 +60,7 @@ export default {
     return {
       page: 1,
       prevPage: 1,
+      autocomplete: 'on',
     };
   },
   props: {
@@ -101,6 +102,16 @@ export default {
 
       this.updatePage(Math.round(page));
     },
+  },
+  mounted() {
+    // Workaround related to the problem of form fields not being repopulated correctly using the back button on Chrome.
+    // This component in particular leads to Chrome putting the pagination input value in some other available input
+    // field, and even overwriting any value there. Doesn't seem to happen with other components so far. Obviously, this
+    // still does not fix the core issue in Chrome.
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    if ((/chrome\/\d+/).test(userAgent)) {
+      this.autocomplete = 'off';
+    }
   },
 };
 </script>
