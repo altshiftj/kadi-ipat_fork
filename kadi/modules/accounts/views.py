@@ -65,6 +65,7 @@ def login():
 
 @bp.route("/login/<provider>", methods=["GET", "POST"])
 @limiter.limit("10/minute")
+@limiter.limit("100/minute", key_func=lambda: "login_global")
 def login_with_provider(provider):
     """Page to log in with a specific authentication provider."""
     if current_user.is_authenticated:
