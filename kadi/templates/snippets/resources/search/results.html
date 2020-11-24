@@ -44,7 +44,6 @@
 
             <p>@{{ resource.identifier }}</p>
           </div>
-
           <div class="col-sm-5 d-sm-flex justify-content-end">
             <div class="text-sm-right">
               <small class="text-muted">
@@ -57,27 +56,30 @@
             </div>
           </div>
         </div>
-        <div class="row">
+
+        {% if resource.plain_description %}
+          <div class="text-muted">
+            {% if "plain_description" in resource._highlights %}
+              {{ resource._highlights["plain_description"] | safe }}
+            {% else %}
+              {{ resource.plain_description | truncate(300, True) }}
+            {% endif %}
+          </div>
+        {% else %}
+          <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
+        {% endif %}
+
+        <div class="row mt-2 align-items-end">
           {% if resource.extras %}
             <div class="{{'col-sm-12' if not resource.extras else 'col-sm-9'}}">
           {% else %}
             <div class="col-sm-12">
           {% endif %}
-              {% if resource.plain_description %}
-                <span class="text-muted">
-                  {% if "plain_description" in resource._highlights %}
-                    {{ resource._highlights["plain_description"] | safe }}
-                  {% else %}
-                    {{ resource.plain_description | truncate(300, True) }}
-                  {% endif %}
-                </span>
-              {% else %}
-                <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
-              {% endif %}
+              {% trans %}Created by{% endtrans %}
+              <identity-popover :user="{{ json_user(resource.creator) }}"></identity-popover>
             </div>
-
           {% if resource.extras %}
-            <div class="col-sm-3 justify-content-sm-end d-flex align-items-end mt-2">
+            <div class="col-sm-3 mt-2 mt-sm-0 justify-content-sm-end d-flex align-items-end">
               <collapse-item id="{{ resource.id }}" :is-collapsed="true">
                 {% trans %}Extra metadata{% endtrans %}
               </collapse-item>

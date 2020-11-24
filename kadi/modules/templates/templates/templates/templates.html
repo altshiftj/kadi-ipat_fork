@@ -52,16 +52,16 @@
     <template #default="paginationProps">
       <card-deck :items="paginationProps.items">
         <template #default="props">
-          <div class="card-body">
-            <a :href="props.item._links.view" class="stretched-link">
+          <a :href="props.item._links.view">
+            <div class="card-body">
               <span class="badge badge-primary font-weight-normal float-right">{$ props.item.type | capitalize $}</span>
               <span class="h5">
                 <strong>{$ props.item.title $}</strong>
               </span>
-              <br>
-              @{$ props.item.identifier $}
-            </a>
-          </div>
+              <p>@{$ props.item.identifier $}</p>
+              {$ i18n.t('misc.createdBy') $} <identity-popover :user="props.item.creator"></identity-popover>
+            </div>
+          </a>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
               {% trans %}Last modified{% endtrans %} <from-now :timestamp="props.item.last_modified"></from-now>
