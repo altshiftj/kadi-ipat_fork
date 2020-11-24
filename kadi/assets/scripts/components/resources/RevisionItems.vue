@@ -22,51 +22,61 @@
       <div v-for="(revision, index) in props.items"
            :key="revision.id"
            :class="{'mb-3': index < props.items.length - 1}">
-        <span v-if="revision.data.state === activeState">
-          <span v-if="revision.diff.state">
-            <span v-if="revision.diff.state.prev === null">
-              <span class="fa-stack">
-                <i class="fas fa-circle fa-stack-2x text-success"></i>
-                <i class="fas fa-sm fa-plus fa-stack-1x text-white"></i>
+        <div class="form-row align-items-center">
+          <div class="col-xl-1 d-xl-flex justify-content-center">
+            <span v-if="revision.data.state === activeState">
+              <span v-if="revision.diff.state">
+                <span v-if="revision.diff.state.prev === null">
+                  <span class="fa-stack">
+                    <i class="fas fa-circle fa-stack-2x text-success"></i>
+                    <i class="fas fa-sm fa-plus fa-stack-1x text-white"></i>
+                  </span>
+                </span>
+                <span v-else>
+                  <span class="fa-stack">
+                    <i class="fas fa-circle fa-stack-2x text-info"></i>
+                    <i class="fas fa-sm fa-trash-restore fa-stack-1x text-white"></i>
+                  </span>
+                </span>
+              </span>
+              <span v-if="!revision.diff.state">
+                <span class="fa-stack">
+                  <i class="fas fa-circle fa-stack-2x text-primary"></i>
+                  <i class="fas fa-sm fa-pen fa-stack-1x text-white"></i>
+                </span>
               </span>
             </span>
-            <span v-else>
+            <span v-if="revision.data.state === deletedState">
               <span class="fa-stack">
-                <i class="fas fa-circle fa-stack-2x text-info"></i>
-                <i class="fas fa-sm fa-trash-restore fa-stack-1x text-white"></i>
+                <i class="fas fa-circle fa-stack-2x text-danger"></i>
+                <i class="fas fa-sm fa-trash fa-stack-1x text-white"></i>
               </span>
             </span>
-          </span>
-          <span v-if="!revision.diff.state">
-            <span class="fa-stack">
-              <i class="fas fa-circle fa-stack-2x text-primary"></i>
-              <i class="fas fa-sm fa-pen fa-stack-1x text-white"></i>
+          </div>
+          <div class="col-xl-8">
+            <identity-popover :user="revision.revision.user"></identity-popover>
+            <span v-if="revision.data.state === activeState">
+              <span v-if="revision.diff.state">
+                <span v-if="revision.diff.state.prev === null">created</span>
+                <span v-else>restored</span>
+              </span>
+              <span v-if="!revision.diff.state">updated</span>
             </span>
-          </span>
-        </span>
-        <span v-if="revision.data.state === deletedState">
-          <span class="fa-stack">
-            <i class="fas fa-circle fa-stack-2x text-danger"></i>
-            <i class="fas fa-sm fa-trash fa-stack-1x text-white"></i>
-          </span>
-        </span>
-        <identity-popover :user="revision.revision.user"></identity-popover>
-        <span v-if="revision.data.state === activeState">
-          <span v-if="revision.diff.state">
-            <span v-if="revision.diff.state.prev === null">created</span>
-            <span v-else>restored</span>
-          </span>
-          <span v-if="!revision.diff.state">updated</span>
-        </span>
-        <span v-if="revision.data.state === deletedState">deleted</span>
-        <a :href="revision._links.view">
-          <slot :revision="revision">
-            <strong>{{ revision.data.title }}</strong>
-          </slot>
-        </a>
-        <small class="text-muted ml-1">
-          <from-now :timestamp="revision.revision.timestamp"></from-now>
-        </small>
+            <span v-if="revision.data.state === deletedState">deleted</span>
+            <slot :revision="revision">
+              <strong>{{ revision.data.title }}</strong>
+            </slot>
+            <br>
+            <a :href="revision._links.view">
+              <i class="fas fa-eye"></i> {{ i18n.t('misc.viewRevision') }}
+            </a>
+          </div>
+          <div class="col-xl-3 d-xl-flex justify-content-end">
+            <small class="text-muted ml-1">
+              <from-now :timestamp="revision.revision.timestamp"></from-now>
+            </small>
+          </div>
+        </div>
       </div>
     </template>
   </dynamic-pagination>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-11-16 17:43+0100\n"
+"POT-Creation-Date: 2020-11-24 17:13+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -195,7 +195,7 @@ msgstr "Passwörter stimmen nicht überein."
 #: modules/accounts/forms.py:134
 #: modules/accounts/templates/accounts/register.html:24
 #: modules/accounts/templates/accounts/snippets/login_local.html:25
-#: modules/accounts/views.py:231
+#: modules/accounts/views.py:232
 msgid "Register"
 msgstr "Registrieren"
 
@@ -219,78 +219,78 @@ msgstr "Anfrage absenden"
 msgid "Save new password"
 msgstr "Neues Passwort speichern"
 
-#: modules/accounts/views.py:103 modules/accounts/views.py:131
+#: modules/accounts/views.py:104 modules/accounts/views.py:132
 msgid "Invalid credentials."
 msgstr "Ungültige Anmeldedaten."
 
-#: modules/accounts/views.py:128 modules/accounts/views.py:165
-#: modules/accounts/views.py:229
+#: modules/accounts/views.py:129 modules/accounts/views.py:166
+#: modules/accounts/views.py:230
 msgid "Error registering user."
 msgstr "Fehler bei der Registrierung des Benutzers."
 
-#: modules/accounts/views.py:145 modules/accounts/views.py:183
+#: modules/accounts/views.py:146 modules/accounts/views.py:184
 msgid "Invalid identity provider."
 msgstr "Ungültiger Identity Provider."
 
-#: modules/accounts/views.py:173
+#: modules/accounts/views.py:174
 msgid "Login failed"
 msgstr "Anmeldung fehlgeschlagen"
 
-#: modules/accounts/views.py:192 modules/settings/views.py:50
+#: modules/accounts/views.py:193 modules/settings/views.py:50
 msgid "A confirmation email has been sent."
 msgstr "Eine Bestätigungs-E-Mail wurde gesendet."
 
-#: modules/accounts/views.py:194 modules/settings/views.py:52
+#: modules/accounts/views.py:195 modules/settings/views.py:52
 msgid "Could not send confirmation email."
 msgstr "Bestätigungs-E-Mail konnte nicht gesendet werden."
 
-#: modules/accounts/views.py:226
+#: modules/accounts/views.py:227
 msgid "You are now a registered user."
 msgstr "Sie sind jetzt ein registrierter Benutzer."
 
-#: modules/accounts/views.py:258
+#: modules/accounts/views.py:259
 msgid "Email confirmation"
 msgstr "E-Mail-Bestätigung"
 
-#: modules/accounts/views.py:279 modules/accounts/views.py:338
+#: modules/accounts/views.py:280 modules/accounts/views.py:339
 msgid "Token invalid or expired."
 msgstr "Token ungültig oder abgelaufen."
 
-#: modules/accounts/views.py:287
+#: modules/accounts/views.py:288
 msgid "Email confirmed successfully."
 msgstr "E-Mail erfolgreich bestätigt."
 
-#: modules/accounts/views.py:310
+#: modules/accounts/views.py:311
 msgid "Could not send password reset email."
 msgstr "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden."
 
-#: modules/accounts/views.py:313
+#: modules/accounts/views.py:314
 msgid "A password reset email has been sent."
 msgstr "Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet."
 
 #: modules/accounts/templates/accounts/request_password_reset.html:21
-#: modules/accounts/views.py:318
+#: modules/accounts/views.py:319
 msgid "Password reset request"
 msgstr "Anforderung zum Zurücksetzen des Passworts"
 
-#: modules/accounts/views.py:347 modules/settings/views.py:124
+#: modules/accounts/views.py:348 modules/settings/views.py:124
 msgid "Password changed successfully."
 msgstr "Passwort erfolgreich geändert."
 
-#: modules/accounts/views.py:351
+#: modules/accounts/views.py:352
 msgid "Password reset"
 msgstr "Passwort zurücksetzen"
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:375 modules/collections/forms.py:231
+#: modules/accounts/views.py:376 modules/collections/forms.py:231
 #: modules/groups/forms.py:111 modules/records/forms.py:356
 #: modules/templates/forms.py:252 templates/base.html:44
 msgid "Users"
 msgstr "Benutzer"
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: modules/accounts/views.py:400
+#: modules/accounts/views.py:401
 msgid "Resources"
 msgstr "Ressourcen"
 
@@ -430,7 +430,7 @@ msgid "Templates shared with this user"
 msgstr "Mit diesem Benutzer geteilte Templates"
 
 #: modules/accounts/templates/accounts/view_resources.html:81
-#: modules/templates/templates/templates/templates.html:51
+#: modules/templates/templates/templates/templates.html:49
 msgid "No templates."
 msgstr "Keine Templates."
 
@@ -438,11 +438,11 @@ msgstr "Keine Templates."
 #: modules/main/templates/main/home.html:79
 #: modules/main/templates/main/home.html:141
 #: modules/records/templates/records/snippets/view_files.html:54
-#: modules/templates/templates/templates/templates.html:69
+#: modules/templates/templates/templates/templates.html:67
 #: modules/workflows/templates/workflows/workflows.html:48
 #: templates/snippets/resources/search/form.html:58
 #: templates/snippets/resources/search/form.html:59
-#: templates/snippets/resources/search/results.html:55
+#: templates/snippets/resources/search/results.html:54
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
@@ -1019,7 +1019,7 @@ msgstr "Neueste Updates"
 #: modules/records/templates/records/publish_record.html:70
 #: modules/settings/templates/settings/manage_services.html:58
 #: templates/snippets/resources/basic_info.html:34
-#: templates/snippets/resources/search/results.html:75
+#: templates/snippets/resources/search/results.html:69
 msgid "No description."
 msgstr "Keine Beschreibung."
 
@@ -1360,6 +1360,7 @@ msgstr ""
 #: modules/records/templates/records/view_file.html:61
 #: modules/templates/templates/templates/snippets/view_overview.html:82
 #: templates/snippets/resources/basic_info.html:41
+#: templates/snippets/resources/search/results.html:78
 msgid "Created by"
 msgstr "Erstellt von"
 
@@ -1436,7 +1437,7 @@ msgstr "Record kopieren"
 
 #: modules/records/templates/records/snippets/view_overview.html:81
 #: modules/records/templates/records/snippets/view_overview.html:92
-#: templates/snippets/resources/search/results.html:82
+#: templates/snippets/resources/search/results.html:84
 msgid "Extra metadata"
 msgstr "Extra-Metadaten"
 
@@ -1807,10 +1808,10 @@ msgstr "absteigend"
 msgid "Search extras"
 msgstr "Extras durchsuchen"
 
-#: templates/snippets/resources/search/results.html:51
+#: templates/snippets/resources/search/results.html:50
 msgid "Created"
 msgstr "Erstellt"
 
-#: templates/snippets/resources/search/results.html:105
+#: templates/snippets/resources/search/results.html:107
 msgid "No results."
 msgstr "Keine Ergebnisse."

@@ -26,7 +26,8 @@
     "lastModifiedAt": "Last modified at",
     "noResults": "No results.",
     "quickSearch": "Quick search",
-    "show": "Show"
+    "show": "Show",
+    "viewRevision": "View revision"
   },
   "success": {
     "createTemplateIdentifier": "Template '{{identifier}}' created successfully.",
