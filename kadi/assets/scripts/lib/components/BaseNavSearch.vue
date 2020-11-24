@@ -15,18 +15,14 @@
 <template>
   <div class="dropdown" ref="dropdown">
     <div class="input-group input-group-sm reponsive-width" data-toggle="dropdown">
-      <input id="input"
-             class="form-control custom-input"
-             :placeholder="i18n.t('misc.quickSearch')"
-             v-model="query"
-             ref="input">
+      <input class="form-control custom-input" :placeholder="i18n.t('misc.quickSearch')" v-model="query" ref="input">
       <div class="input-group-append" v-if="query">
-        <button id="clear-btn" type="button" class="btn btn-sm input-group-append-content" @click.stop="clearQuery">
+        <button type="button" class="btn btn-sm clear-btn input-group-append-content" @click.stop="clearQuery">
           <i class="fas fa-times"></i>
         </button>
       </div>
       <div class="input-group-append" v-else>
-        <span id="search-btn" class="input-group-text input-group-append-content">
+        <span class="search-btn input-group-text input-group-append-content">
           <i class="fas fa-sm fa-search"></i>
         </span>
       </div>
@@ -57,12 +53,12 @@
 </template>
 
 <style lang="scss" scoped>
-#clear-btn, #search-btn {
-  background-color: #1a252f;
+.clear-btn, .search-btn {
+  background-color: #1a252f !important;
   transition: none;
 }
 
-#input {
+.custom-input {
   background-color: #1a252f;
   border: none;
   box-shadow: none;
@@ -71,8 +67,8 @@
 }
 
 .dropdown.show {
-  #input, #clear-btn, #search-btn {
-    background-color: white;
+  .custom-input, .clear-btn, .search-btn {
+    background-color: white !important;
   }
 }
 

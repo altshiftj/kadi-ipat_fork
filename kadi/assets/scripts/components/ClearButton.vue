@@ -14,7 +14,7 @@
 
 <template>
   <div class="input-group-append" v-if="input">
-    <button id="clear-btn" type="button" class="btn btn-sm" :class="classes" @click="clearInput">
+    <button type="button" class="btn btn-sm clear-btn" :class="classes" @click="clearInput">
       <i class="fas fa-sm fa-times" v-if="small"></i>
       <i class="fas fa-times" v-else></i>
     </button>
@@ -22,7 +22,7 @@
 </template>
 
 <style scoped>
-#clear-btn {
+.clear-btn {
   background-color: white !important;
   border: 1px solid #ced4da;
   color: #aab7b8 !important;
