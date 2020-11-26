@@ -268,13 +268,13 @@ def manage_permissions(id, qparams):
         db.session.commit()
 
     elif records_form.validate_on_submit():
-        records = collection.records.filter(
-            Record.id.in_(
-                get_permitted_objects(
-                    current_user, "permissions", "record"
-                ).with_entities(Record.id)
-            )
+        record_ids = (
+            get_permitted_objects(current_user, "permissions", "record")
+            .active()
+            .with_entities(Record.id)
         )
+        records = collection.records.filter(Record.id.in_(record_ids))
+
         for record in records:
             # Always remove the roles first, which easily allows changing existing roles
             # as well.
