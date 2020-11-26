@@ -72,15 +72,13 @@ Postgres
 ~~~~~~~~
 
 To set up Postgres, a user and a database belonging to that user have to be
-created:
+created. When prompted for a password, use ``kadi``. This way, the default
+configuration of the application does not need to be changed later on.
 
 .. code-block:: bash
 
   sudo -u postgres createuser -P kadi
   sudo -u postgres createdb -O kadi kadi -E utf-8
-
-When prompted for a password, use ``kadi``. This way, the default configuration
-of the application does not need to be changed later on.
 
 .. _installation-development-manual-configuration-kadi4mat:
 
