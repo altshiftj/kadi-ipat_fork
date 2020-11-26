@@ -14,6 +14,8 @@
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.lib.resources.api import change_role
+from kadi.lib.resources.api import get_resource_group_roles
+from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
 from tests.utils import check_api_response
@@ -127,3 +129,47 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
 
     check_api_response(response, status_code=400)
     assert user.roles.filter_by(object=object_name).one().name == "editor"
+
+
+def test_get_resource_user_roles(dummy_group, dummy_record, dummy_user, new_user):
+    """Test if determining the user roles of a resource works correctly."""
+    # Create some additional user roles, one of which will be excluded.
+    user = new_user()
+    add_role(user, dummy_record, "member")
+    add_role(new_user(), dummy_record, "member")
+
+    user_roles, total = get_resource_user_roles(dummy_record, exclude=[user.id])
+
+    assert len(user_roles) == total == 2
+
+    for user_role in user_roles:
+        if user_role["user"]["id"] == dummy_user.id:
+            assert user_role["role"]["name"] == "admin"
+        else:
+            assert user_role["role"]["name"] == "member"
+
+
+def test_get_resource_group_roles(
+    dummy_group, dummy_record, dummy_user, new_group, new_user
+):
+    """Test if determining the group roles of a resource works correctly."""
+    # Create a new group that is not readable by the dummy user.
+    group = new_group(new_user())
+
+    # Add both group roles to the dummy record.
+    add_role(dummy_group, dummy_record, "member")
+    add_role(group, dummy_record, "member")
+
+    group_roles, total = get_resource_group_roles(dummy_record, user=dummy_user)
+
+    assert len(group_roles) == total == 2
+
+    for group_role in group_roles:
+        assert group_role["role"]["name"] == "member"
+
+        # Check whether the new group only contains some basic attributes, e.g. not the
+        # description.
+        if group_role["group"]["id"] == group.id:
+            assert group_role["group"].get("description") is None
+        else:
+            assert group_role["group"].get("description") is not None

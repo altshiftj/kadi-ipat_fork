@@ -37,7 +37,9 @@
               <small>@{{ subject.user.identity.username }}</small>
             </div>
             <div class="col-md-7" v-if="subject.group">
-              <a :href="subject.group._links.view">
+              <a :is="subject.group._links ? 'a' : 'div'"
+                 :href="subject.group._links ? subject.group._links.view : ''"
+                 :class="{'text-muted': !subject.group._links}">
                 <basic-resource-info :resource="subject.group"></basic-resource-info>
               </a>
             </div>

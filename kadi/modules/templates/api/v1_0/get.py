@@ -24,20 +24,14 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
+from kadi.lib.resources.api import get_resource_group_roles
+from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.accounts.models import User
-from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
-from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
@@ -123,31 +117,13 @@ def get_template_user_roles(id, page, per_page, qparams):
     """Get the user roles of the template specified by the given *id*."""
     template = Template.query.get_or_404(id)
 
-    when = []
-    for index, role in enumerate(get_object_roles("template")):
-        when.append((role["name"], index))
-
-    paginated_user_roles = (
-        get_user_roles("template", object_id=id)
-        .filter(User.id.notin_(qparams["exclude"]))
-        .order_by(
-            (User.id == template.creator.id).desc(),
-            db.case(when, value=Role.name).desc(),
-            User.id,
-        )
-        .paginate(page, per_page, False)
+    items, total = get_resource_user_roles(
+        template, page=page, per_page=per_page, exclude=qparams["exclude"]
     )
-
     data = {
-        "items": UserRoleSchema(obj=template).dump_from_iterable(
-            paginated_user_roles.items
-        ),
+        "items": items,
         **create_pagination_data(
-            paginated_user_roles.total,
-            page,
-            per_page,
-            "api.get_template_user_roles",
-            id=template.id,
+            total, page, per_page, "api.get_template_user_roles", id=template.id
         ),
     }
 
@@ -164,35 +140,19 @@ def get_template_user_roles(id, page, per_page, qparams):
     " in ascending order.",
 )
 def get_template_group_roles(id, page, per_page):
-    """Get the group roles of the template specified by the given *id*."""
+    """Get the group roles of the template specified by the given *id*.
+
+    If a user can manage permissions in this template, all group roles are returned.
+    However, groups that a user can normally not read include only a limited subset of
+    attributes.
+    """
     template = Template.query.get_or_404(id)
 
-    when = []
-    for index, role in enumerate(get_object_roles("template")):
-        when.append((role["name"], index))
-
-    group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
-        Group.id
-    )
-
-    # Already filtered for active groups.
-    paginated_group_roles = (
-        get_group_roles("template", object_id=id)
-        .filter(Group.id.in_(group_ids))
-        .order_by(db.case(when, value=Role.name).desc(), Group.id)
-        .paginate(page, per_page, False)
-    )
-
+    items, total = get_resource_group_roles(template, page=page, per_page=per_page)
     data = {
-        "items": GroupRoleSchema(obj=template).dump_from_iterable(
-            paginated_group_roles.items
-        ),
+        "items": items,
         **create_pagination_data(
-            paginated_group_roles.total,
-            page,
-            per_page,
-            "api.get_template_group_roles",
-            id=template.id,
+            total, page, per_page, "api.get_template_group_roles", id=template.id
         ),
     }
 

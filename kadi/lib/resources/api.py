@@ -21,8 +21,16 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.accounts.models import User
+from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.models import Role
+from kadi.modules.permissions.schemas import GroupRoleSchema
+from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import add_role as _add_role
+from kadi.modules.permissions.utils import get_group_roles
+from kadi.modules.permissions.utils import get_object_roles
+from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.permissions.utils import remove_role as _remove_role
 
 
@@ -238,3 +246,97 @@ def get_selected_resources(
         )
 
     return json_response(200, data)
+
+
+def get_resource_user_roles(resource, page=1, per_page=10, exclude=None):
+    """Get the paginated user roles of a resource.
+
+    :param resource: The resource to get the user roles of. One of :class:`.Record`,
+        :class:`.Collection` or :class:`.Template`.
+    :param page: (optional) The current page.
+     :param per_page: (optional) Items per page.
+    :param exclude: (optional) A list of user IDs to exclude in the results.
+    :return: A tuple containing a list of deserialized user roles and the total amount
+        of user roles.
+    """
+    exclude = exclude if exclude is not None else []
+    object_name = resource.__class__.__tablename__
+
+    when = []
+    for index, role in enumerate(get_object_roles(object_name)):
+        when.append((role["name"], index))
+
+    paginated_user_roles = (
+        get_user_roles(object_name, object_id=resource.id)
+        .filter(User.id.notin_(exclude))
+        .order_by(
+            (User.id == resource.creator.id).desc(),
+            db.case(when, value=Role.name).desc(),
+            User.id,
+        )
+        .paginate(page, per_page, False)
+    )
+
+    items = UserRoleSchema(obj=resource).dump_from_iterable(paginated_user_roles.items)
+
+    return items, paginated_user_roles.total
+
+
+def get_resource_group_roles(resource, page=1, per_page=10, user=None):
+    """Get the paginated group roles of a resource.
+
+    This includes the special case of the given user not having read access to a group
+    (any more) but wanting to change/remove permissions of the group (if the permissions
+    of the user allow them to). Since such groups should still be listed, we include
+    them using a limited subset of group attributes.
+
+    :param resource: The resource to get the group roles of. One of :class:`.Record`,
+        :class:`.Collection` or :class:`.Template`.
+    :param page: (optional) The current page.
+     :param per_page: (optional) Items per page.
+    :param user: (optional) The user to check for any permissions regarding the
+        resulting groups. Defaults to the current user.
+    :return: A tuple containing a list of deserialized group roles and the total amount
+        of user roles.
+    """
+    user = user if user is not None else current_user
+    object_name = resource.__class__.__tablename__
+
+    when = []
+    for index, role in enumerate(get_object_roles(object_name)):
+        when.append((role["name"], index))
+
+    # Already filtered for active groups.
+    group_roles_query = get_group_roles(object_name, object_id=resource.id)
+    group_ids = get_permitted_objects(user, "read", "group").with_entities(Group.id)
+
+    # Check whether we have the special case of including all group roles.
+    include_all_groups = False
+    if has_permission(user, "permissions", object_name, resource.id):
+        include_all_groups = True
+    else:
+        group_roles_query = group_roles_query.filter(Group.id.in_(group_ids))
+
+    paginated_group_roles = group_roles_query.order_by(
+        db.case(when, value=Role.name).desc(), Group.id
+    ).paginate(page, per_page, False)
+
+    items = GroupRoleSchema(obj=resource).dump_from_iterable(
+        paginated_group_roles.items
+    )
+
+    if include_all_groups:
+        group_ids = {group.id for group in group_ids}
+
+        for item in items:
+            group = item["group"]
+
+            if group["id"] not in group_ids:
+                item["group"] = {
+                    "id": group["id"],
+                    "title": group["title"],
+                    "identifier": group["identifier"],
+                    "visibility": group["visibility"],
+                }
+
+    return items, paginated_group_roles.total

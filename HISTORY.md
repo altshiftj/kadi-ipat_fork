@@ -8,6 +8,7 @@
   publish records.
 * Added option to specify a common bind user to use for LDAP operations in the
   LDAP authentication provider.
+* Various smaller bug fixes and GUI improvements.
 
 ## 0.3.0 (2020-11-10)
 

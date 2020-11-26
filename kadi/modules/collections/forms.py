@@ -131,7 +131,10 @@ class NewCollectionForm(BaseCollectionForm):
     copy_permission = DynamicSelectField(
         _l("Permissions"),
         coerce=int,
-        description=_l("Copy the permissions of another collection."),
+        description=_l(
+            "Copy the permissions of another collection. Note that only group roles of"
+            " readable groups are copied."
+        ),
     )
 
     submit = SubmitField(_l("Create Collection"))

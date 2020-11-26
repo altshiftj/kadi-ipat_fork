@@ -24,26 +24,19 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
+from kadi.lib.resources.api import get_resource_group_roles
+from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
-from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
@@ -174,31 +167,13 @@ def get_collection_user_roles(id, page, per_page, qparams):
     """Get the user roles of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
 
-    when = []
-    for index, role in enumerate(get_object_roles("collection")):
-        when.append((role["name"], index))
-
-    paginated_user_roles = (
-        get_user_roles("collection", object_id=id)
-        .filter(User.id.notin_(qparams["exclude"]))
-        .order_by(
-            (User.id == collection.creator.id).desc(),
-            db.case(when, value=Role.name).desc(),
-            User.id,
-        )
-        .paginate(page, per_page, False)
+    items, total = get_resource_user_roles(
+        collection, page=page, per_page=per_page, exclude=qparams["exclude"]
     )
-
     data = {
-        "items": UserRoleSchema(obj=collection).dump_from_iterable(
-            paginated_user_roles.items
-        ),
+        "items": items,
         **create_pagination_data(
-            paginated_user_roles.total,
-            page,
-            per_page,
-            "api.get_collection_user_roles",
-            id=collection.id,
+            total, page, per_page, "api.get_collection_user_roles", id=collection.id
         ),
     }
 
@@ -215,35 +190,19 @@ def get_collection_user_roles(id, page, per_page, qparams):
     " in ascending order.",
 )
 def get_collection_group_roles(id, page, per_page):
-    """Get the group roles of the collection specified by the given *id*."""
+    """Get the group roles of the collection specified by the given *id*.
+
+    If a user can manage permissions in this collection, all group roles are returned.
+    However, groups that a user can normally not read include only a limited subset of
+    attributes.
+    """
     collection = Collection.query.get_active_or_404(id)
 
-    when = []
-    for index, role in enumerate(get_object_roles("collection")):
-        when.append((role["name"], index))
-
-    group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
-        Group.id
-    )
-
-    # Already filtered for active groups.
-    paginated_group_roles = (
-        get_group_roles("collection", object_id=id)
-        .filter(Group.id.in_(group_ids))
-        .order_by(db.case(when, value=Role.name).desc(), Group.id)
-        .paginate(page, per_page, False)
-    )
-
+    items, total = get_resource_group_roles(collection, page=page, per_page=per_page)
     data = {
-        "items": GroupRoleSchema(obj=collection).dump_from_iterable(
-            paginated_group_roles.items
-        ),
+        "items": items,
         **create_pagination_data(
-            paginated_group_roles.total,
-            page,
-            per_page,
-            "api.get_collection_group_roles",
-            id=collection.id,
+            total, page, per_page, "api.get_collection_group_roles", id=collection.id
         ),
     }
 

@@ -214,7 +214,10 @@ class NewRecordForm(BaseRecordForm):
     copy_permission = DynamicSelectField(
         _l("Permissions"),
         coerce=int,
-        description=_l("Copy the permissions of another record."),
+        description=_l(
+            "Copy the permissions of another record. Note that only group roles of"
+            " readable groups are copied."
+        ),
     )
 
     submit = SubmitField(_l("Create record"))

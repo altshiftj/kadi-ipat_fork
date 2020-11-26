@@ -53,7 +53,7 @@ def test_default_resource_creator_permissions(fixture, getfixture, dummy_user):
     model = resource.__class__
     object_name = model.__tablename__
 
-    # Check if the creator has permissions (or a suitable role) allowing him to perform
+    # Check if the creator has permissions (or a suitable role) allowing them to perform
     # any action.
     for action, _ in model.Meta.permissions["actions"]:
         assert has_permission(dummy_user, action, object_name, resource.id)
@@ -132,7 +132,7 @@ def test_get_user_roles(dummy_record, dummy_user):
 
 
 def test_get_group_roles(dummy_group, dummy_record):
-    """Test if determining user roles works correctly."""
+    """Test if determining group roles works correctly."""
     add_role(dummy_group, "record", dummy_record.id, "member")
 
     group_role = get_group_roles("record").first()

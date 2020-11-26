@@ -26,6 +26,8 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
+from kadi.lib.resources.api import get_resource_group_roles
+from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
@@ -33,19 +35,11 @@ from kadi.lib.tasks.models import Task
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
-from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.core import search_records
 from kadi.modules.records.extras import parse_extra_search_queries
 from kadi.modules.records.files import download_file as _download_file
@@ -310,31 +304,13 @@ def get_record_user_roles(id, page, per_page, qparams):
     """Get the user roles of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
-    when = []
-    for index, role in enumerate(get_object_roles("record")):
-        when.append((role["name"], index))
-
-    paginated_user_roles = (
-        get_user_roles("record", object_id=id)
-        .filter(User.id.notin_(qparams["exclude"]))
-        .order_by(
-            (User.id == record.creator.id).desc(),
-            db.case(when, value=Role.name).desc(),
-            User.id,
-        )
-        .paginate(page, per_page, False)
+    items, total = get_resource_user_roles(
+        record, page=page, per_page=per_page, exclude=qparams["exclude"]
     )
-
     data = {
-        "items": UserRoleSchema(obj=record).dump_from_iterable(
-            paginated_user_roles.items
-        ),
+        "items": items,
         **create_pagination_data(
-            paginated_user_roles.total,
-            page,
-            per_page,
-            "api.get_record_user_roles",
-            id=record.id,
+            total, page, per_page, "api.get_record_user_roles", id=record.id
         ),
     }
 
@@ -345,41 +321,26 @@ def get_record_user_roles(id, page, per_page, qparams):
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "group.read")
 @paginated
+# @qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
 @status(
     200,
     "Return a paginated list of group roles, sorted by role name and then by group ID"
     " in ascending order.",
 )
 def get_record_group_roles(id, page, per_page):
-    """Get the group roles of the record specified by the given *id*."""
+    """Get the group roles of the record specified by the given *id*.
+
+    If a user can manage permissions in this record, all group roles are returned.
+    However, groups that a user can normally not read include only a limited subset of
+    attributes.
+    """
     record = Record.query.get_active_or_404(id)
 
-    when = []
-    for index, role in enumerate(get_object_roles("record")):
-        when.append((role["name"], index))
-
-    group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
-        Group.id
-    )
-
-    # Already filtered for active groups.
-    paginated_group_roles = (
-        get_group_roles("record", object_id=id)
-        .filter(Group.id.in_(group_ids))
-        .order_by(db.case(when, value=Role.name).desc(), Group.id)
-        .paginate(page, per_page, False)
-    )
-
+    items, total = get_resource_group_roles(record, page=page, per_page=per_page)
     data = {
-        "items": GroupRoleSchema(obj=record).dump_from_iterable(
-            paginated_group_roles.items
-        ),
+        "items": items,
         **create_pagination_data(
-            paginated_group_roles.total,
-            page,
-            per_page,
-            "api.get_record_group_roles",
-            id=record.id,
+            total, page, per_page, "api.get_record_group_roles", id=record.id
         ),
     }
 

@@ -111,6 +111,9 @@
   <dd class="col-md-10">
     This view allows to explicitly set access permissions for the record to individual users or groups. Currently, this
     works through using predefined roles. Details about the specific actions each role provides can be found using the
-    <em>Role permissions</em> popover in this view.
+    <em>Role permissions</em> popover in this view. Note that group roles are always shown to users being able to manage
+    permissions, even if the group would normally not be visible. This way, existing group roles can always be changed
+    and/or removed, even if a user is not part of the group any more. Such group roles only contain very limited
+    information about the group itself.
   </dd>
 </dl>

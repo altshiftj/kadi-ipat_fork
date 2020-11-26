@@ -105,6 +105,7 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
     user = new_user()
     record = new_record(creator=user)
 
+    # The dummy user and group are the ones that should get the new roles.
     user_role_query = dummy_user.roles.filter_by(object="record", object_id=record.id)
     group_role_query = dummy_group.roles.filter_by(object="record", object_id=record.id)
 
@@ -118,14 +119,26 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
     assert not user_role_query.all()
     assert not group_role_query.all()
 
-    # Give the user permission to read the record to copy the roles from.
+    # Give the user permission to read the record to copy the roles from, which includes
+    # the dummy user as admin.
     add_role(user, "record", dummy_record.id, "member")
-    # Give the group a permission that should be copied over.
+    # Now also include a group permission to the record to copy from, but don't make it
+    # readable by the user that does the copy operation yet.
     add_role(dummy_group, "record", dummy_record.id, "member")
 
     copy_roles(record, dummy_record.id)
 
-    user_role = user_role_query.first()
+    user_role = user_role_query.one()
     assert user_role is not None and user_role.name == "admin"
-    group_role = group_role_query.first()
+    assert not group_role_query.all()
+
+    # Give the user permission to read the group, now it should be copied over too with
+    # the member role.
+    add_role(user, "group", dummy_group.id, "member")
+
+    copy_roles(record, dummy_record.id)
+
+    user_role = user_role_query.one()
+    assert user_role is not None and user_role.name == "admin"
+    group_role = group_role_query.one()
     assert group_role is not None and group_role.name == "member"

@@ -29,8 +29,7 @@
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
-            <a :href="props.item.user ? props.item.user._links.view : props.item.group._links.view"
-               class="stretched-link">
+            <a :is="getLink(props.item) ? 'a' : 'div'" :href="getLink(props.item)" :class="getLinkClass(props.item)">
               <div v-if="props.item.user">
                 <strong>{{ props.item.user.identity.displayname }}</strong>
                 <span v-if="props.item.user && creator === props.item.user.id">(Creator)</span>
@@ -43,7 +42,7 @@
               <div v-if="props.item.group">
                 <img class="img-thumbnail float-xl-right mb-2"
                      width="75"
-                     v-if="props.item.group._links.image"
+                     v-if="props.item.group._links && props.item.group._links.image"
                      :src="props.item.group._links.image + '?ts='
                        + kadi.utils.timestamp(props.item.group.last_modified)">
                 <basic-resource-info :resource="props.item.group"></basic-resource-info>
@@ -71,6 +70,14 @@ export default {
     perPage: {
       type: Number,
       default: 6,
+    },
+  },
+  methods: {
+    getLink(item) {
+      return item.user ? item.user._links.view : (item.group._links ? item.group._links.view : '');
+    },
+    getLinkClass(item) {
+      return (item.group && !item.group._links) ? 'text-muted' : 'stretched-link';
     },
   },
 };

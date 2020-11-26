@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-11-24 17:13+0100\n"
+"POT-Creation-Date: 2020-11-26 17:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -274,8 +274,8 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:376 modules/collections/forms.py:231
-#: modules/groups/forms.py:111 modules/records/forms.py:356
+#: modules/accounts/views.py:376 modules/collections/forms.py:234
+#: modules/groups/forms.py:111 modules/records/forms.py:359
 #: modules/templates/forms.py:252 templates/base.html:44
 msgid "Users"
 msgstr ""
@@ -336,7 +336,7 @@ msgid "Member since"
 msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:28
-#: modules/collections/forms.py:222 modules/collections/forms.py:258
+#: modules/collections/forms.py:225 modules/collections/forms.py:261
 #: modules/collections/templates/collections/snippets/view_overview.html:48
 #: modules/records/templates/records/base.html:19
 #: modules/records/templates/records/export_record.html:19
@@ -352,7 +352,7 @@ msgstr ""
 #: modules/collections/templates/collections/base.html:19
 #: modules/collections/templates/collections/export_collection.html:19
 #: modules/collections/templates/collections/manage_collection_base.html:19
-#: modules/collections/views.py:100 modules/records/forms.py:347
+#: modules/collections/views.py:100 modules/records/forms.py:350
 #: modules/records/templates/records/manage_links.html:29
 #: modules/records/templates/records/snippets/view_links.html:25
 #: templates/base.html:42
@@ -368,10 +368,10 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:31
 #: modules/accounts/templates/accounts/view_resources.html:125
-#: modules/collections/forms.py:233
+#: modules/collections/forms.py:236
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:71 modules/records/forms.py:358
+#: modules/groups/views.py:71 modules/records/forms.py:361
 #: modules/templates/forms.py:254 templates/base.html:43
 msgid "Groups"
 msgstr ""
@@ -557,36 +557,38 @@ msgid "Permissions"
 msgstr ""
 
 #: modules/collections/forms.py:134
-msgid "Copy the permissions of another collection."
+msgid ""
+"Copy the permissions of another collection. Note that only group roles of"
+" readable groups are copied."
 msgstr ""
 
-#: modules/collections/forms.py:137
+#: modules/collections/forms.py:140
 msgid "Create Collection"
 msgstr ""
 
-#: modules/collections/forms.py:207 modules/groups/forms.py:97
-#: modules/records/forms.py:299 modules/records/forms.py:455
+#: modules/collections/forms.py:210 modules/groups/forms.py:97
+#: modules/records/forms.py:302 modules/records/forms.py:458
 #: modules/settings/forms.py:72 modules/settings/forms.py:116
 #: modules/templates/forms.py:223 modules/templates/forms.py:242
 msgid "Save changes"
 msgstr ""
 
-#: modules/collections/forms.py:225
+#: modules/collections/forms.py:228
 msgid "Link records"
 msgstr ""
 
-#: modules/collections/forms.py:248 modules/collections/forms.py:261
-#: modules/groups/forms.py:114 modules/records/forms.py:361
+#: modules/collections/forms.py:251 modules/collections/forms.py:264
+#: modules/groups/forms.py:114 modules/records/forms.py:364
 #: modules/templates/forms.py:257
 msgid "Role"
 msgstr ""
 
-#: modules/collections/forms.py:252 modules/records/forms.py:365
+#: modules/collections/forms.py:255 modules/records/forms.py:368
 #: modules/templates/forms.py:261
 msgid "Add permissions"
 msgstr ""
 
-#: modules/collections/forms.py:266
+#: modules/collections/forms.py:269
 msgid "Apply permissions"
 msgstr ""
 
@@ -940,7 +942,7 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: modules/main/api/internal/get.py:117 modules/records/forms.py:317
+#: modules/main/api/internal/get.py:117 modules/records/forms.py:320
 #: modules/records/templates/records/snippets/link_records.html:40
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
@@ -1130,41 +1132,43 @@ msgid "Link this record with one or multiple collections."
 msgstr ""
 
 #: modules/records/forms.py:217
-msgid "Copy the permissions of another record."
+msgid ""
+"Copy the permissions of another record. Note that only group roles of "
+"readable groups are copied."
 msgstr ""
 
-#: modules/records/forms.py:220
+#: modules/records/forms.py:223
 msgid "Create record"
 msgstr ""
 
-#: modules/records/forms.py:320
+#: modules/records/forms.py:323
 #: modules/records/templates/records/snippets/link_records.html:39
 #: modules/settings/forms.py:123
 #: modules/settings/templates/settings/manage_tokens.html:98
 msgid "Name"
 msgstr ""
 
-#: modules/records/forms.py:326
+#: modules/records/forms.py:329
 msgid "The name or type of the link."
 msgstr ""
 
-#: modules/records/forms.py:329
+#: modules/records/forms.py:332
 msgid "Link record"
 msgstr ""
 
-#: modules/records/forms.py:350
+#: modules/records/forms.py:353
 msgid "Link collections"
 msgstr ""
 
-#: modules/records/forms.py:437
+#: modules/records/forms.py:440
 msgid "Filename"
 msgstr ""
 
-#: modules/records/forms.py:446
+#: modules/records/forms.py:449
 msgid "MIME type"
 msgstr ""
 
-#: modules/records/forms.py:472
+#: modules/records/forms.py:475
 msgid "Name is already in use."
 msgstr ""
 

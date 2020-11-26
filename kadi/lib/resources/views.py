@@ -16,6 +16,8 @@ from flask_login import current_user
 from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.accounts.models import User
+from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import get_group_roles
@@ -51,7 +53,8 @@ def add_links(model, relationship, resource_ids, user=None):
 def add_roles(model, subject_ids, resource, role_name):
     """Convenience function to add an existing role to users or groups.
 
-    For ease of use in view functions.
+    For ease of use in view functions. Uses
+    :func:`kadi.modules.permissions.utils.add_role` but silently ignores any errors.
 
     :param model: The model of the subject, one of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be added to.
@@ -73,7 +76,9 @@ def add_roles(model, subject_ids, resource, role_name):
 def remove_roles(model, subject_ids, resource):
     """Convenience function to remove roles of users or groups.
 
-    For ease of use in view functions.
+    For ease of use in view functions. Uses
+    :func:`kadi.modules.permissions.utils.remove_role`. In case of users, the resource
+    creator's role will always stay intact.
 
     :param model: The model of the subject, one of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be removed from.
@@ -90,7 +95,9 @@ def remove_roles(model, subject_ids, resource):
 def copy_roles(resource, resource_id):
     """Convenience function to copy the roles of another resource.
 
-    For ease of use in view functions.
+    For ease of use in view functions. The creator of the new resource needs permission
+    to read the resource to copy the roles from. Additionally, only group roles of
+    groups that the creator can read are copied.
 
     :param resource: The resource the new roles refer to. An instance of
         :class:`.Record`, :class:`.Collection` or :class:`.Group`.
@@ -106,6 +113,12 @@ def copy_roles(resource, resource_id):
         for user, role in user_roles_query:
             add_role(user, object_name, resource.id, role.name)
 
-        group_roles_query = get_group_roles(object_name, object_id=resource_id)
+        # Limit the copied group roles to groups that the creator can at least read.
+        group_ids = get_permitted_objects(
+            resource.creator, "read", "group"
+        ).with_entities(Group.id)
+        group_roles_query = get_group_roles(object_name, object_id=resource_id).filter(
+            Group.id.in_(group_ids)
+        )
         for group, role in group_roles_query:
             add_role(group, object_name, resource.id, role.name)
