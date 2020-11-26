@@ -170,6 +170,9 @@ class LDAPProvider(AuthProviderBase):
         results = search(connection, config["users_dn"], search_filter, attribute_map)
         unbind(connection)
 
+        if results is None:
+            return cls.UserInfo(False)
+
         username = results["username"]
         email = results["email"]
         if username is None or email is None:

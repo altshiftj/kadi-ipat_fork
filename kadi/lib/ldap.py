@@ -95,9 +95,10 @@ def search(
     :param keep_list_attrs: (optional) Flag to indicate if results that have multiple
         values should be returned as lists or not. If not, only the first value of a
         result will be returned.
-    :return: A dictionary similar to the given ``attribute_map``. The LDAP attribute
-        names will be replaced by the respective result value(s) or with ``None`` if the
-        attribute could not be found.
+    :return: A dictionary similar to the given ``attribute_map`` or ``None`` if no
+        results could be retrieved. The LDAP attribute names will be replaced by the
+        respective result value(s) in the result or with ``None`` if the attribute could
+        not be found.
     """
     if not connection.bound and not bind(connection):
         return None
