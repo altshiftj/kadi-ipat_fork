@@ -164,7 +164,10 @@ def preview_file(record_id, file_id):
 
     preview_type = get_preview_type(file, use_fallback=False)
     if preview_type in ["image", "pdf"]:
-        return _preview_file(file)
+        response = _preview_file(file)
+
+        if response is not None:
+            return response
 
     abort(404)
 
@@ -180,4 +183,8 @@ def download_temporary_file(record_id, temporary_file_id):
     if temporary_file.record != record:
         abort(404)
 
-    return _download_temporary_file(temporary_file)
+    response = _download_temporary_file(temporary_file)
+    if response is not None:
+        return response
+
+    abort(404)

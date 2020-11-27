@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
 from functools import partial
 
 from flask import abort
@@ -38,7 +39,9 @@ def preview_group_image(id):
 
     if group.image_name:
         filepath = create_misc_uploads_path(str(group.image_name))
-        return send_file(filepath, mimetype="image/jpeg")
+
+        if os.path.isfile(filepath):
+            return send_file(filepath, mimetype="image/jpeg")
 
     abort(404)
 

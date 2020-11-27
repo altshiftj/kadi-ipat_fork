@@ -164,11 +164,15 @@ def download_file(file):
     """Send a file to a client as attachment for download.
 
     :param file: The :class:`.File` to download.
-    :return: The response object or ``None`` if the given file has an incompatible
-        storage type.
+    :return: The response object or ``None`` if the given file could not be found or has
+        an incompatible storage type.
     """
     if file.storage_type == "local":
         filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+
+        if not os.path.isfile(filepath):
+            return None
+
         return send_file(
             filepath,
             mimetype=file.mimetype,
@@ -188,12 +192,16 @@ def preview_file(file):
     type of the response (see :attr:`.File.magic_mimetype`).
 
     :param file: The :class:`.File` to send to the client.
-    :return: The response object or ``None`` if the given file has an incompatible
-        storage type.
+    :return: The response object or ``None`` if the given file could not be found has an
+        incompatible storage type.
     """
 
     if file.storage_type == "local":
         filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+
+        if not os.path.isfile(filepath):
+            return None
+
         return send_file(filepath, mimetype=file.magic_mimetype)
 
     return None
@@ -327,9 +335,14 @@ def download_temporary_file(temporary_file):
     """Send a temporary file to a client as attachment for download.
 
     :param temporary_file: The :class:`.TemporaryFile` to download.
-    :return: The response object.
+    :return: The response object or ``None`` if the given temporary file could not be
+        found.
     """
     filepath = create_filepath(str(temporary_file.id))
+
+    if not os.path.isfile(filepath):
+        return None
+
     return send_file(
         filepath,
         mimetype=temporary_file.mimetype,

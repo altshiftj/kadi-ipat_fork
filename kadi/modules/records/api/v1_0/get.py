@@ -504,7 +504,11 @@ def download_file(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    return _download_file(file)
+    response = _download_file(file)
+    if response is not None:
+        return response
+
+    abort(404)
 
 
 @route("/records/<int:id>/files/revisions")
