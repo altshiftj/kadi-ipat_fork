@@ -59,22 +59,29 @@ def preview_user_image(id):
 def select_users(qparams):
     """Search users in dynamic selections.
 
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that
+    technically, identities are returned, not users. Therefore, users with multiple
+    identities may be included multiple times.
     """
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
-        identities_query = model.query.filter(
-            db.or_(
-                model.displayname.ilike(f"%{qparams['term']}%"),
-                model.username.ilike(f"%{qparams['term']}%"),
-            ),
-            model.user_id.notin_(qparams["exclude"]),
-        ).with_entities(
-            model.displayname.label("displayname"),
-            model.username,
-            model.user_id,
-            db.literal(model.Meta.identity_type["name"]).label("type"),
+        identities_query = (
+            model.query.join(User, User.id == model.user_id)
+            .filter(
+                db.or_(
+                    model.displayname.ilike(f"%{qparams['term']}%"),
+                    model.username.ilike(f"%{qparams['term']}%"),
+                ),
+                model.user_id.notin_(qparams["exclude"]),
+                User.state == "active",
+            )
+            .with_entities(
+                model.displayname.label("displayname"),
+                model.username,
+                model.user_id,
+                db.literal(model.Meta.identity_type["name"]).label("type"),
+            )
         )
 
         identity_queries.append(identities_query)

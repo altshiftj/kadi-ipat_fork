@@ -36,6 +36,7 @@ def _before_app_request():
         if (
             current_user.state != "active"
             or current_user.is_merged
+            or current_user.identity is None
             or current_user.identity.type not in auth_providers
         ):
             logout_user()

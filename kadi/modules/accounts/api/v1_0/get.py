@@ -58,10 +58,11 @@ route = partial(bp.route, methods=["GET"])
 )
 @status(
     200,
-    "Return a paginated list of users, sorted by creation date in descending order.",
+    "Return a paginated list of active users, sorted by creation date in descending"
+    " order.",
 )
 def get_users(page, per_page, qparams):
-    """Get all users."""
+    """Get all active users."""
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
@@ -79,7 +80,7 @@ def get_users(page, per_page, qparams):
     # No need to filter out merged users, as they do not have any identities and
     # therefore should not appear here anyway.
     paginated_users = (
-        User.query.filter(User.id.in_(user_ids))
+        User.query.filter(User.id.in_(user_ids), User.state == "active")
         .order_by(User.created_at.desc())
         .paginate(page, per_page, False)
     )

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-11-26 17:53+0100\n"
+"POT-Creation-Date: 2020-11-27 17:06+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -143,7 +143,7 @@ msgstr "Widerrufen"
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: modules/accounts/blueprint.py:48
+#: modules/accounts/blueprint.py:49
 msgid "This account is currently inactive."
 msgstr "Dieses Konto ist derzeit inaktiv."
 
@@ -346,7 +346,7 @@ msgid "No users."
 msgstr "Keine Benutzer."
 
 #: modules/accounts/templates/accounts/users.html:53
-#: modules/accounts/templates/accounts/view_user.html:81
+#: modules/accounts/templates/accounts/view_user.html:90
 msgid "Member since"
 msgstr "Mitglied seit"
 
@@ -456,30 +456,34 @@ msgstr "Zuletzt geändert"
 msgid "No groups."
 msgstr "Keine Gruppen."
 
-#: modules/accounts/templates/accounts/view_user.html:33
+#: modules/accounts/templates/accounts/view_user.html:31
+msgid "Inactive"
+msgstr "Inaktiv"
+
+#: modules/accounts/templates/accounts/view_user.html:42
 #: modules/records/templates/records/view_file.html:36
 #: modules/templates/templates/templates/snippets/view_overview.html:24
 #: templates/snippets/resources/basic_info.html:26
 msgid "Persistent ID"
 msgstr "Persistente ID"
 
-#: modules/accounts/templates/accounts/view_user.html:39
+#: modules/accounts/templates/accounts/view_user.html:48
 msgid "Only you can view your email address."
 msgstr "Nur Sie können Ihre E-Mail-Adresse sehen."
 
-#: modules/accounts/templates/accounts/view_user.html:50
+#: modules/accounts/templates/accounts/view_user.html:59
 msgid "Confirmed"
 msgstr "Bestätigt"
 
-#: modules/accounts/templates/accounts/view_user.html:61
+#: modules/accounts/templates/accounts/view_user.html:70
 msgid "No information provided."
 msgstr "Keine Angaben gemacht."
 
-#: modules/accounts/templates/accounts/view_user.html:70
+#: modules/accounts/templates/accounts/view_user.html:79
 msgid "Edit profile"
 msgstr "Profil bearbeiten"
 
-#: modules/accounts/templates/accounts/view_user.html:92
+#: modules/accounts/templates/accounts/view_user.html:101
 msgid "Also known as:"
 msgstr "Auch bekannt als:"
 

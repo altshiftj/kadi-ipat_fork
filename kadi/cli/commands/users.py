@@ -24,12 +24,13 @@ from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.ext.db import db
 from kadi.modules.accounts.forms import RegistrationForm
+from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
 
 
 @kadi.group()
 def users():
-    """Utility commands for local user management."""
+    """Utility commands for managing users."""
 
 
 @users.command()
@@ -91,3 +92,53 @@ def create():
             echo("Initial password: " + password)
     else:
         danger("Error creating user.")
+
+
+@users.command()
+@click.argument("user_id", type=click.INT)
+def activate(user_id):
+    """Activate an inactive user."""
+    user = User.query.get(user_id)
+
+    if user is None:
+        danger(f"No valid user found with ID {user_id}.")
+        sys.exit(1)
+
+    if user.state == "active":
+        echo("User is already active.")
+        sys.exit(0)
+
+    echo(f"Found user with ID {user_id} with the following identities:")
+    for identity in user.identities:
+        echo(f"  * {identity!r}")
+
+    if click.confirm("\nDo you want to activate this user?"):
+        user.state = "active"
+        db.session.commit()
+
+        success("User activated successfully.")
+
+
+@users.command()
+@click.argument("user_id", type=click.INT)
+def deactivate(user_id):
+    """Deactivate an active user."""
+    user = User.query.get(user_id)
+
+    if user is None:
+        danger(f"No valid user found with ID {user_id}.")
+        sys.exit(1)
+
+    if user.state == "inactive":
+        echo("User is already inactive.")
+        sys.exit(0)
+
+    echo(f"Found user with ID {user_id} with the following identities:")
+    for identity in user.identities:
+        echo(f"  * {identity!r}")
+
+    if click.confirm("\nDo you want to deactivate this user?"):
+        user.state = "inactive"
+        db.session.commit()
+
+        success("User deactivated successfully.")

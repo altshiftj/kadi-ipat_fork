@@ -25,6 +25,15 @@
              src="{{ url_for('api.preview_user_image', id=user.id, ts=user.last_modified | timestamp) }}">
       {% endif %}
 
+      {% if user.state == "inactive" %}
+        <h5>
+          <span class="badge badge-danger">
+            {% trans %}Inactive{% endtrans %}
+          </span>
+        </h5>
+        <br>
+      {% endif %}
+
       <p class="h5 font-weight-bold">{{ user.identity.displayname }}</p>
       <p class="mt-2">
         @{{ user.identity.username }}
