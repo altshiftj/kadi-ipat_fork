@@ -90,7 +90,7 @@
           <iframe :src="previewData.data" frameborder="0" class="w-100" style="height: 75vh;" allowfullscreen></iframe>
         </div>
         <div v-else-if="previewData.type === 'archive'">
-          <zip-viewer class="mt-3 mr-3" :entries="previewData.data"></zip-viewer>
+          <archive-viewer class="mt-3 mr-3" :entries="previewData.data"></archive-viewer>
         </div>
         <div class="mt-3 mb-2 mx-3" v-else>
           <text-viewer :text="previewData.data" :encoding="previewData.type.split(';')[1].toUpperCase()"></text-viewer>

@@ -27,7 +27,7 @@
         <collapse-item :id="entry.id" show-icon-class="fas fa-folder" hide-icon-class="fas fa-folder-open">
           <strong>{{ entry.name }}</strong>
         </collapse-item>
-        <zip-viewer class="collapse show" :id="entry.id" :entries="entry.files"></zip-viewer>
+        <archive-viewer class="collapse show" :id="entry.id" :entries="entry.files"></archive-viewer>
       </div>
     </li>
   </ul>
