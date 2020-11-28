@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-11-27 17:06+0100\n"
+"POT-Creation-Date: 2020-11-28 14:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -420,8 +420,8 @@ msgid "No templates."
 msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:109
-#: modules/main/templates/main/home.html:79
-#: modules/main/templates/main/home.html:141
+#: modules/main/templates/main/home.html:92
+#: modules/main/templates/main/home.html:154
 #: modules/records/templates/records/snippets/view_files.html:54
 #: modules/templates/templates/templates/templates.html:67
 #: modules/workflows/templates/workflows/workflows.html:48
@@ -933,14 +933,14 @@ msgid "Home"
 msgstr ""
 
 #: modules/main/templates/main/about.html:19
-#: modules/main/templates/main/home.html:34
+#: modules/main/templates/main/home.html:47
 #: modules/main/templates/main/index.html:46 modules/main/views.py:85
 #: modules/settings/forms.py:64 templates/base.html:212
 msgid "About"
 msgstr ""
 
 #: modules/main/templates/main/help.html:19
-#: modules/main/templates/main/home.html:37
+#: modules/main/templates/main/home.html:50
 #: modules/main/templates/main/index.html:49 modules/main/views.py:91
 #: templates/base.html:213
 msgid "Help"
@@ -973,21 +973,31 @@ msgstr ""
 msgid "Return to the homepage."
 msgstr ""
 
-#: modules/main/templates/main/home.html:23
+#: modules/main/templates/main/home.html:28
+#: modules/main/templates/main/index.html:26
+msgid "Karlsruhe Data Infrastructure"
+msgstr ""
+
+#: modules/main/templates/main/home.html:30
+#: modules/main/templates/main/index.html:28
+msgid "for Materials Science"
+msgstr ""
+
+#: modules/main/templates/main/home.html:40
 #: modules/main/templates/main/index.html:37
 msgid "Welcome to"
 msgstr ""
 
-#: modules/main/templates/main/home.html:26
-msgid "You are currently logged in as"
+#: modules/main/templates/main/home.html:42
+msgid "you are currently logged in as"
 msgstr ""
 
-#: modules/main/templates/main/home.html:44
+#: modules/main/templates/main/home.html:57
 msgid "Latest updates"
 msgstr ""
 
-#: modules/main/templates/main/home.html:72
-#: modules/main/templates/main/home.html:135
+#: modules/main/templates/main/home.html:85
+#: modules/main/templates/main/home.html:148
 #: modules/records/templates/records/publish_record.html:70
 #: modules/settings/templates/settings/manage_services.html:58
 #: templates/snippets/resources/basic_info.html:34
@@ -995,24 +1005,16 @@ msgstr ""
 msgid "No description."
 msgstr ""
 
-#: modules/main/templates/main/home.html:89
+#: modules/main/templates/main/home.html:102
 msgid "None yet."
 msgstr ""
 
-#: modules/main/templates/main/home.html:95
+#: modules/main/templates/main/home.html:108
 msgid "My groups"
 msgstr ""
 
-#: modules/main/templates/main/home.html:101
+#: modules/main/templates/main/home.html:114
 msgid "View all"
-msgstr ""
-
-#: modules/main/templates/main/index.html:26
-msgid "Karlsruhe Data Infrastructure"
-msgstr ""
-
-#: modules/main/templates/main/index.html:28
-msgid "for Materials Science"
 msgstr ""
 
 #: modules/main/templates/main/index.html:38
