@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
 
@@ -45,7 +46,7 @@ class IdentitySchema(KadiSchema):
         return obj.Meta.identity_type["name"]
 
     def _get_email(self, obj):
-        if not obj.user.email_is_private:
+        if obj.user == current_user or not obj.user.email_is_private:
             return obj.email
 
         return None
@@ -64,6 +65,8 @@ class UserSchema(KadiSchema):
     created_at = fields.DateTime(dump_only=True)
 
     last_modified = fields.DateTime(dump_only=True)
+
+    state = fields.String(dump_only=True)
 
     identity = fields.Nested(IdentitySchema, dump_only=True)
 

@@ -60,7 +60,7 @@ def select_users(qparams):
     """Search users in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that
-    technically, identities are returned, not users. Therefore, users with multiple
+    technically identities are returned, not users. Therefore, users with multiple
     identities may be included multiple times.
     """
     identity_queries = []

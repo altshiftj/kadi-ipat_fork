@@ -56,13 +56,18 @@ route = partial(bp.route, methods=["GET"])
     parse=strip,
     description="A query to filter the users by their display name or username.",
 )
+@qparam(
+    "inactive",
+    "",
+    description="Flag indicating whether inactive users should be returned as well."
+    " Specifying any non-empty value will activate this flag.",
+)
 @status(
     200,
-    "Return a paginated list of active users, sorted by creation date in descending"
-    " order.",
+    "Return a paginated list of users, sorted by creation date in descending order.",
 )
 def get_users(page, per_page, qparams):
-    """Get all active users."""
+    """Get all users."""
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
@@ -79,10 +84,12 @@ def get_users(page, per_page, qparams):
 
     # No need to filter out merged users, as they do not have any identities and
     # therefore should not appear here anyway.
-    paginated_users = (
-        User.query.filter(User.id.in_(user_ids), User.state == "active")
-        .order_by(User.created_at.desc())
-        .paginate(page, per_page, False)
+    users_query = User.query.filter(User.id.in_(user_ids))
+    if not qparams["inactive"]:
+        users_query = users_query.filter(User.state == "active")
+
+    paginated_users = users_query.order_by(User.created_at.desc()).paginate(
+        page, per_page, False
     )
 
     data = {
