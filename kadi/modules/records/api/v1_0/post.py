@@ -173,8 +173,9 @@ def add_record_group_role(id, schema):
 def new_upload(id, schema):
     """Initiate a new upload in the record specified by the given *id*.
 
-    Once the new upload is initiated, the actual file chunks can be uploaded using the
-    endpoint specified in the ``_actions.upload_chunk`` property of the upload.
+    Once the new upload is initiated, the actual file chunks can be uploaded by sending
+    one or more *PUT* requests to the endpoint specified in the
+    ``_actions.upload_chunk`` property of the upload.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()

@@ -13,8 +13,6 @@
 # limitations under the License.
 import math
 import operator
-import random
-import string
 from collections import namedtuple
 from datetime import datetime
 from datetime import timezone
@@ -203,16 +201,6 @@ def utcnow():
     :return: A datetime object as specified in Python's ``datetime`` module.
     """
     return datetime.now(timezone.utc)
-
-
-def random_alnum(length=16):
-    """Generate a random alphanumeric string with a given length.
-
-    :param length: (optional) The length of the string.
-    :return: The generated string.
-    """
-    choices = random.choices(string.ascii_letters + string.digits, k=length)
-    return "".join(choices)
 
 
 def get_proxied_object(obj):

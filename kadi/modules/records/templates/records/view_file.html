@@ -23,8 +23,8 @@
         <div class="col-lg-6 mb-2 mb-lg-0">
           <h5>
             <strong>{{ file.name }}</strong>
-            <small class="text-muted">({{ file.size | filesizeformat }})</small>
           </h5>
+          <strong class="text-muted mr-2">{{ file.size | filesizeformat }}</strong>
           <h5 class="d-inline">
             <a href="{{ url_for('records.records', mimetype=file.mimetype ) }}"
                class="badge badge-light border border-muted font-weight-normal"

@@ -33,7 +33,7 @@ new Vue({
         });
     },
     purgeResource(resource) {
-      if (!confirm(i18n.t('warning.purgeResourceTitle'))) {
+      if (!confirm(i18n.t('warning.purgeResourceTitle', {title: resource.title}))) {
         return;
       }
 

@@ -51,7 +51,6 @@ from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
-from kadi.lib.utils import random_alnum
 from kadi.lib.web import contains_query_param
 from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
@@ -315,7 +314,6 @@ def _setup_jinja(app):
             "json_field": json_field,
             "json_user": json_user,
             "modify_query_params": modify_query_params,
-            "random_alnum": random_alnum,
             "registration_allowed": LocalProvider.registration_allowed,
             "static_url": static_url,
             "template_hook": template_hook,

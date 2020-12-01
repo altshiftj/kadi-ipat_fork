@@ -186,8 +186,8 @@ def _resolve_inconsistency(data, resolve=False, verbose=True, msg=None):
     "-r",
     "--resolve",
     is_flag=True,
-    help="Automatically resolve all inconsistencies by removing all inconsistent data"
-    " from the database and/or the file storage.",
+    help="Resolve all inconsistencies by removing all inconsistent data from the"
+    " database and/or the file storage.",
 )
 @click.option(
     "-v",
@@ -203,7 +203,7 @@ def check(resolve, verbose):
     or chunk from the database will be checked for the corresponding data in the file
     storage, taking into account the different states each object can be in.
 
-    Should only be run while the application and celery are not running.
+    Should only be run while the application and Celery are not running.
     """
     files = _collect_files()
     num_inconsistencies = 0

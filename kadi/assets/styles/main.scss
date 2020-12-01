@@ -192,6 +192,10 @@ main {
       }
     }
   }
+
+  .nav-item .nav-link:hover {
+    border-color: #dee2e6;
+  }
 }
 
 .popover {

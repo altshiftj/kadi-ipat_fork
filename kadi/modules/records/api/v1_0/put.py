@@ -62,8 +62,9 @@ def edit_file_data(record_id, file_id, schema):
 
     Will initiate a new upload in the record specified by the given *record_id*
     replacing the data of the file specified by the given *file_id*. Once the new upload
-    is initiated, the actual file chunks can be uploaded using the endpoint specified in
-    the ``_actions.upload_chunk`` property of the upload.
+    is initiated, the actual file chunks can be uploaded by sending one or more *PUT*
+    requests to the endpoint specified in the ``_actions.upload_chunk`` property of the
+    upload.
     """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -106,7 +107,8 @@ def edit_file_data(record_id, file_id, schema):
         "checksum": {"type": "string"},
     },
     type="form",
-    description="The actual data and metadata of the chunk to upload.",
+    description="The actual data and metadata of the chunk to upload. Indices start at"
+    " ``0`` for each file and are incremented in order of the file chunks.",
 )
 @status(200, "Return the updated upload.")
 @status(413, "An upload quota was exceeded.")
@@ -115,8 +117,9 @@ def upload_chunk(record_id, upload_id):
 
     Will upload a chunk of the upload specified by the given *upload_id* of the record
     specified by the given *record_id*. Once all chunks have been uploaded, the upload
-    can be finished using the endpoint specified in the ``_actions.finish_upload``
-    property of the upload. Only uploads owned by the current user can be updated.
+    can be finished by sending a *POST* request to the endpoint specified in the
+    ``_actions.finish_upload`` property of the upload. Only uploads owned by the current
+    user can be updated.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_active_or_404(upload_id)
