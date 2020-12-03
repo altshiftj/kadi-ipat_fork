@@ -1,6 +1,6 @@
 # Release history
 
-## 0.4.0 (Unreleased)
+## 0.4.0 (2020-12-03)
 
 * Added the ability to publish records using different providers, which can be
   registered as plugins.
