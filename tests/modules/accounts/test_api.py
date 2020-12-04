@@ -53,6 +53,20 @@ def test_get_current_user(api_client, dummy_access_token, dummy_user):
     assert response.get_json()["id"] == dummy_user.id
 
 
+def test_get_user_by_identity(api_client, dummy_access_token, dummy_user):
+    """Test the "api.get_user_by_identity" endpoint."""
+    response = api_client(dummy_access_token).get(
+        url_for(
+            "api.get_user_by_identity",
+            identity_type=dummy_user.identity.type,
+            username=dummy_user.identity.username,
+        )
+    )
+
+    check_api_response(response)
+    assert response.get_json()["id"] == dummy_user.id
+
+
 @pytest.mark.parametrize(
     "endpoint,args",
     [

@@ -124,6 +124,25 @@ def get_user(id):
     return json_response(200, UserSchema().dump(user))
 
 
+@route("/users/<identity_type>/<username>")
+@login_required
+@scopes_required("user.read")
+@status(200, "Return the user.")
+def get_user_by_identity(identity_type, username):
+    """Get the user specified by the given *identity_type* and *username*."""
+    provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
+
+    if provider is None:
+        abort(404)
+
+    identity_class = provider["identity_class"]
+    identity = identity_class.query.filter_by(username=username).first_or_404()
+
+    # No need to check if the user was merged, as all identities are migrated to the new
+    # user.
+    return json_response(200, UserSchema().dump(identity.user))
+
+
 @route("/users/<int:id>/identities")
 @login_required
 @scopes_required("user.read")

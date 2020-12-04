@@ -175,16 +175,22 @@ def init_auth_providers(app):
             warnings.warn(f"The provider type '{provider_type}' does not exist.")
             continue
 
-        auth_classes = auth_provider_types[provider_type]
+        auth_classes = auth_provider_types.get(provider_type, {})
 
-        provider_class = get_class_by_name(auth_classes["provider"])
+        provider_class = get_class_by_name(auth_classes.get("provider", ""))
         config["provider_class"] = provider_class
+        if provider_class is None:
+            continue
 
-        identity_class = get_class_by_name(auth_classes["identity"])
+        identity_class = get_class_by_name(auth_classes.get("identity", ""))
         config["identity_class"] = identity_class
+        if identity_class is None:
+            continue
 
-        form_class = get_class_by_name(auth_classes["form"])
+        form_class = get_class_by_name(auth_classes.get("form", ""))
         config["form_class"] = form_class
+        if form_class is None:
+            continue
 
         app.config["AUTH_PROVIDERS"][provider_type] = config
 
