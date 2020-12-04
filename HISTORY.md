@@ -1,6 +1,6 @@
 # Release history
 
-## 0.5.0 (Unreleased)
+## 0.4.1 (2020-12-04)
 
 * Improved some error messages.
 

@@ -22,7 +22,7 @@ tools for development, the usage and endpoints of the HTTP API and also a
   This documentation is still a work in progress and does not cover all aspects
   of Kadi4Mat yet.
 
-Table of Contents
+Table of contents
 =================
 
 .. toctree::
