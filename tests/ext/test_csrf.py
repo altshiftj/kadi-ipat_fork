@@ -63,7 +63,7 @@ def test_csrf_api(monkeypatch, api_client, client, dummy_access_token, user_sess
         )
 
         check_api_response(response, status_code=400)
-        assert response.get_json()["description"] == "The CSRF token is missing."
+        assert "The CSRF token is missing." in response.get_json()["description"]
 
         response = client.post(
             url_for("api.new_record"),

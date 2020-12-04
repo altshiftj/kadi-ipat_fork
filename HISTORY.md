@@ -1,5 +1,9 @@
 # Release history
 
+## 0.5.0 (Unreleased)
+
+* Improved some error messages.
+
 ## 0.4.0 (2020-12-03)
 
 * Added the ability to publish records using different providers, which can be
