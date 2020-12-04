@@ -163,6 +163,8 @@ class BaseConfig:
         "en": "English",
     }
 
+    LOCALE_COOKIE_NAME = "locale"
+
     LOCALE_COOKIE_SECURE = False
 
     LOCALE_DEFAULT = "en"

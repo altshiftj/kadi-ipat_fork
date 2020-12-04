@@ -376,9 +376,9 @@ def get_locale():
     """Get the current locale.
 
     The ``locale`` query parameter of the current request will take precedence, followed
-    by the ``locale`` cookie and finally the default locale. The chosen locale has to be
-    valid, i.e. it has to be configured in the application's configuration in
-    ``LOCALES``.
+    by the locale cookie as configured by ``LOCALE_COOKIE_NAME`` in the application's
+    configuration and finally the default locale. The chosen locale has to be valid,
+    i.e. it has to be configured in the application's configuration in ``LOCALES``.
 
     :return: The current locale. If no valid locale could be found, ``LOCALE_DEFAULT``
         will be returned as configured in the application's configuration.
@@ -388,16 +388,16 @@ def get_locale():
     if not has_request_context():
         return default_locale
 
-    locales = list(current_app.config["LOCALES"].keys())
+    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
 
     if "locale" in request.args:
         locale = request.args.get("locale")
-    elif "locale" in request.cookies:
-        locale = request.cookies.get("locale")
+    elif locale_cookie_name in request.cookies:
+        locale = request.cookies.get(locale_cookie_name)
     else:
         locale = default_locale
 
-    if locale in locales:
+    if locale in list(current_app.config["LOCALES"].keys()):
         return locale
 
     return default_locale

@@ -75,10 +75,19 @@ def _app_errorhandler(e):
 
 @bp.after_app_request
 def _after_app_request(response):
-    if not is_api_request() and request.endpoint != "static":
+    locale = get_locale()
+
+    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
+    locale_cookie = request.cookies.get(locale_cookie_name)
+
+    if (
+        locale != locale_cookie
+        and not is_api_request()
+        and request.endpoint != "static"
+    ):
         response.set_cookie(
-            "locale",
-            value=get_locale(),
+            locale_cookie_name,
+            value=locale,
             max_age=365 * const.ONE_DAY,
             samesite="Lax",
             secure=current_app.config["LOCALE_COOKIE_SECURE"],

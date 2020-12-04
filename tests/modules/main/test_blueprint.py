@@ -84,25 +84,27 @@ def test_app_errorhandler_views(api_client, client, user_session):
 
 def test_after_app_request_locale_cookie(client):
     """Test if the locale cookie is set correctly."""
+    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
+
     for locale in current_app.config["LOCALES"]:
         client.cookie_jar.clear()
 
         client.get("/")
-        cookie = get_cookie(client, "locale")
+        cookie = get_cookie(client, locale_cookie_name)
 
         assert cookie is not None
         assert cookie.value == current_app.config["LOCALE_DEFAULT"]
 
         # Using the request argument.
         client.get("/?locale=" + locale)
-        cookie = get_cookie(client, "locale")
+        cookie = get_cookie(client, locale_cookie_name)
 
         assert cookie is not None
         assert cookie.value == locale
 
         # Using the cookie.
         client.get("/")
-        cookie = get_cookie(client, "locale")
+        cookie = get_cookie(client, locale_cookie_name)
 
         assert cookie is not None
         assert cookie.value == locale
