@@ -34,7 +34,7 @@ from kadi.lib.utils import named_tuple
 
 
 class ExtrasJSONB(db.TypeDecorator):
-    """Custom JSON type for extra record metadata.
+    """Custom JSON type for values containing extra record metadata.
 
     Converts float values to float explicitely, as very large float values would
     otherwise be interpreted as integers. This also works with dictionaries that do not

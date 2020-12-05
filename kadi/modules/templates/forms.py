@@ -114,7 +114,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_type = DynamicSelectField(
         _l("Type"),
-        filters=[strip, normalize],
+        filters=[lower, strip, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
         description=_l("Optional type of a record, e.g. dataset, device, etc."),
     )

@@ -1,5 +1,9 @@
 # Release history
 
+## 0.5.0 (Unreleased)
+
+* Unified record types to be always lowercase.
+
 ## 0.4.1 (2020-12-04)
 
 * Improved some error messages.
