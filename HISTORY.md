@@ -1,5 +1,10 @@
 # Release history
 
+## 0.4.3 (Unreleased)
+
+* Fixed a bug in the latest migration script that caused it not to run under
+  certain circumstances.
+
 ## 0.4.2 (2020-12-07)
 
 * Unified record types to be always lowercase.

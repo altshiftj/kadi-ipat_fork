@@ -36,6 +36,7 @@ def upgrade():
         """
         SELECT id, data
         FROM template
+        WHERE type='record'
         """
     )
 
