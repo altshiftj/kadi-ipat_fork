@@ -1,6 +1,6 @@
 # Release history
 
-## 0.4.3 (Unreleased)
+## 0.4.3 (2020-12-07)
 
 * Fixed a bug in the latest migration script that caused it not to run under
   certain circumstances.
