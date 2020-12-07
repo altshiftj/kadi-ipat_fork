@@ -56,20 +56,18 @@
             </div>
           </div>
         </div>
-
-        {% if resource.plain_description %}
-          <div class="text-muted">
+        <div class="text-muted pb-2">
+          {% if resource.plain_description %}
             {% if "plain_description" in resource._highlights %}
               {{ resource._highlights["plain_description"] | safe }}
             {% else %}
               {{ resource.plain_description | truncate(300, True) }}
             {% endif %}
-          </div>
-        {% else %}
-          <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
-        {% endif %}
-
-        <div class="row mt-2 align-items-end">
+          {% else %}
+            <em>{% trans %}No description.{% endtrans %}</em>
+          {% endif %}
+        </div>
+        <div class="row align-items-end">
           {% if resource.extras %}
             <div class="{{'col-sm-12' if not resource.extras else 'col-sm-9'}}">
           {% else %}
