@@ -57,7 +57,7 @@ class CollectionSchema(KadiSchema):
 
     title = NonEmptyString(
         required=True,
-        filters=[strip, normalize],
+        filters=[normalize],
         validate=Length(
             max=Collection.Meta.check_constraints["title"]["length"]["max"]
         ),

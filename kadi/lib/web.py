@@ -107,8 +107,9 @@ def qparam(
         specified multiple times and should be retrieved as list value.
     :param type: (optional) A type to coerce the value/each value of the query
         parameter into. If the coercion fails, the default value will be taken instead.
-    :param parse: (optional) A function to further parse the parameter value after the
-        coercion. Must take and return a single parameter value.
+    :param parse: (optional) A function or list of functions to further parse the
+        parameter value after the coercion. Each function must take and return a single
+        parameter value.
     :param description: (optional) A description of the query parameter, which may be
         used for generating the API documentation. Supports reST syntax.
     """
@@ -141,7 +142,11 @@ def qparam(
                 value = request.args.get(location, default=default, type=type)
 
             if parse is not None:
-                value = parse(value)
+                if isinstance(parse, list):
+                    for parse_func in parse:
+                        value = parse_func(value)
+                else:
+                    value = parse(value)
 
             if "qparams" in kwargs:
                 kwargs["qparams"][name] = value

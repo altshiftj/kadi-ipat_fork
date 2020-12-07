@@ -16,7 +16,6 @@ from marshmallow.validate import Length
 
 from .models import Workflow
 from kadi.lib.conversion import normalize
-from kadi.lib.conversion import strip
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 from kadi.lib.web import url_for
@@ -32,7 +31,7 @@ class WorkflowSchema(KadiSchema):
 
     name = NonEmptyString(
         required=True,
-        filters=[strip, normalize],
+        filters=[normalize],
         validate=Length(max=Workflow.Meta.check_constraints["name"]["length"]["max"]),
     )
 

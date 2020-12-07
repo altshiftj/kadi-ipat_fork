@@ -27,7 +27,6 @@ from wtforms.validators import StopValidation
 
 from .conversion import lower
 from .conversion import normalize
-from .conversion import strip
 from .validation import validate_identifier as _validate_identifier
 from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_username as _validate_username
@@ -128,7 +127,7 @@ class TagsField(DynamicMultiSelectField):
 
         data = []
         for value in self.data:
-            for converter in [lower, strip, normalize]:
+            for converter in [lower, normalize]:
                 value = converter(value)
 
             if value not in data:

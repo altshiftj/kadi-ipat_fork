@@ -79,11 +79,11 @@ class ExtraSchema(KadiSchema):
     :attr:`.Record.extras`.
     """
 
-    key = NonEmptyString(required=True, filters=[strip, normalize])
+    key = NonEmptyString(required=True, filters=[normalize])
 
     value = fields.Raw(missing=None)
 
-    unit = NonEmptyString(missing=None, filters=[strip, normalize])
+    unit = NonEmptyString(missing=None, filters=[normalize])
 
     type = NonEmptyString(required=True, filters=[strip])
 

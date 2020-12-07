@@ -44,7 +44,7 @@ class BaseTemplateForm(KadiForm):
 
     title = StringField(
         _l("Title"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
@@ -97,7 +97,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_title = StringField(
         _l("Title"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             Length(max=Record.Meta.check_constraints["title"]["length"]["max"])
         ],
@@ -114,7 +114,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_type = DynamicSelectField(
         _l("Type"),
-        filters=[lower, strip, normalize],
+        filters=[lower, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
         description=_l("Optional type of a record, e.g. dataset, device, etc."),
     )

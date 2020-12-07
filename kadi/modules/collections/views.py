@@ -33,6 +33,7 @@ from .forms import NewCollectionForm
 from .models import Collection
 from .utils import get_export_data
 from kadi.ext.db import db
+from kadi.lib.conversion import strip
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
@@ -53,7 +54,7 @@ from kadi.modules.records.models import Record
 @bp.route("")
 @login_required
 @paginated(page_max=100)
-@qparam("query", "")
+@qparam("query", "", parse=strip)
 @qparam("sort", "_score")
 @qparam("tag", [], multiple=True)
 @qparam("tag_limit", 25, type=int)

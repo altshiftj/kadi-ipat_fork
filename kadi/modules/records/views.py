@@ -43,6 +43,7 @@ from .models import RecordLink
 from .tasks import start_publish_record_task
 from .utils import get_export_data
 from kadi.ext.db import db
+from kadi.lib.conversion import strip
 from kadi.lib.forms import field_to_dict
 from kadi.lib.publications import get_publication_providers
 from kadi.lib.resources.views import add_links
@@ -67,7 +68,7 @@ from kadi.modules.templates.models import Template
 @bp.route("")
 @login_required
 @paginated(page_max=100)
-@qparam("query", "")
+@qparam("query", "", parse=strip)
 @qparam("sort", "_score")
 @qparam("tag", [], multiple=True)
 @qparam("tag_limit", 25, type=int)

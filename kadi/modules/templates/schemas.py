@@ -55,7 +55,7 @@ class TemplateSchema(KadiSchema):
 
     title = NonEmptyString(
         required=True,
-        filters=[strip, normalize],
+        filters=[normalize],
         validate=Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
     )
 

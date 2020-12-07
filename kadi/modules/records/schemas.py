@@ -65,13 +65,13 @@ class RecordSchema(KadiSchema):
 
     title = NonEmptyString(
         required=True,
-        filters=[strip, normalize],
+        filters=[normalize],
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
     type = NonEmptyString(
         allow_none=True,
-        filters=[lower, strip, normalize],
+        filters=[lower, normalize],
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
     )
 
@@ -227,7 +227,7 @@ class FileSchema(KadiSchema):
 
     name = NonEmptyString(
         required=True,
-        filters=[strip, normalize],
+        filters=[normalize],
         validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
     )
 
@@ -237,7 +237,7 @@ class FileSchema(KadiSchema):
     )
 
     mimetype = NonEmptyString(
-        filters=[lower, strip, normalize],
+        filters=[lower, normalize],
         validate=[
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
             validate_mimetype,
@@ -357,7 +357,7 @@ class UploadSchema(KadiSchema):
 
     name = NonEmptyString(
         required=True,
-        filters=[strip, normalize],
+        filters=[normalize],
         validate=Length(max=Upload.Meta.check_constraints["name"]["length"]["max"]),
     )
 
@@ -367,7 +367,7 @@ class UploadSchema(KadiSchema):
     )
 
     mimetype = NonEmptyString(
-        filters=[lower, strip, normalize],
+        filters=[lower, normalize],
         validate=[
             Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
             validate_mimetype,

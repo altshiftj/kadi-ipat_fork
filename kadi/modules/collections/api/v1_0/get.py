@@ -23,6 +23,8 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
@@ -48,9 +50,15 @@ route = partial(bp.route, methods=["GET"])
 @login_required
 @scopes_required("collection.read")
 @paginated(page_max=100)
-@qparam("query", "", description="The search query.")
+@qparam("query", "", parse=strip, description="The search query.")
 @qparam("sort", "_score", description="The order of the search results.")
-@qparam("tag", [], multiple=True, description="Tags to filter the collections with.")
+@qparam(
+    "tag",
+    [],
+    multiple=True,
+    parse=[lower, normalize],
+    description="Tags to filter the collections with.",
+)
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
     """Get all collections or search and filter for specific collections.

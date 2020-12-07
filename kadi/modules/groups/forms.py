@@ -36,7 +36,7 @@ class BaseGroupForm(KadiForm):
 
     title = StringField(
         _l("Title"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(max=Group.Meta.check_constraints["title"]["length"]["max"]),

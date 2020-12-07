@@ -50,7 +50,7 @@ class GroupSchema(KadiSchema):
 
     title = NonEmptyString(
         required=True,
-        filters=[strip, normalize],
+        filters=[normalize],
         validate=Length(max=Group.Meta.check_constraints["title"]["length"]["max"]),
     )
 

@@ -32,6 +32,7 @@ from .models import Group
 from .utils import delete_group_image
 from .utils import save_group_image
 from kadi.ext.db import db
+from kadi.lib.conversion import strip
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_roles
 from kadi.lib.utils import create_pagination
@@ -46,7 +47,7 @@ from kadi.modules.permissions.core import permission_required
 @bp.route("")
 @login_required
 @paginated(page_max=100)
-@qparam("query", "")
+@qparam("query", "", parse=strip)
 @qparam("sort", "_score")
 def groups(page, per_page, qparams):
     """Group overview page.

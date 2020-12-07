@@ -45,7 +45,7 @@ class BaseCollectionForm(KadiForm):
 
     title = StringField(
         _l("Title"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(max=Collection.Meta.check_constraints["title"]["length"]["max"]),

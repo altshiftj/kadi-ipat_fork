@@ -23,6 +23,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
+from kadi.lib.conversion import strip
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import paginated
@@ -47,7 +48,7 @@ route = partial(bp.route, methods=["GET"])
 @login_required
 @scopes_required("group.read")
 @paginated(page_max=100)
-@qparam("query", "", description="The search query.")
+@qparam("query", "", parse=strip, description="The search query.")
 @qparam("sort", "_score", description="The order of the search results.")
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):

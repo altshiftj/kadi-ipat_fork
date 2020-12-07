@@ -105,7 +105,7 @@ class RegistrationForm(KadiForm):
 
     displayname = StringField(
         _l("Display name"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(

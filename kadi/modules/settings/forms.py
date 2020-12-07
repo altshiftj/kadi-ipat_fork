@@ -45,7 +45,7 @@ class EditProfileForm(KadiForm):
     """
 
     displayname = StringField(
-        _l("Display name"), filters=[strip, normalize], validators=[DataRequired()]
+        _l("Display name"), filters=[normalize], validators=[DataRequired()]
     )
 
     email = StringField(
@@ -121,7 +121,7 @@ class NewAccessTokenForm(KadiForm):
 
     name = StringField(
         _l("Name"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(max=AccessToken.Meta.check_constraints["name"]["length"]["max"]),

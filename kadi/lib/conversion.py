@@ -15,81 +15,83 @@ from jinja2 import Markup
 from markdown import markdown
 
 
-def strip(string):
-    """Strip all surrounding whitespaces in a string.
+def strip(value):
+    """Strip all surrounding whitespaces in one or multiple strings.
 
-    Wrapper for Python's ``strip`` function which allows passing ``None``.
-
-    :param string: The string to strip.
-    :return: The stripped string copy or ``None`` if the input was ``None`` as well.
+    :param value: A single string or a list of strings to strip.
+    :return: The stripped string(s) or ``None`` if the input was ``None`` as well.
     """
-    if string is not None:
-        string = string.strip()
+    if value is not None:
+        if isinstance(value, list):
+            value = [v.strip() for v in value]
+        else:
+            value = value.strip()
 
-    return string
+    return value
 
 
-def normalize(string):
-    """Normalize all whitespaces in a string.
+def normalize(value):
+    """Normalize and strip all whitespaces in one or multiple strings.
 
-    Will strip surrounding whitespaces of the copy and normalize all other whitespaces
-    to exactly one single whitespace each.
-
-    :param string: The string to normalize.
-    :return: The normalized string copy or ``None`` if the input was ``None`` as well.
+    :param value: A single string or a list of strings to normalize.
+    :return: The normalized string(s) or ``None`` if the input was ``None`` as well.
     """
-    if string is not None:
-        string = " ".join(string.split())
+    if value is not None:
+        if isinstance(value, list):
+            value = [" ".join(v.split()) for v in value]
+        else:
+            value = " ".join(value.split())
 
-    return string
+    return value
 
 
-def lower(string):
-    """Lowercase all characters in a string.
+def lower(value):
+    """Lowercase all characters in one or multiple strings.
 
-    Wrapper for Python's ``lower`` function which allows passing ``None``.
-
-    :param string: The string to lowercase.
-    :return: The lowercased string copy or ``None`` if the input was ``None`` as well.
+    :param value: A single string or a list of strings to lowercase.
+    :return: The lowercased string(s) or ``None`` if the input was ``None`` as well.
     """
-    if string is not None:
-        string = string.lower()
+    if value is not None:
+        if isinstance(value, list):
+            value = [v.lower() for v in value]
+        else:
+            value = value.lower()
 
-    return string
+    return value
 
 
-def markdown_to_html(string):
+def markdown_to_html(value):
     """Render a markdown string as HTML.
 
-    :param string: The string to render.
+    :param value: The string to render.
     :return: The rendered string or ``None`` if the input was ``None`` as well.
     """
-    if string is not None:
-        string = markdown(string, extensions=["tables"])
+    if value is not None:
+        value = markdown(value, extensions=["tables"])
 
-    return string
+    return value
 
 
-def strip_markdown(string):
+def strip_markdown(value):
     """Strip a string of its markdown directives.
 
     May not strip all tags, since some allowed (i.e. rendered) tags may not be standard
     markdown and are therefore not included in the library used to render the tags here.
 
-    :param string: The string to strip.
+    :param value: The string to strip.
     :return: The stripped string copy or ``None`` if the input was ``None`` as well.
     """
-    if string is not None:
+    if value is not None:
         # First, escape the string to preserve manually entered HTML.
-        string = Markup.escape(string)
+        value = Markup.escape(value)
         # Second, render markdown tags.
-        string = markdown_to_html(string)
+        value = markdown_to_html(value)
         # Third, strip resulting HTML tags, newlines and normalize whitespace.
-        string = Markup.striptags(string)
+        value = Markup.striptags(value)
         # Finally, undo the first step by unescaping.
-        string = Markup.unescape(string)
+        value = Markup.unescape(value)
 
-    return string
+    return value
 
 
 def to_primitive_type(value):

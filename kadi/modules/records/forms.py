@@ -59,7 +59,7 @@ class BaseRecordForm(KadiForm):
 
     title = StringField(
         _l("Title"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
@@ -79,7 +79,7 @@ class BaseRecordForm(KadiForm):
 
     type = DynamicSelectField(
         _l("Type"),
-        filters=[lower, strip, normalize],
+        filters=[lower, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
         description=_l("Optional type of this record, e.g. dataset, device, etc."),
     )
@@ -321,7 +321,7 @@ class LinkRecordForm(KadiForm):
 
     name = StringField(
         _l("Name"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
@@ -438,7 +438,7 @@ class EditFileForm(KadiForm):
 
     name = StringField(
         _l("Filename"),
-        filters=[strip, normalize],
+        filters=[normalize],
         validators=[
             DataRequired(),
             Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
@@ -447,7 +447,7 @@ class EditFileForm(KadiForm):
 
     mimetype = StringField(
         _l("MIME type"),
-        filters=[lower, strip, normalize],
+        filters=[lower, normalize],
         validators=[
             DataRequired(),
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
