@@ -3,6 +3,7 @@
 ## 0.5.0 (Unreleased)
 
 * Unified record types to be always lowercase.
+* Fixed Zenodo plugin for records with too short descriptions.
 
 ## 0.4.1 (2020-12-04)
 

@@ -128,12 +128,16 @@ def kadi_publish_record(record, provider, client, token, task):
     if provider != PLUGIN_NAME:
         return None
 
+    # Zenodo requires at least 3 characters for the description.
+    description = (
+        record.description if len(record.description) >= 3 else "*No description.*"
+    )
     metadata = {
         "metadata": {
             "upload_type": "dataset",
             "title": record.title,
             "creators": [{"name": record.creator.identity.displayname}],
-            "description": markdown_to_html(record.description),
+            "description": markdown_to_html(description),
             "license": record.license.name if record.license else "notspecified",
             "keywords": [tag.name for tag in record.tags],
         }
