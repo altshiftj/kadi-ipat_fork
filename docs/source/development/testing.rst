@@ -13,15 +13,14 @@ Setting up the environment
 
 For testing code locally, a separate database needs to be created. The setup is
 similar to before (see also :ref:`configuring Postgres
-<installation-development-manual-configuration-postgres>`):
+<installation-development-manual-configuration-postgres>`). When prompted for a
+password, use ``kadi_test`` (again so the default test configuration can be
+used).
 
 .. code-block:: bash
 
   sudo -u postgres createuser -P kadi_test
   sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
-
-When prompted for a password, it is best to use ``kadi_test`` (again so the
-default test configuration can be used).
 
 Running tests
 --------------
@@ -33,9 +32,13 @@ root directory:
 
   pytest
 
-This will run all tests using the current local environment. For running the
-complete test suite that is also run as part of the CI pipeline, tox is used
-instead:
+This will run all backend tests using the current local environment. Pytest
+also includes tons of command line options, e.g. to only run specific tests or
+to print any potential outputs defined in tests, which will be suppressed
+otherwise.
+
+For running the complete test suite that is also run as part of the CI
+pipeline, tox is used:
 
 .. code-block:: bash
 

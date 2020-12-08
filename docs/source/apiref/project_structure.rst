@@ -15,10 +15,11 @@ namely JavaScript code (not including smaller scripts written directly in some
 HTML templates), stylesheets and frontend translations, found in the
 ``scripts``, ``styles`` and ``translations`` directories respectively.
 
-Most code inside the ``scripts`` directory is written in plain (ES6) JavaScript
-that is either used globally or only in certain pages. All files using the
-``.vue`` file extension instead contain `Vue.js <https://vuejs.org>`__
-components, which can be used to build custom, reusable HTML tags.
+Most code inside the ``scripts`` directory is written in plain (non transpiled,
+currently) JavaScript that is either used globally or only in certain pages.
+All files using the ``.vue`` file extension instead contain `Vue.js
+<https://vuejs.org>`__ components, which are used to build custom, reusable
+HTML tags.
 
 The ``styles`` directory contains all stylesheets used by the application.
 Those can be either normal CSS files or ``.scss`` files using the `Sass
