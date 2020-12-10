@@ -218,7 +218,7 @@ class BaseConfig:
     RATELIMIT_ANONYMOUS_USER = "50/minute;5/second"
 
     # Global rate limit for authenticated users.
-    RATELIMIT_AUTHENTICATED_USER = "1000/minute;100/second"
+    RATELIMIT_AUTHENTICATED_USER = "500/minute;50/second"
 
     RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
 
