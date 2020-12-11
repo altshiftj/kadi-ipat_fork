@@ -21,8 +21,8 @@
 
 {% block content %}
   <workflow-editor new-workflow-endpoint="{{ url_for('api.new_workflow') }}"
-                   select-workflows-endpoint="{{ url_for('api.select_workflows') }}"
-                   :initial-workflow-endpoint="kadi.js_resources.initial_workflow_endpoint">
+                   :workflow="workflow"
+                   :editable="true">
   </workflow-editor>
 {% endblock %}
 

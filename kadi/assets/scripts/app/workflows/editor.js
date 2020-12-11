@@ -19,4 +19,11 @@ new Vue({
   components: {
     WorkflowEditor,
   },
+  data: {
+    workflow: null,
+  },
+  mounted() {
+    axios.get(kadi.js_resources.initial_workflow_endpoint)
+      .then((response) => this.workflow = response.data);
+  },
 });

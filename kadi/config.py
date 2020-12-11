@@ -199,6 +199,7 @@ class BaseConfig:
         ],
         "image": ["image/jpeg", "image/png"],
         "pdf": ["application/pdf"],
+        "workflow": ["application/x-flow+json"],
     }
 
     PLUGIN_CONFIG = {}

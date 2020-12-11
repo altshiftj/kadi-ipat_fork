@@ -18,7 +18,6 @@ from marshmallow.validate import OneOf
 from marshmallow.validate import Range
 from marshmallow.validate import ValidationError
 
-from .files import get_preview_type
 from .models import File
 from .models import Record
 from .models import Upload
@@ -286,6 +285,8 @@ class FileSchema(KadiSchema):
         return data
 
     def _generate_links(self, obj):
+        from .files import get_preview_type
+
         links = {
             "self": url_for("api.get_file", record_id=obj.record_id, file_id=obj.id),
             "record": url_for("api.get_record", id=obj.record_id),

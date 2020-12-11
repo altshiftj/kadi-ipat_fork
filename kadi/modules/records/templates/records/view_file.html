@@ -92,6 +92,9 @@
         <div v-else-if="previewData.type === 'archive'">
           <archive-viewer class="mt-3 mr-3" :entries="previewData.data"></archive-viewer>
         </div>
+        <div v-else-if="previewData.type === 'workflow'">
+          <workflow-editor :workflow="previewData.data" :editable="false"></workflow-editor>
+        </div>
         <div class="mt-3 mb-2 mx-3" v-else>
           <text-viewer :text="previewData.data" :encoding="previewData.type.split(';')[1].toUpperCase()"></text-viewer>
         </div>
@@ -106,27 +109,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script type="application/javascript" nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
-      data: {
-        previewData: null,
-        initialized: false,
-      },
-      mounted() {
-        axios.get(kadi.js_resources.get_file_preview_endpoint)
-          .then((response) => {
-            this.previewData = response.data;
-            this.initialized = true;
-          })
-          .catch((error) => {
-            if (error.request.status !== 404) {
-              kadi.alert(i18n.t('error.loadFilePreview'), {xhr: error.request});
-            } else {
-              this.initialized = true;
-            }
-          });
-      },
-    });
-  </script>
+  {{ render_js("app/records/view-file.js")}}
 {% endblock %}

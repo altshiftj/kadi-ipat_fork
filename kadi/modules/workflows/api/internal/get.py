@@ -26,7 +26,6 @@ from kadi.lib.conversion import strip
 from kadi.lib.web import download_string
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
-from kadi.lib.web import url_for
 from kadi.modules.workflows.models import Workflow
 from kadi.modules.workflows.schemas import WorkflowSchema
 
@@ -79,32 +78,3 @@ def download_workflow(id):
         abort(404)
 
     return download_string(json.dumps(workflow.data), f"{workflow.name}.flow")
-
-
-@route("/workflows/select", v=None)
-@login_required
-@internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "")
-def select_workflows(qparams):
-    """Search workflows in dynamic selections.
-
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
-    """
-    workflows = (
-        current_user.workflows.filter(Workflow.name.ilike(f"%{qparams['term']}%"))
-        .order_by(Workflow.name)
-        .paginate(qparams["page"], 10, False)
-    )
-
-    data = {"results": [], "pagination": {"more": workflows.has_next}}
-    for workflow in workflows.items:
-        data["results"].append(
-            {
-                "id": workflow.id,
-                "text": workflow.name,
-                "endpoint": url_for("api.get_workflow", id=workflow.id),
-            }
-        )
-
-    return json_response(200, data)

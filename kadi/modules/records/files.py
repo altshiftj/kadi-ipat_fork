@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 import os
 from contextlib import contextmanager
 
@@ -34,6 +35,7 @@ from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.core import create_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
+from kadi.modules.records.schemas import FileSchema
 
 
 def update_file(file, **kwargs):
@@ -278,6 +280,24 @@ def get_text_contents(file, length=16384, encoding=None):
             text = f.read(length)
             return text + " ..." if len(text) == length else text
     except UnicodeDecodeError:
+        pass
+
+    return None
+
+
+def get_workflow_contents(file):
+    """Get the workflow contents of a file if possible.
+
+    :param file: The :class:`.File` to get the preview type of.
+    :return: The workflow json or ``None`` if the file did not match the workflow file
+        format.
+    """
+    workflow = FileSchema().dump(file)
+    try:
+        with open_file(file) as f:
+            workflow["data"] = json.load(f)
+            return workflow
+    except json.JSONDecodeError:
         pass
 
     return None
