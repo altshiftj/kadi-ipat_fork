@@ -15,7 +15,7 @@
 <template>
   <div class="card" ref="container">
     <div class="card-header" v-if="editable">
-      <div class="row" v-if="!loadingWorkflow">
+      <div class="row">
         <div class="col-xl-5">
           <div v-if="currentWorkflow">
             <tooltip-item title="Unsaved changes." v-if="unsavedChanges">
@@ -48,21 +48,13 @@
               <i class="fas fa-plus-square"></i> New
             </button>
             <button class="btn btn-sm btn-light"
-                    :disabled="requestInProgress"
-                    @click="loadingWorkflow = true"
-                    v-if="selectWorkflowsEndpoint">
-              <i class="fas fa-file"></i> Load
-            </button>
-            <button class="btn btn-sm btn-light"
-                    :disabled="requestInProgress"
-                    @click="saveWorkflow(false)"
-                    v-if="newWorkflowEndpoint">
+                    :disabled="requestInProgress || !unsavedChanges"
+                    @click="saveWorkflow(false)">
               <i class="fas fa-save"></i> Save
             </button>
             <button class="btn btn-sm btn-light"
-                    :disabled="requestInProgress || !currentWorkflow"
-                    @click="saveWorkflow(true)"
-                    v-if="newWorkflowEndpoint">
+                    :disabled="requestInProgress || !currentWorkflow || !unsavedChanges"
+                    @click="saveWorkflow(true)">
               <i class="fas fa-save"></i> Save as copy
             </button>
             <button class="btn btn-sm btn-light"
@@ -70,23 +62,6 @@
                     @click="deleteWorkflow">
               <i class="fas fa-trash"></i> Delete
             </button>
-          </div>
-        </div>
-      </div>
-      <div v-if="loadingWorkflow">
-        <div class="row">
-          <div class="col-sm-2">
-            <button class="btn btn-sm btn-light" @click="loadingWorkflow = false">
-              <i class="fas fa-chevron-left"></i> Back
-            </button>
-          </div>
-          <div class="col-sm-10">
-            <dynamic-selection placeholder="Select a workflow"
-                               container-classes="select2-single-sm"
-                               :endpoint="selectWorkflowsEndpoint"
-                               :reset-on-select="true"
-                               @select="loadWorkflow($event.endpoint)">
-            </dynamic-selection>
           </div>
         </div>
       </div>
@@ -163,7 +138,6 @@ export default {
       engine: null,
       area: null,
       currentWorkflow: null,
-      loadingWorkflow: false,
       requestInProgress: false,
       unsavedChanges: false,
     };
@@ -177,17 +151,18 @@ export default {
       type: String,
       default: null,
     },
-    selectWorkflowsEndpoint: {
-      type: String,
-      default: null,
-    },
-    initialWorkflowEndpoint: {
-      type: String,
+    workflow: {
+      type: Object,
       default: null,
     },
     editable: {
       type: Boolean,
       default: true,
+    },
+  },
+  watch: {
+    workflow() {
+      this.loadWorkflow(this.workflow);
     },
   },
   methods: {
@@ -259,27 +234,20 @@ export default {
       if (!this.confirmDiscard()) {
         return;
       }
-
-      this.loadingWorkflow = false;
-
-      axios.get(endpoint)
-        .then((response) => {
-          this.editor.fromJSON(response.data.data)
-            .then((success) => {
-              if (!success) {
-                kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
-              }
-            })
-            .catch((error) => {
-              console.error(error);
-              kadi.alert('Error parsing workflow data.');
-            })
-            .finally(() => {
-              this.resetView();
-              this.updateCurrentWorkflow(response.data);
-            });
+      this.editor.fromJSON(endpoint.data)
+        .then((success) => {
+          if (!success) {
+            kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
+          }
         })
-        .catch((error) => kadi.alert('Error loading workflow.', {xhr: error.request}));
+        .catch((error) => {
+          console.error(error);
+          kadi.alert('Error parsing workflow data.');
+        })
+        .finally(() => {
+          this.resetView();
+          this.updateCurrentWorkflow(endpoint);
+        });
     },
 
     deleteWorkflow() {
@@ -496,8 +464,8 @@ export default {
     });
     /* eslint-enable consistent-return */
 
-    if (this.initialWorkflowEndpoint) {
-      this.loadWorkflow(this.initialWorkflowEndpoint);
+    if (this.workflow) {
+      this.loadWorkflow(this.workflow);
     }
   },
 };

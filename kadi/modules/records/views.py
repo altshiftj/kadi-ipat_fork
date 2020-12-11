@@ -526,7 +526,7 @@ def view_file(record_id, file_id):
         js_resources={
             "get_file_preview_endpoint": url_for(
                 "api.get_file_preview", record_id=record.id, file_id=file.id
-            )
+            ),
         },
     )
 

@@ -33,6 +33,7 @@ from kadi.modules.records.files import (
 from kadi.modules.records.files import get_archive_contents
 from kadi.modules.records.files import get_preview_type
 from kadi.modules.records.files import get_text_contents
+from kadi.modules.records.files import get_workflow_contents
 from kadi.modules.records.files import preview_file as _preview_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -144,6 +145,8 @@ def get_file_preview(record_id, file_id):
         data["data"] = url_for("api.preview_file", record_id=record.id, file_id=file.id)
     elif preview_type == "archive":
         data["data"] = get_archive_contents(file)
+    elif preview_type == "workflow":
+        data["data"] = get_workflow_contents(file)
     else:
         # We found textual data as a fallback.
         data["data"] = get_text_contents(file, encoding=preview_type.split(";")[1])
@@ -163,7 +166,7 @@ def preview_file(record_id, file_id):
         abort(404)
 
     preview_type = get_preview_type(file, use_fallback=False)
-    if preview_type in ["image", "pdf"]:
+    if preview_type in ["image", "pdf", "workflow"]:
         response = _preview_file(file)
 
         if response is not None:

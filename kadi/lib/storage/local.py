@@ -21,6 +21,7 @@ from .core import BaseStorage
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.mimetypes import get_custom_mimetype
 from kadi.lib.utils import get_truth
 
 
@@ -173,7 +174,8 @@ class LocalStorage(BaseStorage):
         :param filename: The name of the file.
         :return: The MIME type of the file.
         """
-        return magic.from_file(filename, mime=True)
+        mimetype = magic.from_file(filename, mime=True)
+        return get_custom_mimetype(mimetype, filename)
 
     def get_size(self, filename):
         """Get the size of a file.
