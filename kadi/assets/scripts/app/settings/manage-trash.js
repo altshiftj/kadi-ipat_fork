@@ -22,7 +22,7 @@ new Vue({
 
       this.$set(resource, 'disabled', true);
 
-      axios.post(resource._links.restore)
+      axios.post(resource._actions.restore)
         .then(() => {
           this.$refs.pagination.update();
           kadi.alert(i18n.t('success.restoreResource'), {type: 'success', scrollTo: false});
@@ -39,7 +39,7 @@ new Vue({
 
       this.$set(resource, 'disabled', true);
 
-      axios.post(resource._links.purge)
+      axios.post(resource._actions.purge)
         .then(() => {
           this.$refs.pagination.update();
           kadi.alert(i18n.t('success.deleteResource'), {type: 'success', scrollTo: false});

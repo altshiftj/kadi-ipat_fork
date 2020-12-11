@@ -33,7 +33,7 @@ from kadi.modules.templates.core import create_template
 
 
 @pytest.fixture
-def new_user():
+def new_user(db):
     """Fixture to create a new local user factory."""
     count = 0
 
@@ -55,6 +55,7 @@ def new_user():
             displayname=username,
             system_role=system_role,
         )
+        db.session.commit()
 
         return identity.user
 
@@ -78,7 +79,7 @@ def dummy_user(db):
 
 
 @pytest.fixture
-def new_access_token(dummy_user):
+def new_access_token(db, dummy_user):
     """Fixture to create a new access token factory."""
 
     def _new_token(user=None, name=None, token=None, **kwargs):
@@ -87,6 +88,7 @@ def new_access_token(dummy_user):
         token = token if token is not None else AccessToken.new_token()
 
         create_access_token(name=name, user=user, token=token, **kwargs)
+        db.session.commit()
 
         return token
 
@@ -97,6 +99,7 @@ def new_access_token(dummy_user):
 def dummy_access_token(db, dummy_user):
     """Fixture to create a new dummy access token."""
     token = AccessToken.new_token()
+
     create_access_token(name="dummy-token", token=token, user=dummy_user)
     db.session.commit()
 
@@ -104,7 +107,7 @@ def dummy_access_token(db, dummy_user):
 
 
 @pytest.fixture
-def new_record(dummy_user):
+def new_record(db, dummy_user):
     """Fixture to create a new record factory."""
     count = 0
 
@@ -120,6 +123,7 @@ def new_record(dummy_user):
             title=f"Record {count}",
             **kwargs,
         )
+        db.session.commit()
 
         return record
 
@@ -169,7 +173,9 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
 
         file.size = os.path.getsize(filepath)
         file.magic_mimetype = storage.get_mimetype(filepath)
+
         create_revision(file, user=creator)
+        db.session.commit()
 
         return file
 
@@ -199,6 +205,7 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
     LocalStorage().save(filepath, dummy_image)
 
     file.size = os.path.getsize(filepath)
+
     create_revision(file, user=dummy_user)
     db.session.commit()
 
@@ -206,7 +213,7 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
 
 
 @pytest.fixture
-def new_upload(dummy_record, dummy_user):
+def new_upload(db, dummy_record, dummy_user):
     """Fixture to create a new upload factory."""
     count = 0
 
@@ -225,6 +232,7 @@ def new_upload(dummy_record, dummy_user):
             file=file,
             **kwargs,
         )
+        db.session.commit()
 
         return upload
 
@@ -243,7 +251,7 @@ def dummy_upload(db, dummy_record, dummy_user):
 
 
 @pytest.fixture
-def new_collection(dummy_user):
+def new_collection(db, dummy_user):
     """Fixture to create a new collection factory."""
     count = 0
 
@@ -259,6 +267,7 @@ def new_collection(dummy_user):
             title=f"Collection {count}",
             **kwargs,
         )
+        db.session.commit()
 
         return collection
 
@@ -277,7 +286,7 @@ def dummy_collection(db, dummy_user):
 
 
 @pytest.fixture
-def new_group(dummy_user):
+def new_group(db, dummy_user):
     """Fixture to create a new group factory."""
     count = 0
 
@@ -293,6 +302,7 @@ def new_group(dummy_user):
             title=f"Group {count}",
             **kwargs,
         )
+        db.session.commit()
 
         return group
 
@@ -311,7 +321,7 @@ def dummy_group(db, dummy_user):
 
 
 @pytest.fixture
-def new_template(dummy_user):
+def new_template(db, dummy_user):
     """Fixture to create a new template factory."""
     count = 0
 
@@ -329,6 +339,7 @@ def new_template(dummy_user):
             data=data if data is not None else {},
             **kwargs,
         )
+        db.session.commit()
 
         return template
 

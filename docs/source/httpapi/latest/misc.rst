@@ -5,6 +5,6 @@ GET
 ---
 
 .. autoflask:: kadi.wsgi:app
-   :package: kadi.modules.main.api
+   :packages: kadi.modules.main.api, kadi.modules.settings.api
    :methods: get
    :autoquickref:

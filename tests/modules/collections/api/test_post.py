@@ -18,28 +18,6 @@ from tests.modules.resources import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_restore_collection(client, db, dummy_collection, user_session):
-    """Test the internal "api.restore_collection" endpoint."""
-    with user_session():
-        delete_collection(dummy_collection)
-        response = client.post(
-            url_for("api.restore_collection", id=dummy_collection.id)
-        )
-
-        check_api_response(response)
-        assert dummy_collection.state == "active"
-
-
-def test_purge_collection(client, db, dummy_collection, user_session):
-    """Test the internal "api.purge_collection" endpoint."""
-    with user_session():
-        delete_collection(dummy_collection)
-        response = client.post(url_for("api.purge_collection", id=dummy_collection.id))
-
-        check_api_response(response, status_code=204)
-        assert Collection.query.get(dummy_collection.id) is None
-
-
 def test_new_collection(api_client, dummy_access_token):
     """Test the "api.new_collection" endpoint."""
     response = api_client(dummy_access_token).post(
@@ -85,3 +63,35 @@ def test_add_collection_group_role(
         dummy_group,
         dummy_collection,
     )
+
+
+def test_restore_collection(
+    api_client, db, dummy_access_token, dummy_collection, user_context
+):
+    """Test the "api.restore_collection" endpoint."""
+    with user_context():
+        delete_collection(dummy_collection)
+        db.session.commit()
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.restore_collection", id=dummy_collection.id)
+    )
+
+    check_api_response(response)
+    assert dummy_collection.state == "active"
+
+
+def test_purge_collection(
+    api_client, db, dummy_access_token, dummy_collection, user_context
+):
+    """Test the "api.purge_collection" endpoint."""
+    with user_context():
+        delete_collection(dummy_collection)
+        db.session.commit()
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.purge_collection", id=dummy_collection.id)
+    )
+
+    check_api_response(response, status_code=204)
+    assert Collection.query.get(dummy_collection.id) is None

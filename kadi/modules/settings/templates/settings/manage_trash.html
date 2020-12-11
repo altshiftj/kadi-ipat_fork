@@ -24,9 +24,10 @@
     {% include "settings/snippets/menu.html" %}
 
     <div class="card-body">
-      <dynamic-pagination endpoint="{{ url_for('api.get_deleted_resources') }}"
+      <dynamic-pagination endpoint="{{ url_for('api.get_trash') }}"
                           placeholder="{% trans %}No deleted resources.{% endtrans %}"
                           :per-page="5"
+                          :enable-filter="true"
                           ref="pagination">
         <template #default="props">
           <div class="row mb-3">

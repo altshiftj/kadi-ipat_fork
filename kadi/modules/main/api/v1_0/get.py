@@ -42,6 +42,7 @@ def index():
         "users": url_for("api.get_users"),
         "templates": url_for("api.get_templates"),
         "licenses": url_for("api.get_licenses"),
+        "trash": url_for("api.get_trash"),
     }
 
     return json_response(200, endpoints)

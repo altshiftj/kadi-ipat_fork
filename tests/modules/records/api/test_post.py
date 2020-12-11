@@ -32,26 +32,6 @@ def test_download_record_files(
         check_api_response(response, status_code=202)
 
 
-def test_restore_record(client, dummy_record, user_session):
-    """Test the internal "api.restore_record" endpoint."""
-    with user_session():
-        delete_record(dummy_record)
-        response = client.post(url_for("api.restore_record", id=dummy_record.id))
-
-        check_api_response(response)
-        assert dummy_record.state == "active"
-
-
-def test_purge_record(client, dummy_record, user_session):
-    """Test the internal "api.purge_record" endpoint."""
-    with user_session():
-        delete_record(dummy_record)
-        response = client.post(url_for("api.purge_record", id=dummy_record.id))
-
-        check_api_response(response, status_code=202)
-        assert Record.query.get(dummy_record.id) is None
-
-
 def test_new_record(api_client, dummy_access_token):
     """Test the "api.new_record" endpoint."""
     response = api_client(dummy_access_token).post(
@@ -198,3 +178,31 @@ def test_finish_upload_error(
 
     check_api_response(response, status_code=400)
     assert error_description == response.get_json()["description"]
+
+
+def test_restore_record(api_client, db, dummy_access_token, dummy_record, user_context):
+    """Test the "api.restore_record" endpoint."""
+    with user_context():
+        delete_record(dummy_record)
+        db.session.commit()
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.restore_record", id=dummy_record.id)
+    )
+
+    check_api_response(response)
+    assert dummy_record.state == "active"
+
+
+def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_context):
+    """Test the "api.purge_record" endpoint."""
+    with user_context():
+        delete_record(dummy_record)
+        db.session.commit()
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.purge_record", id=dummy_record.id)
+    )
+
+    check_api_response(response, status_code=202)
+    assert Record.query.get(dummy_record.id) is None

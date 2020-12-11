@@ -17,11 +17,10 @@ from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
 
 
-def test_role_validate_permission(db):
+def test_role_validate_permission():
     """Test if permissions of roles are validated correctly."""
     system_role = Role.create(name="test")
     test_role = Role.create(name="test", object="test", object_id=1)
-    db.session.commit()
 
     permission = Permission.create(action="test", object="test", object_id=1)
     system_role.permissions.append(permission)
@@ -29,10 +28,12 @@ def test_role_validate_permission(db):
 
     permission = Permission.create(action="test", object="test", object_id=2)
     system_role.permissions.append(permission)
+
     with pytest.raises(AssertionError):
         test_role.permissions.append(permission)
 
     permission = Permission.create(action="test", object="test")
     system_role.permissions.append(permission)
+
     with pytest.raises(AssertionError):
         test_role.permissions.append(permission)

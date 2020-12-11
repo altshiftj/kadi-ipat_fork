@@ -86,7 +86,7 @@ def test_download_temporary_file(
         mimetype=dummy_file.mimetype,
         state="active",
     )
-    db.session.flush()
+    db.session.commit()
 
     dst = create_filepath(str(temporary_file.id))
     src = create_filepath(str(dummy_file.id))
@@ -123,7 +123,7 @@ def test_get_record_link(api_client, db, dummy_access_token, dummy_record, new_r
     record_link = RecordLink.create(
         name="test", record_from=dummy_record, record_to=record
     )
-    db.session.flush()
+    db.session.commit()
 
     response = api_client(dummy_access_token).get(
         url_for(

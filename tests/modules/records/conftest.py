@@ -24,8 +24,8 @@ from kadi.modules.records.uploads import merge_chunks
 def _purge_record_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.purge_record".
 
-    Will simulate the code the actual Celery task would run. The function to launch the
-    task will be patched in all relevant modules where it is used.
+    Simulates the result the actual Celery task would produce. The function to launch
+    the task is patched in all relevant modules where it is used.
 
     Executed automatically for each test.
     """
@@ -36,7 +36,7 @@ def _purge_record_task(monkeypatch, db):
         return True
 
     monkeypatch.setattr(
-        "kadi.modules.records.api.internal.post.start_purge_record_task",
+        "kadi.modules.records.api.v1_0.post.start_purge_record_task",
         _start_purge_record_task,
     )
 
@@ -45,8 +45,8 @@ def _purge_record_task(monkeypatch, db):
 def _merge_chunks_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.merge_chunks".
 
-    Will simulate the code the actual Celery task would run. The function to launch the
-    task will be patched in all relevant modules where it is used.
+    Simulates the result the actual Celery task would produce. The function to launch
+    the task is patched in all relevant modules where it is used.
 
     Executed automatically for each test.
     """
@@ -62,9 +62,9 @@ def _merge_chunks_task(monkeypatch, db):
         )
 
         file = merge_chunks(upload, task=task)
+        task.result = {"file": str(file.id)}
 
         task.state = "success"
-        task.result = {"file": str(file.id)}
         db.session.commit()
 
         return task
@@ -79,8 +79,8 @@ def _merge_chunks_task(monkeypatch, db):
 def package_files_task(monkeypatch, db, dummy_file):
     """Fixture to patch the task "kadi.records.package_files".
 
-    Will simulate the code the actual Celery task would run. The function to launch the
-    task will be patched in all relevant modules where it is used.
+    Simulates the result the actual Celery task would produce. The function to launch
+    the task is patched in all relevant modules where it is used.
     """
 
     def _start_package_files_task(record, user=None):
@@ -94,9 +94,9 @@ def package_files_task(monkeypatch, db, dummy_file):
         )
 
         temporary_file = package_files(record, user, task=task)
+        task.result = {"temporary_file_id": str(temporary_file.id)}
 
         task.state = "success"
-        task.result = {"temporary_file_id": str(temporary_file.id)}
         db.session.commit()
 
         return task

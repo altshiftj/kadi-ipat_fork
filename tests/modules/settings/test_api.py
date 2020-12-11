@@ -13,6 +13,7 @@
 # limitations under the License.
 from kadi.lib.api.models import AccessToken
 from kadi.lib.web import url_for
+from kadi.modules.records.core import delete_record
 from tests.utils import check_api_response
 
 
@@ -20,13 +21,6 @@ def test_get_access_tokens(client, user_session):
     """Test the internal "api.get_access_tokens" endpoint."""
     with user_session():
         response = client.get(url_for("api.get_access_tokens"))
-        check_api_response(response)
-
-
-def test_get_deleted_resources(client, user_session):
-    """Test the internal "api.get_deleted_resources" endpoint."""
-    with user_session():
-        response = client.get(url_for("api.get_deleted_resources"))
         check_api_response(response)
 
 
@@ -39,3 +33,14 @@ def test_remove_access_token(client, dummy_access_token, user_session):
 
         check_api_response(response, status_code=204)
         assert not AccessToken.query.all()
+
+
+def test_get_trash(api_client, dummy_access_token, dummy_record, user_context):
+    """Test the "api.get_trash" endpoint."""
+    with user_context():
+        delete_record(dummy_record)
+
+    response = api_client(dummy_access_token).get(url_for("api.get_trash"))
+
+    check_api_response(response)
+    assert response.get_json()["items"][0]["id"] == dummy_record.id

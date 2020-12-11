@@ -260,14 +260,19 @@ class AutoflaskBase(_AutoflaskBase):
         return self.options.get("version", None)
 
     @property
-    def package(self):
-        return self.options.get("package", None)
+    def packages(self):
+        packages = self.options.get("packages", None)
+        if not packages:
+            return None
+
+        return [p for p in re.split(r"\s*,\s*", packages)]
 
     @property
     def methods(self):
         methods = self.options.get("methods", None)
         if not methods:
             return None
+
         return [m.lower() for m in re.split(r"\s*,\s*", methods)]
 
     def get_routes_iter(self, app):
@@ -334,11 +339,18 @@ class AutoflaskBase(_AutoflaskBase):
             if self.undoc_modules and view.__module__ in self.modules:
                 continue
 
-            # Filter out endpoints not being in the specificed package.
-            if self.package and not view.__module__.startswith(self.package):
-                continue
+            # Filter out endpoints not being in the specificed packages.
+            skip_endpoint = True
+            if self.packages:
+                for package in self.packages:
+                    if view.__module__.startswith(package):
+                        skip_endpoint = False
+                        break
 
-            # Filter out endpoints not having the correct HTTP method.
+                if skip_endpoint:
+                    continue
+
+            # Filter out endpoints not having the correct HTTP methods.
             if self.methods and method.lower() not in self.methods:
                 continue
 
@@ -385,8 +397,8 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
     * ``:version:`` Specify a single API version that should be documented (based on the
       associated endpoints). If the option is not provided, all unversioned endpoints
       (which automatically point to the latest version) will be taken instead.
-    * ``:package:`` Limits the documented endpoints to those in the specified package
-      and its subpackages.
+    * ``:packages:`` Limits the documented endpoints to those in the specified packages
+      and its subpackages. Multiple packages can be given separated by commas.
     * ``:methods:`` Limits the documented endpoints by specified HTTP methods. Multiple
       methods can be given separated by commas.
 
@@ -395,13 +407,13 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
     .. code-block:: rst
 
        :version: 1.0
-       :package: kadi.modules.records.api
+       :packages: kadi.modules.records.api
        :methods: get, post
     """
 
 
 Autoflask.option_spec["version"] = directives.unchanged
-Autoflask.option_spec["package"] = directives.unchanged
+Autoflask.option_spec["packages"] = directives.unchanged
 Autoflask.option_spec["methods"] = directives.unchanged
 
 

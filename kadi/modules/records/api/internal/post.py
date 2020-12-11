@@ -13,68 +13,19 @@
 # limitations under the License.
 from functools import partial
 
-from flask import abort
 from flask_login import current_user
-from flask_login import login_required
 
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.tasks.models import Task
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.records.core import restore_record as _restore_record
 from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.tasks import start_package_files_task
-from kadi.modules.records.tasks import start_purge_record_task
 
 
 route = partial(bp.route, methods=["POST"])
-
-
-@route("/records/<int:id>/restore", v=None)
-@login_required
-@internal_endpoint
-def restore_record(id):
-    """Restore a deleted record."""
-    record = Record.query.get_or_404(id)
-
-    if record.state != "deleted" or record.creator != current_user:
-        abort(404)
-
-    _restore_record(record)
-    db.session.commit()
-
-    schema = RecordSchema()
-    record = schema.dump(record)
-
-    return json_response(200, record)
-
-
-@route("/records/<int:id>/purge", v=None)
-@login_required
-@internal_endpoint
-def purge_record(id):
-    """Purge a deleted record.
-
-    The actual purge process will happen in a background task.
-    """
-    record = Record.query.get_or_404(id)
-
-    if record.state != "deleted" or record.creator != current_user:
-        abort(404)
-
-    # In case it takes longer to actually purge the record, this way it will not show up
-    # as a deleted resource anymore.
-    record.state = "purged"
-
-    if not start_purge_record_task(record):
-        return json_error_response(503, description="Error starting purge record task.")
-
-    db.session.commit()
-    return json_response(202)
 
 
 @route("/records/<int:id>/files/download", v=None)

@@ -120,7 +120,10 @@ class BaseConfig:
     # Kadi #
     ########
 
-    API_SCOPES = {"user": ["read"]}
+    API_SCOPES = {
+        "user": ["read"],
+        "misc": ["manage_trash"],
+    }
 
     API_VERSIONS = ["1.0"]
 

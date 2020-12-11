@@ -18,26 +18,6 @@ from tests.modules.resources import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_restore_group(client, db, dummy_group, user_session):
-    """Test the internal "api.restore_group" endpoint."""
-    with user_session():
-        delete_group(dummy_group)
-        response = client.post(url_for("api.restore_group", id=dummy_group.id))
-
-        check_api_response(response)
-        assert dummy_group.state == "active"
-
-
-def test_purge_group(client, db, dummy_group, user_session):
-    """Test the internal "api.purge_group" endpoint."""
-    with user_session():
-        delete_group(dummy_group)
-        response = client.post(url_for("api.purge_group", id=dummy_group.id))
-
-        check_api_response(response, status_code=204)
-        assert Group.query.get(dummy_group.id) is None
-
-
 def test_new_group(api_client, dummy_access_token):
     """Test the "api.new_group" endpoint."""
     response = api_client(dummy_access_token).post(
@@ -56,3 +36,31 @@ def test_add_group_member(api_client, dummy_access_token, dummy_group, new_user)
         new_user(),
         dummy_group,
     )
+
+
+def test_restore_group(api_client, db, dummy_access_token, dummy_group, user_context):
+    """Test the "api.restore_group" endpoint."""
+    with user_context():
+        delete_group(dummy_group)
+        db.session.commit()
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.restore_group", id=dummy_group.id)
+    )
+
+    check_api_response(response)
+    assert dummy_group.state == "active"
+
+
+def test_purge_group(api_client, db, dummy_access_token, dummy_group, user_context):
+    """Test the "api.purge_group" endpoint."""
+    with user_context():
+        delete_group(dummy_group)
+        db.session.commit()
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.purge_group", id=dummy_group.id)
+    )
+
+    check_api_response(response, status_code=204)
+    assert Group.query.get(dummy_group.id) is None

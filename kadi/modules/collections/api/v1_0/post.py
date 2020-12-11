@@ -13,6 +13,10 @@
 # limitations under the License.
 from functools import partial
 
+from flask import abort
+from flask_login import current_user
+from flask_login import login_required
+
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -24,6 +28,8 @@ from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import create_collection
+from kadi.modules.collections.core import purge_collection as _purge_collection
+from kadi.modules.collections.core import restore_collection as _restore_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -106,3 +112,44 @@ def add_collection_group_role(id, schema):
     group = Group.query.get_active_or_404(data["group"]["id"])
 
     return add_role(group, collection, data["role"]["name"])
+
+
+@route("/collections/<int:id>/restore")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(200, "Return the restored collection.")
+def restore_collection(id):
+    """Restore the deleted collection specified by the given *id*.
+
+    Only the creator of a collection can restore it.
+    """
+    collection = Collection.query.get_or_404(id)
+
+    if collection.state != "deleted" or current_user != collection.creator:
+        abort(404)
+
+    _restore_collection(collection)
+    db.session.commit()
+
+    return json_response(200, CollectionSchema().dump(collection))
+
+
+@route("/collections/<int:id>/purge")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(204, "Collection purged successfully.")
+def purge_collection(id):
+    """Purge a deleted collection specified by the given *id*.
+
+    Will delete the collection permanently. Only the creator of a collection can
+    permanently delete it.
+    """
+    collection = Collection.query.get_or_404(id)
+
+    if collection.state != "deleted" or current_user != collection.creator:
+        abort(404)
+
+    _purge_collection(collection)
+    db.session.commit()
+
+    return json_response(204)

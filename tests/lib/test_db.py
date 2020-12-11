@@ -36,6 +36,7 @@ def test_utc_date_time(db, dummy_record):
     """Check if the custom UTCDateTime type for dates works correctly."""
     current_local_time = datetime.now()
     dummy_record.created_at = current_local_time
+
     db.session.commit()
     db.session.refresh(dummy_record)
 

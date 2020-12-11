@@ -38,7 +38,7 @@ def test_remove_record_link(
     record_link = RecordLink.create(
         name="test", record_from=dummy_record, record_to=record
     )
-    db.session.flush()
+    db.session.commit()
 
     response = api_client(dummy_access_token).delete(
         url_for(

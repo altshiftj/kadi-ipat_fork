@@ -74,13 +74,12 @@ def test_manage_tokens(client, user_session):
         assert AccessToken.query.filter_by(name="test").first() is not None
 
 
-def test_manage_services(client, db, dummy_user, user_session):
+def test_manage_services(client, dummy_user, user_session):
     """Test the "settings.manage_services" endpoint."""
     provider_name = "test"
     endpoint = url_for("settings.manage_services")
 
     create_oauth2_token(name=provider_name, access_token="test", user=dummy_user)
-    db.session.commit()
 
     assert OAuth2Token.query.first() is not None
 

@@ -16,6 +16,7 @@ from functools import partial
 from flask import abort
 from flask import current_app
 from flask_login import current_user
+from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
@@ -37,6 +38,7 @@ from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
+from kadi.modules.records.core import restore_record as _restore_record
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -47,6 +49,7 @@ from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.tasks import start_merge_chunks_task
+from kadi.modules.records.tasks import start_purge_record_task
 
 
 route = partial(bp.route, methods=["POST"])
@@ -269,4 +272,56 @@ def finish_upload(record_id, upload_id):
             503, description="Error starting file upload processing task."
         )
 
+    return json_response(202)
+
+
+@route("/records/<int:id>/restore")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(200, "Return the restored record.")
+def restore_record(id):
+    """Restore the deleted record specified by the given *id*.
+
+    Only the creator of a record can restore it.
+    """
+    record = Record.query.get_or_404(id)
+
+    if record.state != "deleted" or record.creator != current_user:
+        abort(404)
+
+    _restore_record(record)
+    db.session.commit()
+
+    return json_response(200, RecordSchema().dump(record))
+
+
+@route("/records/<int:id>/purge")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(202, "The purge record task was started successfully.")
+@status(
+    503,
+    "The purge record task could not be started. The record will remain deleted in this"
+    " case.",
+)
+def purge_record(id):
+    """Purge a deleted record specified by the given *id*.
+
+    Will delete the record permanently, including all of its files. The actual deletion
+    process will happen in a background task. Only the creator of a record can
+    permanently delete it.
+    """
+    record = Record.query.get_or_404(id)
+
+    if record.state != "deleted" or record.creator != current_user:
+        abort(404)
+
+    # In case it takes longer to actually purge the record, this way it will not show up
+    # as a deleted resource anymore.
+    record.state = "purged"
+
+    if not start_purge_record_task(record):
+        return json_error_response(503, description="Error starting purge record task.")
+
+    db.session.commit()
     return json_response(202)

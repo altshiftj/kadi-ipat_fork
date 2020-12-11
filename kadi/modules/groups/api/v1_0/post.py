@@ -13,6 +13,10 @@
 # limitations under the License.
 from functools import partial
 
+from flask import abort
+from flask_login import current_user
+from flask_login import login_required
+
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -23,11 +27,12 @@ from kadi.lib.api.utils import status
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.core import create_group
+from kadi.modules.groups.core import purge_group as _purge_group
+from kadi.modules.groups.core import restore_group as _restore_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
-
 
 route = partial(bp.route, methods=["POST"])
 
@@ -65,3 +70,44 @@ def add_group_member(id, schema):
     user = User.query.get_or_404(data["user"]["id"])
 
     return add_role(user, group, data["role"]["name"])
+
+
+@route("/groups/<int:id>/restore")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(200, "Return the restored group.")
+def restore_group(id):
+    """Restore the deleted group specified by the given *id*.
+
+    Only the creator of a group can restore it.
+    """
+    group = Group.query.get_or_404(id)
+
+    if group.state != "deleted" or current_user != group.creator:
+        abort(404)
+
+    _restore_group(group)
+    db.session.commit()
+
+    return json_response(200, GroupSchema().dump(group))
+
+
+@route("/groups/<int:id>/purge")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(204, "Group purged successfully.")
+def purge_group(id):
+    """Purge a deleted group specified by the given *id*.
+
+    Will delete the group permanently. Only the creator of a group can permanently
+    delete it.
+    """
+    group = Group.query.get_or_404(id)
+
+    if group.state != "deleted" or current_user != group.creator:
+        abort(404)
+
+    _purge_group(group)
+    db.session.commit()
+
+    return json_response(204)

@@ -23,12 +23,9 @@ from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import parse_extra_formdata
 
 
-def test_extras_jsonb(db, dummy_record):
+def test_extras_jsonb(dummy_record):
     """Check if the custom JSONB type for extras works correctly."""
     dummy_record.extras = [{"key": "test", "type": "float", "value": 1e100}]
-    db.session.commit()
-    db.session.refresh(dummy_record)
-
     assert isinstance(dummy_record.extras[0]["value"], float)
 
 

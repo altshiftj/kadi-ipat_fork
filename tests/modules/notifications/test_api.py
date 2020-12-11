@@ -25,8 +25,8 @@ def test_get_notifications(client, user_session):
 
 def test_dismiss_notification(client, db, dummy_user, user_session):
     """Test the internal "api.dismiss_notification" endpoint."""
-    notification = Notification(user=dummy_user, name="test")
-    db.session.flush()
+    notification = Notification.create(user=dummy_user, name="test")
+    db.session.commit()
 
     with user_session():
         response = client.delete(

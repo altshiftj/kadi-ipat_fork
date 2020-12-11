@@ -1,5 +1,11 @@
 # Release history
 
+## 0.5.0 (Unreleased)
+
+* Made endpoints to manage the trash/deleted resources part of the public API.
+  These endpoints require a new scope for any personal access token
+  (`misc.manage_trash`).
+
 ## 0.4.3 (2020-12-07)
 
 * Fixed a bug in the latest migration script that caused it not to run under

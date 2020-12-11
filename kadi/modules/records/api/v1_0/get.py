@@ -337,7 +337,6 @@ def get_record_user_roles(id, page, per_page, qparams):
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "group.read")
 @paginated
-# @qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
 @status(
     200,
     "Return a paginated list of group roles, sorted by role name and then by group ID"

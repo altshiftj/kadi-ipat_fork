@@ -93,7 +93,6 @@ def test_purge_record(
     with user_context():
         user = new_user()
         record = new_record()
-        db.session.flush()
 
         TemporaryFile.create(
             record=dummy_record, creator=dummy_user, name="test.txt", size=0

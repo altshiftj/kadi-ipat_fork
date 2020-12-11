@@ -198,26 +198,30 @@ def get_access_token_scopes():
 
     :return: A dictionary mapping a scope's object to its respective actions.
     """
-    api_scopes = {}
+    api_scopes = current_app.config["API_SCOPES"]
+    results = {}
 
-    for tablename in db.metadata.tables.keys():
-        model = get_class_by_tablename(tablename)
+    for object_name in set(list(db.metadata.tables.keys()) + list(api_scopes.keys())):
+        actions = []
 
-        actions = rgetattr(model, "Meta.permissions", {}).get("actions", [])
-        global_actions = rgetattr(model, "Meta.permissions", {}).get(
-            "global_actions", []
-        )
+        model = get_class_by_tablename(object_name)
+        if model is not None:
+            permissions = rgetattr(model, "Meta.permissions", {})
 
-        permission_scopes = []
-        for action, _ in actions + global_actions:
-            if action not in permission_scopes:
-                permission_scopes.append(action)
+            for action, _ in permissions.get("actions", []) + permissions.get(
+                "global_actions", []
+            ):
+                if action not in actions:
+                    actions.append(action)
 
-        if permission_scopes:
-            api_scopes[tablename] = permission_scopes
+        for action in api_scopes.get(object_name, []):
+            if action not in actions:
+                actions.append(action)
 
-    api_scopes.update(current_app.config["API_SCOPES"])
-    return api_scopes
+        if actions:
+            results[object_name] = actions
+
+    return results
 
 
 def create_pagination_data(total, page, per_page, endpoint, **kwargs):

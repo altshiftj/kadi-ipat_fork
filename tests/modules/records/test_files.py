@@ -153,7 +153,7 @@ def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_u
         size=len(file_data),
         state="active",
     )
-    db.session.flush()
+    db.session.commit()
 
     dst = create_filepath(str(temporary_file.id))
     LocalStorage().save(dst, BytesIO(file_data))
