@@ -48,7 +48,8 @@
             </div>
             <div class="float-lg-right">
               <a class="btn btn-sm btn-light mb-2 mb-lg-0"
-                 href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}">
+                 href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}"
+                 @click="initialized = true">
                 <i class="fas fa-download"></i> {% trans %}Download{% endtrans %}
               </a>
             </div>
@@ -80,29 +81,24 @@
         </div>
       </div>
       <hr>
-      <div class="card bg-light" v-if="previewData">
-        <div class="text-center" v-if="previewData.type === 'image'">
-          <a :href="previewData.data">
-            <img class="img-fluid" :src="previewData.data">
-          </a>
-        </div>
-        <div v-else-if="previewData.type === 'pdf'">
-          <iframe :src="previewData.data" frameborder="0" class="w-100" style="height: 75vh;" allowfullscreen></iframe>
-        </div>
-        <div v-else-if="previewData.type === 'archive'">
-          <archive-viewer class="mt-3 mr-3" :entries="previewData.data"></archive-viewer>
-        </div>
-        <div v-else-if="previewData.type === 'workflow'">
-          <workflow-editor :workflow="previewData.data" :editable="false"></workflow-editor>
-        </div>
-        <div class="mt-3 mb-2 mx-3" v-else>
-          <text-viewer :text="previewData.data" :encoding="previewData.type.split(';')[1].toUpperCase()"></text-viewer>
+      <div v-if="previewData">
+        {{ template_hook("kadi_get_preview_components") }}
+
+        <div class="card bg-light" v-if="previewData.type.startsWith('text;')">
+          <div class="mt-3 mb-2 mx-3">
+            <text-viewer :text="previewData.data" :encoding="previewData.type.split(';')[1].toUpperCase()">
+            </text-viewer>
+          </div>
         </div>
       </div>
-      <small class="text-muted" v-if="previewData && !['image', 'pdf'].includes(previewData.type)">
-        <i class="fas fa-exclamation-circle"></i> {% trans %}Note that preview data may be truncated.{% endtrans %}
+      <small class="text-muted" v-if="previewData">
+        <div class="d-flex justify-content-between">
+          <span>
+            <i class="fas fa-exclamation-circle"></i> {% trans %}Note that preview data may be truncated.{% endtrans %}
+          </span>
+        </div>
       </small>
-      <em class="text-muted" v-if="!previewData && initialized">{% trans %}No preview available.{% endtrans %}</em>
+      <em class="text-muted" v-if="initialized && !previewData">{% trans %}No preview available.{% endtrans %}</em>
       <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
     </div>
   </div>

@@ -45,7 +45,7 @@ def template_hook(name, **kwargs):
     result = run_hook(name, **kwargs)
 
     if isinstance(result, list):
-        result = "\n".join(result)
+        result = "\n".join([r if r is not None else "" for r in result])
     elif result is None:
         result = ""
 

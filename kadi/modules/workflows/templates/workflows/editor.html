@@ -20,9 +20,7 @@
 {% endblock %}
 
 {% block content %}
-  <workflow-editor new-workflow-endpoint="{{ url_for('api.new_workflow') }}"
-                   :workflow="workflow"
-                   :editable="true">
+  <workflow-editor new-workflow-endpoint="{{ url_for('api.new_workflow') }}" :workflow="workflow" :editable="true">
   </workflow-editor>
 {% endblock %}
 

@@ -21,18 +21,21 @@ hookspec = HookspecMarker("kadi")
 def kadi_register_blueprints(app):
     """Hook for registering blueprints.
 
+    For example (including a custom static path):
+
+    .. code-block:: python3
+
+        from flask import Blueprint
+
+        bp = Blueprint(
+            'my_plugin',
+            __name__,
+            template_folder='templates',
+            static_folder='static',
+            static_url_path='/my_plugin/static',
+        )
+
     :param app: The application object.
-    """
-
-
-@hookspec(firstresult=True)
-def kadi_template_home_before():
-    """Template hook for prepending an HTML snippet to the home page.
-
-    Note that the hook chain will stop after the first returned result that is not
-    ``None``.
-
-    Used in :file:`modules/main/templates/main/home.html`.
     """
 
 
@@ -110,8 +113,8 @@ def kadi_get_publication_providers():
 def kadi_publish_record(record, provider, client, token, task):
     """Hook for publishing a record using a given provider.
 
-    Each plugin has to check the given provider and decide if it should start the
-    publishing process or not, otherwise it has to return ``None``.
+    Each plugin has to check the given provider and decide whether it should start the
+    publishing process, otherwise it has to return ``None``.
 
     Needs to be used together with :func:`kadi_get_publication_providers`. Note that the
     hook chain will stop after the first returned result that is not ``None``.
@@ -121,5 +124,81 @@ def kadi_publish_record(record, provider, client, token, task):
     :param client: The OAuth2 client to use for publishing.
     :param token: The OAuth2 token to use for publishing.
     :param task: A :class:`.Task` object that may be provided if this hook is executed
-        in a task.
+        in a background task.
+    """
+
+
+@hookspec(firstresult=True)
+def kadi_get_custom_mimetype(file, base_mimetype):
+    """Hook for determining a custom MIME type of a file.
+
+    Each plugin has to check the given base MIME type and decide whether it should try
+    determining a custom MIME type or not. Otherwise, it has to return ``None``. The
+    returned MIME type should only be based on the content a file actually contains.
+
+    Can be used together with :func:`kadi_get_preview_data`. Note that the hook chain
+    will stop after the first returned result that is not ``None``.
+
+    :param file: The :class:`.File` to get the custom MIME type of.
+    :param mimetype: The basic MIME type of the file, based on the actual file content,
+        which a plugin can base its decision to return a custom MIME type on.
+    """
+
+
+@hookspec(firstresult=True)
+def kadi_get_preview_data(file):
+    """Hook for obtaining preview data of a file object to be passed to the frontend.
+
+    Each plugin has to check if preview data should be returned for the given file,
+    otherwise it has to return ``None``. The preview data must consist of a tuple
+    containing the preview type and the actual preview data used for rendering the
+    preview later. To determine the preview data, the given file can be checked for its
+    MIME types, both the magic MIME type based on the file's content and the regular
+    MIME type, as well for its content.
+
+    Should be used together with :func:`kadi_get_preview_components`. Note that the hook
+    chain will stop after the first returned result that is not ``None``.
+
+    :param file: The :class:`.File` to get the preview data of.
+    """
+
+
+@hookspec
+def kadi_get_preview_components():
+    """Hook for collecting frontend components for rendering preview data.
+
+    All more complex previews are rendered using Vue.js components, for example:
+
+    .. code-block:: js
+
+        Vue.component('my-previewer', {
+          // The type of the passed data prop depends on how the preview data is defined
+          // in the backend.
+          props: {
+            data: String,
+          },
+          // Note the custom delimiters, which are used so they can coexist with Jinja's
+          // templating syntax.
+          template: `
+            <div>{$ data $}</div>
+          `
+        })
+
+    The script this component resides in has to be loaded before actually using it via a
+    custom static route, which a plugin can define by using
+    :func:`kadi_register_blueprints`, for example:
+
+    .. code-block:: html
+
+        <script type="application/javascript"
+                src="{{ url_for('my_plugin.static', filename='my_previewer.js') }}">
+        </script>
+
+        <!-- Check the preview type first before rendering the component. -->
+        <div v-if="previewData.type === 'my_type'">
+          <!-- Pass the preview data from the backend into the component. -->
+          <my-previewer :data="previewData.data"></my-previewer>
+        </div>
+
+    Should be used together with :func:`kadi_get_preview_data`.
     """

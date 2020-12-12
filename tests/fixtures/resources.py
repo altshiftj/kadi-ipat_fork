@@ -196,6 +196,7 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
         record=dummy_record,
         name="dummy.jpg",
         size=0,
+        mimetype="image/jpeg",
         magic_mimetype="image/jpeg",
         state="active",
     )

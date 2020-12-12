@@ -15,12 +15,11 @@ import json
 import os
 from contextlib import contextmanager
 
-import chardet
-from flask import current_app
 from flask import send_file
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
+import kadi.lib.constants as const
 from .models import File
 from .models import TemporaryFile
 from .models import Upload
@@ -28,14 +27,64 @@ from .uploads import delete_upload
 from .uploads import remove_uploads
 from kadi.ext.db import db
 from kadi.lib.archives import create_archive
-from kadi.lib.archives import get_archive_contents as _get_archive_contents
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.core import create_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
-from kadi.modules.records.schemas import FileSchema
+from kadi.lib.validation import validate_mimetype
+from kadi.plugins import run_hook
+
+
+def _get_builtin_custom_mimetype(file, base_mimetype):
+    if base_mimetype == "application/json" and file.size < 10 * const.ONE_MB:
+        try:
+            with open_file(file) as f:
+                if f is None:
+                    return None
+
+                data = json.load(f)
+
+                if (
+                    len(data.keys()) <= 3
+                    and isinstance(data.get("nodes"), list)
+                    and isinstance(data.get("connections"), list)
+                ):
+                    return "application/x-flow+json"
+        except:
+            pass
+
+    return None
+
+
+def get_custom_mimetype(file, base_mimetype=None):
+    """Get a custom MIME type of a file based on its content.
+
+    Uses the ``"kadi_get_custom_mimetype"`` plugin hook for custom MIME types based on
+    the file's content.
+
+    :param file: The file to get the MIME type of.
+    :param base_mimetype: (optional) A base MIME type to base the custom MIME type of.
+    :return: The custom MIME type or ``None`` if no valid custom MIME type was found.
+    """
+    if base_mimetype is None:
+        storage = create_storage(storage_type=file.storage_type)
+        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+
+        if storage is not None and filepath is not None:
+            base_mimetype = storage.get_mimetype(filepath)
+
+    custom_mimetype = run_hook(
+        "kadi_get_custom_mimetype", file=file, base_mimetype=base_mimetype
+    )
+
+    try:
+        validate_mimetype(custom_mimetype)
+    except:
+        return None
+
+    return custom_mimetype
 
 
 def update_file(file, **kwargs):
@@ -136,8 +185,8 @@ def remove_files(files, delete_from_db=True):
 def open_file(file, mode="rb", encoding=None):
     """Context manager that yields an open file.
 
-    Note that files should generally be treated as read-only, as changing them directly
-    will not be reflected in the database.
+    Note that this context manager yields ``None`` if the file has an incompatible
+    storage type.
 
     **Example:**
 
@@ -148,11 +197,14 @@ def open_file(file, mode="rb", encoding=None):
 
     :param file: The :class:`.File` to open.
     :param mode: (optional) The mode to open the file with.
+    :param encoding: (optional) The encoding of the file if opening it in text mode.
     """
-    storage_type = file.storage_type
+    filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+    storage = create_storage(storage_type=file.storage_type)
 
-    filepath = create_filepath(str(file.id), storage_type=storage_type)
-    storage = create_storage(storage_type=storage_type)
+    if filepath is None or storage is None:
+        yield None
+        return
 
     file_object = storage.open(filepath, mode=mode, encoding=encoding)
 
@@ -163,142 +215,25 @@ def open_file(file, mode="rb", encoding=None):
 
 
 def download_file(file):
-    """Send a file to a client as attachment for download.
+    """Send a file to a client for downloading.
 
     :param file: The :class:`.File` to download.
     :return: The response object or ``None`` if the given file could not be found or has
         an incompatible storage type.
     """
+    filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+    storage = create_storage(storage_type=file.storage_type)
+
+    if filepath is None or storage is None or not storage.exists(filepath):
+        return None
+
     if file.storage_type == "local":
-        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-
-        if not os.path.isfile(filepath):
-            return None
-
         return send_file(
             filepath,
             mimetype=file.mimetype,
             attachment_filename=file.name,
             as_attachment=True,
         )
-
-    return None
-
-
-def preview_file(file):
-    """Send a file to a client.
-
-    Mostly useful to directly preview files using the browser. Note that this can
-    potentially pose a security risk, so this should only be used for files that are
-    safe for displaying. Uses the content-based MIME type of the file to set the content
-    type of the response (see :attr:`.File.magic_mimetype`).
-
-    :param file: The :class:`.File` to send to the client.
-    :return: The response object or ``None`` if the given file could not be found has an
-        incompatible storage type.
-    """
-
-    if file.storage_type == "local":
-        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-
-        if not os.path.isfile(filepath):
-            return None
-
-        return send_file(filepath, mimetype=file.magic_mimetype)
-
-    return None
-
-
-def get_preview_type(file, use_fallback=True):
-    """Get the preview type of a file.
-
-    Compares the MIME types specified in ``PREVIEW_MIMETYPES`` in the application's
-    configuration with the content-based MIME type of the file to get the corresponding
-    preview type if one exists (see :attr:`.File.magic_mimetype`).
-
-    :param file: The :class:`.File` to get the preview type of.
-    :param use_fallback: (optional) Flag indicating whether the file should be checked
-        for textual data as fallback by trying to detect its encoding.
-    :return: The preview type or ``None`` if no preview type exists. In case the file
-        was detected to have textual content, the preview type will also include the
-        encoding in the form of ``"text;<encoding>"``.
-    """
-    preview_mimetypes = current_app.config["PREVIEW_MIMETYPES"]
-
-    for preview_type, mimetypes in preview_mimetypes.items():
-        if file.magic_mimetype in mimetypes:
-            return preview_type
-
-    if use_fallback:
-        with open_file(file, mode="rb") as f:
-            # Chardet can be pretty slow, so we try to limit the bytes read.
-            encoding = chardet.detect(f.read(16384))["encoding"]
-
-        if encoding is not None:
-            try:
-                # If an encoding was found, we try to actually read something from the
-                # file using that encoding.
-                with open_file(file, mode="r", encoding=encoding) as f:
-                    f.read(1)
-                    return "text;" + encoding
-            except UnicodeDecodeError:
-                pass
-
-    return None
-
-
-def get_archive_contents(file):
-    """Get information about the contents contained in an archive.
-
-    Uses :func:`kadi.lib.archives.get_archive_contents`. Also uses the content-based
-    MIME type of the file to specify the type of archive (see
-    :attr:`.File.magic_mimetype`).
-
-    :param file: The :class:`.File` to get the preview type of.
-    :return: The list of archive contents or ``None`` if the given file has an
-        incompatible storage type.
-    """
-    if file.storage_type == "local":
-        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-        return _get_archive_contents(filepath, file.magic_mimetype)
-
-    return None
-
-
-def get_text_contents(file, length=16384, encoding=None):
-    """Get the text contents of a file if possible.
-
-    :param file: The :class:`.File` to get the preview type of.
-    :param length: (optional) The number of characters to use for detecting the encoding
-        and for the result.
-    :param encoding: (optional) The encoding of the file. Defaults to ``"utf-8"``.
-    :return: The truncated text contents or ``None`` if the file did not contain text or
-        the encoding was not valid.
-    """
-    try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            text = f.read(length)
-            return text + " ..." if len(text) == length else text
-    except UnicodeDecodeError:
-        pass
-
-    return None
-
-
-def get_workflow_contents(file):
-    """Get the workflow contents of a file if possible.
-
-    :param file: The :class:`.File` to get the preview type of.
-    :return: The workflow json or ``None`` if the file did not match the workflow file
-        format.
-    """
-    workflow = FileSchema().dump(file)
-    try:
-        with open_file(file) as f:
-            workflow["data"] = json.load(f)
-            return workflow
-    except json.JSONDecodeError:
-        pass
 
     return None
 
@@ -359,8 +294,9 @@ def download_temporary_file(temporary_file):
         found.
     """
     filepath = create_filepath(str(temporary_file.id))
+    storage = create_storage()
 
-    if not os.path.isfile(filepath):
+    if not storage.exists(filepath):
         return None
 
     return send_file(

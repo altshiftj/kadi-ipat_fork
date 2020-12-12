@@ -165,13 +165,11 @@ Improvements
   * For improved usability, more aspects of forms should be additionally
     validated on the client-side
 
-* ``UI`` ``Plugins`` Improved file previews in the web interface
+* ``Files`` ``UI`` ``Plugins`` Improved file previews in the web interface
 
-  * Ideas for additional preview types: Markdown, Jupyter notebook, tabular
-    data (e.g. csv), audio/video
-  * Each preview should probably be implemented as a plugin providing suitable
-    frontend and/or backend components needed for the preview
-  * For some formats, care needs to be taken to not expose users to XSS attacks
+  * Add additional preview types for less common file types
+  * Some previews should probably be "calculated" once after a file is uploaded
+    (in a background task) and be saved for later use
 
 * ``UI`` Improved index page and homepage
 

@@ -20,8 +20,8 @@ from flask import Blueprint
 from flask import render_template
 from flask_babel import gettext as _
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.lib.constants import ONE_GB
 from kadi.lib.conversion import markdown_to_html
 from kadi.modules.records.files import open_file
 from kadi.modules.records.models import File
@@ -159,7 +159,7 @@ def kadi_publish_record(record, provider, client, token, task):
                 return _delete_deposit(deposit["links"]["self"], client, token)
 
             # Zenodo supports file uploads up to 50GB.
-            if file.size > 50 * ONE_GB:
+            if file.size > 50 * const.ONE_GB:
                 continue
 
             with open_file(file) as f:

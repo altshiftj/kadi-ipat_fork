@@ -12,16 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import hashlib
+import json
 import os
 
 import magic
 from jinja2.filters import do_filesizeformat
 
+import kadi.lib.constants as const
 from .core import BaseStorage
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
-from kadi.lib.mimetypes import get_custom_mimetype
 from kadi.lib.utils import get_truth
 
 
@@ -84,16 +85,24 @@ class LocalStorage(BaseStorage):
             except OSError:
                 break
 
-    def open(self, filename, mode="rb", encoding=None):
+    def exists(self, filepath):
+        """Check if a file exists.
+
+        :param filepath: The local storage path of the file.
+        :return: ``True`` if the file exists, ``False`` otherwise.
+        """
+        return os.path.isfile(filepath)
+
+    def open(self, filepath, mode="rb", encoding=None):
         """Open a file in a specific mode.
 
-        :param filename: The name of the file.
+        :param filepath: The local storage path of the file.
         :param mode: (optional) The file mode to open the file with.
         :param encoding: (optional) The encoding of the file to use in text mode.
             Defaults to ``"utf-8"``.
         :return: The open file object.
         """
-        return open(filename, mode=mode, encoding=encoding)
+        return open(filepath, mode=mode, encoding=encoding)
 
     def close(self, file):
         """Close an open file.
@@ -123,7 +132,7 @@ class LocalStorage(BaseStorage):
     def save(self, dst, file_or_src, append=False):
         """Save a file or file-like object in a specific location.
 
-        :param dst: The destination of the new file.
+        :param dst: The local destination storage path of the new file.
         :param file_or_src: A file-like object to save or the name of an existing file
             to copy instead.
         :param append: (optional) Flag to indicate if an existing file should be
@@ -143,8 +152,8 @@ class LocalStorage(BaseStorage):
     def move(self, src, dst):
         """Move a file to a specific location.
 
-        :param src: The source path of the file.
-        :param dst: The destination path of the file.
+        :param src: The local source storage path of the file.
+        :param dst: The local destination storage path of the file.
         """
         try:
             # Try renaming the file first, which only works if both files are on the
@@ -154,67 +163,77 @@ class LocalStorage(BaseStorage):
             self.save(dst, src)
             self.delete(src)
 
-    def delete(self, filename):
+    def delete(self, filepath):
         """Delete a file if it exists.
 
-        :param filename: The name of the file.
+        :param filepath: The local storage path of the file.
         """
         try:
-            os.remove(filename)
+            os.remove(filepath)
         except FileNotFoundError:
             pass
 
-    def get_mimetype(self, filename):
+    def get_mimetype(self, filepath):
         """Get the MIME type of a file.
 
-        Will get the MIME type based on magic numbers inside the file's content (using
-        libmagic), so the passed filename needs to actually exist and point to a
-        readable file.
+        Will determine the MIME type based on the given file's content.
 
-        :param filename: The name of the file.
+        :param filepath: The local storage path of the file.
         :return: The MIME type of the file.
         """
-        mimetype = magic.from_file(filename, mime=True)
-        return get_custom_mimetype(mimetype, filename)
+        mimetype = magic.from_file(filepath, mime=True)
 
-    def get_size(self, filename):
+        # libmagic seems to have problems with some JSON files and detects them as plain
+        # text, so we heuristically try to determine them ourselves.
+        if mimetype == "text/plain" and self.get_size(filepath) < 10 * const.ONE_MB:
+            try:
+                with self.open(filepath) as f:
+                    json.load(f)
+
+                mimetype = "application/json"
+            except:
+                pass
+
+        return mimetype
+
+    def get_size(self, filepath):
         """Get the size of a file.
 
-        :param filename: The name of the file.
+        :param filepath: The local storage path of the file.
         :return: The size of the file in bytes.
         """
-        return os.path.getsize(filename)
+        return os.path.getsize(filepath)
 
-    def _get_size(self, filename):
+    def _get_size(self, filepath):
         try:
-            return self.get_size(filename)
+            return self.get_size(filepath)
         except FileNotFoundError:
             return 0
 
-    def validate_size(self, filename, size, op="=="):
+    def validate_size(self, filepath, size, op="=="):
         """Validate the size of a file.
 
-        :param filename: The name of the file.
+        :param filepath: The local storage path of the file.
         :param size: The size to compare the file with.
         :param op: (optional) The operator to use for comparison. See ``op`` in
             :func:`kadi.lib.utils.get_truth` for possible values.
         :raises KadiFilesizeMismatchError: If the validation failed.
         """
-        filesize = self._get_size(filename)
+        filesize = self._get_size(filepath)
 
         if not get_truth(filesize, op, size):
             msg = f"File size mismatch ({filesize} {op} {size})."
             raise KadiFilesizeMismatchError(msg)
 
-    def get_checksum(self, filename):
+    def get_checksum(self, filepath):
         """Get the MD5 checksum of a file.
 
-        :param filename: The name of the file.
+        :param filepath: The local storage path of the file.
         :return: The MD5 checksum as string in hex representation.
         """
         checksum = hashlib.md5()
 
-        with open(filename, "rb") as file:
+        with open(filepath, "rb") as file:
             buf = file.read(self.buffer_size)
             while buf:
                 checksum.update(buf)
@@ -222,14 +241,14 @@ class LocalStorage(BaseStorage):
 
         return checksum.hexdigest()
 
-    def verify_checksum(self, filename, expected):
+    def verify_checksum(self, filepath, expected):
         """Verify the checksum of a file.
 
-        :param filename: The name of the file.
+        :param filepath: The local storage path of the file.
         :param expected: The excepted checksum as string in hex representation.
         :raises KadiChecksumMismatchError: If the checksums did not match.
         """
-        checksum = self.get_checksum(filename)
+        checksum = self.get_checksum(filepath)
 
         if checksum != expected:
             msg = f"File checksum mismatch (expected: {expected}, actual: {checksum})."

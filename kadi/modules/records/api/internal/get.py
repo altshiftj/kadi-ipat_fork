@@ -14,7 +14,6 @@
 from functools import partial
 
 from flask import abort
-from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
@@ -24,20 +23,16 @@ from kadi.lib.api.core import json_response
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
-from kadi.lib.web import url_for
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.files import (
     download_temporary_file as _download_temporary_file,
 )
-from kadi.modules.records.files import get_archive_contents
-from kadi.modules.records.files import get_preview_type
-from kadi.modules.records.files import get_text_contents
-from kadi.modules.records.files import get_workflow_contents
-from kadi.modules.records.files import preview_file as _preview_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.previews import get_preview_data
+from kadi.modules.records.previews import preview_file as _preview_file
 from kadi.modules.records.utils import get_export_data
 
 
@@ -132,41 +127,26 @@ def get_file_preview(record_id, file_id):
     if file.record != record:
         abort(404)
 
-    preview_type = get_preview_type(file)
-    if preview_type is None:
+    preview_data = get_preview_data(file)
+    if preview_data is None:
         abort(404)
 
-    data = {"type": preview_type}
-
-    if preview_type in ["image", "pdf"]:
-        if file.size > current_app.config["PREVIEW_MAX_SIZE"]:
-            abort(404)
-
-        data["data"] = url_for("api.preview_file", record_id=record.id, file_id=file.id)
-    elif preview_type == "archive":
-        data["data"] = get_archive_contents(file)
-    elif preview_type == "workflow":
-        data["data"] = get_workflow_contents(file)
-    else:
-        # We found textual data as a fallback.
-        data["data"] = get_text_contents(file, encoding=preview_type.split(";")[1])
-
-    return json_response(200, data)
+    return json_response(200, {"type": preview_data[0], "data": preview_data[1]})
 
 
 @route("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
 def preview_file(record_id, file_id):
-    """Download a file for direct preview in the browser."""
+    """Preview a file directly in the browser."""
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record or file.size > current_app.config["PREVIEW_MAX_SIZE"]:
+    if file.record != record:
         abort(404)
 
-    preview_type = get_preview_type(file, use_fallback=False)
-    if preview_type in ["image", "pdf", "workflow"]:
+    preview_data = get_preview_data(file)
+    if preview_data is not None and preview_data[0] in ["image", "pdf"]:
         response = _preview_file(file)
 
         if response is not None:

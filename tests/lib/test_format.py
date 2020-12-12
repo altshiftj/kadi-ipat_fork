@@ -14,10 +14,7 @@
 from datetime import datetime
 from datetime import timezone
 
-from kadi.lib.constants import ONE_DAY
-from kadi.lib.constants import ONE_HOUR
-from kadi.lib.constants import ONE_MINUTE
-from kadi.lib.constants import ONE_WEEK
+import kadi.lib.constants as const
 from kadi.lib.format import durationformat
 from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
@@ -28,12 +25,14 @@ def test_durationformat():
     """Test if durations are formatted correctly."""
     assert durationformat(0) == "0 seconds"
     assert durationformat(1) == "1 second"
-    assert durationformat(ONE_MINUTE) == "1 minute"
-    assert durationformat(ONE_HOUR) == "1 hour"
-    assert durationformat(ONE_DAY) == "1 day"
-    assert durationformat(ONE_WEEK) == "1 week"
+    assert durationformat(const.ONE_MINUTE) == "1 minute"
+    assert durationformat(const.ONE_HOUR) == "1 hour"
+    assert durationformat(const.ONE_DAY) == "1 day"
+    assert durationformat(const.ONE_WEEK) == "1 week"
     assert (
-        durationformat(ONE_WEEK + ONE_DAY + ONE_HOUR + ONE_MINUTE + 1)
+        durationformat(
+            const.ONE_WEEK + const.ONE_DAY + const.ONE_HOUR + const.ONE_MINUTE + 1
+        )
         == "1 week, 1 day, 1 hour, 1 minute, 1 second"
     )
 

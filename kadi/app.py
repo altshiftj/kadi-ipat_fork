@@ -96,9 +96,10 @@ from kadi.modules.templates.blueprint import bp as templates_bp
 from kadi.modules.templates.models import Template
 from kadi.modules.workflows.blueprint import bp as workflows_bp
 from kadi.modules.workflows.models import Workflow
+from kadi.plugins import impl
+from kadi.plugins import run_hook
 from kadi.plugins import spec
-from kadi.plugins.core import run_hook
-from kadi.plugins.core import template_hook
+from kadi.plugins import template_hook
 
 
 def create_app(flask_env=None):
@@ -115,11 +116,11 @@ def create_app(flask_env=None):
         flask_env = os.environ.get("FLASK_ENV", "production")
 
     _load_config(app, flask_env)
-    _init_app(app)
+    _load_plugins(app)
     _init_extensions(app)
-    _init_plugins(app)
     _init_i18n(app)
     _init_celery(app)
+    _init_app(app)
     _register_blueprints(app)
     _setup_jinja(app)
     _setup_logging(app)
@@ -165,16 +166,20 @@ def _load_config(app, flask_env):
         app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
 
 
-def _init_app(app):
-    app.url_map.converters["identifier"] = IdentifierConverter
+def _load_plugins(app):
+    plugin_manager = PluginManager("kadi")
+    plugin_manager.add_hookspecs(spec)
 
-    setup_revisions()
-    init_auth_providers(app)
-    TimestampMixin.register_timestamp_listener()
+    # Load all plugins that registered themselves via the entry point.
+    for plugin in app.config["PLUGINS"]:
+        plugin_manager.load_setuptools_entrypoints(
+            app.config["PLUGIN_ENTRYPOINT"], name=plugin
+        )
 
-    es.init_app(app)
-    if app.config["ELASTICSEARCH_HOSTS"]:
-        SearchableMixin.register_search_listeners()
+    # Register all builtin hook implementations.
+    plugin_manager.register(impl)
+
+    app.plugin_manager = plugin_manager
 
 
 def _init_extensions(app):
@@ -190,24 +195,6 @@ def _init_extensions(app):
     sentry_dsn = app.config["SENTRY_DSN"]
     if sentry_dsn:
         sentry_sdk.init(dsn=sentry_dsn, integrations=[FlaskIntegration()])
-
-
-def _init_plugins(app):
-    plugin_manager = PluginManager("kadi")
-    plugin_manager.add_hookspecs(spec)
-
-    for plugin in app.config["PLUGINS"]:
-        plugin_manager.load_setuptools_entrypoints(
-            app.config["PLUGIN_ENTRYPOINT"], name=plugin
-        )
-
-    app.plugin_manager = plugin_manager
-
-    with app.app_context():
-        # Register plugin blueprints.
-        run_hook("kadi_register_blueprints", app=app)
-        # Register plugin OAuth2 providers.
-        run_hook("kadi_register_oauth2_providers", registry=oauth)
 
 
 def _init_i18n(app):
@@ -257,11 +244,33 @@ def _init_celery(app):
     celery.tasks.register(_purge_record_task)
 
 
+def _init_app(app):
+    # Register custom URL converters.
+    app.url_map.converters["identifier"] = IdentifierConverter
+
+    # Register miscellaneous plugin hooks.
+    with app.app_context():
+        run_hook("kadi_register_oauth2_providers", registry=oauth)
+
+    # Other miscellaneous initializations.
+    setup_revisions()
+    init_auth_providers(app)
+    TimestampMixin.register_timestamp_listener()
+
+    es.init_app(app)
+    if app.config["ELASTICSEARCH_HOSTS"]:
+        SearchableMixin.register_search_listeners()
+
+
 def _register_blueprints(app):
     if app.config["EXPERIMENTAL_FEATURES"]:
         import kadi.modules.workflows.api  # pylint: disable=unused-import
 
         app.register_blueprint(workflows_bp, url_prefix="/workflows")
+
+    # Register plugin blueprints.
+    with app.app_context():
+        run_hook("kadi_register_blueprints", app=app)
 
     app.register_blueprint(api_bp, url_prefix="/api")
     app.register_blueprint(accounts_bp)
@@ -275,31 +284,11 @@ def _register_blueprints(app):
 
 
 def _setup_jinja(app):
-    # Provide access to some useful builtins in the templates.
-    builtins = [
-        abs,
-        all,
-        any,
-        bool,
-        dict,
-        enumerate,
-        filter,
-        float,
-        getattr,
-        hasattr,
-        int,
-        isinstance,
-        len,
-        list,
-        max,
-        min,
-        repr,
-        setattr,
-        sorted,
-        str,
-        sum,
-        zip,
-    ]
+    # Provide access to some useful builtins in all templates.
+    builtins = []
+    builtins += [abs, all, any, bool, dict, enumerate, filter, float, getattr, hasattr]
+    builtins += [int, isinstance, len, list, max, min, repr, setattr, sorted, str, sum]
+    builtins += [zip]
 
     for builtin in builtins:
         app.jinja_env.globals[builtin.__name__] = builtin
@@ -369,8 +358,8 @@ def _setup_logging(app):
 def _setup_shell_context(app):
     @app.shell_context_processor
     def _shell_context():
-        # The listed objects will be automatically accessible when running "flask shell"
-        # or "kadi shell" without having to import them.
+        # The listed names will be imported automatically when running "flask shell" or
+        # "kadi shell".
         return {
             "db": db,
             "es": es,

@@ -5,6 +5,10 @@
 * Made endpoints to manage the trash/deleted resources part of the public API.
   These endpoints require a new scope for any personal access token
   (`misc.manage_trash`).
+* Improved MIME type detection based on file's contents.
+* Added plugin hooks for specifying custom MIME types, preview data and
+  components.
+* Added a preview for Markdown files.
 
 ## 0.4.3 (2020-12-07)
 

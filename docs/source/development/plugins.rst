@@ -4,7 +4,8 @@ Plugins
 This section describes how plugins can be developed to extend the functionality
 of Kadi4Mat without having to touch the main application code. As currently all
 first party plugins are part of the main application package, examples can be
-found in the :mod:`kadi.plugins` module.
+found in the :mod:`kadi.plugins` module. This also includes code not
+implemented as a separate plugin but still using the plugin hooks.
 
 Developing plugins
 ------------------

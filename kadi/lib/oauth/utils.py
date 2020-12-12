@@ -18,7 +18,7 @@ from .core import update_oauth2_token
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth
 from kadi.lib.exceptions import KadiDecryptionKeyError
-from kadi.plugins.core import run_hook
+from kadi.plugins import run_hook
 
 
 def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False):
@@ -83,7 +83,8 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
 def get_oauth2_providers(user=None):
     """Get a list of registered OAuth2 providers.
 
-    Uses the ``"kadi_get_oauth2_providers"`` plugin hook.
+    Uses the ``"kadi_get_oauth2_providers"`` plugin hook to collect potential OAuth2
+    providers.
 
     Note that this function may issue one or more database commits.
 
@@ -109,6 +110,9 @@ def get_oauth2_providers(user=None):
     providers = []
 
     for provider in run_hook("kadi_get_oauth2_providers"):
+        if not isinstance(provider, dict):
+            continue
+
         provider_name = provider.get("name")
 
         if provider_name is None or provider_name not in oauth._clients:

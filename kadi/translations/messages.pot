@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-12-11 12:04+0100\n"
+"POT-Creation-Date: 2020-12-12 16:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -76,18 +76,18 @@ msgstr[1] ""
 msgid "Identifier is already in use."
 msgstr ""
 
-#: lib/publications.py:101
+#: lib/publications.py:105
 #: modules/records/templates/records/publish_record.html:41
 msgid ""
 "This provider requires a service that is not yet connected to your "
 "account."
 msgstr ""
 
-#: lib/publications.py:116
+#: lib/publications.py:120
 msgid "The provider failed with an unexpected error."
 msgstr ""
 
-#: lib/publications.py:119
+#: lib/publications.py:123
 msgid "The provider is configured incorrectly."
 msgstr ""
 
@@ -420,8 +420,8 @@ msgid "No templates."
 msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:109
-#: modules/main/templates/main/home.html:92
-#: modules/main/templates/main/home.html:154
+#: modules/main/templates/main/home.html:90
+#: modules/main/templates/main/home.html:152
 #: modules/records/templates/records/snippets/view_files.html:54
 #: modules/templates/templates/templates/templates.html:67
 #: modules/workflows/templates/workflows/workflows.html:48
@@ -702,7 +702,7 @@ msgstr ""
 #: modules/collections/templates/collections/export_collection.html:42
 #: modules/records/templates/records/export_record.html:42
 #: modules/records/templates/records/snippets/view_files.html:69
-#: modules/records/templates/records/view_file.html:52
+#: modules/records/templates/records/view_file.html:53
 msgid "Download"
 msgstr ""
 
@@ -933,14 +933,14 @@ msgid "Home"
 msgstr ""
 
 #: modules/main/templates/main/about.html:19
-#: modules/main/templates/main/home.html:47
+#: modules/main/templates/main/home.html:45
 #: modules/main/templates/main/index.html:46 modules/main/views.py:85
 #: modules/settings/forms.py:64 templates/base.html:212
 msgid "About"
 msgstr ""
 
 #: modules/main/templates/main/help.html:19
-#: modules/main/templates/main/home.html:50
+#: modules/main/templates/main/home.html:48
 #: modules/main/templates/main/index.html:49 modules/main/views.py:91
 #: templates/base.html:213
 msgid "Help"
@@ -973,31 +973,31 @@ msgstr ""
 msgid "Return to the homepage."
 msgstr ""
 
-#: modules/main/templates/main/home.html:28
+#: modules/main/templates/main/home.html:26
 #: modules/main/templates/main/index.html:26
 msgid "Karlsruhe Data Infrastructure"
 msgstr ""
 
-#: modules/main/templates/main/home.html:30
+#: modules/main/templates/main/home.html:28
 #: modules/main/templates/main/index.html:28
 msgid "for Materials Science"
 msgstr ""
 
-#: modules/main/templates/main/home.html:40
+#: modules/main/templates/main/home.html:38
 #: modules/main/templates/main/index.html:37
 msgid "Welcome to"
 msgstr ""
 
-#: modules/main/templates/main/home.html:42
+#: modules/main/templates/main/home.html:40
 msgid "you are currently logged in as"
 msgstr ""
 
-#: modules/main/templates/main/home.html:57
+#: modules/main/templates/main/home.html:55
 msgid "Latest updates"
 msgstr ""
 
-#: modules/main/templates/main/home.html:85
-#: modules/main/templates/main/home.html:148
+#: modules/main/templates/main/home.html:83
+#: modules/main/templates/main/home.html:146
 #: modules/records/templates/records/publish_record.html:70
 #: modules/settings/templates/settings/manage_services.html:58
 #: templates/snippets/resources/basic_info.html:34
@@ -1005,15 +1005,15 @@ msgstr ""
 msgid "No description."
 msgstr ""
 
-#: modules/main/templates/main/home.html:102
+#: modules/main/templates/main/home.html:100
 msgid "None yet."
 msgstr ""
 
-#: modules/main/templates/main/home.html:108
+#: modules/main/templates/main/home.html:106
 msgid "My groups"
 msgstr ""
 
-#: modules/main/templates/main/home.html:114
+#: modules/main/templates/main/home.html:112
 msgid "View all"
 msgstr ""
 
@@ -1309,7 +1309,7 @@ msgstr[1] ""
 msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
 msgstr ""
 
-#: modules/records/templates/records/view_file.html:61
+#: modules/records/templates/records/view_file.html:62
 #: modules/templates/templates/templates/snippets/view_overview.html:82
 #: templates/snippets/resources/basic_info.html:41
 #: templates/snippets/resources/search/results.html:76
@@ -1317,7 +1317,7 @@ msgid "Created by"
 msgstr ""
 
 #: modules/records/templates/records/snippets/link_records.html:41
-#: modules/records/templates/records/view_file.html:66
+#: modules/records/templates/records/view_file.html:67
 #: modules/settings/templates/settings/manage_tokens.html:99
 #: modules/templates/templates/templates/snippets/view_overview.html:86
 #: templates/snippets/resources/basic_info.html:45
@@ -1326,17 +1326,17 @@ msgstr ""
 msgid "Created at"
 msgstr ""
 
-#: modules/records/templates/records/view_file.html:74
+#: modules/records/templates/records/view_file.html:75
 #: modules/templates/templates/templates/snippets/view_overview.html:93
 #: templates/snippets/resources/basic_info.html:52
 msgid "Last modified at"
 msgstr ""
 
-#: modules/records/templates/records/view_file.html:100
+#: modules/records/templates/records/view_file.html:97
 msgid "Note that preview data may be truncated."
 msgstr ""
 
-#: modules/records/templates/records/view_file.html:102
+#: modules/records/templates/records/view_file.html:101
 msgid "No preview available."
 msgstr ""
 

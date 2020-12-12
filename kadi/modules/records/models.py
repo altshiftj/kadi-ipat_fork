@@ -373,7 +373,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     """
 
     mimetype = db.Column(db.Text, nullable=False)
-    """MIME type of the file, possibly user-provided.
+    """Regular MIME type of the file, possibly user-provided.
 
     Restricted to a maximum length of 256 characters.
     """
@@ -413,7 +413,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         size,
         checksum=None,
         magic_mimetype=None,
-        mimetype=None,
+        mimetype="application/octet-stream",
         state="inactive",
         storage_type="local",
     ):
@@ -424,17 +424,13 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         :param name: The name of the file.
         :param size: The size of the file in bytes.
         :param checksum: (optional) The checksum of the file.
-        :param magic_mimetype: (optional) The mimetype of the file based on its content.
-        :param mimetype: (optional) The mimetype of the file. Defaults to a mimetype
-            based on the filename or ``"application/octet-stream"`` if it cannot be
-            guessed.
+        :param magic_mimetype: (optional) The MIME type of the file based on its
+            content.
+        :param mimetype: (optional) The regular MIME type of the file.
         :param state: (optional) The state of the file.
         :param storage_type: (optional) The storage type of the file.
         :return: The new :class:`.File` object.
         """
-        if mimetype is None:
-            mimetype = guess_type(name)[0] or "application/octet-stream"
-
         file = cls(
             record=record,
             creator=creator,
@@ -520,8 +516,8 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
         :param name: The name of the temporary file.
         :param size: The size of the temporary file in bytes.
         :param state: (optional) The state of the temporary file.
-        :param mimetype: (optional) The mimetype of the temporary file. Defaults to a
-            mimetype based on the filename or ``"application/octet-stream"`` if it
+        :param mimetype: (optional) The MIME type of the temporary file. Defaults to a
+            MIME type based on the filename or ``"application/octet-stream"`` if it
             cannot be guessed.
         :return: The new :class:`.TemporaryFile` object.
         """
@@ -647,7 +643,7 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         name,
         size,
         file=None,
-        mimetype=None,
+        mimetype="application/octet-stream",
         checksum=None,
         chunk_count=None,
         state="active",
@@ -662,9 +658,7 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         :param chunk_count: (optional) The number of chunks of the upload. If not
             provided explicitely it will be calculated based on the upload's size and
             the chunk size configured in the application's configuration.
-        :param mimetype: (optional) The mimetype of the upload. Defaults to a mimetype
-            based on the filename or ``"application/octet-stream"`` if it cannot be
-            guessed.
+        :param mimetype: (optional) The MIME type of the upload.
         :param checksum: (optional) The checksum of the upload.
         :param state: The state of the upload.
         :return: The new :class:`.Upload` object.
@@ -672,9 +666,6 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         if chunk_count is None:
             chunksize = current_app.config["UPLOAD_CHUNK_SIZE"]
             chunk_count = math.ceil(size / chunksize) if size > 0 else 1
-
-        if mimetype is None:
-            mimetype = guess_type(name)[0] or "application/octet-stream"
 
         upload = cls(
             record=record,

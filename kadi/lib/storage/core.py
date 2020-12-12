@@ -30,7 +30,11 @@ class BaseStorage(ABC):
         self.max_size = max_size
 
     @abstractmethod
-    def open(self, filename, mode="rb", encoding=None):
+    def exists(self, filepath):
+        pass
+
+    @abstractmethod
+    def open(self, filepath, mode="rb", encoding=None):
         pass
 
     @abstractmethod
@@ -46,27 +50,27 @@ class BaseStorage(ABC):
         pass
 
     @abstractmethod
-    def delete(self, filename):
+    def delete(self, filepath):
         pass
 
     @abstractmethod
-    def get_mimetype(self, filename):
+    def get_mimetype(self, filepath):
         pass
 
     @abstractmethod
-    def get_size(self, filename):
+    def get_size(self, filepath):
         pass
 
     @abstractmethod
-    def validate_size(self, filename, size, op="=="):
+    def validate_size(self, filepath, size, op="=="):
         pass
 
     @abstractmethod
-    def get_checksum(self, filename):
+    def get_checksum(self, filepath):
         pass
 
     @abstractmethod
-    def verify_checksum(self, filename, expected):
+    def verify_checksum(self, filepath, expected):
         pass
 
 

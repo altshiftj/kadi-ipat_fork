@@ -75,7 +75,9 @@ def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):
     prev_timestamp = dummy_record.last_modified
 
     upload = new_upload(
-        size=len(file_data), checksum=hashlib.md5(file_data).hexdigest()
+        size=len(file_data),
+        checksum=hashlib.md5(file_data).hexdigest(),
+        mimetype="test/test",
     )
     save_chunk(
         upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
@@ -84,12 +86,14 @@ def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):
 
     assert upload.state == "inactive"
     assert file.state == "active"
+    assert file.mimetype == "test/test"
+    assert file.magic_mimetype == "text/plain"
     assert file.revisions.count() == 1
     assert dummy_record.last_modified > prev_timestamp
     assert str(file.id)[:2] in os.listdir(tmp_path)
 
     # Replace the previous file.
-    file_data = 20 * b"x"
+    file_data = b'{"foo": [], "bar": ["baz"]}'
     prev_timestamp = dummy_record.last_modified
     prev_file_id = file.id
 
@@ -103,6 +107,8 @@ def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):
 
     assert upload.state == "inactive"
     assert file.state == "active"
+    assert file.mimetype == "text/plain"
+    assert file.magic_mimetype == "application/json"
     assert file.revisions.count() == 2
     assert file.id == prev_file_id
     assert dummy_record.last_modified > prev_timestamp

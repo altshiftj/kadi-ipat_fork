@@ -188,19 +188,8 @@ class BaseConfig:
 
     MISC_UPLOADS_PATH = None
 
+    # Maximum size in bytes for files used for direct previews in the browser.
     PREVIEW_MAX_SIZE = 10 * const.ONE_MB
-
-    PREVIEW_MIMETYPES = {
-        "archive": [
-            "application/zip",
-            "application/gzip",
-            "application/x-tar",
-            "application/x-bzip2",
-        ],
-        "image": ["image/jpeg", "image/png"],
-        "pdf": ["application/pdf"],
-        "workflow": ["application/x-flow+json"],
-    }
 
     PLUGIN_CONFIG = {}
 

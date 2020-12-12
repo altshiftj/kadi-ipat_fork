@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" ref="container">
+  <div class="card" :class="{'bg-light': !editable}" ref="container">
     <div class="card-header" v-if="editable">
       <div class="row">
         <div class="col-xl-5">
@@ -230,24 +230,29 @@ export default {
         .finally(() => this.requestInProgress = false);
     },
 
-    loadWorkflow(endpoint) {
+    loadWorkflow(workflow) {
       if (!this.confirmDiscard()) {
         return;
       }
-      this.editor.fromJSON(endpoint.data)
-        .then((success) => {
-          if (!success) {
-            kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
-          }
-        })
-        .catch((error) => {
-          console.error(error);
-          kadi.alert('Error parsing workflow data.');
-        })
-        .finally(() => {
-          this.resetView();
-          this.updateCurrentWorkflow(endpoint);
-        });
+      // Catch errors in the custom fromJSON function as well.
+      try {
+        this.editor.fromJSON(workflow.data)
+          .then((success) => {
+            if (!success) {
+              kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
+            }
+          })
+          .catch((error) => {
+            console.error(error);
+            kadi.alert('Error parsing workflow data.');
+          })
+          .finally(() => {
+            this.resetView();
+            this.updateCurrentWorkflow(workflow);
+          });
+      } catch (e) {
+        kadi.alert('Error parsing workflow data.');
+      }
     },
 
     deleteWorkflow() {

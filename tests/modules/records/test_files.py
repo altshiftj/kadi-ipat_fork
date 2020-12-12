@@ -20,9 +20,7 @@ from flask import current_app
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.files import delete_file
-from kadi.modules.records.files import get_archive_contents
-from kadi.modules.records.files import get_preview_type
-from kadi.modules.records.files import get_text_contents
+from kadi.modules.records.files import get_custom_mimetype
 from kadi.modules.records.files import open_file
 from kadi.modules.records.files import package_files
 from kadi.modules.records.files import remove_files
@@ -32,6 +30,17 @@ from kadi.modules.records.models import File
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import save_chunk
+
+
+def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
+    """Test if determining custom MIME types works correctly.
+
+    Based on the builtin custom MIME types.
+    """
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+
+    file = new_file(file_data=b'{"nodes":[], "connections":[]}')
+    assert get_custom_mimetype(file) == "application/x-flow+json"
 
 
 def test_update_file(dummy_file, dummy_record, user_context):
@@ -87,45 +96,6 @@ def test_open_file(dummy_file, dummy_image):
     """Test if opening files works correctly."""
     with open_file(dummy_file) as f:
         assert f.read() == dummy_image.getvalue()
-
-
-def test_get_preview_type(dummy_file, new_file):
-    """Test if determining the preview type of files works correctly."""
-    text_file = new_file(file_data=10 * b"x")
-    empty_file = new_file(file_data=b"")
-
-    assert get_preview_type(dummy_file) == "image"
-    assert get_preview_type(text_file) == "text;ascii"
-    assert get_preview_type(empty_file) is None
-
-
-def test_get_archive_contents(monkeypatch, tmp_path, new_file):
-    """Test if determining the contents of an archive works correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
-    file_content = "test"
-    zip_buffer = BytesIO()
-
-    with zipfile.ZipFile(
-        zip_buffer, mode="w", compression=zipfile.ZIP_DEFLATED
-    ) as zip_file:
-        zip_file.writestr(file_content, file_content)
-
-    file = new_file(file_data=zip_buffer.getvalue())
-
-    assert get_archive_contents(file) == [
-        {"name": file_content, "size": len(file_content), "is_dir": False}
-    ]
-
-
-def test_get_text_contents(monkeypatch, tmp_path, new_file):
-    """Test if determining the contents of an archive works correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
-    file_content = "test"
-    file = new_file(file_data=file_content.encode())
-
-    assert get_text_contents(file) == file_content
 
 
 def test_package_files(dummy_file, dummy_record, dummy_user):

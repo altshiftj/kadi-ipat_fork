@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from mimetypes import guess_type
+
 from flask import current_app
 
 from .models import Chunk
@@ -133,6 +135,7 @@ def merge_chunks(upload, task=None):
     :raises KadiChecksumMismatchError: If the actual checksum does not match the
         checksum of the file object.
     """
+    from .files import get_custom_mimetype
 
     # If the upload replaces a file we mark it as inactive so it cannot be changed
     # while the replace operation is running.
@@ -163,14 +166,6 @@ def merge_chunks(upload, task=None):
         else:
             checksum = storage.get_checksum(upload_path)
 
-        # Replace the given mimetype with the magic mimetype if it was not given and
-        # cannot be guessed from the filename, i.e. it is set to
-        # "application/octet-stream".
-        mimetype = upload.mimetype
-        magic_mimetype = storage.get_mimetype(upload_path)
-        if mimetype == "application/octet-stream":
-            mimetype = magic_mimetype
-
         # The upload does not replace an existing file.
         if upload.file is None:
             file = File.create(
@@ -179,8 +174,6 @@ def merge_chunks(upload, task=None):
                 name=upload.name,
                 size=upload.size,
                 checksum=checksum,
-                magic_mimetype=magic_mimetype,
-                mimetype=mimetype,
             )
             # Commit here already, so the file can be referenced and deleted later if
             # something went wrong.
@@ -189,13 +182,24 @@ def merge_chunks(upload, task=None):
         # The upload replaces an existing file.
         else:
             file = upload.file
-            update_object(
-                file,
-                size=upload.size,
-                checksum=checksum,
-                mimetype=mimetype,
-                magic_mimetype=magic_mimetype,
-            )
+            update_object(file, size=upload.size, checksum=checksum)
+
+        # Determine the magic MIME type based on the file's content.
+        base_mimetype = storage.get_mimetype(upload_path)
+        custom_mimetype = get_custom_mimetype(file, base_mimetype=base_mimetype)
+        magic_mimetype = base_mimetype if custom_mimetype is None else custom_mimetype
+
+        # Determine the regular MIME type. If no MIME type was given for the upload, the
+        # custom MIME type is taken, if applicable. Otherwhise, try to guess the regular
+        # MIME type from the filename and fall back to the magic MIME type.
+        mimetype = upload.mimetype
+        if mimetype == "application/octet-stream":
+            if custom_mimetype is not None:
+                mimetype = custom_mimetype
+            else:
+                mimetype = guess_type(file.name)[0] or magic_mimetype
+
+        update_object(file, mimetype=mimetype, magic_mimetype=magic_mimetype)
 
         # Move the merged upload to the correct location.
         filepath = create_filepath(str(file.id))

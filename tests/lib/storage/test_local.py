@@ -67,6 +67,10 @@ def test_local_storage(tmp_path):
     storage.save(tmp_filepath, BytesIO(file_data[: len(file_data) // 2]))
     storage.save(tmp_filepath, filepath, append=True)
 
+    # Try checking if some files exist.
+    storage.exists(filepath)
+    storage.exists(tmp_filepath)
+
     # Try moving a file
     storage.move(tmp_filepath, filepath)
 
@@ -78,7 +82,7 @@ def test_local_storage(tmp_path):
     storage.close(file)
     assert file.closed
 
-    # Try determining the mimetype of a file.
+    # Try determining the MIME type of a file.
     assert storage.get_mimetype(filepath) == "text/plain"
 
     # Try determining and validating the size of a file.

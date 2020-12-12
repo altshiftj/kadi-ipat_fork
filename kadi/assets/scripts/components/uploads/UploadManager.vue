@@ -55,14 +55,13 @@
          :key="upload.id">
       <div class="card-body py-2">
         <div class="form-row align-items-center" :class="{'mb-2': upload.state !== 'completed'}">
-          <div class="col-xl-5">
+          <div class="col-xl-8">
             <strong v-if="upload.chunkCount">
               <a :href="upload.viewFileEndpoint" v-if="upload.viewFileEndpoint">{{ upload.name }}</a>
               <span v-else>{{ upload.name }}</span>
             </strong>
             <span class="text-muted" v-else>{{ upload.name }}</span>
           </div>
-          <div class="col-xl-3">{{ upload.mimetype }}</div>
           <div class="col-xl-2 d-xl-flex justify-content-end">
             <small class="text-muted">{{ upload.size | filesizeFormat }}</small>
           </div>
@@ -179,7 +178,6 @@ export default {
         file,
         progress: 0,
         source: null,
-        mimetype: null,
         chunkSize: null,
         chunkCount: null,
         replacedFile: null,
@@ -351,7 +349,6 @@ export default {
         .then((response) => {
           const data = response.data;
           upload.id = data.id;
-          upload.mimetype = data.mimetype;
           upload.chunkSize = data._meta.chunk_size;
           upload.chunkCount = data.chunk_count;
           upload.createdAt = data.created_at;

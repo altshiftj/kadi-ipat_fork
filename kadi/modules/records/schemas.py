@@ -285,8 +285,6 @@ class FileSchema(KadiSchema):
         return data
 
     def _generate_links(self, obj):
-        from .files import get_preview_type
-
         links = {
             "self": url_for("api.get_file", record_id=obj.record_id, file_id=obj.id),
             "record": url_for("api.get_record", id=obj.record_id),
@@ -294,11 +292,6 @@ class FileSchema(KadiSchema):
                 "api.download_file", record_id=obj.record_id, file_id=obj.id
             ),
         }
-
-        if get_preview_type(obj) is not None:
-            links["preview"] = url_for(
-                "api.get_file_preview", record_id=obj.record_id, file_id=obj.id
-            )
 
         if self._internal:
             links["view"] = url_for(
