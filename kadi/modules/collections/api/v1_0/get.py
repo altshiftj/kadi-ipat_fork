@@ -59,6 +59,12 @@ route = partial(bp.route, methods=["GET"])
     parse=[lower, normalize],
     description="Tags to filter the collections with.",
 )
+@qparam(
+    "hide_public",
+    "",
+    description="Flag indicating whether public collections should be hidden in the"
+    " results. Specifying any non-empty value will activate this flag.",
+)
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
     """Get all collections or search and filter for specific collections.
@@ -70,6 +76,7 @@ def get_collections(page, per_page, qparams):
         qparams["query"],
         sort=qparams["sort"],
         tags=qparams["tag"],
+        hide_public=qparams["hide_public"],
         page=page,
         per_page=per_page,
     )

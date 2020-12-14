@@ -58,6 +58,7 @@ from kadi.modules.records.models import Record
 @qparam("sort", "_score")
 @qparam("tag", [], multiple=True)
 @qparam("tag_limit", 25, type=int)
+@qparam("hide_public", False, type=bool)
 def collections(page, per_page, qparams):
     """Collection overview page.
 
@@ -71,6 +72,7 @@ def collections(page, per_page, qparams):
         qparams["query"],
         sort=qparams["sort"],
         tags=qparams["tag"],
+        hide_public=qparams["hide_public"],
         page=page,
         per_page=per_page,
         collections_query=collections_query,
@@ -105,7 +107,10 @@ def collections(page, per_page, qparams):
         total_tags=total_tags,
         pagination=pagination,
         query_params={"page": page, "per_page": per_page, **qparams},
-        js_resources={"per_page": per_page},
+        js_resources={
+            "per_page": per_page,
+            "hide_public": qparams["hide_public"],
+        },
     )
 
 

@@ -35,7 +35,7 @@
       </div>
 
       {% for arg, values in query_params.items() %}
-        {% if arg not in ["query", "sort", "page", "per_page", "extras"] %}
+        {% if arg not in ["query", "sort", "page", "per_page", "hide_public", "extras"] %}
           {% if isinstance(values, list) %}
             {% for val in values %}
               <input type="hidden" name="{{ arg }}" value="{{ val }}">
@@ -46,6 +46,7 @@
         {% endif %}
       {% endfor %}
       <input type="hidden" name="per_page" :value="perPage">
+      <input type="hidden" name="hide_public" value="true" v-if="hidePublic">
     </div>
     <div class="col-xl-4">
       <div class="input-group">

@@ -76,6 +76,7 @@ from kadi.modules.templates.models import Template
 @qparam("type_limit", 25, type=int)
 @qparam("mimetype", [], multiple=True)
 @qparam("mimetype_limit", 25, type=int)
+@qparam("hide_public", False, type=bool)
 @qparam("extras", "[]", parse=parse_extra_search_queries)
 def records(page, per_page, qparams):
     """Record overview page.
@@ -91,6 +92,7 @@ def records(page, per_page, qparams):
         tags=qparams["tag"],
         record_types=qparams["type"],
         mimetypes=qparams["mimetype"],
+        hide_public=qparams["hide_public"],
         page=page,
         per_page=per_page,
         records_query=records_query,
@@ -174,6 +176,7 @@ def records(page, per_page, qparams):
             "new_record_endpoint": url_for("records.new_record"),
             "extras_search_enabled": bool(qparams["extras"]),
             "per_page": per_page,
+            "hide_public": qparams["hide_public"],
         },
     )
 

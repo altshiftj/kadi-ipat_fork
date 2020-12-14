@@ -336,6 +336,7 @@ def search_records(
     tags=None,
     record_types=None,
     mimetypes=None,
+    hide_public=False,
     records_query=None,
 ):
     """Convenience function to search for and filter records.
@@ -378,6 +379,8 @@ def search_records(
     :param mimetypes: (optional) A list of MIME types to filter the records with before
         searching based on a record's files. All given MIME types are filtered using an
         *OR* operation.
+    :param hide_public: (optional) Flag indicating whether to hide records with public
+        visibility.
     :param records_query: (optional) The base query to filter the search results with.
         Defaults to a query containing all records the current user has permission to
         read.
@@ -397,6 +400,9 @@ def search_records(
         records_query = records_query.join(Record.files).filter(
             File.mimetype.in_(mimetypes), File.state == "active"
         )
+
+    if hide_public:
+        records_query = records_query.filter(Record.visibility != "public")
 
     record_ids = records_query.with_entities(Record.id)
     record_ids = [record_id[0] for record_id in record_ids]

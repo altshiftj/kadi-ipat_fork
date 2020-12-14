@@ -38,6 +38,14 @@
         <range-slider class="mt-3 mx-2 mb-2" :min="10" :initial-value="perPage" @input="perPage = $event">
         </range-slider>
       </div>
+      <div class="card bg-light mb-4">
+        <div class="card-body py-2 d-flex align-items-center">
+          <div class="form-check form-check-inline">
+            <input id="hide_public" type="checkbox" class="form-check-input" v-model="hidePublic">
+            <label for="hide_public" class="form-check-label">{% trans %}Hide public records{% endtrans %}</label>
+          </div>
+        </div>
+      </div>
 
       {% snippet "resources/search/filter",
                  title=_("Filter by tag"),
@@ -119,6 +127,7 @@
         newRecordEndpoint: kadi.js_resources.new_record_endpoint,
         extrasSearchEnabled: kadi.js_resources.extras_search_enabled,
         perPage: kadi.js_resources.per_page,
+        hidePublic: kadi.js_resources.hide_public,
       },
       methods: {
         changeSort() {

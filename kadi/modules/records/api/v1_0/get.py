@@ -92,6 +92,12 @@ route = partial(bp.route, methods=["GET"])
     parse=[lower, normalize],
     description="MIME types to filter the records with.",
 )
+@qparam(
+    "hide_public",
+    "",
+    description="Flag indicating whether public records should be hidden in the"
+    " results. Specifying any non-empty value will activate this flag.",
+)
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
     """Get all records or search and filter for specific records.
@@ -106,6 +112,7 @@ def get_records(page, per_page, qparams):
         tags=qparams["tag"],
         record_types=qparams["type"],
         mimetypes=qparams["mimetype"],
+        hide_public=qparams["hide_public"],
         page=page,
         per_page=per_page,
     )

@@ -159,6 +159,7 @@ def search_collections(
     sort="_score",
     tags=None,
     highlight=False,
+    hide_public=False,
     collections_query=None,
 ):
     """Convenience function to search for and filter collections.
@@ -173,6 +174,8 @@ def search_collections(
     :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param tags: (optional) A list of tag names to filter the collections with before
         searching. All given tags are filtered using an *OR* operation.
+    :param hide_public: (optional) Flag indicating whether to hide collections with
+        public visibility.
     :param collections_query: (optional) The base query to filter the search results
         with. Defaults to a query containing all collections the current user has
         permission to read.
@@ -188,6 +191,9 @@ def search_collections(
         collections_query = collections_query.join(Collection.tags).filter(
             Tag.name.in_(tags)
         )
+
+    if hide_public:
+        collections_query = collections_query.filter(Collection.visibility != "public")
 
     collection_ids = collections_query.with_entities(Collection.id)
     collection_ids = [collection_id[0] for collection_id in collection_ids]

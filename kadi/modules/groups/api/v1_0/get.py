@@ -50,6 +50,12 @@ route = partial(bp.route, methods=["GET"])
 @paginated(page_max=100)
 @qparam("query", "", parse=strip, description="The search query.")
 @qparam("sort", "_score", description="The order of the search results.")
+@qparam(
+    "hide_public",
+    "",
+    description="Flag indicating whether public groups should be hidden in the results."
+    " Specifying any non-empty value will activate this flag.",
+)
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
     """Get all groups or search and filter for specific groups.
@@ -58,7 +64,11 @@ def get_groups(page, per_page, qparams):
     of the query parameters.
     """
     groups, total_groups = search_groups(
-        qparams["query"], sort=qparams["sort"], page=page, per_page=per_page
+        qparams["query"],
+        sort=qparams["sort"],
+        hide_public=qparams["hide_public"],
+        page=page,
+        per_page=per_page,
     )
 
     data = {

@@ -49,6 +49,7 @@ from kadi.modules.permissions.core import permission_required
 @paginated(page_max=100)
 @qparam("query", "", parse=strip)
 @qparam("sort", "_score")
+@qparam("hide_public", False, type=bool)
 def groups(page, per_page, qparams):
     """Group overview page.
 
@@ -59,6 +60,7 @@ def groups(page, per_page, qparams):
     search_results, total_groups = search_groups(
         qparams["query"],
         sort=qparams["sort"],
+        hide_public=qparams["hide_public"],
         page=page,
         per_page=per_page,
         groups_query=groups_query,
@@ -74,7 +76,10 @@ def groups(page, per_page, qparams):
         total_groups=total_groups,
         pagination=pagination,
         query_params={"page": page, "per_page": per_page, **qparams},
-        js_resources={"per_page": per_page},
+        js_resources={
+            "per_page": per_page,
+            "hide_public": qparams["hide_public"],
+        },
     )
 
 

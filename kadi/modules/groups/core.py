@@ -141,7 +141,13 @@ def purge_group(group):
 
 
 def search_groups(
-    query, page=1, per_page=10, sort="_score", highlight=False, groups_query=None
+    query,
+    page=1,
+    per_page=10,
+    sort="_score",
+    highlight=False,
+    hide_public=False,
+    groups_query=None,
 ):
     """Convenience function to search for and filter groups.
 
@@ -153,6 +159,8 @@ def search_groups(
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param hide_public: (optional) Flag indicating whether to hide groups with public
+        visibility.
     :param groups_query: (optional) The base query to filter the search results with.
         Defaults to a query containing all groups the current user has permission to
         read.
@@ -161,6 +169,9 @@ def search_groups(
     """
     if not groups_query:
         groups_query = get_permitted_objects(current_user, "read", "group").active()
+
+    if hide_public:
+        groups_query = groups_query.filter(Group.visibility != "public")
 
     group_ids = groups_query.with_entities(Group.id)
     group_ids = [group_id[0] for group_id in group_ids]

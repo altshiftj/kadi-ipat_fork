@@ -9,6 +9,7 @@
 * Added plugin hooks for specifying custom MIME types, preview data and
   components.
 * Added a preview for Markdown files.
+* Added functionality to filter out public resources in the searches.
 
 ## 0.4.3 (2020-12-07)
 
