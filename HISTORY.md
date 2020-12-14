@@ -2,6 +2,8 @@
 
 ## 0.5.0 (Unreleased)
 
+**Enhancements/New features**
+
 * Made endpoints to manage the trash/deleted resources part of the public API.
   These endpoints require a new scope for any personal access token
   (`misc.manage_trash`).
@@ -10,6 +12,11 @@
   components.
 * Added a preview for Markdown files.
 * Added functionality to filter out public resources in the searches.
+
+**Bugfixes**
+
+* Fixed another bug in the latest migration script that caused it not to run
+  under certain circumstances.
 
 ## 0.4.3 (2020-12-07)
 

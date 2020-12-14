@@ -5,8 +5,6 @@ Revises: dc589906a474
 Create Date: 2020-12-05 14:22:34.756036
 
 """
-import json
-
 import sqlalchemy as sa
 from alembic import op
 
@@ -27,7 +25,7 @@ def upgrade():
     op.execute(
         """
         UPDATE record
-        SET type = LOWER(type)
+        SET type=LOWER(type)
         """
     )
 
@@ -47,15 +45,23 @@ def upgrade():
             data = template.data
             data["type"] = record_type.lower()
 
-            op.execute(
+            stmt = sa.text(
                 """
                 UPDATE template
-                SET data = '{data}'::jsonb
-                WHERE id={id}
-                """.format(
-                    id=template.id, data=json.dumps(data)
-                )
+                SET data=:data
+                WHERE id=:id
+                """
             )
+            stmt = stmt.bindparams(
+                sa.bindparam("id", value=template.id),
+                sa.bindparam(
+                    "data",
+                    value=data,
+                    type_=kadi.lib.migration_types.ExtrasJSONB,
+                ),
+            )
+
+            op.execute(stmt)
 
 
 def downgrade():
