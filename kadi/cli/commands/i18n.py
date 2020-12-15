@@ -156,17 +156,47 @@ def _sync(key, value, old_translation, new_translation):
 
 
 def _get_missing_entries(old_translation, new_translation):
-    entries = {}
+    missing_entries = {}
 
     for key, value in old_translation.items():
+        # Exclude old missing entries.
+        if key == "_old":
+            continue
+
         if key not in new_translation:
-            entries[key] = value
+            missing_entries[key] = value
         elif isinstance(value, dict):
             results = _get_missing_entries(old_translation[key], new_translation[key])
             if results:
-                entries[key] = results
+                missing_entries[key] = results
 
-    return entries
+    return missing_entries
+
+
+def _merge_missing_entries(old_entries, new_entries):
+    merged_entries = {}
+
+    for key in set(list(old_entries.keys()) + list(new_entries.keys())):
+        if key in old_entries:
+            merged_entries[key] = old_entries[key]
+
+        if key in new_entries:
+            if key not in merged_entries:
+                merged_entries[key] = new_entries[key]
+            else:
+                # If the key already existed in the old entries, check if both entries
+                # are dictionaries, in which case we continue recursively.
+                if isinstance(old_entries[key], dict) and isinstance(
+                    new_entries[key], dict
+                ):
+                    merged_entries[key] = _merge_missing_entries(
+                        old_entries[key], new_entries[key]
+                    )
+                # Otherwise, the new entries are just taken instead.
+                else:
+                    merged_entries[key] = new_entries[key]
+
+    return merged_entries
 
 
 @i18n.command()
@@ -181,24 +211,28 @@ def sync():
         primary_translation = json.load(f)
 
     for locale in current_app.config["LOCALES"]:
-        file_path = os.path.join(translations_path, f"{locale}.json")
+        current_locale_path = os.path.join(translations_path, f"{locale}.json")
 
         if locale == default_locale:
             # Only sort the keys for the default locale.
             new_translation = primary_translation
         else:
-            new_translation = {}
-            with open(file_path, encoding="utf-8") as f:
+            with open(current_locale_path, encoding="utf-8") as f:
                 old_translation = json.load(f)
 
+            new_translation = {}
             for key, value in primary_translation.items():
                 _sync(key, value, old_translation, new_translation)
 
             # List any missing entries separately instead of removing them, in case they
             # were just moved to another key.
-            entries = _get_missing_entries(old_translation, new_translation)
-            if entries:
-                new_translation["_old"] = entries
+            missing_entries = _get_missing_entries(old_translation, new_translation)
+            missing_entries = _merge_missing_entries(
+                old_translation.get("_old", {}), missing_entries
+            )
+
+            if missing_entries:
+                new_translation["_old"] = missing_entries
 
         # Create a new file in the same directory with the new translations, then
         # replace the old one.
@@ -215,10 +249,10 @@ def sync():
             )
             tmp_file.close()
 
-            os.rename(tmp_file.name, file_path)
+            os.rename(tmp_file.name, current_locale_path)
 
             if locale != default_locale:
-                click.echo(f"Synchronized '{file_path}'.")
+                click.echo(f"Synchronized '{current_locale_path}'.")
 
         except Exception as e:
             click.secho(str(e), fg="red")
