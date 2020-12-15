@@ -176,9 +176,9 @@ def sync():
     translations_path = current_app.config["FRONTEND_TRANSLATIONS_PATH"]
     default_locale = current_app.config["LOCALE_DEFAULT"]
 
-    primary_translation = json.load(
-        open(os.path.join(translations_path, f"{default_locale}.json"))
-    )
+    default_locale_path = os.path.join(translations_path, f"{default_locale}.json")
+    with open(default_locale_path, encoding="utf-8") as f:
+        primary_translation = json.load(f)
 
     for locale in current_app.config["LOCALES"]:
         file_path = os.path.join(translations_path, f"{locale}.json")
@@ -188,7 +188,8 @@ def sync():
             new_translation = primary_translation
         else:
             new_translation = {}
-            old_translation = json.load(open(file_path))
+            with open(file_path, encoding="utf-8") as f:
+                old_translation = json.load(f)
 
             for key, value in primary_translation.items():
                 _sync(key, value, old_translation, new_translation)

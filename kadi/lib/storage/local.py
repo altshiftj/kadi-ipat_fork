@@ -117,7 +117,7 @@ class LocalStorage(BaseStorage):
         else:
             current_size = 0
 
-        with open(dst, mode + "b") as file_dst:
+        with open(dst, mode=mode + "b") as f:
             buf = file.read(self.buffer_size)
 
             while buf:
@@ -126,7 +126,7 @@ class LocalStorage(BaseStorage):
                     msg = f"File is larger than {do_filesizeformat(self.max_size)}."
                     raise KadiFilesizeExceededError(msg)
 
-                file_dst.write(buf)
+                f.write(buf)
                 buf = file.read(self.buffer_size)
 
     def save(self, dst, file_or_src, append=False):
@@ -144,8 +144,8 @@ class LocalStorage(BaseStorage):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
 
         if isinstance(file_or_src, str):
-            with open(file_or_src, "rb") as file:
-                self._copy_file_content(dst, file, mode)
+            with open(file_or_src, mode="rb") as f:
+                self._copy_file_content(dst, f, mode)
         else:
             self._copy_file_content(dst, file_or_src, mode)
 
@@ -187,7 +187,7 @@ class LocalStorage(BaseStorage):
         # text, so we heuristically try to determine them ourselves.
         if mimetype == "text/plain" and self.get_size(filepath) < 10 * const.ONE_MB:
             try:
-                with self.open(filepath) as f:
+                with open(filepath, mode="rb") as f:
                     json.load(f)
 
                 mimetype = "application/json"
@@ -233,11 +233,11 @@ class LocalStorage(BaseStorage):
         """
         checksum = hashlib.md5()
 
-        with open(filepath, "rb") as file:
-            buf = file.read(self.buffer_size)
+        with open(filepath, mode="rb") as f:
+            buf = f.read(self.buffer_size)
             while buf:
                 checksum.update(buf)
-                buf = file.read(self.buffer_size)
+                buf = f.read(self.buffer_size)
 
         return checksum.hexdigest()
 

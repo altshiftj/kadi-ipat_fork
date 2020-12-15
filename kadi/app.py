@@ -158,7 +158,7 @@ def _load_config(app, flask_env):
     manifest_path = app.config["MANIFEST_PATH"]
 
     if os.path.exists(manifest_path):
-        with open(manifest_path, mode="r") as f:
+        with open(manifest_path, encoding="utf-8") as f:
             app.config["MANIFEST_MAPPING"] = json.load(f)
 
     # Specify the amount of "X-Forwarded-*" header values to trust.

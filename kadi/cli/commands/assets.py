@@ -111,7 +111,7 @@ def _compile_assets():
         shutil.copy2(file, full_digested_file_path)
 
     # Finally, save the manifest file.
-    with open(current_app.config["MANIFEST_PATH"], "w") as f:
+    with open(current_app.config["MANIFEST_PATH"], mode="w", encoding="utf-8") as f:
         f.write(json.dumps(manifest))
 
 

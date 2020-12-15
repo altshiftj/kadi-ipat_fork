@@ -17,11 +17,11 @@ from setuptools import find_packages
 from setuptools import setup
 
 
-with open(os.path.join("kadi", "version.py")) as f:
+with open(os.path.join("kadi", "version.py"), encoding="utf-8") as f:
     exec(f.read())
 
 
-with open("README.md") as f:
+with open("README.md", encoding="utf-8") as f:
     long_description = f.read()
 
 

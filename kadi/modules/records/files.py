@@ -206,12 +206,12 @@ def open_file(file, mode="rb", encoding=None):
         yield None
         return
 
-    file_object = storage.open(filepath, mode=mode, encoding=encoding)
+    f = storage.open(filepath, mode=mode, encoding=encoding)
 
     try:
-        yield file_object
+        yield f
     finally:
-        storage.close(file_object)
+        storage.close(f)
 
 
 def download_file(file):

@@ -42,7 +42,7 @@ def test_create_archive(tmp_path):
     filepath = os.path.join(tmp_path, filename)
     file_content = "test"
 
-    with open(filepath, "w") as f:
+    with open(filepath, mode="w", encoding="utf-8") as f:
         f.write(file_content)
 
     entries = [{"path": filepath, "name": filename, "size": len(file_content)}]

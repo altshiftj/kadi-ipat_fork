@@ -80,8 +80,8 @@ def _generate_config(template_name, outfile=None, **kwargs):
         current_app.root_path, "cli", "templates", template_name
     )
 
-    with open(template_path) as file:
-        template = Template(file.read())
+    with open(template_path, encoding="utf-8") as f:
+        template = Template(f.read())
 
     rendered_template = template.render(**kwargs)
 

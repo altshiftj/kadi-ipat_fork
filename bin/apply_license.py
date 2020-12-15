@@ -134,7 +134,7 @@ def apply_license(paths, exclude, apply):
             continue
 
         # Check the file for an existing header.
-        with open(file, "r+") as f:
+        with open(file, mode="r+", encoding="utf-8") as f:
             config = FILE_TYPE_CONFIG[file_type]
 
             header = LICENSE.format(
@@ -156,7 +156,7 @@ def apply_license(paths, exclude, apply):
 
         if found_missing_header:
             if apply:
-                with open(file) as f:
+                with open(file, encoding="utf-8") as f:
                     file_content = f.read()
 
                 # Create a new file in the same directory with the header and file
