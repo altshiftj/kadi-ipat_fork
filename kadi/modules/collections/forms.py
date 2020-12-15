@@ -97,6 +97,7 @@ class BaseCollectionForm(KadiForm):
 
     def __init__(self, *args, collection=None, **kwargs):
         data = None
+
         if collection is not None:
             data = {
                 "title": collection.title,
@@ -142,14 +143,6 @@ class NewCollectionForm(BaseCollectionForm):
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
-
-        # If the user has no permission to read the collection we just set it to None,
-        # so it will also get passed like this to the base form.
-        if collection is not None and not has_permission(
-            user, "read", "collection", collection.id
-        ):
-            collection = None
-
         super().__init__(*args, collection=collection, **kwargs)
 
         permitted_records = (

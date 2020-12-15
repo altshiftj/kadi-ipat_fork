@@ -120,7 +120,7 @@ class BaseRecordForm(KadiForm):
         description=_l("An optional list of keywords further describing the record."),
     )
 
-    def __init__(self, *args, template=None, record=None, **kwargs):
+    def __init__(self, *args, record=None, template=None, **kwargs):
         data = None
 
         if template is not None:
@@ -197,10 +197,10 @@ class BaseRecordForm(KadiForm):
 class NewRecordForm(BaseRecordForm):
     """A form for use in creating new records.
 
-    :param template: (optional) See :class:`BaseRecordForm`.
     :param record: (optional) See :class:`BaseRecordForm`.
+    :param template: (optional) See :class:`BaseRecordForm`.
     :param collection: (optional) A collection used for prefilling the linked
-        collections. When ``record`` is given, the collections of the record will take
+        collections. When ``record`` is given, the collections of this record will take
         precedence.
     :param user: (optional) A user that will be used for checking various permissions
         when prefilling the form. Defaults to the current user.
@@ -224,19 +224,9 @@ class NewRecordForm(BaseRecordForm):
     submit = SubmitField(_l("Create record"))
 
     def __init__(
-        self, *args, template=None, record=None, collection=None, user=None, **kwargs
+        self, *args, record=None, template=None, collection=None, user=None, **kwargs
     ):
         user = user if user is not None else current_user
-
-        if record is not None and not has_permission(user, "read", "record", record.id):
-            record = None
-
-        if template is not None and (
-            template.type != "record"
-            or not has_permission(user, "read", "template", template.id)
-        ):
-            template = None
-
         super().__init__(*args, record=record, template=template, **kwargs)
 
         permitted_collections = (

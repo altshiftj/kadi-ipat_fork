@@ -47,6 +47,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.models import Record
 
@@ -124,6 +125,11 @@ def new_collection(qparams):
     # Copy a collections's metadata.
     if request.method == "GET" and qparams["collection"] is not None:
         copied_collection = Collection.query.get(qparams["collection"])
+
+        if copied_collection is not None and not has_permission(
+            current_user, "read", "collection", copied_collection.id
+        ):
+            copied_collection = None
 
     form = NewCollectionForm(collection=copied_collection)
 

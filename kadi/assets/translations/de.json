@@ -1,7 +1,5 @@
 {
   "error": {
-    "createTemplate": "Fehler beim Erstellen des Templates.",
-    "createTemplateDuplicateIdentifier": "Ein Template mit diesem Identifier existiert bereits.",
     "deleteFile": "Fehler beim Löschen der Datei.",
     "deleteResource": "Fehler beim Löschen der Ressource.",
     "finishUpload": "Fehler beim Abschließen des Uploads.",
@@ -30,7 +28,6 @@
     "viewRevision": "Revision anzeigen"
   },
   "success": {
-    "createTemplateIdentifier": "Template '{{identifier}}' erfolgreich erstellt.",
     "deleteFile": "Datei erfolgreich gelöscht.",
     "deleteResource": "Ressource erfolgreich gelöscht.",
     "removeRecordLink": "Record-Link erfolgreich entfernt.",

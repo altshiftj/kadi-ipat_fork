@@ -13,47 +13,36 @@
 # limitations under the License.
 from werkzeug.datastructures import MultiDict
 
+from kadi.lib.licenses.models import License
 from kadi.lib.resources.utils import add_link
 from kadi.modules.records.forms import EditFileForm
 from kadi.modules.records.forms import NewRecordForm
 from kadi.modules.records.models import File
 
 
-def test_new_record_form_template(
-    dummy_template, dummy_user, new_collection, new_template, new_user
-):
-    """Test if prefilling a "NewRecordForm" with a template works correctly."""
-    template_data = {"type": "test", "license": "invalid", "tags": ["test"]}
-    template = new_template(data=template_data)
-    form = NewRecordForm(template=template, user=dummy_user)
-
-    type = template.data["type"]
-    tag = template.data["tags"][0]
-
-    assert form.type.initial == (type, type)
-    assert form.license.initial is None
-    assert form.tags.initial == [(tag, tag)]
-
-    template = new_template(data=template_data, creator=new_user())
-    form = NewRecordForm(template=template, user=dummy_user)
-
-    assert form.type.initial is None
-    assert form.license.initial is None
-    assert form.tags.initial == []
-
-
 def test_new_record_form_record(
-    dummy_collection, dummy_record, dummy_user, new_record, new_user
+    db, dummy_collection, dummy_record, dummy_user, new_collection, new_user
 ):
     """Test if prefilling a "NewRecordForm" with a record works correctly."""
-    dummy_record.set_tags(["test"])
+    license = License.create(name="name", title="title")
+    db.session.commit()
+
+    tag = "test"
+    dummy_record.set_tags([tag])
     dummy_record.type = "test"
+    dummy_record.license = license
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+
+    # This collection should not appear in the linked collections in the form.
+    user = new_user()
+    collection = new_collection(creator=user)
+    add_link(dummy_record.collections, collection, user=user)
 
     form = NewRecordForm(record=dummy_record, user=dummy_user)
 
     assert form.type.initial == (dummy_record.type, dummy_record.type)
-    assert form.tags.initial == [("test", "test")]
+    assert form.license.initial == (license.name, license.title)
+    assert form.tags.initial == [(tag, tag)]
     assert form.linked_collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
@@ -62,29 +51,31 @@ def test_new_record_form_record(
         f"@{dummy_record.identifier}",
     )
 
-    record = new_record(creator=new_user())
-    form = NewRecordForm(record=record, user=dummy_user)
 
-    assert form.type.initial is None
-    assert form.tags.initial == []
-    assert form.linked_collections.initial == []
-    assert form.copy_permission.initial is None
+def test_new_record_form_template(db, dummy_template, dummy_user, new_collection):
+    """Test if prefilling a "NewRecordForm" with a template works correctly."""
+    license = License.create(name="name", title="title")
+    db.session.commit()
+
+    dummy_template.data = {"type": "test", "license": "name", "tags": ["test"]}
+
+    type = dummy_template.data["type"]
+    tag = dummy_template.data["tags"][0]
+
+    form = NewRecordForm(template=dummy_template, user=dummy_user)
+
+    assert form.type.initial == (type, type)
+    assert form.license.initial == (license.name, license.title)
+    assert form.tags.initial == [(tag, tag)]
 
 
-def test_new_record_form_collection(
-    dummy_collection, dummy_user, new_collection, new_user
-):
+def test_new_record_form_collection(dummy_collection, dummy_user):
     """Test if prefilling a "NewRecordForm" with a collection works correctly."""
     form = NewRecordForm(collection=dummy_collection, user=dummy_user)
 
     assert form.linked_collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
-
-    collection = new_collection(creator=new_user())
-    form = NewRecordForm(collection=collection, user=dummy_user)
-
-    assert form.linked_collections.initial == []
 
 
 def test_file_form_validate_name(dummy_record, dummy_user):

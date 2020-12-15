@@ -201,19 +201,28 @@ def new_record(qparams):
         # Copy a record's metadata.
         if qparams["record"] is not None:
             copied_record = Record.query.get(qparams["record"])
-            if copied_record is not None and has_permission(
+
+            if copied_record is not None and not has_permission(
                 current_user, "read", "record", copied_record.id
             ):
+                copied_record = None
+
+            if copied_record is not None:
                 extra_metadata = copied_record.extras
 
         # Use a record template.
         if qparams["template"] is not None:
             record_template = Template.query.get(qparams["template"])
-            if (
-                record_template is not None
-                and record_template.type == "record"
-                and has_permission(current_user, "read", "template", record_template.id)
+
+            if record_template is not None and (
+                record_template.type != "record"
+                or not has_permission(
+                    current_user, "read", "template", record_template.id
+                )
             ):
+                record_template = None
+
+            if record_template is not None:
                 extra_metadata = record_template.data.get("extras", [])
 
     form = NewRecordForm(

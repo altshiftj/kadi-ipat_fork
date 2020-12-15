@@ -12,6 +12,8 @@
   components.
 * Added a preview for Markdown files.
 * Added functionality to filter out public resources in the searches.
+* Added the option to copy a template and improved exporting extra record
+  metadata as template.
 
 **Bugfixes**
 

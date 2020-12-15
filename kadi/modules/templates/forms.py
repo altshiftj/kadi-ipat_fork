@@ -73,22 +73,6 @@ class BaseTemplateForm(KadiForm):
         super().__init__(*args, data=data, **kwargs)
 
 
-class NewTemplateFormMixin:
-    """Mixin class for forms used in creating new templates."""
-
-    def validate_identifier(self, identifier):
-        # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Template)
-
-
-class EditTemplateFormMixin:
-    """Mixin class for forms used in editing existing templates."""
-
-    def validate_identifier(self, identifier):
-        # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Template, exclude=self.template)
-
-
 class BaseRecordTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating record templates.
 
@@ -208,33 +192,26 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             raise ValidationError(_("Not a valid license."))
 
 
-class NewRecordTemplateForm(BaseRecordTemplateForm, NewTemplateFormMixin):
+class NewTemplateFormMixin:
+    """Mixin class for forms used in creating new templates."""
+
+    submit = SubmitField(_l("Create template"))
+
+    def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
+        check_duplicate_identifier(identifier, Template)
+
+
+class NewRecordTemplateForm(NewTemplateFormMixin, BaseRecordTemplateForm):
     """A form for use in creating new record templates."""
 
-    submit = SubmitField(_l("Create template"))
 
-
-class EditRecordTemplateForm(BaseRecordTemplateForm, EditTemplateFormMixin):
-    """A form for use in updating record templates.
-
-    :param template: The template to edit, used for prefilling the form.
-    """
-
-    submit = SubmitField(_l("Save changes"))
-
-    def __init__(self, template, *args, **kwargs):
-        self.template = template
-        super().__init__(*args, template=template, **kwargs)
-
-
-class NewExtrasTemplateForm(BaseTemplateForm, NewTemplateFormMixin):
+class NewExtrasTemplateForm(NewTemplateFormMixin, BaseTemplateForm):
     """A form for use in creating new extras templates."""
 
-    submit = SubmitField(_l("Create template"))
 
-
-class EditExtrasTemplateForm(BaseTemplateForm, EditTemplateFormMixin):
-    """A form for use in updating extras templates.
+class EditTemplateFormMixin:
+    """Mixin class for forms used in editing existing templates.
 
     :param template: The template to edit, used for prefilling the form.
     """
@@ -244,6 +221,18 @@ class EditExtrasTemplateForm(BaseTemplateForm, EditTemplateFormMixin):
     def __init__(self, template, *args, **kwargs):
         self.template = template
         super().__init__(*args, template=template, **kwargs)
+
+    def validate_identifier(self, identifier):
+        # pylint: disable=missing-function-docstring
+        check_duplicate_identifier(identifier, Template, exclude=self.template)
+
+
+class EditRecordTemplateForm(EditTemplateFormMixin, BaseRecordTemplateForm):
+    """A form for use in updating record templates."""
+
+
+class EditExtrasTemplateForm(EditTemplateFormMixin, BaseTemplateForm):
+    """A form for use in updating extras templates."""
 
 
 class AddPermissionsForm(KadiForm):

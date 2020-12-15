@@ -12,6 +12,12 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+<div class="float-md-right mb-3 mb-md-0">
+  <a href="{{ url_for('templates.new_template', type=template.type, template=template.id) }}"
+     class="btn btn-sm btn-light">
+    {% trans %}Copy template{% endtrans %}
+  </a>
+</div>
 <p>
   <span class="h5 font-weight-bold">{{ template.title }}</span>
   <span class="badge badge-primary font-weight-normal ml-2" style="vertical-align: middle; margin-top: -0.4em;">

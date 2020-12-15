@@ -17,6 +17,7 @@ from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
+from flask_login import current_user
 from flask_login import login_required
 
 from .blueprint import bp
@@ -32,11 +33,14 @@ from .models import Template
 from kadi.ext.db import db
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_roles
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.extras import parse_extra_formdata
+from kadi.modules.records.models import Record
 
 
 @bp.route("")
@@ -54,20 +58,51 @@ def templates():
 
 
 @bp.route("/new/<type>", methods=["GET", "POST"])
+@qparam("template", None, type=int)
+@qparam("record", None, type=int)
 @permission_required("create", "template", None)
-def new_template(type):
+def new_template(type, qparams):
     """Page to create a new template."""
+    copied_template = None
+    record = None
+
+    if request.method == "GET":
+        # Copy a template's metadata.
+        if qparams["template"] is not None:
+            copied_template = Template.query.get(qparams["template"])
+
+            if copied_template is not None and (
+                copied_template.type != type
+                or not has_permission(
+                    current_user, "read", "template", copied_template.id
+                )
+            ):
+                copied_template = None
+
+        # Copy a record's extra metadata (without values), currently only for "extras"
+        # template.
+        if qparams["record"] is not None:
+            record = Record.query.get(qparams["record"])
+
+            if record is not None and not has_permission(
+                current_user, "read", "record", record.id
+            ):
+                record = None
+
     if type == "record":
-        return _new_record_template()
+        return _new_record_template(copied_template)
     if type == "extras":
-        return _new_extras_template()
+        return _new_extras_template(copied_template, record)
 
     abort(404)
 
 
-def _new_record_template():
-    form = NewRecordTemplateForm()
+def _new_record_template(template):
+    form = NewRecordTemplateForm(template=template)
+
     extra_metadata = []
+    if request.method == "GET" and template is not None:
+        extra_metadata = template.data.get("extras", [])
 
     if request.method == "POST":
         parsed_extras = parse_extra_formdata()
@@ -109,9 +144,25 @@ def _new_record_template():
     )
 
 
-def _new_extras_template():
-    form = NewExtrasTemplateForm()
+def _remove_extra_values(extras):
+    # Removing the values inline is fine in this case, as we only work on a "copy".
+    for extra in extras:
+        if extra["type"] in ["dict", "list"]:
+            _remove_extra_values(extra["value"])
+        else:
+            extra["value"] = None
+
+
+def _new_extras_template(template, record):
+    form = NewExtrasTemplateForm(template=template)
+
     extra_metadata = []
+    if request.method == "GET":
+        if record is not None:
+            extra_metadata = record.extras
+            _remove_extra_values(extra_metadata)
+        if template is not None:
+            extra_metadata = template.data
 
     if request.method == "POST":
         parsed_extras = parse_extra_formdata()

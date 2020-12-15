@@ -1,7 +1,5 @@
 {
   "error": {
-    "createTemplate": "Error creating template.",
-    "createTemplateDuplicateIdentifier": "A template with that identifier already exists.",
     "deleteFile": "Error deleting file.",
     "deleteResource": "Error deleting resource.",
     "finishUpload": "Error finishing upload.",
@@ -30,7 +28,6 @@
     "viewRevision": "View revision"
   },
   "success": {
-    "createTemplateIdentifier": "Template '{{identifier}}' created successfully.",
     "deleteFile": "File deleted successfully.",
     "deleteResource": "Resource deleted successfully.",
     "removeRecordLink": "Record link removed successfully.",
