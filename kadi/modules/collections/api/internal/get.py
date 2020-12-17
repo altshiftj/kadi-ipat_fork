@@ -18,9 +18,12 @@ from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import json_response
 from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.web import download_bytes
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
+from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.utils import get_export_data
 from kadi.modules.permissions.core import permission_required
@@ -32,21 +35,38 @@ route = partial(bp.route, methods=["GET"])
 @route("/collections/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "collection", "id")
 @internal_endpoint
-def download_collection_export(id, export_type):
-    """Export and download a collection in a specific format.
+@qparam("download", False, type=bool)
+def get_collection_export(id, export_type, qparams):
+    """Export a collection in a specific format.
 
-    Currently only ``json`` is supported as export type.
+    Currently ``"json"`` and ``"qr"`` are supported as export types.
     """
     collection = Collection.query.get_active_or_404(id)
 
     if export_type == "json":
-        filename = collection.identifier + ".json"
-        mimetype = "application/json"
-    else:
-        abort(404)
+        data = get_export_data(collection, export_type)
+        return download_string(
+            data,
+            as_attachment=qparams["download"],
+            filename=collection.identifier + ".json",
+        )
 
-    data = get_export_data(collection, export_type)
-    return download_string(data, filename, mimetype)
+    if export_type == "qr":
+        if not qparams["download"]:
+            return json_response(
+                200,
+                body=url_for(
+                    "api.get_collection_export",
+                    id=collection.id,
+                    export_type=export_type,
+                    download=True,
+                ),
+            )
+
+        data = get_export_data(collection, export_type)
+        return download_bytes(data, filename=collection.identifier + ".png")
+
+    abort(404)
 
 
 @route("/collections/select", v=None)

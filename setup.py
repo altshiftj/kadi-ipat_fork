@@ -70,6 +70,7 @@ setup(
         "psycopg2-binary>=2.8.6,<3.0.0",
         "PyJWT>=1.7.1,<2.0.0",
         "python-magic>=0.4.15,<1.0.0",
+        "qrcode[pil]>=6.1.0,<7.0.0",
         "redis>=3.5.3,<4.0.0",
         "requests>=2.24.0,<3.0.0",
         "sentry-sdk[flask]>=0.18.0,<1.0.0",

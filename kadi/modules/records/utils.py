@@ -12,27 +12,45 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import json
+from io import BytesIO
+
+import qrcode
 
 from .models import File
 from .schemas import FileSchema
 from .schemas import RecordSchema
+from kadi.lib.web import url_for
 
 
-def get_export_data(record, export_type=None):
-    """Export the (meta)data of a record and its files in a given format.
+def get_export_data(record, export_type):
+    """Export a record in a given format.
 
     :param record: The record to export.
-    :param export_type: (optional) The export format, currently only ``"json"``. If not
-        given, defaults to the "raw" serialized data.
-    :return: The exported data.
+    :param export_type: The export format, ``"dict"``, ``"json"`` or ``"qr"``.
+    :return: The exported record data, depending on the given export type, or ``None``
+        if an unknown export type was given.
     """
-    schema = RecordSchema(exclude=["_actions", "_links", "creator._links"])
-    data = schema.dump(record)
+    if export_type in ["dict", "json"]:
+        schema = RecordSchema(exclude=["_actions", "_links", "creator._links"])
+        data = schema.dump(record)
 
-    schema = FileSchema(many=True, exclude=["_actions", "_links", "creator._links"])
-    data["files"] = schema.dump(record.active_files.order_by(File.last_modified.desc()))
+        schema = FileSchema(many=True, exclude=["_actions", "_links", "creator._links"])
+        data["files"] = schema.dump(
+            record.active_files.order_by(File.last_modified.desc())
+        )
 
-    if export_type == "json":
-        return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)
+        if export_type == "json":
+            return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)
 
-    return data
+        return data
+
+    if export_type == "qr":
+        image = qrcode.make(url_for("records.view_record", id=record.id))
+
+        data = BytesIO()
+        image.save(data, format="PNG")
+        data.seek(0)
+
+        return data
+
+    return None

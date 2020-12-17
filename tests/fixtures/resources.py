@@ -368,7 +368,7 @@ def dummy_image():
     image = Image.new("RGB", size=(1, 1), color=(255, 255, 255))
 
     file = BytesIO()
-    image.save(file, "JPEG")
+    image.save(file, format="JPEG")
     file.seek(0)
 
     return file

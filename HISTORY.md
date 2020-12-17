@@ -14,6 +14,7 @@
 * Added functionality to filter out public resources in the searches.
 * Added the option to copy a template and improved exporting extra record
   metadata as template.
+* Added a "QR Code" export for records and collections.
 
 **Bugfixes**
 

@@ -11,11 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
 from urllib.parse import urlparse
 
 from flask import current_app
 
 from kadi.lib.web import contains_query_param
+from kadi.lib.web import download_bytes
 from kadi.lib.web import download_string
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
@@ -109,12 +111,28 @@ def test_modify_query_params_replace():
     }
 
 
-def test_download_string():
-    """Test if downloading strings works correctly."""
-    response = download_string("test", "test.txt")
+def test_download_bytes():
+    """Test if downloading bytes works correctly."""
+    data = b"test"
+    response = download_bytes(BytesIO(data), filename="test.dat")
+    response.direct_passthrough = False
 
     assert response.status_code == 200
-    assert response.content_type == "text/plain; charset=utf-8"
+    assert response.data == data
+    assert response.mimetype == "application/octet-stream"
+    assert "Content-Disposition" in response.headers
+
+
+def test_download_string():
+    """Test if downloading strings works correctly."""
+    data = "test"
+    response = download_string(data, filename="test.txt")
+    response.direct_passthrough = False
+
+    assert response.status_code == 200
+    assert response.data.decode() == data
+    assert response.mimetype == "text/plain"
+    assert "Content-Disposition" in response.headers
 
 
 def test_get_locale(client):

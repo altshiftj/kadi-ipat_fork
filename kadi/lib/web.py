@@ -14,6 +14,7 @@
 from collections import OrderedDict
 from functools import wraps
 from io import BytesIO
+from mimetypes import guess_type
 from urllib.parse import urljoin
 from urllib.parse import urlparse
 
@@ -350,31 +351,56 @@ def modify_query_params(
     return new_params
 
 
-def download_string(data, filename, mimetype="text/plain"):
-    """Send string data as UTF-8 encoded file to a client.
+def download_bytes(data, as_attachment=True, filename="file", mimetype=None):
+    """Send binary data as file to a client.
 
-    :param data: The string data.
-    :param filename: The name of the file.
-    :param mimetype: (optional) The MIME type of the file.
+    :param data: The data to send, which should be an in-memory binary stream.
+    :param as_attachment: (optional) Flag indicating whether the file should be sent as
+        an attachment.
+    :param filename: (optional) The name of the file.
+    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type
+        based on the given filename or ``"application/octet-stream"`` if it cannot be
+        guessed.
     :return: The response object.
     """
+    # Older versions of uwsgi do not support file-like objects, so Flask's "send_file"
+    # function cannot be used here, as it tries to delegate to the file wrapper of the
+    # WSGI server. We bypass that here by building the response manually. See also:
+    # * https://github.com/unbit/uwsgi/issues/1126
+    # * https://www.pythonanywhere.com/forums/topic/13570/
 
-    # uwsgi does not support file-like objects, so Flask's "send_file" function cannot
-    # be used here as it tries to delegate to the file wrapper of the wsgi server. We
-    # can bypass that by building the response manually.
-    #
-    # See also:
-    # https://github.com/unbit/uwsgi/issues/1126
-    # https://www.pythonanywhere.com/forums/topic/13570/
+    if mimetype is None:
+        mimetype = guess_type(filename)[0] or "application/octet-stream"
 
-    file_wrapper = FileWrapper(BytesIO(data.encode()))
-    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+    headers = {}
+    if as_attachment:
+        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
 
     response = current_app.response_class(
-        file_wrapper, mimetype=mimetype, headers=headers, direct_passthrough=True
+        FileWrapper(data), mimetype=mimetype, headers=headers, direct_passthrough=True
     )
 
     return response
+
+
+def download_string(data, as_attachment=True, filename="file", mimetype=None):
+    """Send string data as UTF-8 encoded file to a client.
+
+    :param data: The string data to send.
+    :param as_attachment: (optional) Flag indicating whether the file should be sent as
+        an attachment.
+    :param filename: (optional) The name of the file.
+    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type
+        based on the given filename or ``"application/octet-stream"`` if it cannot be
+        guessed.
+    :return: The response object.
+    """
+    return download_bytes(
+        BytesIO(data.encode()),
+        as_attachment=as_attachment,
+        filename=filename,
+        mimetype=mimetype,
+    )
 
 
 def get_locale():

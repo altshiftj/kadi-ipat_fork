@@ -77,4 +77,8 @@ def download_workflow(id):
     if workflow.creator != current_user:
         abort(404)
 
-    return download_string(json.dumps(workflow.data), f"{workflow.name}.flow")
+    return download_string(
+        json.dumps(workflow.data),
+        filename=f"{workflow.name}.flow",
+        mimetype="application/json",
+    )

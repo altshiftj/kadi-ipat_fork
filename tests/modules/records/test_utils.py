@@ -16,7 +16,7 @@ import pytest
 from kadi.modules.records.utils import get_export_data
 
 
-@pytest.mark.parametrize("export_type", [None, "json"])
+@pytest.mark.parametrize("export_type", ["dict", "json", "qr"])
 def test_get_export_data(export_type, dummy_record):
     """Test if records are exported correctly."""
     assert get_export_data(dummy_record, export_type=export_type) is not None

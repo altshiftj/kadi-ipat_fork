@@ -59,7 +59,7 @@ def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
                 bg.paste(image, mask=image.split()[-1])
                 image = bg
 
-                image.save(filepath, "JPEG")
+                image.save(filepath, format="JPEG")
 
             return True
 

@@ -41,7 +41,6 @@ from .models import File
 from .models import Record
 from .models import RecordLink
 from .tasks import start_publish_record_task
-from .utils import get_export_data
 from kadi.ext.db import db
 from kadi.lib.conversion import strip
 from kadi.lib.forms import field_to_dict
@@ -338,23 +337,27 @@ def view_record(id):
 def export_record(id, export_type):
     """Page to view the exported data of a record.
 
-    Currently only ``json`` is supported as export type.
+    Currently ``"json"`` and ``"qr"`` are supported as export type.
     """
     record = Record.query.get_active_or_404(id)
 
     if export_type == "json":
         title = "JSON"
+    elif export_type == "qr":
+        title = "QR Code"
     else:
         abort(404)
-
-    data = get_export_data(record, export_type)
 
     return render_template(
         "records/export_record.html",
         title=title,
         record=record,
         export_type=export_type,
-        data=data,
+        js_resources={
+            "get_record_export_endpoint": url_for(
+                "api.get_record_export", id=record.id, export_type=export_type
+            ),
+        },
     )
 
 

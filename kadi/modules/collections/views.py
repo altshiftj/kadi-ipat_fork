@@ -31,7 +31,6 @@ from .forms import EditCollectionForm
 from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
 from .models import Collection
-from .utils import get_export_data
 from kadi.ext.db import db
 from kadi.lib.conversion import strip
 from kadi.lib.forms import field_to_dict
@@ -219,23 +218,27 @@ def view_collection(id):
 def export_collection(id, export_type):
     """Page to view the exported data of a collection.
 
-    Currently only ``json`` is supported as export type.
+    Currently ``"json"`` and ``"qr"`` are supported as export type.
     """
     collection = Collection.query.get_active_or_404(id)
 
     if export_type == "json":
         title = "JSON"
+    elif export_type == "qr":
+        title = "QR Code"
     else:
         abort(404)
-
-    data = get_export_data(collection, export_type)
 
     return render_template(
         "collections/export_collection.html",
         title=title,
         collection=collection,
         export_type=export_type,
-        data=data,
+        js_resources={
+            "get_collection_export_endpoint": url_for(
+                "api.get_collection_export", id=collection.id, export_type=export_type
+            ),
+        },
     )
 
 

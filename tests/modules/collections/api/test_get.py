@@ -17,15 +17,13 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-@pytest.mark.parametrize("export_type", ["json"])
-def test_download_collection_export(
-    export_type, client, dummy_collection, user_session
-):
-    """Test the internal "api.download_collection_export" endpoint."""
+@pytest.mark.parametrize("export_type", ["json", "qr"])
+def test_get_collection_export(export_type, client, dummy_collection, user_session):
+    """Test the internal "api.get_collection_export" endpoint."""
     with user_session():
         response = client.get(
             url_for(
-                "api.download_collection_export",
+                "api.get_collection_export",
                 id=dummy_collection.id,
                 export_type=export_type,
             )

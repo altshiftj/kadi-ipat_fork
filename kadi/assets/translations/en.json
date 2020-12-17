@@ -4,6 +4,7 @@
     "deleteResource": "Error deleting resource.",
     "finishUpload": "Error finishing upload.",
     "initiateUpload": "Error initiating upload.",
+    "loadExportData": "Error loading export data.",
     "loadFilePreview": "Error loading file preview.",
     "packageFiles": "Error starting packaging task.",
     "removeRecordLink": "Error removing record link.",

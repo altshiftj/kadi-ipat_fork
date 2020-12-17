@@ -22,6 +22,10 @@
          class="dropdown-item">
         JSON
       </a>
+      <a href="{{ url_for('collections.export_collection', id=collection.id, export_type='qr') }}"
+         class="dropdown-item">
+        QR Code
+      </a>
     </div>
   </div>
   <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-light">

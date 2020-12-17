@@ -4,6 +4,7 @@
     "deleteResource": "Fehler beim Löschen der Ressource.",
     "finishUpload": "Fehler beim Abschließen des Uploads.",
     "initiateUpload": "Fehler beim Starten des Uploads.",
+    "loadExportData": "Fehler beim Laden der Exportdaten.",
     "loadFilePreview": "Fehler beim Laden der Dateivorschau.",
     "packageFiles": "Fehler beim Starten des Packaging-Tasks.",
     "removeRecordLink": "Fehler beim Entfernen des Record-Links.",

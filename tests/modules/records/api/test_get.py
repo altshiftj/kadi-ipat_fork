@@ -24,15 +24,13 @@ from tests.modules.records.utils import upload_chunk
 from tests.utils import check_api_response
 
 
-@pytest.mark.parametrize("export_type", ["json"])
-def test_download_record_export(export_type, client, dummy_record, user_session):
-    """Test the internal "api.download_record_export" endpoint."""
+@pytest.mark.parametrize("export_type", ["json", "qr"])
+def test_get_record_export(export_type, client, dummy_record, user_session):
+    """Test the internal "api.get_record_export" endpoint."""
     with user_session():
         response = client.get(
             url_for(
-                "api.download_record_export",
-                id=dummy_record.id,
-                export_type=export_type,
+                "api.get_record_export", id=dummy_record.id, export_type=export_type
             )
         )
         check_api_response(response)

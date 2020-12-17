@@ -24,6 +24,7 @@ new Vue({
   },
   mounted() {
     axios.get(kadi.js_resources.initial_workflow_endpoint)
-      .then((response) => this.workflow = response.data);
+      .then((response) => this.workflow = response.data)
+      .catch((error) => kadi.alert('Error loading workflow.', {xhr: error.request}));
   },
 });

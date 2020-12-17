@@ -16,7 +16,7 @@ import pytest
 from kadi.modules.collections.utils import get_export_data
 
 
-@pytest.mark.parametrize("export_type", [None, "json"])
+@pytest.mark.parametrize("export_type", ["json", "qr"])
 def test_get_export_data(export_type, dummy_collection, user_context):
     """Test if collections are exported correctly."""
     with user_context():
