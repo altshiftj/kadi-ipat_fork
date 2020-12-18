@@ -13,6 +13,11 @@
  # limitations under the License. #}
 
 <div class="float-md-right mb-3 mb-md-0">
+  {% if template.type in ["record", "extras"] %}
+    <a href="{{ url_for('records.new_record', template=template.id) }}" class="btn btn-sm btn-light">
+      {% trans %}Apply template{% endtrans %}
+    </a>
+  {% endif %}
   <a href="{{ url_for('templates.new_template', type=template.type, template=template.id) }}"
      class="btn btn-sm btn-light">
     {% trans %}Copy template{% endtrans %}

@@ -123,12 +123,12 @@ def new_collection(qparams):
 
     # Copy a collections's metadata.
     if request.method == "GET" and qparams["collection"] is not None:
-        copied_collection = Collection.query.get(qparams["collection"])
+        collection = Collection.query.get(qparams["collection"])
 
-        if copied_collection is not None and not has_permission(
-            current_user, "read", "collection", copied_collection.id
+        if collection is not None and has_permission(
+            current_user, "read", "collection", collection.id
         ):
-            copied_collection = None
+            copied_collection = collection
 
     form = NewCollectionForm(collection=copied_collection)
 

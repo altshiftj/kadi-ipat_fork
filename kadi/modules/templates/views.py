@@ -64,45 +64,44 @@ def templates():
 def new_template(type, qparams):
     """Page to create a new template."""
     copied_template = None
-    record = None
+    template_record = None
 
     if request.method == "GET":
         # Copy a template's metadata.
         if qparams["template"] is not None:
-            copied_template = Template.query.get(qparams["template"])
+            template = Template.query.get(qparams["template"])
 
-            if copied_template is not None and (
-                copied_template.type != type
-                or not has_permission(
-                    current_user, "read", "template", copied_template.id
-                )
+            if (
+                template is not None
+                and template.type == type
+                and has_permission(current_user, "read", "template", template.id)
             ):
-                copied_template = None
+                copied_template = template
 
         # Copy a record's extra metadata (without values), currently only for "extras"
         # template.
         if qparams["record"] is not None:
             record = Record.query.get(qparams["record"])
 
-            if record is not None and not has_permission(
+            if record is not None and has_permission(
                 current_user, "read", "record", record.id
             ):
-                record = None
+                template_record = record
 
     if type == "record":
         return _new_record_template(copied_template)
     if type == "extras":
-        return _new_extras_template(copied_template, record)
+        return _new_extras_template(copied_template, template_record)
 
     abort(404)
 
 
-def _new_record_template(template):
-    form = NewRecordTemplateForm(template=template)
+def _new_record_template(copied_template):
+    form = NewRecordTemplateForm(template=copied_template)
 
     extra_metadata = []
-    if request.method == "GET" and template is not None:
-        extra_metadata = template.data.get("extras", [])
+    if request.method == "GET" and copied_template is not None:
+        extra_metadata = copied_template.data.get("extras", [])
 
     if request.method == "POST":
         parsed_extras = parse_extra_formdata()
@@ -153,16 +152,16 @@ def _remove_extra_values(extras):
             extra["value"] = None
 
 
-def _new_extras_template(template, record):
-    form = NewExtrasTemplateForm(template=template)
+def _new_extras_template(copied_template, template_record):
+    form = NewExtrasTemplateForm(template=copied_template)
 
     extra_metadata = []
     if request.method == "GET":
-        if record is not None:
-            extra_metadata = record.extras
+        if template_record is not None:
+            extra_metadata = template_record.extras
             _remove_extra_values(extra_metadata)
-        if template is not None:
-            extra_metadata = template.data
+        if copied_template is not None:
+            extra_metadata = copied_template.data
 
     if request.method == "POST":
         parsed_extras = parse_extra_formdata()

@@ -187,8 +187,8 @@ def records(page, per_page, qparams):
 @qparam("template", None, type=int)
 def new_record(qparams):
     """Page to create a new record."""
-    copied_record = None
     linked_collection = None
+    copied_record = None
     record_template = None
     extra_metadata = []
 
@@ -199,30 +199,26 @@ def new_record(qparams):
 
         # Copy a record's metadata.
         if qparams["record"] is not None:
-            copied_record = Record.query.get(qparams["record"])
+            record = Record.query.get(qparams["record"])
 
-            if copied_record is not None and not has_permission(
-                current_user, "read", "record", copied_record.id
+            if record is not None and has_permission(
+                current_user, "read", "record", record.id
             ):
-                copied_record = None
+                copied_record = record
+                extra_metadata = record.extras
 
-            if copied_record is not None:
-                extra_metadata = copied_record.extras
-
-        # Use a record template.
+        # Use a record or extras template.
         if qparams["template"] is not None:
-            record_template = Template.query.get(qparams["template"])
+            template = Template.query.get(qparams["template"])
 
-            if record_template is not None and (
-                record_template.type != "record"
-                or not has_permission(
-                    current_user, "read", "template", record_template.id
-                )
+            if template is not None and has_permission(
+                current_user, "read", "template", template.id
             ):
-                record_template = None
-
-            if record_template is not None:
-                extra_metadata = record_template.data.get("extras", [])
+                if template.type == "record":
+                    record_template = template
+                    extra_metadata = template.data.get("extras", [])
+                elif template.type == "extras":
+                    extra_metadata = template.data
 
     form = NewRecordForm(
         record=copied_record, collection=linked_collection, template=record_template
