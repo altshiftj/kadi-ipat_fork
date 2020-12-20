@@ -12,14 +12,16 @@
   components.
 * Added a preview for Markdown files.
 * Added functionality to filter out public resources in the searches.
-* Added the option to copy a template and improved exporting extra record
-  metadata as template.
+* Added the option to copy a template, to apply it from the overview and
+  improved exporting extra record metadata as template.
 * Added a "QR Code" export for records and collections.
+* Various other smaller improvements.
 
 **Bugfixes**
 
 * Fixed another bug in the latest migration script that caused it not to run
   under certain circumstances.
+* Various other smaller bug fixes.
 
 ## 0.4.3 (2020-12-07)
 

@@ -96,6 +96,8 @@
   border-bottom-right-radius: 0px;
   border-color: #ced4da;
   margin-bottom: -1px;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 
 .toolbar-btn {
@@ -571,7 +573,12 @@ export default {
     },
 
     verifyCheckpointData(currentData, newData) {
-      return currentData.input !== newData.input;
+      if (currentData.input !== newData.input) {
+        // Dispatch a native change event every time a checkpoint is created.
+        this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+        return true;
+      }
+      return false;
     },
 
     getCheckpointData() {

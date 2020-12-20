@@ -50,5 +50,46 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ render_js("app/records/view-record.js") }}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      data: {
+        requestInProgress: false,
+      },
+      methods: {
+        downloadFiles() {
+          this.requestInProgress = true;
+          axios.post(kadi.js_resources.download_files_endpoint)
+            .then(() => kadi.getNotifications())
+            .catch((error) => {
+              if (error.request.status === 429) {
+                // Use the error message from the backend.
+                kadi.alert(error.response.data.description, {type: 'info'});
+              } else {
+                kadi.alert(i18n.t('error.packageFiles'), {xhr: error.request});
+              }
+            })
+            .finally(() => this.requestInProgress = false);
+        },
+        deleteFile(file) {
+          if (!confirm(i18n.t('warning.deleteIdentifier', {identifier: file.name}))) {
+            return;
+          }
+
+          this.$set(file, 'disabled', true);
+
+          axios.delete(file._actions.delete)
+            .then(() => {
+              this.$refs.filesPagination.update();
+              this.$refs.fileRevisionsPagination.update();
+              kadi.alert(i18n.t('success.deleteFile'), {type: 'success', scrollTo: false});
+            })
+            .catch((error) => {
+              kadi.alert(i18n.t('error.deleteFile'), {xhr: error.request});
+              file.disabled = false;
+            });
+        },
+      },
+    });
+  </script>
 {% endblock %}

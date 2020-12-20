@@ -41,7 +41,7 @@ def unbind(connection):
     """
     try:
         connection.unbind()
-    except Exception:
+    except:
         pass
 
 

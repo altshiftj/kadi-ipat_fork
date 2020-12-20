@@ -62,8 +62,7 @@ def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
                 image.save(filepath, format="JPEG")
 
             return True
-
-    except Exception:
+    except:
         pass
 
     return False

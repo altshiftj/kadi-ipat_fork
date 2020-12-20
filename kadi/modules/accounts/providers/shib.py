@@ -57,7 +57,7 @@ class ShibProvider(AuthProviderBase):
     def _get_current_environment(cls):
         try:
             return request.environ
-        except Exception:
+        except:
             return {}
 
     @classmethod

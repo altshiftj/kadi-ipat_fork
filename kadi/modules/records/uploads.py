@@ -109,7 +109,7 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
 
         chunk.state = "active"
 
-    except Exception:
+    except:
         chunk.state = "inactive"
         raise
 
@@ -219,7 +219,7 @@ def merge_chunks(upload, task=None):
 
         return file
 
-    except Exception:
+    except:
         db.session.rollback()
 
         # If something went wrong when replacing a file, try to check if the old file is

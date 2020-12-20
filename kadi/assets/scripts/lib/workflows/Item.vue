@@ -28,7 +28,7 @@ export default {
   @extend .item;
 
   &.hasSubitems:after {
-    content: '►';
+    content: '>';
     position: absolute;
     opacity: 0.6;
     right: 5px;

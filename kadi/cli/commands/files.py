@@ -225,7 +225,7 @@ def check(resolve, verbose):
                             storage = LocalStorage()
                             storage.validate_size(file_path, file.size)
                             storage.verify_checksum(file_path, file.checksum)
-                        except Exception:
+                        except:
                             num_inconsistencies += 1
                             _resolve_inconsistency(
                                 file,

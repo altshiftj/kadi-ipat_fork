@@ -95,5 +95,45 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ render_js("app/settings/manage-trash.js") }}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      methods: {
+        restoreResource(resource) {
+          if (!confirm(i18n.t('warning.restoreResourceTitle', {title: resource.title}))) {
+            return;
+          }
+
+          this.$set(resource, 'disabled', true);
+
+          axios.post(resource._actions.restore)
+            .then(() => {
+              this.$refs.pagination.update();
+              kadi.alert(i18n.t('success.restoreResource'), {type: 'success', scrollTo: false});
+            })
+            .catch((error) => {
+              kadi.alert(i18n.t('error.restoreResource'), {xhr: error.request});
+              resource.disabled = false;
+            });
+        },
+        purgeResource(resource) {
+          if (!confirm(i18n.t('warning.purgeResourceTitle', {title: resource.title}))) {
+            return;
+          }
+
+          this.$set(resource, 'disabled', true);
+
+          axios.post(resource._actions.purge)
+            .then(() => {
+              this.$refs.pagination.update();
+              kadi.alert(i18n.t('success.deleteResource'), {type: 'success', scrollTo: false});
+            })
+            .catch((error) => {
+              kadi.alert(i18n.t('error.deleteResource'), {xhr: error.request});
+              resource.disabled = false;
+            });
+        },
+      },
+    });
+  </script>
 {% endblock %}

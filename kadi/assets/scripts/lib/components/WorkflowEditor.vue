@@ -84,7 +84,7 @@
                 title="Download"
                 :disabled="requestInProgress"
                 @click="downloadWorkflow"
-                v-if="currentWorkflow && !unsavedChanges">
+                v-if="currentWorkflow && !unsavedChanges && editable">
           <i class="fas fa-download"></i>
         </button>
         <a :href="currentWorkflow._links.download" class="d-none" v-if="currentWorkflow" ref="download"></a>
@@ -140,6 +140,8 @@ export default {
       currentWorkflow: null,
       requestInProgress: false,
       unsavedChanges: false,
+      fullscreenchangeHandler: null,
+      beforeunloadHandler: null,
     };
   },
   props: {
@@ -170,8 +172,22 @@ export default {
       if (this.unsavedChanges && !confirm('Are you sure you want to discard all current changes?')) {
         return false;
       }
-
       return true;
+    },
+
+    isFullscreen() {
+      return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+    },
+
+    resizeView() {
+      if (this.isFullscreen()) {
+        this.$refs.editorContainer.style.height = '100vh';
+      } else {
+        this.$refs.editorContainer.style.height = '75vh';
+      }
+
+      this.editor.view.resize();
+      this.resetView();
     },
 
     resetEditor() {
@@ -277,14 +293,10 @@ export default {
     },
 
     toggleFullscreen() {
-      if (document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen) {
+      if (this.isFullscreen()) {
         document.exitFullscreen();
-        this.$refs.container.style.borderRadius = '0.25rem';
-        this.$refs.editorContainer.style.height = '75vh';
       } else {
         this.$refs.container.requestFullscreen();
-        this.$refs.container.style.borderRadius = '0';
-        this.$refs.editorContainer.style.height = '100vh';
       }
     },
 
@@ -447,20 +459,15 @@ export default {
     this.editor.view.resize();
     this.resetEditor();
 
-    // In case the fullscreen is exited using the escape key.
-    window.addEventListener('fullscreenchange', () => {
-      const isFullscreen = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-      if (!isFullscreen) {
-        this.$refs.container.style.borderRadius = '0.25rem';
-        this.$refs.editorContainer.style.height = '75vh';
-      }
+    if (this.workflow) {
+      this.loadWorkflow(this.workflow);
+    }
 
-      // We use a timeout and hope the container has the correct size once it is over.
-      setTimeout(() => this.resetView(), 250);
+    this.fullscreenchangeHandler = window.addEventListener('fullscreenchange', () => {
+      this.resizeView();
     });
-
     /* eslint-disable consistent-return */
-    window.addEventListener('beforeunload', (e) => {
+    this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
       if (this.unsavedChanges) {
         e.preventDefault();
         (e || window.event).returnValue = '';
@@ -468,9 +475,13 @@ export default {
       }
     });
     /* eslint-enable consistent-return */
-
-    if (this.workflow) {
-      this.loadWorkflow(this.workflow);
+  },
+  beforeDestroy() {
+    if (this.fullscreenchangeHandler) {
+      window.removeEventListener('fullscreenchange', this.fullscreenchangeHandler);
+    }
+    if (this.beforeunloadHandler) {
+      window.removeEventListener('beforeunload', this.beforeunloadHandler);
     }
   },
 };
