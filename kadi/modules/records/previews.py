@@ -181,5 +181,5 @@ def _get_text_content(file, encoding=None):
     return None
 
 
-def _get_builtin_preview_components():
-    return render_template("records/snippets/preview_file.html")
+def _get_builtin_preview_components(file):
+    return render_template("records/snippets/preview_file.html", file=file)

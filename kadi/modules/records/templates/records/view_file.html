@@ -82,7 +82,7 @@
       </div>
       <hr>
       <div v-if="previewData">
-        {{ template_hook("kadi_get_preview_components") }}
+        {{ template_hook("kadi_get_preview_components", file=file) }}
 
         <div class="card bg-light" v-if="previewData.type.startsWith('text;')">
           <div class="mt-3 mb-2 mx-3">

@@ -29,5 +29,5 @@ def kadi_get_preview_data(file):
 
 
 @hookimpl(tryfirst=True)
-def kadi_get_preview_components():
-    return _get_builtin_preview_components()
+def kadi_get_preview_components(file):
+    return _get_builtin_preview_components(file)

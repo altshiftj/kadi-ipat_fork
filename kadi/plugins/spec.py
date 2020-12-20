@@ -140,8 +140,8 @@ def kadi_get_custom_mimetype(file, base_mimetype):
     will stop after the first returned result that is not ``None``.
 
     :param file: The :class:`.File` to get the custom MIME type of.
-    :param mimetype: The basic MIME type of the file, based on the actual file content,
-        which a plugin can base its decision to return a custom MIME type on.
+    :param base_mimetype: The base MIME type of the file, based on the actual file
+        content, which a plugin can base its decision to return a custom MIME type on.
     """
 
 
@@ -164,7 +164,7 @@ def kadi_get_preview_data(file):
 
 
 @hookspec
-def kadi_get_preview_components():
+def kadi_get_preview_components(file):
     """Hook for collecting frontend components for rendering preview data.
 
     All more complex previews are rendered using Vue.js components, for example:
@@ -201,4 +201,6 @@ def kadi_get_preview_components():
         </div>
 
     Should be used together with :func:`kadi_get_preview_data`.
+
+    :param file: The :class:`.File` the preview data is based of.
     """

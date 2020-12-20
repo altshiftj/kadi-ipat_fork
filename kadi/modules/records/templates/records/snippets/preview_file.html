@@ -13,14 +13,19 @@
  # limitations under the License. #}
 <div v-if="previewData.type === 'image'">
   <div class="card bg-light text-center">
-    <a :href="previewData.data">
-      <img class="img-fluid" :src="previewData.data">
+    <a :href="`${previewData.data}?ts={{ file.last_modified | timestamp }}`">
+      <img class="img-fluid" :src="`${previewData.data}?ts={{ file.last_modified | timestamp }}`">
     </a>
   </div>
 </div>
 <div v-if="previewData.type === 'pdf'">
   <div class="card bg-light">
-    <iframe :src="previewData.data" frameborder="0" class="w-100" style="height: 75vh;" allowfullscreen></iframe>
+    <iframe class="w-100"
+            frameborder="0"
+            style="height: 75vh;"
+            :src="`${previewData.data}?ts={{ file.last_modified | timestamp }}`"
+            allowfullscreen>
+    </iframe>
   </div>
 </div>
 <div v-if="previewData.type === 'archive'">
