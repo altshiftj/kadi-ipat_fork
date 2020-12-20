@@ -75,7 +75,7 @@ from kadi.modules.templates.models import Template
 @qparam("type_limit", 25, type=int)
 @qparam("mimetype", [], multiple=True)
 @qparam("mimetype_limit", 25, type=int)
-@qparam("hide_public", False, type=bool)
+@qparam("hide_public", "")
 @qparam("extras", "[]", parse=parse_extra_search_queries)
 def records(page, per_page, qparams):
     """Record overview page.
@@ -91,7 +91,7 @@ def records(page, per_page, qparams):
         tags=qparams["tag"],
         record_types=qparams["type"],
         mimetypes=qparams["mimetype"],
-        hide_public=qparams["hide_public"],
+        hide_public=bool(qparams["hide_public"]),
         page=page,
         per_page=per_page,
         records_query=records_query,
@@ -137,7 +137,9 @@ def records(page, per_page, qparams):
         records_query.join(Record.files)
         .filter(File.state == "active")
         .group_by(File.mimetype)
-        .with_entities(File.mimetype, db.func.count(File.mimetype).label("count"))
+        .with_entities(
+            File.mimetype, db.func.count(db.distinct(Record.id)).label("count")
+        )
         .order_by(db.desc("count"))
     )
 
@@ -175,7 +177,7 @@ def records(page, per_page, qparams):
             "new_record_endpoint": url_for("records.new_record"),
             "extras_search_enabled": bool(qparams["extras"]),
             "per_page": per_page,
-            "hide_public": qparams["hide_public"],
+            "hide_public": bool(qparams["hide_public"]),
         },
     )
 

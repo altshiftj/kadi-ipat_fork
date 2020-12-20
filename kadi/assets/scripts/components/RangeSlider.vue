@@ -18,7 +18,13 @@
       <div class="form-row">
         <div class="col-2">{{ min }}</div>
         <div class="col-8">
-          <input type="range" class="w-100" :min="min" :max="max" :step="step" v-model.number="input">
+          <input type="range"
+                 class="w-100"
+                 :min="min"
+                 :max="max"
+                 :step="step"
+                 v-model.number="input"
+                 @change="$emit('change', input)">
         </div>
         <div class="col-2 d-flex justify-content-end">{{ max }}</div>
       </div>

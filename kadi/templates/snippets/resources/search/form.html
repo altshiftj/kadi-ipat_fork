@@ -66,7 +66,7 @@
           ("-identifier", "{} ({})".format(_("Identifier"), _("descending"))),
         ] %}
 
-        <select id="sort" name="sort" class="custom-select" @change="changeSort">
+        <select id="sort" name="sort" class="custom-select" @change="submitForm">
           {% for key, value in options %}
             <option value="{{ key }}" {% if query_params.sort == key %} selected {% endif %}>{{ value }}</option>
           {% endfor %}
