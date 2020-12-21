@@ -127,6 +127,4 @@ def edit_file_metadata(record_id, file_id):
     if not update_file(file, **data):
         return json_error_response(409, description="Error updating file.")
 
-    db.session.commit()
-
     return json_response(200, FileSchema().dump(file))

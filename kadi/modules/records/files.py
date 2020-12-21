@@ -23,18 +23,155 @@ import kadi.lib.constants as const
 from .models import File
 from .models import TemporaryFile
 from .models import Upload
-from .uploads import delete_upload
-from .uploads import remove_uploads
 from kadi.ext.db import db
 from kadi.lib.archives import create_archive
 from kadi.lib.db import update_object
-from kadi.lib.revisions.core import create_revision
+from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.core import create_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
 from kadi.lib.validation import validate_mimetype
 from kadi.plugins import run_hook
+
+
+def aquire_file_lock(file):
+    """Aquire a lock on the given file and refresh it.
+
+    Only relevant for local files, as locks are used for updating existing local files'
+    data.
+
+    :param file: The file to aquire a lock from.
+    :return: The refreshed file.
+    """
+    if file.storage_type != "local":
+        return file
+
+    return (
+        File.query.populate_existing()
+        .with_for_update()
+        .filter(File.id == file.id)
+        .first()
+    )
+
+
+def update_file(file, **kwargs):
+    r"""Update an existing file.
+
+    Note that this function may aquire a lock on the given file and may issue one or
+    more database commits.
+
+    :param file: The file to update.
+    :param \**kwargs: Keyword arguments that will be passed to
+        :func:`kadi.lib.db.update_object`.
+    :return: ``True`` if the file was updated successfully, ``False`` otherwise.
+    """
+    file = aquire_file_lock(file)
+
+    if file.state != "active" or file.record.state != "active":
+        return False
+
+    update_object(file, **kwargs)
+
+    update_timestamp = False
+    if db.session.is_modified(file):
+        update_timestamp = True
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return False
+
+    _create_revision(file)
+
+    # Release the file lock.
+    db.session.commit()
+
+    if update_timestamp:
+        file.record.update_timestamp()
+
+    db.session.commit()
+    return True
+
+
+def delete_file(file, create_revision=True, revision_user=None):
+    """Delete an existing file.
+
+    This will mark the file for deletion, i.e. the files's state will be set to
+    ``"inactive"``. Note that this function may aquire a lock on the given file and may
+    issue one or more database commits.
+
+    :param file: The file to delete.
+    :param create_revision: (optional) Flag indicating whether a revision should be
+        created for the deletion.
+    :param revision_user: (optional) The user that triggered the file deletion revision.
+        Defaults to the current user.
+    """
+    from .uploads import delete_upload
+
+    file = aquire_file_lock(file)
+    file.state = "inactive"
+
+    update_timestamp = False
+    if db.session.is_modified(file):
+        update_timestamp = True
+
+    if create_revision:
+        revision_user = revision_user if revision_user is not None else current_user
+        _create_revision(file, user=revision_user)
+
+    # Release the file lock.
+    db.session.commit()
+
+    if update_timestamp:
+        file.record.update_timestamp()
+
+    # Check if there are any uploads attached to the file and mark them for deletion as
+    # well.
+    uploads = Upload.query.filter(Upload.file_id == file.id)
+    for upload in uploads:
+        delete_upload(upload)
+
+    db.session.commit()
+
+
+def remove_files(files, delete_from_db=True):
+    """Remove multiple files from storage.
+
+    Note that this function may issue one or more database commits.
+
+    :param files: A single :class:`.File` or an iterable of files.
+    :param delete_from_db: (optional) A flag indicating whether the file should be
+        deleted from the database as well, instead of just doing a soft deletion (i.e.
+        setting the file's state to ``"deleted"``).
+    """
+    from .uploads import remove_uploads
+
+    if not is_iterable(files):
+        files = [files]
+
+    for file in files:
+        delete_file(file, create_revision=False)
+
+        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+        storage = create_storage(storage_type=file.storage_type)
+
+        storage.delete(filepath)
+
+        # Check if there are any uploads attached to the file and remove them as well.
+        uploads = Upload.query.filter(Upload.file_id == file.id)
+        remove_uploads(uploads)
+
+        storage.remove_empty_parent_dirs(filepath, num_dirs=3)
+
+        if delete_from_db:
+            file.revisions.delete(synchronize_session="fetch")
+            db.session.delete(file)
+        else:
+            file.state = "deleted"
+
+        db.session.commit()
 
 
 def _get_builtin_custom_mimetype(file, base_mimetype):
@@ -85,100 +222,6 @@ def get_custom_mimetype(file, base_mimetype=None):
         return None
 
     return custom_mimetype
-
-
-def update_file(file, **kwargs):
-    r"""Update an existing file.
-
-    :param file: The file to update.
-    :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.db.update_object`.
-    :return: ``True`` if the file was updated successfully, ``False`` otherwise.
-    """
-    if file.state != "active" or file.record.state != "active":
-        return False
-
-    update_object(file, **kwargs)
-
-    # Update the record's timestamp as well.
-    if db.session.is_modified(file):
-        file.record.update_timestamp()
-
-    try:
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        return False
-
-    create_revision(file)
-
-    return True
-
-
-def delete_file(file, revision_user=None):
-    """Delete an existing file.
-
-    This will mark the file for deletion, i.e. the files's state will be set to
-    ``"inactive"``.
-
-    :param file: The file to delete.
-    :param revision_user: (optional) The user that triggered the file deletion revision.
-        Defaults to the current user.
-    """
-    file.state = "inactive"
-
-    # Update the record's timestamp as well.
-    if db.session.is_modified(file):
-        file.record.update_timestamp()
-
-    revision_user = revision_user if revision_user is not None else current_user
-    create_revision(file, user=revision_user)
-
-    # Check if there are any uploads attached to the file and mark them for deletion as
-    # well.
-    uploads = Upload.query.filter(Upload.file_id == file.id)
-    for upload in uploads:
-        delete_upload(upload)
-
-
-def remove_files(files, delete_from_db=True):
-    """Remove multiple files from storage.
-
-    Note that this function may issue one or more database commits.
-
-    :param files: A single :class:`.File` or an iterable of files.
-    :param delete_from_db: (optional) A flag indicating whether the file should be
-        deleted from the database as well, instead of just doing a soft deletion (i.e.
-        setting the file's state to ``"deleted"``).
-    """
-    if not is_iterable(files):
-        files = [files]
-
-    for file in files:
-        file.state = "inactive"
-        db.session.commit()
-
-        storage_type = file.storage_type
-        filepath = create_filepath(str(file.id), storage_type=storage_type)
-
-        storage = create_storage(storage_type=storage_type)
-        storage.delete(filepath)
-
-        if storage_type == "local":
-            # Check if there are any uploads attached to the file and remove them as
-            # well.
-            uploads = Upload.query.filter(Upload.file_id == file.id)
-            remove_uploads(uploads)
-
-            storage.remove_empty_parent_dirs(filepath, num_dirs=3)
-
-        if delete_from_db:
-            file.revisions.delete(synchronize_session="fetch")
-            db.session.delete(file)
-        else:
-            file.state = "deleted"
-
-        db.session.commit()
 
 
 @contextmanager

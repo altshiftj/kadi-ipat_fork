@@ -135,10 +135,10 @@ def remove_record_group_role(record_id, group_id):
 @scopes_required("record.update")
 @status(204, "File deleted successfully.")
 def delete_file(record_id, file_id):
-    """Delete a file from a record.
+    """Delete a file of a record.
 
-    Will delete the file specified by the given *file_id* from the record specified by
-    the given *record_id*.
+    Will delete the file specified by the given *file_id* of the record specified by the
+    given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
@@ -147,8 +147,6 @@ def delete_file(record_id, file_id):
         abort(404)
 
     _delete_file(file)
-    db.session.commit()
-
     return json_response(204)
 
 
@@ -157,10 +155,10 @@ def delete_file(record_id, file_id):
 @scopes_required("record.update")
 @status(204, "Upload deleted successfully.")
 def delete_upload(record_id, upload_id):
-    """Delete an upload from a record.
+    """Delete an upload of a record.
 
-    Will delete the upload specified by the given *upload_id* from the record specified
-    by the given *record_id*. Only uploads owned by the current user can be deleted.
+    Will delete the upload specified by the given *upload_id* of the record specified by
+    the given *record_id*. Only uploads owned by the current user can be deleted.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_active_or_404(upload_id)

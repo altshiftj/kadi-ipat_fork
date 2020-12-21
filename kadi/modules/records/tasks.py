@@ -55,7 +55,12 @@ def _merge_chunks_task(self, upload_id, **kwargs):
 
     try:
         file = merge_chunks(upload, task=task)
-        task.result = {"file": str(file.id)}
+
+        if file is not None:
+            task.result = {"file": str(file.id)}
+        else:
+            task.state = "failure"
+            task.result = {"error": "File has already been deleted."}
 
     # Catches soft time limit exceptions for timed out tasks as well.
     except Exception as e:

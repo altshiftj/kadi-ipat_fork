@@ -32,17 +32,6 @@ from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import save_chunk
 
 
-def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
-    """Test if determining custom MIME types works correctly.
-
-    Based on the builtin custom MIME types.
-    """
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
-    file = new_file(file_data=b'{"nodes":[], "connections":[]}')
-    assert get_custom_mimetype(file) == "application/x-flow+json"
-
-
 def test_update_file(dummy_file, dummy_record, user_context):
     """Test if updating files works correctly."""
     prev_timestamp = dummy_record.last_modified
@@ -84,12 +73,24 @@ def test_remove_files(monkeypatch, tmp_path, new_file, new_upload):
     remove_files(file, delete_from_db=False)
 
     assert file.state == "deleted"
+    assert file.revisions.count() == 1
     assert not Upload.query.all()
     assert not os.listdir(tmp_path)
 
     remove_files(file, delete_from_db=True)
 
     assert not File.query.all()
+
+
+def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
+    """Test if determining custom MIME types works correctly.
+
+    Based on the builtin custom MIME types.
+    """
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+
+    file = new_file(file_data=b'{"nodes":[], "connections":[]}')
+    assert get_custom_mimetype(file) == "application/x-flow+json"
 
 
 def test_open_file(dummy_file, dummy_image):

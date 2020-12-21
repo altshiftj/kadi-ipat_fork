@@ -30,10 +30,10 @@ from kadi.lib.storage.local import LocalStorage
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.files import remove_files
 from kadi.modules.records.files import remove_temporary_files
-from kadi.modules.records.files import remove_uploads
 from kadi.modules.records.models import File
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
+from kadi.modules.records.uploads import remove_uploads
 
 
 @kadi.group()

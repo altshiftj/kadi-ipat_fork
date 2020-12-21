@@ -557,8 +557,6 @@ def edit_file(record_id, file_id):
     form = EditFileForm(file)
     if form.validate_on_submit():
         if update_file(file, name=form.name.data, mimetype=form.mimetype.data):
-            db.session.commit()
-
             flash(_("Changes saved successfully."), "success")
             return redirect(
                 url_for("records.view_file", record_id=record.id, file_id=file.id)
@@ -585,7 +583,6 @@ def delete_file(record_id, file_id):
         abort(404)
 
     _delete_file(file)
-    db.session.commit()
 
     flash(_("File deleted successfully."), "success")
     return redirect(url_for("records.view_record", id=record.id, tab="files"))

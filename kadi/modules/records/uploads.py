@@ -15,6 +15,8 @@ from mimetypes import guess_type
 
 from flask import current_app
 
+from .files import aquire_file_lock
+from .files import get_custom_mimetype
 from .models import Chunk
 from .models import File
 from kadi.ext.db import db
@@ -50,7 +52,7 @@ def remove_uploads(uploads):
         uploads = [uploads]
 
     for upload in uploads:
-        upload.state = "inactive"
+        delete_upload(upload)
         db.session.commit()
 
         filepath = create_filepath(str(upload.id))
@@ -122,12 +124,15 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
 def merge_chunks(upload, task=None):
     """Merge the chunks of an upload.
 
-    Note that this function may issue one or more database commits.
+    Note that this function may aquire a lock on the given file and may issue one or
+    more database commits.
 
     :param upload: The :class:`.Upload` the chunks belong to.
     :param task: (optional) A :class:`.Task` object that can be provided if this
         function is executed in a task. In that case, the progress of the given task
         will be updated.
+    :return: The resulting new or updated local file or ``None`` if a file to be
+        replaced by the upload has already been deleted.
     :raises KadiFilesizeExceededError: If the file exceeds the file size configured in
         ``MAX_UPLOAD_SIZE`` in the application's configuration.
     :raises KadiFilesizeMismatchError: If the actual file size does not match the size
@@ -135,13 +140,6 @@ def merge_chunks(upload, task=None):
     :raises KadiChecksumMismatchError: If the actual checksum does not match the
         checksum of the file object.
     """
-    from .files import get_custom_mimetype
-
-    # If the upload replaces a file we mark it as inactive so it cannot be changed
-    # while the replace operation is running.
-    if upload.file is not None:
-        upload.file.state = "inactive"
-
     storage = LocalStorage(max_size=current_app.config["MAX_UPLOAD_SIZE"])
     upload_path = create_filepath(str(upload.id))
 
@@ -166,7 +164,7 @@ def merge_chunks(upload, task=None):
         else:
             checksum = storage.get_checksum(upload_path)
 
-        # The upload does not replace an existing file.
+        # Check whether the upload replaces an existing file.
         if upload.file is None:
             file = File.create(
                 record=upload.record,
@@ -178,14 +176,25 @@ def merge_chunks(upload, task=None):
             # Commit here already, so the file can be referenced and deleted later if
             # something went wrong.
             db.session.commit()
-
-        # The upload replaces an existing file.
         else:
-            file = upload.file
+            # Lock the file to make sure replacing the metadata and actual file data
+            # happens in a single transaction.
+            file = aquire_file_lock(upload.file)
+
+            # Check if the file still exists and is active.
+            if file is None or file.state != "active":
+                # Release the file lock.
+                db.session.commit()
+                return None
+
             update_object(file, size=upload.size, checksum=checksum)
 
+        # Move the merged upload to the correct location.
+        filepath = create_filepath(str(file.id))
+        storage.move(upload_path, filepath)
+
         # Determine the magic MIME type based on the file's content.
-        base_mimetype = storage.get_mimetype(upload_path)
+        base_mimetype = storage.get_mimetype(filepath)
         custom_mimetype = get_custom_mimetype(file, base_mimetype=base_mimetype)
         magic_mimetype = base_mimetype if custom_mimetype is None else custom_mimetype
 
@@ -199,22 +208,25 @@ def merge_chunks(upload, task=None):
             else:
                 mimetype = guess_type(file.name)[0] or magic_mimetype
 
-        update_object(file, mimetype=mimetype, magic_mimetype=magic_mimetype)
+        update_object(
+            file, mimetype=mimetype, magic_mimetype=magic_mimetype, state="active"
+        )
 
-        # Move the merged upload to the correct location.
-        filepath = create_filepath(str(file.id))
-        storage.move(upload_path, filepath)
-
-        # Update the record's timestamp as well, even if the file content did not change
-        # (to stay consistent with the file's updated timestamp).
-        file.record.update_timestamp()
-
-        file.state = "active"
-        upload.state = "inactive"
+        update_timestamp = False
+        if db.session.is_modified(file):
+            update_timestamp = True
 
         # Note that the creator of the upload will be used for the revision. The
         # original creator of the file will stay the same.
         create_revision(file, user=upload.creator)
+
+        # Release the file lock.
+        db.session.commit()
+
+        if update_timestamp:
+            file.record.update_timestamp()
+
+        upload.state = "inactive"
         db.session.commit()
 
         return file
@@ -222,13 +234,12 @@ def merge_chunks(upload, task=None):
     except:
         db.session.rollback()
 
-        # If something went wrong when replacing a file, try to check if the old file is
-        # still intact and delete it if necessary.
+        # If something went wrong when replacing a file, try to do a basic check whether
+        # the old file is still intact and delete it if necessary.
         if upload.file is not None:
             try:
                 filepath = create_filepath(str(upload.file.id))
                 storage.verify_checksum(filepath, upload.file.checksum)
-                file.state = "active"
 
             except KadiChecksumMismatchError:
                 from .files import delete_file
