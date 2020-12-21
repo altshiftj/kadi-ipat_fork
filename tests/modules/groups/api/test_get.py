@@ -67,7 +67,14 @@ def test_get_group_revision(api_client, dummy_access_token, dummy_group):
 
 @pytest.mark.parametrize(
     "endpoint",
-    ["get_group", "get_group_members", "get_group_revisions"],
+    [
+        "get_group",
+        "get_group_members",
+        "get_group_revisions",
+        "get_group_records",
+        "get_group_collections",
+        "get_group_templates",
+    ],
 )
 def test_get_group_endpoints(endpoint, api_client, dummy_access_token, dummy_group):
     """Test the remaining "api.get_group*" endpoints."""

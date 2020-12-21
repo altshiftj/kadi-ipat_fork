@@ -157,6 +157,31 @@ def get_user_identities(id):
     return json_response(200, IdentitySchema(many=True).dump(identities))
 
 
+def _get_user_resources(resource_creator, resource_viewer, model, qparams):
+    object_name = model.__tablename__
+
+    object_ids = get_permitted_objects(
+        resource_viewer, "read", object_name
+    ).with_entities(model.id)
+
+    objects_query = model.query.filter(
+        model.user_id == resource_creator.id,
+        model.id.in_(object_ids),
+        db.or_(
+            model.title.ilike(f"%{qparams['filter']}%"),
+            model.identifier.ilike(f"%{qparams['filter']}%"),
+        ),
+    )
+
+    if hasattr(model, "state"):
+        objects_query = objects_query.filter(model.state == "active")
+
+    if hasattr(model, "visibility") and qparams["shared"]:
+        objects_query = objects_query.filter(model.visibility != "public")
+
+    return objects_query.order_by(model.last_modified.desc())
+
+
 @route("/users/<int:id>/records")
 @login_required
 @scopes_required("user.read", "record.read")
@@ -180,7 +205,11 @@ def get_user_identities(id):
     " order.",
 )
 def get_user_records(id, page, per_page, qparams):
-    """Get all created or shared records of the user specified by the given *id*."""
+    """Get all created or shared records of the user specified by the given *id*.
+
+    Shared means that the user needs to have at least read permission for a record.
+    Public records are excluded in this case.
+    """
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -192,23 +221,9 @@ def get_user_records(id, page, per_page, qparams):
         resource_creator = current_user
         resource_viewer = user
 
-    record_ids = (
-        get_permitted_objects(resource_viewer, "read", "record")
-        .active()
-        .with_entities(Record.id)
-    )
-
-    paginated_records = (
-        resource_creator.records.filter(
-            Record.id.in_(record_ids),
-            db.or_(
-                Record.title.ilike(f"%{qparams['filter']}%"),
-                Record.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
-        )
-        .order_by(Record.last_modified.desc())
-        .paginate(page, per_page, False)
-    )
+    paginated_records = _get_user_resources(
+        resource_creator, resource_viewer, Record, qparams
+    ).paginate(page, per_page, False)
 
     data = {
         "items": RecordSchema(many=True).dump(paginated_records.items),
@@ -248,7 +263,11 @@ def get_user_records(id, page, per_page, qparams):
     " descending order.",
 )
 def get_user_collections(id, page, per_page, qparams):
-    """Get all created or shared collections of the user specified by the given *id*."""
+    """Get all created or shared collections of the user specified by the given *id*.
+
+    Shared means that the user needs to have at least read permission for a collection.
+    Public collections are excluded in this case.
+    """
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -260,23 +279,9 @@ def get_user_collections(id, page, per_page, qparams):
         resource_creator = current_user
         resource_viewer = user
 
-    collection_ids = (
-        get_permitted_objects(resource_viewer, "read", "collection")
-        .active()
-        .with_entities(Collection.id)
-    )
-
-    paginated_collections = (
-        resource_creator.collections.filter(
-            Collection.id.in_(collection_ids),
-            db.or_(
-                Collection.title.ilike(f"%{qparams['filter']}%"),
-                Collection.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
-        )
-        .order_by(Collection.last_modified.desc())
-        .paginate(page, per_page, False)
-    )
+    paginated_collections = _get_user_resources(
+        resource_creator, resource_viewer, Collection, qparams
+    ).paginate(page, per_page, False)
 
     data = {
         "items": CollectionSchema(many=True).dump(paginated_collections.items),
@@ -316,7 +321,10 @@ def get_user_collections(id, page, per_page, qparams):
     " descending order.",
 )
 def get_user_templates(id, page, per_page, qparams):
-    """Get all created or shared templates of the user specified by the given *id*."""
+    """Get all created or shared templates of the user specified by the given *id*.
+
+    Shared means that the user needs to have at least read permission for a template.
+    """
     user = User.query.get_or_404(id)
     if user.is_merged:
         abort(404)
@@ -328,21 +336,9 @@ def get_user_templates(id, page, per_page, qparams):
         resource_creator = current_user
         resource_viewer = user
 
-    template_ids = get_permitted_objects(
-        resource_viewer, "read", "template"
-    ).with_entities(Template.id)
-
-    paginated_templates = (
-        resource_creator.templates.filter(
-            Template.id.in_(template_ids),
-            db.or_(
-                Template.title.ilike(f"%{qparams['filter']}%"),
-                Template.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
-        )
-        .order_by(Template.last_modified.desc())
-        .paginate(page, per_page, False)
-    )
+    paginated_templates = _get_user_resources(
+        resource_creator, resource_viewer, Template, qparams
+    ).paginate(page, per_page, False)
 
     data = {
         "items": TemplateSchema(many=True).dump(paginated_templates.items),

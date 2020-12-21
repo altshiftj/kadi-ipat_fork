@@ -59,7 +59,7 @@
                 <strong>{$ props.item.title $}</strong>
               </span>
               <p>@{$ props.item.identifier $}</p>
-              {$ i18n.t('misc.createdBy') $} <identity-popover :user="props.item.creator"></identity-popover>
+              {% trans %}Created by{% endtrans %} <identity-popover :user="props.item.creator"></identity-popover>
             </div>
           </a>
           <div class="card-footer bg-white py-1">

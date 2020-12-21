@@ -30,15 +30,22 @@ from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
+from kadi.modules.collections.models import Collection
+from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import search_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
+from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
+from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.templates.models import Template
+from kadi.modules.templates.schemas import TemplateSchema
 
 
 route = partial(bp.route, methods=["GET"])
@@ -216,3 +223,141 @@ def get_group_revision(group_id, revision_id):
     )
 
     return json_response(200, schema.dump(revision))
+
+
+def _get_shared_resources(group, model, filter_term):
+    object_name = model.__tablename__
+
+    group_object_ids = get_permitted_objects(group, "read", object_name).with_entities(
+        model.id
+    )
+    user_object_ids = get_permitted_objects(
+        current_user, "read", object_name
+    ).with_entities(model.id)
+
+    objects_query = model.query.filter(
+        model.id.in_(group_object_ids),
+        model.id.in_(user_object_ids),
+        db.or_(
+            model.title.ilike(f"%{filter_term}%"),
+            model.identifier.ilike(f"%{filter_term}%"),
+        ),
+    )
+
+    if hasattr(model, "state"):
+        objects_query = objects_query.filter(model.state == "active")
+
+    if hasattr(model, "visibility"):
+        objects_query = objects_query.filter(model.visibility != "public")
+
+    return objects_query.order_by(model.last_modified.desc())
+
+
+@route("/groups/<int:id>/records")
+@login_required
+@scopes_required("group.read", "record.read")
+@paginated
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the records by their title or identifier.",
+)
+def get_group_records(id, page, per_page, qparams):
+    """Get all records shared with the group with the given *id*.
+
+    Shared means that the group needs to have at least read permission for a record.
+    Public records are excluded.
+    """
+    group = Group.query.get_active_or_404(id)
+
+    paginated_records = _get_shared_resources(
+        group, Record, qparams["filter"]
+    ).paginate(page, per_page, False)
+
+    data = {
+        "items": RecordSchema(many=True).dump(paginated_records.items),
+        **create_pagination_data(
+            paginated_records.total,
+            page,
+            per_page,
+            "api.get_group_records",
+            id=group.id,
+            **qparams,
+        ),
+    }
+
+    return json_response(200, data)
+
+
+@route("/groups/<int:id>/collections")
+@login_required
+@scopes_required("group.read", "collection.read")
+@paginated
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the collections by their title or identifier.",
+)
+def get_group_collections(id, page, per_page, qparams):
+    """Get all collections shared with the group with the given *id*.
+
+    Shared means that the group needs to have at least read permission for a collection.
+    Public collections are excluded.
+    """
+    group = Group.query.get_active_or_404(id)
+
+    paginated_collections = _get_shared_resources(
+        group, Collection, qparams["filter"]
+    ).paginate(page, per_page, False)
+
+    data = {
+        "items": CollectionSchema(many=True).dump(paginated_collections.items),
+        **create_pagination_data(
+            paginated_collections.total,
+            page,
+            per_page,
+            "api.get_group_collections",
+            id=group.id,
+            **qparams,
+        ),
+    }
+
+    return json_response(200, data)
+
+
+@route("/groups/<int:id>/templates")
+@login_required
+@scopes_required("group.read", "template.read")
+@paginated
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the templates by their title or identifier.",
+)
+def get_group_templates(id, page, per_page, qparams):
+    """Get all records shared with the group with the given *id*.
+
+    Shared means that the group needs to have at least read permission for a template.
+    """
+    group = Group.query.get_active_or_404(id)
+
+    paginated_templates = _get_shared_resources(
+        group, Template, qparams["filter"]
+    ).paginate(page, per_page, False)
+
+    data = {
+        "items": TemplateSchema(many=True).dump(paginated_templates.items),
+        **create_pagination_data(
+            paginated_templates.total,
+            page,
+            per_page,
+            "api.get_group_templates",
+            id=group.id,
+            **qparams,
+        ),
+    }
+
+    return json_response(200, data)

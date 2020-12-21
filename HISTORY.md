@@ -15,6 +15,7 @@
 * Added the option to copy a template, to apply it from the overview and
   improved exporting extra record metadata as template.
 * Added a "QR Code" export for records and collections.
+* Added new tabs to the group overview to view resources shared with a group.
 * Various other smaller improvements.
 
 **Bugfixes**

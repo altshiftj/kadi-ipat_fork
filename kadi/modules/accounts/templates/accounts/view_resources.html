@@ -77,43 +77,12 @@
             (_("Templates shared with this user"), url_for('api.get_user_templates', id=user.id, shared=True, _internal=True)),
           ] %}
             {% if not loop.last or user.id != current_user.id %}
-              <dynamic-pagination endpoint="{{ endpoint }}"
-                                  placeholder="{% trans %}No templates.{% endtrans %}"
-                                  filter-param="&filter"
-                                  :per-page="6"
-                                  :enable-filter="true">
-                <template #default="paginationProps">
-                  <p>
-                    <strong>{{ title }}</strong>
-                    <span class="badge badge-pill badge-light text-muted border border-muted">
-                      {$ paginationProps.total $}
-                    </span>
-                  </p>
-
-                  <card-deck :items="paginationProps.items">
-                    <template #default="props">
-                      <div class="card-body pt-3 pb-1">
-                        <a :href="props.item._links.view" class="stretched-link">
-                          <p>
-                            <span class="badge badge-primary font-weight-normal float-right">
-                              {$ props.item.type | capitalize $}
-                            </span>
-                            <strong>{$ props.item.title $}</strong>
-                            <br>
-                            <small>@{$ props.item.identifier $}</small>
-                          </p>
-                        </a>
-                      </div>
-                      <div class="card-footer bg-white py-1">
-                        <small class="text-muted">
-                          {% trans %}Last modified{% endtrans %}
-                          <from-now :timestamp="props.item.last_modified"></from-now>
-                        </small>
-                      </div>
-                    </template>
-                  </card-deck>
-                </template>
-              </dynamic-pagination>
+              <template-view title="{{ title }}"
+                             placeholder="{% trans %}No templates.{% endtrans %}"
+                             endpoint="{{ endpoint }}"
+                             :per-page="6"
+                             :enable-filter="true">
+              </template-view>
 
               {% if not loop.last and user.id != current_user.id %}
                 <hr>
