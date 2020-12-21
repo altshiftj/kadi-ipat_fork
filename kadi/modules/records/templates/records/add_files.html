@@ -23,18 +23,27 @@
   <div class="card">
     {% include "records/snippets/manage_record_menu.html" %}
 
+    <div class="card-header">
+      <nav-tabs class="card-header-tabs"
+                :items="[{id: 'upload-files', param: 'files', content: '<strong>{% trans %}Upload files{% endtrans %}</strong>'},
+                         {id: 'upload-drawing', param: 'drawing', content: '{% trans %}Upload drawing{% endtrans %}'}]"
+                @change-tab="changeTab"
+                ref="navTabs">
+      </nav-tabs>
+    </div>
     <div class="card-body">
-      <div class="mb-2">
-        <small class="text-muted">
-          <i class="fas fa-exclamation-circle"></i>
-          {% trans duration=config["UPLOADS_MAX_AGE"] | durationformat, trimmed %}
-            Inactive uploads will be deleted automatically after {{ duration }}.
-          {% endtrans %}
-        </small>
+      <div class="tab-content">
+        <div id="upload-files" class="tab-pane">
+          {% include "records/snippets/upload_files.html" %}
+        </div>
+        <div id="upload-drawing" class="tab-pane">
+          {% include "records/snippets/upload_drawing.html" %}
+        </div>
       </div>
-      <upload-manager new-upload-endpoint="{{ url_for('api.new_upload', id=record.id, _internal=True) }}"
-                      get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id, _internal=True) }}">
-      </upload-manager>
     </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ render_js("app/records/add-files.js")}}
 {% endblock %}

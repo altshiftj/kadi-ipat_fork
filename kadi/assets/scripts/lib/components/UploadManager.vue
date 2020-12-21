@@ -133,12 +133,18 @@
 </style>
 
 <script>
+import UploadDropzone from 'scripts/lib/components/UploadDropzone.vue';
+
 export default {
+  components: {
+    UploadDropzone,
+  },
   data() {
     return {
       uploads: [],
       uploadQueue: [],
       addedFileTimeoutHandle: null,
+      beforeunloadHandler: null,
       resumedUpload: null,
       page: 1,
       stateNames: {
@@ -595,6 +601,21 @@ export default {
           this.uploads.push(upload);
         });
       });
+
+    /* eslint-disable consistent-return */
+    this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
+      if (this.uploadQueue.length > 0) {
+        e.preventDefault();
+        (e || window.event).returnValue = '';
+        return '';
+      }
+    });
+    /* eslint-enable consistent-return */
+  },
+  beforeDestroy() {
+    if (this.beforeunloadHandler) {
+      window.removeEventListener('beforeunload', this.beforeunloadHandler);
+    }
   },
 };
 </script>

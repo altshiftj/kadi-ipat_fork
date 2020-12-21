@@ -18,7 +18,7 @@
       <span class="nav-link"
             :id="item.id + '_trigger'"
             :data-target="'#' + item.id"
-            @click="changeTab(item)"
+            @click="changeTab(item.id)"
             style="cursor: pointer;">
         <span v-html="item.content"></span>
       </span>
@@ -36,7 +36,12 @@ export default {
     },
   },
   methods: {
-    changeTab(item) {
+    changeTab(id) {
+      const item = this.items.find((item) => item.id === id);
+      if (!item) {
+        return;
+      }
+
       const url = new URL(window.location);
       const params = new URLSearchParams(url.search);
       params.set(this.tabParam, item.param);
@@ -54,8 +59,9 @@ export default {
     for (const item of this.items) {
       if (item.param === currentParam) {
         currentItem = item;
-        break;
       }
+      // Make sure the tab is actually shown before emitting the event.
+      $(`#${item.id}_trigger`).on('shown.bs.tab', () => this.$emit('change-tab', item.id));
     }
 
     $(`#${currentItem.id}_trigger`).tab('show');

@@ -7,7 +7,6 @@
 * Made endpoints to manage the trash/deleted resources part of the public API.
   These endpoints require a new scope for any personal access token
   (`misc.manage_trash`).
-* Improved MIME type detection based on file's contents.
 * Added plugin hooks for specifying custom MIME types, preview data and
   components.
 * Added a preview for Markdown files.
@@ -16,12 +15,14 @@
   improved exporting extra record metadata as template.
 * Added a "QR Code" export for records and collections.
 * Added new tabs to the group overview to view resources shared with a group.
+* Added functionality to create drawings and upload them as files to a record.
 * Various other smaller improvements.
 
 **Bugfixes**
 
 * Fixed another bug in the latest migration script that caused it not to run
   under certain circumstances.
+* Fixed and improved MIME type detection based on file's contents.
 * Various other smaller bug fixes.
 
 ## 0.4.3 (2020-12-07)
@@ -40,8 +41,8 @@
 
 ## 0.4.0 (2020-12-03)
 
-* Added the ability to publish records using different providers, which can be
-  registered as plugins.
+* Added functionality to publish records using different providers, which can
+  be registered as plugins.
 * Added a Zenodo plugin, enabling users to connect their accounts and to
   publish records.
 * Added option to specify a common bind user to use for LDAP operations in the

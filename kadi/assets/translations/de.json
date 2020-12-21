@@ -66,6 +66,7 @@
     "purgeResourceTitle": "Möchten Sie '{{title}}' wirklich permanent löschen?",
     "removeIdentifier": "Möchten Sie '{{identifier}}' wirklich entfernen?",
     "replaceUpload": "Eine Datei mit dem Namen '{{filename}}' existiert bereits im aktuellen Record.\nWollen Sie sie ersetzen?",
+    "resetCanvas": "Sind Sie sicher, dass Sie die Leinwand zurücksetzen wollen?",
     "restoreResourceTitle": "Möchten Sie '{{title}}' wirklich wiederherstellen?",
     "uploadSizeDiffers": "Die Datei, die Sie ausgewählt haben, hat eine andere Größe als der vorherige Upload.\nMöchten Sie trotzdem fortfahren?"
   }

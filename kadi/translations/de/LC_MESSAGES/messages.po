@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-12-21 17:00+0100\n"
+"POT-Creation-Date: 2020-12-21 19:09+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1248,6 +1248,7 @@ msgid "Link collections"
 msgstr "Collections verlinken"
 
 #: modules/records/forms.py:431
+#: modules/records/templates/records/snippets/upload_drawing.html:24
 msgid "Filename"
 msgstr "Dateiname"
 
@@ -1305,10 +1306,13 @@ msgstr "Fehler beim Bearbeiten der Datei."
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
-#: modules/records/templates/records/add_files.html:30
-#, python-format
-msgid "Inactive uploads will be deleted automatically after %(duration)s."
-msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
+#: modules/records/templates/records/add_files.html:28
+msgid "Upload files"
+msgstr "Dateien hochladen"
+
+#: modules/records/templates/records/add_files.html:29
+msgid "Upload drawing"
+msgstr "Zeichnung hochladen"
 
 #: modules/records/templates/records/edit_file.html:34
 msgid "Delete file"
@@ -1461,6 +1465,15 @@ msgstr "Dateien hinzufügen"
 #: modules/records/templates/records/snippets/manage_record_menu.html:28
 msgid "Edit record"
 msgstr "Record bearbeiten"
+
+#: modules/records/templates/records/snippets/upload_drawing.html:20
+msgid "Upload as file"
+msgstr "Als Datei hochladen"
+
+#: modules/records/templates/records/snippets/upload_files.html:18
+#, python-format
+msgid "Inactive uploads will be deleted automatically after %(duration)s."
+msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
 
 #: modules/records/templates/records/snippets/view_files.html:32
 msgid "Download all"
