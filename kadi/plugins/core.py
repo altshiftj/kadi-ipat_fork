@@ -40,9 +40,13 @@ def template_hook(name, **kwargs):
 
     :param name: The name of the hook.
     :param \**kwargs: Additional keyword arguments that will be passed to the hook.
-    :return: The template string or an empty string if the given hook was not found.
+    :return: The template string, which may be empty if the given hook was not found or
+        raised an exception.
     """
-    result = run_hook(name, **kwargs)
+    try:
+        result = run_hook(name, **kwargs)
+    except:
+        result = ""
 
     if isinstance(result, list):
         result = "\n".join([r if r is not None else "" for r in result])

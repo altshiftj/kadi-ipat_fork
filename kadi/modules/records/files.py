@@ -212,11 +212,10 @@ def get_custom_mimetype(file, base_mimetype=None):
         if storage is not None and filepath is not None:
             base_mimetype = storage.get_mimetype(filepath)
 
-    custom_mimetype = run_hook(
-        "kadi_get_custom_mimetype", file=file, base_mimetype=base_mimetype
-    )
-
     try:
+        custom_mimetype = run_hook(
+            "kadi_get_custom_mimetype", file=file, base_mimetype=base_mimetype
+        )
         validate_mimetype(custom_mimetype)
     except:
         return None

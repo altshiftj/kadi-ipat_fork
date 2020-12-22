@@ -107,9 +107,14 @@ def get_oauth2_providers(user=None):
             ]
     """
     user = user if user is not None else current_user
-    providers = []
 
-    for provider in run_hook("kadi_get_oauth2_providers"):
+    try:
+        providers = run_hook("kadi_get_oauth2_providers")
+    except:
+        return []
+
+    oauth2_providers = []
+    for provider in providers:
         if not isinstance(provider, dict):
             continue
 
@@ -121,7 +126,7 @@ def get_oauth2_providers(user=None):
         oauth2_token = get_oauth2_token(provider_name, user=user, delete_on_error=True)
         db.session.commit()
 
-        providers.append(
+        oauth2_providers.append(
             {
                 "name": provider_name,
                 "title": provider.get("title", provider_name),
@@ -132,5 +137,6 @@ def get_oauth2_providers(user=None):
         )
 
     return sorted(
-        providers, key=lambda provider: (not provider["is_connected"], provider["name"])
+        oauth2_providers,
+        key=lambda provider: (not provider["is_connected"], provider["name"]),
     )

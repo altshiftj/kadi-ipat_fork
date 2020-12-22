@@ -51,10 +51,16 @@ def get_publication_providers(user=None):
             ]
     """
     user = user if user is not None else current_user
-    oauth2_providers = get_oauth2_providers(user=user)
-    providers = []
 
-    for provider in run_hook("kadi_get_publication_providers"):
+    try:
+        providers = run_hook("kadi_get_publication_providers")
+    except:
+        return []
+
+    oauth2_providers = get_oauth2_providers(user=user)
+
+    publication_providers = []
+    for provider in providers:
         if not isinstance(provider, dict):
             continue
 
@@ -64,7 +70,7 @@ def get_publication_providers(user=None):
         if provider_name is None or oauth2_provider is None:
             continue
 
-        providers.append(
+        publication_providers.append(
             {
                 "name": provider_name,
                 "description": Markup(provider.get("description", "")),
@@ -74,7 +80,7 @@ def get_publication_providers(user=None):
             }
         )
 
-    return sorted(providers, key=lambda provider: provider["name"])
+    return sorted(publication_providers, key=lambda provider: provider["name"])
 
 
 def publish_record(record, provider, user=None, task=None):

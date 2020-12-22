@@ -128,9 +128,10 @@ def kadi_publish_record(record, provider, client, token, task):
     if provider != PLUGIN_NAME:
         return None
 
-    # Zenodo requires at least 3 characters for the description.
+    # Zenodo requires at least 4 characters for the description, even though the error
+    # message says the minimum length is 3.
     description = (
-        record.description if len(record.description) >= 3 else "*No description.*"
+        record.description if len(record.description) >= 4 else "*No description.*"
     )
     metadata = {
         "metadata": {
