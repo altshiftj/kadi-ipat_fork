@@ -51,6 +51,11 @@ export default {
     this.renderer = markdownit().use(markdownitSub).use(markdownitSup);
 
     // Customize some of the rendering rules.
+    this.renderer.renderer.rules.heading_open = (tokens, idx) => {
+      const sizes = [1.7, 1.5, 1.4, 1.3, 1.2, 1.1];
+      const level = tokens[idx].markup.length - 1;
+      return this.renderToken(tokens[idx], [['class', 'font-weight-bold'], ['style', `font-size: ${sizes[level]}rem`]]);
+    };
     this.renderer.renderer.rules.image = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['class', 'img-fluid']], '/>');
     };
