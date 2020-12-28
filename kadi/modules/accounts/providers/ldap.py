@@ -41,14 +41,14 @@ class LDAPProvider(AuthProviderBase):
             "users_dn": "",
             "bind_user": None,
             "bind_pw": None,
-            "allow_password_change": False,
-            "supports_std_exop": True,
-            "send_old_password": False,
             "username_attr": "uid",
             "email_attr": "mail",
             "displayname_attr": "displayName",
             "firstname_attr": "givenName",
             "lastname_attr": "sn",
+            "allow_password_change": False,
+            "supports_std_exop": True,
+            "send_old_password": False,
         }
         """The default configuration values of the provider."""
 

@@ -17,7 +17,7 @@ configuration file after they have been installed:
 
 .. code-block:: python3
 
-    PLUGINS = ["example", "another-example"]
+  PLUGINS = ["example", "another-example"]
 
 This will activate the plugin with the name ``my-plugin`` in the application.
 Some plugins might require additional configuration to work correctly or to
@@ -27,11 +27,11 @@ configuration file:
 
 .. code-block:: python3
 
-    PLUGIN_CONFIG = {
-        "example": {
-            "example_key": "example_value",
-        },
-    }
+  PLUGIN_CONFIG = {
+      "example": {
+          "example_key": "example_value",
+      },
+  }
 
 After configuring all plugins, the application has to be restarted for the
 changes to take effect. In the future, it is planned to enable plugin
@@ -53,13 +53,13 @@ Zenodo plugin:
 
 .. code-block:: python3
 
-    PLUGIN_CONFIG = {
-        "zenodo": {
-            "base_url": "https://sandbox.zenodo.org",  # Optional, defaults to "https://zenodo.org"
-            "client_id": "<zenodo_client_id>",         # Required
-            "client_secret": "<zenodo_client_secret>", # Required
-        }
-    }
+  PLUGIN_CONFIG = {
+      "zenodo": {
+          "base_url": "https://sandbox.zenodo.org",  # Optional, defaults to "https://zenodo.org"
+          "client_id": "<zenodo_client_id>",         # Required
+          "client_secret": "<zenodo_client_secret>", # Required
+      }
+  }
 
 The client ID and secret can be obtained directly via Zenodo by navigating to
 *Applications > Developer Applications* in the account settings page. Besides

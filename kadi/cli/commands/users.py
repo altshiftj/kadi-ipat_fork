@@ -34,22 +34,20 @@ def users():
 
 
 @users.command()
-def create():
+@click.option("--system-role", default="member", help="The system role of the user.")
+def create(system_role):
     """Create a new local user."""
     if not LocalProvider.is_registered():
         danger("Local provider not registered in the application.")
         sys.exit(1)
 
+    if system_role not in set(current_app.config["SYSTEM_ROLES"].keys()):
+        danger(f"'{system_role}' is not a valid system role.")
+        sys.exit(1)
+
     username = click.prompt("Username")
     email = click.prompt("Email")
     displayname = click.prompt("Display name", default=username)
-
-    system_roles = sorted(list(current_app.config["SYSTEM_ROLES"].keys()))
-    system_role = click.prompt(
-        "System role",
-        type=click.Choice(system_roles, case_sensitive=False),
-        default=LocalProvider.Meta.defaults["default_system_role"],
-    )
 
     form = RegistrationForm(
         meta={"csrf": False},
@@ -83,7 +81,6 @@ def create():
         echo(f"\n{'Displayname':12s}{displayname}")
         echo(f"{'Username':12s}{username}")
         echo(f"{'Email':12s}{email}")
-        echo(f"{'System role':12s}{system_role}")
 
         if click.confirm("Do you want to create this user?"):
             db.session.commit()

@@ -34,8 +34,8 @@ libraries:
 
   sudo apt install libmagic1
 
-Postgres
-~~~~~~~~
+PostgreSQL
+~~~~~~~~~~
 
 The RDBMS used in the application is `PostgreSQL
 <https://www.postgresql.org/>`__ 11, which can be installed like this:

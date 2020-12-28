@@ -1,6 +1,11 @@
 Updating the application
 ========================
 
+.. note::
+
+  It is generally recommended to create an up-to-date backup of at least the
+  database before updating the application.
+
 When updating Kadi4Mat, it is recommended to first stop the Celery services and
 afterwards the web and application server:
 

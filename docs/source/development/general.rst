@@ -15,7 +15,7 @@ EditorConfig
 ~~~~~~~~~~~~
 
 For general editor settings related to indentation, maximum line length and
-line endings, the settings in the :file:`.editorconfig` file should be applied.
+line endings, the settings in the :file:`.editorconfig` file can be applied.
 The file can be used in combination with a text editor or IDE that supports it.
 For more information, take a look at the `EditorConfig
 <https://editorconfig.org/>`__ documentation.
@@ -171,8 +171,8 @@ personal preferences.
 Command line interfaces
 -----------------------
 
-There are two command line interfaces for running different tools or utility
-functions. These can be used running the following commands:
+There are two useful command line interfaces for running different tools or
+utility functions. These can be used by running the following commands:
 
 .. code-block:: bash
 
@@ -198,8 +198,17 @@ easier in certain scenarios or environments.
 Backend
 -------
 
+.. _development-general-backend-db-models:
+
 Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For managing incremental database schema revisions and generating corresponding
+migration scripts, `Alembic <https://alembic.sqlalchemy.org/en/latest/>`__ is
+used. This way, each change to the database can be checked into version control
+in form of the migration script, which also allows another developer or system
+administrator to run the script and get the same incremental updates in their
+database.
 
 When adding a new model or adjusting an existing one, a new migration script
 has to be created to update the database schema (see also :ref:`migrations
@@ -211,8 +220,8 @@ script, the following command can be used:
   flask db migrate -m "Add some new table"
 
 The resulting code of the migration script should be checked and adjusted
-accordingly. Afterwards, the database can be upgraded by running the following
-command:
+accordingly, especially when using custom column types. Afterwards, the
+database can be upgraded by running the following command:
 
 .. code-block:: bash
 
@@ -224,9 +233,15 @@ potentially migrate any existing data as well.
 Frontend
 --------
 
+.. _development-general-frontend-writing-code:
+
 Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
 
+To process and package all frontend assets into individual JavaScript bundles
+runnable in a browser, `webpack <https://webpack.js.org/>`__ is used. The main
+webpack configuration file can be found in ``webpack.config.js``, while many
+other relevant global settings can be found in ``kadi/assets/scripts/main.js``.
 When writing frontend code, it is recommended to run the following in a
 separate terminal:
 
@@ -234,22 +249,44 @@ separate terminal:
 
   kadi assets watch
 
-Alternatively, npm can be used directly as well, which will run the watcher
-directly without installing the frontend dependencies first:
-
-.. code-block:: bash
-
-  npm run watch
-
 This way, changes to existing files will be detected and the resulting bundles
 will be rebuilt automatically. When adding new files, the command might have to
 be restarted to pick them up, depending on which directory the files reside in.
+See also :ref:`assets <apiref-project_structure-assets>`.
 
 Common issues
 -------------
 
-Can't locate revision identified by ...
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The Flask dev server and/or the webpack watcher are not working properly
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Both the Flask development server and webpack use inotify to efficiently watch
+for any file changes to automatically restart the server/rebuild the asset
+bundles. The number of file watches that inotify can use may be limited by the
+operating system by default. In that case, the limit can be increased
+permanently by running:
+
+.. code-block:: bash
+
+  echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sudo sysctl -p
+
+This amount should be fine in most cases. However, note that this might use
+more (unswappable) kernel memory than before.
+
+Code running inside a background task is not updated
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When changing Python code that is run as part of a background task via Celery
+and the Celery worker itself is already running, it needs to be restarted to
+pick up any new changes.
+
+There is currently no builtin way to automatically restart the worker on code
+changes. However, the code that is actually executed in the task should
+generally be runnable outside of a task as well. Doing so may be more
+convenient at first before testing the Celery integration.
+
+Can't locate revision identified by <identifier>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 This can happen when working on multiple branches with differing commits while
 trying to run some database related commands. In this case, one of those
@@ -268,19 +305,3 @@ the lowest common revision:
 Note that we need to be one the branch that actually has the missing migration
 scripts to be able to run them. Also, this can potentially erase some data from
 the database, depending on the content of the migration scripts.
-
-The Flask dev server and/or the webpack watcher are not working properly
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Both the Flask development server and webpack use inotify to efficiently watch
-for any file changes to automatically restart the server/rebuild the asset
-bundles. The number of file watches that inotify can use may be limited by the
-operating system by default. In that case, the limit can be increased
-permanently by running:
-
-.. code-block:: bash
-
-  echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sudo sysctl -p
-
-This amount should be fine in most cases. However, note that this might use
-more (unswappable) kernel memory than before.

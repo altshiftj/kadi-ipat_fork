@@ -132,8 +132,9 @@ Similarly, the same can again be specified in the :file:`.env` file instead:
   KADI_CONFIG_FILE=${HOME}/workspace/kadi/config/config.py
 
 See how to :ref:`configure Kadi4Mat in a production environment
-<installation-production-manual-configuration-kadi4mat>` for an example of how
-some configuration values can be overridden.
+<installation-production-manual-configuration-kadi4mat>` for examples of how
+some configuration values can be overridden. Also check out ``kadi/config.py``
+to see all configuration values for the different environments.
 
 Setting up the application
 --------------------------

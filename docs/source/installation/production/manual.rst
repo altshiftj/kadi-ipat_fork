@@ -120,120 +120,37 @@ the new user, together with activating the virtual environment:
   kadi $ echo 'export KADI_CONFIG_FILE=${HOME}/config/kadi.py' >> ~/.profile
   kadi $ echo 'test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate' >> ~/.profile
 
-Shown below is an example of such a configuration file:
+Shown below is an example of such a configuration file which can be used as a
+starting point after changing some of the configuration values:
 
 .. code-block:: python3
 
-    import kadi.lib.constants as const
-    AUTH_PROVIDERS = [{"type": "local", "allow_registration": True}]
-    FOOTER_NAV_ITEMS = [
-        ("https://example.com/legals", {"en": "Legals", "de": "Impressum"}),
-        ("https://example.com/privacy", {"en": "Privacy policy", "de": "Datenschutz"}),
-    ]
-    MAIL_ERROR_LOGS = ["admin@kadi4mat.edu"]
-    MAIL_NO_REPLY = "no-reply@kadi4mat.edu"
-    MAX_UPLOAD_SIZE = const.ONE_GB
-    MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
-    MISC_UPLOADS_PATH = "/opt/kadi/uploads"
-    PLUGIN_CONFIG = {}
-    PLUGINS = []
-    SECRET_KEY = "<secret_key>"
-    SENTRY_DSN = None
-    SERVER_NAME = "kadi4mat.edu"
-    SMTP_HOST = "smtp.kadi4mat.edu"
-    SMTP_PASSWORD = ""
-    SMTP_PORT = 25
-    SMTP_USE_TLS = False
-    SMTP_USERNAME = ""
-    SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
-    STORAGE_PATH = "/opt/kadi/storage"
+  import kadi.lib.constants as const
+  AUTH_PROVIDERS = [{"type": "local"}]
+  FOOTER_NAV_ITEMS = []
+  MAIL_ERROR_LOGS = []
+  MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
+  MAX_UPLOAD_SIZE = const.ONE_GB
+  MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
+  MISC_UPLOADS_PATH = "/opt/kadi/uploads"
+  PLUGIN_CONFIG = {}
+  PLUGINS = []
+  SECRET_KEY = "<secret_key>"
+  SENTRY_DSN = None
+  SERVER_NAME = "kadi4mat.example.edu"
+  SMTP_HOST = "localhost"
+  SMTP_PASSWORD = ""
+  SMTP_PORT = 25
+  SMTP_USE_TLS = False
+  SMTP_USERNAME = ""
+  SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
+  STORAGE_PATH = "/opt/kadi/storage"
 
-The example shows the most important configuration values that may need to be
-set or changed from the defaults, which are briefly described below:
+.. note::
 
-AUTH_PROVIDERS
-  This configuration value specifies the authentication providers to be used in
-  the application. Each entry at least requires specifying an authentication
-  provider type. All other configuration values differ for each provider, e.g.
-  the local provider offers an option to enable registration of users.
-
-FOOTER_NAV_ITEMS
-  This configuration value allows to specify additional items for the
-  navigation footer without the need to write a separate plugin. Besides the
-  URL, a title for the navigation item can be provided in different languages.
-  The default language always has to be provided as it will be used as
-  fallback.
-
-MAIL_ERROR_LOGS
-  This setting allows to configure a list of email addresses which will receive
-  logs of unexpected errors and exceptions using Python's ``SMTPHandler``. As
-  this will send an email for each error instance, setting up Sentry should be
-  the preferred way for error monitoring (see ``SENTRY_DSN``).
-
-MAIL_NO_REPLY
-  The email address that will be used to send no-reply emails from. Defaults to
-  ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified domain name of
-  the server.
-
-MAX_UPLOAD_*
-  These values specify the maximum size of a single upload
-  (``MAX_UPLOAD_SIZE``) and the total amount of data
-  (``MAX_UPLOAD_USER_QUOTA``) a user can upload. If not set, the values default
-  to 1GB and 10GB respectively. Setting them to ``None`` will remove the limits
-  altogether. Importing the ``constants`` module as seen in the very first line
-  of the example configuration allows us to use some convenient constants for
-  the file sizes as well.
-
-MISC_UPLOADS_PATH
-  Specifies the local path that all general user uploads will be stored in
-  (e.g. profile or group pictures). Permissions for this directory need to be
-  set accordingly, e.g.:
-
-  .. code-block:: bash
-
-    kadi $ chown kadi:www-data /opt/kadi/uploads
-    kadi $ chmod 750 /opt/kadi/uploads
-
-PLUGIN*
-  These values are used to activate and configure plugins. See the
-  :ref:`Plugins <installation-plugins>` section for more information.
-
-SECRET_KEY
-  The secret key is used for anything that requires encryption in the
-  application itself (e.g. the Flask session), so it should be an appropriately
-  secure value. The Kadi CLI also offers a command to generate such a secret
-  key:
-
-  .. code-block:: bash
-
-    kadi utils secret-key
-
-SENTRY_DSN
-  A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
-  <https://sentry.io/>`__ error monitoring tool with the application.
-
-SERVER_NAME
-  The name or IP of the host.
-
-SQLALCHEMY_DATABASE_URI
-  This value specifies the database connection to use. The password has to be
-  set according to the value used for setting up the database user.
-
-SMTP_*
-  These values specify the SMTP connection needed to send emails, most
-  importantly the ``SMTP_HOST`` and the ``SMTP_PORT``. If the SMTP server
-  requires authentication, the username and password can be specified using
-  ``SMTP_USERNAME`` and ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled,
-  STARTTLS will be used for an encrypted SMTP connection.
-
-STORAGE_PATH
-  Specifies the path that all local files and uploads of records will be stored
-  in. Permissions for this directory need to be set accordingly, e.g.:
-
-  .. code-block:: bash
-
-    kadi $ chown kadi:www-data /opt/kadi/storage
-    kadi $ chmod 750 /opt/kadi/storage
+  Please see the :ref:`Configuration <installation-configuration>` section for
+  an explanation of all these configuration values. Make sure to adjust them
+  before continuing, as the following steps require a correct configuration.
 
 uWSGI
 ~~~~~
@@ -263,25 +180,18 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
 
 The command will ask, among others, for a certificate and a key file, used to
 encrypt the HTTP traffic using SSL/TLS (HTTPS). For testing or internal usage,
-a self signed certificate may be used, which can be generated like this:
+a self signed certificate may be used, which can be generated like this (note
+that the ``<server_name>`` placeholder has to be substituted with the actual
+name or IP of the host):
 
 .. code-block:: bash
 
   sudo openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt -subj "/CN=<server_name>" -addext "subjectAltName=DNS:<server_name>"
 
-The server name placeholder has to be substituted with the actual name or IP of
-the host.
-
-.. note::
-
-  Using a self signed certificate will lead to warnings when accessing the
-  application through the web browser. For actual production use, a real
-  certificate signed by a public certificate authority should be used.
-
 Alternatively, a real certificate may be obtained from `Let's Encrypt
 <https://letsencrypt.org/>`__ for free. This is easiest done using their
-`Certbot <https://certbot.eff.org/>`__ utility. For this to work, the server
-needs to be reachable externally on port 80.
+`Certbot <https://certbot.eff.org/>`__ utility. For this to work however, the
+server needs to be reachable externally on port 80.
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:

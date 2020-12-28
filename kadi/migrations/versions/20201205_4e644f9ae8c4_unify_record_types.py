@@ -29,7 +29,7 @@ def upgrade():
         """
     )
 
-    # Lowercase all existing record types in template.
+    # Lowercase all existing record types in templates.
     templates = conn.execute(
         """
         SELECT id, data

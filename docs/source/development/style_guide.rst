@@ -29,22 +29,22 @@ reST (reStrucuredText) style should be used, like in the following example:
 
 .. code-block:: python3
 
-    """Brief description in one line (directly after the triple quotes).
+  """Brief description in one line (directly after the triple quotes).
 
-    Longer description and additional information, if needed. Otherwise, the
-    closing quotes should be put in the same line as the docstring. Here we
-    could also include an example or anything else that reST allows us to do:
+  Longer description and additional information, if needed. Otherwise, the
+  closing quotes should be put in the same line as the docstring. Here we
+  could also include an example or anything else that reST allows us to do:
 
-    .. code-block:: python3
+  .. code-block:: python3
 
-        foo(param_a, param_b)
+      foo(param_a, param_b)
 
-    :param param_a: Description of param_a.
-    :param param_b: (optional) Very long description of an optional param_b
-        that may take up multiple lines.
-    :return: Description of return value.
-    :raises Exception: If something goes wrong.
-    """
+  :param param_a: Description of param_a.
+  :param param_b: (optional) Very long description of an optional param_b
+      that may take up multiple lines.
+  :return: Description of return value.
+  :raises Exception: If something goes wrong.
+  """
 
 Docstrings in JavaScript should generally follow the `JSDoc
 <https://jsdoc.app/>`__ format.

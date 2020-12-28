@@ -24,11 +24,11 @@ a unique name and the module that contains all hook implementations:
 
 .. code-block:: python3
 
-    entry_points={
-        "kadi_plugins": [
-            "example=kadi_plugin_example.plugin",
-        ],
-    },
+  entry_points={
+      "kadi_plugins": [
+          "example=kadi_plugin_example.plugin",
+      ],
+  },
 
 In this case, the plugin is called ``example``, while the hook implementations
 are loaded via the :mod:`kadi_plugin_example.plugin` module.

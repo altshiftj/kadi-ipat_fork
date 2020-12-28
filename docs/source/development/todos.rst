@@ -84,12 +84,7 @@ Improvements
 * ``Docs`` Incomplete/missing chapters in the documentation
 
   * Installation: Installation under different systems/environments,
-    explanation of all configuration values and administration beyond simply
-    installing the application (including the CLI and other provided tooling),
-    especially for production environments (e.g. basic security considerations,
-    possible backup strategies, etc.)
-  * Development: Developing tests and plugins, common issues, other general
-    topics
+    administration beyond simply installing the application
   * API reference: Documenting the frontend code and extracting the appropriate
     docstrings (e.g. using JSDoc which can also be integrated with Sphinx)
 

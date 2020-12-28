@@ -86,22 +86,22 @@ property like the following:
 
 .. code-block:: js
 
-    {
-      "items": [
-        // The actual data
-      ],
-      "_pagination": {
-          "page": 2,
-          "per_page": 10,
-          "total_pages": 3,
-          "total_items": 25,
-          "_links": {
-            "prev": "https://...?page=1&...",
-            "self": "https://...?page=2&...",
-            "next": "https://...?page=3&...",
-          }
-      }
+  {
+    "items": [
+      // The actual data
+    ],
+    "_pagination": {
+        "page": 2,
+        "per_page": 10,
+        "total_pages": 3,
+        "total_items": 25,
+        "_links": {
+          "prev": "https://...?page=1&...",
+          "self": "https://...?page=2&...",
+          "next": "https://...?page=3&...",
+        }
     }
+  }
 
 Two other common properties include the ``_links`` property and the
 ``_actions`` property. These properties consist of different endpoints that can

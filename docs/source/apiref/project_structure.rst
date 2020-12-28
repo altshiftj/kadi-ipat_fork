@@ -19,13 +19,14 @@ Most code inside the ``scripts`` directory is written in plain (non transpiled,
 currently) JavaScript that is either used globally or only in certain pages.
 All files using the ``.vue`` file extension instead contain `Vue.js
 <https://vuejs.org>`__ components, which are used to build custom, reusable
-HTML tags.
+HTML tags. See also :ref:`writing frontend code
+<development-general-frontend-writing-code>`.
 
 The ``styles`` directory contains all stylesheets used by the application.
 Those can be either normal CSS files or ``.scss`` files using the `Sass
 <https://sass-lang.com/>`__ language.
 
-For the translations, see :ref:`translations <development-translations>`.
+For the translations, see :ref:`Translations <development-translations>`.
 
 .. _apiref-project_structure-cli:
 
@@ -65,14 +66,10 @@ See also :ref:`Lib <apiref-lib>`.
 migrations
 ----------
 
-This directory is not a Python package, but instead contains multiple scripts
-and configuration files relevant for running database schema migrations using
-`Alembic <https://alembic.sqlalchemy.org/en/latest/>`__. Schema migrations help
-managing incremental changes to a relational database schema. This way, each
-change can be checked into version control in form of a migration script, which
-also allows another developer to run the script and get the same changes to
-their development database. Note that once a database is filled with actual
-data, this data possibly needs to be migrated as well.
+This directory is not a Python package, but instead contains all scripts and
+configuration files relevant for running database schema migrations (see also
+how to :ref:`adjust or add database models
+<development-general-backend-db-models>`).
 
 The ``versions`` directory contains the actual incremental migration scripts,
 ordered by their date of creation. Each script has an upgrade and downgrade
@@ -114,4 +111,4 @@ translations
 This directory is not a Python package, but instead contains different files
 needed for the backend translations.
 
-See also :ref:`translations <development-translations>`.
+See also :ref:`Translations <development-translations>`.

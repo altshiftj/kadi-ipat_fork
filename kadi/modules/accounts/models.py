@@ -48,7 +48,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     __tablename__ = "user"
 
     __table_args__ = generate_check_constraints(Meta.check_constraints) + (
-        # Defined here so alembic can resolve the cyclic reference.
+        # Defined here so Alembic can resolve the cyclic reference.
         db.ForeignKeyConstraint(
             ["latest_identity_id"], ["identity.id"], use_alter=True
         ),
