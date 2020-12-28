@@ -16,8 +16,9 @@ const glob = require('glob');
 const path = require('path');
 
 const {CleanWebpackPlugin} = require('clean-webpack-plugin');
-const VueLoaderPlugin = require('vue-loader/lib/plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
+const VueLoaderPlugin = require('vue-loader/lib/plugin');
 
 const scriptsDir = 'kadi/assets/scripts/';
 const entryPoints = {main: `${scriptsDir}main.js`};
@@ -36,10 +37,13 @@ module.exports = {
     new CleanWebpackPlugin({
       cleanAfterEveryBuildPatterns: ['!fonts/**/*'],
     }),
-    new VueLoaderPlugin(),
     new MiniCssExtractPlugin({
       filename: '[name].css',
     }),
+    new MomentLocalesPlugin({
+      localesToKeep: ['de'],
+    }),
+    new VueLoaderPlugin(),
   ],
   resolve: {
     alias: {
