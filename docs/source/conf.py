@@ -34,7 +34,7 @@ sys.path.append(os.path.abspath(".."))
 # -- Project information -----------------------------------------------------
 
 project = "Kadi4Mat"
-copyright = "2020, Karlsruhe Institute of Technology"
+copyright = "2021, Karlsruhe Institute of Technology"
 author = "Karlsruhe Institute of Technology"
 
 # The full version, including alpha/beta/rc tags
