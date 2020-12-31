@@ -23,10 +23,24 @@ new Vue({
   },
   data: {
     filename: '',
-    renderDrawingTab: false,
+    currentFile: null,
+    imageUrl: null,
     unsavedChanges: false,
+    renderDrawingTab: false,
   },
   methods: {
+    changeTab(id) {
+      // If we render the drawing component before it is shown, its size cannot be initialized correctly.
+      if (id === 'upload-drawing') {
+        this.renderDrawingTab = true;
+      }
+    },
+    uploadComplete(file) {
+      // Note that the current file is also updated when uploading it normally.
+      if (this.currentFile && this.currentFile.id === file.id) {
+        this.currentFile = file;
+      }
+    },
     dataURLtoFile(dataurl, filename) {
       const bstr = atob(dataurl.split(',')[1]);
       let n = bstr.length;
@@ -44,17 +58,44 @@ new Vue({
         filename += '.png';
       }
 
-      const file = this.dataURLtoFile(canvas.toDataURL(), filename);
-      this.$refs.navTabs.changeTab('upload-files');
-      this.$refs.uploadManager.addFile(file);
+      const _uploadImage = () => {
+        const file = this.dataURLtoFile(canvas.toDataURL(), filename);
+        this.$refs.navTabs.changeTab('upload-files');
+        this.$refs.uploadManager.addFile(file);
 
-      this.unsavedChanges = false;
-    },
-    changeTab(id) {
-      // If we render the drawing component before it is shown, its size cannot be initialized correctly.
-      if (id === 'upload-drawing') {
-        this.renderDrawingTab = true;
+        this.unsavedChanges = false;
+      };
+
+      if (this.currentFile && this.currentFile.name === filename) {
+        axios.get(this.currentFile._links.self)
+          .then((response) => {
+            // Check if the content of the current file has changed since loading it by just comparing the checksums.
+            if (this.currentFile.checksum !== response.data.checksum) {
+              if (confirm(i18n.t('warning.fileChanged'))) {
+                _uploadImage();
+              }
+            } else {
+              _uploadImage();
+            }
+          });
+      } else {
+        _uploadImage();
       }
     },
+  },
+  mounted() {
+    if (kadi.js_resources.current_file_endpoint) {
+      axios.get(kadi.js_resources.current_file_endpoint)
+        .then((response) => {
+          this.currentFile = response.data;
+
+          if (['image/png', 'image/jpeg'].includes(this.currentFile.magic_mimetype)) {
+            this.imageUrl = this.currentFile._links.download;
+            this.filename = this.currentFile.name;
+            this.$refs.navTabs.changeTab('upload-drawing');
+          }
+        })
+        .catch((error) => kadi.alert(i18n.t('error.loadFile'), {xhr: error.request}));
+    }
   },
 });

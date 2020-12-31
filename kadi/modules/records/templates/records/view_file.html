@@ -47,7 +47,10 @@
               </small>
             </div>
             <div class="float-lg-right">
-              <a class="btn btn-sm btn-light mb-2 mb-lg-0"
+              <a class="btn btn-sm btn-light" href="{{ url_for('records.add_files', id=record.id, file=file.id) }}">
+                <i class="fas fa-upload"></i> {% trans %}Update content{% endtrans %}
+              </a>
+              <a class="btn btn-sm btn-light"
                  href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}"
                  @click="initialized = true">
                 <i class="fas fa-download"></i> {% trans %}Download{% endtrans %}

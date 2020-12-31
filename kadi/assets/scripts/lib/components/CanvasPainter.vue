@@ -194,7 +194,7 @@ export default {
       topY: 0, // Top Y coordinate of the visible canvas based on the origin of the actual canvas.
       width: 0, // Current width of the actual canvas.
       height: 0, // Current height of the actual canvas.
-      maxSize: 4096,
+      maxSize: 9999,
       tool: 'pen',
       color: '#000000',
       strokeWidth: 3,
@@ -221,6 +221,9 @@ export default {
     },
   },
   watch: {
+    imageUrl() {
+      this.clearCanvas();
+    },
     tool() {
       this.updateCursor();
     },
@@ -229,6 +232,12 @@ export default {
     },
     strokeWidth() {
       this.updateCursor();
+    },
+    unsavedChanges() {
+      this.unsavedChanges_ = this.unsavedChanges;
+    },
+    unsavedChanges_() {
+      this.$emit('unsaved-changes', this.unsavedChanges_);
     },
     width() {
       if (this.width < 1 || isNaN(this.width)) {
@@ -243,12 +252,6 @@ export default {
       } else if (this.height > this.maxSize) {
         this.height = this.maxSize;
       }
-    },
-    unsavedChanges() {
-      this.unsavedChanges_ = this.unsavedChanges;
-    },
-    unsavedChanges_() {
-      this.$emit('unsaved-changes', this.unsavedChanges_);
     },
   },
   methods: {
@@ -271,6 +274,7 @@ export default {
         return;
       }
       this.clearCanvas();
+      this.unsavedChanges_ = false;
     },
 
     pickColor() {
@@ -328,8 +332,18 @@ export default {
     loadFromUrl(url) {
       const image = new Image();
       image.onload = () => {
-        this.width = this.memCanvas.width = image.width;
-        this.height = this.memCanvas.height = image.height;
+        let width = image.width;
+        if (width > this.maxSize) {
+          width = this.maxSize;
+        }
+
+        let height = image.height;
+        if (height > this.maxSize) {
+          height = this.maxSize;
+        }
+
+        this.width = this.memCanvas.width = width;
+        this.height = this.memCanvas.height = height;
 
         this.memCtx.fillStyle = 'white';
         this.memCtx.fillRect(0, 0, this.width, this.height);

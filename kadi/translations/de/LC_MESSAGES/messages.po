@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-12-21 19:09+0100\n"
+"POT-Creation-Date: 2020-12-31 13:11+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -77,7 +77,7 @@ msgstr[1] "Tags können nicht länger als %(num)d Zeichen sein."
 msgid "Identifier is already in use."
 msgstr "Identifier wird bereits verwendet."
 
-#: lib/publications.py:105
+#: lib/publications.py:111
 #: modules/records/templates/records/publish_record.html:41
 msgid ""
 "This provider requires a service that is not yet connected to your "
@@ -86,11 +86,11 @@ msgstr ""
 "Dieser Provider erfordert einen Dienst, der noch nicht mit Ihrem Konto "
 "verbunden ist."
 
-#: lib/publications.py:120
+#: lib/publications.py:126
 msgid "The provider failed with an unexpected error."
 msgstr "Der Anbieter scheiterte mit einem unerwarteten Fehler."
 
-#: lib/publications.py:123
+#: lib/publications.py:129
 msgid "The provider is configured incorrectly."
 msgstr "Der Provider ist falsch konfiguriert."
 
@@ -360,7 +360,7 @@ msgstr "Mitglied seit"
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
 #: modules/records/templates/records/publish_record.html:19
-#: modules/records/views.py:165 templates/base.html:41
+#: modules/records/views.py:167 templates/base.html:41
 msgid "Records"
 msgstr "Records"
 
@@ -570,7 +570,7 @@ msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 #: modules/collections/templates/collections/view_collection.html:24
 #: modules/collections/views.py:310 modules/records/forms.py:216
 #: modules/records/templates/records/view_record.html:26
-#: modules/records/views.py:459
+#: modules/records/views.py:461
 #: modules/templates/templates/templates/view_template.html:24
 #: modules/templates/views.py:311
 msgid "Permissions"
@@ -629,9 +629,9 @@ msgstr "Neue Collection"
 #: modules/collections/views.py:184 modules/collections/views.py:255
 #: modules/collections/views.py:282 modules/collections/views.py:305
 #: modules/groups/views.py:145 modules/groups/views.py:176
-#: modules/records/views.py:292 modules/records/views.py:425
-#: modules/records/views.py:433 modules/records/views.py:455
-#: modules/records/views.py:560 modules/settings/views.py:95
+#: modules/records/views.py:294 modules/records/views.py:427
+#: modules/records/views.py:435 modules/records/views.py:457
+#: modules/records/views.py:581 modules/settings/views.py:95
 #: modules/templates/views.py:237 modules/templates/views.py:271
 #: modules/templates/views.py:307
 msgid "Changes saved successfully."
@@ -642,15 +642,14 @@ msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
 #: modules/collections/views.py:193 modules/groups/views.py:152
-#: modules/records/templates/records/snippets/view_files.html:60
-#: modules/records/views.py:299 modules/records/views.py:568
+#: modules/records/views.py:301 modules/records/views.py:589
 #: modules/templates/views.py:244 modules/templates/views.py:278
 msgid "Edit"
 msgstr "Bearbeiten"
 
 #: modules/collections/views.py:259
 #: modules/records/templates/records/view_record.html:25
-#: modules/records/views.py:437
+#: modules/records/views.py:439
 msgid "Links"
 msgstr "Links"
 
@@ -660,7 +659,7 @@ msgstr "Links"
 #: modules/groups/views.py:195
 #: modules/records/templates/records/view_revision.html:30
 #: modules/records/templates/records/view_revision.html:34
-#: modules/records/views.py:485 modules/records/views.py:503
+#: modules/records/views.py:506 modules/records/views.py:524
 msgid "Revision"
 msgstr "Revision"
 
@@ -725,8 +724,8 @@ msgstr "Exportieren"
 
 #: modules/collections/templates/collections/export_collection.html:42
 #: modules/records/templates/records/export_record.html:42
-#: modules/records/templates/records/snippets/view_files.html:69
-#: modules/records/templates/records/view_file.html:53
+#: modules/records/templates/records/snippets/view_files.html:74
+#: modules/records/templates/records/view_file.html:56
 msgid "Download"
 msgstr "Download"
 
@@ -980,7 +979,7 @@ msgstr "Mit dieser Gruppe geteilte Records"
 msgid "Templates shared with this group"
 msgstr "Mit dieser Gruppe geteilte Templates"
 
-#: modules/main/views.py:75 templates/base.html:36 templates/base.html:211
+#: modules/main/views.py:75 templates/base.html:36 templates/base.html:210
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr "Home"
@@ -988,14 +987,14 @@ msgstr "Home"
 #: modules/main/templates/main/about.html:19
 #: modules/main/templates/main/home.html:45
 #: modules/main/templates/main/index.html:46 modules/main/views.py:85
-#: modules/settings/forms.py:64 templates/base.html:212
+#: modules/settings/forms.py:64 templates/base.html:211
 msgid "About"
 msgstr "Über"
 
 #: modules/main/templates/main/help.html:19
 #: modules/main/templates/main/home.html:48
 #: modules/main/templates/main/index.html:49 modules/main/views.py:91
-#: templates/base.html:213
+#: templates/base.html:212
 msgid "Help"
 msgstr "Hilfe"
 
@@ -1013,12 +1012,12 @@ msgid "Template"
 msgstr "Template"
 
 #: modules/main/templates/main/about.html:22
-#: modules/main/templates/main/about.html:49 templates/base.html:236
+#: modules/main/templates/main/about.html:48 templates/base.html:235
 msgid "https://www.kit.edu/english"
 msgstr "https://www.kit.edu"
 
 #: modules/main/templates/main/about.html:25
-#: modules/main/templates/main/about.html:45
+#: modules/main/templates/main/about.html:44
 msgid "https://www.iam.kit.edu/cms/english"
 msgstr "https://www.iam.kit.edu/cms"
 
@@ -1248,7 +1247,7 @@ msgid "Link collections"
 msgstr "Collections verlinken"
 
 #: modules/records/forms.py:431
-#: modules/records/templates/records/snippets/upload_drawing.html:24
+#: modules/records/templates/records/snippets/upload_drawing.html:27
 msgid "Filename"
 msgstr "Dateiname"
 
@@ -1260,49 +1259,49 @@ msgstr "MIME-Typ"
 msgid "Name is already in use."
 msgstr "Name wird bereits verwendet."
 
-#: modules/records/views.py:250
+#: modules/records/views.py:252
 msgid "Record created successfully."
 msgstr "Record erfolgreich erstellt."
 
-#: modules/records/views.py:253
+#: modules/records/views.py:255
 msgid "Error creating record."
 msgstr "Fehler beim Erstellen des Records."
 
-#: modules/records/views.py:257
+#: modules/records/views.py:259
 msgid "New record"
 msgstr "Neuer Record"
 
-#: modules/records/views.py:295
+#: modules/records/views.py:297
 msgid "Error editing record."
 msgstr "Fehler beim Bearbeiten des Records."
 
-#: modules/records/views.py:387
+#: modules/records/views.py:389
 msgid "A publishing task is already in progress."
 msgstr "Ein Publizierungs-Task läuft bereits."
 
-#: modules/records/views.py:393
+#: modules/records/views.py:395
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
-#: modules/records/views.py:395
+#: modules/records/views.py:397
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
 
 #: modules/records/templates/records/snippets/view_files.html:24
 #: modules/records/templates/records/view_record.html:24
-#: modules/records/views.py:470
+#: modules/records/views.py:488
 msgid "Files"
 msgstr "Dateien"
 
-#: modules/records/views.py:521
+#: modules/records/views.py:542
 msgid "Record deleted successfully."
 msgstr "Record erfolgreich gelöscht."
 
-#: modules/records/views.py:565
+#: modules/records/views.py:586
 msgid "Error editing file."
 msgstr "Fehler beim Bearbeiten der Datei."
 
-#: modules/records/views.py:587
+#: modules/records/views.py:608
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
@@ -1408,7 +1407,12 @@ msgstr ""
 "Diese Prüfsumme (MD5-Hash) kann verwendet werden, um die Integrität "
 "dieser Datei zu überprüfen."
 
-#: modules/records/templates/records/view_file.html:62
+#: modules/records/templates/records/snippets/view_files.html:65
+#: modules/records/templates/records/view_file.html:51
+msgid "Update content"
+msgstr "Inhalt aktualisieren"
+
+#: modules/records/templates/records/view_file.html:65
 #: modules/templates/templates/templates/snippets/view_overview.html:93
 #: modules/templates/templates/templates/templates.html:62
 #: templates/snippets/resources/basic_info.html:41
@@ -1417,7 +1421,7 @@ msgid "Created by"
 msgstr "Erstellt von"
 
 #: modules/records/templates/records/snippets/link_records.html:41
-#: modules/records/templates/records/view_file.html:67
+#: modules/records/templates/records/view_file.html:70
 #: modules/settings/templates/settings/manage_tokens.html:99
 #: modules/templates/templates/templates/snippets/view_overview.html:97
 #: templates/snippets/resources/basic_info.html:45
@@ -1426,17 +1430,17 @@ msgstr "Erstellt von"
 msgid "Created at"
 msgstr "Erstellt am"
 
-#: modules/records/templates/records/view_file.html:75
+#: modules/records/templates/records/view_file.html:78
 #: modules/templates/templates/templates/snippets/view_overview.html:104
 #: templates/snippets/resources/basic_info.html:52
 msgid "Last modified at"
 msgstr "Zuletzt geändert am"
 
-#: modules/records/templates/records/view_file.html:97
+#: modules/records/templates/records/view_file.html:100
 msgid "Note that preview data may be truncated."
 msgstr "Beachten Sie, dass Vorschaudaten möglicherweise gekürzt sind."
 
-#: modules/records/templates/records/view_file.html:101
+#: modules/records/templates/records/view_file.html:104
 msgid "No preview available."
 msgstr "Keine Vorschau vorhanden."
 
@@ -1455,6 +1459,7 @@ msgid "File"
 msgstr "Datei"
 
 #: modules/records/templates/records/snippets/manage_file_menu.html:30
+#: modules/records/templates/records/snippets/view_files.html:60
 msgid "Edit file"
 msgstr "Datei editieren"
 
@@ -1466,7 +1471,7 @@ msgstr "Dateien hinzufügen"
 msgid "Edit record"
 msgstr "Record bearbeiten"
 
-#: modules/records/templates/records/snippets/upload_drawing.html:20
+#: modules/records/templates/records/snippets/upload_drawing.html:23
 msgid "Upload as file"
 msgstr "Als Datei hochladen"
 
@@ -1479,7 +1484,7 @@ msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
 msgid "Download all"
 msgstr "Alle herunterladen"
 
-#: modules/records/templates/records/snippets/view_files.html:65
+#: modules/records/templates/records/snippets/view_files.html:70
 #: modules/settings/templates/settings/manage_trash.html:81
 msgid "Delete"
 msgstr "Löschen"
@@ -1821,15 +1826,15 @@ msgstr "Meine Ressourcen"
 msgid "Logout"
 msgstr "Ausloggen"
 
-#: templates/base.html:220
+#: templates/base.html:219
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:223
+#: templates/base.html:222
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: templates/base.html:237
+#: templates/base.html:236
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
 

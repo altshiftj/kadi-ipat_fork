@@ -301,10 +301,17 @@ class FileSchema(KadiSchema):
                 _external=True,
             )
 
-            links["edit"] = url_for(
+            links["edit_file"] = url_for(
                 "records.edit_file",
                 record_id=obj.record_id,
                 file_id=obj.id,
+                _external=True,
+            )
+
+            links["update_content"] = url_for(
+                "records.add_files",
+                id=obj.record_id,
+                file=obj.id,
                 _external=True,
             )
 

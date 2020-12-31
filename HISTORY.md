@@ -16,6 +16,7 @@
 * Added a "QR Code" export for records and collections.
 * Added new tabs to the group overview to view resources shared with a group.
 * Added functionality to create drawings and upload them as files to a record.
+* Added functionality to edit previous drawings and other images.
 * Added many improvements to the documentation.
 * Various other smaller improvements.
 

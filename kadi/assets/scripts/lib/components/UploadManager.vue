@@ -416,6 +416,8 @@ export default {
               if (data._meta.file) {
                 upload.state = 'completed';
                 upload.viewFileEndpoint = data._meta.file._links.view;
+
+                this.$emit('upload-complete', data._meta.file);
               } else if (data._meta.error) {
                 kadi.alert(data._meta.error);
                 this.cancelUploads(true, upload);

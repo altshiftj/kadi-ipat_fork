@@ -22,5 +22,6 @@
 </div>
 <upload-manager new-upload-endpoint="{{ url_for('api.new_upload', id=record.id, _internal=True) }}"
                 get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id, _internal=True) }}"
+                @upload-complete="uploadComplete"
                 ref="uploadManager">
 </upload-manager>

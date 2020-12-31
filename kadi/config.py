@@ -155,6 +155,7 @@ class BaseConfig:
 
     FRONTEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "assets", "translations")
 
+    # Valid MIME types for user and group images.
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
@@ -178,6 +179,7 @@ class BaseConfig:
 
     MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
 
+    # Maximum size in bytes for user and group images.
     MAX_IMAGE_SIZE = 10 * const.ONE_MB
 
     MAX_UPLOAD_SIZE = const.ONE_GB

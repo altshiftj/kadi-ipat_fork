@@ -43,6 +43,7 @@ from .models import RecordLink
 from .tasks import start_publish_record_task
 from kadi.ext.db import db
 from kadi.lib.conversion import strip
+from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.forms import field_to_dict
 from kadi.lib.publications import get_publication_providers
 from kadi.lib.resources.views import add_links
@@ -52,6 +53,7 @@ from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import create_pagination
 from kadi.lib.utils import find_dict_in_list
+from kadi.lib.validation import validate_uuid
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -464,10 +466,30 @@ def manage_permissions(id):
 
 @bp.route("/<int:id>/files")
 @permission_required("update", "record", "id")
-def add_files(id):
+@qparam("file", "")
+def add_files(id, qparams):
     """Page to add files to a record."""
     record = Record.query.get_active_or_404(id)
-    return render_template("records/add_files.html", title=_("Files"), record=record)
+    current_file_endpoint = None
+
+    try:
+        file_id = qparams["file"]
+        validate_uuid(file_id)
+        file = File.query.get_active_or_404(file_id)
+
+        if file.record.id == record.id:
+            current_file_endpoint = url_for(
+                "api.get_file", record_id=record.id, file_id=file.id
+            )
+    except KadiValidationError:
+        pass
+
+    return render_template(
+        "records/add_files.html",
+        title=_("Files"),
+        record=record,
+        js_resources={"current_file_endpoint": current_file_endpoint},
+    )
 
 
 @bp.route("/<int:record_id>/revisions/<int:revision_id>")
@@ -547,7 +569,7 @@ def view_file(record_id, file_id):
 @bp.route("/<int:record_id>/files/<uuid:file_id>/edit", methods=["GET", "POST"])
 @permission_required("update", "record", "record_id")
 def edit_file(record_id, file_id):
-    """Page to edit an existing file of a record."""
+    """Page to edit the metadata of an an existing file of a record."""
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 

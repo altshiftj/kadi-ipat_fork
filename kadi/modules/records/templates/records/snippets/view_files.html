@@ -49,26 +49,31 @@
       </a>
       <div class="card-footer bg-white py-1">
         <div class="form-row align-items-end">
-          <div class="col-md-6">
+          <div class="col-lg-6 mb-2 mb-lg-0">
             <small class="text-muted">
               {% trans %}Last modified{% endtrans %} <from-now :timestamp="file.last_modified"></from-now>
             </small>
           </div>
-          <div class="col-md-6 d-md-flex justify-content-end">
-            {% if has_permission(current_user, "update", "record", record.id) %}
-              <a class="btn btn-sm btn-link text-primary py-0" :href="file._links.edit">
-                <i class="fas fa-edit"></i> {% trans %}Edit{% endtrans %}
+          {% if has_permission(current_user, "update", "record", record.id) %}
+            <div class="col-lg-6 d-lg-flex justify-content-between">
+              <a class="btn btn-sm btn-link text-primary p-0 mr-4" :href="file._links.edit_file">
+                <i class="fas fa-edit"></i> {% trans %}Edit file{% endtrans %}
               </a>
-              <button class="btn btn-sm btn-link text-primary py-0 ml-3"
+              <a class="btn btn-sm btn-link text-primary p-0 mr-4" :href="file._links.update_content">
+                <i class="fas fa-file-upload"></i> {% trans %}Update content{% endtrans %}
+              </a>
+              <button class="btn btn-sm btn-link text-primary p-0 mr-4"
                       :disabled="file.disabled"
                       @click="deleteFile(file)">
                 <i class="fas fa-trash"></i> {% trans %}Delete{% endtrans %}
               </button>
-            {% endif %}
-            <a class="btn btn-sm btn-link text-primary py-0 ml-3" :href="file._links.download">
-              <i class="fas fa-download"></i> {% trans %}Download{% endtrans %}
-            </a>
-          </div>
+          {% else %}
+            <div class="col-lg-6 d-lg-flex justify-content-end">
+          {% endif %}
+              <a class="btn btn-sm btn-link text-primary p-0" :href="file._links.download">
+                <i class="fas fa-download"></i> {% trans %}Download{% endtrans %}
+              </a>
+            </div>
         </div>
       </div>
     </div>
