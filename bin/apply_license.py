@@ -15,6 +15,7 @@
 import glob
 import itertools
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime
@@ -23,6 +24,7 @@ from datetime import timezone
 import click
 
 
+LICENSE_NOTICE = "{comment_start}Copyright [0-9]{{4}} Karlsruhe Institute of Technology"
 LICENSE = """{comment_start}Copyright {year} Karlsruhe Institute of Technology
 {comment_middle}
 {comment_middle}Licensed under the Apache License, Version 2.0 (the "License");
@@ -96,7 +98,6 @@ def apply_license(paths, exclude, apply):
     *.js, *.css, *.scss, *.vue and *.html.
     """
     file_lists = []
-    current_year = datetime.now(timezone.utc).year
     found_missing_headers = False
 
     # Collect all files to check.
@@ -137,22 +138,37 @@ def apply_license(paths, exclude, apply):
         with open(file, mode="r+", encoding="utf-8") as f:
             config = FILE_TYPE_CONFIG[file_type]
 
-            header = LICENSE.format(
-                year=current_year,
+            # Create the fitting license header for the current file.
+            license_header = LICENSE.format(
+                year=datetime.now(timezone.utc).year,
                 comment_start=config["comment_start"],
                 comment_middle=config["comment_middle"],
                 comment_end=config["comment_end"],
             )
-            header = "\n".join([line.rstrip() for line in header.split("\n")])
+            license_header = "\n".join(
+                [line.rstrip() for line in license_header.split("\n")]
+            )
 
-            for line_f, line_header in itertools.zip_longest(f, header.split("\n")):
-                # Finished checking the whole header.
-                if line_header is None:
-                    break
+            first_line = f.readline()
+            license_notice = re.compile(
+                LICENSE_NOTICE.format(comment_start=re.escape(config["comment_start"]))
+            )
 
-                if not line_f == (line_header + "\n"):
-                    found_missing_header = found_missing_headers = True
-                    break
+            # Check the first line using a regex because of the potentially differing
+            # year. If it matches, continue with the rest of the license header.
+            if not license_notice.match(first_line):
+                found_missing_header = found_missing_headers = True
+            else:
+                for line_f, line_header in itertools.zip_longest(
+                    f, license_header.split("\n")[1:]
+                ):
+                    # Finished checking the whole license header.
+                    if line_header is None:
+                        break
+
+                    if not line_f == (line_header + "\n"):
+                        found_missing_header = found_missing_headers = True
+                        break
 
         if found_missing_header:
             if apply:
@@ -166,7 +182,7 @@ def apply_license(paths, exclude, apply):
                 )
 
                 try:
-                    tmp_file.write(header)
+                    tmp_file.write(license_header)
 
                     if file_content:
                         tmp_file.write("\n" * (config["empty_lines"] + 1))
