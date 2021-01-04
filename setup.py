@@ -89,7 +89,7 @@ setup(
             "tox>=3.20.0",
         ],
         "docs": [
-            "Sphinx>=3.2.1",
+            "Sphinx>=3.2.1,<3.4.2",
             "sphinx-rtd-theme>=0.5.0",
             "sphinxcontrib-httpdomain>=1.7.0",
         ],
