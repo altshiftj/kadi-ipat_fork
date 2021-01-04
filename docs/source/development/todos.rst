@@ -1,5 +1,3 @@
-.. _development-todos:
-
 Todos
 =====
 
@@ -78,7 +76,7 @@ Improvements
     users can still be accessed if needed
   * Ability to easily change system roles of users
 
-* ``Deployment`` Caching of expensive operations (e.g frequent and complex
+* ``Deployment`` Caching of expensive operations (e.g. frequent and complex
   database queries or complete view functions) using an actual caching system
 
 * ``Docs`` Incomplete/missing chapters in the documentation
@@ -241,7 +239,7 @@ Planned features
   * Unify translations of frontend and backend
   * Preparing all missing strings in the code, templates, etc. for translating
   * Actually translating all strings while making sure the UI does not break
-  * Allow plugins to specifiy their own translations in a separate domain
+  * Allow plugins to specify their own translations in a separate domain
   * Possibly allow translations for generic metadata entries
 
 * ``Other`` Quality management/peer review system for resources
@@ -333,20 +331,12 @@ Ideas
   * Start to use type hints consistently across all backend code
   * Use some static type checker tool like mypy
 
-* ``Other`` Ability to save resource as drafts
+* ``Other`` Ability to save resources as drafts
 
   * This could then also allow the following for e.g. records: Whenever a new
     record is created, each change to its metadata (and possibly files as well)
     will be saved/updated automatically as a draft, the user can then choose
     when to "finalize" the creation process
-
-* ``Other`` Live editing of files
-
-  * Aside from file previews, some file types could be edited directly using
-    the web interface
-  * This will require suitable frontend editors as well as backend components
-    to save any changes to a file
-  * File revisions should probably be implemented before that
 
 * ``Other`` Implement a todo list usable on all pages, allowing each user to
   write down personal notes
