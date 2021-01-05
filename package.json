@@ -20,7 +20,7 @@
     "@fortawesome/fontawesome-free": "^5.13.1",
     "@ttskch/select2-bootstrap4-theme": "^1.4.0",
     "autoprefixer": "^9.8.1",
-    "axios": "^0.19.2",
+    "axios": "^0.21.1",
     "bootstrap": "~4.5.1",
     "bootswatch": "~4.5.1",
     "clean-webpack-plugin": "^3.0.0",
