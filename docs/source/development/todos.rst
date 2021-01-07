@@ -13,49 +13,15 @@ lists:
 3) Ideas and nice-to-have features/improvements to the general code base that
    could be considered in the longer term.
 
-All items belong to one or more different topics:
-
-* ``API`` Features related to the HTTP API
-* ``Architecture`` Features related to general structural changes to the code
-  architecture
-* ``Authentication`` Features related to user authentication
-* ``Authorization`` Features related to access management for the different
-  resources, mainly for data and metadata
-* ``Deployment`` Features that mostly become relevant once the application is
-  deployed into a production environment and especially once a stable version
-  of the application has been released
-* ``Docs`` Improvements to this or other documentation
-* ``Files`` Features related to the handling of data
-* ``Metadata`` Features related to the handling of metadata
-* ``Other`` Other features that do not have their own category (yet)
-* ``Plugins`` Features related to the development of the plugin
-  infrastructure itself or features that might be suitable to be developed as
-  plugins
-* ``Publishing`` Features related to the publishing of datasets
-* ``Search`` Features related to the search functionality for the different
-  resources, mainly for data and metadata
-* ``UI`` Features related to the user interface, currently mostly focused on
-  the web interface
-* ``Workflow`` Features related to automated workflows for using different
-  kinds of (possibly user-provided) data analysis, visualization and
-  transformation tools
-
-The items are currently sorted alphabetically by their first topic, not
-necessarily by priority or implementation complexity. Note that some items
-require bigger changes that might affect how some other features function as
-well (e.g. the ability for low-level data access or integrating user-provided
-tools and workflows). Furthermore, some items might relate to features that are
-developed in a separate code base until those are big enough to warrant their
-own lists/documentation.
+All items belong to one or more different topics. The items are sorted
+alphabetically by their main topic, not necessarily by priority or
+implementation complexity.
 
 Improvements
 ------------
 
 * ``API`` Implement more batch operations where necessary (e.g. deleting
   multiple files) in a preferably RESTful way
-
-* ``API`` Implement more ways to parametrize the content that is returned by
-  endpoints where necessary
 
 * ``Authentication`` ``Plugins`` More generic authentication system, so
   existing and custom authentication systems (e.g. using OIDC/OAuth2) can be
@@ -230,9 +196,6 @@ Planned features
   * A central place to register well-known MIME types, either based on file
     extensions and/or magic numbers
   * Either globally or configurable by users
-
-* ``Files`` Use streaming to package and send files of a record to a client
-  on the fly, without needing to store the data temporarily
 
 * ``Other`` ``Plugins`` Improved internationalization and localization
 

@@ -18,8 +18,15 @@ from kadi.cli.main import kadi
 from kadi.ext.celery import celery as _celery
 
 
+# This wrapper command ensures that the correct Celery application is used and that it
+# gets initialized correctly (by creating the Flask application as normal). It also
+# leads to an application context being pushed, which is needed for the pre- and
+# post-run handlers, while the tasks themselves run in their own application context.
 @kadi.command(
-    context_settings={"ignore_unknown_options": True, "allow_extra_args": True}
+    context_settings={
+        "allow_extra_args": True,
+        "ignore_unknown_options": True,
+    }
 )
 @click.pass_context
 def celery(ctx):

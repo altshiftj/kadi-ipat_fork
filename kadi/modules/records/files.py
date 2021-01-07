@@ -157,19 +157,22 @@ def remove_files(files, delete_from_db=True):
         filepath = create_filepath(str(file.id), storage_type=file.storage_type)
         storage = create_storage(storage_type=file.storage_type)
 
-        storage.delete(filepath)
+        if filepath is not None and storage is not None:
+            storage.delete(filepath)
 
-        # Check if there are any uploads attached to the file and remove them as well.
-        uploads = Upload.query.filter(Upload.file_id == file.id)
-        remove_uploads(uploads)
+            if file.storage_type == "local":
+                # Check if there are any uploads attached to the file and remove them as
+                # well.
+                uploads = Upload.query.filter(Upload.file_id == file.id)
+                remove_uploads(uploads)
 
-        storage.remove_empty_parent_dirs(filepath, num_dirs=3)
+                storage.remove_empty_parent_dirs(filepath, num_dirs=3)
 
-        if delete_from_db:
-            file.revisions.delete(synchronize_session="fetch")
-            db.session.delete(file)
-        else:
-            file.state = "deleted"
+            if delete_from_db:
+                file.revisions.delete(synchronize_session="fetch")
+                db.session.delete(file)
+            else:
+                file.state = "deleted"
 
         db.session.commit()
 

@@ -51,6 +51,7 @@ def _send_mail_task(
     except ConnectionRefusedError as e:
         self.retry(countdown=60, exc=e)
 
+    # Catches retry exceeded exceptions as well.
     except Exception as e:
         current_app.logger.exception(e)
         return 0

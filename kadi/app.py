@@ -220,18 +220,12 @@ def _init_celery(app):
         if key.startswith(prefix):
             setattr(celery.conf, key[len(prefix) :].lower(), value)
 
-    TaskBase = celery.Task
-
-    class ContextTask(TaskBase):
-        """Wrapper for tasks to run inside their own application context.
-
-        Wraps Celery's default Task class. Note that any pre- or postrun handlers might
-        not necessarily run inside this application context as well.
-        """
+    class ContextTask(celery.Task):
+        """Wrapper for tasks to run inside their own application context."""
 
         def __call__(self, *args, **kwargs):
             with app.app_context():
-                return TaskBase.__call__(self, *args, **kwargs)
+                return self.run(*args, **kwargs)
 
     celery.Task = ContextTask
 

@@ -62,7 +62,7 @@ def _merge_chunks_task(self, upload_id, **kwargs):
             task.state = "failure"
             task.result = {"error": "File has already been deleted."}
 
-    # Catches soft time limit exceptions for timed out tasks as well.
+    # Catches time limit exceeded exceptions as well.
     except Exception as e:
         if isinstance(
             e,
@@ -124,7 +124,7 @@ def _package_files_task(self, record_id, **kwargs):
         if temporary_file is not None and not task.is_revoked:
             task.result = {"temporary_file_id": str(temporary_file.id)}
 
-    # Catches soft time limit exceptions for timed out tasks as well.
+    # Catches time limit exceeded exceptions as well.
     except Exception as e:
         current_app.logger.exception(e)
         task.state = "failure"
@@ -184,7 +184,7 @@ def _publish_record_task(self, record_id, provider, locale, **kwargs):
 
             task.result = {"template": template}
 
-    # Catches soft time limit exceptions for timed out tasks as well.
+    # Catches time limit exceeded exceptions as well.
     except Exception as e:
         current_app.logger.exception(e)
         task.state = "failure"
