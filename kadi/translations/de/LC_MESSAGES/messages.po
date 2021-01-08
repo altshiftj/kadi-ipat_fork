@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-12-31 13:11+0100\n"
+"POT-Creation-Date: 2021-01-08 17:25+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -160,7 +160,7 @@ msgid "Password"
 msgstr "Passwort"
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:80
-#: modules/accounts/views.py:62 modules/main/templates/main/index.html:58
+#: modules/accounts/views.py:62 modules/main/templates/main/index.html:46
 #: templates/base.html:141
 msgid "Login"
 msgstr "Anmelden"
@@ -631,7 +631,7 @@ msgstr "Neue Collection"
 #: modules/groups/views.py:145 modules/groups/views.py:176
 #: modules/records/views.py:294 modules/records/views.py:427
 #: modules/records/views.py:435 modules/records/views.py:457
-#: modules/records/views.py:581 modules/settings/views.py:95
+#: modules/records/views.py:582 modules/settings/views.py:95
 #: modules/templates/views.py:237 modules/templates/views.py:271
 #: modules/templates/views.py:307
 msgid "Changes saved successfully."
@@ -642,7 +642,7 @@ msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
 #: modules/collections/views.py:193 modules/groups/views.py:152
-#: modules/records/views.py:301 modules/records/views.py:589
+#: modules/records/views.py:301 modules/records/views.py:590
 #: modules/templates/views.py:244 modules/templates/views.py:278
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -659,7 +659,7 @@ msgstr "Links"
 #: modules/groups/views.py:195
 #: modules/records/templates/records/view_revision.html:30
 #: modules/records/templates/records/view_revision.html:34
-#: modules/records/views.py:506 modules/records/views.py:524
+#: modules/records/views.py:507 modules/records/views.py:525
 msgid "Revision"
 msgstr "Revision"
 
@@ -984,16 +984,14 @@ msgstr "Mit dieser Gruppe geteilte Templates"
 msgid "Home"
 msgstr "Home"
 
-#: modules/main/templates/main/about.html:19
-#: modules/main/templates/main/home.html:45
-#: modules/main/templates/main/index.html:46 modules/main/views.py:85
+#: modules/main/templates/main/about.html:19 modules/main/views.py:85
 #: modules/settings/forms.py:64 templates/base.html:211
 msgid "About"
 msgstr "Über"
 
 #: modules/main/templates/main/help.html:19
-#: modules/main/templates/main/home.html:48
-#: modules/main/templates/main/index.html:49 modules/main/views.py:91
+#: modules/main/templates/main/home.html:35
+#: modules/main/templates/main/index.html:37 modules/main/views.py:91
 #: templates/base.html:212
 msgid "Help"
 msgstr "Hilfe"
@@ -1025,31 +1023,26 @@ msgstr "https://www.iam.kit.edu/cms"
 msgid "Return to the homepage."
 msgstr "Zurück zur Homepage."
 
-#: modules/main/templates/main/home.html:26
-#: modules/main/templates/main/index.html:26
-msgid "Karlsruhe Data Infrastructure"
-msgstr "Karlsruher Dateninfrastruktur"
+#: modules/main/templates/main/home.html:25
+#: modules/main/templates/main/index.html:25
+msgid "Welcome to Kadi4Mat."
+msgstr "Willkommen bei Kadi4Mat."
 
-#: modules/main/templates/main/home.html:28
-#: modules/main/templates/main/index.html:28
-msgid "for Materials Science"
-msgstr "für die Materialwissenschaften"
+#: modules/main/templates/main/home.html:27
+msgid "You are currently logged in as"
+msgstr "Sie sind momentan eingeloggt als"
 
-#: modules/main/templates/main/home.html:38
-#: modules/main/templates/main/index.html:37
-msgid "Welcome to"
-msgstr "Willkommen bei"
+#: modules/main/templates/main/home.html:32
+#: modules/main/templates/main/index.html:34
+msgid "About Kadi4Mat"
+msgstr "Über Kadi4Mat"
 
-#: modules/main/templates/main/home.html:40
-msgid "you are currently logged in as"
-msgstr "sie sind momentan eingeloggt als"
-
-#: modules/main/templates/main/home.html:55
+#: modules/main/templates/main/home.html:42
 msgid "Latest updates"
 msgstr "Neueste Updates"
 
-#: modules/main/templates/main/home.html:83
-#: modules/main/templates/main/home.html:146
+#: modules/main/templates/main/home.html:70
+#: modules/main/templates/main/home.html:133
 #: modules/records/templates/records/publish_record.html:70
 #: modules/settings/templates/settings/manage_services.html:58
 #: templates/snippets/resources/basic_info.html:34
@@ -1057,8 +1050,8 @@ msgstr "Neueste Updates"
 msgid "No description."
 msgstr "Keine Beschreibung."
 
-#: modules/main/templates/main/home.html:90
-#: modules/main/templates/main/home.html:152
+#: modules/main/templates/main/home.html:77
+#: modules/main/templates/main/home.html:139
 #: modules/records/templates/records/snippets/view_files.html:54
 #: modules/templates/templates/templates/templates.html:67
 #: modules/workflows/templates/workflows/workflows.html:48
@@ -1068,29 +1061,34 @@ msgstr "Keine Beschreibung."
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
-#: modules/main/templates/main/home.html:100
+#: modules/main/templates/main/home.html:87
 msgid "None yet."
 msgstr "Noch keine."
 
-#: modules/main/templates/main/home.html:106
+#: modules/main/templates/main/home.html:93
 msgid "My groups"
 msgstr "Meine Gruppen"
 
-#: modules/main/templates/main/home.html:112
+#: modules/main/templates/main/home.html:99
 msgid "View all"
 msgstr "Alle anzeigen"
 
-#: modules/main/templates/main/index.html:38
+#: modules/main/templates/main/index.html:27
 msgid ""
 "Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials "
-"Science</strong>, a software for managing research data with the aim of "
-"combining new concepts with established technologies and existing "
-"solutions."
+"Science</strong>, an open source software for managing research data."
 msgstr ""
 "Kadi4Mat ist die <strong>Karlsruher Dateninfrastruktur für die "
-"Materialwissenschaften</strong>, eine Software zur Verwaltung von "
-"Forschungsdaten mit dem Ziel, neue Konzepte mit etablierten Technologien "
-"und bestehenden Lösungen zu kombinieren."
+"Materialwissenschaften</strong>, eine Open-Source-Software zur Verwaltung"
+" von Forschungsdaten."
+
+#: modules/main/templates/main/snippets/header.html:22
+msgid "Karlsruhe Data Infrastructure"
+msgstr "Karlsruher Dateninfrastruktur"
+
+#: modules/main/templates/main/snippets/header.html:24
+msgid "for Materials Science"
+msgstr "für die Materialwissenschaften"
 
 #: modules/notifications/core.py:43
 msgid "Task"
@@ -1289,19 +1287,19 @@ msgstr "Publizierungs-Task erfolgreich gestartet."
 
 #: modules/records/templates/records/snippets/view_files.html:24
 #: modules/records/templates/records/view_record.html:24
-#: modules/records/views.py:488
+#: modules/records/views.py:489
 msgid "Files"
 msgstr "Dateien"
 
-#: modules/records/views.py:542
+#: modules/records/views.py:543
 msgid "Record deleted successfully."
 msgstr "Record erfolgreich gelöscht."
 
-#: modules/records/views.py:586
+#: modules/records/views.py:587
 msgid "Error editing file."
 msgstr "Fehler beim Bearbeiten der Datei."
 
-#: modules/records/views.py:608
+#: modules/records/views.py:609
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
@@ -1407,7 +1405,7 @@ msgstr ""
 "Diese Prüfsumme (MD5-Hash) kann verwendet werden, um die Integrität "
 "dieser Datei zu überprüfen."
 
-#: modules/records/templates/records/snippets/view_files.html:65
+#: modules/records/templates/records/snippets/view_files.html:63
 #: modules/records/templates/records/view_file.html:51
 msgid "Update content"
 msgstr "Inhalt aktualisieren"
@@ -1484,7 +1482,7 @@ msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
 msgid "Download all"
 msgstr "Alle herunterladen"
 
-#: modules/records/templates/records/snippets/view_files.html:70
+#: modules/records/templates/records/snippets/view_files.html:68
 #: modules/settings/templates/settings/manage_trash.html:81
 msgid "Delete"
 msgstr "Löschen"

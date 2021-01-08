@@ -15,34 +15,21 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="card bg-primary text-white mb-4">
-    <div class="row align-items-center">
-      <div class="col-md-8 d-none d-md-block">
-        <img class="img-fluid" width="500" src="{{ static_url('images/kadi_bg.png') }}">
-      </div>
-      <div class="col-md-4 m-3 m-md-0 text-center text-md-left">
-        <div>
-          <h5>
-            <strong>{% trans %}Karlsruhe Data Infrastructure{% endtrans %}</strong>
-          </h5>
-          {% trans %}for Materials Science{% endtrans %}
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="card mb-4">
-    <div class="card-body py-3">
+  {% include "main/snippets/header.html" %}
+
+  <div class="card my-4">
+    <div class="card-body">
       <div class="row align-items-center">
         <div class="col-lg-7 mb-4 mb-lg-0">
           <h5>
-            <strong>{% trans %}Welcome to{% endtrans %} Kadi4Mat</strong>,
+            <strong>{% trans %}Welcome to Kadi4Mat.{% endtrans %}</strong>
           </h5>
-          {% trans %}you are currently logged in as{% endtrans %}
+          {% trans %}You are currently logged in as{% endtrans %}
           <identity-popover :user="{{ json_user(current_user) }}"></identity-popover>.
         </div>
         <div class="col-lg-5">
           <a href="{{ url_for('main.about') }}" class="btn btn-sm btn-block btn-light">
-            {% trans %}About{% endtrans %} Kadi4Mat
+            {% trans %}About Kadi4Mat{% endtrans %}
           </a>
           <a href="{{ url_for('main.help') }}" class="btn btn-sm btn-block btn-light">
             <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}

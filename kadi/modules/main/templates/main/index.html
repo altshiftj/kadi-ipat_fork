@@ -15,45 +15,33 @@
 {% extends "base.html" %}
 
 {% block content_wrapper %}
-  <div class="card bg-primary text-white">
-    <div class="row align-items-center">
-      <div class="col-lg-8 d-none d-lg-block">
-        <img class="img-fluid" width="650" src="{{ static_url('images/kadi_bg.png') }}">
-      </div>
-      <div class="col-lg-4 m-3 m-lg-0 text-center text-lg-left">
-        <div>
-          <h4>
-            <strong>{% trans %}Karlsruhe Data Infrastructure{% endtrans %}</strong>
-          </h4>
-          <h5>{% trans %}for Materials Science{% endtrans %}</h5>
-        </div>
-      </div>
-    </div>
-  </div>
+  {% include "main/snippets/header.html" %}
+
   <div class="card mt-4">
-    <div class="card-body my-3">
+    <div class="card-body">
       <div class="row align-items-center">
-        <div class="col-lg-8 px-5">
-          {% trans %}Welcome to{% endtrans %} <strong>Kadi4Mat</strong>.
+        <div class="col-lg-7 mb-4 mb-lg-0">
+          <h5>
+            <strong>{% trans %}Welcome to Kadi4Mat.{% endtrans %}</strong>
+          </h5>
           {% trans trimmed %}
-            Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, a software for
-            managing research data with the aim of combining new concepts with established technologies and existing
-            solutions.
+            Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, an open source
+            software for managing research data.
           {% endtrans %}
         </div>
-        <div class="col-lg-4 mt-3 mt-lg-0">
-          <a href="{{ url_for('main.about') }}" class="btn btn-block btn-light">
-            {% trans %}About{% endtrans %} Kadi4Mat
+        <div class="col-lg-5">
+          <a href="{{ url_for('main.about') }}" class="btn btn-sm btn-block btn-light">
+            {% trans %}About Kadi4Mat{% endtrans %}
           </a>
-          <a href="{{ url_for('main.help') }}" class="btn btn-block btn-light">
+          <a href="{{ url_for('main.help') }}" class="btn btn-sm btn-block btn-light">
             <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
           </a>
         </div>
       </div>
     </div>
-    <div class="card-footer py-3">
-      <div class="row justify-content-end">
-        <div class="col-lg-4">
+    <div class="card-footer">
+      <div class="row">
+        <div class="col-lg-5 offset-lg-7">
           <a href="{{ url_for('accounts.login') }}" class="btn btn-block btn-primary">
             <i class="fas fa-sign-in-alt"></i> {% trans %}Login{% endtrans %}
           </a>
