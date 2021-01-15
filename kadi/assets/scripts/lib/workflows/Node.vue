@@ -177,7 +177,7 @@ export default {
     text-align: left;
   }
 
-  .input-title,.output-title {
+  .input-title, .output-title {
     vertical-align: middle;
     display: inline-block;
     font-size: 14px;
@@ -185,6 +185,8 @@ export default {
     margin: $socket-margin;
     margin-left: 0px;
     line-height: $socket-size;
+    white-space: normal;
+    word-break: break-all;
   }
 
   .input-control {
