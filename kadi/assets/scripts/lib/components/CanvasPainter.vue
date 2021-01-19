@@ -80,7 +80,15 @@
         </div>
       </div>
       <div class="card canvas-container" ref="canvasContainer">
-        <canvas @mousedown="mousedown" @mousemove="mousemove" @mouseup="mouseup" @mouseout="mouseup" ref="canvas">
+        <canvas @mousedown="mouseDown"
+                @mousemove="mouseMove"
+                @mouseup="pointerUp"
+                @mouseout="pointerUp"
+                @touchstart.prevent="touchStart"
+                @touchmove.prevent="touchMove"
+                @touchend.prevent="pointerUp"
+                @touchcancel.prevent="pointerUp"
+                ref="canvas">
         </canvas>
       </div>
       <svg class="d-none" :height="strokeWidth" :width="strokeWidth" ref="cursorPen">
@@ -199,7 +207,7 @@ export default {
       color: '#000000',
       strokeWidth: 3,
       points: [],
-      mouseDown: false,
+      drawing: false,
       unsavedChanges_: false,
       resizeHandler: null,
       beforeunloadHandler: null,
@@ -302,11 +310,11 @@ export default {
       return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
     },
 
-    updateCoordinates(event) {
+    updateCoordinates(x, y) {
       this.prevX = this.currX;
       this.prevY = this.currY;
-      this.currX = event.clientX - this.canvas.getBoundingClientRect().left;
-      this.currY = event.clientY - this.canvas.getBoundingClientRect().top;
+      this.currX = x - this.canvas.getBoundingClientRect().left;
+      this.currY = y - this.canvas.getBoundingClientRect().top;
     },
 
     updateCursor() {
@@ -449,9 +457,8 @@ export default {
       this.redrawVisibleCanvas();
     },
 
-    mousedown(event) {
-      this.updateCoordinates(event);
-      this.mouseDown = true;
+    pointerDown() {
+      this.drawing = true;
 
       if (this.tool === 'pen' || this.tool === 'eraser') {
         this.draw();
@@ -461,13 +468,18 @@ export default {
       }
     },
 
-    mousemove(event) {
-      if (!this.mouseDown) {
-        return;
-      }
+    mouseDown(event) {
+      this.updateCoordinates(event.clientX, event.clientY);
+      this.pointerDown();
+    },
 
-      this.updateCoordinates(event);
+    touchStart(event) {
+      const touch = event.touches[0];
+      this.updateCoordinates(touch.clientX, touch.clientY);
+      this.pointerDown();
+    },
 
+    pointerMove() {
       if (this.tool === 'pen' || this.tool === 'eraser') {
         this.draw();
       } else if (this.tool === 'eyedropper') {
@@ -479,8 +491,27 @@ export default {
       }
     },
 
-    mouseup() {
-      if (this.mouseDown && (this.tool === 'pen' || this.tool === 'eraser')) {
+    mouseMove(event) {
+      if (!this.drawing) {
+        return;
+      }
+
+      this.updateCoordinates(event.clientX, event.clientY);
+      this.pointerMove();
+    },
+
+    touchMove(event) {
+      if (!this.drawing) {
+        return;
+      }
+
+      const touch = event.touches[0];
+      this.updateCoordinates(touch.clientX, touch.clientY);
+      this.pointerMove();
+    },
+
+    pointerUp() {
+      if (this.drawing && (this.tool === 'pen' || this.tool === 'eraser')) {
         // Finally, persist the drawn points in the actual canvas.
         this.memCtx.clearRect(this.topX, this.topY, this.canvas.width, this.canvas.height);
         this.memCtx.drawImage(
@@ -496,7 +527,7 @@ export default {
         );
       }
 
-      this.mouseDown = false;
+      this.drawing = false;
       this.points = [];
     },
   },
