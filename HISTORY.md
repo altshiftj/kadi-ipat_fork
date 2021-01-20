@@ -1,5 +1,11 @@
 # Release history
 
+## 0.6.0 (Unreleased)
+
+**Bugfixes**
+
+* Made the drawing feature work with touch devices.
+
 ## 0.5.0 (2021-01-13)
 
 **Enhancements/New features**
