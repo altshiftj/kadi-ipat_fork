@@ -5,6 +5,8 @@
 **Bugfixes**
 
 * Made the drawing feature work with touch devices.
+* Restricted extra metadata integer values to values safe for parsing them in a
+  JS context, e.g. in the metadata editor.
 
 ## 0.5.0 (2021-01-13)
 

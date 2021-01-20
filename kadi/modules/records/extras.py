@@ -33,6 +33,9 @@ from kadi.lib.utils import is_special_float
 from kadi.lib.utils import named_tuple
 
 
+MAX_INTEGER = 2 ** 53 - 1
+
+
 class ExtrasJSONB(db.TypeDecorator):
     """Custom JSON type for values containing extra record metadata.
 
@@ -161,15 +164,14 @@ class ExtraSchema(KadiSchema):
 
                 elif value is not None:
                     validation_error = False
-                    if type_value == "date":
-                        try:
-                            # Also allow using datetime objects directly.
-                            if not isinstance(value, datetime):
-                                value = DateTime().deserialize(value)
 
-                            value = value.astimezone(timezone.utc)
-                            extra["value"] = value.isoformat()
-                        except ValidationError:
+                    if type_value == "int":
+                        # Restrict integer values to values safe for parsing them in JS
+                        # contexts for now, as they are also used for the extra metadata
+                        # editor. This is not quite the whole long integer range, but
+                        # hopefully enough for most use cases. As a positive side
+                        # effect, all integer values are indexable by Elasticsearch.
+                        if type(value).__name__ != type_value or value > MAX_INTEGER:
                             validation_error = True
 
                     elif type_value == "float":
@@ -183,6 +185,17 @@ class ExtraSchema(KadiSchema):
 
                             extra["value"] = value
                         else:
+                            validation_error = True
+
+                    elif type_value == "date":
+                        try:
+                            # Also allow using datetime objects directly.
+                            if not isinstance(value, datetime):
+                                value = DateTime().deserialize(value)
+
+                            value = value.astimezone(timezone.utc)
+                            extra["value"] = value.isoformat()
+                        except ValidationError:
                             validation_error = True
 
                     elif type(value).__name__ != type_value:
@@ -202,7 +215,12 @@ def _str_to_value(string, type_value):
         return None
 
     if type_value == "int":
-        return int(string)
+        value = int(string)
+        # See the comment in the schema validation function above for more information.
+        if value > MAX_INTEGER:
+            raise ValueError
+
+        return value
 
     if type_value == "float":
         value = float(string)
