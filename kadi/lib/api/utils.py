@@ -208,8 +208,8 @@ def get_access_token_scopes():
         if model is not None:
             permissions = rgetattr(model, "Meta.permissions", {})
 
-            for action, _ in permissions.get("actions", []) + permissions.get(
-                "global_actions", []
+            for action, _ in permissions.get("global_actions", []) + permissions.get(
+                "actions", []
             ):
                 if action not in actions:
                     actions.append(action)
