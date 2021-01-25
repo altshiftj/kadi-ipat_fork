@@ -143,7 +143,7 @@ def delete_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     _delete_file(file)
@@ -163,7 +163,7 @@ def delete_upload(record_id, upload_id):
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_active_or_404(upload_id)
 
-    if upload.record != record or upload.creator != current_user:
+    if record.id != upload.record.id or upload.creator != current_user:
         abort(404)
 
     _delete_upload(upload)

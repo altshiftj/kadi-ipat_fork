@@ -485,7 +485,7 @@ def get_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     return json_response(200, FileSchema().dump(file))
@@ -523,7 +523,7 @@ def download_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     response = _download_file(file)
@@ -657,7 +657,7 @@ def get_upload_status(record_id, upload_id):
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_or_404(upload_id)
 
-    if upload.record != record or upload.creator != current_user:
+    if record.id != upload.record.id or upload.creator != current_user:
         abort(404)
 
     data = UploadSchema().dump(upload)

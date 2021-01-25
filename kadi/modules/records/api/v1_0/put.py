@@ -69,7 +69,7 @@ def edit_file_data(record_id, file_id, schema):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record or file.storage_type != "local":
+    if record.id != file.record.id or file.storage_type != "local":
         abort(404)
 
     data = schema.load_or_400()
@@ -124,7 +124,7 @@ def upload_chunk(record_id, upload_id):
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_active_or_404(upload_id)
 
-    if upload.record != record or upload.creator != current_user:
+    if record.id != upload.record.id or upload.creator != current_user:
         abort(404)
 
     chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]

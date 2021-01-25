@@ -415,7 +415,7 @@ def manage_links(id, qparams):
         linked_record = Record.query.get(record_form.record.data)
         if (
             linked_record is not None
-            and linked_record != record
+            and record.id != linked_record.id
             and has_permission(current_user, "link", "record", linked_record.id)
         ):
             RecordLink.create(
@@ -551,7 +551,7 @@ def view_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     return render_template(
@@ -573,7 +573,7 @@ def edit_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     form = EditFileForm(file)
@@ -601,7 +601,7 @@ def delete_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     _delete_file(file)

@@ -143,7 +143,7 @@ def get_file_preview(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     preview_data = get_preview_data(file)
@@ -161,7 +161,7 @@ def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if file.record != record:
+    if record.id != file.record.id:
         abort(404)
 
     preview_data = get_preview_data(file)
@@ -182,7 +182,7 @@ def download_temporary_file(record_id, temporary_file_id):
     record = Record.query.get_active_or_404(record_id)
     temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
 
-    if temporary_file.record != record:
+    if record.id != temporary_file.record.id:
         abort(404)
 
     response = _download_temporary_file(temporary_file)
