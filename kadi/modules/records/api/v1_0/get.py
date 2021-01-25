@@ -502,10 +502,7 @@ def get_file_by_name(record_id, filename):
     the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.filter_by(name=filename, state="active").first_or_404()
-
-    if file.record != record:
-        abort(404)
+    file = record.files.filter_by(name=filename, state="active").first_or_404()
 
     return json_response(200, FileSchema().dump(file))
 

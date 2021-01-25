@@ -7,6 +7,7 @@
 * Made the drawing feature work with touch devices.
 * Restricted extra metadata integer values to values safe for parsing them in a
   JS context, e.g. in the metadata editor.
+* Fix API endpoint to get a file of a record by its name.
 
 ## 0.5.0 (2021-01-13)
 
