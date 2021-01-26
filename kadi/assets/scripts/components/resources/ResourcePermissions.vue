@@ -31,19 +31,19 @@
             v-for="subject in paginationProps.items"
             :key="subject.user ? subject.user.id : subject.group.id">
           <div class="row align-items-center">
-            <div class="col-md-7" v-if="subject.user">
+            <div class="col-md-7 mb-2 mb-md-0" v-if="subject.user">
               <identity-popover :user="subject.user"></identity-popover>
               <br>
               <small>@{{ subject.user.identity.username }}</small>
             </div>
-            <div class="col-md-7" v-if="subject.group">
+            <div class="col-md-7 mb-2 mb-md-0" v-if="subject.group">
               <a :is="subject.group._links ? 'a' : 'div'"
                  :href="subject.group._links ? subject.group._links.view : ''"
                  :class="{'text-muted': !subject.group._links}">
                 <basic-resource-info :resource="subject.group"></basic-resource-info>
               </a>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-4 mb-2 mb-md-0">
               <select class="custom-select custom-select-sm role-select"
                       v-model="subject.role.name"
                       :disabled="subject.disabled"
@@ -83,6 +83,7 @@ export default {
       this.$set(subject, 'disabled', true);
 
       axios.patch(subject._actions.change_role || subject._actions.change_member, {name: subject.role.name})
+        .then(() => kadi.alert('Role changed successfully.', {type: 'success', scrollTo: false}))
         .catch((error) => kadi.alert('Error changing role.', {xhr: error.request}))
         .finally(() => subject.disabled = false);
     },

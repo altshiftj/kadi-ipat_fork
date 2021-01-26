@@ -21,14 +21,6 @@
             <option v-for="(title, value) in selectors.links" :key="value" :value="value">{{ title }}</option>
           </select>
         </div>
-        <div class="col-xl-3 mb-1 mb-xl-0">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Key</span>
-            </div>
-            <input class="form-control" v-model="query.key">
-          </div>
-        </div>
         <div class="col-xl-2 mb-1 mb-xl-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
@@ -38,6 +30,14 @@
               <option value=""></option>
               <option v-for="(title, value) in selectors.types" :key="value" :value="value">{{ title }}</option>
             </select>
+          </div>
+        </div>
+        <div class="mb-1 mb-xl-0" :class="{'col-xl-3': query.type, 'col-xl-8': !query.type}">
+          <div class="input-group input-group-sm">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Key</span>
+            </div>
+            <input class="form-control" v-model="query.key">
           </div>
         </div>
         <div class="col-xl-1 mb-1 mb-xl-0" v-if="['numeric', 'date'].includes(query.type)">
@@ -107,7 +107,11 @@
           <button type="button" class="btn btn-light" title="Add search field after" @click="addQuery(null, index)">
             <i class="fas fa-plus"></i>
           </button>
-          <button type="button" class="btn btn-light" title="Remove search field" @click="removeQuery(index)">
+          <button type="button"
+                  class="btn btn-light"
+                  title="Remove search field"
+                  @click="removeQuery(index)"
+                  v-if="queries_.length > 1">
             <i class="fas fa-times"></i>
           </button>
         </div>
@@ -115,12 +119,7 @@
     </div>
     <input type="hidden" name="extras" :value="serializedQuery" :disabled="!isEnabled">
     <div class="form-row my-4">
-      <div class="col-md-10 mb-4 mb-md-0">
-        <button type="button" class="btn btn-link text-muted p-0" @click="addQuery">
-          <i class="fas fa-plus mr-1"></i> Add search field
-        </button>
-      </div>
-      <div class="col-md-2">
+      <div class="offset-xl-10 col-xl-2">
         <button class="btn btn-block btn-light" type="submit">
           <i class="fas fa-search"></i> Search
         </button>

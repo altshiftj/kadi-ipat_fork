@@ -28,16 +28,20 @@
       </div>
       <ul class="list-group">
         <li class="list-group-item py-1" v-for="resource in props.items" :key="resource.id">
-          <div class="d-sm-flex justify-content-between align-items-center">
-            <a :href="resource._links.view">
-              <basic-resource-info :resource="resource"></basic-resource-info>
-            </a>
-            <button type="button"
-                    class="btn btn-sm btn-light"
-                    :disabled="resource.disabled"
-                    @click="removeLink(resource)">
-              <i class="fas fa-trash"></i>
-            </button>
+          <div class="row align-items-center">
+            <div class="col-md-10 mb-2 mb-md-0">
+              <a :href="resource._links.view">
+                <basic-resource-info :resource="resource"></basic-resource-info>
+              </a>
+            </div>
+            <div class="col-md-2 d-md-flex justify-content-end">
+              <button type="button"
+                      class="btn btn-sm btn-light"
+                      :disabled="resource.disabled"
+                      @click="removeLink(resource)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
           </div>
         </li>
       </ul>

@@ -2,6 +2,10 @@
 
 ## 0.6.0 (Unreleased)
 
+**Enhancements/New features**
+
+* Various smaller UI improvements.
+
 **Bugfixes**
 
 * Made the drawing feature work with touch devices.

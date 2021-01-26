@@ -16,6 +16,25 @@
 <template>
   <div class="form-group mb-4">
     <div class="form-row" :class="{'drag-extra': extra.isDragging}">
+      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
+        <select name="extra_type"
+                class="custom-select custom-select-sm"
+                tabindex="-1"
+                v-model="extra.type.value"
+                :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
+                @change="changeType">
+          <option value="str">String</option>
+          <option value="int">Integer</option>
+          <option value="float">Float</option>
+          <option value="bool">Boolean</option>
+          <option value="date">Date</option>
+          <option value="dict">Dictionary</option>
+          <option value="list">List</option>
+        </select>
+        <div v-show="!extra.isDragging">
+          <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
+        </div>
+      </div>
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -35,8 +54,7 @@
           <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <div class="mb-1 mb-xl-0"
-           :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-3 mr-xl-0': nestedType}">
+      <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">Value</span>
@@ -85,59 +103,36 @@
           <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <div class="col-xl-3" :class="{'mr-3 mr-xl-0': nestedType}">
-        <div class="form-row">
-          <div class="col-xl-9 mb-1 mb-xl-0">
-            <select name="extra_type"
-                    class="custom-select custom-select-sm"
-                    tabindex="-1"
-                    v-model="extra.type.value"
-                    :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
-                    @change="changeType">
-              <option value="str">String</option>
-              <option value="int">Integer</option>
-              <option value="float">Float</option>
-              <option value="bool">Boolean</option>
-              <option value="date">Date</option>
-              <option value="dict">Dictionary</option>
-              <option value="list">List</option>
-            </select>
-            <div v-show="!extra.isDragging">
-              <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
-            </div>
-          </div>
-          <div class="col-xl-3">
-            <div class="d-none d-xl-block pr-2">
-              <button type="button"
-                      class="btn btn-sm btn-light btn-block"
-                      tabindex="-1"
-                      :title="toggleCopy ? 'Copy' : 'Remove'"
-                      @click="toggleCopy ? $emit('copy-extra') : $emit('remove-extra')">
-                <i class="fas fa-times" v-if="!toggleCopy"></i>
-                <i class="fas fa-copy" v-else></i>
-                <span class="d-xl-none pl-1">
-                  <span v-if="!toggleCopy">Remove</span>
-                  <span v-else>Copy</span>
-                </span>
-              </button>
-            </div>
-            <div class="btn-group w-100 d-xl-none">
-              <button type="button"
-                      class="btn btn-sm btn-light"
-                      tabindex="-1"
-                      title="Remove"
-                      @click="$emit('remove-extra')">
-                <i class="fas fa-times pr-1"></i> Remove
-              </button>
-              <button type="button"
-                      class="btn btn-sm btn-light"
-                      tabindex="-1"
-                      title="Copy"
-                      @click="$emit('copy-extra')">
-                <i class="fas fa-copy pr-1"></i> Copy
-              </button>
-            </div>
-          </div>
+      <div class="col-xl-1" :class="{'mr-3 mr-xl-0': nestedType}">
+        <div class="d-none d-xl-block pr-2">
+          <button type="button"
+                  class="btn btn-sm btn-light btn-block"
+                  tabindex="-1"
+                  :title="toggleCopy ? 'Copy' : 'Remove'"
+                  @click="toggleCopy ? $emit('copy-extra') : $emit('remove-extra')">
+            <i class="fas fa-times" v-if="!toggleCopy"></i>
+            <i class="fas fa-copy" v-else></i>
+            <span class="d-xl-none pl-1">
+              <span v-if="!toggleCopy">Remove</span>
+              <span v-else>Copy</span>
+            </span>
+          </button>
+        </div>
+        <div class="btn-group w-100 d-xl-none">
+          <button type="button"
+                  class="btn btn-sm btn-light"
+                  tabindex="-1"
+                  title="Remove"
+                  @click="$emit('remove-extra')">
+            <i class="fas fa-times pr-1"></i> Remove
+          </button>
+          <button type="button"
+                  class="btn btn-sm btn-light"
+                  tabindex="-1"
+                  title="Copy"
+                  @click="$emit('copy-extra')">
+            <i class="fas fa-copy pr-1"></i> Copy
+          </button>
         </div>
       </div>
       <input name="extra_depth" type="hidden" :value="depth">
