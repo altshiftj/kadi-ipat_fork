@@ -103,6 +103,13 @@ Improvements
 * ``Other`` Performance improvements for database access (aside from caching
   strategies), especially mitigating the slowness of the ORM for larger queries
 
+* ``Other`` Revised notification system
+
+  * A more generic system for both immediate (e.g. tasks) and other types of
+    notifications (e.g. messages, access requests)
+  * A better solution to only get updated notifications (might or might not be
+    related to implementing real time updates)
+
 * ``Plugins`` Improved plugin system
 
   * Implement more hooks for plugins to extend or override core functionality,
@@ -171,8 +178,9 @@ Planned features
 * ``Authorization`` Access requests
 
   * Give users the ability to request access to resources
-  * Would require making the basic metadata of a resource publicly accessible
-    for logged in users, which should be configurable per resource
+  * For non-public resources it would require making the basic metadata of a
+    resource publicly accessible for logged in users, which should be
+    configurable per resource
 
 * ``Authorization`` ``Files`` ``Metadata`` Low-level data/metadata access
   and authorization
@@ -210,6 +218,13 @@ Planned features
   * Manually using user ratings or comments and letting users set the review
     status
   * Basic quality control should be automated in some way if possible
+
+* ``Other`` Subgroups
+
+  * Add functionality to add groups as members to other groups, which could
+    make user-management easier in some scenarios (e.g. projects with multiple
+    subprojects that are each represented as groups)
+  * Permissions would be resolved by taking the whole group chain into account
 
 * ``Plugins`` Provide a project template for easier development of plugins
 
@@ -270,11 +285,9 @@ Ideas
   * This could be done similarly to Amazon S3, by interpreting slashes in file
     names as file/folder separators
 
-* ``Other`` Following users/subscribing to resources (integrated into the
-  existing notification system)
+* ``Other`` Following users/subscribing to resources
 
-* ``Other`` Builtin messaging functionality (integrated into the existing
-  notification system)
+* ``Other`` Builtin messaging functionality
 
 * ``Other`` ``Plugins`` Split the code base into general functionality
   (Kadi) and more specific functionality (Kadi4X)
