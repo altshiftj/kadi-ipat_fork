@@ -22,6 +22,7 @@ from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.revisions.utils import delete_revisions
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import delete_permissions
@@ -111,8 +112,9 @@ def delete_group(group):
 
     :param group: The group to delete.
     """
-    group.state = "deleted"
-    create_revision(group)
+    if group.state == "active":
+        group.state = "deleted"
+        create_revision(group)
 
 
 def restore_group(group):
@@ -132,10 +134,10 @@ def purge_group(group):
 
     :param group: The group to purge.
     """
-    group.revisions.delete(synchronize_session="fetch")
-
-    delete_permissions("group", group.id)
     delete_group_image(group)
+
+    delete_revisions(group)
+    delete_permissions("group", group.id)
 
     db.session.delete(group)
 

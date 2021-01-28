@@ -14,6 +14,7 @@
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
+from kadi.lib.revisions.utils import delete_revisions
 from kadi.lib.revisions.utils import get_revision_columns
 from kadi.modules.records.core import update_record
 from kadi.modules.records.models import Record
@@ -64,6 +65,16 @@ def test_object_revision_schema(dummy_record, dummy_user, user_context):
     assert data["object_id"] == dummy_record.id
     assert "test" in data["data"]["tags"]
     assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
+
+
+def test_delete_revisions(db, dummy_record):
+    """Test if deleting revisions works correctly."""
+    base_revision_id = dummy_record.revisions.first().revision_id
+    delete_revisions(dummy_record)
+    db.session.commit()
+
+    assert not dummy_record.revisions.all()
+    assert not Revision.query.get(base_revision_id)
 
 
 def test_get_revision_columns(monkeypatch):

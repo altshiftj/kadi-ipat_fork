@@ -28,6 +28,7 @@ from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.revisions.utils import delete_revisions
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import add_role
@@ -144,8 +145,9 @@ def delete_record(record):
 
     :param record: The record to delete.
     """
-    record.state = "deleted"
-    create_revision(record)
+    if record.state == "active":
+        record.state = "deleted"
+        create_revision(record)
 
 
 def restore_record(record):
@@ -167,11 +169,6 @@ def purge_record(record):
 
     :param record: The record to delete.
     """
-    record.collections = []
-
-    record.revisions.delete(synchronize_session="fetch")
-
-    delete_permissions("record", record.id)
     remove_files(record.files)
 
     temporary_files = TemporaryFile.query.filter(TemporaryFile.record_id == record.id)
@@ -179,6 +176,9 @@ def purge_record(record):
 
     uploads = Upload.query.filter(Upload.record_id == record.id)
     remove_uploads(uploads)
+
+    delete_revisions(record)
+    delete_permissions("record", record.id)
 
     db.session.delete(record)
 

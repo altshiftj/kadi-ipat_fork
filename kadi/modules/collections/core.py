@@ -21,6 +21,7 @@ from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.revisions.utils import delete_revisions
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import add_role
@@ -122,8 +123,9 @@ def delete_collection(collection):
 
     :param collection: The collection to delete.
     """
-    collection.state = "deleted"
-    create_revision(collection)
+    if collection.state == "active":
+        collection.state = "deleted"
+        create_revision(collection)
 
 
 def restore_collection(collection):
@@ -143,10 +145,7 @@ def purge_collection(collection):
 
     :param collection: The collection to purge.
     """
-    collection.records = []
-
-    collection.revisions.delete(synchronize_session="fetch")
-
+    delete_revisions(collection)
     delete_permissions("collection", collection.id)
 
     db.session.delete(collection)

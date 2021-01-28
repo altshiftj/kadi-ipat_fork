@@ -63,9 +63,7 @@ def test_restore_group(dummy_group, user_context):
         assert dummy_group.revisions.count() == 3
 
 
-def test_purge_group(
-    db, dummy_collection, dummy_group, dummy_record, new_user, user_context
-):
+def test_purge_group(db, dummy_group, new_user, user_context):
     """Test if groups are purged correctly."""
     with user_context():
         user = new_user()

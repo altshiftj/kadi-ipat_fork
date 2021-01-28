@@ -35,9 +35,10 @@ def test_update_template(dummy_template, user_context):
         assert dummy_template.identifier == "test"
 
 
-def test_delete_template(dummy_template, user_context):
+def test_delete_template(db, dummy_template, user_context):
     """Test if templates are deleted correctly."""
     with user_context():
         delete_template(dummy_template)
+        db.session.commit()
 
         assert not Template.query.all()

@@ -11,6 +11,24 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.ext.db import db
+from kadi.lib.revisions.models import Revision
+
+
+def delete_revisions(obj):
+    """Delete all revisions of an object.
+
+    :param obj: The object to delete the revisions of.
+    """
+    # Delete the object revisions first.
+    revision_ids = []
+    for obj_revision in obj.revisions:
+        revision_ids.append(obj_revision.revision_id)
+        db.session.delete(obj_revision)
+
+    # And then the corresponding base revision objects.
+    for revision in Revision.query.filter(Revision.id.in_(revision_ids)):
+        db.session.delete(revision)
 
 
 def get_revision_columns(model):

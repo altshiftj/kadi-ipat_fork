@@ -137,22 +137,14 @@ def delete_permissions(object_name, object_id):
     roles = Role.query.filter(Role.object == object_name, Role.object_id == object_id)
 
     for role in roles:
-        role.permissions = []
-        role.users = []
-        role.groups = []
-
-    roles.delete(synchronize_session="fetch")
+        db.session.delete(role)
 
     permissions = Permission.query.filter(
         Permission.object == object_name, Permission.object_id == object_id
     )
 
     for permission in permissions:
-        permission.roles = []
-        permission.users = []
-        permission.groups = []
-
-    permissions.delete(synchronize_session="fetch")
+        db.session.delete(permission)
 
 
 def add_role(subject, object_name, object_id, role_name, update_timestamp=True):

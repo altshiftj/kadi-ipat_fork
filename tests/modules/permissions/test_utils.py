@@ -60,9 +60,10 @@ def test_default_resource_creator_permissions(fixture, getfixture, dummy_user):
         assert resource in get_permitted_objects(dummy_user, action, object_name)
 
 
-def test_delete_permissions(dummy_record):
+def test_delete_permissions(db, dummy_record):
     """Test if deleting permissions works correctly."""
     delete_permissions("record", dummy_record.id)
+    db.session.commit()
 
     assert not Permission.query.filter_by(
         object="record", object_id=dummy_record.id

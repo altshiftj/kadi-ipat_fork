@@ -27,6 +27,7 @@ from kadi.ext.db import db
 from kadi.lib.archives import create_archive
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision as _create_revision
+from kadi.lib.revisions.utils import delete_revisions
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.core import create_storage
 from kadi.lib.storage.local import LocalStorage
@@ -169,7 +170,7 @@ def remove_files(files, delete_from_db=True):
                 storage.remove_empty_parent_dirs(filepath, num_dirs=3)
 
             if delete_from_db:
-                file.revisions.delete(synchronize_session="fetch")
+                delete_revisions(file)
                 db.session.delete(file)
             else:
                 file.state = "deleted"

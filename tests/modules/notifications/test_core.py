@@ -33,5 +33,6 @@ def test_dismiss_notification(db, dummy_user):
     notification = Notification.create(user=dummy_user, name=notification_name)
     db.session.commit()
     dismiss_notification(notification)
+    db.session.commit()
 
     assert Notification.query.filter_by(name=notification_name).first() is None

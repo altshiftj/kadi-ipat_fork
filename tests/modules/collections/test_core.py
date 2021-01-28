@@ -68,9 +68,7 @@ def test_restore_collection(dummy_collection, user_context):
         assert dummy_collection.revisions.count() == 3
 
 
-def test_purge_collection(
-    db, dummy_collection, dummy_group, dummy_record, new_user, user_context
-):
+def test_purge_collection(db, dummy_collection, dummy_record, new_user, user_context):
     """Test if collections are purged correctly."""
     with user_context():
         user = new_user()
