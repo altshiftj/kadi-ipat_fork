@@ -169,7 +169,7 @@ def change_role(subject, resource, role_name):
         try:
             _add_role(subject, resource.__tablename__, resource.id, role_name)
             db.session.commit()
-            return json_response(200)
+            return json_response(204)
 
         except ValueError:
             return json_error_response(

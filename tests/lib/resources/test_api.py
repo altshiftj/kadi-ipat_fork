@@ -119,7 +119,7 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
     add_role(user, dummy_record, "member")
     response = change_role(user, dummy_record, "editor")
 
-    check_api_response(response, status_code=200)
+    check_api_response(response, status_code=204)
     assert user.roles.filter_by(object=object_name).one().name == "editor"
 
     # Start a new savepoint, so only the latest changes are rolled back.

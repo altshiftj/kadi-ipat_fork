@@ -59,7 +59,7 @@ def edit_group(id):
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
 @reqschema(RoleSchema(), description="The new member.")
-@status(200, "Member's role successfully changed.")
+@status(204, "Member's role successfully changed.")
 @status(409, "When trying to change the creator's role.")
 def change_group_member(group_id, user_id, schema):
     """Change a member's role of a group.

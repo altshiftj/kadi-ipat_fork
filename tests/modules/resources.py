@@ -55,7 +55,7 @@ def check_api_patch_subject_resource_role(
 
     response = client.patch(endpoint, json={"name": new_role})
 
-    check_api_response(response)
+    check_api_response(response, status_code=204)
     assert (
         subject.roles.filter_by(
             object=obj.__class__.__tablename__, object_id=obj.id, name=new_role
