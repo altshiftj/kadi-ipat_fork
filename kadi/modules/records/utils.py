@@ -45,7 +45,9 @@ def get_export_data(record, export_type):
         return data
 
     if export_type == "qr":
-        image = qrcode.make(url_for("records.view_record", id=record.id))
+        image = qrcode.make(
+            url_for("records.view_record", id=record.id, _external=True)
+        )
 
         data = BytesIO()
         image.save(data, format="PNG")

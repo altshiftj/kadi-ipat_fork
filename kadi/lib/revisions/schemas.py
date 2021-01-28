@@ -132,10 +132,7 @@ class ObjectRevisionSchema(KadiSchema):
             if self._internal:
                 if self.view_endpoint:
                     links["view"] = url_for(
-                        self.view_endpoint,
-                        revision_id=obj.id,
-                        _external=True,
-                        **self.endpoint_args,
+                        self.view_endpoint, revision_id=obj.id, **self.endpoint_args
                     )
 
                 if self.view_object_url:

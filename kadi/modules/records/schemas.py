@@ -151,7 +151,7 @@ class RecordSchema(KadiSchema):
         }
 
         if self._internal:
-            links["view"] = url_for("records.view_record", id=obj.id, _external=True)
+            links["view"] = url_for("records.view_record", id=obj.id)
 
         return links
 
@@ -295,24 +295,13 @@ class FileSchema(KadiSchema):
 
         if self._internal:
             links["view"] = url_for(
-                "records.view_file",
-                record_id=obj.record_id,
-                file_id=obj.id,
-                _external=True,
+                "records.view_file", record_id=obj.record_id, file_id=obj.id
             )
-
             links["edit_file"] = url_for(
-                "records.edit_file",
-                record_id=obj.record_id,
-                file_id=obj.id,
-                _external=True,
+                "records.edit_file", record_id=obj.record_id, file_id=obj.id
             )
-
             links["update_content"] = url_for(
-                "records.add_files",
-                id=obj.record_id,
-                file=obj.id,
-                _external=True,
+                "records.add_files", id=obj.record_id, file=obj.id
             )
 
         return links

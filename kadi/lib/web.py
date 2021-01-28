@@ -164,10 +164,9 @@ def qparam(
 def url_for(endpoint, _ignore_version=False, **values):
     r"""Generate an URL based on a given endpoint.
 
-    Wraps Flask's ``url_for`` function with additional support for API versioning. If
-    the endpoint is an API endpoint (starting with ``"api."``) and the current request
-    includes an API version, then this version will also be included in the resulting
-    URL again. API URLs will also always be "external", i.e. absolute.
+    Wraps Flask's ``url_for`` function with additional support for generating the
+    correct URLs when using API versioning. Additionally, generated URLs are always
+    external (i.e. absolute) for API requests.
 
     :param endpoint: The endpoint (name of the function) of the URL.
     :param _ignore_version: (optional) Flag indicating whether the API version should be

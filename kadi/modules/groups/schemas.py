@@ -98,7 +98,7 @@ class GroupSchema(KadiSchema):
             if obj.image_name:
                 links["image"] = url_for("api.preview_group_image", id=obj.id)
 
-            links["view"] = url_for("groups.view_group", id=obj.id, _external=True)
+            links["view"] = url_for("groups.view_group", id=obj.id)
 
         return links
 

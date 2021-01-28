@@ -52,7 +52,7 @@ class WorkflowSchema(KadiSchema):
         }
 
         if self._internal:
-            links["edit"] = url_for("workflows.editor", workflow=obj.id, _external=True)
+            links["edit"] = url_for("workflows.editor", workflow=obj.id)
 
         return links
 

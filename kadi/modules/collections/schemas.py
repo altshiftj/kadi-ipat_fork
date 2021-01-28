@@ -113,9 +113,7 @@ class CollectionSchema(KadiSchema):
         }
 
         if self._internal:
-            links["view"] = url_for(
-                "collections.view_collection", id=obj.id, _external=True
-            )
+            links["view"] = url_for("collections.view_collection", id=obj.id)
 
         return links
 

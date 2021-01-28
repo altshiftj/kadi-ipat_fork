@@ -86,6 +86,6 @@ class UserSchema(KadiSchema):
             links["image"] = url_for("api.preview_user_image", id=obj.id)
 
         if self._internal:
-            links["view"] = url_for("accounts.view_user", id=obj.id, _external=True)
+            links["view"] = url_for("accounts.view_user", id=obj.id)
 
         return links

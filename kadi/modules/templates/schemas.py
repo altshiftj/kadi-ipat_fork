@@ -132,9 +132,7 @@ class TemplateSchema(KadiSchema):
         }
 
         if self._internal:
-            links["view"] = url_for(
-                "templates.view_template", id=obj.id, _external=True
-            )
+            links["view"] = url_for("templates.view_template", id=obj.id)
 
         return links
 
