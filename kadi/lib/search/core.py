@@ -238,15 +238,16 @@ def create_index(model, force=False):
         could be created.
     """
     alias = model.__tablename__
-    alias_exists = es.indices.exists(alias)
-
-    if alias_exists and not force:
-        return list(es.indices.get_alias(alias).keys())[0]
-
-    index = f"{alias}_{timestamp(include_micro=True)}"
-    mapping_class = model.get_mapping_class()
 
     try:
+        alias_exists = es.indices.exists(alias)
+
+        if alias_exists and not force:
+            return list(es.indices.get_alias(alias).keys())[0]
+
+        index = f"{alias}_{timestamp(include_micro=True)}"
+        mapping_class = model.get_mapping_class()
+
         mapping_class.init(using=es, index=index)
 
         if not alias_exists:
@@ -269,14 +270,15 @@ def add_to_index(obj, index=None):
     :return: ``True`` if the object was indexed successfully, ``False`` otherwise.
     """
     index = index if index is not None else obj.__tablename__
-    # Check if the index actually exists, as it will be created dynamically otherwise
-    # (even if dynamic mapping is turned off for newly added fields).
-    if not es.indices.exists(index):
-        return False
-
-    document = obj.get_mapping_class().create_document(obj)
 
     try:
+        # Check if the index actually exists, as it will be created dynamically
+        # otherwise (even if dynamic mapping is turned off for newly added fields).
+        if not es.indices.exists(index):
+            return False
+
+        document = obj.get_mapping_class().create_document(obj)
+
         document.save(using=es, index=index)
     except ElasticsearchException as e:
         current_app.logger.exception(e)
