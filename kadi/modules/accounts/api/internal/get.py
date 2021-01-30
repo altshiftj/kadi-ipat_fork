@@ -16,6 +16,7 @@ from functools import partial
 
 from flask import abort
 from flask import current_app
+from flask import redirect
 from flask import render_template
 from flask import send_file
 from flask_login import login_required
@@ -26,6 +27,7 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 
 
@@ -38,8 +40,11 @@ route = partial(bp.route, methods=["GET"])
 def preview_user_image(id):
     """Download a users's image thumbnail for direct preview in the browser."""
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(
+            url_for("api.preview_user_image", id=user.new_user_id), code=301
+        )
 
     if user.image_name:
         filepath = create_misc_uploads_path(str(user.image_name))
@@ -73,13 +78,13 @@ def select_users(qparams):
                     model.displayname.ilike(f"%{qparams['term']}%"),
                     model.username.ilike(f"%{qparams['term']}%"),
                 ),
-                model.user_id.notin_(qparams["exclude"]),
+                User.id.notin_(qparams["exclude"]),
                 User.state == "active",
             )
             .with_entities(
-                model.displayname.label("displayname"),
-                model.username,
                 model.user_id,
+                model.username,
+                model.displayname.label("displayname"),
                 db.literal(model.Meta.identity_type["name"]).label("type"),
             )
         )

@@ -149,6 +149,8 @@ class BaseConfig:
 
     BACKEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
+    CHANGELOG_URL = "https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md"
+
     EXPERIMENTAL_FEATURES = True
 
     FOOTER_NAV_ITEMS = []

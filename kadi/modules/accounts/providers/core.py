@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from kadi.ext.db import db
 from kadi.lib.utils import get_class_by_name
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.models import Role
+from kadi.modules.permissions.utils import set_system_role
 
 
 class AuthProviderBase(ABC):
@@ -71,12 +71,10 @@ class AuthProviderBase(ABC):
 
     @classmethod
     def _create_identity(cls, *, system_role, identity_model, **kwargs):
-        role = Role.query.filter_by(
-            name=system_role, object=None, object_id=None
-        ).first()
-
         user = User.create()
-        user.roles.append(role)
+
+        if not set_system_role(user, system_role):
+            return None
 
         identity = identity_model.create(user=user, **kwargs)
 

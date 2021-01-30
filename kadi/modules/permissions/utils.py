@@ -190,10 +190,6 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
 def remove_role(subject, object_name, object_id, update_timestamp=True):
     """Remove an existing role of a user or group.
 
-    Generally, only one role should exist per object instance which is why no role name
-    needs to be given. As in certain circumstances (e.g. merging two users) a subject
-    may have different roles, all roles related to the given object will be removed.
-
     :param subject: The user or group.
     :param object_name: The type of object the role refers to.
     :param object_id: The ID of the object.
@@ -214,12 +210,39 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
     if roles.count() == 0:
         return False
 
+    # As in certain circumstances (e.g. merging two users) a subject may have different
+    # roles, all roles related to the given object will be removed.
     for role in roles:
         subject.roles.remove(role)
 
     if update_timestamp and isinstance(obj, TimestampMixin):
         obj.update_timestamp()
 
+    return True
+
+
+def set_system_role(user, system_role):
+    """Set an existing system role for a given user.
+
+    :param user: The user to set the system role for.
+    :param system_role: The name of the system role to set.
+    :return: ``True`` if the system role was set successfully, ``False`` if the given
+        system role does not exist.
+    """
+    new_role = Role.query.filter_by(
+        name=system_role, object=None, object_id=None
+    ).first()
+
+    if new_role is None:
+        return False
+
+    user_roles = user.roles.filter_by(object=None, object_id=None)
+    # As in certain circumstances (e.g. merging two users) a user may have different
+    # system roles, all of them will be removed.
+    for role in user_roles:
+        user.roles.remove(role)
+
+    user.roles.append(new_role)
     return True
 
 

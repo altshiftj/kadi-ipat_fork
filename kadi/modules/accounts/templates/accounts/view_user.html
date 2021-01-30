@@ -18,7 +18,7 @@
   <div class="card">
     {% include "accounts/snippets/view_user_menu.html" %}
 
-    <div class="card-body text-center text-sm-left">
+    <div class="card-body">
       {% if user.image_name %}
         <img class="img-thumbnail float-sm-right mb-4 ml-0 ml-sm-4"
              width="150"
@@ -98,14 +98,26 @@
 
       {% if user.identities.count() > 1 %}
         <hr>
-        <strong>{% trans %}Also known as:{% endtrans %}</strong>
-        {% for identity in user.identities %}
-          {% if identity != user.identity %}
-            <br>
-            {{ identity.displayname }} @{{ identity.username }}
-            <span class="text-muted">({{ identity.Meta.identity_type["name"] }} account)</span>
-          {% endif %}
-        {% endfor %}
+        <div class="mb-2">
+          <strong>{% trans %}Also known as:{% endtrans %}</strong>
+        </div>
+        <ul class="list-group">
+          {% for identity in user.identities %}
+            {% if identity != user.identity %}
+              <li class="list-group-item py-2">
+                <div class="row">
+                  <div class="col-md-4">
+                    <strong>{{ identity.displayname }}</strong>
+                  </div>
+                  <div class="col-md-4 d-md-flex justify-content-center">@{{ identity.username }}</div>
+                  <div class="col-md-4 d-md-flex justify-content-end">
+                    <span class="text-muted">{{ identity.Meta.identity_type["name"] }} account</span>
+                  </div>
+                </div>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
       {% endif %}
     </div>
   </div>

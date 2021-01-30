@@ -43,37 +43,35 @@ def clean_resources(inside_task=False):
         seconds=current_app.config["RESOURCES_MAX_AGE"]
     )
 
-    # Delete expired records.
+    # Purge expired records.
     records = Record.query.filter(
         Record.state == "deleted", Record.last_modified < expiration_date
     )
 
-    if inside_task:
-        current_app.logger.info(f"Deleting {records.count()} expired record(s).")
+    if inside_task and records.count() > 0:
+        current_app.logger.info(f"Purging {records.count()} expired record(s).")
 
     for record in records:
         purge_record(record)
 
-    # Delete expired collections.
+    # Purge expired collections.
     collections = Collection.query.filter(
         Collection.state == "deleted", Collection.last_modified < expiration_date
     )
 
-    if inside_task:
-        current_app.logger.info(
-            f"Deleting {collections.count()} expired collection(s)."
-        )
+    if inside_task and collections.count() > 0:
+        current_app.logger.info(f"Purging {collections.count()} expired collection(s).")
 
     for collection in collections:
         purge_collection(collection)
 
-    # Delete expired groups.
+    # Purge expired groups.
     groups = Group.query.filter(
         Group.state == "deleted", Group.last_modified < expiration_date
     )
 
-    if inside_task:
-        current_app.logger.info(f"Deleting {groups.count()} expired group(s).")
+    if inside_task and groups.count() > 0:
+        current_app.logger.info(f"Purging {groups.count()} expired group(s).")
 
     for group in groups:
         purge_group(group)

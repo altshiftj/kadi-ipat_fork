@@ -39,7 +39,7 @@ def send_email_confirmation_mail(email, displayname, token):
     )
 
     return start_send_mail_task(
-        subject="[Kadi4Mat] Email Confirmation",
+        subject="[Kadi4Mat] Email confirmation",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],
@@ -65,7 +65,7 @@ def send_password_reset_mail(email, displayname, token):
     )
 
     return start_send_mail_task(
-        subject="[Kadi4Mat] Password Reset Request",
+        subject="[Kadi4Mat] Password reset request",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],

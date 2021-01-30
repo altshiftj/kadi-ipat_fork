@@ -251,7 +251,6 @@ def request_email_confirmation():
         token = identity.get_email_confirmation_token(email=email)
 
         _send_email_confirmation_mail(email, identity.displayname, token)
-        # Redirect to clear the form.
         return redirect(url_for("accounts.request_email_confirmation"))
 
     return render_template(
@@ -383,8 +382,9 @@ def users():
 def view_user(id):
     """Page to view the profile of a user."""
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(url_for("accounts.view_user", id=user.new_user_id), code=301)
 
     return render_template("accounts/view_user.html", user=user)
 
@@ -394,8 +394,11 @@ def view_user(id):
 def view_resources(id):
     """Page to view the created and shared resources of a user."""
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(
+            url_for("accounts.view_resources", id=user.new_user_id), code=301
+        )
 
     return render_template(
         "accounts/view_resources.html", title=_("Resources"), user=user

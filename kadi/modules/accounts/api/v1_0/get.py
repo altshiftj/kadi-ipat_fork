@@ -15,6 +15,7 @@ from functools import partial
 
 from flask import abort
 from flask import current_app
+from flask import redirect
 from flask_login import current_user
 from flask_login import login_required
 
@@ -27,6 +28,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import Identity
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema
@@ -68,6 +70,10 @@ route = partial(bp.route, methods=["GET"])
 )
 def get_users(page, per_page, qparams):
     """Get all users."""
+    states = ["active"]
+    if qparams["inactive"]:
+        states.append("inactive")
+
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
@@ -80,16 +86,15 @@ def get_users(page, per_page, qparams):
 
         identity_queries.append(identities_query)
 
+    # Only the user IDs are taken in the end, so users with multiple identities are only
+    # returned once (with their latest identity). There is also no need to filter out
+    # merged users, as they do not have any identities anymore.
     user_ids = identity_queries[0].union(*identity_queries[1:])
 
-    # No need to filter out merged users, as they do not have any identities and
-    # therefore should not appear here anyway.
-    users_query = User.query.filter(User.id.in_(user_ids))
-    if not qparams["inactive"]:
-        users_query = users_query.filter(User.state == "active")
-
-    paginated_users = users_query.order_by(User.created_at.desc()).paginate(
-        page, per_page, False
+    paginated_users = (
+        User.query.filter(User.id.in_(user_ids), User.state.in_(states))
+        .order_by(User.created_at.desc())
+        .paginate(page, per_page, False)
     )
 
     data = {
@@ -118,8 +123,9 @@ def get_current_user():
 def get_user(id):
     """Get the user specified by the given *id*."""
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(url_for("api.get_user", id=user.new_user_id), code=301)
 
     return json_response(200, UserSchema().dump(user))
 
@@ -138,8 +144,8 @@ def get_user_by_identity(identity_type, username):
     identity_class = provider["identity_class"]
     identity = identity_class.query.filter_by(username=username).first_or_404()
 
-    # No need to check if the user was merged, as all identities are migrated to the new
-    # user.
+    # No need to check whether the user was merged, as all identities are migrated to
+    # the new user.
     return json_response(200, UserSchema().dump(identity.user))
 
 
@@ -150,8 +156,11 @@ def get_user_by_identity(identity_type, username):
 def get_user_identities(id):
     """Get all identities of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(
+            url_for("api.get_user_identities", id=user.new_user_id), code=301
+        )
 
     identities = user.identities.order_by(Identity.type)
     return json_response(200, IdentitySchema(many=True).dump(identities))
@@ -211,8 +220,9 @@ def get_user_records(id, page, per_page, qparams):
     Public records are excluded in this case.
     """
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(url_for("api.get_user_records", id=user.new_user_id), code=301)
 
     resource_creator = user
     resource_viewer = current_user
@@ -269,8 +279,11 @@ def get_user_collections(id, page, per_page, qparams):
     Public collections are excluded in this case.
     """
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(
+            url_for("api.get_user_collections", id=user.new_user_id), code=301
+        )
 
     resource_creator = user
     resource_viewer = current_user
@@ -326,8 +339,11 @@ def get_user_templates(id, page, per_page, qparams):
     Shared means that the user needs to have at least read permission for a template.
     """
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(
+            url_for("api.get_user_templates", id=user.new_user_id), code=301
+        )
 
     resource_creator = user
     resource_viewer = current_user
@@ -373,8 +389,9 @@ def get_user_templates(id, page, per_page, qparams):
 def get_user_groups(id, page, per_page, qparams):
     """Get all groups the user specified by the given *id* is a member of."""
     user = User.query.get_or_404(id)
+
     if user.is_merged:
-        abort(404)
+        return redirect(url_for("api.get_user_groups", id=user.new_user_id), code=301)
 
     group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
         Group.id

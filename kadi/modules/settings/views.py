@@ -135,18 +135,18 @@ def change_password():
 @login_required
 def manage_tokens():
     """Page for a user to manage their personal access tokens."""
-    token = None
+    new_token = None
     form = NewAccessTokenForm()
     current_scopes = request.form.getlist("scopes")
 
     if request.method == "POST":
         if form.validate():
-            token = AccessToken.new_token()
+            new_token = AccessToken.new_token()
 
             create_access_token(
                 name=form.name.data,
                 expires_at=form.expires_at.data,
-                token=token,
+                token=new_token,
                 scopes=current_scopes,
             )
             db.session.commit()
@@ -164,8 +164,8 @@ def manage_tokens():
         "settings/manage_tokens.html",
         title=_("Access tokens"),
         form=form,
+        new_token=new_token,
         js_resources={
-            "token": token,
             "current_scopes": current_scopes,
             "access_token_scopes": get_access_token_scopes(),
         },

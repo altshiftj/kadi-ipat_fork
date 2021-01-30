@@ -49,9 +49,8 @@ def secret_key():
 @utils.command()
 def config():
     """Print the current app configuration."""
-    config = [f"{k}: {v}" for k, v in current_app.config.items()]
-    for item in sorted(config):
-        echo(item)
+    for key, value in sorted(current_app.config.items()):
+        echo(f"{key}: {value}")
 
 
 @utils.command()

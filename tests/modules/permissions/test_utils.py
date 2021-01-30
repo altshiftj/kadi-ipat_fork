@@ -24,6 +24,7 @@ from kadi.modules.permissions.utils import delete_permissions
 from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.permissions.utils import remove_role
+from kadi.modules.permissions.utils import set_system_role
 
 
 def test_system_role_permissions(new_user):
@@ -117,6 +118,18 @@ def test_remove_role(dummy_record, new_user):
     assert (
         user.roles.filter_by(object="record", object_id=dummy_record.id).first() is None
     )
+
+
+def test_set_system_role(dummy_user):
+    """Test if system roles are set correctly."""
+    new_role = "admin"
+    role_query = dummy_user.roles.filter_by(object=None, object_id=None)
+
+    assert not set_system_role(dummy_user, "test")
+    assert role_query.first().name == "member"
+
+    assert set_system_role(dummy_user, new_role)
+    assert role_query.first().name == new_role
 
 
 def test_get_user_roles(dummy_record, dummy_user):

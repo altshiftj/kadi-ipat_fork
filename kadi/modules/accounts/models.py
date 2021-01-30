@@ -48,7 +48,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     __tablename__ = "user"
 
     __table_args__ = generate_check_constraints(Meta.check_constraints) + (
-        # Defined here so Alembic can resolve the cyclic reference.
+        # Defined here so Alembic can resolve the cyclic user/identity reference.
         db.ForeignKeyConstraint(
             ["latest_identity_id"], ["identity.id"], use_alter=True
         ),
@@ -170,15 +170,6 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
         return not self.email_confirmed and LocalProvider.email_confirmation_required()
 
-    @property
-    def is_active(self):
-        """Check is a user is active.
-
-        This is the case if the user is authenticated and does not need email
-        confirmation.
-        """
-        return self.is_authenticated and not self.needs_email_confirmation
-
     @classmethod
     def create(cls, state="active"):
         """Create a new user and add it to the database session.
@@ -269,8 +260,7 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     inheritance.
     """
 
-    # post_update is needed so both objects of the relationship can be updated
-    # simultaneously.
+    # post_update is needed because of the cyclic user/identity reference.
     user = db.relationship(
         "User",
         foreign_keys="Identity.user_id",

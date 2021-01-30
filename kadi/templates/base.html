@@ -37,13 +37,14 @@
   </head>
   <body>
     <header>
+      {% set user_active = current_user.is_authenticated and not current_user.needs_email_confirmation %}
       {# The navigation bar, which will change depending on whether the user is authenticated and active or not. #}
       <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
         <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="{% trans %}Home{% endtrans %}">
           {% include "snippets/logo.html" %}
         </a>
         <ul class="navbar-nav d-flex flex-wrap">
-          {% if current_user.is_active %}
+          {% if user_active %}
             {% snippet "navbar_item", url=url_for("records.records"), body=_("Records") %}
             {% snippet "navbar_item", url=url_for("collections.collections"), body=_("Collections") %}
             {% snippet "navbar_item", url=url_for("groups.groups"), body=_("Groups") %}
@@ -56,7 +57,7 @@
           {% endif %}
         </ul>
         <ul class="navbar-nav ml-md-auto">
-          {% if current_user.is_active %}
+          {% if user_active %}
 
             {% set can_create_records = has_permission(current_user, "create", "record", None) %}
             {% set can_create_collections = has_permission(current_user, "create", "collection", None) %}
@@ -156,7 +157,7 @@
       <script type="application/javascript" nonce="{{ csp_nonce() }}">
         const kadi = {};
         kadi.js_resources = {% if js_resources %}{{ js_resources | tojson }}{% else %}{}{% endif %};
-        kadi.js_resources.user_active = {% if current_user.is_active %}true{% else %}false{% endif %};
+        kadi.js_resources.user_active = {% if user_active %}true{% else %}false{% endif %};
         kadi.js_resources.notifications_endpoint = '{{ url_for("api.get_notifications") }}';
         kadi.js_resources.csrf_token = '{{ csrf_token() }}';
         kadi.js_resources.locale = '{{ get_locale() }}';

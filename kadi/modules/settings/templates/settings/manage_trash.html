@@ -58,18 +58,18 @@
                 <div class="col-xl-3">
                   <strong>{$ resource.title $}</strong>
                 </div>
-                <span class="col-xl-3">@{$ resource.identifier $}</span>
-                <div class="col-xl-1">
+                <span class="col-xl-3 mb-2 mb-xl-0">@{$ resource.identifier $}</span>
+                <div class="col-xl-1 mb-2 mb-xl-0">
                   <span class="badge badge-primary">{$ resource.type | capitalize $}</span>
                 </div>
-                <div class="col-xl-3">
+                <div class="col-xl-3 mb-2 mb-xl-0">
                   <local-timestamp :timestamp="resource.deleted_at"></local-timestamp>
                   <br>
                   <small class="text-muted">
                     (<from-now :timestamp="resource.deleted_at"></from-now>)
                   </small>
                 </div>
-                <div class="col-xl-2 d-xl-flex justify-content-end">
+                <div class="col-xl-2 mb-2 mb-xl-0 d-xl-flex justify-content-end">
                   <div class="btn-group">
                     <button class="btn btn-sm btn-light"
                             title="{% trans %}Restore{% endtrans %}"

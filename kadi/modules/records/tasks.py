@@ -64,6 +64,9 @@ def _merge_chunks_task(self, upload_id, **kwargs):
 
     # Catches time limit exceeded exceptions as well.
     except Exception as e:
+        db.session.rollback()
+        task.state = "failure"
+
         if isinstance(
             e,
             (
@@ -78,8 +81,6 @@ def _merge_chunks_task(self, upload_id, **kwargs):
         else:
             current_app.logger.exception(e)
             task.result = {"error": "Internal server error."}
-
-        task.state = "failure"
 
     db.session.commit()
     return str(file.id) if file is not None else None
@@ -127,6 +128,8 @@ def _package_files_task(self, record_id, **kwargs):
     # Catches time limit exceeded exceptions as well.
     except Exception as e:
         current_app.logger.exception(e)
+
+        db.session.rollback()
         task.state = "failure"
 
     db.session.commit()
@@ -187,6 +190,8 @@ def _publish_record_task(self, record_id, provider, locale, **kwargs):
     # Catches time limit exceeded exceptions as well.
     except Exception as e:
         current_app.logger.exception(e)
+
+        db.session.rollback()
         task.state = "failure"
 
     db.session.commit()
@@ -231,7 +236,16 @@ def start_publish_record_task(record, provider, user=None, force_locale=True):
 @celery.task(name="kadi.records.purge_record")
 def _purge_record_task(record_id, **kwargs):
     record = Record.query.get(record_id)
-    purge_record(record)
+
+    try:
+        purge_record(record)
+    except Exception as e:
+        current_app.logger.exception(e)
+
+        db.session.rollback()
+        # In case the state of the record was set to "purged" before, make sure to reset
+        # it so another attempt can be made to delete it as part of the periodic task.
+        record.state = "deleted"
 
     db.session.commit()
 
@@ -248,11 +262,6 @@ def start_purge_record_task(record):
 
 def clean_files(inside_task=False):
     """Clean all deleted and expired files.
-
-    Cleaned files include expired and inactive uploads, expired temporary files and
-    expired inactive files. The expiration dates are defined as ``UPLOADS_MAX_AGE``,
-    ``TEMPORARY_FILES_MAX_AGE`` and ``INACTIVE_FILES_MAX_AGE`` in the application's
-    configuration respectively.
 
     Note that this function may issue one or more database commits.
 
@@ -279,7 +288,7 @@ def clean_files(inside_task=False):
         )
     )
 
-    if inside_task:
+    if inside_task and uploads.count() > 0:
         current_app.logger.info(
             f"Deleting {uploads.count()} expired or inactive upload(s)."
         )
@@ -294,7 +303,7 @@ def clean_files(inside_task=False):
         TemporaryFile.last_modified < expiration_date
     )
 
-    if inside_task:
+    if inside_task and temporary_files.count() > 0:
         current_app.logger.info(
             f"Deleting {temporary_files.count()} expired temporary file(s)."
         )
@@ -309,7 +318,7 @@ def clean_files(inside_task=False):
         File.state == "inactive", File.last_modified < expiration_date
     )
 
-    if inside_task:
+    if inside_task and files.count() > 0:
         current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
 
     remove_files(files, delete_from_db=False)

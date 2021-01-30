@@ -111,7 +111,7 @@ def update(plugin):
     """Update all existing backend translations."""
     translations_path = _get_translations_path(plugin)
     messages_pot = os.path.join(translations_path, "messages.pot")
-    cmd = ["pybabel", "update", "-i", messages_pot, "-d", translations_path]
+    cmd = ["pybabel", "update", "-N", "-i", messages_pot, "-d", translations_path]
 
     _pybabel_extract(translations_path)
     run_command(cmd)

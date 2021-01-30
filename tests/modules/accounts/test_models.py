@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from flask_login import current_user
 
 
 def test_user_email_confirmed(dummy_user):
@@ -39,26 +38,6 @@ def test_user_needs_email_confirmation(monkeypatch, dummy_user, new_user):
     dummy_user.identity.email_confirmed = True
 
     assert not dummy_user.needs_email_confirmation
-
-
-def test_user_is_active(monkeypatch, request_context, user_session):
-    """Test if the "is_active" property of users works correctly."""
-    assert not current_user.is_active
-
-    with user_session():
-        assert current_user.is_active
-
-        monkeypatch.setitem(
-            current_app.config["AUTH_PROVIDERS"]["local"],
-            "email_confirmation_required",
-            True,
-        )
-
-        assert not current_user.is_active
-
-        current_user.identity.email_confirmed = True
-
-        assert current_user.is_active
 
 
 def test_user_merge(dummy_record, dummy_user, new_user):

@@ -44,7 +44,7 @@
               </a>
             </div>
             <div class="col-md-4 mb-2 mb-md-0">
-              <select class="custom-select custom-select-sm role-select"
+              <select class="custom-select custom-select-sm"
                       v-model="subject.role.name"
                       :disabled="subject.disabled"
                       @change="changeRole(subject)">
