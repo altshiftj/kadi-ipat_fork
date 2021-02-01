@@ -92,6 +92,7 @@ from kadi.modules.records.tasks import _package_files_task
 from kadi.modules.records.tasks import _publish_record_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.settings.blueprint import bp as settings_bp
+from kadi.modules.sysadmin.blueprint import bp as sysadmin_bp
 from kadi.modules.templates.blueprint import bp as templates_bp
 from kadi.modules.templates.models import Template
 from kadi.modules.workflows.blueprint import bp as workflows_bp
@@ -274,6 +275,7 @@ def _register_blueprints(app):
     app.register_blueprint(notifications_bp)
     app.register_blueprint(records_bp, url_prefix="/records")
     app.register_blueprint(settings_bp, url_prefix="/settings")
+    app.register_blueprint(sysadmin_bp, url_prefix="/sysadmin")
     app.register_blueprint(templates_bp, url_prefix="/templates")
 
 

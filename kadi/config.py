@@ -219,6 +219,8 @@ class BaseConfig:
 
     RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
 
+    RELEASE_URL = "https://pypi.org/pypi/kadi/json"
+
     RESOURCES_MAX_AGE = const.ONE_WEEK
 
     SENTRY_DSN = None

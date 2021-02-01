@@ -66,11 +66,28 @@ class UserSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
+    is_sysadmin = fields.Bool(dump_only=True)
+
     state = fields.String(dump_only=True)
 
     identity = fields.Nested(IdentitySchema, dump_only=True)
 
+    system_role = fields.Method("_get_system_role")
+
     _links = fields.Method("_generate_links")
+
+    _actions = fields.Method("_generate_actions")
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if not self._internal:
+            del data["_actions"]
+
+        return data
+
+    def _get_system_role(self, obj):
+        role = obj.roles.filter_by(object=None, object_id=None).first()
+        return role.name if role is not None else None
 
     def _generate_links(self, obj):
         links = {
@@ -89,3 +106,11 @@ class UserSchema(KadiSchema):
             links["view"] = url_for("accounts.view_user", id=obj.id)
 
         return links
+
+    def _generate_actions(self, obj):
+        return {
+            "change_role": url_for("api.change_system_role", id=obj.id),
+            "toggle_state": url_for("api.toggle_user_state", id=obj.id),
+            "toggle_sysadmin": url_for("api.toggle_user_sysadmin", id=obj.id),
+            "delete": url_for("api.delete_user", id=obj.id),
+        }

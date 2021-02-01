@@ -38,23 +38,3 @@ def test_user_needs_email_confirmation(monkeypatch, dummy_user, new_user):
     dummy_user.identity.email_confirmed = True
 
     assert not dummy_user.needs_email_confirmation
-
-
-def test_user_merge(dummy_record, dummy_user, new_user):
-    """Test if merging multiple users works correctly."""
-    user = new_user()
-    user.merge(dummy_user)
-
-    assert dummy_user.is_merged
-    assert not dummy_user.identities.all()
-    assert not dummy_user.records.all()
-    # Only the system role should remain.
-    assert not dummy_user.roles.count() == 1
-
-    assert not user.is_merged
-    assert not dummy_user.identities.count() == 2
-    assert user.records.first().id == dummy_record.id
-    assert (
-        user.roles.filter_by(object="record", object_id=dummy_record.id).first()
-        is not None
-    )

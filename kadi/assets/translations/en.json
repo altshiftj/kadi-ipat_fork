@@ -1,7 +1,10 @@
 {
   "error": {
+    "changeRole": "Error changing role.",
+    "changeState": "Error changing state.",
     "deleteFile": "Error deleting file.",
     "deleteResource": "Error deleting resource.",
+    "deleteUser": "Error deleting user.",
     "finishUpload": "Error finishing upload.",
     "initiateUpload": "Error initiating upload.",
     "loadExportData": "Error loading export data.",
@@ -29,8 +32,11 @@
     "viewRevision": "View revision"
   },
   "success": {
+    "changeRole": "Role changed successfully.",
+    "changeState": "State changed successfully.",
     "deleteFile": "File deleted successfully.",
     "deleteResource": "Resource deleted successfully.",
+    "deleteUser": "User deleted successfully.",
     "removeRecordLink": "Record link removed successfully.",
     "removeToken": "Access token removed successfully.",
     "restoreResource": "Resource restored successfully."
@@ -61,6 +67,7 @@
     "deleteIdentifier": "Are you sure you want to delete '{{identifier}}'?",
     "deleteRecord": "Are you sure you want to move this record to the trash?",
     "deleteTemplate": "Are you sure you want to delete this template?",
+    "deleteUser": "Are you sure you want to delete this user?\nPlease enter the username to confirm:",
     "fileChanged": "The content of the file you are currently editing changed since loading it.\nDo you still want to overwrite it?",
     "maxFieldLength": "Field cannot be longer than {{length}} characters.",
     "minFieldLength": "Field must be at least {{length}} characters long.",

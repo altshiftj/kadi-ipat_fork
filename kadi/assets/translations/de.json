@@ -1,7 +1,10 @@
 {
   "error": {
+    "changeRole": "Fehler beim Ändern der Rolle.",
+    "changeState": "Fehler beim Ändern des Zustands.",
     "deleteFile": "Fehler beim Löschen der Datei.",
     "deleteResource": "Fehler beim Löschen der Ressource.",
+    "deleteUser": "Fehler beim Löschen des Benutzers.",
     "finishUpload": "Fehler beim Abschließen des Uploads.",
     "initiateUpload": "Fehler beim Starten des Uploads.",
     "loadExportData": "Fehler beim Laden der Exportdaten.",
@@ -29,8 +32,11 @@
     "viewRevision": "Revision anzeigen"
   },
   "success": {
+    "changeRole": "Rolle erfolgreich geändert.",
+    "changeState": "Zustand erfolgreich geändert.",
     "deleteFile": "Datei erfolgreich gelöscht.",
     "deleteResource": "Ressource erfolgreich gelöscht.",
+    "deleteUser": "Benutzer erfolgreich gelöscht.",
     "removeRecordLink": "Record-Link erfolgreich entfernt.",
     "removeToken": "Access Token erfolgreich entfernt.",
     "restoreResource": "Ressource erfolgreich wiederhergestellt."
@@ -61,6 +67,7 @@
     "deleteIdentifier": "Möchten Sie '{{identifier}}' wirklich löschen?",
     "deleteRecord": "Möchten Sie diesen Record wirklich in den Papierkorb verschieben?",
     "deleteTemplate": "Möchten Sie dieses Template wirklich löschen?",
+    "deleteUser": "Sind Sie sicher, dass Sie diesen Benutzer löschen möchten?\nBitte geben Sie den Benutzernamen zur Bestätigung ein:",
     "fileChanged": "Der Inhalt der Datei, die Sie gerade bearbeiten, hat sich seit dem Laden geändert.\nMöchten Sie sie trotzdem überschreiben?",
     "maxFieldLength": "Feld kann nicht länger als {{length}} Zeichen sein.",
     "minFieldLength": "Feld muss mindestens {{length}} Zeichen beinhalten.",

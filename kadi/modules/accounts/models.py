@@ -36,12 +36,18 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "new_user_id", "latest_identity_id", "state"]
+        representation = [
+            "id",
+            "new_user_id",
+            "latest_identity_id",
+            "is_sysadmin",
+            "state",
+        ]
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {
             "about": {"length": {"max": 10000}},
-            "state": {"values": ["active", "inactive"]},
+            "state": {"values": ["active", "inactive", "deleted"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -83,10 +89,17 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     latest_identity_id = db.Column(db.Integer, nullable=True)
     """Points to the ID of the latest identity the user logged in with."""
 
+    is_sysadmin = db.Column(db.Boolean, default=False, nullable=False)
+    """Flag indicating whether a user is a system administrator.
+
+    System administrators are allowed to perform certain administrative actions
+    separately from any permissions.
+    """
+
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the user.
 
-    One of ``"active"`` or ``"inactive"``.
+    One of ``"active"``, ``"inactive"`` or ``"deleted"``.
     """
 
     identity = db.relationship("Identity", foreign_keys="User.latest_identity_id")
@@ -96,6 +109,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         lazy="dynamic",
         foreign_keys="Identity.user_id",
         back_populates="user",
+        cascade="all, delete-orphan",
     )
 
     records = db.relationship("Record", lazy="dynamic", back_populates="creator")
@@ -114,25 +128,44 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
 
     groups = db.relationship("Group", lazy="dynamic", back_populates="creator")
 
+    revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
+
     templates = db.relationship("Template", lazy="dynamic", back_populates="creator")
 
-    workflows = db.relationship("Workflow", lazy="dynamic", back_populates="creator")
+    workflows = db.relationship(
+        "Workflow",
+        lazy="dynamic",
+        back_populates="creator",
+        cascade="all, delete-orphan",
+    )
 
-    tasks = db.relationship("Task", lazy="dynamic", back_populates="creator")
+    tasks = db.relationship(
+        "Task",
+        lazy="dynamic",
+        back_populates="creator",
+        cascade="all, delete-orphan",
+    )
 
     notifications = db.relationship(
-        "Notification", lazy="dynamic", back_populates="user"
+        "Notification",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )
 
     access_tokens = db.relationship(
-        "AccessToken", lazy="dynamic", back_populates="user"
+        "AccessToken",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )
 
     oauth2_tokens = db.relationship(
-        "OAuth2Token", lazy="dynamic", back_populates="user"
+        "OAuth2Token",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )
-
-    revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
 
     permissions = db.relationship(
         "Permission",
@@ -182,53 +215,6 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         db.session.add(user)
         return user
 
-    def merge(self, user):
-        """Merge two users together.
-
-        Will change ownership of all identities, permissions and resources from the user
-        to be merged to the current user and set the :attr:`User.new_user_id` of the
-        user to be merged accordingly.
-
-        :param user: The user to be merged into the current one.
-        """
-
-        # Migrate identities and resources.
-        relationships = [
-            "identities",
-            "records",
-            "files",
-            "temporary_files",
-            "uploads",
-            "collections",
-            "groups",
-            "templates",
-            "workflows",
-            "tasks",
-            "notifications",
-            "access_tokens",
-            "oauth2_tokens",
-            "revisions",
-        ]
-
-        for relationship in relationships:
-            getattr(user, relationship).update({"user_id": self.id})
-
-        # Migrate permissions and roles.
-        for permission in user.permissions:
-            if permission not in self.permissions:
-                self.permissions.append(permission)
-
-        user.permissions = []
-
-        for role in user.roles:
-            if role not in self.roles:
-                self.roles.append(role)
-
-        user.roles = []
-
-        # Set the ID of the new user, marking the old user as merged.
-        user.new_user_id = self.id
-
 
 class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     """Model to represent base identities.
@@ -249,7 +235,8 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the identity, auto incremented."""
 
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    # Needs to be nullable because of the post_update when deleting an identity.
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
     """The ID of the user the identity belongs to."""
 
     type = db.Column(db.Text, nullable=False)

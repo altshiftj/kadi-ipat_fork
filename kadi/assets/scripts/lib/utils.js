@@ -125,7 +125,7 @@ export default {
     }
   },
 
-  /** Generate a random alphanumeric string with a given length. */
+  /** Generate a (not cryprographically secure) random alphanumeric string with a given length. */
   randomAlnum(length = 16) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 

@@ -11,18 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import string
 import sys
-from random import SystemRandom
 
 import click
-from flask import current_app
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import danger
 from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.ext.db import db
+from kadi.lib.utils import random_alnum
 from kadi.modules.accounts.forms import RegistrationForm
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
@@ -33,109 +31,87 @@ def users():
     """Utility commands for managing users."""
 
 
+def _print_validation_error(form, field):
+    for error in form.errors.get(field, []):
+        danger(f"[{field.capitalize()}] {error}")
+
+
 @users.command()
-@click.option("--system-role", default="member", help="The system role of the user.")
-def create(system_role):
+def create():
     """Create a new local user."""
     if not LocalProvider.is_registered():
-        danger("Local provider not registered in the application.")
+        danger("The local provider is not registered in the application.")
         sys.exit(1)
 
-    if system_role not in set(current_app.config["SYSTEM_ROLES"].keys()):
-        danger(f"'{system_role}' is not a valid system role.")
-        sys.exit(1)
+    username_field = "username"
+    displayname_field = "displayname"
+    email_field = "email"
 
-    username = click.prompt("Username")
-    email = click.prompt("Email")
-    displayname = click.prompt("Display name", default=username)
+    username = click.prompt(username_field.capitalize())
+    displayname = click.prompt(displayname_field.capitalize(), default=username)
+    email = click.prompt(email_field.capitalize())
 
     form = RegistrationForm(
         meta={"csrf": False},
-        data={"username": username, "email": email, "displayname": displayname},
+        data={
+            username_field: username,
+            displayname_field: displayname,
+            email_field: email,
+        },
     )
-
     del form.password
     del form.password2
 
     if not form.validate():
-        for error in form.errors.get("username", []):
-            danger("[Username] " + error)
-
-        for error in form.errors.get("email", []):
-            danger("[Email] " + error)
+        _print_validation_error(form, username_field)
+        _print_validation_error(form, displayname_field)
+        _print_validation_error(form, email_field)
 
         sys.exit(1)
 
-    alphanum = string.ascii_letters + string.digits
-    password = "".join(SystemRandom().choice(alphanum) for _ in range(16))
-
+    password = random_alnum()
     identity = LocalProvider.register(
         username=form.username.data,
-        email=form.email.data,
         displayname=form.displayname.data,
+        email=form.email.data,
         password=password,
-        system_role=system_role,
     )
 
     if identity:
-        echo(f"\n{'Displayname':12s}{displayname}")
-        echo(f"{'Username':12s}{username}")
-        echo(f"{'Email':12s}{email}")
+        echo(f"\n{username_field.capitalize():12s}{form.username.data}")
+        echo(f"{displayname_field.capitalize():12s}{form.displayname.data}")
+        echo(f"{email_field.capitalize():12s}{form.email.data}")
 
         if click.confirm("Do you want to create this user?"):
             db.session.commit()
 
-            success("User created successfully.\n")
-            echo("Initial password: " + password)
+            success(f"User with ID {identity.user.id} created successfully.\n")
+            echo(f"Initial user password: {password}")
     else:
         danger("Error creating user.")
 
 
 @users.command()
 @click.argument("user_id", type=click.INT)
-def activate(user_id):
-    """Activate an inactive user."""
+def sysadmin(user_id):
+    """Toggle the sysadmin state of a user."""
     user = User.query.get(user_id)
 
     if user is None:
         danger(f"No valid user found with ID {user_id}.")
         sys.exit(1)
 
-    if user.state == "active":
-        echo("User is already active.")
-        sys.exit(0)
-
     echo(f"Found user with ID {user_id} with the following identities:")
     for identity in user.identities:
         echo(f"  * {identity!r}")
 
-    if click.confirm("\nDo you want to activate this user?"):
-        user.state = "active"
+    if user.is_sysadmin:
+        prompt = "\nDo you want to remove this user as a system administrator?"
+    else:
+        prompt = "\nDo you want to set this user as a system administrator?"
+
+    if click.confirm(prompt):
+        user.is_sysadmin = not user.is_sysadmin
         db.session.commit()
 
-        success("User activated successfully.")
-
-
-@users.command()
-@click.argument("user_id", type=click.INT)
-def deactivate(user_id):
-    """Deactivate an active user."""
-    user = User.query.get(user_id)
-
-    if user is None:
-        danger(f"No valid user found with ID {user_id}.")
-        sys.exit(1)
-
-    if user.state == "inactive":
-        echo("User is already inactive.")
-        sys.exit(0)
-
-    echo(f"Found user with ID {user_id} with the following identities:")
-    for identity in user.identities:
-        echo(f"  * {identity!r}")
-
-    if click.confirm("\nDo you want to deactivate this user?"):
-        user.state = "inactive"
-        db.session.commit()
-
-        success("User deactivated successfully.")
+        success("User updated successfully.")

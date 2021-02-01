@@ -39,6 +39,56 @@ def test_select_users(client, user_session):
         check_api_response(response)
 
 
+def test_change_system_role(client, dummy_user, user_session):
+    """Test the internal "api.change_system_role" endpoint."""
+    dummy_user.is_sysadmin = True
+    new_role = "admin"
+
+    with user_session():
+        response = client.patch(
+            url_for("api.change_system_role", id=dummy_user.id), json={"name": new_role}
+        )
+
+        check_api_response(response, status_code=204)
+        assert (
+            dummy_user.roles.filter_by(object=None, object_id=None).first().name
+            == new_role
+        )
+
+
+def test_toggle_user_state(client, dummy_user, user_session):
+    """Test the internal "api.toggle_user_state" endpoint."""
+    dummy_user.is_sysadmin = True
+
+    with user_session():
+        response = client.patch(url_for("api.toggle_user_state", id=dummy_user.id))
+
+        check_api_response(response, status_code=204)
+        assert dummy_user.state == "inactive"
+
+
+def test_toggle_user_sysadmin(client, dummy_user, user_session):
+    """Test the internal "api.toggle_user_sysadmin" endpoint."""
+    dummy_user.is_sysadmin = True
+
+    with user_session():
+        response = client.patch(url_for("api.toggle_user_sysadmin", id=dummy_user.id))
+
+        check_api_response(response, status_code=204)
+        assert not dummy_user.is_sysadmin
+
+
+def test_delete_user(client, dummy_user, user_session):
+    """Test the internal "api.delete_user" endpoint."""
+    dummy_user.is_sysadmin = True
+
+    with user_session():
+        response = client.delete(url_for("api.delete_user", id=dummy_user.id))
+
+        check_api_response(response, status_code=204)
+        assert dummy_user.state == "deleted"
+
+
 def test_get_users(api_client, dummy_access_token):
     """Test the "api.get_users" endpoint."""
     response = api_client(dummy_access_token).get(url_for("api.get_users"))

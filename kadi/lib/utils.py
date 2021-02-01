@@ -13,10 +13,12 @@
 # limitations under the License.
 import math
 import operator
+import string
 from collections import namedtuple
 from datetime import datetime
 from datetime import timezone
 from importlib import import_module
+from random import SystemRandom
 
 from werkzeug.local import LocalProxy
 
@@ -213,3 +215,14 @@ def get_proxied_object(obj):
         return obj._get_current_object()
 
     return obj
+
+
+def random_alnum(length=16):
+    """Generate a (cryprographically secure) random alphanumeric string.
+
+    :param length: (optional) The length of the string.
+    :return: The generated string.
+    """
+
+    alphanum = string.ascii_letters + string.digits
+    return "".join(SystemRandom().choice(alphanum) for _ in range(length))

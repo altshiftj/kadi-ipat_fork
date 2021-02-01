@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-01-26 15:12+0100\n"
+"POT-Creation-Date: 2021-01-31 16:35+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -161,7 +161,7 @@ msgstr "Passwort"
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:80
 #: modules/accounts/views.py:62 modules/main/templates/main/index.html:46
-#: templates/base.html:147
+#: templates/base.html:154
 msgid "Login"
 msgstr "Anmelden"
 
@@ -248,49 +248,50 @@ msgstr "Bestätigungs-E-Mail konnte nicht gesendet werden."
 msgid "You are now a registered user."
 msgstr "Sie sind jetzt ein registrierter Benutzer."
 
-#: modules/accounts/views.py:259
+#: modules/accounts/views.py:258
 msgid "Email confirmation"
 msgstr "E-Mail-Bestätigung"
 
-#: modules/accounts/views.py:280 modules/accounts/views.py:339
+#: modules/accounts/views.py:279 modules/accounts/views.py:338
 msgid "Token invalid or expired."
 msgstr "Token ungültig oder abgelaufen."
 
-#: modules/accounts/views.py:288
+#: modules/accounts/views.py:287
 msgid "Email confirmed successfully."
 msgstr "E-Mail erfolgreich bestätigt."
 
-#: modules/accounts/views.py:311
+#: modules/accounts/views.py:310
 msgid "Could not send password reset email."
 msgstr "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden."
 
-#: modules/accounts/views.py:314
+#: modules/accounts/views.py:313
 msgid "A password reset email has been sent."
 msgstr "Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet."
 
 #: modules/accounts/templates/accounts/request_password_reset.html:21
-#: modules/accounts/views.py:319
+#: modules/accounts/views.py:318
 msgid "Password reset request"
 msgstr "Anforderung zum Zurücksetzen des Passworts"
 
-#: modules/accounts/views.py:348 modules/settings/views.py:124
+#: modules/accounts/views.py:347 modules/settings/views.py:124
 msgid "Password changed successfully."
 msgstr "Passwort erfolgreich geändert."
 
-#: modules/accounts/views.py:352
+#: modules/accounts/views.py:351
 msgid "Password reset"
 msgstr "Passwort zurücksetzen"
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:376 modules/collections/forms.py:228
+#: modules/accounts/views.py:375 modules/collections/forms.py:228
 #: modules/groups/forms.py:112 modules/records/forms.py:350
-#: modules/templates/forms.py:241 templates/base.html:50
+#: modules/sysadmin/templates/sysadmin/manage_users.html:54
+#: modules/templates/forms.py:241 templates/base.html:51
 msgid "Users"
 msgstr "Benutzer"
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: modules/accounts/views.py:401
+#: modules/accounts/views.py:404
 msgid "Resources"
 msgstr "Ressourcen"
 
@@ -340,13 +341,14 @@ msgstr "Benutzer nach Namen filtern"
 #: modules/collections/templates/collections/snippets/view_permissions.html:16
 #: modules/records/templates/records/manage_permissions.html:49
 #: modules/records/templates/records/snippets/view_permissions.html:16
+#: modules/sysadmin/templates/sysadmin/manage_users.html:46
 #: modules/templates/templates/templates/manage_permissions.html:49
 #: modules/templates/templates/templates/snippets/view_permissions.html:16
 msgid "No users."
 msgstr "Keine Benutzer."
 
 #: modules/accounts/templates/accounts/users.html:53
-#: modules/accounts/templates/accounts/view_user.html:90
+#: modules/accounts/templates/accounts/view_user.html:94
 msgid "Member since"
 msgstr "Mitglied seit"
 
@@ -360,7 +362,7 @@ msgstr "Mitglied seit"
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
 #: modules/records/templates/records/publish_record.html:19
-#: modules/records/views.py:167 templates/base.html:47
+#: modules/records/views.py:167 templates/base.html:48
 msgid "Records"
 msgstr "Records"
 
@@ -373,7 +375,7 @@ msgstr "Records"
 #: modules/records/forms.py:341
 #: modules/records/templates/records/manage_links.html:29
 #: modules/records/templates/records/snippets/view_links.html:25
-#: templates/base.html:48
+#: templates/base.html:49
 msgid "Collections"
 msgstr "Collections"
 
@@ -391,7 +393,7 @@ msgstr "Templates"
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
 #: modules/groups/views.py:74 modules/records/forms.py:352
-#: modules/templates/forms.py:243 templates/base.html:49
+#: modules/templates/forms.py:243 templates/base.html:50
 msgid "Groups"
 msgstr "Gruppen"
 
@@ -451,34 +453,38 @@ msgstr "Keine Templates."
 msgid "No groups."
 msgstr "Keine Gruppen."
 
-#: modules/accounts/templates/accounts/view_user.html:31
+#: modules/accounts/templates/accounts/view_user.html:32
 msgid "Inactive"
 msgstr "Inaktiv"
 
-#: modules/accounts/templates/accounts/view_user.html:42
+#: modules/accounts/templates/accounts/view_user.html:34
+msgid "Deleted"
+msgstr "Gelöscht"
+
+#: modules/accounts/templates/accounts/view_user.html:46
 #: modules/records/templates/records/view_file.html:36
 #: modules/templates/templates/templates/snippets/view_overview.html:35
 #: templates/snippets/resources/basic_info.html:26
 msgid "Persistent ID"
 msgstr "Persistente ID"
 
-#: modules/accounts/templates/accounts/view_user.html:48
+#: modules/accounts/templates/accounts/view_user.html:52
 msgid "Only you can view your email address."
 msgstr "Nur Sie können Ihre E-Mail-Adresse sehen."
 
-#: modules/accounts/templates/accounts/view_user.html:59
+#: modules/accounts/templates/accounts/view_user.html:63
 msgid "Confirmed"
 msgstr "Bestätigt"
 
-#: modules/accounts/templates/accounts/view_user.html:70
+#: modules/accounts/templates/accounts/view_user.html:74
 msgid "No information provided."
 msgstr "Keine Angaben gemacht."
 
-#: modules/accounts/templates/accounts/view_user.html:79
+#: modules/accounts/templates/accounts/view_user.html:83
 msgid "Edit profile"
 msgstr "Profil bearbeiten"
 
-#: modules/accounts/templates/accounts/view_user.html:101
+#: modules/accounts/templates/accounts/view_user.html:106
 msgid "Also known as:"
 msgstr "Auch bekannt als:"
 
@@ -496,7 +502,7 @@ msgstr "Bitte wählen Sie ihre Institution aus"
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:104 templates/base.html:127
+#: modules/settings/views.py:104 templates/base.html:128
 msgid "Profile"
 msgstr "Profil"
 
@@ -570,7 +576,7 @@ msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 #: modules/collections/templates/collections/view_collection.html:24
 #: modules/collections/views.py:310 modules/records/forms.py:216
 #: modules/records/templates/records/view_record.html:26
-#: modules/records/views.py:461
+#: modules/records/views.py:460
 #: modules/templates/templates/templates/view_template.html:24
 #: modules/templates/views.py:311
 msgid "Permissions"
@@ -630,8 +636,8 @@ msgstr "Neue Collection"
 #: modules/collections/views.py:282 modules/collections/views.py:305
 #: modules/groups/views.py:145 modules/groups/views.py:176
 #: modules/records/views.py:294 modules/records/views.py:427
-#: modules/records/views.py:435 modules/records/views.py:457
-#: modules/records/views.py:582 modules/settings/views.py:95
+#: modules/records/views.py:434 modules/records/views.py:456
+#: modules/records/views.py:581 modules/settings/views.py:95
 #: modules/templates/views.py:237 modules/templates/views.py:271
 #: modules/templates/views.py:307
 msgid "Changes saved successfully."
@@ -642,14 +648,14 @@ msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
 #: modules/collections/views.py:193 modules/groups/views.py:152
-#: modules/records/views.py:301 modules/records/views.py:590
+#: modules/records/views.py:301 modules/records/views.py:589
 #: modules/templates/views.py:244 modules/templates/views.py:278
 msgid "Edit"
 msgstr "Bearbeiten"
 
 #: modules/collections/views.py:259
 #: modules/records/templates/records/view_record.html:25
-#: modules/records/views.py:439
+#: modules/records/views.py:438
 msgid "Links"
 msgstr "Links"
 
@@ -659,7 +665,7 @@ msgstr "Links"
 #: modules/groups/views.py:195
 #: modules/records/templates/records/view_revision.html:30
 #: modules/records/templates/records/view_revision.html:34
-#: modules/records/views.py:507 modules/records/views.py:525
+#: modules/records/views.py:506 modules/records/views.py:524
 msgid "Revision"
 msgstr "Revision"
 
@@ -738,7 +744,7 @@ msgstr "Nach Records suchen"
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:118 templates/base.html:82
+#: modules/main/api/internal/get.py:118 templates/base.html:83
 msgid "Collection"
 msgstr "Collection"
 
@@ -833,7 +839,7 @@ msgstr "Gruppenrollen"
 #: modules/main/templates/main/help.html:19
 #: modules/main/templates/main/home.html:35
 #: modules/main/templates/main/index.html:37 modules/main/views.py:91
-#: templates/base.html:218
+#: templates/base.html:225
 msgid "Help"
 msgstr "Hilfe"
 
@@ -963,7 +969,7 @@ msgid "No members."
 msgstr "Keine Mitglieder."
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:119 templates/base.html:87
+#: modules/main/api/internal/get.py:119 templates/base.html:88
 msgid "Group"
 msgstr "Gruppe"
 
@@ -987,13 +993,13 @@ msgstr "Mit dieser Gruppe geteilte Records"
 msgid "Templates shared with this group"
 msgstr "Mit dieser Gruppe geteilte Templates"
 
-#: modules/main/views.py:75 templates/base.html:42 templates/base.html:216
+#: modules/main/views.py:75 templates/base.html:43 templates/base.html:223
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr "Home"
 
 #: modules/main/templates/main/about.html:19 modules/main/views.py:85
-#: modules/settings/forms.py:64 templates/base.html:217
+#: modules/settings/forms.py:64 templates/base.html:224
 msgid "About"
 msgstr "Über"
 
@@ -1001,7 +1007,7 @@ msgstr "Über"
 #: modules/records/templates/records/snippets/link_records.html:40
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
-#: templates/base.html:77
+#: templates/base.html:78
 msgid "Record"
 msgstr "Record"
 
@@ -1011,7 +1017,7 @@ msgid "Template"
 msgstr "Template"
 
 #: modules/main/templates/main/about.html:22
-#: modules/main/templates/main/about.html:48 templates/base.html:241
+#: modules/main/templates/main/about.html:48 templates/base.html:248
 msgid "https://www.kit.edu/english"
 msgstr "https://www.kit.edu"
 
@@ -1229,7 +1235,7 @@ msgstr "Record erstellen"
 #: modules/records/forms.py:314
 #: modules/records/templates/records/snippets/link_records.html:39
 #: modules/settings/forms.py:123
-#: modules/settings/templates/settings/manage_tokens.html:98
+#: modules/settings/templates/settings/manage_tokens.html:99
 msgid "Name"
 msgstr "Name"
 
@@ -1288,19 +1294,19 @@ msgstr "Publizierungs-Task erfolgreich gestartet."
 
 #: modules/records/templates/records/snippets/view_files.html:24
 #: modules/records/templates/records/view_record.html:24
-#: modules/records/views.py:489
+#: modules/records/views.py:488
 msgid "Files"
 msgstr "Dateien"
 
-#: modules/records/views.py:543
+#: modules/records/views.py:542
 msgid "Record deleted successfully."
 msgstr "Record erfolgreich gelöscht."
 
-#: modules/records/views.py:587
+#: modules/records/views.py:586
 msgid "Error editing file."
 msgstr "Fehler beim Bearbeiten der Datei."
 
-#: modules/records/views.py:609
+#: modules/records/views.py:608
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
@@ -1421,7 +1427,7 @@ msgstr "Erstellt von"
 
 #: modules/records/templates/records/snippets/link_records.html:41
 #: modules/records/templates/records/view_file.html:70
-#: modules/settings/templates/settings/manage_tokens.html:99
+#: modules/settings/templates/settings/manage_tokens.html:100
 #: modules/templates/templates/templates/snippets/view_overview.html:97
 #: templates/snippets/resources/basic_info.html:45
 #: templates/snippets/resources/search/form.html:61
@@ -1552,7 +1558,7 @@ msgid "Repeat new password"
 msgstr "Neues Passwort wiederholen"
 
 #: modules/settings/forms.py:132
-#: modules/settings/templates/settings/manage_tokens.html:100
+#: modules/settings/templates/settings/manage_tokens.html:101
 msgid "Expires at"
 msgstr "Läuft ab am"
 
@@ -1581,7 +1587,7 @@ msgstr "Access Token erfolgreich erstellt."
 msgid "Error creating access token."
 msgstr "Fehler beim Erstellen des Access Tokens."
 
-#: modules/settings/templates/settings/manage_tokens.html:92
+#: modules/settings/templates/settings/manage_tokens.html:93
 #: modules/settings/templates/settings/snippets/menu.html:29
 #: modules/settings/views.py:165
 msgid "Access tokens"
@@ -1610,7 +1616,7 @@ msgid "Trash"
 msgstr "Papierkorb"
 
 #: modules/settings/templates/settings/base.html:19
-#: modules/settings/templates/settings/base.html:24 templates/base.html:133
+#: modules/settings/templates/settings/base.html:24 templates/base.html:134
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -1648,6 +1654,7 @@ msgid "A new personal access token has been created."
 msgstr "Ein neues persönliches Access Token wurde erstellt."
 
 #: modules/settings/templates/settings/manage_tokens.html:31
+#: modules/sysadmin/templates/sysadmin/manage_users.html:33
 msgid "Please keep it somewhere safe as you will not be able to access it again."
 msgstr ""
 "Bitte bewahren Sie es an einem sicheren Ort auf, da Sie später nicht mehr"
@@ -1657,35 +1664,35 @@ msgstr ""
 msgid "Your personal access token"
 msgstr "Ihr persönliches Access Token"
 
-#: modules/settings/templates/settings/manage_tokens.html:51
-#: modules/settings/templates/settings/manage_tokens.html:101
+#: modules/settings/templates/settings/manage_tokens.html:52
+#: modules/settings/templates/settings/manage_tokens.html:102
 msgid "Scopes"
 msgstr "Scopes"
 
-#: modules/settings/templates/settings/manage_tokens.html:55
+#: modules/settings/templates/settings/manage_tokens.html:56
 msgid "Scopes can restrict a token's access to specific resources or actions."
 msgstr ""
 "Scopes können den Zugriff eines Tokens auf bestimmte Ressourcen oder "
 "Aktionen einschränken."
 
-#: modules/settings/templates/settings/manage_tokens.html:87
+#: modules/settings/templates/settings/manage_tokens.html:88
 msgid "No access tokens."
 msgstr "Keine Access Tokens."
 
-#: modules/settings/templates/settings/manage_tokens.html:109
+#: modules/settings/templates/settings/manage_tokens.html:110
 msgid "Expired"
 msgstr "Abgelaufen"
 
-#: modules/settings/templates/settings/manage_tokens.html:126
-#: modules/settings/templates/settings/manage_tokens.html:145
+#: modules/settings/templates/settings/manage_tokens.html:127
+#: modules/settings/templates/settings/manage_tokens.html:146
 msgid "Never"
 msgstr "Nie"
 
-#: modules/settings/templates/settings/manage_tokens.html:134
+#: modules/settings/templates/settings/manage_tokens.html:135
 msgid "Full access"
 msgstr "Vollzugriff"
 
-#: modules/settings/templates/settings/manage_tokens.html:144
+#: modules/settings/templates/settings/manage_tokens.html:145
 msgid "Last used:"
 msgstr "Zuletzt verwendet:"
 
@@ -1710,6 +1717,124 @@ msgstr "Gelöscht am"
 #: modules/settings/templates/settings/manage_trash.html:78
 msgid "Restore"
 msgstr "Wiederherstellen"
+
+#: modules/sysadmin/templates/sysadmin/snippets/menu.html:19
+#: modules/sysadmin/views.py:65
+msgid "Information"
+msgstr "Informationen"
+
+#: modules/sysadmin/views.py:106
+msgid "User created successfully."
+msgstr "Benutzer erfolgreich erstellt."
+
+#: modules/sysadmin/views.py:112
+msgid "Error creating user."
+msgstr "Fehler beim Erstellen des Benutzers."
+
+#: modules/sysadmin/templates/sysadmin/snippets/menu.html:23
+#: modules/sysadmin/views.py:116
+msgid "User management"
+msgstr "Benutzerverwaltung"
+
+#: modules/sysadmin/templates/sysadmin/base.html:19
+#: modules/sysadmin/templates/sysadmin/base.html:24
+#: modules/sysadmin/templates/sysadmin/manage_users.html:130
+#: templates/base.html:139
+msgid "Sysadmin"
+msgstr "Sysadmin"
+
+#: modules/sysadmin/templates/sysadmin/information.html:23
+msgid "Kadi4Mat version"
+msgstr "Kadi4Mat-Version"
+
+#: modules/sysadmin/templates/sysadmin/information.html:31
+msgid "Could not retrieve latest version"
+msgstr "Konnte die neueste Version nicht abrufen"
+
+#: modules/sysadmin/templates/sysadmin/information.html:34
+msgid "Latest version"
+msgstr "Neueste Version"
+
+#: modules/sysadmin/templates/sysadmin/information.html:37
+#, python-format
+msgid "Update to v%(version)s available"
+msgstr "Update auf v%(version)s verfügbar"
+
+#: modules/sysadmin/templates/sysadmin/information.html:42
+msgid "Usage statistics"
+msgstr "Nutzungsstatistiken"
+
+#: modules/sysadmin/templates/sysadmin/information.html:45
+msgid "Active users"
+msgstr "Aktive Benutzer"
+
+#: modules/sysadmin/templates/sysadmin/information.html:46
+msgid "Total number of records"
+msgstr "Gesamtzahl der Records"
+
+#: modules/sysadmin/templates/sysadmin/information.html:47
+msgid "Total number of record files"
+msgstr "Gesamtzahl der Recorddateien"
+
+#: modules/sysadmin/templates/sysadmin/information.html:50
+msgid "Total size of record files"
+msgstr "Gesamtgröße der Recorddateien"
+
+#: modules/sysadmin/templates/sysadmin/information.html:52
+msgid "Total number of collections"
+msgstr "Gesamtzahl der Collections"
+
+#: modules/sysadmin/templates/sysadmin/information.html:53
+msgid "Total number of groups"
+msgstr "Gesamtzahl der Gruppen"
+
+#: modules/sysadmin/templates/sysadmin/information.html:54
+msgid "Total number of templates"
+msgstr "Gesamtzahl der Templates"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:30
+#, python-format
+msgid "Local user '%(username)s' was registered with an initial password."
+msgstr ""
+"Der lokale Benutzer '%(username)s' wurde mit einem Initialpasswort "
+"registriert."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:35
+msgid "Initial user password"
+msgstr "Initiales Benutzerpasswort"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:57
+#: modules/sysadmin/templates/sysadmin/manage_users.html:60
+msgid "System role permissions"
+msgstr "Berechtigungen für Systemrollen"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:67
+msgid "Can manage any resource."
+msgstr "Kann jede Ressource verwalten."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:73
+msgid "Can create new resources."
+msgstr "Kann neue Ressourcen erstellen."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:79
+msgid "Read only access."
+msgstr "Nur Lesezugriff."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:87
+msgid "User"
+msgstr "Benutzer"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:88
+msgid "System role"
+msgstr "Systemrolle"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:117
+msgid "Active"
+msgstr "Aktiv"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:148
+msgid "Register a new local user"
+msgstr "Einen neuen lokalen Benutzer registrieren"
 
 #: modules/templates/forms.py:62
 msgid "Unique identifier of this template."
@@ -1817,31 +1942,31 @@ msgstr "Workflows nach Namen filtern"
 msgid "No workflows."
 msgstr "Keine Workflows."
 
-#: templates/base.html:73
+#: templates/base.html:74
 msgid "New resource"
 msgstr "Neue Ressource"
 
-#: templates/base.html:95
+#: templates/base.html:96
 msgid "New template"
 msgstr "Neues Template"
 
-#: templates/base.html:130
+#: templates/base.html:131
 msgid "My resources"
 msgstr "Meine Ressourcen"
 
-#: templates/base.html:137 templates/base.html:145
+#: templates/base.html:144 templates/base.html:152
 msgid "Logout"
 msgstr "Ausloggen"
 
-#: templates/base.html:225
+#: templates/base.html:232
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:228
+#: templates/base.html:235
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: templates/base.html:242
+#: templates/base.html:249
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
 

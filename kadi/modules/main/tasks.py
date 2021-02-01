@@ -18,6 +18,8 @@ from flask import current_app
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.utils import utcnow
+from kadi.modules.accounts.core import purge_user
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.core import purge_group
@@ -27,14 +29,9 @@ from kadi.modules.records.models import Record
 
 
 def clean_resources(inside_task=False):
-    """Clean all deleted and expired resources.
+    """Clean all deleted users and expired, deleted resources.
 
     Note that this function may issue one or more database commits.
-
-    A resource's expiration date is defined as ``RESOURCES_MAX_AGE`` in the
-    application's configuration. The resources that will be cleaned currently consist of
-    soft-deleted instances of :class:`.Record`, :class:`.Collection` and
-    :class:`.Group`.
 
     :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
@@ -75,6 +72,17 @@ def clean_resources(inside_task=False):
 
     for group in groups:
         purge_group(group)
+
+    db.session.commit()
+
+    # Purge deleted users.
+    users = User.query.filter(User.state == "deleted")
+
+    if inside_task and users.count() > 0:
+        current_app.logger.info(f"Purging {users.count()} deleted user(s).")
+
+    for user in users:
+        purge_user(user)
 
     db.session.commit()
 

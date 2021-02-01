@@ -19,6 +19,14 @@ Note that the configuration file of Kadi4Mat is a normal Python file. This
 means that it always has to be syntactically correct, but it also allows
 imports, calculations and all other Python features.
 
+Some configuration aspects may also be done via the graphical sysadmin web
+interface, which is only available to users marked as sysadmin. To initially
+set a user as sysadmin, the Kadi CLI can be used:
+
+.. code-block:: bash
+
+  kadi users sysadmin <user_id>
+
 Authentication
 --------------
 
@@ -52,7 +60,7 @@ Local authentication
 
 Accounts based on local authentication are managed by Kadi4Mat itself.
 Therefore, this option requires separate accounts to use Kadi4Mat, but is also
-the easiest option to setup and use. Local users can also change their own
+the easiest option to set up and use. Local users can also change their own
 password and email address.
 
 .. code-block:: python3
@@ -79,6 +87,8 @@ created manually via the Kadi CLI:
 .. code-block:: bash
 
   kadi users create
+
+Sysadmins can also create users via the graphical sysadmin web interface.
 
 LDAP authentication
 ~~~~~~~~~~~~~~~~~~~

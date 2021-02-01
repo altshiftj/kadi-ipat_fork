@@ -4,6 +4,7 @@
 
 **Enhancements/New features**
 
+* Added the first version of a sysadmin interface.
 * Various smaller UI improvements.
 
 **Bugfixes**
