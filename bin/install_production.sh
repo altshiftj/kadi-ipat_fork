@@ -47,14 +47,6 @@ info() {
   tput sgr0
 }
 
-success() {
-  echo ""
-  tput bold
-  tput setaf 2
-  echo "$1"
-  tput sgr0
-}
-
 kadi() {
   sudo -H -u $KADI_USER bash -c "source ~/.profile && $1"
 }
@@ -100,8 +92,13 @@ apt install -y openssl libmagic1 python3 virtualenv postgresql redis-server elas
                uwsgi uwsgi-plugin-python3 apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
 
 
-info "Enabling and starting Elasticsearch..."
+info "Configuring and starting Elasticsearch..."
 
+# Increase the start timeout of Elasticsearch from 90 seconds to 180 seconds.
+mkdir /etc/systemd/system/elasticsearch.service.d
+echo -e "[Service]\nTimeoutStartSec=180" > /etc/systemd/system/elasticsearch.service.d/startup-timeout.conf
+
+systemctl daemon-reload
 systemctl enable elasticsearch.service
 systemctl start elasticsearch.service
 
@@ -273,12 +270,17 @@ info "Restarting services..."
 systemctl restart apache2 uwsgi kadi-celery kadi-celerybeat
 echo "Restarted services."
 
-
-success "Setup finished successfully!"
-echo "Note that the web server is currently using a self-signed certificate, which should only be used internally or for testing."
-echo "Once you want to use another certificate, make sure to adapt the corresponding values in the Apache configuration file ('${APACHE_CONFIG_FILE}')."
-echo "The generated certificate file ('${DEFAULT_CERT_FILE}') and key file ('${DEFAULT_KEY_FILE}') can be safely deleted afterwards."
-echo "Also, please recheck and, if necessary, adapt the Kadi ('${KADI_CONFIG_FILE}') and uwsgi ('${UWSGI_CONFIG_FILE}') configuration files."
+echo ""
+tput bold
+tput setaf 2
+echo "Setup finished successfully! Kadi4Mat should now be reachable at https://${SERVER_NAME} (note that ports 80 and 443 need to accessible)."
+tput setaf 7
+echo "Please also note the following:"
+tput sgr0
+echo "The web server is currently using a self-signed certificate, which should only be used internally or for testing." \
+     "Once you want to use another certificate, make sure to adapt the corresponding values in the Apache configuration file ('${APACHE_CONFIG_FILE}')." \
+     "The generated certificate file ('${DEFAULT_CERT_FILE}') and key file ('${DEFAULT_KEY_FILE}') can be safely deleted afterwards."
+echo "Also, pease recheck and, if necessary, adapt the Kadi ('${KADI_CONFIG_FILE}') and uwsgi ('${UWSGI_CONFIG_FILE}') configuration files."
 
 }
 

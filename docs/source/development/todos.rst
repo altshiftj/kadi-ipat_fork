@@ -47,8 +47,10 @@ Improvements
 
 * ``Docs`` Incomplete/missing chapters in the documentation
 
-  * Installation: Installation under different systems/environments,
-    administration beyond simply installing the application
+  * Installation: Installation under different systems/environments (including
+    running external services like Postgres, Elasticsearch, etc. on different
+    servers and securing them appropriately) and other administration aspects
+    beyond simply installing the application
   * API reference: Documenting the frontend code and extracting the appropriate
     docstrings (e.g. using JSDoc which can also be integrated with Sphinx)
 
@@ -336,12 +338,6 @@ Ideas
   * Project views can simply be logical groupings of different resources
     (users, groups, records, etc.), allowing easier resource organization and
     management
-
-* ``Other`` ``UI`` Provide a system administrator view to manage/configure
-  different aspects of the application directly from the frontend
-
-  * Requires the ability to assign users as system administrator
-  * Could also be used to manage users, i.e. (de)activate their accounts
 
 * ``Search`` Index text-based data or other data displaying text (e.g. PDFs)
   for searching

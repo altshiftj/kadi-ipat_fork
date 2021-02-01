@@ -1,10 +1,8 @@
 Manual installation
 ===================
 
-Manual installation is recommended for first-time installations, as all
-necessary steps are explained in more detail. The installation steps are
-supposed to be run on a freshly installed server or virtual machine running a
-current version of Debian or Ubuntu.
+The described installation steps are supposed to be run on a freshly installed
+server or virtual machine running a current version of Debian or Ubuntu.
 
 .. include:: ../_dependencies.rst
 
@@ -182,7 +180,8 @@ The command will ask, among others, for a certificate and a key file, used to
 encrypt the HTTP traffic using SSL/TLS (HTTPS). For testing or internal usage,
 a self signed certificate may be used, which can be generated like this (note
 that the ``<server_name>`` placeholder has to be substituted with the actual
-name or IP of the host):
+name or IP of the host that was also configured via the Kadi4Mat configuration
+file as ``SERVER_NAME``):
 
 .. code-block:: bash
 
@@ -281,3 +280,14 @@ Finally, all new and modified services have to be restarted:
 .. code-block:: bash
 
   sudo systemctl restart apache2 uwsgi kadi-celery kadi-celerybeat
+
+Accessing Kadi4Mat
+------------------
+
+Kadi4Mat should now be reachable at ``https://<server_name>``. Again, the
+``<server_name>`` placeholder has to be substituted with the actual name or IP
+of the host that was also configured via the Kadi4Mat configuration file as
+``SERVER_NAME``.
+
+To be able to access Kadi4Mat from a different machine, make sure that any
+firewall that may run on the server does not block access to ports 80 and 443.

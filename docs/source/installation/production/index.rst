@@ -2,11 +2,10 @@ Production
 ==========
 
 This section describes how to install and update Kadi4Mat in a production
-environment. There are currently two ways to do this: manual installation and
-installation via setup script. The former is recommended for first-time
-installations, as all necessary steps are explained in more detail. When using
-the installation script instead, it is still highly recommended to check the
-content of the script to see what it does.
+environment. There are currently two ways to do this: installation via setup
+script and manual installation. When using the former, it is still recommended
+to check out the manual installation instructions, as all the necessary steps
+are described in much more detail.
 
 .. note::
 
@@ -25,6 +24,6 @@ content of the script to see what it does.
 .. toctree::
    :maxdepth: 2
 
-   Manual installation <manual>
    Installation via setup script <script>
+   Manual installation <manual>
    Updating the application <updating>
