@@ -13,8 +13,8 @@
 # limitations under the License.
 from flask import current_app
 
-from .backend import EmailBackend
-from .message import EmailMultiAlternatives
+from kadi.vendor.django_mail.backend import EmailBackend
+from kadi.vendor.django_mail.message import EmailMultiAlternatives
 
 
 def send_mail(

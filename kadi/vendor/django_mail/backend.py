@@ -1,4 +1,4 @@
-# Copyright 2020 Karlsruhe Institute of Technology
+# Copyright 2021 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,15 +17,17 @@ import threading
 
 from flask import current_app
 
+from .encoding import DEFAULT_CHARSET
 from .message import sanitize_address
+from .utils import DNS_NAME
 
 
-# pylint: skip-file
+# pylint: disable=missing-function-docstring, too-many-instance-attributes
 
 
 # The following code is taken almost verbatim from Django's email module which is
 # available at the following URL:
-# https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
+# https://github.com/django/django/tree/stable/3.2.x/django/core/mail
 #
 # Django is licensed under the three-clause BSD license:
 #
@@ -92,11 +94,9 @@ class BaseEmailBackend:
 
         The default implementation does nothing.
         """
-        pass
 
     def close(self):
         """Close a network connection."""
-        pass
 
     def __enter__(self):
         try:
@@ -136,31 +136,26 @@ class EmailBackend(BaseEmailBackend):
         timeout=None,
         ssl_keyfile=None,
         ssl_certfile=None,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(fail_silently=fail_silently)
-        self.host = host if host is not None else current_app.config["SMTP_HOST"]
-        self.port = port if port is not None else current_app.config["SMTP_PORT"]
+        self.host = host or current_app.config["SMTP_HOST"]
+        self.port = port or current_app.config["SMTP_PORT"]
         self.username = (
-            username if username is not None else current_app.config["SMTP_USERNAME"]
+            current_app.config["SMTP_USERNAME"] if username is None else username
         )
         self.password = (
-            password if password is not None else current_app.config["SMTP_PASSWORD"]
-        )
-        self.timeout = (
-            timeout if timeout is not None else current_app.config["SMTP_TIMEOUT"]
+            current_app.config["SMTP_PASSWORD"] if password is None else password
         )
         self.use_tls = (
-            use_tls if use_tls is not None else current_app.config["SMTP_USE_TLS"]
+            current_app.config["SMTP_USE_TLS"] if use_tls is None else use_tls
         )
-        self.use_ssl = use_ssl
-        self.ssl_keyfile = ssl_keyfile
-        self.ssl_certfile = ssl_certfile
-        if self.use_ssl and self.use_tls:
-            raise ValueError(
-                "use_tls/use_ssl are mutually exclusive, so only "
-                "set one of those settings to True."
-            )
+        self.timeout = (
+            current_app.config["SMTP_TIMEOUT"] if timeout is None else timeout
+        )
+        self.use_ssl = None
+        self.ssl_keyfile = None
+        self.ssl_certfile = None
         self.connection = None
         self._lock = threading.RLock()
 
@@ -178,7 +173,9 @@ class EmailBackend(BaseEmailBackend):
             # Nothing to do if the connection is already open.
             return False
 
-        connection_params = {}
+        # If local_hostname is not specified, socket.getfqdn() gets used.
+        # For performance, we use the cached FQDN for local_hostname.
+        connection_params = {"local_hostname": DNS_NAME.get_fqdn()}
         if self.timeout is not None:
             connection_params["timeout"] = self.timeout
         if self.use_ssl:
@@ -248,7 +245,7 @@ class EmailBackend(BaseEmailBackend):
         """A helper method that does the actual sending."""
         if not email_message.recipients():
             return False
-        encoding = email_message.encoding or "utf-8"
+        encoding = email_message.encoding or DEFAULT_CHARSET
         from_email = sanitize_address(email_message.from_email, encoding)
         recipients = [
             sanitize_address(addr, encoding) for addr in email_message.recipients()

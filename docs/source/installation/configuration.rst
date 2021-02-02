@@ -17,7 +17,9 @@ also include example configuration files as a reference, e.g. when
 
 Note that the configuration file of Kadi4Mat is a normal Python file. This
 means that it always has to be syntactically correct, but it also allows
-imports, calculations and all other Python features.
+imports, calculations and all other Python features. When changing the
+configuration file while Kadi4Mat is running, it is recommended to restart
+the application (similar to performing an update).
 
 Some configuration aspects may also be done via the graphical sysadmin web
 interface, which is only available to users marked as sysadmin. To initially

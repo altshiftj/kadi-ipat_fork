@@ -112,3 +112,8 @@ This directory is not a Python package, but instead contains different files
 needed for the backend translations.
 
 See also :ref:`Translations <development-translations>`.
+
+vendor
+------
+
+This directory is a Python package that contains adapted third-party code.

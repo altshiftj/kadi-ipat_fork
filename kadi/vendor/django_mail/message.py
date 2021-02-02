@@ -1,4 +1,4 @@
-# Copyright 2020 Karlsruhe Institute of Technology
+# Copyright 2021 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,32 +16,36 @@ from email import charset as Charset
 from email import encoders as Encoders
 from email import generator
 from email import message_from_string
-from email.errors import InvalidHeaderDefect
-from email.errors import NonASCIILocalPartDefect
+from email.errors import HeaderParseError
 from email.header import Header
 from email.headerregistry import Address
+from email.headerregistry import parser
 from email.message import Message
 from email.mime.base import MIMEBase
 from email.mime.message import MIMEMessage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import formataddr
 from email.utils import formatdate
 from email.utils import getaddresses
 from email.utils import make_msgid
-from email.utils import parseaddr
 from io import BytesIO
 from io import StringIO
 from pathlib import Path
 
-from flask import current_app
+from .encoding import DEFAULT_CHARSET
+from .encoding import force_str
+from .encoding import punycode
+from .utils import DNS_NAME
 
 
-# pylint: skip-file
+# pylint: disable=missing-class-docstring, missing-function-docstring
+# pylint: disable=too-many-instance-attributes
 
 
 # The following code is taken almost verbatim from Django's email module which is
 # available at the following URL:
-# https://github.com/django/django/tree/stable/2.2.x/django/core/mail/
+# https://github.com/django/django/tree/stable/3.2.x/django/core/mail
 #
 # Django is licensed under the three-clause BSD license:
 #
@@ -110,11 +114,11 @@ ADDRESS_HEADERS = {
 
 def forbid_multi_line_headers(name, val, encoding):
     """Forbid multi-line headers to prevent header injection."""
+    encoding = encoding or DEFAULT_CHARSET
     val = str(val)  # val may be lazy
     if "\n" in val or "\r" in val:
         raise BadHeaderError(
-            "Header values can't contain newlines (got %r"
-            "for header %r)" % (val, name)
+            f"Header values can't contain newlines (got {val!r} for header {name!r})"
         )
     try:
         val.encode("ascii")
@@ -131,56 +135,48 @@ def forbid_multi_line_headers(name, val, encoding):
     return name, val
 
 
-def split_addr(addr, encoding):
-    """
-    Split the address into local part and domain and encode them.
-
-    When non-ascii characters are present in the local part, it must be
-    MIME-word encoded. The domain name must be idna-encoded if it contains
-    non-ascii characters.
-    """
-    if "@" in addr:
-        localpart, domain = addr.split("@", 1)
-        # Try to get the simplest encoding - ascii if possible so that
-        # to@example.com doesn't become =?utf-8?q?to?=@example.com. This
-        # makes unit testing a bit easier and more readable.
-        try:
-            localpart.encode("ascii")
-        except UnicodeEncodeError:
-            localpart = Header(localpart, encoding).encode()
-        domain = domain.encode("idna").decode("ascii")
-    else:
-        localpart = Header(addr, encoding).encode()
-        domain = ""
-    return (localpart, domain)
-
-
 def sanitize_address(addr, encoding):
     """
     Format a pair of (name, address) or an email address string.
     """
+    address = None
     if not isinstance(addr, tuple):
-        addr = parseaddr(addr)
-    nm, addr = addr
-    localpart, domain = None, None
-    nm = Header(nm, encoding).encode()
-    try:
-        addr.encode("ascii")
-    except UnicodeEncodeError:  # IDN or non-ascii in the local part
-        localpart, domain = split_addr(addr, encoding)
+        addr = force_str(addr)
+        try:
+            token, rest = parser.get_mailbox(addr)
+        except (HeaderParseError, ValueError, IndexError):
+            raise ValueError('Invalid address "%s"' % addr)
+        else:
+            if rest:
+                # The entire email address must be parsed.
+                raise ValueError(
+                    f'Invalid address; only {token} could be parsed from "{addr}"'
+                )
+            nm = token.display_name or ""
+            localpart = token.local_part
+            domain = token.domain or ""
+    else:
+        nm, address = addr
+        localpart, domain = address.rsplit("@", 1)
 
-    # An `email.headerregistry.Address` object is used since
-    # email.utils.formataddr() naively encodes the name as ascii (see #25986).
-    if localpart and domain:
-        address = Address(nm, username=localpart, domain=domain)
-        return str(address)
+    address_parts = nm + localpart + domain
+    if "\n" in address_parts or "\r" in address_parts:
+        raise ValueError("Invalid address; address parts cannot contain newlines.")
 
+    # Avoid UTF-8 encode, if it's possible.
     try:
-        address = Address(nm, addr_spec=addr)
-    except (InvalidHeaderDefect, NonASCIILocalPartDefect):
-        localpart, domain = split_addr(addr, encoding)
-        address = Address(nm, username=localpart, domain=domain)
-    return str(address)
+        nm.encode("ascii")
+        nm = Header(nm).encode()
+    except UnicodeEncodeError:
+        nm = Header(nm, encoding).encode()
+    try:
+        localpart.encode("ascii")
+    except UnicodeEncodeError:
+        localpart = Header(localpart, encoding).encode()
+    domain = punycode(domain)
+
+    parsed_address = Address(username=localpart, domain=domain)
+    return formataddr((nm, parsed_address.addr_spec))
 
 
 class MIMEMixin:
@@ -230,8 +226,8 @@ class SafeMIMEText(MIMEMixin, MIMEText):
     def set_payload(self, payload, charset=None):
         if charset == "utf-8" and not isinstance(charset, Charset.Charset):
             has_long_lines = any(
-                len(l.encode()) > RFC5322_EMAIL_LINE_LENGTH_LIMIT
-                for l in payload.splitlines()
+                len(line.encode()) > RFC5322_EMAIL_LINE_LENGTH_LIMIT
+                for line in payload.splitlines()
             )
             # Quoted-Printable encoding has the side effect of shortening long
             # lines, if any (#22561).
@@ -320,7 +316,8 @@ class EmailMessage:
         return self.connection
 
     def message(self):
-        msg = SafeMIMEText(self.body, self.content_subtype, self.encoding)
+        encoding = self.encoding or DEFAULT_CHARSET
+        msg = SafeMIMEText(self.body, self.content_subtype, encoding)
         msg = self._create_message(msg)
         msg["Subject"] = self.subject
         msg["From"] = self.extra_headers.get("From", self.from_email)
@@ -332,9 +329,14 @@ class EmailMessage:
         # accommodate that when doing comparisons.
         header_names = [key.lower() for key in self.extra_headers]
         if "date" not in header_names:
+            # formatdate() uses stdlib methods to format the date, which use
+            # the stdlib/OS concept of a timezone, however, Django sets the
+            # TZ environment variable based on the TIME_ZONE setting which
+            # will get picked up by formatdate().
             msg["Date"] = formatdate()
         if "message-id" not in header_names:
-            msg["Message-ID"] = make_msgid(domain=current_app.config["SERVER_NAME"])
+            # Use cached DNS_NAME for performance
+            msg["Message-ID"] = make_msgid(domain=DNS_NAME)
         for name, value in self.extra_headers.items():
             if name.lower() != "from":  # From is already handled
                 msg[name] = value
@@ -378,7 +380,7 @@ class EmailMessage:
                 or mimetypes.guess_type(filename)[0]
                 or DEFAULT_ATTACHMENT_MIME_TYPE
             )
-            basetype, subtype = mimetype.split("/", 1)
+            basetype, _ = mimetype.split("/", 1)
 
             if basetype == "text":
                 if isinstance(content, bytes):
@@ -412,8 +414,9 @@ class EmailMessage:
 
     def _create_attachments(self, msg):
         if self.attachments:
+            encoding = self.encoding or DEFAULT_CHARSET
             body_msg = msg
-            msg = SafeMIMEMultipart(_subtype=self.mixed_subtype, encoding=self.encoding)
+            msg = SafeMIMEMultipart(_subtype=self.mixed_subtype, encoding=encoding)
             if self.body or body_msg.is_multipart():
                 msg.attach(body_msg)
             for attachment in self.attachments:
@@ -432,7 +435,8 @@ class EmailMessage:
         """
         basetype, subtype = mimetype.split("/", 1)
         if basetype == "text":
-            attachment = SafeMIMEText(content, subtype, self.encoding)
+            encoding = self.encoding or DEFAULT_CHARSET
+            attachment = SafeMIMEText(content, subtype, encoding)
         elif basetype == "message" and subtype == "rfc822":
             # Bug #18967: per RFC2046 s5.2.1, message/rfc822 attachments
             # must not be base64 encoded.
@@ -442,7 +446,7 @@ class EmailMessage:
             elif not isinstance(content, Message):
                 # For compatibility with existing code, parse the message
                 # into an email.Message object if it is not one already.
-                content = message_from_string(content)
+                content = message_from_string(force_str(content))
 
             attachment = SafeMIMEMessage(content, subtype)
         else:
@@ -532,10 +536,11 @@ class EmailMultiAlternatives(EmailMessage):
         return self._create_attachments(self._create_alternatives(msg))
 
     def _create_alternatives(self, msg):
+        encoding = self.encoding or DEFAULT_CHARSET
         if self.alternatives:
             body_msg = msg
             msg = SafeMIMEMultipart(
-                _subtype=self.alternative_subtype, encoding=self.encoding
+                _subtype=self.alternative_subtype, encoding=encoding
             )
             if self.body:
                 msg.attach(body_msg)
