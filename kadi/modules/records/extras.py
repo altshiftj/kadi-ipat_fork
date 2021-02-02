@@ -90,17 +90,20 @@ class ExtraSchema(KadiSchema):
 
     type = NonEmptyString(required=True, filters=[strip])
 
-    def _validation_error(self, message, index, field=None):
-        if field is not None:
-            message = {field: [message]}
+    @staticmethod
+    def _add_validation_error(errors, index, field, message):
+        if index not in errors:
+            errors[index] = {field: [message]}
+        elif field not in errors[index]:
+            errors[index][field] = [message]
+        else:
+            errors[index][field].append(message)
 
-        message = {index: message}
-        raise ValidationError(message)
-
-    @validates_schema(pass_many=True)
+    @validates_schema(pass_many=True, skip_on_field_errors=False)
     def _validates_schema(self, data, many, **kwargs):
-        prev_keys = set()
         data = data if many else [data]
+        validation_errors = {}
+        prev_keys = set()
 
         for index, extra in enumerate(data):
             key = extra.get("key")
@@ -117,18 +120,22 @@ class ExtraSchema(KadiSchema):
 
             if type_value not in ["int", "float"]:
                 if unit is not None:
-                    self._validation_error(
-                        f"Cannot be used together with {type_value}.",
+                    self._add_validation_error(
+                        validation_errors,
                         index,
-                        field="unit",
+                        "unit",
+                        f"Cannot be used together with {type_value}.",
                     )
 
                 # If no unit can be given it should not be included in the output at
                 # all.
-                del extra["unit"]
+                if "unit" in extra:
+                    del extra["unit"]
 
             if key in prev_keys:
-                self._validation_error("Duplicate value.", index, field="key")
+                self._add_validation_error(
+                    validation_errors, index, "key", "Duplicate value."
+                )
 
             if type_value not in [
                 "str",
@@ -139,7 +146,9 @@ class ExtraSchema(KadiSchema):
                 "dict",
                 "list",
             ]:
-                self._validation_error("Invalid value.", index, field="type")
+                self._add_validation_error(
+                    validation_errors, index, "type", "Invalid value."
+                )
             else:
                 if type_value in ["dict", "list"]:
                     if type_value == "list":
@@ -158,9 +167,7 @@ class ExtraSchema(KadiSchema):
                         if not is_iterable(value):
                             messages = {0: messages}
 
-                        # Use the previous messages to get a meaningful error index
-                        # chain for nested values.
-                        self._validation_error(messages, index)
+                        validation_errors[index] = {"value": messages}
 
                 elif value is not None:
                     validation_error = False
@@ -202,12 +209,18 @@ class ExtraSchema(KadiSchema):
                         validation_error = True
 
                     if validation_error:
-                        self._validation_error(
-                            f"Not a valid {type_value}.", index, field="value"
+                        self._add_validation_error(
+                            validation_errors,
+                            index,
+                            "value",
+                            f"Not a valid {type_value}.",
                         )
 
             if key:
                 prev_keys.add(key)
+
+        if validation_errors:
+            raise ValidationError(validation_errors)
 
 
 def _str_to_value(string, type_value):
@@ -392,7 +405,7 @@ def parse_extra_formdata(formdata=None):
                     {
                         "key": {"value": "foo", "errors": []},
                         "value": {"value": "1", "errors": []},
-                        "unit": {"value": ", "errors": []},
+                        "unit": {"value": "", "errors": []},
                         "type": {"value": "int", "errors": []},
                     }
                 ]
