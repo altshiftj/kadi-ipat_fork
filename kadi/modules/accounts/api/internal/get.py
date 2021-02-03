@@ -50,7 +50,7 @@ def preview_user_image(id):
         filepath = create_misc_uploads_path(str(user.image_name))
 
         if os.path.isfile(filepath):
-            return send_file(filepath, mimetype="image/jpeg")
+            return send_file(filepath, mimetype="image/jpeg", cache_timeout=31536000)
 
     abort(404)
 

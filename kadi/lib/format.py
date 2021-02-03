@@ -84,12 +84,12 @@ def pretty_type_name(cls_or_string):
 def timestamp(date_time=None, include_micro=False):
     """Build a UTC timestamp from a specific date and time.
 
-    The timestamp will be in the form of ``"%Y%m%d%H%M%S"``.
+    The timestamp will be in the form of ``"YYYYMMDDHHmmss"``.
 
     :param date_time: (optional) A datetime object as specified in Python's ``datetime``
         module. Defaults to the current time.
     :param include_micro: (optional) Flag indicating whether to include microseconds in
-        the timestamp or not.
+        the timestamp as well or not.
     :return: The timestamp as string.
     """
     fmt = "%Y%m%d%H%M%S"

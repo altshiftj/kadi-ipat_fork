@@ -94,13 +94,11 @@
           </div>
         </div>
       </div>
-      <small class="text-muted" v-if="previewData">
-        <div class="d-flex justify-content-between">
-          <span>
-            <i class="fas fa-exclamation-circle"></i> {% trans %}Note that preview data may be truncated.{% endtrans %}
-          </span>
-        </div>
-      </small>
+      <div v-if="previewData">
+        <small class="text-muted">
+          <i class="fas fa-exclamation-circle"></i> {% trans %}Note that preview data may be truncated.{% endtrans %}
+        </small>
+      </div>
       <em class="text-muted" v-if="initialized && !previewData">{% trans %}No preview available.{% endtrans %}</em>
       <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
     </div>

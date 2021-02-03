@@ -41,7 +41,7 @@ def preview_group_image(id):
         filepath = create_misc_uploads_path(str(group.image_name))
 
         if os.path.isfile(filepath):
-            return send_file(filepath, mimetype="image/jpeg")
+            return send_file(filepath, mimetype="image/jpeg", cache_timeout=31536000)
 
     abort(404)
 
