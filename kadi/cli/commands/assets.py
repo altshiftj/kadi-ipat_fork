@@ -28,6 +28,7 @@ from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.lib.storage.local import LocalStorage
 
+
 # The following codes are slightly modified versions of flask-static-digest, which is
 # available at the following URL: https://github.com/nickjj/flask-static-digest
 #

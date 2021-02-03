@@ -32,8 +32,8 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 
 
-# The following codes are slightly modified versions of httpdomain's "autoflask"
-# directive and helper functions, which are available at the following URL:
+# The following codes are slightly modified versions of httpdomain's autoflask directive
+# and helper functions, which are available at the following URL:
 # https://github.com/sphinx-contrib/httpdomain/tree/1.7/sphinxcontrib/autohttp
 #
 # httpdomain is licensed under the two-clause BSD license:
