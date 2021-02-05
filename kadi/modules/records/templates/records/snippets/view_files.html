@@ -12,9 +12,8 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<dynamic-pagination placeholder="No files."
-                    filter-param="&filter"
-                    :endpoint="kadi.js_resources.get_files_endpoint"
+<dynamic-pagination endpoint="{{ url_for('api.get_files', id=record.id) }}"
+                    placeholder="{% trans %}No files.{% endtrans %}"
                     :enable-filter="true"
                     :per-page="5"
                     ref="filesPagination">

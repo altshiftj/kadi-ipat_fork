@@ -13,12 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint"
-                      :placeholder="placeholder"
-                      :per-page="perPage"
-                      :enable-filter="enableFilter"
-                      :filter-placeholder="filterPlaceholder"
-                      :filter-param="filterParam">
+  <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" :enable-filter="enableFilter">
     <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
@@ -60,23 +55,15 @@
 export default {
   props: {
     title: String,
-    placeholder: String,
     endpoint: String,
+    placeholder: String,
     perPage: {
       type: Number,
       default: 6,
     },
     enableFilter: {
       type: Boolean,
-      default: false,
-    },
-    filterPlaceholder: {
-      type: String,
-      default: 'Filter',
-    },
-    filterParam: {
-      type: String,
-      default: '&filter',
+      default: true,
     },
     enableDescription: {
       type: Boolean,

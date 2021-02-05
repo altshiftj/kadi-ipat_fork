@@ -15,8 +15,8 @@
 <submission-form selector="#{{ record_form.submit.id }}">
   {{ render_csrf() }}
 
-  <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
-                        placeholder="{% trans %}Search for records{% endtrans %}"
+  <dynamic-select-field placeholder="{% trans %}Search for records{% endtrans %}"
+                        endpoint="{{ url_for('api.select_records') }}"
                         :field="{{ json_field(record_form.record) }}"
                         :request-params="{action: ['read', 'link'], exclude: [{{ record.id }}]}">
   </dynamic-select-field>
@@ -24,9 +24,10 @@
   <submit-field :field="{{ json_field(record_form.submit) }}"></submit-field>
 </submission-form>
 <hr>
-<dynamic-pagination endpoint="{{ url_for('api.get_record_links', id=record.id, action=['link'], _internal=True) }}"
+<dynamic-pagination endpoint="{{ url_for('api.get_record_links', id=record.id, action=['link']) }}"
                     placeholder="{% trans %}No records.{% endtrans %}"
                     :per-page="5"
+                    :enable-filter="true"
                     ref="pagination">
   <template #default="props">
     <p>

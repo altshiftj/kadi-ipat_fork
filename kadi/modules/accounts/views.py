@@ -370,11 +370,7 @@ def users():
 
     Allows users to filter for users.
     """
-    return render_template(
-        "accounts/users.html",
-        title=_("Users"),
-        js_resources={"get_users_endpoint": url_for("api.get_users")},
-    )
+    return render_template("accounts/users.html", title=_("Users"))
 
 
 @bp.route("/users/<int:id>")

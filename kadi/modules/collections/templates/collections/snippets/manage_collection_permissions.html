@@ -36,12 +36,12 @@
 <resource-permissions title="{% trans %}User roles{% endtrans %}"
                       placeholder="{% trans %}No users.{% endtrans %}"
                       endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id,
-                                           exclude=[collection.creator.id], _internal=True) }}"
+                                           exclude=[collection.creator.id]) }}"
                       :roles="{{ get_object_roles('collection') | force_json }}">
 </resource-permissions>
 <hr>
 <resource-permissions title="{% trans %}Group roles{% endtrans %}"
                       placeholder="{% trans %}No groups.{% endtrans %}"
-                      endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id, _internal=True) }}"
+                      endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id) }}"
                       :roles="{{ get_object_roles('collection') | force_json }}">
 </resource-permissions>

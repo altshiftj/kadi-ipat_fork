@@ -50,11 +50,7 @@ def templates():
 
     Allows users to filter for templates or create new ones.
     """
-    return render_template(
-        "templates/templates.html",
-        title=_("Templates"),
-        js_resources={"get_templates_endpoint": url_for("api.get_templates")},
-    )
+    return render_template("templates/templates.html", title=_("Templates"))
 
 
 @bp.route("/new/<type>", methods=["GET", "POST"])

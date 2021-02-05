@@ -13,5 +13,5 @@
  # limitations under the License. #}
 
 <revision-items title="{% trans %}Revisions{% endtrans %}"
-                endpoint="{{ url_for('api.get_group_revisions', id=group.id, _internal=True) }}">
+                endpoint="{{ url_for('api.get_group_revisions', id=group.id) }}">
 </revision-items>

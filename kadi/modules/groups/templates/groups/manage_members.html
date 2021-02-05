@@ -42,8 +42,7 @@
       <hr>
       <resource-permissions title="{% trans %}Members{% endtrans %}"
                             placeholder="{% trans %}No members.{% endtrans %}"
-                            endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.creator.id],
-                                                 _internal=True) }}"
+                            endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.creator.id]) }}"
                             :roles="{{ get_object_roles('group') | force_json }}">
       </resource-permissions>
     </div>

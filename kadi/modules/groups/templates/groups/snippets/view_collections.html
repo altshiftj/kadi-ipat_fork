@@ -14,7 +14,5 @@
 
 <resource-view title="{% trans %}Collections shared with this group{% endtrans %}"
                placeholder="{% trans %}No collections.{% endtrans %}"
-               endpoint="{{ url_for('api.get_group_collections', id=group.id) }}"
-               :per-page="6"
-               :enable-filter="true">
+               endpoint="{{ url_for('api.get_group_collections', id=group.id) }}">
 </resource-view>

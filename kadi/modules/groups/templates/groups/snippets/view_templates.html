@@ -13,8 +13,5 @@
  # limitations under the License. #}
 
 <template-view title="{% trans %}Templates shared with this group{% endtrans %}"
-               placeholder="{% trans %}No templates.{% endtrans %}"
-               endpoint="{{ url_for('api.get_group_templates', id=group.id) }}"
-               :per-page="6"
-               :enable-filter="true">
+               endpoint="{{ url_for('api.get_group_templates', id=group.id) }}">
 </template-view>

@@ -55,8 +55,6 @@
 <hr>
 <resource-view title="{% trans %}Linked records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['permissions'],
-                                    _internal=True) }}"
-               :enable-description="false"
-               :enable-filter="true">
+               endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['permissions']) }}"
+               :enable-description="false">
 </resource-view>

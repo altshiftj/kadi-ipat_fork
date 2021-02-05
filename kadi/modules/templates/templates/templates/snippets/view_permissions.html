@@ -14,11 +14,11 @@
 
 <resource-permissions-view title="{% trans %}User roles{% endtrans %}"
                            placeholder="{% trans %}No users.{% endtrans %}"
-                           endpoint="{{ url_for('api.get_template_user_roles', id=template.id, _internal=True) }}"
+                           endpoint="{{ url_for('api.get_template_user_roles', id=template.id) }}"
                            :creator="{{ template.creator.id }}">
 </resource-permissions-view>
 <hr>
 <resource-permissions-view title="{% trans %}Group roles{% endtrans %}"
                            placeholder="{% trans %}No groups.{% endtrans %}"
-                           endpoint="{{ url_for('api.get_template_group_roles', id=template.id, _internal=True) }}">
+                           endpoint="{{ url_for('api.get_template_group_roles', id=template.id) }}">
 </resource-permissions-view>

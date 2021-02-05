@@ -14,7 +14,5 @@
 
 <resource-view title="{% trans %}Records shared with this group{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               endpoint="{{ url_for('api.get_group_records', id=group.id) }}"
-               :per-page="6"
-               :enable-filter="true">
+               endpoint="{{ url_for('api.get_group_records', id=group.id) }}">
 </resource-view>

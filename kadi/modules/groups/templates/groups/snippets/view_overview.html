@@ -23,6 +23,6 @@
 <hr>
 <resource-permissions-view title="{% trans %}Members{% endtrans %}"
                            placeholder="{% trans %}No members.{% endtrans %}"
-                           endpoint="{{ url_for('api.get_group_members', id=group.id, _internal=True) }}"
+                           endpoint="{{ url_for('api.get_group_members', id=group.id) }}"
                            :creator="{{ group.creator.id }}">
 </resource-permissions-view>

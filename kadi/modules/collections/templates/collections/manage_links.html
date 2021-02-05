@@ -38,8 +38,7 @@
       <hr>
       <resource-links title="{% trans %}Linked records{% endtrans %}"
                       placeholder="{% trans %}No records.{% endtrans %}"
-                      endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['link'],
-                                           _internal=True) }}">
+                      endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['link']) }}">
       </resource-links>
     </div>
   </div>

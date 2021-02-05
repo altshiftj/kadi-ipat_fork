@@ -16,15 +16,10 @@ from flask_babel import gettext as _
 from flask_login import login_required
 
 from .blueprint import bp
-from kadi.lib.web import url_for
 
 
 @bp.route("")
 @login_required
 def workflows():
     """Workflow overview page."""
-    return render_template(
-        "workflows/workflows.html",
-        title=_("Workflows"),
-        js_resources={"get_workflows_endpoint": url_for("api.get_workflows")},
-    )
+    return render_template("workflows/workflows.html", title=_("Workflows"))

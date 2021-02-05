@@ -47,14 +47,14 @@
       <hr>
       <resource-permissions title="{% trans %}User roles{% endtrans %}"
                             placeholder="{% trans %}No users.{% endtrans %}"
-                            endpoint="{{ url_for('api.get_record_user_roles', id=record.id, exclude=[record.creator.id],
-                                                 _internal=True) }}"
+                            endpoint="{{ url_for('api.get_record_user_roles', id=record.id,
+                                                 exclude=[record.creator.id]) }}"
                             :roles="{{ get_object_roles('record') | force_json }}">
       </resource-permissions>
       <hr>
       <resource-permissions title="{% trans %}Group roles{% endtrans %}"
                             placeholder="{% trans %}No groups.{% endtrans %}"
-                            endpoint="{{ url_for('api.get_record_group_roles', id=record.id, _internal=True) }}"
+                            endpoint="{{ url_for('api.get_record_group_roles', id=record.id) }}"
                             :roles="{{ get_object_roles('record') | force_json }}">
       </resource-permissions>
     </div>

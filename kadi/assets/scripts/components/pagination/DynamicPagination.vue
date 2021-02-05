@@ -43,7 +43,6 @@ export default {
       page: 1,
       filter: '',
       filterId: kadi.utils.randomAlnum(),
-      endpoint_: this.endpoint,
       initialized: false,
       loading: false,
       timeoutHandle: null,
@@ -71,21 +70,16 @@ export default {
       type: String,
       default: 'Filter',
     },
-    filterParam: {
-      type: String,
-      default: '?filter',
-    },
   },
   watch: {
     endpoint() {
-      this.endpoint_ = this.endpoint;
+      this.$refs.pagination.updatePage(1, true);
+    },
+    args() {
       this.$refs.pagination.updatePage(1, true);
     },
     filter() {
-      if (this.enableFilter) {
-        this.endpoint_ = `${this.endpoint}${this.filterParam}=${this.filter}`;
-        this.$refs.pagination.updatePage(1, true);
-      }
+      this.$refs.pagination.updatePage(1, true);
     },
   },
   methods: {
@@ -101,7 +95,12 @@ export default {
       }
 
       this.timeoutHandle = setTimeout(() => {
-        axios.get(this.endpoint_, {params: {page: this.page, per_page: this.perPage, ...this.args}})
+        const args = this.args;
+        if (this.enableFilter) {
+          args.filter = this.filter;
+        }
+
+        axios.get(this.endpoint, {params: {page: this.page, per_page: this.perPage, ...this.args}})
           .then((response) => {
             this.initialized = true;
             this.items = response.data.items;

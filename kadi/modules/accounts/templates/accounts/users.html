@@ -23,7 +23,10 @@
     <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
   </div>
   <br>
-  <dynamic-pagination placeholder="{% trans %}No users.{% endtrans %}" :endpoint="getUsersEndpoint" :per-page="12">
+  <dynamic-pagination endpoint="{{ url_for('api.get_users') }}"
+                      placeholder="{% trans %}No users.{% endtrans %}"
+                      :args="{_internal: true, filter: filter}"
+                      :per-page="12">
     <template #default="paginationProps">
       <card-deck :items="paginationProps.items">
         <template #default="props">
@@ -65,12 +68,6 @@
       el: '#vm',
       data: {
         filter: '',
-        getUsersEndpoint: kadi.js_resources.get_users_endpoint,
-      },
-      watch: {
-        filter() {
-          this.getUsersEndpoint = `${kadi.js_resources.get_users_endpoint}?filter=${this.filter}`;
-        },
       },
     });
   </script>
