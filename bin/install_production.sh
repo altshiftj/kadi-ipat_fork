@@ -254,6 +254,10 @@ if [[ ! -f "/etc/systemd/system/kadi-celery.service" ]]; then
 
   systemctl daemon-reload
   systemctl enable kadi-celery kadi-celerybeat
+
+  # Setup logrotate for Celery.
+  echo -e "/var/log/celery/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" \
+    > /etc/logrotate.d/celery
 else
   echo "Celery is already configured."
 fi
