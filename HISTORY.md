@@ -1,6 +1,6 @@
 # Release history
 
-## 0.6.0 (Unreleased)
+## 0.6.0 (2021-02-05)
 
 **Enhancements/New features**
 
