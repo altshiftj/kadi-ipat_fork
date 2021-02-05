@@ -1,5 +1,11 @@
 # Release history
 
+## 0.7.0 (Unreleased)
+
+**Enhancements/New features**
+
+* Improved the user management sysadmin interface.
+
 ## 0.6.0 (2021-02-05)
 
 **Enhancements/New features**
