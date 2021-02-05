@@ -25,7 +25,7 @@ repos:
     rev: v7.3.0
     hooks:
       - id: eslint
-        args: ["--quiet"]
+        args: ["--quiet", "--fix"]
         files: \.(js|vue|html)$
         types: [file]
         additional_dependencies:
