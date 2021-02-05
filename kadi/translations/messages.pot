@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-02-05 16:18+0100\n"
+"POT-Creation-Date: 2021-02-05 17:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1671,7 +1671,7 @@ msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/base.html:19
 #: modules/sysadmin/templates/sysadmin/base.html:24
-#: modules/sysadmin/templates/sysadmin/manage_users.html:146
+#: modules/sysadmin/templates/sysadmin/manage_users.html:142
 #: templates/base.html:139
 msgid "Sysadmin"
 msgstr ""
@@ -1759,11 +1759,19 @@ msgstr ""
 msgid "System role"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/manage_users.html:133
+#: modules/sysadmin/templates/sysadmin/manage_users.html:92
+msgid "Active only"
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:98
+msgid "Sysadmins only"
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:129
 msgid "Active"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/manage_users.html:166
+#: modules/sysadmin/templates/sysadmin/manage_users.html:162
 msgid "Register a new local user"
 msgstr ""
 

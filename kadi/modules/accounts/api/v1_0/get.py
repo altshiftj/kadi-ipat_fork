@@ -64,6 +64,12 @@ route = partial(bp.route, methods=["GET"])
     description="Flag indicating whether inactive users should be returned as well."
     " Specifying any non-empty value will activate this flag.",
 )
+@qparam(
+    "sysadmins",
+    "",
+    description="Flag indicating whether only users marked as sysadmin should be"
+    " returned. Specifying any non-empty value will activate this flag.",
+)
 @status(
     200,
     "Return a paginated list of users, sorted by creation date in descending order.",
@@ -91,10 +97,12 @@ def get_users(page, per_page, qparams):
     # merged users, as they do not have any identities anymore.
     user_ids = identity_queries[0].union(*identity_queries[1:])
 
-    paginated_users = (
-        User.query.filter(User.id.in_(user_ids), User.state.in_(states))
-        .order_by(User.created_at.desc())
-        .paginate(page, per_page, False)
+    users_query = User.query.filter(User.id.in_(user_ids), User.state.in_(states))
+    if qparams["sysadmins"]:
+        users_query = users_query.filter(User.is_sysadmin == True)
+
+    paginated_users = users_query.order_by(User.created_at.desc()).paginate(
+        page, per_page, False
     )
 
     data = {
