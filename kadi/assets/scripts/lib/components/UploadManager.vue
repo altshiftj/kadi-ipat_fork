@@ -174,7 +174,7 @@ export default {
     },
   },
   methods: {
-    addFile(file) {
+    addFile(file, force = false, origin = null) {
       const upload = {
         id: kadi.utils.randomAlnum(), // For use in v-for before the upload has an actual ID.
         name: file.name,
@@ -182,6 +182,8 @@ export default {
         state: 'pending',
         chunks: [],
         file,
+        force, // To skip the confirmation when replacing existing files.
+        origin, // To distinguish where an upload originated from.
         progress: 0,
         source: null,
         chunkSize: null,
@@ -235,7 +237,7 @@ export default {
           } catch (error) {
             // A file with that name already exists in the current record.
             if (error.request.status === 409) {
-              if (!confirm(i18n.t('warning.replaceUpload', {filename: upload.name}))) {
+              if (!upload.force && !confirm(i18n.t('warning.replaceUpload', {filename: upload.name}))) {
                 this.cancelUploads(true, upload);
                 return;
               }
@@ -332,7 +334,6 @@ export default {
         }
 
         this.finalizeUpload(upload);
-
         this.uploadQueue.shift();
       }
     },
@@ -399,11 +400,11 @@ export default {
     finalizeUpload(upload) {
       /* Try to update the status periodically using a randomized timeout to distribute load a bit in case of many
          files. */
-      let timeout = Math.floor(Math.random() * 5000);
+      let timeout = Math.floor(Math.random() * 3000);
 
       const _updateStatus = () => {
         if (timeout < 30000) {
-          timeout += 2000;
+          timeout += 1000;
         }
 
         axios.get(upload.getStatusEndpoint, {params: {_internal: true}})
@@ -417,7 +418,7 @@ export default {
                 upload.state = 'completed';
                 upload.viewFileEndpoint = data._meta.file._links.view;
 
-                this.$emit('upload-complete', data._meta.file);
+                this.$emit('upload-completed', data._meta.file, upload.origin);
               } else if (data._meta.error) {
                 kadi.alert(data._meta.error);
                 this.cancelUploads(true, upload);
@@ -436,6 +437,7 @@ export default {
       const _removeUpload = (upload) => {
         kadi.utils.removeFromList(this.uploadQueue, upload);
         kadi.utils.removeFromList(this.uploads, upload);
+        this.$emit('upload-canceled', upload, upload.origin);
       };
 
       let uploads = [];

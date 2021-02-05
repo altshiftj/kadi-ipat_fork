@@ -16,33 +16,32 @@
 
 {% block content %}
   <div class="row">
-    <div class="col-lg-4 mb-4 mb-lg-0">
-      <a class="btn btn-primary btn-block" href="{{ url_for('workflows.editor') }}">
-        <i class="fas fa-edit"></i> {% trans %}Workflow editor{% endtrans %}
+    <div class="col-xl-4 mb-4 mb-xl-0">
+      <a class="btn btn-primary btn-block" href="{{ url_for('records.new_record') }}">
+        <i class="fas fa-plus-square"></i> Create new workflow record
       </a>
     </div>
-    <div class="col-lg-8">
+    <div class="col-xl-8">
       <div class="input-group">
-        <input id="filter-input"
-               class="form-control"
-               placeholder="{% trans %}Filter workflows by name{% endtrans %}"
-               v-model="filter">
+        <input id="filter-input" class="form-control" placeholder="Filter workflow files by name" v-model="filter">
         <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
       </div>
     </div>
   </div>
   <br>
-  <dynamic-pagination placeholder="{% trans %}No workflows.{% endtrans %}" :endpoint="getWorkflowsEndpoint" :per-page="12">
+  <dynamic-pagination placeholder="No workflow files." :endpoint="getWorkflowsEndpoint" :per-page="12">
     <template #default="paginationProps">
       <card-deck :items="paginationProps.items">
         <template #default="props">
-          <div class="card-body">
-            <a :href="props.item._links.edit" class="stretched-link">
+          <a :href="props.item._links.view">
+            <div class="card-body">
               <span class="h5">
                 <strong>{$ props.item.name $}</strong>
               </span>
-            </a>
-          </div>
+              <p>@{$ props.item.record_identifier $}</p>
+              {% trans %}Created by{% endtrans %} <identity-popover :user="props.item.creator"></identity-popover>
+            </div>
+          </a>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
               {% trans %}Last modified{% endtrans %} <from-now :timestamp="props.item.last_modified"></from-now>

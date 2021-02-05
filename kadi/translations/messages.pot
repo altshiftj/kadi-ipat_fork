@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-01-31 16:35+0100\n"
+"POT-Creation-Date: 2021-02-05 11:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1025,7 +1025,7 @@ msgstr ""
 #: modules/main/templates/main/home.html:139
 #: modules/records/templates/records/snippets/view_files.html:54
 #: modules/templates/templates/templates/templates.html:67
-#: modules/workflows/templates/workflows/workflows.html:48
+#: modules/workflows/templates/workflows/workflows.html:47
 #: templates/snippets/resources/search/form.html:59
 #: templates/snippets/resources/search/form.html:60
 #: templates/snippets/resources/search/results.html:54
@@ -1201,7 +1201,8 @@ msgid "Link collections"
 msgstr ""
 
 #: modules/records/forms.py:431
-#: modules/records/templates/records/snippets/upload_drawing.html:27
+#: modules/records/templates/records/snippets/upload_drawing.html:30
+#: modules/records/templates/records/snippets/upload_workflow.html:30
 msgid "Filename"
 msgstr ""
 
@@ -1359,6 +1360,7 @@ msgstr ""
 #: modules/records/templates/records/view_file.html:65
 #: modules/templates/templates/templates/snippets/view_overview.html:93
 #: modules/templates/templates/templates/templates.html:62
+#: modules/workflows/templates/workflows/workflows.html:42
 #: templates/snippets/resources/basic_info.html:41
 #: templates/snippets/resources/search/results.html:76
 msgid "Created by"
@@ -1380,11 +1382,11 @@ msgstr ""
 msgid "Last modified at"
 msgstr ""
 
-#: modules/records/templates/records/view_file.html:100
+#: modules/records/templates/records/view_file.html:99
 msgid "Note that preview data may be truncated."
 msgstr ""
 
-#: modules/records/templates/records/view_file.html:104
+#: modules/records/templates/records/view_file.html:102
 msgid "No preview available."
 msgstr ""
 
@@ -1415,7 +1417,8 @@ msgstr ""
 msgid "Edit record"
 msgstr ""
 
-#: modules/records/templates/records/snippets/upload_drawing.html:23
+#: modules/records/templates/records/snippets/upload_drawing.html:26
+#: modules/records/templates/records/snippets/upload_workflow.html:26
 msgid "Upload as file"
 msgstr ""
 
@@ -1855,21 +1858,8 @@ msgid "No extras."
 msgstr ""
 
 #: modules/workflows/templates/workflows/base.html:19
-#: modules/workflows/views.py:31
+#: modules/workflows/views.py:28
 msgid "Workflows"
-msgstr ""
-
-#: modules/workflows/templates/workflows/workflows.html:21
-#: modules/workflows/views.py:50
-msgid "Workflow editor"
-msgstr ""
-
-#: modules/workflows/templates/workflows/workflows.html:28
-msgid "Filter workflows by name"
-msgstr ""
-
-#: modules/workflows/templates/workflows/workflows.html:35
-msgid "No workflows."
 msgstr ""
 
 #: templates/base.html:74

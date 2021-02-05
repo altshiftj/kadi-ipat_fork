@@ -26,7 +26,8 @@
     <div class="card-header">
       <nav-tabs class="card-header-tabs"
                 :items="[{id: 'upload-files', param: 'files', content: '<strong>{% trans %}Upload files{% endtrans %}</strong>'},
-                         {id: 'upload-drawing', param: 'drawing', content: '{% trans %}Upload drawing{% endtrans %}'}]"
+                         {id: 'upload-drawing', param: 'drawing', content: '{% trans %}Upload drawing{% endtrans %}'},
+                         {% if config['EXPERIMENTAL_FEATURES'] %}{id: 'upload-workflow', param: 'workflow', content: 'Upload workflow'}{% endif %}]"
                 @change-tab="changeTab"
                 ref="navTabs">
       </nav-tabs>
@@ -39,6 +40,11 @@
         <div id="upload-drawing" class="tab-pane">
           {% include "records/snippets/upload_drawing.html" %}
         </div>
+        {% if config['EXPERIMENTAL_FEATURES'] %}
+          <div id="upload-workflow" class="tab-pane">
+            {% include "records/snippets/upload_workflow.html" %}
+          </div>
+        {% endif %}
       </div>
     </div>
   </div>

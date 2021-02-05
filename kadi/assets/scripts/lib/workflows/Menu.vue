@@ -33,6 +33,7 @@ export default {
   width: $context-menu-width;
   margin-top: -20px;
   margin-left: -$context-menu-width / 2;
+  z-index: 1000;
 
   .search {
     @extend .item

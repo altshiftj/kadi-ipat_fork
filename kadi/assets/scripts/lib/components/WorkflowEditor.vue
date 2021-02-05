@@ -13,86 +13,36 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" :class="{'bg-light': !editable}" ref="container">
-    <div class="card-header" v-if="editable">
-      <div class="row">
-        <div class="col-xl-5">
-          <div v-if="currentWorkflow">
-            <tooltip-item title="Unsaved changes." v-if="unsavedChanges">
-              <i class="fas fa-exclamation-triangle"></i>
-            </tooltip-item>
-            {{ currentWorkflow.name }}
-            <br>
-            <small class="text-muted">
-              {{ i18n.t('misc.createdAt') }}
-              <local-timestamp :timestamp="currentWorkflow.created_at"></local-timestamp>
-            </small>
-            <br>
-            <small class="text-muted">
-              {{ i18n.t('misc.lastModifiedAt') }}
-              <local-timestamp :timestamp="currentWorkflow.last_modified"></local-timestamp>
-            </small>
-          </div>
-          <div v-else>
-            {{ name }}
-            <br>
-            <small class="text-muted">(Unsaved)</small>
-          </div>
-        </div>
-        <div class="col-xl-7">
-          <input class="form-control form-control-sm text-primary mb-2" v-model="name" @input="unsavedChanges = true">
-          <div class="btn-group btn-group-sm d-flex">
-            <button class="btn btn-sm btn-light"
-                    :disabled="requestInProgress"
-                    @click="newWorkflow">
-              <i class="fas fa-plus-square"></i> New
-            </button>
-            <button class="btn btn-sm btn-light"
-                    :disabled="requestInProgress || !unsavedChanges"
-                    @click="saveWorkflow(false)">
-              <i class="fas fa-save"></i> Save
-            </button>
-            <button class="btn btn-sm btn-light"
-                    :disabled="requestInProgress || !currentWorkflow || !unsavedChanges"
-                    @click="saveWorkflow(true)">
-              <i class="fas fa-save"></i> Save as copy
-            </button>
-            <button class="btn btn-sm btn-light"
-                    :disabled="requestInProgress || !currentWorkflow"
-                    @click="deleteWorkflow">
-              <i class="fas fa-trash"></i> Delete
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div style="height: 75vh;" ref="editorContainer">
-      <div class="position-absolute" style="right: 0; z-index: 1;" ref="editorToolbar">
-        <button class="btn btn-link text-muted"
-                title="Reset view"
-                :disabled="requestInProgress"
-                @click="resetView">
+  <div>
+    <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
+      <div class="editor-toolbar" ref="editorToolbar">
+        <button title="Reset view" type="button" class="btn btn-link text-muted" @click="resetView">
           <i class="fas fa-eye"></i>
         </button>
-        <button class="btn btn-link text-muted"
-                title="Toggle fullscreen"
-                :disabled="requestInProgress"
-                @click="toggleFullscreen">
+        <button title="Toggle fullscreen" type="button" class="btn btn-link text-muted" @click="toggleFullscreen">
           <i class="fas fa-expand"></i>
         </button>
-        <button class="btn btn-link text-muted"
-                title="Download"
-                :disabled="requestInProgress"
-                @click="downloadWorkflow"
-                v-if="currentWorkflow && !unsavedChanges && editable">
-          <i class="fas fa-download"></i>
+        <button title="Reset editor" type="button" class="btn btn-link text-muted" v-if="editable" @click="resetEditor">
+          <i class="fas fa-broom"></i>
         </button>
-        <a :href="currentWorkflow._links.download" class="d-none" v-if="currentWorkflow" ref="download"></a>
       </div>
       <div ref="editor"></div>
     </div>
+    <slot :editor="editor"></slot>
   </div>
 </template>
+
+<style scoped>
+.editor-container {
+  border: 1px solid #ced4da;
+}
+
+.editor-toolbar {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+}
+</style>
 
 <script>
 import 'regenerator-runtime';
@@ -133,14 +83,11 @@ import 'styles/workflows/workflow-editor.scss';
 export default {
   data() {
     return {
-      name: '',
       editor: null,
       engine: null,
       area: null,
-      currentWorkflow: null,
-      requestInProgress: false,
-      unsavedChanges: false,
-      fullscreenchangeHandler: null,
+      unsavedChanges_: false,
+      resizeHandler: null,
       beforeunloadHandler: null,
     };
   },
@@ -149,164 +96,100 @@ export default {
       type: String,
       default: 'kadi@0.1.0',
     },
-    newWorkflowEndpoint: {
+    editable: {
+      type: Boolean,
+      default: true,
+    },
+    workflowUrl: {
       type: String,
       default: null,
     },
-    workflow: {
-      type: Object,
-      default: null,
+    unsavedChanges: {
+      type: Boolean,
+      default: false,
     },
-    editable: {
+    isRendered: {
       type: Boolean,
       default: true,
     },
   },
   watch: {
-    workflow() {
-      this.loadWorkflow(this.workflow);
+    workflowUrl() {
+      this.loadWorkflow();
+    },
+    unsavedChanges() {
+      this.unsavedChanges_ = this.unsavedChanges;
+    },
+    unsavedChanges_() {
+      this.$emit('unsaved-changes', this.unsavedChanges_);
+    },
+    isRendered() {
+      this.resizeView(false);
     },
   },
   methods: {
-    confirmDiscard() {
-      if (this.unsavedChanges && !confirm('Are you sure you want to discard all current changes?')) {
-        return false;
-      }
-      return true;
-    },
-
     isFullscreen() {
       return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
     },
-
-    resizeView() {
-      if (this.isFullscreen()) {
-        this.$refs.editorContainer.style.height = '100vh';
-      } else {
-        this.$refs.editorContainer.style.height = '75vh';
-      }
-
-      this.editor.view.resize();
-      this.resetView();
-    },
-
-    resetEditor() {
-      this.editor.silent = true;
-      this.editor.clear();
-      this.editor.silent = false;
-
-      this.currentWorkflow = null;
-      this.unsavedChanges = false;
-      this.name = 'Untitled workflow';
-    },
-
-    updateCurrentWorkflow(workflow) {
-      this.currentWorkflow = workflow;
-      this.unsavedChanges = false;
-      this.name = workflow.name;
-    },
-
-    newWorkflow() {
-      if (!this.confirmDiscard()) {
-        return;
-      }
-
-      this.resetEditor();
-    },
-
-    saveWorkflow(asCopy) {
-      let method = null;
-      let endpoint = null;
-      let msg = '';
-
-      if (this.currentWorkflow !== null && !asCopy) {
-        method = axios.patch;
-        endpoint = this.currentWorkflow._actions.edit;
-        msg = 'Workflow updated successfully.';
-      } else {
-        method = axios.post;
-        endpoint = this.newWorkflowEndpoint;
-        msg = 'Workflow saved successfully.';
-      }
-
-      this.requestInProgress = true;
-
-      method(endpoint, {name: this.name, data: this.editor.toJSON()})
-        .then((response) => {
-          this.updateCurrentWorkflow(response.data);
-          kadi.alert(msg, {type: 'success', scrollTo: false});
-        })
-        .catch((error) => {
-          if (error.request.status === 400) {
-            kadi.alert('Invalid name or workflow data.');
-          } else {
-            kadi.alert('Error saving workflow.', {xhr: error.request});
-          }
-        })
-        .finally(() => this.requestInProgress = false);
-    },
-
-    loadWorkflow(workflow) {
-      if (!this.confirmDiscard()) {
-        return;
-      }
-      // Catch errors in the custom fromJSON function as well.
-      try {
-        this.editor.fromJSON(workflow.data)
-          .then((success) => {
-            if (!success) {
-              kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
-            }
-          })
-          .catch((error) => {
-            console.error(error);
-            kadi.alert('Error parsing workflow data.');
-          })
-          .finally(() => {
-            this.resetView();
-            this.updateCurrentWorkflow(workflow);
-          });
-      } catch (e) {
-        kadi.alert('Error parsing workflow data.');
-      }
-    },
-
-    deleteWorkflow() {
-      const msg = `Are you sure you want to delete '${this.currentWorkflow.name}'?`;
-      if (!confirm(msg)) {
-        return;
-      }
-
-      this.requestInProgress = true;
-
-      axios.delete(this.currentWorkflow._actions.remove)
-        .then(() => {
-          this.resetEditor();
-          kadi.alert('Workflow deleted successfully.', {type: 'success'});
-        })
-        .catch((error) => kadi.alert('Error deleting workflow.', {xhr: error.request}))
-        .finally(() => this.requestInProgress = false);
-    },
-
     resetView() {
       this.area.zoomAt(this.editor);
     },
-
     toggleFullscreen() {
       if (this.isFullscreen()) {
         document.exitFullscreen();
       } else {
-        this.$refs.container.requestFullscreen();
+        this.$refs.editorContainer.requestFullscreen();
       }
     },
-
-    downloadWorkflow() {
-      this.$refs.download.click();
+    resetEditor() {
+      if (!confirm('Are you sure you want to reset the editor?')) {
+        return;
+      }
+      this.editor.clear();
+      this.unsavedChanges_ = false;
     },
-  },
-  computed: {
-    toolbarBtnClass() {
-      return 'btn btn-sm btn-light text-primary';
+    resizeView(resetView = true) {
+      // In case the component is not marked as rendered from the outside we do not attempt to resize it.
+      if (!this.isRendered) {
+        return;
+      }
+
+      const width = this.$refs.editorContainer.getBoundingClientRect().width;
+      if (this.isFullscreen()) {
+        this.$refs.editorContainer.style.height = '100vh';
+      } else {
+        this.$refs.editorContainer.style.height = `${Math.round(window.innerHeight / window.innerWidth * width)}px`;
+      }
+      this.editor.view.resize();
+
+      if (resetView) {
+        this.resetView();
+      }
+    },
+    loadWorkflow() {
+      if (!this.workflowUrl) {
+        return;
+      }
+
+      axios.get(this.workflowUrl)
+        .then((response) => {
+          // Catch errors in the custom fromJSON function as well.
+          try {
+            this.editor.fromJSON(response.data)
+              .then((success) => {
+                if (!success) {
+                  kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
+                }
+              })
+              .catch((error) => {
+                console.error(error);
+                kadi.alert('Error parsing workflow data.');
+              })
+              .finally(() => this.resetView());
+          } catch (e) {
+            kadi.alert('Error parsing workflow data.');
+          }
+        });
     },
   },
   mounted() {
@@ -353,8 +236,8 @@ export default {
       items: {
         'Debug': {
           /* eslint-disable no-console */
-          'Dump JSONflow': () => console.log(this.editor.toJSON()),
-          'Dump JSONrete': () => console.log(this.editor.toJSONrete()),
+          'Dump JSONflow': () => console.info(this.editor.toJSON()),
+          'Dump JSONrete': () => console.info(this.editor.toJSONrete()),
           /* eslint-enable no-console */
         },
       },
@@ -431,6 +314,7 @@ export default {
       this.engine.register(c);
     });
 
+    // Register custom editor events.
     this.editor.on('process nodecreated noderemoved connectioncreated connectionremoved', async() => {
       // This flag is set when calling fromJSON, in which case we can ignore the events.
       if (this.editor.silent) {
@@ -443,7 +327,9 @@ export default {
 
     // TODO: Needs another event when changing controls (could propably be done easiest in a custom node).
     this.editor.on('nodecreated noderemoved connectioncreated connectionremoved nodetranslated', () => {
-      this.unsavedChanges = true;
+      if (!this.editor.silent) {
+        this.unsavedChanges_ = true;
+      }
     });
 
     this.editor.on('click', () => {
@@ -456,19 +342,13 @@ export default {
     });
 
     // Finalize initialization.
-    this.editor.view.resize();
-    this.resetEditor();
+    this.resizeView();
+    this.loadWorkflow();
 
-    if (this.workflow) {
-      this.loadWorkflow(this.workflow);
-    }
-
-    this.fullscreenchangeHandler = window.addEventListener('fullscreenchange', () => {
-      this.resizeView();
-    });
+    this.resizeHandler = window.addEventListener('resize', this.resizeView);
     /* eslint-disable consistent-return */
     this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
-      if (this.unsavedChanges) {
+      if (this.unsavedChanges_) {
         e.preventDefault();
         (e || window.event).returnValue = '';
         return '';
@@ -477,8 +357,8 @@ export default {
     /* eslint-enable consistent-return */
   },
   beforeDestroy() {
-    if (this.fullscreenchangeHandler) {
-      window.removeEventListener('fullscreenchange', this.fullscreenchangeHandler);
+    if (this.resizeHandler) {
+      window.removeEventListener('resize', this.resizeHandler);
     }
     if (this.beforeunloadHandler) {
       window.removeEventListener('beforeunload', this.beforeunloadHandler);

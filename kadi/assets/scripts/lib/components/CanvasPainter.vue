@@ -79,8 +79,9 @@
           </span>
         </div>
       </div>
-      <div class="card canvas-container" ref="canvasContainer">
-        <canvas @mousedown="mouseDown"
+      <div ref="canvasContainer">
+        <canvas class="canvas"
+                @mousedown="mouseDown"
                 @mousemove="mouseMove"
                 @mouseup="pointerUp"
                 @mouseout="pointerUp"
@@ -114,10 +115,10 @@
   border: 1px solid #ced4da;
 }
 
-.canvas-container {
+.canvas {
   border: 1px solid #ced4da;
-  border-top-left-radius: 0px;
-  border-top-right-radius: 0px;
+  border-bottom-left-radius: 0.25rem;
+  border-bottom-right-radius: 0.25rem;
 }
 
 .color-input {
@@ -222,6 +223,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    isRendered: {
+      type: Boolean,
+      default: true,
+    },
   },
   computed: {
     toolbarBtnClasses() {
@@ -230,7 +235,16 @@ export default {
   },
   watch: {
     imageUrl() {
-      this.clearCanvas();
+      this.loadFromUrl(this.imageUrl);
+    },
+    unsavedChanges() {
+      this.unsavedChanges_ = this.unsavedChanges;
+    },
+    unsavedChanges_() {
+      this.$emit('unsaved-changes', this.unsavedChanges_);
+    },
+    isRendered() {
+      this.resizeVisibleCanvas(false);
     },
     tool() {
       this.updateCursor();
@@ -240,12 +254,6 @@ export default {
     },
     strokeWidth() {
       this.updateCursor();
-    },
-    unsavedChanges() {
-      this.unsavedChanges_ = this.unsavedChanges;
-    },
-    unsavedChanges_() {
-      this.$emit('unsaved-changes', this.unsavedChanges_);
     },
     width() {
       if (this.width < 1 || isNaN(this.width)) {
@@ -264,8 +272,8 @@ export default {
   },
   methods: {
     resetView() {
-      this.topX = 0;
-      this.topY = 0;
+      this.topX = -Math.max(this.canvas.width - this.memCanvas.width, 0) / 2;
+      this.topY = -Math.max(this.canvas.height - this.memCanvas.height, 0) / 2;
       this.redrawVisibleCanvas();
     },
 
@@ -281,7 +289,7 @@ export default {
       if (!confirm(i18n.t('warning.resetCanvas'))) {
         return;
       }
-      this.clearCanvas();
+      this.clearCanvas(true);
       this.unsavedChanges_ = false;
     },
 
@@ -357,20 +365,21 @@ export default {
         this.memCtx.fillRect(0, 0, this.width, this.height);
         this.memCtx.drawImage(image, 0, 0);
 
-        this.redrawVisibleCanvas();
+        this.resetView();
       };
       image.src = url;
     },
 
-    clearCanvas() {
-      if (this.imageUrl) {
-        this.loadFromUrl(this.imageUrl);
-      } else {
-        this.memCtx.fillStyle = 'white';
-        this.memCtx.fillRect(0, 0, this.memCanvas.width, this.memCanvas.height);
+    clearCanvas(resize = false) {
+      if (resize) {
+        this.resizeVisibleCanvas();
+        this.width = this.memCanvas.width = this.canvas.width;
+        this.height = this.memCanvas.height = this.canvas.height;
       }
 
-      this.redrawVisibleCanvas();
+      this.memCtx.fillStyle = 'white';
+      this.memCtx.fillRect(0, 0, this.memCanvas.width, this.memCanvas.height);
+      this.resetView();
     },
 
     draw() {
@@ -445,16 +454,25 @@ export default {
       this.ctx.stroke();
     },
 
-    resizeVisibleCanvas() {
-      // Provide a fallback width, in case the container is somehow not rendered yet.
-      this.canvas.width = this.$refs.canvasContainer.getBoundingClientRect().width || 512;
+    resizeVisibleCanvas(resetView = true) {
+      // In case the component is not marked as rendered from the outside we do not attempt to resize it.
+      if (!this.isRendered) {
+        return;
+      }
+
+      // Take the border width into account as well.
+      this.canvas.width = this.$refs.canvasContainer.getBoundingClientRect().width - 2;
       if (this.isFullscreen()) {
         this.canvas.height = this.$refs.container.getBoundingClientRect().height;
       } else {
         this.canvas.height = Math.round(window.innerHeight / window.innerWidth * this.canvas.width);
       }
 
-      this.redrawVisibleCanvas();
+      if (resetView) {
+        this.resetView();
+      } else {
+        this.redrawVisibleCanvas();
+      }
     },
 
     pointerDown() {
@@ -542,7 +560,11 @@ export default {
     this.width = this.memCanvas.width = this.canvas.width;
     this.height = this.memCanvas.height = this.canvas.height;
 
-    this.clearCanvas();
+    if (this.imageUrl) {
+      this.loadFromUrl(this.imageUrl);
+    } else {
+      this.clearCanvas();
+    }
     this.updateCursor();
 
     this.resizeHandler = window.addEventListener('resize', this.resizeVisibleCanvas);

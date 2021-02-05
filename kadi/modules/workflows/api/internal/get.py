@@ -11,10 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 from functools import partial
 
-from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
@@ -23,11 +21,12 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import strip
-from kadi.lib.web import download_string
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
-from kadi.modules.workflows.models import Workflow
-from kadi.modules.workflows.schemas import WorkflowSchema
+from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.records.models import File
+from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import FileSchema
 
 
 route = partial(bp.route, methods=["GET"])
@@ -39,46 +38,36 @@ route = partial(bp.route, methods=["GET"])
 @paginated
 @qparam("filter", "", parse=strip)
 def get_workflows(page, per_page, qparams):
-    """Get all workflows of the current user."""
-    paginated_workflows = (
-        current_user.workflows.filter(Workflow.name.ilike(f"%{qparams['filter']}%"))
-        .order_by(Workflow.last_modified.desc())
+    """Get all workflow files."""
+    record_ids = (
+        get_permitted_objects(current_user, "read", "record")
+        .active()
+        .with_entities(Record.id)
+    )
+    paginated_files = (
+        File.query.join(File.record)
+        .filter(
+            Record.id.in_(record_ids),
+            File.state == "active",
+            File.mimetype == "application/x-flow+json",
+            File.name.ilike(f"%{qparams['filter']}%"),
+        )
+        .order_by(File.last_modified.desc())
         .paginate(page, per_page, False)
     )
 
+    # Directly include the record identifier, as otherwise files may not be unique
+    # without getting more information via a separate request.
+    items = [
+        {"record_identifier": file.record.identifier, **FileSchema().dump(file)}
+        for file in paginated_files.items
+    ]
+
     data = {
-        "items": WorkflowSchema(many=True).dump(paginated_workflows.items),
+        "items": items,
         **create_pagination_data(
-            paginated_workflows.total, page, per_page, "api.get_workflows"
+            paginated_files.total, page, per_page, "api.get_workflows"
         ),
     }
 
     return json_response(200, data)
-
-
-@route("/workflows/<int:id>", v=None)
-@login_required
-@internal_endpoint
-def get_workflow(id):
-    """Get a workflow."""
-    workflow = Workflow.query.get_or_404(id)
-    if workflow.creator != current_user:
-        abort(404)
-
-    return json_response(200, WorkflowSchema().dump(workflow))
-
-
-@route("/workflows/<int:id>/download", v=None)
-@login_required
-@internal_endpoint
-def download_workflow(id):
-    """Download a workflow."""
-    workflow = Workflow.query.get_or_404(id)
-    if workflow.creator != current_user:
-        abort(404)
-
-    return download_string(
-        json.dumps(workflow.data),
-        filename=f"{workflow.name}.flow",
-        mimetype="application/json",
-    )

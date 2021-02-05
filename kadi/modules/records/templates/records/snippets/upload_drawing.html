@@ -12,19 +12,22 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<canvas-painter :unsaved-changes="unsavedChanges"
-                :image-url="imageUrl"
-                @unsaved-changes="unsavedChanges = $event"
+<canvas-painter :unsaved-changes="unsavedChangesDrawing"
+                :image-url="drawingUrl"
+                :is-rendered="currentTab === 'upload-drawing'"
+                @unsaved-changes="unsavedChangesDrawing = $event"
                 v-if="renderDrawingTab">
   <template #default="props">
     <div class="row align-items-center mt-2">
       <div class="col-md-4 mb-md-0 mb-2">
-        <button class="btn btn-primary btn-block" :disabled="!filename" @click="saveCanvas(props.canvas)">
+        <button class="btn btn-primary btn-block"
+                :disabled="uploadingDrawing || !filenameDrawing"
+                @click="saveDrawing(props.canvas)">
           {% trans %}Upload as file{% endtrans %}
         </button>
       </div>
       <div class="col-md-8">
-        <input class="form-control" placeholder="{% trans %}Filename{% endtrans %}" v-model.trim="filename">
+        <input class="form-control" placeholder="{% trans %}Filename{% endtrans %}" v-model.trim="filenameDrawing">
       </div>
     </div>
   </template>

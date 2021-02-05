@@ -19,7 +19,6 @@ from flask import render_template
 from flask import send_file
 
 from .files import open_file
-from .schemas import FileSchema
 from kadi.lib.archives import get_archive_contents
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.core import create_storage
@@ -81,7 +80,9 @@ def _get_builtin_preview_data(file):
         return "markdown", _get_text_content(file)
 
     if file.magic_mimetype == "application/x-flow+json":
-        return "workflow", _get_workflow_content(file)
+        return "workflow", url_for(
+            "api.download_file", record_id=file.record.id, file_id=file.id
+        )
 
     return None
 
@@ -146,24 +147,6 @@ def _get_archive_contents(file):
     if file.storage_type == "local":
         filepath = create_filepath(str(file.id))
         return get_archive_contents(filepath, file.magic_mimetype)
-
-    return None
-
-
-def _get_workflow_content(file):
-    # This is compatible with the WorkflowSchema used for the current workflow editor,
-    # assuming we manually include the file data.
-    data = FileSchema().dump(file)
-
-    try:
-        with open_file(file) as f:
-            if f is None:
-                return None
-
-            data["data"] = json.load(f)
-            return data
-    except:
-        pass
 
     return None
 

@@ -54,6 +54,7 @@ export default {
   },
   mounted() {
     this.value = this.getData(this.ikey) || this.defaultValue;
+    this.update();
   },
 };
 </script>
