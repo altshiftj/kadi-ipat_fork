@@ -264,6 +264,13 @@ automatically when the system boots, the following commands can be used:
   sudo systemctl daemon-reload
   sudo systemctl enable kadi-celery kadi-celerybeat
 
+Additionally, a logrotate config file may be created to make sure that any log
+files created by Celery are rotated and compressed once a week:
+
+.. code-block:: bash
+
+  echo -e "/var/log/celery/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" | sudo tee /etc/logrotate.d/celery > /dev/null
+
 Setting up the application
 --------------------------
 

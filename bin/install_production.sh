@@ -94,7 +94,6 @@ apt install -y openssl libmagic1 python3 virtualenv postgresql redis-server elas
 
 info "Configuring and starting Elasticsearch..."
 
-# Increase the start timeout of Elasticsearch from 90 seconds to 180 seconds.
 mkdir /etc/systemd/system/elasticsearch.service.d
 echo -e "[Service]\nTimeoutStartSec=180" > /etc/systemd/system/elasticsearch.service.d/startup-timeout.conf
 
@@ -255,7 +254,6 @@ if [[ ! -f "/etc/systemd/system/kadi-celery.service" ]]; then
   systemctl daemon-reload
   systemctl enable kadi-celery kadi-celerybeat
 
-  # Setup logrotate for Celery.
   echo -e "/var/log/celery/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" \
     > /etc/logrotate.d/celery
 else
