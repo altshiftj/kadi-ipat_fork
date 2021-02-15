@@ -80,7 +80,7 @@ class RecordSchema(KadiSchema):
         )
     )
 
-    license = fields.Pluck(LicenseSchema, "name")
+    license = fields.Pluck(LicenseSchema, "name", allow_none=True)
 
     visibility = fields.String(
         validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
@@ -121,7 +121,7 @@ class RecordSchema(KadiSchema):
         if self.check_identifier:
             check_duplicate_identifier(data, Record, exclude=self.previous_record)
 
-        if "license" in data:
+        if data.get("license") is not None:
             data["license"] = data["license"]["name"]
 
         if "tags" in data:
