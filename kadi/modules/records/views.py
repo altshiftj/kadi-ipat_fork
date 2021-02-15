@@ -412,10 +412,14 @@ def manage_links(id, qparams):
             and record.id != linked_record.id
             and has_permission(current_user, "link", "record", linked_record.id)
         ):
+            link_direction = record_form.link_direction.data
+            record_from = record if link_direction == "out" else linked_record
+            record_to = linked_record if link_direction == "out" else record
+
             RecordLink.create(
                 name=record_form.name.data,
-                record_from=record,
-                record_to=linked_record,
+                record_from=record_from,
+                record_to=record_to,
             )
             db.session.commit()
             flash(_("Changes saved successfully."), "success")

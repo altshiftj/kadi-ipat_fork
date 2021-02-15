@@ -5,6 +5,7 @@
 **Enhancements/New features**
 
 * Improved the user management sysadmin interface.
+* Added the option to set the link direction when linking records.
 
 **Bugfixes**
 

@@ -320,6 +320,10 @@ class LinkRecordForm(KadiForm):
         description=_l("The name or type of the link."),
     )
 
+    link_direction = SelectField(
+        _l("Link direction"), choices=[("out", _l("Outgoing")), ("in", _l("Incoming"))]
+    )
+
     submit = SubmitField(_l("Link record"))
 
     def __init__(self, *args, user=None, **kwargs):

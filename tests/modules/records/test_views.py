@@ -100,7 +100,10 @@ def test_manage_links_records(
         check_view_response(response)
 
         record = new_record()
-        response = client.post(endpoint, data={"name": "test", "record": record.id})
+        response = client.post(
+            endpoint,
+            data={"name": "test", "record": record.id, "link_direction": "out"},
+        )
 
         check_view_response(response, status_code=302)
         assert dummy_record.links_to[0].record_to.id == record.id

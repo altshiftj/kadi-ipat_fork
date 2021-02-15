@@ -264,7 +264,10 @@ def field_to_dict(field):
         data["initial"] = field.initial
 
     if isinstance(field, SelectField):
-        data["choices"] = field.choices
+        if field.choices is not None:
+            data["choices"] = [(val, str(title)) for val, title in field.choices]
+        else:
+            data["choices"] = None
 
     validation = {
         "required": field.flags.required,

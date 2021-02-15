@@ -124,6 +124,7 @@ Improvements
   * Give providers the ability to specify various custom settings (e.g. via
     forms)
   * Enable publishing through Kadi4Mat via the API
+  * Enable publishing of collections
   * Possibly save information like the DOI of a publication automatically
 
 * ``UI`` Improved form generation and validation
