@@ -209,9 +209,11 @@ def get_record_links(id, page, per_page, qparams):
 
     # Records linked to from the current record.
     if qparams["direction"] == "to":
+        schema = RecordLinkSchema(many=True, exclude=["record_from"])
         record_links = record.links_to.filter(RecordLink.record_to_id.in_(filter_query))
     # Records that link to the current record.
     else:
+        schema = RecordLinkSchema(many=True, exclude=["record_to"])
         record_links = record.linked_from.filter(
             RecordLink.record_from_id.in_(filter_query)
         )
@@ -223,7 +225,7 @@ def get_record_links(id, page, per_page, qparams):
     )
 
     data = {
-        "items": RecordLinkSchema(many=True).dump(record_links.items),
+        "items": schema.dump(record_links.items),
         **create_pagination_data(
             record_links.total,
             page,
