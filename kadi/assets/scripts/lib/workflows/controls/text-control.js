@@ -12,16 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-export default {
-  'program_name': 'mkdir',
-  'version': '8.26',
-  'description': 'Wrapper node for mkdir (GNU coreutils)',
-  'example': '',
-  'parameters': [
-    {
-      'description': 'path',
-      'type': 'string',
-      'required': true,
-    },
-  ],
-};
+import {BaseControl} from 'core';
+import VueTextControl from 'TextControl.vue';
+
+export default class TextControl extends BaseControl {
+  constructor(key) {
+    super(key, VueTextControl, '');
+  }
+}

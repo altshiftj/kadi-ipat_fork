@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="socket" :class="[type, socket.name, used ? 'used' : ''] | kebab" :title="socket.name"></div>
+  <div class="socket" :class="[type, socket.name, used ? 'used' : ''] | kebab"></div>
 </template>
 
 <script>
@@ -30,62 +30,69 @@ export default {
 <style lang="scss" scoped>
 @import 'styles/workflows/workflow-editor.scss';
 
-$socket-color: #2c3e50;
-
 .socket {
-  display: inline-block;
-  cursor: pointer;
+  background: white;
   border: 2px solid $socket-color;
   border-radius: $socket-size / 2.0;
-  width: $socket-size;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-block;
   height: $socket-size;
   margin: $socket-margin;
-  vertical-align: middle;
-  background: white;
   position: relative;
+  vertical-align: middle;
+  width: $socket-size;
   z-index: 2;
-  box-sizing: border-box;
+
+  &.input {
+    margin-left: -$socket-size / 2;
+  }
+
+  &.output {
+    margin-right: -$socket-size / 2;
+  }
 
   &.used {
     background: $socket-color;
-    border: 2px solid white;
+    border: 2px solid #c9c9c9;
   }
 
   &:hover {
     border-width: 4px;
   }
 
-  &.multiple {
-    border-color: yellow;
+  /* Socket types. */
+
+  &.choice {
+    background: #164aab;
   }
 
-  &.output {
-    margin-right: - $socket-size / 2;
+  &.bool {
+    background: #fa5a5a;
   }
 
-  &.input {
-    margin-left: - $socket-size / 2;
+  &.dep {
+    background: #72de6d;
+  }
+
+  &.env {
+    background: #636363;
+  }
+
+  &.float {
+    background: #77dfed;
+  }
+
+  &.int {
+    background: #c660fc;
+  }
+
+  &.stdio {
+    background: #f5f384;
+  }
+
+  &.str {
+    background: #6b9fff;
   }
 }
-
-.socket.num {
-  background:rgb(250, 98, 93);
-}
-
-.socket.any {
-  background:rgb(253, 237, 87);
-}
-
-.socket.bool {
-  background:rgb(188, 105, 255);
-}
-
-.socket.str {
-  background:rgb(146, 212, 250);
-}
-
-.socket.dep {
-  background:rgb(49, 214, 34);
-}
-
 </style>

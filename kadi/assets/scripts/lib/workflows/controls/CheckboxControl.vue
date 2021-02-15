@@ -13,49 +13,16 @@
    - limitations under the License. -->
 
 <template>
-  <input type="checkbox" v-model="value" @pointerdown.stop>
+  <input type="checkbox" class="align-middle" v-model="value" @pointerdown.stop>
 </template>
 
-<style scoped>
-  input {
-    vertical-align: middle;
-  }
-</style>
-
 <script>
+import {InputControlMixin} from 'core';
+
 export default {
+  mixins: [InputControlMixin],
   props: {
-    readonly: Boolean,
-    emitter: Object,
-    ikey: String,
-    getData: Function,
-    putData: Function,
-    defaultValue: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  data() {
-    return {
-      value: false,
-    };
-  },
-  methods: {
-    update() {
-      if (this.ikey) {
-        this.putData(this.ikey, this.value);
-      }
-      this.emitter.trigger('process');
-    },
-  },
-  watch: {
-    value() {
-      this.update();
-    },
-  },
-  mounted() {
-    this.value = this.getData(this.ikey) || this.defaultValue;
-    this.update();
+    defaultValue: Boolean,
   },
 };
 </script>

@@ -15,7 +15,7 @@
 <template>
   <div>
     <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
-      <div class="editor-toolbar" ref="editorToolbar">
+      <div class="editor-toolbar mt-1 mr-1" ref="editorToolbar">
         <button title="Reset view" type="button" class="btn btn-link text-muted" @click="resetView">
           <i class="fas fa-eye"></i>
         </button>
@@ -46,45 +46,26 @@
 
 <script>
 import 'regenerator-runtime';
-import Rete from 'rete';
+
 import AreaPlugin from 'rete-area-plugin';
 import ConnectionPlugin from 'rete-connection-plugin';
 import ConnectionMasteryPlugin from 'rete-connection-mastery-plugin';
 import ContextMenuPlugin from 'rete-context-menu-plugin';
 import VueRenderPlugin from 'rete-vue-render-plugin';
 
-import WorkflowEditor from 'scripts/lib/workflows/core';
-import Menu from 'scripts/lib/workflows/Menu.vue';
-
-import IntComponent from 'scripts/lib/workflows/components/IntComponent';
-import FloatComponent from 'scripts/lib/workflows/components/FloatComponent';
-import StringComponent from 'scripts/lib/workflows/components/StringComponent';
-import BoolComponent from 'scripts/lib/workflows/components/BoolComponent';
-import FileOutComponent from 'scripts/lib/workflows/components/FileOutComponent';
-import FileInComponent from 'scripts/lib/workflows/components/FileInComponent';
-import UserInputTextComponent from 'scripts/lib/workflows/components/UserInputTextComponent';
-import UserInputFileComponent from 'scripts/lib/workflows/components/UserInputFileComponent';
-import UserInputCropImagesComponent from 'scripts/lib/workflows/components/UserInputCropImagesComponent';
-import CustomComponent from 'scripts/lib/workflows/components/CustomComponent';
-
-import scalardata2image from 'scripts/lib/workflows/xml/scalardata2image';
-import fieldtransformData from 'scripts/lib/workflows/xml/fieldtransform';
-import volumeData from 'scripts/lib/workflows/xml/volume';
-import infile2simgeoData from 'scripts/lib/workflows/xml/infile2simgeo';
-import toolcombineData from 'scripts/lib/workflows/xml/toolcombine';
-import StartReportData from 'scripts/lib/workflows/xml/StartReport';
-import TextReportData from 'scripts/lib/workflows/xml/TextReport';
-import EndReportData from 'scripts/lib/workflows/xml/EndReport';
-import ImageJMacroData from 'scripts/lib/workflows/xml/ImageJMacro';
-import mkdirData from 'scripts/lib/workflows/xml/systemMkdir';
+import WorkflowEditor from 'scripts/lib/workflows/editor';
+import Menu from 'scripts/lib/workflows/core/Menu.vue';
+import controlComponents from 'scripts/lib/workflows/components/control-components';
+import fileioComponents from 'scripts/lib/workflows/components/fileio-components';
+import sourceComponents from 'scripts/lib/workflows/components/source-components';
 
 import 'styles/workflows/workflow-editor.scss';
 
 export default {
   data() {
     return {
+      version: 'kadi@0.1.0',
       editor: null,
-      engine: null,
       area: null,
       unsavedChanges_: false,
       resizeHandler: null,
@@ -92,10 +73,6 @@ export default {
     };
   },
   props: {
-    version: {
-      type: String,
-      default: 'kadi@0.1.0',
-    },
     editable: {
       type: Boolean,
       default: true,
@@ -157,8 +134,10 @@ export default {
       const width = this.$refs.editorContainer.getBoundingClientRect().width;
       if (this.isFullscreen()) {
         this.$refs.editorContainer.style.height = '100vh';
+        this.$refs.editorContainer.style.borderRadius = '0';
       } else {
         this.$refs.editorContainer.style.height = `${Math.round(window.innerHeight / window.innerWidth * width)}px`;
+        this.$refs.editorContainer.style.borderRadius = '0.25rem';
       }
       this.editor.view.resize();
 
@@ -173,9 +152,9 @@ export default {
 
       axios.get(this.workflowUrl)
         .then((response) => {
-          // Catch errors in the custom fromJSON function as well.
+          // Catch errors in the custom conversion function as well.
           try {
-            this.editor.fromJSON(response.data)
+            this.editor.fromFlow(response.data)
               .then((success) => {
                 if (!success) {
                   kadi.alert('Could not fully reconstruct workflow.', {type: 'warning'});
@@ -186,7 +165,8 @@ export default {
                 kadi.alert('Error parsing workflow data.');
               })
               .finally(() => this.resetView());
-          } catch (e) {
+          } catch (error) {
+            console.error(error);
             kadi.alert('Error parsing workflow data.');
           }
         });
@@ -196,6 +176,7 @@ export default {
     // Disable some events if the editor is not editable.
     if (!this.editable) {
       let handler = (e) => {
+        // Do not disable the toolbar.
         if (!Array.from(this.$refs.editorToolbar.getElementsByTagName('*')).includes(e.target)) {
           e.preventDefault();
           e.stopPropagation();
@@ -220,9 +201,7 @@ export default {
       this.$refs.editorContainer.addEventListener('contextmenu', handler, {capture: true});
     }
 
-    // Initialize the editor and its plugins.
     this.editor = new WorkflowEditor(this.version, this.$refs.editor);
-    this.engine = new Rete.Engine(this.version);
     this.area = AreaPlugin;
 
     this.editor.use(AreaPlugin);
@@ -236,112 +215,41 @@ export default {
       items: {
         'Debug': {
           /* eslint-disable no-console */
-          'Dump JSONflow': () => console.info(this.editor.toJSON()),
-          'Dump JSONrete': () => console.info(this.editor.toJSONrete()),
+          'Dump Flow': () => console.info(this.editor.toFlow()),
+          'Dump JSON': () => console.info(this.editor.toJSON()),
           /* eslint-enable no-console */
         },
       },
       allocate(component) {
-        if (component.componentType === 'ToolNode') {
-          return ['Tool'];
-        } else if (component.componentType === 'InputOutput') {
-          return ['Input/Output'];
-        } else if (component.componentType === 'PromptNode') {
-          return ['Prompt'];
+        switch (component.type) {
+        case 'control': return ['Control'];
+        case 'io': return ['Input/Output'];
+        case 'source': return ['Source'];
+        case 'tool': return ['Tool'];
+        default: return ['Misc'];
         }
-        return ['Source'];
       },
       rename(component) {
         return component.name;
       },
     });
 
-    // Register all components and sockets.
-    const numSocket = new Rete.Socket('num');
-    const strSocket = new Rete.Socket('str');
-    const flagSocket = new Rete.Socket('bool');
-    const depSocket = new Rete.Socket('dep');
+    [...controlComponents, ...fileioComponents, ...sourceComponents].forEach((c) => this.editor.register(c));
 
-    const anyTypeSocket = new Rete.Socket('any');
-    anyTypeSocket.combineWith(numSocket);
-    anyTypeSocket.combineWith(strSocket);
-    anyTypeSocket.combineWith(flagSocket);
-
-    const intComponent = new IntComponent(numSocket);
-    const floatComponent = new FloatComponent(numSocket);
-    const strComponent = new StringComponent(strSocket);
-    const boolComponent = new BoolComponent(flagSocket);
-    const fileOutComponent = new FileOutComponent(strSocket, flagSocket, depSocket, anyTypeSocket);
-    const fileInComponent = new FileInComponent(strSocket, depSocket, anyTypeSocket);
-    const userInputTextComponent = new UserInputTextComponent(strSocket, depSocket);
-    const userInputFileComponent = new UserInputFileComponent(strSocket, depSocket);
-    const userInputCropImagesComponent = new UserInputCropImagesComponent(strSocket, depSocket);
-
-    const customComponentSockets = [numSocket, strSocket, flagSocket, depSocket, anyTypeSocket];
-    const customComponent = new CustomComponent(scalardata2image, ...customComponentSockets);
-    const fieldtransform = new CustomComponent(fieldtransformData, ...customComponentSockets);
-    const volume = new CustomComponent(volumeData, ...customComponentSockets);
-    const infile2simgeo = new CustomComponent(infile2simgeoData, ...customComponentSockets);
-    const toolcombine = new CustomComponent(toolcombineData, ...customComponentSockets);
-    const StartReport = new CustomComponent(StartReportData, ...customComponentSockets);
-    const TextReport = new CustomComponent(TextReportData, ...customComponentSockets);
-    const EndReport = new CustomComponent(EndReportData, ...customComponentSockets);
-    const ImageJMacro = new CustomComponent(ImageJMacroData, ...customComponentSockets);
-    const mkdir = new CustomComponent(mkdirData, ...customComponentSockets);
-
-    [
-      intComponent,
-      floatComponent,
-      strComponent,
-      boolComponent,
-      fileOutComponent,
-      fileInComponent,
-      userInputTextComponent,
-      userInputFileComponent,
-      userInputCropImagesComponent,
-      customComponent,
-      fieldtransform,
-      volume,
-      infile2simgeo,
-      toolcombine,
-      StartReport,
-      TextReport,
-      EndReport,
-      ImageJMacro,
-      mkdir,
-    ].forEach((c) => {
-      this.editor.register(c);
-      this.engine.register(c);
-    });
-
-    // Register custom editor events.
-    this.editor.on('process nodecreated noderemoved connectioncreated connectionremoved', async() => {
-      // This flag is set when calling fromJSON, in which case we can ignore the events.
-      if (this.editor.silent) {
-        return;
-      }
-
-      await this.engine.abort();
-      await this.engine.process(this.editor.toJSONrete());
-    });
-
-    // TODO: Needs another event when changing controls (could propably be done easiest in a custom node).
-    this.editor.on('nodecreated noderemoved connectioncreated connectionremoved nodetranslated', () => {
+    this.editor.bind('controlchanged');
+    this.editor.on('controlchanged nodecreated noderemoved connectioncreated connectionremoved nodetranslated', () => {
       if (!this.editor.silent) {
         this.unsavedChanges_ = true;
       }
     });
-
     this.editor.on('click', () => {
       this.editor.selected.clear();
       this.editor.nodes.map((n) => n.update());
     });
-
     this.editor.on('zoom', ({source}) => {
       return source !== 'dblclick';
     });
 
-    // Finalize initialization.
     this.resizeView();
     this.loadWorkflow();
 

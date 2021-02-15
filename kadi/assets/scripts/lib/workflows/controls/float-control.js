@@ -12,21 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Rete from 'rete';
-import VueIntControl from 'scripts/lib/workflows/controls/IntControl.vue';
+import {BaseControl} from 'core';
+import VueFloatControl from 'FloatControl.vue';
 
-export default class IntControl extends Rete.Control {
-  constructor(emitter, key, defaultValue = 0, readonly = false) {
-    super(key);
-    this.component = VueIntControl;
-    this.props = {emitter, ikey: key, defaultValue, readonly};
-  }
-
-  setValue(value) {
-    this.vueContext.value = value;
-  }
-
-  getValue() {
-    return this.vueContext.value;
+export default class FloatControl extends BaseControl {
+  constructor(key) {
+    super(key, VueFloatControl, 0);
   }
 }

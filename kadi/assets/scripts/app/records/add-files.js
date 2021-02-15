@@ -137,7 +137,7 @@ new Vue({
       }
 
       const _uploadWorkflow = () => {
-        const file = new File([JSON.stringify(editor.toJSON())], filename);
+        const file = new File([JSON.stringify(editor.toFlow())], filename);
         this.uploadFile(this.currentWorkflow, file, this.originWorkflow);
         this.uploadingWorkflow = true;
         this.unsavedChangesWorkflow = false;

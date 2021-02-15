@@ -13,46 +13,23 @@
    - limitations under the License. -->
 
 <template>
-  <input :readonly="readonly" v-model.number="value" @pointerdown.stop>
+  <input class="form-control d-inline" v-model.number="value" @pointerdown.stop>
 </template>
 
 <script>
+import {InputControlMixin} from 'core';
+
 export default {
+  mixins: [InputControlMixin],
   props: {
-    readonly: Boolean,
-    emitter: Object,
-    ikey: String,
-    getData: Function,
-    putData: Function,
-    defaultValue: {
-      type: Number,
-      default: 0,
-    },
-  },
-  data() {
-    return {
-      value: 0,
-    };
+    defaultValue: Number,
   },
   methods: {
-    update() {
-      if (this.ikey) {
-        this.putData(this.ikey, this.value);
-      }
-      this.emitter.trigger('process');
-    },
-  },
-  watch: {
-    value() {
+    validateValue() {
       if (isNaN(this.value)) {
         this.value = this.defaultValue;
       }
-      this.update();
     },
-  },
-  mounted() {
-    this.value = this.getData(this.ikey) || this.defaultValue;
-    this.update();
   },
 };
 </script>

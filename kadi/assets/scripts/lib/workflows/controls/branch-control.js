@@ -1,4 +1,4 @@
-/* Copyright 2020 Karlsruhe Institute of Technology
+/* Copyright 2021 Karlsruhe Institute of Technology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,23 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-export default {
-  'program_name': 'TextReport',
-  'version': '0.0.1',
-  'description': 'A program to embed text into a latex report',
-  'parameters': [
-    {
-      'param_name': 'text',
-      'char': 't',
-      'description': 'Text to insert',
-      'type': 'string',
-      'default': 'No text specified',
-    },
-    {
-      'param_name': 'section',
-      'char': 's',
-      'description': 'Latex Section',
-      'type': 'string',
-    },
-  ],
-};
+import {BaseControl} from 'core';
+import VueBranchControl from 'BranchControl.vue';
+
+export default class BranchControl extends BaseControl {
+  constructor(key) {
+    super(key, VueBranchControl, 3);
+  }
+}

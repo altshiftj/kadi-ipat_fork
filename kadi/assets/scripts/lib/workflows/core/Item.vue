@@ -13,30 +13,37 @@
    - limitations under the License. -->
 
 <script>
-import {Menu} from 'rete-context-menu-plugin';
-import Item from './Item.vue';
+import {Item} from 'rete-context-menu-plugin';
 
 export default {
-  extends: Menu,
-  components: {Item},
+  extends: Item,
+  name: 'Item',
 };
 </script>
 
 <style lang="scss" scoped>
 @import 'styles/workflows/workflow-editor.scss';
 
-.context-menu {
-  left: 0;
-  top: 0;
-  position: fixed;
-  padding: 10px;
-  width: $context-menu-width;
-  margin-top: -20px;
-  margin-left: -$context-menu-width / 2;
-  z-index: 1000;
+.item {
+  @extend .item;
 
-  .search {
-    @extend .item
+  &.hasSubitems:after {
+    content: '>';
+    opacity: 0.6;
+    position: absolute;
+    right: 5px;
+    top: 5px;
+  }
+
+  .subitems {
+    left: 100%;
+    position: absolute;
+    top: 0;
+    width: 120px;
+
+    .subitem {
+      @extend .item;
+    }
   }
 }
 </style>

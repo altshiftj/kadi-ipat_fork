@@ -12,21 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Rete from 'rete';
-import VueCheckboxControl from 'scripts/lib/workflows/controls/CheckboxControl.vue';
+import {BaseControl} from 'core';
+import VueCheckboxControl from 'CheckboxControl.vue';
 
-export default class CheckboxControl extends Rete.Control {
-  constructor(emitter, key, defaultValue = false, readonly = false) {
-    super(key);
-    this.component = VueCheckboxControl;
-    this.props = {emitter, ikey: key, defaultValue, readonly};
-  }
-
-  setValue(value) {
-    this.vueContext.value = value;
-  }
-
-  getValue() {
-    return this.vueContext.value;
+export default class CheckboxControl extends BaseControl {
+  constructor(key) {
+    super(key, VueCheckboxControl, false);
   }
 }
