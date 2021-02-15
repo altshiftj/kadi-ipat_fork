@@ -6,6 +6,10 @@
 
 * Improved the user management sysadmin interface.
 
+**Bugfixes**
+
+* Hide "Update content" button in file overview if user lacks permission.
+
 ## 0.6.0 (2021-02-05)
 
 **Enhancements/New features**
