@@ -93,27 +93,27 @@ def reindex(i_am_sure):
         # Make sure the initial index exists, even if it might be empty first.
         create_index(model)
 
-        alias = tablename
-
-        # As there should only be one index we can ignore the potentially
-        # nondeterministic insertion order.
-        old_index = list(es.indices.get_alias(alias).keys())[0]
+        # There should only ever be one index for each alias.
+        old_index = list(es.indices.get_alias(tablename).keys())[0]
         new_index = create_index(model, force=True)
 
         echo(f"Populating new index '{new_index}'...")
 
-        for obj in model.query:
-            if not add_to_index(obj, index=new_index):
-                danger(f"Error indexing {obj!r}.")
-                es.indices.delete(new_index)
-                sys.exit(1)
+        with click.progressbar(
+            model.query, length=model.query.count(), label=f"Indexing {tablename}s"
+        ) as progress_bar:
+            for obj in progress_bar:
+                if not add_to_index(obj, index=new_index):
+                    danger(f"Error indexing {obj!r}.")
+                    es.indices.delete(new_index)
+                    sys.exit(1)
 
         # Switch the alias to only point to the new index.
         es.indices.update_aliases(
             {
                 "actions": [
-                    {"remove": {"index": old_index, "alias": alias}},
-                    {"add": {"index": new_index, "alias": alias}},
+                    {"remove": {"index": old_index, "alias": tablename}},
+                    {"add": {"index": new_index, "alias": tablename}},
                 ]
             }
         )
@@ -122,6 +122,6 @@ def reindex(i_am_sure):
         es.indices.delete(old_index)
 
         success(
-            f"Moved alias '{alias}' from old index '{old_index}' to new index"
+            f"Moved alias '{tablename}' from old index '{old_index}' to new index"
             f" '{new_index}'."
         )

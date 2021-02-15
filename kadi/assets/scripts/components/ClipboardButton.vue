@@ -27,7 +27,6 @@ export default {
   },
   methods: {
     copy() {
-      // Courtesy of https://stackoverflow.com/a/33928558
       if (window.clipboardData && window.clipboardData.setData) {
         window.clipboardData.setData('Text', this.content);
       } else if (document.queryCommandSupported && document.queryCommandSupported('copy')) {

@@ -185,14 +185,19 @@ class LocalStorage(BaseStorage):
 
         # libmagic seems to have problems with some JSON files and detects them as plain
         # text, so we heuristically try to determine them ourselves.
-        if mimetype == "text/plain" and self.get_size(filepath) < 10 * const.ONE_MB:
-            try:
-                with open(filepath, mode="rb") as f:
-                    json.load(f)
+        if mimetype == "text/plain":
+            if self.get_size(filepath) < 10 * const.ONE_MB:
+                try:
+                    with open(filepath, mode="rb") as f:
+                        json.load(f)
 
-                mimetype = "application/json"
-            except:
-                pass
+                    mimetype = "application/json"
+                except:
+                    pass
+
+        # Both MIME types are interchangeable, but we prefer the returned one.
+        elif mimetype == "text/xml":
+            return "application/xml"
 
         return mimetype
 

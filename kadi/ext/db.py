@@ -46,8 +46,10 @@ class KadiBaseQuery(BaseQuery):
             found or is inactive.
         """
         item = self.get(ident)
-        if item:
+
+        if item is not None:
             state = getattr(item, attr, None)
+
             if state is not None and state == value:
                 return item
 

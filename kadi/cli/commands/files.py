@@ -110,47 +110,59 @@ def _collect_files():
     storage_path = current_app.config["STORAGE_PATH"]
     search_path = os.path.join(storage_path, "**", "*")
 
-    for item in glob.iglob(search_path, recursive=True):
-        if os.path.isfile(item):
-            filename = os.path.relpath(item, storage_path)
+    with click.progressbar(
+        glob.iglob(search_path, recursive=True), label="Collecting file data"
+    ) as progress_bar:
+        for item in progress_bar:
+            if os.path.isfile(item):
+                filename = os.path.relpath(item, storage_path)
 
-            match = filename_re.match(filename)
-            # This should normally not happen, but we check for it just in case.
-            if match is None:
-                warning(f"Ignoring unexpected data '{item}'.")
-                continue
+                match = filename_re.match(filename)
+                # This should normally not happen, but we check for it just in case.
+                if match is None:
+                    warning(f"Ignoring unexpected data '{item}'.")
+                    continue
 
-            obj_uuid = match.group(1).replace(os.sep, "")
+                obj_uuid = match.group(1).replace(os.sep, "")
+
+                if obj_uuid not in files:
+                    files[obj_uuid] = {"obj": None, "path": None, "chunks": {}}
+
+                # Matched a file or upload.
+                if match.group(2) is None:
+                    files[obj_uuid]["path"] = item
+
+                # Matched a chunk.
+                else:
+                    index = int(match.group(2)[1:])
+                    files[obj_uuid]["chunks"][index] = {"obj": None, "path": item}
+
+    # Add all information from the database.
+    with click.progressbar(
+        itertools.chain(
+            File.query.filter_by(storage_type="local"),
+            TemporaryFile.query,
+            Upload.query,
+        ),
+        label="Collecting file objects",
+    ) as progress_bar:
+        for obj in progress_bar:
+            obj_uuid = str(obj.id)
 
             if obj_uuid not in files:
                 files[obj_uuid] = {"obj": None, "path": None, "chunks": {}}
 
-            # Matched a file or upload.
-            if match.group(2) is None:
-                files[obj_uuid]["path"] = item
+            files[obj_uuid]["obj"] = obj
 
-            # Matched a chunk.
-            else:
-                index = int(match.group(2)[1:])
-                files[obj_uuid]["chunks"][index] = {"obj": None, "path": item}
+            if isinstance(obj, Upload):
+                for chunk in obj.chunks:
+                    if chunk.index not in files[obj_uuid]["chunks"]:
+                        files[obj_uuid]["chunks"][chunk.index] = {
+                            "obj": None,
+                            "path": None,
+                        }
 
-    # Add all information from the database.
-    for obj in itertools.chain(
-        File.query.filter_by(storage_type="local"), TemporaryFile.query, Upload.query
-    ):
-        obj_uuid = str(obj.id)
-
-        if obj_uuid not in files:
-            files[obj_uuid] = {"obj": None, "path": None, "chunks": {}}
-
-        files[obj_uuid]["obj"] = obj
-
-        if isinstance(obj, Upload):
-            for chunk in obj.chunks:
-                if chunk.index not in files[obj_uuid]["chunks"]:
-                    files[obj_uuid]["chunks"][chunk.index] = {"obj": None, "path": None}
-
-                files[obj_uuid]["chunks"][chunk.index]["obj"] = chunk
+                    files[obj_uuid]["chunks"][chunk.index]["obj"] = chunk
 
     return files
 
@@ -203,170 +215,176 @@ def check(resolve, verbose):
     or chunk from the database will be checked for the corresponding data in the file
     storage, taking into account the different states each object can be in.
 
-    Should only be run while the application and Celery are not running.
+    Should preferably only be run while the application and Celery are not running.
     """
     files = _collect_files()
     num_inconsistencies = 0
 
-    for obj_uuid, file_dict in files.items():
-        obj = file_dict["obj"]
-        file_path = file_dict["path"]
+    with click.progressbar(files.items(), label="Checking files") as progress_bar:
+        for obj_uuid, file_dict in progress_bar:
+            obj = file_dict["obj"]
+            file_path = file_dict["path"]
 
-        # The file exists in the database.
-        if obj is not None:
-            if isinstance(obj, File):
-                file = obj
+            # The file exists in the database.
+            if obj is not None:
+                if isinstance(obj, File):
+                    file = obj
 
-                # If an active file exists in storage, we validate its integrity by
-                # verifying its size and checksum. Otherwise there is an inconsistency.
-                if file.state == "active":
-                    if file_path is not None:
-                        try:
-                            storage = LocalStorage()
-                            storage.validate_size(file_path, file.size)
-                            storage.verify_checksum(file_path, file.checksum)
-                        except:
+                    # If an active file exists in storage, we validate its integrity by
+                    # verifying its size and checksum. Otherwise there is an
+                    # inconsistency.
+                    if file.state == "active":
+                        if file_path is not None:
+                            try:
+                                storage = LocalStorage()
+                                storage.validate_size(file_path, file.size)
+                                storage.verify_checksum(file_path, file.checksum)
+                            except:
+                                num_inconsistencies += 1
+                                _resolve_inconsistency(
+                                    file,
+                                    resolve=resolve,
+                                    verbose=verbose,
+                                    msg="> Mismatched size or checksum for active file"
+                                    f" object with ID '{obj_uuid}' and path"
+                                    f" '{file_path}'.",
+                                )
+                        else:
                             num_inconsistencies += 1
                             _resolve_inconsistency(
                                 file,
                                 resolve=resolve,
                                 verbose=verbose,
-                                msg="> Mismatched size or checksum for active file"
-                                f" object with ID '{obj_uuid}' and path '{file_path}'.",
+                                msg="> Found orphaned active file object with ID"
+                                f" '{obj_uuid}'.",
                             )
-                    else:
+
+                    # Inactive files will be handled by the periodic cleanup task
+                    # eventually.
+                    elif file.state == "inactive":
+                        pass
+
+                    # Deleted file objects should not have any data associated with them
+                    # anymore.
+                    elif file.state == "deleted" and file_path is not None:
                         num_inconsistencies += 1
                         _resolve_inconsistency(
                             file,
                             resolve=resolve,
                             verbose=verbose,
-                            msg="> Found orphaned active file object with ID"
+                            msg=f"> Found deleted file object with ID '{file.id}' and"
+                            f" path '{file_path}'.",
+                        )
+
+                elif isinstance(obj, TemporaryFile):
+                    temporary_file = obj
+
+                    # Active temporary files should exist in storage.
+                    if temporary_file.state == "active" and file_path is None:
+                        num_inconsistencies += 1
+                        _resolve_inconsistency(
+                            temporary_file,
+                            resolve=resolve,
+                            verbose=verbose,
+                            msg="> Found orphaned temporary file object with ID"
                             f" '{obj_uuid}'.",
                         )
 
-                # Inactive files will be handled by the periodic cleanup task
-                # eventually.
-                elif file.state == "inactive":
-                    pass
+                    # Inactive temporary files will be handled by the periodic cleanup
+                    # task eventually.
+                    elif temporary_file.state == "inactive":
+                        pass
 
-                # Deleted file objects should not have any data associated with them
-                # anymore.
-                elif file.state == "deleted" and file_path is not None:
-                    num_inconsistencies += 1
-                    _resolve_inconsistency(
-                        file,
-                        resolve=resolve,
-                        verbose=verbose,
-                        msg=f"> Found deleted file object with ID '{file.id}' and"
-                        f" path '{file_path}'.",
-                    )
+                elif isinstance(obj, Upload):
+                    upload = obj
 
-            elif isinstance(obj, TemporaryFile):
-                temporary_file = obj
+                    # Inconsistent chunks of active uploads are already handled below.
+                    # The chunks themselves are not validated, since this will be done
+                    # once an upload is finished anyway.
+                    if upload.state == "active":
+                        pass
 
-                # Active temporary files should exist in storage.
-                if temporary_file.state == "active" and file_path is None:
-                    num_inconsistencies += 1
-                    _resolve_inconsistency(
-                        temporary_file,
-                        resolve=resolve,
-                        verbose=verbose,
-                        msg="> Found orphaned temporary file object with ID"
-                        f" '{obj_uuid}'.",
-                    )
+                    # Inactive uploads will be handled by the periodic cleanup task
+                    # eventually.
+                    elif upload.state == "inactive":
+                        pass
 
-                # Inactive temporary files will be handled by the periodic cleanup task
-                # eventually.
-                elif temporary_file.state == "inactive":
-                    pass
+                    # If an upload is still processing, check if the task is still
+                    # pending. In case it is, it is up to the task to decide if the
+                    # processing should complete or not, otherwise the task may have
+                    # been canceled forcefully.
+                    elif upload.state == "processing":
+                        task = Task.query.filter(
+                            Task.name == "kadi.records.merge_chunks",
+                            Task.arguments["args"][0].astext == obj_uuid,
+                        ).first()
 
-            elif isinstance(obj, Upload):
-                upload = obj
+                        if task.state != "pending":
+                            num_inconsistencies += 1
+                            _resolve_inconsistency(
+                                upload,
+                                resolve=resolve,
+                                verbose=verbose,
+                                msg="> Found processing upload object with ID"
+                                f" '{obj_uuid}' and non-pending task.",
+                            )
 
-                # Inconsistent chunks of active uploads are already handled below. The
-                # chunks themselves are not validated, since this will already happen
-                # once an upload is finished anyway.
-                if upload.state == "active":
-                    pass
+                            if resolve:
+                                # Attempt to revoke the task as well.
+                                task.revoke()
 
-                # Inactive uploads will be handled by the periodic cleanup task
-                # eventually.
-                elif upload.state == "inactive":
-                    pass
-
-                # If an upload is still processing, check if the task is still pending.
-                # In case it is, it is up to the task to decide if the processing should
-                # complete or not, otherwise the task may have been canceled forcefully.
-                elif upload.state == "processing":
-                    task = Task.query.filter(
-                        Task.name == "kadi.records.merge_chunks",
-                        Task.arguments["args"][0].astext == obj_uuid,
-                    ).first()
-
-                    if task.state != "pending":
-                        num_inconsistencies += 1
-                        _resolve_inconsistency(
-                            upload,
-                            resolve=resolve,
-                            verbose=verbose,
-                            msg=f"> Found processing upload object with ID '{obj_uuid}'"
-                            " and non-pending task.",
-                        )
-
-                        if resolve:
-                            # Attempt to revoke the task as well.
-                            task.revoke()
-
-        # The file only exists in the file storage.
-        elif file_path is not None:
-            num_inconsistencies += 1
-            _resolve_inconsistency(
-                file_path,
-                resolve=resolve,
-                verbose=verbose,
-                msg=f"> Found orphaned file data with path '{file_path}'.",
-            )
-
-        # We always check for any orphaned chunks, no matter the state of the upload.
-        # This also handles the case of chunks of an upload only existing in the file
-        # storage.
-        for chunk_index, chunk_dict in file_dict["chunks"].items():
-            chunk = chunk_dict["obj"]
-            chunk_path = chunk_dict["path"]
-
-            # Found chunk data in the file system without corresponding chunk object in
-            # the database.
-            if chunk is None and chunk_path is not None:
+            # The file only exists in the file storage.
+            elif file_path is not None:
                 num_inconsistencies += 1
-                # This will still work even if the chunk data was deleted in a previous
-                # step already.
                 _resolve_inconsistency(
-                    chunk_path,
+                    file_path,
                     resolve=resolve,
                     verbose=verbose,
-                    msg=f"> Found orphaned chunk data with path '{chunk_path}'.",
+                    msg=f"> Found orphaned file data with path '{file_path}'.",
                 )
 
-            # Found an active chunk object in the database without corresponding chunk
-            # data in the file system.
-            elif chunk is not None and chunk.state == "active" and chunk_path is None:
-                num_inconsistencies += 1
-                if verbose:
-                    echo(
-                        f"> Found orphaned chunk object for file with ID '{obj_uuid}'"
-                        f" with index '{chunk_index}'."
+            # We always check for any orphaned chunks, no matter the state of the
+            # upload. This also handles the case of chunks of an upload only existing in
+            # the file storage.
+            for chunk_index, chunk_dict in file_dict["chunks"].items():
+                chunk = chunk_dict["obj"]
+                chunk_path = chunk_dict["path"]
+
+                # Found chunk data in the file system without corresponding chunk object
+                # in the database.
+                if chunk is None and chunk_path is not None:
+                    num_inconsistencies += 1
+                    # This will still work even if the chunk data was deleted in a
+                    # previous step already.
+                    _resolve_inconsistency(
+                        chunk_path,
+                        resolve=resolve,
+                        verbose=verbose,
+                        msg=f"> Found orphaned chunk data with path '{chunk_path}'.",
                     )
 
-                if resolve:
+                # Found an active chunk object in the database without corresponding
+                # chunk data in the file system.
+                elif (
+                    chunk is not None and chunk.state == "active" and chunk_path is None
+                ):
+                    num_inconsistencies += 1
                     if verbose:
-                        echo("Deleting chunk object...")
+                        echo(
+                            "> Found orphaned chunk object for file with ID"
+                            f" '{obj_uuid}' and index '{chunk_index}'."
+                        )
 
-                    # This still works even if the chunk object was deleted in a
-                    # previous step already.
-                    db.session.delete(chunk)
+                    if resolve:
+                        if verbose:
+                            echo("Deleting chunk object...")
 
-        if resolve:
-            db.session.commit()
+                        # This still works even if the chunk object was deleted in a
+                        # previous step already.
+                        db.session.delete(chunk)
+
+            if resolve:
+                db.session.commit()
 
     success("Files checked successfully.")
 

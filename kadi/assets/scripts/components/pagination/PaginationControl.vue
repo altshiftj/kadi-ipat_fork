@@ -27,7 +27,7 @@
     <div class="input-group-prepend">
       <span class="input-group-text bg-light text-primary">Page</span>
     </div>
-    <input class="num-control" :autocomplete="autocomplete" v-model.number="page">
+    <input class="input" :autocomplete="autocomplete" v-model.number="page">
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">of {{ totalPages }}</span>
     </div>
@@ -46,11 +46,11 @@
 </template>
 
 <style scoped>
-.num-control {
+.input {
+  background-color: #ffffff;
+  border: 1px solid #ced4da;
   text-align: center;
   width: 50px;
-  border: 1px solid #dfdfdf;
-  background-color: #ffffff;
 }
 </style>
 

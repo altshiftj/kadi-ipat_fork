@@ -468,9 +468,9 @@ def add_files(id, qparams):
     try:
         file_id = qparams["file"]
         validate_uuid(file_id)
-        file = File.query.get_active_or_404(file_id)
+        file = File.query.get(file_id)
 
-        if file.record.id == record.id:
+        if file is not None and file.state == "active" and file.record.id == record.id:
             current_file_endpoint = url_for(
                 "api.get_file", record_id=record.id, file_id=file.id
             )

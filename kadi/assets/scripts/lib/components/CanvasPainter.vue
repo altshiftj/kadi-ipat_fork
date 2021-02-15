@@ -15,7 +15,7 @@
 <template>
   <div>
     <div ref="container">
-      <div class="card toolbar">
+      <div class="card toolbar" ref="toolbar">
         <div class="card-body px-0 py-1">
           <button title="Pencil"
                   type="button"
@@ -443,8 +443,8 @@ export default {
       this.ctx.moveTo(this.points[0].x, this.points[0].y);
 
       let i = 0;
-      // Draw one or more quadratic curves, using the average of two points as the control point. Courtesy of
-      // https://stackoverflow.com/a/10568043
+      // Draw one or more quadratic curves, using the average of two points as the control point.
+      // Courtesy of https://stackoverflow.com/a/10568043
       for (i = 1; i < this.points.length - 2; i++) {
         const avgX = (this.points[i].x + this.points[i + 1].x) / 2;
         const avgY = (this.points[i].y + this.points[i + 1].y) / 2;
@@ -462,10 +462,14 @@ export default {
 
       // Take the border width into account as well.
       this.canvas.width = this.$refs.canvasContainer.getBoundingClientRect().width - 2;
+
+      const toolbar = this.$refs.toolbar;
       if (this.isFullscreen()) {
         this.canvas.height = this.$refs.container.getBoundingClientRect().height;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {
         this.canvas.height = Math.round(window.innerHeight / window.innerWidth * this.canvas.width);
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
       }
 
       if (resetView) {
