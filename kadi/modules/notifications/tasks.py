@@ -18,7 +18,7 @@ from kadi.lib.mails import send_mail
 from kadi.lib.tasks.core import launch_task
 
 
-@celery.task(name="kadi.notifications.send_mail", bind=True)
+@celery.task(name="kadi.notifications.send_mail", max_retries=10, bind=True)
 def _send_mail_task(
     self,
     *,

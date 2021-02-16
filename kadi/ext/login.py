@@ -34,7 +34,7 @@ from kadi.modules.accounts.models import User
 def _session_identifier_generator():
     # We use remote_addr directly instead of relying on "X-Forwarded-For" headers. If
     # any proxies sit in front of the application, the ProxyFix middleware provided by
-    # werkzeug should be used to handle that instead.
+    # Werkzeug should be used to handle that instead.
     identifier = f"{request.remote_addr}|{request.user_agent}"
     return hashlib.sha256(identifier.encode()).hexdigest()
 

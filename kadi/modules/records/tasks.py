@@ -18,6 +18,7 @@ from flask_babel import force_locale
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
+import kadi.lib.constants as const
 from .core import purge_record
 from .files import package_files
 from .files import remove_files
@@ -41,7 +42,9 @@ from kadi.lib.web import get_locale
 from kadi.modules.accounts.models import User
 
 
-@celery.task(name="kadi.records.merge_chunks", bind=True)
+@celery.task(
+    name="kadi.records.merge_chunks", soft_time_limit=const.ONE_HOUR, bind=True
+)
 def _merge_chunks_task(self, upload_id, **kwargs):
     task = Task.query.get(self.request.id)
     upload = Upload.query.get(upload_id)
@@ -107,7 +110,9 @@ def start_merge_chunks_task(upload, user=None):
     )
 
 
-@celery.task(name="kadi.records.package_files", bind=True)
+@celery.task(
+    name="kadi.records.package_files", soft_time_limit=const.ONE_HOUR, bind=True
+)
 def _package_files_task(self, record_id, **kwargs):
     task = Task.query.get(self.request.id)
 
@@ -162,7 +167,9 @@ def start_package_files_task(record, user=None):
     )
 
 
-@celery.task(name="kadi.records.publish_record", bind=True)
+@celery.task(
+    name="kadi.records.publish_record", soft_time_limit=const.ONE_HOUR, bind=True
+)
 def _publish_record_task(self, record_id, provider, locale, **kwargs):
     task = Task.query.get(self.request.id)
 
