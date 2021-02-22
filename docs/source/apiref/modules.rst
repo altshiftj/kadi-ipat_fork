@@ -25,6 +25,10 @@ Accounts
    :members:
    :show-inheritance:
 
+.. automodule:: kadi.modules.accounts.core
+   :members:
+   :show-inheritance:
+
 .. automodule:: kadi.modules.accounts.forms
    :members:
    :show-inheritance:
@@ -56,6 +60,10 @@ Collections
    :members:
    :show-inheritance:
 
+.. automodule:: kadi.modules.collections.utils
+   :members:
+   :show-inheritance:
+
 Groups
 ------
 
@@ -72,6 +80,10 @@ Groups
    :show-inheritance:
 
 .. automodule:: kadi.modules.groups.schemas
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.groups.utils
    :members:
    :show-inheritance:
 
@@ -148,6 +160,14 @@ Records
    :show-inheritance:
 
 .. automodule:: kadi.modules.records.tasks
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.records.uploads
+   :members:
+   :show-inheritance:
+
+.. automodule:: kadi.modules.records.utils
    :members:
    :show-inheritance:
 

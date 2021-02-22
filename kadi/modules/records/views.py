@@ -337,6 +337,8 @@ def export_record(id, export_type):
 
     if export_type == "json":
         title = "JSON"
+    elif export_type == "pdf":
+        title = "PDF"
     elif export_type == "qr":
         title = "QR Code"
     else:

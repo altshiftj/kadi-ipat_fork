@@ -71,7 +71,7 @@ class ShibProvider(AuthProviderBase):
         if env_encoding != "utf-8":
             # Environment variables may not always be utf-8 encoded (at least those
             # coming from Apache seem to be not).
-            value = recode_string(value, env_encoding)
+            value = recode_string(value, from_encoding=env_encoding)
 
         return value
 

@@ -150,6 +150,9 @@ class BaseConfig:
 
     EXPERIMENTAL_FEATURES = True
 
+    # Path for fonts used outside the web browser context.
+    FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
+
     FOOTER_NAV_ITEMS = []
 
     FRONTEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "assets", "translations")

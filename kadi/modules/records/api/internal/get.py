@@ -44,11 +44,12 @@ route = partial(bp.route, methods=["GET"])
 @route("/records/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
+@qparam("preview", False, type=bool)
 @qparam("download", False, type=bool)
 def get_record_export(id, export_type, qparams):
     """Export a record in a specific format.
 
-    Currently ``"json"`` and ``"qr"`` are supported as export types.
+    Currently ``"json"``, ``"pdf"``, and ``"qr"`` are supported as export types.
     """
     record = Record.query.get_active_or_404(id)
 
@@ -60,20 +61,24 @@ def get_record_export(id, export_type, qparams):
             filename=record.identifier + ".json",
         )
 
-    if export_type == "qr":
-        if not qparams["download"]:
-            return json_response(
-                200,
-                body=url_for(
-                    "api.get_record_export",
-                    id=record.id,
-                    export_type=export_type,
-                    download=True,
-                ),
+    if export_type in ["pdf", "qr"]:
+        if qparams["preview"] or qparams["download"]:
+            file_ext = "pdf" if export_type == "pdf" else "png"
+            return download_bytes(
+                get_export_data(record, export_type),
+                as_attachment=qparams["download"],
+                filename=f"{record.identifier}.{file_ext}",
             )
 
-        data = get_export_data(record, export_type)
-        return download_bytes(data, filename=record.identifier + ".png")
+        return json_response(
+            200,
+            body=url_for(
+                "api.get_record_export",
+                id=record.id,
+                export_type=export_type,
+                preview=True,
+            ),
+        )
 
     abort(404)
 

@@ -11,12 +11,27 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
+
+import magic
 import pytest
 
 from kadi.modules.records.utils import get_export_data
+from kadi.modules.records.utils import RecordPDF
 
 
-@pytest.mark.parametrize("export_type", ["dict", "json", "qr"])
+def test_record_pdf(tmp_path, dummy_file, dummy_record):
+    """Test if record PDFs are generated correctly."""
+    pdf_path = os.path.join(tmp_path, "test.pdf")
+    # Check handling of unicode characters.
+    dummy_record.description = b"\xf0\x9f\x90\xb1".decode()
+    RecordPDF(dummy_record).output(pdf_path)
+
+    assert os.path.isfile(pdf_path)
+    assert magic.from_file(pdf_path, mime=True) == "application/pdf"
+
+
+@pytest.mark.parametrize("export_type", ["dict", "json", "pdf", "qr"])
 def test_get_export_data(export_type, dummy_record):
     """Test if records are exported correctly."""
     assert get_export_data(dummy_record, export_type=export_type) is not None

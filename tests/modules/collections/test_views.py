@@ -66,7 +66,7 @@ def test_view_collection(client, dummy_collection, user_session):
         check_view_response(response)
 
 
-@pytest.mark.parametrize("export_type", ["json"])
+@pytest.mark.parametrize("export_type", ["json", "qr"])
 def test_export_collection(export_type, client, dummy_collection, user_session):
     """Test the "collections.export_collection" endpoint."""
     with user_session():

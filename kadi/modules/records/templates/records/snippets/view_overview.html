@@ -19,6 +19,7 @@
     </button>
     <div class="dropdown-menu">
       <a href="{{ url_for('records.export_record', id=record.id, export_type='json') }}" class="dropdown-item">JSON</a>
+      <a href="{{ url_for('records.export_record', id=record.id, export_type='pdf') }}" class="dropdown-item">PDF</a>
       <a href="{{ url_for('records.export_record', id=record.id, export_type='qr') }}" class="dropdown-item">QR Code</a>
     </div>
   </div>

@@ -62,6 +62,7 @@ setup(
         "Flask-SQLAlchemy>=2.4.4,<3.0.0",
         "flask-talisman>=0.7.0,<1.0.0",
         "Flask-WTF>=0.14.3,<0.15.0",
+        "fpdf2==2.3.0",
         "ldap3>=2.8.1,<3.0.0",
         "Markdown>=3.2.2,<4.0.0",
         "marshmallow>=3.8.0,<4.0.0",

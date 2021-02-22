@@ -110,11 +110,11 @@ def to_primitive_type(value):
     return value
 
 
-def recode_string(value, from_encoding, to_encoding="utf-8"):
+def recode_string(value, from_encoding="utf-8", to_encoding="utf-8"):
     """Change the encoding of a string.
 
     :param value: The string value.
-    :param from_encoding: The original encoding of the string.
+    :param from_encoding: (optional) The original encoding of the string.
     :param to_encoding: (optional) The target encoding of the string.
     :return: A copy of the newly encoded string or the original value if the given value
         was not a string or the recoding failed.

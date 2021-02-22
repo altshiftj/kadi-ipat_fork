@@ -35,9 +35,11 @@
       </ul>
     </div>
     <div class="card-body">
-      <div class="d-flex align-items-center justify-content-between">
-        <h5>{{ title }}</h5>
-        <a class="btn btn-sm btn-light mb-3"
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="mb-0">
+          <strong>{{ title }}</strong>
+        </h5>
+        <a class="btn btn-sm btn-light"
            href="{{ url_for('api.get_record_export', id=record.id, export_type=export_type, download=True) }}">
           {% trans %}Download{% endtrans %}
         </a>
@@ -48,6 +50,8 @@
             <div class="card-body">
               <pre style="max-height: 50vh;">{$ exportData $}</pre>
             </div>
+          {% elif export_type == "pdf" %}
+            <iframe class="w-100" frameborder="0" style="height: 75vh;" :src="exportData" allowfullscreen></iframe>
           {% elif export_type == "qr" %}
             <div class="text-center">
               <img class="img-fluid" :src="exportData">

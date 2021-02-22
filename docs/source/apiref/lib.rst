@@ -124,6 +124,13 @@ OAuth
    :members:
    :show-inheritance:
 
+PDF
+---
+
+.. automodule:: kadi.lib.pdf
+   :members:
+   :show-inheritance:
+
 Publications
 ------------
 

@@ -35,6 +35,7 @@ route = partial(bp.route, methods=["GET"])
 @route("/collections/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "collection", "id")
 @internal_endpoint
+@qparam("preview", False, type=bool)
 @qparam("download", False, type=bool)
 def get_collection_export(id, export_type, qparams):
     """Export a collection in a specific format.
@@ -52,19 +53,22 @@ def get_collection_export(id, export_type, qparams):
         )
 
     if export_type == "qr":
-        if not qparams["download"]:
-            return json_response(
-                200,
-                body=url_for(
-                    "api.get_collection_export",
-                    id=collection.id,
-                    export_type=export_type,
-                    download=True,
-                ),
+        if qparams["preview"] or qparams["download"]:
+            return download_bytes(
+                get_export_data(collection, export_type),
+                as_attachment=qparams["download"],
+                filename=f"{collection.identifier}.png",
             )
 
-        data = get_export_data(collection, export_type)
-        return download_bytes(data, filename=collection.identifier + ".png")
+        return json_response(
+            200,
+            body=url_for(
+                "api.get_collection_export",
+                id=collection.id,
+                export_type=export_type,
+                preview=True,
+            ),
+        )
 
     abort(404)
 

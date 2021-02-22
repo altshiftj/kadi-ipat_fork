@@ -2,23 +2,24 @@
 
 ## 0.7.0 (Unreleased)
 
-**Enhancements/New features**
+**Changes**
 
 * Improved the user management sysadmin interface.
 * Added the option to set the link direction when linking records.
+* Added PDF export functionality to records.
 
-**Bugfixes**
+**Fixes**
 
 * Hide "Update content" button in file overview if user lacks permission.
 
 ## 0.6.0 (2021-02-05)
 
-**Enhancements/New features**
+**Changes**
 
 * Added the first version of a sysadmin interface.
 * Various smaller UI improvements.
 
-**Bugfixes**
+**Fixes**
 
 * Made the drawing feature work with touch devices.
 * Restricted extra metadata integer values to values safe for parsing them in a
@@ -28,7 +29,7 @@
 
 ## 0.5.0 (2021-01-13)
 
-**Enhancements/New features**
+**Changes**
 
 * Made endpoints to manage the trash/deleted resources part of the public API.
   These endpoints require a new scope for any personal access token
@@ -46,7 +47,7 @@
 * Added many improvements to the documentation.
 * Various other smaller improvements.
 
-**Bugfixes**
+**Fixes**
 
 * Fixed another bug in the latest migration script that caused it not to run
   under certain circumstances.

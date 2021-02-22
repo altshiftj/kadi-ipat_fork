@@ -200,8 +200,7 @@ class ExtraSchema(KadiSchema):
                             if not isinstance(value, datetime):
                                 value = DateTime().deserialize(value)
 
-                            value = value.astimezone(timezone.utc)
-                            extra["value"] = value.isoformat()
+                            extra["value"] = value.astimezone(timezone.utc).isoformat()
                         except ValidationError:
                             validation_error = True
 

@@ -63,7 +63,7 @@ def test_view_record(client, dummy_record, user_session):
         check_view_response(response)
 
 
-@pytest.mark.parametrize("export_type", ["json"])
+@pytest.mark.parametrize("export_type", ["json", "pdf", "qr"])
 def test_export_record(export_type, client, dummy_record, user_session):
     """Test the "records.export_record" endpoint."""
     with user_session():

@@ -1,11 +1,12 @@
 # Assets
+/kadi/assets/fonts/*.pkl
 /kadi/static/dist/
 node_modules/
 
 # Celery
 celerybeat-schedule.db
 
-# User-defined config
+# Config files
 /config/
 
 # Flask
@@ -33,8 +34,6 @@ __pycache__/
 /docs/build/
 
 # Testing
+/.tox/
 .coverage
 .pytest_cache/
-
-# tox
-/.tox/
