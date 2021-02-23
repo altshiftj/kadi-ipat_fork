@@ -15,7 +15,8 @@
 $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 $lato-font-path: '~lato-font/fonts';
 $success: #009682;
-$web-font-path: 'data:text/css;base64,'; // Prevent loading external fonts, we import our own instead.
+// Prevent loading external fonts, we import our own instead.
+$web-font-path: 'data:text/css;base64,';
 
 @import '~bootswatch/dist/flatly/variables';
 @import '~bootstrap/scss/bootstrap';
@@ -137,6 +138,12 @@ main {
   background-color: #f7f7f7;
   border: solid #dfdfdf;
   border-width: 1px;
+}
+
+// To be used for buttons/links/etc. that should still be clickable inside a stretched link.
+.elevated {
+  position: relative;
+  z-index: 2;
 }
 
 .form-group.required label:after {
