@@ -18,6 +18,7 @@ from io import BytesIO
 import qrcode
 from jinja2.filters import do_filesizeformat
 
+from .extras import is_nested_type
 from .models import File
 from .schemas import FileSchema
 from .schemas import RecordSchema
@@ -180,7 +181,7 @@ class RecordPDF(PDF):
         self.set_x(self.get_x() + indent)
 
         for index, extra in enumerate(extras):
-            if extra["type"] in ["dict", "list"]:
+            if is_nested_type(extra["type"]):
                 self._render_extra(index, extra, indent)
                 self._render_extras(extra["value"], indent=indent + 4)
             else:
@@ -191,7 +192,7 @@ class RecordPDF(PDF):
         cell_height = 8
         fill = False
 
-        if extra["type"] in ["dict", "list"]:
+        if is_nested_type(extra["type"]):
             fill = True
 
         width = column_width * 5
@@ -206,7 +207,7 @@ class RecordPDF(PDF):
         if extra["type"] == "date":
             date_time = datetime.strptime(extra["value"], "%Y-%m-%dT%H:%M:%S+00:00")
             value = self.format_date(date_time)
-        elif extra["type"] not in ["dict", "list"]:
+        elif not is_nested_type(extra["type"]):
             value = str(extra["value"] if extra["value"] is not None else "-")
         else:
             value = ""

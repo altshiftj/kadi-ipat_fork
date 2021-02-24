@@ -16,12 +16,11 @@ import moment from 'moment';
 
 export default {
   /** Wrap a value inside a list if the given value is not a list already. */
-  asList(list) {
-    let _list = list;
-    if (!Array.isArray(_list)) {
-      _list = [_list];
+  asList(value) {
+    if (!Array.isArray(value)) {
+      return [value];
     }
-    return _list;
+    return value;
   },
 
   /** Capitalize a string. */
@@ -105,6 +104,11 @@ export default {
       return `${string.slice(0, index)}${toInsert}${string.slice(index)}`;
     }
     return toInsert + string;
+  },
+
+  /** Check if the type of an extra metadata entry is nested. */
+  isNestedType(type) {
+    return ['dict', 'list'].includes(type);
   },
 
   /** Paginate a list given a page and the amount of items per page. */

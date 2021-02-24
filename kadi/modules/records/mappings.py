@@ -22,6 +22,7 @@ from elasticsearch_dsl import MetaField
 from elasticsearch_dsl import Nested
 from elasticsearch_dsl import Text
 
+from .extras import is_nested_type
 from kadi.lib.search.core import MappingMixin
 
 
@@ -172,7 +173,7 @@ class RecordMapping(Document, MappingMixin):
         flat_extras = []
 
         for index, item in enumerate(extras):
-            if item["type"] in ["list", "dict"]:
+            if is_nested_type(item["type"]):
                 flat_extras += cls._flatten_extras(
                     item["value"], key=f"{key}{item.get('key', index + 1)}."
                 )

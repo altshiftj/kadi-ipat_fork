@@ -195,13 +195,13 @@ export default {
   methods: {
     changeType() {
       const specialInputTypes = ['bool', 'date'];
-      if ((!this.isNestedType && ['dict', 'list'].includes(this.prevType))
+      if ((!this.isNestedType && kadi.utils.isNestedType(this.prevType))
           || specialInputTypes.includes(this.extra.type.value)
           || specialInputTypes.includes(this.prevType)) {
         this.extra.value.value = '';
       }
 
-      if (this.isNestedType && !['dict', 'list'].includes(this.prevType)) {
+      if (this.isNestedType && !kadi.utils.isNestedType(this.prevType)) {
         this.$emit('init-nested-value');
       }
 
@@ -242,7 +242,7 @@ export default {
       return ['int', 'float'].includes(this.extra.type.value);
     },
     isNestedType() {
-      return ['dict', 'list'].includes(this.extra.type.value);
+      return kadi.utils.isNestedType(this.extra.type.value);
     },
   },
   watch: {

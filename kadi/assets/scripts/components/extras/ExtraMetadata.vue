@@ -104,7 +104,7 @@ export default {
         extraFormdata.type.value = isFormdata ? extra.type.value : extra.type;
         const value = isFormdata ? extra.value.value : (extra.value !== null ? extra.value : '');
 
-        if (['dict', 'list'].includes(extraFormdata.type.value)) {
+        if (kadi.utils.isNestedType(extraFormdata.type.value)) {
           extraFormdata.value.value = [];
           value.forEach((extra) => extraFormdata.value.value.push(this.getExtraFormdata(extra)));
         } else {

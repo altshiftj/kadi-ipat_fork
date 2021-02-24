@@ -43,7 +43,7 @@
           class="list-group-item py-1 pl-3 pr-0"
           :class="{'bg-nested': depth % 2 == 1}"
           style="margin-right: -1px;">
-        <div v-if="isNestedType(extra)">
+        <div v-if="kadi.utils.isNestedType(extra.type)">
           <div class="row align-items-center" :class="{'mb-1': extra.value.length > 0 && !extra.isCollapsed}">
             <div class="col-md-5">
               <collapse-item :id="extra.id"
@@ -74,7 +74,7 @@
             </div>
           </div>
         </div>
-        <div v-if="!isNestedType(extra)">
+        <div v-if="!kadi.utils.isNestedType(extra.type)">
           <div class="row align-items-center">
             <div class="col-md-5">{{ extra.key || `(${index + 1})` }}</div>
             <div class="col-md-6">
@@ -128,7 +128,7 @@ export default {
     visitExtras(extras, callback) {
       extras.forEach((extra) => {
         callback(extra);
-        if (this.isNestedType(extra)) {
+        if (kadi.utils.isNestedType(extra.type)) {
           this.visitExtras(extra.value, callback);
         }
       });
@@ -139,14 +139,11 @@ export default {
       // Take the collapse cooldown into account.
       setTimeout(() => this.isCollapsing = false, 400);
     },
-    isNestedType(extra) {
-      return ['dict', 'list'].includes(extra.type);
-    },
   },
   computed: {
     hasNestedType() {
       for (const extra of this.extras_) {
-        if (this.isNestedType(extra)) {
+        if (kadi.utils.isNestedType(extra.type)) {
           return true;
         }
       }

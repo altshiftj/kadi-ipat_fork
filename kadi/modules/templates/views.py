@@ -39,6 +39,7 @@ from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
+from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.extras import parse_extra_formdata
 from kadi.modules.records.models import Record
 
@@ -142,7 +143,7 @@ def _new_record_template(copied_template):
 def _remove_extra_values(extras):
     # Removing the values inline is fine in this case, as we only work on a "copy".
     for extra in extras:
-        if extra["type"] in ["dict", "list"]:
+        if is_nested_type(extra["type"]):
             _remove_extra_values(extra["value"])
         else:
             extra["value"] = None

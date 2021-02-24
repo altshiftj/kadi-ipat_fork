@@ -20,7 +20,7 @@
          :class="{'hover-extra': extra === hoverExtra}"
          @mouseover.stop="hoverExtra = extra"
          @mouseout="hoverExtra = null">
-      <span v-if="isNestedType(extra)" class="mr-2">
+      <span v-if="kadi.utils.isNestedType(extra.type.value)" class="mr-2">
         <collapse-item :id="extra.id" show-icon-class="fas fa-plus-square" hide-icon-class="fas fa-minus-square">
           <span></span>
         </collapse-item>
@@ -34,7 +34,7 @@
           <small>({{ extra.type.value | prettyTypeName | capitalize }})</small>
         </span>
       </button>
-      <div v-if="isNestedType(extra)">
+      <div v-if="kadi.utils.isNestedType(extra.type.value)">
         <div :id="extra.id" class="border-dotted pl-5 ml-1 collapse show">
           <extra-tree-view :extras="extra.value.value"
                            :nested-type="extra.type.value"
@@ -68,11 +68,6 @@ export default {
     nestedType: {
       type: String,
       default: null,
-    },
-  },
-  methods: {
-    isNestedType(extra) {
-      return ['dict', 'list'].includes(extra.type.value);
     },
   },
 };

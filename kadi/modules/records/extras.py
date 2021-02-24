@@ -36,6 +36,15 @@ from kadi.lib.utils import named_tuple
 MAX_INTEGER = 2 ** 53 - 1
 
 
+def is_nested_type(type_value):
+    """Check if the type of an extra metadata entry is nested.
+
+    :param type_value: The type of the extra metadata entry.
+    :return: ``True`` if the given type is nested, ``False`` otherwise.
+    """
+    return type_value in ["dict", "list"]
+
+
 class ExtrasJSONB(db.TypeDecorator):
     """Custom JSON type for values containing extra record metadata.
 
@@ -66,7 +75,7 @@ class ExtrasJSONB(db.TypeDecorator):
 
         elif isinstance(value, list) and len(value) > 0 and self._is_extra(value[0]):
             for extra in value:
-                if extra["type"] in ["dict", "list"]:
+                if is_nested_type(extra["type"]):
                     self.process_result_value(extra["value"], dialect)
 
                 elif extra["type"] == "float" and extra["value"]:
@@ -150,7 +159,7 @@ class ExtraSchema(KadiSchema):
                     validation_errors, index, "type", "Invalid value."
                 )
             else:
-                if type_value in ["dict", "list"]:
+                if is_nested_type(type_value):
                     if type_value == "list":
                         # List values should have no keys at all.
                         schema = ExtraSchema(many=True, exclude=["key"])
@@ -279,7 +288,7 @@ def _formdata_to_extras(formdata):
         if type_value not in ["int", "float"]:
             del extra["unit"]
 
-        if type_value in ["dict", "list"]:
+        if is_nested_type(type_value):
             value = _formdata_to_extras(value)
         else:
             value = _str_to_value(value, type_value)
@@ -326,17 +335,12 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False, current_depth=0)
 
         # Empty extras are skipped, except for nested values and all values inside
         # lists.
-        if (
-            not key
-            and not value
-            and type_value not in ["dict", "list"]
-            and not inside_list
-        ):
+        if not key and not value and not is_nested_type(type_value) and not inside_list:
             continue
 
         # Extras with a value but no key are invalid, including nested values, but not
         # values inside lists.
-        if not key and (value or type_value in ["dict", "list"]) and not inside_list:
+        if not key and (value or is_nested_type(type_value)) and not inside_list:
             extra["key"]["errors"].append("Missing value.")
             is_valid = False
 
@@ -350,7 +354,7 @@ def _parse_formdata(formdata, is_valid=True, inside_list=False, current_depth=0)
             is_valid = False
 
         else:
-            if type_value in ["dict", "list"]:
+            if is_nested_type(type_value):
                 # Parse nested values recursively.
                 is_valid, extra["value"]["value"] = _parse_formdata(
                     formdata,
