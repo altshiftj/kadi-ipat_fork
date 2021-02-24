@@ -16,6 +16,7 @@ import itertools
 import os
 import re
 import shutil
+import sys
 
 import click
 from flask import current_app
@@ -69,7 +70,7 @@ def clean(i_am_sure):
             f"This will remove all data in '{storage_path}' and '{misc_uploads_path}'."
             " If you are sure you want to do this, use the flag --i-am-sure."
         )
-        return
+        sys.exit(1)
 
     for item in os.listdir(storage_path):
         _remove_path(os.path.join(storage_path, item))

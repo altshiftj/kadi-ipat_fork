@@ -92,7 +92,7 @@ def init(lang, plugin, i_am_sure):
             f"This might replace existing translations for language '{lang}'. If you"
             " are sure you want to do this, use the flag --i-am-sure."
         )
-        return
+        sys.exit(1)
 
     translations_path = _get_translations_path(plugin)
     messages_pot = os.path.join(translations_path, "messages.pot")

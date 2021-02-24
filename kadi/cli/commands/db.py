@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import sys
+
 import click
 from flask import current_app
 from flask_migrate import downgrade as downgrade_db
@@ -78,7 +80,7 @@ def downgrade(revision, i_am_sure):
             f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}'. If you are sure you"
             " want to do this, use the flag --i-am-sure."
         )
-        return
+        sys.exit(1)
 
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
 
@@ -120,7 +122,7 @@ def reset(i_am_sure):
             f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}'. If you are sure you"
             " want to do this, use the flag --i-am-sure."
         )
-        return
+        sys.exit(1)
 
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="base")
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
@@ -141,13 +143,11 @@ def test_data(i_am_sure):
             " sample data. If you are sure you want to do this, use the flag"
             " --i-am-sure."
         )
-        return
+        sys.exit(1)
 
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="base")
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
     _initialize_db()
-
-    echo("Setting up sample data...")
 
     # Set up an admin that can do anything.
     LocalProvider.register(
@@ -156,15 +156,6 @@ def test_data(i_am_sure):
         displayname="Admin",
         password="admin123",
         system_role="admin",
-    )
-
-    # Set up a normal user that can create new resources.
-    member = LocalProvider.register(
-        username="member",
-        email="member@example.com",
-        displayname="Member",
-        password="member123",
-        system_role="member",
     )
 
     # Setup a guest user with read-only access.
@@ -176,55 +167,60 @@ def test_data(i_am_sure):
         system_role="guest",
     )
 
-    # Setup some more local sample users (with the default system role).
-    for i in range(1, 31):
-        LocalProvider.register(
-            username="user_" + str(i),
-            email="user_" + str(i) + "@example.com",
-            displayname="User " + str(i),
-            password="user1234",
-        )
+    # Set up a normal user that can create new resources.
+    member = LocalProvider.register(
+        username="member",
+        email="member@example.com",
+        displayname="Member",
+        password="member123",
+        system_role="member",
+    )
+    user = member.user
 
-    # Setup sample resources.
-    for i in range(1, 31):
-        create_record(
-            creator=member.user,
-            identifier="sample-record-" + str(i),
-            title="Sample record " + str(i),
-            type="Sample",
-            description="This is a sample record.",
-            visibility="private" if i <= 15 else "public",
-            extras=[
-                {"key": "sample_key", "value": "sample_value", "type": "str"},
-                {
-                    "key": "another_sample_key",
-                    "value": 3.14159265359,
-                    "type": "float",
-                    "unit": "cm",
-                },
-            ],
-            tags=["sample tag", "sample record tag"],
-        )
+    # Setup additional local sample users and resources, the latter belonging to the
+    # "member" user.
+    with click.progressbar(
+        range(1, 31), label="Setting up sample data..."
+    ) as progress_bar:
+        for i in progress_bar:
+            LocalProvider.register(
+                username=f"user_{i}",
+                email=f"user_{i}@example.com",
+                displayname=f"User {i}",
+                password="user1234",
+            )
 
-    for i in range(1, 31):
-        create_collection(
-            creator=member.user,
-            identifier="sample-collection-" + str(i),
-            title="Sample collection " + str(i),
-            description="This is a sample collection.",
-            visibility="private" if i <= 15 else "public",
-            tags=["sample tag", "sample collection tag"],
-        )
+            create_record(
+                creator=user,
+                identifier=f"sample-record-{i}",
+                title=f"Sample record {i}",
+                type="sample",
+                description="This is a sample record.",
+                visibility="private" if i <= 15 else "public",
+                extras=[
+                    {"key": "sample 1", "value": "test", "type": "str"},
+                    {"key": "sample 2", "value": 3.141, "type": "float", "unit": "cm"},
+                ],
+                tags=["sample tag", "sample record tag"],
+            )
 
-    for i in range(1, 31):
-        create_group(
-            creator=member.user,
-            identifier="sample-group-" + str(i),
-            title="Sample group " + str(i),
-            description="This is a sample group.",
-            visibility="private" if i <= 15 else "public",
-        )
+            create_collection(
+                creator=user,
+                identifier=f"sample-collection-{i}",
+                title=f"Sample collection {i}",
+                description="This is a sample collection.",
+                visibility="private" if i <= 15 else "public",
+                tags=["sample tag", "sample collection tag"],
+            )
 
-    database.session.commit()
+            create_group(
+                creator=user,
+                identifier=f"sample-group-{i}",
+                title=f"Sample group {i}",
+                description="This is a sample group.",
+                visibility="private" if i <= 15 else "public",
+            )
+
+        database.session.commit()
 
     success("Setup completed successfully.")

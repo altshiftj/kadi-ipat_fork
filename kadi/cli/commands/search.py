@@ -60,7 +60,7 @@ def clean(i_am_sure):
             f" '{current_app.config['ELASTICSEARCH_HOSTS']}'. If you are sure you want"
             " to do this, use the flag --i-am-sure."
         )
-        return
+        sys.exit(1)
 
     es.indices.delete("*")
 
@@ -82,7 +82,7 @@ def reindex(i_am_sure):
             f" '{current_app.config['ELASTICSEARCH_HOSTS']}'. If you are sure you want"
             " to do this, use the flag --i-am-sure."
         )
-        return
+        sys.exit(1)
 
     for tablename in db.metadata.tables.keys():
         model = get_class_by_tablename(tablename)

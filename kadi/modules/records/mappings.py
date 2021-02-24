@@ -128,7 +128,7 @@ class RecordMapping(Document, MappingMixin):
 
     @classmethod
     def create_document(cls, obj):
-        """Create a new document to be indexed in ElasticSearch
+        """Create a new document to be indexed in ElasticSearch.
 
         :param obj: The object to be indexed.
         :param document: The mapping class instance.
@@ -149,7 +149,7 @@ class RecordMapping(Document, MappingMixin):
             "extras_str": [],
         }
 
-        flat_extras = _flatten_extras(obj.extras)
+        flat_extras = cls.flatten_extras(obj.extras)
         for item in flat_extras:
             type_container["extras_" + item["type"]].append(item)
 
@@ -158,28 +158,31 @@ class RecordMapping(Document, MappingMixin):
 
         return document
 
+    @classmethod
+    def flatten_extras(cls, extras):
+        """Flatten extra metadata of a record for indexing purposes.
 
-def _flatten_extras(extras, key=""):
-    """Flatten nested extras metadata.
+        :param extras: The extra metadata to be flattened.
+        :return: A flattened copy of the extra metadata.
+        """
+        return cls._flatten_extras(extras)
 
-    :param extras: The nested extras metadata to be recursively flattened.
-    :param key: The recursively flattened extras metadata key.
-    :return: A flattened copy of nested extras metadata.
-    """
-    flat_extras = []
+    @classmethod
+    def _flatten_extras(cls, extras, key=""):
+        flat_extras = []
 
-    for index, item in enumerate(extras):
-        if item["type"] in ["list", "dict"]:
-            flat_extras += _flatten_extras(
-                item["value"], key=f"{key}{item.get('key', index + 1)}."
-            )
-        else:
-            new_item = dict(item)
-            if "key" in item:
-                new_item["key"] = key + item["key"]
+        for index, item in enumerate(extras):
+            if item["type"] in ["list", "dict"]:
+                flat_extras += cls._flatten_extras(
+                    item["value"], key=f"{key}{item.get('key', index + 1)}."
+                )
             else:
-                new_item["key"] = key + str(index + 1)
+                new_item = dict(item)
+                if "key" in item:
+                    new_item["key"] = key + item["key"]
+                else:
+                    new_item["key"] = f"{key}{index + 1}"
 
-            flat_extras.append(new_item)
+                flat_extras.append(new_item)
 
-    return flat_extras
+        return flat_extras
