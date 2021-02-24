@@ -159,7 +159,6 @@ class RecordPDF(PDF):
     def render_extras(self):
         """Render the extra metadata of the record."""
         self.set_draw_color(r=200, g=200, b=200)
-        self.set_fill_color(r=245, g=245, b=245)
         self.set_text_color(r=0, g=0, b=0)
         self.set_font(size=11, style="B")
 
@@ -177,32 +176,61 @@ class RecordPDF(PDF):
 
         self.section(top=7, bottom=5)
 
-    def _render_extras(self, extras, indent=0):
-        self.set_x(self.get_x() + indent)
-
+    def _render_extras(self, extras, depth=0):
         for index, extra in enumerate(extras):
             if is_nested_type(extra["type"]):
-                self._render_extra(index, extra, indent)
-                self._render_extras(extra["value"], indent=indent + 4)
+                self._render_extra(index, extra, depth)
+                self._render_extras(extra["value"], depth=depth + 1)
             else:
-                self._render_extra(index, extra, indent)
+                self._render_extra(index, extra, depth)
 
-    def _render_extra(self, index, extra, indent):
-        column_width = (self.epw - indent) / 10
+    def _get_num_nested_values(self, extra):
+        num = 1
+
+        for _extra in extra["value"]:
+            if is_nested_type(_extra["type"]):
+                num += self._get_num_nested_values(_extra)
+            else:
+                num += 1
+
+        return num
+
+    def _render_extra(self, index, extra, depth):
         cell_height = 8
-        fill = False
+        margin_left = 5 * depth
+        column_width = (self.epw - margin_left) / 10
+
+        if depth % 2 == 1:
+            self.set_fill_color(r=245, g=245, b=245)
+        else:
+            self.set_fill_color(r=256, g=256, b=256)
+
+        self.set_x(self.get_x() + margin_left)
+        cursor_x = self.get_x()
 
         if is_nested_type(extra["type"]):
-            fill = True
+            self.cell(
+                self.epw - margin_left,
+                h=self._get_num_nested_values(extra) * cell_height,
+                border="LRTB",
+                fill=True,
+            )
+            self.set_font(style="B")
+            value_border = "LT"
+        else:
+            value_border = "LTB"
 
-        width = column_width * 5
+        self.set_x(cursor_x)
+
+        cell_width = column_width * 5
         self.cell(
-            width,
+            cell_width,
             h=cell_height,
-            border="LTB",
-            fill=fill,
-            txt=self.truncate_string(extra.get("key", f"({index + 1})"), width),
+            border=value_border,
+            fill=True,
+            txt=self.truncate_string(extra.get("key", f"({index + 1})"), cell_width),
         )
+        self.set_font(style="")
 
         if extra["type"] == "date":
             date_time = datetime.strptime(extra["value"], "%Y-%m-%dT%H:%M:%S+00:00")
@@ -215,13 +243,13 @@ class RecordPDF(PDF):
         if extra.get("unit"):
             value += f"  {extra['unit']}"
 
-        width = column_width * 4
+        cell_width = column_width * 4
         self.cell(
-            width,
+            cell_width,
             h=cell_height,
             border="TB",
-            fill=fill,
-            txt=self.truncate_string(value, width),
+            fill=True,
+            txt=self.truncate_string(value, cell_width),
         )
 
         self.set_text_color(r=150, g=150, b=150)
@@ -229,8 +257,8 @@ class RecordPDF(PDF):
         self.cell(
             column_width,
             h=cell_height,
-            fill=fill,
             border="RTB",
+            fill=True,
             align="R",
             txt=pretty_type_name(extra["type"]).capitalize(),
         )
