@@ -63,15 +63,20 @@ module.exports = {
       },
       {
         test: /\.css$/,
-        use: ['vue-style-loader', 'css-loader', 'postcss-loader'],
+        use: ['vue-style-loader', {loader: 'css-loader', options: {esModule: false}}, 'postcss-loader'],
       },
       {
         test: /\.scss$/,
-        use: ['vue-style-loader', 'css-loader', 'postcss-loader', 'sass-loader'],
+        use: ['vue-style-loader', {loader: 'css-loader', options: {esModule: false}}, 'postcss-loader', 'sass-loader'],
       },
       {
         test: /\/styles\/main\.scss$/,
-        use: [MiniCssExtractPlugin.loader, 'css-loader', 'postcss-loader', 'sass-loader'],
+        use: [
+          MiniCssExtractPlugin.loader,
+          {loader: 'css-loader', options: {esModule: false}},
+          'postcss-loader',
+          'sass-loader',
+        ],
       },
       {
         test: /\.(woff2?|ttf|eot|svg)$/,

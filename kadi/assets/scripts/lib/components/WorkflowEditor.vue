@@ -49,7 +49,6 @@ import 'regenerator-runtime';
 
 import AreaPlugin from 'rete-area-plugin';
 import ConnectionPlugin from 'rete-connection-plugin';
-import ConnectionMasteryPlugin from 'rete-connection-mastery-plugin';
 import ContextMenuPlugin from 'rete-context-menu-plugin';
 import VueRenderPlugin from 'rete-vue-render-plugin';
 
@@ -207,7 +206,6 @@ export default {
     this.editor.use(AreaPlugin);
     this.editor.use(ConnectionPlugin);
     this.editor.use(VueRenderPlugin);
-    this.editor.use(ConnectionMasteryPlugin);
     this.editor.use(ContextMenuPlugin, {
       vueComponent: Menu,
       searchBar: false,
