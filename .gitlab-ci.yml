@@ -84,6 +84,21 @@ test-py38:
     reports:
       junit: report.xml
 
+test-py39:
+  stage: test
+  tags:
+    - docker
+  image: python:3.9-buster
+  services:
+    - postgres:11
+  script:
+    - pip install tox
+    - tox -e py39
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+
 test-i18n:
   stage: test
   tags:
