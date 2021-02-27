@@ -120,7 +120,7 @@ class TemplateSchema(KadiSchema):
                 data["data"] = ExtraSchema(many=True).load(data["data"])
 
         except ValidationError as e:
-            raise ValidationError(e.messages, "data")
+            raise ValidationError(e.messages, "data") from e
 
         return data
 

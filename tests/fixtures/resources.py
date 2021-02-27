@@ -244,7 +244,7 @@ def new_upload(db, dummy_record, dummy_user):
 def dummy_upload(db, dummy_record, dummy_user):
     """Fixture to create a new dummy upload."""
     upload = Upload.create(
-        creator=dummy_user, record=dummy_record, name=f"dummy.txt", size=0
+        creator=dummy_user, record=dummy_record, name="dummy.txt", size=0
     )
     db.session.commit()
 

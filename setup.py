@@ -83,7 +83,7 @@ setup(
         "dev": [
             "black==20.8b1",
             "pre-commit>=2.7.1",
-            "pylint>=2.4.4,<2.5.0",
+            "pylint>=2.7.1,<2.8.0",
             "pytest>=6.1.1",
             "pytest-cov>=2.10.1",
             "python-dotenv>=0.14.0",

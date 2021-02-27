@@ -82,8 +82,8 @@ class KadiAesEngine(AesEngine):
         """
         try:
             return super().decrypt(value)
-        except ValueError:
-            raise KadiDecryptionKeyError
+        except ValueError as e:
+            raise KadiDecryptionKeyError from e
 
 
 def get_secret_key():

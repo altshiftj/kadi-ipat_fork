@@ -21,7 +21,7 @@ from flask import has_request_context
 
 def _make_hashable(obj):
     if isinstance(obj, (list, set)):
-        return tuple([_make_hashable(item) for item in obj])
+        return tuple(_make_hashable(item) for item in obj)
 
     if isinstance(obj, dict):
         return frozenset((k, _make_hashable(v)) for k, v in obj.items())

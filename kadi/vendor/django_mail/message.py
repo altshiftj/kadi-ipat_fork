@@ -40,7 +40,7 @@ from .utils import DNS_NAME
 
 
 # pylint: disable=missing-class-docstring, missing-function-docstring
-# pylint: disable=too-many-instance-attributes
+# pylint: disable=raise-missing-from, too-many-instance-attributes
 
 
 # The following code is taken almost verbatim from Django's email module which is

@@ -15,7 +15,7 @@ import datetime
 from decimal import Decimal
 
 
-# pylint: disable=missing-class-docstring
+# pylint: disable=missing-class-docstring, raise-missing-from
 
 
 # The following code is taken almost verbatim from Django's encoding module which is

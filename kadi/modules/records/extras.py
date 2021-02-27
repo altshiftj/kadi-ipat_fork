@@ -263,8 +263,8 @@ def _str_to_value(string, type_value):
         try:
             # Marshmallow's parsing is way more robust.
             value = DateTime().deserialize(string)
-        except ValidationError:
-            raise ValueError
+        except ValidationError as e:
+            raise ValueError from e
 
         return value.astimezone(timezone.utc).isoformat()
 

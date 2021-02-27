@@ -35,7 +35,7 @@ def validator(exception_class):
             try:
                 func(*args, **kwargs)
             except KadiValidationError as e:
-                raise exception_class(str(e))
+                raise exception_class(str(e)) from e
 
         return decorated_validator
 
@@ -51,8 +51,10 @@ def validate_uuid(uuid_string, version=4):
     """
     try:
         uuid.UUID(uuid_string, version=version)
-    except ValueError:
-        raise KadiValidationError(_("Not a valid UUIDv%(version)s.", version=version))
+    except ValueError as e:
+        raise KadiValidationError(
+            _("Not a valid UUIDv%(version)s.", version=version)
+        ) from e
 
 
 def validate_identifier(value):
