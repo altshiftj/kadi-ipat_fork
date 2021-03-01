@@ -30,7 +30,6 @@ glob.sync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
 module.exports = {
   entry: entryPoints,
   output: {
-    filename: '[name].js',
     path: path.join(__dirname, 'kadi/static/dist'),
   },
   plugins: [
@@ -63,11 +62,20 @@ module.exports = {
       },
       {
         test: /\.css$/,
-        use: ['vue-style-loader', {loader: 'css-loader', options: {esModule: false}}, 'postcss-loader'],
+        use: [
+          'vue-style-loader',
+          {loader: 'css-loader', options: {esModule: false}},
+          'postcss-loader',
+        ],
       },
       {
         test: /\.scss$/,
-        use: ['vue-style-loader', {loader: 'css-loader', options: {esModule: false}}, 'postcss-loader', 'sass-loader'],
+        use: [
+          'vue-style-loader',
+          {loader: 'css-loader', options: {esModule: false}},
+          'postcss-loader',
+          'sass-loader',
+        ],
       },
       {
         test: /\/styles\/main\.scss$/,
@@ -80,15 +88,10 @@ module.exports = {
       },
       {
         test: /\.(woff2?|ttf|eot|svg)$/,
-        use: [
-          {
-            loader: 'file-loader',
-            options: {
-              name: '[name].[ext]',
-              outputPath: 'fonts/',
-            },
-          },
-        ],
+        type: 'asset/resource',
+        generator: {
+          filename: 'fonts/[name][ext]',
+        },
       },
     ],
   },

@@ -40,29 +40,30 @@
             <input class="form-control" v-model="query.key">
           </div>
         </div>
+        <div class="col-xl-5 mb-1 mb-xl-0" v-if="['str', 'bool'].includes(query.type)">
+          <div class="input-group input-group-sm" v-if="query.type === 'str'">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Value</span>
+            </div>
+            <input class="form-control" v-model="query.str">
+          </div>
+          <div class="input-group input-group-sm" v-if="query.type === 'bool'">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Value</span>
+            </div>
+            <select class="custom-select" v-model="query.bool">
+              <option value=""></option>
+              <option v-for="(title, value) in selectors.boolValues" :key="value" :value="value">{{ title }}</option>
+            </select>
+          </div>
+        </div>
         <div class="col-xl-1 mb-1 mb-xl-0" v-if="['numeric', 'date'].includes(query.type)">
-          <select class="custom-select custom-select-sm" v-model="query.range" v-if="query.type === 'date'">
-            <option v-for="(title, value) in selectors.dateRanges" :key="value" :value="value">{{ title }}</option>
-          </select>
           <select class="custom-select custom-select-sm" v-model="query.range" v-if="query.type === 'numeric'">
             <option v-for="(title, value) in selectors.numRanges" :key="value" :value="value">{{ title }}</option>
           </select>
-        </div>
-        <div class="col-xl-4 mb-1 mb-xl-0" v-if="query.type === 'date'">
-          <div class="input-group input-group-sm">
-            <date-time-picker key="dateMin"
-                              placeholder="Start date"
-                              :initial-value="query.date.min"
-                              @input="query.date.min = $event"
-                              v-if="['gt', 'bt'].includes(query.range)">
-            </date-time-picker>
-            <date-time-picker key="dateMax"
-                              placeholder="End date"
-                              :initial-value="query.date.max"
-                              @input="query.date.max = $event"
-                              v-if="['lt', 'bt'].includes(query.range)">
-            </date-time-picker>
-          </div>
+          <select class="custom-select custom-select-sm" v-model="query.range" v-if="query.type === 'date'">
+            <option v-for="(title, value) in selectors.dateRanges" :key="value" :value="value">{{ title }}</option>
+          </select>
         </div>
         <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
           <div class="input-group input-group-sm">
@@ -86,21 +87,20 @@
             <input class="form-control" key="numUnit" v-model="query.numeric.unit">
           </div>
         </div>
-        <div class="col-xl-5 mb-1 mb-xl-0" v-if="['bool', 'str'].includes(query.type)">
-          <div class="input-group input-group-sm" v-if="query.type === 'bool'">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Value</span>
-            </div>
-            <select class="custom-select" v-model="query.bool">
-              <option value=""></option>
-              <option v-for="(title, value) in selectors.boolValues" :key="value" :value="value">{{ title }}</option>
-            </select>
-          </div>
-          <div class="input-group input-group-sm" v-if="query.type === 'str'">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Value</span>
-            </div>
-            <input class="form-control" v-model="query.str">
+        <div class="col-xl-4 mb-1 mb-xl-0" v-if="query.type === 'date'">
+          <div class="input-group input-group-sm">
+            <date-time-picker key="dateMin"
+                              placeholder="Start date"
+                              :initial-value="query.date.min"
+                              @input="query.date.min = $event"
+                              v-if="['gt', 'bt'].includes(query.range)">
+            </date-time-picker>
+            <date-time-picker key="dateMax"
+                              placeholder="End date"
+                              :initial-value="query.date.max"
+                              @input="query.date.max = $event"
+                              v-if="['lt', 'bt'].includes(query.range)">
+            </date-time-picker>
           </div>
         </div>
         <div class="btn-group btn-group-sm col-xl-1">
@@ -135,7 +135,7 @@ export default {
       queries_: [],
       serializedQuery: '[]',
       selectors: {
-        types: {str: 'Text', bool: 'Boolean', date: 'Date', numeric: 'Numeric'},
+        types: {str: 'String', numeric: 'Numeric', bool: 'Boolean', date: 'Date'},
         links: {and: 'AND', or: 'OR'},
         dateRanges: {gt: 'Later', lt: 'Before', bt: 'Between'},
         numRanges: {gt: 'Greater', lt: 'Less', bt: 'Between'},
@@ -151,13 +151,13 @@ export default {
     addQuery(query = null, index = null) {
       const newQuery = {
         id: kadi.utils.randomAlnum(),
+        link: 'and',
+        type: '',
         key: '',
         str: '',
-        type: '',
         bool: '',
-        link: 'and',
-        date: {min: '', max: ''},
         numeric: {min: '', max: '', unit: ''},
+        date: {min: '', max: ''},
         range: 'gt',
       };
 

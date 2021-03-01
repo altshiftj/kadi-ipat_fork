@@ -43,7 +43,7 @@
         <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="{% trans %}Home{% endtrans %}">
           {% include "snippets/logo.html" %}
         </a>
-        <ul class="navbar-nav d-flex flex-wrap">
+        <ul class="navbar-nav d-flex flex-wrap justify-content-center">
           {% if user_active %}
             {% snippet "navbar_item", url=url_for("records.records"), body=_("Records") %}
             {% snippet "navbar_item", url=url_for("collections.collections"), body=_("Collections") %}

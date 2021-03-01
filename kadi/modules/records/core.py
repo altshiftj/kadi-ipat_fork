@@ -227,35 +227,30 @@ def _dict_to_query(query_dict):
     extra_type = query_dict.get("type")
     extra_key = query_dict.get("key")
 
-    if extra_type == "bool":
-        bool_query = []
-        bool_value = query_dict.get("bool")
+    if extra_type == "str":
+        str_query = []
+        str_value = query_dict.get("str")
 
-        if bool_value in ["true", True]:
-            bool_query.append(Q("term", extras_bool__value=True))
-        elif bool_value in ["false", False]:
-            bool_query.append(Q("term", extras_bool__value=False))
+        if str_value:
+            should_query = []
 
-        if extra_key:
-            bool_query.append(_make_extra_key_query("bool", extra_key))
+            # Check if the value should be matched exactly.
+            if (
+                str_value.startswith('"')
+                and str_value.endswith('"')
+                and len(str_value) >= 2
+            ):
+                str_value = str_value[1:-1]
+            else:
+                should_query.append(Q("match", extras_str__value=str_value))
 
-        return Q("nested", path="extras_bool", query=Q("bool", must=bool_query))
-
-    if extra_type == "date":
-        date_query = []
-        date_min = query_dict.get("date", {}).get("min")
-        date_max = query_dict.get("date", {}).get("max")
-
-        if date_min:
-            date_query.append(Q("range", extras_date__value={"gt": date_min}))
-
-        if date_max:
-            date_query.append(Q("range", extras_date__value={"lt": date_max}))
+            should_query.append(Q("term", extras_str__value__keyword=str_value))
+            str_query.append(Q("bool", should=should_query))
 
         if extra_key:
-            date_query.append(_make_extra_key_query("date", extra_key))
+            str_query.append(_make_extra_key_query("str", extra_key))
 
-        return Q("nested", path="extras_date", query=Q("bool", must=date_query))
+        return Q("nested", path="extras_str", query=Q("bool", must=str_query))
 
     if extra_type == "numeric":
         int_query = []
@@ -289,37 +284,42 @@ def _dict_to_query(query_dict):
             ],
         )
 
-    if extra_type == "str":
-        str_query = []
-        str_value = query_dict.get("str")
+    if extra_type == "bool":
+        bool_query = []
+        bool_value = query_dict.get("bool")
 
-        if str_value:
-            should_query = []
-
-            # Check if the value should be matched exactly.
-            if (
-                str_value.startswith('"')
-                and str_value.endswith('"')
-                and len(str_value) >= 2
-            ):
-                str_value = str_value[1:-1]
-            else:
-                should_query.append(Q("match", extras_str__value=str_value))
-
-            should_query.append(Q("term", extras_str__value__keyword=str_value))
-            str_query.append(Q("bool", should=should_query))
+        if bool_value in ["true", True]:
+            bool_query.append(Q("term", extras_bool__value=True))
+        elif bool_value in ["false", False]:
+            bool_query.append(Q("term", extras_bool__value=False))
 
         if extra_key:
-            str_query.append(_make_extra_key_query("str", extra_key))
+            bool_query.append(_make_extra_key_query("bool", extra_key))
 
-        return Q("nested", path="extras_str", query=Q("bool", must=str_query))
+        return Q("nested", path="extras_bool", query=Q("bool", must=bool_query))
+
+    if extra_type == "date":
+        date_query = []
+        date_min = query_dict.get("date", {}).get("min")
+        date_max = query_dict.get("date", {}).get("max")
+
+        if date_min:
+            date_query.append(Q("range", extras_date__value={"gt": date_min}))
+
+        if date_max:
+            date_query.append(Q("range", extras_date__value={"lt": date_max}))
+
+        if extra_key:
+            date_query.append(_make_extra_key_query("date", extra_key))
+
+        return Q("nested", path="extras_date", query=Q("bool", must=date_query))
 
     if extra_key:
         return Q(
             "bool",
             should=[
                 _make_nested_extra_key_query(extra_type, extra_key)
-                for extra_type in ["bool", "date", "int", "float", "str"]
+                for extra_type in ["str", "int", "float", "bool", "date"]
             ],
         )
 
@@ -345,9 +345,10 @@ def search_records(
 
     :param query: The search query as string to search for the title, identifier and
         plain description of the record.
-    :param extras: (optional) A list of dictionaries to specifiy a search within the
-        extra metadata. Each entry can contain a link, a key, a type and one or multiple
-        values depending on the type. See also :attr:`.Record.extras`.
+    :param extras: (optional) A list of dictionaries to specifiy search queries within
+        the extra metadata of records. Each query can contain a link type, a key, a type
+        and one or multiple values depending on the type. See also
+        :attr:`.Record.extras`.
 
         **Example:**
 
@@ -355,17 +356,32 @@ def search_records(
 
             [
                 {
-                    "link": "<link>", # One of "and" or "or"
-                    "key": "<key>",
-                    "type": "<type>", # One of "bool", "date", "numeric" or "str"
-                    "bool": True, # One of True, "true", False or "false"
+                    # The link type, one of "and" or "or". Note that the link type of
+                    # the first query does not actually matter and can be left out.
+                    "link": "and",
+                    # The key of the metadata entry.
+                    "key": "sample key",
+                    # The type of the metadata entry, one of "str", "numeric", bool" or
+                    # "date". Note that there are no separate types for integer and
+                    # float values.
+                    "type": "str",
+                    # The string value of the metadata entry if the type is "str".
+                    "str": "string",
+                    # The numeric value of the metadata entry if the type is "numeric".
+                    # Either a minimum value, a maximum value or both can be specified.
+                    # Specifying a unit is optional.
+                    "numeric": {"min": 0, "max": 1, "unit": "cm"},
+                    # The boolean value of the metadata entry if the type is "bool", one
+                    # of True, "true", False or "false".
+                    "bool": True,
+                    # The formatted date value of the metadata entry if the type is
+                    # "date". Either a minimum value, a maximum value or both can be
+                    # specified.
                     "date": {
                         "min": "2020-07-01T00:00:00.000Z",
                         "max": "2020-07-02T00:00:00.000Z",
                     },
-                    "numeric": {"min": 0, "max": 1, "unit": "cm"},
-                    "str": "string",
-                }
+                },
             ]
 
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.

@@ -15,13 +15,8 @@ import os
 
 from flask import current_app
 from fpdf import FPDF
-from fpdf import fpdf
 
 from kadi.lib.utils import utcnow
-
-
-# TODO: Replace with font_cache_dir as soon as the next version of pyfpdf2 is released.
-fpdf.FPDF_CACHE_MODE = 1
 
 
 class PDF(FPDF):
@@ -36,8 +31,7 @@ class PDF(FPDF):
         self.generated_on = utcnow()
 
         fonts_path = current_app.config["FONTS_PATH"]
-        # super().__init__(font_cache_dir=fonts_path)
-        super().__init__()
+        super().__init__(font_cache_dir=fonts_path)
 
         self.set_title(self.title)
         self.add_font(

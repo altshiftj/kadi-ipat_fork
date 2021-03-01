@@ -1,2 +1,2 @@
 graft kadi
-global-exclude *.pyc __pycache__
+global-exclude *.pkl *.pyc __pycache__

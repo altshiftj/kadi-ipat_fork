@@ -42,9 +42,7 @@
                             container="#vm">
                 <i class="fas fa-question-circle"></i>
               </tooltip-item>
-              <small>
-                <span class="ml-1">md5:{{ file.checksum }}</span>
-              </small>
+              <small class="ml-1">md5:{{ file.checksum }}</small>
             </div>
             <div class="float-lg-right">
               {% if has_permission(current_user, "update", "record", record.id) %}

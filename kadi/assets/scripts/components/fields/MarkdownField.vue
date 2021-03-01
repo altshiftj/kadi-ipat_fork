@@ -22,6 +22,9 @@
                        :initial-value="field.data"
                        @input="input = $event">
       </markdown-editor>
+      <small class="form-text text-muted">
+        This field supports Markdown syntax. Note that HTML tags and external images are currently not supported.
+      </small>
     </template>
   </base-field>
 </template>

@@ -96,8 +96,6 @@ class BaseConfig:
     FLASK_TALISMAN_OPTIONS = {
         "content_security_policy": {
             "default-src": "'self'",
-            "frame-ancestors": "'self'",
-            "frame-src": "'self'",
             "img-src": ["'self'", "data:"],
             "script-src": ["'self'", "'unsafe-eval'"],
             "style-src": ["'self'", "'unsafe-inline'", "data:"],
