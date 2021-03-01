@@ -28,7 +28,7 @@ class PDF(FPDF):
 
     def __init__(self, title=""):
         self.title = title
-        self.generated_on = utcnow()
+        self.generated_at = utcnow()
 
         fonts_path = current_app.config["FONTS_PATH"]
         super().__init__(font_cache_dir=fonts_path)
@@ -68,7 +68,7 @@ class PDF(FPDF):
         self.set_y(-10)
         self.cell(
             self.epw / 2,
-            txt=f"Generated on {self.format_date(self.generated_on)}",
+            txt=f"Generated at {self.format_date(self.generated_at)}",
             align="L",
         )
         self.cell(self.epw / 2, txt=str(self.page_no()), align="R")

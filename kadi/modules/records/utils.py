@@ -72,15 +72,15 @@ class RecordPDF(PDF):
         cell_width = self.epw * 0.85
 
         self.set_text_color(r=0, g=0, b=0)
-        self.set_font(style="B", size=15)
+        self.set_font(style="B", size=14)
         self.truncated_cell(cell_width, txt=self.record.title)
-        self.set_font(style="", size=13)
+        self.set_font(style="", size=11)
         self.ln(6)
 
         self.truncated_cell(cell_width, txt=f"@{self.record.identifier}")
         self.ln(11)
 
-        self.set_font(style="B", size=11)
+        self.set_font(style="B")
         self.truncated_cell(cell_width, txt=f"Type: {self.record.type or '-'}")
         self.set_font(style="")
         self.ln(10)
@@ -160,14 +160,16 @@ class RecordPDF(PDF):
         """Render the extra metadata of the record."""
         self.set_draw_color(r=200, g=200, b=200)
         self.set_text_color(r=0, g=0, b=0)
-        self.set_font(size=11, style="B")
 
+        self.set_font(size=11, style="B")
         self.write(5, "Extra metadata")
         self.set_font(style="")
         self.ln(10)
 
         if self.record.extras:
+            self.set_font(size=9)
             self._render_extras(self.record.extras)
+            self.set_font(size=11)
         else:
             self.set_font(style="I")
             self.write(5, txt="No extras.")
@@ -184,86 +186,88 @@ class RecordPDF(PDF):
             else:
                 self._render_extra(index, extra, depth)
 
-    def _get_num_nested_values(self, extra):
-        num = 1
+        if depth == 0:
+            self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
 
-        for _extra in extra["value"]:
-            if is_nested_type(_extra["type"]):
-                num += self._get_num_nested_values(_extra)
-            else:
-                num += 1
-
-        return num
-
-    def _render_extra(self, index, extra, depth):
-        cell_height = 8
-        margin_left = 5 * depth
-        column_width = (self.epw - margin_left) / 10
-
+    def _set_depth_color(self, depth):
         if depth % 2 == 1:
             self.set_fill_color(r=245, g=245, b=245)
         else:
             self.set_fill_color(r=256, g=256, b=256)
 
-        self.set_x(self.get_x() + margin_left)
-        cursor_x = self.get_x()
+    def _render_extra(self, index, extra, depth):
+        cell_height = 7
+        nested_margin = 5
+        column_width = (self.epw - nested_margin * depth) / 10
+
+        # Render the "boxes" of the nested parent metadata entry, which automatically
+        # gives us the correct left margin.
+        for i in range(0, depth):
+            self._set_depth_color(i)
+            self.cell(nested_margin, h=cell_height, border="L", fill=True)
+
+        self._set_depth_color(depth)
 
         if is_nested_type(extra["type"]):
-            self.cell(
-                self.epw - margin_left,
-                h=self._get_num_nested_values(extra) * cell_height,
-                border="LRTB",
-                fill=True,
-            )
             self.set_font(style="B")
-            value_border = "LT"
+            cell_width = column_width * 9
+            key_border = "LT"
+            type_border = "RT"
         else:
-            value_border = "LTB"
+            cell_width = column_width * 5
+            key_border = "LTB"
+            type_border = "RTB"
 
-        self.set_x(cursor_x)
-
-        cell_width = column_width * 5
         self.cell(
             cell_width,
             h=cell_height,
-            border=value_border,
+            border=key_border,
             fill=True,
             txt=self.truncate_string(extra.get("key", f"({index + 1})"), cell_width),
         )
         self.set_font(style="")
 
-        if extra["type"] == "date":
-            date_time = datetime.strptime(extra["value"], "%Y-%m-%dT%H:%M:%S+00:00")
-            value = self.format_date(date_time)
-        elif not is_nested_type(extra["type"]):
-            value = str(extra["value"] if extra["value"] is not None else "-")
-        else:
-            value = ""
+        if not is_nested_type(extra["type"]):
+            if extra["type"] == "date":
+                date_time = datetime.strptime(extra["value"], "%Y-%m-%dT%H:%M:%S+00:00")
+                value = self.format_date(date_time)
+            elif not is_nested_type(extra["type"]):
+                value = str(extra["value"] if extra["value"] is not None else "-")
+            else:
+                value = ""
 
-        if extra.get("unit"):
-            value += f"  {extra['unit']}"
+            cell_width = column_width * 4
+            if extra.get("unit"):
+                cell_width = column_width * 3
 
-        cell_width = column_width * 4
-        self.cell(
-            cell_width,
-            h=cell_height,
-            border="TB",
-            fill=True,
-            txt=self.truncate_string(value, cell_width),
-        )
+            self.cell(
+                cell_width,
+                h=cell_height,
+                border="TB",
+                fill=True,
+                txt=self.truncate_string(value, cell_width),
+            )
+
+            if extra.get("unit"):
+                self.set_text_color(r=150, g=150, b=150)
+                self.cell(
+                    column_width,
+                    h=cell_height,
+                    border="TB",
+                    fill=True,
+                    txt=self.truncate_string(extra["unit"], cell_width),
+                )
 
         self.set_text_color(r=150, g=150, b=150)
-        self.set_font(size=9)
         self.cell(
             column_width,
             h=cell_height,
-            border="RTB",
+            border=type_border,
             fill=True,
             align="R",
             txt=pretty_type_name(extra["type"]).capitalize(),
         )
         self.set_text_color(r=0, g=0, b=0)
-        self.set_font(size=11)
         self.ln()
 
     def render_file_list(self):
