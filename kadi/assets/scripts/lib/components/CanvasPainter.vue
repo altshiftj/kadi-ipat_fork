@@ -66,7 +66,7 @@
               </span>
             </span>
           </span>
-          <span class="d-inline-block mr-3 my-1">
+          <span class="d-inline-block my-1">
             <input title="Width"
                    class="form-control form-control-sm size-input"
                    v-model.number="width"
@@ -77,6 +77,9 @@
                    v-model.number="height"
                    @change="updateCanvasSize">
           </span>
+          <button title="Reset canvas size" type="button" :class="toolbarBtnClasses" @click="resetCanvasSize">
+            <i class="fas fa-undo"></i>
+          </button>
         </div>
       </div>
       <div ref="canvasContainer">
@@ -382,12 +385,22 @@ export default {
       this.resetView();
     },
 
+    resetCanvasSize() {
+      if (!confirm(i18n.t('warning.resetCanvasSize'))) {
+        return;
+      }
+
+      this.width = this.canvas.width;
+      this.height = this.canvas.height;
+      this.updateCanvasSize();
+      this.resetView();
+    },
+
     draw() {
       // Reset the visible canvas to its previous state before drawing the points again.
       this.redrawVisibleCanvas();
       this.points.push({x: this.currX, y: this.currY});
       this.drawPoints();
-      // "Prevent" drawing out of the actual canvas.
       this.drawLimits();
     },
 

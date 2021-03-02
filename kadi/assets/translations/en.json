@@ -76,6 +76,7 @@
     "removeIdentifier": "Are you sure you want to remove '{{identifier}}'?",
     "replaceUpload": "A file with the name '{{filename}}' already exists in the current record.\nDo you want to replace it?",
     "resetCanvas": "Are you sure you want to reset the canvas?",
+    "resetCanvasSize": "Are you sure you want to reset the size of the canvas?",
     "restoreResourceTitle": "Are you sure you want to restore '{{title}}'?",
     "uploadSizeDiffers": "The file you have selected has a different size than the previous upload.\nDo you still want to continue?"
   }
