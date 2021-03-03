@@ -169,6 +169,14 @@ main {
   display: block;
 }
 
+.modal {
+  z-index: 2010;
+}
+
+.modal-backdrop {
+  z-index: 2000;
+}
+
 .nav-pills.card-header-pills {
   @include media-breakpoint-down(sm) {
     display: inline-grid;

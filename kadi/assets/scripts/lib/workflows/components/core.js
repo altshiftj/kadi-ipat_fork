@@ -75,7 +75,7 @@ function makeFlowPort(io, direction, position, index) {
   };
 }
 
-// Not currently used, as choices are not stored in the flow file.
+// Not currently used, as choices are not stored in the Flow file.
 // eslint-disable-next-line no-unused-vars
 function parseChoices(choiceString) {
   const choices = [];
@@ -128,11 +128,11 @@ class BaseComponent extends Rete.Component {
 }
 
 export class BuiltinComponent extends BaseComponent {
-  constructor(name, type, inputs = [], outputs = [], controls = []) {
+  constructor(name, type, menu, inputs = [], outputs = []) {
     super(name, type);
+    this.menu = menu;
     this.inputs = inputs;
     this.outputs = outputs;
-    this.controls = controls;
   }
 
   builder(node) {
@@ -144,10 +144,6 @@ export class BuiltinComponent extends BaseComponent {
     }
     for (const output of this.outputs) {
       _node.addOutput(makeOutput(output));
-    }
-    for (const control of this.controls) {
-      // eslint-disable-next-line new-cap
-      _node.addControl(new control.widget(control.key));
     }
 
     return _node;
@@ -163,12 +159,6 @@ export class BuiltinComponent extends BaseComponent {
       outputs: new Map(),
     };
 
-    // Copy the value if present, which should only be the case for source nodes.
-    // eslint-disable-next-line no-undefined
-    if (flowNode.model.value !== undefined) {
-      node.data.value = flowNode.model.value;
-    }
-
     for (const input of this.inputs) {
       node.inputs.set(input.key, {connections: []});
     }
@@ -178,26 +168,23 @@ export class BuiltinComponent extends BaseComponent {
 
     return node;
   }
-
-  toFlow(node) {
-    const flowNode = super.toFlow(node);
-
-    if (node.type === 'source') {
-      // All values are currently stored as strings.
-      flowNode.model.value = String(node.data.value);
-    }
-
-    return flowNode;
-  }
 }
 
 export class ToolComponent extends BaseComponent {
   constructor(tool) {
-    super(tool.name, 'tool');
+    super(ToolComponent.nameFromTool(tool), 'tool');
     this.tool = tool;
   }
 
-  static makeTool(flowNode) {
+  static nameFromTool(tool) {
+    if (tool.version !== null) {
+      return `${tool.name} ${tool.version}`;
+    }
+
+    return tool.name;
+  }
+
+  static toolFromFlow(flowNode) {
     const flowTool = flowNode.model.tool;
     const tool = {
       name: flowTool.name,
@@ -276,7 +263,7 @@ export class ToolComponent extends BaseComponent {
   fromFlow(flowNode) {
     const node = {
       id: flowNode.id,
-      name: flowNode.model.tool.name,
+      name: ToolComponent.nameFromTool(flowNode.model.tool),
       position: [flowNode.position.x, flowNode.position.y],
       data: {},
       inputs: new Map(),

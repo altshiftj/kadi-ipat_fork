@@ -12,7 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-$context-menu-round: 5px;
+$context-menu-accent-color: #c9c9c9;
+$context-menu-round: 3px;
 $context-menu-width: 175px;
 
 $socket-color: #2e2e2e;
@@ -27,7 +28,7 @@ $socket-size: 20px;
 
   .main-path {
     fill: none;
-    stroke: #c9c9c9;
+    stroke: $context-menu-accent-color;
     stroke-width: 3px;
   }
 
@@ -37,24 +38,27 @@ $socket-size: 20px;
 }
 
 .item {
-  background-color: #2c3e50;
-  border: 1px solid #19242e;
-  color: white;
+  background-color: #f8f8f8;
+  border-left: 1px solid $context-menu-accent-color;
+  border-right: 1px solid $context-menu-accent-color;
+  color: $socket-color;
   cursor: pointer;
   padding: 4px;
   position: relative;
   width: $context-menu-width;
 
   &:hover {
-    background-color: #223140;
+    background-color: #e3e3e3;
   }
 
   &:first-child {
+    border-top: 1px solid $context-menu-accent-color;
     border-top-left-radius: $context-menu-round;
     border-top-right-radius: $context-menu-round;
   }
 
   &:last-child {
+    border-bottom: 1px solid $context-menu-accent-color;
     border-bottom-left-radius: $context-menu-round;
     border-bottom-right-radius: $context-menu-round;
   }

@@ -18,40 +18,36 @@ import FloatControl from 'scripts/lib/workflows/controls/float-control';
 import IntControl from 'scripts/lib/workflows/controls/int-control';
 import TextControl from 'scripts/lib/workflows/controls/text-control';
 
-const type = 'source';
-const outputKey = 'out';
-const controlKey = 'value';
+class SourceComponent extends BuiltinComponent {
+  constructor(name, socket, widget) {
+    super(name, 'source', 'Source', [], [{key: 'out', title: name, socket, multi: true}]);
+    this.widget = widget;
+  }
 
-const string = new BuiltinComponent(
-  'String',
-  type,
-  [],
-  [{key: outputKey, title: 'String', socket: sockets.str, multi: true}],
-  [{key: controlKey, widget: TextControl}],
-);
+  builder(node) {
+    const _node = super.builder(node);
+    // eslint-disable-next-line new-cap
+    _node.addControl(new this.widget('value'));
+    return _node;
+  }
 
-const integer = new BuiltinComponent(
-  'Integer',
-  type,
-  [],
-  [{key: outputKey, title: 'Integer', socket: sockets.int, multi: true}],
-  [{key: controlKey, widget: IntControl}],
-);
+  fromFlow(flowNode) {
+    const node = super.fromFlow(flowNode);
+    node.data.value = flowNode.model.value;
+    return node;
+  }
 
-const float = new BuiltinComponent(
-  'Float',
-  type,
-  [],
-  [{key: outputKey, title: 'Float', socket: sockets.float, multi: true}],
-  [{key: controlKey, widget: FloatControl}],
-);
+  toFlow(node) {
+    const flowNode = super.toFlow(node);
+    // All values are currently stored as strings.
+    flowNode.model.value = String(node.data.value);
+    return flowNode;
+  }
+}
 
-const boolean = new BuiltinComponent(
-  'Boolean',
-  type,
-  [],
-  [{key: outputKey, title: 'Boolean', socket: sockets.bool, multi: true}],
-  [{key: controlKey, widget: CheckboxControl}],
-);
+const string = new SourceComponent('String', sockets.str, TextControl);
+const integer = new SourceComponent('Integer', sockets.int, IntControl);
+const float = new SourceComponent('Float', sockets.float, FloatControl);
+const boolean = new SourceComponent('Boolean', sockets.bool, CheckboxControl);
 
 export default [string, integer, float, boolean];

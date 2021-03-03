@@ -12,7 +12,8 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<workflow-editor :unsaved-changes="unsavedChangesWorkflow"
+<workflow-editor tools-endpoint="{{ url_for('api.get_tools') }}"
+                 :unsaved-changes="unsavedChangesWorkflow"
                  :workflow-url="workflowUrl"
                  :is-rendered="currentTab === 'upload-workflow'"
                  @unsaved-changes="unsavedChangesWorkflow = $event"

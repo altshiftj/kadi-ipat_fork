@@ -5,7 +5,6 @@ omit =
   kadi/app.py
   kadi/cli/*
   kadi/migrations/*
-  kadi/modules/workflows/*
   kadi/plugins/*
   kadi/vendor/*
   kadi/wsgi.py

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-02-15 16:36+0100\n"
+"POT-Creation-Date: 2021-03-03 10:54+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -94,12 +94,12 @@ msgstr "Der Anbieter scheiterte mit einem unerwarteten Fehler."
 msgid "The provider is configured incorrectly."
 msgstr "Der Provider ist falsch konfiguriert."
 
-#: lib/validation.py:55
+#: lib/validation.py:56
 #, python-format
 msgid "Not a valid UUIDv%(version)s."
 msgstr "Keine gültige UUIDv%(version)s."
 
-#: lib/validation.py:70
+#: lib/validation.py:72
 msgid ""
 "Not a valid identifier, valid are alphanumeric characters, hyphens and "
 "underscores."
@@ -107,11 +107,11 @@ msgstr ""
 "Kein gültiger Identifier, gültig sind alphanumerische Zeichen, "
 "Bindestriche und Unterstriche."
 
-#: lib/validation.py:88
+#: lib/validation.py:90
 msgid "Not a valid MIME type."
 msgstr "Kein gültiger MIME-Typ."
 
-#: lib/validation.py:102
+#: lib/validation.py:104
 msgid ""
 "Not a valid username, valid are alphanumeric characters with single "
 "hyphens in between."
@@ -284,7 +284,7 @@ msgstr "Passwort zurücksetzen"
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
 #: modules/accounts/views.py:373 modules/collections/forms.py:228
-#: modules/groups/forms.py:112 modules/records/forms.py:355
+#: modules/groups/forms.py:112 modules/records/forms.py:354
 #: modules/sysadmin/templates/sysadmin/manage_users.html:54
 #: modules/templates/forms.py:241 templates/base.html:51
 msgid "Users"
@@ -372,7 +372,7 @@ msgstr "Records"
 #: modules/collections/templates/collections/manage_collection_base.html:19
 #: modules/collections/views.py:103
 #: modules/groups/templates/groups/view_group.html:25
-#: modules/records/forms.py:346
+#: modules/records/forms.py:345
 #: modules/records/templates/records/manage_links.html:29
 #: modules/records/templates/records/snippets/view_links.html:25
 #: templates/base.html:49
@@ -383,7 +383,7 @@ msgstr "Collections"
 #: modules/groups/templates/groups/view_group.html:26
 #: modules/templates/templates/templates/base.html:19
 #: modules/templates/templates/templates/manage_template_base.html:19
-#: modules/templates/views.py:53
+#: modules/templates/views.py:54
 msgid "Templates"
 msgstr "Templates"
 
@@ -392,7 +392,7 @@ msgstr "Templates"
 #: modules/collections/forms.py:230
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:74 modules/records/forms.py:357
+#: modules/groups/views.py:74 modules/records/forms.py:356
 #: modules/templates/forms.py:243 templates/base.html:50
 msgid "Groups"
 msgstr "Gruppen"
@@ -500,7 +500,7 @@ msgid "Profile"
 msgstr "Profil"
 
 #: modules/collections/forms.py:47 modules/groups/forms.py:38
-#: modules/records/forms.py:62
+#: modules/records/forms.py:61
 #: modules/settings/templates/settings/manage_trash.html:50
 #: modules/templates/forms.py:46 modules/templates/forms.py:83
 #: templates/snippets/resources/search/form.html:63
@@ -509,7 +509,7 @@ msgid "Title"
 msgstr "Titel"
 
 #: modules/collections/forms.py:56 modules/groups/forms.py:47
-#: modules/records/forms.py:71
+#: modules/records/forms.py:70
 #: modules/settings/templates/settings/manage_trash.html:51
 #: modules/templates/forms.py:55 modules/templates/forms.py:91
 #: templates/snippets/resources/search/form.html:65
@@ -522,12 +522,12 @@ msgid "Unique identifier of this collection."
 msgstr "Eindeutiger Identifier dieser Collection."
 
 #: modules/collections/forms.py:69 modules/groups/forms.py:58
-#: modules/records/forms.py:89 modules/templates/forms.py:107
+#: modules/records/forms.py:88 modules/templates/forms.py:107
 msgid "Description"
 msgstr "Beschreibung"
 
 #: modules/collections/forms.py:78 modules/groups/forms.py:65
-#: modules/records/forms.py:106
+#: modules/records/forms.py:105
 msgid "Visibility"
 msgstr "Sichtbarkeit"
 
@@ -543,7 +543,7 @@ msgstr ""
 
 #: modules/collections/forms.py:91
 #: modules/collections/templates/collections/snippets/view_overview.html:40
-#: modules/records/forms.py:119 modules/templates/forms.py:124
+#: modules/records/forms.py:118 modules/templates/forms.py:124
 msgid "Tags"
 msgstr "Tags"
 
@@ -566,11 +566,11 @@ msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 
 #: modules/collections/forms.py:134
 #: modules/collections/templates/collections/view_collection.html:24
-#: modules/collections/views.py:310 modules/records/forms.py:217
+#: modules/collections/views.py:310 modules/records/forms.py:216
 #: modules/records/templates/records/view_record.html:26
-#: modules/records/views.py:458
+#: modules/records/views.py:460
 #: modules/templates/templates/templates/view_template.html:24
-#: modules/templates/views.py:307
+#: modules/templates/views.py:308
 msgid "Permissions"
 msgstr "Zugriffsrechte"
 
@@ -587,7 +587,7 @@ msgid "Create Collection"
 msgstr "Collection erstellen"
 
 #: modules/collections/forms.py:204 modules/groups/forms.py:98
-#: modules/records/forms.py:294 modules/records/forms.py:454
+#: modules/records/forms.py:293 modules/records/forms.py:453
 #: modules/settings/forms.py:72 modules/settings/forms.py:116
 #: modules/templates/forms.py:219
 msgid "Save changes"
@@ -598,12 +598,12 @@ msgid "Link records"
 msgstr "Records verlinken"
 
 #: modules/collections/forms.py:245 modules/collections/forms.py:258
-#: modules/groups/forms.py:115 modules/records/forms.py:360
+#: modules/groups/forms.py:115 modules/records/forms.py:359
 #: modules/templates/forms.py:246
 msgid "Role"
 msgstr "Rolle"
 
-#: modules/collections/forms.py:249 modules/records/forms.py:364
+#: modules/collections/forms.py:249 modules/records/forms.py:363
 #: modules/templates/forms.py:250
 msgid "Add permissions"
 msgstr "Zugriffsrechte hinzufügen"
@@ -627,11 +627,11 @@ msgstr "Neue Collection"
 #: modules/collections/views.py:184 modules/collections/views.py:255
 #: modules/collections/views.py:282 modules/collections/views.py:305
 #: modules/groups/views.py:145 modules/groups/views.py:176
-#: modules/records/views.py:294 modules/records/views.py:425
-#: modules/records/views.py:432 modules/records/views.py:454
-#: modules/records/views.py:579 modules/settings/views.py:95
-#: modules/templates/views.py:233 modules/templates/views.py:267
-#: modules/templates/views.py:303
+#: modules/records/views.py:294 modules/records/views.py:427
+#: modules/records/views.py:434 modules/records/views.py:456
+#: modules/records/views.py:581 modules/settings/views.py:95
+#: modules/templates/views.py:234 modules/templates/views.py:268
+#: modules/templates/views.py:304
 msgid "Changes saved successfully."
 msgstr "Änderungen erfolgreich gespeichert."
 
@@ -640,14 +640,14 @@ msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
 #: modules/collections/views.py:193 modules/groups/views.py:152
-#: modules/records/views.py:301 modules/records/views.py:587
-#: modules/templates/views.py:240 modules/templates/views.py:274
+#: modules/records/views.py:301 modules/records/views.py:589
+#: modules/templates/views.py:241 modules/templates/views.py:275
 msgid "Edit"
 msgstr "Bearbeiten"
 
 #: modules/collections/views.py:259
 #: modules/records/templates/records/view_record.html:25
-#: modules/records/views.py:436
+#: modules/records/views.py:438
 msgid "Links"
 msgstr "Links"
 
@@ -657,7 +657,7 @@ msgstr "Links"
 #: modules/groups/views.py:195
 #: modules/records/templates/records/view_revision.html:30
 #: modules/records/templates/records/view_revision.html:34
-#: modules/records/views.py:504 modules/records/views.py:522
+#: modules/records/views.py:506 modules/records/views.py:524
 msgid "Revision"
 msgstr "Revision"
 
@@ -720,10 +720,10 @@ msgstr "Collection löschen"
 msgid "Export"
 msgstr "Exportieren"
 
-#: modules/collections/templates/collections/export_collection.html:42
-#: modules/records/templates/records/export_record.html:42
+#: modules/collections/templates/collections/export_collection.html:44
+#: modules/records/templates/records/export_record.html:44
 #: modules/records/templates/records/snippets/view_files.html:73
-#: modules/records/templates/records/view_file.html:58
+#: modules/records/templates/records/view_file.html:56
 msgid "Download"
 msgstr "Download"
 
@@ -995,7 +995,7 @@ msgstr "Home"
 msgid "About"
 msgstr "Über"
 
-#: modules/main/api/internal/get.py:117 modules/records/forms.py:312
+#: modules/main/api/internal/get.py:117 modules/records/forms.py:311
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
 #: templates/base.html:78
@@ -1051,8 +1051,8 @@ msgstr "Keine Beschreibung."
 #: modules/main/templates/main/home.html:81
 #: modules/main/templates/main/home.html:143
 #: modules/records/templates/records/snippets/view_files.html:53
-#: modules/templates/templates/templates/templates.html:68
-#: modules/workflows/templates/workflows/workflows.html:50
+#: modules/templates/templates/templates/templates.html:70
+#: modules/workflows/templates/workflows/workflows.html:55
 #: templates/snippets/resources/search/form.html:59
 #: templates/snippets/resources/search/form.html:60
 #: templates/snippets/resources/search/results.html:54
@@ -1149,27 +1149,27 @@ msgstr "Hier klicken, um den Download zu starten."
 msgid "Publishing record..."
 msgstr "Record publizieren..."
 
-#: modules/records/forms.py:78
+#: modules/records/forms.py:77
 msgid "Unique identifier of this record."
 msgstr "Eindeutiger Identifier dieses Records."
 
-#: modules/records/forms.py:82
+#: modules/records/forms.py:81
 #: modules/settings/templates/settings/manage_trash.html:52
 #: modules/templates/forms.py:100
 msgid "Type"
 msgstr "Typ"
 
-#: modules/records/forms.py:85
+#: modules/records/forms.py:84
 msgid "Optional type of this record, e.g. dataset, device, etc."
 msgstr "Optionaler Typ dieses Records, z.B. Datensatz, Gerät usw."
 
-#: modules/records/forms.py:96
-#: modules/records/templates/records/snippets/view_overview.html:54
+#: modules/records/forms.py:95
+#: modules/records/templates/records/snippets/view_overview.html:55
 #: modules/templates/forms.py:114
 msgid "License"
 msgstr "Lizenz"
 
-#: modules/records/forms.py:97 modules/templates/forms.py:115
+#: modules/records/forms.py:96 modules/templates/forms.py:115
 msgid ""
 "Specifying an optional license can determine the conditions for the "
 "correct reuse of data and metadata when the record is published or simply"
@@ -1182,7 +1182,7 @@ msgstr ""
 "wird. Eine Lizenz kann auch als Datei hochgeladen werden. In diesem Fall "
 "kann eine der 'Other'-Lizenzen gewählt werden."
 
-#: modules/records/forms.py:111
+#: modules/records/forms.py:110
 msgid ""
 "Public visibility automatically grants any logged-in user read "
 "permissions for this record. More fine granular permissions can be "
@@ -1192,26 +1192,26 @@ msgstr ""
 "Leserechte für diesen Record. Feingranularere Berechtigungen können "
 "separat festgelegt werden."
 
-#: modules/records/forms.py:121 modules/templates/forms.py:126
+#: modules/records/forms.py:120 modules/templates/forms.py:126
 msgid "An optional list of keywords further describing the record."
 msgstr ""
 "Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung des "
 "Records."
 
-#: modules/records/forms.py:195 modules/templates/forms.py:192
+#: modules/records/forms.py:194 modules/templates/forms.py:192
 msgid "Not a valid license."
 msgstr "Keine gültige Lizenz."
 
-#: modules/records/forms.py:211
+#: modules/records/forms.py:210
 #: modules/records/templates/records/snippets/link_collections.html:27
 msgid "Linked collections"
 msgstr "Verlinkte Collections"
 
-#: modules/records/forms.py:213
+#: modules/records/forms.py:212
 msgid "Link this record with one or multiple collections."
 msgstr "Record mit einer oder mehreren Collections verlinken."
 
-#: modules/records/forms.py:219
+#: modules/records/forms.py:218
 msgid ""
 "Copy the permissions of another record. Note that only group roles of "
 "readable groups are copied."
@@ -1219,50 +1219,50 @@ msgstr ""
 "Zugriffsrechte eines anderen Records kopieren. Beachten Sie, dass nur "
 "Gruppenrollen von lesbaren Gruppen kopiert werden."
 
-#: modules/records/forms.py:225
+#: modules/records/forms.py:224
 msgid "Create record"
 msgstr "Record erstellen"
 
-#: modules/records/forms.py:315 modules/settings/forms.py:123
+#: modules/records/forms.py:314 modules/settings/forms.py:123
 #: modules/settings/templates/settings/manage_tokens.html:99
 msgid "Name"
 msgstr "Name"
 
-#: modules/records/forms.py:321
+#: modules/records/forms.py:320
 msgid "The name or type of the link."
 msgstr "Der Name oder Typ des Links."
 
-#: modules/records/forms.py:325
+#: modules/records/forms.py:324
 msgid "Link direction"
 msgstr "Linkrichtung"
 
-#: modules/records/forms.py:325
+#: modules/records/forms.py:324
 msgid "Outgoing"
 msgstr "Ausgehend"
 
-#: modules/records/forms.py:325
+#: modules/records/forms.py:324
 msgid "Incoming"
 msgstr "Eingehend"
 
-#: modules/records/forms.py:328
+#: modules/records/forms.py:327
 msgid "Link record"
 msgstr "Record verlinken"
 
-#: modules/records/forms.py:349
+#: modules/records/forms.py:348
 msgid "Link collections"
 msgstr "Collections verlinken"
 
-#: modules/records/forms.py:436
+#: modules/records/forms.py:435
 #: modules/records/templates/records/snippets/upload_drawing.html:30
-#: modules/records/templates/records/snippets/upload_workflow.html:30
+#: modules/records/templates/records/snippets/upload_workflow.html:31
 msgid "Filename"
 msgstr "Dateiname"
 
-#: modules/records/forms.py:445
+#: modules/records/forms.py:444
 msgid "MIME type"
 msgstr "MIME-Typ"
 
-#: modules/records/forms.py:471
+#: modules/records/forms.py:470
 msgid "Name is already in use."
 msgstr "Name wird bereits verwendet."
 
@@ -1282,33 +1282,33 @@ msgstr "Neuer Record"
 msgid "Error editing record."
 msgstr "Fehler beim Bearbeiten des Records."
 
-#: modules/records/views.py:383
+#: modules/records/views.py:385
 msgid "A publishing task is already in progress."
 msgstr "Ein Publizierungs-Task läuft bereits."
 
-#: modules/records/views.py:389
+#: modules/records/views.py:391
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
-#: modules/records/views.py:391
+#: modules/records/views.py:393
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
 
 #: modules/records/templates/records/snippets/view_files.html:23
 #: modules/records/templates/records/view_record.html:24
-#: modules/records/views.py:486
+#: modules/records/views.py:488
 msgid "Files"
 msgstr "Dateien"
 
-#: modules/records/views.py:540
+#: modules/records/views.py:542
 msgid "Record deleted successfully."
 msgstr "Record erfolgreich gelöscht."
 
-#: modules/records/views.py:584
+#: modules/records/views.py:586
 msgid "Error editing file."
 msgstr "Fehler beim Bearbeiten der Datei."
 
-#: modules/records/views.py:606
+#: modules/records/views.py:608
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
@@ -1330,7 +1330,7 @@ msgstr "Record löschen"
 
 #: modules/records/templates/records/publish_record.html:18
 #: modules/records/templates/records/publish_record.html:34
-#: modules/records/templates/records/snippets/view_overview.html:28
+#: modules/records/templates/records/snippets/view_overview.html:29
 msgid "Publish"
 msgstr "Publizieren"
 
@@ -1415,20 +1415,20 @@ msgstr ""
 "dieser Datei zu überprüfen."
 
 #: modules/records/templates/records/snippets/view_files.html:62
-#: modules/records/templates/records/view_file.html:52
+#: modules/records/templates/records/view_file.html:50
 msgid "Update content"
 msgstr "Inhalt aktualisieren"
 
-#: modules/records/templates/records/view_file.html:67
+#: modules/records/templates/records/view_file.html:65
 #: modules/templates/templates/templates/snippets/view_overview.html:93
-#: modules/templates/templates/templates/templates.html:63
-#: modules/workflows/templates/workflows/workflows.html:45
+#: modules/templates/templates/templates/templates.html:64
+#: modules/workflows/templates/workflows/workflows.html:49
 #: templates/snippets/resources/basic_info.html:41
 #: templates/snippets/resources/search/results.html:76
 msgid "Created by"
 msgstr "Erstellt von"
 
-#: modules/records/templates/records/view_file.html:72
+#: modules/records/templates/records/view_file.html:70
 #: modules/settings/templates/settings/manage_tokens.html:100
 #: modules/templates/templates/templates/snippets/view_overview.html:97
 #: templates/snippets/resources/basic_info.html:45
@@ -1437,17 +1437,17 @@ msgstr "Erstellt von"
 msgid "Created at"
 msgstr "Erstellt am"
 
-#: modules/records/templates/records/view_file.html:80
+#: modules/records/templates/records/view_file.html:78
 #: modules/templates/templates/templates/snippets/view_overview.html:104
 #: templates/snippets/resources/basic_info.html:52
 msgid "Last modified at"
 msgstr "Zuletzt geändert am"
 
-#: modules/records/templates/records/view_file.html:101
+#: modules/records/templates/records/view_file.html:99
 msgid "Note that preview data may be truncated."
 msgstr "Beachten Sie, dass Vorschaudaten möglicherweise gekürzt sind."
 
-#: modules/records/templates/records/view_file.html:104
+#: modules/records/templates/records/view_file.html:102
 msgid "No preview available."
 msgstr "Keine Vorschau vorhanden."
 
@@ -1489,7 +1489,7 @@ msgid "Edit record"
 msgstr "Record bearbeiten"
 
 #: modules/records/templates/records/snippets/upload_drawing.html:26
-#: modules/records/templates/records/snippets/upload_workflow.html:26
+#: modules/records/templates/records/snippets/upload_workflow.html:27
 msgid "Upload as file"
 msgstr "Als Datei hochladen"
 
@@ -1511,21 +1511,21 @@ msgstr "Alle herunterladen"
 msgid "Delete"
 msgstr "Löschen"
 
-#: modules/records/templates/records/snippets/view_overview.html:40
+#: modules/records/templates/records/snippets/view_overview.html:41
 msgid "Copy record"
 msgstr "Record kopieren"
 
-#: modules/records/templates/records/snippets/view_overview.html:82
-#: modules/records/templates/records/snippets/view_overview.html:93
+#: modules/records/templates/records/snippets/view_overview.html:83
+#: modules/records/templates/records/snippets/view_overview.html:94
 #: templates/snippets/resources/search/results.html:82
 msgid "Extra metadata"
 msgstr "Extra-Metadaten"
 
-#: modules/records/templates/records/snippets/view_overview.html:88
+#: modules/records/templates/records/snippets/view_overview.html:89
 msgid "Export as template"
 msgstr "Als Template exportieren"
 
-#: modules/records/templates/records/snippets/view_overview.html:96
+#: modules/records/templates/records/snippets/view_overview.html:97
 msgid "No extra metadata."
 msgstr "Keine Extra-Metadaten."
 
@@ -1869,27 +1869,27 @@ msgstr "Optionaler Typ eines Records, z.B. Datensatz, Gerät usw."
 msgid "Create template"
 msgstr "Template erstellen"
 
-#: modules/templates/views.py:125 modules/templates/views.py:175
+#: modules/templates/views.py:126 modules/templates/views.py:176
 msgid "Template created successfully."
 msgstr "Template erfolgreich erstellt."
 
-#: modules/templates/views.py:128 modules/templates/views.py:178
+#: modules/templates/views.py:129 modules/templates/views.py:179
 msgid "Error creating template."
 msgstr "Fehler beim Erstellen des Templates."
 
-#: modules/templates/views.py:132
+#: modules/templates/views.py:133
 msgid "New record template"
 msgstr "Neues Record-Template"
 
-#: modules/templates/views.py:182
+#: modules/templates/views.py:183
 msgid "New extras template"
 msgstr "Neues Extras-Template"
 
-#: modules/templates/views.py:236 modules/templates/views.py:270
+#: modules/templates/views.py:237 modules/templates/views.py:271
 msgid "Error editing template."
 msgstr "Fehler beim Bearbeiten des Templates."
 
-#: modules/templates/views.py:325
+#: modules/templates/views.py:326
 msgid "Template deleted successfully."
 msgstr "Template erfolgreich gelöscht."
 
@@ -1949,6 +1949,14 @@ msgstr "Keine Extras."
 #: modules/workflows/views.py:25
 msgid "Workflows"
 msgstr "Workflows"
+
+#: modules/workflows/templates/workflows/workflows.html:31
+msgid "Filter workflow files by name"
+msgstr "Workflow-Dateien nach Namen filtern"
+
+#: modules/workflows/templates/workflows/workflows.html:36
+msgid "No workflow files."
+msgstr "Keine Workflow-Dateien."
 
 #: templates/base.html:74
 msgid "New resource"

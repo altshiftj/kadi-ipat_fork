@@ -12,27 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core';
+import {BaseControl} from 'core';
+import VueShortcutControl from 'ShortcutControl.vue';
 
-const type = 'io';
-
-const fileIn = new BuiltinComponent(
-  'FileInput',
-  type,
-  [commonInputs.dep, {key: 'path', title: 'File path', socket: sockets.str}],
-  [commonOutputs.dep, commonOutputs.stdio],
-);
-
-const fileOut = new BuiltinComponent(
-  'FileOutput',
-  type,
-  [
-    commonInputs.dep,
-    {key: 'path', title: 'File path', socket: sockets.str},
-    {key: 'append', title: 'Append', socket: sockets.bool},
-    commonInputs.stdio,
-  ],
-  [commonOutputs.dep],
-);
-
-export default [fileIn, fileOut];
+export default class ShortcutControl extends BaseControl {
+  constructor(key) {
+    super(key, VueShortcutControl, false);
+  }
+}

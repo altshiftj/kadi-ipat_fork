@@ -163,6 +163,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
             name=f"dummy_{count}.jpg",
             size=0,
             state="active",
+            **kwargs,
         )
         db.session.flush()
 
@@ -172,7 +173,8 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         storage.save(filepath, file_data)
 
         file.size = os.path.getsize(filepath)
-        file.magic_mimetype = storage.get_mimetype(filepath)
+        if file.magic_mimetype is None:
+            file.magic_mimetype = storage.get_mimetype(filepath)
 
         create_revision(file, user=creator)
         db.session.commit()

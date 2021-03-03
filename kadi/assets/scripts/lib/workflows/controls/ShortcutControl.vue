@@ -13,38 +13,24 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <span class="mr-2">Branches</span>
-    <input class="input" type="number" v-model.number="value" @pointerdown.stop>
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="checkbox" :id="id" v-model="value" @pointerdown.stop>
+    <label class="form-check-label" :for="id">Shortcut</label>
   </div>
 </template>
-
-<style scoped>
-.input {
-  width: 60px;
-}
-</style>
 
 <script>
 import {InputControlMixin} from 'core';
 
 export default {
   mixins: [InputControlMixin],
-  props: {
-    defaultValue: Number,
+  data() {
+    return {
+      id: kadi.utils.randomAlnum(),
+    };
   },
-  methods: {
-    validateValue() {
-      if (isNaN(this.value)) {
-        this.value = this.defaultValue;
-      } else if (this.value > 99) {
-        this.value = 99;
-      } else if (this.value < 0) {
-        this.value = 0;
-      } else {
-        this.value = Math.floor(this.value);
-      }
-    },
+  props: {
+    defaultValue: Boolean,
   },
 };
 </script>

@@ -13,10 +13,11 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VueBranchControl from 'BranchControl.vue';
+import VuePortControl from 'PortControl.vue';
 
-export default class BranchControl extends BaseControl {
-  constructor(key) {
-    super(key, VueBranchControl, 3);
+export default class PortControl extends BaseControl {
+  constructor(key, title) {
+    super(key, VuePortControl, 3);
+    this.props.title = title;
   }
 }

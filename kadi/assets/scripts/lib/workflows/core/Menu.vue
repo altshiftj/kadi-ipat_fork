@@ -12,14 +12,62 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<template>
+  <div class="context-menu"
+       v-if="visible"
+       :style="style"
+       @mouseleave.prevent
+       @mouseover.prevent
+       @contextmenu.prevent
+       @wheel.stop
+       ref="menu">
+    <search v-if="searchBar" v-model="filter" @search="onSearch"></search>
+    <item v-for="item in filtered" :key="item.title" :item="item" :args="args" :delay="delay / 2"></item>
+  </div>
+</template>
+
 <script>
 import {Menu} from 'rete-context-menu-plugin';
 
 import Item from 'Item.vue';
+import Search from 'Search.vue';
 
 export default {
   extends: Menu,
-  components: {Item},
+  components: {Item, Search},
+  data() {
+    return {
+      maxItems: 5,
+    };
+  },
+  watch: {
+    filter() {
+      this.maxItems = 5;
+    },
+  },
+  computed: {
+    filtered() {
+      if (!this.filter) {
+        return this.items;
+      }
+
+      const regex = new RegExp(this.filter, 'i');
+      const items = [];
+
+      for (const item of this.extractLeafs(this.items)) {
+        if (this.searchKeep(item.title) || item.title.match(regex)) {
+          if (items.length === this.maxItems) {
+            items.push({title: '...', onClick: () => this.maxItems += 5, keepOpen: true});
+            break;
+          }
+
+          items.push(item);
+        }
+      }
+
+      return items;
+    },
+  },
 };
 </script>
 

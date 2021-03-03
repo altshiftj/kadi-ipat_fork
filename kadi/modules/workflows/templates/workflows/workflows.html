@@ -15,22 +15,25 @@
 {% extends "workflows/base.html" %}
 
 {% block content %}
-  <div class="row">
-    <div class="col-xl-4 mb-4 mb-xl-0">
-      <a class="btn btn-primary btn-block" href="{{ url_for('records.new_record') }}">
-        <i class="fas fa-plus-square"></i> Create new workflow record
-      </a>
-    </div>
-    <div class="col-xl-8">
-      <div class="input-group">
-        <input id="filter-input" class="form-control" placeholder="Filter workflow files by name" v-model="filter">
-        <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
-      </div>
-    </div>
+  <div class="alert alert-light border border-muted mb-4">
+    <small class="text-muted">
+      <i class="fas fa-exclamation-circle"></i>
+      Note that all workflow-related functionality is still under active development.
+      <hr class="border-top border-muted my-1">
+      Currently, workflows are represented as record files.
+      As such, new workflows can be created and uploaded directly via the "Add files" menu in a record.
+      Workflow files are displayed separately below, but cannot yet be executed via the web interface.
+    </small>
   </div>
-  <br>
+  <div class="input-group mb-4">
+    <input id="filter-input"
+           class="form-control"
+           placeholder="{% trans %}Filter workflow files by name{% endtrans %}"
+           v-model="filter">
+    <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
+  </div>
   <dynamic-pagination endpoint="{{ url_for('api.get_workflows') }}"
-                      placeholder="No workflow files."
+                      placeholder="{% trans %}No workflow files.{% endtrans %}"
                       :args="{_internal: true, filter: filter}"
                       :per-page="12">
     <template #default="paginationProps">

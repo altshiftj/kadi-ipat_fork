@@ -13,7 +13,66 @@
    - limitations under the License. -->
 
 <template>
-  <div>
+  <div ref="container">
+    <div v-if="toolsEndpoint">
+      <div class="modal-backdrop show" v-if="toolDialogActive"></div>
+      <div class="modal" tabindex="-1" ref="toolDialog">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content">
+            <div class="modal-body">
+              <dynamic-pagination placeholder="No tools."
+                                  filter-placeholder="Filter tools by filename"
+                                  :endpoint="toolsEndpoint"
+                                  :per-page="5"
+                                  :enable-filter="true">
+                <template #default="props">
+                  <div class="d-flex justify-content-between mb-4">
+                    <div>
+                      <strong>Tools</strong>
+                      <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal">
+                      <i class="fas fa-xs fa-times"></i>
+                    </button>
+                  </div>
+                  <ul class="list-group" v-if="props.total > 0">
+                    <li class="list-group-item bg-light py-2">
+                      <div class="row">
+                        <div class="col-lg-5">File</div>
+                        <div class="col-lg-5">Tool</div>
+                      </div>
+                    </li>
+                    <li class="list-group-item py-2" v-for="item in props.items" :key="item.file.id">
+                      <div class="row align-items-center">
+                        <div class="col-lg-5">
+                          <strong>{{ item.file.name }}</strong>
+                          <br>
+                          @{{ item.record.identifier }}
+                        </div>
+                        <div class="col-lg-5">
+                          <strong>{{ item.tool.name }}</strong>
+                          <span v-if="item.tool.version">
+                            <br>
+                            Version {{ item.tool.version }}
+                          </span>
+                        </div>
+                        <div class="col-lg-2 d-flex justify-content-end">
+                          <div>
+                            <button class="btn btn-light btn-sm" @click="addTool(item.tool)">
+                              <i class="fas fa-plus"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </template>
+              </dynamic-pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
       <div class="editor-toolbar mt-1 mr-1" ref="editorToolbar">
         <button title="Reset view" type="button" class="btn btn-link text-muted" @click="resetView">
@@ -55,8 +114,11 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 import WorkflowEditor from 'scripts/lib/workflows/editor';
 import Menu from 'scripts/lib/workflows/core/Menu.vue';
 import controlComponents from 'scripts/lib/workflows/components/control-components';
-import fileioComponents from 'scripts/lib/workflows/components/fileio-components';
+import fileIoComponents from 'scripts/lib/workflows/components/file-io-components';
 import sourceComponents from 'scripts/lib/workflows/components/source-components';
+import userInputComponents from 'scripts/lib/workflows/components/user-input-components';
+import userOutputComponents from 'scripts/lib/workflows/components/user-output-components';
+import {ToolComponent} from 'scripts/lib/workflows/components/core';
 
 import 'styles/workflows/workflow-editor.scss';
 
@@ -67,6 +129,10 @@ export default {
       editor: null,
       area: null,
       unsavedChanges_: false,
+      toolDialogActive: false,
+      menuItems: {},
+      currX: 0,
+      currY: 0,
       resizeHandler: null,
       beforeunloadHandler: null,
     };
@@ -80,6 +146,10 @@ export default {
       type: String,
       default: null,
     },
+    toolsEndpoint: {
+      type: String,
+      default: null,
+    },
     unsavedChanges: {
       type: Boolean,
       default: false,
@@ -87,6 +157,10 @@ export default {
     isRendered: {
       type: Boolean,
       default: true,
+    },
+    enableDebugMenu: {
+      type: Boolean,
+      default: false,
     },
   },
   watch: {
@@ -114,7 +188,7 @@ export default {
       if (this.isFullscreen()) {
         document.exitFullscreen();
       } else {
-        this.$refs.editorContainer.requestFullscreen();
+        this.$refs.container.requestFullscreen();
       }
     },
     resetEditor() {
@@ -170,8 +244,28 @@ export default {
           }
         });
     },
+    addTool(tool) {
+      const componentName = ToolComponent.nameFromTool(tool);
+
+      if (!this.editor.components.has(componentName)) {
+        this.editor.register(new ToolComponent(tool));
+      }
+
+      this.addNode(this.editor.components.get(componentName));
+    },
+    async addNode(component) {
+      const node = await component.createNode();
+
+      node.position[0] = this.currX;
+      node.position[1] = this.currY;
+
+      this.editor.addNode(node);
+    },
   },
   mounted() {
+    this.editor = new WorkflowEditor(this.version, this.$refs.editor);
+    this.area = AreaPlugin;
+
     // Disable some events if the editor is not editable.
     if (!this.editable) {
       let handler = (e) => {
@@ -200,54 +294,81 @@ export default {
       this.$refs.editorContainer.addEventListener('contextmenu', handler, {capture: true});
     }
 
-    this.editor = new WorkflowEditor(this.version, this.$refs.editor);
-    this.area = AreaPlugin;
-
+    // Register plugins.
     this.editor.use(AreaPlugin);
     this.editor.use(ConnectionPlugin);
     this.editor.use(VueRenderPlugin);
     this.editor.use(ContextMenuPlugin, {
       vueComponent: Menu,
-      searchBar: false,
-      delay: 10,
-      items: {
-        'Debug': {
-          /* eslint-disable no-console */
-          'Dump Flow': () => console.info(this.editor.toFlow()),
-          'Dump JSON': () => console.info(this.editor.toJSON()),
-          /* eslint-enable no-console */
-        },
-      },
-      allocate(component) {
-        switch (component.type) {
-        case 'control': return ['Control'];
-        case 'io': return ['Input/Output'];
-        case 'source': return ['Source'];
-        case 'tool': return ['Tool'];
-        default: return ['Misc'];
-        }
-      },
-      rename(component) {
-        return component.name;
-      },
+      searchBar: true,
+      delay: 0,
+      items: this.menuItems,
+      allocate: () => null,
     });
 
-    [...controlComponents, ...fileioComponents, ...sourceComponents].forEach((c) => this.editor.register(c));
+    // Register components.
+    [
+      ...sourceComponents,
+      ...controlComponents,
+      ...fileIoComponents,
+      ...userInputComponents,
+      ...userOutputComponents,
+    ].forEach((c) => this.editor.register(c));
 
-    this.editor.bind('controlchanged');
-    this.editor.on('controlchanged nodecreated noderemoved connectioncreated connectionremoved nodetranslated', () => {
-      if (!this.editor.silent) {
-        this.unsavedChanges_ = true;
+    // Setup context menu.
+    if (this.toolsEndpoint) {
+      this.menuItems['Select Tools...'] = () => {
+        this.toolDialogActive = true;
+        $(this.$refs.toolDialog).modal({backdrop: false});
+      };
+      $(this.$refs.toolDialog).on('hidden.bs.modal', () => {
+        this.toolDialogActive = false;
+      });
+    }
+
+    for (const component of this.editor.components.values()) {
+      if (!this.menuItems[component.menu]) {
+        this.menuItems[component.menu] = {};
       }
-    });
+      this.menuItems[component.menu][component.name] = () => this.addNode(component);
+    }
+
+    if (this.enableDebugMenu) {
+      this.menuItems.Debug = {
+        /* eslint-disable no-console */
+        'Dump Flow': () => console.info(this.editor.toFlow()),
+        'Dump JSON': () => console.info(this.editor.toJSON()),
+        /* eslint-enable no-console */
+      };
+    }
+
+    // Register custom events.
     this.editor.on('click', () => {
       this.editor.selected.clear();
       this.editor.nodes.map((n) => n.update());
     });
+
     this.editor.on('zoom', ({source}) => {
       return source !== 'dblclick';
     });
 
+    this.editor.bind('controlchanged');
+    this.editor.on('controlchanged nodecreated noderemoved nodetranslated connectioncreated connectionremoved', () => {
+      if (!this.editor.silent) {
+        this.unsavedChanges_ = true;
+      }
+    });
+
+    this.editor.on('showcontextmenu', ({e}) => {
+      const area = this.editor.view.area;
+      const rect = area.el.getBoundingClientRect();
+
+      // Store the mouse position at the time the context menu was opened.
+      this.currX = (e.clientX - rect.left) / area.transform.k;
+      this.currY = (e.clientY - rect.top) / area.transform.k;
+    });
+
+    // Finish initializion.
     this.resizeView();
     this.loadWorkflow();
 

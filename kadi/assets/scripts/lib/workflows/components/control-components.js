@@ -15,13 +15,15 @@
 import Rete from 'rete';
 
 import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core';
-import BranchControl from 'scripts/lib/workflows/controls/branch-control';
+import PortControl from 'scripts/lib/workflows/controls/port-control';
 
 const type = 'control';
+const menu = 'Control';
 
 const variable = new BuiltinComponent(
   'Variable',
   type,
+  menu,
   [
     commonInputs.dep,
     {key: 'name', title: 'Name', socket: sockets.str},
@@ -33,6 +35,7 @@ const variable = new BuiltinComponent(
 const ifBranch = new BuiltinComponent(
   'IfBranch',
   type,
+  menu,
   [
     commonInputs.dep,
     {key: 'condition', title: 'Condition', socket: sockets.bool},
@@ -47,6 +50,7 @@ const ifBranch = new BuiltinComponent(
 const loop = new BuiltinComponent(
   'Loop',
   type,
+  menu,
   [
     commonInputs.dep,
     {key: 'condition', title: 'Condition', socket: sockets.bool},
@@ -66,16 +70,17 @@ class BranchComponent extends BuiltinComponent {
     super(
       'BranchSelect',
       type,
+      menu,
       [commonInputs.dep, {key: 'selected', title: 'Selected', socket: sockets.int}],
       [commonOutputs.dep],
-      [{key: 'branches', widget: BranchControl}],
     );
   }
 
   builder(node) {
     const _node = super.builder(node);
-    // Needs to be stored on the node, as the component is only instanced once.
+
     _node.prevBranches = 0;
+    _node.addControl(new PortControl('branches', 'Branches'));
 
     this.editor.on('controlchanged', (control) => {
       if (control.parent === _node) {
@@ -106,12 +111,10 @@ class BranchComponent extends BuiltinComponent {
   setBranches(node) {
     const branches = node.data.branches;
 
-    // Add additional outputs.
     if (branches > node.prevBranches) {
       for (let i = node.prevBranches; i < branches; i++) {
         node.addOutput(new Rete.Output(`branch${i}`, `Branch ${i + 1}`, sockets.dep));
       }
-    // Remove some outputs and their connections.
     } else {
       for (let i = branches; i < node.prevBranches; i++) {
         const output = node.outputs.get(`branch${i}`);

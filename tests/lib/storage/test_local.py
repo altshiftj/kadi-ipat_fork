@@ -64,10 +64,10 @@ def test_local_storage(tmp_path):
 
     # Try saving and copying some data.
     storage.save(filepath, BytesIO(file_data[: len(file_data) // 2]))
-    storage.save(tmp_filepath, BytesIO(file_data[: len(file_data) // 2]))
+    storage.save(tmp_filepath, filepath)
     storage.save(tmp_filepath, filepath, append=True)
 
-    # Try checking if some files exist.
+    # Try checking if both files exist.
     storage.exists(filepath)
     storage.exists(tmp_filepath)
 

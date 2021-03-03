@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 import os
 from contextlib import contextmanager
 
@@ -19,7 +18,6 @@ from flask import send_file
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
-import kadi.lib.constants as const
 from .models import File
 from .models import TemporaryFile
 from .models import Upload
@@ -179,24 +177,11 @@ def remove_files(files, delete_from_db=True):
 
 
 def _get_builtin_custom_mimetype(file, base_mimetype):
-    if base_mimetype == "application/json" and file.size < 10 * const.ONE_MB:
-        try:
-            with open_file(file) as f:
-                if f is None:
-                    return None
+    from kadi.modules.workflows.core import (
+        get_custom_mimetype as get_workflow_mimetypes,
+    )
 
-                data = json.load(f)
-
-                if (
-                    len(data.keys()) <= 3
-                    and isinstance(data.get("nodes"), list)
-                    and isinstance(data.get("connections"), list)
-                ):
-                    return "application/x-flow+json"
-        except:
-            pass
-
-    return None
+    return get_workflow_mimetypes(file, base_mimetype)
 
 
 def get_custom_mimetype(file, base_mimetype=None):

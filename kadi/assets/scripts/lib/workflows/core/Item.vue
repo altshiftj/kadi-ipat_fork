@@ -18,6 +18,18 @@ import {Item} from 'rete-context-menu-plugin';
 export default {
   extends: Item,
   name: 'Item',
+  methods: {
+    onClick(e) {
+      e.stopPropagation();
+
+      if (this.item.onClick) {
+        this.item.onClick(this.args);
+      }
+      if (!this.item.keepOpen) {
+        this.$root.$emit('hide');
+      }
+    },
+  },
 };
 </script>
 

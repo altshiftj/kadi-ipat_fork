@@ -7,6 +7,8 @@
 * Improved the user management sysadmin interface.
 * Added the option to set the link direction when linking records.
 * Added PDF export functionality to records.
+* Major refactoring of experimental workflow editor and corresponding
+  functionality.
 
 **Fixes**
 

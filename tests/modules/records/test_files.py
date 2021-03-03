@@ -92,6 +92,15 @@ def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
     file = new_file(file_data=b'{"nodes":[], "connections":[]}')
     assert get_custom_mimetype(file) == "application/x-flow+json"
 
+    file = new_file(
+        file_data=b"""
+        <program name="test">
+            <param name="test" type="test"></param>
+        </program>
+        """
+    )
+    assert get_custom_mimetype(file) == "application/x-tool+xml"
+
 
 def test_open_file(dummy_file, dummy_image):
     """Test if opening files works correctly."""
