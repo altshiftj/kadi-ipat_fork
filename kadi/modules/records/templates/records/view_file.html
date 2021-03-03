@@ -37,12 +37,13 @@
         </div>
         <div class="col-lg-6 d-lg-flex justify-content-end">
           <div>
-            <div class="mb-2 bg-lg-0">
+            <div class="mb-2">
               <tooltip-item title="{% trans %}This checksum (MD5 hash) can be used to verify the integrity of this file.{% endtrans %}"
                             container="#vm">
-                <i class="fas fa-question-circle"></i>
+                <small>
+                  <strong>md5:</strong>{{ file.checksum }}
+                </small>
               </tooltip-item>
-              <small class="ml-1">md5:{{ file.checksum }}</small>
             </div>
             <div class="float-lg-right">
               {% if has_permission(current_user, "update", "record", record.id) %}

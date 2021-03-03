@@ -124,26 +124,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script type="application/javascript" nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
-      data: {
-        newRecordEndpoint: kadi.js_resources.new_record_endpoint,
-        extrasSearchEnabled: kadi.js_resources.extras_search_enabled,
-        perPage: kadi.js_resources.per_page,
-        hidePublic: kadi.js_resources.hide_public,
-      },
-      methods: {
-        submitForm() {
-          this.$nextTick(() => this.$refs.form.submit());
-        },
-        selectTemplate(template) {
-          this.newRecordEndpoint = `${kadi.js_resources.new_record_endpoint}?template=${template.id}`;
-        },
-        unselectTemplate() {
-          this.newRecordEndpoint = kadi.js_resources.new_record_endpoint;
-        },
-      },
-    });
-  </script>
+  {{ render_js("app/records/records.js")}}
 {% endblock %}

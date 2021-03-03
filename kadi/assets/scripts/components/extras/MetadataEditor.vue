@@ -17,9 +17,60 @@
     <div class="row mb-2">
       <div class="col-lg-4">
         <collapse-item :id="id">{{ label }}</collapse-item>
-        <popover-toggle toggle-class="btn btn-sm btn-link text-primary">
+      </div>
+      <div class="col-lg-8 d-lg-flex justify-content-end">
+        <div class="btn-group btn-group-sm">
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  title="Undo (Ctrl+Z)"
+                  tabindex="-1"
+                  :disabled="!undoable"
+                  @click="undo">
+            <i class="fas fa-undo"></i> Undo
+          </button>
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  title="Redo (Ctrl+Y)"
+                  tabindex="-1"
+                  :disabled="!redoable"
+                  @click="redo">
+            <i class="fas fa-redo"></i> Redo
+          </button>
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  title="Toggle copy/remove button (Ctrl+B)"
+                  tabindex="-1"
+                  @click="toggleCopy = !toggleCopy">
+            <span v-if="toggleCopy">
+              <i class="fas fa-times"></i> Remove
+            </span>
+            <span v-else>
+              <i class="fas fa-copy"></i> Copy
+            </span>
+          </button>
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  title="Reset editor"
+                  tabindex="-1"
+                  @click="resetEditor">
+            <i class="fas fa-sync-alt"></i> Reset
+          </button>
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  title="Toggle view (Ctrl+E)"
+                  tabindex="-1"
+                  @click="showTree = !showTree">
+            <span v-if="showTree">
+              <i class="fas fa-edit"></i> Editor view
+            </span>
+            <span v-else>
+              <i class="fas fa-list"></i> Tree view
+            </span>
+          </button>
+        </div>
+        <popover-toggle toggle-class="btn btn-sm btn-link text-muted">
           <template #toggle>
-            <i class="fas fa-question-circle"></i>
+            <i class="fas fa-question-circle"></i> Help
           </template>
           <template #content>
             <p>
@@ -40,57 +91,6 @@
             </dl>
           </template>
         </popover-toggle>
-      </div>
-      <div class="col-lg-8 d-lg-flex justify-content-end">
-        <div class="btn-group btn-group-sm">
-          <button type="button"
-                  class="btn btn-link text-muted"
-                  title="Undo (Ctrl+Z)"
-                  tabindex="-1"
-                  :disabled="!undoable"
-                  @click="undo">
-            <i class="fas fa-undo"></i> Undo
-          </button>
-          <button type="button"
-                  class="btn btn-link text-muted"
-                  title="Redo (Ctrl+Y)"
-                  tabindex="-1"
-                  :disabled="!redoable"
-                  @click="redo">
-            <i class="fas fa-redo"></i> Redo
-          </button>
-          <button type="button"
-                  class="btn btn-link text-muted"
-                  title="Toggle copy/remove button (Ctrl+B)"
-                  tabindex="-1"
-                  @click="toggleCopy = !toggleCopy">
-            <span v-if="toggleCopy">
-              <i class="fas fa-times"></i> Remove
-            </span>
-            <span v-else>
-              <i class="fas fa-copy"></i> Copy
-            </span>
-          </button>
-          <button type="button"
-                  class="btn btn-link text-muted"
-                  title="Reset editor"
-                  tabindex="-1"
-                  @click="resetEditor">
-            <i class="fas fa-sync-alt"></i> Reset
-          </button>
-          <button type="button"
-                  class="btn btn-link text-muted"
-                  title="Toggle view (Ctrl+E)"
-                  tabindex="-1"
-                  @click="showTree = !showTree">
-            <span v-if="showTree">
-              <i class="fas fa-edit"></i> Editor view
-            </span>
-            <span v-else>
-              <i class="fas fa-list"></i> Tree view
-            </span>
-          </button>
-        </div>
       </div>
     </div>
     <div :id="id" class="collapse show">

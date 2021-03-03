@@ -9,6 +9,7 @@
 * Added PDF export functionality to records.
 * Major refactoring of experimental workflow editor and corresponding
   functionality.
+* Improved help pages and added additional help popovers.
 
 **Fixes**
 

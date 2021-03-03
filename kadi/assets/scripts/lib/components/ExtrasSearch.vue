@@ -17,6 +17,21 @@
     <div v-for="(query, index) in queries_" :key="query.id">
       <div class="form-row mb-4 mb-xl-2">
         <div class="col-xl-1 mb-1 mb-xl-0">
+          <popover-toggle toggle-class="btn btn-sm btn-link text-muted" v-if="index === 0">
+            <template #toggle>
+              <i class="fas fa-question-circle"></i> Help
+            </template>
+            <template #content>
+              This view allows searching the generic metadata of records, including keys, types and different kinds of
+              values based on the selected type. Multiple such queries can be combined with an <em>AND</em> or an
+              <em>OR</em> operation. Exact matches for keys and string values can be required by using double quotes,
+              e.g. <em>"key"</em>.
+              <hr class="my-1">
+              Note that keys inside of nested metadata entries are indexed in the form of
+              <em>&lt;parent_key&gt;.&lt;parent_key&gt;.&lt;key&gt;</em>.
+              In case of list entries, keys are replaced by the corresponding index in the list instead, starting at 1.
+            </template>
+          </popover-toggle>
           <select class="custom-select custom-select-sm" v-model="query.link" v-if="index > 0">
             <option v-for="(title, value) in selectors.links" :key="value" :value="value">{{ title }}</option>
           </select>

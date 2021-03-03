@@ -12,11 +12,9 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<popover-toggle class="float-right" toggle-class="">
+<popover-toggle class="float-right" toggle-class="btn btn-sm btn-link text-muted py-0">
   <template #toggle>
-    <span class="text-muted">
-      <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
-    </span>
+    <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
   </template>
   <template #content>
     {% trans trimmed %}

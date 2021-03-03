@@ -32,6 +32,7 @@
             </a>
             <nav class="nav nav-pills flex-column">
               <a class="nav-link ml-3 my-1" href="#new-record">Creating a new record</a>
+              <a class="nav-link ml-3 my-1" href="#search-record">Searching existing records</a>
               <a class="nav-link ml-3 my-1" href="#manage-record">Managing existing records</a>
             </nav>
             <a class="nav-link my-1" href="#collections">
@@ -48,6 +49,9 @@
               <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
               <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
             </nav>
+            <a class="nav-link my-1" href="#users">
+              <strong>Users</strong>
+            </a>
             <a class="nav-link my-1" href="#templates">
               <strong>Templates</strong>
             </a>
@@ -74,6 +78,8 @@
             {% include "main/snippets/help/collections.html" %}
             <hr>
             {% include "main/snippets/help/groups.html" %}
+            <hr>
+            {% include "main/snippets/help/users.html" %}
             <hr>
             {% include "main/snippets/help/templates.html" %}
             <hr>
