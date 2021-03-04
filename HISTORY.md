@@ -9,6 +9,7 @@
 * Added PDF export functionality to records.
 * Major refactoring of experimental workflow editor and corresponding
   functionality.
+* Added an option to reset the canvas size in the drawing feature.
 * Improved help pages and added additional help popovers.
 
 **Fixes**
