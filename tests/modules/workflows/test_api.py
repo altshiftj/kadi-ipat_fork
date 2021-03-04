@@ -11,14 +11,18 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import pytest
-
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-@pytest.mark.parametrize("endpoint", ["get_workflows", "get_tools"])
-def test_get_workflows(endpoint, api_client, dummy_access_token):
-    """Test the "api.get_workflows" and "api.get_tools" endpoints."""
-    response = api_client(dummy_access_token).get(url_for(f"api.{endpoint}"))
+def test_get_tools(client, user_session):
+    """Test the internal "api.get_tools" endpoint."""
+    with user_session():
+        response = client.get(url_for("api.get_tools"))
+        check_api_response(response)
+
+
+def test_get_workflows(api_client, dummy_access_token):
+    """Test the "api.get_workflows" endpoint."""
+    response = api_client(dummy_access_token).get(url_for("api.get_workflows"))
     check_api_response(response)

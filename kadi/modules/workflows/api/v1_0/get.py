@@ -1,4 +1,4 @@
-# Copyright 2020 Karlsruhe Institute of Technology
+# Copyright 2021 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -28,26 +28,9 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import FileSchema
-from kadi.modules.workflows.core import parse_tool_file
 
 
 route = partial(bp.route, methods=["GET"])
-
-
-def _get_files(mimetype, filter_term):
-    record_ids = (
-        get_permitted_objects(current_user, "read", "record")
-        .active()
-        .with_entities(Record.id)
-    )
-
-    return File.query.join(File.record).filter(
-        Record.id.in_(record_ids),
-        File.state == "active",
-        File.storage_type == "local",
-        File.mimetype == mimetype,
-        File.name.ilike(f"%{filter_term}%"),
-    )
 
 
 @route("/workflows")
@@ -66,9 +49,25 @@ def _get_files(mimetype, filter_term):
     " descending order.",
 )
 def get_workflows(page, per_page, qparams):
-    """Get all workflow files."""
+    """Get all workflow files.
+
+    For convenience, each file additionally contains the identifier of its record.
+    """
+    record_ids = (
+        get_permitted_objects(current_user, "read", "record")
+        .active()
+        .with_entities(Record.id)
+    )
+
     paginated_files = (
-        _get_files("application/x-flow+json", qparams["filter"])
+        File.query.join(File.record)
+        .filter(
+            Record.id.in_(record_ids),
+            File.state == "active",
+            File.storage_type == "local",
+            File.mimetype == "application/x-flow+json",
+            File.name.ilike(f"%{qparams['filter']}%"),
+        )
         .order_by(File.last_modified.desc())
         .paginate(page, per_page, False)
     )
@@ -82,48 +81,6 @@ def get_workflows(page, per_page, qparams):
         "items": items,
         **create_pagination_data(
             paginated_files.total, page, per_page, "api.get_workflows"
-        ),
-    }
-
-    return json_response(200, data)
-
-
-@route("/workflows/tools")
-@login_required
-@scopes_required("record.read")
-@paginated
-@qparam(
-    "filter", "", parse=strip, description="A query to filter the tool files by name."
-)
-@status(
-    200,
-    "Return a paginated list of tool files, sorted by last modification date in"
-    " descending order.",
-)
-def get_tools(page, per_page, qparams):
-    """Get all tool files."""
-    paginated_files = (
-        _get_files("application/x-tool+xml", qparams["filter"])
-        .order_by(Record.identifier)
-        .paginate(page, per_page, False)
-    )
-
-    items = [
-        {
-            "file": {
-                "id": file.id,
-                "name": file.name,
-            },
-            "record": {"identifier": file.record.identifier},
-            "tool": parse_tool_file(file),
-        }
-        for file in paginated_files.items
-    ]
-
-    data = {
-        "items": items,
-        **create_pagination_data(
-            paginated_files.total, page, per_page, "api.get_tools"
         ),
     }
 
