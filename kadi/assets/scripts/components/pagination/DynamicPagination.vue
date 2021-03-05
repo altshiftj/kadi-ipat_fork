@@ -95,12 +95,12 @@ export default {
       }
 
       this.timeoutHandle = setTimeout(() => {
-        const args = this.args;
+        const args = {...this.args};
         if (this.enableFilter) {
           args.filter = this.filter;
         }
 
-        axios.get(this.endpoint, {params: {page: this.page, per_page: this.perPage, ...this.args}})
+        axios.get(this.endpoint, {params: {page: this.page, per_page: this.perPage, ...args}})
           .then((response) => {
             this.initialized = true;
             this.items = response.data.items;
