@@ -13,7 +13,11 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" ref="pagination">
+  <dynamic-pagination :endpoint="endpoint"
+                      :placeholder="placeholder"
+                      :per-page="perPage"
+                      :enable-filter="enableFilter"
+                      ref="pagination">
     <template #default="paginationProps">
       <div class="row">
         <div class="col-lg-4">
@@ -76,6 +80,10 @@ export default {
     perPage: {
       type: Number,
       default: 5,
+    },
+    enableFilter: {
+      type: Boolean,
+      default: true,
     },
   },
   methods: {

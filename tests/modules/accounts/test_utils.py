@@ -18,6 +18,7 @@ from flask_login import current_user
 
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.modules.accounts.utils import delete_user_image
+from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.accounts.utils import login_user
 from kadi.modules.accounts.utils import save_user_image
 
@@ -51,3 +52,12 @@ def test_delete_user_image(monkeypatch, tmp_path, dummy_image, dummy_user):
 
     assert dummy_user.image_name is None
     assert not os.listdir(tmp_path)
+
+
+def test_get_filtered_user_ids(dummy_user):
+    """Test is users are filtered correctly."""
+    assert not get_filtered_user_ids("test").all()
+    assert get_filtered_user_ids(dummy_user.identity.username).one().id == dummy_user.id
+    assert (
+        get_filtered_user_ids(dummy_user.identity.displayname).one().id == dummy_user.id
+    )

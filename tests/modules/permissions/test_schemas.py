@@ -20,16 +20,24 @@ from kadi.modules.permissions.utils import get_user_roles
 
 def test_user_role_schema_dump_from_iterable(dummy_record):
     """Test if dumping user roles with the the "UserRoleSchema" works correctly."""
-    user_roles = UserRoleSchema().dump_from_iterable(get_user_roles("record"))
+    user_roles = UserRoleSchema(obj=dummy_record).dump_from_iterable(
+        get_user_roles("record")
+    )
 
-    assert "user" in user_roles[0]
-    assert "role" in user_roles[0]
+    user_role = user_roles[0]
+    assert "user" in user_role
+    assert "role" in user_role
+    assert "_actions" in user_role and user_role["_actions"]
 
 
 def test_group_role_schema_dump_from_iterable(dummy_group, dummy_record):
     """Test if dumping group roles with the "GroupRoleSchema" works correctly."""
     add_role(dummy_group, "record", dummy_record.id, "member")
-    group_roles = GroupRoleSchema().dump_from_iterable(get_group_roles("record"))
+    group_roles = GroupRoleSchema(obj=dummy_record).dump_from_iterable(
+        get_group_roles("record")
+    )
 
-    assert "group" in group_roles[0]
-    assert "role" in group_roles[0]
+    group_role = group_roles[0]
+    assert "group" in group_role
+    assert "role" in group_role
+    assert "_actions" in group_role and group_role["_actions"]

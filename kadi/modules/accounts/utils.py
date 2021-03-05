@@ -14,9 +14,11 @@
 import json
 from uuid import uuid4
 
+from flask import current_app
 from flask_login import login_user as _login_user
 
 from .schemas import UserSchema
+from kadi.ext.db import db
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 
@@ -72,3 +74,30 @@ def json_user(user):
     """
     schema = UserSchema(_internal=True, exclude=["about"])
     return json.dumps(schema.dump(user), separators=(",", ":"))
+
+
+def get_filtered_user_ids(filter_term):
+    """Get all IDs of users filtered by the given term.
+
+    Convenience function to filter users based on their identities.
+
+    :param filter_term: The term to filter the users with based on the display name and
+        username of each user's identities.
+    :return: The filtered user IDs. Note that users with multiple identities are only
+        returned once and merged users are always excluded, as they do not have any
+        identities anymore.
+    """
+    identity_queries = []
+
+    for provider_config in current_app.config["AUTH_PROVIDERS"].values():
+        model = provider_config["identity_class"]
+        identities_query = model.query.filter(
+            db.or_(
+                model.displayname.ilike(f"%{filter_term}%"),
+                model.username.ilike(f"%{filter_term}%"),
+            ),
+        ).with_entities(model.user_id.label("id"))
+
+        identity_queries.append(identities_query)
+
+    return identity_queries[0].union(*identity_queries[1:])

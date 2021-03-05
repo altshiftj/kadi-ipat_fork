@@ -172,6 +172,12 @@ def get_collection_records(id, page, per_page, qparams):
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "user.read")
 @paginated
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the users by their username or display name.",
+)
 @qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
 @status(
     200,
@@ -183,7 +189,11 @@ def get_collection_user_roles(id, page, per_page, qparams):
     collection = Collection.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
-        collection, page=page, per_page=per_page, exclude=qparams["exclude"]
+        collection,
+        page=page,
+        per_page=per_page,
+        filter_term=qparams["filter"],
+        exclude=qparams["exclude"],
     )
     data = {
         "items": items,
@@ -199,12 +209,18 @@ def get_collection_user_roles(id, page, per_page, qparams):
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "group.read")
 @paginated
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the groups by their title or identifier.",
+)
 @status(
     200,
     "Return a paginated list of group roles, sorted by role name and then by group ID"
     " in ascending order.",
 )
-def get_collection_group_roles(id, page, per_page):
+def get_collection_group_roles(id, page, per_page, qparams):
     """Get the group roles of the collection specified by the given *id*.
 
     If a user can manage permissions in this collection, all group roles are returned.
@@ -213,7 +229,9 @@ def get_collection_group_roles(id, page, per_page):
     """
     collection = Collection.query.get_active_or_404(id)
 
-    items, total = get_resource_group_roles(collection, page=page, per_page=per_page)
+    items, total = get_resource_group_roles(
+        collection, page=page, per_page=per_page, filter_term=qparams["filter"]
+    )
     data = {
         "items": items,
         **create_pagination_data(

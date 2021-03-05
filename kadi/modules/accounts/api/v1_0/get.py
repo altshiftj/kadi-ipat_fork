@@ -33,6 +33,7 @@ from kadi.modules.accounts.models import Identity
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.schemas import IdentitySchema
 from kadi.modules.accounts.schemas import UserSchema
+from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
@@ -80,24 +81,10 @@ def get_users(page, per_page, qparams):
     if qparams["inactive"]:
         states.append("inactive")
 
-    identity_queries = []
-    for provider_config in current_app.config["AUTH_PROVIDERS"].values():
-        model = provider_config["identity_class"]
-        identities_query = model.query.filter(
-            db.or_(
-                model.displayname.ilike(f"%{qparams['filter']}%"),
-                model.username.ilike(f"%{qparams['filter']}%"),
-            ),
-        ).with_entities(model.user_id.label("id"))
+    users_query = User.query.filter(
+        User.id.in_(get_filtered_user_ids(qparams["filter"])), User.state.in_(states)
+    )
 
-        identity_queries.append(identities_query)
-
-    # Only the user IDs are taken in the end, so users with multiple identities are only
-    # returned once (with their latest identity). There is also no need to filter out
-    # merged users, as they do not have any identities anymore.
-    user_ids = identity_queries[0].union(*identity_queries[1:])
-
-    users_query = User.query.filter(User.id.in_(user_ids), User.state.in_(states))
     if qparams["sysadmins"]:
         users_query = users_query.filter(User.is_sysadmin == True)
 

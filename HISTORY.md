@@ -11,6 +11,8 @@
   functionality.
 * Added an option to reset the canvas size in the drawing feature.
 * Improved help pages and added additional help popovers.
+* Added additional filter functionality for resource permissions in the web
+  interface and API.
 
 **Fixes**
 

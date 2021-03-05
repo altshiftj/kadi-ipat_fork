@@ -17,6 +17,7 @@ from .utils import get_action_description
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
+from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 
 
@@ -50,9 +51,7 @@ class RoleSchema(KadiSchema):
 class UserRoleSchema(KadiSchema):
     """Schema to represent user roles.
 
-    :param group: (optional) A group that the current user role refers to.
-    :param obj: (optional) An object other than a group that the current user role
-        refers to.
+    :param obj: (optional) An object that the current user role refers to.
     """
 
     user = fields.Nested(UserSchema, required=True)
@@ -61,9 +60,8 @@ class UserRoleSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(self, group=None, obj=None, **kwargs):
+    def __init__(self, obj=None, **kwargs):
         super().__init__(**kwargs)
-        self.group = group
         self.obj = obj
 
     def dump_from_iterable(self, iterable):
@@ -80,22 +78,21 @@ class UserRoleSchema(KadiSchema):
         actions = {}
 
         # Only supported when used in tandem with "dump_from_iterable".
-        if not isinstance(obj, dict):
+        if not isinstance(obj, dict) or self.obj is None:
             return actions
 
-        if self.group:
+        if isinstance(self.obj, Group):
             actions["remove_member"] = url_for(
                 "api.remove_group_member",
-                group_id=self.group.id,
+                group_id=self.obj.id,
                 user_id=obj["user"].id,
             )
             actions["change_member"] = url_for(
                 "api.change_group_member",
-                group_id=self.group.id,
+                group_id=self.obj.id,
                 user_id=obj["user"].id,
             )
-
-        if self.obj:
+        else:
             obj_name = self.obj.__tablename__
             kwargs = {f"{obj_name}_id": self.obj.id, "user_id": obj["user"].id}
 
@@ -139,7 +136,7 @@ class GroupRoleSchema(KadiSchema):
         actions = {}
 
         # Only supported when used in tandem with "dump_from_iterable".
-        if not isinstance(obj, dict) or not self.obj:
+        if not isinstance(obj, dict) or self.obj is None:
             return actions
 
         obj_name = self.obj.__tablename__

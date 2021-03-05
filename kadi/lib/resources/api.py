@@ -22,6 +22,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.utils import get_proxied_object
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
@@ -253,13 +254,17 @@ def get_selected_resources(
     return json_response(200, data)
 
 
-def get_resource_user_roles(resource, page=1, per_page=10, exclude=None):
+def get_resource_user_roles(
+    resource, page=1, per_page=10, filter_term="", exclude=None
+):
     """Get the paginated user roles of a resource.
 
     :param resource: The resource to get the user roles of. One of :class:`.Record`,
         :class:`.Collection` or :class:`.Template`.
     :param page: (optional) The current page.
      :param per_page: (optional) Items per page.
+    :param filter_term: (optional) A query to filter the users by their username or
+        display name.
     :param exclude: (optional) A list of user IDs to exclude in the results.
     :return: A tuple containing a list of deserialized user roles and the total amount
         of user roles.
@@ -273,7 +278,10 @@ def get_resource_user_roles(resource, page=1, per_page=10, exclude=None):
 
     paginated_user_roles = (
         get_user_roles(object_name, object_id=resource.id)
-        .filter(User.id.notin_(exclude))
+        .filter(
+            User.id.in_(get_filtered_user_ids(filter_term)),
+            User.id.notin_(exclude),
+        )
         .order_by(
             (User.id == resource.creator.id).desc(),
             db.case(when, value=Role.name).desc(),
@@ -287,7 +295,7 @@ def get_resource_user_roles(resource, page=1, per_page=10, exclude=None):
     return items, paginated_user_roles.total
 
 
-def get_resource_group_roles(resource, page=1, per_page=10, user=None):
+def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user=None):
     """Get the paginated group roles of a resource.
 
     This includes the special case of the given user not having read access to a group
@@ -299,6 +307,8 @@ def get_resource_group_roles(resource, page=1, per_page=10, user=None):
         :class:`.Collection` or :class:`.Template`.
     :param page: (optional) The current page.
      :param per_page: (optional) Items per page.
+    :param filter_term: (optional) A query to filter the groups by their title or
+        identifier.
     :param user: (optional) The user to check for any permissions regarding the
         resulting groups. Defaults to the current user.
     :return: A tuple containing a list of deserialized group roles and the total amount
@@ -307,13 +317,15 @@ def get_resource_group_roles(resource, page=1, per_page=10, user=None):
     user = user if user is not None else current_user
     object_name = resource.__class__.__tablename__
 
-    when = []
-    for index, role in enumerate(get_object_roles(object_name)):
-        when.append((role["name"], index))
+    group_ids = get_permitted_objects(user, "read", "group").with_entities(Group.id)
 
     # Already filtered for active groups.
-    group_roles_query = get_group_roles(object_name, object_id=resource.id)
-    group_ids = get_permitted_objects(user, "read", "group").with_entities(Group.id)
+    group_roles_query = get_group_roles(object_name, object_id=resource.id).filter(
+        db.or_(
+            Group.title.ilike(f"%{filter_term}%"),
+            Group.identifier.ilike(f"%{filter_term}%"),
+        )
+    )
 
     # Check whether we have the special case of including all group roles.
     include_all_groups = False
@@ -321,6 +333,10 @@ def get_resource_group_roles(resource, page=1, per_page=10, user=None):
         include_all_groups = True
     else:
         group_roles_query = group_roles_query.filter(Group.id.in_(group_ids))
+
+    when = []
+    for index, role in enumerate(get_object_roles(object_name)):
+        when.append((role["name"], index))
 
     paginated_group_roles = group_roles_query.order_by(
         db.case(when, value=Role.name).desc(), Group.id

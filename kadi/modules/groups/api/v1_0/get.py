@@ -24,12 +24,12 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
+from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import search_groups
@@ -38,10 +38,6 @@ from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import get_object_roles
-from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.templates.models import Template
@@ -117,6 +113,12 @@ def get_group_by_identifier(identifier):
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "user.read")
 @paginated
+@qparam(
+    "filter",
+    "",
+    parse=strip,
+    description="A query to filter the members by their username or display name.",
+)
 @qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
 @status(
     200,
@@ -127,31 +129,17 @@ def get_group_members(id, page, per_page, qparams):
     """Get the members of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
 
-    when = []
-    for index, role in enumerate(get_object_roles("group")):
-        when.append((role["name"], index))
-
-    paginated_user_roles = (
-        get_user_roles("group", object_id=id)
-        .filter(User.id.notin_(qparams["exclude"]))
-        .order_by(
-            (User.id == group.creator.id).desc(),
-            db.case(when, value=Role.name).desc(),
-            User.id,
-        )
-        .paginate(page, per_page, False)
+    items, total = get_resource_user_roles(
+        group,
+        page=page,
+        per_page=per_page,
+        filter_term=qparams["filter"],
+        exclude=qparams["exclude"],
     )
-
     data = {
-        "items": UserRoleSchema(group=group).dump_from_iterable(
-            paginated_user_roles.items
-        ),
+        "items": items,
         **create_pagination_data(
-            paginated_user_roles.total,
-            page,
-            per_page,
-            "api.get_group_members",
-            id=group.id,
+            total, page, per_page, "api.get_group_members", id=group.id
         ),
     }
 
