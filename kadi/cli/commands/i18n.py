@@ -148,11 +148,10 @@ def _sync(key, value, old_translation, new_translation):
         for _key, _value in value.items():
             _sync(_key, _value, _old_translation, _new_translation)
     else:
-        # Either copy the old translation or use an empty string.
         if key in old_translation:
             new_translation[key] = old_translation[key]
         else:
-            new_translation[key] = ""
+            new_translation[key] = f"NOT_TRANSLATED [{value}]"
 
 
 def _get_missing_entries(old_translation, new_translation):

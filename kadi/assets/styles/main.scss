@@ -156,10 +156,6 @@ main {
   border-width: 1px;
 }
 
-.highlight {
-  color: $primary;
-}
-
 .input-group-text {
   @extend .input-group-text;
   background-color: #f7f7f7;
@@ -215,6 +211,11 @@ main {
 .popover {
   max-width: none;
   width: 350px;
+}
+
+.type-badge {
+  margin-top: -0.4em;
+  vertical-align: middle;
 }
 
 [tabindex='-1']:focus {
@@ -331,13 +332,17 @@ main {
 
   .select2-selection--multiple {
     .select2-selection__choice {
-      margin-top: 0.5em;
       margin-left: 5px;
+      margin-top: 0.5em;
     }
 
     .select2-selection__rendered {
       color: $input-color;
       margin-left: -5px;
+
+      .select2-selection__choice__remove {
+        margin-right: 3px;
+      }
     }
   }
 

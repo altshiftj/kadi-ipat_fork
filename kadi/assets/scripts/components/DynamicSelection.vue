@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <select :multiple="multiple" ref="select"></select>
+  <select :multiple="multiple" :disabled="disabled" ref="select"></select>
 </template>
 
 <script>
@@ -21,6 +21,10 @@ export default {
   props: {
     endpoint: String,
     multiple: {
+      type: Boolean,
+      default: false,
+    },
+    disabled: {
       type: Boolean,
       default: false,
     },
@@ -102,6 +106,7 @@ export default {
 
     select.on('select2:unselect', (e) => {
       this.$emit('unselect', e.params.data);
+      this.$nextTick(() => $(this.$refs.select).select2('close'));
     });
   },
   beforeDestroy() {

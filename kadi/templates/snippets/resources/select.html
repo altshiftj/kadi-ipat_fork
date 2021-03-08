@@ -13,12 +13,12 @@
  # limitations under the License. #}
 
 <small>
-  {% snippet "resources/visibility", resource=resource %}
+  <i class="fas {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1"></i>
 </small>
 <strong>{{ resource.title }}</strong>
 
-{% if resource.__class__.__tablename__ == "record" %}
-  {% snippet "type", _module="records", resource=resource %}
+{% if resource.__class__.__tablename__ == "record" and resource.type %}
+  <span class="badge badge-primary type-badge font-weight-normal ml-2">{{ resource.type }}</span>
 {% endif %}
 
 <br>

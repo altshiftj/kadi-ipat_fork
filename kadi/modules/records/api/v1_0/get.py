@@ -43,7 +43,6 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.core import search_records
-from kadi.modules.records.extras import parse_extra_search_queries
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -58,6 +57,22 @@ from kadi.modules.records.schemas import UploadSchema
 route = partial(bp.route, methods=["GET"])
 
 
+def _parse_extra_search_queries(extras_str):
+    try:
+        extras = json.loads(extras_str)
+    except:
+        return []
+
+    if not isinstance(extras, list):
+        return []
+
+    for extra in extras:
+        if not isinstance(extra, dict):
+            return []
+
+    return extras
+
+
 @route("/records")
 @login_required
 @scopes_required("record.read")
@@ -66,11 +81,18 @@ route = partial(bp.route, methods=["GET"])
 @qparam(
     "extras",
     "[]",
-    parse=parse_extra_search_queries,
+    parse=_parse_extra_search_queries,
     description="A list of encoded dictionaries to specify the search within the extra"
     " metadata of a record.",
 )
 @qparam("sort", "_score", description="The order of the search results.")
+@qparam(
+    "collection",
+    [],
+    multiple=True,
+    type=int,
+    description="Collection IDs to filter the records with.",
+)
 @qparam(
     "tag",
     [],
@@ -105,10 +127,22 @@ def get_records(page, per_page, qparams):
     See :func:`kadi.modules.records.core.search_records` for a more detailed explanation
     of the query parameters.
     """
+    collections = []
+    if qparams["collection"]:
+        collections = Collection.query.filter(
+            Collection.id.in_(
+                get_permitted_objects(current_user, "read", "collection").with_entities(
+                    Collection.id
+                )
+            ),
+            Collection.id.in_(qparams["collection"]),
+        ).with_entities(Collection.id)
+
     records, total_records = search_records(
         qparams["query"],
         extras=qparams["extras"],
         sort=qparams["sort"],
+        collections=collections,
         tags=qparams["tag"],
         record_types=qparams["type"],
         mimetypes=qparams["mimetype"],

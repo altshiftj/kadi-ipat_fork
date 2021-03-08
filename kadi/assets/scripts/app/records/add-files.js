@@ -67,12 +67,8 @@ new Vue({
     },
     updateUrl(file) {
       // Update the current (or last uploaded) file in the URL as well.
-      const url = new URL(window.location);
-      const params = new URLSearchParams(url.search);
-      params.set('file', file.id);
-      url.search = params;
-
-      window.history.replaceState(null, null, url);
+      const url = kadi.utils.setSearchParam('file', file.id);
+      kadi.utils.replaceState(url);
     },
     updateUploadState(origin) {
       if (origin === this.originDrawing) {

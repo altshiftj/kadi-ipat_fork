@@ -142,35 +142,22 @@ def purge_group(group):
     db.session.delete(group)
 
 
-def search_groups(
-    query,
-    page=1,
-    per_page=10,
-    sort="_score",
-    highlight=False,
-    hide_public=False,
-    groups_query=None,
-):
-    """Convenience function to search for and filter groups.
+def search_groups(query, sort="_score", hide_public=False, page=1, per_page=10):
+    """Search for and filter all groups that the current user can read.
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
     :param query: The search query as string to search for the title, identifier and
         plain description of the group.
-    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param hide_public: (optional) Flag indicating whether to hide groups with public
         visibility.
-    :param groups_query: (optional) The base query to filter the search results with.
-        Defaults to a query containing all groups the current user has permission to
-        read.
+    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
-    if not groups_query:
-        groups_query = get_permitted_objects(current_user, "read", "group").active()
+    groups_query = get_permitted_objects(current_user, "read", "group").active()
 
     if hide_public:
         groups_query = groups_query.filter(Group.visibility != "public")
@@ -184,9 +171,8 @@ def search_groups(
     return search_resources(
         Group,
         query=query,
-        page=page,
-        per_page=per_page,
         sort=sort,
         filter_ids=group_ids,
-        highlight=highlight,
+        page=page,
+        per_page=per_page,
     )

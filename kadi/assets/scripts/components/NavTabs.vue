@@ -42,12 +42,8 @@ export default {
         return;
       }
 
-      const url = new URL(window.location);
-      const params = new URLSearchParams(url.search);
-      params.set(this.tabParam, item.param);
-      url.search = params;
-
-      window.history.replaceState(null, null, url);
+      const url = kadi.utils.setSearchParam(this.tabParam, item.param);
+      kadi.utils.replaceState(url);
 
       $(`#${item.id}_trigger`).tab('show');
     },

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-03-03 10:54+0100\n"
+"POT-Creation-Date: 2021-03-08 10:12+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -286,7 +286,7 @@ msgstr "Passwort zurücksetzen"
 #: modules/accounts/views.py:373 modules/collections/forms.py:228
 #: modules/groups/forms.py:112 modules/records/forms.py:354
 #: modules/sysadmin/templates/sysadmin/manage_users.html:54
-#: modules/templates/forms.py:241 templates/base.html:51
+#: modules/templates/forms.py:241 templates/base.html:52
 msgid "Users"
 msgstr "Benutzer"
 
@@ -362,7 +362,7 @@ msgstr "Mitglied seit"
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
 #: modules/records/templates/records/publish_record.html:19
-#: modules/records/views.py:167 templates/base.html:48
+#: modules/records/views.py:82 templates/base.html:48
 msgid "Records"
 msgstr "Records"
 
@@ -370,7 +370,7 @@ msgstr "Records"
 #: modules/collections/templates/collections/base.html:19
 #: modules/collections/templates/collections/export_collection.html:19
 #: modules/collections/templates/collections/manage_collection_base.html:19
-#: modules/collections/views.py:103
+#: modules/collections/views.py:56
 #: modules/groups/templates/groups/view_group.html:25
 #: modules/records/forms.py:345
 #: modules/records/templates/records/manage_links.html:29
@@ -392,7 +392,7 @@ msgstr "Templates"
 #: modules/collections/forms.py:230
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:74 modules/records/forms.py:356
+#: modules/groups/views.py:47 modules/records/forms.py:356
 #: modules/templates/forms.py:243 templates/base.html:50
 msgid "Groups"
 msgstr "Gruppen"
@@ -407,7 +407,7 @@ msgstr "Mit diesem Benutzer geteilte Records"
 
 #: modules/accounts/templates/accounts/view_resources.html:43
 #: modules/collections/templates/collections/manage_links.html:40
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:57
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:55
 #: modules/collections/templates/collections/snippets/view_overview.html:53
 #: modules/groups/templates/groups/snippets/view_records.html:16
 msgid "No records."
@@ -456,8 +456,8 @@ msgstr "Gelöscht"
 
 #: modules/accounts/templates/accounts/view_user.html:46
 #: modules/records/templates/records/view_file.html:36
-#: modules/templates/templates/templates/snippets/view_overview.html:35
-#: templates/snippets/resources/basic_info.html:26
+#: modules/templates/templates/templates/snippets/view_overview.html:33
+#: templates/snippets/resources/basic_info.html:29
 msgid "Persistent ID"
 msgstr "Persistente ID"
 
@@ -503,8 +503,6 @@ msgstr "Profil"
 #: modules/records/forms.py:61
 #: modules/settings/templates/settings/manage_trash.html:50
 #: modules/templates/forms.py:46 modules/templates/forms.py:83
-#: templates/snippets/resources/search/form.html:63
-#: templates/snippets/resources/search/form.html:64
 msgid "Title"
 msgstr "Titel"
 
@@ -512,8 +510,6 @@ msgstr "Titel"
 #: modules/records/forms.py:70
 #: modules/settings/templates/settings/manage_trash.html:51
 #: modules/templates/forms.py:55 modules/templates/forms.py:91
-#: templates/snippets/resources/search/form.html:65
-#: templates/snippets/resources/search/form.html:66
 msgid "Identifier"
 msgstr "Identifier"
 
@@ -556,7 +552,7 @@ msgstr ""
 #: modules/collections/forms.py:128
 #: modules/collections/templates/collections/manage_links.html:39
 #: modules/collections/templates/collections/manage_permissions.html:29
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:56
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:54
 msgid "Linked records"
 msgstr "Verlinkte Records"
 
@@ -566,9 +562,9 @@ msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 
 #: modules/collections/forms.py:134
 #: modules/collections/templates/collections/view_collection.html:24
-#: modules/collections/views.py:310 modules/records/forms.py:216
+#: modules/collections/views.py:252 modules/records/forms.py:216
 #: modules/records/templates/records/view_record.html:26
-#: modules/records/views.py:460
+#: modules/records/views.py:363
 #: modules/templates/templates/templates/view_template.html:24
 #: modules/templates/views.py:308
 msgid "Permissions"
@@ -612,100 +608,82 @@ msgstr "Zugriffsrechte hinzufügen"
 msgid "Apply permissions"
 msgstr "Zugriffsrechte anwenden"
 
-#: modules/collections/views.py:150
+#: modules/collections/views.py:92
 msgid "Collection created successfully."
 msgstr "Collection erfolgreich erstellt."
 
-#: modules/collections/views.py:155
+#: modules/collections/views.py:97
 msgid "Error creating collection."
 msgstr "Fehler beim Erstellen der Collection."
 
-#: modules/collections/views.py:159
+#: modules/collections/views.py:101
 msgid "New collection"
 msgstr "Neue Collection"
 
-#: modules/collections/views.py:184 modules/collections/views.py:255
-#: modules/collections/views.py:282 modules/collections/views.py:305
-#: modules/groups/views.py:145 modules/groups/views.py:176
-#: modules/records/views.py:294 modules/records/views.py:427
-#: modules/records/views.py:434 modules/records/views.py:456
-#: modules/records/views.py:581 modules/settings/views.py:95
+#: modules/collections/views.py:126 modules/collections/views.py:197
+#: modules/collections/views.py:224 modules/collections/views.py:247
+#: modules/groups/views.py:109 modules/groups/views.py:140
+#: modules/records/views.py:197 modules/records/views.py:330
+#: modules/records/views.py:337 modules/records/views.py:359
+#: modules/records/views.py:484 modules/settings/views.py:95
 #: modules/templates/views.py:234 modules/templates/views.py:268
 #: modules/templates/views.py:304
 msgid "Changes saved successfully."
 msgstr "Änderungen erfolgreich gespeichert."
 
-#: modules/collections/views.py:189
+#: modules/collections/views.py:131
 msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
-#: modules/collections/views.py:193 modules/groups/views.py:152
-#: modules/records/views.py:301 modules/records/views.py:589
+#: modules/collections/views.py:135 modules/groups/views.py:116
+#: modules/records/views.py:204 modules/records/views.py:492
 #: modules/templates/views.py:241 modules/templates/views.py:275
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: modules/collections/views.py:259
+#: modules/collections/views.py:201
 #: modules/records/templates/records/view_record.html:25
-#: modules/records/views.py:438
+#: modules/records/views.py:341
 msgid "Links"
 msgstr "Links"
 
 #: modules/collections/templates/collections/view_revision.html:30
-#: modules/collections/views.py:329
+#: modules/collections/views.py:271
 #: modules/groups/templates/groups/view_revision.html:29
-#: modules/groups/views.py:195
+#: modules/groups/views.py:159
 #: modules/records/templates/records/view_revision.html:30
 #: modules/records/templates/records/view_revision.html:34
-#: modules/records/views.py:506 modules/records/views.py:524
+#: modules/records/views.py:409 modules/records/views.py:427
 msgid "Revision"
 msgstr "Revision"
 
-#: modules/collections/views.py:347
+#: modules/collections/views.py:289
 msgid "Collection deleted successfully."
 msgstr "Collection erfolgreich gelöscht."
 
-#: modules/collections/templates/collections/collections.html:24
+#: modules/collections/templates/collections/collections.html:23
 msgid "Create new collection"
 msgstr "Neue Collection erstellen"
 
-#: modules/collections/templates/collections/collections.html:29
-#: modules/groups/templates/groups/groups.html:29
-#: modules/records/templates/records/records.html:37
-msgid "Results per page"
-msgstr "Ergebnisse pro Seite"
-
-#: modules/collections/templates/collections/collections.html:41
+#: modules/collections/templates/collections/collections.html:28
 msgid "Hide public collections"
 msgstr "Öffentliche Collections ausblenden"
 
-#: modules/collections/templates/collections/collections.html:47
-#: modules/records/templates/records/records.html:55
+#: modules/collections/templates/collections/collections.html:33
+#: modules/records/templates/records/records.html:56
 msgid "Filter by tag"
 msgstr "Nach Tag filtern"
 
-#: modules/collections/templates/collections/collections.html:48
-#: modules/records/templates/records/records.html:56
-msgid "No tags."
-msgstr "Keine Tags."
+#: modules/collections/templates/collections/collections.html:34
+#: modules/records/templates/records/records.html:57
+msgid "Select tags"
+msgstr "Tags auswählen"
 
-#: modules/collections/templates/collections/collections.html:60
+#: modules/collections/templates/collections/collections.html:40
 msgid "Collections represent simple, logical groupings of multiple records."
 msgstr ""
 "Collections repräsentieren einfache, logische Gruppierungen mehrerer "
 "Records."
-
-#: modules/collections/templates/collections/collections.html:67
-msgid "collection"
-msgid_plural "collections"
-msgstr[0] "Collection"
-msgstr[1] "Collections"
-
-#: modules/collections/templates/collections/collections.html:68
-#: modules/groups/templates/groups/groups.html:58
-#: modules/records/templates/records/records.html:104
-msgid "found"
-msgstr "gefunden"
 
 #: modules/collections/templates/collections/edit_collection.html:37
 msgid "Delete collection"
@@ -723,7 +701,7 @@ msgstr "Exportieren"
 #: modules/collections/templates/collections/export_collection.html:44
 #: modules/records/templates/records/export_record.html:44
 #: modules/records/templates/records/snippets/view_files.html:73
-#: modules/records/templates/records/view_file.html:56
+#: modules/records/templates/records/view_file.html:57
 msgid "Download"
 msgstr "Download"
 
@@ -736,7 +714,7 @@ msgstr "Nach Records suchen"
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:118 templates/base.html:83
+#: modules/main/api/internal/get.py:129 templates/base.html:83
 msgid "Collection"
 msgstr "Collection"
 
@@ -795,7 +773,7 @@ msgid "Manage permissions"
 msgstr "Zugriffsrechte verwalten"
 
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:19
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:39
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:37
 #: modules/groups/templates/groups/manage_members.html:31
 #: modules/records/templates/records/manage_permissions.html:31
 #: modules/templates/templates/templates/manage_permissions.html:31
@@ -803,7 +781,7 @@ msgid "Search for users"
 msgstr "Nach Benutzern suchen"
 
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:25
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:45
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:43
 #: modules/records/templates/records/manage_permissions.html:37
 #: modules/templates/templates/templates/manage_permissions.html:37
 msgid "Search for groups"
@@ -827,7 +805,7 @@ msgstr "Benutzerrollen"
 msgid "Group roles"
 msgstr "Gruppenrollen"
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:18
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
 #: modules/main/templates/main/help.html:19
 #: modules/main/templates/main/home.html:39
 #: modules/main/templates/main/index.html:41 modules/main/views.py:91
@@ -835,7 +813,7 @@ msgstr "Gruppenrollen"
 msgid "Help"
 msgstr "Hilfe"
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:22
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:20
 msgid ""
 "This view allows easier management of access rights of records inside "
 "this collection."
@@ -843,7 +821,7 @@ msgstr ""
 "Diese Ansicht ermöglicht die einfachere Verwaltung von Zugriffsrechten "
 "der Records innerhalb dieser Collection."
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:25
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:23
 msgid ""
 "The selected role is applied to all records listed below, which are all "
 "linked records whose permissions can be changed by the current user."
@@ -852,7 +830,7 @@ msgstr ""
 "angewendet, wobei es sich um sämtliche verlinkten Records handelt, deren "
 "Berechtigungen vom aktuellen Benutzer geändert werden können."
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:30
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:28
 msgid ""
 "When selecting an empty role, the existing roles of all selected users "
 "and groups are removed instead."
@@ -864,14 +842,18 @@ msgstr ""
 msgid "Copy collection"
 msgstr "Collection kopieren"
 
-#: modules/collections/templates/collections/snippets/view_overview.html:58
+#: modules/collections/templates/collections/snippets/view_overview.html:59
 msgid "Add new record"
 msgstr "Neuen Record hinzufügen"
 
-#: modules/collections/templates/collections/snippets/view_overview.html:61
-#: modules/records/templates/records/records.html:27
+#: modules/collections/templates/collections/snippets/view_overview.html:62
+#: modules/records/templates/records/records.html:26
 msgid "Select a record template"
 msgstr "Wählen Sie ein Record-Template aus"
+
+#: modules/collections/templates/collections/snippets/view_overview.html:76
+msgid "Advanced search"
+msgstr "Erweiterte Suche"
 
 #: modules/groups/forms.py:54
 msgid "Unique identifier of this group."
@@ -903,29 +885,29 @@ msgstr "Aktuelles Bild entfernen"
 msgid "Add members"
 msgstr "Mitglieder hinzufügen"
 
-#: modules/groups/views.py:107
+#: modules/groups/views.py:71
 msgid "Group created successfully."
 msgstr "Gruppe erfolgreich erstellt."
 
-#: modules/groups/views.py:110
+#: modules/groups/views.py:74
 msgid "Error creating group."
 msgstr "Fehler beim Erstellen der Gruppe."
 
-#: modules/groups/views.py:114
+#: modules/groups/views.py:78
 msgid "New group"
 msgstr "Neue Gruppe"
 
-#: modules/groups/views.py:148
+#: modules/groups/views.py:112
 msgid "Error editing group."
 msgstr "Fehler beim Bearbeiten der Gruppe."
 
 #: modules/groups/templates/groups/manage_members.html:43
 #: modules/groups/templates/groups/snippets/view_overview.html:24
-#: modules/groups/views.py:180
+#: modules/groups/views.py:144
 msgid "Members"
 msgstr "Mitglieder"
 
-#: modules/groups/views.py:211
+#: modules/groups/views.py:175
 msgid "Group deleted successfully."
 msgstr "Gruppe erfolgreich gelöscht."
 
@@ -933,15 +915,15 @@ msgstr "Gruppe erfolgreich gelöscht."
 msgid "Delete group"
 msgstr "Gruppe löschen"
 
-#: modules/groups/templates/groups/groups.html:24
+#: modules/groups/templates/groups/groups.html:23
 msgid "Create new group"
 msgstr "Neue Gruppe erstellen"
 
-#: modules/groups/templates/groups/groups.html:41
+#: modules/groups/templates/groups/groups.html:28
 msgid "Hide public groups"
 msgstr "Öffentliche Gruppen ausblenden"
 
-#: modules/groups/templates/groups/groups.html:48
+#: modules/groups/templates/groups/groups.html:33
 msgid ""
 "Groups can be used to group several users together, allowing for easier "
 "access management."
@@ -949,19 +931,13 @@ msgstr ""
 "Gruppen können verwendet werden, um mehrere Benutzer zu gruppieren, was "
 "die Zugriffsverwaltung vereinfacht."
 
-#: modules/groups/templates/groups/groups.html:58
-msgid "group"
-msgid_plural "groups"
-msgstr[0] "Gruppe"
-msgstr[1] "Gruppen"
-
 #: modules/groups/templates/groups/manage_members.html:44
 #: modules/groups/templates/groups/snippets/view_overview.html:25
 msgid "No members."
 msgstr "Keine Mitglieder."
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:119 templates/base.html:88
+#: modules/main/api/internal/get.py:130 templates/base.html:88
 msgid "Group"
 msgstr "Gruppe"
 
@@ -995,14 +971,14 @@ msgstr "Home"
 msgid "About"
 msgstr "Über"
 
-#: modules/main/api/internal/get.py:117 modules/records/forms.py:311
+#: modules/main/api/internal/get.py:128 modules/records/forms.py:311
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
 #: templates/base.html:78
 msgid "Record"
 msgstr "Record"
 
-#: modules/main/api/internal/get.py:120
+#: modules/main/api/internal/get.py:131
 #: modules/templates/templates/templates/snippets/manage_template_menu.html:19
 msgid "Template"
 msgstr "Template"
@@ -1039,35 +1015,31 @@ msgstr "Über Kadi4Mat"
 msgid "Latest updates"
 msgstr "Neueste Updates"
 
-#: modules/main/templates/main/home.html:74
-#: modules/main/templates/main/home.html:137
+#: modules/main/templates/main/home.html:77
+#: modules/main/templates/main/home.html:143
 #: modules/records/templates/records/publish_record.html:70
 #: modules/settings/templates/settings/manage_services.html:58
-#: templates/snippets/resources/basic_info.html:34
-#: templates/snippets/resources/search/results.html:67
+#: templates/snippets/resources/basic_info.html:37
 msgid "No description."
 msgstr "Keine Beschreibung."
 
-#: modules/main/templates/main/home.html:81
-#: modules/main/templates/main/home.html:143
+#: modules/main/templates/main/home.html:84
+#: modules/main/templates/main/home.html:149
 #: modules/records/templates/records/snippets/view_files.html:53
 #: modules/templates/templates/templates/templates.html:70
 #: modules/workflows/templates/workflows/workflows.html:55
-#: templates/snippets/resources/search/form.html:59
-#: templates/snippets/resources/search/form.html:60
-#: templates/snippets/resources/search/results.html:54
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
-#: modules/main/templates/main/home.html:91
+#: modules/main/templates/main/home.html:94
 msgid "None yet."
 msgstr "Noch keine."
 
-#: modules/main/templates/main/home.html:97
+#: modules/main/templates/main/home.html:100
 msgid "My groups"
 msgstr "Meine Gruppen"
 
-#: modules/main/templates/main/home.html:103
+#: modules/main/templates/main/home.html:106
 msgid "View all"
 msgstr "Alle anzeigen"
 
@@ -1266,49 +1238,49 @@ msgstr "MIME-Typ"
 msgid "Name is already in use."
 msgstr "Name wird bereits verwendet."
 
-#: modules/records/views.py:252
+#: modules/records/views.py:155
 msgid "Record created successfully."
 msgstr "Record erfolgreich erstellt."
 
-#: modules/records/views.py:255
+#: modules/records/views.py:158
 msgid "Error creating record."
 msgstr "Fehler beim Erstellen des Records."
 
-#: modules/records/views.py:259
+#: modules/records/views.py:162
 msgid "New record"
 msgstr "Neuer Record"
 
-#: modules/records/views.py:297
+#: modules/records/views.py:200
 msgid "Error editing record."
 msgstr "Fehler beim Bearbeiten des Records."
 
-#: modules/records/views.py:385
+#: modules/records/views.py:288
 msgid "A publishing task is already in progress."
 msgstr "Ein Publizierungs-Task läuft bereits."
 
-#: modules/records/views.py:391
+#: modules/records/views.py:294
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
-#: modules/records/views.py:393
+#: modules/records/views.py:296
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
 
 #: modules/records/templates/records/snippets/view_files.html:23
 #: modules/records/templates/records/view_record.html:24
-#: modules/records/views.py:488
+#: modules/records/views.py:391
 msgid "Files"
 msgstr "Dateien"
 
-#: modules/records/views.py:542
+#: modules/records/views.py:445
 msgid "Record deleted successfully."
 msgstr "Record erfolgreich gelöscht."
 
-#: modules/records/views.py:586
+#: modules/records/views.py:489
 msgid "Error editing file."
 msgstr "Fehler beim Bearbeiten der Datei."
 
-#: modules/records/views.py:608
+#: modules/records/views.py:511
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
@@ -1361,31 +1333,39 @@ msgstr "Website besuchen"
 msgid "Publish record"
 msgstr "Record publizieren"
 
-#: modules/records/templates/records/records.html:25
+#: modules/records/templates/records/records.html:24
 msgid "Create new record"
 msgstr "Neuen Record erstellen"
 
-#: modules/records/templates/records/records.html:49
+#: modules/records/templates/records/records.html:36
 msgid "Hide public records"
 msgstr "Öffentliche Records ausblenden"
 
-#: modules/records/templates/records/records.html:66
+#: modules/records/templates/records/records.html:41
+msgid "Filter by collection"
+msgstr "Nach Collection filtern"
+
+#: modules/records/templates/records/records.html:42
+msgid "Select collections"
+msgstr "Collections auswählen"
+
+#: modules/records/templates/records/records.html:49
 msgid "Filter by type"
 msgstr "Nach Typ filtern"
 
-#: modules/records/templates/records/records.html:67
-msgid "No types."
-msgstr "Keine Typen."
+#: modules/records/templates/records/records.html:50
+msgid "Select types"
+msgstr "Typen auswählen"
 
-#: modules/records/templates/records/records.html:77
+#: modules/records/templates/records/records.html:63
 msgid "Filter by MIME type"
 msgstr "Nach MIME-Typ filtern"
 
-#: modules/records/templates/records/records.html:78
-msgid "No MIME types."
-msgstr "Keine MIME-Typen."
+#: modules/records/templates/records/records.html:64
+msgid "Select MIME types"
+msgstr "MIME-Typen auswählen"
 
-#: modules/records/templates/records/records.html:90
+#: modules/records/templates/records/records.html:70
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
 "connect it with metadata."
@@ -1393,7 +1373,7 @@ msgstr ""
 "Records sind die Grundkomponenten von Kadi4Mat, da sie Daten enthalten "
 "und diese mit Metadaten verknüpfen."
 
-#: modules/records/templates/records/records.html:93
+#: modules/records/templates/records/records.html:73
 msgid ""
 "The data of a record can either consist of a single file or of multiple "
 "files (e.g. a series of multiple images) all sharing the same metadata."
@@ -1402,12 +1382,6 @@ msgstr ""
 "aus mehreren Dateien bestehen (z.B. einer Reihe mehrerer Bilder), die "
 "alle dieselben Metadaten gemeinsam nutzen."
 
-#: modules/records/templates/records/records.html:104
-msgid "record"
-msgid_plural "records"
-msgstr[0] "Record"
-msgstr[1] "Records"
-
 #: modules/records/templates/records/view_file.html:41
 msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
 msgstr ""
@@ -1415,39 +1389,36 @@ msgstr ""
 "dieser Datei zu überprüfen."
 
 #: modules/records/templates/records/snippets/view_files.html:62
-#: modules/records/templates/records/view_file.html:50
+#: modules/records/templates/records/view_file.html:51
 msgid "Update content"
 msgstr "Inhalt aktualisieren"
 
-#: modules/records/templates/records/view_file.html:65
-#: modules/templates/templates/templates/snippets/view_overview.html:93
+#: modules/records/templates/records/view_file.html:66
+#: modules/templates/templates/templates/snippets/view_overview.html:91
 #: modules/templates/templates/templates/templates.html:64
 #: modules/workflows/templates/workflows/workflows.html:49
-#: templates/snippets/resources/basic_info.html:41
-#: templates/snippets/resources/search/results.html:76
+#: templates/snippets/resources/basic_info.html:44
 msgid "Created by"
 msgstr "Erstellt von"
 
-#: modules/records/templates/records/view_file.html:70
+#: modules/records/templates/records/view_file.html:71
 #: modules/settings/templates/settings/manage_tokens.html:100
-#: modules/templates/templates/templates/snippets/view_overview.html:97
-#: templates/snippets/resources/basic_info.html:45
-#: templates/snippets/resources/search/form.html:61
-#: templates/snippets/resources/search/form.html:62
+#: modules/templates/templates/templates/snippets/view_overview.html:95
+#: templates/snippets/resources/basic_info.html:48
 msgid "Created at"
 msgstr "Erstellt am"
 
-#: modules/records/templates/records/view_file.html:78
-#: modules/templates/templates/templates/snippets/view_overview.html:104
-#: templates/snippets/resources/basic_info.html:52
+#: modules/records/templates/records/view_file.html:79
+#: modules/templates/templates/templates/snippets/view_overview.html:102
+#: templates/snippets/resources/basic_info.html:55
 msgid "Last modified at"
 msgstr "Zuletzt geändert am"
 
-#: modules/records/templates/records/view_file.html:99
+#: modules/records/templates/records/view_file.html:100
 msgid "Note that preview data may be truncated."
 msgstr "Beachten Sie, dass Vorschaudaten möglicherweise gekürzt sind."
 
-#: modules/records/templates/records/view_file.html:102
+#: modules/records/templates/records/view_file.html:103
 msgid "No preview available."
 msgstr "Keine Vorschau vorhanden."
 
@@ -1517,7 +1488,6 @@ msgstr "Record kopieren"
 
 #: modules/records/templates/records/snippets/view_overview.html:83
 #: modules/records/templates/records/snippets/view_overview.html:94
-#: templates/snippets/resources/search/results.html:82
 msgid "Extra metadata"
 msgstr "Extra-Metadaten"
 
@@ -1914,9 +1884,9 @@ msgstr "Der eigentliche Inhalt dieses Templates, abhängig von seinem Typ."
 msgid "Create new template"
 msgstr "Neues Template erstellen"
 
-#: modules/templates/templates/templates/snippets/view_overview.html:66
-#: modules/templates/templates/templates/snippets/view_overview.html:73
-#: modules/templates/templates/templates/snippets/view_overview.html:81
+#: modules/templates/templates/templates/snippets/view_overview.html:64
+#: modules/templates/templates/templates/snippets/view_overview.html:71
+#: modules/templates/templates/templates/snippets/view_overview.html:79
 #: modules/templates/templates/templates/templates.html:30
 msgid "Extras"
 msgstr "Extras"
@@ -1941,7 +1911,7 @@ msgstr "Template anwenden"
 msgid "Copy template"
 msgstr "Template kopieren"
 
-#: modules/templates/templates/templates/snippets/view_overview.html:84
+#: modules/templates/templates/templates/snippets/view_overview.html:82
 msgid "No extras."
 msgstr "Keine Extras."
 
@@ -1985,55 +1955,3 @@ msgstr "Wählen Sie eine Sprache"
 #: templates/base.html:249
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
-
-#: templates/snippets/resources/search/filter.html:46
-msgid "Show less"
-msgstr "Weniger anzeigen"
-
-#: templates/snippets/resources/search/filter.html:51
-msgid "Show all"
-msgstr "Mehr anzeigen"
-
-#: templates/snippets/resources/search/form.html:23
-msgid "Search"
-msgstr "Suchen"
-
-#: templates/snippets/resources/search/form.html:54
-msgid "Sort by"
-msgstr "Sortieren nach"
-
-#: templates/snippets/resources/search/form.html:58
-msgid "Relevance"
-msgstr "Relevanz"
-
-#: templates/snippets/resources/search/form.html:59
-#: templates/snippets/resources/search/form.html:61
-msgid "newest first"
-msgstr "neueste zuerst"
-
-#: templates/snippets/resources/search/form.html:60
-#: templates/snippets/resources/search/form.html:62
-msgid "oldest first"
-msgstr "älteste zuerst"
-
-#: templates/snippets/resources/search/form.html:63
-#: templates/snippets/resources/search/form.html:65
-msgid "ascending"
-msgstr "aufsteigend"
-
-#: templates/snippets/resources/search/form.html:64
-#: templates/snippets/resources/search/form.html:66
-msgid "descending"
-msgstr "absteigend"
-
-#: templates/snippets/resources/search/form.html:83
-msgid "Search extras"
-msgstr "Extras durchsuchen"
-
-#: templates/snippets/resources/search/results.html:50
-msgid "Created"
-msgstr "Erstellt"
-
-#: templates/snippets/resources/search/results.html:105
-msgid "No results."
-msgstr "Keine Ergebnisse."

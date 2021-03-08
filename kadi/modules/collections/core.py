@@ -152,39 +152,27 @@ def purge_collection(collection):
 
 
 def search_collections(
-    query,
-    page=1,
-    per_page=10,
-    sort="_score",
-    tags=None,
-    highlight=False,
-    hide_public=False,
-    collections_query=None,
+    query, sort="_score", tags=None, hide_public=False, page=1, per_page=10
 ):
-    """Convenience function to search for and filter collections.
+    """Search for and filter all collections that the current user can read.
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
     :param query: The search query as string to search for the title, identifier and
         plain description of the collection.
-    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param tags: (optional) A list of tag names to filter the collections with before
         searching. All given tags are filtered using an *OR* operation.
     :param hide_public: (optional) Flag indicating whether to hide collections with
         public visibility.
-    :param collections_query: (optional) The base query to filter the search results
-        with. Defaults to a query containing all collections the current user has
-        permission to read.
+    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
-    if not collections_query:
-        collections_query = get_permitted_objects(
-            current_user, "read", "collection"
-        ).active()
+    collections_query = get_permitted_objects(
+        current_user, "read", "collection"
+    ).active()
 
     if tags:
         collections_query = collections_query.join(Collection.tags).filter(
@@ -203,9 +191,8 @@ def search_collections(
     return search_resources(
         Collection,
         query=query,
-        page=page,
-        per_page=per_page,
         sort=sort,
         filter_ids=collection_ids,
-        highlight=highlight,
+        page=page,
+        per_page=per_page,
     )

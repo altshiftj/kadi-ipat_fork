@@ -15,33 +15,18 @@
 {% extends "groups/base.html" %}
 
 {% block content %}
-  {% include "snippets/resources/search/form.html" %}
-
+  <search-form class="mb-4" @search="search"></search-form>
   <div class="row">
-    <div class="col-lg-4">
+    <div class="col-xl-4">
       {% if has_permission(current_user, "create", "group", None) %}
         <a class="btn btn-primary btn-block mb-4" href="{{ url_for('groups.new_group') }}">
           <i class="fas fa-plus-square"></i> {% trans %}Create new group{% endtrans %}
         </a>
       {% endif %}
 
-      <div class="card mb-4">
-        <div class="card-header py-2">{% trans %}Results per page{% endtrans %}: {$ perPage $}</div>
-        <range-slider class="mt-3 mx-2 mb-2"
-                      :min="10"
-                      :initial-value="perPage"
-                      @input="perPage = $event"
-                      @change="submitForm">
-        </range-slider>
-      </div>
-      <div class="card bg-light mb-4">
-        <div class="card-body py-2 d-flex align-items-center">
-          <div class="form-check form-check-inline">
-            <input id="hide_public" type="checkbox" class="form-check-input" v-model="hidePublic" @change="submitForm">
-            <label for="hide_public" class="form-check-label">{% trans %}Hide public groups{% endtrans %}</label>
-          </div>
-        </div>
-      </div>
+      <search-per-page class="mb-4" @search="search"></search-per-page>
+      <search-visibility class="mb-4" label="{% trans %}Hide public groups{% endtrans %}" @search="search">
+      </search-visibility>
       <div class="card mb-4">
         <div class="card-body text-muted">
           <i class="fas fa-question-circle"></i>
@@ -52,29 +37,8 @@
       </div>
     </div>
 
-    <div class="col-lg-8">
-      <div class="card">
-        <div class="card-header py-2">
-          {{ total_groups }} {{ ngettext("group", "groups", total_groups) }} {% trans %}found{% endtrans %}
-        </div>
-        <div class="list-group list-group-flush">
-          {% snippet "resources/search/results",
-                      resources=groups,
-                      view_endpoint="groups.view_group",
-                      preview_image=true,
-                      preview_image_attr="image_name",
-                      preview_image_endpoint="api.preview_group_image" %}
-
-          {% if total_groups > query_params.per_page%}
-            <div class="my-3">
-              {% snippet "resources/search/pagination",
-                          pagination=pagination,
-                          endpoint="groups.groups",
-                          query_params=query_params %}
-            </div>
-          {% endif %}
-        </div>
-      </div>
+    <div class="col-xl-8">
+      <resource-search endpoint="{{ url_for('api.get_groups') }}" ref="search"></resource-search>
     </div>
   </div>
 {% endblock %}
@@ -83,13 +47,9 @@
   <script type="application/javascript" nonce="{{ csp_nonce() }}">
     new Vue({
       el: '#vm',
-      data: {
-        perPage: kadi.js_resources.per_page,
-        hidePublic: kadi.js_resources.hide_public,
-      },
       methods: {
-        submitForm() {
-          this.$nextTick(() => this.$refs.form.submit());
+        search() {
+          this.$refs.search.search();
         },
       },
     });

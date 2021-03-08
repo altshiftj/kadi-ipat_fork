@@ -15,10 +15,9 @@
 {% extends "records/base.html" %}
 
 {% block content %}
-  {% include "snippets/resources/search/form.html" %}
-
+  <search-form class="mb-4" :extras-search="true" @search="search"></search-form>
   <div class="row">
-    <div class="col-lg-4">
+    <div class="col-xl-4">
       {% if has_permission(current_user, "create", "record", None) %}
         <div class="mb-4">
           <a class="btn btn-primary btn-block mb-2" :href="newRecordEndpoint">
@@ -33,57 +32,38 @@
         </div>
       {% endif %}
 
-      <div class="card mb-4">
-        <div class="card-header py-2">{% trans %}Results per page{% endtrans %}: {$ perPage $}</div>
-        <range-slider class="mt-3 mx-2 mb-2"
-                      :min="10"
-                      :initial-value="perPage"
-                      @input="perPage = $event"
-                      @change="submitForm">
-        </range-slider>
-      </div>
-      <div class="card bg-light mb-4">
-        <div class="card-body py-2 d-flex align-items-center">
-          <div class="form-check form-check-inline">
-            <input id="hide_public" type="checkbox" class="form-check-input" v-model="hidePublic" @change="submitForm">
-            <label for="hide_public" class="form-check-label">{% trans %}Hide public records{% endtrans %}</label>
-          </div>
-        </div>
-      </div>
-
-      {% snippet "resources/search/filter",
-                 title=_("Filter by tag"),
-                 placeholder=_("No tags."),
-                 param="tag",
-                 limit_param="tag_limit",
-                 endpoint="records.records",
-                 values=tags,
-                 limit=25,
-                 total=total_tags,
-                 query_params=query_params %}
-
-      {% snippet "resources/search/filter",
-                 title=_("Filter by type"),
-                 placeholder=_("No types."),
-                 param="type",
-                 limit_param="type_limit",
-                 endpoint="records.records",
-                 values=record_types,
-                 limit=25,
-                 total=total_record_types,
-                 query_params=query_params %}
-
-      {% snippet "resources/search/filter",
-                 title=_("Filter by MIME type"),
-                 placeholder=_("No MIME types."),
-                 param="mimetype",
-                 limit_param="mimetype_limit",
-                 endpoint="records.records",
-                 values=mimetypes,
-                 limit=25,
-                 total=total_mimetypes,
-                 query_params=query_params %}
-
+      <search-per-page class="mb-4" @search="search"></search-per-page>
+      <search-visibility class="mb-4" label="{% trans %}Hide public records{% endtrans %}" @search="search">
+      </search-visibility>
+      <search-filter class="mb-4"
+                     param="collection"
+                     endpoint="{{ url_for('api.select_collections') }}"
+                     title="{% trans %}Filter by collection{% endtrans %}"
+                     placeholder="{% trans %}Select collections{% endtrans %}"
+                     :initial-values="kadi.js_resources.collections"
+                     @search="search">
+      </search-filter>
+      <search-filter class="mb-4"
+                     param="type"
+                     endpoint="{{ url_for('api.select_record_types') }}"
+                     title="{% trans %}Filter by type{% endtrans %}"
+                     placeholder="{% trans %}Select types{% endtrans %}"
+                     @search="search">
+      </search-filter>
+      <search-filter class="mb-4"
+                     param="tag"
+                     endpoint="{{ url_for('api.select_tags', type='record') }}"
+                     title="{% trans %}Filter by tag{% endtrans %}"
+                     placeholder="{% trans %}Select tags{% endtrans %}"
+                     @search="search">
+      </search-filter>
+      <search-filter class="mb-4"
+                     param="mimetype"
+                     endpoint="{{ url_for('api.select_mimetypes') }}"
+                     title="{% trans %}Filter by MIME type{% endtrans %}"
+                     placeholder="{% trans %}Select MIME types{% endtrans %}"
+                     @search="search">
+      </search-filter>
       <div class="card mb-4">
         <div class="card-body text-muted">
           <i class="fas fa-question-circle"></i>
@@ -97,32 +77,30 @@
         </div>
       </div>
     </div>
-
-    <div class="col-lg-8">
-      <div class="card">
-        <div class="card-header py-2">
-          {{ total_records }} {{ ngettext("record", "records", total_records) }} {% trans %}found{% endtrans %}
-        </div>
-        <div class="list-group list-group-flush">
-          {% snippet "resources/search/results",
-                      resources=records,
-                      view_endpoint="records.view_record",
-                      preview_image=False %}
-
-          {% if total_records > query_params.per_page %}
-            <div class="my-3">
-              {% snippet "resources/search/pagination",
-                         pagination=pagination,
-                         endpoint="records.records",
-                         query_params=query_params %}
-            </div>
-          {% endif %}
-        </div>
-      </div>
+    <div class="col-xl-8">
+      <resource-search endpoint="{{ url_for('api.get_records') }}" ref="search"></resource-search>
     </div>
   </div>
 {% endblock %}
 
 {% block scripts %}
-  {{ render_js("app/records/records.js")}}
+  <script type="application/javascript" nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      data: {
+        newRecordEndpoint: kadi.js_resources.new_record_endpoint,
+      },
+      methods: {
+        selectTemplate(template) {
+          this.newRecordEndpoint = `${kadi.js_resources.new_record_endpoint}?template=${template.id}`;
+        },
+        unselectTemplate() {
+          this.newRecordEndpoint = kadi.js_resources.new_record_endpoint;
+        },
+        search() {
+          this.$refs.search.search();
+        },
+      },
+    });
+  </script>
 {% endblock %}

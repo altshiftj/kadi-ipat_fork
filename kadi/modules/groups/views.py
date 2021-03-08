@@ -17,13 +17,11 @@ from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
-from flask_login import current_user
 from flask_login import login_required
 
 from .blueprint import bp
 from .core import create_group
 from .core import delete_group as _delete_group
-from .core import search_groups
 from .core import update_group
 from .forms import AddMembersForm
 from .forms import EditGroupForm
@@ -32,55 +30,21 @@ from .models import Group
 from .utils import delete_group_image
 from .utils import save_group_image
 from kadi.ext.db import db
-from kadi.lib.conversion import strip
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_roles
-from kadi.lib.utils import create_pagination
-from kadi.lib.web import paginated
-from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import permission_required
 
 
 @bp.route("")
 @login_required
-@paginated(page_max=100)
-@qparam("query", "", parse=strip)
-@qparam("sort", "_score")
-@qparam("hide_public", "")
-def groups(page, per_page, qparams):
+def groups():
     """Group overview page.
 
     Allows users to search and filter for groups or create new ones.
     """
-    groups_query = get_permitted_objects(current_user, "read", "group").active()
-
-    search_results, total_groups = search_groups(
-        qparams["query"],
-        sort=qparams["sort"],
-        hide_public=bool(qparams["hide_public"]),
-        page=page,
-        per_page=per_page,
-        groups_query=groups_query,
-        highlight=True,
-    )
-
-    pagination = create_pagination(total_groups, page, per_page)
-
-    return render_template(
-        "groups/groups.html",
-        title=_("Groups"),
-        groups=search_results,
-        total_groups=total_groups,
-        pagination=pagination,
-        query_params={"page": page, "per_page": per_page, **qparams},
-        js_resources={
-            "per_page": per_page,
-            "hide_public": bool(qparams["hide_public"]),
-        },
-    )
+    return render_template("groups/groups.html", title=_("Groups"))
 
 
 @bp.route("/new", methods=["GET", "POST"])

@@ -16,13 +16,11 @@ from urllib.parse import urlparse
 
 from flask import current_app
 
-from kadi.lib.web import contains_query_param
 from kadi.lib.web import download_bytes
 from kadi.lib.web import download_string
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
 from kadi.lib.web import make_next_url
-from kadi.lib.web import modify_query_params
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
 
@@ -66,49 +64,6 @@ def test_static_url(monkeypatch):
 
     assert static_url("test") == base_url + "/static/test"
     assert static_url("foo") == base_url + "/static/bar"
-
-
-def test_contains_query_param():
-    """Test if checking the existence of query parameters works correctly."""
-    assert contains_query_param({"test": 1}, "test")
-    assert contains_query_param({"test": 1}, "test", value=1)
-    assert contains_query_param({"test": [1, 2, 3]}, "test")
-    assert contains_query_param({"test": [1, 2, 3]}, "test", value=1)
-
-    assert not contains_query_param({"test2": 1}, "test")
-    assert not contains_query_param({"test": 1}, "test", value=2)
-
-
-def test_modify_query_params_include():
-    """Test if including query parameters works correctly."""
-    assert modify_query_params({}, include={"test": 1}) == {"test": 1}
-    assert modify_query_params({"test": 1}, include={"test": 2}) == {"test": [1, 2]}
-    assert modify_query_params({"test": 1}, include={"test": [1, 2]}) == {
-        "test": [1, 1, 2]
-    }
-
-
-def test_modify_query_params_exclude():
-    """Test if excluding query parameters works correctly."""
-    assert modify_query_params({"test": 1}, exclude={"test": None}) == {}
-    assert modify_query_params({"test": [1, 2]}, exclude={"test": None}) == {}
-    assert modify_query_params({"test": [1, 2]}, exclude={"test": 2}) == {"test": 1}
-
-
-def test_modify_query_params_toggle():
-    """Test if toggling query parameters works correctly."""
-    assert modify_query_params({"test": 1}, toggle={"test": 1}) == {}
-    assert modify_query_params({"test": 1}, toggle={"test": [1, 2]}) == {"test": 2}
-    assert modify_query_params({}, toggle={"test": [1, 2]}) == {"test": [1, 2]}
-
-
-def test_modify_query_params_replace():
-    """Test if replacing query parameters works correctly."""
-    assert modify_query_params({}, replace={"test": 1}) == {}
-    assert modify_query_params({"test": 1}, replace={"test": 2}) == {"test": 2}
-    assert modify_query_params({"test": 1}, replace={"test": [1, 2]}) == {
-        "test": [1, 2]
-    }
 
 
 def test_download_bytes():

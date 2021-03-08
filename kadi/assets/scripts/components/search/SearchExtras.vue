@@ -14,18 +14,21 @@
 
 <template>
   <div>
-    <div v-for="(query, index) in queries_" :key="query.id">
+    <div v-for="(query, index) in queries" :key="query.id">
       <div class="form-row mb-4 mb-xl-2">
-        <div class="col-xl-1 mb-1 mb-xl-0">
-          <popover-toggle toggle-class="btn btn-sm btn-link text-muted" v-if="index === 0">
+        <div class="col-xl-1 mb-1 mb-xl-0 d-flex justify-content-center">
+          <popover-toggle toggle-class="btn btn-sm btn-link text-muted"
+                          width="400px"
+                          placement="bottom"
+                          v-if="index === 0">
             <template #toggle>
               <i class="fas fa-question-circle"></i> Help
             </template>
             <template #content>
-              This view allows searching the generic metadata of records, including keys, types and different kinds of
-              values based on the selected type. Multiple such queries can be combined with an <em>AND</em> or an
-              <em>OR</em> operation. Exact matches for keys and string values can be required by using double quotes,
-              e.g. <em>"key"</em>.
+              This menu allows searching the generic extra metadata of records, including keys, types and different
+              kinds of values based on the selected types. Multiple such queries can be combined with an <em>AND</em> or
+              an <em>OR</em> operation in the form of <em>(Q1 AND Q2) OR (Q3 AND Q4)</em>. Exact matches for keys and
+              string values can be required by using double quotes, e.g. <em>"key"</em>.
               <hr class="my-1">
               Note that keys inside of nested metadata entries are indexed in the form of
               <em>&lt;parent_key&gt;.&lt;parent_key&gt;.&lt;key&gt;</em>.
@@ -119,25 +122,17 @@
           </div>
         </div>
         <div class="btn-group btn-group-sm col-xl-1">
-          <button type="button" class="btn btn-light" title="Add search field after" @click="addQuery(null, index)">
+          <button type="button" class="btn btn-light" title="Add search field" @click="addQuery(null, index)">
             <i class="fas fa-plus"></i>
           </button>
           <button type="button"
                   class="btn btn-light"
                   title="Remove search field"
                   @click="removeQuery(index)"
-                  v-if="queries_.length > 1">
+                  v-if="queries.length > 1">
             <i class="fas fa-times"></i>
           </button>
         </div>
-      </div>
-    </div>
-    <input type="hidden" name="extras" :value="serializedQuery" :disabled="!isEnabled">
-    <div class="form-row my-4">
-      <div class="offset-xl-10 col-xl-2">
-        <button class="btn btn-block btn-light" type="submit">
-          <i class="fas fa-search"></i> Search
-        </button>
       </div>
     </div>
   </div>
@@ -147,8 +142,7 @@
 export default {
   data() {
     return {
-      queries_: [],
-      serializedQuery: '[]',
+      queries: [],
       selectors: {
         types: {str: 'String', numeric: 'Numeric', bool: 'Boolean', date: 'Date'},
         links: {and: 'AND', or: 'OR'},
@@ -159,8 +153,7 @@ export default {
     };
   },
   props: {
-    queries: Array,
-    isEnabled: Boolean,
+    extras: String,
   },
   methods: {
     addQuery(query = null, index = null) {
@@ -170,106 +163,97 @@ export default {
         type: '',
         key: '',
         str: '',
-        bool: '',
         numeric: {min: '', max: '', unit: ''},
+        bool: '',
         date: {min: '', max: ''},
         range: 'gt',
       };
 
       if (query) {
+        newQuery.link = query.link || 'and';
         newQuery.key = query.key || '';
-        newQuery.str = query.str || '';
 
+        // Validate the type at least, since it is used to render the view in certain ways.
         if (Object.keys(this.selectors.types).includes(query.type)) {
           newQuery.type = query.type;
         }
 
-        if (Object.keys(this.selectors.boolValues).includes(query.bool) || [true, false].includes(query.bool)) {
-          newQuery.bool = query.bool.toString();
-        }
+        if (['numeric', 'date'].includes(newQuery.type)) {
+          newQuery[newQuery.type] = {
+            min: query[newQuery.type].min || '',
+            max: query[newQuery.type].max || '',
+          };
 
-        if (Object.keys(this.selectors.links).includes(query.link)) {
-          newQuery.link = query.link;
-        }
+          if (newQuery.type === 'numeric') {
+            newQuery[newQuery.type].unit = query[newQuery.type].unit || '';
+          }
 
-        if (query.date) {
-          newQuery.date.min = query.date.min || '';
-          newQuery.date.max = query.date.max || '';
-
-          if (newQuery.date.min && newQuery.date.max) {
+          if (newQuery[newQuery.type].min && newQuery[newQuery.type].max) {
             newQuery.range = 'bt';
-          } else if (newQuery.date.max) {
+          } else if (newQuery[newQuery.type].max) {
             newQuery.range = 'lt';
           }
-        }
-
-        if (query.numeric) {
-          newQuery.numeric.min = query.numeric.min || '';
-          newQuery.numeric.max = query.numeric.max || '';
-          newQuery.numeric.unit = query.numeric.unit || '';
-
-          if (newQuery.numeric.min && newQuery.numeric.max) {
-            newQuery.range = 'bt';
-          } else if (newQuery.numeric.max) {
-            newQuery.range = 'lt';
-          }
+        } else if (newQuery.type) {
+          newQuery[newQuery.type] = query[newQuery.type] || '';
         }
       }
 
       if (index !== null) {
-        this.queries_.splice(index + 1, 0, newQuery);
+        this.queries.splice(index + 1, 0, newQuery);
       } else {
-        this.queries_.push(newQuery);
+        this.queries.push(newQuery);
       }
     },
     removeQuery(index) {
-      this.queries_.splice(index, 1);
+      this.queries.splice(index, 1);
     },
   },
   watch: {
-    queries_: {
+    queries: {
       handler() {
         const results = [];
-        for (const query of this.queries_) {
+        for (const query of this.queries) {
           const result = {
-            type: query.type,
             link: query.link,
+            type: query.type,
             key: query.key,
           };
 
-          if (['date', 'numeric'].includes(query.type)) {
-            if (Object.keys(query[query.type]).some((element) => query[query.type][element])) {
-              result[query.type] = query[query.type];
+          if (['numeric', 'date'].includes(query.type)) {
+            result[query.type] = {...query[query.type]};
 
-              // Ignore the max value in this case.
-              if (query.range === 'gt') {
-                result[query.type].max = '';
-              }
-
-              // Ignore the min value in this case.
-              if (query.range === 'lt') {
-                result[query.type].min = '';
-              }
+            // Ignore the max value in this case.
+            if (query.range === 'gt') {
+              result[query.type].max = '';
             }
-          } else {
+            // Ignore the min value in this case.
+            if (query.range === 'lt') {
+              result[query.type].min = '';
+            }
+          } else if (query.type) {
             result[query.type] = query[query.type];
           }
 
-          // A query needs at least a type or key in order to be included in the serialization.
+          // A query needs at least a type or key in order to be included in the serialized query.
           if (result.type || result.key) {
             results.push(result);
           }
         }
 
-        this.serializedQuery = JSON.stringify(results);
+        this.$emit('change', JSON.stringify(results));
       },
       deep: true,
     },
   },
   mounted() {
-    if (this.queries.length > 0) {
-      this.queries.forEach((query) => this.addQuery(query));
-    } else {
+    try {
+      const queries = JSON.parse(this.extras);
+      if (Array.isArray(queries) && queries.length > 0) {
+        queries.forEach((query) => this.addQuery(query));
+      } else {
+        this.addQuery();
+      }
+    } catch (e) {
       this.addQuery();
     }
   },

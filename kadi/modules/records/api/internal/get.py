@@ -135,6 +135,38 @@ def select_record_types(qparams):
     return json_response(200, data)
 
 
+@route("/records/select/mimetypes", v=None)
+@login_required
+@internal_endpoint
+@qparam("page", 1, type=int)
+@qparam("term", "")
+def select_mimetypes(qparams):
+    """Search MIME types of record files in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the MIME
+    types of records the current user has read permission for are returned.
+    """
+    mimetypes = (
+        get_permitted_objects(current_user, "read", "record")
+        .join(Record.files)
+        .filter(
+            Record.state == "active",
+            File.state == "active",
+            File.mimetype.ilike(f"%{qparams['term']}%"),
+        )
+        .with_entities(File.mimetype)
+        .distinct()
+        .order_by(File.mimetype)
+        .paginate(qparams["page"], 10, False)
+    )
+
+    data = {"results": [], "pagination": {"more": mimetypes.has_next}}
+    for mimetype in mimetypes.items:
+        data["results"].append({"id": mimetype[0], "text": mimetype[0]})
+
+    return json_response(200, data)
+
+
 @route("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint

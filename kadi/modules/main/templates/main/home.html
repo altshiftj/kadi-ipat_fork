@@ -62,7 +62,10 @@
                     {{ resource.type | capitalize }}
                   </span>
                   <p>
-                    <small>{% snippet "resources/visibility", resource=resource %}</small>
+                    <small>
+                      <i class="fas {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1">
+                      </i>
+                    </small>
                     <strong>{{ resource.title }}</strong>
                     <br>
                     @{{ resource.identifier }}
@@ -125,7 +128,10 @@
                   {% endif %}
 
                   <p>
-                    <small>{% snippet "resources/visibility", resource=group %}</small>
+                    <small>
+                      <i class="fas {% if group.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1">
+                      </i>
+                    </small>
                     <strong>{{ group.title }}</strong>
                     <br>
                     @{{ group.identifier }}

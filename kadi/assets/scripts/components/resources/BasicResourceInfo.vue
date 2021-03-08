@@ -16,13 +16,11 @@
   <span>
     <small>
       <i class="fas mr-1"
-         :class="{'fa-lock': resource.visibility === 'private', 'fa-lock-open': resource.visibility === 'public'}">
+         :class="{'fa-lock-open': resource.visibility === 'public', 'fa-lock': resource.visibility === 'private'}">
       </i>
     </small>
     <strong>{{ resource.title }}</strong>
-    <span class="badge badge-primary font-weight-normal ml-lg-2"
-          style="vertical-align: middle; margin-top: -0.4em;"
-          v-if="resource.type">
+    <span class="badge badge-primary type-badge font-weight-normal ml-lg-2" v-if="resource.type">
       {{ resource.type }}
     </span>
     <br>

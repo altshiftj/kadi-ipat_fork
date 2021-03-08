@@ -108,13 +108,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
 
 
 def search_resources(
-    model,
-    query=None,
-    filter_ids=None,
-    sort="_score",
-    page=1,
-    per_page=10,
-    highlight=False,
+    model, query=None, sort="_score", filter_ids=None, page=1, per_page=10
 ):
     """Convenience function to query the search index for a specific model.
 
@@ -123,15 +117,13 @@ def search_resources(
     :param model: The resource model to query, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param query: (optional) See :meth:`.SearchableMixin.search`.
-    :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
     :param sort: (optional) The name of a field to sort on. One of ``"_score"``,
         ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
         ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
         ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
+    :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
     :param page: (optional) The current page.
     :param per_page: (optional) Search results per page.
-    :param highlight: (optional) Flag indicating whether any fields should be
-        highlighted or not.
     :return: A tuple containing a list of the search results and the total amount of
         hits.
     """
@@ -139,7 +131,7 @@ def search_resources(
     end = start + per_page
     filter_ids = filter_ids if filter_ids is not None else []
 
-    # Assuming all models index those fields and they are sortable.
+    # We assume all models index those fields and they are sortable.
     if sort not in [
         "_score",
         "last_modified",
@@ -164,39 +156,6 @@ def search_resources(
         # We need to use the keyword field to sort by text property.
         sort += ".keyword"
 
-    highlight_kwargs = {}
-    if highlight:
-        highlight_kwargs = {
-            "highlight_fields": ["plain_description"],
-            "highlight_options": {
-                "encoder": "html",
-                "pre_tags": '<span class="highlight">',
-                "post_tags": "</span>",
-                "fragment_size": 150,
-                "number_of_fragments": 2,
-            },
-        }
-
-    results, total = model.search(
-        query=query,
-        start=start,
-        end=end,
-        sort=sort,
-        filter_ids=filter_ids,
-        **highlight_kwargs,
+    return model.search(
+        query=query, sort=sort, filter_ids=filter_ids, start=start, end=end
     )
-
-    if highlight:
-        for result in results:
-            if "plain_description" in result._highlights:
-                fragments = result._highlights["plain_description"]
-                text = " ... ".join(fragments)
-
-                # Should be correct in most cases, even though it does not consider the
-                # length of the highlighting tags.
-                if text[-1] != "." and len(fragments[-1]) > 150:
-                    text += "..."
-
-                result._highlights["plain_description"] = text
-
-    return results, total

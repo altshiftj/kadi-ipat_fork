@@ -36,17 +36,13 @@ def test_get_record_export(export_type, client, dummy_record, user_session):
         check_api_response(response)
 
 
-def test_select_records(client, user_session):
-    """Test the internal "api.select_records" endpoint."""
+@pytest.mark.parametrize(
+    "endpoint", ["select_records", "select_record_types", "select_mimetypes"]
+)
+def test_select_endpoints(endpoint, client, user_session):
+    """Test the internal "api.select_*" endpoints."""
     with user_session():
-        response = client.get(url_for("api.select_records"))
-        check_api_response(response)
-
-
-def test_select_record_types(client, user_session):
-    """Test the internal "api.select_record_types" endpoint."""
-    with user_session():
-        response = client.get(url_for("api.select_record_types"))
+        response = client.get(url_for(f"api.{endpoint}"))
         check_api_response(response)
 
 

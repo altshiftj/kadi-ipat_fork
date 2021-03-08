@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 from datetime import datetime
 from datetime import timezone
 
@@ -430,24 +429,3 @@ def parse_extra_formdata(formdata=None):
         extras = _formdata_to_extras(formdata)
 
     return named_tuple("Extras", is_valid=is_valid, formdata=formdata, values=extras)
-
-
-def parse_extra_search_queries(extras_str):
-    """Parse the basic structure of extra search queries.
-
-    :param extras_str: The extra queries as a string representation.
-    :return: The parsed extra queries.
-    """
-    try:
-        extras = json.loads(extras_str)
-        if not isinstance(extras, list):
-            return []
-
-        for extra in extras:
-            if not isinstance(extra, dict):
-                return []
-
-    except json.JSONDecodeError:
-        return []
-
-    return extras

@@ -13,11 +13,14 @@
  # limitations under the License. #}
 
 <p>
-  {% snippet "resources/visibility", resource=resource %}
+  <i class="fas {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1"></i>
   <span class="h5 font-weight-bold">{{ resource.title }}</span>
 
-  {% if resource.__class__.__tablename__ == "record" %}
-    {% snippet "type", _module="records", resource=resource, clickable=True  %}
+  {% if resource.__class__.__tablename__ == "record" and resource.type %}
+    <a href="{{ url_for('records.records', type=resource.type) }}"
+       class="badge badge-primary type-badge font-weight-normal ml-2">
+      {{ resource.type }}
+    </a>
   {% endif %}
 </p>
 <p>

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
-
 from flask import abort
 from flask import flash
 from flask import redirect
@@ -25,10 +23,8 @@ from flask_login import login_required
 from .blueprint import bp
 from .core import create_record
 from .core import delete_record as _delete_record
-from .core import search_records
 from .core import update_record
 from .extras import parse_extra_formdata
-from .extras import parse_extra_search_queries
 from .files import delete_file as _delete_file
 from .files import update_file
 from .forms import AddPermissionsForm
@@ -42,19 +38,15 @@ from .models import Record
 from .models import RecordLink
 from .tasks import start_publish_record_task
 from kadi.ext.db import db
-from kadi.lib.conversion import strip
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.forms import field_to_dict
 from kadi.lib.publications import get_publication_providers
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
-from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
-from kadi.lib.utils import create_pagination
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.validation import validate_uuid
-from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -68,118 +60,29 @@ from kadi.modules.templates.models import Template
 
 @bp.route("")
 @login_required
-@paginated(page_max=100)
-@qparam("query", "", parse=strip)
-@qparam("sort", "_score")
-@qparam("tag", [], multiple=True)
-@qparam("tag_limit", 25, type=int)
-@qparam("type", [], multiple=True)
-@qparam("type_limit", 25, type=int)
-@qparam("mimetype", [], multiple=True)
-@qparam("mimetype_limit", 25, type=int)
-@qparam("hide_public", "")
-@qparam("extras", "[]", parse=parse_extra_search_queries)
-def records(page, per_page, qparams):
+@qparam("collection", [], multiple=True, type=int)
+def records(qparams):
     """Record overview page.
 
     Allows users to search and filter for records or create new ones.
     """
-    records_query = get_permitted_objects(current_user, "read", "record").active()
-
-    search_results, total_records = search_records(
-        qparams["query"],
-        extras=qparams["extras"],
-        sort=qparams["sort"],
-        tags=qparams["tag"],
-        record_types=qparams["type"],
-        mimetypes=qparams["mimetype"],
-        hide_public=bool(qparams["hide_public"]),
-        page=page,
-        per_page=per_page,
-        records_query=records_query,
-        highlight=True,
-    )
-    pagination = create_pagination(total_records, page, per_page)
-
-    tags = (
-        records_query.join(Record.tags)
-        .group_by(Tag.name)
-        .with_entities(Tag.name, db.func.count(Tag.name).label("count"))
-        .order_by(db.desc("count"))
-    )
-
-    total_tags = tags.count()
-
-    tag_limit = qparams["tag_limit"]
-    if tag_limit > 0:
-        tags = tags.limit(tag_limit)
-    else:
-        qparams["tag_limit"] = 0
-
-    tags = tags.all()
-
-    record_types = (
-        records_query.filter(Record.type != None)
-        .group_by(Record.type)
-        .with_entities(Record.type, db.func.count(Record.type).label("count"))
-        .order_by(db.desc("count"))
-    )
-
-    total_record_types = record_types.count()
-
-    record_type_limit = qparams["type_limit"]
-    if record_type_limit > 0:
-        record_types = record_types.limit(record_type_limit)
-    else:
-        qparams["type_limit"] = 0
-
-    record_types = record_types.all()
-
-    mimetypes = (
-        records_query.join(Record.files)
-        .filter(File.state == "active")
-        .group_by(File.mimetype)
-        .with_entities(
-            File.mimetype, db.func.count(db.distinct(Record.id)).label("count")
-        )
-        .order_by(db.desc("count"))
-    )
-
-    total_mimetypes = mimetypes.count()
-
-    mimetype_limit = qparams["mimetype_limit"]
-    if mimetype_limit > 0:
-        mimetypes = mimetypes.limit(mimetype_limit)
-    else:
-        qparams["mimetype_limit"] = 0
-
-    mimetypes = mimetypes.all()
-
-    query_params = {
-        **qparams,
-        "page": page,
-        "per_page": per_page,
-        "extras": json.dumps(qparams["extras"], separators=(",", ":")),
-    }
+    collections = []
+    if qparams["collection"]:
+        collections = Collection.query.filter(
+            Collection.id.in_(
+                get_permitted_objects(current_user, "read", "collection").with_entities(
+                    Collection.id
+                )
+            ),
+            Collection.id.in_(qparams["collection"]),
+        ).with_entities(Collection.id, Collection.identifier)
 
     return render_template(
         "records/records.html",
         title=_("Records"),
-        records=search_results,
-        total_records=total_records,
-        mimetypes=mimetypes,
-        total_mimetypes=total_mimetypes,
-        tags=tags,
-        total_tags=total_tags,
-        record_types=record_types,
-        total_record_types=total_record_types,
-        pagination=pagination,
-        query_params=query_params,
         js_resources={
             "new_record_endpoint": url_for("records.new_record"),
-            "extras_search_enabled": bool(qparams["extras"]),
-            "per_page": per_page,
-            "hide_public": bool(qparams["hide_public"]),
+            "collections": [(c.id, f"@{c.identifier}") for c in collections],
         },
     )
 

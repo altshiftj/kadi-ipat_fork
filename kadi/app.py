@@ -51,10 +51,8 @@ from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
-from kadi.lib.web import contains_query_param
 from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
-from kadi.lib.web import modify_query_params
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.blueprint import bp as accounts_bp
@@ -292,13 +290,11 @@ def _setup_jinja(app):
     app.jinja_env.globals.update(
         {
             "_l": lazy_gettext,
-            "contains_query_param": contains_query_param,
             "get_locale": get_locale,
             "get_object_roles": get_object_roles,
             "has_permission": has_permission,
             "json_field": json_field,
             "json_user": json_user,
-            "modify_query_params": modify_query_params,
             "registration_allowed": LocalProvider.registration_allowed,
             "static_url": static_url,
             "template_hook": template_hook,

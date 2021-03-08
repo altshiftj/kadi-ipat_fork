@@ -30,6 +30,7 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.utils import delete_revisions
 from kadi.lib.tags.models import Tag
+from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import delete_permissions
@@ -200,7 +201,7 @@ def _make_extra_key_query(extra_type, extra_key):
 def _make_nested_extra_key_query(extra_type, extra_key):
     should_query = []
 
-    # Check if the value should be matched exactly.
+    # Check if the key value should be matched exactly.
     if extra_key.startswith('"') and extra_key.endswith('"') and len(extra_key) >= 2:
         extra_key = extra_key[1:-1]
     else:
@@ -224,17 +225,17 @@ def _make_nested_extra_key_query(extra_type, extra_key):
 
 
 def _dict_to_query(query_dict):
-    extra_type = query_dict.get("type")
-    extra_key = query_dict.get("key")
+    extra_type = str(query_dict.get("type", ""))
+    extra_key = str(query_dict.get("key", ""))
 
     if extra_type == "str":
         str_query = []
-        str_value = query_dict.get("str")
+        str_value = str(query_dict.get("str", ""))
 
         if str_value:
             should_query = []
 
-            # Check if the value should be matched exactly.
+            # Check if the string value should be matched exactly.
             if (
                 str_value.startswith('"')
                 and str_value.endswith('"')
@@ -256,21 +257,25 @@ def _dict_to_query(query_dict):
         int_query = []
         float_query = []
 
-        num_min = query_dict.get("numeric", {}).get("min")
-        num_max = query_dict.get("numeric", {}).get("max")
-        num_unit = query_dict.get("numeric", {}).get("unit")
+        numeric_dict = query_dict.get("numeric")
+        if not isinstance(numeric_dict, dict):
+            numeric_dict = {}
 
-        if num_min:
-            int_query.append(Q("range", extras_int__value={"gt": num_min}))
-            float_query.append(Q("range", extras_float__value={"gt": num_min}))
+        min_value = str(numeric_dict.get("min", ""))
+        max_value = str(numeric_dict.get("max", ""))
+        unit_value = str(numeric_dict.get("unit", ""))
 
-        if num_max:
-            int_query.append(Q("range", extras_int__value={"lt": num_max}))
-            float_query.append(Q("range", extras_float__value={"lt": num_max}))
+        if min_value:
+            int_query.append(Q("range", extras_int__value={"gt": min_value}))
+            float_query.append(Q("range", extras_float__value={"gt": min_value}))
 
-        if num_unit:
-            int_query.append(Q("match", extras_int__unit=num_unit))
-            float_query.append(Q("match", extras_float__unit=num_unit))
+        if max_value:
+            int_query.append(Q("range", extras_int__value={"lt": max_value}))
+            float_query.append(Q("range", extras_float__value={"lt": max_value}))
+
+        if unit_value:
+            int_query.append(Q("match", extras_int__unit=unit_value))
+            float_query.append(Q("match", extras_float__unit=unit_value))
 
         if extra_key:
             int_query.append(_make_extra_key_query("int", extra_key))
@@ -286,11 +291,11 @@ def _dict_to_query(query_dict):
 
     if extra_type == "bool":
         bool_query = []
-        bool_value = query_dict.get("bool")
+        bool_value = str(query_dict.get("bool", ""))
 
-        if bool_value in ["true", True]:
+        if bool_value.lower() == "true":
             bool_query.append(Q("term", extras_bool__value=True))
-        elif bool_value in ["false", False]:
+        elif bool_value.lower() == "false":
             bool_query.append(Q("term", extras_bool__value=False))
 
         if extra_key:
@@ -300,14 +305,19 @@ def _dict_to_query(query_dict):
 
     if extra_type == "date":
         date_query = []
-        date_min = query_dict.get("date", {}).get("min")
-        date_max = query_dict.get("date", {}).get("max")
 
-        if date_min:
-            date_query.append(Q("range", extras_date__value={"gt": date_min}))
+        date_dict = query_dict.get("date")
+        if not isinstance(date_dict, dict):
+            date_dict = {}
 
-        if date_max:
-            date_query.append(Q("range", extras_date__value={"lt": date_max}))
+        min_value = str(date_dict.get("min", ""))
+        max_value = str(date_dict.get("max", ""))
+
+        if min_value:
+            date_query.append(Q("range", extras_date__value={"gt": min_value}))
+
+        if max_value:
+            date_query.append(Q("range", extras_date__value={"lt": max_value}))
 
         if extra_key:
             date_query.append(_make_extra_key_query("date", extra_key))
@@ -329,17 +339,16 @@ def _dict_to_query(query_dict):
 def search_records(
     query,
     extras=None,
-    page=1,
-    per_page=10,
     sort="_score",
-    highlight=False,
+    collections=None,
     tags=None,
     record_types=None,
     mimetypes=None,
     hide_public=False,
-    records_query=None,
+    page=1,
+    per_page=10,
 ):
-    """Convenience function to search for and filter records.
+    """Search for and filter all records that the current user can read.
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
 
@@ -384,10 +393,9 @@ def search_records(
                 },
             ]
 
-    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param highlight: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param collections: (optional) A list of collection IDs the searched records need to
+        belong to. All given collections are filtered using an *OR* operation.
     :param tags: (optional) A list of tag names to filter the records with before
         searching. All given tags are filtered using an *OR* operation.
     :param record_types: (optional) A list of record types to filter the records with
@@ -397,14 +405,17 @@ def search_records(
         *OR* operation.
     :param hide_public: (optional) Flag indicating whether to hide records with public
         visibility.
-    :param records_query: (optional) The base query to filter the search results with.
-        Defaults to a query containing all records the current user has permission to
-        read.
+    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
-    if not records_query:
-        records_query = get_permitted_objects(current_user, "read", "record").active()
+    records_query = get_permitted_objects(current_user, "read", "record").active()
+
+    if collections:
+        records_query = records_query.join(Record.collections).filter(
+            Collection.id.in_(collections)
+        )
 
     if tags:
         records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
@@ -425,8 +436,12 @@ def search_records(
 
     query_str = query
     if query_str:
-        basic_fields = ["identifier", "title", "plain_description"]
-        query = Q("multi_match", query=query_str, fields=basic_fields, fuzziness="AUTO")
+        query = Q(
+            "multi_match",
+            query=query_str,
+            fields=["identifier", "title", "plain_description"],
+            fuzziness="AUTO",
+        )
 
     if extras:
         q_or_relations = []
@@ -458,9 +473,8 @@ def search_records(
     return search_resources(
         Record,
         query=query,
-        page=page,
-        per_page=per_page,
         sort=sort,
         filter_ids=record_ids,
-        highlight=highlight,
+        page=page,
+        per_page=per_page,
     )

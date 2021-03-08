@@ -85,43 +85,27 @@ class SearchableMixin:
         return get_class_by_name(cls.Meta.search_mapping)
 
     @classmethod
-    def search(
-        cls,
-        query=None,
-        start=0,
-        end=10,
-        sort="_score",
-        filter_ids=None,
-        highlight_fields=None,
-        highlight_options=None,
-    ):
+    def search(cls, query=None, sort="_score", filter_ids=None, start=0, end=10):
         """Query the search index corresponding to this model.
 
         Uses :func:`search_index`, but returns the actual results instead of the raw
         search response.
 
         :param query: (optional) See :func:`search_index`.
-        :param start: (optional) See :func:`search_index`.
-        :param end: (optional) See :func:`search_index`.
         :param sort: (optional) See :func:`search_index`.
         :param filter_ids: (optional) See :func:`search_index`.
-        :param highlight_fields: (optional) If given, each result will have an
-            additional ``_highlights`` attribute containing a dictionary mapping fields
-            containing a highlight to a list of all highlighted fragments for that
-            field. See also :func:`search_index`.
-        :param highlight_options: (optional) See :func:`search_index`.
+        :param start: (optional) See :func:`search_index`.
+        :param end: (optional) See :func:`search_index`.
         :return: A tuple containing a list of the search results and the total amount of
             hits.
         """
         response = search_index(
             cls.__tablename__,
             query=query,
-            start=start,
-            end=end,
             sort=sort,
             filter_ids=filter_ids,
-            highlight_fields=highlight_fields,
-            highlight_options=highlight_options,
+            start=start,
+            end=end,
         )
 
         if response is None or not response.hits:
@@ -139,15 +123,6 @@ class SearchableMixin:
             .order_by(db.case(when, value=cls.id))
             .all()
         )
-
-        if highlight_fields is not None:
-            for result in results:
-                hit = hits[result.id]
-                result._highlights = {}
-
-                if hasattr(hit.meta, "highlight"):
-                    for field, fragments in hit.meta.highlight.to_dict().items():
-                        result._highlights[field] = fragments
 
         return results, response.hits.total.value
 
@@ -310,28 +285,15 @@ def remove_from_index(obj, index=None):
     return True
 
 
-def search_index(
-    index,
-    query=None,
-    start=0,
-    end=10,
-    sort="_score",
-    filter_ids=None,
-    highlight_fields=None,
-    highlight_options=None,
-):
+def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end=10):
     """Query a specific search index.
 
     :param index: The name of the search index.
     :param query: (optional) The search query in form of an Elasticsearch DSL query.
-    :param start: (optional) The start index of the results to return.
-    :param end: (optional) The end index of the results to return.
     :param sort: (optional) The name of a field or a list of multiple fields to sort on.
     :param filter_ids: (optional) A list of IDs to restrict the search results to.
-    :param highlight_fields: (optional) A list of fields to highlight. No fields will be
-        highlighted if not specified.
-    :param highlight_options: (optional) A dictionary containing options used for
-        highlighting.
+    :param start: (optional) The start index of the results to return.
+    :param end: (optional) The end index of the results to return.
     :return: A response object as returned by the Elasticsearch DSL or ``None`` if the
         request returned an error.
     """
@@ -343,13 +305,6 @@ def search_index(
 
     if filter_ids is not None:
         search = search.filter("ids", values=filter_ids)
-
-    if highlight_fields:
-        for field in highlight_fields:
-            search = search.highlight(field)
-
-        if highlight_options:
-            search = search.highlight_options(**highlight_options)
 
     if not isinstance(sort, list):
         sort = [sort]

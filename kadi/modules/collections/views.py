@@ -23,7 +23,6 @@ from flask_login import login_required
 from .blueprint import bp
 from .core import create_collection
 from .core import delete_collection as _delete_collection
-from .core import search_collections
 from .core import update_collection
 from .forms import AddCollectionPermissionsForm
 from .forms import AddRecordsPermissionsForm
@@ -32,15 +31,11 @@ from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
 from .models import Collection
 from kadi.ext.db import db
-from kadi.lib.conversion import strip
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.resources.views import remove_roles
-from kadi.lib.tags.models import Tag
-from kadi.lib.utils import create_pagination
-from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -53,65 +48,12 @@ from kadi.modules.records.models import Record
 
 @bp.route("")
 @login_required
-@paginated(page_max=100)
-@qparam("query", "", parse=strip)
-@qparam("sort", "_score")
-@qparam("tag", [], multiple=True)
-@qparam("tag_limit", 25, type=int)
-@qparam("hide_public", "")
-def collections(page, per_page, qparams):
+def collections():
     """Collection overview page.
 
     Allows users to search and filter for collections or create new ones.
     """
-    collections_query = get_permitted_objects(
-        current_user, "read", "collection"
-    ).active()
-
-    search_results, total_collections = search_collections(
-        qparams["query"],
-        sort=qparams["sort"],
-        tags=qparams["tag"],
-        hide_public=bool(qparams["hide_public"]),
-        page=page,
-        per_page=per_page,
-        collections_query=collections_query,
-        highlight=True,
-    )
-
-    pagination = create_pagination(total_collections, page, per_page)
-
-    tags = (
-        collections_query.join(Collection.tags)
-        .group_by(Tag.name)
-        .with_entities(Tag.name, db.func.count(Tag.name).label("count"))
-        .order_by(db.desc("count"))
-    )
-
-    total_tags = tags.count()
-
-    tag_limit = qparams["tag_limit"]
-    if tag_limit > 0:
-        tags = tags.limit(tag_limit)
-    else:
-        qparams["tag_limit"] = 0
-
-    tags = tags.all()
-
-    return render_template(
-        "collections/collections.html",
-        title=_("Collections"),
-        collections=search_results,
-        total_collections=total_collections,
-        tags=tags,
-        total_tags=total_tags,
-        pagination=pagination,
-        query_params={"page": page, "per_page": per_page, **qparams},
-        js_resources={
-            "per_page": per_page,
-            "hide_public": bool(qparams["hide_public"]),
-        },
-    )
+    return render_template("collections/collections.html", title=_("Collections"))
 
 
 @bp.route("/new", methods=["GET", "POST"])

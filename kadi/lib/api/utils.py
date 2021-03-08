@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import math
 import re
 from collections import OrderedDict
 from functools import wraps
@@ -23,7 +24,6 @@ from .models import AccessToken
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.utils import create_pagination
 from kadi.lib.utils import rgetattr
 from kadi.lib.web import url_for
 
@@ -258,9 +258,10 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
         The list of items is initially empty and can be filled afterwards with whatever
         data should be returned. Note that the links to the previous and next pages are
         only present if the respective page actually exists.
-
     """
-    pagination = create_pagination(total, page, per_page)
+    has_next = total > page * per_page
+    has_prev = page > 1
+    total_pages = math.ceil(total / per_page)
 
     url_args = {"endpoint": endpoint, "per_page": per_page, **kwargs}
 
@@ -268,15 +269,15 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
         "_pagination": {
             "page": page,
             "per_page": per_page,
-            "total_pages": pagination.total_pages,
+            "total_pages": total_pages,
             "total_items": total,
             "_links": {"self": url_for(page=page, **url_args)},
         },
     }
 
-    if pagination.has_prev:
-        data["_pagination"]["_links"]["prev"] = url_for(page=page - 1, **url_args)
-    if pagination.has_next:
+    if has_next:
         data["_pagination"]["_links"]["next"] = url_for(page=page + 1, **url_args)
+    if has_prev:
+        data["_pagination"]["_links"]["prev"] = url_for(page=page - 1, **url_args)
 
     return data

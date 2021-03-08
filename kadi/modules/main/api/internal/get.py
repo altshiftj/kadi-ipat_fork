@@ -40,30 +40,41 @@ route = partial(bp.route, methods=["GET"])
 @internal_endpoint
 @qparam("page", 1, type=int)
 @qparam("term", "")
+@qparam("type", "")
 def select_tags(qparams):
     """Search tags in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the tags of
     resources the current user has read permission for are returned.
     """
-    queries = []
-    for model in [Record, Collection]:
-        filter_query = get_permitted_objects(
-            current_user, "read", model.__tablename__
-        ).with_entities(model.id)
+    model_type = qparams["type"]
 
+    if model_type == "record":
+        models = [Record]
+    elif model_type == "collection":
+        models = [Collection]
+    else:
+        models = [Record, Collection]
+
+    queries = []
+    for model in models:
         tags_query = Tag.query.join(model.tags).filter(
-            model.state == "active", model.id.in_(filter_query)
+            model.state == "active",
+            model.id.in_(
+                get_permitted_objects(
+                    current_user, "read", model.__tablename__
+                ).with_entities(model.id)
+            ),
         )
         queries.append(tags_query)
 
-    # The union already selects distinct values.
     tags = (
         queries[0]
         .union(*queries[1:])
         .filter(Tag.name.ilike(f"%{qparams['term']}%"))
-        .order_by(Tag.name)
         .with_entities(Tag.name)
+        .distinct()
+        .order_by(Tag.name)
         .paginate(qparams["page"], 10, False)
     )
 

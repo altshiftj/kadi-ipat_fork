@@ -95,43 +95,6 @@ def get_truth(left, op, right):
     return ops[op](left, right)
 
 
-def create_pagination(total, page, per_page, num_pages=9):
-    """Create pagination information given a total amount of items.
-
-    :param total: The total amount of items.
-    :param page: The current page.
-    :param per_page: Items per page.
-    :param num_pages: (optional) The maximum number of pages in the pagination based on
-        the position of the current page.
-    :return: Pagination object with the following attributes:
-
-        * **pages**: List of pages in the pagination.
-        * **total_pages**: Total amount of pages.
-        * **has_next**: Flag indicating whether there is another page after the current
-          one.
-        * **has_prev**: Flag indicating whether there is another page before the current
-          one.
-    """
-    has_next = total > page * per_page
-    has_prev = page > 1
-    total_pages = math.ceil(total / per_page)
-
-    pages = []
-    for i in range(max(page - num_pages // 2, 1), total_pages + 1):
-        pages.append(i)
-
-        if len(pages) == num_pages:
-            break
-
-    return named_tuple(
-        "Pagination",
-        pages=pages,
-        total_pages=total_pages,
-        has_next=has_next,
-        has_prev=has_prev,
-    )
-
-
 def rgetattr(obj, name, default=None):
     """Get a nested attribute of an object.
 

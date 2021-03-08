@@ -48,8 +48,8 @@
             {% snippet "navbar_item", url=url_for("records.records"), body=_("Records") %}
             {% snippet "navbar_item", url=url_for("collections.collections"), body=_("Collections") %}
             {% snippet "navbar_item", url=url_for("groups.groups"), body=_("Groups") %}
-            {% snippet "navbar_item", url=url_for("accounts.users"), body=_("Users") %}
             {% snippet "navbar_item", url=url_for("templates.templates"), body="Templates" %}
+            {% snippet "navbar_item", url=url_for("accounts.users"), body=_("Users") %}
 
             {% if config["EXPERIMENTAL_FEATURES"] %}
               {% snippet "navbar_item", url=url_for("workflows.workflows"), body="Workflows" %}

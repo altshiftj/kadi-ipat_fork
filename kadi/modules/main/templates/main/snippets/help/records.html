@@ -25,27 +25,27 @@
   of record. This generic metadata consists of key-value pairs, where each entry has at least a unique key, a type and a
   corresponding value. It is also possible to create templates for the generic metadata, as described in
   <a href="#templates"><strong>Templates</strong></a>. The following types can be used:
-  <dl class="row mb-0">
-    <dt class="col-md-2"><strong>String</strong></dt>
-    <dd class="col-md-10">A single text value.</dd>
-    <dt class="col-md-2"><strong>Integer</strong></dt>
-    <dd class="col-md-10">A single integer value. Integer values can optionally have a unit further describing it.</dd>
-    <dt class="col-md-2"><strong>Float</strong></dt>
-    <dd class="col-md-10">
-      A single floating point value. Float values can optionally have a unit further describing it.
-    </dd>
-    <dt class="col-md-2"><strong>Boolean</strong></dt>
-    <dd class="col-md-10">A single boolean value which can either be true or false.</dd>
-    <dt class="col-md-2"><strong>Date</strong></dt>
-    <dd class="col-md-10">A date and time value which is selected from a date picker.</dd>
-    <dt class="col-md-2"><strong>Dictionary</strong></dt>
-    <dd class="col-md-10">A nested value which can be used to combine multiple values ​​under a single key.</dd>
-    <dt class="col-md-2"><strong>List</strong></dt>
-    <dd class="col-md-10">
-      A nested value which is similar to dictionaries with the difference that none of the values ​​in a list has a key.
-    </dd>
-  </dl>
 </p>
+<dl class="row mb-0">
+  <dt class="col-md-2"><strong>String</strong></dt>
+  <dd class="col-md-10">A single text value.</dd>
+  <dt class="col-md-2"><strong>Integer</strong></dt>
+  <dd class="col-md-10">A single integer value. Integer values can optionally have a unit further describing it.</dd>
+  <dt class="col-md-2"><strong>Float</strong></dt>
+  <dd class="col-md-10">
+    A single floating point value. Float values can optionally have a unit further describing it.
+  </dd>
+  <dt class="col-md-2"><strong>Boolean</strong></dt>
+  <dd class="col-md-10">A single boolean value which can either be true or false.</dd>
+  <dt class="col-md-2"><strong>Date</strong></dt>
+  <dd class="col-md-10">A date and time value which is selected from a date picker.</dd>
+  <dt class="col-md-2"><strong>Dictionary</strong></dt>
+  <dd class="col-md-10">A nested value which can be used to combine multiple values ​​under a single key.</dd>
+  <dt class="col-md-2"><strong>List</strong></dt>
+  <dd class="col-md-10">
+    A nested value which is similar to dictionaries with the difference that none of the values ​​in a list has a key.
+  </dd>
+</dl>
 <p>
   Aside from the metadata, it is possible to set the visibility of the record to either <em>private</em> or
   <em>public</em>, the latter giving every logged in user the ability to search for the record and view its contents
@@ -61,10 +61,11 @@
 <p>
   The generic metadata of records can be searched for using the <em>Search extras</em> toggle of the search form in the
   record navigation menu. It is possible to search for keys, types and different kinds of values based on the selected
-  type. Multiple such queries can be combined with an <em>AND</em> or an <em>OR</em> operation. Exact matches for keys
-  and string values can be required by using double quotes, e.g. <em>"key"</em>. Keys inside of nested metadata entries
-  are indexed in the form of <em>&lt;parent_key&gt;.&lt;parent_key&gt;.&lt;key&gt;</em>. In case of list entries, keys
-  are replaced by the corresponding index in the list instead, starting at 1.
+  types. Multiple such queries can be combined with an <em>AND</em> or an <em>OR</em> operation in the form of
+  <em>(Q1 AND Q2) OR (Q3 AND Q4)</em>. Exact matches for keys and string values can be required by using double quotes,
+  e.g. <em>"key"</em>. Keys inside of nested metadata entries are indexed in the form of
+  <em>&lt;parent_key&gt;.&lt;parent_key&gt;.&lt;key&gt;</em>. In case of list entries, keys are replaced by the
+  corresponding index in the list instead, starting at 1.
 </p>
 <h5 id="manage-record">Managing existing records</h5>
 <p>

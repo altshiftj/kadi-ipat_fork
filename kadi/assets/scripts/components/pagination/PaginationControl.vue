@@ -66,6 +66,10 @@ export default {
   props: {
     total: Number,
     perPage: Number,
+    maxPages: {
+      type: Number,
+      default: null,
+    },
   },
   methods: {
     updatePage(page, forceUpdate = false) {
@@ -75,10 +79,18 @@ export default {
         this.$emit('update-page', this.page);
       }
     },
+    // Convenience method to set the page without triggering an update (unless the page is invalid).
+    setPage(page) {
+      this.page = this.prevPage = page;
+    },
   },
   computed: {
     totalPages() {
       let totalPages = Math.ceil(this.total / this.perPage);
+
+      if (this.maxPages !== null && totalPages > this.maxPages) {
+        totalPages = this.maxPages;
+      }
 
       if (totalPages <= 1) {
         totalPages = 1;

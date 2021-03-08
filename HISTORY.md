@@ -13,12 +13,15 @@
 * Improved help pages and added additional help popovers.
 * Added additional filter functionality for resource permissions in the web
   interface and API.
+* Major refactoring of record, collection and group search interfaces.
+* Added collection filter to record search interface and API.
 
 **Fixes**
 
 * Hide "Update content" button in file overview if user lacks permission.
 * Fixed broken filter functionality on some pages.
 * Fixed permission checks for retrieving shared group resources via API.
+* Fixed crash in extra metadata search in certain corner cases.
 
 ## 0.6.0 (2021-02-05)
 

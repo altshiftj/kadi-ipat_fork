@@ -28,7 +28,7 @@
       </a>
     </div>
   </div>
-  <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-light">
+  <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-primary">
     {% trans %}Copy collection{% endtrans %}
   </a>
 </div>
@@ -51,11 +51,12 @@
 <hr>
 <resource-view title="{% trans %}Records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               endpoint="{{ url_for('api.get_collection_records', id=collection.id) }}">
+               endpoint="{{ url_for('api.get_collection_records', id=collection.id) }}"
+               :per-page="6">
   {% if has_permission(current_user, "link", "collection", collection.id) %}
     <div class="form-row mb-3">
       <div class="col-lg-5 mb-2 mb-lg-0 d-lg-flex justify-content-end">
-        <a class="btn btn-sm btn-light" :href="addRecordEndpoint">{% trans %}Add new record{% endtrans %}</a>
+        <a class="btn btn-sm btn-primary" :href="addRecordEndpoint">{% trans %}Add new record{% endtrans %}</a>
       </div>
       <div class="col-lg-7">
         <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
@@ -68,3 +69,12 @@
     </div>
   {% endif %}
 </resource-view>
+{% if collection.records.count() > 6 %}
+  <div class="row mt-2">
+    <div class="offset-sm-8 col-sm-4">
+      <a href="{{ url_for('records.records', collection=collection.id) }}" class="btn btn-sm btn-block btn-light">
+        <i class="fas fa-search"></i> {% trans %}Advanced search{% endtrans %}
+      </a>
+    </div>
+  </div>
+{% endif %}
