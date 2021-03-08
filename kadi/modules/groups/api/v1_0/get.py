@@ -242,7 +242,7 @@ def _get_shared_resources(group, model, filter_term):
 
 
 @route("/groups/<int:id>/records")
-@login_required
+@permission_required("read", "group", "id")
 @scopes_required("group.read", "record.read")
 @paginated
 @qparam(
@@ -279,7 +279,7 @@ def get_group_records(id, page, per_page, qparams):
 
 
 @route("/groups/<int:id>/collections")
-@login_required
+@permission_required("read", "group", "id")
 @scopes_required("group.read", "collection.read")
 @paginated
 @qparam(
@@ -316,7 +316,7 @@ def get_group_collections(id, page, per_page, qparams):
 
 
 @route("/groups/<int:id>/templates")
-@login_required
+@permission_required("read", "group", "id")
 @scopes_required("group.read", "template.read")
 @paginated
 @qparam(

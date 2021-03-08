@@ -18,6 +18,7 @@
 
 * Hide "Update content" button in file overview if user lacks permission.
 * Fixed broken filter functionality on some pages.
+* Fixed permission checks for retrieving shared group resources via API.
 
 ## 0.6.0 (2021-02-05)
 
