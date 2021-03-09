@@ -107,7 +107,7 @@ class BaseComponent extends Rete.Component {
     this.data.component = Node;
   }
 
-  // eslint-disable-next-line class-methods-use-this
+  /* eslint-disable class-methods-use-this */
   builder(node) {
     // Check whether the node already has a UUID from loading it via a Flow file.
     if (typeof (node.id) === 'number') {
@@ -116,7 +116,18 @@ class BaseComponent extends Rete.Component {
     return node;
   }
 
-  // eslint-disable-next-line class-methods-use-this
+  fromFlow(flowNode) {
+    const node = {
+      id: flowNode.id,
+      name: flowNode.model.name,
+      data: {},
+      inputs: new Map(),
+      outputs: new Map(),
+      position: [flowNode.position.x, flowNode.position.y],
+    };
+    return node;
+  }
+
   toFlow(node) {
     const flowNode = {
       id: node.id,
@@ -125,6 +136,7 @@ class BaseComponent extends Rete.Component {
     };
     return flowNode;
   }
+  /* eslint-enable class-methods-use-this */
 }
 
 export class BuiltinComponent extends BaseComponent {
@@ -150,14 +162,7 @@ export class BuiltinComponent extends BaseComponent {
   }
 
   fromFlow(flowNode) {
-    const node = {
-      id: flowNode.id,
-      name: flowNode.model.name,
-      position: [flowNode.position.x, flowNode.position.y],
-      data: {},
-      inputs: new Map(),
-      outputs: new Map(),
-    };
+    const node = super.fromFlow(flowNode);
 
     for (const input of this.inputs) {
       node.inputs.set(input.key, {connections: []});
@@ -261,14 +266,8 @@ export class ToolComponent extends BaseComponent {
 
   // eslint-disable-next-line class-methods-use-this
   fromFlow(flowNode) {
-    const node = {
-      id: flowNode.id,
-      name: ToolComponent.nameFromTool(flowNode.model.tool),
-      position: [flowNode.position.x, flowNode.position.y],
-      data: {},
-      inputs: new Map(),
-      outputs: new Map(),
-    };
+    const node = super.fromFlow(flowNode);
+    node.name = ToolComponent.nameFromTool(flowNode.model.tool);
 
     let inputIndex = 0;
     for (const port of flowNode.model.tool.ports) {
