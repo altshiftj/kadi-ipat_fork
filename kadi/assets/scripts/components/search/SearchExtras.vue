@@ -55,7 +55,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Key</span>
             </div>
-            <input class="form-control" v-model="query.key">
+            <input class="form-control" v-model="query.key" @keydown.enter="search">
           </div>
         </div>
         <div class="col-xl-5 mb-1 mb-xl-0" v-if="['str', 'bool'].includes(query.type)">
@@ -63,7 +63,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Value</span>
             </div>
-            <input class="form-control" v-model="query.str">
+            <input class="form-control" v-model="query.str" @keydown.enter="search">
           </div>
           <div class="input-group input-group-sm" v-if="query.type === 'bool'">
             <div class="input-group-prepend">
@@ -89,11 +89,13 @@
                    key="numMin"
                    placeholder="Minimum"
                    v-model="query.numeric.min"
+                   @keydown.enter="search"
                    v-if="['gt', 'bt'].includes(query.range)">
             <input class="form-control"
                    key="numMax"
                    placeholder="Maximum"
                    v-model="query.numeric.max"
+                   @keydown.enter="search"
                    v-if="['lt', 'bt'].includes(query.range)">
           </div>
         </div>
@@ -102,7 +104,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Unit</span>
             </div>
-            <input class="form-control" key="numUnit" v-model="query.numeric.unit">
+            <input class="form-control" key="numUnit" v-model="query.numeric.unit" @keydown.enter="search">
           </div>
         </div>
         <div class="col-xl-4 mb-1 mb-xl-0" v-if="query.type === 'date'">
@@ -154,6 +156,43 @@ export default {
   },
   props: {
     extras: String,
+  },
+  watch: {
+    queries: {
+      handler() {
+        const results = [];
+        for (const query of this.queries) {
+          const result = {
+            link: query.link,
+            type: query.type,
+            key: query.key,
+          };
+
+          if (['numeric', 'date'].includes(query.type)) {
+            result[query.type] = {...query[query.type]};
+
+            // Ignore the max value in this case.
+            if (query.range === 'gt') {
+              result[query.type].max = '';
+            }
+            // Ignore the min value in this case.
+            if (query.range === 'lt') {
+              result[query.type].min = '';
+            }
+          } else if (query.type) {
+            result[query.type] = query[query.type];
+          }
+
+          // A query needs at least a type or key in order to be included in the serialized query.
+          if (result.type || result.key) {
+            results.push(result);
+          }
+        }
+
+        this.$emit('change', JSON.stringify(results));
+      },
+      deep: true,
+    },
   },
   methods: {
     addQuery(query = null, index = null) {
@@ -207,42 +246,8 @@ export default {
     removeQuery(index) {
       this.queries.splice(index, 1);
     },
-  },
-  watch: {
-    queries: {
-      handler() {
-        const results = [];
-        for (const query of this.queries) {
-          const result = {
-            link: query.link,
-            type: query.type,
-            key: query.key,
-          };
-
-          if (['numeric', 'date'].includes(query.type)) {
-            result[query.type] = {...query[query.type]};
-
-            // Ignore the max value in this case.
-            if (query.range === 'gt') {
-              result[query.type].max = '';
-            }
-            // Ignore the min value in this case.
-            if (query.range === 'lt') {
-              result[query.type].min = '';
-            }
-          } else if (query.type) {
-            result[query.type] = query[query.type];
-          }
-
-          // A query needs at least a type or key in order to be included in the serialized query.
-          if (result.type || result.key) {
-            results.push(result);
-          }
-        }
-
-        this.$emit('change', JSON.stringify(results));
-      },
-      deep: true,
+    search() {
+      this.$emit('search');
     },
   },
   mounted() {

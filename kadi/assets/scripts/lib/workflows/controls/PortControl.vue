@@ -15,13 +15,13 @@
 <template>
   <div>
     <span class="mr-2">{{ title }}</span>
-    <input class="input" type="number" v-model.number="value" @pointerdown.stop>
+    <input class="form-control d-inline input" type="number" v-model.number="value" @pointerdown.stop>
   </div>
 </template>
 
 <style scoped>
 .input {
-  width: 60px;
+  width: 70px;
 }
 </style>
 

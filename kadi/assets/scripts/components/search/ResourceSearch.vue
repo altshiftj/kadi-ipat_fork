@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card">
+  <div class="card" :class="{'card-action': total <= perPage}">
     <div class="card-header py-2">
       <div class="d-flex justify-content-between align-items-center">
         <span v-if="initialized">{{ i18n.t('search.results', {count: total}) }}</span>
