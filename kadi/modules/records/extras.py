@@ -18,7 +18,6 @@ from flask import request
 from marshmallow import fields
 from marshmallow import validates_schema
 from marshmallow import ValidationError
-from marshmallow.fields import DateTime
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
@@ -30,6 +29,7 @@ from kadi.lib.schemas import NonEmptyString
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import is_special_float
 from kadi.lib.utils import named_tuple
+from kadi.lib.utils import parse_datetime_string
 
 
 MAX_INTEGER = 2 ** 53 - 1
@@ -203,13 +203,13 @@ class ExtraSchema(KadiSchema):
                             validation_error = True
 
                     elif type_value == "date":
-                        try:
-                            # Also allow using datetime objects directly.
-                            if not isinstance(value, datetime):
-                                value = DateTime().deserialize(value)
+                        # Also allow using datetime objects directly.
+                        if not isinstance(value, datetime):
+                            value = parse_datetime_string(value)
 
+                        if value is not None:
                             extra["value"] = value.astimezone(timezone.utc).isoformat()
-                        except ValidationError:
+                        else:
                             validation_error = True
 
                     elif type(value).__name__ != type_value:
@@ -259,13 +259,12 @@ def _str_to_value(string, type_value):
         raise ValueError
 
     if type_value == "date":
-        try:
-            # Marshmallow's parsing is way more robust.
-            value = DateTime().deserialize(string)
-        except ValidationError as e:
-            raise ValueError from e
+        value = parse_datetime_string(string)
 
-        return value.astimezone(timezone.utc).isoformat()
+        if value is not None:
+            return value.isoformat()
+
+        raise ValueError
 
     return string
 

@@ -20,6 +20,8 @@ from datetime import timezone
 from importlib import import_module
 from random import SystemRandom
 
+from marshmallow import ValidationError
+from marshmallow.fields import DateTime
 from werkzeug.local import LocalProxy
 
 
@@ -70,7 +72,7 @@ def find_dict_in_list(dict_list, key, value):
     :return: The dictionary or ``None`` if it was not found.
     """
     for item in dict_list:
-        if item.get(key) == value:
+        if key in item and item[key] == value:
             return item
 
     return None
@@ -166,6 +168,22 @@ def utcnow():
     :return: A datetime object as specified in Python's ``datetime`` module.
     """
     return datetime.now(timezone.utc)
+
+
+def parse_datetime_string(string):
+    """Parse a datetime string.
+
+    :param string: The datetime string to parse.
+    :return: A timezone aware datetime object in UTC as specified in Python's
+        ``datetime`` module or ``None`` if the given string is not valid.
+    """
+    try:
+        # Marshmallow's parsing is pretty robust, so we just make use of it here.
+        value = DateTime().deserialize(string)
+    except ValidationError:
+        return None
+
+    return value.astimezone(timezone.utc)
 
 
 def get_proxied_object(obj):

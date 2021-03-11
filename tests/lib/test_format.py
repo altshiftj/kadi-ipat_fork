@@ -11,13 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from datetime import datetime
-from datetime import timezone
-
 import kadi.lib.constants as const
 from kadi.lib.format import durationformat
 from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
+from kadi.lib.utils import parse_datetime_string
 from kadi.modules.records.models import Record
 
 
@@ -47,9 +45,7 @@ def test_pretty_type_name():
 
 def test_timestamp():
     """Test if timestamps are generated correctly."""
-    date_time = datetime.strptime(
-        "2020-01-01T00:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"
-    ).replace(tzinfo=timezone.utc)
+    date_time = parse_datetime_string("2020-01-01T12:34:56.789Z")
 
-    assert timestamp(date_time=date_time) == "20200101000000"
-    assert timestamp(date_time=date_time, include_micro=True) == "20200101000000000000"
+    assert timestamp(date_time=date_time) == "20200101123456"
+    assert timestamp(date_time=date_time, include_micro=True) == "20200101123456789000"

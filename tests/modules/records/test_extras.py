@@ -12,13 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import math
-from datetime import datetime
-from datetime import timezone
 
 import pytest
 from marshmallow import ValidationError
 from werkzeug.datastructures import MultiDict
 
+from kadi.lib.utils import parse_datetime_string
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import parse_extra_formdata
 
@@ -45,18 +44,24 @@ def test_extras_jsonb(dummy_record):
         ),
         ({"key": "test", "type": "float", "value": 1e123, "unit": "cm"}, None),
         (
-            {"key": "test", "type": "date", "value": "2020-01-01T00:00:00.000Z"},
-            {"key": "test", "type": "date", "value": "2020-01-01T00:00:00+00:00"},
+            {"key": "test", "type": "date", "value": "2020-01-01T12:34:56.789Z"},
+            {
+                "key": "test",
+                "type": "date",
+                "value": "2020-01-01T12:34:56.789000+00:00",
+            },
         ),
         (
             {
                 "key": "test",
                 "type": "date",
-                "value": datetime.strptime(
-                    "2020-01-01T00:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"
-                ).replace(tzinfo=timezone.utc),
+                "value": parse_datetime_string("2020-01-01T12:34:56.789Z"),
             },
-            {"key": "test", "type": "date", "value": "2020-01-01T00:00:00+00:00"},
+            {
+                "key": "test",
+                "type": "date",
+                "value": "2020-01-01T12:34:56.789000+00:00",
+            },
         ),
         ({"key": "test", "type": "bool", "value": True}, None),
         (
@@ -168,11 +173,15 @@ def test_extra_schema_error(data):
             [
                 ("extra_key", "test"),
                 ("extra_type", "date"),
-                ("extra_value", "2020-01-01T00:00:00.000Z"),
+                ("extra_value", "2020-01-01T12:34:56.789Z"),
                 ("extra_unit", "cm"),
                 ("extra_depth", "0"),
             ],
-            {"key": "test", "type": "date", "value": "2020-01-01T00:00:00+00:00"},
+            {
+                "key": "test",
+                "type": "date",
+                "value": "2020-01-01T12:34:56.789000+00:00",
+            },
         ),
         (
             [
