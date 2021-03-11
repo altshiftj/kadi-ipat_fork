@@ -1,5 +1,11 @@
 # Release history
 
+## 0.8.0 (Unreleased)
+
+**Changes**
+
+* Added record template selection to "new record" menu as well.
+
 ## 0.7.1 (2021-03-11)
 
 **Fixes**

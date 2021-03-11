@@ -21,7 +21,19 @@
 
 {% block content %}
   <div class="card">
-    <span class="card-header">{{ title }}</span>
+    <span class="card-header">
+      <div class="row d-flex align-items-center">
+        <div class="col-sm-6 mb-2 mb-sm-0">{{ title }}</div>
+        <div class="col-sm-6">
+          <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
+                             endpoint="{{ url_for('api.select_templates', type='record') }}"
+                             container-classes="select2-single-sm"
+                             :reset-on-select="true"
+                             @select="selectTemplate">
+          </dynamic-selection>
+        </div>
+      </div>
+    </span>
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}
@@ -56,6 +68,12 @@
       data: {
         title: '',
         titleField: kadi.js_resources.title_field,
+      },
+      methods: {
+        selectTemplate(template) {
+          const url = kadi.utils.setSearchParam('template', template.id);
+          document.location.href = url;
+        },
       },
       mounted() {
         this.title = this.titleField.data;

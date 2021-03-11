@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" :class="{'card-action': total <= perPage}">
+  <div class="card">
     <div class="card-header py-2">
       <div class="d-flex justify-content-between align-items-center">
         <span v-if="initialized">{{ i18n.t('search.results', {count: total}) }}</span>
@@ -21,7 +21,7 @@
         <i class="fas fa-circle-notch fa-spin" v-if="loading"></i>
       </div>
     </div>
-    <div class="card-body p-0 pb-1">
+    <div class="card-body results">
       <div class="list-group list-group-flush">
         <div class="list-group-item list-group-item-action text-body" v-for="resource in resources" :key="resource.id">
           <a :href="resource._links.view">
@@ -85,7 +85,7 @@
         </div>
       </div>
       <div class="border-top justify-content-center" :class="{'d-flex': total > perPage, 'd-none': total <= perPage}">
-        <div class="pagination">
+        <div class="py-3">
           <pagination-control :total="total"
                               :per-page="perPage"
                               :max-pages="100"
@@ -99,9 +99,8 @@
 </template>
 
 <style scoped>
-  .pagination {
-    padding-bottom: 0.5rem;
-    padding-top: 0.75rem;
+  .results {
+    padding: 0 0 1px 0;
   }
 </style>
 
