@@ -117,10 +117,16 @@ class PDF(FPDF):
         return truncated_string
 
     @staticmethod
-    def format_date(date):
-        """Format a UTC datetime object.
+    def format_date(date_time, include_micro=False):
+        """Format a datetime object.
 
-        :param date: The datetime object to format.
+        :param date_time: The datetime object to format.
+        :param include_micro: (optional) Flag indicating whether to include microseconds
+            in the formatted datetime or not.
         :return: The formatted datetime string.
         """
-        return date.strftime("%Y-%m-%d %H:%M:%S UTC")
+        fmt = "%Y-%m-%d %H:%M:%S"
+        if include_micro:
+            fmt += ".%f"
+
+        return date_time.strftime(f"{fmt} %Z")

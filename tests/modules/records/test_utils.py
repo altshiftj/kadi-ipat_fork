@@ -23,13 +23,19 @@ from kadi.modules.records.utils import RecordPDF
 def test_record_pdf(tmp_path, dummy_file, dummy_record):
     """Test if record PDFs are generated correctly."""
     pdf_path = os.path.join(tmp_path, "test.pdf")
-    # Check handling of unicode characters and extra metadata.
+    # Check handling of unicode characters and some extra metadata.
     dummy_record.description = b"\xf0\x9f\x90\xb1".decode()
     dummy_record.extras = [
         {
             "key": "sample",
             "type": "dict",
-            "value": [{"key": "sample", "type": "str", "value": "test"}],
+            "value": [
+                {
+                    "key": "sample",
+                    "type": "date",
+                    "value": "2020-01-01T12:34:56.789000+00:00",
+                }
+            ],
         }
     ]
     RecordPDF(dummy_record).output(pdf_path)

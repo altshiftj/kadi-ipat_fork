@@ -1,5 +1,11 @@
 # Release history
 
+## 0.8.0 (Unreleased)
+
+**Fixes**
+
+* Fixed crash in record PDF export related to parsing certain dates.
+
 ## 0.7.0 (2021-03-10)
 
 **Changes**

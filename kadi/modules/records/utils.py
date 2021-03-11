@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import json
-from datetime import datetime
 from io import BytesIO
 
 import qrcode
@@ -24,6 +23,7 @@ from .schemas import FileSchema
 from .schemas import RecordSchema
 from kadi.lib.format import pretty_type_name
 from kadi.lib.pdf import PDF
+from kadi.lib.utils import parse_datetime_string
 from kadi.lib.web import url_for
 
 
@@ -229,8 +229,8 @@ class RecordPDF(PDF):
 
         if not is_nested_type(extra["type"]):
             if extra["type"] == "date":
-                date_time = datetime.strptime(extra["value"], "%Y-%m-%dT%H:%M:%S+00:00")
-                value = self.format_date(date_time)
+                date_time = parse_datetime_string(extra["value"])
+                value = self.format_date(date_time, include_micro=True)
             elif not is_nested_type(extra["type"]):
                 value = str(extra["value"] if extra["value"] is not None else "-")
             else:
