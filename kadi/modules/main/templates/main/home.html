@@ -42,6 +42,36 @@
       </div>
     </div>
   </div>
+
+  {% if has_permission(current_user, "create", "record", None) %}
+    <h4>
+      <strong>{% trans %}Get started{% endtrans %}</strong>
+    </h4>
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row d-flex align-items-center">
+          <div class="col-xl-4 mb-4 mb-xl-0">
+            <a class="btn btn-sm btn-primary btn-block" href="{{ url_for('records.new_record') }}">
+              <i class="fas fa-plus-square"></i> {% trans %}Create new record{% endtrans %}
+            </a>
+            <a class="btn btn-sm btn-light btn-block" href="{{ url_for('records.records') }}">
+              <i class="fas fa-search"></i> {% trans %}Search existing records{% endtrans %}
+            </a>
+          </div>
+          <div class="col-xl-8">
+            {% trans trimmed %}
+              Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata.
+            {% endtrans %}
+            {% trans trimmed %}
+              The data of a record can either consist of a single file or of multiple files (e.g. a series of multiple
+              images) all sharing the same metadata.
+            {% endtrans %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
   <h4>
     <strong>{% trans %}Latest updates{% endtrans %}</strong>
   </h4>

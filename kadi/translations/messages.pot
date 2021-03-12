@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-03-08 10:12+0100\n"
+"POT-Creation-Date: 2021-03-12 09:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -154,7 +154,7 @@ msgstr ""
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:80
 #: modules/accounts/views.py:62 modules/main/templates/main/index.html:50
-#: templates/base.html:154
+#: templates/base.html:155
 msgid "Login"
 msgstr ""
 
@@ -480,7 +480,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:104 templates/base.html:128
+#: modules/settings/views.py:104 templates/base.html:129
 msgid "Profile"
 msgstr ""
 
@@ -683,7 +683,7 @@ msgstr ""
 
 #: modules/collections/templates/collections/manage_links.html:31
 #: modules/collections/templates/collections/new_collection.html:37
-#: modules/records/templates/records/new_record.html:43
+#: modules/records/templates/records/new_record.html:55
 #: modules/records/templates/records/snippets/link_records.html:18
 msgid "Search for records"
 msgstr ""
@@ -695,19 +695,19 @@ msgid "Collection"
 msgstr ""
 
 #: modules/collections/templates/collections/new_collection.html:29
-#: modules/records/templates/records/new_record.html:29
+#: modules/records/templates/records/new_record.html:41
 #: modules/templates/templates/templates/edit_template.html:30
 #: modules/templates/templates/templates/new_template.html:29
 msgid "Metadata"
 msgstr ""
 
 #: modules/collections/templates/collections/new_collection.html:34
-#: modules/records/templates/records/new_record.html:34
+#: modules/records/templates/records/new_record.html:46
 msgid "Additional settings"
 msgstr ""
 
 #: modules/collections/templates/collections/new_collection.html:43
-#: modules/records/templates/records/new_record.html:37
+#: modules/records/templates/records/new_record.html:49
 #: modules/records/templates/records/snippets/link_collections.html:19
 msgid "Search for collections"
 msgstr ""
@@ -785,7 +785,7 @@ msgstr ""
 #: modules/main/templates/main/help.html:19
 #: modules/main/templates/main/home.html:39
 #: modules/main/templates/main/index.html:41 modules/main/views.py:91
-#: templates/base.html:225
+#: templates/base.html:226
 msgid "Help"
 msgstr ""
 
@@ -816,6 +816,7 @@ msgid "Add new record"
 msgstr ""
 
 #: modules/collections/templates/collections/snippets/view_overview.html:62
+#: modules/records/templates/records/new_record.html:28
 #: modules/records/templates/records/records.html:26
 msgid "Select a record template"
 msgstr ""
@@ -925,13 +926,13 @@ msgstr ""
 msgid "Templates shared with this group"
 msgstr ""
 
-#: modules/main/views.py:75 templates/base.html:43 templates/base.html:223
+#: modules/main/views.py:75 templates/base.html:43 templates/base.html:224
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr ""
 
 #: modules/main/templates/main/about.html:19 modules/main/views.py:85
-#: modules/settings/forms.py:64 templates/base.html:224
+#: modules/settings/forms.py:64 templates/base.html:225
 msgid "About"
 msgstr ""
 
@@ -948,7 +949,7 @@ msgid "Template"
 msgstr ""
 
 #: modules/main/templates/main/about.html:22
-#: modules/main/templates/main/about.html:48 templates/base.html:248
+#: modules/main/templates/main/about.html:48 templates/base.html:249
 msgid "https://www.kit.edu/english"
 msgstr ""
 
@@ -975,35 +976,62 @@ msgstr ""
 msgid "About Kadi4Mat"
 msgstr ""
 
-#: modules/main/templates/main/home.html:46
+#: modules/main/templates/main/home.html:48
+msgid "Get started"
+msgstr ""
+
+#: modules/main/templates/main/home.html:55
+#: modules/records/templates/records/records.html:24
+msgid "Create new record"
+msgstr ""
+
+#: modules/main/templates/main/home.html:58
+msgid "Search existing records"
+msgstr ""
+
+#: modules/main/templates/main/home.html:62
+#: modules/records/templates/records/records.html:70
+msgid ""
+"Records are the basic components of Kadi4Mat, as they contain data and "
+"connect it with metadata."
+msgstr ""
+
+#: modules/main/templates/main/home.html:65
+#: modules/records/templates/records/records.html:73
+msgid ""
+"The data of a record can either consist of a single file or of multiple "
+"files (e.g. a series of multiple images) all sharing the same metadata."
+msgstr ""
+
+#: modules/main/templates/main/home.html:76
 msgid "Latest updates"
 msgstr ""
 
-#: modules/main/templates/main/home.html:77
-#: modules/main/templates/main/home.html:143
+#: modules/main/templates/main/home.html:107
+#: modules/main/templates/main/home.html:173
 #: modules/records/templates/records/publish_record.html:70
 #: modules/settings/templates/settings/manage_services.html:58
 #: templates/snippets/resources/basic_info.html:37
 msgid "No description."
 msgstr ""
 
-#: modules/main/templates/main/home.html:84
-#: modules/main/templates/main/home.html:149
+#: modules/main/templates/main/home.html:114
+#: modules/main/templates/main/home.html:179
 #: modules/records/templates/records/snippets/view_files.html:53
 #: modules/templates/templates/templates/templates.html:70
 #: modules/workflows/templates/workflows/workflows.html:55
 msgid "Last modified"
 msgstr ""
 
-#: modules/main/templates/main/home.html:94
+#: modules/main/templates/main/home.html:124
 msgid "None yet."
 msgstr ""
 
-#: modules/main/templates/main/home.html:100
+#: modules/main/templates/main/home.html:130
 msgid "My groups"
 msgstr ""
 
-#: modules/main/templates/main/home.html:106
+#: modules/main/templates/main/home.html:136
 msgid "View all"
 msgstr ""
 
@@ -1279,10 +1307,6 @@ msgstr ""
 msgid "Publish record"
 msgstr ""
 
-#: modules/records/templates/records/records.html:24
-msgid "Create new record"
-msgstr ""
-
 #: modules/records/templates/records/records.html:36
 msgid "Hide public records"
 msgstr ""
@@ -1309,18 +1333,6 @@ msgstr ""
 
 #: modules/records/templates/records/records.html:64
 msgid "Select MIME types"
-msgstr ""
-
-#: modules/records/templates/records/records.html:70
-msgid ""
-"Records are the basic components of Kadi4Mat, as they contain data and "
-"connect it with metadata."
-msgstr ""
-
-#: modules/records/templates/records/records.html:73
-msgid ""
-"The data of a record can either consist of a single file or of multiple "
-"files (e.g. a series of multiple images) all sharing the same metadata."
 msgstr ""
 
 #: modules/records/templates/records/view_file.html:41
@@ -1534,7 +1546,7 @@ msgid "Trash"
 msgstr ""
 
 #: modules/settings/templates/settings/base.html:19
-#: modules/settings/templates/settings/base.html:24 templates/base.html:134
+#: modules/settings/templates/settings/base.html:24 templates/base.html:135
 msgid "Settings"
 msgstr ""
 
@@ -1650,7 +1662,7 @@ msgstr ""
 #: modules/sysadmin/templates/sysadmin/base.html:19
 #: modules/sysadmin/templates/sysadmin/base.html:24
 #: modules/sysadmin/templates/sysadmin/manage_users.html:142
-#: templates/base.html:139
+#: templates/base.html:140
 msgid "Sysadmin"
 msgstr ""
 
@@ -1866,22 +1878,22 @@ msgstr ""
 msgid "New template"
 msgstr ""
 
-#: templates/base.html:131
+#: templates/base.html:132
 msgid "My resources"
 msgstr ""
 
-#: templates/base.html:144 templates/base.html:152
+#: templates/base.html:145 templates/base.html:153
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:232
+#: templates/base.html:233
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:235
+#: templates/base.html:236
 msgid "Select a language"
 msgstr ""
 
-#: templates/base.html:249
+#: templates/base.html:250
 msgid "Karlsruhe Institute of Technology"
 msgstr ""
