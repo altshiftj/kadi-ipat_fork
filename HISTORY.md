@@ -6,6 +6,8 @@
 
 * Added record template selection to "new record" menu as well.
 * Added small "get started" section on home page.
+* Added some basic keyboard shortcuts to switch to the different resource
+  overview pages.
 
 ## 0.7.1 (2021-03-11)
 

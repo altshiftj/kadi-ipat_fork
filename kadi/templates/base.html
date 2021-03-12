@@ -45,14 +45,14 @@
         </a>
         <ul class="navbar-nav d-flex flex-wrap justify-content-center">
           {% if user_active %}
-            {% snippet "navbar_item", url=url_for("records.records"), body=_("Records") %}
-            {% snippet "navbar_item", url=url_for("collections.collections"), body=_("Collections") %}
-            {% snippet "navbar_item", url=url_for("groups.groups"), body=_("Groups") %}
-            {% snippet "navbar_item", url=url_for("templates.templates"), body="Templates" %}
-            {% snippet "navbar_item", url=url_for("accounts.users"), body=_("Users") %}
+            {% snippet "navbar_item", url=url_for("records.records"), title=_("Records"), key="R" %}
+            {% snippet "navbar_item", url=url_for("collections.collections"), title=_("Collections"), key="C" %}
+            {% snippet "navbar_item", url=url_for("groups.groups"), title=_("Groups"), key="G" %}
+            {% snippet "navbar_item", url=url_for("templates.templates"), title=_("Templates"), key="T" %}
+            {% snippet "navbar_item", url=url_for("accounts.users"), title=_("Users"), key="U" %}
 
             {% if config["EXPERIMENTAL_FEATURES"] %}
-              {% snippet "navbar_item", url=url_for("workflows.workflows"), body="Workflows" %}
+              {% snippet "navbar_item", url=url_for("workflows.workflows"), title=_("Workflows") %}
             {% endif %}
           {% endif %}
         </ul>

@@ -616,8 +616,8 @@ export default {
           }
         }
 
-        // Keycodes: 80 = P, 89 = Y, 90 = Z
-        if (e.keyCode === 80) {
+        switch (e.keyCode) {
+        case 80: // P
           e.preventDefault();
           this.previewActive = !this.previewActive;
 
@@ -628,12 +628,16 @@ export default {
               this.$refs.preview.focus();
             }
           });
-        } else if (e.keyCode === 89) {
+          break;
+        case 89: // Y
           e.preventDefault();
           this.redo();
-        } else if (e.keyCode === 90) {
+          break;
+        case 90: // Z
           e.preventDefault();
           this.undo();
+          break;
+        default: // Do nothing.
         }
       }
     },

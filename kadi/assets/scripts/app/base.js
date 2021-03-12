@@ -76,6 +76,35 @@ const alertsVm = new Vue({
 kadi.alert = alertsVm.alert;
 
 if (kadi.js_resources.user_active) {
+  // Global keyboard shortcuts.
+  document.addEventListener('keydown', (e) => {
+    if (e.shiftKey) {
+      switch (e.keyCode) {
+      case 82: // R
+        e.preventDefault();
+        document.location.href = '/records';
+        break;
+      case 67: // C
+        e.preventDefault();
+        document.location.href = '/collections';
+        break;
+      case 71: // G
+        e.preventDefault();
+        document.location.href = '/groups';
+        break;
+      case 84: // T
+        e.preventDefault();
+        document.location.href = '/templates';
+        break;
+      case 85: // U
+        e.preventDefault();
+        document.location.href = '/users';
+        break;
+      default: // Do nothing.
+      }
+    }
+  });
+
   // Base navigation bar quick search.
   new Vue({
     el: '#base-nav-search',

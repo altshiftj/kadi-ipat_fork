@@ -13,5 +13,7 @@
  # limitations under the License. #}
 
 <li class="nav-item {% if request.path.startswith(url) %}active{% endif %}">
-  <a class="nav-link py-2 py-md-0" href="{{ url }}">{{ body | safe }}</a>
+  <a class="nav-link py-2 py-md-0"
+     href="{{ url }}"
+     title="{% if key %}{{ '{} (Shift+{})'.format(title, key) }}{% else %}{{ title }}{% endif %}">{{ title }}</a>
 </li>

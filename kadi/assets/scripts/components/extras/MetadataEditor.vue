@@ -37,7 +37,7 @@
             <i class="fas fa-redo"></i> Redo
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-link text-primary d-none d-xl-block"
                   title="Toggle copy/remove button (Ctrl+B)"
                   tabindex="-1"
                   @click="toggleCopy = !toggleCopy">
@@ -204,23 +204,28 @@ export default {
         .catch((error) => kadi.alert('Error loading template.', {xhr: error.request}));
     },
     keydownHandler(e) {
-      // Keycodes: 66 = B, 69 = E, 89 = Y, 90 = Z
       if (e.ctrlKey) {
-        if (e.keyCode === 66) {
+        switch (e.keyCode) {
+        case 66: // B
           e.preventDefault();
           this.toggleCopy = !this.toggleCopy;
-        } else if (e.keyCode === 69) {
+          break;
+        case 69: // E
           e.preventDefault();
           this.showTree = !this.showTree;
           this.$refs.editor.focus();
-        } else if (e.keyCode === 89) {
+          break;
+        case 89: // Y
           e.preventDefault();
           this.redo();
           this.$refs.editor.focus();
-        } else if (e.keyCode === 90) {
+          break;
+        case 90: // Z
           e.preventDefault();
           this.undo();
           this.$refs.editor.focus();
+          break;
+        default: // Do nothing.
         }
       }
     },
