@@ -75,7 +75,7 @@ const alertsVm = new Vue({
 
 kadi.alert = alertsVm.alert;
 
-if (kadi.js_resources.user_active) {
+if (kadi.globals.user_active) {
   // Global keyboard shortcuts.
   document.addEventListener('keydown', (e) => {
     if (e.shiftKey) {
@@ -125,7 +125,7 @@ if (kadi.js_resources.user_active) {
     },
     methods: {
       getNotifications(scrollTo = true) {
-        axios.get(kadi.js_resources.notifications_endpoint)
+        axios.get('/api/notifications')
           .then((response) => {
             this.notifications = response.data;
 

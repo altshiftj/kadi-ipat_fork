@@ -38,7 +38,6 @@
   <body>
     <header>
       {% set user_active = current_user.is_authenticated and not current_user.needs_email_confirmation %}
-      {# The navigation bar, which will change depending on whether the user is authenticated and active or not. #}
       <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
         <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="{% trans %}Home{% endtrans %}">
           {% include "snippets/logo.html" %}
@@ -160,21 +159,22 @@
       </nav>
     </header>
     <main>
-      {# Uniform way to easily pass variables directly into templates from the backend. #}
+      {# js_resources is used as a uniform way to easily pass variables directly into templates from the backend. #}
       <script type="application/javascript" nonce="{{ csp_nonce() }}">
-        const kadi = {};
-        kadi.js_resources = {% if js_resources %}{{ js_resources | tojson }}{% else %}{}{% endif %};
-        kadi.js_resources.user_active = {% if user_active %}true{% else %}false{% endif %};
-        kadi.js_resources.notifications_endpoint = '{{ url_for("api.get_notifications") }}';
-        kadi.js_resources.csrf_token = '{{ csrf_token() }}';
-        kadi.js_resources.locale = '{{ get_locale() }}';
+        const kadi = {
+          js_resources: {{ (js_resources or {}) | tojson }},
+          globals: {
+            csrf_token: '{{ csrf_token() }}',
+            locale: '{{ get_locale() }}',
+            user_active: {{ user_active | tojson }},
+          },
+        };
       </script>
 
       {{ render_js("main.js") }}
 
       <div class="container-fluid mb-4">
         <div class="form-row">
-          {# Left side panel for short-lived alerts. #}
           <div class="col-lg-2 order-1 order-lg-1">
             <div id="notification-alerts" class="container" v-cloak>
               {% for category, message in get_flashed_messages(with_categories=true) %}
@@ -188,10 +188,9 @@
               </notification-alert>
             </div>
           </div>
-          {# Main content panel. #}
           <div class="col-lg-8 order-3 order-lg-2">
             <div class="container">
-              {# Only show breadcrumbs if the respective block is overridden in a template. #}
+              {# Only show breadcrumbs if the respective block is used in a template. #}
               {% if self.breadcrumbs() %}
                 <nav class="mb-4">
                   <ol class="breadcrumb custom-breadcrumb">
@@ -208,7 +207,6 @@
               {% endblock %}
             </div>
           </div>
-          {# Right side panel for persistent notifications. #}
           <div class="col-lg-2 order-2 order-lg-3">
             <div id="notification-toasts" class="container" v-cloak>
               <notification-toast class="mb-3" :notification="n" v-for="n in notifications" :key="n.id">
@@ -218,7 +216,6 @@
         </div>
       </div>
     </main>
-    {# The navigation footer. #}
     <footer class="footer bg-primary">
       <div class="container-fluid py-2">
         <a class="text-white mr-4" href="{{ url_for('main.index') }}">{% trans %}Home{% endtrans %}</a>
@@ -255,7 +252,6 @@
 
     {{ render_js("app/base.js") }}
 
-    {# Page specific scripts, always executed after the DOM is ready. #}
     {% block scripts %}
       {# If using the content_wrapper block we do not need the following script. As the content block won't be defined
          as well in this case, we can disable the script automatically like this. #}

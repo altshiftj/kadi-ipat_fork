@@ -24,7 +24,7 @@ export default {
     timestamp: String,
     locale: {
       type: String,
-      default: kadi.js_resources.locale,
+      default: kadi.globals.locale,
     },
   },
   computed: {

@@ -76,7 +76,7 @@ export default {
     },
     locale: {
       type: String,
-      default: kadi.js_resources.locale,
+      default: kadi.globals.locale,
     },
   },
   methods: {

@@ -34,19 +34,19 @@ window.$ = window.jQuery = jQuery;
 window.Vue = Vue;
 
 // Global axios settings.
-axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.js_resources.csrf_token;
+axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.globals.csrf_token;
 axios.defaults.paramsSerializer = (params) => qs.stringify(params, {arrayFormat: 'repeat'});
 
 // Global i18n settings.
 i18next.init({
-  lng: kadi.js_resources.locale,
+  lng: kadi.globals.locale,
   resources: translations,
   whitelist: Object.keys(translations),
 });
 
 // Global jQuery AJAX settings.
 $.ajaxSetup({
-  headers: {'X-CSRF-TOKEN': kadi.js_resources.csrf_token},
+  headers: {'X-CSRF-TOKEN': kadi.globals.csrf_token},
   traditional: true,
 });
 
