@@ -72,118 +72,32 @@
     </div>
   {% endif %}
 
-  <h4>
-    <strong>{% trans %}Latest updates{% endtrans %}</strong>
-  </h4>
-  {% if len(latest_updates) > 0 %}
-    {% set num_cards = len(latest_updates) if len(latest_updates) % 2 == 0 else len(latest_updates) + 1 %}
-
-    {% for index in range(num_cards) %}
-      {% if index % 2 == 0 %}
-        <div class="card-deck {% if index < num_cards - 2 %}mb-4{% endif %}">
-      {% endif %}
-          <div class="card card-action {% if index >= len(latest_updates) %}border-0{% endif %}">
-            {% if index < len(latest_updates) %}
-              {% set resource = latest_updates[index] %}
-
-              <div class="card-body pb-0">
-                <a href="{{ url_for(resource.endpoint, id=resource.id) }}" class="stretched-link">
-                  <span class="badge badge-light border border-muted font-weight-normal mb-2 mb-xl-0 float-xl-right">
-                    {{ resource.type | capitalize }}
-                  </span>
-                  <p>
-                    <small>
-                      <i class="fas {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1">
-                      </i>
-                    </small>
-                    <strong>{{ resource.title }}</strong>
-                    <br>
-                    @{{ resource.identifier }}
-                  </p>
-                  <p>
-                    {% if resource.plain_description %}
-                      <span class="text-muted">{{ resource.plain_description | truncate(200, True) }}</span>
-                    {% else %}
-                      <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
-                    {% endif %}
-                  </p>
-                </a>
-              </div>
-              <div class="card-footer bg-white py-1">
-                <small class="text-muted">
-                  {% trans %}Last modified{% endtrans %} <from-now timestamp="{{ resource.last_modified }}"></from-now>
-                </small>
-              </div>
-            {% endif %}
-          </div>
-      {% if index % 2 == 1 %}
-        </div>
-      {% endif %}
-    {% endfor %}
-  {% else %}
-    <em class="text-muted">{% trans %}None yet.{% endtrans %}</em>
-  {% endif %}
-  <br>
-  {% if len(groups) > 0 %}
-    <div class="d-flex justify-content-between">
-      <h4>
-        <strong>{% trans %}My groups{% endtrans %}</strong>
-      </h4>
-
-      {% if has_more_groups %}
-        <div>
-          <a href="{{ url_for('accounts.view_resources', id=current_user.id, tab='groups') }}">
-            <strong>{% trans %}View all{% endtrans %}</strong>
-          </a>
-        </div>
-      {% endif %}
+  <div v-if="kadi.js_resources.records.length > 0 || kadi.js_resources.collections.length > 0">
+    <h4 class="mb-3">
+      <strong>{% trans %}Latest updates{% endtrans %}</strong>
+    </h4>
+    <div v-if="kadi.js_resources.records.length > 0">
+      <div class="d-flex justify-content-between">
+        <h5>
+          <strong>{% trans %}Records{% endtrans %}</strong>
+        </h5>
+        <a href="{{ url_for('records.records') }}">
+          <strong>{% trans %}View all{% endtrans %}</strong>
+        </a>
+      </div>
+      <resource-index-view :resources="kadi.js_resources.records"></resource-index-view>
+      <br v-if="kadi.js_resources.collections.length > 0">
     </div>
-
-    {% set num_cards = len(groups) if len(groups) % 2 == 0 else len(groups) + 1 %}
-
-    {% for index in range(num_cards) %}
-      {% if index % 2 == 0 %}
-        <div class="card-deck {% if index < num_cards - 2 %}mb-4{% endif %}">
-      {% endif %}
-          <div class="card card-action {% if index >= len(groups) %}border-0{% endif %}">
-            {% if index < len(groups) %}
-              {% set group = groups[index] %}
-              <div class="card-body">
-                <a href="{{ url_for('groups.view_group', id=group.id) }}" class="stretched-link">
-                  {% if group.image_name %}
-                    <img class="img-thumbnail float-xl-right ml-0 ml-2 mb-4 mb-xl-0"
-                         width="100"
-                         src="{{ url_for('api.preview_group_image', id=group.id,
-                                         ts=group.last_modified | timestamp) }}">
-                  {% endif %}
-
-                  <p>
-                    <small>
-                      <i class="fas {% if group.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1">
-                      </i>
-                    </small>
-                    <strong>{{ group.title }}</strong>
-                    <br>
-                    @{{ group.identifier }}
-                  </p>
-
-                  {% if group.plain_description %}
-                    <span class="text-muted">{{ group.plain_description | truncate(200, True) }}</span>
-                  {% else %}
-                    <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
-                  {% endif %}
-                </a>
-              </div>
-              <div class="card-footer bg-white py-1">
-                <small class="text-muted">
-                  {% trans %}Last modified{% endtrans %} <from-now timestamp="{{ group.last_modified }}"></from-now>
-                </small>
-              </div>
-            {% endif %}
-          </div>
-      {% if index % 2 == 1 %}
-        </div>
-      {% endif %}
-    {% endfor %}
-  {% endif %}
+    <div v-if="kadi.js_resources.collections.length > 0">
+      <div class="d-flex justify-content-between">
+        <h5>
+          <strong>{% trans %}Collections{% endtrans %}</strong>
+        </h5>
+        <a href="{{ url_for('collections.collections') }}">
+          <strong>{% trans %}View all{% endtrans %}</strong>
+        </a>
+      </div>
+      <resource-index-view :resources="kadi.js_resources.collections"></resource-index-view>
+    </div>
+  </div>
 {% endblock %}
