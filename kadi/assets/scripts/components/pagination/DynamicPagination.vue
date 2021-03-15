@@ -52,7 +52,7 @@ export default {
     endpoint: String,
     args: {
       type: Object,
-      default: () => ({_internal: true}),
+      default: () => ({}),
     },
     placeholder: {
       type: String,

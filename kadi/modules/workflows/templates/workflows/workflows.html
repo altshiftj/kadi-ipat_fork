@@ -34,7 +34,7 @@
   </div>
   <dynamic-pagination endpoint="{{ url_for('api.get_workflows') }}"
                       placeholder="{% trans %}No workflow files.{% endtrans %}"
-                      :args="{_internal: true, filter: filter}"
+                      :args="{filter: filter}"
                       :per-page="12">
     <template #default="paginationProps">
       <card-deck :items="paginationProps.items">

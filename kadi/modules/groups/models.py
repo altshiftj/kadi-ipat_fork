@@ -174,19 +174,20 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         return group
 
 
-# Auxiliary table for fine granular group permissions.
+# Auxiliary table for group roles.
+db.Table(
+    "group_role",
+    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
+    db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
+)
+
+
+# Auxiliary table for fine granular group permissions. Currently still unused, as group
+# permissions are managed in bulk via roles.
 db.Table(
     "group_permission",
     db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
     db.Column(
         "permission_id", db.Integer, db.ForeignKey("permission.id"), primary_key=True
     ),
-)
-
-
-# Auxiliary table for group roles.
-db.Table(
-    "group_role",
-    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
-    db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
 )

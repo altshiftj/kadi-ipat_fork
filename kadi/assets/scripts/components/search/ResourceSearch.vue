@@ -143,7 +143,7 @@ export default {
         paramsObj[key] = params.getAll(key);
       }
 
-      axios.get(this.endpoint, {params: {_internal: true, ...paramsObj}})
+      axios.get(this.endpoint, {params: paramsObj})
         .then((response) => {
           const data = response.data;
           this.resources = data.items;

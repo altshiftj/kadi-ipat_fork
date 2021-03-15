@@ -35,6 +35,7 @@ window.Vue = Vue;
 
 // Global axios settings.
 axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.globals.csrf_token;
+axios.defaults.params = {_internal: true};
 axios.defaults.paramsSerializer = (params) => qs.stringify(params, {arrayFormat: 'repeat'});
 
 // Global i18n settings.

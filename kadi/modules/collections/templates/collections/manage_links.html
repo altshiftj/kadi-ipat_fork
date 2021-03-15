@@ -36,10 +36,10 @@
         <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
       </submission-form>
       <hr>
-      <resource-links title="{% trans %}Linked records{% endtrans %}"
-                      placeholder="{% trans %}No records.{% endtrans %}"
-                      endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['link']) }}">
-      </resource-links>
+      <resource-links-editor title="{% trans %}Linked records{% endtrans %}"
+                             placeholder="{% trans %}No records.{% endtrans %}"
+                             endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['link']) }}">
+      </resource-links-editor>
     </div>
   </div>
 {% endblock %}

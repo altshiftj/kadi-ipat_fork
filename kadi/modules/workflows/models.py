@@ -22,8 +22,7 @@ from kadi.lib.utils import SimpleReprMixin
 class Workflow(SimpleReprMixin, TimestampMixin, db.Model):
     """Model to represent workflows.
 
-    Note that this model is currently not used anymore and will probably be removed in
-    the future.
+    Currently not used anymore, as workflows are represented as record files.
     """
 
     class Meta:

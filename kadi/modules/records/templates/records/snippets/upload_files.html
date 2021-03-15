@@ -20,8 +20,8 @@
     {% endtrans %}
   </small>
 </div>
-<upload-manager new-upload-endpoint="{{ url_for('api.new_upload', id=record.id, _internal=True) }}"
-                get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id, _internal=True) }}"
+<upload-manager new-upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
+                get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id) }}"
                 @upload-completed="uploadCompleted"
                 @upload-canceled="uploadCanceled"
                 ref="uploadManager">

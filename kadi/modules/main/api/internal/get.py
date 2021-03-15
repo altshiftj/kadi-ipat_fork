@@ -131,19 +131,16 @@ def search_resources(qparams):
         "template": _("Template"),
     }
 
-    records_query = get_permitted_objects(current_user, "read", "record")
-    collections_query = get_permitted_objects(current_user, "read", "collection")
-    groups_query = get_permitted_objects(current_user, "read", "group")
-    templates_query = get_permitted_objects(current_user, "read", "template")
-
     resource_queries = []
-    for model, query, endpoint in [
-        (Record, records_query, "records.view_record"),
-        (Collection, collections_query, "collections.view_collection"),
-        (Group, groups_query, "groups.view_group"),
-        (Template, templates_query, "templates.view_template"),
+    for model, endpoint in [
+        (Record, "records.view_record"),
+        (Collection, "collections.view_collection"),
+        (Group, "groups.view_group"),
+        (Template, "templates.view_template"),
     ]:
-        resources_query = query.with_entities(
+        resources_query = get_permitted_objects(
+            current_user, "read", model.__tablename__
+        ).with_entities(
             model.id,
             model.title,
             model.identifier,

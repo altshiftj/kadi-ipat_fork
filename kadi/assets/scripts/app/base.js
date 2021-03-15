@@ -145,9 +145,7 @@ if (kadi.globals.user_active) {
     mounted() {
       this.title = document.title;
 
-      Visibility.every(5000, () => {
-        this.getNotifications(false);
-      });
+      Visibility.every(5000, () => this.getNotifications(false));
       this.getNotifications(false);
     },
   });

@@ -48,7 +48,7 @@
   <br>
   <dynamic-pagination endpoint="{{ url_for('api.get_templates') }}"
                       placeholder="{% trans %}No templates.{% endtrans %}"
-                      :args="{_internal: true, filter: filter}"
+                      :args="{filter: filter}"
                       :per-page="12">
     <template #default="paginationProps">
       <card-deck :items="paginationProps.items">

@@ -407,7 +407,7 @@ export default {
           timeout += 1000;
         }
 
-        axios.get(upload.getStatusEndpoint, {params: {_internal: true}})
+        axios.get(upload.getStatusEndpoint)
           .then((response) => {
             const data = response.data;
             if (data.state === 'processing') {

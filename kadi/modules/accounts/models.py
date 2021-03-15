@@ -515,19 +515,20 @@ class ShibIdentity(Identity):
         return shib_identity
 
 
-# Auxiliary table for fine granular user permissions.
+# Auxiliary table for user roles.
+db.Table(
+    "user_role",
+    db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
+    db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
+)
+
+
+# Auxiliary table for fine granular user permissions. Currently still unused, as user
+# permissions are managed in bulk via roles.
 db.Table(
     "user_permission",
     db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
     db.Column(
         "permission_id", db.Integer, db.ForeignKey("permission.id"), primary_key=True
     ),
-)
-
-
-# Auxiliary table for user roles.
-db.Table(
-    "user_role",
-    db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
-    db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
 )

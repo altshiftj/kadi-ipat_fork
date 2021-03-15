@@ -40,11 +40,12 @@
         </div>
       </submission-form>
       <hr>
-      <resource-permissions title="{% trans %}Members{% endtrans %}"
-                            placeholder="{% trans %}No members.{% endtrans %}"
-                            endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.creator.id]) }}"
-                            :roles="{{ get_object_roles('group') | force_json }}">
-      </resource-permissions>
+      <resource-permissions-editor title="{% trans %}Members{% endtrans %}"
+                                   placeholder="{% trans %}No members.{% endtrans %}"
+                                   endpoint="{{ url_for('api.get_group_members', id=group.id,
+                                                        exclude=[group.creator.id]) }}"
+                                   :roles="{{ get_object_roles('group') | force_json }}">
+      </resource-permissions-editor>
     </div>
   </div>
 {% endblock %}

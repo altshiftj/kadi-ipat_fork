@@ -86,7 +86,7 @@ def setup_system_role(role_name):
 def setup_permissions(object_name, object_id):
     """Setup the default permissions of an object.
 
-    The default actions and roles and have to be specified in a ``Meta.permissions``
+    The default actions and roles have to be specified in a ``Meta.permissions``
     attribute in each model.
 
     **Example:**

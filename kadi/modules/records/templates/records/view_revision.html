@@ -37,12 +37,11 @@
     </div>
     <div class="card-body">
       {% if revision._model_class.__tablename__ == "record" %}
-        <revision-info endpoint="{{ url_for('api.get_record_revision', record_id=record.id, revision_id=revision.id,
-                                            _internal=True) }}">
+        <revision-info endpoint="{{ url_for('api.get_record_revision', record_id=record.id,
+                                            revision_id=revision.id) }}">
         </revision-info>
       {% else %}
-        <revision-info endpoint="{{ url_for('api.get_file_revision', record_id=record.id, revision_id=revision.id,
-                                            _internal=True) }}">
+        <revision-info endpoint="{{ url_for('api.get_file_revision', record_id=record.id, revision_id=revision.id) }}">
         </revision-info>
       {% endif %}
     </div>
