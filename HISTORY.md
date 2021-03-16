@@ -9,6 +9,10 @@
   overview pages.
 * Adjusted content shown on home page.
 
+**Fixes**
+
+* Explicitely pinned SQLAlchemy version to `<1.4.0`.
+
 ## 0.7.1 (2021-03-11)
 
 **Fixes**

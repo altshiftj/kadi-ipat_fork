@@ -76,6 +76,7 @@ setup(
         "redis>=3.5.3,<4.0.0",
         "requests>=2.24.0,<3.0.0",
         "sentry-sdk[flask]>=0.18.0,<1.0.0",
+        "SQLAlchemy>=1.3.23,<1.4.0",
         "SQLAlchemy-Utils[encrypted]>=0.36.8,<1.0.0",
         "Werkzeug[watchdog]>=1.0.1,<2.0.0",
         "WTForms[email]>=2.3.3,<2.4.0",
