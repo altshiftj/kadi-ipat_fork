@@ -32,7 +32,7 @@
             @{{ props.item.identifier }}
           </p>
           <span class="text-muted" v-if="props.item.plain_description">
-            {{ props.item.plain_description | truncate(100) }}
+            {{ props.item.plain_description | truncate(200) }}
           </span>
           <em class="text-muted" v-else>{{ i18n.t('misc.noDescription') }}</em>
         </a>
