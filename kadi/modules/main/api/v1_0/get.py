@@ -26,6 +26,7 @@ from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
+from kadi.version import __version__
 
 
 route = partial(bp.route, methods=["GET"])
@@ -36,16 +37,26 @@ route = partial(bp.route, methods=["GET"])
 def index():
     """Get all base API endpoints."""
     endpoints = {
-        "records": url_for("api.get_records"),
         "collections": url_for("api.get_collections"),
         "groups": url_for("api.get_groups"),
-        "users": url_for("api.get_users"),
-        "templates": url_for("api.get_templates"),
+        "info": url_for("api.get_info"),
         "licenses": url_for("api.get_licenses"),
+        "records": url_for("api.get_records"),
+        "templates": url_for("api.get_templates"),
         "trash": url_for("api.get_trash"),
+        "users": url_for("api.get_users"),
     }
-
     return json_response(200, endpoints)
+
+
+@route("/info")
+@login_required
+def get_info():
+    """Get information about the Kadi instance."""
+    info = {
+        "version": __version__,
+    }
+    return json_response(200, info)
 
 
 @route("/licenses")

@@ -1,5 +1,9 @@
 # Release history
 
+## 0.9.0 (Unreleased)
+
+* Added `/info` endpoint to API.
+
 ## 0.8.0 (2021-03-16)
 
 **Changes**
