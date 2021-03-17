@@ -2,7 +2,14 @@
 
 ## 0.9.0 (Unreleased)
 
+**Changes**
+
 * Added `/info` endpoint to API.
+
+**Fixes**
+
+* Remove broken keyboard shortcuts again. Will be added back in the future,
+  after putting more thought into them.
 
 ## 0.8.0 (2021-03-16)
 
