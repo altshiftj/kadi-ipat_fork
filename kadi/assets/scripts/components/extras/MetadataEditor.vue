@@ -78,16 +78,16 @@
               Additionally, the following keyboard shortcuts are supported as long as the editor is in focus:
             </p>
             <dl class="row mb-0">
+              <dt class="col-3"><strong>Ctrl+Z</strong></dt>
+              <dd class="col-9">Undo the last step (up to 10 steps are recorded).</dd>
+              <dt class="col-3"><strong>Ctrl+Y</strong></dt>
+              <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
               <dt class="col-3"><strong>Ctrl+B</strong></dt>
               <dd class="col-9">Toggle the copy/remove button.</dd>
               <dt class="col-3"><strong>Ctrl+E</strong></dt>
               <dd class="col-9">Toggle the tree/editor view.</dd>
               <dt class="col-3"><strong>Ctrl+I</strong></dt>
               <dd class="col-9">Add a new entry in the same layer as the current input.</dd>
-              <dt class="col-3"><strong>Ctrl+Y</strong></dt>
-              <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
-              <dt class="col-3"><strong>Ctrl+Z</strong></dt>
-              <dd class="col-9">Undo the last step (up to 10 steps are recorded).</dd>
             </dl>
           </template>
         </popover-toggle>
@@ -205,24 +205,24 @@ export default {
     },
     keydownHandler(e) {
       if (e.ctrlKey) {
-        switch (e.keyCode) {
-        case 66: // B
+        switch (e.key) {
+        case 'z':
           e.preventDefault();
-          this.toggleCopy = !this.toggleCopy;
-          break;
-        case 69: // E
-          e.preventDefault();
-          this.showTree = !this.showTree;
+          this.undo();
           this.$refs.editor.focus();
           break;
-        case 89: // Y
+        case 'y':
           e.preventDefault();
           this.redo();
           this.$refs.editor.focus();
           break;
-        case 90: // Z
+        case 'b':
           e.preventDefault();
-          this.undo();
+          this.toggleCopy = !this.toggleCopy;
+          break;
+        case 'e':
+          e.preventDefault();
+          this.showTree = !this.showTree;
           this.$refs.editor.focus();
           break;
         default: // Do nothing.

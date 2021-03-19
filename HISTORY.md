@@ -4,7 +4,8 @@
 
 **Changes**
 
-* Updated builtin loop node in experimental workflow editor.
+* Updated builtin nodes in experimental workflow editor.
+* Reintroduced basic keyboard shortcuts.
 
 **Fixes**
 
@@ -18,8 +19,7 @@
 
 **Fixes**
 
-* Remove broken keyboard shortcuts again. Will be added back in the future,
-  after putting more thought into them.
+* Remove broken keyboard shortcuts again.
 
 ## 0.8.0 (2021-03-16)
 

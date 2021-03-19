@@ -124,56 +124,56 @@ export default {
           icon: 'fas fa-bold',
           title: 'Bold (Ctrl+B)',
           handler: this.toggleBold,
-          shortcut: 66,
+          shortcut: 'b',
         },
         {
           icon: 'fas fa-italic',
           title: 'Italic (Ctrl+I)',
           handler: this.toggleItalic,
-          shortcut: 73,
+          shortcut: 'i',
         },
         {
           icon: 'fas fa-strikethrough',
           title: 'Strikethrough (Ctrl+S)',
           handler: this.toggleStrikethrough,
-          shortcut: 83,
+          shortcut: 's',
         },
         {
           icon: 'fas fa-superscript',
           title: 'Superscript (Ctrl+1)',
           handler: this.toggleSuperscript,
-          shortcut: 49,
+          shortcut: '1',
         },
         {
           icon: 'fas fa-subscript',
           title: 'Subscript (Ctrl+2)',
           handler: this.toggleSubscript,
-          shortcut: 50,
+          shortcut: '2',
         },
         {
           icon: 'fas fa-code',
           title: 'Code (Ctrl+D)',
           handler: this.toggleCode,
-          shortcut: 68,
+          shortcut: 'd',
         },
         '|',
         {
           icon: 'fas fa-heading',
           title: 'Heading (Ctrl+H)',
           handler: this.toggleHeading,
-          shortcut: 72,
+          shortcut: 'h',
         },
         {
           icon: 'fas fa-list-ul',
           title: 'Unordered List (Ctrl+U)',
           handler: this.toggleUnorderedList,
-          shortcut: 85,
+          shortcut: 'u',
         },
         {
           icon: 'fas fa-list-ol',
           title: 'Ordered List (Ctrl+O)',
           handler: this.toggleOrderedList,
-          shortcut: 79,
+          shortcut: 'o',
         },
         '|',
         {
@@ -606,7 +606,7 @@ export default {
     keydownHandler(e) {
       if (e.ctrlKey) {
         for (const button of this.toolbar) {
-          if (button.shortcut === e.keyCode) {
+          if (button.shortcut === e.key) {
             e.preventDefault();
 
             if (!this.previewActive) {
@@ -616,8 +616,8 @@ export default {
           }
         }
 
-        switch (e.keyCode) {
-        case 80: // P
+        switch (e.key) {
+        case 'p':
           e.preventDefault();
           this.previewActive = !this.previewActive;
 
@@ -629,13 +629,13 @@ export default {
             }
           });
           break;
-        case 89: // Y
-          e.preventDefault();
-          this.redo();
-          break;
-        case 90: // Z
+        case 'z':
           e.preventDefault();
           this.undo();
+          break;
+        case 'y':
+          e.preventDefault();
+          this.redo();
           break;
         default: // Do nothing.
         }

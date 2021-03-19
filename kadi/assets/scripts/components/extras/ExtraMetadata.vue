@@ -155,7 +155,7 @@ export default {
       extra.value.value = [this.getExtraFormdata()];
     },
     keydownHandler(e) {
-      if (e.ctrlKey && e.keyCode === 73) { // I
+      if (e.ctrlKey && e.key === 'i') {
         e.preventDefault();
         e.stopPropagation();
         const newExtra = this.addExtra(null);

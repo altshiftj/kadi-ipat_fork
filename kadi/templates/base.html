@@ -39,16 +39,16 @@
     <header>
       {% set user_active = current_user.is_authenticated and not current_user.needs_email_confirmation %}
       <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
-        <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="{% trans %}Home{% endtrans %}">
+        <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="{% trans %}Home{% endtrans %} (Shift+H)">
           {% include "snippets/logo.html" %}
         </a>
         <ul class="navbar-nav d-flex flex-wrap justify-content-center">
           {% if user_active %}
-            {% snippet "navbar_item", url=url_for("records.records"), title=_("Records") %}
-            {% snippet "navbar_item", url=url_for("collections.collections"), title=_("Collections") %}
-            {% snippet "navbar_item", url=url_for("groups.groups"), title=_("Groups") %}
-            {% snippet "navbar_item", url=url_for("templates.templates"), title=_("Templates") %}
-            {% snippet "navbar_item", url=url_for("accounts.users"), title=_("Users") %}
+            {% snippet "navbar_item", url=url_for("records.records"), title=_("Records"), key="R" %}
+            {% snippet "navbar_item", url=url_for("collections.collections"), title=_("Collections"), key="C" %}
+            {% snippet "navbar_item", url=url_for("groups.groups"), title=_("Groups"), key="G" %}
+            {% snippet "navbar_item", url=url_for("templates.templates"), title=_("Templates"), key="T" %}
+            {% snippet "navbar_item", url=url_for("accounts.users"), title=_("Users"), key="U" %}
 
             {% if config["EXPERIMENTAL_FEATURES"] %}
               {% snippet "navbar_item", url=url_for("workflows.workflows"), title=_("Workflows") %}
