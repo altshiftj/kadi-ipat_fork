@@ -228,13 +228,14 @@ class RecordPDF(PDF):
         self.set_font(style="")
 
         if not is_nested_type(extra["type"]):
-            if extra["type"] == "date":
-                date_time = parse_datetime_string(extra["value"])
-                value = self.format_date(date_time, include_micro=True)
-            elif not is_nested_type(extra["type"]):
-                value = str(extra["value"] if extra["value"] is not None else "-")
+            if extra["value"] is not None:
+                if extra["type"] == "date":
+                    date_time = parse_datetime_string(extra["value"])
+                    value = self.format_date(date_time, include_micro=True)
+                else:
+                    value = str(extra["value"])
             else:
-                value = ""
+                value = "-"
 
             cell_width = column_width * 4
             if extra.get("unit"):

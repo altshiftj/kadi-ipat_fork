@@ -1,5 +1,15 @@
 # Release history
 
+## 0.9.0 (Unreleased)
+
+**Changes**
+
+* Updated builtin loop node in experimental workflow editor.
+
+**Fixes**
+
+* Fixed crash in record PDF export related to `null` date values.
+
 ## 0.8.1 (2021-03-17)
 
 **Changes**
