@@ -113,7 +113,6 @@ class BaseComponent extends Rete.Component {
     if (typeof (node.id) === 'number') {
       node.id = `{${uuidv4()}}`;
     }
-    return node;
   }
 
   fromFlow(flowNode) {
@@ -148,17 +147,15 @@ export class BuiltinComponent extends BaseComponent {
   }
 
   builder(node) {
-    const _node = super.builder(node);
-    _node.type = this.type;
+    super.builder(node);
+    node.type = this.type;
 
     for (const input of this.inputs) {
-      _node.addInput(makeInput(input));
+      node.addInput(makeInput(input));
     }
     for (const output of this.outputs) {
-      _node.addOutput(makeOutput(output));
+      node.addOutput(makeOutput(output));
     }
-
-    return _node;
   }
 
   fromFlow(flowNode) {
@@ -214,13 +211,13 @@ export class ToolComponent extends BaseComponent {
   }
 
   builder(node) {
-    const _node = super.builder(node);
-    _node.type = this.type;
+    super.builder(node);
+    node.type = this.type;
 
     for (const output of toolOutputs) {
-      _node.addOutput(makeOutput(output));
+      node.addOutput(makeOutput(output));
     }
-    _node.addInput(makeInput(toolInputs[0]));
+    node.addInput(makeInput(toolInputs[0]));
 
     for (let i = 0; i < this.tool.param.length; i++) {
       const param = this.tool.param[i];
@@ -254,14 +251,12 @@ export class ToolComponent extends BaseComponent {
         required: param.required || false,
       };
 
-      _node.addInput(input);
+      node.addInput(input);
     }
 
     for (const input of toolInputs.slice(1)) {
-      _node.addInput(makeInput(input));
+      node.addInput(makeInput(input));
     }
-
-    return _node;
   }
 
   // eslint-disable-next-line class-methods-use-this

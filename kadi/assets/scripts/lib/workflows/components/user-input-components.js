@@ -83,18 +83,35 @@ class ChooseComponent extends BuiltinComponent {
   }
 
   builder(node) {
-    const _node = super.builder(node);
+    super.builder(node);
 
-    _node.addControl(new PortControl('options', 'Options'));
-    _node.prevOptions = 0;
+    node.prevOptions = 0;
+    node.addControl(new PortControl('options', 'Options'));
 
     this.editor.on('controlchanged', (control) => {
-      if (control.parent === _node) {
-        this.setOptions(_node);
+      if (control.parent !== node) {
+        return;
       }
-    });
 
-    return _node;
+      const options = node.data.options;
+
+      if (options > node.prevOptions) {
+        for (let i = node.prevOptions; i < options; i++) {
+          node.addInput(new Rete.Input(`option${i}`, `Option ${i + 1}`, sockets.str));
+        }
+      } else {
+        for (let i = options; i < node.prevOptions; i++) {
+          const input = node.inputs.get(`option${i}`);
+          for (const connection of input.connections) {
+            this.editor.removeConnection(connection);
+          }
+          node.removeInput(input);
+        }
+      }
+
+      node.vueContext.$forceUpdate();
+      node.prevOptions = options;
+    });
   }
 
   fromFlow(flowNode) {
@@ -112,27 +129,6 @@ class ChooseComponent extends BuiltinComponent {
     const flowNode = super.toFlow(node);
     flowNode.model.nOptions = node.data.options;
     return flowNode;
-  }
-
-  setOptions(node) {
-    const options = node.data.options;
-
-    if (options > node.prevOptions) {
-      for (let i = node.prevOptions; i < options; i++) {
-        node.addInput(new Rete.Input(`option${i}`, `Option ${i + 1}`, sockets.str));
-      }
-    } else {
-      for (let i = options; i < node.prevOptions; i++) {
-        const input = node.inputs.get(`option${i}`);
-        for (const connection of input.connections) {
-          this.editor.removeConnection(connection);
-        }
-        node.removeInput(input);
-      }
-    }
-
-    node.vueContext.$forceUpdate();
-    node.prevOptions = options;
   }
 }
 

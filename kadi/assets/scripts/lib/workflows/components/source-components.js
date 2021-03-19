@@ -25,10 +25,9 @@ class SourceComponent extends BuiltinComponent {
   }
 
   builder(node) {
-    const _node = super.builder(node);
+    super.builder(node);
     // eslint-disable-next-line new-cap
-    _node.addControl(new this.widget('value'));
-    return _node;
+    node.addControl(new this.widget('value'));
   }
 
   fromFlow(flowNode) {

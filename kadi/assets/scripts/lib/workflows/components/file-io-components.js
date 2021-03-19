@@ -43,9 +43,8 @@ class FileOutputComponent extends BuiltinComponent {
   }
 
   builder(node) {
-    const _node = super.builder(node);
-    _node.addControl(new ShortcutControl('shortcut'));
-    return _node;
+    super.builder(node);
+    node.addControl(new ShortcutControl('shortcut'));
   }
 
   fromFlow(flowNode) {

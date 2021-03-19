@@ -56,6 +56,7 @@ const loop = new BuiltinComponent(
     {key: 'condition', title: 'Condition', socket: sockets.bool},
     {key: 'startIndex', title: 'Start Index [0]', socket: sockets.int},
     {key: 'endIndex', title: 'End Index', socket: sockets.int},
+    {key: 'step', title: 'Step [1]', socket: sockets.int},
     {key: 'indexVarName', title: 'Index Variable Name', socket: sockets.str},
   ],
   [
@@ -77,18 +78,35 @@ class BranchComponent extends BuiltinComponent {
   }
 
   builder(node) {
-    const _node = super.builder(node);
+    super.builder(node);
 
-    _node.prevBranches = 0;
-    _node.addControl(new PortControl('branches', 'Branches'));
+    node.prevBranches = 0;
+    node.addControl(new PortControl('branches', 'Branches'));
 
     this.editor.on('controlchanged', (control) => {
-      if (control.parent === _node) {
-        this.setBranches(_node);
+      if (control.parent !== node) {
+        return;
       }
-    });
 
-    return _node;
+      const branches = node.data.branches;
+
+      if (branches > node.prevBranches) {
+        for (let i = node.prevBranches; i < branches; i++) {
+          node.addOutput(new Rete.Output(`branch${i}`, `Branch ${i + 1}`, sockets.dep));
+        }
+      } else {
+        for (let i = branches; i < node.prevBranches; i++) {
+          const output = node.outputs.get(`branch${i}`);
+          for (const connection of output.connections) {
+            this.editor.removeConnection(connection);
+          }
+          node.removeOutput(output);
+        }
+      }
+
+      node.vueContext.$forceUpdate();
+      node.prevBranches = branches;
+    });
   }
 
   fromFlow(flowNode) {
@@ -106,27 +124,6 @@ class BranchComponent extends BuiltinComponent {
     const flowNode = super.toFlow(node);
     flowNode.model.nBranches = node.data.branches;
     return flowNode;
-  }
-
-  setBranches(node) {
-    const branches = node.data.branches;
-
-    if (branches > node.prevBranches) {
-      for (let i = node.prevBranches; i < branches; i++) {
-        node.addOutput(new Rete.Output(`branch${i}`, `Branch ${i + 1}`, sockets.dep));
-      }
-    } else {
-      for (let i = branches; i < node.prevBranches; i++) {
-        const output = node.outputs.get(`branch${i}`);
-        for (const connection of output.connections) {
-          this.editor.removeConnection(connection);
-        }
-        node.removeOutput(output);
-      }
-    }
-
-    node.vueContext.$forceUpdate();
-    node.prevBranches = branches;
   }
 }
 
