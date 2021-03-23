@@ -98,6 +98,7 @@ class BaseCollectionForm(KadiForm):
     def __init__(self, *args, collection=None, **kwargs):
         data = None
 
+        # Prefill all simple fields using the data attribute.
         if collection is not None:
             data = {
                 "title": collection.title,
@@ -108,6 +109,8 @@ class BaseCollectionForm(KadiForm):
 
         super().__init__(*args, data=data, **kwargs)
 
+        # Prefill all other fields separately, depending on whether the form was
+        # submitted or now.
         if self.is_submitted():
             self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
         elif collection is not None:
@@ -143,18 +146,21 @@ class NewCollectionForm(BaseCollectionForm):
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
+
+        if collection is not None and not has_permission(
+            user, "read", "collection", collection.id
+        ):
+            collection = None
+
         super().__init__(*args, collection=collection, **kwargs)
 
-        permitted_records = (
+        permitted_record_ids = (
             get_permitted_objects(user, "read", "record")
             .intersect(get_permitted_objects(user, "link", "record"))
             .filter(Record.state == "active")
             .with_entities(Record.id)
         )
-        permitted_record_ids = [r.id for r in permitted_records]
 
-        # Set the initial values of the dynamic selections based on the submitted form
-        # data.
         if self.is_submitted():
             if self.linked_records.data:
                 records = Record.query.filter(
@@ -177,8 +183,6 @@ class NewCollectionForm(BaseCollectionForm):
                         "@" + collection.identifier,
                     )
 
-        # Set the initial values of the dynamic selections based on the given
-        # arguments.
         elif collection is not None:
             records = collection.records.filter(Record.id.in_(permitted_record_ids))
             self._fields["linked_records"].initial = [

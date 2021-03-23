@@ -60,6 +60,18 @@ def lower(value):
     return value
 
 
+def none(value):
+    """Return ``None`` if a given value is falsy.
+
+    :param value: A value to check for truthness.
+    :return: The unmodified value or ``None`` if it is falsy.
+    """
+    if not value:
+        return None
+
+    return value
+
+
 def markdown_to_html(value):
     """Render a markdown string as HTML.
 

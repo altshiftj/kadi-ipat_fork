@@ -53,14 +53,10 @@
       data: {
         title: '',
         titleField: kadi.js_resources.title_field,
+        extrasField: kadi.js_resources.extras_field,
       },
       mounted() {
         this.title = this.titleField.data;
-
-        const extras = kadi.js_resources.extras;
-        if (extras && extras.length > 0) {
-          this.$refs.editor.initializeEditor(extras);
-        }
       },
     });
   </script>

@@ -141,18 +141,21 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
     extras = db.Column(ExtrasJSONB, nullable=False)
     """The extra metadata of the record.
 
-    The extras are stored in JSON format as an array of (possibly nested) objects. Each
-    object has the following properties:
+    The extras are stored in JSON format as an array of objects. Each object contains
+    some or all of the following properties:
 
     * **type**: The type of the extra, which is always present and is one of ``str``,
-      ``int``, ``float``, ``bool``, ``dict`` or ``list``. Dictionaries and lists allow
-      for nested values, the only difference is that list values have no keys.
+      ``int``, ``float``, ``bool``, ``date``, ``dict`` or ``list``. Dictionaries and
+      lists contain nested values, the only difference is that list values have no
+      keys.
     * **key**: The key of the extra as string, which needs to be unique inside each
-      array and needs to be always present, except for list values.
-    * **value**: The optional value of the extra according to its type. Defaults to
-      ``null`` for simple values and an empty array for nested types.
+      array. Except for list values, it always needs to be present.
+    * **value**: The value of the extra depending on its type. Defaults to ``null`` for
+      simple values and an empty array for nested types.
     * **unit**: The optional unit of the value, which is only present when the type is
       one of ``int`` or ``float``. Defaults to ``null``.
+    * **validation**: An object containing additional validation instructions for the
+      values of non-nested types. Currently ``required`` and ``options``.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)

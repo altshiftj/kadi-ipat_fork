@@ -49,6 +49,8 @@ class RecordSchema(KadiSchema):
         should be serialized. Will be used to build endpoints for corresponding actions.
     :param check_identifier: (optional) Flag indicating whether the identifier should be
         checked for duplicates.
+    :param is_template: (optional) Flag indicating whether the schema is used inside a
+        template. Currently, this is only relevant for the extra metadata.
     """
 
     id = fields.Integer(required=True)
@@ -109,12 +111,14 @@ class RecordSchema(KadiSchema):
         previous_record=None,
         linked_collection=None,
         check_identifier=True,
+        is_template=False,
         **kwargs,
     ):
         super().__init__(**kwargs)
         self.previous_record = previous_record
         self.linked_collection = linked_collection
         self.check_identifier = check_identifier
+        self.is_template = is_template
 
     @post_load
     def _post_load(self, data, **kwargs):
@@ -133,7 +137,7 @@ class RecordSchema(KadiSchema):
         return obj.extras
 
     def _deserialize_extras(self, value):
-        return ExtraSchema(many=True).load(value)
+        return ExtraSchema(is_template=self.is_template, many=True).load(value)
 
     def _generate_links(self, obj):
         links = {
@@ -271,10 +275,8 @@ class FileSchema(KadiSchema):
     def _post_load(self, data, **kwargs):
         name = data.get("name")
         if name is not None and self.record is not None:
-            file = File.query.filter(
-                File.record_id == self.record.id,
-                File.state == "active",
-                File.name == name,
+            file = self.record.files.filter(
+                File.state == "active", File.name == name
             ).first()
 
             if file is not None and (

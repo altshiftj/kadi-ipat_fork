@@ -176,7 +176,7 @@ def kadi_publish_record(record, provider, client, token, task):
 
         # Upload any extra metadata as JSON file called "_meta.json". If another file
         # with that name exists, it will be overwritten, which we should probably handle
-        # in the future.
+        # better in the future.
         if record.extras:
             response = client.put(
                 f"{deposit['links']['bucket']}/_meta.json",

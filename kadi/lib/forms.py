@@ -32,6 +32,7 @@ from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_username as _validate_username
 from .validation import validate_uuid
 from .validation import validator
+from kadi.modules.records.extras import ExtrasField
 
 
 class KadiForm(FlaskForm):
@@ -252,16 +253,13 @@ def field_to_dict(field):
 
     if field.data is None:
         data["data"] = ""
-    else:
-        if isinstance(field, FileField):
-            data["data"] = None
-        elif isinstance(field, UTCDateTimeField):
-            data["data"] = field._value()
 
-    # We use a separate value to prefill those fields, as the data itself does not
-    # contain enough information for that task.
-    if isinstance(field, (DynamicSelectField, DynamicMultiSelectField)):
-        data["initial"] = field.initial
+    if isinstance(field, FileField):
+        data["data"] = None
+    elif isinstance(field, (UTCDateTimeField, ExtrasField)):
+        data["data"] = field._value()
+    elif isinstance(field, (DynamicSelectField, DynamicMultiSelectField)):
+        data["data"] = field.initial
 
     if isinstance(field, SelectField):
         if field.choices is not None:

@@ -15,6 +15,7 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
@@ -46,10 +47,15 @@ def edit_template(id):
     template = Template.query.get_or_404(id)
 
     data = TemplateSchema(
-        previous_template=template, type=template.type, exclude=["type"], partial=True
+        previous_template=template,
+        template_type=template.type,
+        exclude=["type"],
+        partial=True,
     ).load_or_400()
 
-    update_template(template, **data)
+    if not update_template(template, **data):
+        return json_error_response(409, description="Error updating template.")
+
     db.session.commit()
 
     return json_response(200, TemplateSchema().dump(template))

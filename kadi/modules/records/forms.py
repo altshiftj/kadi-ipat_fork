@@ -26,12 +26,14 @@ from wtforms.validators import Length
 from wtforms.validators import NumberRange
 from wtforms.validators import ValidationError
 
+from .extras import ExtrasField
 from .models import Chunk
 from .models import File
 from .models import Record
 from .models import RecordLink
 from kadi.ext.db import db
 from kadi.lib.conversion import lower
+from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
@@ -52,9 +54,9 @@ from kadi.modules.permissions.core import has_permission
 class BaseRecordForm(KadiForm):
     """Base form class for use in creating or updating records.
 
-    :param template: (optional) A record template used for prefilling the form. Will
-        take precedence over the ``record`` parameter.
     :param record: (optional) A record used for prefilling the form.
+    :param template: (optional) A record or extras template used for prefilling the
+        form.
     """
 
     title = StringField(
@@ -79,7 +81,7 @@ class BaseRecordForm(KadiForm):
 
     type = DynamicSelectField(
         _l("Type"),
-        filters=[lower, normalize],
+        filters=[lower, normalize, none],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
         description=_l("Optional type of this record, e.g. dataset, device, etc."),
     )
@@ -120,31 +122,36 @@ class BaseRecordForm(KadiForm):
         description=_l("An optional list of keywords further describing the record."),
     )
 
+    extras = ExtrasField()
+
     def __init__(self, *args, record=None, template=None, **kwargs):
         data = None
 
-        if template is not None:
-            data = {
-                "title": template.data.get("title", ""),
-                "identifier": template.data.get("identifier", ""),
-                "description": template.data.get("description", ""),
-            }
-        elif record is not None:
+        # Prefill all simple fields using the data attribute.
+        if record is not None:
             data = {
                 "title": record.title,
                 "identifier": record.identifier,
                 "description": record.description,
                 "visibility": record.visibility,
+                "extras": record.extras,
             }
+        elif template is not None:
+            if template.type == "record":
+                data = {
+                    "title": template.data.get("title", ""),
+                    "identifier": template.data.get("identifier", ""),
+                    "description": template.data.get("description", ""),
+                    "extras": template.data.get("extras", []),
+                }
+            elif template.type == "extras":
+                data = {"extras": template.data}
 
         super().__init__(*args, data=data, **kwargs)
 
+        # Prefill all other fields separately, depending on whether the form was
+        # submitted or now.
         if self.is_submitted():
-            # Make sure to convert empty string data into None to keep missing type
-            # values consistent.
-            if not self.type.data:
-                self.type.data = None
-
             if self.type.data is not None:
                 self.type.initial = (self.type.data, self.type.data)
 
@@ -154,22 +161,6 @@ class BaseRecordForm(KadiForm):
                     self.license.initial = (license.name, license.title)
 
             self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
-
-        elif template is not None:
-            if template.data.get("type") is not None:
-                self._fields["type"].initial = (
-                    template.data["type"],
-                    template.data["type"],
-                )
-
-            if template.data.get("license") is not None:
-                license = License.query.filter_by(name=template.data["license"]).first()
-                if license is not None:
-                    self._fields["license"].initial = (license.name, license.title)
-
-            self._fields["tags"].initial = [
-                (tag, tag) for tag in sorted(template.data.get("tags", []))
-            ]
 
         elif record is not None:
             if record.type is not None:
@@ -183,6 +174,22 @@ class BaseRecordForm(KadiForm):
 
             self._fields["tags"].initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
+            ]
+
+        elif template is not None and template.type == "record":
+            if template.data.get("type") is not None:
+                self._fields["type"].initial = (
+                    template.data["type"],
+                    template.data["type"],
+                )
+
+            if template.data.get("license") is not None:
+                license = License.query.filter_by(name=template.data["license"]).first()
+                if license is not None:
+                    self._fields["license"].initial = (license.name, license.title)
+
+            self._fields["tags"].initial = [
+                (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
 
     def validate_license(self, license):
@@ -200,8 +207,7 @@ class NewRecordForm(BaseRecordForm):
     :param record: (optional) See :class:`BaseRecordForm`.
     :param template: (optional) See :class:`BaseRecordForm`.
     :param collection: (optional) A collection used for prefilling the linked
-        collections. When ``record`` is given, the collections of this record will take
-        precedence.
+        collections.
     :param user: (optional) A user that will be used for checking various permissions
         when prefilling the form. Defaults to the current user.
     """
@@ -227,6 +233,15 @@ class NewRecordForm(BaseRecordForm):
         self, *args, record=None, template=None, collection=None, user=None, **kwargs
     ):
         user = user if user is not None else current_user
+
+        if record is not None and not has_permission(user, "read", "record", record.id):
+            record = None
+
+        if template is not None and not has_permission(
+            user, "read", "template", template.id
+        ):
+            template = None
+
         super().__init__(*args, record=record, template=template, **kwargs)
 
         permitted_collections = (
@@ -237,8 +252,6 @@ class NewRecordForm(BaseRecordForm):
         )
         permitted_collection_ids = [c.id for c in permitted_collections]
 
-        # Set the initial values of the dynamic selections based on the submitted form
-        # data.
         if self.is_submitted():
             if self.linked_collections.data:
                 collections = Collection.query.filter(
@@ -258,8 +271,6 @@ class NewRecordForm(BaseRecordForm):
                 ):
                     self.copy_permission.initial = (record.id, "@" + record.identifier)
 
-        # Set the initial values of the dynamic selections based on the given
-        # arguments.
         else:
             if record is not None:
                 collections = record.collections.filter(

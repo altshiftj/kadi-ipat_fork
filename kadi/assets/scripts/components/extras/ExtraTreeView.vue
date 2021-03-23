@@ -27,7 +27,7 @@
       </span>
       <button type="button" class="btn btn-link text-primary pl-0 py-1" @click="$emit('focus-extra', extra)">
         <strong>
-          <span v-if="extra.key.value.trim() && nestedType !== 'list'">{{ extra.key.value }}</span>
+          <span v-if="nestedType !== 'list' && extra.key.value">{{ extra.key.value }}</span>
           <span v-else>({{ index + 1 }})</span>
         </strong>
         <span class="text-muted ml-2">

@@ -23,13 +23,14 @@ def test_new_collection_form(
     dummy_collection.set_tags([tag])
     add_link(dummy_collection.records, dummy_record, user=dummy_user)
 
-    # This record should not appear in the linked records in the form.
     user = new_user()
+    # This record should not appear in the linked records in the form.
     record = new_record(creator=user)
     add_link(dummy_collection.records, record, user=user)
 
     form = NewCollectionForm(collection=dummy_collection, user=dummy_user)
 
+    assert form.title.data == dummy_collection.title
     assert form.tags.initial == [(tag, tag)]
     assert form.linked_records.initial == [
         (dummy_record.id, f"@{dummy_record.identifier}")

@@ -24,10 +24,11 @@
                      handle=".sort-handle"
                      @start="startDrag"
                      @end="endDrag">
-        <div v-for="(extra, index) in extras" :key="`${extra.id}`">
+        <div v-for="(extra, index) in extras" :key="extra.id">
           <extra-field :extra="extra"
                        :index="index"
                        :toggle-copy="toggleCopy"
+                       :show-validation="showValidation"
                        :nested-type="nestedType"
                        :depth="depth"
                        @remove-extra="removeExtra(extra)"
@@ -66,6 +67,7 @@ export default {
   props: {
     extras: Array,
     toggleCopy: Boolean,
+    showValidation: Boolean,
     nestedType: {
       type: String,
       default: null,
@@ -76,46 +78,52 @@ export default {
     },
   },
   methods: {
-    getExtraFormdata(extra = null) {
+    getExtraFormdata(extra = null, copyErrors = true) {
       const extraFormdata = {
-        id: kadi.utils.randomAlnum(), // Unique key for v-for, so there are no issues when reordering extras.
-        isDragging: false, // To change an extra's appearance while dragging it.
-        key: {value: '', errors: []},
-        value: {value: '', errors: []},
-        unit: {value: '', errors: []},
+        id: kadi.utils.randomAlnum(),
+        isDragging: false,
+        editValidation: false,
         type: {value: 'str', errors: []},
+        key: {value: null, errors: []},
+        value: {value: null, errors: []},
+        unit: {value: null, errors: []},
+        validation: {value: null, errors: []},
       };
 
-      // Always deep copy the extra.
+      // Always perform a deep copy if an extra is to be copied.
       if (extra) {
-        // Assume the extra is formatted as formdata if the key is an object.
-        const isFormdata = typeof extra.key === 'object';
-        if (isFormdata) {
-          extraFormdata.key.errors = extra.key.errors;
-          extraFormdata.value.errors = extra.value.errors;
-          extraFormdata.unit.errors = extra.unit.errors;
-          extraFormdata.type.errors = extra.type.errors;
-        }
+        extraFormdata.editValidation = extra.editValidation || false;
 
-        /* All potential missing or nullable values have to be set to empty strings so all fields get initialized
-           correctly. */
-        extraFormdata.key.value = isFormdata ? extra.key.value : (extra.key ? extra.key : '');
-        extraFormdata.unit.value = isFormdata ? extra.unit.value : (extra.unit ? extra.unit : '');
-        extraFormdata.type.value = isFormdata ? extra.type.value : extra.type;
-        const value = isFormdata ? extra.value.value : (extra.value !== null ? extra.value : '');
+        // Assume the extra is formatted as formdata if the type (which should always exist) is an object.
+        const isFormdata = typeof extra.type === 'object';
+
+        for (const prop of ['type', 'key', 'value', 'unit', 'validation']) {
+          if (extra[prop]) {
+            const value = isFormdata ? extra[prop].value : extra[prop];
+            extraFormdata[prop].value = JSON.parse(JSON.stringify(value));
+
+            if (isFormdata && copyErrors) {
+              extraFormdata[prop].errors = extra[prop].errors.slice();
+            }
+          }
+        }
 
         if (kadi.utils.isNestedType(extraFormdata.type.value)) {
           extraFormdata.value.value = [];
-          value.forEach((extra) => extraFormdata.value.value.push(this.getExtraFormdata(extra)));
-        } else {
-          extraFormdata.value.value = value;
+
+          const value = isFormdata ? extra.value.value : extra.value;
+          if (Array.isArray(value)) {
+            value.forEach((extra) => {
+              extraFormdata.value.value.push(this.getExtraFormdata(extra, copyErrors));
+            });
+          }
         }
       }
 
       return extraFormdata;
     },
     addExtra(extra, createCheckpoint = true) {
-      const newExtra = this.getExtraFormdata(extra);
+      const newExtra = this.getExtraFormdata(extra, true);
       this.extras.push(newExtra);
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
@@ -135,7 +143,6 @@ export default {
       }
     },
     removeExtras(createCheckpoint = true) {
-      // Yes, this actually works and does not modify the prop directly.
       this.extras.length = 0;
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
@@ -143,8 +150,8 @@ export default {
     },
     copyExtra(extra) {
       const index = this.extras.indexOf(extra);
-      const copy = this.getExtraFormdata(extra);
-      this.extras.splice(index, 0, copy);
+      const copy = this.getExtraFormdata(extra, false);
+      this.extras.splice(index + 1, 0, copy);
       this.$emit('save-checkpoint');
     },
     focusExtra(extra) {

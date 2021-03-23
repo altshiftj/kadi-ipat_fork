@@ -17,13 +17,21 @@ from kadi.modules.records.mappings import RecordMapping
 def test_record_mapping(dummy_record):
     """Test if the mapping for records works correctly."""
     dummy_record.extras = [
-        {"key": "test", "type": "str", "value": None},
         {
-            "key": "test2",
-            "type": "dict",
-            "value": [{"key": "test", "type": "str", "value": "test"}],
+            "type": "str",
+            "key": "test",
+            "value": None,
         },
-        {"key": "test3", "type": "list", "value": [{"type": "str", "value": "test"}]},
+        {
+            "type": "dict",
+            "key": "test2",
+            "value": [{"type": "str", "key": "test", "value": "test"}],
+        },
+        {
+            "type": "list",
+            "key": "test3",
+            "value": [{"type": "int", "value": "test", "unit": "test"}],
+        },
     ]
 
     doc = RecordMapping.create_document(dummy_record)
@@ -31,7 +39,9 @@ def test_record_mapping(dummy_record):
     assert doc.meta.id == dummy_record.id
     assert doc.identifier == dummy_record.identifier
     assert doc.extras_str == [
-        {"key": "test", "type": "str", "value": None},
-        {"key": "test2.test", "type": "str", "value": "test"},
-        {"key": "test3.1", "type": "str", "value": "test"},
+        {"key": "test", "value": None},
+        {"key": "test2.test", "value": "test"},
+    ]
+    assert doc.extras_int == [
+        {"key": "test3.1", "value": "test", "unit": "test"},
     ]

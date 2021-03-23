@@ -33,13 +33,14 @@ def test_new_record_form_record(
     dummy_record.license = license
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
 
-    # This collection should not appear in the linked collections in the form.
     user = new_user()
+    # This collection should not appear in the linked collections in the form.
     collection = new_collection(creator=user)
     add_link(dummy_record.collections, collection, user=user)
 
     form = NewRecordForm(record=dummy_record, user=dummy_user)
 
+    assert form.title.data == dummy_record.title
     assert form.type.initial == (dummy_record.type, dummy_record.type)
     assert form.license.initial == (license.name, license.title)
     assert form.tags.initial == [(tag, tag)]
@@ -57,22 +58,29 @@ def test_new_record_form_template(db, dummy_template, dummy_user, new_collection
     license = License.create(name="name", title="title")
     db.session.commit()
 
-    dummy_template.data = {"type": "test", "license": "name", "tags": ["test"]}
-
-    type = dummy_template.data["type"]
-    tag = dummy_template.data["tags"][0]
+    dummy_template.data = {
+        "title": "test",
+        "type": "test",
+        "license": "name",
+        "tags": ["test"],
+        "extras": [],
+    }
 
     form = NewRecordForm(template=dummy_template, user=dummy_user)
 
+    tag = dummy_template.data["tags"][0]
+    type = dummy_template.data["type"]
+
+    assert form.title.data == dummy_template.data["title"]
     assert form.type.initial == (type, type)
     assert form.license.initial == (license.name, license.title)
     assert form.tags.initial == [(tag, tag)]
+    assert form.extras.data == dummy_template.data["extras"]
 
 
 def test_new_record_form_collection(dummy_collection, dummy_user):
     """Test if prefilling a "NewRecordForm" with a collection works correctly."""
     form = NewRecordForm(collection=dummy_collection, user=dummy_user)
-
     assert form.linked_collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]

@@ -17,11 +17,11 @@
   <div class="form-group mb-4">
     <div class="form-row" :class="{'drag-extra': extra.isDragging}">
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
-        <select name="extra_type"
-                class="custom-select custom-select-sm"
+        <select class="custom-select custom-select-sm"
                 tabindex="-1"
                 v-model="extra.type.value"
                 :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
+                :disabled="hasOptions && !extra.editValidation"
                 @change="changeType">
           <option value="str">String</option>
           <option value="int">Integer</option>
@@ -40,14 +40,13 @@
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">Key</span>
           </div>
-          <input name="extra_key"
-                 class="form-control"
-                 v-model="keyModel"
+          <input class="form-control"
+                 :value="keyModel"
                  :class="{'has-error': extra.key.errors.length > 0 && !extra.isDragging,
                           'font-weight-bold': isNestedType}"
                  :readonly="nestedType === 'list'"
                  :tabindex="nestedType === 'list' ? -1 : 0"
-                 @change="$emit('save-checkpoint')"
+                 @change="changeString('key', $event.target.value)"
                  ref="key">
         </div>
         <div v-show="!extra.isDragging">
@@ -57,32 +56,49 @@
       <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
-            <span class="input-group-text">Value</span>
+            <span class="input-group-text">
+              Value <strong class="text-danger" v-if="isRequired">*</strong>
+            </span>
           </div>
-          <input name="extra_value"
-                 class="form-control"
-                 v-model="valueModel"
+          <input class="form-control"
+                 :value="valueModel"
                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
-                 v-if="!['bool', 'date'].includes(extra.type.value)"
-                 @change="$emit('save-checkpoint')">
-          <select name="extra_value"
-                  class="custom-select"
-                  v-model="extra.value.value"
+                 v-if="!hasOptions && !['bool', 'date'].includes(extra.type.value)"
+                 @change="changeValue($event.target.value)">
+          <select class="custom-select"
+                  :value="valueModel"
                   :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
-                  v-if="extra.type.value === 'bool'"
-                  @change="$emit('save-checkpoint')">
+                  v-if="!hasOptions && extra.type.value === 'bool'"
+                  @change="changeValue($event.target.value)">
             <option value=""></option>
             <option value="true">true</option>
             <option value="false">false</option>
           </select>
-          <input type="hidden" name="extra_value" :value="extra.value.value" v-if="extra.type.value === 'date'">
+          <select class="custom-select"
+                  :value="valueModel"
+                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
+                  v-if="hasOptions"
+                  @change="changeValue($event.target.value)">
+            <option value=""></option>
+            <option :value="option" :key="i" v-for="(option, i) in extra.validation.value.options">{{ option }}</option>
+          </select>
+          <input type="hidden" :value="extra.value.value" v-if="extra.type.value === 'date'">
           <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
                             :initial-value="extra.value.value"
-                            @input="changeDate"
+                            @input="changeValue"
                             v-if="extra.type.value === 'date'">
           </date-time-picker>
+          <div class="input-group-append" v-if="!isNestedType && showValidation">
+            <button type="button"
+                    class="input-group-text btn"
+                    title="Toggle validation"
+                    @click="extra.editValidation = !extra.editValidation">
+              <i class="fas fa-chevron-up" v-if="extra.editValidation"></i>
+              <i class="fas fa-chevron-down" v-else></i>
+            </button>
+          </div>
         </div>
         <div v-show="!extra.isDragging">
           <div class="invalid-feedback" v-for="error in extra.value.errors" :key="error">{{ error }}</div>
@@ -93,11 +109,10 @@
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">Unit</span>
           </div>
-          <input name="extra_unit"
-                 class="form-control"
-                 v-model="unitModel"
+          <input class="form-control"
+                 :value="extra.unit.value"
                  :class="{'has-error': extra.unit.errors.length > 0 && !extra.isDragging}"
-                 @change="$emit('save-checkpoint')">
+                 @change="changeString('unit', $event.target.value)">
         </div>
         <div v-show="!extra.isDragging">
           <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
@@ -135,7 +150,15 @@
           </button>
         </div>
       </div>
-      <input name="extra_depth" type="hidden" :value="depth">
+    </div>
+    <div v-show="!isNestedType && extra.editValidation && !extra.isDragging">
+      <extra-validation :class="{'has-error': extra.validation.errors.length > 0}"
+                        :type="extra.type.value"
+                        :convert-value="convertValue"
+                        :initial-values="extra.validation.value"
+                        @validate="validate">
+      </extra-validation>
+      <div class="invalid-feedback" v-for="error in extra.validation.errors" :key="error">{{ error }}</div>
     </div>
     <div class="card mt-1 pl-3 py-2"
          :class="{'bg-nested': depth % 2 == 0}"
@@ -144,6 +167,7 @@
          v-show="!extra.isDragging">
       <extra-metadata :extras="extra.value.value"
                       :toggle-copy="toggleCopy"
+                      :show-validation="showValidation"
                       :nested-type="extra.type.value"
                       :depth="depth + 1"
                       @save-checkpoint="$emit('save-checkpoint')">
@@ -179,39 +203,10 @@ export default {
   props: {
     extra: Object,
     index: Number,
-    toggleCopy: {
-      type: Boolean,
-      default: false,
-    },
-    nestedType: {
-      type: String,
-      default: null,
-    },
-    depth: {
-      type: Number,
-      default: 0,
-    },
-  },
-  methods: {
-    changeType() {
-      const specialInputTypes = ['bool', 'date'];
-      if ((!this.isNestedType && kadi.utils.isNestedType(this.prevType))
-          || specialInputTypes.includes(this.extra.type.value)
-          || specialInputTypes.includes(this.prevType)) {
-        this.extra.value.value = '';
-      }
-
-      if (this.isNestedType && !kadi.utils.isNestedType(this.prevType)) {
-        this.$emit('init-nested-value');
-      }
-
-      this.prevType = this.extra.type.value;
-      this.$emit('save-checkpoint');
-    },
-    changeDate(value) {
-      this.extra.value.value = value;
-      this.$emit('save-checkpoint');
-    },
+    toggleCopy: Boolean,
+    showValidation: Boolean,
+    nestedType: String,
+    depth: Number,
   },
   computed: {
     keyModel: {
@@ -222,21 +217,8 @@ export default {
         this.extra.key.value = value;
       },
     },
-    valueModel: {
-      get() {
-        return this.isNestedType ? '' : this.extra.value.value;
-      },
-      set(value) {
-        this.extra.value.value = value;
-      },
-    },
-    unitModel: {
-      get() {
-        return ['int', 'float'].includes(this.extra.type.value) ? this.extra.unit.value : '';
-      },
-      set(value) {
-        this.extra.unit.value = value;
-      },
+    valueModel() {
+      return this.isNestedType ? '' : this.extra.value.value;
     },
     showUnit() {
       return ['int', 'float'].includes(this.extra.type.value);
@@ -244,25 +226,143 @@ export default {
     isNestedType() {
       return kadi.utils.isNestedType(this.extra.type.value);
     },
+    isRequired() {
+      return this.extra.validation.value && this.extra.validation.value.required;
+    },
+    hasOptions() {
+      return this.extra.validation.value && this.extra.validation.value.options;
+    },
   },
   watch: {
-    'extra.key.value'() {
-      this.extra.key.errors = [];
+    showValidation() {
+      if (!this.showValidation) {
+        this.extra.editValidation = false;
+      }
     },
-    'extra.value.value'() {
-      this.extra.value.errors = [];
+  },
+  methods: {
+    convertValue(value) {
+      if (value === null) {
+        return value;
+      }
+
+      let newValue = value;
+      if (typeof newValue === 'string') {
+        newValue = newValue.trim();
+      }
+
+      const type = this.extra.type.value;
+      if (type === 'str') {
+        newValue = String(newValue);
+      } else if (['int', 'float'].includes(type)) {
+        if (newValue) {
+          if (type === 'int') {
+            newValue = Number.parseInt(newValue, 10);
+          } else {
+            newValue = Number.parseFloat(newValue, 10);
+          }
+
+          if (isNaN(newValue)) {
+            newValue = 0;
+          }
+
+          if (type === 'int') {
+            if (newValue > Number.MAX_SAFE_INTEGER) {
+              newValue = Number.MAX_SAFE_INTEGER;
+            } else if (newValue < -Number.MAX_SAFE_INTEGER) {
+              newValue = -Number.MAX_SAFE_INTEGER;
+            }
+          } else if (!isFinite(newValue)) {
+            newValue = Number.MAX_VALUE;
+          }
+        }
+      } else if (type === 'bool') {
+        if (newValue === 'true') {
+          newValue = true;
+        } else if (newValue === 'false') {
+          newValue = false;
+        }
+      }
+
+      if (newValue === '') {
+        newValue = null;
+      }
+
+      return newValue;
     },
-    'extra.unit.value'() {
-      this.extra.unit.errors = [];
-    },
-    'extra.type.value'() {
-      this.extra.type.errors = [];
+    changeType() {
+      this.extra.value.value = this.convertValue(this.extra.value.value);
+
+      const specialInputTypes = ['bool', 'date'];
+      if ((!this.isNestedType && kadi.utils.isNestedType(this.prevType))
+          || specialInputTypes.includes(this.extra.type.value)
+          || specialInputTypes.includes(this.prevType)) {
+        this.extra.value.value = null;
+      }
+
+      if (this.isNestedType && !kadi.utils.isNestedType(this.prevType)) {
+        this.$emit('init-nested-value');
+      }
+
       this.prevType = this.extra.type.value;
+      // No need to create a checkpoint here, since changing a type also triggers the "validation" function, which will
+      // create the checkpoint only after possible changes in the validation based on the type have occured as well.
+    },
+    changeString(prop, value) {
+      const oldValue = this.extra[prop].value;
+      this.extra[prop].value = value;
+
+      let newValue = value.trim();
+      if (newValue === '') {
+        newValue = null;
+      }
+      this.extra[prop].value = newValue;
+
+      if (oldValue !== newValue) {
+        this.$emit('save-checkpoint');
+      }
+    },
+    changeValue(value) {
+      const oldValue = this.extra.value.value;
+      this.extra.value.value = value;
+
+      const newValue = this.convertValue(value);
+      this.extra.value.value = newValue;
+
+      if (oldValue !== newValue) {
+        this.$emit('save-checkpoint');
+      }
+    },
+    validate(validation) {
+      this.extra.validation.value = validation;
+
+      // Reset the value if it is not in any of the options.
+      if (validation && validation.options && !validation.options.includes(this.extra.value.value)) {
+        this.extra.value.value = null;
+      }
+
+      this.$emit('save-checkpoint');
+    },
+    keydownHandler(e) {
+      if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.extra.editValidation = !this.extra.editValidation;
+      }
     },
   },
   mounted() {
     this.extra.input = this.$refs.key;
     this.prevType = this.extra.type.value;
+
+    if (this.extra.validation.errors.length > 0) {
+      this.extra.editValidation = true;
+    }
+
+    this.$el.addEventListener('keydown', this.keydownHandler);
+  },
+  beforeDestroy() {
+    this.$el.removeEventListener('keydown', this.keydownHandler);
   },
 };
 </script>

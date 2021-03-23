@@ -38,5 +38,8 @@
                       :tags="true"
                       placeholder="{% trans %}Enter or search for tags{% endtrans %}">
 </dynamic-select-field>
-<metadata-editor template-endpoint="{{ url_for('api.select_templates', type='extras') }}" ref="editor">
+<metadata-editor template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
+                 :name="extrasField.name"
+                 :initial-values="extrasField.data"
+                 :is-template="true">
 </metadata-editor>

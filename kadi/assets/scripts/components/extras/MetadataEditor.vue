@@ -67,6 +67,17 @@
               <i class="fas fa-list"></i> Tree view
             </span>
           </button>
+          <button type="button"
+                  class="btn btn-link"
+                  tabindex="-1"
+                  :class="{'text-primary': showValidation, 'text-muted': !showValidation}"
+                  :title="showValidation ? 'Hide validation' : 'Show validation'"
+                  @click="showValidation = !showValidation"
+                  v-if="!isTemplate">
+            <span>
+              <i class="fas fa-check"></i> Validation
+            </span>
+          </button>
         </div>
         <popover-toggle toggle-class="btn btn-sm btn-link text-muted">
           <template #toggle>
@@ -87,7 +98,9 @@
               <dt class="col-3"><strong>Ctrl+E</strong></dt>
               <dd class="col-9">Toggle the tree/editor view.</dd>
               <dt class="col-3"><strong>Ctrl+I</strong></dt>
-              <dd class="col-9">Add a new entry in the same layer as the current input.</dd>
+              <dd class="col-9">Add a new entry in the same layer as the current entry.</dd>
+              <dt class="col-3"><strong>Ctrl+D</strong></dt>
+              <dd class="col-9">Toggle the validation menu of the current entry.</dd>
             </dl>
           </template>
         </popover-toggle>
@@ -95,7 +108,11 @@
     </div>
     <div :id="id" class="collapse show">
       <div v-show="!showTree">
-        <extra-metadata :extras="extras" :toggle-copy="toggleCopy" @save-checkpoint="saveCheckpoint" ref="extras">
+        <extra-metadata :extras="extras"
+                        :toggle-copy="toggleCopy"
+                        :show-validation="showValidation"
+                        @save-checkpoint="saveCheckpoint"
+                        ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
             <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
               <dynamic-selection placeholder="Select a metadata template"
@@ -114,6 +131,7 @@
         </div>
       </div>
     </div>
+    <input type="hidden" :name="name" :value="serializedExtras">
   </div>
 </template>
 
@@ -127,6 +145,7 @@ export default {
       extras: [],
       toggleCopy: false,
       showTree: false,
+      showValidation: false,
       numInitialFields: 3,
     };
   },
@@ -139,18 +158,67 @@ export default {
       type: String,
       default: 'Extra metadata',
     },
+    name: {
+      type: String,
+      default: 'extras',
+    },
+    initialValues: {
+      type: Array,
+      default: () => [],
+    },
     templateEndpoint: {
       type: String,
       default: null,
     },
+    isTemplate: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  computed: {
+    serializedExtras() {
+      return JSON.stringify(this.serializeExtras(this.extras));
+    },
   },
   methods: {
-    focusExtra(extra) {
-      this.showTree = false;
-      this.$nextTick(() => this.$refs.extras.focusExtra(extra));
+    serializeExtras(extras, nestedType = null) {
+      const newExtras = [];
+
+      for (const extra of extras) {
+        if (this.extraIsEmpty(extra, nestedType)) {
+          continue;
+        }
+
+        const newExtra = {
+          type: extra.type.value,
+          value: extra.value.value,
+        };
+
+        if (nestedType !== 'list') {
+          newExtra.key = extra.key.value;
+        }
+        if (['int', 'float'].includes(newExtra.type)) {
+          newExtra.unit = extra.unit.value;
+        }
+        if (extra.validation.value) {
+          newExtra.validation = extra.validation.value;
+        }
+
+        if (kadi.utils.isNestedType(newExtra.type)) {
+          newExtra.value = this.serializeExtras(newExtra.value, newExtra.type);
+        }
+
+        newExtras.push(newExtra);
+      }
+
+      return newExtras;
     },
-    extraIsEmpty(extra) {
-      if (extra.key.value === '' && extra.value.value === '' && extra.unit.value === '') {
+    extraIsEmpty(extra, nestedType = null) {
+      if (extra.key.value === null
+          && extra.value.value === null
+          && extra.unit.value === null
+          && extra.validation.value === null
+          && nestedType !== 'list') {
         return true;
       }
       return false;
@@ -159,16 +227,6 @@ export default {
       for (let i = 0; i < this.numInitialFields; i++) {
         this.$refs.extras.addExtra(null, false);
       }
-    },
-    initializeEditor(extras = null) {
-      this.$refs.extras.removeExtras(false);
-      if (extras) {
-        this.$refs.extras.addExtras(extras, false);
-      } else {
-        this.initializeFields();
-      }
-      this.resetCheckpoints();
-      this.saveCheckpoint();
     },
     resetEditor() {
       const reset = () => {
@@ -193,7 +251,7 @@ export default {
       axios.get(data.endpoint)
         .then((response) => {
           this.extras.slice().forEach((extra) => {
-            // Remove completely empty extras.
+            // Remove empty extras on the first level.
             if (this.extraIsEmpty(extra)) {
               this.$refs.extras.removeExtra(extra, false);
             }
@@ -202,6 +260,10 @@ export default {
           this.$refs.extras.addExtras(response.data.data);
         })
         .catch((error) => kadi.alert('Error loading template.', {xhr: error.request}));
+    },
+    focusExtra(extra) {
+      this.showTree = false;
+      this.$nextTick(() => this.$refs.extras.focusExtra(extra));
     },
     keydownHandler(e) {
       if (e.ctrlKey) {
@@ -231,6 +293,7 @@ export default {
     },
     getCheckpointData() {
       const checkpointData = [];
+      // Save a deep copy of the extra metadata.
       this.extras.forEach((extra) => checkpointData.push(this.$refs.extras.getExtraFormdata(extra)));
       return checkpointData;
     },
@@ -247,7 +310,17 @@ export default {
     /* eslint-enable no-unused-vars */
   },
   mounted() {
-    this.initializeEditor();
+    if (this.initialValues.length > 0) {
+      this.$refs.extras.addExtras(this.initialValues, false);
+    } else {
+      this.initializeFields();
+    }
+    this.saveCheckpoint();
+
+    if (this.isTemplate) {
+      this.showValidation = true;
+    }
+
     this.$el.addEventListener('keydown', this.keydownHandler);
   },
   beforeDestroy() {

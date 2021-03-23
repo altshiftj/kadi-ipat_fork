@@ -11,286 +11,365 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 import math
 
 import pytest
 from marshmallow import ValidationError
 from werkzeug.datastructures import MultiDict
 
+from kadi.lib.forms import KadiForm
 from kadi.lib.utils import parse_datetime_string
 from kadi.modules.records.extras import ExtraSchema
-from kadi.modules.records.extras import parse_extra_formdata
+from kadi.modules.records.extras import ExtrasField
+from kadi.modules.records.extras import MAX_INTEGER
 
 
 def test_extras_jsonb(dummy_record):
     """Check if the custom JSONB type for extras works correctly."""
-    dummy_record.extras = [{"key": "test", "type": "float", "value": 1e100}]
+    dummy_record.extras = [{"type": "float", "key": "test", "value": 1e100}]
     assert isinstance(dummy_record.extras[0]["value"], float)
 
 
 @pytest.mark.parametrize(
-    "data,extra",
+    "data,extra,is_template",
     [
-        ({"key": "test", "type": "str"}, {"key": "test", "type": "str", "value": None}),
-        ({"key": "test", "type": "str", "value": None}, None),
-        ({"key": "test", "type": "str", "value": "test"}, None),
         (
-            {"key": "test", "type": "str", "value": " "},
-            {"key": "test", "type": "str", "value": None},
+            {"type": " str ", "key": " test "},
+            {"type": "str", "key": "test", "value": None},
+            False,
         ),
         (
-            {"key": "test", "type": "int", "value": 123},
-            {"key": "test", "type": "int", "value": 123, "unit": None},
+            {"type": "str", "key": "test", "value": None},
+            None,
+            False,
         ),
-        ({"key": "test", "type": "float", "value": 1e123, "unit": "cm"}, None),
         (
-            {"key": "test", "type": "date", "value": "2020-01-01T12:34:56.789Z"},
+            {"type": "str", "key": "test", "value": " test "},
+            {"type": "str", "key": "test", "value": "test"},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "value": " ", "unit": None},
+            {"type": "str", "key": "test", "value": None},
+            False,
+        ),
+        (
+            {"type": "int", "key": "test", "value": " "},
+            {"type": "int", "key": "test", "value": None, "unit": None},
+            False,
+        ),
+        (
+            {"type": "int", "key": "test", "value": 123},
+            {"type": "int", "key": "test", "value": 123, "unit": None},
+            False,
+        ),
+        (
+            {"type": "float", "key": "test", "value": -123, "unit": None},
+            None,
+            False,
+        ),
+        (
+            {"type": "float", "key": "test", "value": 1e123, "unit": " cm "},
+            {"type": "float", "key": "test", "value": 1e123, "unit": "cm"},
+            False,
+        ),
+        (
+            {"type": "date", "key": "test", "value": "2020-01-01T12:34:56.789Z"},
             {
-                "key": "test",
                 "type": "date",
+                "key": "test",
                 "value": "2020-01-01T12:34:56.789000+00:00",
             },
+            False,
         ),
         (
             {
-                "key": "test",
                 "type": "date",
+                "key": "test",
                 "value": parse_datetime_string("2020-01-01T12:34:56.789Z"),
             },
             {
-                "key": "test",
                 "type": "date",
+                "key": "test",
                 "value": "2020-01-01T12:34:56.789000+00:00",
             },
+            False,
         ),
-        ({"key": "test", "type": "bool", "value": True}, None),
+        (
+            {"type": "bool", "key": "test", "value": True},
+            None,
+            False,
+        ),
+        (
+            {"type": "dict", "key": "test"},
+            {"type": "dict", "key": "test", "value": []},
+            False,
+        ),
         (
             {
-                "key": "test",
                 "type": "dict",
-                "value": [{"key": "test", "type": "str", "value": "test"}],
+                "key": "test",
+                "value": [{"type": "str", "key": "test", "value": "test"}],
             },
             None,
+            False,
         ),
         (
             {
-                "key": "test",
                 "type": "list",
+                "key": "test",
                 "value": [{"type": "str", "value": "test"}],
             },
             None,
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "value": "test", "validation": {}},
+            {"type": "str", "key": "test", "value": "test"},
+            False,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": "test",
+                "validation": {"required": True},
+            },
+            None,
+            False,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"required": True},
+            },
+            None,
+            True,
+        ),
+        (
+            {
+                "type": "dict",
+                "key": "test",
+                "value": [
+                    {
+                        "type": "str",
+                        "key": "test",
+                        "value": None,
+                        "validation": {"required": True},
+                    }
+                ],
+            },
+            None,
+            True,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"options": ["test", "test"]},
+            },
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"options": ["test"]},
+            },
+            False,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": "test",
+                "validation": {"required": True, "options": ["test"]},
+            },
+            None,
+            False,
         ),
     ],
 )
-def test_extra_schema_success(data, extra):
+def test_extra_schema_success(data, extra, is_template):
     """Test if the extra schema validates valid extras correctly."""
     if extra is None:
         extra = data
 
-    assert ExtraSchema().load(data) == extra
+    assert ExtraSchema(is_template=is_template).load(data) == extra
 
 
 @pytest.mark.parametrize(
-    "data",
+    "data,is_template",
     [
-        {},
-        {"key": "", "type": "str"},
-        {"key": " ", "unit": "test"},
-        {"key": "test", "type": " "},
-        {"key": "test", "type": "test"},
-        {"key": "str", "value": "test"},
-        {"type": "str", "value": "test"},
-        {"key": "", "type": "", "value": "", "unit": ""},
-        {"key": "str", "type": "str", "value": "test", "unit": "cm"},
-        {"key": "str", "type": "str", "value": "test", "test": "test"},
-        {"key": "test", "type": "str", "value": 123},
-        {"key": "test", "type": "int", "value": 123.0},
-        {"key": "test", "type": "int", "value": 2 ** 54},
-        {"key": "test", "type": "float", "value": "test"},
-        {"key": "test", "type": "float", "value": math.inf},
-        {"key": "test", "type": "float", "value": math.nan},
-        {"key": "test", "type": "date", "value": "test"},
-        {"key": "test", "type": "bool", "value": "true"},
-        {"key": "test", "type": "dict", "value": {}},
-        {
-            "key": "test",
-            "type": "dict",
-            "value": [{"key": "test", "type": "str"}, {"key": "test", "type": "str"}],
-        },
-        {"key": "test", "type": "list", "value": [{"key": "test"}]},
+        (
+            {},
+            False,
+        ),
+        (
+            {"type": "str"},
+            False,
+        ),
+        (
+            {"type": "str", "key": " "},
+            False,
+        ),
+        (
+            {"type": "test", "key": "test"},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "unit": "test"},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "value": 123},
+            False,
+        ),
+        (
+            {"type": "int", "key": "test", "value": "123"},
+            False,
+        ),
+        (
+            {"type": "int", "key": "test", "value": 123.0},
+            False,
+        ),
+        (
+            {"type": "int", "key": "test", "value": MAX_INTEGER + 1},
+            False,
+        ),
+        (
+            {"type": "int", "key": "test", "value": -(MAX_INTEGER + 1)},
+            False,
+        ),
+        (
+            {"type": "float", "key": "test", "value": math.inf},
+            False,
+        ),
+        (
+            {"type": "float", "key": "test", "value": math.nan},
+            False,
+        ),
+        (
+            {"type": "bool", "key": "test", "value": "true"},
+            False,
+        ),
+        (
+            {"type": "date", "key": "test", "value": "test"},
+            False,
+        ),
+        (
+            {"type": "dict", "key": "test", "value": {}},
+            False,
+        ),
+        (
+            {
+                "type": "dict",
+                "key": "test",
+                "value": [
+                    {"type": "str", "key": "test"},
+                    {"type": "str", "key": "test"},
+                ],
+            },
+            False,
+        ),
+        (
+            {"type": "list", "key": "test", "value": [{"type": "str", "key": "test"}]},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "validation": {"required": True}},
+            False,
+        ),
+        (
+            {"type": "dict", "key": "test", "validation": {"required": False}},
+            False,
+        ),
+        (
+            {
+                "type": "dict",
+                "key": "test",
+                "value": [
+                    {"type": "str", "key": "test", "validation": {"required": True}}
+                ],
+            },
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "validation": {"options": []}},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "validation": {"options": [None]}},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "validation": {"options": [1]}},
+            False,
+        ),
+        (
+            {"type": "bool", "key": "test", "validation": {"options": [True]}},
+            False,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": "test",
+                "validation": {"options": ["test2"]},
+            },
+            False,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": "test",
+                "validation": {"options": ["test2"]},
+            },
+            True,
+        ),
     ],
 )
-def test_extra_schema_error(data):
+def test_extra_schema_error(data, is_template):
     """Test if the extra schema validates invalid extras correctly."""
     with pytest.raises(ValidationError):
-        ExtraSchema().load(data)
+        ExtraSchema(is_template=is_template).load(data)
 
 
-@pytest.mark.parametrize(
-    "formdata,extra",
-    [
-        (
-            [
-                ("extra_key", "test"),
-                ("extra_type", "str"),
-                ("extra_value", ""),
-                ("extra_unit", "cm"),
-                ("extra_depth", "0"),
-            ],
-            {"key": "test", "type": "str", "value": None},
-        ),
-        (
-            [
-                ("extra_key", "test"),
-                ("extra_type", "int"),
-                ("extra_value", "123"),
-                ("extra_unit", "cm"),
-                ("extra_depth", "0"),
-            ],
-            {"key": "test", "type": "int", "value": 123, "unit": "cm"},
-        ),
-        (
-            [
-                ("extra_key", "test"),
-                ("extra_type", "float"),
-                ("extra_value", "1e123"),
-                ("extra_unit", ""),
-                ("extra_depth", "0"),
-            ],
-            {"key": "test", "type": "float", "value": 1e123, "unit": None},
-        ),
-        (
-            [
-                ("extra_key", "test"),
-                ("extra_type", "bool"),
-                ("extra_value", "true"),
-                ("extra_unit", "cm"),
-                ("extra_depth", "0"),
-            ],
-            {"key": "test", "type": "bool", "value": True},
-        ),
-        (
-            [
-                ("extra_key", "test"),
-                ("extra_type", "date"),
-                ("extra_value", "2020-01-01T12:34:56.789Z"),
-                ("extra_unit", "cm"),
-                ("extra_depth", "0"),
-            ],
-            {
-                "key": "test",
-                "type": "date",
-                "value": "2020-01-01T12:34:56.789000+00:00",
-            },
-        ),
-        (
-            [
-                ("extra_key", "test"),
-                ("extra_key", "test"),
-                ("extra_type", "dict"),
-                ("extra_type", "str"),
-                ("extra_value", ""),
-                ("extra_value", "test"),
-                ("extra_unit", ""),
-                ("extra_unit", ""),
-                ("extra_depth", "0"),
-                ("extra_depth", "1"),
-            ],
-            {
-                "key": "test",
-                "type": "dict",
-                "value": [{"key": "test", "type": "str", "value": "test"}],
-            },
-        ),
-        (
-            [
-                ("extra_key", "test"),
-                ("extra_key", "test"),
-                ("extra_type", "list"),
-                ("extra_type", "str"),
-                ("extra_value", ""),
-                ("extra_value", "test"),
-                ("extra_unit", ""),
-                ("extra_unit", ""),
-                ("extra_depth", "0"),
-                ("extra_depth", "1"),
-            ],
-            {
-                "key": "test",
-                "type": "list",
-                "value": [{"type": "str", "value": "test"}],
-            },
-        ),
-    ],
-)
-def test_parse_extra_formdata_success(formdata, extra):
-    """Test if valid extra formdata is parsed correctly."""
-    parsed_extras = parse_extra_formdata(formdata=MultiDict(formdata))
+def test_extras_field():
+    """Test if the extras form field works correctly."""
+    data = [
+        {
+            "type": "str",
+            "key": "test",
+            "value": None,
+            "validation": {"required": True},
+        }
+    ]
 
-    assert parsed_extras.is_valid
-    assert parsed_extras.values == [extra]
+    class _TestForm(KadiForm):
+        test = ExtrasField(is_template=True)
 
+    form = _TestForm(formdata=MultiDict({"test": [json.dumps(data)]}))
 
-@pytest.mark.parametrize(
-    "formdata",
-    [
-        [
-            ("extra_key", "test"),
-            ("extra_type", "test"),
-            ("extra_value", "test"),
-            ("extra_unit", "cm"),
-            ("extra_depth", "0"),
-        ],
-        [
-            ("extra_key", ""),
-            ("extra_type", "test"),
-            ("extra_value", "test"),
-            ("extra_unit", "cm"),
-            ("extra_depth", "0"),
-        ],
-        [
-            ("extra_key", "test"),
-            ("extra_type", "int"),
-            ("extra_value", "test"),
-            ("extra_unit", "cm"),
-            ("extra_depth", "0"),
-        ],
-        [
-            ("extra_key", "test"),
-            ("extra_type", "float"),
-            ("extra_value", "test"),
-            ("extra_unit", ""),
-            ("extra_depth", "0"),
-        ],
-        [
-            ("extra_key", "test"),
-            ("extra_type", "bool"),
-            ("extra_value", "test"),
-            ("extra_unit", "cm"),
-            ("extra_depth", "0"),
-        ],
-        [
-            ("extra_key", "test"),
-            ("extra_type", "date"),
-            ("extra_value", "test"),
-            ("extra_unit", "cm"),
-            ("extra_depth", "0"),
-        ],
-        [
-            ("extra_key", "test"),
-            ("extra_key", "test"),
-            ("extra_type", "dict"),
-            ("extra_type", "str"),
-            ("extra_value", ""),
-            ("extra_value", "test"),
-            ("extra_unit", ""),
-            ("extra_unit", ""),
-            ("extra_depth", "0"),
-            ("extra_depth", "0"),
-        ],
-    ],
-)
-def test_parse_extra_formdata_error(formdata):
-    """Test if invalid extra formdata is parsed correctly."""
-    parsed_extras = parse_extra_formdata(formdata=MultiDict(formdata))
-    assert not parsed_extras.is_valid
+    assert form.validate()
+    assert form.test.data == data
+
+    class _TestForm(KadiForm):
+        test = ExtrasField()
+
+    form = _TestForm(formdata=MultiDict({"test": [json.dumps(data)]}))
+
+    assert not form.validate()
+    assert "Invalid extra metadata." in form.errors["test"]
+    assert form.test._value() == [
+        {
+            "type": {"value": "str", "errors": []},
+            "key": {"value": "test", "errors": []},
+            "value": {"value": None, "errors": ["Value is required."]},
+            "unit": {"value": None, "errors": []},
+            "validation": {"value": {"required": True}, "errors": []},
+        }
+    ]

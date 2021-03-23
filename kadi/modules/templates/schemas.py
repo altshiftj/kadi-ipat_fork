@@ -38,8 +38,8 @@ class TemplateSchema(KadiSchema):
 
     :param previous_template: (optional) A template whose identifier should be excluded
         when checking for duplicates while deserializing.
-    :param type: (optional) The type of the template. Used when deserializing the data
-        and no type is given.
+    :param template_type: (optional) The type of the template. Used when deserializing
+        the data and it contains no type value.
     """
 
     id = fields.Integer(dump_only=True)
@@ -77,10 +77,10 @@ class TemplateSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(self, previous_template=None, type=None, **kwargs):
+    def __init__(self, previous_template=None, template_type=None, **kwargs):
         super().__init__(**kwargs)
         self.previous_template = previous_template
-        self.type = type
+        self.template_type = template_type
 
     @post_load
     def _post_load(self, data, **kwargs):
@@ -89,15 +89,15 @@ class TemplateSchema(KadiSchema):
         if "data" not in data:
             return data
 
-        # Remove the data if it cannot be validated against a given type.
-        current_type = data.get("type") or self.type
-        if current_type is None and "data" in data:
-            del data["data"]
+        current_type = data.get("type") or self.template_type
 
         try:
             if current_type == "record":
                 data["data"] = RecordSchema(
-                    check_identifier=False, exclude=["id", "visibility"], partial=True
+                    check_identifier=False,
+                    is_template=True,
+                    exclude=["id", "visibility"],
+                    partial=True,
                 ).load(data["data"])
 
                 # Since the RecordSchema is loaded partially, we fill any missing
@@ -117,7 +117,13 @@ class TemplateSchema(KadiSchema):
                         data["data"][key] = value
 
             elif current_type == "extras":
-                data["data"] = ExtraSchema(many=True).load(data["data"])
+                data["data"] = ExtraSchema(is_template=True, many=True).load(
+                    data["data"]
+                )
+
+            else:
+                # Will also be triggered when providing an invalid type directly.
+                raise ValidationError("Invalid value.", "type")
 
         except ValidationError as e:
             raise ValidationError(e.messages, "data") from e

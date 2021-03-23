@@ -33,7 +33,7 @@ def test_create_record(dummy_user):
         type="test",
         description="# test",
         license="invalid",
-        extras=[{"key": "sample_key", "value": "sample_value", "type": "str"}],
+        extras=[{"type": "str", "key": "sample_key", "value": "sample_value"}],
         tags=["test"],
         visibility="private",
     )

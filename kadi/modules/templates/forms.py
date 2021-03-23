@@ -11,8 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from copy import deepcopy
+
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
+from flask_login import current_user
 from wtforms import StringField
 from wtforms import SubmitField
 from wtforms.validators import DataRequired
@@ -21,6 +24,7 @@ from wtforms.validators import ValidationError
 
 from .models import Template
 from kadi.lib.conversion import lower
+from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
@@ -33,6 +37,9 @@ from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
 from kadi.lib.tags.models import Tag
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.records.extras import ExtrasField
+from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record
 
 
@@ -98,7 +105,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_type = DynamicSelectField(
         _l("Type"),
-        filters=[lower, normalize],
+        filters=[lower, normalize, none],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
         description=_l("Optional type of a record, e.g. dataset, device, etc."),
     )
@@ -126,24 +133,25 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         description=_l("An optional list of keywords further describing the record."),
     )
 
+    record_extras = ExtrasField(is_template=True)
+
     def __init__(self, *args, template=None, **kwargs):
         data = None
 
+        # Prefill all simple fields using the data attribute.
         if template is not None:
             data = {
                 "record_title": template.data.get("title", ""),
                 "record_identifier": template.data.get("identifier", ""),
                 "record_description": template.data.get("description", ""),
+                "record_extras": template.data.get("extras", []),
             }
 
         super().__init__(*args, template=template, data=data, **kwargs)
 
+        # Prefill all other fields separately, depending on whether the form was
+        # submitted or now.
         if self.is_submitted():
-            # Make sure to convert empty string data into None to keep missing type
-            # values consistent.
-            if not self.record_type.data:
-                self.record_type.data = None
-
             if self.record_type.data is not None:
                 self.record_type.initial = (
                     self.record_type.data,
@@ -192,6 +200,46 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             raise ValidationError(_("Not a valid license."))
 
 
+class BaseExtrasTemplateForm(BaseTemplateForm):
+    """Base form class for use in creating or updating extras templates.
+
+    :param template: (optional) See :class:`BaseTemplateForm`.
+    :param record: (optional) A record used for prefilling the extra metadata. All
+        values of this metadata will be removed.
+    """
+
+    extras = ExtrasField(is_template=True)
+
+    def __init__(self, *args, template=None, record=None, **kwargs):
+        data = None
+
+        if template is not None:
+            data = {"extras": template.data}
+        elif record is not None:
+            data = {"extras": self._remove_extra_values(record.extras)}
+
+        super().__init__(*args, template=template, data=data, **kwargs)
+
+    def _remove_extra_values(self, extras):
+        new_extras = []
+
+        for extra in extras:
+            new_extra = {}
+
+            for key in ["type", "key", "unit", "validation"]:
+                if key in extra:
+                    new_extra[key] = deepcopy(extra[key])
+
+            if is_nested_type(extra["type"]):
+                new_extra["value"] = self._remove_extra_values(extra["value"])
+            else:
+                new_extra["value"] = None
+
+            new_extras.append(new_extra)
+
+        return new_extras
+
+
 class NewTemplateFormMixin:
     """Mixin class for forms used in creating new templates."""
 
@@ -203,11 +251,47 @@ class NewTemplateFormMixin:
 
 
 class NewRecordTemplateForm(NewTemplateFormMixin, BaseRecordTemplateForm):
-    """A form for use in creating new record templates."""
+    """A form for use in creating new record templates.
+
+    :param template: (optional) See :class:`BaseRecordTemplateForm`.
+    :param user: (optional) A user that will be used for checking various permissions
+        when prefilling the form. Defaults to the current user.
+    """
+
+    def __init__(self, *args, template=None, user=None, **kwargs):
+        user = user if user is not None else current_user
+
+        if template is not None and (
+            template.type != "record"
+            or not has_permission(user, "read", "template", template.id)
+        ):
+            template = None
+
+        super().__init__(*args, template=template, **kwargs)
 
 
-class NewExtrasTemplateForm(NewTemplateFormMixin, BaseTemplateForm):
-    """A form for use in creating new extras templates."""
+class NewExtrasTemplateForm(NewTemplateFormMixin, BaseExtrasTemplateForm):
+    """A form for use in creating new extras templates.
+
+    :param template: (optional) See :class:`BaseExtrasTemplateForm`.
+    :param record: (optional) See :class:`BaseExtrasTemplateForm`.
+    :param user: (optional) A user that will be used for checking various permissions
+        when prefilling the form. Defaults to the current user.
+    """
+
+    def __init__(self, *args, template=None, record=None, user=None, **kwargs):
+        user = user if user is not None else current_user
+
+        if template is not None and (
+            template.type != "extras"
+            or not has_permission(user, "read", "template", template.id)
+        ):
+            template = None
+
+        if record is not None and not has_permission(user, "read", "record", record.id):
+            record = None
+
+        super().__init__(*args, template=template, record=record, **kwargs)
 
 
 class EditTemplateFormMixin:
@@ -231,7 +315,7 @@ class EditRecordTemplateForm(EditTemplateFormMixin, BaseRecordTemplateForm):
     """A form for use in updating record templates."""
 
 
-class EditExtrasTemplateForm(EditTemplateFormMixin, BaseTemplateForm):
+class EditExtrasTemplateForm(EditTemplateFormMixin, BaseExtrasTemplateForm):
     """A form for use in updating extras templates."""
 
 

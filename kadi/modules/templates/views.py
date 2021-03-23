@@ -17,7 +17,6 @@ from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
-from flask_login import current_user
 from flask_login import login_required
 
 from .blueprint import bp
@@ -37,10 +36,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import permission_required
-from kadi.modules.records.extras import is_nested_type
-from kadi.modules.records.extras import parse_extra_formdata
 from kadi.modules.records.models import Record
 
 
@@ -60,51 +56,31 @@ def templates():
 @permission_required("create", "template", None)
 def new_template(type, qparams):
     """Page to create a new template."""
-    copied_template = None
-    template_record = None
+    template = None
+    record = None
 
     if request.method == "GET":
         # Copy a template's metadata.
         if qparams["template"] is not None:
             template = Template.query.get(qparams["template"])
 
-            if (
-                template is not None
-                and template.type == type
-                and has_permission(current_user, "read", "template", template.id)
-            ):
-                copied_template = template
-
-        # Copy a record's extra metadata (without values), currently only for "extras"
-        # template.
+        # Copy a record's extra metadata to an "extras" template (without values).
         if qparams["record"] is not None:
             record = Record.query.get(qparams["record"])
 
-            if record is not None and has_permission(
-                current_user, "read", "record", record.id
-            ):
-                template_record = record
-
     if type == "record":
-        return _new_record_template(copied_template)
+        return _new_record_template(template)
     if type == "extras":
-        return _new_extras_template(copied_template, template_record)
+        return _new_extras_template(template, record)
 
     abort(404)
 
 
-def _new_record_template(copied_template):
-    form = NewRecordTemplateForm(template=copied_template)
-
-    extra_metadata = []
-    if request.method == "GET" and copied_template is not None:
-        extra_metadata = copied_template.data.get("extras", [])
+def _new_record_template(template):
+    form = NewRecordTemplateForm(template=template)
 
     if request.method == "POST":
-        parsed_extras = parse_extra_formdata()
-        extra_metadata = parsed_extras.formdata
-
-        if form.validate() and parsed_extras.is_valid:
+        if form.validate():
             data = {
                 "title": form.record_title.data,
                 "identifier": form.record_identifier.data,
@@ -112,7 +88,7 @@ def _new_record_template(copied_template):
                 "description": form.record_description.data,
                 "license": form.record_license.data,
                 "tags": form.record_tags.data,
-                "extras": parsed_extras.values,
+                "extras": form.record_extras.data,
             }
 
             template = create_template(
@@ -121,10 +97,12 @@ def _new_record_template(copied_template):
                 data=data,
                 type="record",
             )
-            db.session.commit()
 
-            flash(_("Template created successfully."), "success")
-            return redirect(url_for("templates.view_template", id=template.id))
+            if template:
+                db.session.commit()
+
+                flash(_("Template created successfully."), "success")
+                return redirect(url_for("templates.view_template", id=template.id))
 
         flash(_("Error creating template."), "danger")
 
@@ -134,47 +112,29 @@ def _new_record_template(copied_template):
         type="record",
         form=form,
         js_resources={
-            "extras": extra_metadata,
             "title_field": field_to_dict(form.title),
+            "extras_field": field_to_dict(form.record_extras),
         },
     )
 
 
-def _remove_extra_values(extras):
-    # Removing the values inline is fine in this case, as we only work on a "copy".
-    for extra in extras:
-        if is_nested_type(extra["type"]):
-            _remove_extra_values(extra["value"])
-        else:
-            extra["value"] = None
-
-
-def _new_extras_template(copied_template, template_record):
-    form = NewExtrasTemplateForm(template=copied_template)
-
-    extra_metadata = []
-    if request.method == "GET":
-        if template_record is not None:
-            extra_metadata = template_record.extras
-            _remove_extra_values(extra_metadata)
-        if copied_template is not None:
-            extra_metadata = copied_template.data
+def _new_extras_template(template, record):
+    form = NewExtrasTemplateForm(template=template, record=record)
 
     if request.method == "POST":
-        parsed_extras = parse_extra_formdata()
-        extra_metadata = parsed_extras.formdata
-
-        if form.validate() and parsed_extras.is_valid:
+        if form.validate():
             template = create_template(
                 identifier=form.identifier.data,
                 title=form.title.data,
-                data=parsed_extras.values,
+                data=form.extras.data,
                 type="extras",
             )
-            db.session.commit()
 
-            flash(_("Template created successfully."), "success")
-            return redirect(url_for("templates.view_template", id=template.id))
+            if template:
+                db.session.commit()
+
+                flash(_("Template created successfully."), "success")
+                return redirect(url_for("templates.view_template", id=template.id))
 
         flash(_("Error creating template."), "danger")
 
@@ -184,8 +144,8 @@ def _new_extras_template(copied_template, template_record):
         type="extras",
         form=form,
         js_resources={
-            "extras": extra_metadata,
             "title_field": field_to_dict(form.title),
+            "extras_field": field_to_dict(form.extras),
         },
     )
 
@@ -206,13 +166,9 @@ def edit_template(id):
 
 def _edit_record_template(template):
     form = EditRecordTemplateForm(template)
-    extra_metadata = template.data.get("extras", [])
 
     if request.method == "POST":
-        parsed_extras = parse_extra_formdata()
-        extra_metadata = parsed_extras.formdata
-
-        if form.validate() and parsed_extras.is_valid:
+        if form.validate():
             data = {
                 "title": form.record_title.data,
                 "identifier": form.record_identifier.data,
@@ -220,19 +176,19 @@ def _edit_record_template(template):
                 "description": form.record_description.data,
                 "license": form.record_license.data,
                 "tags": form.record_tags.data,
-                "extras": parsed_extras.values,
+                "extras": form.record_extras.data,
             }
 
-            update_template(
+            if update_template(
                 template,
                 identifier=form.identifier.data,
                 title=form.title.data,
                 data=data,
-            )
-            db.session.commit()
+            ):
+                db.session.commit()
 
-            flash(_("Changes saved successfully."), "success")
-            return redirect(url_for("templates.view_template", id=template.id))
+                flash(_("Changes saved successfully."), "success")
+                return redirect(url_for("templates.view_template", id=template.id))
 
         flash(_("Error editing template."), "danger")
 
@@ -242,31 +198,27 @@ def _edit_record_template(template):
         template=template,
         form=form,
         js_resources={
-            "extras": extra_metadata,
             "title_field": field_to_dict(form.title),
+            "extras_field": field_to_dict(form.record_extras),
         },
     )
 
 
 def _edit_extras_template(template):
     form = EditExtrasTemplateForm(template)
-    extra_metadata = template.data
 
     if request.method == "POST":
-        parsed_extras = parse_extra_formdata()
-        extra_metadata = parsed_extras.formdata
-
-        if form.validate() and parsed_extras.is_valid:
-            update_template(
+        if form.validate():
+            if update_template(
                 template,
                 identifier=form.identifier.data,
                 title=form.title.data,
-                data=parsed_extras.values,
-            )
-            db.session.commit()
+                data=form.extras.data,
+            ):
+                db.session.commit()
 
-            flash(_("Changes saved successfully."), "success")
-            return redirect(url_for("templates.view_template", id=template.id))
+                flash(_("Changes saved successfully."), "success")
+                return redirect(url_for("templates.view_template", id=template.id))
 
         flash(_("Error editing template."), "danger")
 
@@ -276,8 +228,8 @@ def _edit_extras_template(template):
         template=template,
         form=form,
         js_resources={
-            "extras": extra_metadata,
             "title_field": field_to_dict(form.title),
+            "extras_field": field_to_dict(form.extras),
         },
     )
 

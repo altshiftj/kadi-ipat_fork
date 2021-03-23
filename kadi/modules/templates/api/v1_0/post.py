@@ -15,6 +15,7 @@ from functools import partial
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
@@ -44,6 +45,9 @@ route = partial(bp.route, methods=["POST"])
 def new_template(schema):
     """Create a new template."""
     template = create_template(**schema.load_or_400())
+    if not template:
+        return json_error_response(409, description="Error creating template.")
+
     db.session.commit()
 
     return json_response(201, schema.dump(template))

@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+from marshmallow import ValidationError
+
 from kadi.modules.templates.schemas import TemplateSchema
 
 
@@ -29,7 +32,7 @@ def test_template_schema_post_load_record():
     schema = TemplateSchema(only=["data", "type"])
     assert schema.load({"data": {}, "type": "record"})["data"] == default_data
 
-    schema = TemplateSchema(only=["data"], type="record")
+    schema = TemplateSchema(only=["data"], template_type="record")
     assert schema.load({"data": {"title": "test"}})["data"] == {
         **default_data,
         "title": "test",
@@ -41,7 +44,11 @@ def test_template_schema_post_load_extras():
     schema = TemplateSchema(only=["data", "type"])
     assert schema.load({"data": [], "type": "extras"})["data"] == []
 
-    schema = TemplateSchema(only=["data"], type="extras")
-    assert schema.load({"data": [{"key": "test", "type": "str"}]})["data"] == [
-        {"key": "test", "type": "str", "value": None}
+    schema = TemplateSchema(only=["data"], template_type="extras")
+    assert schema.load({"data": [{"type": "str", "key": "test"}]})["data"] == [
+        {"type": "str", "key": "test", "value": None}
     ]
+
+    schema = TemplateSchema(only=["data"], template_type="test")
+    with pytest.raises(ValidationError):
+        assert schema.load({"data": []})

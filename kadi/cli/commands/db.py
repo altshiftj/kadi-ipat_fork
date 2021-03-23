@@ -198,8 +198,8 @@ def test_data(i_am_sure):
                 description="This is a sample record.",
                 visibility="private" if i <= 15 else "public",
                 extras=[
-                    {"key": "sample 1", "value": "test", "type": "str"},
-                    {"key": "sample 2", "value": 3.141, "type": "float", "unit": "cm"},
+                    {"type": "str", "key": "sample 1", "value": "test"},
+                    {"type": "float", "key": "sample 2", "value": 3.141, "unit": "cm"},
                 ],
                 tags=["sample tag", "sample record tag"],
             )

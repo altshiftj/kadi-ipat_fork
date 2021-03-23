@@ -39,6 +39,37 @@ class ExtraMapping(InnerDoc):
     )
 
 
+class ExtraMappingString(ExtraMapping):
+    """Search mapping for extra record metadata as string.
+
+    See :attr:`.Record.extras`.
+    """
+
+    value = Text(analyzer=MappingMixin.trigram_analyzer, fields={"keyword": Keyword()})
+
+
+class ExtraMappingInteger(ExtraMapping):
+    """Search mapping for extra record metadata as integer.
+
+    Uses long values for the internal representation. See :attr:`.Record.extras`.
+    """
+
+    value = Long()
+
+    unit = Text()
+
+
+class ExtraMappingFloat(ExtraMapping):
+    """Search mapping for extra record metadata as float.
+
+    Uses double values for the internal representation. See :attr:`.Record.extras`.
+    """
+
+    value = Double()
+
+    unit = Text()
+
+
 class ExtraMappingBoolean(ExtraMapping):
     """Search mapping for extra record metadata as boolean.
 
@@ -55,37 +86,6 @@ class ExtraMappingDate(ExtraMapping):
     """
 
     value = Date(default_timezone="UTC")
-
-
-class ExtraMappingFloat(ExtraMapping):
-    """Search mapping for extra record metadata as float.
-
-    Uses double values for the internal representation. See :attr:`.Record.extras`.
-    """
-
-    value = Double()
-
-    unit = Text()
-
-
-class ExtraMappingInteger(ExtraMapping):
-    """Search mapping for extra record metadata as integer.
-
-    Uses long values for the internal representation. See :attr:`.Record.extras`.
-    """
-
-    value = Long()
-
-    unit = Text()
-
-
-class ExtraMappingString(ExtraMapping):
-    """Search mapping for extra record metadata as string.
-
-    See :attr:`.Record.extras`.
-    """
-
-    value = Text(analyzer=MappingMixin.trigram_analyzer, fields={"keyword": Keyword()})
 
 
 class RecordMapping(Document, MappingMixin):
@@ -117,15 +117,39 @@ class RecordMapping(Document, MappingMixin):
 
     last_modified = Date(required=True, default_timezone="UTC")
 
+    extras_str = Nested(ExtraMappingString)
+
+    extras_int = Nested(ExtraMappingInteger)
+
+    extras_float = Nested(ExtraMappingFloat)
+
     extras_bool = Nested(ExtraMappingBoolean)
 
     extras_date = Nested(ExtraMappingDate)
 
-    extras_float = Nested(ExtraMappingFloat)
+    @classmethod
+    def _flatten_extras(cls, extras, key_prefix=""):
+        flat_extras = []
 
-    extras_int = Nested(ExtraMappingInteger)
+        for index, extra in enumerate(extras):
+            if is_nested_type(extra["type"]):
+                flat_extras += cls._flatten_extras(
+                    extra["value"],
+                    key_prefix=f"{key_prefix}{extra.get('key', index + 1)}.",
+                )
+            else:
+                # A shallow copy is good enough here, since only keys, (non-nested)
+                # values and possibly units are taken later on.
+                new_extra = dict(extra)
 
-    extras_str = Nested(ExtraMappingString)
+                if "key" in extra:
+                    new_extra["key"] = f"{key_prefix}{extra['key']}"
+                else:
+                    new_extra["key"] = f"{key_prefix}{index + 1}"
+
+                flat_extras.append(new_extra)
+
+        return flat_extras
 
     @classmethod
     def create_document(cls, obj):
@@ -143,47 +167,23 @@ class RecordMapping(Document, MappingMixin):
                 setattr(document, attr, getattr(obj, attr))
 
         type_container = {
+            "extras_str": [],
+            "extras_int": [],
+            "extras_float": [],
             "extras_bool": [],
             "extras_date": [],
-            "extras_float": [],
-            "extras_int": [],
-            "extras_str": [],
         }
 
-        flat_extras = cls.flatten_extras(obj.extras)
-        for item in flat_extras:
-            type_container["extras_" + item["type"]].append(item)
+        flat_extras = cls._flatten_extras(obj.extras)
+        for extra in flat_extras:
+            new_extra = {"key": extra["key"], "value": extra["value"]}
 
-        for type_name, type_list in type_container.items():
-            setattr(document, type_name, type_list)
+            if "unit" in extra:
+                new_extra["unit"] = extra["unit"]
+
+            type_container["extras_" + extra["type"]].append(new_extra)
+
+        for type_name, extras in type_container.items():
+            setattr(document, type_name, extras)
 
         return document
-
-    @classmethod
-    def flatten_extras(cls, extras):
-        """Flatten extra metadata of a record for indexing purposes.
-
-        :param extras: The extra metadata to be flattened.
-        :return: A flattened copy of the extra metadata.
-        """
-        return cls._flatten_extras(extras)
-
-    @classmethod
-    def _flatten_extras(cls, extras, key=""):
-        flat_extras = []
-
-        for index, item in enumerate(extras):
-            if is_nested_type(item["type"]):
-                flat_extras += cls._flatten_extras(
-                    item["value"], key=f"{key}{item.get('key', index + 1)}."
-                )
-            else:
-                new_item = dict(item)
-                if "key" in item:
-                    new_item["key"] = key + item["key"]
-                else:
-                    new_item["key"] = f"{key}{index + 1}"
-
-                flat_extras.append(new_item)
-
-        return flat_extras

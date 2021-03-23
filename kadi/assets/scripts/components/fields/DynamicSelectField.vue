@@ -86,7 +86,7 @@ export default {
     },
   },
   beforeMount() {
-    this.initialValues = this.field.initial;
+    this.initialValues = this.field.data;
 
     if (!this.multiple) {
       if (this.initialValues) {

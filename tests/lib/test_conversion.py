@@ -15,6 +15,6 @@ from kadi.lib.conversion import strip_markdown
 
 
 def test_strip_markdown():
-    """Test if markdown is stripped correctly from string."""
+    """Test if markdown is stripped correctly from strings."""
     assert strip_markdown("# a") == "a"
     assert strip_markdown("*<b>a</b>*") == "<b>a</b>"

@@ -351,13 +351,13 @@ def new_template(db, dummy_user):
 
 @pytest.fixture
 def dummy_template(db, dummy_user):
-    """Fixture to create a new dummy template."""
+    """Fixture to create a new dummy record template."""
     template = create_template(
         creator=dummy_user,
         identifier="dummy-template",
         title="Dummy template",
         type="record",
-        data={},
+        data={"title": "test"},
     )
     db.session.commit()
 

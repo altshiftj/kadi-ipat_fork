@@ -235,7 +235,8 @@ class RecordPDF(PDF):
                 else:
                     value = str(extra["value"])
             else:
-                value = "-"
+                self.set_font(style="I")
+                value = "null"
 
             cell_width = column_width * 4
             if extra.get("unit"):
@@ -248,6 +249,7 @@ class RecordPDF(PDF):
                 fill=True,
                 txt=self.truncate_string(value, cell_width),
             )
+            self.set_font(style="")
 
             if extra.get("unit"):
                 self.set_text_color(r=150, g=150, b=150)

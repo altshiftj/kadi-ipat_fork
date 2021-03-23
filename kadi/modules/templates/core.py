@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_login import current_user
+from sqlalchemy.exc import IntegrityError
 
 from .models import Template
 from kadi.ext.db import db
@@ -45,7 +46,12 @@ def create_template(*, identifier, title, type, data, creator=None):
     template = Template.create(
         identifier=identifier, title=title, type=type, data=data, creator=creator
     )
-    db.session.flush()
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return None
 
     setup_permissions("template", template.id)
     add_role(creator, "template", template.id, "admin")
@@ -59,8 +65,17 @@ def update_template(template, **kwargs):
     :param template: The template to update.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
+    :return: ``True`` if the template was updated successfully, ``False`` otherwise.
     """
     update_object(template, **kwargs)
+
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return False
+
+    return True
 
 
 def delete_template(template):

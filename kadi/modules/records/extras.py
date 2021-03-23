@@ -11,14 +11,18 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
+from copy import deepcopy
 from datetime import datetime
 from datetime import timezone
 
-from flask import request
+from flask_babel import gettext as _
 from marshmallow import fields
 from marshmallow import validates_schema
 from marshmallow import ValidationError
+from marshmallow.validate import Length
 from sqlalchemy.dialects.postgresql import JSONB
+from wtforms import Field
 
 from kadi.ext.db import db
 from kadi.lib.conversion import normalize
@@ -28,28 +32,31 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import is_special_float
-from kadi.lib.utils import named_tuple
 from kadi.lib.utils import parse_datetime_string
 
 
+# We restrict integer values to values safe for parsing them in JS contexts, as they are
+# also used for the extra metadata editor. This is not quite the whole long integer
+# range, but hopefully enough for most use cases. As a positive side effect, all integer
+# values are indexable by Elasticsearch.
 MAX_INTEGER = 2 ** 53 - 1
 
 
-def is_nested_type(type_value):
+def is_nested_type(value_type):
     """Check if the type of an extra metadata entry is nested.
 
-    :param type_value: The type of the extra metadata entry.
+    :param value_type: The type of the extra metadata entry.
     :return: ``True`` if the given type is nested, ``False`` otherwise.
     """
-    return type_value in ["dict", "list"]
+    return value_type in ["dict", "list"]
 
 
 class ExtrasJSONB(db.TypeDecorator):
     """Custom JSON type for values containing extra record metadata.
 
-    Converts float values to float explicitely, as very large float values would
-    otherwise be interpreted as integers. This also works with dictionaries that do not
-    contain extras directly, but as any nested dictionary value instead. See also
+    Converts float values to float explicitely, as larger float values might otherwise
+    be interpreted as integers. This also works with dictionaries that do not contain
+    extras directly, but as any nested dictionary value instead. See also
     :attr:`.Record.extras`.
     """
 
@@ -83,12 +90,95 @@ class ExtrasJSONB(db.TypeDecorator):
         return value
 
 
+def _validate_value(value, value_type):
+    if value_type == "int":
+        if type(value).__name__ == value_type and -MAX_INTEGER <= value <= MAX_INTEGER:
+            return value
+
+    elif value_type == "float":
+        # Allow integer values as well.
+        if type(value).__name__ in ["int", "float"]:
+            value = float(value)
+
+            if not is_special_float(value):
+                return value
+
+    elif value_type == "date":
+        # Allow using datetime objects directly.
+        if not isinstance(value, datetime):
+            value = parse_datetime_string(value)
+
+        if value is not None:
+            return value.astimezone(timezone.utc).isoformat()
+
+    elif type(value).__name__ == value_type:
+        return value
+
+    raise ValueError(f"Not a valid {pretty_type_name(value_type)}.")
+
+
+class _ValidationSchema(KadiSchema):
+    required = fields.Boolean()
+
+    options = fields.List(fields.Raw, validate=[Length(min=1)])
+
+    def __init__(self, value_type, **kwargs):
+        super().__init__(**kwargs)
+        self.value_type = value_type
+
+    def _flatten_errors(self, errors):
+        flat_messages = []
+
+        for field, error_data in errors.items():
+            if isinstance(error_data, dict):
+                for messages in error_data.values():
+                    for message in messages:
+                        flat_messages.append(f"{field}: {message}")
+            else:
+                for message in error_data:
+                    flat_messages.append(f"{field}: {message}")
+
+        return flat_messages
+
+    @validates_schema(skip_on_field_errors=False)
+    def _validates_schema(self, data, **kwargs):
+        if "options" not in data:
+            return
+
+        if self.value_type not in ["str", "int", "float"]:
+            raise ValidationError(
+                f"Cannot be used together with {pretty_type_name(self.value_type)}.",
+                "options",
+            )
+
+        options = []
+
+        for option in data["options"]:
+            try:
+                value = _validate_value(option, self.value_type)
+                if value not in options:
+                    options.append(value)
+
+            except ValueError as e:
+                raise ValidationError(
+                    f"Not all values are a valid {pretty_type_name(self.value_type)}.",
+                    "options",
+                ) from e
+
+        data["options"] = options
+
+
 class ExtraSchema(KadiSchema):
     """Schema to represent extra record metadata.
 
-    When deserializing, also does all necessary conversion and validation. See also
+    Also does all necessary conversion and validation when deserializing. See also
     :attr:`.Record.extras`.
+
+    :param is_template: (optional) Flag indicating whether the schema is used inside a
+        template, in which case different validation rules may apply.
     """
+
+    type = NonEmptyString(required=True, filters=[strip])
 
     key = NonEmptyString(required=True, filters=[normalize])
 
@@ -96,16 +186,40 @@ class ExtraSchema(KadiSchema):
 
     unit = NonEmptyString(missing=None, filters=[normalize])
 
-    type = NonEmptyString(required=True, filters=[strip])
+    validation = fields.Dict()
 
-    @staticmethod
-    def _add_validation_error(errors, index, field, message):
+    def __init__(self, is_template=False, **kwargs):
+        super().__init__(**kwargs)
+        self.is_template = is_template
+
+    def _add_validation_error(self, errors, index, field, message):
         if index not in errors:
             errors[index] = {field: [message]}
         elif field not in errors[index]:
             errors[index][field] = [message]
         else:
             errors[index][field].append(message)
+
+    def _apply_validation(self, extra, errors, index):
+        value = extra["value"]
+        validation = extra["validation"]
+
+        if not self.is_template and validation.get("required") and value is None:
+            self._add_validation_error(errors, index, "value", "Value is required.")
+
+        # None values always pass the validation. If that is not desirable, "required"
+        # can be used in combination with the "options".
+        if (
+            "options" in validation
+            and value is not None
+            and value not in validation["options"]
+        ):
+            self._add_validation_error(
+                errors,
+                index,
+                "value",
+                f"Must be one of: {', '.join(str(v) for v in validation['options'])}.",
+            )
 
     @validates_schema(pass_many=True, skip_on_field_errors=False)
     def _validates_schema(self, data, many, **kwargs):
@@ -114,115 +228,96 @@ class ExtraSchema(KadiSchema):
         prev_keys = set()
 
         for index, extra in enumerate(data):
-            key = extra.get("key")
-            value = extra.get("value")
-            unit = extra.get("unit")
-            type_value = extra.get("type")
+            # Strip string values and replace empty string values with None.
+            if isinstance(extra["value"], str):
+                extra["value"] = extra["value"].strip() or None
 
-            if isinstance(value, str):
-                value = value.strip()
-                if not value:
-                    value = None
+            value_type = extra.get("type")
+            if value_type in ["str", "int", "float", "bool", "date", "dict", "list"]:
+                if is_nested_type(value_type):
+                    # Set the value to an empty list if it is missing.
+                    if extra["value"] is None:
+                        extra["value"] = []
 
-                extra["value"] = value
-
-            if type_value not in ["int", "float"]:
-                if unit is not None:
-                    self._add_validation_error(
-                        validation_errors,
-                        index,
-                        "unit",
-                        f"Cannot be used together with {type_value}.",
-                    )
-
-                # If no unit can be given it should not be included in the output at
-                # all.
-                if "unit" in extra:
-                    del extra["unit"]
-
-            if key in prev_keys:
-                self._add_validation_error(
-                    validation_errors, index, "key", "Duplicate value."
-                )
-
-            if type_value not in [
-                "str",
-                "int",
-                "float",
-                "bool",
-                "date",
-                "dict",
-                "list",
-            ]:
-                self._add_validation_error(
-                    validation_errors, index, "type", "Invalid value."
-                )
-            else:
-                if is_nested_type(type_value):
-                    if type_value == "list":
+                    if value_type == "list":
                         # List values should have no keys at all.
-                        schema = ExtraSchema(many=True, exclude=["key"])
+                        schema = ExtraSchema(
+                            is_template=self.is_template, many=True, exclude=["key"]
+                        )
                     else:
-                        schema = ExtraSchema(many=True)
+                        schema = ExtraSchema(is_template=self.is_template, many=True)
 
                     try:
-                        # Parse nested values recursively.
-                        extra["value"] = schema.load(value)
+                        extra["value"] = schema.load(extra["value"])
                     except ValidationError as e:
                         messages = e.messages
                         # The index of the current error will not be included
                         # otherwise.
-                        if not is_iterable(value):
+                        if not is_iterable(extra["value"]):
                             messages = {0: messages}
 
                         validation_errors[index] = {"value": messages}
 
-                elif value is not None:
-                    validation_error = False
-
-                    if type_value == "int":
-                        # Restrict integer values to values safe for parsing them in JS
-                        # contexts for now, as they are also used for the extra metadata
-                        # editor. This is not quite the whole long integer range, but
-                        # hopefully enough for most use cases. As a positive side
-                        # effect, all integer values are indexable by Elasticsearch.
-                        if type(value).__name__ != type_value or value > MAX_INTEGER:
-                            validation_error = True
-
-                    elif type_value == "float":
-                        # Allow integer values as well.
-                        if type(value).__name__ in ["int", "float"]:
-                            value = float(value)
-
-                            # Do not allow special float values.
-                            if is_special_float(value):
-                                validation_error = True
-
-                            extra["value"] = value
-                        else:
-                            validation_error = True
-
-                    elif type_value == "date":
-                        # Also allow using datetime objects directly.
-                        if not isinstance(value, datetime):
-                            value = parse_datetime_string(value)
-
-                        if value is not None:
-                            extra["value"] = value.astimezone(timezone.utc).isoformat()
-                        else:
-                            validation_error = True
-
-                    elif type(value).__name__ != type_value:
-                        validation_error = True
-
-                    if validation_error:
+                    if "validation" in extra:
                         self._add_validation_error(
                             validation_errors,
                             index,
-                            "value",
-                            f"Not a valid {type_value}.",
+                            "validation",
+                            "Cannot be used together with"
+                            f" {pretty_type_name(value_type)}.",
                         )
 
+                else:
+                    if extra["value"] is not None:
+                        try:
+                            extra["value"] = _validate_value(extra["value"], value_type)
+                        except ValueError as e:
+                            self._add_validation_error(
+                                validation_errors, index, "value", str(e)
+                            )
+
+                    if "validation" in extra:
+                        if extra["validation"]:
+                            try:
+                                schema = _ValidationSchema(value_type)
+                                extra["validation"] = schema.load(extra["validation"])
+
+                                self._apply_validation(extra, validation_errors, index)
+                            except ValidationError as e:
+                                for message in schema._flatten_errors(e.messages):
+                                    self._add_validation_error(
+                                        validation_errors,
+                                        index,
+                                        "validation",
+                                        message,
+                                    )
+                        else:
+                            # Do not include empty validation objects.
+                            del extra["validation"]
+
+                if value_type not in ["int", "float"]:
+                    if extra.get("unit") is not None:
+                        self._add_validation_error(
+                            validation_errors,
+                            index,
+                            "unit",
+                            "Cannot be used together with"
+                            f" {pretty_type_name(value_type)}.",
+                        )
+
+                    # Do not include the default unit value if it cannot be given.
+                    if "unit" in extra:
+                        del extra["unit"]
+            else:
+                self._add_validation_error(
+                    validation_errors, index, "type", "Invalid value."
+                )
+
+            key = extra.get("key")
+            if key in prev_keys:
+                self._add_validation_error(
+                    validation_errors, index, "key", "Duplicate value."
+                )
             if key:
                 prev_keys.add(key)
 
@@ -230,201 +325,87 @@ class ExtraSchema(KadiSchema):
             raise ValidationError(validation_errors)
 
 
-def _str_to_value(string, type_value):
-    if string == "":
-        return None
+class ExtrasField(Field):
+    """Custom convenience field to process and validate extra record metadata.
 
-    if type_value == "int":
-        value = int(string)
-        # See the comment in the schema validation function above for more information.
-        if value > MAX_INTEGER:
-            raise ValueError
+    Uses :class:`ExtraSchema` for the validation of the metadata.
 
-        return value
-
-    if type_value == "float":
-        value = float(string)
-        # Do not allow special float values.
-        if is_special_float(value):
-            raise ValueError
-
-        return value
-
-    if type_value == "bool":
-        if string == "true":
-            return True
-        if string == "false":
-            return False
-
-        raise ValueError
-
-    if type_value == "date":
-        value = parse_datetime_string(string)
-
-        if value is not None:
-            return value.isoformat()
-
-        raise ValueError
-
-    return string
-
-
-def _formdata_to_extras(formdata):
-    extras = []
-
-    for parsed_extra in formdata:
-        key = parsed_extra["key"]["value"]
-        value = parsed_extra["value"]["value"]
-        unit = parsed_extra["unit"]["value"]
-        type_value = parsed_extra["type"]["value"]
-
-        extra = {"key": key or None, "unit": unit or None, "type": type_value}
-
-        if not extra["key"]:
-            del extra["key"]
-
-        if type_value not in ["int", "float"]:
-            del extra["unit"]
-
-        if is_nested_type(type_value):
-            value = _formdata_to_extras(value)
-        else:
-            value = _str_to_value(value, type_value)
-
-        extra["value"] = value
-        extras.append(extra)
-
-    return extras
-
-
-def _parse_formdata(formdata, is_valid=True, inside_list=False, current_depth=0):
-    prev_keys = set()
-    extra_formdata = []
-
-    while formdata:
-        item = formdata.pop(0)
-        key, value, unit, type_value, depth = item
-
-        try:
-            depth = int(depth)
-        except ValueError:
-            continue
-
-        # Check if we stepped outside the current nested value.
-        if depth < current_depth:
-            # Put the item back so we can process it again.
-            formdata.insert(0, item)
-            break
-
-        key = normalize(key.strip())
-        key = key if not inside_list else ""
-
-        unit = normalize(unit.strip())
-        unit = unit if type_value in ["int", "float"] else ""
-
-        value = value.strip()
-
-        extra = {
-            "key": {"value": key, "errors": []},
-            "value": {"value": value, "errors": []},
-            "unit": {"value": unit, "errors": []},
-            "type": {"value": type_value, "errors": []},
-        }
-
-        # Empty extras are skipped, except for nested values and all values inside
-        # lists.
-        if not key and not value and not is_nested_type(type_value) and not inside_list:
-            continue
-
-        # Extras with a value but no key are invalid, including nested values, but not
-        # values inside lists.
-        if not key and (value or is_nested_type(type_value)) and not inside_list:
-            extra["key"]["errors"].append("Missing value.")
-            is_valid = False
-
-        if key in prev_keys:
-            extra["key"]["errors"].append("Duplicate value.")
-            is_valid = False
-
-        if type_value not in ["str", "int", "float", "bool", "date", "dict", "list"]:
-            extra["type"]["value"] = "str"
-            extra["type"]["errors"].append("Invalid value.")
-            is_valid = False
-
-        else:
-            if is_nested_type(type_value):
-                # Parse nested values recursively.
-                is_valid, extra["value"]["value"] = _parse_formdata(
-                    formdata,
-                    is_valid=is_valid,
-                    inside_list=type_value == "list",
-                    current_depth=depth + 1,
-                )
-            else:
-                try:
-                    _str_to_value(value, type_value)
-                except ValueError:
-                    extra["value"]["errors"].append(
-                        f"Not a valid {pretty_type_name(type_value)}."
-                    )
-                    is_valid = False
-
-                    # All other values should be kept since maybe it was just the type
-                    # that was wrongly selected.
-                    if type_value in ["bool", "date"]:
-                        value = ""
-
-                    extra["value"]["value"] = value
-
-        if key:
-            prev_keys.add(key)
-
-        extra_formdata.append(extra)
-
-    return is_valid, extra_formdata
-
-
-def parse_extra_formdata(formdata=None):
-    """Parse form data of extra record metadata.
-
-    Form data needs some special handling, mainly since everything is a string. For
-    general validation of extras, :class:`ExtraSchema` is more suitable. See also
-    :attr:`.Record.extras`.
-
-    :param formdata: (optional) The form data to parse as a werkzeug ``MultiDict``.
-        Defaults to the form data of the current request.
-    :return: An object with the following attributes:
-
-        * **is_valid**: ``True`` if the extras are valid, ``False`` otherwise.
-        * **values**: The parsed extras if ``is_valid`` is ``True``, ``None`` otherwise.
-        * **formdata**: A list of validated (and possibly converted) formdata in the
-          following form:
-
-            .. code-block:: python3
-
-                [
-                    {
-                        "key": {"value": "foo", "errors": []},
-                        "value": {"value": "1", "errors": []},
-                        "unit": {"value": "", "errors": []},
-                        "type": {"value": "int", "errors": []},
-                    }
-                ]
+    :param is_template: (optional) See :class:`ExtraSchema`.
     """
-    form = formdata if formdata is not None else request.form
 
-    formdata = zip(
-        form.getlist("extra_key"),
-        form.getlist("extra_value"),
-        form.getlist("extra_unit"),
-        form.getlist("extra_type"),
-        form.getlist("extra_depth"),
-    )
+    def __init__(self, is_template=False, **kwargs):
+        super().__init__(**kwargs)
+        self.is_template = is_template
+        self._validation_errors = {}
 
-    is_valid, formdata = _parse_formdata(list(formdata))
+    def _extras_to_formdata(self, extras, errors):
+        formdata = []
 
-    extras = None
-    if is_valid:
-        extras = _formdata_to_extras(formdata)
+        for index, extra in enumerate(extras):
+            if not isinstance(extra, dict):
+                continue
 
-    return named_tuple("Extras", is_valid=is_valid, formdata=formdata, values=extras)
+            extra_formdata = {
+                "type": {"value": "str", "errors": []},
+                "key": {"value": None, "errors": []},
+                "value": {"value": None, "errors": []},
+                "unit": {"value": None, "errors": []},
+                "validation": {"value": None, "errors": []},
+            }
+
+            for key in extra_formdata:
+                if key in extra:
+                    extra_formdata[key]["value"] = deepcopy(extra[key])
+
+            for key, value in errors.get(index, {}).items():
+                # Check if we actually have a list of errors for the field itself or a
+                # nested errors dictionary, which will get handled via the recursion
+                # (except for top level "_schema" errors).
+                if isinstance(value, list) and key in extra_formdata:
+                    for error in value:
+                        extra_formdata[key]["errors"].append(error)
+
+            if is_nested_type(extra.get("type")) and isinstance(
+                extra.get("value"), list
+            ):
+                extra_formdata["value"]["value"] = self._extras_to_formdata(
+                    extra["value"], errors.get(index, {}).get("value", {})
+                )
+
+            formdata.append(extra_formdata)
+
+        return formdata
+
+    def _value(self):
+        if self.raw_data:
+            try:
+                extras = json.loads(self.raw_data[0])
+            except:
+                return []
+
+            if not isinstance(extras, list):
+                return []
+
+            # Merge the validation errors into the formdata, as far as possible.
+            return self._extras_to_formdata(extras, self._validation_errors)
+
+        if self.data:
+            return self._extras_to_formdata(self.data, {})
+
+        return []
+
+    def process_formdata(self, valuelist):
+        if valuelist:
+            try:
+                extras = json.loads(valuelist[0])
+                schema = ExtraSchema(is_template=self.is_template, many=True)
+                self.data = schema.load(extras)
+
+            except ValidationError as e:
+                self._validation_errors = e.messages
+                raise ValueError(_("Invalid extra metadata.")) from e
+
+            except Exception as e:
+                raise ValueError(_("Invalid extra metadata.")) from e
+        else:
+            self.data = []

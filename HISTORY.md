@@ -5,7 +5,13 @@
 **Changes**
 
 * Updated builtin nodes in experimental workflow editor.
-* Reintroduced basic keyboard shortcuts.
+* Reintroduced basic keyboard shortcuts to easily switch to the different
+  resource overview pages.
+* Added the ability to specify optional validation instructions for the generic
+  record metadata. This can be done both in templates and the actual records
+  and is mainly intended for use in the graphical metadata editor to facilitate
+  the manual entry of metadata. In the first version, ``required`` and
+  ``options`` are supported.
 
 **Fixes**
 

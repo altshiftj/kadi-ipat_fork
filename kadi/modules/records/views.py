@@ -24,7 +24,6 @@ from .blueprint import bp
 from .core import create_record
 from .core import delete_record as _delete_record
 from .core import update_record
-from .extras import parse_extra_formdata
 from .files import delete_file as _delete_file
 from .files import update_file
 from .forms import AddPermissionsForm
@@ -89,53 +88,32 @@ def records(qparams):
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "record", None)
-@qparam("collection", None, type=int)
 @qparam("record", None, type=int)
 @qparam("template", None, type=int)
+@qparam("collection", None, type=int)
 def new_record(qparams):
     """Page to create a new record."""
-    linked_collection = None
-    copied_record = None
-    record_template = None
-    extra_metadata = []
+    record = None
+    template = None
+    collection = None
 
     if request.method == "GET":
-        # Directly link a record with a collection.
-        if qparams["collection"] is not None:
-            linked_collection = Collection.query.get(qparams["collection"])
-
         # Copy a record's metadata.
         if qparams["record"] is not None:
             record = Record.query.get(qparams["record"])
-
-            if record is not None and has_permission(
-                current_user, "read", "record", record.id
-            ):
-                copied_record = record
-                extra_metadata = record.extras
 
         # Use a record or extras template.
         if qparams["template"] is not None:
             template = Template.query.get(qparams["template"])
 
-            if template is not None and has_permission(
-                current_user, "read", "template", template.id
-            ):
-                if template.type == "record":
-                    record_template = template
-                    extra_metadata = template.data.get("extras", [])
-                elif template.type == "extras":
-                    extra_metadata = template.data
+        # Directly link a record with a collection.
+        if qparams["collection"] is not None:
+            collection = Collection.query.get(qparams["collection"])
 
-    form = NewRecordForm(
-        record=copied_record, collection=linked_collection, template=record_template
-    )
+    form = NewRecordForm(record=record, template=template, collection=collection)
 
     if request.method == "POST":
-        parsed_extras = parse_extra_formdata()
-        extra_metadata = parsed_extras.formdata
-
-        if form.validate() and parsed_extras.is_valid:
+        if form.validate():
             record = create_record(
                 identifier=form.identifier.data,
                 title=form.title.data,
@@ -143,8 +121,8 @@ def new_record(qparams):
                 description=form.description.data,
                 license=form.license.data,
                 visibility=form.visibility.data,
-                extras=parsed_extras.values,
                 tags=form.tags.data,
+                extras=form.extras.data,
             )
 
             if record:
@@ -162,8 +140,8 @@ def new_record(qparams):
         title=_("New record"),
         form=form,
         js_resources={
-            "extras": extra_metadata,
             "title_field": field_to_dict(form.title),
+            "extras_field": field_to_dict(form.extras),
         },
     )
 
@@ -174,13 +152,9 @@ def edit_record(id):
     """Page to edit an existing record."""
     record = Record.query.get_active_or_404(id)
     form = EditRecordForm(record)
-    extra_metadata = record.extras
 
     if request.method == "POST":
-        parsed_extras = parse_extra_formdata()
-        extra_metadata = parsed_extras.formdata
-
-        if form.validate() and parsed_extras.is_valid:
+        if form.validate():
             if update_record(
                 record,
                 identifier=form.identifier.data,
@@ -189,8 +163,8 @@ def edit_record(id):
                 description=form.description.data,
                 license=form.license.data,
                 visibility=form.visibility.data,
-                extras=parsed_extras.values,
                 tags=form.tags.data,
+                extras=form.extras.data,
             ):
                 db.session.commit()
 
@@ -205,8 +179,8 @@ def edit_record(id):
         form=form,
         record=record,
         js_resources={
-            "extras": extra_metadata,
             "title_field": field_to_dict(form.title),
+            "extras_field": field_to_dict(form.extras),
         },
     )
 

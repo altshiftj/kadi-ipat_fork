@@ -114,11 +114,12 @@ def copy_roles(resource, resource_id):
             add_role(user, object_name, resource.id, role.name)
 
         # Limit the copied group roles to groups that the creator can at least read.
-        group_ids = get_permitted_objects(
-            resource.creator, "read", "group"
-        ).with_entities(Group.id)
         group_roles_query = get_group_roles(object_name, object_id=resource_id).filter(
-            Group.id.in_(group_ids)
+            Group.id.in_(
+                get_permitted_objects(resource.creator, "read", "group").with_entities(
+                    Group.id
+                )
+            )
         )
         for group, role in group_roles_query:
             add_role(group, object_name, resource.id, role.name)
