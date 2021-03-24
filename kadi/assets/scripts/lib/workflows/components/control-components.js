@@ -42,8 +42,8 @@ const ifBranch = new BuiltinComponent(
   ],
   [
     commonOutputs.dep,
-    {key: 'true', title: 'True', socket: sockets.dep},
-    {key: 'false', title: 'False', socket: sockets.dep},
+    {key: 'true', title: 'True', socket: sockets.dep, multi: true},
+    {key: 'false', title: 'False', socket: sockets.dep, multi: true},
   ],
 );
 
@@ -61,7 +61,7 @@ const loop = new BuiltinComponent(
   ],
   [
     commonOutputs.dep,
-    {key: 'loop', title: 'Loop', socket: sockets.dep},
+    {key: 'loop', title: 'Loop', socket: sockets.dep, multi: true},
     {key: 'index', title: 'Index', socket: sockets.int},
   ],
 );
@@ -92,13 +92,14 @@ class BranchComponent extends BuiltinComponent {
 
       if (branches > node.prevBranches) {
         for (let i = node.prevBranches; i < branches; i++) {
-          node.addOutput(new Rete.Output(`branch${i}`, `Branch ${i + 1}`, sockets.dep));
+          node.addOutput(new Rete.Output(`branch${i}`, `Branch ${i + 1}`, sockets.dep, true));
         }
       } else {
         for (let i = branches; i < node.prevBranches; i++) {
           const output = node.outputs.get(`branch${i}`);
-          for (const connection of output.connections) {
-            this.editor.removeConnection(connection);
+          // Reverse loop since we are removing the connections as we loop.
+          for (let j = output.connections.length - 1; j >= 0; j--) {
+            this.editor.removeConnection(output.connections[j]);
           }
           node.removeOutput(output);
         }

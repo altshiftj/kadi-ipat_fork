@@ -16,6 +16,8 @@
 **Fixes**
 
 * Fixed crash in record PDF export related to `null` date values.
+* Fixed some dependency ports not accepting multiple connections in
+  experimental workflow editor.
 
 ## 0.8.1 (2021-03-17)
 

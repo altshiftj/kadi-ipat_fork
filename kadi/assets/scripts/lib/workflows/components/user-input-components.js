@@ -102,8 +102,9 @@ class ChooseComponent extends BuiltinComponent {
       } else {
         for (let i = options; i < node.prevOptions; i++) {
           const input = node.inputs.get(`option${i}`);
-          for (const connection of input.connections) {
-            this.editor.removeConnection(connection);
+          // Reverse loop since we are removing the connections as we loop.
+          for (let j = input.connections.length - 1; j >= 0; j--) {
+            this.editor.removeConnection(input.connections[j]);
           }
           node.removeInput(input);
         }

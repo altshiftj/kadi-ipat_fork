@@ -43,68 +43,19 @@ const toolInputs = [commonInputs.dep, commonInputs.env, commonInputs.stdio];
 const toolInputKeys = toolInputs.map((input) => input.key);
 const toolOutputs = [commonOutputs.dep, commonOutputs.env, commonOutputs.stdio];
 
-function makeInput(input) {
-  return new Rete.Input(input.key, input.title, input.socket, input.multi || false);
-}
-
-function makeOutput(output) {
-  return new Rete.Output(output.key, output.title, output.socket, output.multi || false);
-}
-
-function makeFlowPort(io, direction, position, index) {
-  if (io.param) {
-    return {
-      name: io.param.name,
-      type: io.param.type,
-      required: io.param.required,
-      shortName: io.param.char,
-      port_direction: direction,
-      port_index: index,
-      position,
-    };
-  }
-
-  return {
-    name: io.name,
-    type: io.key,
-    required: false,
-    shortName: '',
-    port_direction: direction,
-    port_index: index,
-    position: 0,
-  };
-}
-
-// Not currently used, as choices are not stored in the Flow file.
-// eslint-disable-next-line no-unused-vars
-function parseChoices(choiceString) {
-  const choices = [];
-  let choice = '';
-  let prevChar = null;
-
-  for (const char of choiceString) {
-    if (char === '|' && prevChar !== '\\') {
-      choices.push(choice);
-      choice = '';
-    } else {
-      choice += char;
-    }
-
-    prevChar = char;
-  }
-
-  if (choice) {
-    choices.push(choice);
-  }
-
-  return choices;
-}
-
 class BaseComponent extends Rete.Component {
   constructor(name, type) {
     super(name);
     this.type = type;
     this.data.component = Node;
+  }
+
+  static makeInput(input) {
+    return new Rete.Input(input.key, input.title, input.socket, input.multi || false);
+  }
+
+  static makeOutput(output) {
+    return new Rete.Output(output.key, output.title, output.socket, output.multi || false);
   }
 
   /* eslint-disable class-methods-use-this */
@@ -151,10 +102,10 @@ export class BuiltinComponent extends BaseComponent {
     node.type = this.type;
 
     for (const input of this.inputs) {
-      node.addInput(makeInput(input));
+      node.addInput(BuiltinComponent.makeInput(input));
     }
     for (const output of this.outputs) {
-      node.addOutput(makeOutput(output));
+      node.addOutput(BuiltinComponent.makeOutput(output));
     }
   }
 
@@ -210,14 +161,38 @@ export class ToolComponent extends BaseComponent {
     return tool;
   }
 
+  static makeFlowPort(io, direction, position, index) {
+    if (io.param) {
+      return {
+        name: io.param.name,
+        type: io.param.type,
+        port_direction: direction,
+        port_index: index,
+        required: io.param.required,
+        shortName: io.param.char,
+        position,
+      };
+    }
+
+    return {
+      name: io.name,
+      type: io.key,
+      port_direction: direction,
+      port_index: index,
+      required: false,
+      shortName: null,
+      position: 0,
+    };
+  }
+
   builder(node) {
     super.builder(node);
     node.type = this.type;
 
     for (const output of toolOutputs) {
-      node.addOutput(makeOutput(output));
+      node.addOutput(ToolComponent.makeOutput(output));
     }
-    node.addInput(makeInput(toolInputs[0]));
+    node.addInput(ToolComponent.makeInput(toolInputs[0]));
 
     for (let i = 0; i < this.tool.param.length; i++) {
       const param = this.tool.param[i];
@@ -255,7 +230,7 @@ export class ToolComponent extends BaseComponent {
     }
 
     for (const input of toolInputs.slice(1)) {
-      node.addInput(makeInput(input));
+      node.addInput(ToolComponent.makeInput(input));
     }
   }
 
@@ -299,7 +274,7 @@ export class ToolComponent extends BaseComponent {
 
     for (let index = 0; index < node.inputs.size; index++) {
       const input = iterator.next().value;
-      const port = makeFlowPort(input, 'in', position++, index);
+      const port = ToolComponent.makeFlowPort(input, 'in', position++, index);
       flowNode.model.tool.ports.push(port);
     }
 
@@ -308,7 +283,7 @@ export class ToolComponent extends BaseComponent {
 
     for (let index = 0; index < node.outputs.size; index++) {
       const output = iterator.next().value;
-      const port = makeFlowPort(output, 'out', position++, index);
+      const port = ToolComponent.makeFlowPort(output, 'out', position++, index);
       flowNode.model.tool.ports.push(port);
     }
 
