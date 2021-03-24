@@ -16,7 +16,7 @@
     "removeToken": "Error removing access token.",
     "removeUploads": "Error removing upload.",
     "restoreResource": "Error restoring resource.",
-    "updateStatus": "Error updating upload status.",
+    "updateUpload": "Error updating upload status.",
     "uploadChunk": "Error uploading chunk. Retrying in {{timeout}} seconds."
   },
   "misc": {

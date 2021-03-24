@@ -398,39 +398,36 @@ export default {
     },
 
     finalizeUpload(upload) {
-      /* Try to update the status periodically using a randomized timeout to distribute load a bit in case of many
-         files. */
-      let timeout = Math.floor(Math.random() * 3000);
+      let timeout = 0;
 
       const _updateStatus = () => {
         if (timeout < 30000) {
-          timeout += 1000;
+          // Use a slightly randomized timeout to distribute load a bit in case of many files.
+          timeout += Math.floor(Math.random() * 2000);
         }
 
         axios.get(upload.getStatusEndpoint)
           .then((response) => {
             const data = response.data;
-            if (data.state === 'processing') {
-              setTimeout(_updateStatus, timeout);
-            } else if (data.state === 'inactive') {
-              // Check the status of the upload processing task.
-              if (data._meta.file) {
-                upload.state = 'completed';
-                upload.viewFileEndpoint = data._meta.file._links.view;
+            if (data._meta.file) {
+              // The upload finished successfully.
+              upload.state = 'completed';
+              upload.viewFileEndpoint = data._meta.file._links.view;
 
-                this.$emit('upload-completed', data._meta.file, upload.origin);
-              } else if (data._meta.error) {
-                kadi.alert(data._meta.error);
-                this.cancelUploads(true, upload);
-              } else {
-                setTimeout(_updateStatus, timeout);
-              }
+              this.$emit('upload-completed', data._meta.file, upload.origin);
+            } else if (data._meta.error) {
+              // The upload finished with an error.
+              kadi.alert(data._meta.error);
+              this.cancelUploads(true, upload);
+            } else {
+              // The upload is still processing.
+              setTimeout(_updateStatus, timeout);
             }
           })
-          .catch((error) => kadi.alert(i18n.t('error.updateStatus'), {xhr: error.request}));
+          .catch((error) => kadi.alert(i18n.t('error.updateUpload'), {xhr: error.request}));
       };
 
-      setTimeout(_updateStatus, timeout);
+      _updateStatus();
     },
 
     cancelUploads(force, upload = null) {

@@ -149,5 +149,5 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         :param percent: The progress in percent, which needs to be an integer or float
             value between 0 and 100.
         """
-        if not self.is_revoked and 0 <= percent <= 100:
+        if 0 <= percent <= 100:
             self.progress = int(percent)

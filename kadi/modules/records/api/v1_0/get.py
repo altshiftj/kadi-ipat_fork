@@ -717,9 +717,10 @@ def get_upload_status(record_id, upload_id):
         task = Task.query.filter(
             Task.name == "kadi.records.merge_chunks",
             Task.arguments["args"][0].astext == str(upload.id),
+            Task.state != "revoked",
         ).first()
 
-        # If no task exists, the upload never got finished.
+        # If no task exists, it was either revoked or the upload never got finished.
         if task is None:
             abort(404)
 

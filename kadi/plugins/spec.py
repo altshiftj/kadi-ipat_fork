@@ -167,7 +167,8 @@ def kadi_get_preview_data(file):
 def kadi_get_preview_components(file):
     """Hook for collecting frontend components for rendering preview data.
 
-    All more complex previews are rendered using Vue.js components, for example:
+    All more complex previews are currently rendered using Vue.js components, for
+    example:
 
     .. code-block:: js
 
@@ -178,7 +179,7 @@ def kadi_get_preview_components(file):
             data: String,
           },
           // Note the custom delimiters, which are used so they can coexist with Jinja's
-          // templating syntax.
+          // templating syntax when not using single file components.
           template: `
             <div>{$ data $}</div>
           `

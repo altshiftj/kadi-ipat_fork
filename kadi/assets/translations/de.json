@@ -16,7 +16,7 @@
     "removeToken": "Fehler beim Entfernen des Access Tokens.",
     "removeUploads": "Fehler beim Entfernen des Uploads.",
     "restoreResource": "Fehler beim Wiederherstellen der Ressource.",
-    "updateStatus": "Fehler beim Aktualisieren des Upload-Status.",
+    "updateUpload": "Fehler beim Aktualisieren des Upload-Status.",
     "uploadChunk": "Fehler beim Hochladen des Chunks. Wiederholung in {{timeout}} Sekunden."
   },
   "misc": {
