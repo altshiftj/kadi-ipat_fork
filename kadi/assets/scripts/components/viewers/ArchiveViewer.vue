@@ -13,25 +13,37 @@
    - limitations under the License. -->
 
 <template>
-  <ul>
-    <li v-for="entry in entries_" :key="entry.id">
-      <div v-if="!entry.is_dir">
-        <div class="d-flex justify-content-between">
-          <div>
-            <i class="fas fa-file"></i> {{ entry.name }}
+  <div :class="{'card bg-light': !isNested}">
+    <div :class="{'mt-3 mr-4': !isNested}">
+      <ul>
+        <li v-for="entry in entries_" :key="entry.id">
+          <div class="d-flex justify-content-between entry px-1" v-if="!entry.is_dir">
+            <div>
+              <i class="fas fa-file"></i> {{ entry.name }}
+            </div>
+            <small>{{ entry.size | filesizeFormat }}</small>
           </div>
-          <small>{{ entry.size | filesizeFormat }}</small>
-        </div>
-      </div>
-      <div v-if="entry.is_dir">
-        <collapse-item :id="entry.id" show-icon-class="fas fa-folder" hide-icon-class="fas fa-folder-open">
-          <strong>{{ entry.name }}</strong>
-        </collapse-item>
-        <archive-viewer class="collapse show" :id="entry.id" :entries="entry.files"></archive-viewer>
-      </div>
-    </li>
-  </ul>
+          <div v-if="entry.is_dir">
+            <collapse-item class="px-1"
+                           show-icon-class="fas fa-folder"
+                           hide-icon-class="fas fa-folder-open"
+                           :id="entry.id">
+              <strong>{{ entry.name }}</strong>
+            </collapse-item>
+            <archive-viewer class="collapse show" :id="entry.id" :entries="entry.files" :is-nested="true">
+            </archive-viewer>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.entry:hover {
+  background-color: #d9d9d9;
+}
+</style>
 
 <script>
 export default {
@@ -42,6 +54,10 @@ export default {
   },
   props: {
     entries: Array,
+    isNested: {
+      type: Boolean,
+      default: false,
+    },
   },
   mounted() {
     this.entries.forEach((entry) => {

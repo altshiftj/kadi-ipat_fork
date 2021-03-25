@@ -15,7 +15,6 @@ import json
 
 import chardet
 from flask import current_app
-from flask import render_template
 from flask import send_file
 
 from .files import open_file
@@ -49,6 +48,39 @@ def preview_file(file):
     return None
 
 
+def _get_encoding(file):
+    with open_file(file, mode="rb") as f:
+        if f is None:
+            return None
+
+        # Chardet can be pretty slow, so we limit the bytes to use for detection.
+        encoding = chardet.detect(f.read(16384))["encoding"]
+
+    if encoding is not None:
+        try:
+            # If an encoding was found, we try to actually read something from the file
+            # using that encoding.
+            with open_file(file, mode="r", encoding=encoding) as f:
+                f.read(1)
+        except UnicodeDecodeError:
+            return None
+
+    return encoding
+
+
+def _get_text_content(file, encoding=None, max_chars=16384):
+    try:
+        with open_file(file, mode="r", encoding=encoding) as f:
+            if f is None:
+                return None
+
+            return f.read(max_chars)
+    except UnicodeDecodeError:
+        pass
+
+    return None
+
+
 def _get_builtin_preview_data(file):
     if file.magic_mimetype in ["image/jpeg", "image/png"]:
         if (
@@ -74,10 +106,15 @@ def _get_builtin_preview_data(file):
         "application/x-tar",
         "application/x-bzip2",
     ]:
-        return "archive", _get_archive_contents(file)
+        if file.storage_type == "local":
+            filepath = create_filepath(str(file.id))
+            return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
     if file.magic_mimetype == "text/plain" and file.mimetype == "text/markdown":
-        return "markdown", _get_text_content(file)
+        encoding = _get_encoding(file)
+
+        if encoding is not None:
+            return f"markdown;{encoding}", _get_text_content(file, encoding=encoding)
 
     if file.magic_mimetype == "application/x-flow+json":
         return "workflow", url_for(
@@ -119,50 +156,12 @@ def get_preview_data(file, use_fallback=True):
             return None
 
     if preview_data is None and use_fallback:
-        with open_file(file, mode="rb") as f:
-            if f is None:
-                return None
-
-            # Chardet can be pretty slow, so we try to limit the bytes read.
-            encoding = chardet.detect(f.read(16384))["encoding"]
+        encoding = _get_encoding(file)
 
         if encoding is not None:
-            try:
-                # If an encoding was found, we try to actually read something from
-                # the file using that encoding.
-                with open_file(file, mode="r", encoding=encoding) as f:
-                    f.read(1)
-                    preview_type = "text;" + encoding
-            except UnicodeDecodeError:
-                return None
+            text_content = _get_text_content(file, encoding=encoding)
 
-            text_content = _get_text_content(file, encoding=preview_type.split(";")[1])
             if text_content is not None:
-                return preview_type, text_content
+                return f"text;{encoding}", text_content
 
     return preview_data
-
-
-def _get_archive_contents(file):
-    if file.storage_type == "local":
-        filepath = create_filepath(str(file.id))
-        return get_archive_contents(filepath, file.magic_mimetype)
-
-    return None
-
-
-def _get_text_content(file, encoding=None):
-    try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            if f is None:
-                return None
-
-            return f.read(16384)
-    except UnicodeDecodeError:
-        pass
-
-    return None
-
-
-def _get_builtin_preview_components(file):
-    return render_template("records/snippets/preview_file.html", file=file)

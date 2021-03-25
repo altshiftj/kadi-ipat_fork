@@ -218,6 +218,18 @@ main {
   vertical-align: middle;
 }
 
+.vh-75 {
+  height: 75vh !important;
+}
+
+.vh-50 {
+  height: 50vh !important;
+}
+
+.vh-25 {
+  height: 25vh !important;
+}
+
 [tabindex='-1']:focus {
   outline: 0 !important;
 }

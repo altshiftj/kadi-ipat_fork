@@ -13,19 +13,20 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <!-- eslint-disable max-len -->
-    <!-- Using the index as key should be fine in this case. -->
-    <pre><div v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}</span>  {{ `${line}\n` }}</div></pre>
-    <!-- eslint-enable max-len -->
-    <small class="text-muted" v-if="encoding">{{ i18n.t('misc.detectedEncoding') }} {{ encoding }}</small>
+  <div :class="{'card bg-light': showBorder}">
+    <div :class="{'mt-3 mx-3': showBorder}">
+      <!-- eslint-disable-next-line max-len -->
+      <pre><span v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}</span>  {{ `${line}\n` }}</span></pre>
+      <div class="mb-2" v-if="encoding">
+        <small class="text-muted">{{ i18n.t('misc.detectedEncoding') }} {{ encoding.toUpperCase() }}</small>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .line:hover {
   background-color: #d9d9d9;
-  white-space: pre-wrap;
 }
 </style>
 
@@ -44,6 +45,10 @@ export default {
       default: null,
     },
     showLineNumbers: {
+      type: Boolean,
+      default: true,
+    },
+    showBorder: {
       type: Boolean,
       default: true,
     },

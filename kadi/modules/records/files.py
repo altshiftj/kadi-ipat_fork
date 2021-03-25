@@ -176,14 +176,6 @@ def remove_files(files, delete_from_db=True):
         db.session.commit()
 
 
-def _get_builtin_custom_mimetype(file, base_mimetype):
-    from kadi.modules.workflows.core import (
-        get_custom_mimetype as get_workflow_mimetypes,
-    )
-
-    return get_workflow_mimetypes(file, base_mimetype)
-
-
 def get_custom_mimetype(file, base_mimetype=None):
     """Get a custom MIME type of a file based on its content.
 
