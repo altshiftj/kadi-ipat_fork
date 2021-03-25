@@ -84,21 +84,23 @@ setup(
     extras_require={
         "dev": [
             "black==20.8b1",
-            "pre-commit>=2.7.1",
+            "pre-commit>=2.7.1,<3.0.0",
             "pylint>=2.7.1,<2.8.0",
-            "pytest>=6.1.1",
-            "pytest-cov>=2.10.1",
-            "python-dotenv>=0.14.0",
-            "tox>=3.20.0",
+            "pytest>=6.1.1,<7.0.0",
+            "pytest-cov>=2.10.1,<3.0.0",
+            "python-dotenv>=0.14.0,<1.0.0",
+            "tox>=3.20.0,<4.0.0",
         ],
         "docs": [
-            "Sphinx>=3.2.1,<3.4.2",
-            "sphinx-rtd-theme>=0.5.0",
-            "sphinxcontrib-httpdomain>=1.7.0",
+            "Sphinx>=3.5.2,<3.6.0",
+            "sphinx-rtd-theme>=0.5.0,<1.0.0",
+            "sphinxcontrib-httpdomain>=1.7.0,<1.8.0",
         ],
     },
     entry_points={
-        "console_scripts": ["kadi=kadi.cli.main:kadi"],
+        "console_scripts": [
+            "kadi=kadi.cli.main:kadi",
+        ],
         "kadi_plugins": [
             "zenodo=kadi.plugins.zenodo.plugin",
         ],

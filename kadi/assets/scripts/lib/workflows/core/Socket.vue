@@ -63,10 +63,6 @@ export default {
 
   /* Socket types. */
 
-  &.choice {
-    background: #164aab;
-  }
-
   &.bool {
     background: #fa5a5a;
   }

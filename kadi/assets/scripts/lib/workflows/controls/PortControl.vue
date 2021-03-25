@@ -15,7 +15,7 @@
 <template>
   <div>
     <span class="mr-2">{{ title }}</span>
-    <input class="form-control d-inline input" type="number" v-model.number="value" @pointerdown.stop>
+    <input class="form-control d-inline input" type="number" :title="value" v-model.number="value" @pointerdown.stop>
   </div>
 </template>
 

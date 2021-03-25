@@ -88,7 +88,7 @@ property like the following:
 
   {
     "items": [
-      // The actual data
+        // The actual data.
     ],
     "_pagination": {
         "page": 2,
@@ -96,9 +96,9 @@ property like the following:
         "total_pages": 3,
         "total_items": 25,
         "_links": {
-          "prev": "https://...?page=1&...",
-          "self": "https://...?page=2&...",
-          "next": "https://...?page=3&...",
+            "prev": "https://...?page=1&...",
+            "self": "https://...?page=2&...",
+            "next": "https://...?page=3&...",
         }
     }
   }

@@ -23,13 +23,12 @@ from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
 from sphinxcontrib.autohttp.flask_base import get_routes
 from sphinxcontrib.autohttp.flask_base import prepare_docstring
 from werkzeug.http import HTTP_STATUS_CODES
-from wtforms import FileField
-from wtforms import IntegerField
-from wtforms import StringField
 
 from kadi.config import BaseConfig
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
+
+
+# pylint: disable=missing-class-docstring, missing-function-docstring
 
 
 # The following codes are slightly modified versions of httpdomain's autoflask directive
@@ -89,11 +88,14 @@ def _reqschema(fields, indent=4):
 
 
 def _get_reqschema_fields(schema):
-    # We only care about the types currently in use and just use "object" as fallback.
+    # If a type is not included here, we currently just use "object" as fallback.
     type_mapping = {
         NonEmptyString: "string",
         fields.String: "string",
         fields.Integer: "integer",
+        fields.Float: "float",
+        fields.Boolean: "boolean",
+        fields.DateTime: "datetime",
     }
 
     fields_meta = OrderedDict()
@@ -130,14 +132,14 @@ def _get_reqschema_fields(schema):
 
 
 def http_directive(method, paths, docstring, apidoc_meta):
-    # Method and endpoint
+    # Method and endpoint.
     method = method.lower().strip()
     paths = [paths] if isinstance(paths, str) else paths
 
     for path in paths:
         yield f".. http:{method}:: {path}"
 
-    # Docstring
+    # Docstring.
     if isinstance(docstring, str):
         docstring = docstring.splitlines()
 
@@ -145,7 +147,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
     for line in docstring:
         yield f"  {line}"
 
-    # Versions
+    # Versions.
     yield ""
     versions = apidoc_meta.get("versions", BaseConfig.API_VERSIONS)
     versions = [
@@ -155,7 +157,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
     versions.reverse()
     yield f"  *Versions:* {', '.join(versions)}"
 
-    # Required scopes
+    # Required scopes.
     if "scopes_required" in apidoc_meta:
         scopes = apidoc_meta["scopes_required"]["scopes"]
         operator = apidoc_meta["scopes_required"]["operator"]
@@ -164,13 +166,13 @@ def http_directive(method, paths, docstring, apidoc_meta):
         yield ""
         yield f"  *Required scopes:* ``{required_scopes}``"
 
-    # Query parameters
+    # Query parameters.
     if "qparams" in apidoc_meta or "pagination" in apidoc_meta:
         yield ""
         yield "  **Query parameters**"
         yield ""
 
-        # Pagination
+        # Pagination.
         pagination_meta = apidoc_meta.get("pagination")
         if pagination_meta:
             page = "    * **page** - The current result page."
@@ -189,7 +191,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
             per_page += " (*default:* ``10``)"
             yield per_page
 
-        # Others
+        # Others.
         for name, qparam_meta in apidoc_meta.get("qparams", {}).items():
             default = qparam_meta["default"]
             if isinstance(default, str):
@@ -203,7 +205,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
             qparam += f" (*default:* ``{default}``)"
             yield qparam
 
-    # Request body, either given directly or via schema
+    # Request body, either given directly or via schema.
     if "reqbody" in apidoc_meta or "reqschema" in apidoc_meta:
         reqbody_meta = apidoc_meta.get("reqbody") or apidoc_meta["reqschema"]
         reqbody_types = {"form": "form data", "json": "JSON object"}
@@ -223,7 +225,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
             fields = _get_reqschema_fields(reqbody_meta["schema"])
             yield from _reqschema(fields)
 
-    # Status codes
+    # Status codes.
     if "status_codes" in apidoc_meta:
         yield ""
         yield "  **Status codes**"
@@ -255,6 +257,8 @@ def quickref_directive(method, path, docstring):
 
 
 class AutoflaskBase(_AutoflaskBase):
+    # pylint: disable=abstract-method
+
     @property
     def version(self):
         return self.options.get("version", None)
@@ -265,7 +269,7 @@ class AutoflaskBase(_AutoflaskBase):
         if not packages:
             return None
 
-        return [p for p in re.split(r"\s*,\s*", packages)]
+        return re.split(r"\s*,\s*", packages)
 
     @property
     def methods(self):
@@ -282,7 +286,7 @@ class AutoflaskBase(_AutoflaskBase):
 
         return routes
 
-    def make_rst(self, **kwargs):
+    def make_rst(self, qref=False):
         app = import_object(self.arguments[0])
 
         autoquickref = self.options.get("autoquickref", False) is None
