@@ -48,7 +48,7 @@ def secret_key():
 
 @utils.command()
 def config():
-    """Print the current app configuration."""
+    """Print the current Kadi configuration."""
     for key, value in sorted(current_app.config.items()):
         echo(f"{key}: {value}")
 

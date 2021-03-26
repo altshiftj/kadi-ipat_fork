@@ -38,14 +38,14 @@
           </button>
           <button type="button"
                   class="btn btn-link text-primary d-none d-xl-block"
-                  title="Toggle copy/remove button (Ctrl+B)"
+                  :title="`Show ${toggleDuplicate ? 'remove' : 'duplicate'} button (Ctrl+B)`"
                   tabindex="-1"
-                  @click="toggleCopy = !toggleCopy">
-            <span v-if="toggleCopy">
+                  @click="toggleDuplicate = !toggleDuplicate">
+            <span v-if="toggleDuplicate">
               <i class="fas fa-times"></i> Remove
             </span>
             <span v-else>
-              <i class="fas fa-copy"></i> Copy
+              <i class="fas fa-copy"></i> Duplicate
             </span>
           </button>
           <button type="button"
@@ -94,13 +94,13 @@
               <dt class="col-3"><strong>Ctrl+Y</strong></dt>
               <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
               <dt class="col-3"><strong>Ctrl+B</strong></dt>
-              <dd class="col-9">Toggle the copy/remove button.</dd>
+              <dd class="col-9">Toggle the duplicate/remove button.</dd>
               <dt class="col-3"><strong>Ctrl+E</strong></dt>
               <dd class="col-9">Toggle the tree/editor view.</dd>
-              <dt class="col-3"><strong>Ctrl+I</strong></dt>
-              <dd class="col-9">Add a new entry in the same layer as the current entry.</dd>
               <dt class="col-3"><strong>Ctrl+D</strong></dt>
               <dd class="col-9">Toggle the validation menu of the current entry.</dd>
+              <dt class="col-3"><strong>Ctrl+I</strong></dt>
+              <dd class="col-9">Add a new entry in the same layer as the current entry.</dd>
             </dl>
           </template>
         </popover-toggle>
@@ -109,7 +109,7 @@
     <div :id="id" class="collapse show">
       <div v-show="!showTree">
         <extra-metadata :extras="extras"
-                        :toggle-copy="toggleCopy"
+                        :toggle-duplicate="toggleDuplicate"
                         :show-validation="showValidation"
                         @save-checkpoint="saveCheckpoint"
                         ref="extras">
@@ -143,7 +143,7 @@ export default {
   data() {
     return {
       extras: [],
-      toggleCopy: false,
+      toggleDuplicate: false,
       showTree: false,
       showValidation: false,
       numInitialFields: 3,
@@ -280,7 +280,7 @@ export default {
           break;
         case 'b':
           e.preventDefault();
-          this.toggleCopy = !this.toggleCopy;
+          this.toggleDuplicate = !this.toggleDuplicate;
           break;
         case 'e':
           e.preventDefault();

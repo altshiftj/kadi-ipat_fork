@@ -27,12 +27,12 @@
         <div v-for="(extra, index) in extras" :key="extra.id">
           <extra-field :extra="extra"
                        :index="index"
-                       :toggle-copy="toggleCopy"
+                       :toggle-duplicate="toggleDuplicate"
                        :show-validation="showValidation"
                        :nested-type="nestedType"
                        :depth="depth"
                        @remove-extra="removeExtra(extra)"
-                       @copy-extra="copyExtra(extra)"
+                       @duplicate-extra="duplicateExtra(extra)"
                        @init-nested-value="initNestedValue(extra)"
                        @save-checkpoint="$emit('save-checkpoint')">
           </extra-field>
@@ -66,7 +66,7 @@ export default {
   },
   props: {
     extras: Array,
-    toggleCopy: Boolean,
+    toggleDuplicate: Boolean,
     showValidation: Boolean,
     nestedType: {
       type: String,
@@ -148,7 +148,7 @@ export default {
         this.$emit('save-checkpoint');
       }
     },
-    copyExtra(extra) {
+    duplicateExtra(extra) {
       const index = this.extras.indexOf(extra);
       const copy = this.getExtraFormdata(extra, false);
       this.extras.splice(index + 1, 0, copy);
@@ -177,10 +177,7 @@ export default {
       const extra = e.item._underlying_vm_;
       extra.isDragging = false;
 
-      if (e.from !== e.to) {
-        extra.key.errors = [];
-        this.$emit('save-checkpoint');
-      } else if (e.oldIndex !== e.newIndex) {
+      if (e.from !== e.to || e.oldIndex !== e.newIndex) {
         this.$emit('save-checkpoint');
       }
     },

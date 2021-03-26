@@ -6,6 +6,7 @@
 
 * Updated some preview components and added a toggle to view the source text of
   markdown files.
+* Renamed "Copy" functionality to "Duplicate" in metadata editor.
 
 ## 0.9.0 (2021-03-24)
 

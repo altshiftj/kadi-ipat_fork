@@ -123,13 +123,13 @@
           <button type="button"
                   class="btn btn-sm btn-light btn-block"
                   tabindex="-1"
-                  :title="toggleCopy ? 'Copy' : 'Remove'"
-                  @click="toggleCopy ? $emit('copy-extra') : $emit('remove-extra')">
-            <i class="fas fa-times" v-if="!toggleCopy"></i>
+                  :title="toggleDuplicate ? 'Duplicate' : 'Remove'"
+                  @click="toggleDuplicate ? $emit('duplicate-extra') : $emit('remove-extra')">
+            <i class="fas fa-times" v-if="!toggleDuplicate"></i>
             <i class="fas fa-copy" v-else></i>
             <span class="d-xl-none pl-1">
-              <span v-if="!toggleCopy">Remove</span>
-              <span v-else>Copy</span>
+              <span v-if="!toggleDuplicate">Remove</span>
+              <span v-else>Duplicate</span>
             </span>
           </button>
         </div>
@@ -144,9 +144,9 @@
           <button type="button"
                   class="btn btn-sm btn-light"
                   tabindex="-1"
-                  title="Copy"
-                  @click="$emit('copy-extra')">
-            <i class="fas fa-copy pr-1"></i> Copy
+                  title="Duplicate"
+                  @click="$emit('duplicate-extra')">
+            <i class="fas fa-copy pr-1"></i> Duplicate
           </button>
         </div>
       </div>
@@ -166,7 +166,7 @@
          v-if="isNestedType"
          v-show="!extra.isDragging">
       <extra-metadata :extras="extra.value.value"
-                      :toggle-copy="toggleCopy"
+                      :toggle-duplicate="toggleDuplicate"
                       :show-validation="showValidation"
                       :nested-type="extra.type.value"
                       :depth="depth + 1"
@@ -203,7 +203,7 @@ export default {
   props: {
     extra: Object,
     index: Number,
-    toggleCopy: Boolean,
+    toggleDuplicate: Boolean,
     showValidation: Boolean,
     nestedType: String,
     depth: Number,
@@ -347,7 +347,9 @@ export default {
       if (e.ctrlKey && e.key === 'd') {
         e.preventDefault();
         e.stopPropagation();
-        this.extra.editValidation = !this.extra.editValidation;
+        if (this.showValidation) {
+          this.extra.editValidation = !this.extra.editValidation;
+        }
       }
     },
   },
