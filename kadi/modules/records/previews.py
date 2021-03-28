@@ -122,6 +122,22 @@ def _get_builtin_preview_data(file):
             "api.download_file", record_id=file.record.id, file_id=file.id
         )
 
+    if (
+        file.storage_type == "local"
+        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
+        and file.magic_mimetype in ["text/plain", "application/octet-stream"]
+        and file.mimetype
+        in [
+            "application/sla",
+            "model/stl",
+            "model/x.stl-ascii",
+            "model/x.stl-binary",
+        ]
+    ):
+        return "stl", url_for(
+            "api.download_file", record_id=file.record.id, file_id=file.id
+        )
+
     return None
 
 

@@ -50,6 +50,7 @@
     "rete-vue-render-plugin": "^0.5.0",
     "sass-loader": "^11.0.1",
     "select2": "~4.0.13",
+    "three": "^0.126.1",
     "uuid": "^8.3.2",
     "visibilityjs": "^2.0.2",
     "vue": "^2.6.12",

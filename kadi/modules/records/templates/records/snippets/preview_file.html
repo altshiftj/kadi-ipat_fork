@@ -34,3 +34,6 @@
 <div v-if="previewData.type === 'workflow'">
   <workflow-editor :workflow-url="previewData.data" :editable="false"></workflow-editor>
 </div>
+<div v-if="previewData.type === 'stl'">
+  <stl-viewer :model-url="previewData.data"></stl-viewer>
+</div>
