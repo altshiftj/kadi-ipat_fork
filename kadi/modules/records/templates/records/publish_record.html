@@ -44,8 +44,7 @@
             connected services.
           {% endtrans %}
         </p>
-        <a href="{{ url_for('settings.oauth2_login', provider=provider.name) }}"
-           class="btn btn-sm btn-light">
+        <a href="{{ url_for('settings.oauth2_login', provider=provider.name) }}" class="btn btn-sm btn-primary">
           <i class="fas fa-link"></i> {% trans %}Connect to service{% endtrans %}
         </a>
         <a href="{{ url_for('settings.manage_services') }}" class="btn btn-sm btn-light">
@@ -73,7 +72,10 @@
       <br>
       <submission-form selector="#publish" :check-dirty="false">
         {{ render_csrf() }}
-        <button id="publish" class="btn btn-sm btn-primary" {% if not provider.is_connected %}disabled{% endif %}>
+        <button type="button"
+                id="publish"
+                class="btn btn-sm btn-primary"
+                {% if not provider.is_connected %}disabled{% endif %}>
           {% trans %}Publish record{% endtrans %}
         </button>
       </submission-form>

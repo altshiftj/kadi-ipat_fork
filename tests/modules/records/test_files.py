@@ -82,6 +82,12 @@ def test_remove_files(monkeypatch, tmp_path, new_file, new_upload):
     assert not File.query.all()
 
 
+def test_open_file(dummy_file, dummy_image):
+    """Test if opening files works correctly."""
+    with open_file(dummy_file) as f:
+        assert f.read() == dummy_image.getvalue()
+
+
 def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
     """Test if determining custom MIME types works correctly.
 
@@ -100,12 +106,6 @@ def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
         """
     )
     assert get_custom_mimetype(file) == "application/x-tool+xml"
-
-
-def test_open_file(dummy_file, dummy_image):
-    """Test if opening files works correctly."""
-    with open_file(dummy_file) as f:
-        assert f.read() == dummy_image.getvalue()
 
 
 def test_package_files(dummy_file, dummy_record, dummy_user):

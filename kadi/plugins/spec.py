@@ -154,7 +154,7 @@ def kadi_get_preview_data(file):
     containing the preview type and the actual preview data used for rendering the
     preview later. To determine the preview data, the given file can be checked for its
     MIME types, both the magic MIME type based on the file's content and the regular
-    MIME type, as well for its content.
+    MIME type.
 
     Should be used together with :func:`kadi_get_preview_components`. Note that the hook
     chain will stop after the first returned result that is not ``None``.
@@ -173,16 +173,16 @@ def kadi_get_preview_components(file):
     .. code-block:: js
 
         Vue.component('my-previewer', {
-          // The type of the passed data prop depends on how the preview data is defined
-          // in the backend.
-          props: {
-            data: String,
-          },
-          // Note the custom delimiters, which are used so they can coexist with Jinja's
-          // templating syntax when not using single file components.
-          template: `
-            <div>{$ data $}</div>
-          `
+            // The type of the passed data prop depends on how the preview data is
+            // defined in the backend.
+            props: {
+                data: String,
+            },
+            // Note the custom delimiters, which are used so they can coexist with
+            // Jinja's templating syntax when not using single file components.
+            template: `
+                <div>{$ data $}</div>
+            `
         })
 
     The script this component resides in has to be loaded before actually using it via a
@@ -197,8 +197,8 @@ def kadi_get_preview_components(file):
 
         <!-- Check the preview type first before rendering the component. -->
         <div v-if="previewData.type === 'my_type'">
-          <!-- Pass the preview data from the backend into the component. -->
-          <my-previewer :data="previewData.data"></my-previewer>
+            <!-- Pass the preview data from the backend into the component. -->
+            <my-previewer :data="previewData.data"></my-previewer>
         </div>
 
     Should be used together with :func:`kadi_get_preview_data`.

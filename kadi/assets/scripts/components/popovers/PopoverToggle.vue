@@ -25,7 +25,7 @@
    --><slot name="title"><!--
      --><span class="d-flex justify-content-between align-items-center" v-if="title || trigger === 'click'"><!--
        --><strong>{{ title }}</strong><!--
-       --><button :id="closePopoverId" class="btn btn-link text-muted p-0" v-if="trigger === 'click'"><!--
+       --><button type="button" :id="closePopoverId" class="btn btn-link text-muted p-0" v-if="trigger === 'click'"><!--
          --><i class="fas fa-times"></i><!--
        --></button><!--
      --></span><!--

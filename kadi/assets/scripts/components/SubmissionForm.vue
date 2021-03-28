@@ -23,7 +23,6 @@ export default {
   data() {
     return {
       unsavedChanges: false,
-      beforeunloadHandler: null,
     };
   },
   props: {
@@ -49,39 +48,33 @@ export default {
     },
   },
   methods: {
-    clean() {
-      this.unsavedChanges = false;
+    beforeUnload(e) {
+      // This way we can also deal with multiple forms on the same page.
+      const isSubmitInput = window._lastClicked instanceof HTMLInputElement && window._lastClicked.type === 'submit';
+      const withinOffset = (new Date().getTime() - window._lastClickedTime) < 100;
+
+      if (this.unsavedChanges && !(isSubmitInput && withinOffset)) {
+        e.preventDefault();
+        (e || window.event).returnValue = '';
+        return '';
+      }
+      return null;
     },
   },
   mounted() {
     const form = this.$refs.form;
-
     form.addEventListener('submit', () => form.querySelector(this.selector).disabled = true);
     form.addEventListener('click', (e) => {
-      window.lastClicked = e.target;
-      window.lastClickedTime = new Date().getTime();
+      window._lastClicked = e.target;
+      window._lastClickedTime = new Date().getTime();
     });
 
     if (this.checkDirty) {
-      /* eslint-disable consistent-return */
-      this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
-        // This way we can also deal with multiple forms on the same page.
-        const isSubmitInput = window.lastClicked instanceof HTMLInputElement && window.lastClicked.type === 'submit';
-        const withinOffset = (new Date().getTime() - window.lastClickedTime) < 100;
-
-        if (this.unsavedChanges && !(isSubmitInput && withinOffset)) {
-          e.preventDefault();
-          (e || window.event).returnValue = '';
-          return '';
-        }
-      });
-      /* eslint-enable consistent-return */
+      window.addEventListener('beforeunload', this.beforeUnload);
     }
   },
   beforeDestroy() {
-    if (this.beforeunloadHandler) {
-      window.removeEventListener('beforeunload', this.beforeunloadHandler);
-    }
+    window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };
 </script>

@@ -190,7 +190,7 @@ class BaseConfig:
 
     MISC_UPLOADS_PATH = None
 
-    # Maximum size in bytes for files used for direct previews in the browser.
+    # Maximum size in bytes for files sent directly to a client for preview.
     PREVIEW_MAX_SIZE = 25 * const.ONE_MB
 
     PLUGIN_CONFIG = {}

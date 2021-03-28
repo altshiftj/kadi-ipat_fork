@@ -176,34 +176,6 @@ def remove_files(files, delete_from_db=True):
         db.session.commit()
 
 
-def get_custom_mimetype(file, base_mimetype=None):
-    """Get a custom MIME type of a file based on its content.
-
-    Uses the ``"kadi_get_custom_mimetype"`` plugin hook for custom MIME types based on
-    the file's content.
-
-    :param file: The file to get the MIME type of.
-    :param base_mimetype: (optional) A base MIME type to base the custom MIME type of.
-    :return: The custom MIME type or ``None`` if no valid custom MIME type was found.
-    """
-    if base_mimetype is None:
-        storage = create_storage(storage_type=file.storage_type)
-        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-
-        if storage is not None and filepath is not None:
-            base_mimetype = storage.get_mimetype(filepath)
-
-    try:
-        custom_mimetype = run_hook(
-            "kadi_get_custom_mimetype", file=file, base_mimetype=base_mimetype
-        )
-        validate_mimetype(custom_mimetype)
-    except:
-        return None
-
-    return custom_mimetype
-
-
 @contextmanager
 def open_file(file, mode="rb", encoding=None):
     """Context manager that yields an open file.
@@ -259,6 +231,35 @@ def download_file(file):
         )
 
     return None
+
+
+def get_custom_mimetype(file, base_mimetype=None):
+    """Get a custom MIME type of a file based on its content.
+
+    Uses the ``"kadi_get_custom_mimetype"`` plugin hook for custom MIME types based on
+    the file's content.
+
+    :param file: The file to get the MIME type of.
+    :param base_mimetype: (optional) The base MIME type of the file on which to base the
+        custom MIME type.
+    :return: The custom MIME type or ``None`` if no valid custom MIME type was found.
+    """
+    if base_mimetype is None:
+        storage = create_storage(storage_type=file.storage_type)
+        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+
+        if storage is not None and filepath is not None:
+            base_mimetype = storage.get_mimetype(filepath)
+
+    try:
+        custom_mimetype = run_hook(
+            "kadi_get_custom_mimetype", file=file, base_mimetype=base_mimetype
+        )
+        validate_mimetype(custom_mimetype)
+    except:
+        return None
+
+    return custom_mimetype
 
 
 def package_files(record, creator, task=None):

@@ -16,7 +16,7 @@
   <div class="card bg-light">
     <div class="mt-3 mx-3">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <button class="btn btn-sm btn-light text-muted" @click="showMarkdown = !showMarkdown">
+        <button type="button" class="btn btn-sm btn-light text-muted" @click="showMarkdown = !showMarkdown">
           <i class="fas fa-code" v-if="showMarkdown"></i>
           <i class="fas fa-eye" v-else></i>
         </button>

@@ -13,11 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input type="submit"
-         :id="field.id"
-         :name="field.name"
-         :value="label"
-         :class="classes">
+  <input type="submit" :id="field.id" :name="field.name" :value="label" :class="classes">
 </template>
 
 <script>

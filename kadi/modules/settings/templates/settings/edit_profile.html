@@ -28,9 +28,10 @@
               <i class="fas fa-exclamation-circle"></i>
               {% trans %}Your email address has not yet been confirmed.{% endtrans %}
             </span>
-            <button id="confirm_email" class="btn btn-sm btn-light">
-              <i class="fas fa-envelope"></i> {% trans %}Confirm email address{% endtrans %}
-            </button>
+            <input type="submit"
+                   id="confirm_email"
+                   class="btn btn-sm btn-primary"
+                   value="{% trans %}Confirm email address{% endtrans %}">
           </div>
         </submission-form>
       {% endif %}

@@ -213,8 +213,6 @@ export default {
       points: [],
       drawing: false,
       unsavedChanges_: false,
-      resizeHandler: null,
-      beforeunloadHandler: null,
     };
   },
   props: {
@@ -565,6 +563,15 @@ export default {
       this.drawing = false;
       this.points = [];
     },
+
+    beforeUnload(e) {
+      if (this.unsavedChanges_) {
+        e.preventDefault();
+        (e || window.event).returnValue = '';
+        return '';
+      }
+      return null;
+    },
   },
   mounted() {
     this.canvas = this.$refs.canvas;
@@ -584,24 +591,12 @@ export default {
     }
     this.updateCursor();
 
-    this.resizeHandler = window.addEventListener('resize', this.resizeVisibleCanvas);
-    /* eslint-disable consistent-return */
-    this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
-      if (this.unsavedChanges_) {
-        e.preventDefault();
-        (e || window.event).returnValue = '';
-        return '';
-      }
-    });
-    /* eslint-enable consistent-return */
+    window.addEventListener('resize', this.resizeVisibleCanvas);
+    window.addEventListener('beforeunload', this.beforeUnload);
   },
   beforeDestroy() {
-    if (this.resizeHandler) {
-      window.removeEventListener('resize', this.resizeHandler);
-    }
-    if (this.beforeunloadHandler) {
-      window.removeEventListener('beforeunload', this.beforeunloadHandler);
-    }
+    window.removeEventListener('resize', this.resizeVisibleCanvas);
+    window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };
 </script>

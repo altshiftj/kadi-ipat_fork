@@ -58,7 +58,7 @@
                         </div>
                         <div class="col-lg-2 d-flex justify-content-end">
                           <div>
-                            <button class="btn btn-light btn-sm" @click="addTool(item.tool)">
+                            <button type="button" class="btn btn-light btn-sm" @click="addTool(item.tool)">
                               <i class="fas fa-plus"></i>
                             </button>
                           </div>
@@ -133,8 +133,6 @@ export default {
       menuItems: {},
       currX: 0,
       currY: 0,
-      resizeHandler: null,
-      beforeunloadHandler: null,
     };
   },
   props: {
@@ -261,6 +259,14 @@ export default {
 
       this.editor.addNode(node);
     },
+    beforeUnload(e) {
+      if (this.unsavedChanges_) {
+        e.preventDefault();
+        (e || window.event).returnValue = '';
+        return '';
+      }
+      return null;
+    },
   },
   mounted() {
     this.editor = new WorkflowEditor(this.version, this.$refs.editor);
@@ -372,24 +378,12 @@ export default {
     this.resizeView();
     this.loadWorkflow();
 
-    this.resizeHandler = window.addEventListener('resize', this.resizeView);
-    /* eslint-disable consistent-return */
-    this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
-      if (this.unsavedChanges_) {
-        e.preventDefault();
-        (e || window.event).returnValue = '';
-        return '';
-      }
-    });
-    /* eslint-enable consistent-return */
+    window.addEventListener('resize', this.resizeView);
+    window.addEventListener('beforeunload', this.beforeUnload);
   },
   beforeDestroy() {
-    if (this.resizeHandler) {
-      window.removeEventListener('resize', this.resizeHandler);
-    }
-    if (this.beforeunloadHandler) {
-      window.removeEventListener('beforeunload', this.beforeunloadHandler);
-    }
+    window.removeEventListener('resize', this.resizeView);
+    window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };
 </script>

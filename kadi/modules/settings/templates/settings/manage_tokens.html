@@ -135,7 +135,10 @@
                   <span v-if="token.scopes.length === 0">{% trans %}Full access{% endtrans %}</span>
                 </div>
                 <div class="col-md-1 d-md-flex justify-content-end">
-                  <button class="btn btn-sm btn-light" @click="removeToken(token)" :disabled="token.disabled">
+                  <button type="button"
+                          class="btn btn-sm btn-light"
+                          @click="removeToken(token)"
+                          :disabled="token.disabled">
                     <i class="fas fa-trash"></i>
                   </button>
                 </div>

@@ -16,7 +16,7 @@
   <div class="card">
     <div class="card-header py-2 d-flex justify-content-between align-items-center">
       {{ title }}
-      <button class="btn btn-link text-muted p-0" v-if="items.length > 0" @click="clearItems">
+      <button type="button" class="btn btn-link text-muted p-0" v-if="items.length > 0" @click="clearItems">
         <i class="fas fa-times"></i>
       </button>
     </div>
@@ -27,7 +27,7 @@
               v-for="item in items"
               :key="item.id">
           {{ item.text | truncate(25) }}
-          <button class="btn text-white p-0 ml-2" @click="removeItem(item)">
+          <button type="button" class="btn text-white p-0 ml-2" @click="removeItem(item)">
             <i class="fas fa-xs fa-times"></i>
           </button>
         </span>

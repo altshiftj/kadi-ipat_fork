@@ -106,8 +106,9 @@ def _get_builtin_preview_data(file):
         "application/x-tar",
         "application/x-bzip2",
     ]:
-        if file.storage_type == "local":
-            filepath = create_filepath(str(file.id))
+        filepath = create_filepath(str(file.id))
+
+        if filepath is not None:
             return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
     if file.magic_mimetype == "text/plain" and file.mimetype == "text/markdown":

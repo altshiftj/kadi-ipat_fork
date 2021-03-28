@@ -24,7 +24,8 @@
         <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
       </div>
       <div>
-        <button class="btn btn-sm btn-light text-primary"
+        <button type="button"
+                class="btn btn-sm btn-light text-primary"
                 :disabled="requestInProgress"
                 @click="downloadFiles"
                 v-if="props.totalUnfiltered > 1">
@@ -61,7 +62,8 @@
               <a class="btn btn-sm btn-link text-primary p-0 mr-4" :href="file._links.update_content">
                 <i class="fas fa-file-upload"></i> {% trans %}Update content{% endtrans %}
               </a>
-              <button class="btn btn-sm btn-link text-primary p-0 mr-4"
+              <button type="button"
+                      class="btn btn-sm btn-link text-primary p-0 mr-4"
                       :disabled="file.disabled"
                       @click="deleteFile(file)">
                 <i class="fas fa-trash"></i> {% trans %}Delete{% endtrans %}

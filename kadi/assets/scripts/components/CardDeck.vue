@@ -33,7 +33,6 @@ export default {
   data() {
     return {
       numCards_: this.numCards,
-      resizeHandler: null,
     };
   },
   props: {
@@ -78,14 +77,12 @@ export default {
   },
   mounted() {
     if (this.isResponsive) {
-      this.resizeHandler = window.addEventListener('resize', () => this.adjustNumCards());
       this.adjustNumCards();
+      window.addEventListener('resize', this.adjustNumCards);
     }
   },
   beforeDestroy() {
-    if (this.resizeHandler) {
-      window.removeEventListener('beforeunload', this.resizeHandler);
-    }
+    window.removeEventListener('resize', this.adjustNumCards);
   },
 };
 </script>

@@ -20,7 +20,8 @@
   <template #default="props">
     <div class="row align-items-center mt-2">
       <div class="col-md-4 mb-md-0 mb-2">
-        <button class="btn btn-primary btn-block"
+        <button type="button"
+                class="btn btn-primary btn-block"
                 :disabled="uploadingDrawing || !filenameDrawing"
                 @click="saveDrawing(props.canvas)">
           {% trans %}Upload as file{% endtrans %}

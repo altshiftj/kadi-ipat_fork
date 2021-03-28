@@ -23,7 +23,7 @@
           <input class="form-control" :id="queryId" v-model="query" @keydown.enter="search">
           <clear-button :input="query" :input-id="queryId" @clear-input="query = ''"></clear-button>
           <div class="input-group-append">
-            <button class="btn btn-light" @click="search">
+            <button type="button" class="btn btn-light" @click="search">
               <i class="fas fa-search"></i> {{ i18n.t('misc.search') }}
             </button>
           </div>

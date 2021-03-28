@@ -144,7 +144,8 @@
                   </div>
                 </div>
                 <div class="col-xl-1 d-xl-flex justify-content-end">
-                  <button class="btn btn-sm btn-danger"
+                  <button type="button"
+                          class="btn btn-sm btn-danger"
                           :disabled="user.disabled || user.id === {{ current_user.id }}"
                           @click="deleteUser(user)">
                     <i class="fas fa-trash"></i>

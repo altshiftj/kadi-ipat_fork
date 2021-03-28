@@ -27,19 +27,22 @@
         </div>
         <div class="col-xl-2 d-xl-flex justify-content-end">
           <div class="btn-group btn-group-sm">
-            <button class="btn btn-primary"
+            <button type="button"
+                    class="btn btn-primary"
                     :title="i18n.t('uploads.resumeAll')"
                     :disabled="!resumable"
                     @click="resumeUploads(null)">
               <i class="fas fa-play"></i>
             </button>
-            <button class="btn btn-primary"
+            <button type="button"
+                    class="btn btn-primary"
                     :title="i18n.t('uploads.pauseAll')"
                     :disabled="!pausable"
                     @click="pauseUploads(false)">
               <i class="fas fa-pause"></i>
             </button>
-            <button class="btn btn-primary"
+            <button type="button"
+                    class="btn btn-primary"
                     :title="i18n.t('uploads.cancelAll')"
                     :disabled="!cancelable"
                     @click="cancelUploads(false)">
@@ -80,20 +83,23 @@
           <div class="col-xl-2 mt-2 mt-xl-0 d-xl-flex justify-content-end">
             <i class="fas fa-circle-notch fa-spin" v-if="upload.state === 'processing'"></i>
             <div class="btn-group btn-group-sm">
-              <button class="btn btn-light"
+              <button type="button"
+                      class="btn btn-light"
                       :title="i18n.t('uploads.pause')"
                       @click="pauseUploads(false, upload)"
                       v-if="['pending', 'uploading'].includes(upload.state)">
                 <i class="fas fa-pause"></i>
               </button>
-              <button class="btn btn-light"
+              <button type="button"
+                      class="btn btn-light"
                       :title="i18n.t('uploads.resume')"
                       @click="resumeUploads(upload)"
                       v-if="upload.state === 'paused'">
                 <i class="fas fa-play" v-if="isResumable(upload)"></i>
                 <i class="fas fa-folder-open" v-else></i>
               </button>
-              <button class="btn btn-light"
+              <button type="button"
+                      class="btn btn-light"
                       :title="i18n.t('uploads.cancel')"
                       @click="cancelUploads(false, upload)"
                       v-if="['pending', 'paused', 'uploading'].includes(upload.state)">
@@ -144,7 +150,6 @@ export default {
       uploads: [],
       uploadQueue: [],
       addedFileTimeoutHandle: null,
-      beforeunloadHandler: null,
       resumedUpload: null,
       page: 1,
       stateNames: {
@@ -550,6 +555,15 @@ export default {
       }
       return upload.state === 'paused' && (upload.file !== null || this.getTotalChunkSize(upload) === upload.size);
     },
+
+    beforeUnload(e) {
+      if (this.uploadQueue.length > 0) {
+        e.preventDefault();
+        (e || window.event).returnValue = '';
+        return '';
+      }
+      return null;
+    },
   },
   computed: {
     paginatedUploads() {
@@ -603,20 +617,10 @@ export default {
         });
       });
 
-    /* eslint-disable consistent-return */
-    this.beforeunloadHandler = window.addEventListener('beforeunload', (e) => {
-      if (this.uploadQueue.length > 0) {
-        e.preventDefault();
-        (e || window.event).returnValue = '';
-        return '';
-      }
-    });
-    /* eslint-enable consistent-return */
+    window.addEventListener('beforeunload', this.beforeUnload);
   },
   beforeDestroy() {
-    if (this.beforeunloadHandler) {
-      window.removeEventListener('beforeunload', this.beforeunloadHandler);
-    }
+    window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };
 </script>

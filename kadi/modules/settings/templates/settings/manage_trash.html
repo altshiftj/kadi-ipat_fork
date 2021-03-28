@@ -71,13 +71,15 @@
                 </div>
                 <div class="col-xl-2 mb-2 mb-xl-0 d-xl-flex justify-content-end">
                   <div class="btn-group">
-                    <button class="btn btn-sm btn-light"
+                    <button type="button"
+                            class="btn btn-sm btn-light"
                             title="{% trans %}Restore{% endtrans %}"
                             :disabled="resource.disabled"
                             @click="restoreResource(resource)">
                       <i class="fas fa-trash-restore"></i> {% trans %}Restore{% endtrans %}
                     </button>
-                    <button class="btn btn-sm btn-danger"
+                    <button type="button"
+                            class="btn btn-sm btn-danger"
                             title="{% trans %}Delete{% endtrans %}"
                             :disabled="resource.disabled"
                             @click="purgeResource(resource)">

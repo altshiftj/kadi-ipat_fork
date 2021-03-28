@@ -23,7 +23,8 @@ def get_custom_mimetype(file, base_mimetype):
     """Get a custom MIME type of a workflow or tool file based on its content.
 
     :param file: The file to get the MIME type of.
-    :param base_mimetype: (optional) A base MIME type to base the custom MIME type of.
+    :param base_mimetype: The base MIME type of the file on which to base the custom
+        MIME type.
     :return: The custom MIME type or ``None`` if no custom MIME type was found.
     """
     if file.size > 10 * const.ONE_MB:

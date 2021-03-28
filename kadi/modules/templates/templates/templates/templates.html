@@ -19,7 +19,7 @@
     {% if has_permission(current_user, "create", "template", None) %}
       <div class="col-lg-4 mb-4 mb-lg-0">
         <div class="dropdown">
-          <button class="btn btn-primary btn-block dropdown-toggle" data-toggle="dropdown">
+          <button type="button" class="btn btn-primary btn-block dropdown-toggle" data-toggle="dropdown">
             <i class="fas fa-plus-square"></i> {% trans %}Create new template{% endtrans %}
           </button>
           <div class="dropdown-menu" style="width: 100%;">
