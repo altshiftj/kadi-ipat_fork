@@ -123,7 +123,7 @@ def apache(default, out):
         " already."
     ):
         run_command(["pip", "install", "anonip"])
-        anonip_bin = os.path.join(sys.base_prefix, "bin", "anonip")
+        anonip_bin = os.path.join(sys.prefix, "bin", "anonip")
 
     _generate_config(
         "kadi.conf",
@@ -157,7 +157,7 @@ def uwsgi(default, out):
         "kadi.ini",
         outfile=out,
         kadi_root=current_app.root_path,
-        venv_path=sys.base_prefix,
+        venv_path=sys.prefix,
         uid=uid,
         gid=gid,
         kadi_config=kadi_config,
@@ -183,7 +183,7 @@ def celery(default, out):
     _generate_config(
         "kadi-celery.service",
         outfile=out,
-        kadi_bin=os.path.join(sys.base_prefix, "bin", "kadi"),
+        kadi_bin=os.path.join(sys.prefix, "bin", "kadi"),
         uid=uid,
         gid=gid,
         kadi_config=kadi_config,
@@ -211,7 +211,7 @@ def celerybeat(default, out):
     _generate_config(
         "kadi-celerybeat.service",
         outfile=out,
-        kadi_bin=os.path.join(sys.base_prefix, "bin", "kadi"),
+        kadi_bin=os.path.join(sys.prefix, "bin", "kadi"),
         uid=uid,
         gid=gid,
         kadi_config=kadi_config,

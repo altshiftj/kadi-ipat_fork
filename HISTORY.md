@@ -9,6 +9,11 @@
 * Renamed "Copy" functionality to "Duplicate" in metadata editor.
 * Added a preview for STL model files.
 
+**Fixes**
+
+* Fixed ``utils`` commands potentially using the wrong path value for virtual
+  environments.
+
 ## 0.9.0 (2021-03-24)
 
 **Changes**
