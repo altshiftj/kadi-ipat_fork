@@ -29,8 +29,8 @@ MISC_UPLOADS_PATH_DEFAULT="${KADI_HOME}/uploads"
 UWSGI_CONFIG_FILE="/etc/uwsgi/apps-available/kadi.ini"
 APACHE_CONFIG_FILE="/etc/apache2/sites-available/kadi.conf"
 
-DEFAULT_CERT_FILE="/etc/ssl/certs/kadi.crt"
-DEFAULT_KEY_FILE="/etc/ssl/private/kadi.key"
+CERT_FILE="/etc/ssl/certs/kadi.crt"
+KEY_FILE="/etc/ssl/private/kadi.key"
 
 DB_NAME="kadi"
 DB_USER="kadi"
@@ -48,7 +48,7 @@ info() {
 }
 
 kadi() {
-  sudo -H -u $KADI_USER bash -c "source ~/.profile && $1"
+  sudo -H -u ${KADI_USER} bash -c "source ~/.profile && $1"
 }
 
 postgres() {
@@ -56,7 +56,7 @@ postgres() {
 }
 
 config() {
-  echo "$1" >> $KADI_CONFIG_FILE
+  echo "$1" >> ${KADI_CONFIG_FILE}
 }
 
 ########
@@ -65,7 +65,7 @@ config() {
 
 setup() {
 
-if [[ $EUID > 0 ]]; then
+if [[ ${EUID} > 0 ]]; then
   echo "This script must be run as root."
   exit 1
 fi
@@ -75,10 +75,10 @@ info "Adding the Elasticsearch repository..."
 
 ES_SOURCE_LIST="/etc/apt/sources.list.d/elastic-7.x.list"
 
-if [[ ! -f $ES_SOURCE_LIST ]]; then
+if [[ ! -f ${ES_SOURCE_LIST} ]]; then
   apt install -y wget apt-transport-https gnupg
   wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | apt-key add -
-  echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" >> $ES_SOURCE_LIST
+  echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" >> ${ES_SOURCE_LIST}
   echo "Repository added."
 else
   echo "Repository already exists."
@@ -94,8 +94,14 @@ apt install -y openssl libmagic1 python3 virtualenv postgresql redis-server elas
 
 info "Configuring and starting Elasticsearch..."
 
-mkdir /etc/systemd/system/elasticsearch.service.d
-echo -e "[Service]\nTimeoutStartSec=180" > /etc/systemd/system/elasticsearch.service.d/startup-timeout.conf
+ES_CONF_DIR="/etc/systemd/system/elasticsearch.service.d"
+
+if [[ ! -f ${ES_CONF_DIR}/startup-timeout.conf ]]; then
+  mkdir ${ES_CONF_DIR}
+  echo -e "[Service]\nTimeoutStartSec=180" > ${ES_CONF_DIR}/startup-timeout.conf
+else
+  echo "Elasticsearch is already configured."
+fi
 
 systemctl daemon-reload
 systemctl enable elasticsearch.service
@@ -104,10 +110,10 @@ systemctl start elasticsearch.service
 
 info "Setting up '${KADI_USER}' user..."
 
-if ! id $KADI_USER &> /dev/null; then
-  adduser $KADI_USER --system --home $KADI_HOME --ingroup $KADI_GROUP --shell /bin/bash
-  sudo -H -u $KADI_USER bash -c 'echo "export KADI_CONFIG_FILE=\${HOME}/config/kadi.py" >> ~/.profile'
-  sudo -H -u $KADI_USER bash -c 'echo "test -z \"\${VIRTUAL_ENV}\" && source \${HOME}/venv/bin/activate" >> ~/.profile'
+if ! id ${KADI_USER} &> /dev/null; then
+  adduser ${KADI_USER} --system --home ${KADI_HOME} --ingroup ${KADI_GROUP} --shell /bin/bash
+  sudo -H -u ${KADI_USER} bash -c 'echo "export KADI_CONFIG_FILE=\${HOME}/config/kadi.py" >> ~/.profile'
+  sudo -H -u ${KADI_USER} bash -c 'echo "test -z \"\${VIRTUAL_ENV}\" && source \${HOME}/venv/bin/activate" >> ~/.profile'
 else
   echo "User already exists."
 fi
@@ -115,8 +121,8 @@ fi
 
 info "Setting up virtual environment..."
 
-if [[ ! -d "${KADI_HOME}/venv" ]]; then
-  sudo -H -u $KADI_USER bash -c 'virtualenv -p python3 ${HOME}/venv'
+if [[ ! -d ${KADI_HOME}/venv ]]; then
+  sudo -H -u ${KADI_USER} bash -c 'virtualenv -p python3 ${HOME}/venv'
 else
   echo "Virtual environment already exists."
 fi
@@ -150,26 +156,26 @@ fi
 
 info "Creating Kadi configuration file..."
 
-if [[ ! -f $KADI_CONFIG_FILE ]]; then
-  while [[ -z $SERVER_NAME ]]; do
+if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
+  while [[ -z ${SERVER_NAME} ]]; do
     read -p "Enter the name or IP of the host: " SERVER_NAME
   done
 
   read -p "Enter the path for storing data [${STORAGE_PATH_DEFAULT}]: " STORAGE_PATH
-  [[ -z $STORAGE_PATH ]] && STORAGE_PATH=$STORAGE_PATH_DEFAULT
+  [[ -z ${STORAGE_PATH} ]] && STORAGE_PATH=${STORAGE_PATH_DEFAULT}
 
-  mkdir -p $STORAGE_PATH
-  chown ${KADI_USER}:${KADI_GROUP} $STORAGE_PATH
-  chmod 750 $STORAGE_PATH
+  mkdir -p ${STORAGE_PATH}
+  chown ${KADI_USER}:${KADI_GROUP} ${STORAGE_PATH}
+  chmod 750 ${STORAGE_PATH}
 
   read -p "Enter the path for storing miscellaneous uploads (e.g. profile or group pictures) [${MISC_UPLOADS_PATH_DEFAULT}]: " MISC_UPLOADS_PATH
-  [[ -z $MISC_UPLOADS_PATH ]] && MISC_UPLOADS_PATH=$MISC_UPLOADS_PATH_DEFAULT
+  [[ -z ${MISC_UPLOADS_PATH} ]] && MISC_UPLOADS_PATH=${MISC_UPLOADS_PATH_DEFAULT}
 
-  mkdir -p $MISC_UPLOADS_PATH
-  chown ${KADI_USER}:${KADI_GROUP} $MISC_UPLOADS_PATH
-  chmod 750 $MISC_UPLOADS_PATH
+  mkdir -p ${MISC_UPLOADS_PATH}
+  chown ${KADI_USER}:${KADI_GROUP} ${MISC_UPLOADS_PATH}
+  chmod 750 ${MISC_UPLOADS_PATH}
 
-  if [[ -n $DB_EXISTS ]]; then
+  if [[ -n ${DB_EXISTS} ]]; then
     postgres "ALTER USER ${DB_USER} WITH PASSWORD '${DB_PW}';"
   fi
 
@@ -200,16 +206,17 @@ if [[ ! -f $KADI_CONFIG_FILE ]]; then
 
   echo "Kadi configuration file created."
 else
+  SERVER_NAME=$(awk -F "=" '/SERVER_NAME/ {print $2}' ${KADI_CONFIG_FILE} | tr -d '" ')
   echo "Kadi configuration file already exists."
 fi
 
 
 info "Configuring uwsgi..."
 
-if [[ ! -f "$UWSGI_CONFIG_FILE" ]]; then
+if [[ ! -f ${UWSGI_CONFIG_FILE} ]]; then
   kadi "kadi utils uwsgi --default --out ${KADI_HOME}/kadi.ini"
   mv ${KADI_HOME}/kadi.ini /etc/uwsgi/apps-available/
-  ln -s $UWSGI_CONFIG_FILE /etc/uwsgi/apps-enabled/
+  ln -s ${UWSGI_CONFIG_FILE} /etc/uwsgi/apps-enabled/
 else
   echo "uwsgi is already configured."
 fi
@@ -217,12 +224,12 @@ fi
 
 info "Configuring Apache..."
 
-if [[ ! -f "$APACHE_CONFIG_FILE" ]]; then
-  while [[ -z $SERVER_NAME ]]; do
+if [[ ! -f ${APACHE_CONFIG_FILE} ]]; then
+  while [[ -z ${SERVER_NAME} ]]; do
     read -p "Enter the name or IP of the host: " SERVER_NAME
   done
 
-  openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout $DEFAULT_KEY_FILE -out $DEFAULT_CERT_FILE \
+  openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout ${KEY_FILE} -out ${CERT_FILE} \
               -subj "/CN=${SERVER_NAME}" -addext "subjectAltName=DNS:${SERVER_NAME}"
 
   kadi "kadi utils apache --default --out ${KADI_HOME}/kadi.conf"
@@ -248,7 +255,7 @@ if [[ ! -f "/etc/systemd/system/kadi-celery.service" ]]; then
   mkdir /var/log/celery
   chown ${KADI_USER}:${KADI_GROUP} /var/log/celery
 
-  echo "d /run/celery 0755 $KADI_USER $KADI_GROUP" > /usr/lib/tmpfiles.d/celery.conf
+  echo "d /run/celery 0755 ${KADI_USER} ${KADI_GROUP}" > /usr/lib/tmpfiles.d/celery.conf
   systemd-tmpfiles --create
 
   systemctl daemon-reload
@@ -281,7 +288,7 @@ echo "Please also note the following:"
 tput sgr0
 echo "The web server is currently using a self-signed certificate, which should only be used internally or for testing." \
      "Once you want to use another certificate, make sure to adapt the corresponding values in the Apache configuration file ('${APACHE_CONFIG_FILE}')." \
-     "The generated certificate file ('${DEFAULT_CERT_FILE}') and key file ('${DEFAULT_KEY_FILE}') can be safely deleted afterwards."
+     "The generated certificate file ('${CERT_FILE}') and key file ('${KEY_FILE}') can be safely deleted afterwards."
 echo "Also, pease recheck and, if necessary, adapt the Kadi ('${KADI_CONFIG_FILE}') and uwsgi ('${UWSGI_CONFIG_FILE}') configuration files."
 
 }
