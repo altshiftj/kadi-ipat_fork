@@ -210,7 +210,8 @@ def get_record_by_identifier(identifier):
     "filter",
     "",
     parse=strip,
-    description="A query to filter the record links by their name.",
+    description="A query to filter the record links by their link name or the linked"
+    " records by their title or identifier.",
 )
 @qparam(
     "action",
@@ -244,16 +245,24 @@ def get_record_links(id, page, per_page, qparams):
     # Records linked to from the current record.
     if qparams["direction"] == "to":
         schema = RecordLinkSchema(many=True, exclude=["record_from"])
-        record_links = record.links_to.filter(RecordLink.record_to_id.in_(filter_query))
+        record_links = record.links_to.join(RecordLink.record_to).filter(
+            RecordLink.record_to_id.in_(filter_query)
+        )
     # Records that link to the current record.
     else:
         schema = RecordLinkSchema(many=True, exclude=["record_to"])
-        record_links = record.linked_from.filter(
+        record_links = record.linked_from.join(RecordLink.record_from).filter(
             RecordLink.record_from_id.in_(filter_query)
         )
 
     record_links = (
-        record_links.filter(RecordLink.name.ilike(f"%{qparams['filter']}%"))
+        record_links.filter(
+            db.or_(
+                RecordLink.name.ilike(f"%{qparams['filter']}%"),
+                Record.title.ilike(f"%{qparams['filter']}%"),
+                Record.identifier.ilike(f"%{qparams['filter']}%"),
+            ),
+        )
         .order_by(RecordLink.created_at.desc())
         .paginate(page, per_page, False)
     )

@@ -17,13 +17,13 @@ import os
 
 import magic
 from defusedxml.ElementTree import parse
-from jinja2.filters import do_filesizeformat
 
 import kadi.lib.constants as const
 from .core import BaseStorage
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.format import filesize
 from kadi.lib.utils import get_truth
 
 
@@ -124,7 +124,7 @@ class LocalStorage(BaseStorage):
             while buf:
                 current_size += len(buf)
                 if self.max_size and current_size > self.max_size:
-                    msg = f"File is larger than {do_filesizeformat(self.max_size)}."
+                    msg = f"File is larger than {filesize(self.max_size)}."
                     raise KadiFilesizeExceededError(msg)
 
                 f.write(buf)

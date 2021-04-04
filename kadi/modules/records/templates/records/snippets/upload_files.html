@@ -15,7 +15,7 @@
 <div class="mb-2">
   <small class="text-muted">
     <i class="fas fa-exclamation-circle"></i>
-    {% trans duration=config["UPLOADS_MAX_AGE"] | durationformat, trimmed %}
+    {% trans duration=config["UPLOADS_MAX_AGE"] | duration, trimmed %}
       Inactive uploads will be deleted automatically after {{ duration }}.
     {% endtrans %}
   </small>

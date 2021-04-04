@@ -26,7 +26,7 @@
             </small>
             <strong>{{ props.item.title }}</strong>
             <span class="badge badge-primary type-badge font-weight-normal ml-2" v-if="props.item.type">
-              {{ props.item.type }}
+              {{ props.item.type | truncate(25) }}
             </span>
             <br>
             @{{ props.item.identifier }}

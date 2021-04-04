@@ -29,7 +29,7 @@ from kadi.cli.utils import success
 from kadi.lib.storage.local import LocalStorage
 
 
-# The following codes are slightly modified versions of flask-static-digest, which is
+# The following code is a slightly modified version of flask-static-digest, which is
 # available at the following URL: https://github.com/nickjj/flask-static-digest
 #
 # flask-static-digest is licensed under the MIT license:

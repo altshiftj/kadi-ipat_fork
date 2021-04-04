@@ -24,12 +24,12 @@
           <h5>
             <strong>{{ file.name }}</strong>
           </h5>
-          <strong class="text-muted mr-2">{{ file.size | filesizeformat }}</strong>
+          <strong class="text-muted mr-2">{{ file.size | filesize }}</strong>
           <h5 class="d-inline">
             <a href="{{ url_for('records.records', mimetype=file.mimetype ) }}"
                class="badge badge-light border border-muted font-weight-normal"
                title="{{ file.mimetype }}">
-              {{ file.mimetype | truncate(50, True) }}
+              {{ file.mimetype | truncate(50) }}
             </a>
           </h5>
           <br>

@@ -60,7 +60,7 @@ def validate_uuid(uuid_string, version=4):
 def validate_identifier(value):
     """Validate the format of an "identifier".
 
-    Identifiers can be used to give a resources a human readable, unique identification.
+    Identifiers can be used to give resources a human-readable, unique identification.
     An identifier is restricted to lowercase alphanumeric characters, hyphens and
     underscores.
 

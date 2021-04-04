@@ -60,7 +60,7 @@ Vue.prototype.i18n = i18next;
 
 // Global Vue filters.
 Vue.filter('capitalize', kadi.utils.capitalize);
-Vue.filter('filesizeFormat', kadi.utils.filesizeFormat);
+Vue.filter('filesize', kadi.utils.filesize);
 Vue.filter('prettyTypeName', kadi.utils.prettyTypeName);
 Vue.filter('timestamp', kadi.utils.timestamp);
 Vue.filter('truncate', kadi.utils.truncate);

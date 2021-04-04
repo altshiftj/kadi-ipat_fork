@@ -60,6 +60,63 @@ def lower(value):
     return value
 
 
+def _truncate(value, length):
+    if len(value) > length:
+        return f"{value[:length]}..."
+
+    return value
+
+
+def truncate(value, length):
+    """Truncate one or multiple strings based on a given length.
+
+    :param value: A single string or a list of strings to truncate.
+    :param length: The maximum length of the string.
+    :return: The truncated string(s) or ``None`` if the input was ``None`` as well.
+    """
+    if value is not None:
+        if isinstance(value, list):
+            value = [_truncate(v, length) for v in value]
+        else:
+            value = _truncate(value, length)
+
+    return value
+
+
+def recode_string(value, from_encoding="utf-8", to_encoding="utf-8"):
+    """Change the encoding of a string.
+
+    :param value: The string value.
+    :param from_encoding: (optional) The original encoding of the string.
+    :param to_encoding: (optional) The target encoding of the string.
+    :return: A copy of the newly encoded string or the original value if the given value
+        was not a string or the recoding failed.
+    """
+    try:
+        if isinstance(value, str):
+            value = value.encode(from_encoding).decode(to_encoding)
+    except UnicodeDecodeError:
+        pass
+
+    return value
+
+
+def clamp(value, min_value, max_value):
+    """Return a value clamped to the inclusive range of the given min and max values.
+
+    :param min_value: The minumum value.
+    :param max_value: The maximum value.
+    :return: The clamped or unmodified value.
+    """
+    if value < min_value:
+        return min_value
+
+    if value > max_value:
+        return max_value
+
+    return value
+
+
 def none(value):
     """Return ``None`` if a given value is falsy.
 
@@ -68,6 +125,22 @@ def none(value):
     """
     if not value:
         return None
+
+    return value
+
+
+def to_primitive_type(value):
+    """Convert any non-primitive value to a string.
+
+    The primitive types considered here are ``str``, ``int``, ``float``, ``bool``. A
+    ``None`` value will also be returned as is.
+
+    :param value: The value to convert.
+    :return: The string representation of the value or the unmodified value if it is a
+        primitive type or ``None``.
+    """
+    if value is not None and not isinstance(value, (str, int, float, bool)):
+        value = str(value)
 
     return value
 
@@ -102,39 +175,5 @@ def strip_markdown(value):
         value = Markup.striptags(value)
         # Finally, undo the first step by unescaping.
         value = Markup.unescape(value)
-
-    return value
-
-
-def to_primitive_type(value):
-    """Convert any non-primitive value to a string.
-
-    The primitive types considered here are ``str``, ``int``, ``float``, ``bool``. A
-    ``None`` value will also be returned as is.
-
-    :param value: The value to convert.
-    :return: The string representation of the value or the unmodified value if it is a
-        primitive type or ``None``.
-    """
-    if value is not None and not isinstance(value, (str, int, float, bool)):
-        value = str(value)
-
-    return value
-
-
-def recode_string(value, from_encoding="utf-8", to_encoding="utf-8"):
-    """Change the encoding of a string.
-
-    :param value: The string value.
-    :param from_encoding: (optional) The original encoding of the string.
-    :param to_encoding: (optional) The target encoding of the string.
-    :return: A copy of the newly encoded string or the original value if the given value
-        was not a string or the recoding failed.
-    """
-    try:
-        if isinstance(value, str):
-            value = value.encode(from_encoding).decode(to_encoding)
-    except UnicodeDecodeError:
-        pass
 
     return value

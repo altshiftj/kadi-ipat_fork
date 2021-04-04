@@ -18,7 +18,7 @@
 <strong>{{ resource.title }}</strong>
 
 {% if resource.__class__.__tablename__ == "record" and resource.type %}
-  <span class="badge badge-primary type-badge font-weight-normal ml-2">{{ resource.type }}</span>
+  <span class="badge badge-primary type-badge font-weight-normal ml-2">{{ resource.type | truncate(25) }}</span>
 {% endif %}
 
 <br>

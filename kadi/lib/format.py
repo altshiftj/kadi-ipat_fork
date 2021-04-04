@@ -18,13 +18,13 @@ from flask_babel import gettext as _
 from kadi.lib.utils import utcnow
 
 
-def durationformat(seconds):
+def duration(seconds):
     """Create a human-readable, translated duration string from an amount of seconds.
 
     Translations are only supported when having an active request context.
 
     :param seconds: The amount of seconds.
-    :return: The formatted string.
+    :return: The formatted duration string.
     """
     if seconds <= 0:
         return f"0 {_('seconds')}"
@@ -57,12 +57,60 @@ def durationformat(seconds):
     return result
 
 
+def filesize(num_bytes):
+    """Create a human-readable file size from a given amount of bytes.
+
+    Based on Jinja's ``filesizeformat`` filter.
+
+    :param num_bytes: The amount of bytes.
+    :return: The formatted file size string.
+    """
+    num_bytes = float(num_bytes)
+    base = 1000
+    prefixes = ["kB", "MB", "GB", "TB", "PB"]
+
+    if num_bytes == 1:
+        return "1 Byte"
+    if num_bytes < base:
+        return f"{int(num_bytes)} Bytes"
+
+    unit = 1
+    for i, prefix in enumerate(prefixes):
+        unit = base ** (i + 2)
+        if num_bytes < unit:
+            return f"{base * num_bytes / unit:.1f} {prefix}"
+
+    return f"{base * num_bytes / unit:.1f} {prefixes[-1]}"
+
+
+def timestamp(date_time=None, include_micro=False):
+    """Build a UTC timestamp from a specific date and time.
+
+    The timestamp will be in the form of ``"YYYYMMDDHHmmss"``.
+
+    :param date_time: (optional) A datetime object as specified in Python's ``datetime``
+        module. Defaults to the current time.
+    :param include_micro: (optional) Flag indicating whether to include microseconds in
+        the timestamp as well or not.
+    :return: The formatted timestamp string.
+    """
+    fmt = "%Y%m%d%H%M%S"
+    if include_micro:
+        fmt += "%f"
+
+    if date_time is None:
+        date_time = utcnow()
+
+    date_time = date_time.astimezone(timezone.utc)
+    return date_time.strftime(fmt)
+
+
 def pretty_type_name(cls_or_string):
     """Return a pretty type name based on a class or a string.
 
     :param cls_or_string: A class reference (e.g. ``str``) or a corresponding string
         (e.g. ``"str"``).
-    :return: The pretty type name.
+    :return: The pretty type name string.
     """
     type_name = cls_or_string
 
@@ -79,25 +127,3 @@ def pretty_type_name(cls_or_string):
         return "dictionary"
 
     return type_name
-
-
-def timestamp(date_time=None, include_micro=False):
-    """Build a UTC timestamp from a specific date and time.
-
-    The timestamp will be in the form of ``"YYYYMMDDHHmmss"``.
-
-    :param date_time: (optional) A datetime object as specified in Python's ``datetime``
-        module. Defaults to the current time.
-    :param include_micro: (optional) Flag indicating whether to include microseconds in
-        the timestamp as well or not.
-    :return: The timestamp as string.
-    """
-    fmt = "%Y%m%d%H%M%S"
-    if include_micro:
-        fmt += "%f"
-
-    if date_time is None:
-        date_time = utcnow()
-
-    date_time = date_time.astimezone(timezone.utc)
-    return date_time.strftime(fmt)

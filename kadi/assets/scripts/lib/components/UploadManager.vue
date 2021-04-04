@@ -23,7 +23,7 @@
           <i class="fas fa-xs fa-check ml-2" v-if="completedUploadsCount === uploads.length"></i>
         </div>
         <div class="col-xl-2 d-xl-flex justify-content-end">
-          <small class="text-muted">{{ totalUploadSize | filesizeFormat }}</small>
+          <small class="text-muted">{{ totalUploadSize | filesize }}</small>
         </div>
         <div class="col-xl-2 d-xl-flex justify-content-end">
           <div class="btn-group btn-group-sm">
@@ -66,7 +66,7 @@
             <span class="text-muted" v-else>{{ upload.name }}</span>
           </div>
           <div class="col-xl-2 d-xl-flex justify-content-end">
-            <small class="text-muted">{{ upload.size | filesizeFormat }}</small>
+            <small class="text-muted">{{ upload.size | filesize }}</small>
           </div>
           <div class="col-xl-2 d-xl-flex justify-content-end">
             <span class="badge badge-primary">{{ stateNames[upload.state] }}</span>

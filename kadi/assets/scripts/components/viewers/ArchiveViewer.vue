@@ -21,7 +21,7 @@
             <div>
               <i class="fas fa-file"></i> {{ entry.name }}
             </div>
-            <small>{{ entry.size | filesizeFormat }}</small>
+            <small>{{ entry.size | filesize }}</small>
           </div>
           <div v-if="entry.is_dir">
             <collapse-item class="px-1"

@@ -17,7 +17,6 @@ from flask import abort
 from flask import current_app
 from flask import request
 from flask_login import current_user
-from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
@@ -30,6 +29,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.format import filesize
 from kadi.modules.permissions.core import permission_required
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
@@ -162,8 +162,7 @@ def upload_chunk(record_id, upload_id):
     except KadiFilesizeExceededError:
         return json_error_response(
             413,
-            description="Maximum chunk size exceeded"
-            f" ({do_filesizeformat(chunk_size)}).",
+            description=f"Maximum chunk size exceeded ({filesize(chunk_size)}).",
         )
 
     except KadiFilesizeMismatchError:

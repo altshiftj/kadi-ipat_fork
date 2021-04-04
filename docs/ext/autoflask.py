@@ -31,7 +31,7 @@ from kadi.lib.schemas import NonEmptyString
 # pylint: disable=missing-class-docstring, missing-function-docstring
 
 
-# The following codes are slightly modified versions of httpdomain's autoflask directive
+# The following code is a slightly modified version of httpdomain's autoflask directive
 # and helper functions, which are available at the following URL:
 # https://github.com/sphinx-contrib/httpdomain/tree/1.7/sphinxcontrib/autohttp
 #

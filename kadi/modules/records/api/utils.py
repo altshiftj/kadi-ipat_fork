@@ -13,10 +13,10 @@
 # limitations under the License.
 from flask import current_app
 from flask_login import current_user
-from jinja2.filters import do_filesizeformat
 
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
+from kadi.lib.format import filesize
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Upload
 
@@ -32,10 +32,7 @@ def check_max_upload_size(size):
     max_size = current_app.config["MAX_UPLOAD_SIZE"]
     if max_size is not None and size > max_size:
         return json_error_response(
-            413,
-            description=(
-                f"Maximum upload size exceeded ({do_filesizeformat(max_size)})."
-            ),
+            413, description=f"Maximum upload size exceeded ({filesize(max_size)})."
         )
 
     return None
@@ -75,9 +72,7 @@ def check_upload_user_quota(user=None, additional_size=0):
         if (total_size + additional_size) > max_quota:
             return json_error_response(
                 413,
-                description=(
-                    f"Maximum upload quota exceeded ({do_filesizeformat(max_quota)})."
-                ),
+                description=f"Maximum upload quota exceeded ({filesize(max_quota)}).",
             )
 
     return None

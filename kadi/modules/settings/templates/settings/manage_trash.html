@@ -38,7 +38,7 @@
             <div class="col-lg-8 d-lg-flex justify-content-end">
               <small class="text-muted">
                 <i class="fas fa-exclamation-circle"></i>
-                {% trans duration=config["RESOURCES_MAX_AGE"] | durationformat, trimmed %}
+                {% trans duration=config["RESOURCES_MAX_AGE"] | duration, trimmed %}
                   Resources will be deleted permanently after {{ duration }}.
                 {% endtrans %}
               </small>

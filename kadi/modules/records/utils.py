@@ -15,12 +15,12 @@ import json
 from io import BytesIO
 
 import qrcode
-from jinja2.filters import do_filesizeformat
 
 from .extras import is_nested_type
 from .models import File
 from .schemas import FileSchema
 from .schemas import RecordSchema
+from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
 from kadi.lib.pdf import PDF
 from kadi.lib.utils import parse_datetime_string
@@ -300,7 +300,7 @@ class RecordPDF(PDF):
                 )
                 self.set_text_color(r=150, g=150, b=150)
                 self.set_font(size=9)
-                self.cell(self.epw * 0.15, txt=do_filesizeformat(file.size), align="R")
+                self.cell(self.epw * 0.15, txt=filesize(file.size), align="R")
                 self.ln(8)
         else:
             self.set_font(style="I")

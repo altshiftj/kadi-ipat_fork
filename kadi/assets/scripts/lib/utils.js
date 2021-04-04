@@ -58,33 +58,28 @@ export default {
   },
 
   /**
-   * Get a human readable file size from a given amount of bytes.
-   * Works the same as Jinja's 'filesizeformat' filter.
+   * Get a human-readable file size from a given amount of bytes.
+   * Based on Jinja's 'filesizeformat' filter.
    */
-  filesizeFormat(bytes, binary = false) {
-    const base = binary ? 1024 : 1000;
-    const prefixes = [
-      binary ? 'KiB' : 'kB',
-      binary ? 'MiB' : 'MB',
-      binary ? 'GiB' : 'GB',
-      binary ? 'TiB' : 'TB',
-      binary ? 'PiB' : 'PB',
-    ];
+  filesize(bytes) {
+    const numBytes = Number.parseFloat(bytes, 10);
+    const base = 1000;
+    const prefixes = ['kB', 'MB', 'GB', 'TB', 'PB'];
 
-    if (bytes === 1) {
+    if (numBytes === 1) {
       return '1 Byte';
-    } else if (bytes < base) {
-      return `${bytes} Bytes`;
+    } else if (numBytes < base) {
+      return `${Math.floor(numBytes)} Bytes`;
     }
 
-    let unit = 0;
+    let unit = 1;
     for (let i = 0; i < prefixes.length; i++) {
       unit = base ** (i + 2);
-      if (bytes < unit) {
-        return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[i]}`;
+      if (numBytes < unit) {
+        return `${Number(base * numBytes / unit).toFixed(1)} ${prefixes[i]}`;
       }
     }
-    return `${Number(base * bytes / unit).toFixed(1)} ${prefixes[prefixes.length - 1]}`;
+    return `${Number(base * numBytes / unit).toFixed(1)} ${prefixes[prefixes.length - 1]}`;
   },
 
   /** Get a nested property of an object given a string specifying the property separated by dots. */
@@ -223,14 +218,11 @@ export default {
     return moment.utc(datestring).format('YYYYMMDDHHmmss');
   },
 
-  /** Truncate a string by a given length. */
+  /** Truncate a string based on a given length. */
   truncate(string, length) {
-    const originalLength = string.length;
-    let _string = string.substring(0, length);
-
-    if (originalLength > length) {
-      _string += '...';
+    if (string.length > length) {
+      return `${string.substring(0, length)}...`;
     }
-    return _string;
+    return string;
   },
 };

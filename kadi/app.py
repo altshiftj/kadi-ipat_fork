@@ -38,8 +38,10 @@ from kadi.ext.talisman import talisman
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.models import AccessTokenScope
+from kadi.lib.conversion import truncate
 from kadi.lib.db import TimestampMixin
-from kadi.lib.format import durationformat
+from kadi.lib.format import duration
+from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
 from kadi.lib.forms import json_field
@@ -279,8 +281,7 @@ def _register_blueprints(app):
 
 def _setup_jinja(app):
     # Provide access to some useful builtins in all templates.
-    builtins = []
-    builtins += [abs, all, any, bool, dict, enumerate, filter, float, getattr, hasattr]
+    builtins = [abs, all, any, bool, dict, enumerate, filter, float, getattr, hasattr]
     builtins += [int, isinstance, len, list, max, min, repr, setattr, sorted, str, sum]
     builtins += [zip]
 
@@ -304,10 +305,12 @@ def _setup_jinja(app):
 
     app.jinja_env.filters.update(
         {
-            "durationformat": durationformat,
+            "duration": duration,
+            "filesize": filesize,
             "force_json": lambda data: json.dumps(data, separators=(",", ":")),
             "pretty_type_name": pretty_type_name,
             "timestamp": timestamp,
+            "truncate": truncate,
         }
     )
 

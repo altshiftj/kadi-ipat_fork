@@ -16,7 +16,7 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ record.title | truncate(50, True) }} - {% trans %}Records{% endtrans %} - Kadi4Mat
+  {{ record.title | truncate(50) }} - {% trans %}Records{% endtrans %} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

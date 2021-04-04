@@ -42,7 +42,7 @@
                     </small>
                     <strong>{{ resource.title }}</strong>
                     <span class="badge badge-primary type-badge font-weight-normal ml-2" v-if="resource.type">
-                      {{ resource.type }}
+                      {{ resource.type | truncate(20) }}
                     </span>
                     <p>@{{ resource.identifier }}</p>
                   </div>

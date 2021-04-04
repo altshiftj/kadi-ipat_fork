@@ -24,7 +24,7 @@ new Vue({
     WorkflowEditor,
   },
   data: {
-    currentTab: 'upload-files',
+    currentTab: null,
     originDrawing: 'drawing',
     originWorkflow: 'workflow',
     currentDrawing: null,

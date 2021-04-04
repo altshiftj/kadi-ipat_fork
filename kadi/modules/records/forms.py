@@ -14,7 +14,6 @@
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
-from jinja2.filters import do_filesizeformat
 from wtforms import FileField
 from wtforms import IntegerField
 from wtforms import SelectField
@@ -36,6 +35,7 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.format import filesize
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
@@ -431,7 +431,7 @@ class ChunkMetaForm(KadiForm):
         # pylint: disable=missing-function-docstring
         if size.data and size.data > self.chunk_size:
             raise ValidationError(
-                f"Maximum size exceeded ({do_filesizeformat(self.chunk_size)})."
+                f"Maximum size exceeded ({filesize(self.chunk_size)})."
             )
 
 

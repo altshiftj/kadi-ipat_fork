@@ -78,7 +78,7 @@ export default {
   },
   computed: {
     description() {
-      return `Maximum permitted file size: ${kadi.utils.filesizeFormat(this.maxSize)}`;
+      return `Maximum permitted file size: ${kadi.utils.filesize(this.maxSize)}`;
     },
   },
   watch: {

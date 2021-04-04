@@ -16,7 +16,7 @@
 
 {% block title %}
   {% if title %}{{ title }} -{% endif %}
-  {{ collection.title | truncate(50, True) }} - {% trans %}Collections{% endtrans %} - Kadi4Mat
+  {{ collection.title | truncate(50) }} - {% trans %}Collections{% endtrans %} - Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

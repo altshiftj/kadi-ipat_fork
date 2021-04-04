@@ -87,16 +87,16 @@ export default {
       }
     },
     resizeView() {
+      const width = this.$refs.renderContainer.getBoundingClientRect().width;
+      const height = Math.round(window.innerHeight / window.innerWidth * width);
+
       if (this.isFullscreen()) {
         this.$refs.renderContainer.style.height = '100vh';
         this.$refs.container.style.borderRadius = '0';
       } else {
-        this.$refs.renderContainer.style.height = '50vh';
+        this.$refs.renderContainer.style.height = `${height}px`;
         this.$refs.container.style.borderRadius = '0.25rem';
       }
-
-      const width = this.$refs.renderContainer.getBoundingClientRect().width;
-      const height = this.$refs.renderContainer.getBoundingClientRect().height;
 
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
@@ -125,8 +125,7 @@ export default {
       this.mesh.geometry.center();
       this.scene.add(this.mesh);
 
-      // Somehow calculate a good default distance along the z-axis for the camera relative to the size of the rendered
-      // object.
+      // Calculate a good default distance along the z-axis for the camera relative to the size of the rendered object.
       const boundingBox = new THREE.Box3().setFromObject(this.mesh);
       const length = boundingBox.getSize(new THREE.Vector3()).length();
       const fov = this.camera.fov / 2 * (Math.PI / 180);
