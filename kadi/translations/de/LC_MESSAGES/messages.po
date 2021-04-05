@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-03-23 09:23+0100\n"
+"POT-Creation-Date: 2021-04-05 14:36+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -375,7 +375,7 @@ msgstr "Records"
 #: modules/groups/templates/groups/view_group.html:25
 #: modules/main/templates/main/home.html:92 modules/records/forms.py:356
 #: modules/records/templates/records/manage_links.html:29
-#: modules/records/templates/records/snippets/view_links.html:25
+#: modules/records/templates/records/snippets/view_links.html:59
 #: templates/base.html:48
 msgid "Collections"
 msgstr "Collections"
@@ -425,7 +425,7 @@ msgstr "Mit diesem Benutzer geteilte Collections"
 #: modules/accounts/templates/accounts/view_resources.html:60
 #: modules/groups/templates/groups/snippets/view_collections.html:16
 #: modules/records/templates/records/snippets/link_collections.html:28
-#: modules/records/templates/records/snippets/view_links.html:26
+#: modules/records/templates/records/snippets/view_links.html:60
 msgid "No collections."
 msgstr "Keine Collections."
 
@@ -701,7 +701,7 @@ msgstr "Exportieren"
 
 #: modules/collections/templates/collections/export_collection.html:44
 #: modules/records/templates/records/export_record.html:44
-#: modules/records/templates/records/snippets/view_files.html:73
+#: modules/records/templates/records/snippets/view_files.html:75
 #: modules/records/templates/records/view_file.html:57
 msgid "Download"
 msgstr "Download"
@@ -1240,8 +1240,8 @@ msgid "Link collections"
 msgstr "Collections verlinken"
 
 #: modules/records/forms.py:446
-#: modules/records/templates/records/snippets/upload_drawing.html:30
-#: modules/records/templates/records/snippets/upload_workflow.html:31
+#: modules/records/templates/records/snippets/upload_drawing.html:31
+#: modules/records/templates/records/snippets/upload_workflow.html:32
 msgid "Filename"
 msgstr "Dateiname"
 
@@ -1330,27 +1330,27 @@ msgstr ""
 "direkt mit dem Dienst zu verbinden oder um alle Ihre verbundenen Dienste "
 "zu verwalten."
 
-#: modules/records/templates/records/publish_record.html:49
-#: modules/settings/templates/settings/manage_services.html:75
+#: modules/records/templates/records/publish_record.html:48
+#: modules/settings/templates/settings/manage_services.html:76
 msgid "Connect to service"
 msgstr "Mit Dienst verbinden"
 
-#: modules/records/templates/records/publish_record.html:52
+#: modules/records/templates/records/publish_record.html:51
 msgid "Manage services"
 msgstr "Dienste verwalten"
 
-#: modules/records/templates/records/publish_record.html:62
+#: modules/records/templates/records/publish_record.html:61
 #: modules/settings/templates/settings/manage_services.html:50
 msgid "Visit website"
 msgstr "Website besuchen"
 
-#: modules/records/templates/records/publish_record.html:70
+#: modules/records/templates/records/publish_record.html:69
 #: modules/settings/templates/settings/manage_services.html:58
 #: templates/snippets/resources/basic_info.html:37
 msgid "No description."
 msgstr "Keine Beschreibung."
 
-#: modules/records/templates/records/publish_record.html:77
+#: modules/records/templates/records/publish_record.html:79
 msgid "Publish record"
 msgstr "Record publizieren"
 
@@ -1388,7 +1388,7 @@ msgstr ""
 "Diese Prüfsumme (MD5-Hash) kann verwendet werden, um die Integrität "
 "dieser Datei zu überprüfen."
 
-#: modules/records/templates/records/snippets/view_files.html:62
+#: modules/records/templates/records/snippets/view_files.html:63
 #: modules/records/templates/records/view_file.html:51
 msgid "Update content"
 msgstr "Inhalt aktualisieren"
@@ -1414,11 +1414,11 @@ msgstr "Erstellt am"
 msgid "Last modified at"
 msgstr "Zuletzt geändert am"
 
-#: modules/records/templates/records/view_file.html:100
+#: modules/records/templates/records/view_file.html:97
 msgid "Note that preview data may be truncated."
 msgstr "Beachten Sie, dass Vorschaudaten möglicherweise gekürzt sind."
 
-#: modules/records/templates/records/view_file.html:103
+#: modules/records/templates/records/view_file.html:101
 msgid "No preview available."
 msgstr "Keine Vorschau vorhanden."
 
@@ -1433,12 +1433,12 @@ msgid "Search for a license"
 msgstr "Nach einer Lizenz suchen"
 
 #: modules/records/templates/records/snippets/link_records.html:29
-#: modules/records/templates/records/snippets/view_links.html:16
+#: modules/records/templates/records/snippets/view_links.html:42
 msgid "Outgoing record links"
 msgstr "Ausgehende Record-Links"
 
 #: modules/records/templates/records/snippets/link_records.html:34
-#: modules/records/templates/records/snippets/view_links.html:21
+#: modules/records/templates/records/snippets/view_links.html:54
 msgid "Incoming record links"
 msgstr "Eingehende Record-Links"
 
@@ -1447,7 +1447,7 @@ msgid "File"
 msgstr "Datei"
 
 #: modules/records/templates/records/snippets/manage_file_menu.html:30
-#: modules/records/templates/records/snippets/view_files.html:59
+#: modules/records/templates/records/snippets/view_files.html:60
 msgid "Edit file"
 msgstr "Datei editieren"
 
@@ -1459,8 +1459,8 @@ msgstr "Dateien hinzufügen"
 msgid "Edit record"
 msgstr "Record bearbeiten"
 
-#: modules/records/templates/records/snippets/upload_drawing.html:26
-#: modules/records/templates/records/snippets/upload_workflow.html:27
+#: modules/records/templates/records/snippets/upload_drawing.html:27
+#: modules/records/templates/records/snippets/upload_workflow.html:28
 msgid "Upload as file"
 msgstr "Als Datei hochladen"
 
@@ -1473,20 +1473,32 @@ msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
 msgid "No files."
 msgstr "Keine Dateien"
 
-#: modules/records/templates/records/snippets/view_files.html:31
+#: modules/records/templates/records/snippets/view_files.html:32
 msgid "Download all"
 msgstr "Alle herunterladen"
 
-#: modules/records/templates/records/snippets/view_files.html:53
+#: modules/records/templates/records/snippets/view_files.html:54
 #: modules/templates/templates/templates/templates.html:70
 #: modules/workflows/templates/workflows/workflows.html:55
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
-#: modules/records/templates/records/snippets/view_files.html:67
-#: modules/settings/templates/settings/manage_trash.html:81
+#: modules/records/templates/records/snippets/view_files.html:69
+#: modules/settings/templates/settings/manage_trash.html:83
 msgid "Delete"
 msgstr "Löschen"
+
+#: modules/records/templates/records/snippets/view_links.html:19
+msgid "View all links"
+msgstr "Alle Links anzeigen"
+
+#: modules/records/templates/records/snippets/view_links.html:26
+msgid "Filter by identifier"
+msgstr "Nach Identifier filtern"
+
+#: modules/records/templates/records/snippets/view_links.html:47
+msgid "Visualize record links"
+msgstr "Record-Links visualisieren"
 
 #: modules/records/templates/records/snippets/view_overview.html:41
 msgid "Copy record"
@@ -1609,7 +1621,7 @@ msgstr "Einstellungen"
 msgid "Your email address has not yet been confirmed."
 msgstr "Ihre E-Mail-Adresse wurde noch nicht bestätigt."
 
-#: modules/settings/templates/settings/edit_profile.html:32
+#: modules/settings/templates/settings/edit_profile.html:34
 msgid "Confirm email address"
 msgstr "E-Mail-Adresse bestätigen"
 
@@ -1630,7 +1642,7 @@ msgstr "Verbunden"
 msgid "Disconnect service"
 msgstr "Dienst trennen"
 
-#: modules/settings/templates/settings/manage_services.html:88
+#: modules/settings/templates/settings/manage_services.html:89
 msgid "No services have been registered yet with this application."
 msgstr "Für diese Anwendung wurden noch keine Dienste registriert."
 
@@ -1669,7 +1681,7 @@ msgid "Expired"
 msgstr "Abgelaufen"
 
 #: modules/settings/templates/settings/manage_tokens.html:127
-#: modules/settings/templates/settings/manage_tokens.html:146
+#: modules/settings/templates/settings/manage_tokens.html:149
 msgid "Never"
 msgstr "Nie"
 
@@ -1677,7 +1689,7 @@ msgstr "Nie"
 msgid "Full access"
 msgstr "Vollzugriff"
 
-#: modules/settings/templates/settings/manage_tokens.html:145
+#: modules/settings/templates/settings/manage_tokens.html:148
 msgid "Last used:"
 msgstr "Zuletzt verwendet:"
 
@@ -1698,8 +1710,8 @@ msgstr "Ressourcen werden nach %(duration)s dauerhaft gelöscht."
 msgid "Deleted at"
 msgstr "Gelöscht am"
 
-#: modules/settings/templates/settings/manage_trash.html:75
-#: modules/settings/templates/settings/manage_trash.html:78
+#: modules/settings/templates/settings/manage_trash.html:76
+#: modules/settings/templates/settings/manage_trash.html:79
 msgid "Restore"
 msgstr "Wiederherstellen"
 
@@ -1761,19 +1773,19 @@ msgstr "Gesamtzahl der Records"
 msgid "Total number of record files"
 msgstr "Gesamtzahl der Recorddateien"
 
-#: modules/sysadmin/templates/sysadmin/information.html:50
+#: modules/sysadmin/templates/sysadmin/information.html:48
 msgid "Total size of record files"
 msgstr "Gesamtgröße der Recorddateien"
 
-#: modules/sysadmin/templates/sysadmin/information.html:52
+#: modules/sysadmin/templates/sysadmin/information.html:49
 msgid "Total number of collections"
 msgstr "Gesamtzahl der Collections"
 
-#: modules/sysadmin/templates/sysadmin/information.html:53
+#: modules/sysadmin/templates/sysadmin/information.html:50
 msgid "Total number of groups"
 msgstr "Gesamtzahl der Gruppen"
 
-#: modules/sysadmin/templates/sysadmin/information.html:54
+#: modules/sysadmin/templates/sysadmin/information.html:51
 msgid "Total number of templates"
 msgstr "Gesamtzahl der Templates"
 
@@ -1825,7 +1837,7 @@ msgstr "Nur Sysadmins"
 msgid "Active"
 msgstr "Aktiv"
 
-#: modules/sysadmin/templates/sysadmin/manage_users.html:162
+#: modules/sysadmin/templates/sysadmin/manage_users.html:163
 msgid "Register a new local user"
 msgstr "Einen neuen lokalen Benutzer registrieren"
 

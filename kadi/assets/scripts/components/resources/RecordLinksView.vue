@@ -16,13 +16,13 @@
   <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" :enable-filter="enableFilter">
     <template #default="paginationProps">
       <div class="row">
-        <div class="col-lg-4">
+        <div class="col-md-6 order-2 order-md-1">
           <p>
             <strong>{{ title }}</strong>
             <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
           </p>
         </div>
-        <div class="col-lg-8">
+        <div class="col-md-6 order-1 order-md-2">
           <slot></slot>
         </div>
       </div>

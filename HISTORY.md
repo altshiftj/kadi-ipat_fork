@@ -1,5 +1,11 @@
 # Release history
 
+## 0.11.0 (Unreleased)
+
+**Changes**
+
+* Added a graph visualization for record links.
+
 ## 0.10.0 (2021-04-02)
 
 **Changes**

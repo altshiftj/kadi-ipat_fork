@@ -25,6 +25,7 @@
     "bootswatch": "^4.6.0",
     "clean-webpack-plugin": "^3.0.0",
     "css-loader": "^5.2.0",
+    "d3": "^6.6.2",
     "eslint": "^7.23.0",
     "eslint-plugin-html": "^6.1.2",
     "eslint-plugin-vue": "^7.8.0",

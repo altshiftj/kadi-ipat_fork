@@ -15,16 +15,22 @@ import json
 from io import BytesIO
 
 import qrcode
+from flask_login import current_user
 
 from .extras import is_nested_type
 from .models import File
+from .models import Record
+from .models import RecordLink
 from .schemas import FileSchema
 from .schemas import RecordSchema
+from kadi.ext.db import db
+from kadi.lib.conversion import truncate
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
 from kadi.lib.pdf import PDF
 from kadi.lib.utils import parse_datetime_string
 from kadi.lib.web import url_for
+from kadi.modules.permissions.core import get_permitted_objects
 
 
 class RecordPDF(PDF):
@@ -353,3 +359,162 @@ def get_export_data(record, export_type):
         return data
 
     return None
+
+
+def _append_node(nodes, record):
+    nodes.append(
+        {
+            "id": record.id,
+            "identifier": truncate(record.identifier, 25),
+            "identifier_full": record.identifier,
+            "type": truncate(record.type, 15),
+            "type_full": record.type,
+            "url": url_for("records.view_record", id=record.id),
+        }
+    )
+
+
+def _get_record_links(
+    record_id, filter_query, nodes, links, processed_record_ids, added_record_ids
+):
+    new_record_ids = set()
+    link_indices = {}
+    link_lengths = {}
+
+    # Limit the maximum amount of links per record to 100 for now.
+    record_links = (
+        RecordLink.query.filter(
+            db.or_(
+                db.and_(
+                    RecordLink.record_from_id == record_id,
+                    RecordLink.record_to_id.in_(filter_query),
+                ),
+                db.and_(
+                    RecordLink.record_to_id == record_id,
+                    RecordLink.record_from_id.in_(filter_query),
+                ),
+            )
+        )
+        .order_by(RecordLink.created_at)
+        .limit(100)
+    )
+
+    for record_link in record_links:
+        # Skip all links involving records that were already checked for their links.
+        if (
+            record_link.record_from_id in processed_record_ids
+            or record_link.record_to_id in processed_record_ids
+        ):
+            continue
+
+        source = record_link.record_from
+        target = record_link.record_to
+
+        for record in [source, target]:
+            new_record_ids.add(record.id)
+
+            if record.id not in added_record_ids:
+                _append_node(nodes, record)
+                added_record_ids.add(record.id)
+
+        # The link indices are used to calculate the "curve" of a link when rendering
+        # it. The index of a link is increased for each link that has the same source
+        # and target, starting at 1.
+        link_index = 1
+        key = (source.id, target.id)
+
+        if key in link_indices:
+            link_indices[key] += 1
+            link_index = link_indices[key]
+        else:
+            link_indices[key] = link_index
+
+        # The link lengths are used to apply varying strengths of link forces to the
+        # corresponding nodes based on the length of the (truncated) link name. Only the
+        # largest length between each source and target record is taken, after all links
+        # have been processed.
+        link_name = truncate(record_link.name, 15)
+        link_length = len(link_name)
+        key = (
+            (source.id, target.id) if source.id < target.id else (target.id, source.id)
+        )
+
+        if key in link_lengths:
+            link_lengths[key] = max(link_length, link_lengths[key])
+        else:
+            link_lengths[key] = link_length
+
+        links.append(
+            {
+                "source": source.id,
+                "target": target.id,
+                "name": link_name,
+                "name_full": record_link.name,
+                "link_index": link_index,
+                "link_length": link_length,
+            }
+        )
+
+    for link in links:
+        key = (
+            (link["source"], link["target"])
+            if link["source"] < link["target"]
+            else (link["target"], link["source"])
+        )
+
+        if key in link_lengths:
+            link["link_length"] = link_lengths[key]
+
+    processed_record_ids.add(record_id)
+    return new_record_ids
+
+
+def get_record_links_graph(record, depth=1, user=None):
+    """Get all links of a record for visualizing them in a graph.
+
+    Used in conjunction with "d3" to visualize all returned nodes and links in a force
+    directed graph.
+
+    :param record: The record to start with.
+    :param depth: (optional) The link depth.
+    :param user: (optional) The user to check for access permissions regarding the
+        linked records. Defaults to the current user.
+    :return: A dictionary containing the record links (``"links"``) as well as all
+        records involved in the links (``"nodes"``).
+    """
+    user = user if user is not None else current_user
+
+    filter_query = (
+        get_permitted_objects(user, "read", "record").active().with_entities(Record.id)
+    )
+    nodes = []
+    links = []
+
+    # Records to still check for their links.
+    record_ids_to_process = {record.id}
+    # Records already checked for their links.
+    processed_record_ids = set()
+    # Records already added to the node list.
+    added_record_ids = set()
+
+    # Add the start record itself to the nodes.
+    _append_node(nodes, record)
+    added_record_ids.add(record.id)
+
+    for _ in range(0, depth):
+        # Newly added records in the last iteration that are not processed yet.
+        new_record_ids = set()
+
+        for record_id in record_ids_to_process:
+            new_record_ids |= _get_record_links(
+                record_id,
+                filter_query,
+                nodes,
+                links,
+                processed_record_ids,
+                added_record_ids,
+            )
+
+        record_ids_to_process = new_record_ids
+
+    return {"nodes": nodes, "links": links}

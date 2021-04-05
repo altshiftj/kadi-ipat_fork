@@ -16,7 +16,9 @@ import os
 import magic
 import pytest
 
+from kadi.modules.records.models import RecordLink
 from kadi.modules.records.utils import get_export_data
+from kadi.modules.records.utils import get_record_links_graph
 from kadi.modules.records.utils import RecordPDF
 
 
@@ -48,3 +50,23 @@ def test_record_pdf(tmp_path, dummy_file, dummy_record):
 def test_get_export_data(export_type, dummy_record):
     """Test if records are exported correctly."""
     assert get_export_data(dummy_record, export_type=export_type) is not None
+
+
+def test_get_record_links_graph(dummy_record, dummy_user, new_record):
+    """Test if record link graph data is generated correctly."""
+    record = new_record()
+    link = RecordLink.create(name="test", record_from=dummy_record, record_to=record)
+
+    data = get_record_links_graph(dummy_record, user=dummy_user)
+
+    assert len(data["nodes"]) == 2
+    assert data["links"] == [
+        {
+            "source": dummy_record.id,
+            "target": record.id,
+            "name": link.name,
+            "name_full": link.name,
+            "link_index": 1,
+            "link_length": len(link.name),
+        }
+    ]

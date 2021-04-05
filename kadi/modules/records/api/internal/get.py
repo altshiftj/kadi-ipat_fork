@@ -20,6 +20,7 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.conversion import clamp
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.web import download_bytes
 from kadi.lib.web import download_string
@@ -36,6 +37,7 @@ from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.previews import get_preview_data
 from kadi.modules.records.previews import preview_file as _preview_file
 from kadi.modules.records.utils import get_export_data
+from kadi.modules.records.utils import get_record_links_graph as _get_record_links_graph
 
 
 route = partial(bp.route, methods=["GET"])
@@ -79,6 +81,68 @@ def get_record_export(id, export_type, qparams):
                 preview=True,
             ),
         )
+
+    abort(404)
+
+
+@route("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
+@permission_required("read", "record", "record_id")
+@internal_endpoint
+def get_file_preview(record_id, file_id):
+    """Get the preview data of a file.
+
+    The actual preview data may either consist of a URL or the preview data itself,
+    depending on the preview type. In the first case, a browser may be able to directly
+    preview the file using the returned URL.
+    """
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_active_or_404(file_id)
+
+    if record.id != file.record.id:
+        abort(404)
+
+    preview_data = get_preview_data(file)
+    if preview_data is None:
+        abort(404)
+
+    return json_response(200, {"type": preview_data[0], "data": preview_data[1]})
+
+
+@route("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
+@permission_required("read", "record", "record_id")
+@internal_endpoint
+def preview_file(record_id, file_id):
+    """Preview a file directly in the browser."""
+    record = Record.query.get_active_or_404(record_id)
+    file = File.query.get_active_or_404(file_id)
+
+    if record.id != file.record.id:
+        abort(404)
+
+    preview_data = get_preview_data(file)
+    if preview_data is not None and preview_data[0] in ["image", "pdf"]:
+        response = _preview_file(file)
+
+        if response is not None:
+            return response
+
+    abort(404)
+
+
+@route("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
+@permission_required("read", "record", "record_id")
+@internal_endpoint
+def download_temporary_file(record_id, temporary_file_id):
+    """Download a temporary file."""
+    record = Record.query.get_active_or_404(record_id)
+    temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
+
+    if record.id != temporary_file.record.id:
+        abort(404)
+
+    response = _download_temporary_file(temporary_file)
+    if response is not None:
+        return response
 
     abort(404)
 
@@ -167,63 +231,14 @@ def select_mimetypes(qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
-@permission_required("read", "record", "record_id")
+@route("/records/<int:id>/records/graph", v=None)
+@permission_required("read", "record", "id")
 @internal_endpoint
-def get_file_preview(record_id, file_id):
-    """Get the preview data of a file.
+@qparam("depth", 1, type=int)
+def get_record_links_graph(id, qparams):
+    """Get all links of a record for visualizing them in a graph."""
+    record = Record.query.get_active_or_404(id)
+    depth = clamp(qparams["depth"], 1, 3)
 
-    The actual preview data may either consist of a URL or the preview data itself,
-    depending on the preview type. In the first case, a browser may be able to directly
-    preview the file using the returned URL.
-    """
-    record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record.id:
-        abort(404)
-
-    preview_data = get_preview_data(file)
-    if preview_data is None:
-        abort(404)
-
-    return json_response(200, {"type": preview_data[0], "data": preview_data[1]})
-
-
-@route("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
-@permission_required("read", "record", "record_id")
-@internal_endpoint
-def preview_file(record_id, file_id):
-    """Preview a file directly in the browser."""
-    record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record.id:
-        abort(404)
-
-    preview_data = get_preview_data(file)
-    if preview_data is not None and preview_data[0] in ["image", "pdf"]:
-        response = _preview_file(file)
-
-        if response is not None:
-            return response
-
-    abort(404)
-
-
-@route("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
-@permission_required("read", "record", "record_id")
-@internal_endpoint
-def download_temporary_file(record_id, temporary_file_id):
-    """Download a temporary file."""
-    record = Record.query.get_active_or_404(record_id)
-    temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
-
-    if record.id != temporary_file.record.id:
-        abort(404)
-
-    response = _download_temporary_file(temporary_file)
-    if response is not None:
-        return response
-
-    abort(404)
+    data = _get_record_links_graph(record, depth)
+    return json_response(200, data)
