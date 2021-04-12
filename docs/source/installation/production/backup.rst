@@ -1,0 +1,51 @@
+.. _installation-production-backup:
+
+Backing up the application
+==========================
+
+Aside from backing up the installed application and configuration files itself,
+it is important to regularly create backups of the database and locally stored
+files in production environments. The following sections highlight some useful
+tools and the relevant configuration values of Kadi4Mat in order to get
+started.
+
+.. note::
+    As the database and file system used to store local files should be kept in
+    sync as much as possible, both backups should always be performed without
+    too much time inbetween them. Depending on the amount of data, this might
+    require different backup strategies.
+
+Backing up the database
+-----------------------
+
+As PostgreSQL is used as database system, the ``pg_dump`` utility provided by
+PostgreSQL can be used to create backups of the database, which can later be
+restored again using ``pg_restore``. The concrete backup command to run depends on the specific way the backup
+should be performed and on the installed version of PostgreSQL.
+
+The following commands show just one example of how to use ``pg_dump``,
+including some initial setup, assuming the directory ``/mnt/backups/kadi``
+exists and has the correct permissions to be used by the ``kadi`` user:
+
+.. code-block:: bash
+
+    sudo su - kadi                                                          # Switch to the kadi user
+    echo "<host>:<port>:<database>:<user>:<password>" > ~/.pgpass           # Create a PostgreSQL password file
+    chmod 600 ~/.pgpass                                                     # Give the password file the correct permissions
+    pg_dump -Fc -h <host> -U <user> -f /mnt/backups/kadi/db.dump <database> # Perform the actual backup
+
+The PostgreSQL password file and the actual backup command require some
+parameters that depend on the ``SQLALCHEMY_DATABASE_URI`` configuration value
+as specified in the Kadi configuration file. Please see :ref:`Configuration
+<installation-configuration>` for details. For more details about ``pg_dump``
+itself, please see the official documentation, e.g. the `following
+<https://www.postgresql.org/docs/11/backup-dump.html>`__ for PostgreSQL 11.
+
+Backing up the data
+-------------------
+
+In order to backup the actual data, namely all locally stored files as well as
+miscellaneous uploads (e.g. profile or group pictures), the content stored in
+``STORAGE_PATH`` and ``MISC_UPLOADS_PATH`` is relevant. Both configuration
+values are again specified in the Kadi configuration file, please see
+:ref:`Configuration <installation-configuration>` for details.

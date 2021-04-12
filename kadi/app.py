@@ -213,7 +213,7 @@ def _init_i18n(app):
 
 
 def _init_celery(app):
-    # This function will initialize Celery for use in both the application and the
+    # This function will initialize celery for use in both the application and the
     # actual worker processes to start and execute tasks respectively.
     prefix = "CELERY_"
 

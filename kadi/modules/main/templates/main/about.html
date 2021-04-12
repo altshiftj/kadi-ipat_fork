@@ -14,9 +14,13 @@
 
 {% extends "base.html" %}
 
+{% block breadcrumbs %}
+  {% snippet "breadcrumb_home" %}
+  {% snippet "breadcrumb", url=url_for("main.about"), title=_("About") %}
+{% endblock %}
+
 {% block content %}
   <div class="card">
-    <div class="card-header">{% trans %}About{% endtrans %}</div>
     <div class="card-body">
       <div class="d-flex justify-content-between align-items-end">
         <a href="{% trans %}https://www.kit.edu/english{% endtrans %}" class="mr-5">
@@ -69,18 +73,18 @@
           </a>
         </li>
         <li>
-          Developer documentation:
+          Documentation:
           <ul class="mb-0 pl-4">
-            <li>
-              Latest (reflecting the <em>master</em> branch):
-              <a href="https://kadi4mat.readthedocs.io/en/latest">
-                <strong>https://kadi4mat.readthedocs.io/en/latest</strong>
-              </a>
-            </li>
             <li>
               Stable (reflecting the latest release):
               <a href="https://kadi4mat.readthedocs.io/en/stable">
                 <strong>https://kadi4mat.readthedocs.io/en/stable</strong>
+              </a>
+            </li>
+            <li>
+              Latest (reflecting the <em>master</em> branch):
+              <a href="https://kadi4mat.readthedocs.io/en/latest">
+                <strong>https://kadi4mat.readthedocs.io/en/latest</strong>
               </a>
             </li>
           </ul>

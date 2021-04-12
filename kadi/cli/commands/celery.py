@@ -19,7 +19,7 @@ from kadi.ext.celery import celery as _celery
 from kadi.ext.db import db
 
 
-# This wrapper command ensures that the correct Celery application is used and that it
+# This wrapper command ensures that the correct celery application is used and that it
 # gets initialized correctly (by creating the Flask application as normal). It also
 # leads to an application context being pushed, which is needed for the pre- and
 # post-run handlers, while the tasks themselves run in their own application context.
@@ -31,9 +31,9 @@ from kadi.ext.db import db
 )
 @click.pass_context
 def celery(ctx):
-    """Celery wrapper command."""
+    """celery wrapper command."""
 
-    # Test the database connection before actually starting Celery, since it might be
+    # Test the database connection before actually starting celery, since it might be
     # needed for persisting task information. The engine needs to be disposed
     # afterwards, as otherwise it gets copied to each worker.
     db.engine.connect()

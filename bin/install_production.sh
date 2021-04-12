@@ -243,7 +243,7 @@ else
 fi
 
 
-info "Configuring Celery and Celery beat..."
+info "Configuring celery and celery beat..."
 
 if [[ ! -f "/etc/systemd/system/kadi-celery.service" ]]; then
   kadi "kadi utils celery --default --out ${KADI_HOME}/kadi-celery.service"
@@ -264,7 +264,7 @@ if [[ ! -f "/etc/systemd/system/kadi-celery.service" ]]; then
   echo -e "/var/log/celery/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" \
     > /etc/logrotate.d/celery
 else
-  echo "Celery is already configured."
+  echo "celery is already configured."
 fi
 
 

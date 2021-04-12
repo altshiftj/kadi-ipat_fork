@@ -5,6 +5,7 @@
 **Changes**
 
 * Added a graph visualization for record links.
+* Added some sections and revised many existing chapters in the documentation.
 
 ## 0.10.0 (2021-04-02)
 
@@ -176,7 +177,7 @@
   their current form but rather lead to confusion. Something similar might be
   brought back in the future again.
 * Added and improved some more translations.
-* Migrate Celery configuration to new format.
+* Migrate celery configuration to new format.
 * Various smaller bug fixes and improvements.
 
 ## 0.1.2 (2020-09-22)
@@ -200,8 +201,8 @@
 * Most features can be used through both the web interface and a REST-like API.
 * Most text of the application is translatable and translated into german.
 * A CLI for managing the most important aspects of the application is provided.
-* A basic developer documentation is provided, covering installation,
-  development and API references.
+* A basic documentation is provided, covering installation, development and API
+  references.
 * A simple plugin system is in place to easily hook into existing
   functionality, currently mostly for overriding template content.
 * As an experimental feature, workflows can be created, but are not yet

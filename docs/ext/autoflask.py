@@ -410,9 +410,10 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
 
     .. code-block:: rst
 
-       :version: 1.0
-       :packages: kadi.modules.records.api
-       :methods: get, post
+        .. autoflask:: kadi.wsgi:app
+            :version: 1.0
+            :packages: kadi.modules.records.api
+            :methods: get, post
     """
 
 

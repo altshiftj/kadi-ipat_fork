@@ -1,26 +1,24 @@
 Testing
 =======
 
-This section describes different aspects about testing the application code. It
-is assumed that a manual development installation is being used. Tests are
-currently focused on the backend (i.e. Python) code and can be found in the
-:file:`tests` directory. For writing and running tests, `pytest
+All existing tests are currently focused on the backend (i.e. Python) code and
+can be found in the ``tests`` directory. For writing and running tests, `pytest
 <https://docs.pytest.org/en/latest/>`__ is used, in combination with `tox
 <https://tox.readthedocs.io/en/latest/>`__.
 
 Setting up the environment
 --------------------------
 
-For testing code locally, a separate database needs to be created. The setup is
-similar to before (see also :ref:`configuring Postgres
-<installation-development-manual-configuration-postgres>`). When prompted for a
-password, use ``kadi_test`` (again so the default test configuration can be
-used).
+For testing code locally, a separate database needs to be created first. The
+setup is similar to before, please see how to configure :ref:`Postgres
+<installation-development-manual-configuration-postgres>` for a reminder. When
+prompted for a password, use ``kadi_test``, so the default test configuration
+can be used.
 
 .. code-block:: bash
 
-  sudo -u postgres createuser -P kadi_test
-  sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
+    sudo -u postgres createuser -P kadi_test
+    sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
 
 Running tests
 --------------
@@ -30,21 +28,20 @@ root directory:
 
 .. code-block:: bash
 
-  pytest
+    pytest
 
-This will run all backend tests using the current local environment. Pytest
-also includes tons of command line options, e.g. to only run specific tests or
-to print any potential outputs defined in tests, which will be suppressed
-otherwise.
+This will run all backend tests using the current local environment and
+configuration values defined in ``pytest.ini``. Pytest also includes tons of
+command line options, e.g. to only run specific tests or to print any debugging
+outputs defined in tests, which will be suppressed otherwise. Please refer to
+the official pytest documentation for details.
 
-For running the complete test suite that is also run as part of the CI
-pipeline, tox is used:
+For running the complete test suite, tox is used:
 
 .. code-block:: bash
 
-  tox
+    tox
 
-This may take some time to run since it includes some other commands besides
-pytest and also may run for multiple Python environments and dependencies. If
-any Python version is missing locally, the test suite will emit a warning and
-the tests will be skipped for that version.
+As tox is also run as part of the CI pipeline (see ``.gitlab-ci.yml``), running
+it locally is generally not necessary. The tox configuration can be found in
+``tox.ini``.

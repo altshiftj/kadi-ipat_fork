@@ -216,7 +216,7 @@ def check(resolve, verbose):
     or chunk from the database will be checked for the corresponding data in the file
     storage, taking into account the different states each object can be in.
 
-    Should preferably only be run while the application and Celery are not running.
+    Should preferably only be run while the application and celery are not running.
     """
     files = _collect_files()
     num_inconsistencies = 0

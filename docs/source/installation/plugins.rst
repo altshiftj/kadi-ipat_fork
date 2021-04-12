@@ -3,8 +3,11 @@
 Plugins
 =======
 
-This section describes how plugins can be installed and configured to extend
-the functionality of Kadi4Mat.
+This section explains how plugins can be installed and configured to extend the
+functionality of Kadi4Mat. It is recommended to have a working Kadi4Mat
+:ref:`installation <installation>` before reading through this section. For
+general information about configuring Kadi4Mat, please also see
+:ref:`Configuration <installation-configuration>`.
 
 Installing plugins
 ------------------
@@ -17,61 +20,56 @@ configuration file after they have been installed:
 
 .. code-block:: python3
 
-  PLUGINS = ["example", "another-example"]
+    PLUGINS = ["example", "another-example"]
 
-This will activate the plugin with the name ``my-plugin`` in the application.
-Some plugins might require additional configuration to work correctly or to
-change how they behave. This configuration is plugin specific and can be
-specified via the ``PLUGIN_CONFIG`` configuration value in the Kadi
-configuration file:
+This will activate the plugins with the names ``example`` and
+``another-example`` in the application. Some plugins might require additional
+configuration to work correctly or to change how they behave. This
+configuration is plugin-specific and can be specified via the ``PLUGIN_CONFIG``
+configuration value in the same configuration file:
 
 .. code-block:: python3
 
-  PLUGIN_CONFIG = {
-      "example": {
-          "example_key": "example_value",
-      },
-  }
-
-After configuring all plugins, the application has to be restarted for the
-changes to take effect. In the future, it is planned to enable plugin
-management and configuration via the web interface.
+    PLUGIN_CONFIG = {
+        "example": {
+            "example_key": "example_value",
+        },
+    }
 
 First party plugins
 -------------------
 
-Currently all first party plugins are part of the main application package and
-are therefore available automatically.
+Currently, all first party plugins are part of the main application package and
+are therefore available automatically after installing Kadi4Mat.
 
 Zenodo
 ~~~~~~
 
 The ``zenodo`` plugin allows users to connect their Kadi4Mat account to a
 `Zenodo <https://zenodo.org>`__ account in order to upload records directly to
-Zenodo. The following configuration values have to be specified when using the
-Zenodo plugin:
+the Zenodo repository. The following configuration values have to be specified
+when using this plugin:
 
 .. code-block:: python3
 
-  PLUGIN_CONFIG = {
-      "zenodo": {
-          "base_url": "https://sandbox.zenodo.org",  # Optional, defaults to "https://zenodo.org"
-          "client_id": "<zenodo_client_id>",         # Required
-          "client_secret": "<zenodo_client_secret>", # Required
-      }
-  }
+    PLUGIN_CONFIG = {
+        "zenodo": {
+            "base_url": "https://sandbox.zenodo.org",  # Optional, defaults to "https://zenodo.org"
+            "client_id": "<zenodo_client_id>",         # Required
+            "client_secret": "<zenodo_client_secret>", # Required
+        }
+    }
 
-The client ID and secret can be obtained directly via Zenodo by navigating to
-*Applications > Developer Applications* in the account settings page. Besides
-setting some metadata that will be displayed to users of Kadi4Mat, the
-following settings are necessary for the integration to work correctly:
+The ``client_id`` and ``client_secret`` can be obtained directly via Zenodo by
+navigating to *Applications > Developer Applications* in the account settings
+page. Besides setting some metadata that will be displayed to users of
+Kadi4Mat, the following settings are necessary for the integration to work
+correctly:
 
  * Redirect URIs: ``https://<base_url>/settings/services/authorize/zenodo``
  * Client type: ``Confidential``
 
 The ``<base_url>`` in the redirect URI value is the base URL of the Kadi4Mat
-instance to use, e.g. ``kadi4mat.iam-cms.kit.edu``.
-
-For testing purposes, the `Zenodo sandbox <https://sandbox.zenodo.org>`__ can
-be used instead, together with changing the ``base_url`` in the plugin
-configuration, as seen in the configuration example above.
+instance to use, e.g. ``kadi4mat.iam-cms.kit.edu``. For testing purposes, the
+`Zenodo sandbox <https://sandbox.zenodo.org>`__ can be used instead, which
+requires changing the ``<base_url>`` accordingly.

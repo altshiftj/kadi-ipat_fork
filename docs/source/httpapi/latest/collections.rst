@@ -5,30 +5,30 @@ POST
 ----
 
 .. autoflask:: kadi.wsgi:app
-   :packages: kadi.modules.collections.api
-   :methods: post
-   :autoquickref:
+    :packages: kadi.modules.collections.api
+    :methods: post
+    :autoquickref:
 
 GET
 ---
 
 .. autoflask:: kadi.wsgi:app
-   :packages: kadi.modules.collections.api
-   :methods: get
-   :autoquickref:
+    :packages: kadi.modules.collections.api
+    :methods: get
+    :autoquickref:
 
 PATCH
 -----
 
 .. autoflask:: kadi.wsgi:app
-   :packages: kadi.modules.collections.api
-   :methods: patch
-   :autoquickref:
+    :packages: kadi.modules.collections.api
+    :methods: patch
+    :autoquickref:
 
 DELETE
 ------
 
 .. autoflask:: kadi.wsgi:app
-   :packages: kadi.modules.collections.api
-   :methods: delete
-   :autoquickref:
+    :packages: kadi.modules.collections.api
+    :methods: delete
+    :autoquickref:

@@ -3,7 +3,7 @@
 /kadi/static/dist/
 node_modules/
 
-# Celery
+# celery
 celerybeat-schedule.db
 
 # Config files

@@ -1,35 +1,78 @@
-.. image:: /images/kadi.png
-   :width: 175 px
-   :align: right
-
 Welcome to Kadi4Mat's documentation!
 ====================================
 
-**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an
-open source software for managing research data. The goal of this project is to
-combine the ability to manage and exchange data, the *repository*, with the
-possibility to analyze, visualize and transform said data, the *electronic lab
-notebook (ELN)*. More information can be found `here
-<https://kadi.iam-cms.kit.edu/>`__.
+|pypi| |license| |zenodo|
 
-This documentation contains instructions on how to install Kadi4Mat, either for
-development or in a production environment, some general topics and useful
-tools about developing or contributing to Kadi4Mat, the usage and endpoints of
-the HTTP API Kadi4Mat offers as well as an API reference and overview of the
-project and source code itself.
+.. |pypi| image:: https://img.shields.io/pypi/v/kadi
+    :target: https://pypi.org/project/kadi/
+    :alt: PyPi
+
+.. |license| image:: https://img.shields.io/pypi/l/kadi
+    :target: https://opensource.org/licenses/Apache-2.0
+    :alt: License
+
+.. |zenodo| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.4088269.svg
+    :target: https://doi.org/10.5281/zenodo.4088269
+    :alt: Zenodo
+
+**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an
+open source software for managing research data.
+
+This documentation contains instructions on how to install and configure
+Kadi4Mat, some general topics about developing or contributing to Kadi4Mat,
+information about the HTTP API Kadi4Mat provides as well as an overview and API
+reference of the source code itself. For more information about Kadi4Mat, check
+out its `website <https://kadi.iam-cms.kit.edu>`__. The source code of the
+project can be found `here <https://gitlab.com/iam-cms/kadi>`__.
 
 .. note::
+    Just as Kadi4Mat itself, this documentation is still under development and
+    may not cover all aspects and details of Kadi4Mat yet.
 
-  This documentation is still a work in progress and does not cover all aspects
-  and details of Kadi4Mat yet.
+Installation
+------------
 
-Table of contents
-=================
+.. include:: installation/_intro.rst
 
 .. toctree::
-   :maxdepth: 2
+    :maxdepth: 2
 
-   Installation <installation/index>
-   Development <development/index>
-   HTTP API <httpapi/index>
-   API reference <apiref/index>
+    installation/index
+
+Development
+------------
+
+.. include:: development/_intro.rst
+
+.. toctree::
+    :maxdepth: 2
+
+    development/index
+
+HTTP API
+--------
+
+.. include:: httpapi/_intro.rst
+
+.. toctree::
+    :maxdepth: 2
+
+    httpapi/index
+
+API reference
+-------------
+
+.. include:: apiref/_intro.rst
+
+.. toctree::
+    :maxdepth: 2
+
+    apiref/index
+
+Release history
+---------------
+
+.. toctree::
+    :maxdepth: 2
+
+    HISTORY.md

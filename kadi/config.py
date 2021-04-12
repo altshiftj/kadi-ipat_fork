@@ -299,7 +299,7 @@ class DevelopmentConfig(BaseConfig):
     # SQLAlchemy #
     ##############
 
-    SQLALCHEMY_DATABASE_URI = "postgresql://kadi:kadi@localhost:5432/kadi"
+    SQLALCHEMY_DATABASE_URI = "postgresql://kadi:kadi@localhost/kadi"
 
     ########
     # Kadi #
@@ -351,9 +351,7 @@ class TestingConfig(BaseConfig):
     # SQLAlchemy #
     ##############
 
-    SQLALCHEMY_DATABASE_URI = (
-        "postgresql://kadi_test:kadi_test@localhost:5432/kadi_test"
-    )
+    SQLALCHEMY_DATABASE_URI = "postgresql://kadi_test:kadi_test@localhost/kadi_test"
 
     ###########
     # WTForms #

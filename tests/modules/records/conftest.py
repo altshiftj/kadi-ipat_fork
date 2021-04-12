@@ -24,7 +24,7 @@ from kadi.modules.records.uploads import merge_chunks
 def _purge_record_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.purge_record".
 
-    Simulates the result the actual Celery task would produce. The function to launch
+    Simulates the result the actual celery task would produce. The function to launch
     the task is patched in all relevant modules where it is used.
 
     Executed automatically for each test.
@@ -45,7 +45,7 @@ def _purge_record_task(monkeypatch, db):
 def _merge_chunks_task(monkeypatch, db):
     """Fixture to patch the task "kadi.records.merge_chunks".
 
-    Simulates the result the actual Celery task would produce. The function to launch
+    Simulates the result the actual celery task would produce. The function to launch
     the task is patched in all relevant modules where it is used.
 
     Executed automatically for each test.
@@ -79,7 +79,7 @@ def _merge_chunks_task(monkeypatch, db):
 def package_files_task(monkeypatch, db, dummy_file):
     """Fixture to patch the task "kadi.records.package_files".
 
-    Simulates the result the actual Celery task would produce. The function to launch
+    Simulates the result the actual celery task would produce. The function to launch
     the task is patched in all relevant modules where it is used.
     """
 

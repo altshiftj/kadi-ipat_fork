@@ -14,9 +14,13 @@
 
 {% extends "base.html" %}
 
+{% block breadcrumbs %}
+  {% snippet "breadcrumb_home" %}
+  {% snippet "breadcrumb", url=url_for("main.help"), title=_("Help") %}
+{% endblock %}
+
 {% block content %}
   <div class="card">
-    <div class="card-header">{% trans %}Help{% endtrans %}</div>
     <div class="row">
       <div class="d-none d-lg-block col-lg-4 col-xl-3">
         <nav id="help-navbar" class="navbar flex-column bg-light overflow-auto" style="height: 75vh;">

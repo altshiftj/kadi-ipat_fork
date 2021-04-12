@@ -6,17 +6,17 @@ end_of_line = lf
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-[*.{py,md,rst,js,html,vue}]
+[*.{py,rst,js,html,vue,md}]
 indent_style = space
 
-[*.py]
+[*.{py,rst}]
 indent_size = 4
 max_line_length = 88
-
-[*.{md,rst}]
-indent_size = 2
-max_line_length = 79
 
 [*.{js,html,vue}]
 indent_size = 2
 max_line_length = 120
+
+[*.md]
+indent_size = 2
+max_line_length = 79

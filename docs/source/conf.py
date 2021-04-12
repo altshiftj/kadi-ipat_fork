@@ -46,6 +46,7 @@ release = __version__
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
+    "recommonmark",
     "sphinx.ext.autodoc",
     "sphinxcontrib.httpdomain",
     "ext.autoflask",
@@ -69,7 +70,10 @@ exclude_patterns = []
 html_theme = "sphinx_rtd_theme"
 
 # Theme-specific options.
-html_theme_options = {"navigation_depth": 5}
+html_theme_options = {
+    "logo_only": True,
+    "navigation_depth": 5,
+}
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
@@ -78,6 +82,9 @@ html_static_path = ["_static"]
 
 # Custom CSS files relative to the static path.
 html_css_files = ["custom.css"]
+
+# A logo to be placed at the top of the sidebar.
+html_logo = "_images/kadi.svg"
 
 # Change master doc from 'contents' to 'index'.
 master_doc = "index"

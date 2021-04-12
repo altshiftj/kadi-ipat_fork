@@ -55,7 +55,7 @@ def _task_postrun(task_id, state, **kwargs):
 
 
 def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False):
-    """Launch a new Celery task by name.
+    """Launch a new celery task by name.
 
     Note that this function may issue one or more database commits if ``keep`` is
     ``True``.

@@ -71,7 +71,7 @@ def kadi_get_oauth2_providers():
     information about the provider. A provider must at least provide the unique name
     that was also used to register it.
 
-    For example:
+    **Example:**
 
     .. code-block:: python3
 
@@ -95,7 +95,7 @@ def kadi_get_publication_providers():
     unique name that was also used to register the OAuth2 provider that this provider
     should use.
 
-    For example:
+    **Example:**
 
     .. code-block:: python3
 

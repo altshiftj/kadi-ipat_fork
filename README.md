@@ -9,6 +9,6 @@ established technologies and existing solutions.
 * More information: https://kadi.iam-cms.kit.edu
 * Source code: https://gitlab.com/iam-cms/kadi
 * Releases: https://pypi.org/project/kadi
-* Developer documentation:
-    * Latest (reflecting the *master* branch): https://kadi4mat.readthedocs.io/en/latest
-    * Stable (reflecting the latest release): https://kadi4mat.readthedocs.io/en/stable
+* Documentation:
+  * Stable (reflecting the latest release): https://kadi4mat.readthedocs.io/en/stable
+  * Latest (reflecting the *master* branch): https://kadi4mat.readthedocs.io/en/latest

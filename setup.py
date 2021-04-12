@@ -92,8 +92,9 @@ setup(
             "tox>=3.20.0,<4.0.0",
         ],
         "docs": [
+            "recommonmark>=0.7.1,<1.0.0",
             "Sphinx>=3.5.2,<3.6.0",
-            "sphinx-rtd-theme>=0.5.0,<1.0.0",
+            "sphinx-rtd-theme>=0.5.2,<1.0.0",
             "sphinxcontrib-httpdomain>=1.7.0,<1.8.0",
         ],
     },

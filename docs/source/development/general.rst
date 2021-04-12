@@ -1,23 +1,48 @@
-General
-=======
+General information
+===================
 
-This section describes some generally useful information for development. It is
-assumed that either a manual or a hybrid development installation is being
-used. However, most aspects mentioned here should also apply to Docker
-installations with some variations.
+.. _development-general-cli:
+
+Command line interfaces
+-----------------------
+
+There are two useful command line interfaces after installing Kadi4Mat for
+running different tools or utility functions. These can be used by running the
+following commands:
+
+.. code-block:: bash
+
+    flask # Flask CLI
+    kadi  # Kadi CLI
+
+Running them will return a list of all available subcommands. The first CLI
+comes from Flask itself (see `Command Line Interface
+<https://flask.palletsprojects.com/en/1.1.x/cli/>`__ and also `Working with the
+Shell <https://flask.palletsprojects.com/en/1.1.x/shell/>`__) and also includes
+commands added by Flask extensions, while the Kadi CLI contains all
+application-specific commands. See also :ref:`cli
+<apiref-project_structure-cli>`.
+
+The Kadi CLI also ensures that each command runs inside the context of the
+application, i.e. all commands will have access to the application's
+configuration, which can be modified as usual by overriding the default
+configuration values, as explained in the :ref:`manual development installation
+<installation-development-manual-configuration-kadi4mat>`. For this reason,
+some (sub)commands are simply wrappers over existing ones, making their use
+easier in certain scenarios or environments.
 
 .. _development-general-tools:
 
-Tools
------
+Useful tools
+------------
 
 EditorConfig
 ~~~~~~~~~~~~
 
 For general editor settings related to indentation, maximum line length and
-line endings, the settings in the :file:`.editorconfig` file can be applied.
-The file can be used in combination with a text editor or IDE that supports it.
-For more information, take a look at the `EditorConfig
+line endings, the settings in the ``.editorconfig`` file can be applied. This
+file can be used in combination with a text editor or IDE that supports it. For
+more information, take a look at the `EditorConfig
 <https://editorconfig.org/>`__ documentation.
 
 .. _development-general-pre-commit:
@@ -26,106 +51,95 @@ pre-commit
 ~~~~~~~~~~
 
 `pre-commit <https://pre-commit.com/>`__ is a framework for managing and
-maintaining multi-language pre-commit hooks, which get executed each time
-``git commit`` is run. pre-commit should be already installed. The hooks listed
-in :file:`.pre-commit-config.yaml` can be installed by simply running:
+maintaining multi-language pre-commit hooks, which get executed each time ``git
+commit`` is run. The tool itself should be installed already. The hooks listed
+in ``.pre-commit-config.yaml`` can be installed by simply running:
 
 .. code-block:: bash
 
-  pre-commit install
+    pre-commit install
 
-The hooks can also be run manually using:
+The hooks can also be run manually on all versioned and indexed files using:
 
 .. code-block:: bash
 
-  pre-commit run -a
-
-This will run all pre-commit hooks on all versioned files.
+    pre-commit run -a
 
 black
 ~~~~~
 
 `black <https://black.readthedocs.io/en/stable/>`__ is a code formatter which
-is used throughout all Python code in the project. black should be already
-installed and can be applied on one or multiple files using:
+is used throughout all Python code in the project. The tool itself should be
+installed already and can be applied on one or multiple files using:
 
 .. code-block:: bash
 
-  black <path>
+    black <path>
 
 Besides running black on the command line, there are also various `integrations
 <https://black.readthedocs.io/en/stable/editor_integration.html>`__ available
-for different text editors and IDEs.
-
-black is also part of the pre-commit hooks. As such, it will run automatically
-on each commit or when running the pre-commit hooks manually.
+for different text editors and IDEs. black is also part of the pre-commit
+hooks. As such, it will run automatically on each commit or when running the
+pre-commit hooks manually.
 
 Pylint
 ~~~~~~
 
 `Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python
 and should already be installed as well. It can be used on the command line to
-aid with detecting some common programming or style guide mistakes, even if not
-using an IDE that already does that. It can be used for the whole ``kadi``
-package by running the following:
+aid with detecting some common programming or style mistakes, even if not using
+an IDE that already does that. It can be used for the whole ``kadi`` package by
+running the following:
 
 .. code-block:: bash
 
-  pylint kadi --disable=fixme
+    pylint kadi
 
-Pylint will use the configuration specified in the :file:`.pylintrc` file in
-the application's root directory. The most interesting value in there is the
-``disable`` key found in the ``[MESSAGES CONTROL]`` section, which suppresses
-some messages that we generally propably do not need to care about. This list
-can be extended as seen in the example call above, which would exclude all
-messages about "TODO"-comments. The inverse operation can be achieved by using
-the ``--enable`` option.
-
-Some modules also contain code that should never be checked for certain things.
-Using certain comments, one can instruct Pylint to skip such code, e.g. the
-following line will not raise a message for an unused import statement:
+Pylint will automatically use the configuration specified in the ``.pylintrc``
+file in the application's root directory. Sometimes, there is also code that
+should never be checked for certain things. Using specific comments, one can
+instruct Pylint to skip such code, e.g. the following line will not raise a
+message for an unused import statement:
 
 .. code-block:: python3
 
-  import something # pylint: disable=unused-import
+    import something # pylint: disable=unused-import
 
 ESLint
 ~~~~~~
 
 `ESLint <https://eslint.org/>`__ is a linter which is used for all JavaScript
 code throughout the project, including any code snippets inside script tags and
-Vue components. ESLint should be already installed and can be applied on one or
-multiple files using:
+Vue.js components. ESLint should be already installed and can be applied on one
+or multiple files using:
 
 .. code-block:: bash
 
-  npx eslint <path> --ext .js,.vue,.html
+    npx eslint <path> --ext .js,.vue,.html
 
 By default, ESLint will only run on JavaScript files, which is why the
 ``--ext`` parameter is used here. Aside from linting, ESLint will also check
-some basic code formatting rules. Many of them can be applied automatically
-running ESLint again with the ``--fix`` parameter. Keep in mind that this does
-not always work properly, especially for JavaScript code inside script tags.
+some basic code formatting rules. Many of them can be applied automatically by
+running ESLint again with the ``--fix`` parameter.
 
-The configuration of ESlint can be found inside :file:`.eslintrc.js`. Besides
+The configuration of ESlint can be found inside ``.eslintrc.js``. Besides
 running ESlint on the command line, there are also various `integrations
 <https://eslint.org/docs/user-guide/integrations>`__ available for different
-text editors and IDEs.
-
-Some files also contain code that should never be checked for certain things.
-Using certain comments, one can instruct ESLint to skip such code, e.g. the
-following will suppress errors for unused variables in the specified function:
-
-.. code-block:: js
-
-  /* eslint-disable no-unused-vars */
-  function foo(a) {}
-  /* eslint-enable no-unused-vars */
+text editors and IDEs. Some files also contain code that should never be
+checked for certain things. Using specific comments again, one can instruct
+ESLint to skip such code, e.g. the following will suppress errors for unused
+variables in the specified function:
 
 .. code-block:: js
 
-  // eslint-disable-next-line no-unused-vars
-  function foo(a) {}
+    /* eslint-disable no-unused-vars */
+    function foo(a) {}
+    /* eslint-enable no-unused-vars */
+
+.. code-block:: js
+
+    // eslint-disable-next-line no-unused-vars
+    function foo(a) {}
 
 ESLint is also part of the pre-commit hooks. As such, it will run automatically
 on each commit or when running the pre-commit hooks manually.
@@ -136,88 +150,58 @@ virtualenvwrapper
 ~~~~~~~~~~~~~~~~~
 
 `virtualenvwrapper <https://virtualenvwrapper.readthedocs.io/en/latest/>`__ is
-an extension to the virtualenv tool and can be used to manage and switch
-between multiple virtual environments more easily.
-
-The tool needs to be installed globally, for example by running:
+an extension to the Virtualenv tool and can be used to manage and switch
+between multiple virtual environments more easily. The tool can be installed
+globally, for example by running:
 
 .. code-block:: bash
 
-  sudo apt install virtualenvwrapper
+    sudo apt install virtualenvwrapper
 
-Or using pip3 outside any virtual environment, which will generally install a
+Or by using pip outside any virtual environment, which will generally install a
 newer version:
 
 .. code-block:: bash
 
-  pip3 install virtualenvwrapper
+    pip3 install virtualenvwrapper
 
-Afterwards, some environment variables have to be set. Generally, one suitable
-place for them would be the `.bashrc` file. An example could look like the
+Afterwards, some environment variables have to be set. Generally, a suitable
+place for them is the ``.bashrc`` file. An example could look like the
 following:
 
 .. code-block:: bash
 
-  export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python3
-  export WORKON_HOME=$HOME/.venvs
-  source $HOME/.local/bin/virtualenvwrapper.sh
+    export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python3
+    export WORKON_HOME=$HOME/.venvs
+    source $HOME/.local/bin/virtualenvwrapper.sh
 
 Please refer to the official documentation about their meaning as well as other
 possible variables that can be used, as their values differ by system and
 personal preferences.
 
-.. _development-general-cli:
-
-Command line interfaces
------------------------
-
-There are two useful command line interfaces for running different tools or
-utility functions. These can be used by running the following commands:
-
-.. code-block:: bash
-
-  flask # Flask CLI
-  kadi  # Kadi CLI
-
-Running them will give a list of all available subcommands. The first CLI comes
-from Flask itself (see `Command Line Interface
-<https://flask.palletsprojects.com/en/1.1.x/cli/>`__ and also `Working with the
-Shell <https://flask.palletsprojects.com/en/1.1.x/shell/>`__) and also includes
-commands added by Flask extensions, while the Kadi CLI contains all
-application-specific commands (see also :ref:`cli
-<apiref-project_structure-cli>`).
-
-The Kadi CLI also ensures that each command runs inside an application context,
-i.e. all commands will have access to the application's configuration, which
-can be modified as usual by changing the environment or overriding default
-configuration values (see :ref:`Configuring Kadi4Mat
-<installation-development-manual-configuration-kadi4mat>`). For this reason,
-some (sub)commands are simply wrappers over existing ones, making their use
-easier in certain scenarios or environments.
-
-Backend
--------
+Backend development
+-------------------
 
 .. _development-general-backend-db-models:
 
 Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For managing incremental database schema revisions and generating corresponding
-migration scripts, `Alembic <https://alembic.sqlalchemy.org/en/latest/>`__ is
-used. This way, each change to the database can be checked into version control
-in form of the migration script, which also allows another developer or system
-administrator to run the script and get the same incremental updates in their
-database.
+For managing incremental database schema revisions (and potentially data) and
+generating corresponding migration scripts, `Alembic
+<https://alembic.sqlalchemy.org/en/latest/>`__ is used. This way, each change
+to the database can be checked into version control in form of the migration
+script, which also allows another developer or system administrator to run the
+script and get the same incremental updates in their database.
 
 When adding a new model or adjusting an existing one, a new migration script
-has to be created to update the database schema (see also :ref:`migrations
+has to be created to perform the necessary upgrades (see also :ref:`migrations
 <apiref-project_structure-migrations>`). To automatically generate such a
 script, the following command can be used:
 
 .. code-block:: bash
 
-  flask db migrate -m "Add some new table"
+    flask db migrate -m "Add some new table"
 
 The resulting code of the migration script should be checked and adjusted
 accordingly, especially when using custom column types. Afterwards, the
@@ -225,13 +209,13 @@ database can be upgraded by running the following command:
 
 .. code-block:: bash
 
-  flask db upgrade
+    flask db upgrade
 
 Note that when adjusting existing models further steps may be necessary to
-potentially migrate any existing data as well.
+migrate any existing data as well.
 
-Frontend
---------
+Frontend development
+--------------------
 
 .. _development-general-frontend-writing-code:
 
@@ -239,20 +223,21 @@ Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
 
 To process and package all frontend assets into individual JavaScript bundles
-runnable in a browser, `webpack <https://webpack.js.org/>`__ is used. The main
-webpack configuration file can be found in ``webpack.config.js``, while many
-other relevant global settings can be found in ``kadi/assets/scripts/main.js``.
-When writing frontend code, it is recommended to run the following in a
-separate terminal:
+runnable in a browser context, `webpack <https://webpack.js.org/>`__ is used.
+The main webpack configuration file can be found in ``webpack.config.js``,
+while a few other relevant global settings can be found in
+``kadi/assets/scripts/main.js``. When writing frontend code, it is necessary to
+run the following in a separate terminal:
 
 .. code-block:: bash
 
-  kadi assets watch
+    kadi assets watch
 
 This way, changes to existing files will be detected and the resulting bundles
-will be rebuilt automatically. When adding new files, the command might have to
-be restarted to pick them up, depending on which directory the files reside in.
-See also :ref:`assets <apiref-project_structure-assets>`.
+in ``kadi/static/dist`` will be rebuilt automatically . When adding new files,
+the command might have to be restarted to pick them up, depending on which
+directory the files reside in. See also :ref:`assets
+<apiref-project_structure-assets>`.
 
 Common issues
 -------------
@@ -268,7 +253,7 @@ permanently by running:
 
 .. code-block:: bash
 
-  echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sudo sysctl -p
+    echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sudo sysctl -p
 
 This amount should be fine in most cases. However, note that this might use
 more (unswappable) kernel memory than before.
@@ -276,14 +261,14 @@ more (unswappable) kernel memory than before.
 Code running inside a background task is not updated
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When changing Python code that is run as part of a background task via Celery
-and the Celery worker itself is already running, it needs to be restarted to
+When modifying Python code that is run as part of a background task via celery
+and the celery worker itself is already running, it needs to be restarted to
 pick up any new changes.
 
 There is currently no builtin way to automatically restart the worker on code
 changes. However, the code that is actually executed in the task should
 generally be runnable outside of a task as well. Doing so may be more
-convenient at first before testing the Celery integration.
+convenient at first before testing the celery integration.
 
 Can't locate revision identified by <identifier>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -300,7 +285,7 @@ the lowest common revision:
 
 .. code-block:: bash
 
-  kadi db downgrade <revision>
+    flask db downgrade <revision>
 
 Note that we need to be one the branch that actually has the missing migration
 scripts to be able to run them. Also, this can potentially erase some data from

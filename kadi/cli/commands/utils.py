@@ -170,7 +170,7 @@ def uwsgi(default, out):
     "--out", type=click.File(mode="w"), help="Output file (e.g. kadi-celery.service)."
 )
 def celery(default, out):
-    """Generate a basic systemd unit file for Celery."""
+    """Generate a basic systemd unit file for celery."""
     if default:
         uid = DEFAULT_USER
         gid = DEFAULT_GROUP
@@ -198,7 +198,7 @@ def celery(default, out):
     help="Output file (e.g. kadi-celerybeat.service).",
 )
 def celerybeat(default, out):
-    """Generate a basic systemd unit file for Celery beat."""
+    """Generate a basic systemd unit file for celery beat."""
     if default:
         uid = DEFAULT_USER
         gid = DEFAULT_GROUP
