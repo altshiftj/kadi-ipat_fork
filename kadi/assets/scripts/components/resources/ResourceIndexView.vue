@@ -24,8 +24,8 @@
                           'fa-lock': props.item.visibility === 'private'}">
               </i>
             </small>
-            <strong>{{ props.item.title }}</strong>
-            <span class="badge badge-primary type-badge font-weight-normal ml-2" v-if="props.item.type">
+            <strong :class="{'mr-2': props.item.type}">{{ props.item.title }}</strong>
+            <span class="badge badge-primary type-badge font-weight-normal" v-if="props.item.type">
               {{ props.item.type | truncate(25) }}
             </span>
             <br>
