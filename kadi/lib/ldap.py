@@ -118,7 +118,8 @@ def search(
                 value = value[0]
 
             results[attr] = value
-        except ldap.core.exceptions.LDAPKeyError:
+        except Exception as e:
+            current_app.logger.exception(e)
             results[attr] = None
 
     return results
