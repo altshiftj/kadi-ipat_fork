@@ -6,6 +6,8 @@
 
 * Added a graph visualization for record links.
 * Added some sections and revised many existing chapters in the documentation.
+* Changed ordering of returned resources in record/collection link API
+  endpoints.
 
 ## 0.10.0 (2021-04-02)
 

@@ -324,7 +324,9 @@ def get_record_link(record_id, link_id):
     " linked collections.",
 )
 @status(
-    200, "Return a paginated list of collections, sorted by title in ascending order."
+    200,
+    "Return a paginated list of collections, sorted by last modification date in"
+    " descending order.",
 )
 def get_record_collections(id, page, per_page, qparams):
     """Get the collections the record specified by the given *id* is part of."""

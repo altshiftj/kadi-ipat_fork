@@ -135,7 +135,11 @@ def get_collection_by_identifier(identifier):
     description="Further actions the current user needs permission to perform in the"
     " linked records.",
 )
-@status(200, "Return a paginated list of records, sorted by title in ascending order.")
+@status(
+    200,
+    "Return a paginated list of records, sorted by last modification date in descending"
+    " order.",
+)
 def get_collection_records(id, page, per_page, qparams):
     """Get the records the collection specified by the given *id* contains."""
     collection = Collection.query.get_active_or_404(id)
