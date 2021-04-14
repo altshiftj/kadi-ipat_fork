@@ -25,4 +25,16 @@ const userOutputText = new BuiltinComponent(
   [commonOutputs.dep],
 );
 
-export default [userOutputText];
+const userOutputWebView = new BuiltinComponent(
+  'UserOutputWebView',
+  type,
+  menu,
+  [
+    commonInputs.dep,
+    {key: 'description', title: 'Description', socket: sockets.str},
+    {key: 'url', title: 'URL', socket: sockets.str},
+  ],
+  [commonOutputs.dep],
+);
+
+export default [userOutputText, userOutputWebView];
