@@ -128,7 +128,9 @@ def test_remove_role(dummy_record, new_user):
 def test_set_system_role(dummy_user):
     """Test if system roles are set correctly."""
     new_role = "admin"
-    role_query = dummy_user.roles.filter(Role.object == None, Role.object_id == None)
+    role_query = dummy_user.roles.filter(
+        Role.object.is_(None), Role.object_id.is_(None)
+    )
 
     assert not set_system_role(dummy_user, "test")
     assert role_query.first().name == "member"

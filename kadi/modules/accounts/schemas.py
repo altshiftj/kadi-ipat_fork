@@ -87,7 +87,7 @@ class UserSchema(KadiSchema):
         return data
 
     def _get_system_role(self, obj):
-        role = obj.roles.filter(Role.object == None, Role.object_id == None).first()
+        role = obj.roles.filter(Role.object.is_(None), Role.object_id.is_(None)).first()
         return role.name if role is not None else None
 
     def _generate_links(self, obj):

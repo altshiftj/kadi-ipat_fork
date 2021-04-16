@@ -240,7 +240,7 @@ def set_system_role(user, system_role):
     if new_role is None:
         return False
 
-    user_roles = user.roles.filter(Role.object == None, Role.object_id == None)
+    user_roles = user.roles.filter(Role.object.is_(None), Role.object_id.is_(None))
     # As in certain circumstances (e.g. merging two users) a user may have different
     # system roles, all of them will be removed.
     for role in user_roles:

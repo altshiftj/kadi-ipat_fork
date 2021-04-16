@@ -91,7 +91,7 @@ def merge_users(first_user, second_user):
         getattr(second_user, relationship).update({"user_id": first_user.id})
 
     old_system_role = first_user.roles.filter(
-        Role.object == None, Role.object_id == None
+        Role.object.is_(None), Role.object_id.is_(None)
     ).first()
 
     # Migrate permissions and roles.

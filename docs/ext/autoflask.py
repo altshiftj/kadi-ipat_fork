@@ -107,7 +107,7 @@ def _get_reqschema_fields(schema):
                 "required": field.required,
             }
 
-            if schema.partial == True or (
+            if schema.partial is True or (
                 isinstance(schema.partial, tuple) and name in schema.partial
             ):
                 field_meta["required"] = False

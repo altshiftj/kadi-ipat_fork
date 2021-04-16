@@ -50,7 +50,7 @@ def information():
         pass
 
     active_users = User.query.filter(
-        User.state == "active", User.new_user_id == None
+        User.new_user_id.is_(None), User.state == "active"
     ).count()
     num_records = Record.query.count()
     files_query = File.query.filter(File.state != "deleted")

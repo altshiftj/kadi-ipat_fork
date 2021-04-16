@@ -52,7 +52,7 @@ def test_change_system_role(client, dummy_user, user_session):
 
         check_api_response(response, status_code=204)
         assert (
-            dummy_user.roles.filter(Role.object == None, Role.object_id == None)
+            dummy_user.roles.filter(Role.object.is_(None), Role.object_id.is_(None))
             .first()
             .name
             == new_role

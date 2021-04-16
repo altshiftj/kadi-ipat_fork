@@ -18,6 +18,7 @@ from flask import current_app
 from flask import redirect
 from flask_login import current_user
 from flask_login import login_required
+from sqlalchemy import true
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
@@ -86,7 +87,7 @@ def get_users(page, per_page, qparams):
     )
 
     if qparams["sysadmins"]:
-        users_query = users_query.filter(User.is_sysadmin == True)
+        users_query = users_query.filter(User.is_sysadmin == true())
 
     paginated_users = users_query.order_by(User.created_at.desc()).paginate(
         page, per_page, False

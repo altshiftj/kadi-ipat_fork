@@ -183,7 +183,7 @@ def select_record_types(qparams):
         get_permitted_objects(current_user, "read", "record")
         .filter(
             Record.state == "active",
-            Record.type != None,
+            Record.type.isnot(None),
             Record.type.ilike(f"%{qparams['term']}%"),
         )
         .with_entities(Record.type)
