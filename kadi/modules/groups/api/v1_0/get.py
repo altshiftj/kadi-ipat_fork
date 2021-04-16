@@ -216,9 +216,10 @@ def get_group_revision(group_id, revision_id):
 def _get_shared_resources(group, model, filter_term):
     object_name = model.__tablename__
 
-    group_object_ids = get_permitted_objects(group, "read", object_name).with_entities(
-        model.id
-    )
+    group_object_ids = get_permitted_objects(
+        group, "read", object_name, check_defaults=False
+    ).with_entities(model.id)
+
     user_object_ids = get_permitted_objects(
         current_user, "read", object_name
     ).with_entities(model.id)
@@ -234,9 +235,6 @@ def _get_shared_resources(group, model, filter_term):
 
     if hasattr(model, "state"):
         objects_query = objects_query.filter(model.state == "active")
-
-    if hasattr(model, "visibility"):
-        objects_query = objects_query.filter(model.visibility != "public")
 
     return objects_query.order_by(model.last_modified.desc())
 
@@ -254,8 +252,8 @@ def _get_shared_resources(group, model, filter_term):
 def get_group_records(id, page, per_page, qparams):
     """Get all records shared with the group with the given *id*.
 
-    Shared means that the group needs to have at least read permission for a record.
-    Public records are excluded.
+    Shared means that the group needs to have at least explicit read permission for a
+    record.
     """
     group = Group.query.get_active_or_404(id)
 
@@ -291,8 +289,8 @@ def get_group_records(id, page, per_page, qparams):
 def get_group_collections(id, page, per_page, qparams):
     """Get all collections shared with the group with the given *id*.
 
-    Shared means that the group needs to have at least read permission for a collection.
-    Public collections are excluded.
+    Shared means that the group needs to have at least explicit read permission for a
+    collection.
     """
     group = Group.query.get_active_or_404(id)
 

@@ -21,35 +21,102 @@ from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.utils import remove_role
 from tests.utils import check_api_response
 from tests.utils import check_view_response
 
 
-def test_has_permission(dummy_record, dummy_user):
-    """Test if permissions are determined correctly."""
+def test_has_permission(dummy_group, dummy_record, dummy_user, new_user):
+    """Test the basics of whether permissions are determined correctly."""
     action = "read"
     object_name = "record"
     object_id = dummy_record.id
 
+    # Create a new user that is part of a group having permission.
+    user = new_user()
+    add_role(user, "group", dummy_group.id, "member")
+    add_role(dummy_group, object_name, dummy_record.id, "member")
+
+    # Test with valid parameters and with subjects that should have permission.
+    assert has_permission(dummy_user, action, object_name, object_id)
+    assert has_permission(dummy_group, action, object_name, object_id)
+    assert has_permission(user, action, object_name, object_id)
+
+    # Test with valid parameters but excluding group permission checks.
+    assert has_permission(
+        dummy_user, action, object_name, object_id, check_groups=False
+    )
+    assert has_permission(
+        dummy_group, action, object_name, object_id, check_groups=False
+    )
+    assert not has_permission(user, action, object_name, object_id, check_groups=False)
+
+    # Test with invalid/non-existing parameters.
     assert not has_permission(dummy_user, "test", object_name, object_id)
     assert not has_permission(dummy_user, action, "test", object_id)
     assert not has_permission(dummy_user, action, object_name, None)
     assert not has_permission(dummy_user, action, object_name, dummy_record.id + 1)
-    assert has_permission(dummy_user, action, object_name, object_id)
+
+    # Test the default permissions.
+    remove_role(user, "group", dummy_group.id)
+    dummy_record.visibility = "public"
+
+    assert has_permission(user, action, object_name, object_id)
+    assert not has_permission(
+        user, action, object_name, object_id, check_defaults=False
+    )
 
 
-def test_get_permitted_objects(dummy_record, dummy_user):
-    """Test if permitted objects are determined correctly."""
+def test_get_permitted_objects(dummy_group, dummy_record, dummy_user, new_user):
+    """Test the basics of whether permitted objects are determined correctly."""
     action = "read"
     object_name = "record"
 
+    # Create a new user that is part of a group having permission.
+    user = new_user()
+    add_role(user, "group", dummy_group.id, "member")
+    add_role(dummy_group, object_name, dummy_record.id, "member")
+
+    # Test with valid parameters and with subjects that should have permission.
+    assert (
+        get_permitted_objects(dummy_user, action, object_name).one().id
+        == dummy_record.id
+    )
+    assert (
+        get_permitted_objects(dummy_group, action, object_name).one().id
+        == dummy_record.id
+    )
+    assert get_permitted_objects(user, action, object_name).one().id == dummy_record.id
+
+    # Test with valid parameters but excluding group permission checks.
+    assert (
+        get_permitted_objects(dummy_user, action, object_name, check_groups=False)
+        .one()
+        .id
+        == dummy_record.id
+    )
+    assert (
+        get_permitted_objects(dummy_group, action, object_name, check_groups=False)
+        .one()
+        .id
+        == dummy_record.id
+    )
+    assert not get_permitted_objects(
+        user, action, object_name, check_groups=False
+    ).all()
+
+    # Test with invalid parameters.
     assert get_permitted_objects(dummy_user, action, "test") is None
     assert not get_permitted_objects(dummy_user, "test", object_name).all()
 
-    permitted_objects = get_permitted_objects(dummy_user, action, object_name)
+    # Test the default permissions.
+    remove_role(user, "group", dummy_group.id)
+    dummy_record.visibility = "public"
 
-    assert permitted_objects.count() == 1
-    assert permitted_objects.first().id == dummy_record.id
+    assert get_permitted_objects(user, action, object_name).one().id == dummy_record.id
+    assert not get_permitted_objects(
+        user, action, object_name, check_defaults=False
+    ).all()
 
 
 def test_permission_required_api(
@@ -147,7 +214,7 @@ DUMMY_RESOURCES_FIXTURES = [
 
 @pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
 @pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
-def test_permissions(
+def test_resource_permissions(
     subject_factory_fixture, dummy_resource_fixture, dummy_group, getfixture
 ):
     """Test if permissions work correctly for different resources."""
@@ -178,7 +245,7 @@ def test_permissions(
 
 @pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
 @pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
-def test_global_permissions(
+def test_resource_global_permissions(
     subject_factory_fixture, dummy_resource_fixture, dummy_group, getfixture
 ):
     """Test if global permissions work correctly for different resources."""
@@ -217,7 +284,7 @@ def test_global_permissions(
 
 @pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
 @pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
-def test_default_permissions(
+def test_resource_default_permissions(
     subject_factory_fixture, dummy_resource_fixture, getfixture
 ):
     """Test if default permissions work correctly for different resources."""
@@ -246,7 +313,7 @@ def test_default_permissions(
 
 @pytest.mark.parametrize("subject_factory_fixture", SUBJECT_FACTORY_FIXTURES)
 @pytest.mark.parametrize("dummy_resource_fixture", DUMMY_RESOURCES_FIXTURES)
-def test_roles(
+def test_resource_roles(
     subject_factory_fixture, dummy_resource_fixture, dummy_group, getfixture
 ):
     """Test if roles work correctly for different resources."""

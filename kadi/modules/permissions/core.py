@@ -19,6 +19,7 @@ from flask_login import login_required
 
 from .models import Permission
 from .models import Role
+from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import get_proxied_object
@@ -81,7 +82,9 @@ def _get_permissions(subject, action, object_name, check_groups=True):
 
 
 @memoize_request
-def has_permission(subject, action, object_name, object_id, check_groups=True):
+def has_permission(
+    subject, action, object_name, object_id, check_groups=True, check_defaults=True
+):
     """Check if a user or group has permission to perform a specific action.
 
     Includes all fine granular permissions as well as all permissions from the roles of
@@ -93,6 +96,8 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
     :param object_id: The ID of a specific object or ``None`` for a global permission.
     :param check_groups: (optional) Flag indicating whether the groups of a user should
         be checked as well for their permissions.
+    :param check_defaults: (optional) Flag indicating whether the default permissions of
+        any object should be checked as well.
     :return: ``True`` if permission is granted, ``False`` otherwise or if the object
         instance to check does not exist.
     """
@@ -106,7 +111,7 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
         subject, action, object_name, check_groups=check_groups
     )
 
-    # Check global actions.
+    # Check for any global action.
     if permissions.filter_by(object_id=None).first() is not None:
         return True
 
@@ -118,21 +123,24 @@ def has_permission(subject, action, object_name, object_id, check_groups=True):
     if not object_instance:
         return False
 
-    # Check default permissions.
-    default_permissions = rgetattr(object_instance, "Meta.permissions", {}).get(
-        "default_permissions", {}
-    )
+    # Check the default permissions.
+    if check_defaults:
+        default_permissions = rgetattr(object_instance, "Meta.permissions", {}).get(
+            "default_permissions", {}
+        )
 
-    if action in default_permissions:
-        for attr, val in default_permissions[action].items():
-            if getattr(object_instance, attr, None) == val:
-                return True
+        if action in default_permissions:
+            for attr, val in default_permissions[action].items():
+                if getattr(object_instance, attr, None) == val:
+                    return True
 
-    # Finally check regular permissions.
+    # Finally, check the regular permissions.
     return permissions.filter_by(object_id=object_id).first() is not None
 
 
-def get_permitted_objects(subject, action, object_name, check_groups=True):
+def get_permitted_objects(
+    subject, action, object_name, check_groups=True, check_defaults=True
+):
     """Get all objects a user or group has a specific permission for.
 
     Includes all fine granular permissions as well as all permissions from the roles of
@@ -143,6 +151,8 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
     :param object_name: The type of object.
     :param check_groups: (optional) Flag indicating whether the groups of a user should
         be checked as well for their permissions.
+    :param check_defaults: (optional) Flag indicating whether the default permissions of
+        the objects should be checked as well.
     :return: The permitted objects as query or ``None`` if the type of object does not
         exist.
     """
@@ -156,29 +166,27 @@ def get_permitted_objects(subject, action, object_name, check_groups=True):
         subject, action, object_name, check_groups=check_groups
     )
 
-    # Check global actions.
-    if permissions.filter_by(object_id=None).first():
+    # Check for any global action.
+    if permissions.filter_by(object_id=None).first() is not None:
         return model.query
 
-    # Get objects with fitting default permissions.
-    default_permissions = rgetattr(model, "Meta.permissions", {}).get(
-        "default_permissions", {}
-    )
-
-    default_objects_query = None
-    if action in default_permissions:
-        attrs = []
-        for attr, val in default_permissions[action].items():
-            attrs.append(getattr(model, attr, None) == val)
-        if attrs:
-            default_objects_query = model.query.filter(*attrs)
-
-    # Get objects for regular permissions.
+    # Get all objects for the regular permissions.
     object_ids = permissions.with_entities(Permission.object_id)
     objects_query = model.query.filter(model.id.in_(object_ids))
 
-    if default_objects_query:
-        objects_query = objects_query.union(default_objects_query)
+    # Get all objects for the default permissions.
+    if check_defaults:
+        default_permissions = rgetattr(model, "Meta.permissions", {}).get(
+            "default_permissions", {}
+        )
+
+        if action in default_permissions:
+            filters = []
+            for attr, val in default_permissions[action].items():
+                filters.append(getattr(model, attr, None) == val)
+
+            if filters:
+                return objects_query.union(model.query.filter(db.or_(*filters)))
 
     return objects_query
 

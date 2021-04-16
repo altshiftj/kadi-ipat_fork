@@ -165,7 +165,7 @@ def _get_user_resources(resource_creator, resource_viewer, model, qparams):
     object_name = model.__tablename__
 
     object_ids = get_permitted_objects(
-        resource_viewer, "read", object_name
+        resource_viewer, "read", object_name, check_defaults=not qparams["shared"]
     ).with_entities(model.id)
 
     objects_query = model.query.filter(
@@ -179,9 +179,6 @@ def _get_user_resources(resource_creator, resource_viewer, model, qparams):
 
     if hasattr(model, "state"):
         objects_query = objects_query.filter(model.state == "active")
-
-    if hasattr(model, "visibility") and qparams["shared"]:
-        objects_query = objects_query.filter(model.visibility != "public")
 
     return objects_query.order_by(model.last_modified.desc())
 
@@ -211,8 +208,8 @@ def _get_user_resources(resource_creator, resource_viewer, model, qparams):
 def get_user_records(id, page, per_page, qparams):
     """Get all created or shared records of the user specified by the given *id*.
 
-    Shared means that the user needs to have at least read permission for a record.
-    Public records are excluded in this case.
+    Shared means that the user needs to have at least explicit read permission for a
+    record.
     """
     user = User.query.get_or_404(id)
 
@@ -270,8 +267,8 @@ def get_user_records(id, page, per_page, qparams):
 def get_user_collections(id, page, per_page, qparams):
     """Get all created or shared collections of the user specified by the given *id*.
 
-    Shared means that the user needs to have at least read permission for a collection.
-    Public collections are excluded in this case.
+    Shared means that the user needs to have at least explicit read permission for a
+    collection.
     """
     user = User.query.get_or_404(id)
 

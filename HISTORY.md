@@ -1,5 +1,11 @@
 # Release history
 
+## 0.12.0 (Unreleased)
+
+**Fixes**
+
+* Fixed public shared user/group resources not appearing.
+
 ## 0.11.0 (2021-04-14)
 
 **Changes**
