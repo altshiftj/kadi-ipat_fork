@@ -13,6 +13,7 @@
 # limitations under the License.
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.models import Role
 from tests.utils import check_view_response
 
 
@@ -75,8 +76,10 @@ def test_manage_members(client, dummy_group, new_user, user_session):
 
         check_view_response(response)
         assert (
-            user.roles.filter_by(
-                object="group", object_id=dummy_group.id, name=new_role
+            user.roles.filter(
+                Role.object == "group",
+                Role.object_id == dummy_group.id,
+                Role.name == new_role,
             ).first()
             is not None
         )

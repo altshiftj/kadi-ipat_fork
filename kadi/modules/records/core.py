@@ -410,7 +410,9 @@ def search_records(
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
-    records_query = get_permitted_objects(current_user, "read", "record").active()
+    records_query = get_permitted_objects(current_user, "read", "record").filter(
+        Record.state == "active"
+    )
 
     if collections:
         records_query = records_query.join(Record.collections).filter(

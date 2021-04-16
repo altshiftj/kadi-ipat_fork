@@ -112,7 +112,7 @@ def has_permission(
     )
 
     # Check for any global action.
-    if permissions.filter_by(object_id=None).first() is not None:
+    if permissions.filter(Permission.object_id == None).first() is not None:
         return True
 
     if object_id is None:
@@ -135,7 +135,7 @@ def has_permission(
                     return True
 
     # Finally, check the regular permissions.
-    return permissions.filter_by(object_id=object_id).first() is not None
+    return permissions.filter(Permission.object_id == object_id).first() is not None
 
 
 def get_permitted_objects(
@@ -167,7 +167,7 @@ def get_permitted_objects(
     )
 
     # Check for any global action.
-    if permissions.filter_by(object_id=None).first() is not None:
+    if permissions.filter(Permission.object_id == None).first() is not None:
         return model.query
 
     # Get all objects for the regular permissions.

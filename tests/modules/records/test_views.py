@@ -14,6 +14,7 @@
 import pytest
 
 from kadi.lib.web import url_for
+from kadi.modules.permissions.models import Role
 from kadi.modules.records.models import Record
 from tests.utils import check_view_response
 
@@ -142,14 +143,18 @@ def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_se
 
         check_view_response(response)
         assert (
-            user.roles.filter_by(
-                object="record", object_id=dummy_record.id, name=new_role
+            user.roles.filter(
+                Role.object == "record",
+                Role.object_id == dummy_record.id,
+                Role.name == new_role,
             ).first()
             is not None
         )
         assert (
-            dummy_group.roles.filter_by(
-                object="record", object_id=dummy_record.id, name=new_role
+            dummy_group.roles.filter(
+                Role.object == "record",
+                Role.object_id == dummy_record.id,
+                Role.name == new_role,
             ).first()
             is not None
         )

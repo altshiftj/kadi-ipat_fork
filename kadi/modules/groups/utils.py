@@ -37,8 +37,7 @@ def get_user_groups(user=None):
     user_roles_query = get_user_roles("group").filter(User.id == user.id)
     user_group_ids = [role.object_id for _, role in user_roles_query]
 
-    groups_query = Group.query.filter(Group.id.in_(user_group_ids)).active()
-    return groups_query
+    return Group.query.filter(Group.id.in_(user_group_ids), Group.state == "active")
 
 
 def save_group_image(group, file_object):

@@ -141,6 +141,7 @@ def view_collection(id):
     return render_template(
         "collections/view_collection.html",
         collection=collection,
+        num_records=collection.records.filter(Record.state == "active").count(),
         js_resources={
             "new_record_endpoint": url_for(
                 "records.new_record", collection=collection.id
@@ -221,7 +222,7 @@ def manage_permissions(id, qparams):
     elif records_form.validate_on_submit():
         record_ids = (
             get_permitted_objects(current_user, "permissions", "record")
-            .active()
+            .filter(Record.state == "active")
             .with_entities(Record.id)
         )
         records = collection.records.filter(Record.id.in_(record_ids))

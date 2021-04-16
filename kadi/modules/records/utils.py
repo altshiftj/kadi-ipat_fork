@@ -485,7 +485,9 @@ def get_record_links_graph(record, depth=1, user=None):
     user = user if user is not None else current_user
 
     filter_query = (
-        get_permitted_objects(user, "read", "record").active().with_entities(Record.id)
+        get_permitted_objects(user, "read", "record")
+        .filter(Record.state == "active")
+        .with_entities(Record.id)
     )
     nodes = []
     links = []

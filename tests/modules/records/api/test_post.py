@@ -17,6 +17,7 @@ from flask import current_app
 from kadi.lib.web import url_for
 from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 from tests.modules.records.utils import initiate_upload
 from tests.modules.records.utils import upload_chunk
 from tests.modules.resources import check_api_post_subject_resource_role
@@ -52,7 +53,7 @@ def test_add_record_link(api_client, dummy_access_token, dummy_record, new_recor
     )
 
     check_api_response(response, status_code=201)
-    assert dummy_record.links_to.filter_by(name="test").first() is not None
+    assert dummy_record.links_to.filter(RecordLink.name == "test").first() is not None
 
 
 def test_add_record_collection(

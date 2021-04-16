@@ -35,14 +35,14 @@ def index():
 
     records = (
         get_permitted_objects(current_user, "read", "record")
-        .active()
+        .filter(Record.state == "active")
         .order_by(Record.last_modified.desc())
         .limit(6)
     )
 
     collections = (
         get_permitted_objects(current_user, "read", "collection")
-        .active()
+        .filter(Collection.state == "active")
         .order_by(Collection.last_modified.desc())
         .limit(6)
     )

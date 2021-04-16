@@ -38,7 +38,7 @@ def get_export_data(collection, export_type):
 
         record_ids = (
             get_permitted_objects(current_user, "read", "record")
-            .active()
+            .filter(Record.state == "active")
             .with_entities(Record.id)
         )
 

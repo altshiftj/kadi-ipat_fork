@@ -16,6 +16,7 @@ from kadi.ext.db import db
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.groups.core import purge_group
+from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.utils import set_system_role
 from kadi.modules.records.core import purge_record
 from kadi.modules.templates.core import delete_template
@@ -89,7 +90,9 @@ def merge_users(first_user, second_user):
     for relationship in relationships:
         getattr(second_user, relationship).update({"user_id": first_user.id})
 
-    old_system_role = first_user.roles.filter_by(object=None, object_id=None).first()
+    old_system_role = first_user.roles.filter(
+        Role.object == None, Role.object_id == None
+    ).first()
 
     # Migrate permissions and roles.
     for permission in second_user.permissions:

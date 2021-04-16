@@ -88,8 +88,10 @@ def test_add_role(dummy_record, new_user):
     assert role_added
     assert dummy_record.last_modified != prev_timestamp
     assert (
-        user.roles.filter_by(
-            object="record", object_id=dummy_record.id, name=test_role
+        user.roles.filter(
+            Role.object == "record",
+            Role.object_id == dummy_record.id,
+            Role.name == test_role,
         ).first()
         is not None
     )
@@ -116,14 +118,17 @@ def test_remove_role(dummy_record, new_user):
     assert role_removed
     assert dummy_record.last_modified != prev_timestamp
     assert (
-        user.roles.filter_by(object="record", object_id=dummy_record.id).first() is None
+        user.roles.filter(
+            Role.object == "record", Role.object_id == dummy_record.id
+        ).first()
+        is None
     )
 
 
 def test_set_system_role(dummy_user):
     """Test if system roles are set correctly."""
     new_role = "admin"
-    role_query = dummy_user.roles.filter_by(object=None, object_id=None)
+    role_query = dummy_user.roles.filter(Role.object == None, Role.object_id == None)
 
     assert not set_system_role(dummy_user, "test")
     assert role_query.first().name == "member"

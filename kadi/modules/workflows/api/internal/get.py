@@ -44,7 +44,7 @@ def get_tools(page, per_page, qparams):
     """
     record_ids = (
         get_permitted_objects(current_user, "read", "record")
-        .active()
+        .filter(Record.state == "active")
         .with_entities(Record.id)
     )
 

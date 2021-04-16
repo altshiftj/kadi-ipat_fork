@@ -206,7 +206,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
     @property
     def active_files(self):
         """Get all active files of a record as a query."""
-        return self.files.active()
+        return self.files.filter(File.state == "active")
 
     @classmethod
     def create(
@@ -635,7 +635,7 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     @property
     def active_chunks(self):
         """Get all active chunks of an upload as query."""
-        return self.chunks.active()
+        return self.chunks.filter(Chunk.state == "active")
 
     @classmethod
     def create(

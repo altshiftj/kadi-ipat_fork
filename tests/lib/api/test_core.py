@@ -15,6 +15,7 @@ from kadi.lib.api.core import create_access_token
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import AccessTokenScope
 from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
@@ -35,7 +36,10 @@ def test_create_access_token(dummy_user):
     assert AccessToken.filter_by_token(token).id == access_token.id
     assert access_token.is_expired
     assert access_token.scopes.count() == 2
-    assert access_token.scopes.filter_by(object="user").first().action == "read"
+    assert (
+        access_token.scopes.filter(AccessTokenScope.object == "user").first().action
+        == "read"
+    )
 
 
 def test_json_response(api_client, dummy_access_token):

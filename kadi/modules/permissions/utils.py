@@ -167,7 +167,9 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     if model is None or obj is None:
         return False
 
-    roles = subject.roles.filter_by(object=object_name, object_id=object_id)
+    roles = subject.roles.filter(
+        Role.object == object_name, Role.object_id == object_id
+    )
 
     if roles.count() > 0:
         return False
@@ -205,7 +207,9 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
     if model is None or obj is None:
         return False
 
-    roles = subject.roles.filter_by(object=object_name, object_id=object_id)
+    roles = subject.roles.filter(
+        Role.object == object_name, Role.object_id == object_id
+    )
 
     if roles.count() == 0:
         return False
@@ -236,7 +240,7 @@ def set_system_role(user, system_role):
     if new_role is None:
         return False
 
-    user_roles = user.roles.filter_by(object=None, object_id=None)
+    user_roles = user.roles.filter(Role.object == None, Role.object_id == None)
     # As in certain circumstances (e.g. merging two users) a user may have different
     # system roles, all of them will be removed.
     for role in user_roles:

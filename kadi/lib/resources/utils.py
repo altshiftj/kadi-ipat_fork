@@ -90,7 +90,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
 
     filter_query = (
         get_permitted_objects(user, "read", object_name)
-        .active()
+        .filter(model.state == "active")
         .with_entities(model.id)
     )
 

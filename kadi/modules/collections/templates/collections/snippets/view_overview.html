@@ -69,7 +69,7 @@
     </div>
   {% endif %}
 </resource-view>
-{% if collection.records.active().count() > 6 %}
+{% if num_records > 6 %}
   <div class="row mt-2">
     <div class="offset-sm-8 col-sm-4">
       <a href="{{ url_for('records.records', collection=collection.id) }}" class="btn btn-sm btn-block btn-light">

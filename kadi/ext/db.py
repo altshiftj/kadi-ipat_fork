@@ -55,19 +55,6 @@ class KadiBaseQuery(BaseQuery):
 
         abort(404)
 
-    def active(self, attr="state", value="active"):
-        """Shortcut to filter active rows for simple queries.
-
-        In this context active means having some state attribute set to a specific
-        value.
-
-        :param attr: (optional) The name of the state attribute.
-        :param value: (optional) The value the state attribute needs for the rows to be
-            considered active.
-        :return: The filtered query.
-        """
-        return self.filter_by(**{attr: value})
-
 
 class KadiAesEngine(AesEngine):
     """Custom AES engine for decrypting database values."""

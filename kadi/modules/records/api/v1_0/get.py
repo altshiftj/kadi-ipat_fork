@@ -231,7 +231,7 @@ def get_record_links(id, page, per_page, qparams):
 
     filter_query = (
         get_permitted_objects(current_user, "read", "record")
-        .active()
+        .filter(Record.state == "active")
         .with_entities(Record.id)
     )
 
@@ -567,7 +567,9 @@ def get_file_by_name(record_id, filename):
     the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = record.files.filter_by(name=filename, state="active").first_or_404()
+    file = record.files.filter(
+        File.name == filename, File.state == "active"
+    ).first_or_404()
 
     return json_response(200, FileSchema().dump(file))
 

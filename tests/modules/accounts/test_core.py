@@ -14,6 +14,7 @@
 from kadi.modules.accounts.core import merge_users
 from kadi.modules.accounts.core import purge_user
 from kadi.modules.accounts.models import User
+from kadi.modules.permissions.models import Role
 
 
 def test_purge_user(
@@ -53,6 +54,8 @@ def test_merge_users(db, dummy_record, dummy_user, new_user):
     assert user.identities.count() == 2
     assert user.records.first().id == dummy_record.id
     assert (
-        user.roles.filter_by(object="record", object_id=dummy_record.id).first()
+        user.roles.filter(
+            Role.object == "record", Role.object_id == dummy_record.id
+        ).first()
         is not None
     )

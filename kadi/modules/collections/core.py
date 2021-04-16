@@ -172,7 +172,7 @@ def search_collections(
     """
     collections_query = get_permitted_objects(
         current_user, "read", "collection"
-    ).active()
+    ).filter(Collection.state == "active")
 
     if tags:
         collections_query = collections_query.join(Collection.tags).filter(

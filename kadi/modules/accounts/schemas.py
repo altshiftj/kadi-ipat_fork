@@ -17,6 +17,7 @@ from marshmallow import post_dump
 
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
+from kadi.modules.permissions.models import Role
 
 
 class IdentitySchema(KadiSchema):
@@ -86,7 +87,7 @@ class UserSchema(KadiSchema):
         return data
 
     def _get_system_role(self, obj):
-        role = obj.roles.filter_by(object=None, object_id=None).first()
+        role = obj.roles.filter(Role.object == None, Role.object_id == None).first()
         return role.name if role is not None else None
 
     def _generate_links(self, obj):

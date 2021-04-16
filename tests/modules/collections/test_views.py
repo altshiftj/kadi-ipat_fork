@@ -16,6 +16,7 @@ import pytest
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
+from kadi.modules.permissions.models import Role
 from tests.utils import check_view_response
 
 
@@ -117,14 +118,18 @@ def test_manage_permissions_collection(
 
         check_view_response(response)
         assert (
-            user.roles.filter_by(
-                object="collection", object_id=dummy_collection.id, name=new_role
+            user.roles.filter(
+                Role.object == "collection",
+                Role.object_id == dummy_collection.id,
+                Role.name == new_role,
             ).first()
             is not None
         )
         assert (
-            dummy_group.roles.filter_by(
-                object="collection", object_id=dummy_collection.id, name=new_role
+            dummy_group.roles.filter(
+                Role.object == "collection",
+                Role.object_id == dummy_collection.id,
+                Role.name == new_role,
             ).first()
             is not None
         )
@@ -166,22 +171,31 @@ def test_manage_permissions_records(
 
         check_view_response(response)
         assert (
-            user.roles.filter_by(
-                object="record", object_id=dummy_record.id, name=new_role
+            user.roles.filter(
+                Role.object == "record",
+                Role.object_id == dummy_record.id,
+                Role.name == new_role,
             ).first()
             is not None
         )
         assert (
-            user.roles.filter_by(object="record", object_id=record.id).first() is None
+            user.roles.filter(
+                Role.object == "record", Role.object_id == record.id
+            ).first()
+            is None
         )
         assert (
-            dummy_group.roles.filter_by(
-                object="record", object_id=dummy_record.id, name=new_role
+            dummy_group.roles.filter(
+                Role.object == "record",
+                Role.object_id == dummy_record.id,
+                Role.name == new_role,
             ).first()
             is not None
         )
         assert (
-            dummy_group.roles.filter_by(object="record", object_id=record.id).first()
+            dummy_group.roles.filter(
+                Role.object == "record", Role.object_id == record.id
+            ).first()
             is None
         )
 
@@ -192,12 +206,14 @@ def test_manage_permissions_records(
 
         check_view_response(response)
         assert (
-            user.roles.filter_by(object="record", object_id=dummy_record.id).first()
+            user.roles.filter(
+                Role.object == "record", Role.object_id == dummy_record.id
+            ).first()
             is None
         )
         assert (
-            dummy_group.roles.filter_by(
-                object="record", object_id=dummy_record.id
+            dummy_group.roles.filter(
+                Role.object == "record", Role.object_id == dummy_record.id
             ).first()
             is None
         )

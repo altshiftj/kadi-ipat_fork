@@ -15,6 +15,7 @@ from flask_login import current_user
 from jinja2 import Markup
 
 from .core import update_oauth2_token
+from .models import OAuth2Token
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth
 from kadi.lib.exceptions import KadiDecryptionKeyError
@@ -38,7 +39,7 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
         access token or refresh token cannot be decrypted.
     """
     user = user if user is not None else current_user
-    oauth2_token_query = user.oauth2_tokens.filter_by(name=name)
+    oauth2_token_query = user.oauth2_tokens.filter(OAuth2Token.name == name)
 
     try:
         oauth2_token = oauth2_token_query.first()

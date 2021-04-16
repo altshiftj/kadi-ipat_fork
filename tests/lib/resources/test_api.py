@@ -18,6 +18,7 @@ from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
+from kadi.modules.permissions.models import Role
 from tests.utils import check_api_response
 
 
@@ -66,17 +67,17 @@ def test_add_role(dummy_collection, dummy_record, new_user):
     response = add_role(user, dummy_record, "test")
 
     check_api_response(response, status_code=400)
-    assert not user.roles.filter_by(object=object_name).all()
+    assert not user.roles.filter(Role.object == object_name).all()
 
     response = add_role(user, dummy_record, "member")
 
     check_api_response(response, status_code=201)
-    assert user.roles.filter_by(object=object_name).one().name == "member"
+    assert user.roles.filter(Role.object == object_name).one().name == "member"
 
     response = add_role(user, dummy_record, "member")
 
     check_api_response(response, status_code=409)
-    assert user.roles.filter_by(object=object_name).one().name == "member"
+    assert user.roles.filter(Role.object == object_name).one().name == "member"
 
 
 def test_remove_role(dummy_collection, dummy_record, dummy_user, new_user):
@@ -87,18 +88,18 @@ def test_remove_role(dummy_collection, dummy_record, dummy_user, new_user):
     response = remove_role(dummy_user, dummy_record)
 
     check_api_response(response, status_code=409)
-    assert dummy_user.roles.filter_by(object=object_name).one().name == "admin"
+    assert dummy_user.roles.filter(Role.object == object_name).one().name == "admin"
 
     response = remove_role(user, dummy_record)
 
     check_api_response(response, status_code=404)
-    assert not user.roles.filter_by(object=object_name).all()
+    assert not user.roles.filter(Role.object == object_name).all()
 
     add_role(user, dummy_record, "member")
     response = remove_role(user, dummy_record)
 
     check_api_response(response, status_code=204)
-    assert not user.roles.filter_by(object=object_name).all()
+    assert not user.roles.filter(Role.object == object_name).all()
 
 
 def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
@@ -109,18 +110,18 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
     response = change_role(dummy_user, dummy_record, "member")
 
     check_api_response(response, status_code=409)
-    assert dummy_user.roles.filter_by(object=object_name).one().name == "admin"
+    assert dummy_user.roles.filter(Role.object == object_name).one().name == "admin"
 
     response = change_role(user, dummy_record, "member")
 
     check_api_response(response, status_code=404)
-    assert not user.roles.filter_by(object=object_name).all()
+    assert not user.roles.filter(Role.object == object_name).all()
 
     add_role(user, dummy_record, "member")
     response = change_role(user, dummy_record, "editor")
 
     check_api_response(response, status_code=204)
-    assert user.roles.filter_by(object=object_name).one().name == "editor"
+    assert user.roles.filter(Role.object == object_name).one().name == "editor"
 
     # Start a new savepoint, so only the latest changes are rolled back.
     db.session.begin_nested()
@@ -128,7 +129,7 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
     db.session.rollback()
 
     check_api_response(response, status_code=400)
-    assert user.roles.filter_by(object=object_name).one().name == "editor"
+    assert user.roles.filter(Role.object == object_name).one().name == "editor"
 
 
 def test_get_resource_user_roles(dummy_group, dummy_record, dummy_user, new_user):

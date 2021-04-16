@@ -18,6 +18,7 @@ from kadi.lib.resources.views import remove_roles
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.utils import add_role
 
 
@@ -61,7 +62,7 @@ def test_add_roles(dummy_record, new_group, new_user):
     add_roles(User, user_ids, dummy_record, "member")
 
     for user in users:
-        assert user.roles.filter_by(object="record").one().name == "member"
+        assert user.roles.filter(Role.object == "record").one().name == "member"
 
     groups = [new_group() for _ in range(0, 3)]
 
@@ -70,7 +71,7 @@ def test_add_roles(dummy_record, new_group, new_user):
     add_roles(Group, group_ids, dummy_record, "member")
 
     for group in groups:
-        assert group.roles.filter_by(object="record").one().name == "member"
+        assert group.roles.filter(Role.object == "record").one().name == "member"
 
 
 def test_remove_roles(dummy_record, dummy_user, new_group, new_user):
@@ -84,9 +85,9 @@ def test_remove_roles(dummy_record, dummy_user, new_group, new_user):
     remove_roles(User, user_ids, dummy_record)
 
     for user in users:
-        assert not user.roles.filter_by(object="record").all()
+        assert not user.roles.filter(Role.object == "record").all()
 
-    assert dummy_user.roles.filter_by(object="record").one().name == "admin"
+    assert dummy_user.roles.filter(Role.object == "record").one().name == "admin"
 
     groups = [new_group() for _ in range(0, 3)]
 
@@ -97,7 +98,7 @@ def test_remove_roles(dummy_record, dummy_user, new_group, new_user):
     remove_roles(Group, group_ids, dummy_record)
 
     for group in groups:
-        assert not group.roles.filter_by(object="record").all()
+        assert not group.roles.filter(Role.object == "record").all()
 
 
 def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user):
@@ -106,8 +107,12 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
     record = new_record(creator=user)
 
     # The dummy user and group are the ones that should get the new roles.
-    user_role_query = dummy_user.roles.filter_by(object="record", object_id=record.id)
-    group_role_query = dummy_group.roles.filter_by(object="record", object_id=record.id)
+    user_role_query = dummy_user.roles.filter(
+        Role.object == "record", Role.object_id == record.id
+    )
+    group_role_query = dummy_group.roles.filter(
+        Role.object == "record", Role.object_id == record.id
+    )
 
     copy_roles(record, None)
 

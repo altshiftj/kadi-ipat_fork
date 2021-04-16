@@ -27,13 +27,3 @@ def test_query_get_active_or_404(dummy_record, user_context):
 
         with pytest.raises(NotFound):
             Record.query.get_active_or_404(dummy_record.id)
-
-
-def test_query_active(dummy_record, user_context):
-    """Test if the "active" query shortcut works correctly."""
-    with user_context():
-        assert Record.query.active().first().id == dummy_record.id
-
-        delete_record(dummy_record)
-
-        assert Record.query.active().first() is None

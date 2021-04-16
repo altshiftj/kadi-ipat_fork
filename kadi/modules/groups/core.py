@@ -157,7 +157,9 @@ def search_groups(query, sort="_score", hide_public=False, page=1, per_page=10):
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
-    groups_query = get_permitted_objects(current_user, "read", "group").active()
+    groups_query = get_permitted_objects(current_user, "read", "group").filter(
+        Group.state == "active"
+    )
 
     if hide_public:
         groups_query = groups_query.filter(Group.visibility != "public")
