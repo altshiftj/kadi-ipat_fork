@@ -149,9 +149,9 @@
           {% else %}
 
             {% if current_user.is_authenticated %}
-              {% snippet "navbar_item", url=url_for("accounts.logout"), body=_("Logout") %}
+              {% snippet "navbar_item", url=url_for("accounts.logout"), title=_("Logout") %}
             {% else %}
-              {% snippet "navbar_item", url=url_for("accounts.login"), body=_("Login") %}
+              {% snippet "navbar_item", url=url_for("accounts.login"), title=_("Login") %}
             {% endif %}
 
           {% endif %}
