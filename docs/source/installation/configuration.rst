@@ -5,16 +5,17 @@ Configuration
 
 This section explains the currently most important configuration values which
 need to be set in order to make Kadi4Mat work, including those where it may
-make sense to change the default values. Which of the configuration values need
-to be set depends on the method of installation. It is therefore recommended to
-have a working Kadi4Mat :ref:`installation <installation>` before reading
-through this section.
+make sense to change the default values. The location of the file containing
+this configuration and which of the configuration values must be set or changed
+depends on the installation method. It is therefore recommended to have a
+working Kadi4Mat :ref:`installation <installation>` before reading through this
+section.
 
 Note that the configuration file of Kadi4Mat is a normal Python file. This
 means that it always has to be syntactically correct, but it also allows
 imports, calculations and all other Python features. When changing the
 configuration file in production environments, it is recommended to restart the
-application, similar to when performing an :ref:`update
+application, similar to performing an :ref:`update
 <installation-production-updating>`.
 
 Some configuration aspects may also be done via the graphical sysadmin web
@@ -49,10 +50,10 @@ bit more complex than other configuration values.
         ]
 
     Each authentication provider also contains various specific configuration
-    options, which are left to their default values in the above example. The
-    following sections describe each provider and its options in more detail.
-    Note that the listed configuration values are the default options of each
-    respective provider.
+    options, which are all left at their default values in the above example.
+    The following sections describe each provider and its options in more
+    detail. Note that all of the listed configuration values are the default
+    options of the respective provider.
 
 Local authentication
 ~~~~~~~~~~~~~~~~~~~~
@@ -75,8 +76,7 @@ password and email address.
         # display name, email address and password.
         "allow_registration": False,
         # Whether email confirmation through the website of Kadi4Mat is
-        # required before any of its features can be used. In the future, email
-        # confirmation may be used and configured in a more fine granular way.
+        # required before any of its features can be used.
         "email_confirmation_required": False,
     }
 
@@ -88,8 +88,8 @@ created manually via the Kadi CLI:
     sudo su - kadi # Switch to the kadi user (in production environments)
     kadi users create
 
-Sysadmins can also create users via the graphical sysadmin web interface, as
-mentioned above.
+Sysadmins can also create local users via the graphical sysadmin web interface,
+as mentioned above.
 
 LDAP authentication
 ~~~~~~~~~~~~~~~~~~~
@@ -108,6 +108,8 @@ accounts are confirmed by default.
         # The title of the authentication provider that will be shown on the
         # login page.
         "title": "Login with LDAP",
+        # Whether the LDAP server is an Active Directory.
+        "active_directory": False,
         # The IP or hostname of the LDAP server.
         "host": "",
         # The port of the the LDAP server to connect with. Besides the default
@@ -119,9 +121,15 @@ accounts are confirmed by default.
         # Whether to validate the server's SSL certificate if an encryption
         # method is set.
         "validate_cert": True,
-        # The base DN where users are stored. Will be used to bind with a user
-        # for authentication and also to search additional user attributes
-        # after a successful bind.
+        # The base DN where users are stored in the LDAP directory, which will
+        # be used to perform a simple bind with a user for authentication and
+        # to retrieve the additional user attributes after a successful bind.
+        # The former works differently depending on whether the server is an
+        # Active Directory. For Active Directories, a UserPrincipalName is
+        # constructed from the DN's domain components in the form of
+        # "<username>@<domain>", where <username> is the specified username
+        # when logging in. Otherwise, the full bind DN is constructed as
+        # "<username_attr>=<username>,<users_dn>".
         "users_dn": "",
         # The full DN of a user that should be used to perform any LDAP
         # operations after a successful bind. Per default, the bound (i.e.
@@ -129,26 +137,27 @@ accounts are confirmed by default.
         "bind_user": None,
         # The password of the "bind_user".
         "bind_pw": None,
-        # The LDAP attribute name for the username.
+        # The LDAP attribute name to use for the username, e.g. "uid" or
+        # "sAMAccountName".
         "username_attr": "uid",
-        # The LDAP attribute name for the email.
+        # The LDAP attribute name to use for the email.
         "email_attr": "mail",
-        # The LDAP attribute name for the display name. The username will be
-        # used as fallback if not available.
+        # The LDAP attribute name to use for the display name. If set to
+        # "None", the value of the username will be used as fallback.
         "displayname_attr": "displayName",
-        # The LDAP attribute name for the first name. Only used if no display
-        # name is available.
-        "firstname_attr": "givenName",
-        # The LDAP attribute name for the surname. Only used if no display name
-        # is available.
-        "lastname_attr": "sn",
+        # The LDAP attribute name to use for the first name, e.g. "givenName".
+        # Only used if no display name attribute is specified. Must be used
+        # together with "lastname_attr".
+        "firstname_attr": None,
+        # The LDAP attribute name to use for the last name, e.g. "sn". Only
+        # used if no display name attribute is specified. Must be used together
+        # with "firstname_attr".
+        "lastname_attr": None,
         # Whether to allow LDAP users to change their password via Kadi4Mat.
         # This uses the LDAP Password Modify Extended Operation to perform the
-        # password change, so any password hashing is done server-side.
+        # password change, so keep in mind that any password hashing is done
+        # server-side only.
         "allow_password_change": False,
-        # Whether the standard Password Modify Extended Operation is supported
-        # by the LDAP server. If not, an Active Directory is assumed.
-        "supports_std_exop": True,
         # Whether to send the old password when changing it, which might be
         # required for some LDAP servers.
         "send_old_password": False,
@@ -162,10 +171,10 @@ institutions. Therefore, this option allows to use existing user accounts.
 Shibboleth users cannot change their own email address or password. Email
 addresses of Shibboleth accounts are confirmed by default.
 
-Configuring Shibboleth authentication is currently not described in this
+Configuring Shibboleth authentication is currently outside the scope of this
 documentation, as it requires additional dependencies, setup and configuration
-that also depends on the specific environment and Identity Providers that are
-to be used for authentication.
+that also depend on the specific environment and Identity Providers that are to
+be used for authentication.
 
 Other settings
 --------------
@@ -212,7 +221,7 @@ Other settings
 
     The maximum total size of locally stored files a single user can upload.
     Setting this configuration value to ``None`` will remove the size limit
-    altogether. Currently, this cannot be set on a per-user basis.
+    altogether.
 
     Defaults to ``10000000000`` (10GB).
 
@@ -234,9 +243,9 @@ Other settings
 
 .. data:: SECRET_KEY
 
-    The secret key is used for most things that require encryption in Kadi4Mat,
-    so it should be an appropriately secure value. The Kadi CLI offers a
-    command that can be used to generate a suitable value:
+    The secret key is used for most things that require encryption or
+    signatures in Kadi4Mat, so it should be an appropriately secure value. The
+    Kadi CLI offers a command that can be used to generate a suitable value:
 
     .. code-block:: bash
 
@@ -254,19 +263,23 @@ Other settings
 
 .. data:: SMTP_HOST; SMTP_PASSWORD; SMTP_PORT; SMTP_USE_TLS; SMTP_USERNAME
 
-    These values specify the SMTP connection needed to send emails, most
-    importantly the SMTP host (``SMTP_HOST``) and port (``SMTP_PORT``). If the
-    SMTP server requires authentication, the username and password can be
-    specified using ``SMTP_USERNAME`` and ``SMTP_PASSWORD``. If
-    ``SMTP_USE_TLS`` is enabled, STARTTLS will be used for an encrypted SMTP
-    connection.
+    These values specify the SMTP connection needed to send emails via
+    Kadi4Mat, most importantly the SMTP host (``SMTP_HOST``) and port
+    (``SMTP_PORT``). If the SMTP server requires authentication, the username
+    and password can be specified using ``SMTP_USERNAME`` and
+    ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS will be used
+    for an encrypted SMTP connection.
 
 .. data:: SQLALCHEMY_DATABASE_URI
 
     This configuration value specifies the database connection to use, in the
-    form of ``"postgresql://<user>:<password>@<host>/<database>"``. If the used
-    port differs from the default value (``5432``), it can be specified after
-    the host as ``<host>:<port>``.
+    form of ``"postgresql://<user>:<password>@<host>/<database>"``. The
+    database user (``<user>``) and database name (``<database>``) will
+    generally be ``kadi``, while the password (``<password>``) of the database
+    user is chosen when creating the user. In single-machine setups, the host
+    (``<host>``) is usually just ``localhost``. If the used port differs from
+    the default value (``5432``), it can be specified after the host as
+    ``<host>:<port>``.
 
 .. data:: STORAGE_PATH
 

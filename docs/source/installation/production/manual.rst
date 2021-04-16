@@ -75,7 +75,7 @@ Postgres
 ~~~~~~~~
 
 To set up Postgres, a user and a database belonging to that user have to be
-created:
+created. Note that creating the user will prompt for a password.
 
 .. code-block:: bash
 

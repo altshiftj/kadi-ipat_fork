@@ -15,6 +15,31 @@ import ssl
 
 import ldap3 as ldap
 from flask import current_app
+from ldap3.utils.dn import parse_dn
+
+
+def make_upn(username, dn):
+    """Create a user principal name (UPN) for use in an Active Directory.
+
+    :param username: The name of a user to use as a prefix for the UPN.
+    :param dn: A DN to parse in order to retrieve the suffix of the UPN.
+    :return: The UPN in the form of ``"<username>@<domain>"`` or ``None`` if the given
+        DN could not be parsed or does not contain any domain components.
+    """
+    try:
+        rdns = parse_dn(dn)
+    except:
+        return None
+
+    dcs = []
+    for rdn in rdns:
+        if rdn[0] == "dc":
+            dcs.append(rdn[1])
+
+    if len(dcs) == 0:
+        return None
+
+    return f"{username}@{'.'.join(dcs)}"
 
 
 def bind(connection):
@@ -54,10 +79,16 @@ def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED"):
         secured via SSL.
     :param validate_cert: (optional) Whether the certificate of the server should be
         validated. One of ``"NONE"``, ``"OPTIONAL"`` or ``"REQUIRED"``.
-    :return: The new ``Server`` object.
+    :return: The new ``Server`` object or ``None`` if it could not be created.
     """
-    tls = ldap.Tls(validate=getattr(ssl, f"CERT_{validate_cert}", ssl.CERT_REQUIRED))
-    return ldap.Server(host, port=port, use_ssl=use_ssl, tls=tls)
+    try:
+        tls = ldap.Tls(
+            validate=getattr(ssl, f"CERT_{validate_cert}", ssl.CERT_REQUIRED)
+        )
+        return ldap.Server(host, port=port, use_ssl=use_ssl, tls=tls)
+    except Exception as e:
+        current_app.logger.exception(e)
+        return None
 
 
 def make_connection(server, user=None, password=None, use_starttls=False):
@@ -68,11 +99,15 @@ def make_connection(server, user=None, password=None, use_starttls=False):
     :param password: (optional) The password of the user for simple BIND.
     :param use_starttls: (optional) Flag indicating whether the connection should be
         secured via STARTTLS.
-    :return: The new ``Connection`` object.
+    :return: The new ``Connection`` object or ``None`` if it could not be created.
     """
-    connection = ldap.Connection(
-        server, user=user, password=password, fast_decoder=False, read_only=True
-    )
+    try:
+        connection = ldap.Connection(
+            server, user=user, password=password, fast_decoder=False, read_only=True
+        )
+    except Exception as e:
+        current_app.logger.exception(e)
+        return None
 
     if use_starttls:
         connection.start_tls()
@@ -126,7 +161,7 @@ def search(
 
 
 def modify_password(
-    connection, user, new_password, old_password=None, standard_exop=True
+    connection, user, new_password, old_password=None, active_directory=False
 ):
     """Modify a user's LDAP password using an extended password modification operation.
 
@@ -135,19 +170,19 @@ def modify_password(
     :param new_password: The new password of the user.
     :param old_password: (optional) The old password of the user, if the LDAP server
         requires it.
-    :param standard_exop: (optional) Flag indicating whether the LDAP server supports
-        the standard extended password modification operation. If ``False``, an Active
-        Directory server is assumed instead.
+    :param active_directory: (optional) Flag indicating whether the LDAP server is an
+        Active Directory, which does not support the standard extended password
+        modification operation.
     :return: A boolean value indicating whether the change was successful.
     """
     if not connection.bound and not bind(connection):
         return False
 
-    if standard_exop:
-        return connection.extend.standard.modify_password(
-            user=user, new_password=new_password, old_password=old_password
+    if active_directory:
+        return connection.extend.microsoft.modify_password(
+            user, new_password, old_password=old_password
         )
 
-    return connection.extend.microsoft.modify_password(
-        user, new_password, old_password=old_password
+    return connection.extend.standard.modify_password(
+        user=user, new_password=new_password, old_password=old_password
     )

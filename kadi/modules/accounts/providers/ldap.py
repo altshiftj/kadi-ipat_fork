@@ -15,6 +15,7 @@ from .core import AuthProviderBase
 from kadi.lib.ldap import bind
 from kadi.lib.ldap import make_connection
 from kadi.lib.ldap import make_server
+from kadi.lib.ldap import make_upn
 from kadi.lib.ldap import modify_password
 from kadi.lib.ldap import search
 from kadi.lib.ldap import unbind
@@ -34,6 +35,7 @@ class LDAPProvider(AuthProviderBase):
         defaults = {
             "title": "Login with LDAP",
             "default_system_role": "member",
+            "active_directory": False,
             "host": "",
             "port": 389,
             "encryption": None,
@@ -44,10 +46,9 @@ class LDAPProvider(AuthProviderBase):
             "username_attr": "uid",
             "email_attr": "mail",
             "displayname_attr": "displayName",
-            "firstname_attr": "givenName",
-            "lastname_attr": "sn",
+            "firstname_attr": None,
+            "lastname_attr": None,
             "allow_password_change": False,
-            "supports_std_exop": True,
             "send_old_password": False,
         }
         """The default configuration values of the provider."""
@@ -65,11 +66,17 @@ class LDAPProvider(AuthProviderBase):
             validate_cert="REQUIRED" if config["validate_cert"] else "NONE",
         )
 
+        if server is None:
+            return None
+
         user = None
         if user_dn is not None:
             user = user_dn
         elif username is not None:
-            user = f"{config['username_attr']}={username},{config['users_dn']}"
+            if config["active_directory"]:
+                user = make_upn(username, config["users_dn"])
+            else:
+                user = f"{config['username_attr']}={username},{config['users_dn']}"
 
         use_starttls = (
             encryption.lower() == "starttls" if encryption is not None else False
@@ -144,7 +151,7 @@ class LDAPProvider(AuthProviderBase):
 
         # Try authenticating as the user.
         connection = cls._make_connection(username=username, password=password)
-        if not bind(connection):
+        if connection is None or not bind(connection):
             return cls.UserInfo(False)
 
         # Then check if another user was configured to use for the LDAP operations.
@@ -155,17 +162,20 @@ class LDAPProvider(AuthProviderBase):
                 user_dn=bind_user, password=config["bind_pw"]
             )
 
-            if not bind(connection):
+            if connection is None or not bind(connection):
                 return cls.UserInfo(False)
 
         search_filter = f"({config['username_attr']}={username})"
         attribute_map = {
             "username": config["username_attr"],
             "email": config["email_attr"],
-            "displayname": config["displayname_attr"],
-            "firstname": config["firstname_attr"],
-            "lastname": config["lastname_attr"],
         }
+
+        if config["displayname_attr"]:
+            attribute_map["displayname"] = config["displayname_attr"]
+        elif config["firstname_attr"] and config["lastname_attr"]:
+            attribute_map["firstname"] = config["firstname_attr"]
+            attribute_map["lastname"] = config["lastname_attr"]
 
         results = search(connection, config["users_dn"], search_filter, attribute_map)
         unbind(connection)
@@ -175,13 +185,16 @@ class LDAPProvider(AuthProviderBase):
 
         username = results["username"]
         email = results["email"]
+
         if username is None or email is None:
             return cls.UserInfo(False)
 
-        displayname = results["displayname"]
+        # Check if any of the optional attributes were specified to determine the
+        # display name, or just fall back to the username.
+        displayname = results.get("displayname")
         if displayname is None:
-            firstname = results["firstname"]
-            lastname = results["lastname"]
+            firstname = results.get("firstname")
+            lastname = results.get("lastname")
 
             if firstname is not None and lastname is not None:
                 displayname = f"{firstname} {lastname}"
@@ -203,7 +216,7 @@ class LDAPProvider(AuthProviderBase):
 
         # Try authenticating as the user.
         connection = cls._make_connection(username=username, password=old_password)
-        if not bind(connection):
+        if connection is None or not bind(connection):
             return False
 
         # Then check if another user was configured to use for the LDAP operations.
@@ -214,7 +227,7 @@ class LDAPProvider(AuthProviderBase):
                 user_dn=bind_user, password=config["bind_pw"]
             )
 
-            if not bind(connection):
+            if connection is None or not bind(connection):
                 return False
 
         kwargs = {}
@@ -225,7 +238,7 @@ class LDAPProvider(AuthProviderBase):
             connection,
             f"{config['username_attr']}={username},{config['users_dn']}",
             new_password,
-            standard_exop=config["supports_std_exop"],
+            active_directory=config["active_directory"],
             **kwargs,
         )
         unbind(connection)

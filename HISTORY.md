@@ -2,9 +2,15 @@
 
 ## 0.12.0 (Unreleased)
 
+**Changes**
+
+* Added a general ``active_directory`` flag for the LDAP authentication
+  configuration, which also replaces the ``supports_std_exop`` flag.
+
 **Fixes**
 
 * Fixed public shared user/group resources not appearing.
+* Fixed LDAP authentication for Active Directories.
 
 ## 0.11.0 (2021-04-14)
 
