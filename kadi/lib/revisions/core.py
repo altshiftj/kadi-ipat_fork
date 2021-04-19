@@ -26,70 +26,67 @@ from kadi.lib.utils import rgetattr
 from kadi.lib.utils import SimpleReprMixin
 
 
-def _has_changes(obj, parent, columns, relationships):
-    if parent is None:
+def _get_relationship_values(obj, relationship, attrs):
+    relationship_obj = getattr(obj, relationship)
+
+    # For many relationships, get a list of dictionaries of all revisioned relationship
+    # columns.
+    if is_many_relationship(obj.__class__, relationship):
+        values = []
+
+        # Always order by ID to get predictable results.
+        for relationship_obj in relationship_obj.order_by("id"):
+            values_dict = {}
+            for attr in attrs:
+                values_dict[attr] = to_primitive_type(getattr(relationship_obj, attr))
+
+            values.append(values_dict)
+
+    # Otherwise, get only a single dictionary of all revisioned relationship columns or
+    # None in case the object is None as well.
+    else:
+        if relationship_obj is not None:
+            values = {}
+            for attr in attrs:
+                values[attr] = to_primitive_type(getattr(relationship_obj, attr))
+        else:
+            return None
+
+    return values
+
+
+def _has_changes(obj, parent_revision, columns, relationships):
+    if parent_revision is None:
         return True
 
     for column in columns:
-        if getattr(obj, column) != getattr(parent, column):
+        if getattr(obj, column) != getattr(parent_revision, column):
             return True
 
     for relationship, attrs in relationships:
-        relationship_obj = getattr(obj, relationship)
+        values = _get_relationship_values(obj, relationship, attrs)
 
-        # Get a list of dictionaries of all revisioned relationship columns.
-        if is_many_relationship(obj.__class__, relationship):
-            # Always order by ID to get predictable results.
-            relationship_objs = relationship_obj.order_by("id")
-
-            values = []
-            for relationship_obj in relationship_objs:
-                values_dict = {}
-                for attr in attrs:
-                    values_dict[attr] = to_primitive_type(
-                        getattr(relationship_obj, attr)
-                    )
-
-                values.append(values_dict)
-
-        # Get a dictionary of all revisioned relationship columns or None in case the
-        # object is None as well.
-        else:
-            if relationship_obj is None:
-                values = None
-            else:
-                values = {}
-                for attr in attrs:
-                    values[attr] = to_primitive_type(getattr(relationship_obj, attr))
-
-        if values != getattr(parent, relationship):
+        if values != getattr(parent_revision, relationship):
             return True
 
     return False
 
 
 def create_revision(obj, user=None):
-    """Create a new revision of an object that supports revisioning.
+    """Create a new revision of an object.
 
-    If none of the revisioned values changed, no new revision will be created.
-
-    See also :func:`kadi.lib.revisions.core.setup_revisions`.
+    If none of the revisioned values changed, no new revision will be created. See also
+    :func:`kadi.lib.revisions.core.setup_revisions`.
 
     :param obj: The object to create a new revision for.
     :param user: (optional) The user that triggered the revision. Defaults to the
         current user.
     """
     columns, relationships = get_revision_columns(obj.__class__)
-    parent = (
-        obj._revision_class.query.join(Revision)
-        .join(obj.__class__)
-        .filter(obj.__class__.id == obj.id)
-        .order_by(Revision.id.desc())
-        .first()
-    )
+    parent_revision = obj.ordered_revisions.first()
 
     # Check if any of the revisioned values changed.
-    if not _has_changes(obj, parent, columns, relationships):
+    if not _has_changes(obj, parent_revision, columns, relationships):
         return
 
     user = user if user is not None else current_user
@@ -98,74 +95,86 @@ def create_revision(obj, user=None):
     object_revision = obj._revision_class()
 
     object_revision.revision = revision
-    object_revision.parent = parent
+    object_revision.parent = parent_revision
     setattr(object_revision, obj.__tablename__, obj)
 
     for column in columns:
         setattr(object_revision, column, getattr(obj, column))
 
     for relationship, attrs in relationships:
-        relationship_obj = getattr(obj, relationship)
-
-        # Save a list of dictionaries of all revisioned relationship columns.
-        if is_many_relationship(obj.__class__, relationship):
-            # Always order by ID to get predictable results.
-            relationship_objs = relationship_obj.order_by("id")
-
-            values = []
-            for relationship_obj in relationship_objs:
-                values_dict = {}
-                for attr in attrs:
-                    values_dict[attr] = to_primitive_type(
-                        getattr(relationship_obj, attr)
-                    )
-
-                values.append(values_dict)
-
-        # Save a dictionary of all revisioned relationship columns or None in case the
-        # object is None as well.
-        else:
-            if relationship_obj is None:
-                # We have to use this special null value, since the normal None value
-                # will be represented as a JSON null value otherwise.
-                values = null()
-            else:
-                values = {}
-                for attr in attrs:
-                    values[attr] = to_primitive_type(getattr(relationship_obj, attr))
+        values = _get_relationship_values(obj, relationship, attrs)
+        # The normal None value will be represented as a JSON null value otherwise.
+        if values is None:
+            values = null()
 
         setattr(object_revision, relationship, values)
 
     db.session.add(object_revision)
 
 
+def delete_revisions(obj):
+    """Delete all revisions of an object.
+
+    :param obj: The object to delete the revisions of.
+    """
+
+    # Delete the object revisions first.
+    base_revision_ids = []
+    for obj_revision in obj.revisions:
+        base_revision_ids.append(obj_revision.revision_id)
+        db.session.delete(obj_revision)
+
+    # And then the corresponding base revision objects.
+    for revision in Revision.query.filter(Revision.id.in_(base_revision_ids)):
+        db.session.delete(revision)
+
+
 def _make_revision_model(model, classname, tablename):
     columns, relationships = get_revision_columns(model)
-    model_tablename = model.__tablename__
 
     class_dict = {
+        # Meta attributes.
         "__tablename__": tablename,
         "Meta": type(
             "Meta",
             (),
-            {"representation": (["id", "revision_id", model_tablename + "_id"])},
+            {
+                "representation": (
+                    [
+                        "id",
+                        "revision_id",
+                        f"{model.__tablename__}_id",
+                        f"{tablename}_id",
+                    ]
+                )
+            },
         ),
+        # Class of the revisioned model.
         "_model_class": model,
+        # ID of the revision itself.
         "id": db.Column(db.Integer, primary_key=True),
+        # ID of the base revision.
         "revision_id": db.Column(
             db.Integer, db.ForeignKey("revision.id"), nullable=False
         ),
-        model_tablename
-        + "_id": db.Column(
+        # Base revision relationship.
+        "revision": db.relationship("Revision"),
+        # ID of the revisioned object.
+        f"{model.__tablename__}_id": db.Column(
             get_column_type(model, "id"),
-            db.ForeignKey(model_tablename + ".id"),
+            db.ForeignKey(f"{model.__tablename__}.id"),
             nullable=False,
         ),
-        tablename
-        + "_id": db.Column(db.Integer, db.ForeignKey(tablename + ".id"), nullable=True),
-        model_tablename: db.relationship(model.__name__),
-        "revision": db.relationship("Revision"),
-        "parent": db.relationship(classname, remote_side=classname + ".id"),
+        # Revisioned object relationship.
+        model.__tablename__: db.relationship(
+            model.__name__, backref=db.backref("revisions", lazy="dynamic")
+        ),
+        # ID of the parent revision.
+        f"{tablename}_id": db.Column(
+            db.Integer, db.ForeignKey(f"{tablename}.id"), nullable=True
+        ),
+        # Parent revision relationship.
+        "parent": db.relationship(classname, remote_side=f"{classname}.id"),
     }
 
     for column in columns:
@@ -206,20 +215,24 @@ def setup_revisions():
     linked to the original model class and to :class:`.Revision`. The revision model
     class will also be stored on the original model as ``_revision_class``.
     """
-    tablenames = list(db.metadata.tables.keys())
-
-    for tablename in tablenames:
+    for tablename in list(db.metadata.tables.keys()):
         model = get_class_by_tablename(tablename)
 
         if rgetattr(model, "Meta.revision", None) is not None:
-            classname = model.__name__ + "Revision"
-            tablename = model.__tablename__ + "_revision"
+            classname = f"{model.__name__}Revision"
+            tablename = f"{model.__tablename__}_revision"
 
             # Stops SQLAlchemy from complaining on server reload.
             if db.metadata.tables.get(tablename) is not None:
                 return
 
             revision_model = _make_revision_model(model, classname, tablename)
-
             model._revision_class = revision_model
-            model.revisions = db.relationship(revision_model, lazy="dynamic")
+
+            # Setup a convenience property to retrieve revisions ordered by their
+            # timestamp in ascending order.
+            model.ordered_revisions = property(
+                lambda self: self.revisions.join(Revision).order_by(
+                    Revision.timestamp.desc()
+                )
+            )

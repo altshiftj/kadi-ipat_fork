@@ -25,7 +25,6 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_user_roles
-from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -158,12 +157,7 @@ def get_group_members(id, page, per_page, qparams):
 def get_group_revisions(id, page, per_page):
     """Get the revisions of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
-
-    paginated_revisions = (
-        group.revisions.join(Revision)
-        .order_by(Revision.timestamp.desc())
-        .paginate(page, per_page, False)
-    )
+    paginated_revisions = group.ordered_revisions.paginate(page, per_page, False)
 
     schema = ObjectRevisionSchema(
         many=True,

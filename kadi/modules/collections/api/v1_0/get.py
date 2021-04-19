@@ -29,7 +29,6 @@ from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
-from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -258,12 +257,7 @@ def get_collection_group_roles(id, page, per_page, qparams):
 def get_collection_revisions(id, page, per_page):
     """Get the revisions of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
-
-    paginated_revisions = (
-        collection.revisions.join(Revision)
-        .order_by(Revision.timestamp.desc())
-        .paginate(page, per_page, False)
-    )
+    paginated_revisions = collection.ordered_revisions.paginate(page, per_page, False)
 
     schema = ObjectRevisionSchema(
         many=True,

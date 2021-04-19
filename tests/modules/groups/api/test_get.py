@@ -59,7 +59,7 @@ def test_get_group_revision(api_client, dummy_access_token, dummy_group):
         url_for(
             "api.get_group_revision",
             group_id=dummy_group.id,
-            revision_id=dummy_group.revisions[0].id,
+            revision_id=dummy_group.ordered_revisions.first().id,
         )
     )
     check_api_response(response)

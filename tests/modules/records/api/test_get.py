@@ -140,7 +140,7 @@ def test_get_record_revision(api_client, dummy_access_token, dummy_record):
         url_for(
             "api.get_record_revision",
             record_id=dummy_record.id,
-            revision_id=dummy_record.revisions[0].id,
+            revision_id=dummy_record.ordered_revisions.first().id,
         )
     )
     check_api_response(response)
@@ -216,7 +216,7 @@ def test_get_file_revision(api_client, dummy_access_token, dummy_file, dummy_rec
         url_for(
             "api.get_file_revision",
             record_id=dummy_record.id,
-            revision_id=dummy_file.revisions[0].id,
+            revision_id=dummy_file.ordered_revisions.first().id,
         )
     )
     check_api_response(response)

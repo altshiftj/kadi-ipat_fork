@@ -28,7 +28,7 @@ from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.revisions.utils import delete_revisions
+from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects

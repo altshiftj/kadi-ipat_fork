@@ -60,7 +60,7 @@ def test_get_collection_revision(api_client, dummy_access_token, dummy_collectio
         url_for(
             "api.get_collection_revision",
             collection_id=dummy_collection.id,
-            revision_id=dummy_collection.revisions[0].id,
+            revision_id=dummy_collection.ordered_revisions.first().id,
         )
     )
     check_api_response(response)

@@ -446,12 +446,7 @@ def get_record_group_roles(id, page, per_page, qparams):
 def get_record_revisions(id, page, per_page):
     """Get the record revisions of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
-
-    paginated_revisions = (
-        record.revisions.join(Revision)
-        .order_by(Revision.timestamp.desc())
-        .paginate(page, per_page, False)
-    )
+    paginated_revisions = record.ordered_revisions.paginate(page, per_page, False)
 
     schema = ObjectRevisionSchema(
         many=True,

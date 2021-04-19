@@ -92,7 +92,7 @@ def test_view_revision(client, dummy_group, user_session):
             url_for(
                 "groups.view_revision",
                 group_id=dummy_group.id,
-                revision_id=dummy_group.revisions[0].id,
+                revision_id=dummy_group.ordered_revisions.first().id,
             )
         )
         check_view_response(response)

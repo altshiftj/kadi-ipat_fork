@@ -226,7 +226,7 @@ def test_view_revision(client, dummy_collection, user_session):
             url_for(
                 "collections.view_revision",
                 collection_id=dummy_collection.id,
-                revision_id=dummy_collection.revisions[0].id,
+                revision_id=dummy_collection.ordered_revisions.first().id,
             )
         )
         check_view_response(response)

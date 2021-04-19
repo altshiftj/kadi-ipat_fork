@@ -174,7 +174,7 @@ def test_view_record_revision(client, dummy_record, user_session):
             url_for(
                 "records.view_record_revision",
                 record_id=dummy_record.id,
-                revision_id=dummy_record.revisions[0].id,
+                revision_id=dummy_record.ordered_revisions.first().id,
             )
         )
         check_view_response(response)
@@ -187,7 +187,7 @@ def test_view_file_revision(client, dummy_file, dummy_record, user_session):
             url_for(
                 "records.view_file_revision",
                 record_id=dummy_record.id,
-                revision_id=dummy_file.revisions[0].id,
+                revision_id=dummy_file.ordered_revisions.first().id,
             )
         )
         check_view_response(response)
