@@ -49,7 +49,7 @@ def get_collection_export(id, export_type, qparams):
         return download_string(
             data,
             as_attachment=qparams["download"],
-            filename=collection.identifier + ".json",
+            filename=f"{collection.identifier}.json",
         )
 
     if export_type == "qr":

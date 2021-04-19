@@ -261,7 +261,7 @@ class NewRecordForm(BaseRecordForm):
                     )
                 )
                 self.linked_collections.initial = [
-                    (c.id, "@" + c.identifier) for c in collections
+                    (c.id, f"@{c.identifier}") for c in collections
                 ]
 
             if self.copy_permission.data:
@@ -269,7 +269,7 @@ class NewRecordForm(BaseRecordForm):
                 if record is not None and has_permission(
                     user, "read", "record", record.id
                 ):
-                    self.copy_permission.initial = (record.id, "@" + record.identifier)
+                    self.copy_permission.initial = (record.id, f"@{record.identifier}")
 
         else:
             if record is not None:
@@ -277,17 +277,17 @@ class NewRecordForm(BaseRecordForm):
                     Collection.id.in_(permitted_collection_ids)
                 )
                 self._fields["linked_collections"].initial = [
-                    (c.id, "@" + c.identifier) for c in collections
+                    (c.id, f"@{c.identifier}") for c in collections
                 ]
 
                 self._fields["copy_permission"].initial = (
                     record.id,
-                    "@" + record.identifier,
+                    f"@{record.identifier}",
                 )
 
             elif collection is not None and collection.id in permitted_collection_ids:
                 self._fields["linked_collections"].initial = [
-                    (collection.id, "@" + collection.identifier)
+                    (collection.id, f"@{collection.identifier}")
                 ]
 
     def validate_identifier(self, identifier):
@@ -346,7 +346,7 @@ class LinkRecordForm(KadiForm):
         if self.is_submitted() and self.record.data:
             record = Record.query.get(self.record.data)
             if record is not None and has_permission(user, "read", "record", record.id):
-                self.record.initial = (record.id, "@" + record.identifier)
+                self.record.initial = (record.id, f"@{record.identifier}")
 
 
 class LinkCollectionsForm(KadiForm):

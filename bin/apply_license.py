@@ -108,7 +108,7 @@ def apply_license(paths, exclude, apply):
             for file_type in FILE_TYPE_CONFIG:
                 file_lists.append(
                     glob.iglob(
-                        os.path.join(path, "**", "*" + file_type), recursive=True
+                        os.path.join(path, "**", f"*{file_type}"), recursive=True
                     )
                 )
 
@@ -166,7 +166,7 @@ def apply_license(paths, exclude, apply):
                     if line_header is None:
                         break
 
-                    if not line_f == (line_header + "\n"):
+                    if not line_f == f"{line_header}\n":
                         found_missing_header = found_missing_headers = True
                         break
 

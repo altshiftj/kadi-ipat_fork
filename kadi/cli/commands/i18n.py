@@ -240,12 +240,11 @@ def sync():
         )
 
         try:
-            tmp_file.write(
-                json.dumps(
-                    new_translation, indent=2, sort_keys=True, ensure_ascii=False
-                )
-                + "\n"
+            json_data = json.dumps(
+                new_translation, indent=2, sort_keys=True, ensure_ascii=False
             )
+
+            tmp_file.write(f"{json_data}\n")
             tmp_file.close()
 
             os.rename(tmp_file.name, current_locale_path)

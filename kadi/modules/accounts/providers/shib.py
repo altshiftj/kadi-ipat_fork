@@ -183,8 +183,8 @@ class ShibProvider(AuthProviderBase):
         idp_support_contact = cls._get_env_var(config["idp_support_contact_attr"])
 
         if idp_support_contact is not None:
-            # The contact email address is generally specified as a "mailto:" attribute,
-            # so we extract the actual email address.
+            # The contact email address should generally be specified as a "mailto:"
+            # attribute, so we extract the actual email address.
             parts = idp_support_contact.split(":", 1)
             if len(parts) > 1:
                 idp_support_contact = parts[1]

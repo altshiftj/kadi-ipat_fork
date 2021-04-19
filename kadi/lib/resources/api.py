@@ -244,7 +244,7 @@ def get_selected_resources(
         data["results"].append(
             {
                 "id": resource.id,
-                "text": "@" + resource.identifier,
+                "text": f"@{resource.identifier}",
                 "body": render_template(
                     "snippets/resources/select.html", resource=resource
                 ),

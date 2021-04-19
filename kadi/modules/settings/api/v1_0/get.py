@@ -93,8 +93,8 @@ def get_trash(page, per_page, qparams):
             "type": resource.type,
             "deleted_at": DateTime().serialize("deleted_at", resource),
             "_actions": {
-                "restore": url_for("api.restore_" + resource.type, id=resource.id),
-                "purge": url_for("api.purge_" + resource.type, id=resource.id),
+                "restore": url_for(f"api.restore_{resource.type}", id=resource.id),
+                "purge": url_for(f"api.purge_{resource.type}", id=resource.id),
             },
         }
 

@@ -118,7 +118,7 @@ class LocalStorage(BaseStorage):
         else:
             current_size = 0
 
-        with open(dst, mode=mode + "b") as f:
+        with open(dst, mode=f"{mode}b") as f:
             buf = file.read(self.buffer_size)
 
             while buf:

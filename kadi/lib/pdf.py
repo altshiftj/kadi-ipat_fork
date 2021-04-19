@@ -112,7 +112,7 @@ class PDF(FPDF):
             truncated_string = truncated_string[:-1]
 
         if truncated_string != string:
-            truncated_string = truncated_string[:-3] + "..."
+            truncated_string = f"{truncated_string[:-3]}..."
 
         return truncated_string
 

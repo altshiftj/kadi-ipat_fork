@@ -75,5 +75,5 @@ def render_snippet(snippet, _module=None, **kwargs):
     :param \**kwargs: The keyword arguments to pass to the snippet.
     :return: The rendered snippet.
     """
-    module = _module + "/" if _module else ""
+    module = f"{_module}/" if _module else ""
     return render_template([f"{module}snippets/{snippet}.html"], **kwargs)

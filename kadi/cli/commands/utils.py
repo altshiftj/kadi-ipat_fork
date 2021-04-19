@@ -94,7 +94,7 @@ def _generate_config(template_name, outfile=None, **kwargs):
 
         success(f"File '{outfile.name}' generated successfully.")
     else:
-        echo("\n" + rendered_template, bold=True)
+        echo(f"\n{rendered_template}", bold=True)
 
 
 @utils.command()

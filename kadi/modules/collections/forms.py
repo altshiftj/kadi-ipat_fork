@@ -170,7 +170,7 @@ class NewCollectionForm(BaseCollectionForm):
                     )
                 )
                 self.linked_records.initial = [
-                    (r.id, "@" + r.identifier) for r in records
+                    (r.id, f"@{r.identifier}") for r in records
                 ]
 
             if self.copy_permission.data:
@@ -180,18 +180,18 @@ class NewCollectionForm(BaseCollectionForm):
                 ):
                     self.copy_permission.initial = (
                         collection.id,
-                        "@" + collection.identifier,
+                        f"@{collection.identifier}",
                     )
 
         elif collection is not None:
             records = collection.records.filter(Record.id.in_(permitted_record_ids))
             self._fields["linked_records"].initial = [
-                (r.id, "@" + r.identifier) for r in records
+                (r.id, f"@{r.identifier}") for r in records
             ]
 
             self._fields["copy_permission"].initial = (
                 collection.id,
-                "@" + collection.identifier,
+                f"@{collection.identifier}",
             )
 
     def validate_identifier(self, identifier):

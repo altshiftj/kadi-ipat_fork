@@ -14,7 +14,6 @@
 from sqlalchemy_utils.types.encrypted.encrypted_type import StringEncryptedType
 
 from kadi.ext.db import db
-from kadi.ext.db import get_secret_key
 from kadi.ext.db import KadiAesEngine
 from kadi.lib.db import unique_constraint
 from kadi.lib.db import UTCDateTime
@@ -26,8 +25,7 @@ class OAuth2Token(SimpleReprMixin, db.Model):
     """Model to represent OAuth2 bearer tokens.
 
     Note that this model uses encrypted fields and can potentially raise a
-    :class:`.KadiDecryptionKeyError` when a value cannot be decrypted. See also
-    func:`kadi.ext.db.get_secret_key`.
+    :class:`.KadiDecryptionKeyError` when a value cannot be decrypted.
     """
 
     class Meta:
@@ -50,13 +48,17 @@ class OAuth2Token(SimpleReprMixin, db.Model):
     """The name of the token."""
 
     access_token = db.Column(
-        StringEncryptedType(type_in=db.Text, key=get_secret_key, engine=KadiAesEngine),
+        StringEncryptedType(
+            type_in=db.Text, engine=KadiAesEngine, key=KadiAesEngine.get_secret_key
+        ),
         nullable=False,
     )
     """The actual access token, stored encrypted."""
 
     refresh_token = db.Column(
-        StringEncryptedType(type_in=db.Text, key=get_secret_key, engine=KadiAesEngine),
+        StringEncryptedType(
+            type_in=db.Text, engine=KadiAesEngine, key=KadiAesEngine.get_secret_key
+        ),
         nullable=True,
     )
     """The optional refresh token, stored encrypted."""

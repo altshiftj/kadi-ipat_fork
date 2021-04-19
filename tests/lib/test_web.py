@@ -33,8 +33,8 @@ def test_url_for(api_client, client, dummy_access_token):
     )
 
     # Test URL generation without request context.
-    assert url_for("main.index") == base_url + "/"
-    assert url_for("api.index") == base_url + "/api"
+    assert url_for("main.index") == f"{base_url}/"
+    assert url_for("api.index") == f"{base_url}/api"
 
     # Test URL generation with request context.
     with client:
@@ -43,12 +43,12 @@ def test_url_for(api_client, client, dummy_access_token):
 
     with api_client(dummy_access_token) as _api_client:
         _api_client.get(url_for("api.index"))
-        assert url_for("api.index") == base_url + "/api"
+        assert url_for("api.index") == f"{base_url}/api"
 
         _api_client.get(url_for("api.index_v1_0"))
 
-        assert url_for("api.index") == base_url + "/api/v1.0"
-        assert url_for("api.index", _ignore_version=True) == base_url + "/api"
+        assert url_for("api.index") == f"{base_url}/api/v1.0"
+        assert url_for("api.index", _ignore_version=True) == f"{base_url}/api"
 
 
 def test_static_url(monkeypatch):
@@ -58,12 +58,12 @@ def test_static_url(monkeypatch):
         f"{current_app.config['SERVER_NAME']}"
     )
 
-    assert static_url("test") == base_url + "/static/test"
+    assert static_url("test") == f"{base_url}/static/test"
 
     monkeypatch.setitem(current_app.config, "MANIFEST_MAPPING", {"foo": "bar"})
 
-    assert static_url("test") == base_url + "/static/test"
-    assert static_url("foo") == base_url + "/static/bar"
+    assert static_url("test") == f"{base_url}/static/test"
+    assert static_url("foo") == f"{base_url}/static/bar"
 
 
 def test_download_bytes():

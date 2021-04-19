@@ -54,7 +54,7 @@ def test_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
 
     assert dummy_record.last_modified != prev_timestamp
 
-    # Check if the timestamp stays unchanged when the state is set to deleted.
+    # Check if the timestamp stays unchanged if the state is set to deleted.
     prev_timestamp = dummy_record.last_modified
     dummy_record.identifier = "test"
     db.session.commit()
@@ -79,8 +79,8 @@ def test_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
 
     assert dummy_record.last_modified != prev_timestamp
 
-    # Check if the timestamp stays unchanged when modifying a relationship with a
-    # deleted resource.
+    # Check if the timestamp stays unchanged when modifying a relationship only
+    # referencing deleted resources.
     prev_timestamp = dummy_record.last_modified
     dummy_collection.state = "deleted"
     remove_link(dummy_record.collections, dummy_collection, user=dummy_user)

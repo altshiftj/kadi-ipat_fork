@@ -103,7 +103,7 @@ def select_users(qparams):
         data["results"].append(
             {
                 "id": identity.user_id,
-                "text": "@" + identity.username,
+                "text": f"@{identity.username}",
                 "body": render_template(
                     "accounts/snippets/select_user.html",
                     displayname=identity.displayname,

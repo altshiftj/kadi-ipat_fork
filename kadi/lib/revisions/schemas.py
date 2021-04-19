@@ -88,7 +88,7 @@ class ObjectRevisionSchema(KadiSchema):
         return data
 
     def _generate_object_id(self, obj):
-        return getattr(obj, obj._model_class.__tablename__ + "_id")
+        return getattr(obj, f"{obj._model_class.__tablename__}_id")
 
     def _generate_data(self, obj):
         if self.schema:

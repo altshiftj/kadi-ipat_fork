@@ -25,8 +25,8 @@ class TaggingMixin:
         """Set one or more tags.
 
         Will create a new tag object for each tag name that does not yet exist in the
-        database and add it to the relationship and remove existing tags from the
-        relationship that are not in the given list.
+        database and add it to the relationship. Existing tags from the relationship
+        that are not in the given list are removed.
 
         :param names: A list of tag names.
         """

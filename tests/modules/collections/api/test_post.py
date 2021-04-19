@@ -38,7 +38,7 @@ def test_add_collection_record(
     )
 
     check_api_response(response, status_code=201)
-    assert dummy_collection.records[0].id == dummy_record.id
+    assert dummy_collection.records.first().id == dummy_record.id
 
 
 def test_add_collection_user_role(

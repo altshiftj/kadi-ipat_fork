@@ -175,7 +175,7 @@ class BaseConfig:
 
     MAIL_ERROR_LOGS = []
 
-    MAIL_NO_REPLY = "no-reply@" + socket.getfqdn()
+    MAIL_NO_REPLY = f"no-reply@{socket.getfqdn()}"
 
     MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
 

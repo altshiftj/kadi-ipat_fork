@@ -29,7 +29,7 @@ def test_add_link(dummy_collection, dummy_record, dummy_user, new_user):
         add_link(dummy_record.collections, dummy_collection, user=user)
 
     assert add_link(dummy_record.collections, dummy_collection, user=dummy_user)
-    assert dummy_record.collections[0].id == dummy_collection.id
+    assert dummy_record.collections.first().id == dummy_collection.id
     # This is essentially the same link as before, so it is expected to fail.
     assert not add_link(dummy_collection.records, dummy_record, user=dummy_user)
 

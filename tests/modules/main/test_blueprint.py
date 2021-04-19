@@ -96,7 +96,7 @@ def test_after_app_request_locale_cookie(client):
         assert cookie.value == current_app.config["LOCALE_DEFAULT"]
 
         # Using the request argument.
-        client.get("/?locale=" + locale)
+        client.get(f"/?locale={locale}")
         cookie = get_cookie(client, locale_cookie_name)
 
         assert cookie is not None

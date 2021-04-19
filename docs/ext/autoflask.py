@@ -151,7 +151,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
     yield ""
     versions = apidoc_meta.get("versions", BaseConfig.API_VERSIONS)
     versions = [
-        f"``{v}``" + " (*latest*)" if v == BaseConfig.API_VERSIONS[-1] else str(v)
+        f"``{v}``" + (" (*latest*)" if v == BaseConfig.API_VERSIONS[-1] else "")
         for v in versions
     ]
     versions.reverse()

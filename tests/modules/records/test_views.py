@@ -123,7 +123,7 @@ def test_manage_links_collections(
         response = client.post(endpoint, data={"collections": [dummy_collection.id]})
 
         check_view_response(response)
-        assert dummy_record.collections[0].id == dummy_collection.id
+        assert dummy_record.collections.first().id == dummy_collection.id
 
 
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):

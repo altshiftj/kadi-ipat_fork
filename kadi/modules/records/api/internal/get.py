@@ -60,7 +60,7 @@ def get_record_export(id, export_type, qparams):
         return download_string(
             data,
             as_attachment=qparams["download"],
-            filename=record.identifier + ".json",
+            filename=f"{record.identifier}.json",
         )
 
     if export_type in ["pdf", "qr"]:

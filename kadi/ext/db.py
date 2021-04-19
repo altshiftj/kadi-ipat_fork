@@ -59,6 +59,18 @@ class KadiBaseQuery(BaseQuery):
 class KadiAesEngine(AesEngine):
     """Custom AES engine for decrypting database values."""
 
+    @staticmethod
+    def get_secret_key():
+        """Get the secret key to use for encrypted fields.
+
+        Note that this secret key is the same ``SECRET_KEY`` Flask uses as well, as
+        specified in the application's configuration. If it ever changes, all fields
+        encrypted with this key will become unreadable.
+
+        :return: The secret key.
+        """
+        return current_app.config["SECRET_KEY"]
+
     def decrypt(self, value):
         """Try to decrypt the given value.
 
@@ -71,18 +83,6 @@ class KadiAesEngine(AesEngine):
             return super().decrypt(value)
         except ValueError as e:
             raise KadiDecryptionKeyError from e
-
-
-def get_secret_key():
-    """Get the secret key to use for encrypted fields.
-
-    Note that this secret key is the same ``SECRET_KEY`` Flask uses as well, as
-    specified in the application's configuration. If it ever changes, all fields
-    encrypted with this key will become unreadable.
-
-    :return: The secret key.
-    """
-    return current_app.config["SECRET_KEY"]
 
 
 metadata = MetaData(naming_convention=naming_convention)

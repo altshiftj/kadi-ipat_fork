@@ -181,7 +181,7 @@ class RecordMapping(Document, MappingMixin):
             if "unit" in extra:
                 new_extra["unit"] = extra["unit"]
 
-            type_container["extras_" + extra["type"]].append(new_extra)
+            type_container[f"extras_{extra['type']}"].append(new_extra)
 
         for type_name, extras in type_container.items():
             setattr(document, type_name, extras)

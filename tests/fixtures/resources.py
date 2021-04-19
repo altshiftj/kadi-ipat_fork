@@ -44,7 +44,7 @@ def new_user(db):
         count += 1
 
         username = username if username is not None else f"user_{count}"
-        email = email if email is not None else username + "@example.com"
+        email = email if email is not None else f"{username}@example.com"
         password = password if password is not None else username
         displayname = displayname if displayname is not None else username
 

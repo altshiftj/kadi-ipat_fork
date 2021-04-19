@@ -11,25 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.lib.web import url_for
+from flask import current_app
+
 from kadi.modules.records.previews import get_preview_data
 
 
-def test_get_preview_data(dummy_file, new_file):
-    """Test if determining the preview data of files works correctly.
+def test_get_preview_data(monkeypatch, tmp_path, new_file):
+    """Test if determining the fallback preview data of files works correctly."""
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
-    Based on some of the builtin preview types as well as the textual fallback.
-    """
     text_data = 10 * b"x"
     text_file = new_file(file_data=text_data)
     empty_file = new_file(file_data=b"")
 
-    assert get_preview_data(dummy_file) == (
-        "image",
-        url_for(
-            "api.preview_file", record_id=dummy_file.record.id, file_id=dummy_file.id
-        ),
-    )
     assert get_preview_data(text_file) == (
         "text;ascii",
         text_data.decode(encoding="ascii"),
