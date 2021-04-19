@@ -15,58 +15,21 @@ import os
 import pathlib
 import tarfile
 import zipfile
-
-from kadi.lib.utils import named_tuple
-
-
-def _get_archive_entry_data(entry):
-    if isinstance(entry, tarfile.TarInfo):
-        names = entry.name.split("/")
-        name = names[-1]
-        depth = len(names)
-
-        return named_tuple(
-            "Entry", name=name, size=entry.size, is_dir=entry.isdir(), depth=depth
-        )
-
-    if isinstance(entry, zipfile.ZipInfo):
-        name = entry.filename
-        is_dir = name.endswith("/")
-
-        names = name.split("/")
-        name = names[-1]
-        depth = len(names)
-
-        if is_dir:
-            depth -= 1
-            name = names[-2]
-
-        return named_tuple(
-            "Entry", name=name, size=entry.file_size, is_dir=is_dir, depth=depth
-        )
-
-    return None
+from collections import OrderedDict
 
 
-def _get_archive_contents(entries, depth=1):
+def _archive_contents_to_list(contents):
     results = []
-    while entries:
-        entry = entries.pop(0)
-        data = _get_archive_entry_data(entry)
 
-        # Check if we stepped outside the current nested entry.
-        if data.depth < depth:
-            # Put the entry back so we can process it again.
-            entries.insert(0, entry)
-            break
+    for name, content in contents.items():
+        item = {"name": name, **content}
 
-        result = {"name": data.name, "size": data.size, "is_dir": data.is_dir}
-        if data.is_dir:
-            result["files"] = _get_archive_contents(entries, depth=depth + 1)
+        if content["is_dir"]:
+            item["children"] = _archive_contents_to_list(item["children"])
 
-        results.append(result)
+        results.append(item)
 
-    return results
+    return sorted(results, key=lambda item: (not item["is_dir"], item["name"]))
 
 
 def get_archive_contents(filename, mimetype, max_entries=100):
@@ -84,10 +47,9 @@ def get_archive_contents(filename, mimetype, max_entries=100):
 
             [
                 {
-                    "name": "cats",
+                    "name": "dogs",
                     "is_dir": True,
-                    "size": 0,
-                    "files": [],
+                    "children": [],
                 },
                 {
                     "name": "cat.png",
@@ -116,7 +78,40 @@ def get_archive_contents(filename, mimetype, max_entries=100):
     if max_entries is not None:
         entries = entries[:max_entries]
 
-    return _get_archive_contents(entries)
+    contents = OrderedDict()
+
+    for entry in entries:
+        if isinstance(entry, zipfile.ZipInfo):
+            is_dir = entry.filename.endswith("/")
+            size = entry.file_size
+
+            items = entry.filename.split("/")
+            if not is_dir:
+                name = items[-1]
+                parents = items[:-1]
+            else:
+                name = items[-2]
+                parents = items[:-2]
+
+        elif isinstance(entry, tarfile.TarInfo):
+            is_dir = entry.isdir()
+            size = entry.size
+
+            items = entry.name.split("/")
+            name = items[-1]
+            parents = items[:-1]
+
+        current_folder = contents
+        for parent in parents:
+            current_folder = current_folder[parent]["children"]
+
+        current_folder[name] = {"is_dir": is_dir}
+        if not is_dir:
+            current_folder[name]["size"] = size
+        else:
+            current_folder[name]["children"] = OrderedDict()
+
+    return _archive_contents_to_list(contents)
 
 
 def _rename_duplicate_entry(filename, index):

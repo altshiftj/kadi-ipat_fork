@@ -30,7 +30,7 @@
                            :id="entry.id">
               <strong>{{ entry.name }}</strong>
             </collapse-item>
-            <archive-viewer class="collapse show" :id="entry.id" :entries="entry.files" :is-nested="true">
+            <archive-viewer class="collapse show" :id="entry.id" :entries="entry.children" :is-nested="true">
             </archive-viewer>
           </div>
         </li>

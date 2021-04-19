@@ -13,6 +13,7 @@
 * Fixed LDAP authentication for Active Directories.
 * Fixed some broken buttons when managing connected services or publishing
   records.
+* Fixed preview for archives sometimes showing an incorrect folder structury.
 
 ## 0.11.0 (2021-04-14)
 
