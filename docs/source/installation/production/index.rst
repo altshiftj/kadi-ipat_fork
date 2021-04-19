@@ -14,13 +14,14 @@ still recommended to check out the manual installation instructions, as all the
 necessary steps are described in much more detail.
 
 .. note::
+    After the installation, please make sure to also check out at least the
+    :ref:`configuration <installation-configuration>` reference.
+
+.. warning::
     Keep in mind that, once the application is deployed, there are other
     aspects to consider as well, e.g. securing the server the application and
     services are running on by keeping packages up to date, using a firewall,
     etc.
-
-After the installation, please make sure to also check out at least the
-:ref:`configuration <installation-configuration>` reference.
 
 .. toctree::
     :maxdepth: 1

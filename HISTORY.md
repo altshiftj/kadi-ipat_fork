@@ -6,6 +6,8 @@
 
 * Added a general ``active_directory`` flag for the LDAP authentication
   configuration, which also replaces the ``supports_std_exop`` flag.
+* Improved the installation and configuration instructions in the
+  documentation.
 
 **Fixes**
 

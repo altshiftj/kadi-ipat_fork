@@ -7,7 +7,7 @@ The following sections consist of the documentation of the actual API endpoints
 themselves. The sections are separated by API version, while each section is
 itself separated by the different resources that the API provides access to.
 
-.. note::
+.. warning::
     As long as Kadi4Mat is still in beta, all endpoints are considered beta as
     well. Once Kadi4Mat version 1.0+ is released, version 1.0 of the API will
     be considered stable and backwards incompatible changes will be reflected

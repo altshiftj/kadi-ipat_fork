@@ -39,7 +39,7 @@ Plugin hooks
 
 The following hook specifications for use in plugins currently exist:
 
-.. note::
+.. warning::
     As long as Kadi4Mat is still in beta, all plugin hooks are considered beta
     as well. Once Kadi4Mat version 1.0+ is released, backwards incompatible
     changes will be documented and deprecated hooks will be marked accordingly.

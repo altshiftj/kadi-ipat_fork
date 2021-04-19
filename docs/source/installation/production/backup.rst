@@ -9,7 +9,7 @@ files in production environments. The following sections highlight some useful
 tools and the relevant configuration values of Kadi4Mat in order to get
 started.
 
-.. note::
+.. warning::
     As the database and file system used to store local files should be kept in
     sync as much as possible, both backups should always be performed without
     too much time inbetween them. Depending on the amount of data, this might

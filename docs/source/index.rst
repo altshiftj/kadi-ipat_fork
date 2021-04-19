@@ -69,6 +69,8 @@ API reference
 
     apiref/index
 
+.. _release-history:
+
 Release history
 ---------------
 

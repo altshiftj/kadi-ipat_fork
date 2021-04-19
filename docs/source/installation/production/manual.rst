@@ -95,15 +95,12 @@ this, a separate configuration file has to be created, for example:
     kadi $ touch ${HOME}/config/kadi.py
     kadi $ chmod 640 ${HOME}/config/kadi.py
 
-This file can be treated like a normal Python file, i.e. calculating values or
-importing other modules will work, however, the syntactical rules and
-formatting of Python also apply. It is important for all services that need
-access to the application configuration, but also for using the Kadi command
-line interface (CLI). The Kadi CLI offers some useful tools and utility
-functions running in the context of the application (see also :ref:`Command
-line interfaces <development-general-cli>`). As such, it also needs access to
-the configuration file, which can be done setting the appropriate environment
-variable:
+This configuration file is important for all services that need access to the
+application's configuration, but also for using the Kadi command line interface
+(CLI). The Kadi CLI offers some useful tools and utility functions running in
+the context of the application (see also :ref:`Command line interfaces
+<development-general-cli>`). As such, it also needs access to the configuration
+file, which can be done setting the appropriate environment variable:
 
 .. code-block:: bash
 
@@ -118,23 +115,23 @@ together with activating the virtual environment:
     kadi $ echo 'export KADI_CONFIG_FILE=${HOME}/config/kadi.py' >> ~/.profile
     kadi $ echo 'test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate' >> ~/.profile
 
-Shown below is an example of such a configuration file which can be used as a
-starting point after changing some of the configuration values:
+Shown below is an example of such a configuration file, listing the most
+important configuration options. This example can be used as a starting point
+after adjusting some of the sample values, most importantly the *server name*,
+*secret key*, *uploads/storage paths* and *database* configuration. Please see
+the :ref:`Configuration <installation-configuration>` section for an
+explanation of all these options and more general information about the
+configuration file.
 
 .. code-block:: python3
 
     import kadi.lib.constants as const
     AUTH_PROVIDERS = [{"type": "local"}]
-    FOOTER_NAV_ITEMS = []
-    MAIL_ERROR_LOGS = []
     MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
     MAX_UPLOAD_SIZE = const.ONE_GB
     MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
-    PLUGIN_CONFIG = {}
-    PLUGINS = []
     SECRET_KEY = "<secret_key>"
-    SENTRY_DSN = None
     SERVER_NAME = "kadi4mat.example.edu"
     SMTP_HOST = "localhost"
     SMTP_PASSWORD = ""
@@ -144,11 +141,9 @@ starting point after changing some of the configuration values:
     SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
     STORAGE_PATH = "/opt/kadi/storage"
 
-.. note::
-    Please see the :ref:`Configuration <installation-configuration>` section
-    for an explanation of all these configuration values. Make sure to adjust
-    them before continuing, as the following steps require a correct
-    configuration.
+.. warning::
+    Make sure to have a valid configuration file before continuing with the
+    installation.
 
 uWSGI
 ~~~~~
@@ -166,6 +161,11 @@ necessary. Once the configuration is suitable, it can be enabled like this:
 
     sudo mv /opt/kadi/kadi.ini /etc/uwsgi/apps-available/
     sudo ln -s /etc/uwsgi/apps-available/kadi.ini /etc/uwsgi/apps-enabled/
+
+As uWSGI serves the actual Kadi4Mat application, potential errors will most
+likely end up in the uWSGI log files, unless they occur within a background
+task run via celery. All log files of uWSGI can be found at
+``/var/log/uwsgi/app``.
 
 Apache
 ~~~~~~
@@ -208,6 +208,9 @@ Finally, all additionally required Apache modules have to be activated as well:
 
     sudo a2enmod proxy_uwsgi ssl xsendfile headers
 
+Note that any potential errors regarding Apache can be found inside the log
+files at ``/var/log/apache2``.
+
 celery
 ~~~~~~
 
@@ -235,27 +238,24 @@ this:
     sudo mv /opt/kadi/kadi-celerybeat.service /etc/systemd/system/
 
 The services need access to the ``/var/log/celery`` directory to store logs,
-which has to be created with the appropriate permissions:
+which has to be created with the appropriate permissions. Note that the user
+and group need to be set depending on what values were set in the unit file.
 
 .. code-block:: bash
 
     sudo mkdir /var/log/celery
     sudo chown -R kadi:www-data /var/log/celery
 
-The user and group need to be set depending on what values were chosen in the
-unit file.
-
 To store temporary files, access to the ``/var/run/celery`` directory is needed
 as well. Since all directories in ``/var/run/`` are ephemeral, they have to be
 recreated on each reboot. To do so, an appropriate configuration has to be
-created in ``/usr/lib/tmpfiles.d``:
+created in ``/usr/lib/tmpfiles.d``. Again, the user and group need to be set
+appropriately.
 
 .. code-block:: bash
 
     echo "d /run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf > /dev/null
     sudo systemd-tmpfiles --create
-
-Again, the user and group need to be set appropriately.
 
 To let systemd know about the new services and also configure them to start
 automatically when the system boots, the following commands can be used:

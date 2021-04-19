@@ -17,14 +17,13 @@ Regardless of the method of installation, the first step is always to obtain
 the source code of Kadi4Mat using `git <https://git-scm.com>`__. For this, it
 is recommended to create a fork of the `main repository
 <https://gitlab.com/iam-cms/kadi>`__ first. Afterwards, the code can be cloned
-into a local directory via SSH (recommended, see also the official `GitLab
-documentation <https://docs.gitlab.com/ee/ssh/README.html>`__) or HTTPS. Note
-that the ``<username>`` placeholder in the following command needs to be
+into a local directory via SSH or HTTPS, the latter being shown in the
+following command. Note that the ``<username>`` placeholder needs to be
 substituted with the correct username/namespace that the new fork resides in:
 
 .. code-block:: bash
 
-    git clone git@gitlab.com:<username>/kadi.git ${HOME}/workspace/kadi
+    git clone https://gitlab.com/<username>/kadi.git ${HOME}/workspace/kadi
 
 This will copy the code into the ``workspace/kadi`` directory in the current
 user's home directory. This directory can of course be changed freely, however,
@@ -37,7 +36,7 @@ remote after cloning, pointing to the new fork, is always called ``origin``):
 .. code-block:: bash
 
     cd ${HOME}/workspace/kadi
-    git remote add upstream git@gitlab.com:iam-cms/kadi.git
+    git remote add upstream https://gitlab.com/iam-cms/kadi.git
 
 .. toctree::
     :maxdepth: 1

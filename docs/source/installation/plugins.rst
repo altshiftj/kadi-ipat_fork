@@ -70,6 +70,6 @@ correctly:
  * Client type: ``Confidential``
 
 The ``<base_url>`` in the redirect URI value is the base URL of the Kadi4Mat
-instance to use, e.g. ``kadi4mat.iam-cms.kit.edu``. For testing purposes, the
+instance to use, e.g. ``kadi4mat.example.edu``. For testing purposes, the
 `Zenodo sandbox <https://sandbox.zenodo.org>`__ can be used instead, which
 requires changing the ``<base_url>`` accordingly.

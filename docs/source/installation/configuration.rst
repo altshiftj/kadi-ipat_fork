@@ -49,11 +49,13 @@ bit more complex than other configuration values.
             {"type": "shib"},
         ]
 
-    Each authentication provider also contains various specific configuration
-    options, which are all left at their default values in the above example.
-    The following sections describe each provider and its options in more
-    detail. Note that all of the listed configuration values are the default
-    options of the respective provider.
+    Defaults to ``[{"type": "local"}]``.
+
+Each authentication provider also contains various specific configuration
+options, which are all left at their default values in the above example. The
+following sections describe each provider and its options in more detail. Note
+that all of the listed configuration values are the default options of the
+respective provider.
 
 Local authentication
 ~~~~~~~~~~~~~~~~~~~~
@@ -176,8 +178,15 @@ documentation, as it requires additional dependencies, setup and configuration
 that also depend on the specific environment and Identity Providers that are to
 be used for authentication.
 
-Other settings
---------------
+Settings
+--------
+
+.. data:: EXPERIMENTAL_FEATURES
+
+    This configuration value enables experimental features in a Kadi4Mat
+    installation, currently only related to workflow functionality.
+
+    Defaults to ``False``.
 
 .. data:: FOOTER_NAV_ITEMS
 
@@ -194,13 +203,17 @@ Other settings
             ("https://example.com/privacy", {"en": "Privacy policy", "de": "Datenschutz"}),
         ]
 
+    Defaults to ``[]``.
+
 .. data:: MAIL_ERROR_LOGS
 
     This configuration value allows to specify a list of email addresses which
     will receive logs of unexpected/uncaught errors and exceptions using
     Python's ``SMTPHandler``. As this will send an email for each individual
-    error, setting up Sentry may be the preferred way for error monitoring (see
-    ``SENTRY_DSN``).
+    error, setting up Sentry may be the preferred way for error monitoring, see
+    ``SENTRY_DSN``.
+
+    Defaults to ``[]``.
 
 .. data:: MAIL_NO_REPLY
 
@@ -227,41 +240,54 @@ Other settings
 
 .. data:: MISC_UPLOADS_PATH
 
-    Specifies the path that all miscellaneous uploads are stored in (e.g.
-    profile or group pictures). Permissions for this directory need to be set
-    accordingly, e.g.:
+    Specifies the path that all miscellaneous uploads are stored in, like
+    profile or group pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for
+    this directory should be set accordingly, depending on the user under which
+    the application is running, e.g.:
 
     .. code-block:: bash
 
         sudo chown kadi:www-data /opt/kadi/uploads
         sudo chmod 750 /opt/kadi/uploads
 
-.. data:: PLUGIN_CONFIG; PLUGINS
+    Defaults to ``None``.
+
+.. data:: PLUGINS; PLUGIN_CONFIG
 
     These configuration values are used to enable and configure plugins. See
     the :ref:`Plugins <installation-plugins>` section for more information.
 
+    Defaults to ``[]`` and ``{}``.
+
 .. data:: SECRET_KEY
 
     The secret key is used for most things that require encryption or
-    signatures in Kadi4Mat, so it should be an appropriately secure value. The
-    Kadi CLI offers a command that can be used to generate a suitable value:
+    signatures in Kadi4Mat, so it should be an appropriately secure value and
+    must always be kept secret. The Kadi CLI offers a command that can be used
+    to generate a suitable value:
 
     .. code-block:: bash
 
         sudo su - kadi # Switch to the kadi user (in production environments)
         kadi utils secret-key
 
+    Defaults to ``None``.
+
 .. data:: SENTRY_DSN
 
     A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
     <https://sentry.io/>`__ error monitoring tool with Kadi4Mat.
 
+    Defaults to ``None``.
+
 .. data:: SERVER_NAME
 
-    The name or IP of the host that Kadi4Mat runs on.
+    The name or IP of the host that Kadi4Mat runs on, e.g.
+    ``"kadi4mat.example.edu"``.
 
-.. data:: SMTP_HOST; SMTP_PASSWORD; SMTP_PORT; SMTP_USE_TLS; SMTP_USERNAME
+    Defaults to ``None``.
+
+.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS
 
     These values specify the SMTP connection needed to send emails via
     Kadi4Mat, most importantly the SMTP host (``SMTP_HOST``) and port
@@ -269,6 +295,8 @@ Other settings
     and password can be specified using ``SMTP_USERNAME`` and
     ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS will be used
     for an encrypted SMTP connection.
+
+    Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
 
 .. data:: SQLALCHEMY_DATABASE_URI
 
@@ -281,12 +309,18 @@ Other settings
     the default value (``5432``), it can be specified after the host as
     ``<host>:<port>``.
 
+    Defaults to ``None``.
+
 .. data:: STORAGE_PATH
 
-    Specifies the path that all local files and uploads of records will be
-    stored in. Permissions for this directory need to be set accordingly, e.g.:
+    Specifies the path that all local files and uploads of records are stored
+    in, e.g. ``"/opt/kadi/storage"``. Permissions for this directory should to
+    be set accordingly, depending on the user under which the application is
+    running, e.g.:
 
     .. code-block:: bash
 
         sudo chown kadi:www-data /opt/kadi/storage
         sudo chmod 750 /opt/kadi/storage
+
+    Defaults to ``None``.
