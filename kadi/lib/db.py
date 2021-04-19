@@ -251,9 +251,9 @@ def get_class_by_tablename(tablename):
     :param tablename: Name of the table.
     :return: The class reference or ``None`` if the table does not exist.
     """
-    for model in db.Model._decl_class_registry.values():
-        if hasattr(model, "__tablename__") and model.__tablename__ == tablename:
-            return model
+    for mapper in db.Model.registry.mappers:
+        if getattr(mapper.class_, "__tablename__", None) == tablename:
+            return mapper.class_
 
     return None
 
@@ -268,6 +268,16 @@ def get_class_of_relationship(model, attr):
     return getattr(model, attr).property.mapper.class_
 
 
+def is_column(model, attr):
+    """Check if a models attribute is a normal column.
+
+    :param model: The model that contains the column.
+    :param attr: Name of the attribute.
+    :return: ``True`` if the attribute is a column, ``False`` otherwise.
+    """
+    return isinstance(getattr(model, attr).property, ColumnProperty)
+
+
 def get_column_type(model, attr):
     """Get the type of a column.
 
@@ -279,16 +289,6 @@ def get_column_type(model, attr):
         return getattr(model, attr).property.columns[0].type
 
     return None
-
-
-def is_column(model, attr):
-    """Check if a models attribute is a normal column.
-
-    :param model: The model that contains the column.
-    :param attr: Name of the attribute.
-    :return: ``True`` if the attribute is a column, ``False`` otherwise.
-    """
-    return isinstance(getattr(model, attr).property, ColumnProperty)
 
 
 def is_relationship(model, attr):
