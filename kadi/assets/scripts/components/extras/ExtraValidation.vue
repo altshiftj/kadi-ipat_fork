@@ -145,8 +145,8 @@ export default {
   mounted() {
     this.addOption();
 
-    // The initialization at the start is enough, since the whole component is re-rendered anways when using the
-    // undo/redo functionality.
+    // This initialization is enough, since the whole component is re-rendered anyways when e.g. using the undo/redo
+    // functionality.
     if (this.initialValues) {
       this.required = this.initialValues.required || false;
 

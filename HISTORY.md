@@ -8,6 +8,8 @@
   configuration, which also replaces the ``supports_std_exop`` flag.
 * Improved the installation and configuration instructions in the
   documentation.
+* Added a toggle to view the record metadata validation in the template
+  overview.
 
 **Fixes**
 

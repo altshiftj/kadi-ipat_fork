@@ -80,7 +80,7 @@ export default {
   methods: {
     getExtraFormdata(extra = null, copyErrors = true) {
       const extraFormdata = {
-        id: kadi.utils.randomAlnum(),
+        id: kadi.utils.randomAlnum(), // To prevent issues when reordering extras, using undo/redo, etc.
         isDragging: false,
         editValidation: false,
         type: {value: 'str', errors: []},

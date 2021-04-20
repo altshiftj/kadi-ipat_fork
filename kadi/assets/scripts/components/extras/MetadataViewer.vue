@@ -54,7 +54,7 @@
                 <strong>{{ extra.key || `(${index + 1})` }}</strong>
               </collapse-item>
             </div>
-            <div class="col-md-6">
+            <div :class="{'col-md-4': showValidation, 'col-md-5': !showValidation}">
               <collapse-item :id="extra.id"
                              :is-collapsed="extra.isCollapsed"
                              show-icon-class=""
@@ -64,20 +64,24 @@
                 <strong>{...}</strong>
               </collapse-item>
             </div>
-            <div class="col-md-1 text-muted d-md-flex justify-content-end">
-              <small class="mr-3">{{ extra.type | prettyTypeName | capitalize }}</small>
+            <div class="col-md-2 text-muted" :class="{'d-md-flex justify-content-end': !showValidation}">
+              <small :class="{'mr-3': !showValidation}">{{ extra.type | prettyTypeName | capitalize }}</small>
             </div>
           </div>
           <div v-if="extra.value.length > 0">
             <div :id="extra.id" class="collapse show">
-              <metadata-viewer :extras="extra.value" :nested-type="extra.type" :depth="depth + 1"></metadata-viewer>
+              <metadata-viewer :extras="extra.value"
+                               :show-validation="showValidation"
+                               :nested-type="extra.type"
+                               :depth="depth + 1">
+              </metadata-viewer>
             </div>
           </div>
         </div>
         <div v-if="!kadi.utils.isNestedType(extra.type)">
           <div class="row align-items-center">
             <div class="col-md-5">{{ extra.key || `(${index + 1})` }}</div>
-            <div class="col-md-6">
+            <div :class="{'col-md-4': showValidation, 'col-md-5': !showValidation}">
               <span v-if="extra.value !== null">
                 <span v-if="extra.type === 'date'">
                   <local-timestamp :timestamp="extra.value"></local-timestamp>
@@ -89,8 +93,24 @@
               </span>
               <span class="text-muted">{{ extra.unit }}</span>
             </div>
-            <div class="col-md-1 text-muted d-md-flex justify-content-end">
-              <small class="mr-3">{{ extra.type | prettyTypeName | capitalize }}</small>
+            <div class="col-md-2 text-muted" :class="{'d-md-flex justify-content-end': !showValidation}">
+              <small :class="{'mr-3': !showValidation}">{{ extra.type | prettyTypeName | capitalize }}</small>
+            </div>
+            <div class="col-md-1 d-md-flex justify-content-end" v-if="showValidation && extra.validation">
+              <button type="button"
+                      class="btn btn-sm btn-link text-muted py-0 px-0 px-md-2 mr-1"
+                      title="Toggle validation"
+                      @click="extra.showValidation = !extra.showValidation">
+                <i class="fas fa-chevron-up" v-if="extra.showValidation"></i>
+                <i class="fas fa-chevron-down" v-else></i>
+                <span class="d-md-none">Toggle validation</span>
+              </button>
+            </div>
+          </div>
+          <div class="mt-3" v-if="extra.showValidation">
+            <div class="row text-muted mb-2 mb-md-0" v-for="(value, key) in extra.validation" :key="key">
+              <div class="col-md-4">{{ key | capitalize }}</div>
+              <div class="col-md-4">{{ value }}</div>
             </div>
           </div>
         </div>
@@ -115,6 +135,10 @@ export default {
   },
   props: {
     extras: Array,
+    showValidation: {
+      type: Boolean,
+      default: false,
+    },
     nestedType: {
       type: String,
       default: null,
@@ -153,6 +177,7 @@ export default {
   created() {
     this.visitExtras(this.extras_, (extra) => {
       extra.id = kadi.utils.randomAlnum();
+      this.$set(extra, 'showValidation', false);
       this.$set(extra, 'isCollapsed', false);
     });
   },
