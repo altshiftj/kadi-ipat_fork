@@ -28,9 +28,11 @@
       </a>
     </div>
   </div>
-  <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-primary">
-    {% trans %}Copy collection{% endtrans %}
-  </a>
+  {% if has_permission(current_user, "create", "collection", None) %}
+    <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-primary">
+      {% trans %}Copy collection{% endtrans %}
+    </a>
+  {% endif %}
 </div>
 
 {% snippet "resources/basic_info", resource=collection %}

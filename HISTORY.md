@@ -18,6 +18,7 @@
 * Fixed some broken buttons when managing connected services or publishing
   records.
 * Fixed preview for archives sometimes showing an incorrect folder structure.
+* Fixed some buttons being visible without suitable permissions.
 
 ## 0.11.0 (2021-04-14)
 
