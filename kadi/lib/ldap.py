@@ -105,12 +105,13 @@ def make_connection(server, user=None, password=None, use_starttls=False):
         connection = ldap.Connection(
             server, user=user, password=password, fast_decoder=False, read_only=True
         )
+
+        if use_starttls:
+            connection.start_tls()
+
     except Exception as e:
         current_app.logger.exception(e)
         return None
-
-    if use_starttls:
-        connection.start_tls()
 
     return connection
 
