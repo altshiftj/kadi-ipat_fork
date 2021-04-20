@@ -109,7 +109,7 @@
           </div>
           <div class="mt-3" v-if="extra.showValidation">
             <div class="row text-muted mb-2 mb-md-0" v-for="(value, key) in extra.validation" :key="key">
-              <div class="col-md-4">{{ key | capitalize }}</div>
+              <div class="col-md-5">{{ key | capitalize }}</div>
               <div class="col-md-4">{{ value }}</div>
             </div>
           </div>
