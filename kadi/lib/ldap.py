@@ -33,7 +33,7 @@ def make_upn(username, dn):
 
     dcs = []
     for rdn in rdns:
-        if rdn[0] == "dc":
+        if rdn[0].lower() == "dc":
             dcs.append(rdn[1])
 
     if len(dcs) == 0:

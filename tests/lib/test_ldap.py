@@ -16,6 +16,6 @@ from kadi.lib.ldap import make_upn
 
 def test_make_upn():
     """Test if creating UPNs for Active Directories works correctly."""
-    assert make_upn("user", "ou=test,dc=kit,dc=edu") == "user@kit.edu"
+    assert make_upn("user", "ou=test,DC=kit,dc=edu") == "user@kit.edu"
     assert make_upn("user", "ou=test") is None
     assert make_upn("user", "") is None
