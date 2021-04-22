@@ -128,7 +128,7 @@ else
 fi
 
 
-info "Installing kadi..."
+info "Installing Kadi..."
 
 kadi 'pip install kadi'
 

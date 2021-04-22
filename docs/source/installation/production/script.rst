@@ -18,6 +18,11 @@ easily run the script from the command line:
     chmod +x kadi_setup.sh
     sudo ./kadi_setup.sh
 
+.. note::
+    The installation script will create a new system user called ``kadi``.
+    Please make sure that there are no existing users with this name on the
+    machine where the script is executed.
+
 The script should mostly run through autonomously, prompting for input at some
 steps where necessary. Once it is complete, some further post-installation
 steps may be required, which the script will notify about.
