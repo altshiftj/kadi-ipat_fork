@@ -12,6 +12,7 @@
   overview.
 * Excluded some data in the JSON export that is only relevant when using the
   API.
+* Hide record template selection when copying records.
 
 **Fixes**
 

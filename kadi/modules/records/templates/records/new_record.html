@@ -22,17 +22,21 @@
 {% block content %}
   <div class="card">
     <span class="card-header">
-      <div class="row d-flex align-items-center">
-        <div class="col-sm-6 mb-2 mb-sm-0">{{ title }}</div>
-        <div class="col-sm-6">
-          <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
-                             endpoint="{{ url_for('api.select_templates', type='record') }}"
-                             container-classes="select2-single-sm"
-                             :reset-on-select="true"
-                             @select="selectTemplate">
-          </dynamic-selection>
+      {% if show_templates %}
+        <div class="row d-flex align-items-center">
+          <div class="col-sm-6 mb-2 mb-sm-0">{{ title }}</div>
+          <div class="col-sm-6">
+            <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
+                               endpoint="{{ url_for('api.select_templates', type='record') }}"
+                               container-classes="select2-single-sm"
+                               :reset-on-select="true"
+                               @select="selectTemplate">
+            </dynamic-selection>
+          </div>
         </div>
-      </div>
+      {% else %}
+        {{ title }}
+      {% endif %}
     </span>
     <div class="card-body">
       <submission-form>
