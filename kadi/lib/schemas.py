@@ -30,17 +30,18 @@ class KadiSchema(Schema):
     """Base class for all schemas.
 
     :param _internal: (optional) Flag indicating whether additional data that's only
-        relevant for internal usage should be included when serializing objects. If
-        ``False``, the value returned by
-        :func:`kadi.lib.api.utils.is_internal_api_request` will be taken instead.
+        relevant for internal usage should be included when serializing objects. If not
+        set, the value returned by :func:`kadi.lib.api.utils.is_internal_api_request`
+        will be taken instead. Note that this flag will generally not get passed
+        automatically to any nested schemas.
     """
 
-    def __init__(self, *args, _internal=False, **kwargs):
+    def __init__(self, *args, _internal=None, **kwargs):
         super().__init__(*args, **kwargs)
         self._internal = _internal
 
-        if not self._internal and is_internal_api_request():
-            self._internal = True
+        if self._internal is None:
+            self._internal = is_internal_api_request()
 
     def load_or_400(self, data=None):
         """Try to deserialize the given input.

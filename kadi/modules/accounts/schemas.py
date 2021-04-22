@@ -81,7 +81,8 @@ class UserSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if not self._internal:
+        # The actions are currently only relevant for internal usage.
+        if "_actions" in data and not self._internal:
             del data["_actions"]
 
         return data

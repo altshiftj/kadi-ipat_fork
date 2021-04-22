@@ -325,10 +325,12 @@ def get_export_data(record, export_type):
         if an unknown export type was given.
     """
     if export_type in ["dict", "json"]:
-        schema = RecordSchema(exclude=["_actions", "_links", "creator._links"])
+        exclude = ["_actions", "_links", "creator._actions", "creator._links"]
+
+        schema = RecordSchema(exclude=exclude)
         data = schema.dump(record)
 
-        schema = FileSchema(many=True, exclude=["_actions", "_links", "creator._links"])
+        schema = FileSchema(many=True, exclude=exclude)
         data["files"] = schema.dump(
             record.active_files.order_by(File.last_modified.desc())
         )

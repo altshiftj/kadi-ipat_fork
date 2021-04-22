@@ -10,6 +10,8 @@
   documentation.
 * Added a toggle to view the record metadata validation in the template
   overview.
+* Excluded some data in the JSON export that is only relevant when using the
+  API.
 
 **Fixes**
 

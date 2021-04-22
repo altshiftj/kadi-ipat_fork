@@ -33,7 +33,9 @@ def get_export_data(collection, export_type):
         ``None`` if an unknown export type was given.
     """
     if export_type == "json":
-        schema = CollectionSchema(exclude=["_actions", "_links", "creator._links"])
+        schema = CollectionSchema(
+            exclude=["_actions", "_links", "creator._actions", "creator._links"]
+        )
         data = schema.dump(collection)
 
         record_ids = (
