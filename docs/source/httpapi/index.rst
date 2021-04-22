@@ -1,3 +1,5 @@
+.. _httpapi:
+
 HTTP API
 ========
 

@@ -22,7 +22,9 @@ different ways:
 * Via the *Information* tab in the sysadmin web interface, which will also show
   whether the current version is up to date. See :ref:`Configuration
   <installation-configuration>` for information about this interface.
-* Directly on the server via the Kadi CLI:
+* Via the Kadi API using the ``/api/info`` endpoint. See also :ref:`HTTP API
+  <httpapi>`.
+* Via the Kadi CLI directly on the server:
 
     .. code-block:: bash
 
