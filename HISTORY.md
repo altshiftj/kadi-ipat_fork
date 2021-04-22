@@ -21,6 +21,7 @@
   records.
 * Fixed preview for archives sometimes showing an incorrect folder structure.
 * Fixed some buttons being visible without suitable permissions.
+* Fixed search field in dynamic selections not receiving focus anymore.
 
 ## 0.11.0 (2021-04-14)
 

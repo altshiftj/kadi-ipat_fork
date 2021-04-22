@@ -13,13 +13,17 @@
    - limitations under the License. -->
 
 <template>
-  <select :multiple="multiple" :disabled="disabled" ref="select"></select>
+  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select"></select>
 </template>
 
 <script>
 export default {
   props: {
     endpoint: String,
+    id: {
+      type: String,
+      default: () => kadi.utils.randomAlnum(),
+    },
     multiple: {
       type: Boolean,
       default: false,
@@ -107,6 +111,12 @@ export default {
     select.on('select2:unselect', (e) => {
       this.$emit('unselect', e.params.data);
       this.$nextTick(() => $(this.$refs.select).select2('close'));
+    });
+
+    // Workaround for the search input not receiving focus using the newest jQuery version.
+    select.on('select2:open', () => {
+      const searchInput = document.querySelector(`[aria-controls=select2-${this.id}-results]`);
+      searchInput.focus();
     });
   },
   beforeDestroy() {
