@@ -125,7 +125,7 @@ def restore_collection(id):
     """
     collection = Collection.query.get_or_404(id)
 
-    if collection.state != "deleted" or current_user != collection.creator:
+    if collection.state != "deleted" or collection.creator != current_user:
         abort(404)
 
     _restore_collection(collection)
@@ -146,7 +146,7 @@ def purge_collection(id):
     """
     collection = Collection.query.get_or_404(id)
 
-    if collection.state != "deleted" or current_user != collection.creator:
+    if collection.state != "deleted" or collection.creator != current_user:
         abort(404)
 
     _purge_collection(collection)

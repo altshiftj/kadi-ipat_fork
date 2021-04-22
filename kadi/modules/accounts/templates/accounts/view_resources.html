@@ -38,13 +38,13 @@
             (_("Created records"), url_for('api.get_user_records', id=user.id)),
             (_("Records shared with this user"), url_for('api.get_user_records', id=user.id, shared=True)),
           ] %}
-            {% if not loop.last or user.id != current_user.id %}
+            {% if not loop.last or user != current_user %}
               <resource-view title="{{ title }}"
                              placeholder="{% trans %}No records.{% endtrans %}"
                              endpoint="{{ endpoint }}">
               </resource-view>
 
-              {% if not loop.last and user.id != current_user.id %}
+              {% if not loop.last and user != current_user %}
                 <hr>
               {% endif %}
             {% endif %}
@@ -55,13 +55,13 @@
             (_("Created collections"), url_for('api.get_user_collections', id=user.id)),
             (_("Collections shared with this user"), url_for('api.get_user_collections', id=user.id, shared=True)),
           ] %}
-            {% if not loop.last or user.id != current_user.id %}
+            {% if not loop.last or user != current_user %}
               <resource-view title="{{ title }}"
                              placeholder="{% trans %}No collections.{% endtrans %}"
                              endpoint="{{ endpoint }}">
               </resource-view>
 
-              {% if not loop.last and user.id != current_user.id %}
+              {% if not loop.last and user != current_user %}
                 <hr>
               {% endif %}
             {% endif %}
@@ -72,10 +72,10 @@
             (_("Created templates"), url_for('api.get_user_templates', id=user.id)),
             (_("Templates shared with this user"), url_for('api.get_user_templates', id=user.id, shared=True)),
           ] %}
-            {% if not loop.last or user.id != current_user.id %}
+            {% if not loop.last or user != current_user %}
               <template-view title="{{ title }}" endpoint="{{ endpoint }}"></template-view>
 
-              {% if not loop.last and user.id != current_user.id %}
+              {% if not loop.last and user != current_user %}
                 <hr>
               {% endif %}
             {% endif %}

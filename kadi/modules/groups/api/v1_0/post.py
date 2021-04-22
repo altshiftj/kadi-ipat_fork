@@ -83,7 +83,7 @@ def restore_group(id):
     """
     group = Group.query.get_or_404(id)
 
-    if group.state != "deleted" or current_user != group.creator:
+    if group.state != "deleted" or group.creator != current_user:
         abort(404)
 
     _restore_group(group)
@@ -104,7 +104,7 @@ def purge_group(id):
     """
     group = Group.query.get_or_404(id)
 
-    if group.state != "deleted" or current_user != group.creator:
+    if group.state != "deleted" or group.creator != current_user:
         abort(404)
 
     _purge_group(group)
