@@ -219,6 +219,9 @@ class BaseConfig:
 
     RELEASE_URL = "https://pypi.org/pypi/kadi/json"
 
+    # Global timeout for external requests in seconds.
+    REQUESTS_TIMEOUT = 5
+
     RESOURCES_MAX_AGE = const.ONE_WEEK
 
     SENTRY_DSN = None

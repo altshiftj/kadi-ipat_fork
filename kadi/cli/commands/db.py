@@ -39,10 +39,9 @@ def db():
 
 def _update_licenses():
     try:
-        update_licenses()
-        return True
+        return update_licenses(catch_errors=False)
     except Exception as e:
-        warning(f"Error updating licenses: {e}")
+        warning(f"Error updating licenses: {e!r}")
 
     return False
 

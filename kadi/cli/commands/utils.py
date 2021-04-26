@@ -62,10 +62,10 @@ def update_licenses():
     prev_license_count = License.query.count()
 
     try:
-        _update_licenses()
+        _update_licenses(catch_errors=False)
         db.session.commit()
     except Exception as e:
-        danger(f"Error updating licenses: {e}")
+        danger(f"Error updating licenses: {e!r}")
         sys.exit(1)
 
     new_license_count = License.query.count()

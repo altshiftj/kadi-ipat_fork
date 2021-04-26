@@ -36,7 +36,7 @@ class License(SimpleReprMixin, db.Model):
     """The title of the license."""
 
     url = db.Column(db.Text, nullable=True)
-    """The URL of the license."""
+    """The optional URL of the license."""
 
     records = db.relationship("Record", lazy="dynamic", back_populates="license")
 

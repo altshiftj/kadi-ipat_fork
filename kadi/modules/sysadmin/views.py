@@ -44,10 +44,13 @@ def information():
 
     latest_version = None
     try:
-        response = requests.get(current_app.config["RELEASE_URL"])
+        response = requests.get(
+            current_app.config["RELEASE_URL"],
+            timeout=current_app.config["REQUESTS_TIMEOUT"],
+        )
         latest_version = response.json()["info"]["version"]
-    except:
-        pass
+    except Exception as e:
+        current_app.logger.exception(e)
 
     active_users = User.query.filter(
         User.new_user_id.is_(None), User.state == "active"

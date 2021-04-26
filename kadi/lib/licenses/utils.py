@@ -18,28 +18,41 @@ from .models import License
 from kadi.lib.db import update_object
 
 
-def update_licenses(license_url=None):
+def update_licenses(license_url=None, catch_errors=True):
     """Update the licenses stored in the database.
 
     The expected license format is a dictionary, mapping the ID of each license to some
-    additional information about the license, containing at least the title and
-    (possibly empty) URL of the license.
+    additional information about the license, namely its title and (possibly empty) URL.
 
     :param license_url: (optional) The URL to get the licenses from. Defaults to
         ``LICENSE_URL`` as specified in the application's configuration.
+    :param catch_errors: (optional) Flag indicating whether to catch any errors while
+        retrieving or updating the licenses.
+    :return: ``True`` if the licenses were updated successfully, ``False`` otherwise.
     """
     if license_url is None:
         license_url = current_app.config["LICENSE_URL"]
 
-    licenses = requests.get(license_url).json()
+    try:
+        licenses = requests.get(
+            license_url, timeout=current_app.config["REQUESTS_TIMEOUT"]
+        ).json()
 
-    for name, license_dict in licenses.items():
-        title = license_dict["title"]
-        url = license_dict["url"] or None
+        for name, license_dict in licenses.items():
+            title = license_dict["title"]
+            url = license_dict.get["url"] or None
 
-        license = License.query.filter_by(name=name).first()
+            license = License.query.filter_by(name=name).first()
 
-        if license is not None:
-            update_object(license, title=title, url=url)
-        else:
-            license = License.create(name=name, title=title, url=url)
+            if license is not None:
+                update_object(license, title=title, url=url)
+            else:
+                license = License.create(name=name, title=title, url=url)
+
+        return True
+
+    except:
+        if not catch_errors:
+            raise
+
+    return False
