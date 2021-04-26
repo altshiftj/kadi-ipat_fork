@@ -210,9 +210,7 @@ def oauth2_login(provider):
     if oauth2_provider["is_connected"]:
         return redirect(url_for("settings.manage_services"))
 
-    redirect_uri = url_for(
-        "settings.oauth2_authorize", provider=provider, _external=True
-    )
+    redirect_uri = url_for("settings.oauth2_authorize", provider=provider)
     return oauth.create_client(provider).authorize_redirect(redirect_uri)
 
 

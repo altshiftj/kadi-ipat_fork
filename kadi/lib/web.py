@@ -166,24 +166,30 @@ def url_for(endpoint, _ignore_version=False, **values):
 
     Wraps Flask's ``url_for`` function with additional support for generating the
     correct URLs when using API versioning. Additionally, generated URLs are always
-    external (i.e. absolute) for API requests.
+    external, i.e. absolute.
 
     :param endpoint: The endpoint (name of the function) of the URL.
     :param _ignore_version: (optional) Flag indicating whether the API version should be
-        ignored when building the URL.
+        ignored when building the URL in API requests.
     :param \**values: The variable arguments of the URL rule.
     :return: The generated URL string.
     """
     from kadi.lib.api.utils import get_api_version, is_api_request
 
-    if is_api_request():
-        values["_external"] = True
+    values["_external"] = True
 
-        if not _ignore_version:
-            api_version = get_api_version()
+    if not _ignore_version and is_api_request():
+        api_version = get_api_version()
 
-            if api_version is not None:
-                endpoint = f"{endpoint}_v{api_version.replace('.', '_')}"
+        if api_version is not None:
+            _endpoint = f"{endpoint}_v{api_version.replace('.', '_')}"
+
+            # In case the endpoint is not actually versioned, we just fall back to the
+            # original one that was passed in.
+            try:
+                return _url_for(_endpoint, **values)
+            except:
+                pass
 
     return _url_for(endpoint, **values)
 

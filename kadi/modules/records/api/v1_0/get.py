@@ -656,7 +656,7 @@ def get_file_revision(record_id, revision_id):
 
     if file.state == "active":
         view_file_url = url_for(
-            "records.view_file", record_id=record.id, file_id=file.id, _external=True
+            "records.view_file", record_id=record.id, file_id=file.id
         )
 
     schema = ObjectRevisionSchema(

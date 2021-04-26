@@ -15,7 +15,7 @@
 <p>Hello {{ displayname }},</p>
 <p>
   to confirm your email address please
-  <a href="{{ url_for('accounts.confirm_email', token=token, _external=True) }}">click here</a>.
+  <a href="{{ url_for('accounts.confirm_email', token=token) }}">click here</a>.
 </p>
 <p>Alternatively, please paste the following link into your browser's address bar:</p>
-<p>{{ url_for("accounts.confirm_email", token=token, _external=True) }}</p>
+<p>{{ url_for("accounts.confirm_email", token=token) }}</p>

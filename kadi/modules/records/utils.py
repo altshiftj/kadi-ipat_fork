@@ -58,9 +58,7 @@ class RecordPDF(PDF):
 
         # Top right content.
         image_size = 20
-        view_record_url = url_for(
-            "records.view_record", id=self.record.id, _external=True
-        )
+        view_record_url = url_for("records.view_record", id=self.record.id)
         image = qrcode.make(view_record_url)
 
         cursor_y = self.get_y() - 2
@@ -120,9 +118,7 @@ class RecordPDF(PDF):
             self.get_y(),
             self.get_string_width(displayname),
             line_height,
-            link=url_for(
-                "accounts.view_user", id=self.record.creator.id, _external=True
-            ),
+            link=url_for("accounts.view_user", id=self.record.creator.id),
         )
 
         # Creation date.
@@ -298,10 +294,7 @@ class RecordPDF(PDF):
                     width,
                     txt=self.truncate_string(file.name, width),
                     link=url_for(
-                        "records.view_file",
-                        record_id=self.record.id,
-                        file_id=file.id,
-                        _external=True,
+                        "records.view_file", record_id=self.record.id, file_id=file.id
                     ),
                 )
                 self.set_text_color(r=150, g=150, b=150)
@@ -341,9 +334,7 @@ def get_export_data(record, export_type):
         return data
 
     if export_type == "qr":
-        image = qrcode.make(
-            url_for("records.view_record", id=record.id, _external=True)
-        )
+        image = qrcode.make(url_for("records.view_record", id=record.id))
 
         data = BytesIO()
         image.save(data, format="PNG")

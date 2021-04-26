@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<li class="nav-item {% if request.path.startswith(url) %}active{% endif %}">
+<li class="nav-item {% if request.base_url.startswith(url) %}active{% endif %}">
   <a class="nav-link py-2 py-md-0"
      href="{{ url }}"
      title="{% if key %}{{ '{} (Shift+{})'.format(title, key) }}{% else %}{{ title }}{% endif %}">{{ title }}</a>

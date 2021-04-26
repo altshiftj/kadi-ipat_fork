@@ -32,23 +32,22 @@ def test_url_for(api_client, client, dummy_access_token):
         f"{current_app.config['SERVER_NAME']}"
     )
 
-    # Test URL generation without request context.
+    # Test the general URL generation without a request context.
     assert url_for("main.index") == f"{base_url}/"
     assert url_for("api.index") == f"{base_url}/api"
+    assert url_for("api.index_v1_0") == f"{base_url}/api/v1.0"
+    assert url_for("api.index_v1_0", _ignore_version=True) == f"{base_url}/api/v1.0"
 
-    # Test URL generation with request context.
-    with client:
-        client.get(url_for("main.index"))
-        assert url_for("main.index") == "/"
-
+    # Test the API versioning with a request context.
     with api_client(dummy_access_token) as _api_client:
         _api_client.get(url_for("api.index"))
         assert url_for("api.index") == f"{base_url}/api"
 
         _api_client.get(url_for("api.index_v1_0"))
-
         assert url_for("api.index") == f"{base_url}/api/v1.0"
         assert url_for("api.index", _ignore_version=True) == f"{base_url}/api"
+        # Test an endpoint that is not versioned.
+        assert url_for("api.select_tags") == f"{base_url}/api/tags/select"
 
 
 def test_static_url(monkeypatch):
@@ -130,11 +129,14 @@ def test_next_url(client):
         # Outside a request context.
         assert get_next_url() == fallback_url
 
+        # Using an absolute URL.
         client.get(url_for("main.index", next=valid_url))
         assert get_next_url() == valid_url
 
+        # Using a relative URL.
         client.get(url_for("main.index", next=urlparse(valid_url).path))
         assert get_next_url() == urlparse(valid_url).path
 
+        # Using an invalid URL.
         client.get(url_for("main.index", next=invalid_url))
-        assert get_next_url() == urlparse(fallback_url).path
+        assert get_next_url() == fallback_url

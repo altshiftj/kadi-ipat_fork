@@ -32,7 +32,7 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
             response = client.get(endpoint)
 
             check_view_response(response, status_code=302)
-            assert response.location == url_for("main.index", _external=True)
+            assert response.location == url_for("main.index")
             assert "This account is currently inactive." in get_flashed_messages()
             assert not current_user.is_authenticated
 
@@ -50,9 +50,7 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
         response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
-        assert response.location == url_for(
-            "accounts.request_email_confirmation", _external=True
-        )
+        assert response.location == url_for("accounts.request_email_confirmation")
 
 
 def test_before_app_request_api(
