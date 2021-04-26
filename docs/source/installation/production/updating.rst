@@ -18,7 +18,8 @@ Preparations
 The current version that a Kadi4Mat installation uses can be retrieved in
 different ways:
 
-* Via the web interface at the bottom left of the *About* page.
+* Via the web interface at the bottom left of the *About* page when being
+  logged in.
 * Via the *Information* tab in the sysadmin web interface, which will also show
   whether the current version is up to date. See :ref:`Configuration
   <installation-configuration>` for information about this interface.

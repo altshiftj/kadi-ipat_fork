@@ -1,5 +1,11 @@
 # Release history
 
+## 0.13.0 (Unreleased)
+
+**Changes**
+
+* Show current version in *About* page for authenticated users only.
+
 ## 0.12.0 (2021-04-23)
 
 **Changes**
