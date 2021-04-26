@@ -43,7 +43,7 @@ def getfixture(request):
 @pytest.fixture(scope="session")
 def _app():
     """Fixture to create a new application using the "testing" environment."""
-    return create_app("testing")
+    return create_app(flask_env="testing")
 
 
 @pytest.fixture(autouse=True)

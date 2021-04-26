@@ -23,6 +23,9 @@ from kadi.version import __version__
 # list see the documentation:
 # http://www.sphinx-doc.org/en/master/config
 
+# Use the development environment when importing the application.
+os.environ["FLASK_ENV"] = "development"
+
 # -- Path setup --------------------------------------------------------------
 
 # If extensions (or modules to document with autodoc) are in another directory,
@@ -62,6 +65,8 @@ autodoc_member_order = "bysource"
 # This pattern also affects html_static_path and html_extra_path.
 exclude_patterns = []
 
+# Change master doc from 'contents' to 'index'.
+master_doc = "index"
 
 # -- Options for HTML output -------------------------------------------------
 
@@ -85,6 +90,3 @@ html_css_files = ["custom.css"]
 
 # A logo to be placed at the top of the sidebar.
 html_logo = "_images/kadi.svg"
-
-# Change master doc from 'contents' to 'index'.
-master_doc = "index"

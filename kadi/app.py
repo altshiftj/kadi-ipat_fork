@@ -107,8 +107,8 @@ def create_app(flask_env=None):
     """Create a new Flask application object.
 
     :param flask_env: (optional) The environment the application should run in. One of
-        ``"development"``, ``"production"`` or ``"testing"``. Defaults to
-        ``"production"``.
+        ``"production"``, ``"development"`` or ``"testing"``. Defaults to the value of
+        the ``FLASK_ENV`` environment variable or ``"production"``.
     :return: The new application object.
     """
     app = Flask(__name__)
@@ -165,6 +165,18 @@ def _load_config(app, flask_env):
     # Specify the amount of "X-Forwarded-*" header values to trust.
     if app.config["PROXY_FIX_ENABLE"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
+
+    # Verify that the most important, required config values have at least been set.
+    if not app.testing:
+        for key in [
+            "MISC_UPLOADS_PATH",
+            "SECRET_KEY",
+            "SERVER_NAME",
+            "SQLALCHEMY_DATABASE_URI",
+            "STORAGE_PATH",
+        ]:
+            if app.config[key] is None:
+                raise ValueError(f"The '{key}' configuration value has not been set.")
 
 
 def _load_plugins(app):
