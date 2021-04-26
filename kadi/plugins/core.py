@@ -45,7 +45,8 @@ def template_hook(name, **kwargs):
     """
     try:
         result = run_hook(name, **kwargs)
-    except:
+    except Exception as e:
+        current_app.logger.exception(e)
         result = ""
 
     if isinstance(result, list):

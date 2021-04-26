@@ -26,7 +26,7 @@ def test_get_access_tokens(client, user_session):
 
 def test_remove_access_token(client, dummy_access_token, user_session):
     """Test the internal "api.remove_access_token" endpoint."""
-    access_token = AccessToken.filter_by_token(dummy_access_token)
+    access_token = AccessToken.get_by_token(dummy_access_token)
 
     with user_session():
         response = client.delete(url_for("api.remove_access_token", id=access_token.id))

@@ -103,7 +103,7 @@ class AccessToken(SimpleReprMixin, db.Model):
         return hashlib.sha256(token.encode()).hexdigest()
 
     @classmethod
-    def filter_by_token(cls, token):
+    def get_by_token(cls, token):
         """Get an access token object from the database using a token.
 
         :param token: The token to search for.

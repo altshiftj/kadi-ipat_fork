@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from authlib.integrations.base_client.errors import OAuthError
 from flask import abort
 from flask import current_app
 from flask import flash
@@ -229,7 +228,7 @@ def oauth2_authorize(provider):
 
     try:
         token = oauth.create_client(provider).authorize_access_token()
-    except OAuthError as e:
+    except Exception as e:
         current_app.logger.exception(e)
 
         flash(_("Error connecting service."), "danger")
@@ -238,7 +237,7 @@ def oauth2_authorize(provider):
     create_oauth2_token(
         user=current_user,
         name=provider,
-        access_token=token.get("access_token"),
+        access_token=token["access_token"],
         refresh_token=token.get("refresh_token"),
         expires_at=token.get("expires_at"),
         expires_in=token.get("expires_in"),

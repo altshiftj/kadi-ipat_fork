@@ -27,6 +27,8 @@ from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db
+from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.files import remove_files
@@ -46,8 +48,6 @@ def _remove_path(path):
     if os.path.isdir(path):
         shutil.rmtree(path)
     else:
-        # Normally there should be only folders, but we check for files anyway just in
-        # case.
         os.remove(path)
 
 
@@ -57,10 +57,10 @@ def _remove_path(path):
 def clean(i_am_sure):
     """Remove all files in the configured local storage paths.
 
-    Besides the record files stored in STORAGE_PATH, this command will also delete all
-    general user uploads stored in MISC_UPLOADS_PATH.
+    Aside from the record files stored in STORAGE_PATH, this command will also delete
+    all general user uploads stored in MISC_UPLOADS_PATH.
 
-    Should only be run while the application and celery are not running.
+    Should preferably only be run while the application and celery are not running.
     """
     storage_path = current_app.config["STORAGE_PATH"]
     misc_uploads_path = current_app.config["MISC_UPLOADS_PATH"]
@@ -168,21 +168,16 @@ def _collect_files():
     return files
 
 
-def _resolve_inconsistency(data, resolve=False, verbose=True, msg=None):
-    if verbose and msg is not None:
-        echo(msg)
-
+def _resolve_inconsistency(data, resolve=False):
     if resolve:
         if isinstance(data, str):
-            if verbose:
-                echo("Deleting data...")
+            echo("Deleting data...")
 
             storage = LocalStorage()
             storage.delete(data)
             storage.remove_empty_parent_dirs(data, num_dirs=3)
         else:
-            if verbose:
-                echo("Deleting database object and corresponding data...")
+            echo("Deleting database object and corresponding data...")
 
             if isinstance(data, File):
                 remove_files(data)
@@ -202,13 +197,7 @@ def _resolve_inconsistency(data, resolve=False, verbose=True, msg=None):
     help="Resolve all inconsistencies by removing all inconsistent data from the"
     " database and/or the file storage.",
 )
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Print information about any inconsistent data.",
-)
-def check(resolve, verbose):
+def check(resolve):
     """Check the configured local storage path for inconsistencies.
 
     Each file that matches the pattern of locally stored files in STORAGE_PATH will be
@@ -240,25 +229,24 @@ def check(resolve, verbose):
                                 storage = LocalStorage()
                                 storage.validate_size(file_path, file.size)
                                 storage.verify_checksum(file_path, file.checksum)
-                            except:
+                            except (
+                                KadiFilesizeMismatchError,
+                                KadiChecksumMismatchError,
+                            ):
                                 num_inconsistencies += 1
-                                _resolve_inconsistency(
-                                    file,
-                                    resolve=resolve,
-                                    verbose=verbose,
-                                    msg="> Mismatched size or checksum for active file"
+                                echo(
+                                    "> Mismatched size or checksum for active file"
                                     f" object with ID '{obj_uuid}' and path"
-                                    f" '{file_path}'.",
+                                    f" '{file_path}'."
                                 )
+                                _resolve_inconsistency(file, resolve=resolve)
                         else:
                             num_inconsistencies += 1
-                            _resolve_inconsistency(
-                                file,
-                                resolve=resolve,
-                                verbose=verbose,
-                                msg="> Found orphaned active file object with ID"
-                                f" '{obj_uuid}'.",
+                            echo(
+                                "> Found orphaned active file object with ID"
+                                f" '{obj_uuid}'."
                             )
+                            _resolve_inconsistency(file, resolve=resolve)
 
                     # Inactive files will be handled by the periodic cleanup task
                     # eventually.
@@ -269,13 +257,11 @@ def check(resolve, verbose):
                     # anymore.
                     elif file.state == "deleted" and file_path is not None:
                         num_inconsistencies += 1
-                        _resolve_inconsistency(
-                            file,
-                            resolve=resolve,
-                            verbose=verbose,
-                            msg=f"> Found deleted file object with ID '{file.id}' and"
-                            f" path '{file_path}'.",
+                        echo(
+                            f"> Found deleted file object with ID '{file.id}' and path"
+                            f" '{file_path}'."
                         )
+                        _resolve_inconsistency(file, resolve=resolve)
 
                 elif isinstance(obj, TemporaryFile):
                     temporary_file = obj
@@ -283,13 +269,11 @@ def check(resolve, verbose):
                     # Active temporary files should exist in storage.
                     if temporary_file.state == "active" and file_path is None:
                         num_inconsistencies += 1
-                        _resolve_inconsistency(
-                            temporary_file,
-                            resolve=resolve,
-                            verbose=verbose,
-                            msg="> Found orphaned temporary file object with ID"
-                            f" '{obj_uuid}'.",
+                        echo(
+                            "> Found orphaned temporary file object with ID"
+                            f" '{obj_uuid}'."
                         )
+                        _resolve_inconsistency(temporary_file, resolve=resolve)
 
                     # Inactive temporary files will be handled by the periodic cleanup
                     # task eventually.
@@ -322,13 +306,11 @@ def check(resolve, verbose):
 
                         if task.state != "pending":
                             num_inconsistencies += 1
-                            _resolve_inconsistency(
-                                upload,
-                                resolve=resolve,
-                                verbose=verbose,
-                                msg="> Found processing upload object with ID"
-                                f" '{obj_uuid}' and non-pending task.",
+                            echo(
+                                f"> Found processing upload object with ID '{obj_uuid}'"
+                                " and non-pending task."
                             )
+                            _resolve_inconsistency(upload, resolve=resolve)
 
                             if resolve:
                                 # Attempt to revoke the task as well.
@@ -337,12 +319,8 @@ def check(resolve, verbose):
             # The file only exists in the file storage.
             elif file_path is not None:
                 num_inconsistencies += 1
-                _resolve_inconsistency(
-                    file_path,
-                    resolve=resolve,
-                    verbose=verbose,
-                    msg=f"> Found orphaned file data with path '{file_path}'.",
-                )
+                echo(f"> Found orphaned file data with path '{file_path}'.")
+                _resolve_inconsistency(file_path, resolve=resolve)
 
             # We always check for any orphaned chunks, no matter the state of the
             # upload. This also handles the case of chunks of an upload only existing in
@@ -355,14 +333,10 @@ def check(resolve, verbose):
                 # in the database.
                 if chunk is None and chunk_path is not None:
                     num_inconsistencies += 1
-                    # This will still work even if the chunk data was deleted in a
-                    # previous step already.
-                    _resolve_inconsistency(
-                        chunk_path,
-                        resolve=resolve,
-                        verbose=verbose,
-                        msg=f"> Found orphaned chunk data with path '{chunk_path}'.",
-                    )
+                    echo(f"> Found orphaned chunk data with path '{chunk_path}'.")
+                    # This still works even if the chunk data was deleted in a previous
+                    # step already.
+                    _resolve_inconsistency(chunk_path, resolve=resolve)
 
                 # Found an active chunk object in the database without corresponding
                 # chunk data in the file system.
@@ -370,16 +344,13 @@ def check(resolve, verbose):
                     chunk is not None and chunk.state == "active" and chunk_path is None
                 ):
                     num_inconsistencies += 1
-                    if verbose:
-                        echo(
-                            "> Found orphaned chunk object for file with ID"
-                            f" '{obj_uuid}' and index '{chunk_index}'."
-                        )
+                    echo(
+                        f"> Found orphaned chunk object for file with ID '{obj_uuid}'"
+                        f" and index '{chunk_index}'."
+                    )
 
                     if resolve:
-                        if verbose:
-                            echo("Deleting chunk object...")
-
+                        echo("Deleting chunk object...")
                         # This still works even if the chunk object was deleted in a
                         # previous step already.
                         db.session.delete(chunk)
@@ -397,14 +368,7 @@ def check(resolve, verbose):
 
         if num_inconsistencies > 0:
             warning(msg)
-
-            if verbose:
-                echo("Rerun with -r to automatically resolve all inconsistencies.")
-            else:
-                echo(
-                    "Rerun with -v to get more information or with -r to automatically"
-                    " resolve all inconsistencies."
-                )
+            echo("Rerun with -r to automatically resolve all inconsistencies.")
         else:
             echo(msg)
     else:

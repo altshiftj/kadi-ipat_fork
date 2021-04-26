@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask_babel import gettext as _
 from flask_login import current_user
 from jinja2 import Markup
@@ -54,7 +55,8 @@ def get_publication_providers(user=None):
 
     try:
         providers = run_hook("kadi_get_publication_providers")
-    except:
+    except Exception as e:
+        current_app.logger.exception(e)
         return []
 
     oauth2_providers = get_oauth2_providers(user=user)
@@ -62,12 +64,14 @@ def get_publication_providers(user=None):
     publication_providers = []
     for provider in providers:
         if not isinstance(provider, dict):
+            current_app.logger.error("Invalid publication provider format.")
             continue
 
         provider_name = provider.get("name")
         oauth2_provider = find_dict_in_list(oauth2_providers, "name", provider_name)
 
         if provider_name is None or oauth2_provider is None:
+            current_app.logger.error("Invalid publication provider.")
             continue
 
         publication_providers.append(
@@ -122,7 +126,8 @@ def publish_record(record, provider, user=None, task=None):
             token=oauth2_token.to_token(),
             task=task,
         )
-    except:
+    except Exception as e:
+        current_app.logger.exception(e)
         return False, _("The provider failed with an unexpected error.")
 
     if result is None or not isinstance(result, tuple) or len(result) < 2:

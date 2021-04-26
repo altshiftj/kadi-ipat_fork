@@ -62,7 +62,7 @@ def test_access_token_last_used(api_client, new_access_token):
     """Test if the last used date of access tokens is updated correctly."""
     endpoint = url_for("api.index")
     token = new_access_token()
-    access_token = AccessToken.filter_by_token(token)
+    access_token = AccessToken.get_by_token(token)
 
     assert access_token.last_used is None
 

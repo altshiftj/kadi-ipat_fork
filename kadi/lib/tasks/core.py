@@ -95,7 +95,9 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False)
     try:
         task_id = str(task.id) if task else str(uuid4())
         celery.send_task(name, args=args, kwargs=kwargs, task_id=task_id)
-    except:
+    except Exception as e:
+        current_app.logger.exception(e)
+
         if keep:
             db.session.delete(task)
             db.session.commit()

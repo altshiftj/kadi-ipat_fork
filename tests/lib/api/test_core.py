@@ -33,7 +33,7 @@ def test_create_access_token(dummy_user):
     )
 
     assert AccessToken.query.filter_by(name="test").first().id == access_token.id
-    assert AccessToken.filter_by_token(token).id == access_token.id
+    assert AccessToken.get_by_token(token).id == access_token.id
     assert access_token.is_expired
     assert access_token.scopes.count() == 2
     assert (

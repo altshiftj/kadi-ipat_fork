@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask_login import current_user
 from jinja2 import Markup
 
@@ -35,8 +36,7 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
         should be refreshed automatically if it is expired. This requires that the
         OAuth2 provider used to create the token is registered with the application and
         that a valid refresh token is stored as well.
-    :return: The OAuth2 token or ``None`` if no token can be found or if some either the
-        access token or refresh token cannot be decrypted.
+    :return: The OAuth2 token or ``None`` if no token could be retrieved.
     """
     user = user if user is not None else current_user
     oauth2_token_query = user.oauth2_tokens.filter(OAuth2Token.name == name)
@@ -44,6 +44,10 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
     try:
         oauth2_token = oauth2_token_query.first()
     except KadiDecryptionKeyError:
+        current_app.logger.error(
+            f"Error decrypting OAuth2 token values for '{name}' of {user!r}."
+        )
+
         if delete_on_error:
             oauth2_token_query.delete()
 
@@ -58,25 +62,28 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
         client = oauth.create_client(name)
 
         if client is not None:
-            # Since there is no documented way to manually update the access token by
-            # using the Flask integration of Authlib, we use the underlying OAuth2
-            # session directly.
             try:
+                # Since there is no documented way to manually update the access token
+                # by using the Flask integration of Authlib, we use the underlying
+                # OAuth2 session directly.
                 token = client._get_oauth_client().refresh_token(
                     client.access_token_url, refresh_token=oauth2_token.refresh_token
                 )
-                update_oauth2_token(
-                    oauth2_token,
-                    access_token=token.get("access_token"),
-                    refresh_token=token.get("refresh_token"),
-                    expires_at=token.get("expires_at"),
-                    expires_in=token.get("expires_in"),
-                )
-            except:
+            except Exception as e:
+                current_app.logger.exception(e)
+
                 if delete_on_error:
                     oauth2_token_query.delete()
 
                 return None
+
+            update_oauth2_token(
+                oauth2_token,
+                access_token=token["access_token"],
+                refresh_token=token.get("refresh_token"),
+                expires_at=token.get("expires_at"),
+                expires_in=token.get("expires_in"),
+            )
 
     return oauth2_token
 
@@ -111,17 +118,20 @@ def get_oauth2_providers(user=None):
 
     try:
         providers = run_hook("kadi_get_oauth2_providers")
-    except:
+    except Exception as e:
+        current_app.logger.exception(e)
         return []
 
     oauth2_providers = []
     for provider in providers:
         if not isinstance(provider, dict):
+            current_app.logger.error("Invalid OAuth2 provider format.")
             continue
 
         provider_name = provider.get("name")
 
         if provider_name is None or provider_name not in oauth._clients:
+            current_app.logger.error("Invalid OAuth2 provider.")
             continue
 
         oauth2_token = get_oauth2_token(provider_name, user=user, delete_on_error=True)

@@ -157,7 +157,8 @@ def get_preview_data(file, use_fallback=True):
     """
     try:
         preview_data = run_hook("kadi_get_preview_data", file=file)
-    except:
+    except Exception as e:
+        current_app.logger.exception(e)
         return None
 
     if preview_data is not None:
@@ -166,10 +167,13 @@ def get_preview_data(file, use_fallback=True):
             or not len(preview_data) == 2
             or None in preview_data
         ):
+            current_app.logger.error(f"Invalid preview data format for {file!r}.")
             return None
+
         try:
             json.dumps(preview_data)
-        except:
+        except Exception as e:
+            current_app.logger.exception(e)
             return None
 
     if preview_data is None and use_fallback:

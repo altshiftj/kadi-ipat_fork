@@ -14,6 +14,7 @@
 import os
 from contextlib import contextmanager
 
+from flask import current_app
 from flask import send_file
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
@@ -256,7 +257,8 @@ def get_custom_mimetype(file, base_mimetype=None):
             "kadi_get_custom_mimetype", file=file, base_mimetype=base_mimetype
         )
         validate_mimetype(custom_mimetype)
-    except:
+    except Exception as e:
+        current_app.logger.exception(e)
         return None
 
     return custom_mimetype

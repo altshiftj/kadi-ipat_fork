@@ -31,12 +31,12 @@ def test_is_expired(dummy_user):
     assert access_token.is_expired
 
 
-def test_filter_by_token(dummy_user):
-    """Test if filtering by a token works correctly."""
+def test_get_by_token(dummy_user):
+    """Test if retrieving a token works correctly."""
     token = AccessToken.new_token()
     access_token = AccessToken.create(user=dummy_user, name="test", token=token)
 
-    assert AccessToken.filter_by_token(token).id == access_token.id
+    assert AccessToken.get_by_token(token).id == access_token.id
 
 
 def test_create(dummy_user):

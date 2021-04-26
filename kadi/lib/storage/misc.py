@@ -42,10 +42,10 @@ def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
     :param max_image_size: (optional) The maximum size of the thumbnail.
     :return: ``True`` if the thumbnail was saved successfully, ``False`` otherwise.
     """
-    try:
-        filepath = create_misc_uploads_path(image_name)
-        storage = LocalStorage(max_size=current_app.config["MAX_IMAGE_SIZE"])
+    filepath = create_misc_uploads_path(image_name)
+    storage = LocalStorage(max_size=current_app.config["MAX_IMAGE_SIZE"])
 
+    try:
         storage.save(filepath, file_object)
         mimetype = storage.get_mimetype(filepath)
 
@@ -62,8 +62,9 @@ def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
                 image.save(filepath, format="JPEG")
 
             return True
-    except:
-        pass
+
+    except Exception as e:
+        current_app.logger.exception(e)
 
     return False
 

@@ -132,7 +132,8 @@ def json_error_response(
 def internal_endpoint(func):
     """Decorator to mark an API endpoint as internal.
 
-    Internal endpoints cannot be accessed by using a personal access token.
+    Internal endpoints can only accessed via the session, not via personal access
+    tokens.
     """
 
     # Save the information about an endpoint being internal for use in the API
