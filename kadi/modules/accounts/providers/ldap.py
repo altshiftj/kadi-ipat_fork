@@ -171,11 +171,11 @@ class LDAPProvider(AuthProviderBase):
             "email": config["email_attr"],
         }
 
-        if config["displayname_attr"]:
-            attribute_map["displayname"] = config["displayname_attr"]
-        elif config["firstname_attr"] and config["lastname_attr"]:
+        if config["firstname_attr"] and config["lastname_attr"]:
             attribute_map["firstname"] = config["firstname_attr"]
             attribute_map["lastname"] = config["lastname_attr"]
+        elif config["displayname_attr"]:
+            attribute_map["displayname"] = config["displayname_attr"]
 
         results = search(connection, config["users_dn"], search_filter, attribute_map)
         unbind(connection)
@@ -192,6 +192,7 @@ class LDAPProvider(AuthProviderBase):
         # Check if any of the optional attributes were specified to determine the
         # display name, or just fall back to the username.
         displayname = results.get("displayname")
+
         if displayname is None:
             firstname = results.get("firstname")
             lastname = results.get("lastname")

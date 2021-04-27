@@ -140,20 +140,21 @@ accounts are confirmed by default.
         # The password of the "bind_user".
         "bind_pw": None,
         # The LDAP attribute name to use for the username, e.g. "uid" or
-        # "sAMAccountName".
+        # "sAMAccountName". Will also be used for the display name as fallback.
         "username_attr": "uid",
         # The LDAP attribute name to use for the email.
         "email_attr": "mail",
-        # The LDAP attribute name to use for the display name. If set to
-        # "None", the value of the username will be used as fallback.
+        # The LDAP attribute name to use for the display name. If
+        # "firstname_attr" and "lastname_attr" have been specified, these two
+        # attributes will take precedence.
         "displayname_attr": "displayName",
-        # The LDAP attribute name to use for the first name, e.g. "givenName".
-        # Only used if no display name attribute is specified. Must be used
+        # The LDAP attribute name to use for the first name of the display name
+        # instead of "displayname_attr", e.g. "givenName". Must be used
         # together with "lastname_attr".
         "firstname_attr": None,
-        # The LDAP attribute name to use for the last name, e.g. "sn". Only
-        # used if no display name attribute is specified. Must be used together
-        # with "firstname_attr".
+        # The LDAP attribute name to use for the last name of the display name
+        # instead of "displayname_attr", e.g. "sn". Must be used together with
+        # "firstname_attr".
         "lastname_attr": None,
         # Whether to allow LDAP users to change their password via Kadi4Mat.
         # This uses the LDAP Password Modify Extended Operation to perform the
