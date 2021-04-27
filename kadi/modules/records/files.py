@@ -256,7 +256,11 @@ def get_custom_mimetype(file, base_mimetype=None):
         custom_mimetype = run_hook(
             "kadi_get_custom_mimetype", file=file, base_mimetype=base_mimetype
         )
+        if custom_mimetype is None:
+            return None
+
         validate_mimetype(custom_mimetype)
+
     except Exception as e:
         current_app.logger.exception(e)
         return None
