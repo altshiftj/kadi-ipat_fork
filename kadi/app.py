@@ -14,6 +14,7 @@
 import json
 import logging
 import os
+import warnings
 from logging.handlers import SMTPHandler
 
 import sentry_sdk
@@ -103,8 +104,19 @@ from kadi.plugins import spec
 from kadi.plugins import template_hook
 
 
+# This warning can happen when accessing the server the application runs on directly by
+# IP address. Werkzeug will just return an invalid match (404) in this case, triggering
+# the usual error handling of the application.
+warnings.filterwarnings(
+    "ignore",
+    module="flask.app",
+    category=UserWarning,
+    message="Current server name '.*' doesn't match configured server name '.*'",
+)
+
+
 def create_app(flask_env=None):
-    """Create a new Flask application object.
+    """Create a new application object.
 
     :param flask_env: (optional) The environment the application should run in. One of
         ``"production"``, ``"development"`` or ``"testing"``. Defaults to the value of
