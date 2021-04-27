@@ -84,9 +84,9 @@ setup(
     ],
     extras_require={
         "dev": [
-            "black==20.8b1",
+            "black==21.4b0",
             "pre-commit>=2.7.1,<3.0.0",
-            "pylint>=2.7.1,<2.8.0",
+            "pylint>=2.8.2,<2.9.0",
             "pytest>=6.1.1,<7.0.0",
             "pytest-cov>=2.10.1,<3.0.0",
             "python-dotenv>=0.14.0,<1.0.0",
