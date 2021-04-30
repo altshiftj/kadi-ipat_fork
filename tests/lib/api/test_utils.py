@@ -70,5 +70,5 @@ def test_get_api_access_token(api_client, dummy_access_token):
         client.get(url_for("api.index"))
         access_token = get_api_access_token()
 
-        assert access_token is not None
+        assert access_token
         assert access_token.token_hash == AccessToken.hash_token(dummy_access_token)

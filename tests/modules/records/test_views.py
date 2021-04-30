@@ -40,7 +40,7 @@ def test_new_record(client, user_session):
         )
 
         check_view_response(response, status_code=302)
-        assert Record.query.filter_by(identifier="test").first() is not None
+        assert Record.query.filter_by(identifier="test").one()
 
 
 def test_edit_record(client, dummy_record, user_session):
@@ -123,7 +123,7 @@ def test_manage_links_collections(
         response = client.post(endpoint, data={"collections": [dummy_collection.id]})
 
         check_view_response(response)
-        assert dummy_record.collections.first().id == dummy_collection.id
+        assert dummy_record.collections.one().id == dummy_collection.id
 
 
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):
@@ -142,22 +142,16 @@ def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_se
         )
 
         check_view_response(response)
-        assert (
-            user.roles.filter(
-                Role.object == "record",
-                Role.object_id == dummy_record.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
-        assert (
-            dummy_group.roles.filter(
-                Role.object == "record",
-                Role.object_id == dummy_record.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
+        assert user.roles.filter(
+            Role.object == "record",
+            Role.object_id == dummy_record.id,
+            Role.name == new_role,
+        ).one()
+        assert dummy_group.roles.filter(
+            Role.object == "record",
+            Role.object_id == dummy_record.id,
+            Role.name == new_role,
+        ).one()
 
 
 def test_add_files(client, dummy_record, user_session):

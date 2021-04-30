@@ -11,8 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.utils import add_role
 from tests.utils import check_api_response
 
 
@@ -29,14 +29,11 @@ def check_api_post_subject_resource_role(
     )
 
     check_api_response(response, status_code=201)
-    assert (
-        subject.roles.filter(
-            Role.object == obj.__class__.__tablename__,
-            Role.object_id == obj.id,
-            Role.name == new_role,
-        ).first()
-        is not None
-    )
+    assert subject.roles.filter(
+        Role.name == new_role,
+        Role.object == obj.__class__.__tablename__,
+        Role.object_id == obj.id,
+    ).one()
 
 
 def check_api_patch_subject_resource_role(
@@ -59,14 +56,11 @@ def check_api_patch_subject_resource_role(
     response = client.patch(endpoint, json={"name": new_role})
 
     check_api_response(response, status_code=204)
-    assert (
-        subject.roles.filter(
-            Role.object == obj.__class__.__tablename__,
-            Role.object_id == obj.id,
-            Role.name == new_role,
-        ).first()
-        is not None
-    )
+    assert subject.roles.filter(
+        Role.name == new_role,
+        Role.object == obj.__class__.__tablename__,
+        Role.object_id == obj.id,
+    ).one()
 
 
 def check_api_delete_subject_resource_role(

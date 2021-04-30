@@ -36,7 +36,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.templates.models import Template
@@ -210,17 +210,17 @@ def get_group_revision(group_id, revision_id):
 def _get_shared_resources(group, model, filter_term):
     object_name = model.__tablename__
 
-    group_object_ids = get_permitted_objects(
+    group_object_ids_query = get_permitted_objects(
         group, "read", object_name, check_defaults=False
     ).with_entities(model.id)
 
-    user_object_ids = get_permitted_objects(
+    user_object_ids_query = get_permitted_objects(
         current_user, "read", object_name
     ).with_entities(model.id)
 
     objects_query = model.query.filter(
-        model.id.in_(group_object_ids),
-        model.id.in_(user_object_ids),
+        model.id.in_(group_object_ids_query),
+        model.id.in_(user_object_ids_query),
         db.or_(
             model.title.ilike(f"%{filter_term}%"),
             model.identifier.ilike(f"%{filter_term}%"),

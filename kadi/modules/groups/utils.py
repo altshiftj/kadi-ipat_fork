@@ -18,15 +18,15 @@ from flask_login import current_user
 from .models import Group
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
-from kadi.modules.accounts.models import User
-from kadi.modules.permissions.utils import get_user_roles
+from kadi.modules.permissions.models import Role
 
 
 def get_user_groups(user=None):
     """Get all groups a user is a member of.
 
     Group membership currently works through roles. As long as a user has any role
-    inside a group, they are a member of it.
+    inside a group, they are a member of it. Note that inactive groups will be filtered
+    out.
 
     :param user: (optional) The user to get the groups for. Defaults to the current
         user.
@@ -34,10 +34,10 @@ def get_user_groups(user=None):
     """
     user = user if user is not None else current_user
 
-    user_roles_query = get_user_roles("group").filter(User.id == user.id)
-    user_group_ids = [role.object_id for _, role in user_roles_query]
-
-    return Group.query.filter(Group.id.in_(user_group_ids), Group.state == "active")
+    group_ids_query = user.roles.filter(Role.object == "group").with_entities(
+        Role.object_id
+    )
+    return Group.query.filter(Group.id.in_(group_ids_query), Group.state == "active")
 
 
 def save_group_image(group, file_object):

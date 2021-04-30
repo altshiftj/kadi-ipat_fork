@@ -257,7 +257,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
 
 
 class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
-    """Model to represent links between records containing metadata."""
+    """Model to represent directional links between records containing metadata."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -299,7 +299,7 @@ class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
 
     @classmethod
     def create(cls, *, name, record_from, record_to):
-        """Create a new link and add it to the database session.
+        """Create a new record link and add it to the database session.
 
         :param name: The name or type of the link.
         :param record_from: The record the link points from.

@@ -11,76 +11,66 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
+from functools import wraps
 
+from flask import abort
+from flask import current_app
+from flask_login import current_user
+from flask_login import login_required
+
+from .core import has_permission
 from .models import Permission
 from .models import Role
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.db import TimestampMixin
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
 
-def setup_system_role(role_name):
-    """Setup a system role with corresponding global permissions.
+def permission_required(action, object_name, object_id_identifier, status_code=403):
+    """Decorator to add access restrictions to a view function.
 
-    Will create the given system role as defined in ``SYSTEM_ROLES`` in the
-    application's configuration as well as all global permissions of the listed objects,
-    which have to be specified in a ``Meta.permissions`` attribute in each corresponding
-    model.
+    If a user is not authenticated, the decorater will behave the same as Flask-Login's
+    ``login_required`` decorator. Uses :func:`has_permission` to check for access
+    permission. If the object or object instance to check do not exist, the request will
+    automatically get aborted with a 404 status code.
 
-    **Example:**
-
-    .. code-block:: python3
-
-        class Foo:
-            class Meta:
-                permissions = {
-                    "global_actions": [
-                        ("create", "Create objects."),
-                        ("read", "Read all objects."),
-                    ],
-                }
-
-    :param role_name: The name of the system role to initialize.
-    :return: The created (or possibly already existing) role object or ``None`` if the
-        given role is invalid.
+    :param action: The action to check for.
+    :param object_name: The type of object.
+    :param object_id_identifier: The name of the variable to use as ``object_id``, which
+        needs to be part of the keyword arguments of the decorated function. May also be
+        ``None``.
+    :param status_code: (optional) The status code to use if no permission was granted.
     """
-    system_roles = current_app.config["SYSTEM_ROLES"]
 
-    if role_name not in system_roles:
-        return None
+    def decorator(func):
+        @wraps(func)
+        def decorated_view(*args, **kwargs):
+            object_id = None
+            if object_id_identifier is not None:
+                object_id = kwargs[object_id_identifier]
 
-    role = Role.query.filter_by(name=role_name, object=None, object_id=None).first()
+            # Always return 404 if the model or object do not exist.
+            model = get_class_by_tablename(object_name)
+            if model is None or (
+                object_id is not None
+                and not model.query.filter_by(id=object_id)
+                .with_entities(model.id)
+                .first()
+            ):
+                abort(404)
 
-    if role is None:
-        role = Role.create(name=role_name)
+            if not has_permission(
+                current_user, action, object_name, object_id=object_id
+            ):
+                abort(status_code)
 
-    for object_name, global_actions in system_roles[role_name].items():
-        model = get_class_by_tablename(object_name)
-        if model is None:
-            continue
+            return func(*args, **kwargs)
 
-        model_actions = rgetattr(model, "Meta.permissions", {}).get(
-            "global_actions", []
-        )
-        model_actions = [action_description[0] for action_description in model_actions]
+        return login_required(decorated_view)
 
-        for action in global_actions:
-            if action in model_actions:
-                permission = Permission.query.filter_by(
-                    action=action, object=object_name, object_id=None
-                ).first()
-
-                if permission is None:
-                    permission = Permission.create(action=action, object=object_name)
-
-                if permission not in role.permissions:
-                    role.permissions.append(permission)
-
-    return role
+    return decorator
 
 
 def setup_permissions(object_name, object_id):
@@ -106,10 +96,13 @@ def setup_permissions(object_name, object_id):
     :param object_name: The type of object the permissions refer to.
     :param object_id: The ID of the object.
     :return: ``True`` if the permissions were set up successfully, ``False`` otherwise.
+    :raises ValueError: If no object with the given arguments exists.
     """
     model = get_class_by_tablename(object_name)
-    if model is None:
-        return False
+    object_instance = model.query.get(object_id)
+
+    if object_instance is None:
+        raise ValueError(f"Object '{object_name}' with ID {object_id} does not exist.")
 
     permissions = {}
     for action, _ in model.Meta.permissions["actions"]:
@@ -147,82 +140,62 @@ def delete_permissions(object_name, object_id):
         db.session.delete(permission)
 
 
-def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
-    """Add an existing role to a user or group.
+def setup_system_role(role_name):
+    """Setup a system role with corresponding global permissions.
 
-    :param subject: The user or group.
-    :param object_name: The type of object the role refers to.
-    :param object_id: The ID of the object.
-    :param role_name: The name of the role.
-    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
-        underlying object should be updated or not. The object needs to implement
-        :class:`TimestampMixin` in that case.
-    :return: ``True`` if the role was added successfully, ``False`` if the subject
-        already has a role related to the given object or if the object does not exist.
-    :raises ValueError: If no role with the given arguments exists.
+    Will create the given system role as defined in ``SYSTEM_ROLES`` in the
+    application's configuration as well as all global permissions of the listed objects,
+    which have to be specified in a ``Meta.permissions`` attribute in each corresponding
+    model.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        class Foo:
+            class Meta:
+                permissions = {
+                    "global_actions": [
+                        ("create", "Create objects."),
+                        ("read", "Read all objects."),
+                    ],
+                }
+
+    :param role_name: The name of the system role to initialize.
+    :return: The created or existing role object.
+    :raises ValueError: If the given role is not a configured system role.
     """
-    model = get_class_by_tablename(object_name)
-    obj = model.query.get(object_id)
+    system_roles = current_app.config["SYSTEM_ROLES"]
 
-    if model is None or obj is None:
-        return False
+    if role_name not in system_roles:
+        raise ValueError(f"Role '{role_name}' is not a configured system role.")
 
-    roles = subject.roles.filter(
-        Role.object == object_name, Role.object_id == object_id
-    )
+    role = Role.query.filter_by(name=role_name, object=None, object_id=None).first()
 
-    if roles.count() > 0:
-        return False
+    if role is None:
+        role = Role.create(name=role_name)
 
-    role = Role.query.filter_by(
-        object=object_name, object_id=object_id, name=role_name
-    ).first()
+    for object_name, global_actions in system_roles[role_name].items():
+        model = get_class_by_tablename(object_name)
 
-    if not role:
-        raise ValueError("Specified role does not exist.")
+        model_actions = rgetattr(model, "Meta.permissions", {}).get(
+            "global_actions", []
+        )
+        model_actions = [action_description[0] for action_description in model_actions]
 
-    subject.roles.append(role)
+        for action in global_actions:
+            if action in model_actions:
+                permission = Permission.query.filter_by(
+                    action=action, object=object_name, object_id=None
+                ).first()
 
-    if update_timestamp and isinstance(obj, TimestampMixin):
-        obj.update_timestamp()
+                if permission is None:
+                    permission = Permission.create(action=action, object=object_name)
 
-    return True
+                if permission not in role.permissions:
+                    role.permissions.append(permission)
 
-
-def remove_role(subject, object_name, object_id, update_timestamp=True):
-    """Remove an existing role of a user or group.
-
-    :param subject: The user or group.
-    :param object_name: The type of object the role refers to.
-    :param object_id: The ID of the object.
-    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
-        underlying object should be updated or not. The object needs to implement
-        :class:`TimestampMixin` in that case.
-    :return: ``True`` if the role was removed successfully, ``False`` if there was no
-        role to remove or if the object does not exist.
-    """
-    model = get_class_by_tablename(object_name)
-    obj = model.query.get(object_id)
-
-    if model is None or obj is None:
-        return False
-
-    roles = subject.roles.filter(
-        Role.object == object_name, Role.object_id == object_id
-    )
-
-    if roles.count() == 0:
-        return False
-
-    # As in certain circumstances (e.g. merging two users) a subject may have different
-    # roles, all roles related to the given object will be removed.
-    for role in roles:
-        subject.roles.remove(role)
-
-    if update_timestamp and isinstance(obj, TimestampMixin):
-        obj.update_timestamp()
-
-    return True
+    return role
 
 
 def set_system_role(user, system_role):

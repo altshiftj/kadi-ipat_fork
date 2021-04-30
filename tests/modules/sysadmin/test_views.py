@@ -44,4 +44,4 @@ def test_manage_users(client, dummy_user, user_session):
         )
 
         check_view_response(response)
-        assert LocalIdentity.query.filter_by(username=new_username).first()
+        assert LocalIdentity.query.filter_by(username=new_username).one()

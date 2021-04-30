@@ -16,7 +16,7 @@ from kadi.lib.web import url_for
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import Upload
 from tests.modules.records.utils import initiate_upload
-from tests.modules.resources import check_api_delete_subject_resource_role
+from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
 

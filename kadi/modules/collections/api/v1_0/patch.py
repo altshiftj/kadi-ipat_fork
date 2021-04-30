@@ -26,8 +26,8 @@ from kadi.modules.collections.core import update_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import RoleSchema
+from kadi.modules.permissions.utils import permission_required
 
 
 route = partial(bp.route, methods=["PATCH"])

@@ -165,13 +165,13 @@ def get_user_identities(id):
 def _get_user_resources(resource_creator, resource_viewer, model, qparams):
     object_name = model.__tablename__
 
-    object_ids = get_permitted_objects(
+    object_ids_query = get_permitted_objects(
         resource_viewer, "read", object_name, check_defaults=not qparams["shared"]
     ).with_entities(model.id)
 
     objects_query = model.query.filter(
         model.user_id == resource_creator.id,
-        model.id.in_(object_ids),
+        model.id.in_(object_ids_query),
         db.or_(
             model.title.ilike(f"%{qparams['filter']}%"),
             model.identifier.ilike(f"%{qparams['filter']}%"),
@@ -386,15 +386,15 @@ def get_user_groups(id, page, per_page, qparams):
     if user.is_merged:
         return redirect(url_for("api.get_user_groups", id=user.new_user_id), code=301)
 
-    group_ids = get_permitted_objects(current_user, "read", "group").with_entities(
-        Group.id
-    )
+    group_ids_query = get_permitted_objects(
+        current_user, "read", "group"
+    ).with_entities(Group.id)
 
     # Already filtered for active groups.
     paginated_groups = (
         _get_user_groups(user)
         .filter(
-            Group.id.in_(group_ids),
+            Group.id.in_(group_ids_query),
             db.or_(
                 Group.title.ilike(f"%{qparams['filter']}%"),
                 Group.identifier.ilike(f"%{qparams['filter']}%"),

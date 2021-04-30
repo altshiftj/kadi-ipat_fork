@@ -33,9 +33,9 @@ from kadi.modules.collections.core import restore_collection as _restore_collect
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 

@@ -11,17 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import wraps
-
-from flask import abort
-from flask_login import current_user
-from flask_login import login_required
-
 from .models import Permission
 from .models import Role
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.db import TimestampMixin
 from kadi.lib.utils import get_proxied_object
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
@@ -31,43 +26,38 @@ from kadi.modules.groups.utils import get_user_groups
 
 def _get_permissions(subject, action, object_name, check_groups=True):
     subject = get_proxied_object(subject)
-
     group_permissions_query = None
+
     if isinstance(subject, User) and check_groups:
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
-        # Fine granular permissions for the user's groups.
-        group_permissions_query = (
-            Permission.query.join(User.groups)
-            .join(Group.permissions)
-            .filter(
-                Group.id.in_(group_ids_query),
-                Permission.action == action,
-                Permission.object == object_name,
-            )
+        # Fine granular permissions of the users's groups.
+        group_permissions_query = Permission.query.join(Permission.groups).filter(
+            Permission.action == action,
+            Permission.object == object_name,
+            Group.id.in_(group_ids_query),
         )
 
-        # Role permissions for the user's groups.
+        # Role permissions of the users's groups.
         group_permissions_query = group_permissions_query.union(
-            Permission.query.join(User.groups)
-            .join(Group.roles)
-            .join(Role.permissions)
+            Permission.query.join(Permission.roles)
+            .join(Role.groups)
             .filter(
-                Group.id.in_(group_ids_query),
                 Permission.action == action,
                 Permission.object == object_name,
+                Group.id.in_(group_ids_query),
             )
         )
 
-    # Fine granular permissions.
+    # Fine granular permissions of the subject.
     permissions_query = subject.permissions.filter(
         Permission.action == action, Permission.object == object_name
     )
 
-    # Role permissions.
+    # Role permissions of the subject.
     permissions_query = permissions_query.union(
-        Permission.query.join(subject.__class__.roles)
-        .join(Role.permissions)
+        Permission.query.join(Permission.roles)
+        .join(Role.users if isinstance(subject, User) else Role.groups)
         .filter(
             Permission.action == action,
             Permission.object == object_name,
@@ -153,7 +143,7 @@ def get_permitted_objects(
         be checked as well for their permissions.
     :param check_defaults: (optional) Flag indicating whether the default permissions of
         the objects should be checked as well.
-    :return: The permitted objects as query or ``None`` if the type of object does not
+    :return: The permitted objects as query or ``None`` if the object type does not
         exist.
     """
 
@@ -171,8 +161,12 @@ def get_permitted_objects(
         return model.query
 
     # Get all objects for the regular permissions.
-    object_ids = permissions.with_entities(Permission.object_id)
-    objects_query = model.query.filter(model.id.in_(object_ids))
+    object_ids_query = permissions.with_entities(
+        Permission.object_id.label("object_id")
+    ).subquery()
+    objects_query = model.query.join(
+        object_ids_query, model.id == object_ids_query.c.object_id
+    )
 
     # Get all objects for the default permissions.
     if check_defaults:
@@ -191,43 +185,84 @@ def get_permitted_objects(
     return objects_query
 
 
-def permission_required(action, object_name, object_id_identifier, status_code=403):
-    """Decorator to add access restrictions to a view function.
+def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
+    """Add an existing role to a user or group.
 
-    If a user is not authenticated, the decorater will behave the same as Flask-Login's
-    ``login_required`` decorator. Uses :func:`has_permission` to check for access
-    permission. If the object or object instance to check do not exist, the request will
-    automatically get aborted with a 404 status code.
-
-    :param action: The action to check for.
-    :param object_name: The type of object.
-    :param object_id_identifier: The name of the variable to use as ``object_id``, which
-        needs to be part of the keyword arguments of the decorated function. May also be
-        ``None``.
-    :param status_code: (optional) The status code to use if no permission was granted.
+    :param subject: The user or group.
+    :param object_name: The type of object the role refers to.
+    :param object_id: The ID of the object.
+    :param role_name: The name of the role.
+    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
+        underlying object should be updated or not. The object needs to implement
+        :class:`TimestampMixin` in that case.
+    :return: ``True`` if the role was added successfully, ``False`` if the subject
+        already has a role related to the given object.
+    :raises ValueError: If no object or role with the given arguments exists or when
+        trying to add a role to the object that is being referred to by that role.
     """
+    model = get_class_by_tablename(object_name)
+    object_instance = model.query.get(object_id)
 
-    def decorator(func):
-        @wraps(func)
-        def decorated_view(*args, **kwargs):
-            object_id = None
-            if object_id_identifier is not None:
-                object_id = kwargs[object_id_identifier]
+    if object_instance is None:
+        raise ValueError(f"Object '{object_name}' with ID {object_id} does not exist.")
 
-            # Always return 404 if the model or object do not exist.
-            model = get_class_by_tablename(object_name)
-            if model is None or (
-                object_id is not None and not model.query.get(object_id)
-            ):
-                abort(404)
+    if subject.__tablename__ == object_name and subject.id == object_id:
+        raise ValueError("Cannot add a role to the object to which the role refers.")
 
-            if not has_permission(
-                current_user, action, object_name, object_id=object_id
-            ):
-                abort(status_code)
+    roles = subject.roles.filter(
+        Role.object == object_name, Role.object_id == object_id
+    )
 
-            return func(*args, **kwargs)
+    if roles.count() > 0:
+        return False
 
-        return login_required(decorated_view)
+    role = Role.query.filter_by(
+        object=object_name, object_id=object_id, name=role_name
+    ).first()
 
-    return decorator
+    if not role:
+        raise ValueError("A role with that name does not exist.")
+
+    subject.roles.append(role)
+
+    if update_timestamp and isinstance(object_instance, TimestampMixin):
+        object_instance.update_timestamp()
+
+    return True
+
+
+def remove_role(subject, object_name, object_id, update_timestamp=True):
+    """Remove an existing role of a user or group.
+
+    :param subject: The user or group.
+    :param object_name: The type of object the role refers to.
+    :param object_id: The ID of the object.
+    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
+        underlying object should be updated or not. The object needs to implement
+        :class:`TimestampMixin` in that case.
+    :return: ``True`` if the role was removed successfully, ``False`` if there was no
+        role to remove.
+    :raises ValueError: If no object with the given arguments exists.
+    """
+    model = get_class_by_tablename(object_name)
+    object_instance = model.query.get(object_id)
+
+    if object_instance is None:
+        raise ValueError(f"Object '{object_name}' with ID {object_id} does not exist.")
+
+    roles = subject.roles.filter(
+        Role.object == object_name, Role.object_id == object_id
+    )
+
+    if roles.count() == 0:
+        return False
+
+    # As in certain circumstances (e.g. merging two users) a subject may have different
+    # roles, all roles related to the given object will be removed.
+    for role in roles:
+        subject.roles.remove(role)
+
+    if update_timestamp and isinstance(object_instance, TimestampMixin):
+        object_instance.update_timestamp()
+
+    return True

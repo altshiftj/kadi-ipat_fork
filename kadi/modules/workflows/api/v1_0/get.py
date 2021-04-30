@@ -53,16 +53,16 @@ def get_workflows(page, per_page, qparams):
 
     For convenience, each file additionally contains the identifier of its record.
     """
-    record_ids = (
+    record_ids_query = (
         get_permitted_objects(current_user, "read", "record")
         .filter(Record.state == "active")
         .with_entities(Record.id)
     )
 
     paginated_files = (
-        File.query.join(File.record)
+        File.query.join(Record)
         .filter(
-            Record.id.in_(record_ids),
+            Record.id.in_(record_ids_query),
             File.state == "active",
             File.storage_type == "local",
             File.mimetype == "application/x-flow+json",

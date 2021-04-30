@@ -38,14 +38,14 @@ def get_export_data(collection, export_type):
         )
         data = schema.dump(collection)
 
-        record_ids = (
+        record_ids_query = (
             get_permitted_objects(current_user, "read", "record")
             .filter(Record.state == "active")
             .with_entities(Record.id)
         )
 
         data["records"] = []
-        for record in collection.records.filter(Record.id.in_(record_ids)):
+        for record in collection.records.filter(Record.id.in_(record_ids_query)):
             data["records"].append(get_record_export_data(record, "dict"))
 
         return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)

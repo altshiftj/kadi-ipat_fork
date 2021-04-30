@@ -41,7 +41,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 
@@ -220,12 +220,12 @@ def manage_permissions(id, qparams):
         db.session.commit()
 
     elif records_form.validate_on_submit():
-        record_ids = (
+        record_ids_query = (
             get_permitted_objects(current_user, "permissions", "record")
             .filter(Record.state == "active")
             .with_entities(Record.id)
         )
-        records = collection.records.filter(Record.id.in_(record_ids))
+        records = collection.records.filter(Record.id.in_(record_ids_query))
 
         for record in records:
             # Always remove the roles first, which easily allows changing existing roles

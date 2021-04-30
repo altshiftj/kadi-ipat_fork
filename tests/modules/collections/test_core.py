@@ -19,7 +19,7 @@ from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.core import restore_collection
 from kadi.modules.collections.core import update_collection
 from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.core import add_role
 
 
 def test_create_collection(dummy_user):
@@ -33,10 +33,13 @@ def test_create_collection(dummy_user):
         visibility="private",
     )
 
-    assert Collection.query.filter_by(identifier="test").first().id == collection.id
+    assert Collection.query.filter_by(identifier="test").one().id == collection.id
     assert collection.plain_description == "test"
     assert collection.revisions.count() == 1
-    assert Tag.query.filter_by(name="test").first() is not None
+    assert Tag.query.filter_by(name="test").one()
+    assert dummy_user.roles.filter_by(
+        name="admin", object="collection", object_id=collection.id
+    ).one()
 
 
 def test_update_collection(dummy_collection, user_context):
@@ -46,7 +49,7 @@ def test_update_collection(dummy_collection, user_context):
 
         assert dummy_collection.plain_description == "test"
         assert dummy_collection.revisions.count() == 2
-        assert Tag.query.filter_by(name="test").first() is not None
+        assert Tag.query.filter_by(name="test").one()
 
 
 def test_delete_collection(dummy_collection, user_context):

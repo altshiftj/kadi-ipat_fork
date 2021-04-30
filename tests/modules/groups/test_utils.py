@@ -19,22 +19,19 @@ from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.modules.groups.utils import delete_group_image
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.groups.utils import save_group_image
-from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.core import add_role
 
 
 def test_get_user_groups(dummy_group, dummy_user, new_user):
     """Test if determining user group membership works correctly."""
-    groups = get_user_groups(dummy_user).all()
-
-    assert len(groups) == 1
-    assert groups[0].id == dummy_group.id
-
     user = new_user()
-    add_role(user, "group", dummy_group.id, "member")
-    groups = get_user_groups(user).all()
 
-    assert len(groups) == 1
-    assert groups[0].id == dummy_group.id
+    assert get_user_groups(dummy_user).one().id == dummy_group.id
+    assert not get_user_groups(user).all()
+
+    add_role(user, "group", dummy_group.id, "member")
+
+    assert get_user_groups(user).one().id == dummy_group.id
 
 
 def test_save_group_image(monkeypatch, tmp_path, dummy_image, dummy_group):

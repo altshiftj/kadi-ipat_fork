@@ -71,7 +71,7 @@ def test_manage_tokens(client, user_session):
         response = client.post(endpoint, data={"name": "test"})
 
         check_view_response(response)
-        assert AccessToken.query.filter_by(name="test").first() is not None
+        assert AccessToken.query.filter_by(name="test").one()
 
 
 def test_manage_services(client, dummy_user, user_session):
@@ -81,7 +81,7 @@ def test_manage_services(client, dummy_user, user_session):
 
     create_oauth2_token(name=provider_name, access_token="test", user=dummy_user)
 
-    assert OAuth2Token.query.first() is not None
+    assert OAuth2Token.query.one()
 
     with user_session():
         response = client.get(endpoint)

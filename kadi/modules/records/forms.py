@@ -244,13 +244,13 @@ class NewRecordForm(BaseRecordForm):
 
         super().__init__(*args, record=record, template=template, **kwargs)
 
-        permitted_collections = (
+        collection_ids_query = (
             get_permitted_objects(user, "read", "collection")
             .intersect(get_permitted_objects(user, "link", "collection"))
             .filter(Collection.state == "active")
             .with_entities(Collection.id)
         )
-        permitted_collection_ids = [c.id for c in permitted_collections]
+        permitted_collection_ids = [c.id for c in collection_ids_query]
 
         if self.is_submitted():
             if self.linked_collections.data:

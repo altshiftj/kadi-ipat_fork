@@ -14,7 +14,7 @@
 from kadi.lib.web import url_for
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
-from tests.modules.resources import check_api_post_subject_resource_role
+from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
@@ -25,7 +25,7 @@ def test_new_collection(api_client, dummy_access_token):
     )
 
     check_api_response(response, status_code=201)
-    assert Collection.query.filter_by(identifier="test").first() is not None
+    assert Collection.query.filter_by(identifier="test").one()
 
 
 def test_add_collection_record(
@@ -38,7 +38,7 @@ def test_add_collection_record(
     )
 
     check_api_response(response, status_code=201)
-    assert dummy_collection.records.first().id == dummy_record.id
+    assert dummy_collection.records.one().id == dummy_record.id
 
 
 def test_add_collection_user_role(

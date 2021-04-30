@@ -20,7 +20,7 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.tasks.models import Task
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 from kadi.modules.records.tasks import start_package_files_task
 

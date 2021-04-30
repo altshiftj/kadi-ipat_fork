@@ -52,10 +52,7 @@ def test_merge_users(db, dummy_record, dummy_user, new_user):
     assert not user.is_merged
     assert user.identity.username == new_username
     assert user.identities.count() == 2
-    assert user.records.first().id == dummy_record.id
-    assert (
-        user.roles.filter(
-            Role.object == "record", Role.object_id == dummy_record.id
-        ).first()
-        is not None
-    )
+    assert user.records.one().id == dummy_record.id
+    assert user.roles.filter(
+        Role.object == "record", Role.object_id == dummy_record.id
+    ).one()

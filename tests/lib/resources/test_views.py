@@ -18,8 +18,8 @@ from kadi.lib.resources.views import remove_roles
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.utils import add_role
 
 
 def test_add_links(dummy_record, dummy_user, new_collection, new_user):
@@ -41,7 +41,8 @@ def test_add_links(dummy_record, dummy_user, new_collection, new_user):
     )
 
     collection_ids = [
-        c[0] for c in dummy_record.collections.with_entities(Collection.id).all()
+        collection.id
+        for collection in dummy_record.collections.with_entities(Collection.id)
     ]
 
     # Check if all valid collections were added.
@@ -130,20 +131,18 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
     # Now also include a group permission to the record to copy from, but don't make it
     # readable by the user that does the copy operation yet.
     add_role(dummy_group, "record", dummy_record.id, "member")
-
     copy_roles(record, dummy_record.id)
 
     user_role = user_role_query.one()
-    assert user_role is not None and user_role.name == "admin"
+    assert user_role and user_role.name == "admin"
     assert not group_role_query.all()
 
     # Give the user permission to read the group, now it should be copied over too with
     # the member role.
     add_role(user, "group", dummy_group.id, "member")
-
     copy_roles(record, dummy_record.id)
 
     user_role = user_role_query.one()
-    assert user_role is not None and user_role.name == "admin"
+    assert user_role and user_role.name == "admin"
     group_role = group_role_query.one()
-    assert group_role is not None and group_role.name == "member"
+    assert group_role and group_role.name == "member"

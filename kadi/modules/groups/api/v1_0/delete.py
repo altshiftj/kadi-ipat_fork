@@ -22,7 +22,7 @@ from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.core import delete_group as _delete_group
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 
 
 route = partial(bp.route, methods=["DELETE"])

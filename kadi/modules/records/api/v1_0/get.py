@@ -41,7 +41,7 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import search_records
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.models import File
@@ -128,6 +128,7 @@ def get_records(page, per_page, qparams):
     of the query parameters.
     """
     collections = []
+
     if qparams["collection"]:
         collections = Collection.query.filter(
             Collection.id.in_(
@@ -229,30 +230,30 @@ def get_record_links(id, page, per_page, qparams):
     """Get the record links of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
-    filter_query = (
+    record_ids_query = (
         get_permitted_objects(current_user, "read", "record")
         .filter(Record.state == "active")
         .with_entities(Record.id)
     )
 
     for action in qparams["action"]:
-        filter_query = (
+        record_ids_query = (
             get_permitted_objects(current_user, action, "record")
             .with_entities(Record.id)
-            .intersect(filter_query)
+            .intersect(record_ids_query)
         )
 
     # Records linked to from the current record.
     if qparams["direction"] == "to":
         schema = RecordLinkSchema(many=True, exclude=["record_from"])
         record_links = record.links_to.join(RecordLink.record_to).filter(
-            RecordLink.record_to_id.in_(filter_query)
+            RecordLink.record_to_id.in_(record_ids_query)
         )
     # Records that link to the current record.
     else:
         schema = RecordLinkSchema(many=True, exclude=["record_to"])
         record_links = record.linked_from.join(RecordLink.record_from).filter(
-            RecordLink.record_from_id.in_(filter_query)
+            RecordLink.record_from_id.in_(record_ids_query)
         )
 
     record_links = (

@@ -154,7 +154,7 @@ class NewCollectionForm(BaseCollectionForm):
 
         super().__init__(*args, collection=collection, **kwargs)
 
-        permitted_record_ids = (
+        record_ids_query = (
             get_permitted_objects(user, "read", "record")
             .intersect(get_permitted_objects(user, "link", "record"))
             .filter(Record.state == "active")
@@ -165,7 +165,7 @@ class NewCollectionForm(BaseCollectionForm):
             if self.linked_records.data:
                 records = Record.query.filter(
                     db.and_(
-                        Record.id.in_(permitted_record_ids),
+                        Record.id.in_(record_ids_query),
                         Record.id.in_(self.linked_records.data),
                     )
                 )
@@ -184,7 +184,7 @@ class NewCollectionForm(BaseCollectionForm):
                     )
 
         elif collection is not None:
-            records = collection.records.filter(Record.id.in_(permitted_record_ids))
+            records = collection.records.filter(Record.id.in_(record_ids_query))
             self._fields["linked_records"].initial = [
                 (r.id, f"@{r.identifier}") for r in records
             ]

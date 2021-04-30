@@ -23,8 +23,8 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
+from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import delete_permissions
 from kadi.modules.permissions.utils import setup_permissions
 
@@ -182,8 +182,9 @@ def search_collections(
     if hide_public:
         collections_query = collections_query.filter(Collection.visibility != "public")
 
-    collection_ids = collections_query.with_entities(Collection.id)
-    collection_ids = [collection_id[0] for collection_id in collection_ids]
+    collection_ids = [
+        collection.id for collection in collections_query.with_entities(Collection.id)
+    ]
 
     if query:
         query = Q("multi_match", query=query, fields=["*"], fuzziness="AUTO")

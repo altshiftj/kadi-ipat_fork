@@ -11,9 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_user_roles
 

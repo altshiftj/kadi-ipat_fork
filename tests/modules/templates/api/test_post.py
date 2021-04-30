@@ -15,7 +15,7 @@ import pytest
 
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
-from tests.modules.resources import check_api_post_subject_resource_role
+from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
@@ -28,7 +28,7 @@ def test_new_template(type, data, api_client, dummy_access_token):
     )
 
     check_api_response(response, status_code=201)
-    assert Template.query.filter_by(identifier="test").first() is not None
+    assert Template.query.filter_by(identifier="test").one()
 
 
 def test_add_template_user_role(

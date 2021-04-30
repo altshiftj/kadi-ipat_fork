@@ -20,7 +20,7 @@ def test_tagging_mixin(dummy_record):
 
     assert Tag.query.count() == 1
     assert dummy_record.tags.count() == 1
-    assert dummy_record.tags.first().id == Tag.query.first().id
+    assert dummy_record.tags.one().id == Tag.query.one().id
 
     dummy_record.set_tags(["test2", "test"])
 
@@ -31,7 +31,7 @@ def test_tagging_mixin(dummy_record):
 
     assert Tag.query.count() == 2
     assert dummy_record.tags.count() == 1
-    assert dummy_record.tags.first().id == Tag.query.filter_by(name="test2").first().id
+    assert dummy_record.tags.one().id == Tag.query.filter_by(name="test2").one().id
 
 
 def test_tag_get_or_create():

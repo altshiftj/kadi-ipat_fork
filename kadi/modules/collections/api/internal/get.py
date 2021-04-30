@@ -26,7 +26,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.utils import get_export_data
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 
 
 route = partial(bp.route, methods=["GET"])

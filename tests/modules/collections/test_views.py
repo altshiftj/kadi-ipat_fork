@@ -41,7 +41,7 @@ def test_new_collection(client, user_session):
         )
 
         check_view_response(response, status_code=302)
-        assert Collection.query.filter_by(identifier="test").first() is not None
+        assert Collection.query.filter_by(identifier="test").one()
 
 
 def test_edit_collection(client, dummy_collection, user_session):
@@ -94,7 +94,7 @@ def test_manage_links(
         response = client.post(endpoint, data={"records": [dummy_record.id]})
 
         check_view_response(response)
-        assert dummy_collection.records.first().id == dummy_record.id
+        assert dummy_collection.records.one().id == dummy_record.id
 
 
 def test_manage_permissions_collection(
@@ -117,22 +117,16 @@ def test_manage_permissions_collection(
         )
 
         check_view_response(response)
-        assert (
-            user.roles.filter(
-                Role.object == "collection",
-                Role.object_id == dummy_collection.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
-        assert (
-            dummy_group.roles.filter(
-                Role.object == "collection",
-                Role.object_id == dummy_collection.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
+        assert user.roles.filter(
+            Role.object == "collection",
+            Role.object_id == dummy_collection.id,
+            Role.name == new_role,
+        ).one()
+        assert dummy_group.roles.filter(
+            Role.object == "collection",
+            Role.object_id == dummy_collection.id,
+            Role.name == new_role,
+        ).one()
 
 
 def test_manage_permissions_records(
@@ -170,28 +164,22 @@ def test_manage_permissions_records(
         )
 
         check_view_response(response)
-        assert (
-            user.roles.filter(
-                Role.object == "record",
-                Role.object_id == dummy_record.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
+        assert user.roles.filter(
+            Role.object == "record",
+            Role.object_id == dummy_record.id,
+            Role.name == new_role,
+        ).one()
         assert (
             user.roles.filter(
                 Role.object == "record", Role.object_id == record.id
             ).first()
             is None
         )
-        assert (
-            dummy_group.roles.filter(
-                Role.object == "record",
-                Role.object_id == dummy_record.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
+        assert dummy_group.roles.filter(
+            Role.object == "record",
+            Role.object_id == dummy_record.id,
+            Role.name == new_role,
+        ).one()
         assert (
             dummy_group.roles.filter(
                 Role.object == "record", Role.object_id == record.id

@@ -98,7 +98,7 @@ def test_register(client):
     )
 
     check_view_response(response, status_code=302)
-    assert LocalIdentity.query.filter_by(username="test").first() is not None
+    assert LocalIdentity.query.filter_by(username="test").one()
 
 
 def test_request_email_confirmation(monkeypatch, client, user_session):

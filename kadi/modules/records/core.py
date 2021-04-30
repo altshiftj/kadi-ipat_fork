@@ -31,8 +31,8 @@ from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
+from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import delete_permissions
 from kadi.modules.permissions.utils import setup_permissions
 
@@ -426,15 +426,14 @@ def search_records(
         records_query = records_query.filter(Record.type.in_(record_types))
 
     if mimetypes:
-        records_query = records_query.join(Record.files).filter(
+        records_query = records_query.join(File).filter(
             File.mimetype.in_(mimetypes), File.state == "active"
         )
 
     if hide_public:
         records_query = records_query.filter(Record.visibility != "public")
 
-    record_ids = records_query.with_entities(Record.id)
-    record_ids = [record_id[0] for record_id in record_ids]
+    record_ids = [record.id for record in records_query.with_entities(Record.id)]
 
     query_str = query
     if query_str:

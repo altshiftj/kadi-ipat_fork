@@ -24,7 +24,7 @@ from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 
 
 route = partial(bp.route, methods=["GET"])

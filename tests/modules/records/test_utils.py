@@ -49,7 +49,7 @@ def test_record_pdf(tmp_path, dummy_file, dummy_record):
 @pytest.mark.parametrize("export_type", ["dict", "json", "pdf", "qr"])
 def test_get_export_data(export_type, dummy_record):
     """Test if records are exported correctly."""
-    assert get_export_data(dummy_record, export_type=export_type) is not None
+    assert get_export_data(dummy_record, export_type=export_type)
 
 
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):

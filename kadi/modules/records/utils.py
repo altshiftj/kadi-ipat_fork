@@ -368,7 +368,7 @@ def _append_node(nodes, record):
 
 
 def _get_record_links(
-    record_id, filter_query, nodes, links, processed_record_ids, added_record_ids
+    record_id, record_ids_query, nodes, links, processed_record_ids, added_record_ids
 ):
     new_record_ids = set()
     link_indices = {}
@@ -380,11 +380,11 @@ def _get_record_links(
             db.or_(
                 db.and_(
                     RecordLink.record_from_id == record_id,
-                    RecordLink.record_to_id.in_(filter_query),
+                    RecordLink.record_to_id.in_(record_ids_query),
                 ),
                 db.and_(
                     RecordLink.record_to_id == record_id,
-                    RecordLink.record_from_id.in_(filter_query),
+                    RecordLink.record_from_id.in_(record_ids_query),
                 ),
             )
         )
@@ -477,7 +477,7 @@ def get_record_links_graph(record, depth=1, user=None):
     """
     user = user if user is not None else current_user
 
-    filter_query = (
+    record_ids_query = (
         get_permitted_objects(user, "read", "record")
         .filter(Record.state == "active")
         .with_entities(Record.id)
@@ -503,7 +503,7 @@ def get_record_links_graph(record, depth=1, user=None):
         for record_id in record_ids_to_process:
             new_record_ids |= _get_record_links(
                 record_id,
-                filter_query,
+                record_ids_query,
                 nodes,
                 links,
                 processed_record_ids,

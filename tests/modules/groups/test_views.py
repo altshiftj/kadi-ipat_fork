@@ -38,7 +38,7 @@ def test_new_group(client, user_session):
         )
 
         check_view_response(response, status_code=302)
-        assert Group.query.filter_by(identifier="test").first() is not None
+        assert Group.query.filter_by(identifier="test").one()
 
 
 def test_edit_group(client, dummy_group, user_session):
@@ -75,14 +75,11 @@ def test_manage_members(client, dummy_group, new_user, user_session):
         response = client.post(endpoint, data={"users": [user.id], "role": "member"})
 
         check_view_response(response)
-        assert (
-            user.roles.filter(
-                Role.object == "group",
-                Role.object_id == dummy_group.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
+        assert user.roles.filter(
+            Role.object == "group",
+            Role.object_id == dummy_group.id,
+            Role.name == new_role,
+        ).one()
 
 
 def test_view_revision(client, dummy_group, user_session):

@@ -25,8 +25,8 @@ from kadi.lib.api.utils import status
 from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import RoleSchema
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import update_record
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File

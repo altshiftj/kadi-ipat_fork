@@ -13,7 +13,7 @@
 # limitations under the License.
 from kadi.lib.resources.utils import add_link
 from kadi.lib.tags.models import Tag
-from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.core import add_role
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import delete_record
 from kadi.modules.records.core import purge_record
@@ -38,11 +38,14 @@ def test_create_record(dummy_user):
         visibility="private",
     )
 
-    assert Record.query.filter_by(identifier="test").first().id == record.id
+    assert Record.query.filter_by(identifier="test").one().id == record.id
     assert record.plain_description == "test"
     assert record.license is None
     assert record.revisions.count() == 1
-    assert Tag.query.filter_by(name="test").first() is not None
+    assert Tag.query.filter_by(name="test").one()
+    assert dummy_user.roles.filter_by(
+        name="admin", object="record", object_id=record.id
+    ).one()
 
 
 def test_update_record(dummy_record, user_context):
@@ -55,7 +58,7 @@ def test_update_record(dummy_record, user_context):
         assert dummy_record.plain_description == "test"
         assert dummy_record.license is None
         assert dummy_record.revisions.count() == 2
-        assert Tag.query.filter_by(name="test").first() is not None
+        assert Tag.query.filter_by(name="test").one()
 
 
 def test_delete_record(dummy_record, user_context):

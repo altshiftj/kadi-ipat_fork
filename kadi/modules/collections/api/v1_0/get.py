@@ -37,7 +37,7 @@ from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 

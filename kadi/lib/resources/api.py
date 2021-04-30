@@ -24,16 +24,16 @@ from kadi.lib.utils import get_proxied_object
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import add_role as _add_role
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.core import remove_role as _remove_role
 from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import add_role as _add_role
 from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.permissions.utils import get_user_roles
-from kadi.modules.permissions.utils import remove_role as _remove_role
 
 
 def add_link(relationship, resource, user=None):
@@ -113,10 +113,8 @@ def add_role(subject, resource, role_name):
             409, description="A role for that resource already exists."
         )
 
-    except ValueError:
-        return json_error_response(
-            400, description="A role with that name does not exist."
-        )
+    except ValueError as e:
+        return json_error_response(400, description=str(e))
 
 
 def remove_role(subject, resource):
@@ -172,10 +170,8 @@ def change_role(subject, resource, role_name):
             db.session.commit()
             return json_response(204)
 
-        except ValueError:
-            return json_error_response(
-                400, description="A role with that name does not exist."
-            )
+        except ValueError as e:
+            return json_error_response(400, description=str(e))
 
     return json_error_response(404, description="Role does not exist.")
 
@@ -299,9 +295,9 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     """Get the paginated group roles of a resource.
 
     This includes the special case of the given user not having read access to a group
-    (any more) but wanting to change/remove permissions of the group (if the permissions
-    of the user allow them to). Since such groups should still be listed, we include
-    them using a limited subset of group attributes.
+    (any more) but wanting to change/remove permissions of the group, if the permissions
+    of the user allow them to. Since such groups should still be listed, we include them
+    using a limited subset of group attributes.
 
     :param resource: The resource to get the group roles of. One of :class:`.Record`,
         :class:`.Collection` or :class:`.Template`.
@@ -317,7 +313,9 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     user = user if user is not None else current_user
     object_name = resource.__class__.__tablename__
 
-    group_ids = get_permitted_objects(user, "read", "group").with_entities(Group.id)
+    group_ids_query = get_permitted_objects(user, "read", "group").with_entities(
+        Group.id
+    )
 
     # Already filtered for active groups.
     group_roles_query = get_group_roles(object_name, object_id=resource.id).filter(
@@ -332,7 +330,7 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     if has_permission(user, "permissions", object_name, resource.id):
         include_all_groups = True
     else:
-        group_roles_query = group_roles_query.filter(Group.id.in_(group_ids))
+        group_roles_query = group_roles_query.filter(Group.id.in_(group_ids_query))
 
     when = []
     for index, role in enumerate(get_object_roles(object_name)):
@@ -347,7 +345,7 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     )
 
     if include_all_groups:
-        group_ids = {group.id for group in group_ids}
+        group_ids = {group.id for group in group_ids_query}
 
         for item in items:
             group = item["group"]

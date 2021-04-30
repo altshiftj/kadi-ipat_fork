@@ -25,7 +25,11 @@ def test_create_template(type, data, dummy_user):
     template = create_template(
         creator=dummy_user, identifier="test", title="test", type=type, data=data
     )
-    assert Template.query.filter_by(identifier="test").first().id == template.id
+
+    assert Template.query.filter_by(identifier="test").one().id == template.id
+    assert dummy_user.roles.filter_by(
+        name="admin", object="template", object_id=template.id
+    ).one()
 
 
 def test_update_template(dummy_template, user_context):

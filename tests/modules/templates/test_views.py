@@ -38,7 +38,7 @@ def test_new_template(type, client, user_session):
         response = client.post(endpoint, data={"identifier": "test", "title": "test"})
 
         check_view_response(response, status_code=302)
-        assert Template.query.filter_by(identifier="test").first() is not None
+        assert Template.query.filter_by(identifier="test").one()
 
 
 def test_edit_template(client, dummy_template, user_session):
@@ -80,22 +80,16 @@ def test_manage_permissions(
         )
 
         check_view_response(response)
-        assert (
-            user.roles.filter(
-                Role.object == "template",
-                Role.object_id == dummy_template.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
-        assert (
-            dummy_group.roles.filter(
-                Role.object == "template",
-                Role.object_id == dummy_template.id,
-                Role.name == new_role,
-            ).first()
-            is not None
-        )
+        assert user.roles.filter(
+            Role.object == "template",
+            Role.object_id == dummy_template.id,
+            Role.name == new_role,
+        ).one()
+        assert dummy_group.roles.filter(
+            Role.object == "template",
+            Role.object_id == dummy_template.id,
+            Role.name == new_role,
+        ).one()
 
 
 def test_delete_template(client, dummy_template, user_session):

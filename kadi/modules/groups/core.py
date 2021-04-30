@@ -23,8 +23,8 @@ from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
+from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import add_role
 from kadi.modules.permissions.utils import delete_permissions
 from kadi.modules.permissions.utils import setup_permissions
 
@@ -164,8 +164,7 @@ def search_groups(query, sort="_score", hide_public=False, page=1, per_page=10):
     if hide_public:
         groups_query = groups_query.filter(Group.visibility != "public")
 
-    group_ids = groups_query.with_entities(Group.id)
-    group_ids = [group_id[0] for group_id in group_ids]
+    group_ids = [group.id for group in groups_query.with_entities(Group.id)]
 
     if query:
         query = Q("multi_match", query=query, fields=["*"], fuzziness="AUTO")

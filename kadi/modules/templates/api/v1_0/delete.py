@@ -21,7 +21,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.templates.core import delete_template as _delete_template
 from kadi.modules.templates.models import Template
 

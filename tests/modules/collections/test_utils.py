@@ -20,4 +20,4 @@ from kadi.modules.collections.utils import get_export_data
 def test_get_export_data(export_type, dummy_collection, user_context):
     """Test if collections are exported correctly."""
     with user_context():
-        assert get_export_data(dummy_collection, export_type=export_type) is not None
+        assert get_export_data(dummy_collection, export_type=export_type)

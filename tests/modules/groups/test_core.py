@@ -17,7 +17,7 @@ from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.core import restore_group
 from kadi.modules.groups.core import update_group
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.core import add_role
 
 
 def test_create_group(dummy_user):
@@ -30,9 +30,12 @@ def test_create_group(dummy_user):
         visibility="private",
     )
 
-    assert Group.query.filter_by(identifier="test").first().id == group.id
+    assert Group.query.filter_by(identifier="test").one().id == group.id
     assert group.plain_description == "test"
     assert group.revisions.count() == 1
+    assert dummy_user.roles.filter_by(
+        name="admin", object="group", object_id=group.id
+    ).one()
 
 
 def test_update_group(db, dummy_group, user_context):

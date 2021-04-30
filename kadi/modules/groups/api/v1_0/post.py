@@ -31,8 +31,8 @@ from kadi.modules.groups.core import purge_group as _purge_group
 from kadi.modules.groups.core import restore_group as _restore_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.core import permission_required
 from kadi.modules.permissions.schemas import UserRoleSchema
+from kadi.modules.permissions.utils import permission_required
 
 route = partial(bp.route, methods=["POST"])
 

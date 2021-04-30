@@ -69,7 +69,7 @@ def test_access_token_last_used(api_client, new_access_token):
     api_client(token).get(endpoint)
     last_used = access_token.last_used
 
-    assert last_used is not None
+    assert last_used
 
     api_client(token).get(endpoint)
 

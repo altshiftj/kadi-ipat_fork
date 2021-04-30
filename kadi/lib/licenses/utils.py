@@ -40,7 +40,7 @@ def update_licenses(license_url=None, catch_errors=True):
 
         for name, license_dict in licenses.items():
             title = license_dict["title"]
-            url = license_dict.get["url"] or None
+            url = license_dict["url"] or None
 
             license = License.query.filter_by(name=name).first()
 

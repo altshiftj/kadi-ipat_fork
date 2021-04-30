@@ -134,6 +134,7 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
 
 def test_get_resource_user_roles(dummy_group, dummy_record, dummy_user, new_user):
     """Test if determining the user roles of a resource works correctly."""
+
     # Create some additional user roles, one of which will be excluded.
     user = new_user()
     add_role(user, dummy_record, "member")
@@ -154,10 +155,9 @@ def test_get_resource_group_roles(
     dummy_group, dummy_record, dummy_user, new_group, new_user
 ):
     """Test if determining the group roles of a resource works correctly."""
+
     # Create a new group that is not readable by the dummy user.
     group = new_group(new_user())
-
-    # Add both group roles to the dummy record.
     add_role(dummy_group, dummy_record, "member")
     add_role(group, dummy_record, "member")
 

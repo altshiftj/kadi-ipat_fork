@@ -27,7 +27,7 @@ from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import delete_record as _delete_record
 from kadi.modules.records.files import delete_file as _delete_file
 from kadi.modules.records.models import File

@@ -31,7 +31,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import permission_required
+from kadi.modules.permissions.utils import permission_required
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 

@@ -17,12 +17,12 @@ from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.utils import add_role
+from kadi.modules.permissions.core import remove_role
 from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_user_roles
-from kadi.modules.permissions.utils import remove_role
 
 
 def add_links(model, relationship, resource_ids, user=None):
@@ -64,8 +64,8 @@ def add_roles(model, subject_ids, resource, role_name):
     """
     subjects = model.query.filter(model.id.in_(subject_ids))
 
-    # If the results contain the creator of a resource, nothing will happen as they have
-    # a role already, so no special handling is needed.
+    # If the subjects contain the creator of a resource, nothing will happen as they
+    # have a role already, so no special handling is needed.
     for subject in subjects:
         try:
             add_role(subject, resource.__tablename__, resource.id, role_name)
