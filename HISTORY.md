@@ -9,6 +9,10 @@
   If `firstname_attr` and `lastname_attr` are specified, they always take
   precedence over `displayname_attr`.
 
+**Fixes**
+
+* Fixed preview for archives not working in some corner cases.
+
 ## 0.12.0 (2021-04-23)
 
 **Changes**

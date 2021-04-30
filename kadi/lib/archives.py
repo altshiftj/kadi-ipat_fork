@@ -58,25 +58,36 @@ def get_archive_contents(filename, mimetype, max_entries=100):
                 },
             ]
     """
+    entries = []
+
     if mimetype == "application/zip":
         try:
             with zipfile.ZipFile(filename) as zip_file:
                 entries = zip_file.infolist()
+
+                if max_entries is not None:
+                    entries = entries[:max_entries]
+
         except zipfile.BadZipFile:
-            return []
+            return entries
 
     elif mimetype in ["application/gzip", "application/x-tar", "application/x-bzip2"]:
         try:
             with tarfile.open(filename) as tar_file:
-                entries = tar_file.getmembers()
+                num_entries = 0
+
+                for entry in tar_file:
+                    entries.append(entry)
+                    num_entries += 1
+
+                    if num_entries >= max_entries:
+                        break
+
         except tarfile.TarError:
-            return []
+            return entries
 
     else:
-        return []
-
-    if max_entries is not None:
-        entries = entries[:max_entries]
+        return entries
 
     contents = OrderedDict()
 
@@ -101,15 +112,26 @@ def get_archive_contents(filename, mimetype, max_entries=100):
             name = items[-1]
             parents = items[:-1]
 
-        current_folder = contents
-        for parent in parents:
-            current_folder = current_folder[parent]["children"]
+        current_dir = contents
 
-        current_folder[name] = {"is_dir": is_dir}
+        for parent in parents:
+            if parent not in current_dir:
+                # Depending on how the archive was created, not all directories might be
+                # listed separately.
+                current_dir[parent] = {"is_dir": True, "children": OrderedDict()}
+
+            current_dir = current_dir[parent]["children"]
+
+        # Depending on how the archive was created, some entries might be listed
+        # multiple times.
+        if name in current_dir:
+            continue
+
+        current_dir[name] = {"is_dir": is_dir}
         if not is_dir:
-            current_folder[name]["size"] = size
+            current_dir[name]["size"] = size
         else:
-            current_folder[name]["children"] = OrderedDict()
+            current_dir[name]["children"] = OrderedDict()
 
     return _archive_contents_to_list(contents)
 
