@@ -261,11 +261,12 @@ class AutoflaskBase(_AutoflaskBase):
 
     @property
     def version(self):
-        return self.options.get("version", None)
+        return self.options.get("version")
 
     @property
     def packages(self):
-        packages = self.options.get("packages", None)
+        packages = self.options.get("packages")
+
         if not packages:
             return None
 
@@ -273,7 +274,8 @@ class AutoflaskBase(_AutoflaskBase):
 
     @property
     def methods(self):
-        methods = self.options.get("methods", None)
+        methods = self.options.get("methods")
+
         if not methods:
             return None
 

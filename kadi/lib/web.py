@@ -339,7 +339,8 @@ def get_error_description(status_code):
     :param status_code: The HTTP status code.
     :return: The error description.
     """
-    exc = default_exceptions.get(status_code, None)
+    exc = default_exceptions.get(status_code)
+
     if exc is not None:
         return exc.description
 

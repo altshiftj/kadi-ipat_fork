@@ -80,7 +80,7 @@ def get_archive_contents(filename, mimetype, max_entries=100):
                     entries.append(entry)
                     num_entries += 1
 
-                    if num_entries >= max_entries:
+                    if max_entries is not None and num_entries >= max_entries:
                         break
 
         except tarfile.TarError:

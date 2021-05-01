@@ -21,7 +21,7 @@ from kadi.modules.records.models import TemporaryFile
 
 def _get_task_result(task, key):
     if task.result is not None:
-        return task.result.get(key, None)
+        return task.result.get(key)
 
     return None
 
