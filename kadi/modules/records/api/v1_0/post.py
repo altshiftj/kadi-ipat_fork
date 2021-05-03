@@ -103,7 +103,9 @@ def add_record_link(id, schema):
     )
     db.session.commit()
 
-    return json_response(201, RecordLinkSchema().dump(record_link))
+    return json_response(
+        201, RecordLinkSchema(exclude=["record_from"]).dump(record_link)
+    )
 
 
 @route("/records/<int:id>/collections")

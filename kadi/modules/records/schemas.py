@@ -20,6 +20,7 @@ from marshmallow.validate import ValidationError
 
 from .models import File
 from .models import Record
+from .models import RecordLink
 from .models import Upload
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -192,7 +193,11 @@ class RecordLinkSchema(KadiSchema):
 
     record_to = fields.Nested(RecordSchema, required=True)
 
-    name = fields.String(required=True)
+    name = NonEmptyString(
+        required=True,
+        filters=[normalize],
+        validate=Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
+    )
 
     created_at = fields.DateTime(dump_only=True)
 

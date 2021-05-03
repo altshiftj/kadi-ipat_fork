@@ -12,6 +12,7 @@
 **Fixes**
 
 * Fixed preview for archives not working in some corner cases.
+* Added missing metadata validation when creating record links via the API.
 
 ## 0.12.0 (2021-04-23)
 

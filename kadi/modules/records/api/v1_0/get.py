@@ -304,7 +304,9 @@ def get_record_link(record_id, link_id):
     ):
         abort(403)
 
-    return json_response(200, RecordLinkSchema().dump(record_link))
+    return json_response(
+        200, RecordLinkSchema(exclude=["record_from"]).dump(record_link)
+    )
 
 
 @route("/records/<int:id>/collections")
