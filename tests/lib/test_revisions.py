@@ -47,6 +47,9 @@ def test_create_revision(dummy_record, dummy_user):
     second_revision = dummy_record.ordered_revisions.first()
 
     assert dummy_record.revisions.count() == 2
+    assert first_revision.child.id == second_revision.id
+    assert second_revision._model_class == dummy_record.__class__
+    assert second_revision.revision.user_id == dummy_user.id
     assert second_revision.parent.id == first_revision.id
     assert second_revision.title == dummy_record.title
     assert second_revision.identifier == identifier
@@ -68,19 +71,19 @@ def test_object_revision_schema(dummy_record, dummy_user, user_context):
     with user_context():
         update_record(dummy_record, tags=["test"])
 
-    revision = dummy_record.ordered_revisions.first()
+        revision = dummy_record.ordered_revisions.first()
 
-    schema = ObjectRevisionSchema(
-        schema=RecordSchema,
-        api_endpoint="api.get_record_revision",
-        view_endpoint="records.view_record_revision",
-        endpoint_args={"record_id": dummy_record.id},
-    )
-    data = schema.dump(revision)
+        schema = ObjectRevisionSchema(
+            schema=RecordSchema,
+            api_endpoint="api.get_record_revision",
+            view_endpoint="records.view_record_revision",
+            endpoint_args={"record_id": dummy_record.id},
+        )
+        data = schema.dump(revision)
 
-    assert data["object_id"] == dummy_record.id
-    assert "test" in data["data"]["tags"]
-    assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
+        assert data["object_id"] == dummy_record.id
+        assert data["data"]["tags"] == ["test"]
+        assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
 
 
 def test_get_revision_columns(monkeypatch):

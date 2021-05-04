@@ -18,21 +18,22 @@ from kadi.modules.notifications.models import Notification
 
 def test_create_notification_data(dummy_user):
     """Test if creating notification data works correctly."""
-    notification_name = "test"
+    name = "test"
 
-    notification = Notification.create(user=dummy_user, name=notification_name)
+    notification = Notification.create(user=dummy_user, name=name)
     title, body = create_notification_data(notification)
 
-    assert title == body == notification_name
+    assert title == body == name
 
 
 def test_dismiss_notification(db, dummy_user):
     """Test if dismissing notifications works correctly."""
-    notification_name = "test"
+    name = "test"
 
-    notification = Notification.create(user=dummy_user, name=notification_name)
+    notification = Notification.create(user=dummy_user, name=name)
     db.session.commit()
+
     dismiss_notification(notification)
     db.session.commit()
 
-    assert Notification.query.filter_by(name=notification_name).first() is None
+    assert Notification.query.filter_by(name=name).first() is None

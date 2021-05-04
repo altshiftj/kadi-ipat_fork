@@ -24,12 +24,13 @@ def test_get_access_tokens(client, user_session):
         check_api_response(response)
 
 
-def test_remove_access_token(client, dummy_access_token, user_session):
+def test_remove_access_token(client, db, dummy_access_token, user_session):
     """Test the internal "api.remove_access_token" endpoint."""
     access_token = AccessToken.get_by_token(dummy_access_token)
 
     with user_session():
         response = client.delete(url_for("api.remove_access_token", id=access_token.id))
+        db.session.commit()
 
         check_api_response(response, status_code=204)
         assert not AccessToken.query.all()
@@ -39,8 +40,7 @@ def test_get_trash(api_client, dummy_access_token, dummy_record, user_context):
     """Test the "api.get_trash" endpoint."""
     with user_context():
         delete_record(dummy_record)
+        response = api_client(dummy_access_token).get(url_for("api.get_trash"))
 
-    response = api_client(dummy_access_token).get(url_for("api.get_trash"))
-
-    check_api_response(response)
-    assert response.get_json()["items"][0]["id"] == dummy_record.id
+        check_api_response(response)
+        assert response.get_json()["items"][0]["id"] == dummy_record.id

@@ -187,12 +187,12 @@ def test_restore_record(api_client, db, dummy_access_token, dummy_record, user_c
         delete_record(dummy_record)
         db.session.commit()
 
-    response = api_client(dummy_access_token).post(
-        url_for("api.restore_record", id=dummy_record.id)
-    )
+        response = api_client(dummy_access_token).post(
+            url_for("api.restore_record", id=dummy_record.id)
+        )
 
-    check_api_response(response)
-    assert dummy_record.state == "active"
+        check_api_response(response)
+        assert dummy_record.state == "active"
 
 
 def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_context):
@@ -201,9 +201,9 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
         delete_record(dummy_record)
         db.session.commit()
 
-    response = api_client(dummy_access_token).post(
-        url_for("api.purge_record", id=dummy_record.id)
-    )
+        response = api_client(dummy_access_token).post(
+            url_for("api.purge_record", id=dummy_record.id)
+        )
 
-    check_api_response(response, status_code=202)
-    assert Record.query.get(dummy_record.id) is None
+        check_api_response(response, status_code=202)
+        assert Record.query.get(dummy_record.id) is None

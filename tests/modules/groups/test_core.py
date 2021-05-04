@@ -70,8 +70,8 @@ def test_purge_group(db, dummy_group, new_user, user_context):
     """Test if groups are purged correctly."""
     with user_context():
         user = new_user()
-
         add_role(user, "group", dummy_group.id, "member")
+        db.session.commit()
 
         purge_group(dummy_group)
         db.session.commit()

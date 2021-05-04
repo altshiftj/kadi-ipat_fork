@@ -58,7 +58,7 @@ def test_delete_file(dummy_file, dummy_record, new_upload, user_context):
         assert upload.state == "inactive"
 
 
-def test_remove_files(monkeypatch, tmp_path, new_file, new_upload):
+def test_remove_files(monkeypatch, tmp_path, db, new_file, new_upload):
     """Test if removing files works correctly."""
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
@@ -69,8 +69,10 @@ def test_remove_files(monkeypatch, tmp_path, new_file, new_upload):
     save_chunk(
         upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
+    db.session.commit()
 
     remove_files(file, delete_from_db=False)
+    db.session.commit()
 
     assert file.state == "deleted"
     assert file.revisions.count() == 1
@@ -78,6 +80,7 @@ def test_remove_files(monkeypatch, tmp_path, new_file, new_upload):
     assert not os.listdir(tmp_path)
 
     remove_files(file, delete_from_db=True)
+    db.session.commit()
 
     assert not File.query.all()
 
@@ -139,6 +142,7 @@ def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_u
     LocalStorage().save(dst, BytesIO(file_data))
 
     remove_temporary_files(temporary_file)
+    db.session.commit()
 
     assert not TemporaryFile.query.all()
     assert not os.listdir(tmp_path)

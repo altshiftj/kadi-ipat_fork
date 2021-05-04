@@ -44,12 +44,12 @@ def test_restore_group(api_client, db, dummy_access_token, dummy_group, user_con
         delete_group(dummy_group)
         db.session.commit()
 
-    response = api_client(dummy_access_token).post(
-        url_for("api.restore_group", id=dummy_group.id)
-    )
+        response = api_client(dummy_access_token).post(
+            url_for("api.restore_group", id=dummy_group.id)
+        )
 
-    check_api_response(response)
-    assert dummy_group.state == "active"
+        check_api_response(response)
+        assert dummy_group.state == "active"
 
 
 def test_purge_group(api_client, db, dummy_access_token, dummy_group, user_context):
@@ -58,9 +58,9 @@ def test_purge_group(api_client, db, dummy_access_token, dummy_group, user_conte
         delete_group(dummy_group)
         db.session.commit()
 
-    response = api_client(dummy_access_token).post(
-        url_for("api.purge_group", id=dummy_group.id)
-    )
+        response = api_client(dummy_access_token).post(
+            url_for("api.purge_group", id=dummy_group.id)
+        )
 
-    check_api_response(response, status_code=204)
-    assert Group.query.get(dummy_group.id) is None
+        check_api_response(response, status_code=204)
+        assert Group.query.get(dummy_group.id) is None

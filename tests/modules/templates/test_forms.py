@@ -16,11 +16,9 @@ from kadi.modules.templates.forms import NewExtrasTemplateForm
 from kadi.modules.templates.forms import NewRecordTemplateForm
 
 
-def test_new_record_template_form(db, dummy_template, dummy_record, dummy_user):
+def test_new_record_template_form(dummy_template, dummy_record, dummy_user):
     """Test if prefilling a "NewRecordTemplateForm" with a template works correctly."""
     license = License.create(name="name", title="title")
-    db.session.commit()
-
     dummy_template.data = {
         "type": "test",
         "license": "name",
@@ -40,7 +38,7 @@ def test_new_record_template_form(db, dummy_template, dummy_record, dummy_user):
     assert form.record_extras.data == dummy_template.data["extras"]
 
 
-def test_new_extras_template_form_template(db, dummy_user, new_template):
+def test_new_extras_template_form_template(dummy_user, new_template):
     """Test if prefilling a "NewExtrasTemplateForm" with a template works correctly."""
     template = new_template(
         type="extras", data=[{"type": "str", "key": "test", "value": "test"}]
@@ -51,7 +49,7 @@ def test_new_extras_template_form_template(db, dummy_user, new_template):
     assert form.extras.data == template.data
 
 
-def test_new_extras_template_form_record(db, dummy_record, dummy_user):
+def test_new_extras_template_form_record(dummy_record, dummy_user):
     """Test if prefilling a "NewExtrasTemplateForm" with a record works correctly."""
     dummy_record.extras = [
         {"type": "str", "key": "test", "value": "test"},

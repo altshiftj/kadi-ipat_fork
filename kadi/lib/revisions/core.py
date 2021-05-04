@@ -174,7 +174,11 @@ def _make_revision_model(model, classname, tablename):
             db.Integer, db.ForeignKey(f"{tablename}.id"), nullable=True
         ),
         # Parent revision relationship.
-        "parent": db.relationship(classname, remote_side=f"{classname}.id"),
+        "parent": db.relationship(
+            classname,
+            remote_side=f"{classname}.id",
+            backref=db.backref("child", uselist=False),
+        ),
     }
 
     for column in columns:

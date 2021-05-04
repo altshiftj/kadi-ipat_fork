@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from kadi.ext.db import db
 from kadi.lib.utils import get_class_by_name
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.utils import set_system_role
+from kadi.modules.permissions.core import set_system_role
 
 
 class AuthProviderBase(ABC):

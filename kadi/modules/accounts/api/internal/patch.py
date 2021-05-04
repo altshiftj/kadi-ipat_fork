@@ -23,8 +23,8 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.modules.accounts.models import User
+from kadi.modules.permissions.core import set_system_role
 from kadi.modules.permissions.schemas import RoleSchema
-from kadi.modules.permissions.utils import set_system_role
 
 
 route = partial(bp.route, methods=["PATCH"])

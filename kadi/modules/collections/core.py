@@ -24,9 +24,9 @@ from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import add_role
+from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import delete_permissions
-from kadi.modules.permissions.utils import setup_permissions
+from kadi.modules.permissions.core import setup_permissions
 
 
 def create_collection(

@@ -33,7 +33,7 @@ def test_delete_upload(dummy_upload):
     assert dummy_upload.state == "inactive"
 
 
-def test_remove_uploads(monkeypatch, tmp_path, new_upload):
+def test_remove_uploads(monkeypatch, tmp_path, db, new_upload):
     """Test if removing uploads works correctly."""
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
@@ -43,8 +43,10 @@ def test_remove_uploads(monkeypatch, tmp_path, new_upload):
     save_chunk(
         upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
+    db.session.commit()
 
     remove_uploads(upload)
+    db.session.commit()
 
     assert not Upload.query.all()
     assert not os.listdir(tmp_path)

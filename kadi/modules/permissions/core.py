@@ -266,3 +266,95 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
         object_instance.update_timestamp()
 
     return True
+
+
+def set_system_role(user, system_role):
+    """Set an existing system role for a given user.
+
+    :param user: The user to set the system role for.
+    :param system_role: The name of the system role to set.
+    :return: ``True`` if the system role was set successfully, ``False`` if the given
+        system role does not exist.
+    """
+    new_role = Role.query.filter_by(
+        name=system_role, object=None, object_id=None
+    ).first()
+
+    if new_role is None:
+        return False
+
+    user_roles = user.roles.filter(Role.object.is_(None), Role.object_id.is_(None))
+    # As in certain circumstances (e.g. merging two users) a user may have different
+    # system roles, all of them will be removed.
+    for role in user_roles:
+        user.roles.remove(role)
+
+    user.roles.append(new_role)
+    return True
+
+
+def setup_permissions(object_name, object_id):
+    """Setup the default permissions of an object.
+
+    The default actions and roles have to be specified in a ``Meta.permissions``
+    attribute in each model.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        class Foo:
+            class Meta:
+                permissions = {
+                    "actions": [
+                        ("read", "Read this object."),
+                        ("update", "Edit this object."),
+                    ],
+                    "roles": [("admin", ["read", "update"])],
+                }
+
+    :param object_name: The type of object the permissions refer to.
+    :param object_id: The ID of the object.
+    :return: ``True`` if the permissions were set up successfully, ``False`` otherwise.
+    :raises ValueError: If no object with the given arguments exists.
+    """
+    model = get_class_by_tablename(object_name)
+    object_instance = model.query.get(object_id)
+
+    if object_instance is None:
+        raise ValueError(f"Object '{object_name}' with ID {object_id} does not exist.")
+
+    permissions = {}
+    for action, _ in model.Meta.permissions["actions"]:
+        permission = Permission.create(
+            action=action, object=object_name, object_id=object_id
+        )
+
+        permissions[action] = permission
+
+    for name, actions in model.Meta.permissions["roles"]:
+        role = Role.create(name=name, object=object_name, object_id=object_id)
+
+        for action in actions:
+            role.permissions.append(permissions[action])
+
+    return True
+
+
+def delete_permissions(object_name, object_id):
+    """Delete all permissions of an object.
+
+    :param object_name: The type of object the permissions refer to.
+    :param object_id: The ID of the object.
+    """
+    roles = Role.query.filter(Role.object == object_name, Role.object_id == object_id)
+
+    for role in roles:
+        db.session.delete(role)
+
+    permissions = Permission.query.filter(
+        Permission.object == object_name, Permission.object_id == object_id
+    )
+
+    for permission in permissions:
+        db.session.delete(permission)

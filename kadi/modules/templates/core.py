@@ -18,8 +18,8 @@ from .models import Template
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.utils import delete_permissions
-from kadi.modules.permissions.utils import setup_permissions
+from kadi.modules.permissions.core import delete_permissions
+from kadi.modules.permissions.core import setup_permissions
 
 
 def create_template(*, identifier, title, type, data, creator=None):

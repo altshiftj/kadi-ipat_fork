@@ -21,13 +21,12 @@ from kadi.modules.records.models import File
 
 
 def test_new_record_form_record(
-    db, dummy_collection, dummy_record, dummy_user, new_collection, new_user
+    dummy_collection, dummy_record, dummy_user, new_collection, new_user
 ):
     """Test if prefilling a "NewRecordForm" with a record works correctly."""
-    license = License.create(name="name", title="title")
-    db.session.commit()
-
     tag = "test"
+    license = License.create(name="name", title="title")
+
     dummy_record.set_tags([tag])
     dummy_record.type = "test"
     dummy_record.license = license
@@ -53,11 +52,9 @@ def test_new_record_form_record(
     )
 
 
-def test_new_record_form_template(db, dummy_template, dummy_user, new_collection):
+def test_new_record_form_template(dummy_template, dummy_user, new_collection):
     """Test if prefilling a "NewRecordForm" with a template works correctly."""
     license = License.create(name="name", title="title")
-    db.session.commit()
-
     dummy_template.data = {
         "title": "test",
         "type": "test",

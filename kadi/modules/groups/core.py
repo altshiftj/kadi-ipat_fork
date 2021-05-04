@@ -24,9 +24,9 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.modules.permissions.core import add_role
+from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import delete_permissions
-from kadi.modules.permissions.utils import setup_permissions
+from kadi.modules.permissions.core import setup_permissions
 
 
 def create_group(

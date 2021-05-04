@@ -73,12 +73,12 @@ def test_restore_collection(
         delete_collection(dummy_collection)
         db.session.commit()
 
-    response = api_client(dummy_access_token).post(
-        url_for("api.restore_collection", id=dummy_collection.id)
-    )
+        response = api_client(dummy_access_token).post(
+            url_for("api.restore_collection", id=dummy_collection.id)
+        )
 
-    check_api_response(response)
-    assert dummy_collection.state == "active"
+        check_api_response(response)
+        assert dummy_collection.state == "active"
 
 
 def test_purge_collection(
@@ -89,9 +89,9 @@ def test_purge_collection(
         delete_collection(dummy_collection)
         db.session.commit()
 
-    response = api_client(dummy_access_token).post(
-        url_for("api.purge_collection", id=dummy_collection.id)
-    )
+        response = api_client(dummy_access_token).post(
+            url_for("api.purge_collection", id=dummy_collection.id)
+        )
 
-    check_api_response(response, status_code=204)
-    assert Collection.query.get(dummy_collection.id) is None
+        check_api_response(response, status_code=204)
+        assert Collection.query.get(dummy_collection.id) is None

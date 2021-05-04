@@ -96,12 +96,13 @@ def test_purge_record(
         user = new_user()
         record = new_record()
 
+        add_role(user, "record", dummy_record.id, "member")
+        add_link(dummy_record.collections, dummy_collection)
         TemporaryFile.create(
             record=dummy_record, creator=dummy_user, name="test.txt", size=0
         )
         RecordLink.create(name="test", record_from=dummy_record, record_to=record)
-        add_link(dummy_record.collections, dummy_collection)
-        add_role(user, "record", dummy_record.id, "member")
+        db.session.commit()
 
         purge_record(dummy_record)
         db.session.commit()

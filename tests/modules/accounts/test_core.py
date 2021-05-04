@@ -35,12 +35,11 @@ def test_purge_user(
     assert not User.query.all()
 
 
-def test_merge_users(db, dummy_record, dummy_user, new_user):
+def test_merge_users(dummy_record, dummy_user, new_user):
     """Test if merging multiple users works correctly."""
     new_username = "test"
     user = new_user(username=new_username)
     merge_users(user, dummy_user)
-    db.session.commit()
 
     assert dummy_user.new_user_id == user.id
     assert dummy_user.is_merged

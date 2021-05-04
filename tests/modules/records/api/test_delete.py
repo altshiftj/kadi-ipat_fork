@@ -45,6 +45,7 @@ def test_remove_record_link(
             "api.remove_record_link", record_id=dummy_record.id, link_id=record_link.id
         )
     )
+    db.session.commit()
 
     check_api_response(response, status_code=204)
     assert not RecordLink.query.all()

@@ -14,9 +14,11 @@
 import pytest
 
 from kadi.modules.permissions.core import add_role
+from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import remove_role
+from kadi.modules.permissions.core import set_system_role
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
 
@@ -224,3 +226,49 @@ def test_remove_role(dummy_record, new_user):
         is None
     )
     assert dummy_record.last_modified != prev_timestamp
+
+
+def test_set_system_role(dummy_user):
+    """Test if system roles are set correctly."""
+    role_query = dummy_user.roles.filter(
+        Role.object.is_(None), Role.object_id.is_(None)
+    )
+
+    assert not set_system_role(dummy_user, "test")
+    assert role_query.one().name == "member"
+
+    assert set_system_role(dummy_user, "admin")
+    assert role_query.one().name == "admin"
+
+
+@pytest.mark.parametrize(
+    "fixture", ["dummy_record", "dummy_collection", "dummy_group", "dummy_template"]
+)
+def test_setup_permissions(fixture, getfixture, dummy_user):
+    """Test if the default permissions of created resources are set up correctly."""
+    resource = getfixture(fixture)
+    model = resource.__class__
+    object_name = model.__tablename__
+
+    for name, actions in model.Meta.permissions["roles"]:
+        role = Role.query.filter_by(
+            name=name, object=object_name, object_id=resource.id
+        ).one()
+
+        for action in actions:
+            permission = Permission.query.filter_by(
+                action=action, object=object_name, object_id=resource.id
+            ).one()
+
+            assert permission in role.permissions
+
+
+def test_delete_permissions(db, dummy_record):
+    """Test if deleting permissions works correctly."""
+    delete_permissions("record", dummy_record.id)
+    db.session.commit()
+
+    assert not Permission.query.filter_by(
+        object="record", object_id=dummy_record.id
+    ).all()
+    assert not Role.query.filter_by(object="record", object_id=dummy_record.id).all()

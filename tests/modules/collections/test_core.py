@@ -75,9 +75,9 @@ def test_purge_collection(db, dummy_collection, dummy_record, new_user, user_con
     """Test if collections are purged correctly."""
     with user_context():
         user = new_user()
-
-        add_link(dummy_collection.records, dummy_record)
         add_role(user, "collection", dummy_collection.id, "member")
+        add_link(dummy_collection.records, dummy_record)
+        db.session.commit()
 
         purge_collection(dummy_collection)
         db.session.commit()
