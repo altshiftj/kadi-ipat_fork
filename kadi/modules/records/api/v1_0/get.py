@@ -111,7 +111,7 @@ def _parse_extra_search_queries(extras_str):
     "mimetype",
     [],
     multiple=True,
-    parse=[lower, normalize],
+    parse=[lower, strip],
     description="MIME types to filter the records with.",
 )
 @qparam(
@@ -210,7 +210,7 @@ def get_record_by_identifier(identifier):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the record links by their link name or the linked"
     " records by their title or identifier.",
 )
@@ -316,7 +316,7 @@ def get_record_link(record_id, link_id):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the collections by their title or identifier.",
 )
 @qparam(
@@ -407,7 +407,7 @@ def get_record_user_roles(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )
 @status(
@@ -503,7 +503,9 @@ def get_record_revision(record_id, revision_id):
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
-@qparam("filter", "", parse=strip, description="A query to filter the files by name.")
+@qparam(
+    "filter", "", parse=normalize, description="A query to filter the files by name."
+)
 @status(
     200,
     "Return a paginated list of files, sorted by last modification date in descending"

@@ -21,6 +21,8 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import clamp
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.web import download_bytes
 from kadi.lib.web import download_string
@@ -151,7 +153,7 @@ def download_temporary_file(record_id, temporary_file_id):
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=normalize)
 @qparam("exclude", [], multiple=True, type=int)
 @qparam("action", ["read"], multiple=True)
 def select_records(qparams):
@@ -172,7 +174,7 @@ def select_records(qparams):
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=normalize)
 def select_record_types(qparams):
     """Search record types in dynamic selections.
 
@@ -203,7 +205,7 @@ def select_record_types(qparams):
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=strip)
 def select_mimetypes(qparams):
     """Search MIME types of record files in dynamic selections.
 

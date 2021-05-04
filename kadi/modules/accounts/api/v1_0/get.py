@@ -26,6 +26,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
+from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -191,7 +192,7 @@ def _get_user_resources(resource_creator, resource_viewer, model, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the records by their title or identifier.",
 )
 @qparam(
@@ -250,7 +251,7 @@ def get_user_records(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the collections by their title or identifier.",
 )
 @qparam(
@@ -311,7 +312,7 @@ def get_user_collections(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the templates by their title or identifier.",
 )
 @qparam(
@@ -371,7 +372,7 @@ def get_user_templates(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )
 @status(

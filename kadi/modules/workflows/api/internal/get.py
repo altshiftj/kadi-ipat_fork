@@ -20,7 +20,7 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
-from kadi.lib.conversion import strip
+from kadi.lib.conversion import normalize
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.permissions.core import get_permitted_objects
@@ -36,7 +36,7 @@ route = partial(bp.route, methods=["GET"])
 @login_required
 @internal_endpoint
 @paginated
-@qparam("filter", "", parse=strip)
+@qparam("filter", "", parse=normalize)
 def get_tools(page, per_page, qparams):
     """Get all tool files.
 

@@ -23,6 +23,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
+from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
@@ -240,7 +241,7 @@ def _get_shared_resources(group, model, filter_term):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the records by their title or identifier.",
 )
 def get_group_records(id, page, per_page, qparams):
@@ -277,7 +278,7 @@ def get_group_records(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the collections by their title or identifier.",
 )
 def get_group_collections(id, page, per_page, qparams):
@@ -314,7 +315,7 @@ def get_group_collections(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the templates by their title or identifier.",
 )
 def get_group_templates(id, page, per_page, qparams):

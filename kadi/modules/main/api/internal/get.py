@@ -21,6 +21,8 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
 from kadi.lib.licenses.models import License
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import qparam
@@ -39,7 +41,7 @@ route = partial(bp.route, methods=["GET"])
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=normalize)
 @qparam("type", "")
 def select_tags(qparams):
     """Search tags in dynamic selections.
@@ -89,7 +91,7 @@ def select_tags(qparams):
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=strip)
 def select_licenses(qparams):
     """Search licenses in dynamic selections.
 
@@ -116,7 +118,7 @@ def select_licenses(qparams):
 @route("/search", v=None)
 @login_required
 @internal_endpoint
-@qparam("query", "")
+@qparam("query", "", parse=normalize)
 def search_resources(qparams):
     """Search for different resources.
 

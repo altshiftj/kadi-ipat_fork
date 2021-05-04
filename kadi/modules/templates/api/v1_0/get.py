@@ -23,6 +23,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
+from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
@@ -46,7 +47,7 @@ route = partial(bp.route, methods=["GET"])
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the templates by their title or identifier.",
 )
 @status(
@@ -147,7 +148,7 @@ def get_template_user_roles(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )
 @status(

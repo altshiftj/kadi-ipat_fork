@@ -124,7 +124,7 @@ def get_collection_by_identifier(identifier):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the records by their title or identifier.",
 )
 @qparam(
@@ -215,7 +215,7 @@ def get_collection_user_roles(id, page, per_page, qparams):
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )
 @status(

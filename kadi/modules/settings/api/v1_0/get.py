@@ -23,7 +23,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
-from kadi.lib.conversion import strip
+from kadi.lib.conversion import normalize
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -42,7 +42,7 @@ route = partial(bp.route, methods=["GET"])
 @qparam(
     "filter",
     "",
-    parse=strip,
+    parse=normalize,
     description="A query to filter the resources in the trash by their title or"
     " identifier.",
 )

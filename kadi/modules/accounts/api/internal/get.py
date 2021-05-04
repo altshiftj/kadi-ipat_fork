@@ -25,6 +25,7 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.conversion import strip
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -59,7 +60,7 @@ def preview_user_image(id):
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=strip)
 @qparam("exclude", [], multiple=True, type=int)
 def select_users(qparams):
     """Search users in dynamic selections.

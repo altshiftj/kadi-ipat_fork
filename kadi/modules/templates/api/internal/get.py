@@ -19,6 +19,7 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
+from kadi.lib.conversion import normalize
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.permissions.core import get_permitted_objects
@@ -32,7 +33,7 @@ route = partial(bp.route, methods=["GET"])
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=normalize)
 @qparam("type", None)
 def select_templates(qparams):
     """Search templates in dynamic selections.

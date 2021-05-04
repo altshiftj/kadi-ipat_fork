@@ -20,6 +20,7 @@ from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
+from kadi.lib.conversion import normalize
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
@@ -50,7 +51,7 @@ def preview_group_image(id):
 @login_required
 @internal_endpoint
 @qparam("page", 1, type=int)
-@qparam("term", "")
+@qparam("term", "", parse=normalize)
 @qparam("exclude", [], multiple=True, type=int)
 @qparam("action", ["read"], multiple=True)
 def select_groups(qparams):
