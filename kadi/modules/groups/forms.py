@@ -69,7 +69,7 @@ class BaseGroupForm(KadiForm):
         ],
         description=_l(
             "Public visibility automatically grants any logged-in user read permissions"
-            " for this group. More fine granular permissions can be specified"
+            " for this group. More fine-grained permissions can be specified"
             " separately."
         ),
     )

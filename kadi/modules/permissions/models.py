@@ -21,7 +21,7 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class Permission(SimpleReprMixin, db.Model):
-    """Model representing fine granular permissions.
+    """Model representing fine-grained permissions.
 
     Each permission is associated with a specific type of object, a related action and
     optionally an ID referring to a specific object instance.

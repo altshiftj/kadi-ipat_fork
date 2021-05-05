@@ -523,7 +523,7 @@ db.Table(
 )
 
 
-# Auxiliary table for fine granular user permissions. Currently still unused, as user
+# Auxiliary table for fine-grained user permissions. Currently still unused, as user
 # permissions are managed in bulk via roles.
 db.Table(
     "user_permission",

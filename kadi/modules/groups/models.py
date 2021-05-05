@@ -182,7 +182,7 @@ db.Table(
 )
 
 
-# Auxiliary table for fine granular group permissions. Currently still unused, as group
+# Auxiliary table for fine-grained group permissions. Currently still unused, as group
 # permissions are managed in bulk via roles.
 db.Table(
     "group_permission",

@@ -111,7 +111,7 @@ class BaseRecordForm(KadiForm):
         ],
         description=_l(
             "Public visibility automatically grants any logged-in user read permissions"
-            " for this record. More fine granular permissions can be specified"
+            " for this record. More fine-grained permissions can be specified"
             " separately."
         ),
     )

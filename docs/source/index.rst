@@ -27,7 +27,7 @@ project can be found `here <https://gitlab.com/iam-cms/kadi>`__.
 
 .. note::
     Just as Kadi4Mat itself, this documentation is still under development and
-    may not cover all aspects and details of Kadi4Mat yet.
+    may not cover all aspects and details of the project yet.
 
 Installation
 ------------

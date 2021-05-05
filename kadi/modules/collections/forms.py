@@ -82,7 +82,7 @@ class BaseCollectionForm(KadiForm):
         ],
         description=_l(
             "Public visibility automatically grants any logged-in user read permissions"
-            " for this collection. More fine granular permissions can be specified"
+            " for this collection. More fine-grained permissions can be specified"
             " separately."
         ),
     )
