@@ -13,6 +13,7 @@
 
 * Fixed preview for archives not working in some corner cases.
 * Added missing metadata validation when creating record links via the API.
+* Fixed search field in static selections also not receiving focus anymore.
 
 ## 0.12.0 (2021-04-23)
 

@@ -17,14 +17,15 @@ import sys
 from kadi.version import __version__
 
 
+# Use the development environment when importing the application.
+os.environ["FLASK_ENV"] = "development"
+
+
 # Configuration file for the Sphinx documentation builder.
 #
 # This file only contains a selection of the most common options. For a full
 # list see the documentation:
 # http://www.sphinx-doc.org/en/master/config
-
-# Use the development environment when importing the application.
-os.environ["FLASK_ENV"] = "development"
 
 # -- Path setup --------------------------------------------------------------
 
@@ -67,6 +68,7 @@ exclude_patterns = []
 
 # Change master doc from 'contents' to 'index'.
 master_doc = "index"
+
 
 # -- Options for HTML output -------------------------------------------------
 

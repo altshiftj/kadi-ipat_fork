@@ -89,6 +89,12 @@ export default {
       });
 
       select.on('select2:select', (e) => this.input = e.params.data.id);
+
+      // Workaround for the search input not receiving focus using the newest jQuery version.
+      select.on('select2:open', () => {
+        const searchInput = document.querySelector(`[aria-controls=select2-${this.field.id}-results]`);
+        searchInput.focus();
+      });
     }
 
     for (const choice of this.field.choices) {
@@ -101,7 +107,9 @@ export default {
     this.input = this.field.choices[0][0];
   },
   beforeDestroy() {
-    $(this.$refs.select).select2('destroy');
+    if (this.enableSearch) {
+      $(this.$refs.select).select2('destroy');
+    }
   },
 };
 </script>
