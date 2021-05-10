@@ -18,7 +18,7 @@
       <i class="fas fa-exclamation-triangle mr-1"></i> {{ error }}
     </div>
     <div v-else>
-      <div class="toolbar mr-1">
+      <div class="toolbar mr-1" v-if="!loading">
         <button title="Toggle wireframe" type="button" class="btn btn-link text-muted" @click="toggleWireframe">
           <i class="fas fa-cube"></i>
         </button>
@@ -28,6 +28,9 @@
         <button title="Toggle fullscreen" type="button" class="btn btn-link text-muted" @click="toggleFullscreen">
           <i class="fas fa-expand"></i>
         </button>
+      </div>
+      <div class="text-muted ml-1" v-if="loading">
+        <i class="fas fa-circle-notch fa-spin mr-1"></i> Loading model...
       </div>
       <div class="render-container" ref="renderContainer"></div>
     </div>
@@ -61,6 +64,7 @@ export default {
       controls: null,
       mesh: null,
       distance: 0,
+      loading: true,
       error: '',
     };
   },
@@ -108,6 +112,8 @@ export default {
       this.controls.update();
     },
     onLoad(geometry) {
+      this.loading = false;
+
       this.renderer = new THREE.WebGLRenderer({antialias: true});
       this.renderer.setPixelRatio(window.devicePixelRatio);
       this.$refs.renderContainer.appendChild(this.renderer.domElement);
@@ -137,8 +143,10 @@ export default {
 
       window.addEventListener('resize', this.resizeView);
     },
-    onError() {
+    onError(error) {
+      this.loading = false;
       this.error = 'Error loading model.';
+      console.error(error);
     },
   },
   mounted() {
