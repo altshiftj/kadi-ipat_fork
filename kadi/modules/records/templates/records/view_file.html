@@ -88,8 +88,8 @@
       <div v-if="previewData">
         {{ template_hook("kadi_get_preview_components", file=file) }}
 
-        <div v-if="previewData.type.startsWith('text;')">
-          <text-viewer :text="previewData.data" :encoding="previewData.type.split(';')[1]"></text-viewer>
+        <div v-if="previewData.type === 'text'">
+          <text-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></text-viewer>
         </div>
       </div>
       <div v-if="previewData">

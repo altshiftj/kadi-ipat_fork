@@ -13,12 +13,14 @@
    - limitations under the License. -->
 
 <template>
-  <div :class="{'card bg-light': showBorder}">
-    <div :class="{'mt-3 mx-3': showBorder}">
-      <!-- eslint-disable-next-line max-len -->
-      <pre><span v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}</span>  {{ `${line}\n` }}</span></pre>
-      <div class="mb-2" v-if="encoding">
-        <small class="text-muted">{{ i18n.t('misc.detectedEncoding') }} {{ encoding.toUpperCase() }}</small>
+  <div>
+    <div class="mb-2" v-if="encoding">
+      <small class="text-muted">{{ i18n.t('misc.detectedEncoding') }} {{ encoding.toUpperCase() }}</small>
+    </div>
+    <div :class="{'card bg-light': showBorder}">
+      <div :class="{'mt-3 mx-3': showBorder}">
+        <!-- eslint-disable-next-line max-len -->
+        <pre><span v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}  </span>{{ `${line}\n` }}</span></pre>
       </div>
     </div>
   </div>
@@ -32,21 +34,11 @@
 
 <script>
 export default {
-  data() {
-    return {
-      lines: [],
-      numDigits: 1,
-    };
-  },
   props: {
-    text: String,
+    lines: Array,
     encoding: {
       type: String,
       default: null,
-    },
-    showLineNumbers: {
-      type: Boolean,
-      default: true,
     },
     showBorder: {
       type: Boolean,
@@ -57,9 +49,6 @@ export default {
     lineNum(index) {
       return `${' '.repeat(this.lines.length.toString().length - (index + 1).toString().length)}${index + 1}`;
     },
-  },
-  mounted() {
-    this.lines = this.text.split('\n');
   },
 };
 </script>

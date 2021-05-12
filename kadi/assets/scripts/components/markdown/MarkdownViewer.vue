@@ -13,19 +13,27 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-light">
-    <div class="mt-3 mx-3">
-      <div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <div class="row mb-2">
+      <div class="col-lg-6">
         <button type="button" class="btn btn-sm btn-light text-muted" @click="showMarkdown = !showMarkdown">
-          <i class="fas fa-code" v-if="showMarkdown"></i>
-          <i class="fas fa-eye" v-else></i>
+          <span v-if="showMarkdown">
+            <i class="fas fa-code"></i> Raw
+          </span>
+          <span v-else>
+            <i class="fas fa-eye"></i> Markdown
+          </span>
         </button>
-        <small class="text-muted" v-if="encoding">
-          {{ i18n.t('misc.detectedEncoding') }} {{ encoding.toUpperCase() }}
-        </small>
       </div>
-      <markdown-preview :input="text" v-show="showMarkdown"></markdown-preview>
-      <text-viewer :text="text" :show-border="false" v-show="!showMarkdown"></text-viewer>
+      <div class="col-lg-6 d-lg-flex justify-content-end align-items-end" v-if="encoding">
+        <small class="text-muted">{{ i18n.t('misc.detectedEncoding') }} {{ encoding.toUpperCase() }}</small>
+      </div>
+    </div>
+    <div class="card bg-light">
+      <div class="mt-3 mx-3">
+        <markdown-preview :input="lines.join('\n')" v-show="showMarkdown"></markdown-preview>
+        <text-viewer :lines="lines" :show-border="false" v-show="!showMarkdown"></text-viewer>
+      </div>
     </div>
   </div>
 </template>
@@ -38,7 +46,7 @@ export default {
     };
   },
   props: {
-    text: String,
+    lines: Array,
     encoding: {
       type: String,
       default: null,

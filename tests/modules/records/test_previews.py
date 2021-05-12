@@ -13,19 +13,34 @@
 # limitations under the License.
 from flask import current_app
 
+from kadi.lib.web import url_for
 from kadi.modules.records.previews import get_preview_data
 
 
-def test_get_preview_data(monkeypatch, tmp_path, new_file):
-    """Test if determining the fallback preview data of files works correctly."""
+def test_get_preview_data(monkeypatch, tmp_path, dummy_file, new_file):
+    """Test some of the builtin preview types."""
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
-    text_data = 10 * b"x"
-    text_file = new_file(file_data=text_data)
+    text_file = new_file(file_data=b"test\r\n")
+    csv_file = new_file(file_data=b"f;o;o\r\n;;\n\n", mimetype="text/csv")
     empty_file = new_file(file_data=b"")
 
+    assert get_preview_data(dummy_file) == (
+        "image",
+        url_for(
+            "api.preview_file", record_id=dummy_file.record.id, file_id=dummy_file.id
+        ),
+    )
     assert get_preview_data(text_file) == (
-        "text;ascii",
-        text_data.decode(encoding="ascii"),
+        "text",
+        {"lines": ["test"], "encoding": "ascii"},
+    )
+    assert get_preview_data(csv_file) == (
+        "csv",
+        {
+            "rows": [["f", "o", "o"], ["", "", ""]],
+            "encoding": "ascii",
+            "has_header": True,
+        },
     )
     assert get_preview_data(empty_file) is None

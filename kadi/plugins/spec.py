@@ -150,11 +150,9 @@ def kadi_get_preview_data(file):
     """Hook for obtaining preview data of a file object to be passed to the frontend.
 
     Each plugin has to check if preview data should be returned for the given file,
-    otherwise it has to return ``None``. The preview data must consist of a tuple
-    containing the preview type and the actual preview data used for rendering the
-    preview later. To determine the preview data, the given file can be checked for its
-    MIME types, both the magic MIME type based on the file's content and the regular
-    MIME type.
+    based on its storage type, size or MIME types. Otherwise it has to return ``None``.
+    The preview data must consist of a tuple containing the preview type and the actual
+    preview data used for rendering the preview later.
 
     Should be used together with :func:`kadi_get_preview_components`. Note that the hook
     chain will stop after the first returned result that is not ``None``.
@@ -182,7 +180,7 @@ def kadi_get_preview_components(file):
             // Jinja's templating syntax when not using single file components.
             template: `
                 <div>{$ data $}</div>
-            `
+            `,
         })
 
     The script this component resides in has to be loaded before actually using it via a

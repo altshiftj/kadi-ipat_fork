@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import csv
 import json
 
 import chardet
@@ -62,20 +63,50 @@ def _get_encoding(file):
             # using that encoding.
             with open_file(file, mode="r", encoding=encoding) as f:
                 f.read(1)
-        except UnicodeDecodeError:
+        except:
             return None
 
     return encoding
 
 
-def _get_text_content(file, encoding=None, max_chars=16384):
+def _get_text_preview(file, encoding):
     try:
         with open_file(file, mode="r", encoding=encoding) as f:
             if f is None:
                 return None
 
-            return f.read(max_chars)
-    except UnicodeDecodeError:
+            data = f.read(16384)
+            return {"lines": data.splitlines(), "encoding": encoding}
+    except:
+        pass
+
+    return None
+
+
+def _get_csv_preview(file, encoding):
+    try:
+        with open_file(file, mode="r", encoding=encoding) as f:
+            if f is None:
+                return None
+
+            data = f.read(16384)
+
+        sniffer = csv.Sniffer()
+        dialect = sniffer.sniff(data)
+        has_header = sniffer.has_header(data)
+
+        rows = []
+        for row in csv.reader(data.splitlines(), dialect=dialect):
+            # Ignore completely empty rows.
+            if len(row) > 0:
+                rows.append(row)
+
+            if len(rows) >= 50:
+                break
+
+        return {"rows": rows, "encoding": encoding, "has_header": has_header}
+
+    except:
         pass
 
     return None
@@ -115,7 +146,19 @@ def _get_builtin_preview_data(file):
         encoding = _get_encoding(file)
 
         if encoding is not None:
-            return f"markdown;{encoding}", _get_text_content(file, encoding=encoding)
+            preview_data = _get_text_preview(file, encoding)
+
+            if preview_data is not None:
+                return "markdown", preview_data
+
+    if file.magic_mimetype == "text/plain" and file.mimetype == "text/csv":
+        encoding = _get_encoding(file)
+
+        if encoding is not None:
+            preview_data = _get_csv_preview(file, encoding)
+
+            if preview_data is not None:
+                return "csv", preview_data
 
     if file.magic_mimetype == "application/x-flow+json":
         return "workflow", url_for(
@@ -150,9 +193,7 @@ def get_preview_data(file, use_fallback=True):
     :param use_fallback: (optional) Flag indicating whether the file should be checked
         for textual data as fallback by trying to detect its encoding.
     :return: The preview type and preview data as tuple, which are always guaranteed to
-        be JSON serializable. If ``use_fallback`` is ``True`` and the file was detected
-        to have textual content, the preview type will also include the encoding in the
-        form of ``"text;<encoding>"``. If either the preview type or data could not be
+        be JSON serializable. If either the preview type or data could not be
         determined, ``None`` is returned.
     """
     try:
@@ -180,9 +221,9 @@ def get_preview_data(file, use_fallback=True):
         encoding = _get_encoding(file)
 
         if encoding is not None:
-            text_content = _get_text_content(file, encoding=encoding)
+            preview_data = _get_text_preview(file, encoding)
 
-            if text_content is not None:
-                return f"text;{encoding}", text_content
+            if preview_data is not None:
+                return "text", preview_data
 
     return preview_data
