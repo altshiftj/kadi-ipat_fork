@@ -22,12 +22,13 @@ const menu = 'User Input';
 
 const inputs = [commonInputs.dep, {key: 'prompt', title: 'Prompt', socket: sockets.str}];
 const commonOutputValues = {key: 'value', title: 'Value'};
+const commonDefaultValues = {key: 'default', title: 'Default'};
 
 const userInputText = new BuiltinComponent(
   'UserInputText',
   type,
   menu,
-  inputs,
+  inputs.concat([{...commonDefaultValues, socket: sockets.str}]),
   [commonOutputs.dep, {...commonOutputValues, socket: sockets.str}],
 );
 
@@ -35,7 +36,7 @@ const userInputInteger = new BuiltinComponent(
   'UserInputInteger',
   type,
   menu,
-  inputs,
+  inputs.concat([{...commonDefaultValues, socket: sockets.int}]),
   [commonOutputs.dep, {...commonOutputValues, socket: sockets.int}],
 );
 
@@ -43,7 +44,7 @@ const userInputFloat = new BuiltinComponent(
   'UserInputFloat',
   type,
   menu,
-  inputs,
+  inputs.concat([{...commonDefaultValues, socket: sockets.float}]),
   [commonOutputs.dep, {...commonOutputValues, socket: sockets.float}],
 );
 
@@ -51,7 +52,7 @@ const userInputBool = new BuiltinComponent(
   'UserInputBool',
   type,
   menu,
-  inputs,
+  inputs.concat([{...commonDefaultValues, socket: sockets.bool}]),
   [commonOutputs.dep, {...commonOutputValues, socket: sockets.bool}],
 );
 
@@ -59,7 +60,7 @@ const userInputFile = new BuiltinComponent(
   'UserInputFile',
   type,
   menu,
-  inputs,
+  inputs.concat([{...commonDefaultValues, socket: sockets.str}]),
   [commonOutputs.dep, {...commonOutputValues, socket: sockets.str}],
 );
 
@@ -77,7 +78,7 @@ class ChooseComponent extends BuiltinComponent {
       'UserInputChoose',
       type,
       menu,
-      inputs,
+      inputs.concat([{...commonDefaultValues, socket: sockets.int}]),
       [commonOutputs.dep, {key: 'selected', title: 'Selected', socket: sockets.int}],
     );
   }

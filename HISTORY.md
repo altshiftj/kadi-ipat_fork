@@ -9,6 +9,7 @@
   If `firstname_attr` and `lastname_attr` are specified, they always take
   precedence over `displayname_attr`.
 * Added a tabular preview for CSV files.
+* Updated builtin user input nodes in experimental workflow editor.
 
 **Fixes**
 
