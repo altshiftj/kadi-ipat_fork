@@ -32,9 +32,10 @@ different ways:
         sudo su - kadi # Switch to the kadi user
         kadi --version # Get the current Kadi version
 
-Before performing the update, it is recommended to take a look at the
-:ref:`release history <release-history>` to be informed about any potentially
-breaking changes.
+.. note::
+    Before performing the update, it is recommended to take a look at the
+    :ref:`release history <release-history>` to be informed about any
+    potentially breaking changes.
 
 Performing the update
 ---------------------
