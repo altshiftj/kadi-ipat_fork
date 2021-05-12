@@ -101,8 +101,7 @@ def _login_local(form, next_url):
 
             return redirect(next_url)
 
-        flash(_("Invalid credentials."), "danger")
-
+    flash(_("Invalid credentials."), "danger")
     return redirect(url_for("accounts.login", next=next_url))
 
 
@@ -127,10 +126,9 @@ def _login_ldap(form, next_url):
                 return redirect(next_url)
 
             flash(_("Error registering user."), "danger")
+            return redirect(url_for("accounts.login", next=next_url))
 
-        else:
-            flash(_("Invalid credentials."), "danger")
-
+    flash(_("Invalid credentials."), "danger")
     return redirect(url_for("accounts.login", next=next_url))
 
 

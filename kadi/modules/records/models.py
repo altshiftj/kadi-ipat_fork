@@ -397,7 +397,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     """
 
     storage_type = db.Column(db.Text, nullable=False)
-    """Storage type of the file
+    """Storage type of the file.
 
     Currently only ``"local"``.
     """
