@@ -16,6 +16,7 @@ from flask.cli import FlaskGroup
 from flask.cli import routes_command
 from flask.cli import shell_command
 
+from .utils import echo
 from kadi.app import create_app
 from kadi.version import __version__
 
@@ -24,7 +25,7 @@ def _print_version(ctx, param, value):
     if not value or ctx.resilient_parsing:
         return
 
-    click.echo(__version__)
+    echo(__version__)
     ctx.exit()
 
 

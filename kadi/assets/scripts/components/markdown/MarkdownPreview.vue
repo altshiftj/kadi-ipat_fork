@@ -38,7 +38,7 @@ export default {
     renderToken(token, attrs = [], closingTag = '>') {
       let result = `<${token.tag}`;
       const tokenAttrs = token.attrs === null ? [] : token.attrs;
-      tokenAttrs.concat(attrs).forEach((attr) => result += ` ${attr[0]}="${attr[1]}"`);
+      [...tokenAttrs, ...attrs].forEach((attr) => result += ` ${attr[0]}="${attr[1]}"`);
       return result + closingTag;
     },
   },

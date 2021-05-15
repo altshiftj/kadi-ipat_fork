@@ -22,6 +22,7 @@ from flask import current_app
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
+from kadi.cli.utils import echo
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
@@ -250,10 +251,10 @@ def sync():
             os.rename(tmp_file.name, current_locale_path)
 
             if locale != default_locale:
-                click.echo(f"Synchronized '{current_locale_path}'.")
+                echo(f"Synchronized '{current_locale_path}'.")
 
         except Exception as e:
-            click.secho(str(e), fg="red")
+            danger(str(e))
 
             try:
                 os.remove(tmp_file.name)
