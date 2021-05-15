@@ -36,8 +36,8 @@ npm-audit:
     - docker
   image: node:14-buster
   script:
-    - npm audit
-  allow_failure: true
+    - npm install
+    - npm run audit
 
 test-py36:
   stage: test

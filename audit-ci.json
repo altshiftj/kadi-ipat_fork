@@ -1,0 +1,5 @@
+{
+  "allowlist": [1693],
+  "low": true,
+  "package-manager": "npm"
+}

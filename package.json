@@ -4,8 +4,10 @@
   "description": "Kadi4Mat, the Karlsruhe Data Infrastructure for Materials Science.",
   "private": true,
   "scripts": {
+    "audit": "audit-ci --config audit-ci.json",
     "build": "webpack --mode production",
     "dev": "webpack --mode development",
+    "eslint": "eslint --ext .js,.vue,.html --fix",
     "watch": "webpack --mode development --watch"
   },
   "postcss": {
@@ -19,6 +21,7 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^5.15.3",
     "@ttskch/select2-bootstrap4-theme": "~1.4.0",
+    "audit-ci": "^4.0.0",
     "autoprefixer": "^10.2.5",
     "axios": "^0.21.1",
     "bootstrap": "^4.6.0",

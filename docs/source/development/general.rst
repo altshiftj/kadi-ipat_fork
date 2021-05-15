@@ -108,19 +108,14 @@ message for an unused import statement:
 ESLint
 ~~~~~~
 
-`ESLint <https://eslint.org/>`__ is a linter which is used for all JavaScript
-code throughout the project, including any code snippets inside script tags and
-Vue.js components. ESLint should be already installed and can be applied on one
-or multiple files using:
+`ESLint <https://eslint.org/>`__ is a linter and basic code formatter which is
+used for all JavaScript code throughout the project, including any code
+snippets inside script tags and Vue.js components. It should be already
+installed and can be applied on the whole ``kadi`` folder using:
 
 .. code-block:: bash
 
-    npx eslint <path> --ext .js,.vue,.html
-
-By default, ESLint will only run on JavaScript files, which is why the
-``--ext`` parameter is used here. Aside from linting, ESLint will also check
-some basic code formatting rules. Many of them can be applied automatically by
-running ESLint again with the ``--fix`` parameter.
+    npm run eslint kadi
 
 The configuration of ESlint can be found inside ``.eslintrc.js``. Besides
 running ESlint on the command line, there are also various `integrations
