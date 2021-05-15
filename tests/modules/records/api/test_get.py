@@ -56,6 +56,7 @@ def test_preview_file(client, dummy_file, dummy_record, user_session):
             )
         )
         check_api_response(response, content_type="image/jpeg")
+        response.close()
 
 
 def test_download_temporary_file(
@@ -85,6 +86,7 @@ def test_download_temporary_file(
             )
         )
         check_api_response(response, content_type="image/jpeg")
+        response.close()
 
 
 @pytest.mark.parametrize(
@@ -200,6 +202,7 @@ def test_download_file(api_client, dummy_access_token, dummy_file, dummy_record)
         url_for("api.download_file", record_id=dummy_record.id, file_id=dummy_file.id)
     )
     check_api_response(response, content_type="image/jpeg")
+    response.close()
 
 
 def test_get_file_revisions(api_client, dummy_access_token, dummy_record):

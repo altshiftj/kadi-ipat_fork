@@ -34,6 +34,8 @@ class UTCDateTime(db.TypeDecorator):
 
     impl = db.DateTime
 
+    cache_ok = True
+
     def process_bind_param(self, value, dialect):
         """Convert to UTC and then remove the timezone."""
         if value is None:

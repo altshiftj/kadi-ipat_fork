@@ -62,6 +62,8 @@ class ExtrasJSONB(db.TypeDecorator):
 
     impl = JSONB
 
+    cache_ok = True
+
     def _is_extra(self, value):
         # Extras always include a type and value, so this should be good enough to
         # detect them.

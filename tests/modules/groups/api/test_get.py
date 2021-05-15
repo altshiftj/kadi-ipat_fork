@@ -30,6 +30,7 @@ def test_preview_group_image(
     with user_session():
         response = client.get(url_for("api.preview_group_image", id=dummy_group.id))
         check_api_response(response, content_type="image/jpeg")
+        response.close()
 
 
 def test_select_groups(client, user_session):

@@ -31,6 +31,7 @@ def test_preview_user_image(
     with user_session():
         response = client.get(url_for("api.preview_user_image", id=dummy_user.id))
         check_api_response(response, content_type="image/jpeg")
+        response.close()
 
 
 def test_select_users(client, user_session):
