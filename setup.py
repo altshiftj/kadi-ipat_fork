@@ -80,7 +80,7 @@ setup(
         "qrcode>=6.1.0,<7.0.0",
         "redis>=3.5.3,<4.0.0",
         "requests>=2.24.0,<3.0.0",
-        "sentry-sdk[flask]>=1.0.0,<2.0.0",
+        "sentry-sdk[celery,flask]>=1.0.0,<2.0.0",
         "SQLAlchemy>=1.4.15,<1.5.0",
         "SQLAlchemy-Utils[encrypted]>=0.37.0,<1.0.0",
         "Werkzeug[watchdog]>=1.0.1,<2.0.0",

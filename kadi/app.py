@@ -22,6 +22,7 @@ from flask import Flask
 from flask.logging import default_handler
 from flask_babel import lazy_gettext
 from pluggy import PluginManager
+from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.flask import FlaskIntegration
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -219,7 +220,9 @@ def _init_extensions(app):
 
     sentry_dsn = app.config["SENTRY_DSN"]
     if sentry_dsn:
-        sentry_sdk.init(dsn=sentry_dsn, integrations=[FlaskIntegration()])
+        sentry_sdk.init(
+            dsn=sentry_dsn, integrations=[CeleryIntegration(), FlaskIntegration()]
+        )
 
 
 def _init_i18n(app):
