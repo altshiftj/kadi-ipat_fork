@@ -15,18 +15,20 @@
 <template>
   <div>
     <div v-if="initialized">
+      <!-- If we don't have a link to the object itself, we probably don't care about the ID anyways. -->
+      <div class="row mb-2" v-if="revision._links.view_object">
+        <span class="col-md-2">Object ID</span>
+        <a class="col-md-10" :href="revision._links.view_object">
+          <strong>{{ revision.object_id }}</strong>
+        </a>
+      </div>
       <div class="row">
-        <span class="col-md-2">User</span>
-        <div :class="{'col-md-8': revision._links.view_object, 'col-md-10': !revision._links.view_object}">
-          <identity-popover :user="revision.revision.user"></identity-popover>
-        </div>
-        <div class="col-md-2 d-md-flex justify-content-end" v-if="revision._links.view_object">
-          <a class="btn btn-sm btn-light" :href="revision._links.view_object">View object</a>
-        </div>
+        <span class="col-md-2">Revision ID</span>
+        <span class="col-md-10">{{ revision.id }}</span>
       </div>
       <div class="row mt-2">
-        <span class="col-md-2">Object ID</span>
-        <span class="col-md-10">{{ revision.object_id }}</span>
+        <span class="col-md-2">User</span>
+        <identity-popover class="col-md-10" :user="revision.revision.user"></identity-popover>
       </div>
       <div class="row mt-2">
         <span class="col-md-2">Timestamp</span>
@@ -40,7 +42,7 @@
       </div>
       <hr>
       <div v-for="(value, prop) in revision.data" :key="prop">
-        <!-- First line, containing the prop and either the unchanged value or the potential previous value. -->
+        <!-- First line, containing the property and either the unchanged value or the potential previous value. -->
         <div class="row">
           <span class="col-md-2">
             <strong>{{ prop | capitalize }}</strong>
@@ -59,9 +61,7 @@
         </div>
         <!-- Second line, containing the potential new value. -->
         <div class="row" v-if="revision.diff[prop]">
-          <span class="col-md-2">&nbsp;</span>
-          <!-- Potential new value. -->
-          <div class="col-md-10 diff-add">
+          <div class="col-md-10 offset-md-2 diff-add">
             <pre class="d-inline wrap" v-if="revision.diff[prop]['new'] !== null">{{ revision.diff[prop]['new'] }}</pre>
             <pre class="text-muted d-inline" v-else><em>null</em></pre>
           </div>
