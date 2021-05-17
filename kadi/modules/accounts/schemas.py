@@ -38,7 +38,7 @@ class IdentitySchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if "email" in data and data["email"] is None:
+        if "email" in data and not data["email"]:
             del data["email"]
 
         return data
@@ -81,8 +81,7 @@ class UserSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        # The actions are currently only relevant for internal usage.
-        if "_actions" in data and not self._internal:
+        if "_actions" in data and not data["_actions"]:
             del data["_actions"]
 
         return data
@@ -110,9 +109,12 @@ class UserSchema(KadiSchema):
         return links
 
     def _generate_actions(self, obj):
-        return {
-            "change_role": url_for("api.change_system_role", id=obj.id),
-            "toggle_state": url_for("api.toggle_user_state", id=obj.id),
-            "toggle_sysadmin": url_for("api.toggle_user_sysadmin", id=obj.id),
-            "delete": url_for("api.delete_user", id=obj.id),
-        }
+        if self._internal:
+            return {
+                "change_role": url_for("api.change_system_role", id=obj.id),
+                "toggle_state": url_for("api.toggle_user_state", id=obj.id),
+                "toggle_sysadmin": url_for("api.toggle_user_sysadmin", id=obj.id),
+                "delete": url_for("api.delete_user", id=obj.id),
+            }
+
+        return None

@@ -10,6 +10,8 @@
   precedence over `displayname_attr`.
 * Added a tabular preview for CSV files.
 * Updated builtin user input nodes in experimental workflow editor.
+* Included links to potential parent and child revisions in relevant API
+  endpoints.
 
 **Fixes**
 
@@ -92,7 +94,7 @@
 
 **Fixes**
 
-* Remove broken keyboard shortcuts again.
+* Removed broken keyboard shortcuts again.
 
 ## 0.8.0 (2021-03-16)
 

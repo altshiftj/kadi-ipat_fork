@@ -76,13 +76,13 @@ class ObjectRevisionSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if "data" in data and data["data"] is None:
+        if "data" in data and not data["data"]:
             del data["data"]
 
-        if "diff" in data and data["diff"] is None:
+        if "diff" in data and not data["diff"]:
             del data["diff"]
 
-        if "_links" in data and data["_links"] is None:
+        if "_links" in data and not data["_links"]:
             del data["_links"]
 
         return data
@@ -119,25 +119,30 @@ class ObjectRevisionSchema(KadiSchema):
         return None
 
     def _generate_links(self, obj):
-        if self.api_endpoint or (
-            self._internal and (self.view_endpoint or self.view_object_url)
-        ):
-            links = {}
+        links = {}
 
-            if self.api_endpoint:
-                links["self"] = url_for(
-                    self.api_endpoint, revision_id=obj.id, **self.endpoint_args
+        if self.api_endpoint:
+            links["self"] = url_for(
+                self.api_endpoint, revision_id=obj.id, **self.endpoint_args
+            )
+
+            if obj.parent:
+                links["parent"] = url_for(
+                    self.api_endpoint, revision_id=obj.parent.id, **self.endpoint_args
                 )
 
-            if self._internal:
-                if self.view_endpoint:
-                    links["view"] = url_for(
-                        self.view_endpoint, revision_id=obj.id, **self.endpoint_args
-                    )
+            if obj.child:
+                links["child"] = url_for(
+                    self.api_endpoint, revision_id=obj.child.id, **self.endpoint_args
+                )
 
-                if self.view_object_url:
-                    links["view_object"] = self.view_object_url
+        if self._internal:
+            if self.view_endpoint:
+                links["view"] = url_for(
+                    self.view_endpoint, revision_id=obj.id, **self.endpoint_args
+                )
 
-            return links
+            if self.view_object_url:
+                links["view_object"] = self.view_object_url
 
-        return None
+        return links
