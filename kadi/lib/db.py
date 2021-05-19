@@ -73,12 +73,14 @@ class TimestampMixin:
         for obj in session.dirty:
             if isinstance(obj, cls) and session.is_modified(obj):
                 update_timestamp = True
+
                 # Do not update the timestamp if the state of the object (if present) is
                 # not active, except for when it just changed.
                 if getattr(obj, "state", "active") != "active":
                     history = db.inspect(obj).attrs.state.load_history()
+
                     if not history.deleted or history.deleted[0] != "active":
-                        # Returning here seems to break the event chain.
+                        # Do not return here, as that seems to break the event chain.
                         update_timestamp = False
 
                 if update_timestamp:
@@ -88,6 +90,7 @@ class TimestampMixin:
                     for attr in db.inspect(obj).attrs:
                         history = attr.load_history()
                         items = list(history.added) + list(history.deleted)
+
                         for item in items:
                             if (
                                 not isinstance(item, db.Model)
