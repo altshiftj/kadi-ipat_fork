@@ -21,11 +21,9 @@ from tests.utils import check_api_response
 
 
 def test_edit_file_data_success(
-    monkeypatch, api_client, dummy_access_token, dummy_file, dummy_record
+    api_client, dummy_access_token, dummy_file, dummy_record
 ):
     """Test the success behaviour of the "api.edit_file_data" endpoint."""
-    monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", 10)
-
     response = initiate_upload(
         api_client(dummy_access_token),
         url_for("api.edit_file_data", record_id=dummy_record.id, file_id=dummy_file.id),
@@ -35,12 +33,9 @@ def test_edit_file_data_success(
     check_api_response(response, status_code=201)
 
 
-@pytest.mark.parametrize(
-    "conf_key,error_status", [("MAX_UPLOAD_SIZE", 413), ("MAX_UPLOAD_USER_QUOTA", 413)]
-)
+@pytest.mark.parametrize("conf_key", ["MAX_UPLOAD_SIZE", "MAX_UPLOAD_USER_QUOTA"])
 def test_edit_file_data_error(
     conf_key,
-    error_status,
     monkeypatch,
     tmp_path,
     api_client,
@@ -61,13 +56,13 @@ def test_edit_file_data_error(
         replaces_file=True,
         file_data=11 * b"x",
     )
-    check_api_response(response, status_code=error_status)
+    check_api_response(response, status_code=413)
 
 
-def test_upload_chunk(
+def test_upload_chunk_success(
     monkeypatch, tmp_path, api_client, dummy_access_token, dummy_record
 ):
-    """Test the "api.upload_chunk" endpoint."""
+    """Test the success behaviour of the "api.upload_chunk" endpoint."""
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, "UPLOAD_CHUNK_SIZE", 10)
 
@@ -86,3 +81,40 @@ def test_upload_chunk(
             client, data["_actions"]["upload_chunk"], chunk_data=chunk_data, index=index
         )
         check_api_response(response)
+
+
+@pytest.mark.parametrize(
+    "chunk_size,chunk_checksum,error_description",
+    [
+        (10, None, "Chunk does not match supplied size."),
+        (None, "test", "Chunk does not match supplied checksum."),
+    ],
+)
+def test_upload_chunk_error(
+    chunk_size,
+    chunk_checksum,
+    error_description,
+    monkeypatch,
+    tmp_path,
+    api_client,
+    dummy_access_token,
+    dummy_record,
+):
+    """Test the error behaviour of the "api.upload_chunk" endpoint."""
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+
+    client = api_client(dummy_access_token)
+
+    data = initiate_upload(
+        client, url_for("api.new_upload", id=dummy_record.id)
+    ).get_json()
+    response = upload_chunk(
+        client,
+        data["_actions"]["upload_chunk"],
+        chunk_data=b"x",
+        size=chunk_size,
+        checksum=chunk_checksum,
+    )
+
+    check_api_response(response, status_code=400)
+    assert error_description == response.get_json()["description"]

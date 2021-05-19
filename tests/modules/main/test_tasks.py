@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import current_app
 
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.core import delete_group
@@ -23,11 +24,9 @@ from kadi.modules.records.models import Record
 
 
 def test_clean_resources(
-    monkeypatch, dummy_collection, dummy_group, dummy_record, user_context
+    monkeypatch, dummy_collection, dummy_group, dummy_record, dummy_user, user_context
 ):
     """Test if cleaning resources works correctly."""
-    monkeypatch.setitem(current_app.config, "RESOURCES_MAX_AGE", 0)
-
     with user_context():
         delete_record(dummy_record)
         delete_collection(dummy_collection)
@@ -35,6 +34,17 @@ def test_clean_resources(
 
         clean_resources()
 
+        assert Record.query.one()
+        assert Collection.query.one()
+        assert Group.query.one()
+        assert User.query.one()
+
+        dummy_user.state = "deleted"
+        monkeypatch.setitem(current_app.config, "RESOURCES_MAX_AGE", 0)
+
+        clean_resources()
+
         assert not Record.query.all()
         assert not Collection.query.all()
         assert not Group.query.all()
+        assert not User.query.all()

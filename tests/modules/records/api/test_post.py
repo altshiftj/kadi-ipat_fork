@@ -100,13 +100,12 @@ def test_new_upload_success(api_client, dummy_access_token, dummy_record):
 
 
 @pytest.mark.parametrize(
-    "filename,conf_key,error_status",
-    [("test.txt", "MAX_UPLOAD_SIZE", 413), ("test.txt", "MAX_UPLOAD_USER_QUOTA", 413)],
+    "filename,conf_key",
+    [("test.txt", "MAX_UPLOAD_SIZE"), ("test.txt", "MAX_UPLOAD_USER_QUOTA")],
 )
 def test_new_upload_error(
     filename,
     conf_key,
-    error_status,
     monkeypatch,
     tmp_path,
     api_client,
@@ -123,7 +122,7 @@ def test_new_upload_error(
         name=filename,
         file_data=11 * b"x",
     )
-    check_api_response(response, status_code=error_status)
+    check_api_response(response, status_code=413)
 
 
 def test_finish_upload_success(
@@ -164,7 +163,7 @@ def test_finish_upload_error(
 ):
     """Test the error behaviour of the "api.finish_upload" endpoint."""
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-    monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", 10)
+    monkeypatch.setitem(current_app.config, "UPLOAD_CHUNK_SIZE", 10)
 
     client = api_client(dummy_access_token)
 

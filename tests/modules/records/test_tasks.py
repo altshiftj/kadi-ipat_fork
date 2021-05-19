@@ -14,6 +14,7 @@
 from flask import current_app
 
 from kadi.modules.records.files import delete_file
+from kadi.modules.records.models import File
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.tasks import clean_files
@@ -30,10 +31,6 @@ def test_clean_files(
     user_context,
 ):
     """Test if cleaning files works correctly."""
-    monkeypatch.setitem(current_app.config, "UPLOADS_MAX_AGE", 0)
-    monkeypatch.setitem(current_app.config, "TEMPORARY_FILES_MAX_AGE", 0)
-    monkeypatch.setitem(current_app.config, "INACTIVE_FILES_MAX_AGE", 0)
-
     with user_context():
         # To simulate an expired upload.
         new_upload()
@@ -55,8 +52,19 @@ def test_clean_files(
 
         clean_files()
 
+        assert Upload.query.count() == 2
+        assert TemporaryFile.query.one()
+        assert File.query.one()
+        assert dummy_file.state == "inactive"
+
+        monkeypatch.setitem(current_app.config, "UPLOADS_MAX_AGE", 0)
+        monkeypatch.setitem(current_app.config, "TEMPORARY_FILES_MAX_AGE", 0)
+        monkeypatch.setitem(current_app.config, "INACTIVE_FILES_MAX_AGE", 0)
+
+        clean_files()
+
         # The inactive upload should still remain.
-        assert Upload.query.count() == 1
         assert Upload.query.one().id == dummy_upload.id
         assert not TemporaryFile.query.all()
+        assert File.query.one()
         assert dummy_file.state == "deleted"

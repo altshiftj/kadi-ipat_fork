@@ -133,18 +133,19 @@ def upload_chunk(record_id, upload_id):
     if not form.validate():
         return json_error_response(400, errors=form.errors)
 
-    size = upload.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar() or 0
+    size = (
+        upload.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar() or 0
+    ) + form.size.data
 
-    response = check_max_upload_size(size + form.size.data)
+    response = check_max_upload_size(size)
     if response is not None:
         return response
 
-    additional_size = size + form.size.data
     # If the upload replaces a file the quota check needs to take this into account.
     if upload.file is not None:
-        additional_size = size + form.size.data - upload.file.size
+        size -= upload.file.size
 
-    response = check_upload_user_quota(additional_size=additional_size)
+    response = check_upload_user_quota(additional_size=size)
     if response is not None:
         return response
 
