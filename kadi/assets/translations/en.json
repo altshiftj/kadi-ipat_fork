@@ -90,7 +90,7 @@
     "deleteIdentifier": "Are you sure you want to delete '{{identifier}}'?",
     "deleteRecord": "Are you sure you want to move this record to the trash?",
     "deleteTemplate": "Are you sure you want to delete this template?",
-    "deleteUser": "Are you sure you want to delete this user?\nPlease enter the username to confirm:",
+    "deleteUser": "Are you sure you want to delete this user and all their resources?\nPlease enter the username to confirm:",
     "fileChanged": "The content of the file you are currently editing changed since loading it.\nDo you still want to overwrite it?",
     "maxFieldLength": "Field cannot be longer than {{length}} characters.",
     "minFieldLength": "Field must be at least {{length}} characters long.",

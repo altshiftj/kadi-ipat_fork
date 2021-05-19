@@ -90,7 +90,7 @@
     "deleteIdentifier": "Möchten Sie '{{identifier}}' wirklich löschen?",
     "deleteRecord": "Möchten Sie diesen Record wirklich in den Papierkorb verschieben?",
     "deleteTemplate": "Möchten Sie dieses Template wirklich löschen?",
-    "deleteUser": "Sind Sie sicher, dass Sie diesen Benutzer löschen möchten?\nBitte geben Sie den Benutzernamen zur Bestätigung ein:",
+    "deleteUser": "Sind Sie sicher, dass Sie diesen Benutzer und alle seine Ressourcen löschen möchten?\nBitte geben Sie den Benutzernamen zur Bestätigung ein:",
     "fileChanged": "Der Inhalt der Datei, die Sie gerade bearbeiten, hat sich seit dem Laden geändert.\nMöchten Sie sie trotzdem überschreiben?",
     "maxFieldLength": "Feld kann nicht länger als {{length}} Zeichen sein.",
     "minFieldLength": "Feld muss mindestens {{length}} Zeichen beinhalten.",
