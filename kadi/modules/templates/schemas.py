@@ -59,6 +59,12 @@ class TemplateSchema(KadiSchema):
         validate=Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
     )
 
+    description = fields.String(
+        validate=Length(
+            max=Template.Meta.check_constraints["description"]["length"]["max"]
+        )
+    )
+
     type = NonEmptyString(
         required=True,
         filters=[lower, strip],
@@ -66,6 +72,8 @@ class TemplateSchema(KadiSchema):
     )
 
     data = fields.Raw(required=True)
+
+    plain_description = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 

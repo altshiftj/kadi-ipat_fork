@@ -96,10 +96,10 @@ def update_collection(collection, tags=None, **kwargs):
     if collection.state != "active":
         return False
 
-    update_object(collection, **kwargs)
-
     if "description" in kwargs:
-        collection.plain_description = strip_markdown(kwargs["description"])
+        kwargs["plain_description"] = strip_markdown(kwargs["description"])
+
+    update_object(collection, **kwargs)
 
     if tags is not None:
         collection.set_tags(tags)

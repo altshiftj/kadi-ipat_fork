@@ -23,10 +23,16 @@ from kadi.modules.templates.models import Template
 def test_create_template(type, data, dummy_user):
     """Test if templates are created correctly."""
     template = create_template(
-        creator=dummy_user, identifier="test", title="test", type=type, data=data
+        creator=dummy_user,
+        identifier="test",
+        title="test",
+        description="# test",
+        type=type,
+        data=data,
     )
 
     assert Template.query.filter_by(identifier="test").one().id == template.id
+    assert template.plain_description == "test"
     assert dummy_user.roles.filter_by(
         name="admin", object="template", object_id=template.id
     ).one()

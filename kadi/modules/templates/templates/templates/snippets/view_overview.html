@@ -25,16 +25,13 @@
     </a>
   {% endif %}
 </div>
+
+{% snippet "resources/basic_info", resource=template %}
+
+<hr>
 <p>
-  <span class="h5 font-weight-bold">{{ template.title }}</span>
-  <span class="badge badge-primary type-badge font-weight-normal ml-2">{{ template.type | capitalize }}</span>
+  <strong>{% trans %}Template data{% endtrans %}</strong>
 </p>
-<p>
-  @{{ template.identifier }}
-  <br>
-  <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ template.id }}</small>
-</p>
-<br>
 <div class="card bg-light">
   <div class="card-body">
     {% if template.type == "record" %}
@@ -85,27 +82,5 @@
       {% endif %}
 
     {% endif %}
-  </div>
-</div>
-<br>
-<div class="d-md-flex justify-content-between align-items-end">
-  <div class="mb-3 mb-md-0">
-    {% trans %}Created by{% endtrans %} <identity-popover :user="{{ json_user(template.creator) }}"></identity-popover>
-  </div>
-  <div>
-    <small>
-      {% trans %}Created at{% endtrans %} <local-timestamp timestamp="{{ template.created_at }}"></local-timestamp>
-      <span class="text-muted">
-        (<from-now timestamp="{{ template.created_at }}"></from-now>)
-      </span>
-    </small>
-    <br>
-    <small>
-      {% trans %}Last modified at{% endtrans %}
-      <local-timestamp timestamp="{{ template.last_modified }}"></local-timestamp>
-      <span class="text-muted">
-        (<from-now timestamp="{{ template.last_modified }}"></from-now>)
-      </span>
-    </small>
   </div>
 </div>

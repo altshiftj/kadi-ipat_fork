@@ -116,13 +116,13 @@ def update_record(record, tags=None, **kwargs):
     if record.state != "active":
         return False
 
+    if "description" in kwargs:
+        kwargs["plain_description"] = strip_markdown(kwargs["description"])
+
     if kwargs.get("license") is not None:
         kwargs["license"] = License.query.filter_by(name=kwargs["license"]).first()
 
     update_object(record, **kwargs)
-
-    if "description" in kwargs:
-        record.plain_description = strip_markdown(kwargs["description"])
 
     if tags is not None:
         record.set_tags(tags)

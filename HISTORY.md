@@ -12,6 +12,7 @@
 * Updated builtin user input nodes in experimental workflow editor.
 * Included links to potential parent and child revisions in relevant API
   endpoints.
+* Added a description field to templates.
 
 **Fixes**
 

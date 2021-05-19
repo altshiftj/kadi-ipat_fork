@@ -66,7 +66,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     about = db.Column(db.Text, default="", nullable=False)
     """Additional personal information.
 
-    Restricted to a maximum length of 10,000 characters.
+    Restricted to a maximum length of 10000 characters.
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)

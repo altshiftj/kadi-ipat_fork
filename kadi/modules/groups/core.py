@@ -88,10 +88,10 @@ def update_group(group, **kwargs):
     if group.state != "active":
         return False
 
-    update_object(group, **kwargs)
-
     if "description" in kwargs:
-        group.plain_description = strip_markdown(kwargs["description"])
+        kwargs["plain_description"] = strip_markdown(kwargs["description"])
+
+    update_object(group, **kwargs)
 
     try:
         db.session.flush()

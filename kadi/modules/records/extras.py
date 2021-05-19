@@ -283,8 +283,8 @@ class ExtraSchema(KadiSchema):
                             try:
                                 schema = _ValidationSchema(value_type)
                                 extra["validation"] = schema.load(extra["validation"])
-
                                 self._apply_validation(extra, validation_errors, index)
+
                             except ValidationError as e:
                                 for message in schema._flatten_errors(e.messages):
                                     self._add_validation_error(

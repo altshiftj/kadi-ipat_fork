@@ -125,7 +125,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
     description = db.Column(db.Text, nullable=False)
     """The description of the record.
 
-    Restricted to a maximum length of 10,000 characters.
+    Restricted to a maximum length of 10000 characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)

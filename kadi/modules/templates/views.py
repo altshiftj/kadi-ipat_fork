@@ -94,6 +94,7 @@ def _new_record_template(template):
             template = create_template(
                 identifier=form.identifier.data,
                 title=form.title.data,
+                description=form.description.data,
                 data=data,
                 type="record",
             )
@@ -126,6 +127,7 @@ def _new_extras_template(template, record):
             template = create_template(
                 identifier=form.identifier.data,
                 title=form.title.data,
+                description=form.description.data,
                 data=form.extras.data,
                 type="extras",
             )
@@ -183,6 +185,7 @@ def _edit_record_template(template):
                 template,
                 identifier=form.identifier.data,
                 title=form.title.data,
+                description=form.description.data,
                 data=data,
             ):
                 db.session.commit()
@@ -213,6 +216,7 @@ def _edit_extras_template(template):
                 template,
                 identifier=form.identifier.data,
                 title=form.title.data,
+                description=form.description.data,
                 data=form.extras.data,
             ):
                 db.session.commit()

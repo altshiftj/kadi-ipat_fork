@@ -55,6 +55,7 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
         check_constraints = {
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
+            "description": {"length": {"max": 10000}},
             "type": {"values": ["record", "extras"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -81,6 +82,19 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     Restricted to a maximum length of 150 characters.
     """
 
+    description = db.Column(db.Text, nullable=False)
+    """The description of the template.
+
+    Restricted to a maximum length of 10000 characters.
+    """
+
+    plain_description = db.Column(db.Text, nullable=False)
+    """The plain description of the template.
+
+    Equal to the normal description with the difference that most markdown is stripped
+    out.
+    """
+
     type = db.Column(db.Text, index=True, nullable=False)
     """The type of the template.
 
@@ -93,7 +107,17 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     creator = db.relationship("User", back_populates="templates")
 
     @classmethod
-    def create(cls, *, creator, identifier, title, type, data):
+    def create(
+        cls,
+        *,
+        creator,
+        identifier,
+        title,
+        type,
+        data,
+        description="",
+        plain_description="",
+    ):
         """Create a new template and add it to the database session.
 
         :param creator: The user that created the template.
@@ -101,10 +125,18 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
         :param title: The title of the template.
         :param type: The type of the template.
         :param data: The data of the template.
+        :param description: (optional) The description of the template.
+        :param plain_description: (optional) The plain description of the template.
         :return: The new :class:`.Template` object.
         """
         template = cls(
-            creator=creator, identifier=identifier, title=title, type=type, data=data
+            creator=creator,
+            identifier=identifier,
+            title=title,
+            description=description,
+            plain_description=plain_description,
+            type=type,
+            data=data,
         )
 
         db.session.add(template)

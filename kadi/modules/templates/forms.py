@@ -69,13 +69,25 @@ class BaseTemplateForm(KadiForm):
         description=_l("Unique identifier of this template."),
     )
 
+    description = LFTextAreaField(
+        _l("Description"),
+        validators=[
+            Length(max=Template.Meta.check_constraints["description"]["length"]["max"])
+        ],
+    )
+
     def __init__(self, *args, template=None, data=None, **kwargs):
         if template is not None:
             if data is not None:
                 data["title"] = template.title
                 data["identifier"] = template.identifier
+                data["description"] = template.description
             else:
-                data = {"title": template.title, "identifier": template.identifier}
+                data = {
+                    "title": template.title,
+                    "identifier": template.identifier,
+                    "description": template.description,
+                }
 
         super().__init__(*args, data=data, **kwargs)
 

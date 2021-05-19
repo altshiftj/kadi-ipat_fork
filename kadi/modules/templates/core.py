@@ -16,13 +16,14 @@ from sqlalchemy.exc import IntegrityError
 
 from .models import Template
 from kadi.ext.db import db
+from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import setup_permissions
 
 
-def create_template(*, identifier, title, type, data, creator=None):
+def create_template(*, identifier, title, type, data, creator=None, description=""):
     """Create a new template.
 
     This will also create all default permissions of the template.
@@ -33,6 +34,7 @@ def create_template(*, identifier, title, type, data, creator=None):
     :param data: See :attr:`.Template.data`.
     :param creator: (optional) The user that created the template. Defaults to the
         current user.
+    :param description: (optional) See :attr:`.Template.description`.
     :return: The created template or ``None`` if the template could not be created.
     """
     creator = creator if creator is not None else current_user
@@ -44,7 +46,13 @@ def create_template(*, identifier, title, type, data, creator=None):
         return None
 
     template = Template.create(
-        identifier=identifier, title=title, type=type, data=data, creator=creator
+        creator=creator,
+        identifier=identifier,
+        title=title,
+        description=description,
+        plain_description=strip_markdown(description),
+        type=type,
+        data=data,
     )
 
     try:
@@ -67,6 +75,9 @@ def update_template(template, **kwargs):
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the template was updated successfully, ``False`` otherwise.
     """
+    if "description" in kwargs:
+        kwargs["plain_description"] = strip_markdown(kwargs["description"])
+
     update_object(template, **kwargs)
 
     try:
