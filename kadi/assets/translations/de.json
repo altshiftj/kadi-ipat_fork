@@ -62,7 +62,9 @@
     "deleteUser": "Benutzer erfolgreich gelöscht.",
     "removeRecordLink": "Record-Link erfolgreich entfernt.",
     "removeToken": "Access Token erfolgreich entfernt.",
-    "restoreResource": "Ressource erfolgreich wiederhergestellt."
+    "restoreResource": "Ressource erfolgreich wiederhergestellt.",
+    "uploadDrawing": "Zeichnung erfolgreich hochgeladen.",
+    "uploadWorkflow": "Workflow erfolgreich hochgeladen."
   },
   "uploads": {
     "cancel": "Upload abbrechen",

@@ -403,12 +403,11 @@ export default {
     },
 
     finalizeUpload(upload) {
-      let timeout = 0;
+      let timeout = 100;
 
       const _updateStatus = () => {
         if (timeout < 30000) {
-          // Use a slightly randomized timeout to distribute load a bit in case of many files.
-          timeout += Math.floor(Math.random() * 2000);
+          timeout += 1000;
         }
 
         axios.get(upload.getStatusEndpoint)
@@ -432,7 +431,7 @@ export default {
           .catch((error) => kadi.alert(i18n.t('error.updateUpload'), {xhr: error.request}));
       };
 
-      _updateStatus();
+      setTimeout(_updateStatus, timeout);
     },
 
     cancelUploads(force, upload = null) {

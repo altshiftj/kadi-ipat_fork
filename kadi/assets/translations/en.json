@@ -62,7 +62,9 @@
     "deleteUser": "User deleted successfully.",
     "removeRecordLink": "Record link removed successfully.",
     "removeToken": "Access token removed successfully.",
-    "restoreResource": "Resource restored successfully."
+    "restoreResource": "Resource restored successfully.",
+    "uploadDrawing": "Drawing uploaded successfully.",
+    "uploadWorkflow": "Workflow uploaded successfully."
   },
   "uploads": {
     "cancel": "Cancel upload",

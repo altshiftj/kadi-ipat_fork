@@ -51,20 +51,6 @@ new Vue({
       }
       this.currentTab = id;
     },
-    uploadCompleted(file, origin) {
-      if (origin === this.originDrawing) {
-        this.currentDrawing = file;
-        this.updateUrl(file);
-      } else if (origin === this.originWorkflow) {
-        this.currentWorkflow = file;
-        this.updateUrl(file);
-      }
-
-      this.updateUploadState(origin);
-    },
-    uploadCanceled(upload, origin) {
-      this.updateUploadState(origin);
-    },
     updateUrl(file) {
       // Update the current (or last uploaded) file in the URL as well.
       const url = kadi.utils.setSearchParam('file', file.id);
@@ -76,6 +62,22 @@ new Vue({
       } else if (origin === this.originWorkflow) {
         this.uploadingWorkflow = false;
       }
+    },
+    uploadCompleted(file, origin) {
+      if (origin === this.originDrawing) {
+        this.currentDrawing = file;
+        this.updateUrl(file);
+        kadi.alert(i18n.t('success.uploadDrawing'), {type: 'success', scrollTo: false});
+      } else if (origin === this.originWorkflow) {
+        this.currentWorkflow = file;
+        this.updateUrl(file);
+        kadi.alert(i18n.t('success.uploadWorkflow'), {type: 'success', scrollTo: false});
+      }
+
+      this.updateUploadState(origin);
+    },
+    uploadCanceled(upload, origin) {
+      this.updateUploadState(origin);
     },
     uploadFile(currentFile, file, origin) {
       // When trying to replace a file that is currently being edited, we skip the confirmation for replacing existing

@@ -45,4 +45,4 @@ repos:
         files: \.(py|js|css|scss|vue|html)$
         types: [file]
         args: ["-a", "-x", "bin", "-x", "kadi/migrations"]
-        additional_dependencies: ["Click"]
+        additional_dependencies: ["click"]
