@@ -20,7 +20,7 @@ cd "$(dirname $(readlink -f $0))/.."
 pip3 install -e .
 
 # Install the package builder and the publishing utility.
-pip3 install build twine
+pip3 install build twine -U
 
 # Build all assets and translations.
 kadi assets build
