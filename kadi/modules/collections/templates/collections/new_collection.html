@@ -36,7 +36,7 @@
         <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
                               placeholder="{% trans %}Search for records{% endtrans %}"
                               :field="{{ json_field(form.linked_records) }}"
-                              :request-params="{action: ['read', 'link']}"
+                              :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>
         <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"

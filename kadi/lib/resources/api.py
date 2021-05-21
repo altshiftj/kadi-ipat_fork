@@ -182,7 +182,9 @@ def get_selected_resources(
     """Convenience function to search resources for use in dynamic selections.
 
     For ease of use in API endpoints. Used in conjunction with "Select2" to dynamically
-    populate and search through dropdown menus or similar fields.
+    populate and search through multi selection fields. Note that only accessible
+    resources are returned. In this context having access to a resource means having
+    read permission for that resource.
 
     :param model: The resource model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
@@ -191,9 +193,7 @@ def get_selected_resources(
         identifier of the resource (case insensitive).
     :param exclude: (optional) A list of one or multiple resource IDs to exclude in the
         results. Defaults to an empty list.
-    :param actions: (optional) One or multiple actions to restrict the returned
-        resources to specific permissions of the given user, see :class:`.Permission`.
-        Defaults to ``["read"]``.
+    :param actions: (optional) Further actions to check the access permissions for.
     :param user: (optional) The user performing the search. Defaults to the current
         user.
     :return: A JSON response containing the results in the following form, assuming the
@@ -213,26 +213,23 @@ def get_selected_resources(
             }
     """
     exclude = exclude if exclude is not None else []
-    actions = actions if actions is not None else ["read"]
+    actions = actions if actions is not None else []
     user = user if user is not None else current_user
+    object_name = model.__tablename__
 
-    queries = []
-    for action in actions:
-        resources_query = get_permitted_objects(user, action, model.__tablename__)
+    resources_query = get_permitted_objects(user, "read", object_name).filter(
+        db.or_(model.title.ilike(f"%{term}%"), model.identifier.ilike(f"%{term}%")),
+        model.id.notin_(exclude),
+        model.state == "active",
+    )
 
-        if resources_query:
-            queries.append(resources_query)
-
-    paginated_resources = (
-        queries[0]
-        .intersect(*queries[1:])
-        .filter(
-            db.or_(model.title.ilike(f"%{term}%"), model.identifier.ilike(f"%{term}%")),
-            model.id.notin_(exclude),
-            model.state == "active",
+    for action in set(actions):
+        resources_query = get_permitted_objects(user, action, object_name).intersect(
+            resources_query
         )
-        .order_by(model.title)
-        .paginate(page, 10, False)
+
+    paginated_resources = resources_query.order_by(model.title).paginate(
+        page, 10, False
     )
 
     data = {"results": [], "pagination": {"more": paginated_resources.has_next}}

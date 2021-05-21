@@ -236,7 +236,7 @@ def get_record_links(id, page, per_page, qparams):
         .with_entities(Record.id)
     )
 
-    for action in qparams["action"]:
+    for action in set(qparams["action"]):
         record_ids_query = (
             get_permitted_objects(current_user, action, "record")
             .with_entities(Record.id)

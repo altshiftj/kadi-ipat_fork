@@ -54,6 +54,7 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
 
             # Always return 404 if the model or object do not exist.
             model = get_class_by_tablename(object_name)
+
             if model is None or (
                 object_id is not None
                 and not model.query.filter_by(id=object_id)

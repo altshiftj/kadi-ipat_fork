@@ -18,7 +18,7 @@
   <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
                         placeholder="{% trans %}Search for collections{% endtrans %}"
                         :field="{{ json_field(collections_form.collections) }}"
-                        :request-params="{action: ['read', 'link']}"
+                        :request-params="{action: 'link'}"
                         :multiple="true">
   </dynamic-select-field>
   <submit-field :field="{{ json_field(collections_form.submit) }}"></submit-field>
@@ -26,5 +26,5 @@
 <hr>
 <resource-links-editor title="{% trans %}Linked collections{% endtrans %}"
                        placeholder="{% trans %}No collections.{% endtrans %}"
-                       endpoint="{{ url_for('api.get_record_collections', id=record.id, action=['link']) }}">
+                       endpoint="{{ url_for('api.get_record_collections', id=record.id, action='link') }}">
 </resource-links-editor>

@@ -80,7 +80,7 @@ def get_collection_export(id, export_type, qparams):
 @qparam("page", 1, type=int)
 @qparam("term", "", parse=normalize)
 @qparam("exclude", [], multiple=True, type=int)
-@qparam("action", ["read"], multiple=True)
+@qparam("action", [], multiple=True)
 def select_collections(qparams):
     """Search collections in dynamic selections.
 

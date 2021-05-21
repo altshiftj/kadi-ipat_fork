@@ -94,7 +94,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
         .with_entities(model.id)
     )
 
-    for action in actions:
+    for action in set(actions):
         object_ids_query = (
             get_permitted_objects(user, action, object_name)
             .with_entities(model.id)

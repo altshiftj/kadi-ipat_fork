@@ -155,7 +155,7 @@ def download_temporary_file(record_id, temporary_file_id):
 @qparam("page", 1, type=int)
 @qparam("term", "", parse=normalize)
 @qparam("exclude", [], multiple=True, type=int)
-@qparam("action", ["read"], multiple=True)
+@qparam("action", [], multiple=True)
 def select_records(qparams):
     """Search records in dynamic selections.
 

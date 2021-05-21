@@ -53,7 +53,7 @@ def preview_group_image(id):
 @qparam("page", 1, type=int)
 @qparam("term", "", parse=normalize)
 @qparam("exclude", [], multiple=True, type=int)
-@qparam("action", ["read"], multiple=True)
+@qparam("action", [], multiple=True)
 def select_groups(qparams):
     """Search groups in dynamic selections.
 

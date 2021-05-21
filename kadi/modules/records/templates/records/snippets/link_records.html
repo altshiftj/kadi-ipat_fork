@@ -18,19 +18,19 @@
   <dynamic-select-field placeholder="{% trans %}Search for records{% endtrans %}"
                         endpoint="{{ url_for('api.select_records') }}"
                         :field="{{ json_field(record_form.record) }}"
-                        :request-params="{action: ['read', 'link'], exclude: [{{ record.id }}]}">
+                        :request-params="{action: 'link', exclude: {{ record.id }}}">
   </dynamic-select-field>
   <text-field :field="{{ json_field(record_form.name) }}"></text-field>
   <select-field :field="{{ json_field(record_form.link_direction) }}"></select-field>
   <submit-field :field="{{ json_field(record_form.submit) }}"></submit-field>
 </submission-form>
 <hr>
-<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action=['link'], direction='to') }}"
+<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action='link', direction='to') }}"
                      title="{% trans %}Outgoing record links{% endtrans %}"
                      direction="to">
 </record-links-editor>
 <hr>
-<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action=['link'], direction='from') }}"
+<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action='link', direction='from') }}"
                      title="{% trans %}Incoming record links{% endtrans %}"
                      direction="from">
 </record-links-editor>
