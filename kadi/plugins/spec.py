@@ -189,8 +189,7 @@ def kadi_get_preview_components(file):
 
     .. code-block:: html
 
-        <script type="application/javascript"
-                src="{{ url_for('my_plugin.static', filename='my_previewer.js') }}">
+        <script src="{{ url_for('my_plugin.static', filename='my_previewer.js') }}">
         </script>
 
         <!-- Check the preview type first before rendering the component. -->

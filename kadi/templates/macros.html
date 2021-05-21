@@ -19,7 +19,7 @@
 
 {# Render a JS script tag using the given filename as source. #}
 {% macro render_js(filename) %}
-  <script src="{{ static_url('dist/' + filename) }}" type="application/javascript"></script>
+  <script src="{{ static_url('dist/' + filename) }}"></script>
 {% endmacro %}
 
 {# Preload a WOFF2 font with the given name.

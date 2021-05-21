@@ -118,29 +118,29 @@ In the following, some common error status codes are listed, which can be
 returned by most if not all endpoints.
 
 400 (*Bad Request*)
-  This status code is relevant for any endpoint that requires data to be sent
-  in the HTTP request body as JSON object or form data. It will be returned
-  whenever the body is either missing, has a syntax error or includes any
-  invalid values or keys. For the last case, additional information about the
-  error(s) will be included in the error response object in the ``errors``
-  property.
+    This status code is relevant for any endpoint that requires data to be sent
+    in the HTTP request body as JSON object or form data. It will be returned
+    whenever the body is either missing, has a syntax error or includes any
+    invalid values or keys. For the last case, additional information about
+    the error(s) will be included in the error response object in the
+    ``errors`` property.
 
 401 (*Unauthorized*)
-  This status code is relevant for every endpoint and will be returned if
-  either no valid PAT is included in the request, it has expired or its scope
-  is insufficient for the requested endpoint.
+    This status code is relevant for every endpoint and will be returned if
+    either no valid PAT is included in the request, it has expired or its
+    scope is insufficient for the requested endpoint.
 
 403 (*Forbidden*)
-  This status code is relevant for any endpoint that requires certain
-  permission(s) to create, retrieve or update data. It will be returned if the
-  permissions of the user of the current PAT are insufficient.
+    This status code is relevant for any endpoint that requires certain
+    permission(s) to create, retrieve or update data. It will be returned if
+    the permissions of the user of the current PAT are insufficient.
 
 404 (*Not Found*)
-  This status code is relevant for any endpoint with dynamic URL rules. It will
-  be returned if the requested resource, e.g. given by a certain ID, does not
-  exist. Furthermore, the same status code will be returned for non-API
-  endpoints or, like always, endpoints that do not exist at all.
+    This status code is relevant for any endpoint with dynamic URL rules. It
+    will be returned if the requested resource, e.g. given by a certain ID,
+    does not exist. Furthermore, the same status code will be returned for
+    non-API endpoints or, like always, endpoints that do not exist at all.
 
 405 (*Method Not Allowed*)
-  This status code is relevant for every endpoint and will be returned if the
-  HTTP method used for a request is not supported by the requested endpoint.
+    This status code is relevant for every endpoint and will be returned if the
+    HTTP method used for a request is not supported by the requested endpoint.

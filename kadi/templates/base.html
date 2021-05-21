@@ -160,7 +160,7 @@
     </header>
     <main>
       {# js_resources is used as a uniform way to easily pass variables directly into templates from the backend. #}
-      <script type="application/javascript" nonce="{{ csp_nonce() }}">
+      <script nonce="{{ csp_nonce() }}">
         const kadi = {
           js_resources: {{ (js_resources or {}) | tojson }},
           globals: {
@@ -256,7 +256,7 @@
       {# If using the content_wrapper block we do not need the following script. As the content block won't be defined
          as well in this case, we can disable the script automatically like this. #}
       {% if self.content() %}
-        <script type="application/javascript" nonce="{{ csp_nonce() }}">
+        <script nonce="{{ csp_nonce() }}">
           new Vue({el: '#vm'});
         </script>
       {% endif %}
