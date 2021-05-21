@@ -18,6 +18,22 @@
   </div>
 </template>
 
+<style lang="scss" scoped>
+@import 'styles/workflows/workflow-editor.scss';
+
+.search  {
+  input {
+    background: transparent;
+    border: 1px solid $context-menu-accent-color;
+    border-radius: 3px;
+    box-sizing: border-box;
+    font-size: 15px;
+    padding: 1px 8px;
+    width: 100%;
+  }
+}
+</style>
+
 <script>
 import {Search} from 'rete-context-menu-plugin';
 
@@ -38,19 +54,3 @@ export default {
   },
 };
 </script>
-
-<style lang="scss" scoped>
-@import 'styles/workflows/workflow-editor.scss';
-
-.search  {
-  input {
-    background: transparent;
-    border: 1px solid $context-menu-accent-color;
-    border-radius: 3px;
-    box-sizing: border-box;
-    font-size: 15px;
-    padding: 1px 8px;
-    width: 100%;
-  }
-}
-</style>

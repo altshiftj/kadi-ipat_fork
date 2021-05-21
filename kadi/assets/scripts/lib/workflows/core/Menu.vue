@@ -26,6 +26,25 @@
   </div>
 </template>
 
+<style lang="scss" scoped>
+@import 'styles/workflows/workflow-editor.scss';
+
+.context-menu {
+  left: 0;
+  margin-left: -$context-menu-width / 2;
+  margin-top: -20px;
+  padding: 10px;
+  position: fixed;
+  top: 0;
+  width: $context-menu-width;
+  z-index: 1000;
+
+  .search {
+    @extend .item
+  }
+}
+</style>
+
 <script>
 import {Menu} from 'rete-context-menu-plugin';
 
@@ -70,22 +89,3 @@ export default {
   },
 };
 </script>
-
-<style lang="scss" scoped>
-@import 'styles/workflows/workflow-editor.scss';
-
-.context-menu {
-  left: 0;
-  margin-left: -$context-menu-width / 2;
-  margin-top: -20px;
-  padding: 10px;
-  position: fixed;
-  top: 0;
-  width: $context-menu-width;
-  z-index: 1000;
-
-  .search {
-    @extend .item
-  }
-}
-</style>

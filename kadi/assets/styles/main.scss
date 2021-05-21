@@ -146,7 +146,7 @@ main {
   z-index: 2;
 }
 
-.form-group.required label:after {
+.form-group.required label::after {
   content: '*';
   color: red;
 }

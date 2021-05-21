@@ -21,7 +21,11 @@
       <!-- Inputs-->
       <div class="column" v-if="node.inputs.size > 0">
         <div class="input" v-for="input in inputs()" :key="input.key">
-          <socket v-socket:input="input" type="input" :socket="input.socket" :used="input.connections.length > 0">
+          <socket v-socket:input="input"
+                  type="input"
+                  :socket="input.socket"
+                  :used="input.connections.length > 0"
+                  :multi="input.multipleConnections">
           </socket>
           {{ input.name }} <strong v-if="input.param && input.param.required">*</strong>
         </div>
@@ -34,35 +38,17 @@
       <div class="column" v-if="node.outputs.size > 0">
         <div class="output" v-for="output in outputs()" :key="output.key">
           {{ output.name }}
-          <socket v-socket:output="output" type="output" :socket="output.socket" :used="output.connections.length > 0">
+          <socket v-socket:output="output"
+                  type="output"
+                  :socket="output.socket"
+                  :used="output.connections.length > 0"
+                  :multi="output.multipleConnections">
           </socket>
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<script>
-import Socket from 'Socket.vue';
-import VueRenderPlugin from 'rete-vue-render-plugin';
-
-export default {
-  mixins: [VueRenderPlugin.mixin],
-  components: {
-    Socket,
-  },
-  mounted() {
-    // Register all control events, including custom ones.
-    for (const control of this.controls()) {
-      control.vueContext.$on('change-value', () => this.editor.trigger('controlchanged', control));
-
-      for (const [key, value] of Object.entries(control.events)) {
-        this.editor.on(key, value);
-      }
-    }
-  },
-};
-</script>
 
 <style lang="scss" scoped>
 @import 'styles/workflows/workflow-editor.scss';
@@ -127,3 +113,25 @@ $io-margin: 5px;
   }
 }
 </style>
+
+<script>
+import Socket from 'Socket.vue';
+import VueRenderPlugin from 'rete-vue-render-plugin';
+
+export default {
+  mixins: [VueRenderPlugin.mixin],
+  components: {
+    Socket,
+  },
+  mounted() {
+    // Register all control events, including custom ones.
+    for (const control of this.controls()) {
+      control.vueContext.$on('change-value', () => this.editor.trigger('controlchanged', control));
+
+      for (const [key, value] of Object.entries(control.events)) {
+        this.editor.on(key, value);
+      }
+    }
+  },
+};
+</script>

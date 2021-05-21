@@ -13,31 +13,24 @@
    - limitations under the License. -->
 
 <template>
-  <div class="socket" :class="[type, socket.name, used ? 'used' : ''] | kebab"></div>
+  <div class="socket" :class="[type, socket.name, used ? 'used' : '']">
+    <div v-if="multi">+</div>
+  </div>
 </template>
-
-<script>
-import VueRenderPlugin from 'rete-vue-render-plugin';
-
-export default {
-  extends: VueRenderPlugin.Socket,
-  props: {
-    used: Boolean,
-  },
-};
-</script>
 
 <style lang="scss" scoped>
 @import 'styles/workflows/workflow-editor.scss';
 
 .socket {
+  align-items: center;
   background: white;
   border: 2px solid $socket-color;
   border-radius: $socket-size / 2.0;
   box-sizing: border-box;
   cursor: pointer;
-  display: inline-block;
+  display: inline-flex;
   height: $socket-size;
+  justify-content: center;
   margin: $socket-margin;
   position: relative;
   vertical-align: middle;
@@ -65,30 +58,49 @@ export default {
 
   &.bool {
     background: #fa5a5a;
+    color: darken(#fa5a5a, 25%);
   }
 
   &.dep {
     background: #72de6d;
+    color: darken(#72de6d, 25%);
   }
 
   &.env {
     background: #636363;
+    color: darken(#636363, 25%);
   }
 
   &.float {
     background: #77dfed;
+    color: darken(#77dfed, 25%);
   }
 
   &.int {
     background: #c660fc;
+    color: darken(#c660fc, 25%);
   }
 
   &.stdio {
-    background: #f5f384;
+    background: #ebe836;
+    color: darken(#ebe836, 25%);
   }
 
   &.str {
     background: #6b9fff;
+    color: darken(#6b9fff, 25%);
   }
 }
 </style>
+
+<script>
+import VueRenderPlugin from 'rete-vue-render-plugin';
+
+export default {
+  extends: VueRenderPlugin.Socket,
+  props: {
+    used: Boolean,
+    multi: Boolean,
+  },
+};
+</script>

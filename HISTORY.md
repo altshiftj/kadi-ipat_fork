@@ -1,5 +1,12 @@
 # Release history
 
+## 0.14.0 (Unreleased)
+
+**Changes**
+
+* Added indication for ports allowing multiple connections in experimental
+  workflow editor.
+
 ## 0.13.0 (2021-05-20)
 
 **Changes**
