@@ -19,6 +19,9 @@ cd "$(dirname $(readlink -f $0))/.."
 # Install or update the application.
 pip3 install -e .
 
+# Install the package builder and the publishing utility.
+pip3 install build twine
+
 # Build all assets and translations.
 kadi assets build
 kadi i18n compile
@@ -29,7 +32,7 @@ rm -rf dist
 rm -rf kadi.egg-info
 
 # Build the wheel.
-python3 setup.py bdist_wheel
+python3 -m build --wheel
 
 # Rebuild the assets for development.
 kadi assets dev
