@@ -144,7 +144,7 @@ class BaseConfig:
 
     BACKEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
-    CHANGELOG_URL = "https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md"
+    CHANGELOG_URL = "https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
 
     EXPERIMENTAL_FEATURES = True
 
