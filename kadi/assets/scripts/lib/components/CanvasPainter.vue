@@ -120,8 +120,6 @@
 
 .canvas {
   border: 1px solid #ced4da;
-  border-bottom-left-radius: 0.25rem;
-  border-bottom-right-radius: 0.25rem;
 }
 
 .color-input {
@@ -194,18 +192,30 @@
 export default {
   data() {
     return {
-      canvas: null, // Visible canvas.
-      ctx: null, // 2D drawing context of the visible canvas.
-      memCanvas: null, // Actual canvas.
-      memCtx: null, // 2D drawing context of the actual canvas.
-      currX: 0, // Current X coordinate of the mouse while the left mouse button is down.
-      currY: 0, // Current Y coordinate of the mouse while the left mouse button is down.
-      prevX: 0, // Previous X coordinate of the mouse while the left mouse button was down.
-      prevY: 0, // Previous Y coordinate of the mouse while the left mouse button was down.
-      topX: 0, // Top X coordinate of the visible canvas based on the origin of the actual canvas.
-      topY: 0, // Top Y coordinate of the visible canvas based on the origin of the actual canvas.
-      width: 0, // Current width of the actual canvas.
-      height: 0, // Current height of the actual canvas.
+      // Visible canvas.
+      canvas: null,
+      // 2D drawing context of the visible canvas.
+      ctx: null,
+      // Actual canvas.
+      memCanvas: null,
+      // 2D drawing context of the actual canvas.
+      memCtx: null,
+      // Current X coordinate of the mouse while the left mouse button is down.
+      currX: 0,
+      // Current Y coordinate of the mouse while the left mouse button is down.
+      currY: 0,
+      // Previous X coordinate of the mouse while the left mouse button was down.
+      prevX: 0,
+      // Previous Y coordinate of the mouse while the left mouse button was down.
+      prevY: 0,
+      // Current X coordinate of the origin of the visible canvas in relation to the origin of the actual canvas.
+      originX: 0,
+      // Current Y coordinate of the origin of the visible canvas in relation to the origin of the actual canvas.
+      originY: 0,
+      // Current width of the actual canvas.
+      width: 0,
+      // Current height of the actual canvas.
+      height: 0,
       maxSize: 9999,
       tool: 'pen',
       color: '#000000',
@@ -273,8 +283,8 @@ export default {
   },
   methods: {
     resetView() {
-      this.topX = -Math.max(this.canvas.width - this.memCanvas.width, 0) / 2;
-      this.topY = -Math.max(this.canvas.height - this.memCanvas.height, 0) / 2;
+      this.originX = -Math.round(Math.max(this.canvas.width - this.memCanvas.width, 0) / 2);
+      this.originY = -Math.round(Math.max(this.canvas.height - this.memCanvas.height, 0) / 2);
       this.redrawVisibleCanvas();
     },
 
@@ -405,8 +415,8 @@ export default {
     redrawVisibleCanvas() {
       this.ctx.drawImage(
         this.memCanvas,
-        this.topX,
-        this.topY,
+        this.originX,
+        this.originY,
         this.canvas.width,
         this.canvas.height,
         0,
@@ -418,13 +428,12 @@ export default {
     },
 
     drawLimits() {
-      const bottomEdge = this.memCanvas.height - this.topY;
-      const rightEdge = this.memCanvas.width - this.topX;
+      const bottomEdge = this.memCanvas.height - this.originY;
+      const rightEdge = this.memCanvas.width - this.originX;
 
       this.ctx.fillStyle = '#ced4da';
-
-      this.ctx.fillRect(0, 0, -this.topX, this.canvas.height);
-      this.ctx.fillRect(0, 0, this.canvas.width, -this.topY);
+      this.ctx.fillRect(0, 0, -this.originX, this.canvas.height);
+      this.ctx.fillRect(0, 0, this.canvas.width, -this.originY);
       this.ctx.fillRect(0, bottomEdge, this.canvas.width, this.canvas.height - bottomEdge);
       this.ctx.fillRect(rightEdge, 0, this.canvas.width - rightEdge, this.canvas.height);
     },
@@ -518,8 +527,8 @@ export default {
       } else if (this.tool === 'eyedropper') {
         this.color = this.getCurrentPixelColor();
       } else if (this.tool === 'move') {
-        this.topX -= this.currX - this.prevX;
-        this.topY -= this.currY - this.prevY;
+        this.originX -= this.currX - this.prevX;
+        this.originY -= this.currY - this.prevY;
         this.redrawVisibleCanvas();
       }
     },
@@ -546,15 +555,15 @@ export default {
     pointerUp() {
       if (this.drawing && (this.tool === 'pen' || this.tool === 'eraser')) {
         // Finally, persist the drawn points in the actual canvas.
-        this.memCtx.clearRect(this.topX, this.topY, this.canvas.width, this.canvas.height);
+        this.memCtx.clearRect(this.originX, this.originY, this.canvas.width, this.canvas.height);
         this.memCtx.drawImage(
           this.canvas,
           0,
           0,
           this.canvas.width,
           this.canvas.height,
-          this.topX,
-          this.topY,
+          this.originX,
+          this.originY,
           this.canvas.width,
           this.canvas.height,
         );

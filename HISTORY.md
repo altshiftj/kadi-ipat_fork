@@ -4,8 +4,14 @@
 
 **Changes**
 
+* Added success indicator when directly uploading drawings and workflows.
 * Added indication for ports allowing multiple connections in experimental
   workflow editor.
+
+**Fixes**
+
+* Fixed rounding error in canvas painter possibly causing slightly blurry or
+  misplaced images.
 
 ## 0.13.0 (2021-05-20)
 
@@ -132,7 +138,7 @@
 * Added PDF export functionality to records.
 * Major refactoring of experimental workflow editor and corresponding
   functionality.
-* Added an option to reset the canvas size in the drawing feature.
+* Added an option to reset the canvas size in the canvas painter.
 * Improved help pages and added additional help popovers.
 * Added additional filter functionality for resource permissions in the web
   interface and API.
@@ -155,7 +161,7 @@
 
 **Fixes**
 
-* Made the drawing feature work with touch devices.
+* Made the canvas painter work with touch devices.
 * Restricted extra metadata integer values to values safe for parsing them in a
   JS context, e.g. in the metadata editor.
 * Fixed API endpoint to get a file of a record by its name.
@@ -176,7 +182,8 @@
   improved exporting extra record metadata as template.
 * Added a "QR Code" export for records and collections.
 * Added new tabs to the group overview to view resources shared with a group.
-* Added functionality to create drawings and upload them as files to a record.
+* Added a canvas painter to create drawings and upload them as files to a
+  record.
 * Added functionality to edit previous drawings and other images.
 * Added many improvements to the documentation.
 * Various other smaller improvements.
