@@ -5,8 +5,8 @@ Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
 
 As the backend code of the application is based on `Flask
-<https://flask.palletsprojects.com/en/1.1.x/>`__ and multiple other Python
-libraries, Python needs to be installed. Note that Python >=3.6 is required:
+<https://flask.palletsprojects.com>`__ and multiple other Python libraries,
+Python needs to be installed. Note that Python >=3.6 is required:
 
 .. code-block:: bash
 
@@ -14,7 +14,7 @@ libraries, Python needs to be installed. Note that Python >=3.6 is required:
 
 To create an isolated environment for the application and its dependencies, it
 is highly recommended to use `Virtualenv
-<https://virtualenv.pypa.io/en/latest/>`__, which can be installed like this:
+<https://virtualenv.pypa.io/en/stable>`__, which can be installed like this:
 
 .. code-block:: bash
 
@@ -38,7 +38,7 @@ PostgreSQL
 ~~~~~~~~~~
 
 The RDBMS used in the application is `PostgreSQL
-<https://www.postgresql.org/>`__, which can be installed like this:
+<https://www.postgresql.org>`__, which can be installed like this:
 
 .. code-block:: bash
 
@@ -47,9 +47,9 @@ The RDBMS used in the application is `PostgreSQL
 Elasticsearch
 ~~~~~~~~~~~~~
 
-`Elasticsearch <https://www.elastic.co/products/elasticsearch>`__ is the
-full-text search engine used in the application. Currently, only version 7 is
-supported, which can be installed like this:
+`Elasticsearch <https://www.elastic.co/elasticsearch>`__ is the full-text
+search engine used in the application. Currently, only version 7 is supported,
+which can be installed like this:
 
 .. code-block:: bash
 
@@ -80,11 +80,11 @@ system boots, the following commands can be used:
 Redis
 ~~~~~
 
-`Redis <https://redis.io/>`__ is an in-memory data structure that can be used
+`Redis <https://redis.io>`__ is an in-memory data structure that can be used
 for different purposes. Currently it is used as cache for rate limits and as a
 message broker for running asynchronous tasks with `celery
-<https://docs.celeryproject.org/en/stable/>`__, a distributed task queue. It
-can be installed like this:
+<https://docs.celeryproject.org/en/stable>`__, a distributed task queue. It can
+be installed like this:
 
 .. code-block:: bash
 

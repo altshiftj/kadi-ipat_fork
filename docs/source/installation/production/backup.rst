@@ -20,8 +20,9 @@ Backing up the database
 
 As PostgreSQL is used as database system, the ``pg_dump`` utility provided by
 PostgreSQL can be used to create backups of the database, which can later be
-restored again using ``pg_restore``. The concrete backup command to run depends on the specific way the backup
-should be performed and on the installed version of PostgreSQL.
+restored again using ``pg_restore``. The concrete backup command to run depends
+on the specific way the backup should be performed and on the installed version
+of PostgreSQL.
 
 The following commands show just one example of how to use ``pg_dump``,
 including some initial setup, assuming the directory ``/mnt/backups/kadi``

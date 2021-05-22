@@ -17,11 +17,10 @@ following commands:
 
 Running them will return a list of all available subcommands. The first CLI
 comes from Flask itself (see `Command Line Interface
-<https://flask.palletsprojects.com/en/1.1.x/cli/>`__ and also `Working with the
-Shell <https://flask.palletsprojects.com/en/1.1.x/shell/>`__) and also includes
-commands added by Flask extensions, while the Kadi CLI contains all
-application-specific commands. See also :ref:`cli
-<apiref-project_structure-cli>`.
+<https://flask.palletsprojects.com/cli>`__ and also `Working with the Shell
+<https://flask.palletsprojects.com/shell>`__) and also includes commands added
+by Flask extensions, while the Kadi CLI contains all application-specific
+commands. See also :ref:`cli <apiref-project_structure-cli>`.
 
 The Kadi CLI also ensures that each command runs inside the context of the
 application, i.e. all commands will have access to the application's
@@ -43,14 +42,14 @@ For general editor settings related to indentation, maximum line length and
 line endings, the settings in the ``.editorconfig`` file can be applied. This
 file can be used in combination with a text editor or IDE that supports it. For
 more information, take a look at the `EditorConfig
-<https://editorconfig.org/>`__ documentation.
+<https://editorconfig.org>`__ documentation.
 
 .. _development-general-pre-commit:
 
 pre-commit
 ~~~~~~~~~~
 
-`pre-commit <https://pre-commit.com/>`__ is a framework for managing and
+`pre-commit <https://pre-commit.com>`__ is a framework for managing and
 maintaining multi-language pre-commit hooks, which get executed each time ``git
 commit`` is run. The tool itself should be installed already. The hooks listed
 in ``.pre-commit-config.yaml`` can be installed by simply running:
@@ -68,8 +67,8 @@ The hooks can also be run manually on all versioned and indexed files using:
 black
 ~~~~~
 
-`black <https://black.readthedocs.io/en/stable/>`__ is a code formatter which
-is used throughout all Python code in the project. The tool itself should be
+`black <https://black.readthedocs.io/en/stable>`__ is a code formatter which is
+used throughout all Python code in the project. The tool itself should be
 installed already and can be applied on one or multiple files using:
 
 .. code-block:: bash
@@ -77,7 +76,7 @@ installed already and can be applied on one or multiple files using:
     black <path>
 
 Besides running black on the command line, there are also various `integrations
-<https://black.readthedocs.io/en/stable/editor_integration.html>`__ available
+<https://black.readthedocs.io/en/stable/integrations/editors.html>`__ available
 for different text editors and IDEs. black is also part of the pre-commit
 hooks. As such, it will run automatically on each commit or when running the
 pre-commit hooks manually.
@@ -85,7 +84,7 @@ pre-commit hooks manually.
 Pylint
 ~~~~~~
 
-`Pylint <https://www.pylint.org/>`__ is a static code analysis tool for Python
+`Pylint <https://www.pylint.org>`__ is a static code analysis tool for Python
 and should already be installed as well. It can be used on the command line to
 aid with detecting some common programming or style mistakes, even if not using
 an IDE that already does that. It can be used for the whole ``kadi`` package by
@@ -108,7 +107,7 @@ message for an unused import statement:
 ESLint
 ~~~~~~
 
-`ESLint <https://eslint.org/>`__ is a linter and basic code formatter which is
+`ESLint <https://eslint.org>`__ is a linter and basic code formatter which is
 used for all JavaScript code throughout the project, including any code
 snippets inside script tags and Vue.js components. It should be already
 installed and can be applied on the whole ``kadi`` folder using:
@@ -144,7 +143,7 @@ on each commit or when running the pre-commit hooks manually.
 virtualenvwrapper
 ~~~~~~~~~~~~~~~~~
 
-`virtualenvwrapper <https://virtualenvwrapper.readthedocs.io/en/latest/>`__ is
+`virtualenvwrapper <https://virtualenvwrapper.readthedocs.io/en/stable>`__ is
 an extension to the Virtualenv tool and can be used to manage and switch
 between multiple virtual environments more easily. The tool can be installed
 globally, for example by running:
@@ -184,8 +183,8 @@ Adjusting or adding database models
 
 For managing incremental database schema revisions (and potentially data) and
 generating corresponding migration scripts, `Alembic
-<https://alembic.sqlalchemy.org/en/latest/>`__ is used. This way, each change
-to the database can be checked into version control in form of the migration
+<https://alembic.sqlalchemy.org/en/latest>`__ is used. This way, each change to
+the database can be checked into version control in form of the migration
 script, which also allows another developer or system administrator to run the
 script and get the same incremental updates in their database.
 
@@ -218,7 +217,7 @@ Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
 
 To process and package all frontend assets into individual JavaScript bundles
-runnable in a browser context, `webpack <https://webpack.js.org/>`__ is used.
+runnable in a browser context, `webpack <https://webpack.js.org>`__ is used.
 The main webpack configuration file can be found in ``webpack.config.js``,
 while a few other relevant global settings can be found in
 ``kadi/assets/scripts/main.js``. When writing frontend code, it is necessary to

@@ -13,7 +13,7 @@ Installing the dependencies
 ---------------------------
 
 The only additional dependency that is needed for this type of installation is
-`Docker <https://www.docker.com/>`__. For this step, please refer to the
+`Docker <https://www.docker.com>`__. For this step, please refer to the
 installation via :ref:`Docker <installation-development-docker>`. The
 installation of Docker Compose can be skipped, as it will not be needed.
 
@@ -43,4 +43,4 @@ container and persist all data in a named volume called ``redis``:
     docker run --name redis -d -p 6379:6379 -v redis:/data redis:5
 
 For more information about managing the containers, please refer to the
-official documentation of `Docker <https://docs.docker.com/>`__.
+official documentation of `Docker <https://docs.docker.com>`__.

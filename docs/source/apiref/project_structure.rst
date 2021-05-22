@@ -25,7 +25,7 @@ code <development-general-frontend-writing-code>`.
 
 The ``styles`` directory contains all stylesheets used by the application.
 Those can be either normal ``.css`` files or ``.scss`` files using the `Sass
-<https://sass-lang.com/>`__ extension.
+<https://sass-lang.com>`__ extension.
 
 For more details about the translations, see :ref:`Translations
 <development-translations>`.
@@ -41,7 +41,7 @@ different subcommands that can be utilized by using the ``kadi`` command, which
 is available automatically after installing the package. This is done by using
 the ``console_scripts`` entry point defined in ``setup.py`` as provided by
 setuptools. For building the actual interface, the `Click
-<https://click.palletsprojects.com/en/7.x/>`__ library is used.
+<https://click.palletsprojects.com>`__ library is used.
 
 ext
 ---
@@ -104,8 +104,8 @@ templates
 ---------
 
 This directory contains some globally used HTML templates, snippets and macros,
-generally using `Jinja <https://jinja.palletsprojects.com/en/2.11.x/>`__ for
-server-side rendering.
+generally using `Jinja <https://jinja.palletsprojects.com>`__ for server-side
+rendering.
 
 translations
 ------------

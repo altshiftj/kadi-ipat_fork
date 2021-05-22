@@ -15,14 +15,13 @@ are introduced. When omitting the explicit version, the latest version will
 always be used by default.
 
 Using the API requires a suitable client that can send HTTP requests. Some
-examples include simple command line tools such as `curl
-<https://curl.haxx.se/>`__, graphical tools such as `Postman
-<https://www.postman.com/>`__ or any programming language that supports sending
-HTTP requests either natively or through a third-party library, such as the
-popular `requests <https://requests.readthedocs.io/en/master/>`__ library for
-Python. For some endpoints (namely, all endpoints supporting ``GET`` requests),
-the normal web browser can be used as well, which is an easy way to get
-accustomed to the API.
+examples include simple command line tools such as `curl <https://curl.se>`__,
+graphical tools such as `Postman <https://www.postman.com>`__ or any
+programming language that supports sending HTTP requests either natively or
+through a third-party library, such as the popular `requests
+<https://docs.python-requests.org/en/stable>`__ library for Python. For some
+endpoints (namely, all endpoints supporting ``GET`` requests), the normal web
+browser can be used as well, which is an easy way to get accustomed to the API.
 
 While using the API via the browser simply requires being logged in, using it
 from another client requires creating a personal access token (PAT) first. Such
@@ -38,10 +37,10 @@ are selected, the token will have full access by default.
 
 After the PAT has been created, it has to be included as bearer token in an
 ``Authorization`` header for each request that should use the token. In the
-end, the header should look like the following:
-``Authorization: Bearer <token>``. Without this header, including the valid
-PAT, all endpoints will return a ``401`` status code. See the section below
-about other common error status codes.
+end, the header should look like the following: ``Authorization: Bearer
+<token>``. Without this header, including the valid PAT, all endpoints will
+return a ``401`` status code. See the section below about other common error
+status codes.
 
 Common request formats
 ----------------------
@@ -121,14 +120,14 @@ returned by most if not all endpoints.
     This status code is relevant for any endpoint that requires data to be sent
     in the HTTP request body as JSON object or form data. It will be returned
     whenever the body is either missing, has a syntax error or includes any
-    invalid values or keys. For the last case, additional information about
-    the error(s) will be included in the error response object in the
-    ``errors`` property.
+    invalid values or keys. For the last case, additional information about the
+    error(s) will be included in the error response object in the ``errors``
+    property.
 
 401 (*Unauthorized*)
     This status code is relevant for every endpoint and will be returned if
-    either no valid PAT is included in the request, it has expired or its
-    scope is insufficient for the requested endpoint.
+    either no valid PAT is included in the request, it has expired or its scope
+    is insufficient for the requested endpoint.
 
 403 (*Forbidden*)
     This status code is relevant for any endpoint that requires certain

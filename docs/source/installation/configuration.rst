@@ -277,7 +277,7 @@ Settings
 .. data:: SENTRY_DSN
 
     A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
-    <https://sentry.io/>`__ error monitoring tool with Kadi4Mat.
+    <https://sentry.io>`__ error monitoring tool with Kadi4Mat.
 
     Defaults to ``None``.
 

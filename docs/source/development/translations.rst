@@ -11,12 +11,11 @@ server-side rendered templates. For the backend code, the functions offered by
 Babel can be used, namely ``gettext`` (usually imported as ``_``),
 ``lazy_gettext`` (usually imported as ``_l``) and ``ngettext``. Babel is
 integrated via the Flask extension `Flask-Babel
-<https://pythonhosted.org/Flask-Babel/>`__.
+<https://flask-babel.tkte.ch>`__.
 
 For server-side rendered templates using Jinja, the same functions can be used.
 Additionally, there is the following special directive provided by the i18n
-Jinja `extension
-<https://jinja.palletsprojects.com/en/2.11.x/templates/#i18n>`__:
+Jinja `extension <https://jinja.palletsprojects.com/templates/#i18n>`__:
 
 .. code-block:: jinja
 

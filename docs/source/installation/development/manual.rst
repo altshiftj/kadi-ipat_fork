@@ -14,9 +14,9 @@ containers, without losing too much flexibility, please refer to the
 Node.js
 ~~~~~~~
 
-`Node.js <https://nodejs.org/en/>`__, including `npm
-<https://www.npmjs.com/>`__, are used for managing the frontend dependencies
-and building the asset bundles. They can be installed using:
+`Node.js <https://nodejs.org/en>`__, including `npm <https://www.npmjs.com>`__,
+are used for managing the frontend dependencies and building the asset bundles.
+They can be installed using:
 
 .. code-block:: bash
 
@@ -86,12 +86,11 @@ Kadi4Mat
 
 Some environment variables need to be set in order to use the application and
 the correct configuration. Those can be set either directly on the command line
-each time or in a ``.env`` file (which needs to be created first), preferably
-residing in the project's root directory, i.e. ``${HOME}/workspace/kadi`` when
-following along with the example directory structure. More details about this
-can be found in the `Flask Documentation
-<https://flask.palletsprojects.com/en/1.1.x/cli/#environment-variables-from
--dotenv>`__.
+each time or in a ``.env`` file (which needs to be created first) residing in
+the project's root directory, i.e. ``${HOME}/workspace/kadi`` when following
+along with the example directory structure. More details about this can be
+found in the `Flask Documentation
+<https://flask.palletsprojects.com/cli/#environment-variables-from-dotenv>`__.
 
 When using the command line, the following can be used to specify how to load
 the application and to set the correct environment for development:
@@ -150,8 +149,7 @@ context of the application (see also :ref:`Command line interfaces
 <development-general-cli>`). As such, it also needs access to the correct
 configuration specified by the environment variables explained in the previous
 section. When using the ``.env`` file instead, this means that the commands
-have to be run inside the directory that contains this file (or in any child
-directory, actually).
+have to be run inside the directory that contains this file.
 
 Another useful command when setting up the application for the first time is
 the following one, which can be used to set up some initial local dummy users

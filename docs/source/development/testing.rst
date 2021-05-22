@@ -3,8 +3,8 @@ Testing
 
 All existing tests are currently focused on the backend (i.e. Python) code and
 can be found in the ``tests`` directory. For writing and running tests, `pytest
-<https://docs.pytest.org/en/latest/>`__ is used, in combination with `tox
-<https://tox.readthedocs.io/en/latest/>`__.
+<https://docs.pytest.org/en/stable>`__ is used, in combination with `tox
+<https://tox.readthedocs.io/en/stable>`__.
 
 Setting up the environment
 --------------------------

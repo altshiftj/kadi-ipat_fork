@@ -16,7 +16,7 @@ The described installation steps are supposed to be run on a freshly installed
 uWSGI
 ~~~~~
 
-`uWSGI <https://uwsgi-docs.readthedocs.io/en/latest/>`__ is an application
+`uWSGI <https://uwsgi-docs.readthedocs.io/en/latest>`__ is an application
 server implementing the WSGI interface, used to serve the actual Python
 application. It can be installed like this:
 
@@ -194,9 +194,9 @@ as ``SERVER_NAME``):
 
 .. note::
     A proper certificate may also be obtained from `Let's Encrypt
-    <https://letsencrypt.org/>`__ for free. This is easiest done using their
-    `Certbot <https://certbot.eff.org/>`__ utility. For this to work, the
-    server needs to be reachable externally on port 80.
+    <https://letsencrypt.org>`__ for free. This is easiest done using their
+    `Certbot <https://certbot.eff.org>`__ utility. For this to work, the server
+    needs to be reachable externally on port 80.
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:

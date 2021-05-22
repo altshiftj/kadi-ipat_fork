@@ -11,10 +11,10 @@ Developing plugins
 ------------------
 
 The plugin infrastructure in Kadi4Mat builds upon `pluggy
-<https://pluggy.readthedocs.io/en/latest/index.html>`__, a simple and flexible
-plugin system. It allows implementing different plugin interface functions,
-called hook specifications, which a plugin can choose to implement. Each hook
-will be called in certain places in the application flow, which will invoke all
+<https://pluggy.readthedocs.io/en/stable>`__, a simple and flexible plugin
+system. It allows implementing different plugin interface functions, called
+hook specifications, which a plugin can choose to implement. Each hook will be
+called in certain places in the application flow, which will invoke all
 corresponding implementations of that hook. A list of all currently existing
 hooks can be found below.
 

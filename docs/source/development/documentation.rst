@@ -6,8 +6,8 @@ Documenting source code
 
 Generally, all code should be documented using docstrings in a format suitable
 for extraction. Docstrings in JavaScript should follow the `JSDoc
-<https://jsdoc.app/>`__ format. For general conventions about docstrings in
-Python, take a look at `PEP 257 <https://www.python.org/dev/peps/pep-0257/>`__.
+<https://jsdoc.app>`__ format. For general conventions about docstrings in
+Python, take a look at `PEP 257 <https://www.python.org/dev/peps/pep-0257>`__.
 As for the docstring format, RST (reStrucuredText) style should be used, like
 in the following example:
 
