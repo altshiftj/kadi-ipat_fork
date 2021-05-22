@@ -14,7 +14,7 @@
 from flask import current_app
 from flask_babel import gettext as _
 from flask_login import current_user
-from jinja2 import Markup
+from markupsafe import Markup
 
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth

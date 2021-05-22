@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from jinja2 import Markup
+from markupsafe import Markup
 
 
 def run_hook(name, **kwargs):

@@ -12,23 +12,11 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<div v-if="previewData.type === 'image'">
-  <div class="border border-muted bg-light">
-    <a :href="previewData.data">
-      <img class="img-fluid" :src="previewData.data">
-    </a>
-  </div>
-</div>
-<div v-if="previewData.type === 'pdf'">
-  <div class="border border-muted bg-light">
-    <iframe class="w-100 vh-75" frameborder="0" :src="previewData.data" allowfullscreen></iframe>
-  </div>
-</div>
 <div v-if="previewData.type === 'archive'">
   <archive-viewer :entries="previewData.data"></archive-viewer>
 </div>
-<div v-if="previewData.type === 'markdown'">
-  <markdown-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></markdown-viewer>
+<div v-if="previewData.type === 'audio'">
+  <audio class="w-100" preload="metadata" controls :src="previewData.data"></audio>
 </div>
 <div v-if="previewData.type === 'csv'">
   <csv-viewer :rows="previewData.data.rows"
@@ -36,9 +24,27 @@
               :has-header="previewData.data.has_header">
   </csv-viewer>
 </div>
-<div v-if="previewData.type === 'workflow'">
-  <workflow-editor :workflow-url="previewData.data" :editable="false"></workflow-editor>
+<div v-if="previewData.type === 'image'">
+  <div class="border border-muted bg-light">
+    <a :href="previewData.data">
+      <img class="img-fluid" :src="previewData.data">
+    </a>
+  </div>
+</div>
+<div v-if="previewData.type === 'markdown'">
+  <markdown-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></markdown-viewer>
+</div>
+<div v-if="previewData.type === 'pdf'">
+  <div class="border border-muted bg-light">
+    <iframe class="w-100 vh-75" frameborder="0" allowfullscreen :src="previewData.data"></iframe>
+  </div>
 </div>
 <div v-if="previewData.type === 'stl'">
   <stl-viewer :model-url="previewData.data"></stl-viewer>
+</div>
+<div v-if="previewData.type === 'video'">
+  <video class="w-100" preload="metadata" controls :src="previewData.data"></video>
+</div>
+<div v-if="previewData.type === 'workflow'">
+  <workflow-editor :workflow-url="previewData.data" :editable="false"></workflow-editor>
 </div>

@@ -227,8 +227,9 @@ def download_file(file):
         return send_file(
             filepath,
             mimetype=file.mimetype,
-            attachment_filename=file.name,
             as_attachment=True,
+            attachment_filename=file.name,
+            conditional=True,
         )
 
     return None
@@ -332,8 +333,8 @@ def download_temporary_file(temporary_file):
     return send_file(
         filepath,
         mimetype=temporary_file.mimetype,
-        attachment_filename=temporary_file.name,
         as_attachment=True,
+        attachment_filename=temporary_file.name,
     )
 
 

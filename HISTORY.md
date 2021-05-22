@@ -7,6 +7,7 @@
 * Added success indicator when directly uploading drawings and workflows.
 * Added indication for ports allowing multiple connections in experimental
   workflow editor.
+* Added previews for some common multimedia formats.
 
 **Fixes**
 

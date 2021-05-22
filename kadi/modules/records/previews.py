@@ -69,20 +69,6 @@ def _get_encoding(file):
     return encoding
 
 
-def _get_text_preview(file, encoding):
-    try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            if f is None:
-                return None
-
-            data = f.read(16384)
-            return {"lines": data.splitlines(), "encoding": encoding}
-    except:
-        pass
-
-    return None
-
-
 def _get_csv_preview(file, encoding):
     try:
         with open_file(file, mode="r", encoding=encoding) as f:
@@ -112,44 +98,44 @@ def _get_csv_preview(file, encoding):
     return None
 
 
-def _get_builtin_preview_data(file):
-    if file.magic_mimetype in ["image/jpeg", "image/png"]:
-        if (
-            file.storage_type == "local"
-            and file.size < current_app.config["PREVIEW_MAX_SIZE"]
-        ):
-            return "image", url_for(
-                "api.preview_file", record_id=file.record.id, file_id=file.id
-            )
+def _get_text_preview(file, encoding):
+    try:
+        with open_file(file, mode="r", encoding=encoding) as f:
+            if f is None:
+                return None
 
-    if file.magic_mimetype == "application/pdf":
-        if (
-            file.storage_type == "local"
-            and file.size < current_app.config["PREVIEW_MAX_SIZE"]
-        ):
-            return "pdf", url_for(
-                "api.preview_file", record_id=file.record.id, file_id=file.id
-            )
+            data = f.read(16384)
+            return {"lines": data.splitlines(), "encoding": encoding}
+    except:
+        pass
+
+    return None
+
+
+def _get_builtin_preview_data(file):
+    if (
+        file.magic_mimetype
+        in [
+            "application/gzip",
+            "application/x-bzip2",
+            "application/x-tar",
+            "application/zip",
+        ]
+        and file.storage_type == "local"
+    ):
+        filepath = create_filepath(str(file.id))
+        return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
     if file.magic_mimetype in [
-        "application/zip",
-        "application/gzip",
-        "application/x-tar",
-        "application/x-bzip2",
+        "audio/flac",
+        "audio/mpeg",
+        "audio/ogg",
+        "audio/wav",
+        "audio/x-wav",
     ]:
-        filepath = create_filepath(str(file.id))
-
-        if filepath is not None:
-            return "archive", get_archive_contents(filepath, file.magic_mimetype)
-
-    if file.magic_mimetype == "text/plain" and file.mimetype == "text/markdown":
-        encoding = _get_encoding(file)
-
-        if encoding is not None:
-            preview_data = _get_text_preview(file, encoding)
-
-            if preview_data is not None:
-                return "markdown", preview_data
+        return "audio", url_for(
+            "api.download_file", record_id=file.record.id, file_id=file.id
+        )
 
     if file.magic_mimetype == "text/plain" and file.mimetype == "text/csv":
         encoding = _get_encoding(file)
@@ -160,24 +146,48 @@ def _get_builtin_preview_data(file):
             if preview_data is not None:
                 return "csv", preview_data
 
-    if file.magic_mimetype == "application/x-flow+json":
-        return "workflow", url_for(
-            "api.download_file", record_id=file.record.id, file_id=file.id
+    if (
+        file.magic_mimetype in ["image/jpeg", "image/png"]
+        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
+    ):
+        return "image", url_for(
+            "api.preview_file", record_id=file.record.id, file_id=file.id
+        )
+
+    if file.magic_mimetype == "text/plain" and file.mimetype == "text/markdown":
+        encoding = _get_encoding(file)
+
+        if encoding is not None:
+            preview_data = _get_text_preview(file, encoding)
+
+            if preview_data is not None:
+                return "markdown", preview_data
+
+    if (
+        file.magic_mimetype == "application/pdf"
+        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
+    ):
+        return "pdf", url_for(
+            "api.preview_file", record_id=file.record.id, file_id=file.id
         )
 
     if (
-        file.storage_type == "local"
-        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
-        and file.magic_mimetype in ["text/plain", "application/octet-stream"]
+        file.magic_mimetype in ["text/plain", "application/octet-stream"]
         and file.mimetype
-        in [
-            "application/sla",
-            "model/stl",
-            "model/x.stl-ascii",
-            "model/x.stl-binary",
-        ]
+        in ["application/sla", "model/stl", "model/x.stl-ascii", "model/x.stl-binary"]
+        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
     ):
         return "stl", url_for(
+            "api.download_file", record_id=file.record.id, file_id=file.id
+        )
+
+    if file.magic_mimetype == "video/mp4":
+        return "video", url_for(
+            "api.download_file", record_id=file.record.id, file_id=file.id
+        )
+
+    if file.magic_mimetype == "application/x-flow+json":
+        return "workflow", url_for(
             "api.download_file", record_id=file.record.id, file_id=file.id
         )
 

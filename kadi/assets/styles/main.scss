@@ -15,7 +15,7 @@
 $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 $lato-font-path: '~lato-font/fonts';
 $success: #009682;
-// Prevent loading external fonts, we import our own instead.
+// Workaround to prevent loading external fonts, we import our own instead.
 $web-font-path: 'data:text/css;base64,';
 
 @import '~bootswatch/dist/flatly/variables';

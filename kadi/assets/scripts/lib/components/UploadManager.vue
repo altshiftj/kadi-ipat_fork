@@ -181,14 +181,17 @@ export default {
   methods: {
     addFile(file, force = false, origin = null) {
       const upload = {
-        id: kadi.utils.randomAlnum(), // For use in v-for before the upload has an actual ID.
+        // For use in v-for before the upload has an actual ID.
+        id: kadi.utils.randomAlnum(),
         name: file.name,
         size: file.size,
         state: 'pending',
         chunks: [],
         file,
-        force, // To skip the confirmation when replacing existing files.
-        origin, // To distinguish where an upload originated from.
+        // To skip the confirmation when replacing existing files.
+        force,
+        // To distinguish where an upload originated from.
+        origin,
         progress: 0,
         source: null,
         chunkSize: null,

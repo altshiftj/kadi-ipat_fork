@@ -13,7 +13,7 @@
 # limitations under the License.
 from flask import current_app
 from flask_login import current_user
-from jinja2 import Markup
+from markupsafe import Markup
 
 from .core import update_oauth2_token
 from .models import OAuth2Token
