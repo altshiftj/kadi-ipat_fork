@@ -22,7 +22,7 @@
 {% block content %}
   <div class="card">
     <span class="card-header">
-      {% if show_templates %}
+      {% if show_template_selection %}
         <div class="row d-flex align-items-center">
           <div class="col-sm-6 mb-2 mb-sm-0">{{ title }}</div>
           <div class="col-sm-6">
@@ -36,6 +36,21 @@
         </div>
       {% else %}
         {{ title }}
+      {% endif %}
+
+      {% if
+          current_template
+          and current_template.type == "record"
+          and has_permission(current_user, "read", "template", current_template.id)
+      %}
+        <hr>
+        <strong>{% trans %}Current record template:{% endtrans %}</strong>
+        <a href="{{ url_for('templates.view_template', id=current_template.id) }}">{{ current_template.title }}</a>
+        {% if current_template.description %}
+          <div class="mt-2">
+            <markdown-preview input="{{ current_template.description }}"></markdown-preview>
+          </div>
+        {% endif %}
       {% endif %}
     </span>
     <div class="card-body">

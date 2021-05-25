@@ -139,7 +139,8 @@ def new_record(qparams):
         "records/new_record.html",
         title=_("New record"),
         form=form,
-        show_templates=record is None,
+        current_template=template if record is None else None,
+        show_template_selection=record is None,
         js_resources={
             "title_field": field_to_dict(form.title),
             "extras_field": field_to_dict(form.extras),

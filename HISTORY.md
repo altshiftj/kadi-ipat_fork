@@ -8,6 +8,8 @@
 * Added indication for ports allowing multiple connections in experimental
   workflow editor.
 * Added previews for some common multimedia formats.
+* Show an overview of the currently used record template when creating new
+  records.
 
 **Fixes**
 
