@@ -305,10 +305,10 @@ Settings
     form of ``"postgresql://<user>:<password>@<host>/<database>"``. The
     database user (``<user>``) and database name (``<database>``) will
     generally be ``kadi``, while the password (``<password>``) of the database
-    user is chosen when creating the user. In single-machine setups, the host
-    (``<host>``) is usually just ``localhost``. If the used port differs from
-    the default value (``5432``), it can be specified after the host as
-    ``<host>:<port>``.
+    user is chosen when creating the database user. In single-machine setups,
+    the host (``<host>``) is usually just ``localhost``. If the used port
+    differs from the default value (``5432``), it can be specified after the
+    host as ``<host>:<port>``.
 
     Defaults to ``None``.
 

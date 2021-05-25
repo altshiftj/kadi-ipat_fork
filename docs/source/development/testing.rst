@@ -10,10 +10,10 @@ Setting up the environment
 --------------------------
 
 For testing code locally, a separate database needs to be created first. The
-setup is similar to before, please see how to configure :ref:`Postgres
-<installation-development-manual-configuration-postgres>` for a reminder. When
-prompted for a password, use ``kadi_test``, so the default test configuration
-can be used.
+setup is similar to before, please see how to configure :ref:`PostgreSQL
+<installation-development-manual-configuration-postgresql>` for a reminder.
+When prompted for a password, use ``kadi_test``, so the default test
+configuration can be used.
 
 .. code-block:: bash
 

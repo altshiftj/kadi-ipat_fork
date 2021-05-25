@@ -11,7 +11,7 @@
 
 **Fixes**
 
-* Fixed rounding error in canvas painter possibly causing slightly blurry or
+* Fixed rounding error in canvas painter potentially causing slightly blurry or
   misplaced images.
 
 ## 0.13.0 (2021-05-20)

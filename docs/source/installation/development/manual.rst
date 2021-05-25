@@ -65,12 +65,12 @@ At this point, it is also recommended to install the :ref:`pre-commit
 Configuration
 -------------
 
-.. _installation-development-manual-configuration-postgres:
+.. _installation-development-manual-configuration-postgresql:
 
-Postgres
-~~~~~~~~
+PostgreSQL
+~~~~~~~~~~
 
-To set up Postgres, a user and a database belonging to that user have to be
+To set up PostgreSQL, a user and a database belonging to that user have to be
 created. When prompted for a password, use ``kadi``. This way, the default
 configuration of the application does not need to be changed later on.
 

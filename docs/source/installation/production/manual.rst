@@ -76,11 +76,13 @@ application can be installed like this:
 Configuration
 -------------
 
-Postgres
-~~~~~~~~
+PostgreSQL
+~~~~~~~~~~
 
-To set up Postgres, a user and a database belonging to that user have to be
-created. Note that creating the user will prompt for a password.
+To set up PostgreSQL, a user and a database belonging to that user have to be
+created. Note that creating the user will prompt for a password, and an
+appropriately secure value should be chosen. This password will be used again
+later when configuring Kadi4Mat.
 
 .. code-block:: bash
 
