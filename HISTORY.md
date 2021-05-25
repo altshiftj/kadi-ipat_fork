@@ -15,6 +15,8 @@
 
 * Fixed rounding error in canvas painter potentially causing slightly blurry or
   misplaced images.
+* Fixed broken scrolling behaviour in experimental workflow editor for some
+  OS/browser combinations.
 
 ## 0.13.0 (2021-05-20)
 

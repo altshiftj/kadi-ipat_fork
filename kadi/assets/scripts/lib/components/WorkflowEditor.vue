@@ -355,10 +355,6 @@ export default {
       this.editor.nodes.map((n) => n.update());
     });
 
-    this.editor.on('zoom', ({source}) => {
-      return source !== 'dblclick';
-    });
-
     this.editor.bind('controlchanged');
     this.editor.on('controlchanged nodecreated noderemoved nodetranslated connectioncreated connectionremoved', () => {
       if (!this.editor.silent) {
@@ -373,6 +369,11 @@ export default {
       // Store the mouse position at the time the context menu was opened.
       this.currX = (e.clientX - rect.left) / area.transform.k;
       this.currY = (e.clientY - rect.top) / area.transform.k;
+    });
+
+    this.editor.on('zoom', ({source}) => {
+      // Disable all zoom events except the ones from the area plugin (which sets no source) and our custom one.
+      return !source || source === 'wheel_custom';
     });
 
     // Finish initializion.

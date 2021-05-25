@@ -16,17 +16,34 @@ import Rete from 'rete';
 
 import {ToolComponent} from 'components/core';
 
-function getValueAt(iterator, index) {
-  let _index = index;
-  for (const value of iterator) {
-    if (--_index < 0) {
-      return value;
-    }
-  }
-  return null;
-}
-
 export default class WorkflowEditor extends Rete.NodeEditor {
+  constructor(id, container) {
+    super(id, container);
+    container.addEventListener('wheel', this._wheel.bind(this.view.area._zoom));
+  }
+
+  static iterValueAt(iterator, index) {
+    let _index = index;
+    for (const value of iterator) {
+      if (--_index < 0) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  _wheel(e) {
+    e.preventDefault();
+
+    const rect = this.el.getBoundingClientRect();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+
+    const ox = (rect.left - e.clientX) * delta;
+    const oy = (rect.top - e.clientY) * delta;
+
+    this.onzoom(delta, ox, oy, 'wheel_custom');
+  }
+
   fromFlow(flowData) {
     const data = {
       id: flowData.id || this.id,
@@ -66,8 +83,8 @@ export default class WorkflowEditor extends Rete.NodeEditor {
       const inNode = data.nodes[connection.in_id];
 
       if (outNode && inNode) {
-        const outputKey = getValueAt(outNode.outputs.keys(), connection.out_index);
-        const inputKey = getValueAt(inNode.inputs.keys(), connection.in_index);
+        const outputKey = WorkflowEditor.iterValueAt(outNode.outputs.keys(), connection.out_index);
+        const inputKey = WorkflowEditor.iterValueAt(inNode.inputs.keys(), connection.in_index);
 
         const output = outNode.outputs.get(outputKey);
         const input = inNode.inputs.get(inputKey);
