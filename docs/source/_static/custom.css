@@ -12,10 +12,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+.caption-text {
+  color: #009682;
+}
+
 .narrow-table td {
   white-space: normal !important;
 }
 
 .narrow-table td p {
   font-size: 0.8rem !important;
+}
+
+.wy-side-nav-search {
+  background-color: #009682;
 }

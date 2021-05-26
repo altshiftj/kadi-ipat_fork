@@ -51,6 +51,7 @@ release = __version__
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     "sphinx.ext.autodoc",
+    "sphinx.ext.viewcode",
     "sphinxcontrib.httpdomain",
     "ext.autoflask",
     "ext.recommonmark",

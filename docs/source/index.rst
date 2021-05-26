@@ -29,52 +29,84 @@ project can be found `here <https://gitlab.com/iam-cms/kadi>`__.
     Just as Kadi4Mat itself, this documentation is still under development and
     may not cover all aspects and details of the project yet.
 
-Installation
-------------
+.. toctree::
+    :name: installation
+    :caption: Installation
+    :maxdepth: 1
 
-.. include:: installation/_intro.rst
+    installation/production/index
+    installation/development/index
+    installation/configuration
+    installation/plugins
+
+This chapter contains instructions on how to install and :ref:`configure
+<installation-configuration>` Kadi4Mat as well as its :ref:`plugins
+<installation-plugins>`. For regular installations, please refer to the
+:ref:`production <installation-production>` instructions. For development
+installations, please refer to the :ref:`development
+<installation-development>` instructions.
+
+The installation has currently been tested under **Debian 10** and **Ubuntu
+20**, which the instructions and provided scripts are also based on.
 
 .. toctree::
-    :maxdepth: 2
+    :name: development
+    :caption: Development
+    :maxdepth: 1
 
-    installation/index
+    development/general
+    development/testing
+    development/documentation
+    development/translations
+    development/plugins
 
-Development
-------------
-
-.. include:: development/_intro.rst
-
-.. toctree::
-    :maxdepth: 2
-
-    development/index
-
-HTTP API
---------
-
-.. include:: httpapi/_intro.rst
-
-.. toctree::
-    :maxdepth: 2
-
-    httpapi/index
-
-API reference
--------------
-
-.. include:: apiref/_intro.rst
+This chapter covers various information about developing or contributing to
+Kadi4Mat. Before reading this chapter, make sure you have a working
+:ref:`development <installation-development>` environment. Some sections assume
+that a :ref:`manual <installation-development-manual>` or :ref:`hybrid
+<installation-development-hybrid>` development installation is being used,
+however, most aspects should also apply to :ref:`Docker
+<installation-development-docker>` installations with some variations.
 
 .. toctree::
-    :maxdepth: 2
+    :name: httpapi
+    :caption: HTTP API
+    :maxdepth: 1
 
-    apiref/index
+    httpapi/general
+    httpapi/endpoints
 
-.. _release-history:
+This chapter covers the HTTP API provided by Kadi4Mat, namely some
+:ref:`general information <httpapi-general>` as well as a list of all available
+API :ref:`endpoints <httpapi-endpoints>`. This API makes it possible to
+programmatically interact with most of the resources that can be managed via
+the graphical user interface of Kadi4Mat by sending suitable HTTP requests to
+the different endpoints the API provides.
 
-Release history
----------------
+.. note::
+    In parallel to the API itself, a Python wrapper library is also under
+    development, which can be used as an easier alternative to using the API
+    directly. More information can be found `here
+    <https://gitlab.com/iam-cms/kadi-apy>`__.
 
 .. toctree::
+    :name: apiref
+    :caption: API reference
+    :maxdepth: 1
+
+    apiref/project_structure
+    apiref/models
+    apiref/lib
+    apiref/modules
+    apiref/plugins
+
+This chapter serves as an API reference for the source code of Kadi4Mat,
+currently focused on the backend code, and also gives a brief overview of the
+project's general :ref:`structure <apiref-project_structure>`.
+
+.. toctree::
+    :name: release-history
+    :caption: Release history
     :maxdepth: 2
 
     HISTORY.md
