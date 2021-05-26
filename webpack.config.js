@@ -27,33 +27,21 @@ glob.sync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
   entryPoints[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
 });
 
+function sourceMapFilename(info, fallback = false) {
+  let absPath = info.absoluteResourcePath;
+  // Manually try to bend some incorrect paths into shape.
+  absPath = absPath.replace('ignored|', '').replace('|.', '');
+  return `webpack:///${path.relative(__dirname, absPath)}${fallback ? info.hash : ''}`;
+}
+
 module.exports = {
+  devtool: 'source-map',
   entry: entryPoints,
   output: {
     path: path.join(__dirname, 'kadi/static/dist'),
+    devtoolModuleFilenameTemplate: (info) => sourceMapFilename(info),
+    devtoolFallbackModuleFilenameTemplate: (info) => sourceMapFilename(info, true),
   },
-  plugins: [
-    new CleanWebpackPlugin({
-      cleanAfterEveryBuildPatterns: ['!fonts/**/*'],
-    }),
-    new MiniCssExtractPlugin({
-      filename: '[name].css',
-    }),
-    new MomentLocalesPlugin({
-      localesToKeep: ['de'],
-    }),
-    new VueLoaderPlugin(),
-  ],
-  resolve: {
-    alias: {
-      vue: 'vue/dist/vue.esm.js',
-    },
-    modules: ['.', './node_modules'],
-  },
-  performance: {
-    hints: false,
-  },
-  devtool: 'source-map',
   module: {
     rules: [
       {
@@ -94,5 +82,26 @@ module.exports = {
         },
       },
     ],
+  },
+  performance: {
+    hints: false,
+  },
+  plugins: [
+    new CleanWebpackPlugin({
+      cleanAfterEveryBuildPatterns: ['!fonts/**/*'],
+    }),
+    new MiniCssExtractPlugin({
+      filename: '[name].css',
+    }),
+    new MomentLocalesPlugin({
+      localesToKeep: ['de'],
+    }),
+    new VueLoaderPlugin(),
+  ],
+  resolve: {
+    alias: {
+      vue: 'vue/dist/vue.esm.js',
+    },
+    modules: ['.', './node_modules'],
   },
 };
