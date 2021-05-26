@@ -21,9 +21,3 @@
 {% macro render_js(filename) %}
   <script src="{{ static_url('dist/' + filename) }}"></script>
 {% endmacro %}
-
-{# Preload a WOFF2 font with the given name.
-   Does not use the manifest mapping because the regular font file is referenced in the CSS. #}
-{% macro preload_font(name) %}
-  <link rel="preload" href="{{ url_for('static', filename='dist/fonts/' + name + '.woff2') }}" as="font" type="font/woff2" crossorigin>
-{% endmacro %}
