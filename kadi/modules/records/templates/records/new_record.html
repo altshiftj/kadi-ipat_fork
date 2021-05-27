@@ -44,10 +44,19 @@
           and has_permission(current_user, "read", "template", current_template.id)
       %}
         <hr>
-        <strong>{% trans %}Current record template:{% endtrans %}</strong>
-        <a href="{{ url_for('templates.view_template', id=current_template.id) }}">{{ current_template.title }}</a>
+        <div class="row align-items-center">
+          <div class="{% if current_template.description %}col-md-10{% else %}col-md-12{% endif %}">
+            <strong>{% trans %}Current record template:{% endtrans %}</strong>
+            <a href="{{ url_for('templates.view_template', id=current_template.id) }}">{{ current_template.title }}</a>
+          </div>
+          {% if current_template.description %}
+            <div class="col-md-2 d-md-flex justify-content-end mt-2 mt-md-0">
+              <collapse-item id="template-description"></collapse-item>
+            </div>
+          {% endif %}
+        </div>
         {% if current_template.description %}
-          <div class="mt-2">
+          <div id="template-description" class="collapse show mt-4">
             <markdown-preview input="{{ current_template.description }}"></markdown-preview>
           </div>
         {% endif %}

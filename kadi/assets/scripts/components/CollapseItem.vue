@@ -44,25 +44,27 @@ export default {
   },
   methods: {
     collapseItem(collapse = null) {
-      if (this.cooldownHandle === null) {
-        if (collapse === 'hide') {
-          this.isCollapsed_ = true;
-          // Modifying the parent like this is not very pretty, but much easier in this case.
-          $(`#${this.id}`).collapse(collapse);
-        } else if (collapse === 'show') {
-          this.isCollapsed_ = false;
-          $(`#${this.id}`).collapse(collapse);
-        } else {
-          this.isCollapsed_ = !this.isCollapsed_;
-          $(`#${this.id}`).collapse('toggle');
-        }
-
-        this.$emit('collapse', this.isCollapsed_);
-
-        this.cooldownHandle = setTimeout(() => {
-          this.cooldownHandle = null;
-        }, 400);
+      if (this.cooldownHandle !== null) {
+        return;
       }
+
+      if (collapse === 'hide') {
+        this.isCollapsed_ = true;
+        // Modifying the parent like this is not very pretty, but much easier in this case.
+        $(`#${this.id}`).collapse(collapse);
+      } else if (collapse === 'show') {
+        this.isCollapsed_ = false;
+        $(`#${this.id}`).collapse(collapse);
+      } else {
+        this.isCollapsed_ = !this.isCollapsed_;
+        $(`#${this.id}`).collapse('toggle');
+      }
+
+      this.$emit('collapse', this.isCollapsed_);
+
+      this.cooldownHandle = setTimeout(() => {
+        this.cooldownHandle = null;
+      }, 400);
     },
   },
   computed: {
@@ -70,15 +72,15 @@ export default {
       return this.isCollapsed_ ? this.showIconClass : this.hideIconClass;
     },
     collapseText() {
-      return this.isCollapsed_ ? 'Show' : 'Hide';
+      return this.isCollapsed_ ? i18n.t('misc.show') : i18n.t('misc.hide');
     },
   },
   watch: {
     isCollapsed() {
       if (this.isCollapsed) {
-        this.collapseItem(i18n.t('misc.hide'));
+        this.collapseItem('hide');
       } else {
-        this.collapseItem(i18n.t('misc.show'));
+        this.collapseItem('show');
       }
     },
   },
