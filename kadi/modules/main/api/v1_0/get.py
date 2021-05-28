@@ -71,7 +71,7 @@ def get_info():
 @status(200, "Return a paginated list of licenses, sorted by name in ascending order.")
 def get_licenses(page, per_page, qparams):
     """Get all licenses or search and filter for specific licenses."""
-    licenses = (
+    paginated_licenses = (
         License.query.filter(
             db.or_(
                 License.name.ilike(f"%{qparams['filter']}%"),
@@ -83,9 +83,9 @@ def get_licenses(page, per_page, qparams):
     )
 
     data = {
-        "items": LicenseSchema(many=True).dump(licenses.items),
+        "items": LicenseSchema(many=True).dump(paginated_licenses.items),
         **create_pagination_data(
-            licenses.total, page, per_page, "api.get_licenses", **qparams
+            paginated_licenses.total, page, per_page, "api.get_licenses", **qparams
         ),
     }
 

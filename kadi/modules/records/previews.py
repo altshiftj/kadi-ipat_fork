@@ -134,7 +134,7 @@ def _get_builtin_preview_data(file):
         "audio/x-wav",
     ]:
         return "audio", url_for(
-            "api.download_file", record_id=file.record.id, file_id=file.id
+            "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
     if file.magic_mimetype == "text/plain" and file.mimetype == "text/csv":
@@ -147,11 +147,11 @@ def _get_builtin_preview_data(file):
                 return "csv", preview_data
 
     if (
-        file.magic_mimetype in ["image/jpeg", "image/png"]
-        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
+        file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]
+        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
     ):
         return "image", url_for(
-            "api.preview_file", record_id=file.record.id, file_id=file.id
+            "api.preview_file", record_id=file.record_id, file_id=file.id
         )
 
     if file.magic_mimetype == "text/plain" and file.mimetype == "text/markdown":
@@ -165,30 +165,30 @@ def _get_builtin_preview_data(file):
 
     if (
         file.magic_mimetype == "application/pdf"
-        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
+        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
     ):
         return "pdf", url_for(
-            "api.preview_file", record_id=file.record.id, file_id=file.id
+            "api.preview_file", record_id=file.record_id, file_id=file.id
         )
 
     if (
         file.magic_mimetype in ["text/plain", "application/octet-stream"]
         and file.mimetype
         in ["application/sla", "model/stl", "model/x.stl-ascii", "model/x.stl-binary"]
-        and file.size < current_app.config["PREVIEW_MAX_SIZE"]
+        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
     ):
         return "stl", url_for(
-            "api.download_file", record_id=file.record.id, file_id=file.id
+            "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
     if file.magic_mimetype == "video/mp4":
         return "video", url_for(
-            "api.download_file", record_id=file.record.id, file_id=file.id
+            "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
     if file.magic_mimetype == "application/x-flow+json":
         return "workflow", url_for(
-            "api.download_file", record_id=file.record.id, file_id=file.id
+            "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
     return None

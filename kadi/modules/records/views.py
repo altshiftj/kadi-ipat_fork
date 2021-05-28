@@ -355,7 +355,7 @@ def add_files(id, qparams):
         validate_uuid(file_id)
         file = File.query.get(file_id)
 
-        if file is not None and file.state == "active" and file.record.id == record.id:
+        if file is not None and file.state == "active" and file.record_id == record.id:
             current_file_endpoint = url_for(
                 "api.get_file", record_id=record.id, file_id=file.id
             )
@@ -429,7 +429,7 @@ def view_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if record.id != file.record.id:
+    if record.id != file.record_id:
         abort(404)
 
     return render_template(
@@ -451,7 +451,7 @@ def edit_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if record.id != file.record.id:
+    if record.id != file.record_id:
         abort(404)
 
     form = EditFileForm(file)
@@ -479,7 +479,7 @@ def delete_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if record.id != file.record.id:
+    if record.id != file.record_id:
         abort(404)
 
     _delete_file(file)

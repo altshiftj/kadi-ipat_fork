@@ -143,7 +143,7 @@ def delete_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if record.id != file.record.id:
+    if record.id != file.record_id:
         abort(404)
 
     _delete_file(file)

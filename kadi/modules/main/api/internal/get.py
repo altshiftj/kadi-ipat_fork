@@ -70,7 +70,7 @@ def select_tags(qparams):
         )
         queries.append(tags_query)
 
-    tags = (
+    paginated_tags = (
         queries[0]
         .union(*queries[1:])
         .filter(Tag.name.ilike(f"%{qparams['term']}%"))
@@ -80,8 +80,8 @@ def select_tags(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": tags.has_next}}
-    for tag in tags.items:
+    data = {"results": [], "pagination": {"more": paginated_tags.has_next}}
+    for tag in paginated_tags.items:
         data["results"].append({"id": tag[0], "text": tag[0]})
 
     return json_response(200, data)
@@ -97,7 +97,7 @@ def select_licenses(qparams):
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    licenses = (
+    paginated_licenses = (
         License.query.filter(
             db.or_(
                 License.name.ilike(f"%{qparams['term']}%"),
@@ -108,8 +108,8 @@ def select_licenses(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": licenses.has_next}}
-    for license in licenses.items:
+    data = {"results": [], "pagination": {"more": paginated_licenses.has_next}}
+    for license in paginated_licenses.items:
         data["results"].append({"id": license.name, "text": license.title})
 
     return json_response(200, data)

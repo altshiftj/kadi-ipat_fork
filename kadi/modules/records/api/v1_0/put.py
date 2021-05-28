@@ -69,7 +69,7 @@ def edit_file_data(record_id, file_id, schema):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if record.id != file.record.id or file.storage_type != "local":
+    if record.id != file.record_id or file.storage_type != "local":
         abort(404)
 
     data = schema.load_or_400()

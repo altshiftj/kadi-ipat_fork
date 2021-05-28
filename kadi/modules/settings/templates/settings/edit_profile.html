@@ -43,7 +43,8 @@
         <text-field :field="{{ json_field(form.email) }}" {% if identity.type != "local" %}:disabled="true"{% endif %}>
         </text-field>
         <checkbox-field :field="{{ json_field(form.show_email) }}"></checkbox-field>
-        <markdown-field :field="{{ json_field(form.about) }}"></markdown-field>
+        <markdown-field :field="{{ json_field(form.about) }}" image-endpoint="{{ url_for('api.select_image_files') }}">
+        </markdown-field>
         <file-field :field="{{ json_field(form.image) }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
                     :max-size="{{ config['MAX_IMAGE_SIZE'] }}"

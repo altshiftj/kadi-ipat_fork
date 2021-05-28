@@ -14,5 +14,6 @@
 
 <text-field :field="titleField" @input="title = $event"></text-field>
 <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
-<markdown-field :field="{{ json_field(form.description) }}"></markdown-field>
+<markdown-field :field="{{ json_field(form.description) }}" image-endpoint="{{ url_for('api.select_image_files') }}">
+</markdown-field>
 <select-field :field="{{ json_field(form.visibility) }}"></select-field>

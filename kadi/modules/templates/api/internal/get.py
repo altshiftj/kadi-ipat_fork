@@ -47,12 +47,12 @@ def select_templates(qparams):
     if qparams["type"] is not None:
         templates_query = templates_query.filter(Template.type == qparams["type"])
 
-    templates = templates_query.order_by(Template.identifier).paginate(
+    paginated_templates = templates_query.order_by(Template.identifier).paginate(
         qparams["page"], 10, False
     )
 
-    data = {"results": [], "pagination": {"more": templates.has_next}}
-    for template in templates.items:
+    data = {"results": [], "pagination": {"more": paginated_templates.has_next}}
+    for template in paginated_templates.items:
         data["results"].append(
             {
                 "id": template.id,

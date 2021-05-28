@@ -26,7 +26,9 @@
     </dynamic-select-field>
   </div>
 </div>
-<markdown-field :field="{{ json_field(form.record_description) }}"></markdown-field>
+<markdown-field :field="{{ json_field(form.record_description) }}"
+                image-endpoint="{{ url_for('api.select_image_files') }}">
+</markdown-field>
 <dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"
                       placeholder="{% trans %}Search for a license{% endtrans %}"
                       :field="{{ json_field(form.record_license) }}">

@@ -77,7 +77,7 @@ def get_trash(page, per_page, qparams):
         )
         queries.append(resources_query)
 
-    resources = (
+    paginated_resources = (
         queries[0]
         .union(*queries[1:])
         .order_by(db.desc("deleted_at"))
@@ -85,7 +85,7 @@ def get_trash(page, per_page, qparams):
     )
 
     items = []
-    for resource in resources.items:
+    for resource in paginated_resources.items:
         item = {
             "id": resource.id,
             "title": resource.title,
@@ -102,7 +102,9 @@ def get_trash(page, per_page, qparams):
 
     data = {
         "items": items,
-        **create_pagination_data(resources.total, page, per_page, "api.get_trash"),
+        **create_pagination_data(
+            paginated_resources.total, page, per_page, "api.get_trash"
+        ),
     }
 
     return json_response(200, data)

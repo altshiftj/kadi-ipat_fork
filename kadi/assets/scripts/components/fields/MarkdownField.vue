@@ -20,6 +20,7 @@
                        :required="field.validation.required"
                        :class="{'has-error': props.hasError}"
                        :initial-value="field.data"
+                       :image-endpoint="imageEndpoint"
                        @input="input = $event">
       </markdown-editor>
       <small class="form-text text-muted">
@@ -38,6 +39,10 @@ export default {
   },
   props: {
     field: Object,
+    imageEndpoint: {
+      type: String,
+      default: null,
+    },
   },
   watch: {
     input() {

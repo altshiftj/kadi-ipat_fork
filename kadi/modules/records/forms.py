@@ -472,7 +472,7 @@ class EditFileForm(KadiForm):
         name = name.data
         if name is not None:
             file = File.query.filter(
-                File.record_id == self.file.record.id,
+                File.record_id == self.file.record_id,
                 File.state == "active",
                 File.name == name,
             ).first()

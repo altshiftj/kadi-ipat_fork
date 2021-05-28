@@ -49,7 +49,7 @@ route = partial(bp.route, methods=["GET"])
     " descending order.",
 )
 def get_workflows(page, per_page, qparams):
-    """Get all workflow files.
+    """Get all local workflow files.
 
     For convenience, each file additionally contains the identifier of its record.
     """

@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<a href="{{ url_for('api.download_temporary_file', record_id=temporary_file.record.id,
+<a href="{{ url_for('api.download_temporary_file', record_id=temporary_file.record_id,
                     temporary_file_id=temporary_file.id) }}">
   <strong>{% trans %}Click here to start downloading.{% endtrans %}</strong>
 </a>

@@ -14,6 +14,8 @@
 from functools import partial
 
 from flask import abort
+from flask import current_app
+from flask import render_template
 from flask_login import current_user
 from flask_login import login_required
 
@@ -87,6 +89,19 @@ def get_record_export(id, export_type, qparams):
     abort(404)
 
 
+@route("/records/<int:id>/records/graph", v=None)
+@permission_required("read", "record", "id")
+@internal_endpoint
+@qparam("depth", 1, type=int)
+def get_record_links_graph(id, qparams):
+    """Get all links of a record for visualizing them in a graph."""
+    record = Record.query.get_active_or_404(id)
+    depth = clamp(qparams["depth"], 1, 3)
+
+    data = _get_record_links_graph(record, depth)
+    return json_response(200, data)
+
+
 @route("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
@@ -100,7 +115,7 @@ def get_file_preview(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if record.id != file.record.id:
+    if record.id != file.record_id:
         abort(404)
 
     preview_data = get_preview_data(file)
@@ -118,11 +133,14 @@ def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = File.query.get_active_or_404(file_id)
 
-    if record.id != file.record.id:
+    if record.id != file.record_id:
         abort(404)
 
-    preview_data = get_preview_data(file)
-    if preview_data is not None and preview_data[0] in ["image", "pdf"]:
+    if (
+        file.magic_mimetype
+        in current_app.config["IMAGE_MIMETYPES"] + ["application/pdf"]
+        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
+    ):
         response = _preview_file(file)
 
         if response is not None:
@@ -139,7 +157,7 @@ def download_temporary_file(record_id, temporary_file_id):
     record = Record.query.get_active_or_404(record_id)
     temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
 
-    if record.id != temporary_file.record.id:
+    if record.id != temporary_file.record_id:
         abort(404)
 
     response = _download_temporary_file(temporary_file)
@@ -181,7 +199,7 @@ def select_record_types(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the types of
     records the current user has read permission for are returned.
     """
-    record_types = (
+    paginated_record_types = (
         get_permitted_objects(current_user, "read", "record")
         .filter(
             Record.state == "active",
@@ -194,8 +212,8 @@ def select_record_types(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": record_types.has_next}}
-    for record_type in record_types.items:
+    data = {"results": [], "pagination": {"more": paginated_record_types.has_next}}
+    for record_type in paginated_record_types.items:
         data["results"].append({"id": record_type[0], "text": record_type[0]})
 
     return json_response(200, data)
@@ -212,7 +230,7 @@ def select_mimetypes(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the MIME
     types of records the current user has read permission for are returned.
     """
-    mimetypes = (
+    paginated_mimetypes = (
         get_permitted_objects(current_user, "read", "record")
         .join(Record.files)
         .filter(
@@ -226,21 +244,54 @@ def select_mimetypes(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": mimetypes.has_next}}
-    for mimetype in mimetypes.items:
+    data = {"results": [], "pagination": {"more": paginated_mimetypes.has_next}}
+    for mimetype in paginated_mimetypes.items:
         data["results"].append({"id": mimetype[0], "text": mimetype[0]})
 
     return json_response(200, data)
 
 
-@route("/records/<int:id>/records/graph", v=None)
-@permission_required("read", "record", "id")
+@route("/records/select/images", v=None)
+@login_required
 @internal_endpoint
-@qparam("depth", 1, type=int)
-def get_record_links_graph(id, qparams):
-    """Get all links of a record for visualizing them in a graph."""
-    record = Record.query.get_active_or_404(id)
-    depth = clamp(qparams["depth"], 1, 3)
+@qparam("page", 1, type=int)
+@qparam("term", "", parse=strip)
+def select_image_files(qparams):
+    """Search image record files in dynamic selections.
 
-    data = _get_record_links_graph(record, depth)
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the image
+    files of records the current user has read permission for are returned.
+    """
+    record_ids_query = (
+        get_permitted_objects(current_user, "read", "record")
+        .filter(Record.state == "active")
+        .with_entities(Record.id)
+    )
+
+    paginated_files = (
+        File.query.join(Record)
+        .filter(
+            Record.id.in_(record_ids_query),
+            File.state == "active",
+            File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"]),
+            File.size <= current_app.config["PREVIEW_MAX_SIZE"],
+            File.name.ilike(f"%{qparams['term']}%"),
+        )
+        .order_by(File.name)
+        .paginate(qparams["page"], 10, False)
+    )
+
+    data = {"results": [], "pagination": {"more": paginated_files.has_next}}
+    for file in paginated_files.items:
+        data["results"].append(
+            {
+                "id": file.id,
+                "text": file.name,
+                "body": render_template("records/snippets/select_file.html", file=file),
+                "endpoint": url_for(
+                    "api.preview_file", record_id=file.record_id, file_id=file.id
+                ),
+            }
+        )
+
     return json_response(200, data)

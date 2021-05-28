@@ -16,17 +16,25 @@
   <div>
     <div class="card toolbar">
       <div class="card-body px-0 py-0">
-        <span v-for="button in toolbar" :key="button.title">
-          <span class="separator" v-if="button === '|'"></span>
+        <span v-for="tool in toolbar" :key="tool.title">
+          <span class="separator" v-if="tool === '|'"></span>
           <button type="button"
                   :class="toolbarBtnClasses"
-                  :title="button.title"
+                  :title="tool.title"
                   :disabled="previewActive"
-                  @click="handleToolbarButton(button.handler)"
+                  @click="handleToolbarButton(tool.handler)"
                   v-else>
-            <i :class="button.icon"></i>
+            <i :class="tool.icon"></i>
           </button>
         </span>
+        <span class="separator" v-if="imageEndpoint"></span>
+        <button type="button"
+                title="Image"
+                :class="toolbarBtnClasses + (imageSelectionActive ? ' border-active' : '')"
+                :disabled="previewActive"
+                @click="insertImage">
+          <i class="fas fa-image"></i>
+        </button>
         <span class="separator"></span>
         <button type="button"
                 title="Preview (Ctrl+P)"
@@ -41,6 +49,14 @@
         <button type="button" title="Redo (Ctrl+Y)" :class="toolbarBtnClasses" :disabled="!redoable" @click="redo">
           <i class="fas fa-redo"></i>
         </button>
+        <div class="mb-2" v-if="imageSelectionActive && !previewActive">
+          <dynamic-selection placeholder="Select an uploaded image"
+                             container-classes="select2-single-sm"
+                             :endpoint="imageEndpoint"
+                             :reset-on-select="true"
+                             @select="selectImage">
+          </dynamic-selection>
+        </div>
       </div>
     </div>
     <div v-show="!previewActive">
@@ -68,6 +84,10 @@
 </template>
 
 <style scoped>
+.border-active {
+  border: 1px solid #ced4da;
+}
+
 .editor {
   border-top-left-radius: 0px;
   border-top-right-radius: 0px;
@@ -117,6 +137,7 @@ export default {
       input: this.initialValue,
       tabSize: 4,
       previewActive: false,
+      imageSelectionActive: false,
       checkpointTimeoutHandle: null,
       undoStackDepth: 25,
       toolbar: [
@@ -182,11 +203,6 @@ export default {
           handler: this.insertLink,
         },
         {
-          icon: 'fas fa-image',
-          title: 'Image',
-          handler: this.insertImage,
-        },
-        {
           icon: 'fas fa-table',
           title: 'Table',
           handler: this.insertTable,
@@ -219,6 +235,10 @@ export default {
     rows: {
       type: Number,
       default: 8,
+    },
+    imageEndpoint: {
+      type: String,
+      default: null,
     },
   },
   methods: {
@@ -548,11 +568,6 @@ export default {
       this.insertText(link);
     },
 
-    insertImage() {
-      const image = '![Alt text](https:// "Title")';
-      this.insertText(image);
-    },
-
     insertTable() {
       const table = '\n\n| Column 1 | Column 2 | Column 3 |\n'
                   + '| -------- | -------- | -------- |\n'
@@ -563,6 +578,20 @@ export default {
     insertHorizontalRule() {
       const rule = '\n\n---\n\n';
       this.insertText(rule);
+    },
+
+    insertImage() {
+      if (this.imageEndpoint) {
+        this.imageSelectionActive = !this.imageSelectionActive;
+      } else {
+        const image = '![Alt text](https:// "Title")';
+        this.insertText(image);
+      }
+    },
+
+    selectImage(image) {
+      const imageText = `![${image.text}](${image.endpoint} "${image.text}")`;
+      this.insertText(imageText);
     },
 
     forceSaveCheckpoint() {

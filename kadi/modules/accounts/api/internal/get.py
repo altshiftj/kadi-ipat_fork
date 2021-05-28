@@ -92,15 +92,15 @@ def select_users(qparams):
 
         identity_queries.append(identities_query)
 
-    identities = (
+    paginated_identities = (
         identity_queries[0]
         .union(*identity_queries[1:])
         .order_by("displayname")
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": identities.has_next}}
-    for identity in identities.items:
+    data = {"results": [], "pagination": {"more": paginated_identities.has_next}}
+    for identity in paginated_identities.items:
         data["results"].append(
             {
                 "id": identity.user_id,

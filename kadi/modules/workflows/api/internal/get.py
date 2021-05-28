@@ -38,7 +38,7 @@ route = partial(bp.route, methods=["GET"])
 @paginated
 @qparam("filter", "", parse=normalize)
 def get_tools(page, per_page, qparams):
-    """Get all tool files.
+    """Get all local tool files.
 
     For use in the experimental workflow editor.
     """

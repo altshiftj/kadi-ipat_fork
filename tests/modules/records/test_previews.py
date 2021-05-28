@@ -28,7 +28,7 @@ def test_get_preview_data(monkeypatch, tmp_path, dummy_file, new_file):
     assert get_preview_data(dummy_file) == (
         "image",
         url_for(
-            "api.preview_file", record_id=dummy_file.record.id, file_id=dummy_file.id
+            "api.preview_file", record_id=dummy_file.record_id, file_id=dummy_file.id
         ),
     )
     assert get_preview_data(text_file) == (

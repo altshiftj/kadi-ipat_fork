@@ -10,6 +10,7 @@
 * Added previews for some common multimedia formats.
 * Show an overview of the currently used record template when creating new
   records.
+* Added a direct selection of image record files to all markdown fields.
 
 **Fixes**
 
