@@ -224,12 +224,14 @@ def download_file(file):
         return None
 
     if file.storage_type == "local":
+        # The "conditional" flag seems to be only necessary when using the dev server to
+        # support range responses, otherwise the web server handles that via X-Sendfile.
         return send_file(
             filepath,
             mimetype=file.mimetype,
             as_attachment=True,
             attachment_filename=file.name,
-            conditional=True,
+            conditional=current_app.env == "development",
         )
 
     return None
