@@ -188,7 +188,7 @@ def _load_config(app, flask_env):
             "SQLALCHEMY_DATABASE_URI",
             "STORAGE_PATH",
         ]:
-            if app.config[key] is None:
+            if not app.config[key]:
                 raise ValueError(f"The '{key}' configuration value has not been set.")
 
 

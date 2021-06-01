@@ -20,6 +20,8 @@
   misplaced images.
 * Fixed broken scrolling behaviour in experimental workflow editor for some
   OS/browser combinations.
+* Replaced the broken ``kadi utils secret-key`` command with using
+  ``/dev/urandom`` directly in the installation instructions and script.
 
 ## 0.13.0 (2021-05-20)
 

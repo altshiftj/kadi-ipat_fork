@@ -41,12 +41,6 @@ def utils():
 
 
 @utils.command()
-def secret_key():
-    """Generate a random secret key."""
-    echo(os.urandom(24).hex())
-
-
-@utils.command()
 def config():
     """Print the current Kadi configuration."""
     for key, value in sorted(current_app.config.items()):

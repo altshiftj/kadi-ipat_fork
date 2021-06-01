@@ -264,13 +264,12 @@ Settings
 
     The secret key is used for most things that require encryption or
     signatures in Kadi4Mat, so it should be an appropriately secure value and
-    must always be kept secret. The Kadi CLI offers a command that can be used
-    to generate a suitable value:
+    must always be kept secret. The following command can be used to generate a
+    suitable value:
 
     .. code-block:: bash
 
-        sudo su - kadi # Switch to the kadi user (in production environments)
-        kadi utils secret-key
+        tr -dc '[:alnum:]' < /dev/urandom | head -c20
 
     Defaults to ``None``.
 

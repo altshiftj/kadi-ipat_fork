@@ -34,7 +34,7 @@ KEY_FILE="/etc/ssl/private/kadi.key"
 
 DB_NAME="kadi"
 DB_USER="kadi"
-DB_PW="$(head /dev/urandom | tr -dc A-Za-z0-9 | head -c16)"
+DB_PW="$(tr -dc '[:alnum:]' < /dev/urandom | head -c20)"
 
 #############
 # Functions #
@@ -189,7 +189,7 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
   config "MAX_UPLOAD_SIZE = const.ONE_GB"
   config "MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB"
   config "MISC_UPLOADS_PATH = \"${MISC_UPLOADS_PATH}\""
-  config "SECRET_KEY = \"$(kadi 'kadi utils secret-key')\""
+  config "SECRET_KEY = \"$(tr -dc '[:alnum:]' < /dev/urandom | head -c20)\""
   config "SERVER_NAME = \"${SERVER_NAME}\""
   config "SMTP_HOST = \"localhost\""
   config "SMTP_PASSWORD = \"\""
