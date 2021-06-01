@@ -23,6 +23,7 @@
         <div class="input" v-for="input in inputs()" :key="input.key">
           <socket v-socket:input="input"
                   type="input"
+                  :editor="editor"
                   :socket="input.socket"
                   :used="input.connections.length > 0"
                   :multi="input.multipleConnections">
@@ -40,6 +41,7 @@
           {{ output.name }}
           <socket v-socket:output="output"
                   type="output"
+                  :editor="editor"
                   :socket="output.socket"
                   :used="output.connections.length > 0"
                   :multi="output.multipleConnections">

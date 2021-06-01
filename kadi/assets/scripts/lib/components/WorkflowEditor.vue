@@ -349,19 +349,6 @@ export default {
       };
     }
 
-    // Register custom events.
-    this.editor.on('click', () => {
-      this.editor.selected.clear();
-      this.editor.nodes.map((n) => n.update());
-    });
-
-    this.editor.bind('controlchanged');
-    this.editor.on('controlchanged nodecreated noderemoved nodetranslated connectioncreated connectionremoved', () => {
-      if (!this.editor.silent) {
-        this.unsavedChanges_ = true;
-      }
-    });
-
     this.editor.on('showcontextmenu', ({e}) => {
       const area = this.editor.view.area;
       const rect = area.el.getBoundingClientRect();
@@ -371,9 +358,11 @@ export default {
       this.currY = (e.clientY - rect.top) / area.transform.k;
     });
 
-    this.editor.on('zoom', ({source}) => {
-      // Disable all zoom events except the ones from the area plugin (which sets no source) and our custom one.
-      return !source || source === 'wheel_custom';
+    // Handle unsaved changes on all relevant events.
+    this.editor.on('controlchanged nodecreated noderemoved nodetranslated connectioncreated connectionremoved', () => {
+      if (!this.editor.silent) {
+        this.unsavedChanges_ = true;
+      }
     });
 
     // Finish initializion.

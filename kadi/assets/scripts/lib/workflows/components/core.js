@@ -24,24 +24,38 @@ export const sockets = {
   bool: new Rete.Socket('bool'),
   dep: new Rete.Socket('dep'),
   env: new Rete.Socket('env'),
-  stdio: new Rete.Socket('stdio'),
+  pipe: new Rete.Socket('pipe'),
 };
+
+export const socketCombinations = {
+  str: ['int', 'float', 'bool'],
+  int: ['str', 'float'],
+  float: ['str', 'int'],
+  bool: ['str'],
+  pipe: ['str', 'int', 'float', 'bool'],
+};
+
+for (const [socketIn, socketsOut] of Object.entries(socketCombinations)) {
+  for (const socketOut of socketsOut) {
+    sockets[socketIn].combineWith(sockets[socketOut]);
+  }
+}
 
 export const commonInputs = {
   dep: {key: 'dependency', title: 'Dependencies', socket: sockets.dep, multi: true},
   env: {key: 'env', title: 'env', socket: sockets.env},
-  stdio: {key: 'pipe', title: 'stdin', socket: sockets.stdio},
+  pipe: {key: 'pipe', title: 'stdin', socket: sockets.pipe},
 };
 
 export const commonOutputs = {
   dep: {key: 'dependency', title: 'Dependents', socket: sockets.dep, multi: true},
   env: {key: 'env', title: 'env', socket: sockets.env},
-  stdio: {key: 'pipe', title: 'stdout', socket: sockets.stdio},
+  pipe: {key: 'pipe', title: 'stdout', socket: sockets.pipe},
 };
 
-const toolInputs = [commonInputs.dep, commonInputs.env, commonInputs.stdio];
+const toolInputs = [commonInputs.dep, commonInputs.env, commonInputs.pipe];
 const toolInputKeys = toolInputs.map((input) => input.key);
-const toolOutputs = [commonOutputs.dep, commonOutputs.env, commonOutputs.stdio];
+const toolOutputs = [commonOutputs.dep, commonOutputs.env, commonOutputs.pipe];
 
 class BaseComponent extends Rete.Component {
   constructor(name, type) {

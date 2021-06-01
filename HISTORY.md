@@ -11,6 +11,8 @@
 * Show an overview of the currently used record template when creating new
   records.
 * Added a direct selection of image record files to all markdown fields.
+* Added additional allowed socket combinations and the ability to view them
+  when hovering over a socket in experimental workflow editor.
 
 **Fixes**
 

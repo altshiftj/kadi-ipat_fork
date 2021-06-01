@@ -23,7 +23,7 @@ const fileInput = new BuiltinComponent(
   type,
   menu,
   [commonInputs.dep, {key: 'path', title: 'File Path', socket: sockets.str}],
-  [commonOutputs.dep, commonOutputs.stdio],
+  [commonOutputs.dep, commonOutputs.pipe],
 );
 
 class FileOutputComponent extends BuiltinComponent {
@@ -36,7 +36,7 @@ class FileOutputComponent extends BuiltinComponent {
         commonInputs.dep,
         {key: 'path', title: 'File Path', socket: sockets.str},
         {key: 'append', title: 'Append', socket: sockets.bool},
-        commonInputs.stdio,
+        commonInputs.pipe,
       ],
       [commonOutputs.dep],
     );

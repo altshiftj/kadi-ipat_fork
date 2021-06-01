@@ -13,7 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <div class="socket" :class="[type, socket.name, used ? 'used' : '']">
+  <div class="socket"
+       :class="[type, socket.name, used ? 'used' : '', incompatible ? 'incompatible' : '']"
+       @mouseenter.stop="mouseenter"
+       @mouseleave.stop="mouseleave">
     <div v-if="multi">+</div>
   </div>
 </template>
@@ -25,7 +28,7 @@
   align-items: center;
   background: white;
   border: 2px solid $socket-color;
-  border-radius: $socket-size / 2.0;
+  border-radius: $socket-size / 2;
   box-sizing: border-box;
   cursor: pointer;
   display: inline-flex;
@@ -36,6 +39,11 @@
   vertical-align: middle;
   width: $socket-size;
   z-index: 2;
+
+  &.incompatible {
+    opacity: 0.25;
+    transition: opacity 0.25s;
+  }
 
   &.input {
     margin-left: -$socket-size / 2;
@@ -52,6 +60,11 @@
 
   &:hover {
     border-width: 4px;
+  }
+
+  &:not(.incompatible) {
+    opacity: 1;
+    transition: opacity 0.5s;
   }
 
   /* Socket types. */
@@ -81,7 +94,7 @@
     color: darken(#c660fc, 25%);
   }
 
-  &.stdio {
+  &.pipe {
     background: #ebe836;
     color: darken(#ebe836, 25%);
   }
@@ -98,9 +111,33 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 
 export default {
   extends: VueRenderPlugin.Socket,
+  data() {
+    return {
+      incompatible: false,
+    };
+  },
   props: {
+    editor: Object,
     used: Boolean,
     multi: Boolean,
+  },
+  methods: {
+    mouseenter() {
+      this.editor.trigger('socketenter', this.socket);
+    },
+    mouseleave() {
+      this.editor.trigger('socketleave');
+    },
+  },
+  mounted() {
+    this.editor.on('socketenter', (socket) => {
+      if (this.type === 'input') {
+        this.incompatible = !socket.compatibleWith(this.socket);
+      } else {
+        this.incompatible = !this.socket.compatibleWith(socket);
+      }
+    });
+    this.editor.on('socketleave', () => this.incompatible = false);
   },
 };
 </script>

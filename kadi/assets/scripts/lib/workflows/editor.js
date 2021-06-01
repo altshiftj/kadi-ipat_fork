@@ -19,7 +19,22 @@ import {ToolComponent} from 'components/core';
 export default class WorkflowEditor extends Rete.NodeEditor {
   constructor(id, container) {
     super(id, container);
+
+    // Register all custom events.
+    this.bind('controlchanged');
+    this.bind('socketenter');
+    this.bind('socketleave');
+
+    // Clear all selected nodes when clicking outside any node.
+    this.on('click', () => {
+      this.selected.clear();
+      this.nodes.map((n) => n.update());
+    });
+
+    // Register a custom zoom functionality, all other zoom events except the ones from the area plugin (which sets no
+    // source) and our custom one are ignored.
     container.addEventListener('wheel', this._wheel.bind(this.view.area._zoom));
+    this.on('zoom', ({source}) => !source || source === 'wheel_custom');
   }
 
   static iterValueAt(iterator, index) {
