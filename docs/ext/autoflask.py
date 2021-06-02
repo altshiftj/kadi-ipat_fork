@@ -316,7 +316,7 @@ class AutoflaskBase(_AutoflaskBase):
         order = self.order or "path"
         if self.endpoints:
             routes = itertools.chain(
-                *[get_routes(app, endpoint, order) for endpoint in self.endpoints]
+                *(get_routes(app, endpoint, order) for endpoint in self.endpoints)
             )
         else:
             routes = get_routes(app, order=order)

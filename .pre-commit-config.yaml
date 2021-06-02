@@ -12,7 +12,7 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
   - repo: https://github.com/asottile/pyupgrade
-    rev: v2.17.0
+    rev: v2.19.1
     hooks:
       - id: pyupgrade
         args: ["--py36-plus"]
@@ -22,20 +22,20 @@ repos:
       - id: reorder-python-imports
         args: ["--py3-plus"]
   - repo: https://github.com/psf/black
-    rev: 21.5b1
+    rev: 21.5b2
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v7.26.0
+    rev: v7.27.0
     hooks:
       - id: eslint
         args: ["--quiet", "--fix"]
         files: \.(js|vue|html)$
         types: [file]
         additional_dependencies:
-          - eslint@7.26.0
+          - eslint@7.27.0
           - eslint-plugin-html@6.1.2
-          - eslint-plugin-vue@7.9.0
+          - eslint-plugin-vue@7.10.0
   - repo: local
     hooks:
       - id: apply-license
