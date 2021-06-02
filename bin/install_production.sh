@@ -94,11 +94,17 @@ apt install -y openssl libmagic1 python3 virtualenv postgresql redis-server elas
 
 info "Configuring and starting Elasticsearch..."
 
-ES_CONF_DIR="/etc/systemd/system/elasticsearch.service.d"
+ES_CONFIG_FILE="/etc/elasticsearch/elasticsearch.yml"
 
-if [[ ! -f ${ES_CONF_DIR}/startup-timeout.conf ]]; then
-  mkdir ${ES_CONF_DIR}
-  echo -e "[Service]\nTimeoutStartSec=180" > ${ES_CONF_DIR}/startup-timeout.conf
+if [[ ! $(grep "discovery.type: single-node" ${ES_CONFIG_FILE}) ]]; then
+  echo -e "discovery.type: single-node\nxpack.security.enabled: false" | sudo tee -a /etc/elasticsearch/elasticsearch.yml
+fi
+
+ES_SYSTEMD_DIR="/etc/systemd/system/elasticsearch.service.d"
+
+if [[ ! -f ${ES_SYSTEMD_DIR}/startup-timeout.conf ]]; then
+  mkdir ${ES_SYSTEMD_DIR}
+  echo -e "[Service]\nTimeoutStartSec=180" > ${ES_SYSTEMD_DIR}/startup-timeout.conf
 else
   echo "Elasticsearch is already configured."
 fi
@@ -277,8 +283,9 @@ echo "Restarted services."
 echo ""
 tput bold
 tput setaf 2
-echo "Setup finished successfully! Kadi4Mat should now be reachable at https://${SERVER_NAME} (note that ports 80 and 443 need to accessible)."
+echo "Setup finished successfully!"
 tput setaf 7
+echo "Kadi4Mat should now be reachable at https://${SERVER_NAME} as long as ports 80 and 443 are accessible."
 echo "Please also note the following:"
 tput sgr0
 echo "The web server is currently using a self-signed certificate, which should only be used internally or for testing." \

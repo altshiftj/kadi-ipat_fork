@@ -15,6 +15,10 @@
   when hovering over a socket in experimental workflow editor.
 * Added a new configuration value ``ELASTICSEARCH_CONFIG`` to further customize
   the Elasticsearch connection for more intricate setups.
+* Adjusted the Elasticsearch configuration in the installation script and
+  documentation for the described single-node setup. In existing installations
+  the appropriate configuration file (likely
+  ``/etc/elasticsearch/elasticsearch.yml``) should be rechecked.
 
 **Fixes**
 
