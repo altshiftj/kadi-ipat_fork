@@ -23,7 +23,8 @@ class Elasticsearch:
 
     Wraps the official client for ease of use in a Flask application. Requires an
     application context, as it uses the application's configuration value
-    ``ELASTICSEARCH_HOSTS`` to specifiy one or more Elasticsearch nodes to connect to.
+    ``ELASTICSEARCH_HOSTS`` to specifiy one or more Elasticsearch nodes to connect to
+    and optionally ``ELASTICSEARCH_CONFIG`` for any further configuration.
 
     :param app: (optional) The application object. Will only be used to call
         :meth:`init_app`, which may also be called manually afterwards instead.
@@ -45,6 +46,7 @@ class Elasticsearch:
 
     def __getattr__(self, attr):
         ctx = _app_ctx_stack.top
+
         if ctx is not None:
             if not hasattr(ctx, "elasticsearch"):
                 hosts = current_app.config["ELASTICSEARCH_HOSTS"]
@@ -55,9 +57,13 @@ class Elasticsearch:
                     hosts = []
 
                 try:
-                    ctx.elasticsearch = _Elasticsearch(hosts=hosts)
+                    ctx.elasticsearch = _Elasticsearch(
+                        hosts=hosts, **current_app.config["ELASTICSEARCH_CONFIG"]
+                    )
                 except ImproperlyConfigured as e:
-                    raise RuntimeError("Elasticsearch is disabled.") from e
+                    raise RuntimeError(
+                        "Elasticsearch is configured incorrectly."
+                    ) from e
 
             return getattr(ctx.elasticsearch, attr)
 

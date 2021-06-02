@@ -182,6 +182,18 @@ be used for authentication.
 Settings
 --------
 
+.. data:: ELASTICSEARCH_CONFIG, ELASTICSEARCH_HOSTS
+
+    These configuration values can be used to configure the connection to
+    Elasticsearch. ``ELASTICSEARCH_HOSTS`` can either be a single value or a
+    list of values specifying one or more Elasticsearch nodes to connect to.
+    ``ELASTICSEARCH_CONFIG`` can be used to further customize the connection
+    parameters, e.g. when using TLS/SSL and HTTP basic authentication. The
+    dictionary will be passed as is to the client instance of `elasticsearch-py
+    <https://elasticsearch-py.readthedocs.io/en/stable/index.html>`__.
+
+    Defaults to ``{}`` and ``http://localhost:9200``.
+
 .. data:: EXPERIMENTAL_FEATURES
 
     This configuration value enables experimental features in a Kadi4Mat

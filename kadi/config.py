@@ -48,6 +48,12 @@ class BaseConfig:
         },
     }
 
+    #################
+    # Elasticsearch #
+    #################
+
+    ELASTICSEARCH_CONFIG = {}
+
     #########
     # Flask #
     #########

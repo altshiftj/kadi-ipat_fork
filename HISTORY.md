@@ -13,6 +13,8 @@
 * Added a direct selection of image record files to all markdown fields.
 * Added additional allowed socket combinations and the ability to view them
   when hovering over a socket in experimental workflow editor.
+* Added a new configuration value ``ELASTICSEARCH_CONFIG`` to further customize
+  the Elasticsearch connection for more intricate setups.
 
 **Fixes**
 
