@@ -190,10 +190,7 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
   kadi "chmod 640 ${KADI_CONFIG_FILE}"
 
   config "import kadi.lib.constants as const"
-  config "AUTH_PROVIDERS = [{\"type\": \"local\"}]"
   config "MAIL_NO_REPLY = \"no-reply@${SERVER_NAME}\""
-  config "MAX_UPLOAD_SIZE = const.ONE_GB"
-  config "MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB"
   config "MISC_UPLOADS_PATH = \"${MISC_UPLOADS_PATH}\""
   config "SECRET_KEY = \"$(tr -dc '[:alnum:]' < /dev/urandom | head -c20)\""
   config "SERVER_NAME = \"${SERVER_NAME}\""
