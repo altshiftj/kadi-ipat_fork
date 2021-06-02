@@ -3,13 +3,12 @@
 Configuration
 =============
 
-This section explains the currently most important configuration values which
-need to be set in order to make Kadi4Mat work, including those where it may
-make sense to change the default values. The location of the file containing
-this configuration and which of the configuration values must be set or changed
-depends on the installation method. It is therefore recommended to have a
-working Kadi4Mat :ref:`installation <installation>` before reading through this
-section.
+This section explains the most important configuration values which must or may
+need to be set in order to make Kadi4Mat work. The location of the file
+containing this configuration and which of the configuration values must be set
+or changed depends on the installation method. It is therefore recommended to
+have a working (or work in progress) Kadi4Mat :ref:`installation
+<installation>` before reading through this section.
 
 Note that the configuration file of Kadi4Mat is a normal Python file. This
 means that it always has to be syntactically correct, but it also allows
@@ -20,7 +19,8 @@ application, similar to performing an :ref:`update
 
 Some configuration aspects may also be done via the graphical sysadmin web
 interface, which is only available to users marked as sysadmin. To initially
-set a user as sysadmin, the Kadi CLI can be used:
+set a user as sysadmin, the Kadi CLI can be used after installing and
+configuring Kadi4Mat successfully:
 
 .. code-block:: bash
 
@@ -49,7 +49,13 @@ bit more complex than other configuration values.
             {"type": "shib"},
         ]
 
-    Defaults to ``[{"type": "local"}]``.
+    Defaults to:
+
+    .. code-block:: python3
+
+        [
+            {"type": "local"},
+        ]
 
 Each authentication provider also contains various specific configuration
 options, which are all left at their default values in the above example. The
@@ -57,8 +63,8 @@ following sections describe each provider and its options in more detail. Note
 that all of the listed configuration values are the default options of the
 respective provider.
 
-Local authentication
-~~~~~~~~~~~~~~~~~~~~
+Local
+~~~~~
 
 Accounts based on local authentication are managed by Kadi4Mat itself.
 Therefore, this option requires separate accounts to use Kadi4Mat, but is also
@@ -93,8 +99,8 @@ created manually via the Kadi CLI:
 Sysadmins can also create local users via the graphical sysadmin web interface,
 as mentioned above.
 
-LDAP authentication
-~~~~~~~~~~~~~~~~~~~
+LDAP
+~~~~
 
 Accounts based on LDAP authentication are managed by a directory service
 implementing the LDAP protocol. Therefore, this option allows to use existing
@@ -166,8 +172,8 @@ accounts are confirmed by default.
         "send_old_password": False,
     }
 
-Shibboleth authentication
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Shibboleth
+~~~~~~~~~~
 
 Accounts based on Shibboleth authentication are managed by one or more
 institutions. Therefore, this option allows to use existing user accounts.
@@ -182,32 +188,125 @@ be used for authentication.
 Settings
 --------
 
-.. data:: ELASTICSEARCH_CONFIG, ELASTICSEARCH_HOSTS
+In this section all configuration values besides authentication are explained.
+These include all dependencies, i.e. third party systems, that Kadi4Mat does or
+may use as well as other systemically relevant and miscellaneous configuration.
 
-    These configuration values can be used to configure the connection to
-    Elasticsearch. ``ELASTICSEARCH_HOSTS`` can either be a single value or a
-    list of values specifying one or more Elasticsearch nodes to connect to.
+Dependencies
+~~~~~~~~~~~~
+
+.. data:: SQLALCHEMY_DATABASE_URI
+
+    The database connection string to use for PostgreSQL in the form of
+    ``"postgresql://<user>:<password>@<host>/<database>"``. The database user
+    (``<user>``) and database name (``<database>``) will generally be ``kadi``,
+    while the password (``<password>``) of the database user is chosen when
+    creating the database user. In single-machine setups, the host (``<host>``)
+    is usually just ``localhost``. If the used port differs from the default
+    value (``5432``), it can be specified after the host as ``<host>:<port>``.
+
+    Defaults to ``None``.
+
+.. data:: ELASTICSEARCH_HOSTS; ELASTICSEARCH_CONFIG
+
+    The connection configuration to use for Elasticsearch.
+    ``ELASTICSEARCH_HOSTS`` can either be a single value or a list of values
+    specifying one or more Elasticsearch nodes to connect to.
     ``ELASTICSEARCH_CONFIG`` can be used to further customize the connection
-    parameters, e.g. when using TLS/SSL and HTTP basic authentication. The
+    parameters. The
     dictionary will be passed as is to the client instance of `elasticsearch-py
     <https://elasticsearch-py.readthedocs.io/en/stable/index.html>`__.
 
-    Defaults to ``{}`` and ``http://localhost:9200``.
+    These values only need to be changed when running Elasticsearch on a
+    different machine/port and using TLS/SSL as well as some form of
+    authentication, especially when using a more intricate setup than a simple
+    single-node deployment.
+
+    Defaults to ``"http://localhost:9200"`` and ``{}``.
+
+.. data:: CELERY_BROKER_URL
+
+    The connection string to use for the Celery broker that communicates
+    between Kadi4Mat and the Celery workers. Using Redis is recommended, which
+    can be specified in the form of
+    ``"redis://<user>:<password>@<host>:<port>/<db>"``.
+
+    This value only needs to be changed when running Redis on a different
+    machine/port and using authentication or when using another Redis database.
+    It should be safe to use the same Redis connection as for
+    ``RATELIMIT_STORAGE_URL``.
+
+    Defaults to ``"redis://"``, which is a short form of
+    ``"redis://localhost:6379/0"``.
+
+.. data:: RATELIMIT_STORAGE_URL
+
+    The connection string to use for caching information used for rate
+    limiting. Using Redis is recommended, which can be specified in the form of
+    ``"redis://<user>:<password>@<host>:<port>/<db>"``.
+
+    This value only needs to be changed when running Redis on a different
+    machine/port and using authentication or when using another Redis database.
+    It should be safe to use the same Redis connection as for
+    ``CELERY_BROKER_URL``.
+
+    Defaults to ``"redis://"``, which is a short form of
+    ``"redis://localhost:6379/0"``.
+
+.. data:: SENTRY_DSN
+
+    A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
+    <https://sentry.io>`__ error monitoring tool with Kadi4Mat.
+
+    Defaults to ``None``.
+
+Mails
+~~~~~
+
+.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS
+
+    These values specify the SMTP connection needed to send emails via
+    Kadi4Mat, most importantly the SMTP host (``SMTP_HOST``) and port
+    (``SMTP_PORT``). If the SMTP server requires authentication, the username
+    and password can be specified using ``SMTP_USERNAME`` and
+    ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS will be used
+    for an encrypted SMTP connection.
+
+    Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
+
+.. data:: MAIL_NO_REPLY
+
+    The email address that will be used to send no-reply emails from, e.g. for
+    confirming email addresses or password reset requests for local accounts.
+
+    Defaults to ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified
+    domain name of the server.
+
+.. data:: MAIL_ERROR_LOGS
+
+    A list of email addresses that will receive logs of unexpected/uncaught
+    errors and exceptions using Python's ``SMTPHandler``. As this will send an
+    email for each individual error, setting up Sentry via ``SENTRY_DSN`` may
+    be the preferred way for error monitoring.
+
+    Defaults to ``[]``.
+
+Miscellaneous
+~~~~~~~~~~~~~
 
 .. data:: EXPERIMENTAL_FEATURES
 
-    This configuration value enables experimental features in a Kadi4Mat
-    installation, currently only related to workflow functionality.
+    Enables or disables experimental features in a Kadi4Mat installation,
+    currently only related to workflow functionality.
 
     Defaults to ``False``.
 
 .. data:: FOOTER_NAV_ITEMS
 
-    This configuration value allows to easily specify additional navigation
-    items to be listed on the left side of the navigation footer. Besides the
-    URL for the navigation item, a title has to be provided in one or more
-    languages. The default language (``"en"``) always has to be provided as it
-    will also be used as fallback, e.g.:
+    Additional navigation items to be listed on the left side of the navigation
+    footer. Besides the URL for the navigation item, a title has to be provided
+    in one or more languages. The default language (``"en"``) always has to be
+    provided as it will also be used as fallback, e.g.:
 
     .. code-block:: python3
 
@@ -218,23 +317,46 @@ Settings
 
     Defaults to ``[]``.
 
-.. data:: MAIL_ERROR_LOGS
+Plugins
+~~~~~~~
 
-    This configuration value allows to specify a list of email addresses which
-    will receive logs of unexpected/uncaught errors and exceptions using
-    Python's ``SMTPHandler``. As this will send an email for each individual
-    error, setting up Sentry may be the preferred way for error monitoring, see
-    ``SENTRY_DSN``.
+.. data:: PLUGINS; PLUGIN_CONFIG
 
-    Defaults to ``[]``.
+    These values are used to enable and configure plugins. See the
+    :ref:`Plugins <installation-plugins>` section for more information.
 
-.. data:: MAIL_NO_REPLY
+    Defaults to ``[]`` and ``{}``.
 
-    The email address that will be used to send no-reply emails from, e.g. for
-    confirming email addresses or password reset requests for local accounts.
+Storage
+~~~~~~~
 
-    Defaults to ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified
-    domain name of the server.
+.. data:: STORAGE_PATH
+
+    The path that all local files and uploads of records are stored in, e.g.
+    ``"/opt/kadi/storage"``. Permissions for this directory should to be set
+    accordingly, depending on the user under which the application is running,
+    e.g.:
+
+    .. code-block:: bash
+
+        sudo chown kadi:www-data /opt/kadi/storage
+        sudo chmod 750 /opt/kadi/storage
+
+    Defaults to ``None``.
+
+.. data:: MISC_UPLOADS_PATH
+
+    The path that all miscellaneous uploads are stored in, like profile or
+    group pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for this
+    directory should be set accordingly, depending on the user under which the
+    application is running, e.g.:
+
+    .. code-block:: bash
+
+        sudo chown kadi:www-data /opt/kadi/uploads
+        sudo chmod 750 /opt/kadi/uploads
+
+    Defaults to ``None``.
 
 .. data:: MAX_UPLOAD_SIZE
 
@@ -251,26 +373,15 @@ Settings
 
     Defaults to ``10000000000`` (10GB).
 
-.. data:: MISC_UPLOADS_PATH
+System
+~~~~~~
 
-    Specifies the path that all miscellaneous uploads are stored in, like
-    profile or group pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for
-    this directory should be set accordingly, depending on the user under which
-    the application is running, e.g.:
+.. data:: SERVER_NAME
 
-    .. code-block:: bash
-
-        sudo chown kadi:www-data /opt/kadi/uploads
-        sudo chmod 750 /opt/kadi/uploads
+    The name or IP of the host that Kadi4Mat runs on, e.g.
+    ``"kadi4mat.example.edu"``.
 
     Defaults to ``None``.
-
-.. data:: PLUGINS; PLUGIN_CONFIG
-
-    These configuration values are used to enable and configure plugins. See
-    the :ref:`Plugins <installation-plugins>` section for more information.
-
-    Defaults to ``[]`` and ``{}``.
 
 .. data:: SECRET_KEY
 
@@ -285,54 +396,41 @@ Settings
 
     Defaults to ``None``.
 
-.. data:: SENTRY_DSN
+.. data:: PROXY_FIX_ENABLE
 
-    A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
-    <https://sentry.io>`__ error monitoring tool with Kadi4Mat.
+    This flag needs to be enabled if Kadi4Mat runs behind an HTTP proxy to
+    ensure that e.g. IP addresses reported to the application cannot be spoofed
+    by users via HTTP headers. When enabling this flag, ``PROXY_FIX_HEADERS``
+    may need to be adjusted accordingly as well.
 
-    Defaults to ``None``.
+    Note that when following along with the installation instructions in this
+    documentation, this value must **not** be enabled, i.e. everything can be
+    left as is in this regard.
 
-.. data:: SERVER_NAME
+    Defaults to ``False``.
 
-    The name or IP of the host that Kadi4Mat runs on, e.g.
-    ``"kadi4mat.example.edu"``.
+.. data:: PROXY_FIX_HEADERS
 
-    Defaults to ``None``.
+    These values specify which HTTP headers are set by how many proxies if
+    ``PROXY_FIX_ENABLE`` is set. The headers that are taken into account are:
 
-.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS
+    * ``X-Forwarded-For``, as specified via ``"x_for"``.
+    * ``X-Forwarded-Proto``, as specified via ``"x_proto"``.
+    * ``X-Forwarded-Host``, as specified via ``"x_host"``.
+    * ``X-Forwarded-Port``, as specified via ``"x_port"``.
+    * ``X-Forwarded-Prefix``, as specified via ``"x_prefix"``.
 
-    These values specify the SMTP connection needed to send emails via
-    Kadi4Mat, most importantly the SMTP host (``SMTP_HOST``) and port
-    (``SMTP_PORT``). If the SMTP server requires authentication, the username
-    and password can be specified using ``SMTP_USERNAME`` and
-    ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS will be used
-    for an encrypted SMTP connection.
+    The number after each entry, as seen in the example below, specify how many
+    values to trust for each header.
 
-    Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
+    Defaults to:
 
-.. data:: SQLALCHEMY_DATABASE_URI
+    .. code-block:: python3
 
-    This configuration value specifies the database connection to use, in the
-    form of ``"postgresql://<user>:<password>@<host>/<database>"``. The
-    database user (``<user>``) and database name (``<database>``) will
-    generally be ``kadi``, while the password (``<password>``) of the database
-    user is chosen when creating the database user. In single-machine setups,
-    the host (``<host>``) is usually just ``localhost``. If the used port
-    differs from the default value (``5432``), it can be specified after the
-    host as ``<host>:<port>``.
-
-    Defaults to ``None``.
-
-.. data:: STORAGE_PATH
-
-    Specifies the path that all local files and uploads of records are stored
-    in, e.g. ``"/opt/kadi/storage"``. Permissions for this directory should to
-    be set accordingly, depending on the user under which the application is
-    running, e.g.:
-
-    .. code-block:: bash
-
-        sudo chown kadi:www-data /opt/kadi/storage
-        sudo chmod 750 /opt/kadi/storage
-
-    Defaults to ``None``.
+        {
+            "x_for": 1,
+            "x_proto": 1,
+            "x_host": 1,
+            "x_port": 0,
+            "x_prefix": 0,
+        }

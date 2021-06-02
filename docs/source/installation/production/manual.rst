@@ -133,10 +133,7 @@ configuration file.
 .. code-block:: python3
 
     import kadi.lib.constants as const
-    AUTH_PROVIDERS = [{"type": "local"}]
     MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
-    MAX_UPLOAD_SIZE = const.ONE_GB
-    MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
     SECRET_KEY = "<secret_key>"
     SERVER_NAME = "kadi4mat.example.edu"
@@ -149,8 +146,8 @@ configuration file.
     STORAGE_PATH = "/opt/kadi/storage"
 
 .. warning::
-    Make sure to have a valid configuration file before continuing with the
-    installation.
+    Make sure to have a valid :ref:`configuration file
+    <installation-configuration>` before continuing with the installation.
 
 uWSGI
 ~~~~~
@@ -261,7 +258,7 @@ appropriately.
 
 .. code-block:: bash
 
-    echo "d /run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf > /dev/null
+    echo "d /run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf
     sudo systemd-tmpfiles --create
 
 To let systemd know about the new services and also configure them to start
@@ -277,7 +274,7 @@ files created by celery are rotated and compressed once a week:
 
 .. code-block:: bash
 
-    echo -e "/var/log/celery/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" | sudo tee /etc/logrotate.d/celery > /dev/null
+    echo -e "/var/log/celery/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" | sudo tee /etc/logrotate.d/celery
 
 Setting up the application
 --------------------------
@@ -305,4 +302,5 @@ of the host that was also configured via the Kadi configuration file as
 ``SERVER_NAME``.
 
 To be able to access Kadi4Mat from a different machine, make sure that any
-firewall that may run on the server does not block access to ports 80 and 443.
+firewall that may run on the server does not block access to ports 80 and 443,
+which are the default HTTP(S) ports.

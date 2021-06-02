@@ -19,6 +19,8 @@
   documentation for the described single-node setup. In existing installations
   the appropriate configuration file (likely
   ``/etc/elasticsearch/elasticsearch.yml``) should be rechecked.
+* Updated the structure of the documentation as well as some installation and
+  configuration sections.
 
 **Fixes**
 
