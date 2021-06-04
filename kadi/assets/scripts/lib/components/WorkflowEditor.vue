@@ -51,6 +51,7 @@
                         </div>
                         <div class="col-lg-5">
                           <strong>{{ item.tool.name }}</strong>
+                          <small>[{{ item.tool.type }}]</small>
                           <span v-if="item.tool.version">
                             <br>
                             Version {{ item.tool.version }}
@@ -246,6 +247,7 @@ export default {
     addTool(tool) {
       const componentName = ToolComponent.nameFromTool(tool);
 
+      // Register the tool node if it is missing.
       if (!this.editor.components.has(componentName)) {
         this.editor.register(new ToolComponent(tool));
       }

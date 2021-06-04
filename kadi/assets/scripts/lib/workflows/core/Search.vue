@@ -14,7 +14,7 @@
 
 <template>
   <div class="search">
-    <input placeholder="Filter" v-model="value_" @pointerdown.stop>
+    <input placeholder="Filter" v-model="value_" ref="input" @pointerdown.stop>
   </div>
 </template>
 
@@ -51,6 +51,9 @@ export default {
     value_() {
       this.$emit('search', this.value_);
     },
+  },
+  mounted() {
+    this.$refs.input.focus();
   },
 };
 </script>

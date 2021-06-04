@@ -52,7 +52,9 @@ def get_custom_mimetype(file, base_mimetype):
                 tree = parse(f)
                 root = tree.getroot()
 
-                if root.tag == "program" and "name" in root.attrib:
+                # Tools can currently either be normal "programs" or "environments",
+                # which only differ in their root tag.
+                if root.tag in ["program", "env"] and "name" in root.attrib:
                     for child in root:
                         if child.tag != "param" or any(
                             attr not in child.attrib for attr in ["name", "type"]
@@ -81,15 +83,16 @@ def parse_tool_file(file):
 
         try:
             tree = parse(f)
-            program = tree.getroot()
+            root = tree.getroot()
 
             tool = {
-                "name": program.attrib["name"],
-                "version": program.attrib.get("version"),
+                "name": root.attrib["name"],
+                "version": root.attrib.get("version"),
+                "type": root.tag,
                 "param": [],
             }
 
-            for param in program:
+            for param in root:
                 tool["param"].append(
                     {
                         "name": param.attrib["name"],

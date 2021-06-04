@@ -55,10 +55,14 @@
 <style lang="scss" scoped>
 @import 'styles/workflows/workflow-editor.scss';
 
+$bg-builtin: #f7f7f7;
+$bg-env: #478e59;
+$bg-program: #2c3e50;
+
 $io-margin: 5px;
 
 .node {
-  background: rgba(#f7f7f7, 0.8);
+  background: rgba($bg-builtin, 0.85);
   border: 2px solid #2e2e2e;
   border-radius: 0.75rem;
   box-sizing: border-box;
@@ -70,19 +74,6 @@ $io-margin: 5px;
   padding-top: 10px;
   position: relative;
   user-select: none;
-
-  &.tool {
-    background: rgba(#2c3e50, 0.9);
-    color: white;
-  }
-
-  &:hover, &.selected {
-    background: rgba(#e3e3e3, 0.8);
-
-    &.tool {
-      background: rgba(#223140, 0.9);
-    }
-  }
 
   .content {
     display: table;
@@ -112,6 +103,28 @@ $io-margin: 5px;
     margin-bottom: $io-margin;
     margin-top: $io-margin;
     text-align: right;
+  }
+
+  &.env {
+    background: rgba($bg-env, 0.85);
+    color: white;
+  }
+
+  &.program {
+    background: rgba($bg-program, 0.85);
+    color: white;
+  }
+
+  &:hover, &.selected {
+    background: rgba(darken($bg-builtin, 10%), 0.85);
+
+    &.env {
+      background: rgba(darken($bg-env, 10%), 0.85);
+    }
+
+    &.program {
+      background: rgba(darken($bg-program, 10%), 0.85);
+    }
   }
 }
 </style>

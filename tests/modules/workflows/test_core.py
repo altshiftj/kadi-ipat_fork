@@ -31,5 +31,6 @@ def test_parse_tool(monkeypatch, tmp_path, new_file):
     assert parse_tool_file(file) == {
         "name": "test",
         "version": "1.0.0",
+        "type": "program",
         "param": [{"name": "test", "type": "test", "char": "t", "required": True}],
     }

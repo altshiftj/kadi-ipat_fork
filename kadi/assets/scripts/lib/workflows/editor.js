@@ -68,7 +68,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
     // Handle the nodes first, without their connections.
     let node = null;
     for (const flowNode of flowData.nodes) {
-      if (flowNode.model.name === 'ToolNode') {
+      if (['ToolNode', 'EnvNode'].includes(flowNode.model.name)) {
         const componentName = ToolComponent.nameFromTool(flowNode.model.tool);
 
         // Register the tool node if it is missing.

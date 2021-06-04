@@ -24,10 +24,18 @@
 <style lang="scss" scoped>
 @import 'styles/workflows/workflow-editor.scss';
 
+$bg-bool: #fa5a5a;
+$bg-dep: #72de6d;
+$bg-env: #636363;
+$bg-float: #77dfed;
+$bg-int: #c660fc;
+$bg-pipe: #ebe836;
+$bg-str: #6b9fff;
+
 .socket {
   align-items: center;
   background: white;
-  border: 2px solid $socket-color;
+  border: 2px solid lighten($connection-color, 15%);
   border-radius: $socket-size / 2;
   box-sizing: border-box;
   cursor: pointer;
@@ -41,7 +49,7 @@
   z-index: 2;
 
   &.incompatible {
-    opacity: 0.25;
+    opacity: 0.2;
     transition: opacity 0.25s;
   }
 
@@ -54,12 +62,12 @@
   }
 
   &.used {
-    background: $socket-color;
-    border: 2px solid #c9c9c9;
+    border: 2px solid $connection-color;
   }
 
   &:hover {
     border-width: 4px;
+    border: 2px solid darken($connection-color, 25%);
   }
 
   &:not(.incompatible) {
@@ -70,38 +78,38 @@
   /* Socket types. */
 
   &.bool {
-    background: #fa5a5a;
-    color: darken(#fa5a5a, 25%);
+    background: $bg-bool;
+    color: darken($bg-bool, 25%);
   }
 
   &.dep {
-    background: #72de6d;
-    color: darken(#72de6d, 25%);
+    background: $bg-dep;
+    color: darken($bg-dep, 25%);
   }
 
   &.env {
-    background: #636363;
-    color: darken(#636363, 25%);
+    background: $bg-env;
+    color: darken($bg-env, 25%);
   }
 
   &.float {
-    background: #77dfed;
-    color: darken(#77dfed, 25%);
+    background: $bg-float;
+    color: darken($bg-float, 25%);
   }
 
   &.int {
-    background: #c660fc;
-    color: darken(#c660fc, 25%);
+    background: $bg-int;
+    color: darken($bg-int, 25%);
   }
 
   &.pipe {
-    background: #ebe836;
-    color: darken(#ebe836, 25%);
+    background: $bg-pipe;
+    color: darken($bg-pipe, 25%);
   }
 
   &.str {
-    background: #6b9fff;
-    color: darken(#6b9fff, 25%);
+    background: $bg-str;
+    color: darken($bg-str, 25%);
   }
 }
 </style>

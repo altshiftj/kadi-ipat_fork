@@ -63,10 +63,7 @@ def get_tools(page, per_page, qparams):
 
     items = [
         {
-            "file": {
-                "id": file.id,
-                "name": file.name,
-            },
+            "file": {"id": file.id, "name": file.name},
             "record": {"identifier": file.record.identifier},
             "tool": parse_tool_file(file),
         }

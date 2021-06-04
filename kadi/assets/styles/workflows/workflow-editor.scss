@@ -12,11 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+$connection-color: #adadad;
+
 $context-menu-accent-color: #c9c9c9;
 $context-menu-round: 3px;
 $context-menu-width: 175px;
 
-$socket-color: #2e2e2e;
 $socket-margin: 5px;
 $socket-size: 20px;
 
@@ -28,8 +29,13 @@ $socket-size: 20px;
 
   .main-path {
     fill: none;
-    stroke: $context-menu-accent-color;
+    stroke: $connection-color;
     stroke-width: 3px;
+
+    &:hover {
+      stroke-width: 4px;
+      stroke: darken($connection-color, 25%);
+    }
   }
 
   > * {
@@ -41,7 +47,7 @@ $socket-size: 20px;
   background-color: #f8f8f8;
   border-left: 1px solid $context-menu-accent-color;
   border-right: 1px solid $context-menu-accent-color;
-  color: $socket-color;
+  color: #2e2e2e;
   cursor: pointer;
   padding: 4px;
   position: relative;
@@ -62,4 +68,10 @@ $socket-size: 20px;
     border-bottom-left-radius: $context-menu-round;
     border-bottom-right-radius: $context-menu-round;
   }
+}
+
+// Currently drawn connections only have a single class applied.
+[class='connection'] .main-path {
+  stroke-width: 4px;
+  stroke: darken($connection-color, 25%);
 }

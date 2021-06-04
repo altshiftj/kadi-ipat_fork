@@ -21,6 +21,7 @@
   ``/etc/elasticsearch/elasticsearch.yml``) should be rechecked.
 * Updated the structure of the documentation as well as some installation and
   configuration sections.
+* Added support for environment tools in experimental workflow functionality.
 
 **Fixes**
 
