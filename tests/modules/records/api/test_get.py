@@ -36,6 +36,13 @@ def test_get_record_export(export_type, client, dummy_record, user_session):
         check_api_response(response)
 
 
+def test_get_record_links_graph(client, dummy_record, user_session):
+    """Test the internal "api.get_record_links_graph" endpoint."""
+    with user_session():
+        response = client.get(url_for("api.get_record_links_graph", id=dummy_record.id))
+        check_api_response(response)
+
+
 def test_get_file_preview(client, dummy_file, dummy_record, user_session):
     """Test the internal "api.get_file_preview" endpoint."""
     with user_session():
@@ -90,19 +97,13 @@ def test_download_temporary_file(
 
 
 @pytest.mark.parametrize(
-    "endpoint", ["select_records", "select_record_types", "select_mimetypes"]
+    "endpoint",
+    ["select_records", "select_record_types", "select_mimetypes", "select_image_files"],
 )
 def test_select_endpoints(endpoint, client, user_session):
     """Test the internal "api.select_*" endpoints."""
     with user_session():
         response = client.get(url_for(f"api.{endpoint}"))
-        check_api_response(response)
-
-
-def test_get_record_links_graph(client, dummy_record, user_session):
-    """Test the internal "api.get_record_links_graph" endpoint."""
-    with user_session():
-        response = client.get(url_for("api.get_record_links_graph", id=dummy_record.id))
         check_api_response(response)
 
 

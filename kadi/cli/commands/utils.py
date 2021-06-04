@@ -49,10 +49,7 @@ def config():
 
 @utils.command()
 def update_licenses():
-    """Update the licenses stored in the database.
-
-    The licenses will be updated using the configured LICENSE_URL.
-    """
+    """Update the licenses stored in the database."""
     prev_license_count = License.query.count()
 
     try:

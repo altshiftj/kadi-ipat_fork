@@ -38,7 +38,7 @@
         <span class="separator"></span>
         <button type="button"
                 title="Preview (Ctrl+P)"
-                :class="toolbarBtnClasses"
+                :class="toolbarBtnClasses + (previewActive ? ' border-active' : '')"
                 @click="previewActive = !previewActive">
           <i class="fas fa-eye"></i>
         </button>

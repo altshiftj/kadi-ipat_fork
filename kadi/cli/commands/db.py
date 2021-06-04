@@ -52,7 +52,7 @@ def upgrade(revision):
     """Upgrade the database schema to a specified revision.
 
     The default behaviour is to upgrade to the latest revision. Will also update the
-    licenses stored in the database using the configured LICENSE_URL.
+    licenses stored in the database.
     """
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
 

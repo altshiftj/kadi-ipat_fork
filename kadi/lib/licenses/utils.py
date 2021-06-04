@@ -18,24 +18,24 @@ from .models import License
 from kadi.lib.db import update_object
 
 
-def update_licenses(license_url=None, catch_errors=True):
+def update_licenses(licenses_url=None, catch_errors=True):
     """Update the licenses stored in the database.
 
     The expected license format is a dictionary, mapping the ID of each license to some
     additional information about the license, namely its title and (possibly empty) URL.
 
-    :param license_url: (optional) The URL to get the licenses from. Defaults to
-        ``LICENSE_URL`` as specified in the application's configuration.
+    :param licenses_url: (optional) The URL to get the licenses from. Defaults to
+        ``LICENSES_URL`` as specified in the application's configuration.
     :param catch_errors: (optional) Flag indicating whether to catch any errors while
         retrieving or updating the licenses.
     :return: ``True`` if the licenses were updated successfully, ``False`` otherwise.
     """
-    if license_url is None:
-        license_url = current_app.config["LICENSE_URL"]
+    if licenses_url is None:
+        licenses_url = current_app.config["LICENSES_URL"]
 
     try:
         licenses = requests.get(
-            license_url, timeout=current_app.config["REQUESTS_TIMEOUT"]
+            licenses_url, timeout=current_app.config["REQUESTS_TIMEOUT"]
         ).json()
 
         for name, license_dict in licenses.items():

@@ -166,7 +166,8 @@ class BaseConfig:
 
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
 
-    LICENSE_URL = "https://licenses.opendefinition.org/licenses/groups/all.json"
+    # Default URL from which license metadata is retrieved.
+    LICENSES_URL = "https://licenses.opendefinition.org/licenses/groups/all.json"
 
     LOCALES = {
         "de": "Deutsch (beta)",
@@ -223,6 +224,7 @@ class BaseConfig:
 
     RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
 
+    # URL from which the latest published Kadi version is retrieved.
     RELEASE_URL = "https://pypi.org/pypi/kadi/json"
 
     # Global timeout for external requests in seconds.
