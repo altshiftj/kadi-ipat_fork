@@ -3,19 +3,19 @@
 /kadi/static/dist/
 node_modules/
 
-# celery
+# Babel/gettext
+*.mo
+
+# Celery
 celerybeat-schedule.db
 
-# Config files
+# Config files for developing/testing
 /config/
 
 # Flask
 /instance/
 .env
 .flaskenv
-
-# gettext
-*.mo
 
 # IDEs
 /.idea/

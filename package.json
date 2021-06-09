@@ -29,7 +29,7 @@
     "clean-webpack-plugin": "^3.0.0",
     "css-loader": "^5.2.6",
     "d3": "^6.7.0",
-    "eslint": "^7.27.0",
+    "eslint": "^7.28.0",
     "eslint-plugin-html": "^6.1.2",
     "eslint-plugin-vue": "^7.10.0",
     "flatpickr": "^4.6.9",
@@ -58,12 +58,12 @@
     "three": "^0.129.0",
     "uuid": "^8.3.2",
     "visibilityjs": "^2.0.2",
-    "vue": "^2.6.13",
+    "vue": "^2.6.14",
     "vue-loader": "^15.9.7",
-    "vue-template-compiler": "^2.6.13",
+    "vue-template-compiler": "^2.6.14",
     "vuedraggable": "^2.24.3",
     "webpack": "^5.38.1",
-    "webpack-cli": "^4.7.0",
+    "webpack-cli": "^4.7.2",
     "zxcvbn": "^4.4.2"
   }
 }

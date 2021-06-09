@@ -14,6 +14,7 @@
 
 $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 $lato-font-path: '~lato-font/fonts';
+// Custom success color for bootstrap/bootswatch.
 $success: #009682;
 // Workaround to prevent loading external fonts via bootswatch, we import our own instead.
 $web-font-path: 'data:text/css;base64,';
