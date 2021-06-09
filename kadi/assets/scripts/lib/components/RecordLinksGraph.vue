@@ -70,6 +70,10 @@ export default {
       loading: true,
       timeoutHandle: null,
       suffix: kadi.utils.randomAlnum(),
+      colors: {
+        link: '#c9c9c9',
+        linkHover: '#8a8a8a',
+      },
     };
   },
   props: {
@@ -319,9 +323,17 @@ export default {
         .append('path')
         .attr('class', `link-path-${this.suffix}`)
         .attr('fill', 'none')
-        .attr('stroke', '#c9c9c9')
+        .attr('stroke', this.colors.link)
         .attr('stroke-width', 3)
-        .attr('marker-end', `url(#arrowhead-${this.suffix})`);
+        .attr('marker-end', `url(#arrowhead-${this.suffix})`)
+        .on('mouseover', (e) => {
+          d3.select(e.target).style('stroke', this.colors.linkHover);
+          d3.select(e.target).style('marker-end', `url(#arrowhead-hover-${this.suffix})`);
+        })
+        .on('mouseout', (e) => {
+          d3.select(e.target).style('stroke', this.colors.link);
+          d3.select(e.target).style('marker-end', `url(#arrowhead-${this.suffix})`);
+        });
 
       linkGroup
         .append('text')
@@ -349,6 +361,24 @@ export default {
         .style('fill', (d) => this.getTypeColor(colorScale, d.type))
         .style('stroke', (d) => this.getTypeColor(colorScale, d.type, true))
         .style('stroke-width', 5)
+        .on('mouseover', (e, nodeData) => {
+          this.graphContainer.selectAll(`.link-path-${this.suffix}`).each((linkData, i, nodes) => {
+            const path = d3.select(nodes[i]);
+
+            if (linkData.source.id === nodeData.id || linkData.target.id === nodeData.id) {
+              path.style('stroke', this.colors.linkHover);
+              path.style('marker-end', `url(#arrowhead-hover-${this.suffix})`);
+            }
+          });
+        })
+        .on('mouseout', () => {
+          this.graphContainer.selectAll(`.link-path-${this.suffix}`).each((d, i, nodes) => {
+            const path = d3.select(nodes[i]);
+
+            path.style('stroke', this.colors.link);
+            path.style('marker-end', `url(#arrowhead-${this.suffix})`);
+          });
+        })
         .filter((d) => d.id !== this.startRecord)
         .style('stroke-width', 2)
         .style('cursor', 'pointer');
@@ -406,18 +436,24 @@ export default {
     this.legendContainer = this.svg.append('g');
 
     // Definition for the arrow heads of the links.
-    this.svg.append('defs')
-      .append('marker')
-      .attr('id', `arrowhead-${this.suffix}`)
-      .attr('viewBox', '0 0 10 10')
-      .attr('refX', 19)
-      .attr('refY', 4.5)
-      .attr('orient', 'auto')
-      .attr('markerWidth', 5)
-      .attr('markerHeight', 5)
-      .append('path')
-      .attr('d', 'M 0 0 L 10 5 L 0 10 z')
-      .style('fill', '#c9c9c9');
+    const defs = this.svg.append('defs');
+
+    const _appendMarker = (id, color) => {
+      defs.append('marker')
+        .attr('id', id)
+        .attr('viewBox', '0 0 10 10')
+        .attr('refX', 19)
+        .attr('refY', 4.5)
+        .attr('orient', 'auto')
+        .attr('markerWidth', 5)
+        .attr('markerHeight', 5)
+        .append('path')
+        .attr('d', 'M 0 0 L 10 5 L 0 10 z')
+        .style('fill', color);
+    };
+
+    _appendMarker(`arrowhead-${this.suffix}`, this.colors.link);
+    _appendMarker(`arrowhead-hover-${this.suffix}`, this.colors.linkHover);
 
     this.zoom = d3.zoom().on('zoom', (e) => this.graphContainer.attr('transform', e.transform));
     this.svg.call(this.zoom).on('dblclick.zoom', null);
