@@ -70,7 +70,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
-    """Optional name of a user's profile image.
+    """The optional name of a user's profile image.
 
     This name is used to build the local file path (inside ``MISC_UPLOADS_PATH``) where
     the actual image is stored.
@@ -243,8 +243,7 @@ class Identity(SimpleReprMixin, TimestampMixin, db.Model):
     """The identity type.
 
     Used by SQLAlchemy to distinguish between different identity types and to
-    automatically select from the correct identity table using joined table
-    inheritance.
+    automatically select from the correct identity table using joined table inheritance.
     """
 
     # post_update is needed because of the cyclic user/identity reference.

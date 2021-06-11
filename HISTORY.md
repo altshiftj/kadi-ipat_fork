@@ -8,6 +8,8 @@
   retrieve either created or common groups.
 * Added a new filter parameter to the group search API and UI to retrieve only
   groups with membership.
+* Use existing archives if possible when downloading multiple record files as
+  long as they are still up to date.
 
 ## 0.14.0 (2021-06-07)
 

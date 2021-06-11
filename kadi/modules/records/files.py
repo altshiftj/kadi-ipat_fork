@@ -274,22 +274,57 @@ def get_custom_mimetype(file, base_mimetype=None):
 def package_files(record, creator, task=None):
     """Package multiple local files of a record together in a ZIP archive.
 
-    Note that this function may issue one or more database commits.
+    If an up to date archive already exists, independent of its creator, no new archive
+    will be created. Uses :func:`kadi.lib.archives.create_archive` to create new
+    archives.
 
-    Uses :func:`kadi.lib.archives.create_archive`.
+    Note that this function may issue one or more database commits.
 
     :param record: The record the files belong to.
     :param creator: The user that will be set as the creator of the archive.
     :param task: (optional) A :class:`.Task` object that can be provided if this
         function is executed in a task.
-    :return: The archive as a :class:`TemporaryFile` object or ``None`` if the archive
-        was not packaged successfully.
+    :return: The new or existing archive as a :class:`TemporaryFile` object or ``None``
+        if the archive could not be created successfully.
     """
     files = record.active_files.filter(File.storage_type == "local")
-    size = files.with_entities(db.func.sum(File.size)).scalar() or 0
+
+    latest_file = files.order_by(File.last_modified.desc()).first()
+    latest_archive = (
+        TemporaryFile.query.filter(
+            TemporaryFile.type == "record_files",
+            TemporaryFile.state == "active",
+            TemporaryFile.record_id == record.id,
+        )
+        .order_by(TemporaryFile.last_modified.desc())
+        .first()
+    )
+
+    # Check if the latest archive is still newer than the timestamp of the latest file,
+    # as long as both of them exist.
+    if (
+        latest_file is not None
+        and latest_archive is not None
+        and latest_archive.last_modified > latest_file.last_modified
+    ):
+        if task:
+            task.update_progress(100)
+
+        # Update the name of the archive in case the identifier of the record changed.
+        # Note that this might also update the timestamp of the archive.
+        latest_archive.name = f"{record.identifier}.zip"
+        db.session.commit()
+
+        return latest_archive
+
+    total_size = files.with_entities(db.func.sum(File.size)).scalar() or 0
 
     archive = TemporaryFile.create(
-        record=record, creator=creator, name=f"{record.identifier}.zip", size=size
+        record=record,
+        creator=creator,
+        name=f"{record.identifier}.zip",
+        size=total_size,
+        type="record_files",
     )
     db.session.commit()
 
@@ -306,7 +341,7 @@ def package_files(record, creator, task=None):
             if task.is_revoked:
                 return False
 
-            task.update_progress(current_size / size * 100)
+            task.update_progress(current_size / total_size * 100)
             db.session.commit()
 
         return True

@@ -136,7 +136,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
     """
 
     license_id = db.Column(db.Integer, db.ForeignKey("license.id"), nullable=True)
-    """The ID of the license of the record."""
+    """The ID of the optional license of the record."""
 
     extras = db.Column(ExtrasJSONB, nullable=False)
     """The extra metadata of the record.
@@ -480,6 +480,9 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
     """The ID of the record the temporary file belongs to."""
 
+    type = db.Column(db.Text, nullable=True)
+    """The optional type of the temporary file."""
+
     name = db.Column(db.Text, nullable=False)
     """The name of the temporary file.
 
@@ -511,17 +514,20 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
     record = db.relationship("Record")
 
     @classmethod
-    def create(cls, *, record, creator, name, size, mimetype=None, state="inactive"):
+    def create(
+        cls, *, record, creator, name, size, type=None, mimetype=None, state="inactive"
+    ):
         """Create a new temporary file and add it to the database session.
 
         :param record: The record the temporary file belongs to.
         :param creator: The user that created the temporary file.
         :param name: The name of the temporary file.
         :param size: The size of the temporary file in bytes.
-        :param state: (optional) The state of the temporary file.
+        :param type: (optional) The type of the temporary file.
         :param mimetype: (optional) The MIME type of the temporary file. Defaults to a
             MIME type based on the filename or ``"application/octet-stream"`` if it
             cannot be guessed.
+        :param state: (optional) The state of the temporary file.
         :return: The new :class:`.TemporaryFile` object.
         """
         if mimetype is None:
@@ -532,6 +538,7 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
             creator=creator,
             name=name,
             size=size,
+            type=type,
             mimetype=mimetype,
             state=state,
         )

@@ -82,7 +82,7 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
     """
 
     result = db.Column(JSONB, nullable=True)
-    """Optional result of the task, depending on the type of task."""
+    """The optional result of the task, depending on the type of task."""
 
     creator = db.relationship("User", back_populates="tasks")
 
