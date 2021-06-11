@@ -51,7 +51,7 @@ export default {
     }
 
     if (this.timeout !== null) {
-      setTimeout(() => this.active = false, this.timeout);
+      window.setTimeout(() => this.active = false, this.timeout);
     }
   },
 };

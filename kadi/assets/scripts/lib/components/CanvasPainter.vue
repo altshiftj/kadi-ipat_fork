@@ -267,14 +267,14 @@ export default {
       this.updateCursor();
     },
     width() {
-      if (this.width < 1 || isNaN(this.width)) {
+      if (this.width < 1 || window.isNaN(this.width)) {
         this.width = 1;
       } else if (this.width > this.maxSize) {
         this.width = this.maxSize;
       }
     },
     height() {
-      if (this.height < 1 || isNaN(this.height)) {
+      if (this.height < 1 || window.isNaN(this.height)) {
         this.height = 1;
       } else if (this.height > this.maxSize) {
         this.height = this.maxSize;
@@ -297,7 +297,7 @@ export default {
     },
 
     resetCanvas() {
-      if (!confirm(i18n.t('warning.resetCanvas'))) {
+      if (!window.confirm(i18n.t('warning.resetCanvas'))) {
         return;
       }
       this.clearCanvas(true);
@@ -394,7 +394,7 @@ export default {
     },
 
     resetCanvasSize() {
-      if (!confirm(i18n.t('warning.resetCanvasSize'))) {
+      if (!window.confirm(i18n.t('warning.resetCanvasSize'))) {
         return;
       }
 

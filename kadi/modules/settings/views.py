@@ -53,7 +53,7 @@ def _send_email_confirmation_mail(identity):
 
 @bp.route("", methods=["GET", "POST"])
 @login_required
-@qparam("action", "edit_profile")
+@qparam("action", default="edit_profile")
 def edit_profile(qparams):
     """Page for a user to edit their profile."""
     identity = current_user.identity
@@ -173,7 +173,7 @@ def manage_tokens():
 
 @bp.route("/services", methods=["GET", "POST"])
 @login_required
-@qparam("disconnect", "")
+@qparam("disconnect")
 def manage_services(qparams):
     """Page for a user to manage their connected services."""
     if request.method == "POST":
@@ -184,8 +184,8 @@ def manage_services(qparams):
             db.session.delete(oauth2_token)
             db.session.commit()
 
-            flash(_("Service disconnected successfully."), "success")
-            return redirect(url_for("settings.manage_services"))
+        flash(_("Service disconnected successfully."), "success")
+        return redirect(url_for("settings.manage_services"))
 
     providers = get_oauth2_providers()
 

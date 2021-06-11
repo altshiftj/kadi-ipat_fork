@@ -101,7 +101,7 @@
       methods: {
         selectTemplate(template) {
           const url = kadi.utils.setSearchParam('template', template.id);
-          document.location.href = url;
+          window.location.href = url;
         },
       },
       mounted() {

@@ -51,17 +51,15 @@ route = partial(bp.route, methods=["GET"])
 @login_required
 @scopes_required("group.read")
 @paginated(page_max=100)
-@qparam("query", "", parse=strip, description="The search query.")
-@qparam("sort", "_score", description="The order of the search results.")
+@qparam("query", parse=strip, description="The search query.")
+@qparam("sort", default="_score", description="The order of the search results.")
 @qparam(
     "hide_public",
-    "",
     description="Flag indicating whether public groups should be excluded in the"
     " results. Specifying any non-empty value will activate this flag.",
 )
 @qparam(
     "member_only",
-    "",
     description="Flag indicating whether groups without membership should be excluded"
     " in the results. Specifying any non-empty value will activate this flag.",
 )
@@ -122,11 +120,12 @@ def get_group_by_identifier(identifier):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=strip,
     description="A query to filter the members by their username or display name.",
 )
-@qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
+@qparam(
+    "exclude", default=[], multiple=True, type=int, description="User IDs to exclude."
+)
 @status(
     200,
     "Return a paginated list of members, sorted by role name and then by user ID in"
@@ -247,7 +246,6 @@ def _get_shared_resources(group, model, filter_term):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the records by their title or identifier.",
 )
@@ -284,7 +282,6 @@ def get_group_records(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the collections by their title or identifier.",
 )
@@ -321,7 +318,6 @@ def get_group_collections(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the templates by their title or identifier.",
 )

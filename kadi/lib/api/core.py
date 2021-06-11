@@ -159,6 +159,8 @@ def scopes_required(*scopes, operator="AND"):
     token. Therefore, this decorator only makes sense for public API endpoints that can
     be accessed using a token.
 
+    The scopes are also used when generating the API documentation.
+
     **Example:**
 
     .. code-block:: python3

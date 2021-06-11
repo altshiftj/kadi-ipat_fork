@@ -67,7 +67,7 @@
       },
       methods: {
         deleteGroup() {
-          if (confirm(i18n.t('warning.deleteGroup'))) {
+          if (window.confirm(i18n.t('warning.deleteGroup'))) {
             this.$refs.delete.submit();
           }
         },

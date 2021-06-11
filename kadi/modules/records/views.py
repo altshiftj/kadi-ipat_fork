@@ -59,7 +59,7 @@ from kadi.modules.templates.models import Template
 
 @bp.route("")
 @login_required
-@qparam("collection", [], multiple=True, type=int)
+@qparam("collection", default=[], multiple=True, type=int)
 def records(qparams):
     """Record overview page.
 
@@ -88,9 +88,9 @@ def records(qparams):
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "record", None)
-@qparam("record", None, type=int)
-@qparam("template", None, type=int)
-@qparam("collection", None, type=int)
+@qparam("record", default=None, type=int)
+@qparam("template", default=None, type=int)
+@qparam("collection", default=None, type=int)
 def new_record(qparams):
     """Page to create a new record."""
     record = None
@@ -278,7 +278,7 @@ def publish_record(id, provider):
 
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "record", "id")
-@qparam("tab", "records")
+@qparam("tab", default="records")
 def manage_links(id, qparams):
     """Page to link a record to other records or collections."""
     record = Record.query.get_active_or_404(id)
@@ -344,7 +344,7 @@ def manage_permissions(id):
 
 @bp.route("/<int:id>/files")
 @permission_required("update", "record", "id")
-@qparam("file", "")
+@qparam("file")
 def add_files(id, qparams):
     """Page to add files to a record."""
     record = Record.query.get_active_or_404(id)

@@ -69,7 +69,7 @@
       },
       methods: {
         deleteTemplate() {
-          if (confirm(i18n.t('warning.deleteTemplate'))) {
+          if (window.confirm(i18n.t('warning.deleteTemplate'))) {
             this.$refs.delete.submit();
           }
         },

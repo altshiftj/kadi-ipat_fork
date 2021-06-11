@@ -91,7 +91,7 @@ new Vue({
             // Check if the content of the current file has changed since loading or last uploading it by just comparing
             // the checksums.
             if (currentFile.checksum !== response.data.checksum) {
-              if (confirm(i18n.t('warning.fileChanged'))) {
+              if (window.confirm(i18n.t('warning.fileChanged'))) {
                 callback();
               }
             } else {
@@ -103,7 +103,7 @@ new Vue({
       }
     },
     dataURLtoFile(dataurl, filename) {
-      const bstr = atob(dataurl.split(',')[1]);
+      const bstr = window.atob(dataurl.split(',')[1]);
       let n = bstr.length;
       const u8arr = new Uint8Array(n);
 

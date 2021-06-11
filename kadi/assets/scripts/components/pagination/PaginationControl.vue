@@ -106,7 +106,7 @@ export default {
     page() {
       let page = this.page;
 
-      if (page < 1 || isNaN(page)) {
+      if (page < 1 || window.isNaN(page)) {
         page = 1;
       } else if (page > this.totalPages) {
         page = this.totalPages;

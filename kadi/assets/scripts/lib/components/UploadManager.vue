@@ -172,10 +172,10 @@ export default {
   watch: {
     uploadQueue() {
       if (this.addedFileTimeoutHandle !== null) {
-        clearTimeout(this.addedFileTimeoutHandle);
+        window.clearTimeout(this.addedFileTimeoutHandle);
       }
 
-      this.addedFileTimeoutHandle = setTimeout(() => this.uploadNextFile(), 100);
+      this.addedFileTimeoutHandle = window.setTimeout(() => this.uploadNextFile(), 100);
     },
   },
   methods: {
@@ -212,7 +212,7 @@ export default {
     inputChange(e) {
       const file = e.target.files[0];
       if (file.size !== this.resumedUpload.size) {
-        if (!confirm(i18n.t('warning.uploadSizeDiffers'))) {
+        if (!window.confirm(i18n.t('warning.uploadSizeDiffers'))) {
           return;
         }
       }
@@ -245,7 +245,7 @@ export default {
           } catch (error) {
             // A file with that name already exists in the current record.
             if (error.request.status === 409) {
-              if (!upload.force && !confirm(i18n.t('warning.replaceUpload', {filename: upload.name}))) {
+              if (!upload.force && !window.confirm(i18n.t('warning.replaceUpload', {filename: upload.name}))) {
                 this.cancelUploads(true, upload);
                 return;
               }
@@ -428,13 +428,13 @@ export default {
               this.cancelUploads(true, upload);
             } else {
               // The upload is still processing.
-              setTimeout(_updateStatus, timeout);
+              window.setTimeout(_updateStatus, timeout);
             }
           })
           .catch((error) => kadi.alert(i18n.t('error.updateUpload'), {xhr: error.request}));
       };
 
-      setTimeout(_updateStatus, timeout);
+      window.setTimeout(_updateStatus, timeout);
     },
 
     cancelUploads(force, upload = null) {
@@ -455,7 +455,7 @@ export default {
         message = i18n.t('warning.cancelUpload', {filename: upload.name});
       }
 
-      if (!force && !confirm(message)) {
+      if (!force && !window.confirm(message)) {
         return;
       }
 

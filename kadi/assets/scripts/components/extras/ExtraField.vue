@@ -262,7 +262,7 @@ export default {
             newValue = Number.parseFloat(newValue, 10);
           }
 
-          if (isNaN(newValue)) {
+          if (window.isNaN(newValue)) {
             newValue = 0;
           }
 

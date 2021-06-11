@@ -50,9 +50,9 @@ export default {
     }
   },
 
-  /** Wrapper of the window confirm function for inline usage. */
+  /** Wrapper of the window.confirm function for inline usage. */
   confirm(text, callback, ...args) {
-    if (confirm(text)) {
+    if (window.confirm(text)) {
       callback(...args);
     }
   },
@@ -210,7 +210,7 @@ export default {
 
   /** Sleep for the given amount of milliseconds. */
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
   },
 
   /** Build a UTC timestamp from a given valid date string. */

@@ -59,9 +59,9 @@ def preview_user_image(id):
 @route("/users/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "", parse=strip)
-@qparam("exclude", [], multiple=True, type=int)
+@qparam("page", default=1, type=int)
+@qparam("term", parse=strip)
+@qparam("exclude", default=[], multiple=True, type=int)
 def select_users(qparams):
     """Search users in dynamic selections.
 

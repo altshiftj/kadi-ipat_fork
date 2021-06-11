@@ -57,7 +57,7 @@ def collections():
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "collection", None)
-@qparam("collection", None, type=int)
+@qparam("collection", default=None, type=int)
 def new_collection(qparams):
     """Page to create a new collection."""
     collection = None
@@ -201,7 +201,7 @@ def manage_links(id):
 
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])
 @permission_required("permissions", "collection", "id")
-@qparam("tab", "collection")
+@qparam("tab", default="collection")
 def manage_permissions(id, qparams):
     """Page to manage access permissions of a collection."""
     collection = Collection.query.get_active_or_404(id)

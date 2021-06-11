@@ -596,7 +596,7 @@ export default {
 
     forceSaveCheckpoint() {
       if (this.checkpointTimeoutHandle !== null) {
-        clearTimeout(this.checkpointTimeoutHandle);
+        window.clearTimeout(this.checkpointTimeoutHandle);
         this.saveCheckpoint();
       }
     },
@@ -681,10 +681,10 @@ export default {
       this.$emit('input', this.input);
 
       if (this.checkpointTimeoutHandle !== null) {
-        clearTimeout(this.checkpointTimeoutHandle);
+        window.clearTimeout(this.checkpointTimeoutHandle);
       }
 
-      this.checkpointTimeoutHandle = setTimeout(() => {
+      this.checkpointTimeoutHandle = window.setTimeout(() => {
         this.saveCheckpoint();
       }, 500);
     },

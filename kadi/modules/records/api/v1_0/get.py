@@ -77,46 +77,45 @@ def _parse_extra_search_queries(extras_str):
 @login_required
 @scopes_required("record.read")
 @paginated(page_max=100)
-@qparam("query", "", parse=strip, description="The search query.")
+@qparam("query", parse=strip, description="The search query.")
 @qparam(
     "extras",
-    "[]",
+    default="[]",
     parse=_parse_extra_search_queries,
     description="A list of encoded dictionaries to specify the search within the extra"
     " metadata of a record.",
 )
-@qparam("sort", "_score", description="The order of the search results.")
+@qparam("sort", default="_score", description="The order of the search results.")
 @qparam(
     "collection",
-    [],
+    default=[],
     multiple=True,
     type=int,
     description="Collection IDs to filter the records with.",
 )
 @qparam(
     "tag",
-    [],
+    default=[],
     multiple=True,
     parse=[lower, normalize],
     description="Tags to filter the records with.",
 )
 @qparam(
     "type",
-    [],
+    default=[],
     multiple=True,
     parse=[lower, normalize],
     description="Record types to filter the records with.",
 )
 @qparam(
     "mimetype",
-    [],
+    default=[],
     multiple=True,
     parse=[lower, strip],
     description="MIME types to filter the records with.",
 )
 @qparam(
     "hide_public",
-    "",
     description="Flag indicating whether public records should be excluded in the"
     " results. Specifying any non-empty value will activate this flag.",
 )
@@ -202,21 +201,20 @@ def get_record_by_identifier(identifier):
 @paginated
 @qparam(
     "direction",
-    "to",
+    default="to",
     description="The direction of the record links. ``to`` will return (outgoing)"
     " records linked to from the current record, while ``from`` will return (incoming)"
     " records that link to the current record.",
 )
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the record links by their link name or the linked"
     " records by their title or identifier.",
 )
 @qparam(
     "action",
-    [],
+    default=[],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
     " linked records.",
@@ -315,13 +313,12 @@ def get_record_link(record_id, link_id):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the collections by their title or identifier.",
 )
 @qparam(
     "action",
-    [],
+    default=[],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
     " linked collections.",
@@ -369,11 +366,12 @@ def get_record_collections(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
+@qparam(
+    "exclude", default=[], multiple=True, type=int, description="User IDs to exclude."
+)
 @status(
     200,
     "Return a paginated list of user roles, sorted by role name and then by user ID in"
@@ -406,7 +404,6 @@ def get_record_user_roles(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )
@@ -503,9 +500,7 @@ def get_record_revision(record_id, revision_id):
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
-@qparam(
-    "filter", "", parse=normalize, description="A query to filter the files by name."
-)
+@qparam("filter", parse=normalize, description="A query to filter the files by name.")
 @status(
     200,
     "Return a paginated list of files, sorted by last modification date in descending"

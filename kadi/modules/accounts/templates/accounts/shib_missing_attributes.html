@@ -77,8 +77,8 @@ Kind regards</textarea>
   {{ super() }}
   <script nonce="{{ csp_nonce() }}">
     const mailto = 'mailto:{{ idp_support_contact }}'
-                 + `?subject=Attributes missing for "${encodeURIComponent('{{ sp_entity_id }}')}"`
-                 + `&body=${encodeURIComponent(document.getElementById('template').value)}`;
+                 + `?subject=Attributes missing for "${window.encodeURIComponent('{{ sp_entity_id }}')}"`
+                 + `&body=${window.encodeURIComponent(document.getElementById('template').value)}`;
     document.getElementById('email').setAttribute('href', mailto);
   </script>
 {% endblock %}

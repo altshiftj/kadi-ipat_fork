@@ -62,7 +62,7 @@ export default {
 
       this.$emit('collapse', this.isCollapsed_);
 
-      this.cooldownHandle = setTimeout(() => {
+      this.cooldownHandle = window.setTimeout(() => {
         this.cooldownHandle = null;
       }, 400);
     },

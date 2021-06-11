@@ -93,9 +93,9 @@ export default {
       this.loading = true;
 
       if (this.timeoutHandle !== null) {
-        clearTimeout(this.timeoutHandle);
+        window.clearTimeout(this.timeoutHandle);
       }
-      this.timeoutHandle = setTimeout(() => this.updateData(), 500);
+      this.timeoutHandle = window.setTimeout(() => this.updateData(), 500);
     },
     filter() {
       this.filterNodes();

@@ -49,7 +49,7 @@
       el: '#vm',
       methods: {
         deleteFile() {
-          if (confirm(i18n.t('warning.deleteFile'))) {
+          if (window.confirm(i18n.t('warning.deleteFile'))) {
             this.$refs.delete.submit();
           }
         },

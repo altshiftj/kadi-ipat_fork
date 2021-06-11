@@ -53,7 +53,7 @@ new Vue({
         .finally(() => this.requestInProgress = false);
     },
     deleteFile(file) {
-      if (!confirm(i18n.t('warning.deleteIdentifier', {identifier: file.name}))) {
+      if (!window.confirm(i18n.t('warning.deleteIdentifier', {identifier: file.name}))) {
         return;
       }
 

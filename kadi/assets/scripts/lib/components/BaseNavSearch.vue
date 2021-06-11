@@ -118,10 +118,10 @@ export default {
     },
     search() {
       if (this.timeoutHandle !== null) {
-        clearTimeout(this.timeoutHandle);
+        window.clearTimeout(this.timeoutHandle);
       }
 
-      this.timeoutHandle = setTimeout(() => {
+      this.timeoutHandle = window.setTimeout(() => {
         axios.get(`${this.endpoint}?query=${this.query}`)
           .then((response) => {
             this.items = response.data;

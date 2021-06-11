@@ -169,7 +169,7 @@
       },
       methods: {
         removeToken(token) {
-          if (!confirm(i18n.t('warning.removeIdentifier', {identifier: token.name}))) {
+          if (!window.confirm(i18n.t('warning.removeIdentifier', {identifier: token.name}))) {
             return;
           }
 

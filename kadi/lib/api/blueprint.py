@@ -53,6 +53,8 @@ class APIBlueprint(Blueprint):
         versioning will be used at all. This is especially useful for internal endpoints
         where versioning is unnecessary.
 
+        The version is also used when generating the API documentation.
+
         :param rule: The URL rule as string.
         :param endpoint: (optional) The endpoint for the registered URL rule. Defaults
             to the name of the function with the version appended, if present.

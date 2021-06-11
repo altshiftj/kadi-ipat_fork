@@ -161,7 +161,7 @@ export default {
       this.isCollapsing = true;
       this.visitExtras(extras, (extra) => extra.isCollapsed = collapse);
       // Take the collapse cooldown into account.
-      setTimeout(() => this.isCollapsing = false, 400);
+      window.setTimeout(() => this.isCollapsing = false, 400);
     },
   },
   computed: {

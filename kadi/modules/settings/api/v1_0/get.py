@@ -41,7 +41,6 @@ route = partial(bp.route, methods=["GET"])
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the resources in the trash by their title or"
     " identifier.",

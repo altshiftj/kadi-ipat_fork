@@ -1,20 +1,20 @@
 Records
 =======
 
-POST
-----
-
-.. autoflask:: kadi.wsgi:app
-    :packages: kadi.modules.records.api
-    :methods: post
-    :autoquickref:
-
 GET
 ---
 
 .. autoflask:: kadi.wsgi:app
     :packages: kadi.modules.records.api
     :methods: get
+    :autoquickref:
+
+POST
+----
+
+.. autoflask:: kadi.wsgi:app
+    :packages: kadi.modules.records.api
+    :methods: post
     :autoquickref:
 
 PATCH

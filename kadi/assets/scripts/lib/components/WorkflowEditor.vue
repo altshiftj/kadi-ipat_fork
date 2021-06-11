@@ -191,7 +191,7 @@ export default {
       }
     },
     resetEditor() {
-      if (!confirm('Are you sure you want to reset the editor?')) {
+      if (!window.confirm('Are you sure you want to reset the editor?')) {
         return;
       }
       this.editor.clear();

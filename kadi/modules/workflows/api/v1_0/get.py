@@ -39,7 +39,6 @@ route = partial(bp.route, methods=["GET"])
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the workflow files by name.",
 )

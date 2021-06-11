@@ -36,7 +36,7 @@ route = partial(bp.route, methods=["GET"])
 @login_required
 @internal_endpoint
 @paginated
-@qparam("filter", "", parse=normalize)
+@qparam("filter", parse=normalize)
 def get_tools(page, per_page, qparams):
     """Get all local tool files.
 

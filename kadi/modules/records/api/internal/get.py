@@ -50,8 +50,8 @@ route = partial(bp.route, methods=["GET"])
 @route("/records/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
-@qparam("preview", False, type=bool)
-@qparam("download", False, type=bool)
+@qparam("preview", default=False, type=bool)
+@qparam("download", default=False, type=bool)
 def get_record_export(id, export_type, qparams):
     """Export a record in a specific format.
 
@@ -92,7 +92,7 @@ def get_record_export(id, export_type, qparams):
 @route("/records/<int:id>/records/graph", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
-@qparam("depth", 1, type=int)
+@qparam("depth", default=1, type=int)
 def get_record_links_graph(id, qparams):
     """Get all links of a record for visualizing them in a graph."""
     record = Record.query.get_active_or_404(id)
@@ -170,10 +170,10 @@ def download_temporary_file(record_id, temporary_file_id):
 @route("/records/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "", parse=normalize)
-@qparam("exclude", [], multiple=True, type=int)
-@qparam("action", [], multiple=True)
+@qparam("page", default=1, type=int)
+@qparam("term", parse=normalize)
+@qparam("exclude", default=[], multiple=True, type=int)
+@qparam("action", default=[], multiple=True)
 def select_records(qparams):
     """Search records in dynamic selections.
 
@@ -191,8 +191,8 @@ def select_records(qparams):
 @route("/records/select/types", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "", parse=normalize)
+@qparam("page", default=1, type=int)
+@qparam("term", parse=normalize)
 def select_record_types(qparams):
     """Search record types in dynamic selections.
 
@@ -222,8 +222,8 @@ def select_record_types(qparams):
 @route("/records/select/mimetypes", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "", parse=strip)
+@qparam("page", default=1, type=int)
+@qparam("term", parse=strip)
 def select_mimetypes(qparams):
     """Search MIME types of record files in dynamic selections.
 
@@ -254,8 +254,8 @@ def select_mimetypes(qparams):
 @route("/records/select/images", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "", parse=strip)
+@qparam("page", default=1, type=int)
+@qparam("term", parse=strip)
 def select_image_files(qparams):
     """Search image record files in dynamic selections.
 

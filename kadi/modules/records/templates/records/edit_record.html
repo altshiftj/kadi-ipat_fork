@@ -57,7 +57,7 @@
       },
       methods: {
         deleteRecord() {
-          if (confirm(i18n.t('warning.deleteRecord'))) {
+          if (window.confirm(i18n.t('warning.deleteRecord'))) {
             this.$refs.delete.submit();
           }
         },

@@ -26,7 +26,7 @@ export default {
   },
   methods: {
     validateValue() {
-      if (isNaN(this.value)) {
+      if (window.isNaN(this.value)) {
         this.value = this.defaultValue;
       } else {
         this.value = Math.floor(this.value);

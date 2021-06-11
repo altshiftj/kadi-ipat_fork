@@ -46,7 +46,6 @@ route = partial(bp.route, methods=["GET"])
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the templates by their title or identifier.",
 )
@@ -110,11 +109,12 @@ def get_template_by_identifier(identifier):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam("exclude", [], multiple=True, type=int, description="User IDs to exclude.")
+@qparam(
+    "exclude", default=[], multiple=True, type=int, description="User IDs to exclude."
+)
 @status(
     200,
     "Return a paginated list of user roles, sorted by role name and then by user ID in"
@@ -147,7 +147,6 @@ def get_template_user_roles(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )

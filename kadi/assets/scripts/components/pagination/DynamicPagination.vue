@@ -91,10 +91,10 @@ export default {
       this.loading = true;
 
       if (this.timeoutHandle !== null) {
-        clearTimeout(this.timeoutHandle);
+        window.clearTimeout(this.timeoutHandle);
       }
 
-      this.timeoutHandle = setTimeout(() => {
+      this.timeoutHandle = window.setTimeout(() => {
         const args = {...this.args};
         if (this.enableFilter) {
           args.filter = this.filter;

@@ -97,7 +97,7 @@ export default {
     },
     removeRole(subject) {
       const title = subject.user ? subject.user.identity.displayname : subject.group.title;
-      if (!confirm(`Are you sure you want to remove '${title}'?`)) {
+      if (!window.confirm(`Are you sure you want to remove '${title}'?`)) {
         return;
       }
 

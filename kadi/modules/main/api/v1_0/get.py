@@ -64,7 +64,6 @@ def get_info():
 @paginated
 @qparam(
     "filter",
-    "",
     parse=strip,
     description="A query to filter the licenses by their name or title.",
 )

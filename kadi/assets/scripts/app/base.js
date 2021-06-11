@@ -29,7 +29,7 @@ const stopAnimation = () => [].forEach.call(document.querySelectorAll('.kadi-log
 });
 
 // Scroll required inputs to a more sensible location, also taking different layouts into account.
-document.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
+window.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
 
 // To handle global, short lived alerts.
 const alertsVm = new Vue({
@@ -86,7 +86,7 @@ if (kadi.globals.user_active) {
     'U': 'users',
   };
 
-  document.addEventListener('keydown', (e) => {
+  window.addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) {
       return;
     }
@@ -95,7 +95,7 @@ if (kadi.globals.user_active) {
       for (const [key, endpoint] of Object.entries(keyMapping)) {
         if (e.key === key) {
           e.preventDefault();
-          document.location.href = `/${endpoint}`;
+          window.location.href = `/${endpoint}`;
           return;
         }
       }

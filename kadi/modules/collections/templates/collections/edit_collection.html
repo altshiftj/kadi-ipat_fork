@@ -56,7 +56,7 @@
       },
       methods: {
         deleteCollection() {
-          if (confirm(i18n.t('warning.deleteCollection'))) {
+          if (window.confirm(i18n.t('warning.deleteCollection'))) {
             this.$refs.delete.submit();
           }
         },

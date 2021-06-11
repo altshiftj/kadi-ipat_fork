@@ -1,20 +1,20 @@
 Groups
 ======
 
-POST
-----
-
-.. autoflask:: kadi.wsgi:app
-    :packages: kadi.modules.groups.api
-    :methods: post
-    :autoquickref:
-
 GET
 ---
 
 .. autoflask:: kadi.wsgi:app
     :packages: kadi.modules.groups.api
     :methods: get
+    :autoquickref:
+
+POST
+----
+
+.. autoflask:: kadi.wsgi:app
+    :packages: kadi.modules.groups.api
+    :methods: post
     :autoquickref:
 
 PATCH

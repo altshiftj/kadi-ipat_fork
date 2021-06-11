@@ -50,6 +50,8 @@ def paginated(page_max=None, per_page_max=100):
     defaults to 10 if no valid integer values were found. Both parameters will be
     injected into the decorated function as keyword arguments ``page`` and ``per_page``.
 
+    The query parameters are also used when generating the API documentation.
+
     :param page_max: (optional) The maximum possible value of the ``"page"`` parameter.
     :param per_page_max: (optional) The maximum possible value of the ``"per_page"``
         parameter.
@@ -88,7 +90,13 @@ def paginated(page_max=None, per_page_max=100):
 
 
 def qparam(
-    name, default, location=None, multiple=False, type=None, parse=None, description=""
+    name,
+    default="",
+    location=None,
+    multiple=False,
+    type=None,
+    parse=None,
+    description="",
 ):
     """Decorator to parse a query parameter.
 
@@ -97,6 +105,8 @@ def qparam(
     injected into the decorated function as part a dictionary inside the keyword
     argument ``qparams``. The dictionary maps each given parameter name to its
     respective value.
+
+    The query parameter is also used when generating the API documentation.
 
     :param name: The name of the parameter to inject into the decorated function. Will
         also be used as the name of the query parameter if ``location`` is not given.
@@ -109,8 +119,8 @@ def qparam(
     :param type: (optional) A type to coerce the value/each value of the query
         parameter into. If the coercion fails, the default value will be taken instead.
     :param parse: (optional) A function or list of functions to further parse the
-        parameter value after the coercion. Each function must take and return a single
-        parameter value.
+        parameter value after the coercion and after potentially falling back to the
+        default value. Each function must take and return a single parameter value.
     :param description: (optional) A description of the query parameter, which may be
         used for generating the API documentation. Supports reST syntax.
     """

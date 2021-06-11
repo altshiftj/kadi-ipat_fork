@@ -28,10 +28,36 @@ from kadi.lib.utils import rgetattr
 from kadi.lib.web import url_for
 
 
+def status(status_code, description):
+    """Decorator to add response status information to an API endpoint.
+
+    This information is currently only used when generating the API documentation.
+
+    :param status_code: The status code of the response.
+    :param description: The description corresponding to the status code, describing
+        when the status code occurs or whether there is a response body. Supports reST
+        syntax.
+    """
+
+    def decorator(func):
+        if hasattr(func, "_apidoc"):
+            if "status_codes" in func._apidoc:
+                func._apidoc["status_codes"][status_code] = description
+                func._apidoc["status_codes"].move_to_end(status_code, last=False)
+            else:
+                func._apidoc["status_codes"] = OrderedDict([(status_code, description)])
+        else:
+            func._apidoc = {"status_codes": OrderedDict([(status_code, description)])}
+
+        return func
+
+    return decorator
+
+
 def reqbody(data, description="", type="json"):
     """Decorator to add request body information to an API endpoint.
 
-    Used for generating the API documentation.
+    This information is currently only used when generating the API documentation.
 
     :param data: The request body information as dictionary in the following form:
 
@@ -72,6 +98,8 @@ def reqschema(schema, description="", bind=True):
     Similar to :func:`reqbody`, but the information about the request body is inferred
     automatically based on the given schema.
 
+    This information is also used when generating the API documentation.
+
     :param schema: The schema instance to use as base for the request body information.
     :param description: (optional) Additional description of the request body. Supports
         reST syntax.
@@ -95,32 +123,6 @@ def reqschema(schema, description="", bind=True):
             return func(*args, **kwargs)
 
         return decorated_view
-
-    return decorator
-
-
-def status(status_code, description):
-    """Decorator to add response status information to an API endpoint.
-
-    Used for generating the API documentation.
-
-    :param status_code: The status code of the response.
-    :param description: The description corresponding to the status code, describing
-        when the status code occurs or whether there is a response body. Supports reST
-        syntax.
-    """
-
-    def decorator(func):
-        if hasattr(func, "_apidoc"):
-            if "status_codes" in func._apidoc:
-                func._apidoc["status_codes"][status_code] = description
-                func._apidoc["status_codes"].move_to_end(status_code, last=False)
-            else:
-                func._apidoc["status_codes"] = OrderedDict([(status_code, description)])
-        else:
-            func._apidoc = {"status_codes": OrderedDict([(status_code, description)])}
-
-        return func
 
     return decorator
 

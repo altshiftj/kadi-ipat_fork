@@ -36,8 +36,8 @@ route = partial(bp.route, methods=["GET"])
 @route("/collections/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "collection", "id")
 @internal_endpoint
-@qparam("preview", False, type=bool)
-@qparam("download", False, type=bool)
+@qparam("preview", default=False, type=bool)
+@qparam("download", default=False, type=bool)
 def get_collection_export(id, export_type, qparams):
     """Export a collection in a specific format.
 
@@ -77,10 +77,10 @@ def get_collection_export(id, export_type, qparams):
 @route("/collections/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "", parse=normalize)
-@qparam("exclude", [], multiple=True, type=int)
-@qparam("action", [], multiple=True)
+@qparam("page", default=1, type=int)
+@qparam("term", parse=normalize)
+@qparam("exclude", default=[], multiple=True, type=int)
+@qparam("action", default=[], multiple=True)
 def select_collections(qparams):
     """Search collections in dynamic selections.
 

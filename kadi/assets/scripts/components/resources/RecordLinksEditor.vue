@@ -80,7 +80,7 @@ export default {
   },
   methods: {
     removeLink(link) {
-      if (!confirm(i18n.t('warning.removeIdentifier', {identifier: link.name}))) {
+      if (!window.confirm(i18n.t('warning.removeIdentifier', {identifier: link.name}))) {
         return;
       }
 

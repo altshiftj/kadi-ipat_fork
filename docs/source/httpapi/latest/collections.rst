@@ -1,20 +1,20 @@
 Collections
 ===========
 
-POST
-----
-
-.. autoflask:: kadi.wsgi:app
-    :packages: kadi.modules.collections.api
-    :methods: post
-    :autoquickref:
-
 GET
 ---
 
 .. autoflask:: kadi.wsgi:app
     :packages: kadi.modules.collections.api
     :methods: get
+    :autoquickref:
+
+POST
+----
+
+.. autoflask:: kadi.wsgi:app
+    :packages: kadi.modules.collections.api
+    :methods: post
     :autoquickref:
 
 PATCH

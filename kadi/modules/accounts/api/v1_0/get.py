@@ -57,19 +57,16 @@ route = partial(bp.route, methods=["GET"])
 @paginated
 @qparam(
     "filter",
-    "",
     parse=strip,
     description="A query to filter the users by their display name or username.",
 )
 @qparam(
     "inactive",
-    "",
     description="Flag indicating whether inactive users should be returned as well."
     " Specifying any non-empty value will activate this flag.",
 )
 @qparam(
     "sysadmins",
-    "",
     description="Flag indicating whether only users marked as sysadmin should be"
     " returned. Specifying any non-empty value will activate this flag.",
 )
@@ -201,13 +198,11 @@ def _get_user_resources(user, model, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the records by their title or identifier.",
 )
 @qparam(
     "shared",
-    "",
     description="Flag indicating whether records the user created should be returned or"
     " records created by the current user that were explicitely shared with the user."
     " Specifying any non-empty value will activate this flag.",
@@ -253,13 +248,11 @@ def get_user_records(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the collections by their title or identifier.",
 )
 @qparam(
     "shared",
-    "",
     description="Flag indicating whether collections the user created should be"
     " returned or collections created by the current user that were explicitely shared"
     " with the user. Specifying any non-empty value will activate this flag.",
@@ -307,13 +300,11 @@ def get_user_collections(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the templates by their title or identifier.",
 )
 @qparam(
     "shared",
-    "",
     description="Flag indicating whether templates the user created should be returned"
     " or templates created by the current user that were explicitely shared with the"
     " user. Specifying any non-empty value will activate this flag.",
@@ -360,13 +351,11 @@ def get_user_templates(id, page, per_page, qparams):
 @paginated
 @qparam(
     "filter",
-    "",
     parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )
 @qparam(
     "common",
-    "",
     description="Flag indicating whether groups the user created should be returned or"
     " groups that the current user and the specified user have in common regarding"
     " group membership. Specifying any non-empty value will activate this flag.",

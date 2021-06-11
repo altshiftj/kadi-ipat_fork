@@ -48,7 +48,7 @@
       el: '#vm',
       methods: {
         removeRecordLink(recordLink) {
-          if (!confirm(i18n.t('warning.removeIdentifier', {identifier: recordLink.name}))) {
+          if (!window.confirm(i18n.t('warning.removeIdentifier', {identifier: recordLink.name}))) {
             return;
           }
 

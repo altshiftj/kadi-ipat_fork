@@ -32,9 +32,9 @@ route = partial(bp.route, methods=["GET"])
 @route("/templates/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", 1, type=int)
-@qparam("term", "", parse=normalize)
-@qparam("type", None)
+@qparam("page", default=1, type=int)
+@qparam("term", parse=normalize)
+@qparam("type", default=None)
 def select_templates(qparams):
     """Search templates in dynamic selections.
 

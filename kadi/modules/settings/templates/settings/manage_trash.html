@@ -102,7 +102,7 @@
       el: '#vm',
       methods: {
         restoreResource(resource) {
-          if (!confirm(i18n.t('warning.restoreResourceTitle', {title: resource.title}))) {
+          if (!window.confirm(i18n.t('warning.restoreResourceTitle', {title: resource.title}))) {
             return;
           }
 
@@ -119,7 +119,7 @@
             });
         },
         purgeResource(resource) {
-          if (!confirm(i18n.t('warning.purgeResourceTitle', {title: resource.title}))) {
+          if (!window.confirm(i18n.t('warning.purgeResourceTitle', {title: resource.title}))) {
             return;
           }
 

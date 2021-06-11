@@ -70,7 +70,7 @@ export default {
   },
   methods: {
     removeLink(resource) {
-      if (!confirm(`Are you sure you want to remove '${resource.title}'?`)) {
+      if (!window.confirm(`Are you sure you want to remove '${resource.title}'?`)) {
         return;
       }
 
