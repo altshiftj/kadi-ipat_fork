@@ -126,13 +126,14 @@ def test_get_user_by_identity(api_client, dummy_access_token, dummy_user):
     [
         ("get_user", {}),
         ("get_user_identities", {}),
-        ("get_user_groups", {}),
         ("get_user_records", {}),
         ("get_user_records", {"shared": True}),
         ("get_user_collections", {}),
         ("get_user_collections", {"shared": True}),
         ("get_user_templates", {}),
         ("get_user_templates", {"shared": True}),
+        ("get_user_groups", {}),
+        ("get_user_groups", {"common": True}),
     ],
 )
 def test_get_user_endpoints(endpoint, args, api_client, dummy_access_token, dummy_user):

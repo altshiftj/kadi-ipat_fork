@@ -61,7 +61,7 @@ route = partial(bp.route, methods=["GET"])
 @qparam(
     "hide_public",
     "",
-    description="Flag indicating whether public collections should be hidden in the"
+    description="Flag indicating whether public collections should be excluded in the"
     " results. Specifying any non-empty value will activate this flag.",
 )
 @status(200, "Return a paginated list of collections.")

@@ -29,12 +29,12 @@ export default {
     return {
       id: kadi.utils.randomAlnum(),
       value: false,
-      param: 'hide_public',
       initialized: false,
     };
   },
   props: {
     label: String,
+    param: String,
   },
   watch: {
     value() {

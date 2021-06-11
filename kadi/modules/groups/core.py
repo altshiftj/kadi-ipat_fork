@@ -23,6 +23,7 @@ from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
+from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
@@ -142,7 +143,9 @@ def purge_group(group):
     db.session.delete(group)
 
 
-def search_groups(query, sort="_score", hide_public=False, page=1, per_page=10):
+def search_groups(
+    query, sort="_score", hide_public=False, member_only=False, page=1, per_page=10
+):
     """Search for and filter all groups that the current user can read.
 
     Uses :func:`kadi.lib.resources.utils.search_resources`.
@@ -150,8 +153,10 @@ def search_groups(query, sort="_score", hide_public=False, page=1, per_page=10):
     :param query: The search query as string to search for the title, identifier and
         plain description of the group.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param hide_public: (optional) Flag indicating whether to hide groups with public
+    :param hide_public: (optional) Flag indicating whether to exclude groups with public
         visibility.
+    :param member_only: (optional) Flag indicating whether to exclude groups without
+        membership.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by
@@ -163,6 +168,9 @@ def search_groups(query, sort="_score", hide_public=False, page=1, per_page=10):
 
     if hide_public:
         groups_query = groups_query.filter(Group.visibility != "public")
+
+    if member_only:
+        groups_query = groups_query.intersect(get_user_groups(current_user))
 
     group_ids = [group.id for group in groups_query.with_entities(Group.id)]
 

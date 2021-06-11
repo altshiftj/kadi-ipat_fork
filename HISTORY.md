@@ -1,5 +1,14 @@
 # Release history
 
+## 0.15.0 (Unreleased)
+
+**Changes**
+
+* Changed the functionality to retrieve a user's groups in the API and UI to
+  retrieve either created or common groups.
+* Added a new filter parameter to the group search API and UI to retrieve only
+  groups with membership.
+
 ## 0.14.0 (2021-06-07)
 
 **Changes**

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-05-25 12:37+0200\n"
+"POT-Creation-Date: 2021-06-10 17:46+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -153,8 +153,8 @@ msgid "Password"
 msgstr ""
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:80
-#: modules/accounts/views.py:62 modules/main/templates/main/index.html:50
-#: templates/base.html:154
+#: modules/accounts/views.py:62 modules/main/templates/main/index.html:46
+#: templates/base.html:148
 msgid "Login"
 msgstr ""
 
@@ -277,7 +277,7 @@ msgstr ""
 #: modules/accounts/views.py:371 modules/collections/forms.py:232
 #: modules/groups/forms.py:112 modules/records/forms.py:365
 #: modules/sysadmin/templates/sysadmin/manage_users.html:54
-#: modules/templates/forms.py:337 templates/base.html:51
+#: modules/templates/forms.py:337 templates/base.html:45
 msgid "Users"
 msgstr ""
 
@@ -346,14 +346,14 @@ msgstr ""
 #: modules/collections/forms.py:223 modules/collections/forms.py:259
 #: modules/collections/templates/collections/snippets/view_overview.html:54
 #: modules/groups/templates/groups/view_group.html:24
-#: modules/main/templates/main/home.html:80
+#: modules/main/templates/main/home.html:76
 #: modules/records/templates/records/base.html:19
 #: modules/records/templates/records/export_record.html:19
 #: modules/records/templates/records/manage_file_base.html:19
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
 #: modules/records/templates/records/publish_record.html:19
-#: modules/records/views.py:81 templates/base.html:47
+#: modules/records/views.py:81 templates/base.html:41
 msgid "Records"
 msgstr ""
 
@@ -363,10 +363,10 @@ msgstr ""
 #: modules/collections/templates/collections/manage_collection_base.html:19
 #: modules/collections/views.py:55
 #: modules/groups/templates/groups/view_group.html:25
-#: modules/main/templates/main/home.html:92 modules/records/forms.py:356
+#: modules/main/templates/main/home.html:88 modules/records/forms.py:356
 #: modules/records/templates/records/manage_links.html:29
 #: modules/records/templates/records/snippets/view_links.html:59
-#: templates/base.html:48
+#: templates/base.html:42
 msgid "Collections"
 msgstr ""
 
@@ -374,17 +374,16 @@ msgstr ""
 #: modules/groups/templates/groups/view_group.html:26
 #: modules/templates/templates/templates/base.html:19
 #: modules/templates/templates/templates/manage_template_base.html:19
-#: modules/templates/views.py:50 templates/base.html:50
+#: modules/templates/views.py:50 templates/base.html:44
 msgid "Templates"
 msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:31
-#: modules/accounts/templates/accounts/view_resources.html:85
 #: modules/collections/forms.py:234
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
 #: modules/groups/views.py:47 modules/records/forms.py:367
-#: modules/templates/forms.py:339 templates/base.html:49
+#: modules/templates/forms.py:339 templates/base.html:43
 msgid "Groups"
 msgstr ""
 
@@ -428,6 +427,14 @@ msgid "Templates shared with this user"
 msgstr ""
 
 #: modules/accounts/templates/accounts/view_resources.html:86
+msgid "Created groups"
+msgstr ""
+
+#: modules/accounts/templates/accounts/view_resources.html:87
+msgid "Common groups"
+msgstr ""
+
+#: modules/accounts/templates/accounts/view_resources.html:91
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:44
 #: modules/collections/templates/collections/snippets/view_permissions.html:22
 #: modules/records/templates/records/manage_permissions.html:56
@@ -485,7 +492,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:103 templates/base.html:128
+#: modules/settings/views.py:103 templates/base.html:122
 msgid "Profile"
 msgstr ""
 
@@ -649,21 +656,21 @@ msgstr ""
 msgid "Create new collection"
 msgstr ""
 
-#: modules/collections/templates/collections/collections.html:28
+#: modules/collections/templates/collections/collections.html:29
 msgid "Hide public collections"
 msgstr ""
 
-#: modules/collections/templates/collections/collections.html:33
-#: modules/records/templates/records/records.html:56
+#: modules/collections/templates/collections/collections.html:36
+#: modules/records/templates/records/records.html:59
 msgid "Filter by tag"
 msgstr ""
 
-#: modules/collections/templates/collections/collections.html:34
-#: modules/records/templates/records/records.html:57
+#: modules/collections/templates/collections/collections.html:37
+#: modules/records/templates/records/records.html:60
 msgid "Select tags"
 msgstr ""
 
-#: modules/collections/templates/collections/collections.html:40
+#: modules/collections/templates/collections/collections.html:43
 msgid "Collections represent simple, logical groupings of multiple records."
 msgstr ""
 
@@ -689,31 +696,31 @@ msgstr ""
 
 #: modules/collections/templates/collections/manage_links.html:31
 #: modules/collections/templates/collections/new_collection.html:37
-#: modules/records/templates/records/new_record.html:74
+#: modules/records/templates/records/new_record.html:83
 #: modules/records/templates/records/snippets/link_records.html:18
 msgid "Search for records"
 msgstr ""
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:131 templates/base.html:82
+#: modules/main/api/internal/get.py:131 templates/base.html:76
 msgid "Collection"
 msgstr ""
 
 #: modules/collections/templates/collections/new_collection.html:29
-#: modules/records/templates/records/new_record.html:60
+#: modules/records/templates/records/new_record.html:69
 #: modules/templates/templates/templates/edit_template.html:30
 #: modules/templates/templates/templates/new_template.html:29
 msgid "Metadata"
 msgstr ""
 
 #: modules/collections/templates/collections/new_collection.html:34
-#: modules/records/templates/records/new_record.html:65
+#: modules/records/templates/records/new_record.html:74
 msgid "Additional settings"
 msgstr ""
 
 #: modules/collections/templates/collections/new_collection.html:43
-#: modules/records/templates/records/new_record.html:68
+#: modules/records/templates/records/new_record.html:77
 #: modules/records/templates/records/snippets/link_collections.html:19
 msgid "Search for collections"
 msgstr ""
@@ -733,9 +740,9 @@ msgstr ""
 msgid "Revisions"
 msgstr ""
 
-#: modules/collections/templates/collections/snippets/base_collection_form.html:24
-#: modules/records/templates/records/snippets/base_record_form.html:36
-#: modules/templates/templates/templates/snippets/record_template_form.html:39
+#: modules/collections/templates/collections/snippets/base_collection_form.html:25
+#: modules/records/templates/records/snippets/base_record_form.html:37
+#: modules/templates/templates/templates/snippets/record_template_form.html:41
 msgid "Enter or search for tags"
 msgstr ""
 
@@ -789,9 +796,9 @@ msgstr ""
 
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
 #: modules/main/templates/main/help.html:19
-#: modules/main/templates/main/home.html:39
-#: modules/main/templates/main/index.html:41 modules/main/views.py:71
-#: templates/base.html:223
+#: modules/main/templates/main/home.html:35
+#: modules/main/templates/main/index.html:37 modules/main/views.py:71
+#: templates/base.html:217
 msgid "Help"
 msgstr ""
 
@@ -892,11 +899,15 @@ msgstr ""
 msgid "Create new group"
 msgstr ""
 
-#: modules/groups/templates/groups/groups.html:28
+#: modules/groups/templates/groups/groups.html:29
 msgid "Hide public groups"
 msgstr ""
 
-#: modules/groups/templates/groups/groups.html:33
+#: modules/groups/templates/groups/groups.html:34
+msgid "Show only groups with membership"
+msgstr ""
+
+#: modules/groups/templates/groups/groups.html:41
 msgid ""
 "Groups can be used to group several users together, allowing for easier "
 "access management."
@@ -908,7 +919,7 @@ msgid "No members."
 msgstr ""
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:132 templates/base.html:87
+#: modules/main/api/internal/get.py:132 templates/base.html:81
 msgid "Group"
 msgstr ""
 
@@ -932,20 +943,20 @@ msgstr ""
 msgid "Templates shared with this group"
 msgstr ""
 
-#: modules/main/views.py:52 templates/base.html:42 templates/base.html:221
+#: modules/main/views.py:52 templates/base.html:36 templates/base.html:215
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr ""
 
 #: modules/main/templates/main/about.html:19 modules/main/views.py:65
-#: modules/settings/forms.py:64 templates/base.html:222
+#: modules/settings/forms.py:64 templates/base.html:216
 msgid "About"
 msgstr ""
 
 #: modules/main/api/internal/get.py:130 modules/records/forms.py:322
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
-#: templates/base.html:77
+#: templates/base.html:71
 msgid "Record"
 msgstr ""
 
@@ -955,7 +966,7 @@ msgid "Template"
 msgstr ""
 
 #: modules/main/templates/main/about.html:26
-#: modules/main/templates/main/about.html:41 templates/base.html:246
+#: modules/main/templates/main/about.html:41 templates/base.html:240
 msgid "https://www.kit.edu/english"
 msgstr ""
 
@@ -964,57 +975,57 @@ msgstr ""
 msgid "https://www.iam.kit.edu/cms/english"
 msgstr ""
 
-#: modules/main/templates/main/home.html:29
-#: modules/main/templates/main/index.html:29
+#: modules/main/templates/main/home.html:25
+#: modules/main/templates/main/index.html:25
 msgid "Welcome to Kadi4Mat."
 msgstr ""
 
-#: modules/main/templates/main/home.html:31
+#: modules/main/templates/main/home.html:27
 msgid "You are currently logged in as"
 msgstr ""
 
-#: modules/main/templates/main/home.html:36
-#: modules/main/templates/main/index.html:38
+#: modules/main/templates/main/home.html:32
+#: modules/main/templates/main/index.html:34
 msgid "About Kadi4Mat"
 msgstr ""
 
-#: modules/main/templates/main/home.html:46
+#: modules/main/templates/main/home.html:42
 msgid "Get started"
 msgstr ""
 
-#: modules/main/templates/main/home.html:54
+#: modules/main/templates/main/home.html:50
 #: modules/records/templates/records/records.html:24
 msgid "Create new record"
 msgstr ""
 
-#: modules/main/templates/main/home.html:58
+#: modules/main/templates/main/home.html:54
 msgid "Search existing records"
 msgstr ""
 
-#: modules/main/templates/main/home.html:62
-#: modules/records/templates/records/records.html:70
+#: modules/main/templates/main/home.html:58
+#: modules/records/templates/records/records.html:73
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
 "connect it with metadata."
 msgstr ""
 
-#: modules/main/templates/main/home.html:65
-#: modules/records/templates/records/records.html:73
+#: modules/main/templates/main/home.html:61
+#: modules/records/templates/records/records.html:76
 msgid ""
 "The data of a record can either consist of a single file or of multiple "
 "files (e.g. a series of multiple images) all sharing the same metadata."
 msgstr ""
 
-#: modules/main/templates/main/home.html:75
+#: modules/main/templates/main/home.html:71
 msgid "Latest updates"
 msgstr ""
 
-#: modules/main/templates/main/home.html:83
-#: modules/main/templates/main/home.html:95
+#: modules/main/templates/main/home.html:79
+#: modules/main/templates/main/home.html:91
 msgid "View all"
 msgstr ""
 
-#: modules/main/templates/main/index.html:31
+#: modules/main/templates/main/index.html:27
 msgid ""
 "Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials "
 "Science</strong>, an open source software for managing research data."
@@ -1260,7 +1271,7 @@ msgstr ""
 msgid "Delete record"
 msgstr ""
 
-#: modules/records/templates/records/new_record.html:47
+#: modules/records/templates/records/new_record.html:49
 msgid "Current record template:"
 msgstr ""
 
@@ -1300,31 +1311,31 @@ msgstr ""
 msgid "Publish record"
 msgstr ""
 
-#: modules/records/templates/records/records.html:36
+#: modules/records/templates/records/records.html:37
 msgid "Hide public records"
 msgstr ""
 
-#: modules/records/templates/records/records.html:41
+#: modules/records/templates/records/records.html:44
 msgid "Filter by collection"
 msgstr ""
 
-#: modules/records/templates/records/records.html:42
+#: modules/records/templates/records/records.html:45
 msgid "Select collections"
 msgstr ""
 
-#: modules/records/templates/records/records.html:49
+#: modules/records/templates/records/records.html:52
 msgid "Filter by type"
 msgstr ""
 
-#: modules/records/templates/records/records.html:50
+#: modules/records/templates/records/records.html:53
 msgid "Select types"
 msgstr ""
 
-#: modules/records/templates/records/records.html:63
+#: modules/records/templates/records/records.html:66
 msgid "Filter by MIME type"
 msgstr ""
 
-#: modules/records/templates/records/records.html:64
+#: modules/records/templates/records/records.html:67
 msgid "Select MIME types"
 msgstr ""
 
@@ -1368,8 +1379,8 @@ msgstr ""
 msgid "Enter or search for a record type"
 msgstr ""
 
-#: modules/records/templates/records/snippets/base_record_form.html:31
-#: modules/templates/templates/templates/snippets/record_template_form.html:31
+#: modules/records/templates/records/snippets/base_record_form.html:32
+#: modules/templates/templates/templates/snippets/record_template_form.html:33
 msgid "Search for a license"
 msgstr ""
 
@@ -1554,7 +1565,7 @@ msgid "Trash"
 msgstr ""
 
 #: modules/settings/templates/settings/base.html:19
-#: modules/settings/templates/settings/base.html:24 templates/base.html:134
+#: modules/settings/templates/settings/base.html:24 templates/base.html:128
 msgid "Settings"
 msgstr ""
 
@@ -1670,7 +1681,7 @@ msgstr ""
 #: modules/sysadmin/templates/sysadmin/base.html:19
 #: modules/sysadmin/templates/sysadmin/base.html:24
 #: modules/sysadmin/templates/sysadmin/manage_users.html:142
-#: templates/base.html:139
+#: templates/base.html:133
 msgid "Sysadmin"
 msgstr ""
 
@@ -1869,7 +1880,7 @@ msgid "No extras."
 msgstr ""
 
 #: modules/workflows/templates/workflows/base.html:19
-#: modules/workflows/views.py:25 templates/base.html:54
+#: modules/workflows/views.py:25 templates/base.html:48
 msgid "Workflows"
 msgstr ""
 
@@ -1881,30 +1892,30 @@ msgstr ""
 msgid "No workflow files."
 msgstr ""
 
-#: templates/base.html:73
+#: templates/base.html:67
 msgid "New resource"
 msgstr ""
 
-#: templates/base.html:95
+#: templates/base.html:89
 msgid "New template"
 msgstr ""
 
-#: templates/base.html:131
+#: templates/base.html:125
 msgid "My resources"
 msgstr ""
 
-#: templates/base.html:144 templates/base.html:152
+#: templates/base.html:138 templates/base.html:146
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:230
+#: templates/base.html:224
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:233
+#: templates/base.html:227
 msgid "Select a language"
 msgstr ""
 
-#: templates/base.html:247
+#: templates/base.html:241
 msgid "Karlsruhe Institute of Technology"
 msgstr ""

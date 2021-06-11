@@ -25,8 +25,16 @@
       {% endif %}
 
       <search-per-page class="mb-4" @search="search"></search-per-page>
-      <search-visibility class="mb-4" label="{% trans %}Hide public groups{% endtrans %}" @search="search">
-      </search-visibility>
+      <search-toggle class="mb-4"
+                     label="{% trans %}Hide public groups{% endtrans %}"
+                     param="hide_public"
+                     @search="search">
+      </search-toggle>
+      <search-toggle class="mb-4"
+                     label="{% trans %}Show only groups with membership{% endtrans %}"
+                     param="member_only"
+                     @search="search">
+      </search-toggle>
       <div class="card mb-4">
         <div class="card-body text-muted">
           <i class="fas fa-question-circle"></i>

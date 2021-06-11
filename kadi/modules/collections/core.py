@@ -163,7 +163,7 @@ def search_collections(
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param tags: (optional) A list of tag names to filter the collections with before
         searching. All given tags are filtered using an *OR* operation.
-    :param hide_public: (optional) Flag indicating whether to hide collections with
+    :param hide_public: (optional) Flag indicating whether to exclude collections with
         public visibility.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.

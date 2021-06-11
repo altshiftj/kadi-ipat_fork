@@ -403,8 +403,8 @@ def search_records(
     :param mimetypes: (optional) A list of MIME types to filter the records with before
         searching based on a record's files. All given MIME types are filtered using an
         *OR* operation.
-    :param hide_public: (optional) Flag indicating whether to hide records with public
-        visibility.
+    :param hide_public: (optional) Flag indicating whether to exclude records with
+        public visibility.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by

@@ -163,11 +163,21 @@ def get_user_identities(id):
     return json_response(200, IdentitySchema(many=True).dump(identities))
 
 
-def _get_user_resources(resource_creator, resource_viewer, model, qparams):
-    object_name = model.__tablename__
+def _get_user_resources(user, model, qparams):
+    resource_creator = user
+    resource_viewer = current_user
 
+    if qparams["shared"]:
+        resource_creator = current_user
+        resource_viewer = user
+
+    # Do not check the default permissions when retrieving the (explicitely) shared
+    # resources.
     object_ids_query = get_permitted_objects(
-        resource_viewer, "read", object_name, check_defaults=not qparams["shared"]
+        resource_viewer,
+        "read",
+        model.__tablename__,
+        check_defaults=not qparams["shared"],
     ).with_entities(model.id)
 
     objects_query = model.query.filter(
@@ -198,9 +208,9 @@ def _get_user_resources(resource_creator, resource_viewer, model, qparams):
 @qparam(
     "shared",
     "",
-    description="Flag indicating whether records the current user created should be"
-    " returned or records the current user shared with the specified user. Specifying"
-    " any non-empty value will activate this flag.",
+    description="Flag indicating whether records the user created should be returned or"
+    " records created by the current user that were explicitely shared with the user."
+    " Specifying any non-empty value will activate this flag.",
 )
 @status(
     200,
@@ -218,16 +228,9 @@ def get_user_records(id, page, per_page, qparams):
     if user.is_merged:
         return redirect(url_for("api.get_user_records", id=user.new_user_id), code=301)
 
-    resource_creator = user
-    resource_viewer = current_user
-
-    if qparams["shared"]:
-        resource_creator = current_user
-        resource_viewer = user
-
-    paginated_records = _get_user_resources(
-        resource_creator, resource_viewer, Record, qparams
-    ).paginate(page, per_page, False)
+    paginated_records = _get_user_resources(user, Record, qparams).paginate(
+        page, per_page, False
+    )
 
     data = {
         "items": RecordSchema(many=True).dump(paginated_records.items),
@@ -236,7 +239,7 @@ def get_user_records(id, page, per_page, qparams):
             page,
             per_page,
             "api.get_user_records",
-            id=resource_creator.id,
+            id=user.id,
             **qparams,
         ),
     }
@@ -257,9 +260,9 @@ def get_user_records(id, page, per_page, qparams):
 @qparam(
     "shared",
     "",
-    description="Flag indicating whether collections the current user created should be"
-    " returned or collections the current user shared with the specified user."
-    " Specifying any non-empty value will activate this flag.",
+    description="Flag indicating whether collections the user created should be"
+    " returned or collections created by the current user that were explicitely shared"
+    " with the user. Specifying any non-empty value will activate this flag.",
 )
 @status(
     200,
@@ -279,16 +282,9 @@ def get_user_collections(id, page, per_page, qparams):
             url_for("api.get_user_collections", id=user.new_user_id), code=301
         )
 
-    resource_creator = user
-    resource_viewer = current_user
-
-    if qparams["shared"]:
-        resource_creator = current_user
-        resource_viewer = user
-
-    paginated_collections = _get_user_resources(
-        resource_creator, resource_viewer, Collection, qparams
-    ).paginate(page, per_page, False)
+    paginated_collections = _get_user_resources(user, Collection, qparams).paginate(
+        page, per_page, False
+    )
 
     data = {
         "items": CollectionSchema(many=True).dump(paginated_collections.items),
@@ -297,7 +293,7 @@ def get_user_collections(id, page, per_page, qparams):
             page,
             per_page,
             "api.get_user_collections",
-            id=resource_creator.id,
+            id=user.id,
             **qparams,
         ),
     }
@@ -318,9 +314,9 @@ def get_user_collections(id, page, per_page, qparams):
 @qparam(
     "shared",
     "",
-    description="Flag indicating whether templates the current user created should be"
-    " returned or templates the current user shared with the specified user. Specifying"
-    " any non-empty value will activate this flag.",
+    description="Flag indicating whether templates the user created should be returned"
+    " or templates created by the current user that were explicitely shared with the"
+    " user. Specifying any non-empty value will activate this flag.",
 )
 @status(
     200,
@@ -339,16 +335,9 @@ def get_user_templates(id, page, per_page, qparams):
             url_for("api.get_user_templates", id=user.new_user_id), code=301
         )
 
-    resource_creator = user
-    resource_viewer = current_user
-
-    if qparams["shared"]:
-        resource_creator = current_user
-        resource_viewer = user
-
-    paginated_templates = _get_user_resources(
-        resource_creator, resource_viewer, Template, qparams
-    ).paginate(page, per_page, False)
+    paginated_templates = _get_user_resources(user, Template, qparams).paginate(
+        page, per_page, False
+    )
 
     data = {
         "items": TemplateSchema(many=True).dump(paginated_templates.items),
@@ -357,7 +346,7 @@ def get_user_templates(id, page, per_page, qparams):
             page,
             per_page,
             "api.get_user_templates",
-            id=resource_creator.id,
+            id=user.id,
             **qparams,
         ),
     }
@@ -375,31 +364,49 @@ def get_user_templates(id, page, per_page, qparams):
     parse=normalize,
     description="A query to filter the groups by their title or identifier.",
 )
+@qparam(
+    "common",
+    "",
+    description="Flag indicating whether groups the user created should be returned or"
+    " groups that the current user and the specified user have in common regarding"
+    " group membership. Specifying any non-empty value will activate this flag.",
+)
 @status(
     200,
     "Return a list of paginated groups, sorted by last modification date in descending"
     " order.",
 )
 def get_user_groups(id, page, per_page, qparams):
-    """Get all groups the user specified by the given *id* is a member of."""
+    """Get all created or common groups of the user specified by the given *id*.
+
+    Common means that both the current and the specified user need to be a member of a
+    group.
+    """
     user = User.query.get_or_404(id)
 
     if user.is_merged:
         return redirect(url_for("api.get_user_groups", id=user.new_user_id), code=301)
 
-    group_ids_query = get_permitted_objects(
-        current_user, "read", "group"
-    ).with_entities(Group.id)
+    if qparams["common"]:
+        # No need to check the permissions separately in this case because of the
+        # intersection.
+        user_groups = _get_user_groups(user).intersect(_get_user_groups(current_user))
+    else:
+        user_groups = user.groups.filter(
+            Group.state == "active",
+            Group.id.in_(
+                get_permitted_objects(current_user, "read", "group").with_entities(
+                    Group.id
+                )
+            ),
+        )
 
-    # Already filtered for active groups.
     paginated_groups = (
-        _get_user_groups(user)
-        .filter(
-            Group.id.in_(group_ids_query),
+        user_groups.filter(
             db.or_(
                 Group.title.ilike(f"%{qparams['filter']}%"),
                 Group.identifier.ilike(f"%{qparams['filter']}%"),
-            ),
+            )
         )
         .order_by(Group.last_modified.desc())
         .paginate(page, per_page, False)

@@ -117,7 +117,7 @@ def _parse_extra_search_queries(extras_str):
 @qparam(
     "hide_public",
     "",
-    description="Flag indicating whether public records should be hidden in the"
+    description="Flag indicating whether public records should be excluded in the"
     " results. Specifying any non-empty value will activate this flag.",
 )
 @status(200, "Return a paginated list of records.")

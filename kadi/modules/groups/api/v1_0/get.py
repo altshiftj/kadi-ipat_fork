@@ -56,8 +56,14 @@ route = partial(bp.route, methods=["GET"])
 @qparam(
     "hide_public",
     "",
-    description="Flag indicating whether public groups should be hidden in the results."
-    " Specifying any non-empty value will activate this flag.",
+    description="Flag indicating whether public groups should be excluded in the"
+    " results. Specifying any non-empty value will activate this flag.",
+)
+@qparam(
+    "member_only",
+    "",
+    description="Flag indicating whether groups without membership should be excluded"
+    " in the results. Specifying any non-empty value will activate this flag.",
 )
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
@@ -70,6 +76,7 @@ def get_groups(page, per_page, qparams):
         qparams["query"],
         sort=qparams["sort"],
         hide_public=qparams["hide_public"],
+        member_only=qparams["member_only"],
         page=page,
         per_page=per_page,
     )

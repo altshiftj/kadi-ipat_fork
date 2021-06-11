@@ -82,10 +82,21 @@
           {% endfor %}
         </div>
         <div id="view-groups" class="tab-pane">
-          <resource-view title="{% trans %}Groups{% endtrans %}"
-                         placeholder="{% trans %}No groups.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_user_groups', id=user.id) }}">
-          </resource-view>
+          {% for title, endpoint in [
+            (_("Created groups"), url_for('api.get_user_groups', id=user.id)),
+            (_("Common groups"), url_for('api.get_user_groups', id=user.id, common=True)),
+          ] %}
+            {% if not loop.last or user != current_user %}
+              <resource-view title="{{ title }}"
+                             placeholder="{% trans %}No groups.{% endtrans %}"
+                             endpoint="{{ endpoint }}">
+              </resource-view>
+
+              {% if not loop.last and user != current_user %}
+                <hr>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
         </div>
       </div>
     </div>
