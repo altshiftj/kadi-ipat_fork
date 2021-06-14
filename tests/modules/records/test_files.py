@@ -117,10 +117,22 @@ def test_package_files(dummy_file, dummy_record, dummy_user):
     filepath = create_filepath(str(temporary_file.id))
 
     with zipfile.ZipFile(filepath) as zip_file:
-        entry = zip_file.infolist()[0]
+        entries = zip_file.infolist()
 
-        assert entry.filename == dummy_file.name
-        assert entry.file_size == dummy_file.size
+        assert len(entries) == 1
+        assert entries[0].filename == dummy_file.name
+        assert entries[0].file_size == dummy_file.size
+
+    # Test if the archive is "cached" correctly if no files of the record changed.
+    temporary_file2 = package_files(dummy_record, dummy_user)
+
+    assert temporary_file.id == temporary_file2.id
+
+    # Test if a new archive is created after a file of the record changed.
+    dummy_file.name = "test"
+    temporary_file2 = package_files(dummy_record, dummy_user)
+
+    assert temporary_file.id != temporary_file2.id
 
 
 def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_user):
