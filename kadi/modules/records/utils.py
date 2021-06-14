@@ -61,13 +61,13 @@ class RecordPDF(PDF):
         view_record_url = url_for("records.view_record", id=self.record.id)
         image = qrcode.make(view_record_url)
 
-        cursor_y = self.get_y() - 2
+        cursor_y = self.get_y()
         self.image(
             image.get_image(),
-            self.w - self.r_margin - image_size,
-            cursor_y,
-            image_size,
-            image_size,
+            x=self.w - self.r_margin - image_size,
+            y=cursor_y,
+            w=image_size,
+            h=image_size,
             link=view_record_url,
         )
         self.rect(self.w - self.r_margin - image_size, cursor_y, image_size, image_size)
@@ -79,15 +79,15 @@ class RecordPDF(PDF):
         self.set_font(style="B", size=14)
         self.truncated_cell(cell_width, txt=self.record.title)
         self.set_font(style="", size=11)
-        self.ln(6)
+        self.ln(h=7)
 
         self.truncated_cell(cell_width, txt=f"@{self.record.identifier}")
-        self.ln(11)
+        self.ln(h=11)
 
         self.set_font(style="B")
         self.truncated_cell(cell_width, txt=f"Type: {self.record.type or '-'}")
         self.set_font(style="")
-        self.ln(10)
+        self.ln(h=12)
 
     def render_basic_metadata(self):
         """Render the basic metadata of the record."""
@@ -98,20 +98,20 @@ class RecordPDF(PDF):
 
         # Description.
         if self.record.description:
-            self.write(line_height, txt=self.record.description)
+            self.write(h=line_height, txt=self.record.description)
         else:
             self.set_font(style="I")
-            self.write(line_height, txt="No description.")
+            self.write(h=line_height, txt="No description.")
             self.set_font(style="")
 
-        self.ln(13)
+        self.ln(h=13)
 
         # Creator.
         displayname = self.record.creator.identity.displayname
 
-        self.write(line_height, "Created by")
+        self.write(h=line_height, txt="Created by")
         self.set_font(style="B")
-        self.write(line_height, f" {displayname}")
+        self.write(h=line_height, txt=f" {displayname}")
         self.set_font(style="")
         self.link(
             self.get_x() - self.get_string_width(displayname),
@@ -122,9 +122,9 @@ class RecordPDF(PDF):
         )
 
         # Creation date.
-        self.ln(line_height + 1)
+        self.ln(h=line_height + 1)
         self.write(
-            line_height, txt=f"Created at {self.format_date(self.record.created_at)}"
+            h=line_height, txt=f"Created at {self.format_date(self.record.created_at)}"
         )
         self.section(top=line_height * 2, bottom=line_height)
 
@@ -134,9 +134,9 @@ class RecordPDF(PDF):
                 title = self.record.license.title
 
                 self.set_font(style="B")
-                self.write(line_height, "License: ")
+                self.write(h=line_height, txt="License: ")
                 self.set_font(style="")
-                self.write(line_height, title)
+                self.write(h=line_height, txt=title)
                 self.link(
                     self.get_x() - self.get_string_width(title),
                     self.get_y(),
@@ -144,17 +144,17 @@ class RecordPDF(PDF):
                     line_height,
                     link=self.record.license.url,
                 )
-                self.ln(line_height)
+                self.ln(h=line_height)
 
             if self.record.tags.count() > 0:
-                self.ln(1)
+                self.ln(h=1)
                 self.set_font(style="B")
-                self.write(line_height, "Tags: ")
+                self.write(h=line_height, txt="Tags: ")
                 self.set_font(style="")
                 self.write(
-                    line_height, "; ".join([tag.name for tag in self.record.tags])
+                    h=line_height, txt="; ".join([tag.name for tag in self.record.tags])
                 )
-                self.ln(line_height)
+                self.ln(h=line_height)
 
             self.section(top=line_height, bottom=line_height)
 
@@ -164,9 +164,9 @@ class RecordPDF(PDF):
         self.set_text_color(r=0, g=0, b=0)
 
         self.set_font(size=11, style="B")
-        self.write(5, "Extra metadata")
+        self.write(h=5, txt="Extra metadata")
         self.set_font(style="")
-        self.ln(10)
+        self.ln(h=10)
 
         if self.record.extras:
             self.set_font(size=9)
@@ -174,9 +174,9 @@ class RecordPDF(PDF):
             self.set_font(size=11)
         else:
             self.set_font(style="I")
-            self.write(5, txt="No extras.")
+            self.write(h=5, txt="No extras.")
             self.set_font(style="")
-            self.ln(3)
+            self.ln(h=3)
 
         self.section(top=7, bottom=5)
 
@@ -206,7 +206,7 @@ class RecordPDF(PDF):
         # gives us the correct left margin.
         for i in range(0, depth):
             self._set_depth_color(i)
-            self.cell(nested_margin, h=cell_height, border="L", fill=True)
+            self.cell(w=nested_margin, h=cell_height, border="L", fill=True)
 
         self._set_depth_color(depth)
 
@@ -221,7 +221,7 @@ class RecordPDF(PDF):
             type_border = "RTB"
 
         self.cell(
-            cell_width,
+            w=cell_width,
             h=cell_height,
             border=key_border,
             fill=True,
@@ -245,7 +245,7 @@ class RecordPDF(PDF):
                 cell_width = column_width * 3
 
             self.cell(
-                cell_width,
+                w=cell_width,
                 h=cell_height,
                 border="TB",
                 fill=True,
@@ -256,7 +256,7 @@ class RecordPDF(PDF):
             if extra.get("unit"):
                 self.set_text_color(r=150, g=150, b=150)
                 self.cell(
-                    column_width,
+                    w=column_width,
                     h=cell_height,
                     border="TB",
                     fill=True,
@@ -265,7 +265,7 @@ class RecordPDF(PDF):
 
         self.set_text_color(r=150, g=150, b=150)
         self.cell(
-            column_width,
+            w=column_width,
             h=cell_height,
             border=type_border,
             fill=True,
@@ -280,9 +280,9 @@ class RecordPDF(PDF):
         self.set_text_color(r=0, g=0, b=0)
         self.set_font(size=11, style="B")
 
-        self.write(5, "Files")
+        self.write(h=5, txt="Files")
         self.set_font(style="")
-        self.ln(10)
+        self.ln(h=10)
 
         if self.record.active_files.count() > 0:
             for file in self.record.active_files.order_by(File.created_at):
@@ -291,7 +291,7 @@ class RecordPDF(PDF):
                 self.set_text_color(r=0, g=0, b=0)
                 self.set_font(size=11)
                 self.cell(
-                    width,
+                    w=width,
                     txt=self.truncate_string(file.name, width),
                     link=url_for(
                         "records.view_file", record_id=self.record.id, file_id=file.id
@@ -299,13 +299,13 @@ class RecordPDF(PDF):
                 )
                 self.set_text_color(r=150, g=150, b=150)
                 self.set_font(size=9)
-                self.cell(self.epw * 0.15, txt=filesize(file.size), align="R")
-                self.ln(8)
+                self.cell(w=self.epw * 0.15, txt=filesize(file.size), align="R")
+                self.ln(h=8)
         else:
             self.set_font(style="I")
-            self.write(5, txt="No files.")
+            self.write(h=5, txt="No files.")
             self.set_font(style="")
-            self.ln(10)
+            self.ln(h=10)
 
 
 def get_export_data(record, export_type):

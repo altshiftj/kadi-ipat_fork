@@ -25,7 +25,8 @@ from kadi.modules.records.utils import RecordPDF
 def test_record_pdf(tmp_path, dummy_file, dummy_record):
     """Test if record PDFs are generated correctly."""
     pdf_path = os.path.join(tmp_path, "test.pdf")
-    # Check handling of unicode characters and some extra metadata.
+
+    # Check handling of unicode characters and some extra metadata with a date.
     dummy_record.description = b"\xf0\x9f\x90\xb1".decode()
     dummy_record.extras = [
         {

@@ -51,15 +51,15 @@ class PDF(FPDF):
             uni=True,
             style="I",
         )
-        self.set_font("DejaVu")
+        self.set_font(family="DejaVu")
         self.add_page()
 
     def header(self):
         """Automatically renders a header on each page of the generated PDF."""
         self.set_font(size=10)
         self.truncated_cell(self.epw * 0.85, txt=self.title, align="L")
-        self.cell(self.epw * 0.15, txt="Kadi4Mat", align="R")
-        self.section(top=3, bottom=8, r=0, g=0, b=0)
+        self.cell(w=self.epw * 0.15, txt="Kadi4Mat", align="R")
+        self.section(top=5, bottom=5, r=0, g=0, b=0)
 
     def footer(self):
         """Automatically renders a footer on each page of the generated PDF."""
@@ -67,11 +67,11 @@ class PDF(FPDF):
         self.set_text_color(r=150, g=150, b=150)
         self.set_y(-10)
         self.cell(
-            self.epw / 2,
+            w=self.epw / 2,
             txt=f"Generated at {self.format_date(self.generated_at)}",
             align="L",
         )
-        self.cell(self.epw / 2, txt=str(self.page_no()), align="R")
+        self.cell(w=self.epw / 2, txt=str(self.page_no()), align="R")
 
     def section(self, top=None, bottom=None, r=200, g=200, b=200):
         """Render a section separated by a horizontal line.
@@ -82,22 +82,27 @@ class PDF(FPDF):
         :param g: The G value of the RGB line color.
         :param b: The B value of the RGB line color.
         """
-        self.ln(top)
+        self.ln(h=top)
         self.set_draw_color(r=r, g=g, b=b)
-        self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
-        self.ln(bottom)
+        self.line(
+            x1=self.l_margin,
+            y1=self.get_y(),
+            x2=self.w - self.r_margin,
+            y2=self.get_y(),
+        )
+        self.ln(h=bottom)
 
     def truncated_cell(self, w, txt="", **kwargs):
         r"""Render a cell with truncated text based on the cell's width.
 
-        Wraps the original :func:`cell` function and uses :meth:`truncate_string` to
-        truncate the given text content.
+        Wraps the original :func:`cell` function of FPDF and uses
+        :meth:`truncate_string` to truncate the given text content.
 
         :param w: The width of the cell.
         :param txt: (optional) The text content of the cell.
         :param \**kwargs: Additional keyword arguments to pass to :func:`cell`.
         """
-        super().cell(w, txt=self.truncate_string(txt, w), **kwargs)
+        super().cell(w=w, txt=self.truncate_string(txt, w), **kwargs)
 
     def truncate_string(self, string, width):
         """Truncate a string based on a given width.

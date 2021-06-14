@@ -66,8 +66,6 @@ class BaseConfig:
 
     SESSION_COOKIE_NAME = "kadi_session"
 
-    SESSION_COOKIE_SAMESITE = "Lax"
-
     ###########
     # Limiter #
     ###########
@@ -99,9 +97,11 @@ class BaseConfig:
     # Talisman #
     ############
 
+    # Some options are only turned off since they are handled separately already.
     FLASK_TALISMAN_OPTIONS = {
         "content_security_policy": {
             "default-src": "'self'",
+            "object-src": "'none'",
             "img-src": ["'self'", "data:"],
             "script-src": ["'self'", "'unsafe-eval'"],
             "style-src": ["'self'", "'unsafe-inline'", "data:"],
