@@ -327,12 +327,16 @@ export default {
         .attr('stroke-width', 3)
         .attr('marker-end', `url(#arrowhead-${this.suffix})`)
         .on('mouseover', (e) => {
-          d3.select(e.target).style('stroke', this.colors.linkHover);
-          d3.select(e.target).style('marker-end', `url(#arrowhead-hover-${this.suffix})`);
+          const link = d3.select(e.target);
+
+          link.style('stroke', this.colors.linkHover);
+          link.style('marker-end', `url(#arrowhead-hover-${this.suffix})`);
         })
         .on('mouseout', (e) => {
-          d3.select(e.target).style('stroke', this.colors.link);
-          d3.select(e.target).style('marker-end', `url(#arrowhead-${this.suffix})`);
+          const link = d3.select(e.target);
+
+          link.style('stroke', this.colors.link);
+          link.style('marker-end', `url(#arrowhead-${this.suffix})`);
         });
 
       linkGroup
