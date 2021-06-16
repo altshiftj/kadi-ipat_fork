@@ -1,8 +1,7 @@
 # Kadi4Mat
 
-**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, a
-software for managing research data with the aim of combining new concepts with
-established technologies and existing solutions.
+**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an
+open source software for managing research data.
 
 ## Links
 
