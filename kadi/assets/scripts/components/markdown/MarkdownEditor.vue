@@ -601,6 +601,14 @@ export default {
       }
     },
 
+    getCheckpointData() {
+      return {
+        input: this.input,
+        selectionStart: this.$refs.editor.selectionStart,
+        selectionEnd: this.$refs.editor.selectionEnd,
+      };
+    },
+
     verifyCheckpointData(currentData, newData) {
       if (currentData.input !== newData.input) {
         // Dispatch a native change event every time a checkpoint is created.
@@ -608,14 +616,6 @@ export default {
         return true;
       }
       return false;
-    },
-
-    getCheckpointData() {
-      return {
-        input: this.input,
-        selectionStart: this.$refs.editor.selectionStart,
-        selectionEnd: this.$refs.editor.selectionEnd,
-      };
     },
 
     restoreCheckpointData(data) {

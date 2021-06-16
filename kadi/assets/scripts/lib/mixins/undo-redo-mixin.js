@@ -34,8 +34,8 @@ export default {
     /* eslint-enable no-unused-vars */
     saveCheckpoint() {
       const checkpointData = this.getCheckpointData();
-      /* Give the caller the possibility to not create a new checkpoint after all, e.g. if the data did not actually
-         change but a checkpoint was triggered anyway. */
+      // Give the caller the possibility to not create a new checkpoint after all, e.g. if the data did not actually
+      // change but a checkpoint was triggered anyway.
       if (this.undoStack.length > 0
           && !this.verifyCheckpointData(this.undoStack[this.undoStackIndex], checkpointData)) {
         return;

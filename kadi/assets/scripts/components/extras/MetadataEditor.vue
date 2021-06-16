@@ -270,13 +270,16 @@ export default {
         switch (e.key) {
         case 'z':
           e.preventDefault();
-          this.undo();
+          // Aside from keeping focus, this also forces a change event in case the shortcut is pressed while an input
+          // field is still being edited. This in turn triggers the checkpoint creation before the undo function is
+          // actually called.
           this.$refs.editor.focus();
+          this.undo();
           break;
         case 'y':
           e.preventDefault();
-          this.redo();
           this.$refs.editor.focus();
+          this.redo();
           break;
         case 'b':
           e.preventDefault();
@@ -292,6 +295,9 @@ export default {
       }
     },
     getCheckpointData() {
+      // Dispatch a native change event every time a checkpoint is created.
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+
       const checkpointData = [];
       // Save a deep copy of the extra metadata.
       this.extras.forEach((extra) => checkpointData.push(this.$refs.extras.getExtraFormdata(extra)));
@@ -301,13 +307,6 @@ export default {
       this.$refs.extras.removeExtras(false);
       this.$refs.extras.addExtras(data, false);
     },
-    /* eslint-disable no-unused-vars */
-    verifyCheckpointData(currentData, newData) {
-      // Dispatch a native change event every time a checkpoint is created.
-      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
-      return true;
-    },
-    /* eslint-enable no-unused-vars */
   },
   mounted() {
     if (this.initialValues.length > 0) {

@@ -13,6 +13,10 @@
 * Added sections and information about record links and collections to the
   record PDF export.
 
+**Fixes**
+
+* Fixed inconsistent undo/redo behaviour in the metadata editor.
+
 ## 0.14.0 (2021-06-07)
 
 **Changes**
