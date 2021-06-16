@@ -33,25 +33,31 @@ class PDF(FPDF):
         fonts_path = current_app.config["FONTS_PATH"]
         super().__init__(font_cache_dir=fonts_path)
 
-        self.set_title(self.title)
         self.add_font(
-            "DejaVu",
+            "DejaVuSans",
             fname=os.path.join(fonts_path, "dejavu", "DejaVuSans.ttf"),
             uni=True,
         )
         self.add_font(
-            "DejaVu",
+            "DejaVuSans",
             fname=os.path.join(fonts_path, "dejavu", "DejaVuSans-Bold.ttf"),
             uni=True,
             style="B",
         )
         self.add_font(
-            "DejaVu",
+            "DejaVuSans",
             fname=os.path.join(fonts_path, "dejavu", "DejaVuSans-Oblique.ttf"),
             uni=True,
             style="I",
         )
-        self.set_font(family="DejaVu")
+        self.add_font(
+            "DejaVuSansMono",
+            fname=os.path.join(fonts_path, "dejavu", "DejaVuSansMono.ttf"),
+            uni=True,
+        )
+
+        self.set_font(family="DejaVuSans", size=11)
+        self.set_title(self.title)
         self.add_page()
 
     def header(self):
@@ -84,12 +90,7 @@ class PDF(FPDF):
         """
         self.ln(h=top)
         self.set_draw_color(r=r, g=g, b=b)
-        self.line(
-            x1=self.l_margin,
-            y1=self.get_y(),
-            x2=self.w - self.r_margin,
-            y2=self.get_y(),
-        )
+        self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
         self.ln(h=bottom)
 
     def truncated_cell(self, w, txt="", **kwargs):

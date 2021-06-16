@@ -148,6 +148,8 @@ def to_primitive_type(value):
 def markdown_to_html(value):
     """Render a markdown string as HTML.
 
+    Note that the resulting HTML is not safe for rendering it directly on a page.
+
     :param value: The string to render.
     :return: The rendered string or ``None`` if the input was ``None`` as well.
     """

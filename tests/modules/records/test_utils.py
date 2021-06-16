@@ -22,7 +22,7 @@ from kadi.modules.records.utils import get_record_links_graph
 from kadi.modules.records.utils import RecordPDF
 
 
-def test_record_pdf(tmp_path, dummy_file, dummy_record):
+def test_record_pdf(tmp_path, dummy_file, dummy_record, dummy_user):
     """Test if record PDFs are generated correctly."""
     pdf_path = os.path.join(tmp_path, "test.pdf")
 
@@ -41,16 +41,16 @@ def test_record_pdf(tmp_path, dummy_file, dummy_record):
             ],
         }
     ]
-    RecordPDF(dummy_record).output(pdf_path)
+    RecordPDF(dummy_record, user=dummy_user).output(pdf_path)
 
     assert os.path.isfile(pdf_path)
     assert magic.from_file(pdf_path, mime=True) == "application/pdf"
 
 
 @pytest.mark.parametrize("export_type", ["dict", "json", "pdf", "qr"])
-def test_get_export_data(export_type, dummy_record):
+def test_get_export_data(export_type, dummy_record, dummy_user):
     """Test if records are exported correctly."""
-    assert get_export_data(dummy_record, export_type=export_type)
+    assert get_export_data(dummy_record, export_type=export_type, user=dummy_user)
 
 
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):
