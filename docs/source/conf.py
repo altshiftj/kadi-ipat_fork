@@ -34,7 +34,6 @@ os.environ["FLASK_ENV"] = "development"
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 sys.path.append(os.path.abspath(".."))
 
-
 # -- Project information -----------------------------------------------------
 
 project = "Kadi4Mat"
@@ -43,7 +42,6 @@ author = "Karlsruhe Institute of Technology"
 
 # The full version, including alpha/beta/rc tags
 release = __version__
-
 
 # -- General configuration ---------------------------------------------------
 
@@ -70,7 +68,6 @@ exclude_patterns = []
 # Change master doc from 'contents' to 'index'.
 master_doc = "index"
 
-
 # -- Options for HTML output -------------------------------------------------
 
 # The theme to use for HTML and HTML Help pages. See the documentation for a
@@ -92,4 +89,7 @@ html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 
 # A logo to be placed at the top of the sidebar.
-html_logo = "_images/kadi.svg"
+html_logo = "_images/kadi_rtd.svg"
+
+# A custom favicon for the browser to use.
+html_favicon = "_images/favicon.ico"
