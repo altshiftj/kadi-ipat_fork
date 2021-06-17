@@ -29,10 +29,10 @@ export default {
     },
   },
   methods: {
-    getCheckpointData() {
+    /* eslint-disable no-unused-vars */
+    getCheckpointData(...args) {
       throw new Error('"getCheckpointData" not implemented.');
     },
-    /* eslint-disable no-unused-vars */
     restoreCheckpointData(data) {
       throw new Error('"restoreCheckpointData" not implemented.');
     },
@@ -40,8 +40,9 @@ export default {
       return true;
     },
     /* eslint-enable no-unused-vars */
-    saveCheckpoint() {
-      const checkpointData = this.getCheckpointData();
+    saveCheckpoint(...args) {
+      const checkpointData = this.getCheckpointData(...args);
+
       // Give the caller the possibility to not create a new checkpoint after all, e.g. if the data did not actually
       // change but a checkpoint was triggered anyway.
       if (this.undoStack.length > 0

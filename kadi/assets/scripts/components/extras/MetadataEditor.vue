@@ -294,9 +294,11 @@ export default {
         }
       }
     },
-    getCheckpointData() {
-      // Dispatch a native change event every time a checkpoint is created.
-      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+    getCheckpointData(triggerChange = true) {
+      if (triggerChange) {
+        // Dispatch a native change event every time a checkpoint is created, unless expliticely specified not to.
+        this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+      }
 
       const checkpointData = [];
       // Save a deep copy of the extra metadata.
@@ -314,7 +316,7 @@ export default {
     } else {
       this.initializeFields();
     }
-    this.saveCheckpoint();
+    this.saveCheckpoint(false);
 
     if (this.isTemplate) {
       this.showValidation = true;
