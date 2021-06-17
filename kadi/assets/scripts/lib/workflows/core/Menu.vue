@@ -59,11 +59,6 @@ export default {
       maxItems: 5,
     };
   },
-  watch: {
-    filter() {
-      this.maxItems = 5;
-    },
-  },
   computed: {
     filtered() {
       if (!this.filter) {
@@ -85,6 +80,11 @@ export default {
       }
 
       return items;
+    },
+  },
+  watch: {
+    filter() {
+      this.maxItems = 5;
     },
   },
 };

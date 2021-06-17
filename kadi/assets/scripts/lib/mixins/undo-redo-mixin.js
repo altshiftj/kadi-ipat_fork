@@ -20,6 +20,14 @@ export default {
       undoStackDepth: 10,
     };
   },
+  computed: {
+    undoable() {
+      return this.undoStackIndex > 0;
+    },
+    redoable() {
+      return this.undoStackIndex < (this.undoStack.length - 1);
+    },
+  },
   methods: {
     getCheckpointData() {
       throw new Error('"getCheckpointData" not implemented.');
@@ -65,14 +73,6 @@ export default {
         this.undoStackIndex++;
         this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
-    },
-  },
-  computed: {
-    undoable() {
-      return this.undoStackIndex > 0;
-    },
-    redoable() {
-      return this.undoStackIndex < (this.undoStack.length - 1);
     },
   },
 };

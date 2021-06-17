@@ -37,6 +37,11 @@ export default {
   props: {
     field: Object,
   },
+  computed: {
+    hasError() {
+      return this.errors.length > 0;
+    },
+  },
   methods: {
     initializeData(invalidFlagVar, warningMessageVar, message) {
       this[warningMessageVar] = message;
@@ -85,11 +90,6 @@ export default {
       } else if (this.field.validation.min) {
         this.validateMinLength(data);
       }
-    },
-  },
-  computed: {
-    hasError() {
-      return this.errors.length > 0;
     },
   },
   mounted() {

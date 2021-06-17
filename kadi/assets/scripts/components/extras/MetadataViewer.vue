@@ -148,6 +148,16 @@ export default {
       default: 0,
     },
   },
+  computed: {
+    hasNestedType() {
+      for (const extra of this.extras_) {
+        if (kadi.utils.isNestedType(extra.type)) {
+          return true;
+        }
+      }
+      return false;
+    },
+  },
   methods: {
     visitExtras(extras, callback) {
       extras.forEach((extra) => {
@@ -162,16 +172,6 @@ export default {
       this.visitExtras(extras, (extra) => extra.isCollapsed = collapse);
       // Take the collapse cooldown into account.
       window.setTimeout(() => this.isCollapsing = false, 400);
-    },
-  },
-  computed: {
-    hasNestedType() {
-      for (const extra of this.extras_) {
-        if (kadi.utils.isNestedType(extra.type)) {
-          return true;
-        }
-      }
-      return false;
     },
   },
   created() {

@@ -42,6 +42,23 @@ export default {
       default: 'fas fa-chevron-up',
     },
   },
+  computed: {
+    iconClass() {
+      return this.isCollapsed_ ? this.showIconClass : this.hideIconClass;
+    },
+    collapseText() {
+      return this.isCollapsed_ ? i18n.t('misc.show') : i18n.t('misc.hide');
+    },
+  },
+  watch: {
+    isCollapsed() {
+      if (this.isCollapsed) {
+        this.collapseItem('hide');
+      } else {
+        this.collapseItem('show');
+      }
+    },
+  },
   methods: {
     collapseItem(collapse = null) {
       if (this.cooldownHandle !== null) {
@@ -65,23 +82,6 @@ export default {
       this.cooldownHandle = window.setTimeout(() => {
         this.cooldownHandle = null;
       }, 400);
-    },
-  },
-  computed: {
-    iconClass() {
-      return this.isCollapsed_ ? this.showIconClass : this.hideIconClass;
-    },
-    collapseText() {
-      return this.isCollapsed_ ? i18n.t('misc.show') : i18n.t('misc.hide');
-    },
-  },
-  watch: {
-    isCollapsed() {
-      if (this.isCollapsed) {
-        this.collapseItem('hide');
-      } else {
-        this.collapseItem('show');
-      }
     },
   },
 };

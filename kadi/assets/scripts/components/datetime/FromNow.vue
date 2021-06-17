@@ -36,14 +36,14 @@ export default {
       default: kadi.globals.locale,
     },
   },
-  methods: {
-    updateTimestamp() {
-      this.fromNow = moment(this.timestamp).locale(this.locale).fromNow();
-    },
-  },
   watch: {
     timestamp() {
       this.updateTimestamp();
+    },
+  },
+  methods: {
+    updateTimestamp() {
+      this.fromNow = moment(this.timestamp).locale(this.locale).fromNow();
     },
   },
   mounted() {

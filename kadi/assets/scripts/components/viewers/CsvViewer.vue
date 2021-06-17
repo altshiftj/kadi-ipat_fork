@@ -51,6 +51,17 @@ export default {
       filteredRows: [],
     };
   },
+  props: {
+    rows: Array,
+    encoding: {
+      type: String,
+      default: null,
+    },
+    hasHeader: {
+      type: Boolean,
+      default: false,
+    },
+  },
   watch: {
     filter() {
       const filter = this.filter.toLowerCase();
@@ -68,17 +79,6 @@ export default {
           }
         }
       }
-    },
-  },
-  props: {
-    rows: Array,
-    encoding: {
-      type: String,
-      default: null,
-    },
-    hasHeader: {
-      type: Boolean,
-      default: false,
     },
   },
   mounted() {

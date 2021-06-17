@@ -50,18 +50,6 @@ export default {
       default: true,
     },
   },
-  methods: {
-    adjustNumCards() {
-      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
-      if (viewportWidth < 768) {
-        this.numCards_ = Math.round(this.numCards / 3);
-      } else if (viewportWidth < 1200) {
-        this.numCards_ = Math.round(this.numCards / 2);
-      } else {
-        this.numCards_ = this.numCards;
-      }
-    },
-  },
   computed: {
     groupedItems() {
       const items = [];
@@ -73,6 +61,18 @@ export default {
         items.push(itemGroup);
       }
       return items;
+    },
+  },
+  methods: {
+    adjustNumCards() {
+      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+      if (viewportWidth < 768) {
+        this.numCards_ = Math.round(this.numCards / 3);
+      } else if (viewportWidth < 1200) {
+        this.numCards_ = Math.round(this.numCards / 2);
+      } else {
+        this.numCards_ = this.numCards;
+      }
     },
   },
   mounted() {

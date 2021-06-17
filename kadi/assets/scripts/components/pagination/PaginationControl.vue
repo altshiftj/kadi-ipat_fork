@@ -71,19 +71,6 @@ export default {
       default: null,
     },
   },
-  methods: {
-    updatePage(page, forceUpdate = false) {
-      this.page = page;
-      if (this.page !== this.prevPage || forceUpdate) {
-        this.prevPage = this.page;
-        this.$emit('update-page', this.page);
-      }
-    },
-    // Convenience method to set the page without triggering an update (unless the page is invalid).
-    setPage(page) {
-      this.page = this.prevPage = page;
-    },
-  },
   computed: {
     totalPages() {
       let totalPages = Math.ceil(this.total / this.perPage);
@@ -113,6 +100,19 @@ export default {
       }
 
       this.updatePage(Math.round(page));
+    },
+  },
+  methods: {
+    updatePage(page, forceUpdate = false) {
+      this.page = page;
+      if (this.page !== this.prevPage || forceUpdate) {
+        this.prevPage = this.page;
+        this.$emit('update-page', this.page);
+      }
+    },
+    // Convenience method to set the page without triggering an update (unless the page is invalid).
+    setPage(page) {
+      this.page = this.prevPage = page;
     },
   },
   mounted() {

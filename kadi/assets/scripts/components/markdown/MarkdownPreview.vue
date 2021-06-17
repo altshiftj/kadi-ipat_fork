@@ -31,6 +31,11 @@ export default {
   props: {
     input: String,
   },
+  watch: {
+    input() {
+      this.render();
+    },
+  },
   methods: {
     render() {
       this.result = this.renderer.render(this.input);
@@ -40,11 +45,6 @@ export default {
       const tokenAttrs = token.attrs === null ? [] : token.attrs;
       [...tokenAttrs, ...attrs].forEach((attr) => result += ` ${attr[0]}="${attr[1]}"`);
       return result + closingTag;
-    },
-  },
-  watch: {
-    input() {
-      this.render();
     },
   },
   mounted() {

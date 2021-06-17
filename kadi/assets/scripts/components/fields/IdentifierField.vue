@@ -56,26 +56,6 @@ export default {
       default: 'form-control form-control-sm',
     },
   },
-  methods: {
-    toggleEdit() {
-      this.editIdentifier = !this.editIdentifier;
-      if (!this.editIdentifier) {
-        this.identifier = this.generateIdentifier(this.input);
-      }
-    },
-    generateIdentifier(value) {
-      let identifier = value;
-      identifier = identifier.replace(/[^a-zA-Z0-9-_ ]+/g, '');
-      identifier = identifier.replace(/[ ]+/g, '-');
-      identifier = identifier.toLowerCase();
-
-      if (!this.editIdentifier && this.field.validation.max) {
-        identifier = identifier.substring(0, this.field.validation.max);
-      }
-
-      return identifier;
-    },
-  },
   watch: {
     input() {
       if (!this.editIdentifier) {
@@ -94,6 +74,26 @@ export default {
       this.identifier = identifier;
       this.$emit('identifier', this.identifier);
       this.$refs.base.validate(this.identifier);
+    },
+  },
+  methods: {
+    toggleEdit() {
+      this.editIdentifier = !this.editIdentifier;
+      if (!this.editIdentifier) {
+        this.identifier = this.generateIdentifier(this.input);
+      }
+    },
+    generateIdentifier(value) {
+      let identifier = value;
+      identifier = identifier.replace(/[^a-zA-Z0-9-_ ]+/g, '');
+      identifier = identifier.replace(/[ ]+/g, '-');
+      identifier = identifier.toLowerCase();
+
+      if (!this.editIdentifier && this.field.validation.max) {
+        identifier = identifier.substring(0, this.field.validation.max);
+      }
+
+      return identifier;
     },
   },
   mounted() {

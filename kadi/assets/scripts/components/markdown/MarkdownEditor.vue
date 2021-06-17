@@ -241,6 +241,24 @@ export default {
       default: null,
     },
   },
+  computed: {
+    toolbarBtnClasses() {
+      return 'btn btn-link text-primary toolbar-btn my-1';
+    },
+  },
+  watch: {
+    input() {
+      this.$emit('input', this.input);
+
+      if (this.checkpointTimeoutHandle !== null) {
+        window.clearTimeout(this.checkpointTimeoutHandle);
+      }
+
+      this.checkpointTimeoutHandle = window.setTimeout(() => {
+        this.saveCheckpoint();
+      }, 500);
+    },
+  },
   methods: {
     selectText(selectionStart, selectionEnd = null) {
       this.$nextTick(() => {
@@ -669,24 +687,6 @@ export default {
         default: // Do nothing.
         }
       }
-    },
-  },
-  computed: {
-    toolbarBtnClasses() {
-      return 'btn btn-link text-primary toolbar-btn my-1';
-    },
-  },
-  watch: {
-    input() {
-      this.$emit('input', this.input);
-
-      if (this.checkpointTimeoutHandle !== null) {
-        window.clearTimeout(this.checkpointTimeoutHandle);
-      }
-
-      this.checkpointTimeoutHandle = window.setTimeout(() => {
-        this.saveCheckpoint();
-      }, 500);
     },
   },
   mounted() {

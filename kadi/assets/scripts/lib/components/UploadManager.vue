@@ -169,6 +169,31 @@ export default {
       default: 5,
     },
   },
+  computed: {
+    paginatedUploads() {
+      return kadi.utils.paginateList(this.uploads, this.page, this.perPage);
+    },
+    totalUploadSize() {
+      /* eslint-disable no-param-reassign */
+      return this.uploads.reduce((acc, upload) => acc += upload.size, 0);
+    },
+    completedUploadsCount() {
+      return this.uploads.reduce((acc, upload) => (upload.state === 'completed' ? acc += 1 : acc), 0);
+      /* eslint-enable no-param-reassign */
+    },
+    uploadInProgress() {
+      return this.uploads.slice().some((upload) => upload.state === 'uploading');
+    },
+    pausable() {
+      return this.uploads.slice().some((upload) => ['pending', 'uploading'].includes(upload.state));
+    },
+    resumable() {
+      return this.uploads.slice().some((upload) => this.isResumable(upload));
+    },
+    cancelable() {
+      return this.uploads.slice().some((upload) => ['pending', 'uploading', 'paused'].includes(upload.state));
+    },
+  },
   watch: {
     uploadQueue() {
       if (this.addedFileTimeoutHandle !== null) {
@@ -565,31 +590,6 @@ export default {
         return '';
       }
       return null;
-    },
-  },
-  computed: {
-    paginatedUploads() {
-      return kadi.utils.paginateList(this.uploads, this.page, this.perPage);
-    },
-    totalUploadSize() {
-      /* eslint-disable no-param-reassign */
-      return this.uploads.reduce((acc, upload) => acc += upload.size, 0);
-    },
-    completedUploadsCount() {
-      return this.uploads.reduce((acc, upload) => (upload.state === 'completed' ? acc += 1 : acc), 0);
-      /* eslint-enable no-param-reassign */
-    },
-    uploadInProgress() {
-      return this.uploads.slice().some((upload) => upload.state === 'uploading');
-    },
-    pausable() {
-      return this.uploads.slice().some((upload) => ['pending', 'uploading'].includes(upload.state));
-    },
-    resumable() {
-      return this.uploads.slice().some((upload) => this.isResumable(upload));
-    },
-    cancelable() {
-      return this.uploads.slice().some((upload) => ['pending', 'uploading', 'paused'].includes(upload.state));
     },
   },
   mounted() {

@@ -57,6 +57,19 @@ export default {
       default: false,
     },
   },
+  computed: {
+    description() {
+      return `Maximum permitted file size: ${kadi.utils.filesize(this.maxSize)}`;
+    },
+  },
+  watch: {
+    disabled() {
+      if (this.disabled) {
+        this.clearFiles();
+        this.errorMessage = null;
+      }
+    },
+  },
   methods: {
     clearFiles() {
       this.message = this.defaultMessage;
@@ -73,19 +86,6 @@ export default {
         } else {
           this.errorMessage = null;
         }
-      }
-    },
-  },
-  computed: {
-    description() {
-      return `Maximum permitted file size: ${kadi.utils.filesize(this.maxSize)}`;
-    },
-  },
-  watch: {
-    disabled() {
-      if (this.disabled) {
-        this.clearFiles();
-        this.errorMessage = null;
       }
     },
   },

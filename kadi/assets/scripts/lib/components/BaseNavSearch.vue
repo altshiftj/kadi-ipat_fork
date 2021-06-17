@@ -111,6 +111,11 @@ export default {
   props: {
     endpoint: String,
   },
+  watch: {
+    query() {
+      this.search();
+    },
+  },
   methods: {
     clearQuery() {
       this.query = '';
@@ -128,11 +133,6 @@ export default {
             this.initialized = true;
           });
       }, 500);
-    },
-  },
-  watch: {
-    query() {
-      this.search();
     },
   },
   mounted() {
