@@ -18,7 +18,7 @@
       <i class="fas fa-circle-notch fa-spin text-muted mr-2" v-if="loading"></i>
       <button title="Decrease link depth"
               type="button"
-              class="btn btn-link text-muted"
+              :class="toolbarBtnClasses"
               :disabled="depth <= 1"
               @click="depth--">
         <i class="fas fa-chevron-left"></i>
@@ -26,15 +26,21 @@
       <strong class="text-muted">Link depth: {{ depth }}</strong>
       <button title="Increase link depth"
               type="button"
-              class="btn btn-link text-muted"
+              :class="toolbarBtnClasses"
               :disabled="depth >= 3"
               @click="depth++">
         <i class="fas fa-chevron-right"></i>
       </button>
-      <button title="Reset view" type="button" class="btn btn-link text-muted" @click="resetView">
+      <button title="Toggle forces"
+              type="button"
+              :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
+              @click="forceDisabled = !forceDisabled">
+        <i class="fas fa-thumbtack"></i>
+      </button>
+      <button title="Reset view" type="button" :class="toolbarBtnClasses" @click="resetView">
         <i class="fas fa-eye"></i>
       </button>
-      <button title="Toggle fullscreen" type="button" class="btn btn-link text-muted" @click="toggleFullscreen">
+      <button title="Toggle fullscreen" type="button" :class="toolbarBtnClasses" @click="toggleFullscreen">
         <i class="fas fa-expand"></i>
       </button>
     </div>
@@ -43,6 +49,10 @@
 </template>
 
 <style scoped>
+.border-active {
+  border: 1px solid #ced4da;
+}
+
 .toolbar {
   position: absolute;
   right: 0;
@@ -67,6 +77,9 @@ export default {
       width: 0,
       height: 0,
       depth: 1,
+      manyBodyStrength: -2000,
+      linkStrength: 0.25,
+      forceDisabled: false,
       loading: true,
       timeoutHandle: null,
       suffix: kadi.utils.randomAlnum(),
@@ -88,6 +101,11 @@ export default {
       default: true,
     },
   },
+  computed: {
+    toolbarBtnClasses() {
+      return 'btn btn-link text-muted';
+    },
+  },
   watch: {
     depth() {
       this.loading = true;
@@ -95,7 +113,20 @@ export default {
       if (this.timeoutHandle !== null) {
         window.clearTimeout(this.timeoutHandle);
       }
-      this.timeoutHandle = window.setTimeout(() => this.updateData(), 500);
+
+      this.timeoutHandle = window.setTimeout(() => {
+        this.updateData().then(() => this.forceDisabled = false);
+      }, 500);
+    },
+    forceDisabled() {
+      if (this.forceDisabled) {
+        this.simulation.force('charge').strength(0);
+        this.simulation.force('link').strength(0);
+      } else {
+        this.simulation.force('charge').strength(this.manyBodyStrength);
+        this.simulation.force('link').strength(this.linkStrength);
+        this.simulation.alpha(0.5).restart();
+      }
     },
     filter() {
       this.filterNodes();
@@ -115,18 +146,28 @@ export default {
       const color = type === null ? 'grey' : scale(type);
       return darker ? d3.color(color).darker(1) : color;
     },
-    centerStartNode() {
-      const startNode = this.nodes.filter((item) => item.id === this.startRecord)[0];
-      if (startNode) {
-        startNode.fx = this.width * 0.6;
-        startNode.fy = this.height * 0.5;
-      }
-    },
     resetView() {
-      this.centerStartNode();
+      const startNode = this.nodes.find((node) => node.id === this.startRecord);
+
+      if (this.forceDisabled) {
+        // Translate so that the current position of the start node is at the center.
+        this.zoom.translateTo(
+          this.svg,
+          startNode ? startNode.x : 0,
+          startNode ? startNode.y : 0,
+          [this.width * 0.5, this.height * 0.5],
+        );
+      } else {
+        // Reset the position of the start node to the origin and then translate so that the origin is at the center.
+        if (startNode) {
+          startNode.fx = 0;
+          startNode.fy = 0;
+        }
+        this.zoom.translateTo(this.svg, 0, 0, [this.width * 0.5, this.height * 0.5]);
+      }
+
       this.zoom.scaleTo(this.svg, 1);
-      this.zoom.translateTo(this.svg, 0, 0, [0, 0]);
-      this.simulation.alpha(1).restart();
+      this.simulation.alpha(0.5).restart();
     },
     toggleFullscreen() {
       if (this.isFullscreen()) {
@@ -141,6 +182,7 @@ export default {
         return;
       }
 
+      // Take the border width into account as well.
       this.width = this.$refs.container.getBoundingClientRect().width - 2;
       this.height = Math.round(window.innerHeight / window.innerWidth * this.width);
 
@@ -152,7 +194,6 @@ export default {
         this.$refs.container.style.borderRadius = '0.25rem';
       }
 
-      // Take the border width into account as well
       this.svg.attr('width', this.width).attr('height', this.height);
 
       if (resetView) {
@@ -239,28 +280,22 @@ export default {
     drag() {
       return d3.drag()
         .on('start', (e) => {
-          if (e.subject.id !== this.startRecord) {
-            if (!e.active) {
-              this.simulation.alphaTarget(0.5).restart();
-            }
-            e.subject.fx = e.subject.x;
-            e.subject.fy = e.subject.y;
+          if (!e.active) {
+            this.simulation.alphaTarget(0.5).restart();
           }
+          e.subject.fx = e.subject.x;
+          e.subject.fy = e.subject.y;
         })
         .on('drag', (e) => {
-          if (e.subject.id !== this.startRecord) {
-            e.subject.fx = e.x;
-            e.subject.fy = e.y;
-          }
+          e.subject.fx = e.x;
+          e.subject.fy = e.y;
         })
         .on('end', (e) => {
-          if (e.subject.id !== this.startRecord) {
-            if (!e.active) {
-              this.simulation.alphaTarget(0);
-            }
-            e.subject.fx = null;
-            e.subject.fy = null;
+          if (!e.active) {
+            this.simulation.alphaTarget(0);
           }
+          e.subject.fx = null;
+          e.subject.fy = null;
         });
     },
     drawGraph() {
@@ -365,6 +400,7 @@ export default {
         .style('fill', (d) => this.getTypeColor(colorScale, d.type))
         .style('stroke', (d) => this.getTypeColor(colorScale, d.type, true))
         .style('stroke-width', 5)
+        .style('cursor', 'pointer')
         .on('mouseover', (e, nodeData) => {
           this.graphContainer.selectAll(`.link-path-${this.suffix}`).each((linkData, i, nodes) => {
             const path = d3.select(nodes[i]);
@@ -384,8 +420,7 @@ export default {
           });
         })
         .filter((d) => d.id !== this.startRecord)
-        .style('stroke-width', 2)
-        .style('cursor', 'pointer');
+        .style('stroke-width', 2);
 
       nodeGroup
         .append('a')
@@ -411,18 +446,25 @@ export default {
         .append('title')
         .text((d) => d.type_full);
 
-      this.centerStartNode();
-
       // Initialize and restart the simulation.
       this.simulation.nodes(this.nodes);
       this.simulation.force('link').links(this.links);
       this.simulation.alpha(1).restart();
     },
     updateData() {
-      axios.get(this.endpoint, {params: {depth: this.depth}})
+      return axios.get(this.endpoint, {params: {depth: this.depth}})
         .then((response) => {
+          const prevStartNode = this.nodes.find((node) => node.id === this.startRecord);
+
           this.nodes = response.data.nodes;
           this.links = response.data.links;
+
+          // Give the start node a fixed position based on its previous position or use the origin as fallback.
+          const startNode = this.nodes.find((node) => node.id === this.startRecord);
+          if (startNode) {
+            startNode.fx = prevStartNode ? prevStartNode.x : 0;
+            startNode.fy = prevStartNode ? prevStartNode.y : 0;
+          }
 
           this.graphContainer.selectAll('*').remove();
           this.legendContainer.selectAll('*').remove();
@@ -462,9 +504,15 @@ export default {
     this.zoom = d3.zoom().on('zoom', (e) => this.graphContainer.attr('transform', e.transform));
     this.svg.call(this.zoom).on('dblclick.zoom', null);
 
+    const manyBodyForce = d3.forceManyBody().strength(this.manyBodyStrength);
+    const linkForce = d3.forceLink()
+      .id((d) => d.id)
+      .distance((d) => (d.link_length * 7) + 200)
+      .strength(this.linkStrength);
+
     this.simulation = d3.forceSimulation()
-      .force('charge', d3.forceManyBody().strength(-2000))
-      .force('link', d3.forceLink().id((d) => d.id).distance((d) => (d.link_length * 7) + 250))
+      .force('charge', manyBodyForce)
+      .force('link', linkForce)
       .on('tick', () => {
         this.graphContainer
           .selectAll(`.node-${this.suffix}`)
@@ -477,8 +525,8 @@ export default {
           .attr('transform', (d) => this.linkLabelTransformation(d));
       });
 
-    this.resizeView();
-    this.updateData();
+    this.resizeView(false);
+    this.updateData().then(() => this.resetView());
 
     window.addEventListener('resize', this.resizeView);
   },

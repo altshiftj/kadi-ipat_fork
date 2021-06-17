@@ -12,6 +12,8 @@
   long as they are still up to date.
 * Added sections and information about record links and collections to the
   record PDF export.
+* Added a toggle to the record links graph visualization to enable or disable
+  forces.
 
 **Fixes**
 

@@ -542,7 +542,7 @@ def _get_record_links(
         # corresponding nodes based on the length of the (truncated) link name. Only the
         # largest length between each source and target record is taken, after all links
         # have been processed.
-        link_name = truncate(record_link.name, 15)
+        link_name = truncate(record_link.name, 25)
         link_length = len(link_name)
         key = (
             (source.id, target.id) if source.id < target.id else (target.id, source.id)
