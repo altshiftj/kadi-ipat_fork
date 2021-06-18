@@ -68,17 +68,25 @@ class RecordPDF(PDF):
         image_size = 20
         view_record_url = url_for("records.view_record", id=self.record.id)
         image = qrcode.make(view_record_url)
+        cursor_x = self.get_x()
         cursor_y = self.get_y()
+        start_x = self.w - self.r_margin - image_size
 
         self.image(
             image.get_image(),
-            x=self.w - self.r_margin - image_size,
+            x=start_x,
             y=cursor_y,
             w=image_size,
             h=image_size,
             link=view_record_url,
         )
-        self.rect(self.w - self.r_margin - image_size, cursor_y, image_size, image_size)
+        self.rect(start_x, cursor_y, image_size, image_size)
+        self.set_xy(start_x, cursor_y + image_size + 2)
+        self.set_font(size=8)
+        self.set_text_color(r=150, g=150, b=150)
+        self.cell(w=image_size, txt=f"ID: {self.record.id}", align="C")
+        self.set_text_color(r=0, g=0, b=0)
+        self.set_xy(cursor_x, cursor_y)
 
         # Top left content.
         cell_width = self.epw * 0.85
