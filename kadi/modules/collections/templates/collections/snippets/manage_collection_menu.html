@@ -21,7 +21,7 @@
     {% if has_permission(current_user, "update", "collection", collection.id) %}
       {% snippet "nav_item",
                  url=url_for("collections.edit_collection", id=collection.id),
-                 body='<i class="fas fa-edit"></i> {}'.format(_("Edit collection")) %}
+                 body='<i class="fas fa-pencil-alt"></i> {}'.format(_("Edit collection")) %}
     {% endif %}
 
     {% if has_permission(current_user, "link", "collection", collection.id) %}

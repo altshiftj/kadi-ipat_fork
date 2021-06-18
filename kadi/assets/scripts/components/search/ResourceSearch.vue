@@ -99,9 +99,9 @@
 </template>
 
 <style scoped>
-  .results {
-    padding: 0 0 1px 0;
-  }
+.results {
+  padding: 0 0 1px 0;
+}
 </style>
 
 <script>

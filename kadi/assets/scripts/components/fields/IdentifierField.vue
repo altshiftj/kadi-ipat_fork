@@ -28,7 +28,7 @@
                   class="input-group-text btn"
                   :title="editIdentifier ? 'Revert to default' : 'Edit identifier'"
                   @click="toggleEdit">
-            <i class="fas fa-edit" v-if="!editIdentifier"></i>
+            <i class="fas fa-pencil-alt" v-if="!editIdentifier"></i>
             <i class="fas fa-undo" v-if="editIdentifier"></i>
           </button>
         </div>

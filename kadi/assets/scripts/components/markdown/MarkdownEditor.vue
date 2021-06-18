@@ -380,7 +380,7 @@ export default {
         if (match[2].includes('*')) {
           insertText += `${match[1]}* `;
         } else {
-          insertText += `${match[1]}${parseInt(match[2], 10) + 1}. `;
+          insertText += `${match[1]}${Number.parseInt(match[2], 10) + 1}. `;
         }
       // Handle spaces at the beginning.
       } else {

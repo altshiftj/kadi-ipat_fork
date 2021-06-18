@@ -61,7 +61,7 @@
                   tabindex="-1"
                   @click="showTree = !showTree">
             <span v-if="showTree">
-              <i class="fas fa-edit"></i> Editor view
+              <i class="fas fa-pencil-alt"></i> Editor view
             </span>
             <span v-else>
               <i class="fas fa-list"></i> Tree view

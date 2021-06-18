@@ -153,7 +153,7 @@
       </nav>
     </header>
     <main>
-      {# js_resources is used as a uniform way to easily pass variables directly into templates from the backend. #}
+      {# js_resources is used as a uniform way to easily pass JSON serializable data directly to the frontend. #}
       <script nonce="{{ csp_nonce() }}">
         const kadi = {
           js_resources: {{ (js_resources or {}) | tojson }},

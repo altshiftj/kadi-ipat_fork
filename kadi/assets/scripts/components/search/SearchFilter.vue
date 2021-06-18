@@ -43,15 +43,15 @@
 </template>
 
 <style lang="scss" scoped>
-  .item {
-    cursor: default;
-    white-space: normal;
-    word-break: break-all;
+.item {
+  cursor: default;
+  white-space: normal;
+  word-break: break-all;
 
-    button {
-      line-height: 15px;
-    }
+  button {
+    line-height: 15px;
   }
+}
 </style>
 
 <script>

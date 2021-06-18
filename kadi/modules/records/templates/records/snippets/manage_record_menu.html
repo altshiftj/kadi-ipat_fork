@@ -25,7 +25,7 @@
 
       {% snippet "nav_item",
                  url=url_for("records.edit_record", id=record.id),
-                 body='<i class="fas fa-edit"></i> {}'.format(_("Edit record")) %}
+                 body='<i class="fas fa-pencil-alt"></i> {}'.format(_("Edit record")) %}
     {% endif %}
 
     {% if has_permission(current_user, "link", "record", record.id) %}
