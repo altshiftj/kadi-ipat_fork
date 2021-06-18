@@ -154,19 +154,20 @@ def _new_extras_template(template, record):
 
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "template", "id")
-def edit_template(id):
+@qparam("key", default=[], multiple=True)
+def edit_template(id, qparams):
     """Page to edit an existing template."""
     template = Template.query.get_or_404(id)
 
     if template.type == "record":
-        return _edit_record_template(template)
+        return _edit_record_template(template, qparams)
     if template.type == "extras":
-        return _edit_extras_template(template)
+        return _edit_extras_template(template, qparams)
 
     abort(404)
 
 
-def _edit_record_template(template):
+def _edit_record_template(template, qparams):
     form = EditRecordTemplateForm(template)
 
     if request.method == "POST":
@@ -203,11 +204,12 @@ def _edit_record_template(template):
         js_resources={
             "title_field": field_to_dict(form.title),
             "extras_field": field_to_dict(form.record_extras),
+            "edit_extra_keys": qparams["key"],
         },
     )
 
 
-def _edit_extras_template(template):
+def _edit_extras_template(template, qparams):
     form = EditExtrasTemplateForm(template)
 
     if request.method == "POST":
@@ -234,6 +236,7 @@ def _edit_extras_template(template):
         js_resources={
             "title_field": field_to_dict(form.title),
             "extras_field": field_to_dict(form.extras),
+            "edit_extra_keys": qparams["key"],
         },
     )
 

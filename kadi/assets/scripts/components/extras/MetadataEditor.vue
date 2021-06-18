@@ -166,6 +166,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    editExtraKeys: {
+      type: Array,
+      default: () => [],
+    },
     templateEndpoint: {
       type: String,
       default: null,
@@ -320,6 +324,42 @@ export default {
 
     if (this.isTemplate) {
       this.showValidation = true;
+    }
+
+    if (this.editExtraKeys.length > 0) {
+      let extra = null;
+      let previousType = null;
+      let currentExtras = this.extras;
+
+      for (const key of this.editExtraKeys) {
+        // Try to use the key as an index instead for list values.
+        if (previousType === 'list') {
+          const index = Number.parseInt(key, 10);
+          if (isNaN(index) || index >= currentExtras.length) {
+            break;
+          }
+          extra = currentExtras[index];
+        } else {
+          const result = currentExtras.find((extra) => extra.key.value === key);
+          if (!result) {
+            break;
+          }
+          extra = result;
+        }
+
+        previousType = extra.type.value;
+        currentExtras = extra.value.value;
+
+        // In case we can't continue with any nested values, just break out of the loop, even if not all keys were
+        // processed yet.
+        if (!Array.isArray(currentExtras)) {
+          break;
+        }
+      }
+
+      if (extra) {
+        this.$nextTick(() => this.$refs.extras.focusExtra(extra));
+      }
     }
 
     this.$el.addEventListener('keydown', this.keydownHandler);

@@ -160,11 +160,10 @@
       </extra-validation>
       <div class="invalid-feedback" v-for="error in extra.validation.errors" :key="error">{{ error }}</div>
     </div>
-    <div class="card mt-1 pl-3 py-2"
-         :class="{'bg-nested': depth % 2 == 0}"
-         style="margin-right: -1px;"
-         v-if="isNestedType"
-         v-show="!extra.isDragging">
+    <div class="card extra mt-1 pl-3 py-2"
+         :class="{'extra-nested': depth % 2 == 0}"
+         v-show="!extra.isDragging"
+         v-if="isNestedType">
       <extra-metadata :extras="extra.value.value"
                       :toggle-duplicate="toggleDuplicate"
                       :show-validation="showValidation"
@@ -177,14 +176,18 @@
 </template>
 
 <style scoped>
-.bg-nested {
-  background-color: #f2f2f2;
-}
-
 .drag-extra {
   background-color: #dee6ed;
   border-radius: 0.5rem;
   padding: 0.5rem 0 0.5rem 0.5rem;
+}
+
+.extra {
+  margin-right: -1px;
+}
+
+.extra-nested {
+  background-color: #f2f2f2;
 }
 
 .sort-handle {

@@ -150,7 +150,8 @@ def new_record(qparams):
 
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "record", "id")
-def edit_record(id):
+@qparam("key", default=[], multiple=True)
+def edit_record(id, qparams):
     """Page to edit an existing record."""
     record = Record.query.get_active_or_404(id)
     form = EditRecordForm(record)
@@ -183,6 +184,7 @@ def edit_record(id):
         js_resources={
             "title_field": field_to_dict(form.title),
             "extras_field": field_to_dict(form.extras),
+            "edit_extra_keys": qparams["key"],
         },
     )
 

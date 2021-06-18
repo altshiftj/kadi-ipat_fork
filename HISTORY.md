@@ -14,6 +14,8 @@
   record PDF export.
 * Added a toggle to the record links graph visualization to enable or disable
   forces.
+* Added shortcuts to the metadata viewer for jumping directly to the respective
+  entry in the editor.
 
 **Fixes**
 

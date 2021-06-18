@@ -38,41 +38,53 @@
       </div>
     </div>
     <ul class="list-group mb-2">
-      <li v-for="(extra, index) in extras_"
-          :key="extra.id"
-          class="list-group-item py-1 pl-3 pr-0"
-          :class="{'bg-nested': depth % 2 == 1}"
-          style="margin-right: -1px;">
+      <li class="list-group-item extra py-1 pl-3 pr-0"
+          :class="{'extra-nested': depth % 2 == 1}"
+          v-for="(extra, index) in extras_"
+          :key="extra.id">
         <div v-if="kadi.utils.isNestedType(extra.type)">
           <div class="row align-items-center" :class="{'mb-1': extra.value.length > 0 && !extra.isCollapsed}">
-            <div class="col-md-5">
-              <collapse-item :id="extra.id"
-                             :is-collapsed="extra.isCollapsed"
-                             show-icon-class=""
+            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
+              <collapse-item show-icon-class=""
                              hide-icon-class=""
+                             :id="extra.id"
+                             :is-collapsed="extra.isCollapsed"
                              @collapse="extra.isCollapsed = $event">
                 <strong>{{ extra.key || `(${index + 1})` }}</strong>
               </collapse-item>
             </div>
-            <div :class="{'col-md-4': showValidation, 'col-md-5': !showValidation}">
-              <collapse-item :id="extra.id"
-                             :is-collapsed="extra.isCollapsed"
-                             show-icon-class=""
+            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
+              <collapse-item show-icon-class=""
                              hide-icon-class=""
+                             :id="extra.id"
+                             :is-collapsed="extra.isCollapsed"
                              @collapse="extra.isCollapsed = $event"
                              v-if="extra.isCollapsed && extra.value.length > 0">
                 <strong>{...}</strong>
               </collapse-item>
             </div>
-            <div class="col-md-2 text-muted" :class="{'d-md-flex justify-content-end': !showValidation}">
-              <small :class="{'mr-3': !showValidation}">{{ extra.type | prettyTypeName | capitalize }}</small>
+            <div class="col-md-2 d-md-flex justify-content-end">
+              <small class="text-muted" :class="{'mr-3': !showToolbar}">
+                {{ extra.type | prettyTypeName | capitalize }}
+              </small>
+            </div>
+            <div class="col-md-2 d-md-flex justify-content-end" v-if="showToolbar">
+              <a title="Edit extra"
+                 :class="toolbarBtnClasses"
+                 :href="getEditLink(extra, index)"
+                 v-if="editEndpoint">
+                <i class="fas fa-pencil-alt"></i>
+                <span class="d-md-none">Edit extra</span>
+              </a>
             </div>
           </div>
           <div v-if="extra.value.length > 0">
             <div :id="extra.id" class="collapse show">
               <metadata-viewer :extras="extra.value"
+                               :edit-endpoint="editEndpoint"
                                :show-validation="showValidation"
                                :nested-type="extra.type"
+                               :nested-keys="[...nestedKeys, extra.key || index]"
                                :depth="depth + 1">
               </metadata-viewer>
             </div>
@@ -80,8 +92,10 @@
         </div>
         <div v-if="!kadi.utils.isNestedType(extra.type)">
           <div class="row align-items-center">
-            <div class="col-md-5">{{ extra.key || `(${index + 1})` }}</div>
-            <div :class="{'col-md-4': showValidation, 'col-md-5': !showValidation}">
+            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
+              {{ extra.key || `(${index + 1})` }}
+            </div>
+            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
               <span v-if="extra.value !== null">
                 <span v-if="extra.type === 'date'">
                   <local-timestamp :timestamp="extra.value"></local-timestamp>
@@ -93,14 +107,25 @@
               </span>
               <span class="text-muted">{{ extra.unit }}</span>
             </div>
-            <div class="col-md-2 text-muted" :class="{'d-md-flex justify-content-end': !showValidation}">
-              <small :class="{'mr-3': !showValidation}">{{ extra.type | prettyTypeName | capitalize }}</small>
+            <div class="col-md-2 d-md-flex justify-content-end">
+              <small class="text-muted" :class="{'mr-3': !showToolbar}">
+                {{ extra.type | prettyTypeName | capitalize }}
+              </small>
             </div>
-            <div class="col-md-1 d-md-flex justify-content-end" v-if="showValidation && extra.validation">
+            <div class="col-md-2 d-md-flex justify-content-end" v-if="showToolbar">
+              <a title="Edit extra"
+                 :class="toolbarBtnClasses"
+                 :href="getEditLink(extra, index)"
+                 v-if="editEndpoint">
+                <i class="fas fa-pencil-alt"></i>
+                <span class="d-md-none">Edit extra</span>
+              </a>
               <button type="button"
-                      class="btn btn-sm btn-link text-muted py-0 px-0 px-md-2 mr-1"
                       title="Toggle validation"
-                      @click="extra.showValidation = !extra.showValidation">
+                      class="d-block d-md-inline"
+                      :class="toolbarBtnClasses"
+                      @click="extra.showValidation = !extra.showValidation"
+                      v-if="showValidation && extra.validation">
                 <i class="fas fa-chevron-up" v-if="extra.showValidation"></i>
                 <i class="fas fa-chevron-down" v-else></i>
                 <span class="d-md-none">Toggle validation</span>
@@ -109,8 +134,8 @@
           </div>
           <div class="mt-3" v-if="extra.showValidation">
             <div class="row text-muted mb-2 mb-md-0" v-for="(value, key) in extra.validation" :key="key">
-              <div class="col-md-5">{{ key | capitalize }}</div>
-              <div class="col-md-4">{{ value }}</div>
+              <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">{{ key | capitalize }}</div>
+              <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">{{ value }}</div>
             </div>
           </div>
         </div>
@@ -120,7 +145,11 @@
 </template>
 
 <style scoped>
-.bg-nested {
+.extra {
+  margin-right: -1px;
+}
+
+.extra-nested {
   background-color: #f2f2f2;
 }
 </style>
@@ -135,6 +164,14 @@ export default {
   },
   props: {
     extras: Array,
+    editEndpoint: {
+      type: String,
+      default: null,
+    },
+    editParam: {
+      type: String,
+      default: 'key',
+    },
     showValidation: {
       type: Boolean,
       default: false,
@@ -143,12 +180,22 @@ export default {
       type: String,
       default: null,
     },
+    nestedKeys: {
+      type: Array,
+      default: () => [],
+    },
     depth: {
       type: Number,
       default: 0,
     },
   },
   computed: {
+    toolbarBtnClasses() {
+      return 'btn btn-sm text-muted py-0 px-0 px-md-2 mr-1';
+    },
+    showToolbar() {
+      return this.editEndpoint !== null || this.showValidation;
+    },
     hasNestedType() {
       for (const extra of this.extras_) {
         if (kadi.utils.isNestedType(extra.type)) {
@@ -172,6 +219,19 @@ export default {
       this.visitExtras(extras, (extra) => extra.isCollapsed = collapse);
       // Take the collapse cooldown into account.
       window.setTimeout(() => this.isCollapsing = false, 400);
+    },
+    getEditLink(extra, index) {
+      const url = new URL(this.editEndpoint);
+      const params = new URLSearchParams(url.search);
+
+      for (const key of this.nestedKeys) {
+        params.append(this.editParam, key);
+      }
+      params.append(this.editParam, extra.key || index);
+
+
+      url.search = params;
+      return url.toString();
     },
   },
   created() {

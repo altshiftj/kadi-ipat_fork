@@ -80,7 +80,10 @@
 <hr>
 
 {% if record.extras %}
-  <metadata-viewer :extras="kadi.js_resources.extras">
+  {% set can_update = has_permission(current_user, "update", "record", record.id) %}
+
+  <metadata-viewer {% if can_update %}edit-endpoint="{{ url_for('records.edit_record', id=record.id) }}"{% endif %}
+                   :extras="kadi.js_resources.extras">
     <p>
       <strong>{% trans %}Extra metadata{% endtrans %}</strong>
       <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>

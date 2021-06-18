@@ -28,6 +28,8 @@
 
 {% snippet "resources/basic_info", resource=template %}
 
+{% set can_update = has_permission(current_user, "update", "template", template.id) %}
+
 <hr>
 <p>
   <strong>{% trans %}Template data{% endtrans %}</strong>
@@ -68,13 +70,22 @@
 
       {% if template.data.get("extras") %}
         <strong>{% trans %}Extras{% endtrans %}</strong>
-        <metadata-viewer :extras="{{ template.data.extras | force_json }}" :show-validation="true"></metadata-viewer>
+        <metadata-viewer {% if can_update %}
+                         edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
+                         {% endif %}
+                         :extras="{{ template.data.extras | force_json }}"
+                         :show-validation="true">
+        </metadata-viewer>
       {% endif %}
 
     {% elif template.type == "extras" %}
 
       {% if template.data %}
-        <metadata-viewer :extras="{{ template.data | force_json }}" :show-validation="true">
+        <metadata-viewer {% if can_update %}
+                         edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
+                         {% endif %}
+                         :extras="{{ template.data | force_json }}"
+                         :show-validation="true">
           <strong>{% trans %}Extras{% endtrans %}</strong>
         </metadata-viewer>
       {% else %}
