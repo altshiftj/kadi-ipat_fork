@@ -88,7 +88,7 @@ fi
 info "Installing dependencies..."
 
 apt update
-apt install -y openssl libmagic1 python3 virtualenv postgresql redis-server elasticsearch \
+apt install -y libmagic1 build-essential python3-dev libpq-dev openssl python3 virtualenv postgresql elasticsearch redis-server \
                uwsgi uwsgi-plugin-python3 apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
 
 

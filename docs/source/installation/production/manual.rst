@@ -189,13 +189,14 @@ as ``SERVER_NAME``):
 
 .. code-block:: bash
 
+    sudo apt install openssl
     sudo openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt -subj "/CN=<server_name>" -addext "subjectAltName=DNS:<server_name>"
 
 .. note::
     A proper certificate may also be obtained from `Let's Encrypt
     <https://letsencrypt.org>`__ for free. This is easiest done using their
     `Certbot <https://certbot.eff.org>`__ utility. For this to work, the server
-    needs to be reachable externally on port 80.
+    should already be reachable externally on port 80.
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:

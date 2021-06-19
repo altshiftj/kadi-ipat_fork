@@ -25,14 +25,12 @@ The rest of the documentation assumes Virtualenv is installed.
 Libraries
 ~~~~~~~~~
 
-Some libraries used in the project depend on external libraries themselves.
-Those should normally be installed already, but may have to be installed
-seperately in some cases. The following install command lists all of those
-libraries:
+Some external libraries and tools are required as dependencies for some Python
+packages. The following command installs all of them:
 
 .. code-block:: bash
 
-    sudo apt install libmagic1
+    sudo apt install libmagic1 build-essential python3-dev libpq-dev
 
 PostgreSQL
 ~~~~~~~~~~

@@ -17,6 +17,9 @@
 * Added shortcuts to the metadata viewer for jumping directly to the respective
   entry in the editor.
 * Added an SVG export functionality to the record links graph.
+* Replaced the `psycopg2-binary` Python package with `psycopg2`. As installing
+  it requires some build prerequisites, the packages `build-essential`,
+  `python3-dev` and `libpq-dev` need to be installed first, e.g. via `apt`.
 
 **Fixes**
 
