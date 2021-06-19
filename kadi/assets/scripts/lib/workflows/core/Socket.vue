@@ -36,7 +36,7 @@ $bg-str: #6b9fff;
   align-items: center;
   background: white;
   border: 2px solid lighten($connection-color, 15%);
-  border-radius: $socket-size / 2;
+  border-radius: $socket-size * 0.5;
   box-sizing: border-box;
   cursor: pointer;
   display: inline-flex;
@@ -54,11 +54,11 @@ $bg-str: #6b9fff;
   }
 
   &.input {
-    margin-left: -$socket-size / 2;
+    margin-left: -$socket-size * 0.5;
   }
 
   &.output {
-    margin-right: -$socket-size / 2;
+    margin-right: -$socket-size * 0.5;
   }
 
   &.used {

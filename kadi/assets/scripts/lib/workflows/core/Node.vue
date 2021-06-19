@@ -90,7 +90,7 @@ $io-margin: 5px;
   }
 
   .control {
-    padding: $socket-margin $socket-size / 2 + $socket-margin;
+    padding: $socket-margin $socket-size * 0.5 + $socket-margin;
   }
 
   .input {

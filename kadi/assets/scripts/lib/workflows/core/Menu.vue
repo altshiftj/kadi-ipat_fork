@@ -31,7 +31,7 @@
 
 .context-menu {
   left: 0;
-  margin-left: -$context-menu-width / 2;
+  margin-left: -$context-menu-width * 0.5;
   margin-top: -20px;
   padding: 10px;
   position: fixed;
