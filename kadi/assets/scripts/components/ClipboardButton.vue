@@ -33,6 +33,7 @@ export default {
         const textarea = document.createElement('textarea');
         textarea.textContent = this.content;
         textarea.style.position = 'fixed';
+
         document.body.appendChild(textarea);
         textarea.select();
 

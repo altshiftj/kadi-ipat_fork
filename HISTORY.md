@@ -16,6 +16,7 @@
   forces.
 * Added shortcuts to the metadata viewer for jumping directly to the respective
   entry in the editor.
+* Added an SVG export functionality to the record links graph.
 
 **Fixes**
 
@@ -34,12 +35,12 @@
 * Added a direct selection of image record files to all markdown fields.
 * Added additional allowed socket combinations and the ability to view them
   when hovering over a socket in experimental workflow editor.
-* Added a new configuration value ``ELASTICSEARCH_CONFIG`` to further customize
+* Added a new configuration value `ELASTICSEARCH_CONFIG` to further customize
   the Elasticsearch connection for more intricate setups.
 * Adjusted the Elasticsearch configuration in the installation script and
   documentation for the described single-node setup. In existing installations
   the appropriate configuration file (likely
-  ``/etc/elasticsearch/elasticsearch.yml``) should be rechecked.
+  `/etc/elasticsearch/elasticsearch.yml`) should be rechecked.
 * Updated the structure of the documentation as well as some installation and
   configuration sections.
 * Added support for environment tools in experimental workflow functionality.
@@ -50,8 +51,8 @@
   misplaced images.
 * Fixed broken scrolling behaviour in experimental workflow editor for some
   OS/browser combinations.
-* Replaced the broken ``kadi utils secret-key`` command with using
-  ``/dev/urandom`` directly in the installation instructions and script.
+* Replaced the broken `kadi utils secret-key` command with using `/dev/urandom`
+  directly in the installation instructions and script.
 
 ## 0.13.0 (2021-05-20)
 
@@ -77,8 +78,8 @@
 
 **Changes**
 
-* Added a general ``active_directory`` flag for the LDAP authentication
-  configuration, which also replaces the ``supports_std_exop`` flag.
+* Added a general `active_directory` flag for the LDAP authentication
+  configuration, which also replaces the `supports_std_exop` flag.
 * Improved the installation and configuration instructions in the
   documentation.
 * Added a toggle to view the record metadata validation in the template
@@ -118,7 +119,7 @@
 
 **Fixes**
 
-* Fixed ``utils`` commands potentially using the wrong path value for virtual
+* Fixed `utils` commands potentially using the wrong path value for virtual
   environments.
 
 ## 0.9.0 (2021-03-24)
@@ -131,8 +132,8 @@
 * Added the ability to specify optional validation instructions for the generic
   record metadata. This can be done both in templates and the actual records
   and is mainly intended for use in the graphical metadata editor to facilitate
-  the manual entry of metadata. In the first version, ``required`` and
-  ``options`` are supported.
+  the manual entry of metadata. In the first version, `required` and `options`
+  are supported.
 
 **Fixes**
 

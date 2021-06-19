@@ -37,6 +37,9 @@
               @click="forceDisabled = !forceDisabled">
         <i class="fas fa-thumbtack"></i>
       </button>
+      <button title="Download graph" type="button" :class="toolbarBtnClasses" @click="downloadGraph">
+        <i class="fas fa-download"></i>
+      </button>
       <button title="Reset view" type="button" :class="toolbarBtnClasses" @click="resetView">
         <i class="fas fa-eye"></i>
       </button>
@@ -145,6 +148,35 @@ export default {
     getTypeColor(scale, type, darker = false) {
       const color = type === null ? 'grey' : scale(type);
       return darker ? d3.color(color).darker(1) : color;
+    },
+    downloadGraph() {
+      const svg = this.svg.node().cloneNode();
+      const graph = this.graphContainer.node().cloneNode(true);
+      const defs = this.svg.node().getElementsByTagName('defs')[0].cloneNode(true);
+
+      svg.append(graph);
+      svg.append(defs);
+
+      const margin = 15;
+      const bbox = this.graphContainer.node().getBBox();
+
+      svg.setAttribute('width', bbox.width + (margin * 2));
+      svg.setAttribute('height', bbox.height + (margin * 2));
+      graph.setAttribute('transform', `translate(${-bbox.x + margin},${-bbox.y + margin}) scale(1)`);
+
+      const xmlString = `<?xml version="1.0" encoding="utf-8"?>${new XMLSerializer().serializeToString(svg)}`;
+      const svgData = `data:image/svg+xml;base64,${window.btoa(xmlString)}`;
+
+      const startNode = this.nodes.find((node) => node.id === this.startRecord);
+      const filename = `${startNode ? startNode.identifier : 'links'}.svg`;
+
+      const a = document.createElement('a');
+      a.href = svgData;
+      a.download = filename;
+
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     },
     resetView() {
       const startNode = this.nodes.find((node) => node.id === this.startRecord);
@@ -339,12 +371,14 @@ export default {
         .attr('x', (radius * 3) + padding)
         .attr('y', (d, i) => ((i + 1) * radius) + (i * (radius + padding)) + padding)
         .attr('dy', 5)
-        .style('fill', (d) => this.getTypeColor(colorScale, d, true))
+        .style('font-family', 'sans-serif')
         .style('font-style', (d) => (d === null ? 'italic' : 'normal'))
+        .style('fill', (d) => this.getTypeColor(colorScale, d, true))
         .style('cursor', 'default')
         .filter((d) => d !== null)
         .append('title')
-        .text((d) => typesMap.get(d).type_full);
+        .text((d) => typesMap.get(d).type_full)
+        .style('font-family', 'sans-serif');
 
       // Draw the links.
       const linkGroup = this.graphContainer
@@ -378,11 +412,13 @@ export default {
         .append('text')
         .text((d) => d.name)
         .attr('class', `link-label-${this.suffix}`)
+        .style('font-family', 'sans-serif')
         .style('font-size', '85%')
         .style('text-anchor', 'middle')
         .style('cursor', 'default')
         .append('title')
-        .text((d) => d.name_full);
+        .text((d) => d.name_full)
+        .style('font-family', 'sans-serif');
 
       // Draw the nodes.
       const nodeGroup = this.graphContainer
@@ -428,23 +464,27 @@ export default {
         .append('text')
         .text((d) => `@${d.identifier}`)
         .attr('dy', 30)
+        .style('font-family', 'sans-serif')
         .style('font-weight', 'bold')
         .style('text-anchor', 'middle')
         .on('mouseover', (e) => d3.select(e.target).style('fill', '#2c3e50'))
         .on('mouseout', (e) => d3.select(e.target).style('fill', 'black'))
         .append('title')
-        .text((d) => d.identifier_full);
+        .text((d) => d.identifier_full)
+        .style('font-family', 'sans-serif');
 
       nodeGroup
         .filter((d) => d.type !== null)
         .append('text')
         .text((d) => d.type)
         .attr('dy', 45)
+        .style('font-family', 'sans-serif')
         .style('font-size', '70%')
         .style('text-anchor', 'middle')
         .style('cursor', 'default')
         .append('title')
-        .text((d) => d.type_full);
+        .text((d) => d.type_full)
+        .style('font-family', 'sans-serif');
 
       // Initialize and restart the simulation.
       this.simulation.nodes(this.nodes);
