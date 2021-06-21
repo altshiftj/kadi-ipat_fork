@@ -50,7 +50,7 @@
           <i class="fas fa-redo"></i>
         </button>
         <div class="mb-2" v-if="imageSelectionActive && !previewActive">
-          <dynamic-selection placeholder="Select an uploaded image"
+          <dynamic-selection placeholder="Select an uploaded JPEG or PNG image"
                              container-classes="select2-single-sm"
                              :endpoint="imageEndpoint"
                              :reset-on-select="true"

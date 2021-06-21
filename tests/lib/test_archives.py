@@ -21,14 +21,14 @@ from kadi.lib.archives import get_archive_contents
 
 def test_get_archive_contents():
     """Test if determining the contents of an archive works correctly."""
-    zip_buffer = BytesIO()
+    archive_data = BytesIO()
     filename = "test.txt"
     file_content = "test"
 
-    with zipfile.ZipFile(zip_buffer, mode="w", compression=zipfile.ZIP_DEFLATED) as f:
+    with zipfile.ZipFile(archive_data, mode="w", compression=zipfile.ZIP_DEFLATED) as f:
         f.writestr(filename, file_content)
 
-    assert get_archive_contents(zip_buffer, "application/zip") == [
+    assert get_archive_contents(archive_data, "application/zip") == [
         {"name": filename, "size": len(file_content), "is_dir": False}
     ]
 

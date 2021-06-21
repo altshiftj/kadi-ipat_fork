@@ -53,10 +53,10 @@ def get_export_data(collection, export_type):
     if export_type == "qr":
         image = qrcode.make(url_for("collections.view_collection", id=collection.id))
 
-        data = BytesIO()
-        image.save(data, format="PNG")
-        data.seek(0)
+        image_data = BytesIO()
+        image.save(image_data, format="PNG")
+        image_data.seek(0)
 
-        return data
+        return image_data
 
     return None

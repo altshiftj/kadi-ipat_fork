@@ -26,7 +26,7 @@ from kadi.lib.conversion import clamp
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_selected_resources
-from kadi.lib.web import download_bytes
+from kadi.lib.web import download_stream
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -60,20 +60,19 @@ def get_record_export(id, export_type, qparams):
     record = Record.query.get_active_or_404(id)
 
     if export_type == "json":
-        data = get_export_data(record, export_type)
         return download_string(
-            data,
+            get_export_data(record, export_type),
+            f"{record.identifier}.json",
             as_attachment=qparams["download"],
-            filename=f"{record.identifier}.json",
         )
 
     if export_type in ["pdf", "qr"]:
         if qparams["preview"] or qparams["download"]:
             file_ext = "pdf" if export_type == "pdf" else "png"
-            return download_bytes(
+            return download_stream(
                 get_export_data(record, export_type),
+                f"{record.identifier}.{file_ext}",
                 as_attachment=qparams["download"],
-                filename=f"{record.identifier}.{file_ext}",
             )
 
         return json_response(
@@ -138,7 +137,7 @@ def preview_file(record_id, file_id):
 
     if (
         file.magic_mimetype
-        in current_app.config["IMAGE_MIMETYPES"] + ["application/pdf"]
+        in [*current_app.config["IMAGE_MIMETYPES"], "application/pdf"]
         and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
     ):
         response = _preview_file(file)

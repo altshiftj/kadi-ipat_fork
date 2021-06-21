@@ -369,8 +369,8 @@ def dummy_image():
     """Fixture to create an in-memory JPEG image with a single white pixel."""
     image = Image.new("RGB", size=(1, 1), color=(255, 255, 255))
 
-    file = BytesIO()
-    image.save(file, format="JPEG")
-    file.seek(0)
+    image_data = BytesIO()
+    image.save(image_data, format="JPEG")
+    image_data.seek(0)
 
-    return file
+    return image_data

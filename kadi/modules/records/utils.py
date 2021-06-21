@@ -460,20 +460,20 @@ def get_export_data(record, export_type, user=None):
     if export_type == "qr":
         image = qrcode.make(url_for("records.view_record", id=record.id))
 
-        data = BytesIO()
-        image.save(data, format="PNG")
-        data.seek(0)
+        image_data = BytesIO()
+        image.save(image_data, format="PNG")
+        image_data.seek(0)
 
-        return data
+        return image_data
 
     if export_type == "pdf":
         pdf = RecordPDF(record, user=user)
 
-        data = BytesIO()
-        pdf.output(data)
-        data.seek(0)
+        pdf_data = BytesIO()
+        pdf.output(pdf_data)
+        pdf_data.seek(0)
 
-        return data
+        return pdf_data
 
     return None
 

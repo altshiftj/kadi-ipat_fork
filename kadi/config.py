@@ -161,7 +161,7 @@ class BaseConfig:
 
     FRONTEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "assets", "translations")
 
-    # Valid MIME types for image previews as well as user and group images.
+    # Valid MIME types for direct image previews and user and group images.
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY

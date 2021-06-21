@@ -21,7 +21,7 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.resources.api import get_selected_resources
-from kadi.lib.web import download_bytes
+from kadi.lib.web import download_stream
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -46,19 +46,18 @@ def get_collection_export(id, export_type, qparams):
     collection = Collection.query.get_active_or_404(id)
 
     if export_type == "json":
-        data = get_export_data(collection, export_type)
         return download_string(
-            data,
+            get_export_data(collection, export_type),
+            f"{collection.identifier}.json",
             as_attachment=qparams["download"],
-            filename=f"{collection.identifier}.json",
         )
 
     if export_type == "qr":
         if qparams["preview"] or qparams["download"]:
-            return download_bytes(
+            return download_stream(
                 get_export_data(collection, export_type),
+                f"{collection.identifier}.png",
                 as_attachment=qparams["download"],
-                filename=f"{collection.identifier}.png",
             )
 
         return json_response(

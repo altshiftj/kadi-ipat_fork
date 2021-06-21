@@ -11,12 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import base64
 import csv
 import json
+from io import BytesIO
 
 import chardet
 from flask import current_app
 from flask import send_file
+from PIL import Image
 
 from .files import open_file
 from kadi.lib.archives import get_archive_contents
@@ -98,6 +101,25 @@ def _get_csv_preview(file, encoding):
     return None
 
 
+def _get_image_thumbnail(file):
+    image_data = BytesIO()
+
+    with open_file(file) as f:
+        if f is None:
+            return None
+
+        try:
+            with Image.open(f) as image:
+                image.thumbnail((1024, 1024))
+                image.save(image_data, format="PNG")
+
+            image_data = base64.b64encode(image_data.getvalue()).decode()
+        except:
+            return None
+
+    return f"data:image/png;base64,{image_data}"
+
+
 def _get_text_preview(file, encoding):
     try:
         with open_file(file, mode="r", encoding=encoding) as f:
@@ -146,6 +168,7 @@ def _get_builtin_preview_data(file):
             if preview_data is not None:
                 return "csv", preview_data
 
+    # Images that can be previewed directly.
     if (
         file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]
         and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
@@ -153,6 +176,19 @@ def _get_builtin_preview_data(file):
         return "image", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )
+
+    # Images that need to be converted before previewing them.
+    if file.magic_mimetype in [
+        "image/bmp",
+        "image/gif",
+        "image/tiff",
+        "image/x-bmp",
+        "image/x-ms-bmp",
+    ]:
+        thumbnail = _get_image_thumbnail(file)
+
+        if thumbnail is not None:
+            return "image", thumbnail
 
     if file.magic_mimetype == "text/plain" and file.mimetype == "text/markdown":
         encoding = _get_encoding(file)

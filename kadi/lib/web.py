@@ -221,18 +221,20 @@ def static_url(filename):
     return url_for("static", filename=manifest_mapping.get(filename, filename))
 
 
-def download_bytes(data, as_attachment=True, filename="file", mimetype=None):
-    """Send binary data as file to a client.
+def download_stream(data, download_name, as_attachment=True, mimetype=None):
+    """Send a binary stream as file to a client.
 
-    :param data: The data to send, which should be an in-memory binary stream.
+    :param data: The in-memory binary stream to send.
+    :param download_name: The default name the browser should use when downloading the
+        file.
     :param as_attachment: (optional) Flag indicating whether the file should be sent as
-        an attachment.
-    :param filename: (optional) The name of the file.
+        an attachment instead of displaying it in the browser.
     :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type
         based on the given filename or ``"application/octet-stream"`` if it cannot be
         guessed.
     :return: The response object.
     """
+
     # Older versions of uwsgi do not support file-like objects, so Flask's "send_file"
     # function cannot be used here, as it tries to delegate to the file wrapper of the
     # WSGI server. We bypass that here by building the response manually. See also:
@@ -240,11 +242,13 @@ def download_bytes(data, as_attachment=True, filename="file", mimetype=None):
     # * https://www.pythonanywhere.com/forums/topic/13570/
 
     if mimetype is None:
-        mimetype = guess_type(filename)[0] or "application/octet-stream"
+        mimetype = guess_type(download_name)[0] or "application/octet-stream"
 
     headers = {}
     if as_attachment:
-        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+        headers["Content-Disposition"] = f'attachment; filename="{download_name}"'
+    else:
+        headers["Content-Disposition"] = f'inline; filename="{download_name}"'
 
     response = current_app.response_class(
         FileWrapper(data), mimetype=mimetype, headers=headers, direct_passthrough=True
@@ -253,22 +257,19 @@ def download_bytes(data, as_attachment=True, filename="file", mimetype=None):
     return response
 
 
-def download_string(data, as_attachment=True, filename="file", mimetype=None):
-    """Send string data as UTF-8 encoded file to a client.
+def download_string(data, download_name, as_attachment=True, mimetype=None):
+    """Send UTF-8 encoded text data as file to a client.
 
     :param data: The string data to send.
-    :param as_attachment: (optional) Flag indicating whether the file should be sent as
-        an attachment.
-    :param filename: (optional) The name of the file.
-    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type
-        based on the given filename or ``"application/octet-stream"`` if it cannot be
-        guessed.
+    :param download_name: See :func:`download_stream`.
+    :param as_attachment: (optional) See :func:`download_stream`.
+    :param mimetype: (optional) See :func:`download_stream`.
     :return: The response object.
     """
-    return download_bytes(
+    return download_stream(
         BytesIO(data.encode()),
+        download_name,
         as_attachment=as_attachment,
-        filename=filename,
         mimetype=mimetype,
     )
 

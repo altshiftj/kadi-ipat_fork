@@ -149,7 +149,7 @@ new Vue({
       axios.get(kadi.js_resources.current_file_endpoint)
         .then((response) => {
           const data = response.data;
-          if (['image/png', 'image/jpeg'].includes(data.magic_mimetype)) {
+          if (['image/jpeg', 'image/png'].includes(data.magic_mimetype)) {
             this.currentDrawing = data;
             this.filenameDrawing = data.name;
             this.drawingUrl = data._links.download;

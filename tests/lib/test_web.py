@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 from flask import current_app
 
-from kadi.lib.web import download_bytes
+from kadi.lib.web import download_stream
 from kadi.lib.web import download_string
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
@@ -65,10 +65,10 @@ def test_static_url(monkeypatch):
     assert static_url("foo") == f"{base_url}/static/bar"
 
 
-def test_download_bytes():
-    """Test if downloading bytes works correctly."""
+def test_download_stream():
+    """Test if downloading binary streams works correctly."""
     data = b"test"
-    response = download_bytes(BytesIO(data), filename="test.dat")
+    response = download_stream(BytesIO(data), "test.dat")
     response.direct_passthrough = False
 
     assert response.status_code == 200
@@ -80,7 +80,7 @@ def test_download_bytes():
 def test_download_string():
     """Test if downloading strings works correctly."""
     data = "test"
-    response = download_string(data, filename="test.txt")
+    response = download_string(data, "test.txt")
     response.direct_passthrough = False
 
     assert response.status_code == 200

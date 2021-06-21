@@ -2,14 +2,10 @@
 
 ## 0.15.0 (Unreleased)
 
-**Changes**
+**Additions**
 
-* Changed the functionality to retrieve a user's groups in the API and UI to
-  retrieve either created or common groups.
 * Added a new filter parameter to the group search API and UI to retrieve only
   groups with membership.
-* Use existing archives if possible when downloading multiple record files as
-  long as they are still up to date.
 * Added sections and information about record links and collections to the
   record PDF export.
 * Added a toggle to the record links graph visualization to enable or disable
@@ -17,8 +13,16 @@
 * Added shortcuts to the metadata viewer for jumping directly to the respective
   entry in the editor.
 * Added an SVG export functionality to the record links graph.
+* Added previews for BMP, TIFF and GIF image files.
+
+**Changes**
+
+* Changed the functionality to retrieve a user's groups in the API and UI to
+  retrieve either created or common groups.
+* Use existing archives if possible when downloading multiple record files as
+  long as they are still up to date.
 * Replaced the `psycopg2-binary` Python package with `psycopg2`. As installing
-  it requires some build prerequisites, the packages `build-essential`,
+  it requires additional build prerequisites, the packages `build-essential`,
   `python3-dev` and `libpq-dev` need to be installed first, e.g. via `apt`.
 
 **Fixes**

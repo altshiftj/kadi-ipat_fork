@@ -358,6 +358,7 @@ export default {
 
     loadFromUrl(url) {
       const image = new Image();
+
       image.onload = () => {
         let width = image.width;
         if (width > this.maxSize) {
@@ -378,6 +379,8 @@ export default {
 
         this.resetView();
       };
+      image.onerror = () => kadi.alert('Error loading image.');
+
       image.src = url;
     },
 
