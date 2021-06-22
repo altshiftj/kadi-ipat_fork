@@ -167,7 +167,7 @@ export class ToolComponent extends BaseComponent {
           name: port.name,
           char: port.shortName,
           type: port.type,
-          required: port.required,
+          required: port.required || false,
         };
         tool.param.push(param);
       }
@@ -180,21 +180,21 @@ export class ToolComponent extends BaseComponent {
     if (io.param) {
       return {
         name: io.param.name,
+        shortName: io.param.char,
         type: io.param.type,
+        required: io.param.required,
         port_direction: direction,
         port_index: index,
-        required: io.param.required,
-        shortName: io.param.char,
       };
     }
 
     return {
       name: io.name,
+      shortName: null,
       type: io.key,
+      required: false,
       port_direction: direction,
       port_index: index,
-      required: false,
-      shortName: null,
     };
   }
 
@@ -209,35 +209,37 @@ export class ToolComponent extends BaseComponent {
     for (let i = 0; i < this.tool.param.length; i++) {
       const param = this.tool.param[i];
       const paramName = param.name || `arg${i}`;
-      let input = null;
+
+      let title = null;
+      let socket = null;
 
       switch (param.type) {
       case 'string':
-        input = new Rete.Input(`in${i}`, `String: ${paramName}`, sockets.str);
+        title = `String: ${paramName}`;
+        socket = sockets.str;
         break;
       case 'int':
       case 'long':
-        input = new Rete.Input(`in${i}`, `Integer: ${paramName}`, sockets.int);
+        title = `Integer: ${paramName}`;
+        socket = sockets.int;
         break;
       case 'float':
       case 'real':
-        input = new Rete.Input(`in${i}`, `Float: ${paramName}`, sockets.float);
+        title = `Float: ${paramName}`;
+        socket = sockets.float;
         break;
       case 'bool':
       case 'flag':
-        input = new Rete.Input(`in${i}`, `Boolean: ${paramName}`, sockets.bool);
+        title = `Boolean: ${paramName}`;
+        socket = sockets.bool;
         break;
       default:
-        input = new Rete.Input(`in${i}`, `${kadi.utils.capitalize(param.type)}: ${paramName}`, sockets.str);
+        title = `${kadi.utils.capitalize(param.type)}: ${paramName}`;
+        socket = sockets.str;
       }
 
-      input.param = {
-        name: param.name,
-        char: param.char,
-        type: param.type,
-        required: param.required || false,
-      };
-
+      const input = new Rete.Input(`in${i}`, title, socket);
+      input.param = param;
       node.addInput(input);
     }
 

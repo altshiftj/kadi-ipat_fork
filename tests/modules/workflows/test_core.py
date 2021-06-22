@@ -24,7 +24,7 @@ def test_parse_tool(monkeypatch, tmp_path, new_file):
         magic_mimetype="application/x-tool+xml",
         file_data=b"""
         <program name="test" version="1.0.0">
-            <param name="test" type="test" char="t" required="true"></param>
+            <param name="test" type="string" char="t" required="true"></param>
         </program>
         """,
     )
@@ -32,5 +32,5 @@ def test_parse_tool(monkeypatch, tmp_path, new_file):
         "name": "test",
         "version": "1.0.0",
         "type": "program",
-        "param": [{"name": "test", "type": "test", "char": "t", "required": True}],
+        "param": [{"name": "test", "type": "string", "char": "t", "required": True}],
     }

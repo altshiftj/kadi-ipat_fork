@@ -48,10 +48,10 @@
         <div v-if="exportData">
           {% if export_type == "json" %}
             <div class="card-body">
-              <pre style="max-height: 50vh;">{$ exportData $}</pre>
+              <pre class="vh-50">{$ exportData $}</pre>
             </div>
           {% elif export_type == "pdf" %}
-            <iframe class="w-100" frameborder="0" style="height: 75vh;" :src="exportData" allowfullscreen></iframe>
+            <iframe class="w-100 vh-75" frameborder="0" allowfullscreen :src="exportData"></iframe>
           {% elif export_type == "qr" %}
             <div class="text-center">
               <img class="img-fluid" :src="exportData">

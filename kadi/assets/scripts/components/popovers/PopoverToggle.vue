@@ -18,10 +18,10 @@
  --><a tabindex="-1" data-toggle="popover" style="cursor: pointer;" :class="toggleClass" ref="toggle"><!--
    --><slot name="toggle"></slot><!--
  --></a><!--
- --><span style="display: none;" ref="popoverContent"><!--
+ --><span class="d-none" ref="popoverContent"><!--
    --><slot name="content"></slot><!--
  --></span><!--
- --><span style="display: none;" ref="popoverTitle"><!--
+ --><span class="d-none" ref="popoverTitle"><!--
    --><slot name="title"><!--
      --><span class="d-flex justify-content-between align-items-center" v-if="title || trigger === 'click'"><!--
        --><strong>{{ title }}</strong><!--
