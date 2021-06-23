@@ -16,13 +16,10 @@ set -e
 
 cd "$(dirname $(readlink -f $0))/.."
 
-# Install or update the application.
-pip3 install -e .
+# Make sure the application is installed and all packages are up to date.
+pip3 install -e .[dev]
 
-# Install the package builder and the publishing utility.
-pip3 install build twine -U
-
-# Build all assets and translations.
+# Build the assets and translations.
 kadi assets build
 kadi i18n compile
 

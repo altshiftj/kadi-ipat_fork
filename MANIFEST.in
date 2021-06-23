@@ -1,2 +1,6 @@
 graft kadi
+
+include requirements.txt
+include requirements.dev.txt
+
 global-exclude *.pkl *.pyc __pycache__

@@ -34,12 +34,13 @@ Building the documentation
 
 The source files of the documentation can be found in ``docs/source``.
 Generating HTML or other output from those files requires `Sphinx
-<https://www.sphinx-doc.org/en/master/index.html>`__, which can be installed
-using the extra ``[docs]`` dependencies defined in ``setup.py``:
+<https://www.sphinx-doc.org/en/master/index.html>`__, which should be installed
+already, as well as `make <https://www.gnu.org/software/make>`__. If make is
+missing, it can be installed using the following command:
 
 .. code-block:: bash
 
-    pip install -e ${HOME}/workspace/kadi[docs]
+    sudo apt install make
 
 Afterwards, the documentation can be built using:
 
