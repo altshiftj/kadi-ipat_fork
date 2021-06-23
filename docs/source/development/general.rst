@@ -1,14 +1,14 @@
-General information
-===================
+General
+=======
 
 .. _development-general-cli:
 
 Command line interfaces
 -----------------------
 
-There are two useful command line interfaces after installing Kadi4Mat for
-running different tools or utility functions. These can be used by running the
-following commands:
+There are two useful command line interfaces (CLI) after installing Kadi4Mat
+for running different tools or utility functions. These can be used by running
+the following commands:
 
 .. code-block:: bash
 
@@ -32,8 +32,8 @@ easier in certain scenarios or environments.
 
 .. _development-general-tools:
 
-Useful tools
-------------
+Tools
+-----
 
 EditorConfig
 ~~~~~~~~~~~~
@@ -166,8 +166,8 @@ following:
 .. code-block:: bash
 
     export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python3
-    export WORKON_HOME=$HOME/.venvs
-    source $HOME/.local/bin/virtualenvwrapper.sh
+    export WORKON_HOME=${HOME}/.venvs
+    source ${HOME}/.local/bin/virtualenvwrapper.sh
 
 Please refer to the official documentation about their meaning as well as other
 possible variables that can be used, as their values differ by system and
@@ -177,6 +177,38 @@ Backend development
 -------------------
 
 .. _development-general-backend-db-models:
+
+Managing dependencies
+~~~~~~~~~~~~~~~~~~~~~
+
+All Python dependencies are managed using `pip-tools
+<https://github.com/jazzband/pip-tools>`__ to ensure that installations are
+always deterministic and reproducible. This tool can read files specifying an
+application's requirements as input and produces requirements files with pinned
+versions of all the respective dependencies and sub-dependencies.
+
+The current dependencies of the application are specified via the files
+``requirements.in`` and ``requirements.dev.in`` (for development dependencies),
+while the generated requirements files are ``requirements.txt`` and
+``requirements.dev.txt`` respectively. In order to update all dependencies at
+once, the following script that is included in the Kadi4Mat source code can be
+used:
+
+.. code-block:: bash
+
+    ${HOME}/workspace/kadi/bin/update_requirements.sh
+
+All direct dependencies that were updated should be checked afterwards for any
+breaking changes and for any potential issues that may arise in the application
+after the update.
+
+For simply checking the versions of all currently installed packages, without
+taking any version ranges into account, pip may also be used directly by
+running:
+
+.. code-block:: bash
+
+    pip list --outdated
 
 Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -228,10 +260,41 @@ run the following in a separate terminal:
     kadi assets watch
 
 This way, changes to existing files will be detected and the resulting bundles
-in ``kadi/static/dist`` will be rebuilt automatically . When adding new files,
+in ``kadi/static/dist`` will be rebuilt automatically. When adding new files,
 the command might have to be restarted to pick them up, depending on which
 directory the files reside in. See also :ref:`assets
 <apiref-project_structure-assets>`.
+
+Managing dependencies
+~~~~~~~~~~~~~~~~~~~~~
+
+All frontend dependencies are managed using `npm <https://www.npmjs.com>`__,
+the package manager of `Node.js <https://nodejs.org/en>`__. The tool uses the
+dependencies and configuration options as specified in the ``package.json``
+file. Additionally, a ``package-lock.json`` file is generated automatically
+each time the ``package.json`` file changes to ensure deterministic and
+reproducible installations.
+
+In order to check all dependencies for any updates, the following command can
+be used:
+
+.. code-block:: bash
+
+    npm outdated
+
+The outdated packages may be shown in different colors, depending on how each
+package is specified in ``package.json`` and on the magnitude of the update in
+accordance with `Semantic Versioning <https://semver.org>`__. To apply any
+updates, one of the the following commands can be used:
+
+.. code-block:: bash
+
+    npm update                  # Automatically update all packages with compatible versions.
+    npm install <package>@x.y.z # Force the update of a package, e.g. for major version updates.
+
+In case of major updates, the updated dependencies should be checked for any
+breaking changes beforehand and for any potential issues that may arise in the
+application after the update.
 
 Common issues
 -------------

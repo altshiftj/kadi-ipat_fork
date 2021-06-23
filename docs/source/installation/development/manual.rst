@@ -15,8 +15,8 @@ Node.js
 ~~~~~~~
 
 `Node.js <https://nodejs.org/en>`__, including `npm <https://www.npmjs.com>`__,
-are used for managing the frontend dependencies and building the asset bundles.
-They can be installed using:
+are used for managing the frontend dependencies and building/compiling the
+asset bundles. They can be installed using:
 
 .. code-block:: bash
 

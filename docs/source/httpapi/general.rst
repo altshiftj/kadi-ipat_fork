@@ -1,7 +1,7 @@
 .. _httpapi-general:
 
-General information
-===================
+General
+=======
 
 Using the API
 -------------

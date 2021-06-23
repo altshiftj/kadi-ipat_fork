@@ -18,7 +18,7 @@ The documentation of each endpoint includes its versions, as the implementation
 of an endpoint might not change between API versions, required access token
 scopes, query parameters and/or request data as well as status codes specific
 for the endpoint. If not otherwise noted, the common formats and status codes,
-as explained in the :ref:`general information <httpapi-general>`, apply for
+as explained in the :ref:`general <httpapi-general>` information, apply for
 each of the documented endpoints. For the representation the returned
 resources, please also check out the corresponding :ref:`Models
 <apiref-models>`.

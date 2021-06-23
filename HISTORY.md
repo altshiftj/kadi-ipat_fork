@@ -24,6 +24,7 @@
 * Replaced the `psycopg2-binary` Python package with `psycopg2`. As installing
   it requires additional build prerequisites, the packages `build-essential`,
   `python3-dev` and `libpq-dev` need to be installed first, e.g. via `apt`.
+* Pinned all Python dependencies to ensure reproducible installations.
 
 **Fixes**
 
