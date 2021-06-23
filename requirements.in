@@ -1,6 +1,6 @@
 alembic
 Authlib
-celery<5.0.0
+celery
 chardet
 click<8.0.0
 defusedxml

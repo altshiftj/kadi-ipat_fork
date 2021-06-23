@@ -265,5 +265,6 @@ pip==21.1.2
     # via pip-tools
 setuptools==57.0.0
     # via
+    #   -c requirements.txt
     #   pip-tools
     #   sphinx

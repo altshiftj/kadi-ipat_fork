@@ -12,16 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import click
-from celery.bin.celery import CeleryCommand
+from celery.bin.celery import celery as celery_cmd
 
 from kadi.cli.main import kadi
-from kadi.ext.celery import celery as _celery
 from kadi.ext.db import db
 
 
-# This wrapper command ensures that the correct celery application is used and that it
-# gets initialized correctly (by creating the Flask application as normal). It also
-# leads to an application context being pushed, which is needed for the pre- and
+# This wrapper command ensures that the correct celery application is being used and
+# that it gets initialized correctly by creating the Flask application as normal. It
+# also leads to an application context being pushed, which is needed for the pre- and
 # post-run handlers, while the tasks themselves run in their own application context.
 @kadi.command(
     context_settings={
@@ -31,7 +30,7 @@ from kadi.ext.db import db
 )
 @click.pass_context
 def celery(ctx):
-    """celery wrapper command."""
+    """Wrapper command for celery."""
 
     # Test the database connection before actually starting celery, since it might be
     # needed for persisting task information. The engine needs to be disposed
@@ -39,5 +38,5 @@ def celery(ctx):
     db.engine.connect()
     db.engine.dispose()
 
-    cmd = CeleryCommand(_celery)
-    cmd.execute_from_commandline(["kadi celery"] + ctx.args)
+    # pylint: disable=no-value-for-parameter
+    celery_cmd(["--app", "kadi.ext.celery:celery", *ctx.args])

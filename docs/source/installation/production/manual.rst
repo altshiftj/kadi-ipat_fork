@@ -251,8 +251,8 @@ and group need to be set depending on what values were set in the unit file.
     sudo mkdir /var/log/celery
     sudo chown -R kadi:www-data /var/log/celery
 
-To store temporary files, access to the ``/var/run/celery`` directory is needed
-as well. Since all directories in ``/var/run/`` are ephemeral, they have to be
+To store temporary files, access to the ``/run/celery`` directory is needed as
+well. Since all directories in ``/run`` are ephemeral, they have to be
 recreated on each reboot. To do so, an appropriate configuration has to be
 created in ``/usr/lib/tmpfiles.d``. Again, the user and group need to be set
 appropriately.

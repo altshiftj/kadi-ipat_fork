@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-CELERY_BROKER_URL = "redis://redis:6379"
+CELERY_BROKER_URL = "redis://redis:6379/0"
 ELASTICSEARCH_HOSTS = "http://elasticsearch:9200"
-RATELIMIT_STORAGE_URL = "redis://redis:6379"
+RATELIMIT_STORAGE_URL = "redis://redis:6379/0"
 SQLALCHEMY_DATABASE_URI = "postgresql://kadi:kadi@postgres:5432/kadi"

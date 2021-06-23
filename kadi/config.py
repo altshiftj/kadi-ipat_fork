@@ -33,7 +33,7 @@ class BaseConfig:
         "interval_max": 0.5,
     }
 
-    CELERY_BROKER_URL = "redis://"
+    CELERY_BROKER_URL = "redis://localhost:6379/0"
 
     CELERY_WORKER_REDIRECT_STDOUTS = False
 
@@ -72,7 +72,7 @@ class BaseConfig:
 
     RATELIMIT_HEADERS_ENABLED = True
 
-    RATELIMIT_STORAGE_URL = "redis://"
+    RATELIMIT_STORAGE_URL = "redis://localhost:6379/0"
 
     #########
     # Login #

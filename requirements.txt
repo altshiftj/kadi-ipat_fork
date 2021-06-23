@@ -8,7 +8,7 @@ alembic==1.6.5
     # via
     #   -r requirements.in
     #   flask-migrate
-amqp==2.6.1
+amqp==5.0.6
     # via kombu
 authlib==0.15.4
     # via -r requirements.in
@@ -18,7 +18,9 @@ billiard==3.6.4.0
     # via celery
 blinker==1.4
     # via sentry-sdk
-celery==4.4.7
+cached-property==1.5.2
+    # via kombu
+celery==5.1.1
     # via
     #   -r requirements.in
     #   sentry-sdk
@@ -36,7 +38,17 @@ chardet==4.0.0
 click==7.1.2
     # via
     #   -r requirements.in
+    #   celery
+    #   click-didyoumean
+    #   click-plugins
+    #   click-repl
     #   flask
+click-didyoumean==0.0.3
+    # via celery
+click-plugins==1.1.1
+    # via celery
+click-repl==0.2.0
+    # via celery
 cryptography==3.4.7
     # via
     #   authlib
@@ -101,7 +113,7 @@ jinja2==2.11.3
     #   -r requirements.in
     #   flask
     #   flask-babel
-kombu==4.6.11
+kombu==5.1.0
     # via celery
 ldap3==2.9
     # via -r requirements.in
@@ -125,6 +137,8 @@ pillow==8.2.0
     #   fpdf2
 pluggy==0.13.1
     # via -r requirements.in
+prompt-toolkit==3.0.19
+    # via click-repl
 psycopg2==2.9.1
     # via -r requirements.in
 pyasn1==0.4.8
@@ -156,6 +170,7 @@ sentry-sdk[celery,flask]==1.1.0
     # via -r requirements.in
 six==1.16.0
     # via
+    #   click-repl
     #   elasticsearch-dsl
     #   flask-limiter
     #   flask-talisman
@@ -178,12 +193,15 @@ urllib3==1.26.5
     #   elasticsearch
     #   requests
     #   sentry-sdk
-vine==1.3.0
+vine==5.0.0
     # via
     #   amqp
     #   celery
+    #   kombu
 watchdog==2.1.2
     # via werkzeug
+wcwidth==0.2.5
+    # via prompt-toolkit
 werkzeug[watchdog]==1.0.1
     # via
     #   -r requirements.in
@@ -194,3 +212,7 @@ wtforms[email]==2.3.3
     #   flask-wtf
 zipp==3.4.1
     # via importlib-metadata
+
+# The following packages are considered to be unsafe in a requirements file:
+setuptools==57.0.0
+    # via celery

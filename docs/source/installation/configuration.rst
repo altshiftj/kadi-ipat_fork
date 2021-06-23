@@ -236,8 +236,7 @@ Dependencies
     It should be safe to use the same Redis connection as for
     ``RATELIMIT_STORAGE_URL``.
 
-    Defaults to ``"redis://"``, which is a short form of
-    ``"redis://localhost:6379/0"``.
+    Defaults to ``"redis://localhost:6379/0"``.
 
 .. data:: RATELIMIT_STORAGE_URL
 
@@ -250,8 +249,7 @@ Dependencies
     It should be safe to use the same Redis connection as for
     ``CELERY_BROKER_URL``.
 
-    Defaults to ``"redis://"``, which is a short form of
-    ``"redis://localhost:6379/0"``.
+    Defaults to ``"redis://localhost:6379/0"``.
 
 .. data:: SENTRY_DSN
 

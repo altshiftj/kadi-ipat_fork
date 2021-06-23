@@ -6,7 +6,7 @@ After=elasticsearch.service
 After=redis-server.service
 
 [Service]
-ExecStart={{ kadi_bin }} celery worker --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/var/run/celery/%n.pid
+ExecStart={{ kadi_bin }} celery worker --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/run/celery/%n.pid
 Type=simple
 Restart=always
 KillMode=mixed
