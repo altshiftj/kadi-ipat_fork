@@ -205,9 +205,9 @@ def select_record_types(qparams):
             Record.type.is_not(None),
             Record.type.ilike(f"%{qparams['term']}%"),
         )
-        .with_entities(Record.type)
         .distinct()
         .order_by(Record.type)
+        .with_entities(Record.type)
         .paginate(qparams["page"], 10, False)
     )
 
@@ -231,13 +231,13 @@ def select_mimetypes(qparams):
     """
     paginated_mimetypes = (
         get_permitted_objects(current_user, "read", "record")
+        .with_entities(File.mimetype)
         .join(Record.files)
         .filter(
             Record.state == "active",
             File.state == "active",
             File.mimetype.ilike(f"%{qparams['term']}%"),
         )
-        .with_entities(File.mimetype)
         .distinct()
         .order_by(File.mimetype)
         .paginate(qparams["page"], 10, False)

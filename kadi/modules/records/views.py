@@ -67,14 +67,11 @@ def records(qparams):
     """
     collections = []
     if qparams["collection"]:
-        collections = Collection.query.filter(
-            Collection.id.in_(
-                get_permitted_objects(current_user, "read", "collection").with_entities(
-                    Collection.id
-                )
-            ),
-            Collection.id.in_(qparams["collection"]),
-        ).with_entities(Collection.id, Collection.identifier)
+        collections = (
+            get_permitted_objects(current_user, "read", "collection")
+            .filter(Collection.id.in_(qparams["collection"]))
+            .with_entities(Collection.id, Collection.identifier)
+        )
 
     return render_template(
         "records/records.html",

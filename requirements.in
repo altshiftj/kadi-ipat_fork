@@ -29,7 +29,7 @@ qrcode
 redis
 requests
 sentry-sdk[celery,flask]
-SQLAlchemy<1.4.19
+SQLAlchemy
 SQLAlchemy-Utils[encrypted]
 Werkzeug[watchdog]<2.0.0
 WTForms[email]

@@ -58,7 +58,7 @@ def select_tags(qparams):
     else:
         models = [Record, Collection]
 
-    queries = []
+    tag_queries = []
     for model in models:
         tags_query = Tag.query.join(model.tags).filter(
             model.state == "active",
@@ -68,15 +68,15 @@ def select_tags(qparams):
                 ).with_entities(model.id)
             ),
         )
-        queries.append(tags_query)
+        tag_queries.append(tags_query)
 
     paginated_tags = (
-        queries[0]
-        .union(*queries[1:])
+        tag_queries[0]
+        .union(*tag_queries[1:])
         .filter(Tag.name.ilike(f"%{qparams['term']}%"))
-        .with_entities(Tag.name)
         .distinct()
         .order_by(Tag.name)
+        .with_entities(Tag.name)
         .paginate(qparams["page"], 10, False)
     )
 

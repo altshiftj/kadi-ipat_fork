@@ -129,14 +129,11 @@ def get_records(page, per_page, qparams):
     collections = []
 
     if qparams["collection"]:
-        collections = Collection.query.filter(
-            Collection.id.in_(
-                get_permitted_objects(current_user, "read", "collection").with_entities(
-                    Collection.id
-                )
-            ),
-            Collection.id.in_(qparams["collection"]),
-        ).with_entities(Collection.id)
+        collections = (
+            get_permitted_objects(current_user, "read", "collection")
+            .filter(Collection.id.in_(qparams["collection"]))
+            .with_entities(Collection.id)
+        )
 
     records, total_records = search_records(
         qparams["query"],

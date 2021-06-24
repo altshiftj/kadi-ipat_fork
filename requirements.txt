@@ -57,7 +57,7 @@ defusedxml==0.7.1
     # via -r requirements.in
 dnspython==2.1.0
     # via email-validator
-elasticsearch==7.13.2
+elasticsearch==7.13.1
     # via elasticsearch-dsl
 elasticsearch-dsl==7.3.0
     # via -r requirements.in
@@ -178,7 +178,7 @@ six==1.16.0
     #   python-dateutil
     #   qrcode
     #   sqlalchemy-utils
-sqlalchemy==1.4.18
+sqlalchemy==1.4.19
     # via
     #   -r requirements.in
     #   alembic
