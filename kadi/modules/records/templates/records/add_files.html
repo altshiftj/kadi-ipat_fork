@@ -23,30 +23,31 @@
   <div class="card">
     {% include "records/snippets/manage_record_menu.html" %}
 
-    <div class="card-header">
-      <nav-tabs class="card-header-tabs"
-                :items="[{id: 'upload-files', param: 'files', content: '<strong>{% trans %}Upload files{% endtrans %}</strong>'},
-                         {id: 'upload-drawing', param: 'drawing', content: '{% trans %}Upload drawing{% endtrans %}'},
-                         {% if config['EXPERIMENTAL_FEATURES'] %}{id: 'upload-workflow', param: 'workflow', content: 'Upload workflow'}{% endif %}]"
-                @change-tab="changeTab"
-                ref="navTabs">
-      </nav-tabs>
-    </div>
-    <div class="card-body">
-      <div class="tab-content">
-        <div id="upload-files" class="tab-pane">
-          {% include "records/snippets/upload_files.html" %}
-        </div>
-        <div id="upload-drawing" class="tab-pane">
-          {% include "records/snippets/upload_drawing.html" %}
-        </div>
-        {% if config['EXPERIMENTAL_FEATURES'] %}
-          <div id="upload-workflow" class="tab-pane">
-            {% include "records/snippets/upload_workflow.html" %}
-          </div>
-        {% endif %}
-      </div>
-    </div>
+    <nav-tabs :tabs="['files', 'drawing'{% if config['EXPERIMENTAL_FEATURES'] %}, 'workflow'{% endif %}]"
+              @change-tab="changeTab"
+              ref="navTabs">
+      <template #files-head>
+        <strong>{% trans %}Upload files{% endtrans %}</strong>
+      </template>
+      <template #files-body>
+        {% include "records/snippets/upload_files.html" %}
+      </template>
+      <template #drawing-head>
+        {% trans %}Upload drawing{% endtrans %}
+      </template>
+      <template #drawing-body>
+        {% include "records/snippets/upload_drawing.html" %}
+      </template>
+
+      {% if config['EXPERIMENTAL_FEATURES'] %}
+        <template #workflow-head>
+          Upload workflow
+        </template>
+        <template #workflow-body>
+          {% include "records/snippets/upload_workflow.html" %}
+        </template>
+      {% endif %}
+    </nav-tabs>
   </div>
 {% endblock %}
 

@@ -14,9 +14,8 @@
 
 <canvas-painter :unsaved-changes="unsavedChangesDrawing"
                 :image-url="drawingUrl"
-                :is-rendered="currentTab === 'upload-drawing'"
-                @unsaved-changes="unsavedChangesDrawing = $event"
-                v-if="renderDrawingTab">
+                :is-rendered="currentTab === 'drawing'"
+                @unsaved-changes="unsavedChangesDrawing = $event">
   <template #default="props">
     <div class="row align-items-center mt-2">
       <div class="col-md-4 mb-md-0 mb-2">

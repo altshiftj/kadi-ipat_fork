@@ -23,22 +23,20 @@
   <div class="card">
     {% include "records/snippets/manage_record_menu.html" %}
 
-    <div class="card-header">
-      <nav-tabs class="card-header-tabs"
-                :items="[{id: 'link-records', param: 'records', content: '{% trans %}Records{% endtrans %}'},
-                         {id: 'link-collections', param: 'collections', content: '{% trans %}Collections{% endtrans %}'}]">
-      </nav-tabs>
-    </div>
-    <div class="card-body">
-      <div class="tab-content">
-        <div id="link-records" class="tab-pane">
-          {% include "records/snippets/link_records.html" %}
-        </div>
-        <div id="link-collections" class="tab-pane">
-          {% include "records/snippets/link_collections.html" %}
-        </div>
-      </div>
-    </div>
+    <nav-tabs :tabs="['records', 'collections']">
+      <template #records-head>
+        {% trans %}Records{% endtrans %}
+      </template>
+      <template #records-body>
+        {% include "records/snippets/link_records.html" %}
+      </template>
+      <template #collections-head>
+        {% trans %}Collections{% endtrans %}
+      </template>
+      <template #collections-body>
+        {% include "records/snippets/link_collections.html" %}
+      </template>
+    </nav-tabs>
   </div>
 {% endblock %}
 

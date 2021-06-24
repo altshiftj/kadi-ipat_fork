@@ -21,10 +21,10 @@ new Vue({
   },
   data: {
     currentTab: null,
-    linkFilter: '',
+    requestInProgress: false,
     visualizeLinks: false,
     renderLinksGraph: false,
-    requestInProgress: false,
+    linkFilter: '',
   },
   watch: {
     visualizeLinks() {
@@ -35,11 +35,12 @@ new Vue({
     },
   },
   methods: {
-    changeTab(id) {
-      this.currentTab = id;
+    changeTab(tab) {
+      this.currentTab = tab;
     },
     downloadFiles() {
       this.requestInProgress = true;
+
       axios.post(kadi.js_resources.download_files_endpoint)
         .then(() => kadi.getNotifications())
         .catch((error) => {

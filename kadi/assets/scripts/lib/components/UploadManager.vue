@@ -617,7 +617,8 @@ export default {
 
           this.uploads.push(upload);
         });
-      });
+      })
+      .catch((error) => kadi.alert(i18n.t('error.loadUploads'), {xhr: error.request}));
 
     window.addEventListener('beforeunload', this.beforeUnload);
   },

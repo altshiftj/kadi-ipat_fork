@@ -33,7 +33,7 @@
   <record-links-graph endpoint="{{ url_for('api.get_record_links_graph', id=record.id) }}"
                       :start-record="{{ record.id }}"
                       :filter="linkFilter"
-                      :is-rendered="currentTab === 'view-links' && visualizeLinks"
+                      :is-rendered="currentTab === 'links' && visualizeLinks"
                       v-if="renderLinksGraph">
   </record-links-graph>
 </div>

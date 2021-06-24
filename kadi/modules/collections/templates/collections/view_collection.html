@@ -18,26 +18,26 @@
   <div class="card">
     {% include "collections/snippets/manage_collection_menu.html" %}
 
-    <div class="card-header">
-      <nav-tabs class="card-header-tabs"
-                :items="[{id: 'view-overview', param: 'overview', content: '<strong>{% trans %}Overview{% endtrans %}</strong>'},
-                         {id: 'view-permissions', param: 'permissions', content: '{% trans %}Permissions{% endtrans %}'},
-                         {id: 'view-revisions', param: 'revisions', content: '{% trans %}Revisions{% endtrans %}'}]">
-      </nav-tabs>
-    </div>
-    <div class="card-body">
-      <div class="tab-content">
-        <div id="view-overview" class="tab-pane">
-          {% include "collections/snippets/view_overview.html" %}
-        </div>
-        <div id="view-permissions" class="tab-pane">
-          {% include "collections/snippets/view_permissions.html" %}
-        </div>
-        <div id="view-revisions" class="tab-pane">
-          {% include "collections/snippets/view_revisions.html" %}
-        </div>
-      </div>
-    </div>
+    <nav-tabs :tabs="['overview', 'permissions', 'revisions']">
+      <template #overview-head>
+        <strong>{% trans %}Overview{% endtrans %}</strong>
+      </template>
+      <template #overview-body>
+        {% include "collections/snippets/view_overview.html" %}
+      </template>
+      <template #permissions-head>
+        {% trans %}Permissions{% endtrans %}
+      </template>
+      <template #permissions-body>
+        {% include "collections/snippets/view_permissions.html" %}
+      </template>
+      <template #revisions-head>
+        {% trans %}Revisions{% endtrans %}
+      </template>
+      <template #revisions-body>
+        {% include "collections/snippets/view_revisions.html" %}
+      </template>
+    </nav-tabs>
   </div>
 {% endblock %}
 

@@ -15,9 +15,8 @@
 <workflow-editor tools-endpoint="{{ url_for('api.get_tools') }}"
                  :unsaved-changes="unsavedChangesWorkflow"
                  :workflow-url="workflowUrl"
-                 :is-rendered="currentTab === 'upload-workflow'"
-                 @unsaved-changes="unsavedChangesWorkflow = $event"
-                 v-if="renderWorkflowTab">
+                 :is-rendered="currentTab === 'workflow'"
+                 @unsaved-changes="unsavedChangesWorkflow = $event">
   <template #default="props">
     <div class="row align-items-center mt-2">
       <div class="col-md-4 mb-md-0 mb-2">

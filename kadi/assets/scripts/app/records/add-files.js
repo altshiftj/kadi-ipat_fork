@@ -35,21 +35,12 @@ new Vue({
     filenameWorkflow: '',
     unsavedChangesDrawing: false,
     unsavedChangesWorkflow: false,
-    renderDrawingTab: false,
-    renderWorkflowTab: false,
     uploadingDrawing: false,
     uploadingWorkflow: false,
   },
   methods: {
-    changeTab(id) {
-      // If we render the drawing or workflow components before they are shown, their size cannot be initialized
-      // correctly.
-      if (id === 'upload-drawing') {
-        this.renderDrawingTab = true;
-      } else if (id === 'upload-workflow') {
-        this.renderWorkflowTab = true;
-      }
-      this.currentTab = id;
+    changeTab(tab) {
+      this.currentTab = tab;
     },
     updateUrl(file) {
       // Update the current (or last uploaded) file in the URL as well.
@@ -153,12 +144,12 @@ new Vue({
             this.currentDrawing = data;
             this.filenameDrawing = data.name;
             this.drawingUrl = data._links.download;
-            this.$refs.navTabs.changeTab('upload-drawing');
+            this.$refs.navTabs.changeTab('drawing');
           } else if (data.magic_mimetype === 'application/x-flow+json') {
             this.currentWorkflow = data;
             this.filenameWorkflow = data.name;
             this.workflowUrl = data._links.download;
-            this.$refs.navTabs.changeTab('upload-workflow');
+            this.$refs.navTabs.changeTab('workflow');
           }
         })
         .catch((error) => kadi.alert(i18n.t('error.loadFile'), {xhr: error.request}));

@@ -18,35 +18,38 @@
   <div class="card">
     {% include "records/snippets/manage_record_menu.html" %}
 
-    <div class="card-header">
-      <nav-tabs class="card-header-tabs"
-                :items="[{id: 'view-overview', param: 'overview', content: '<strong>{% trans %}Overview{% endtrans %}</strong>'},
-                         {id: 'view-files', param: 'files', content: '{% trans %}Files{% endtrans %}'},
-                         {id: 'view-links', param: 'links', content: '{% trans %}Links{% endtrans %}'},
-                         {id: 'view-permissions', param: 'permissions', content: '{% trans %}Permissions{% endtrans %}'},
-                         {id: 'view-revisions', param: 'revisions', content: '{% trans %}Revisions{% endtrans %}'}]"
-                @change-tab="changeTab">
-      </nav-tabs>
-    </div>
-    <div class="card-body">
-      <div class="tab-content">
-        <div id="view-overview" class="tab-pane">
-          {% include "records/snippets/view_overview.html" %}
-        </div>
-        <div id="view-files" class="tab-pane">
-          {% include "records/snippets/view_files.html" %}
-        </div>
-        <div id="view-links" class="tab-pane">
-          {% include "records/snippets/view_links.html" %}
-        </div>
-        <div id="view-permissions" class="tab-pane">
-          {% include "records/snippets/view_permissions.html" %}
-        </div>
-        <div id="view-revisions" class="tab-pane">
-          {% include "records/snippets/view_revisions.html" %}
-        </div>
-      </div>
-    </div>
+    <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions']" @change-tab="changeTab">
+      <template #overview-head>
+        <strong>{% trans %}Overview{% endtrans %}</strong>
+      </template>
+      <template #overview-body>
+        {% include "records/snippets/view_overview.html" %}
+      </template>
+      <template #files-head>
+        {% trans %}Files{% endtrans %}
+      </template>
+      <template #files-body>
+        {% include "records/snippets/view_files.html" %}
+      </template>
+      <template #links-head>
+        {% trans %}Links{% endtrans %}
+      </template>
+      <template #links-body>
+        {% include "records/snippets/view_links.html" %}
+      </template>
+      <template #permissions-head>
+        {% trans %}Permissions{% endtrans %}
+      </template>
+      <template #permissions-body>
+        {% include "records/snippets/view_permissions.html" %}
+      </template>
+      <template #revisions-head>
+        {% trans %}Revisions{% endtrans %}
+      </template>
+      <template #revisions-body>
+        {% include "records/snippets/view_revisions.html" %}
+      </template>
+    </nav-tabs>
   </div>
 {% endblock %}
 

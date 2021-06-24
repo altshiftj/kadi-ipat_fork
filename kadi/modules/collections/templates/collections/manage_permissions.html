@@ -23,21 +23,19 @@
   <div class="card">
     {% include "collections/snippets/manage_collection_menu.html" %}
 
-    <div class="card-header">
-      <nav-tabs class="card-header-tabs"
-                :items="[{id: 'manage-collection', param: 'collection', content: '{% trans %}Collection{% endtrans %}'},
-                         {id: 'manage-records', param: 'records', content: '{% trans %}Linked records{% endtrans %}'}]">
-      </nav-tabs>
-    </div>
-    <div class="card-body">
-      <div class="tab-content">
-        <div id="manage-collection" class="tab-pane">
-          {% include "collections/snippets/manage_collection_permissions.html" %}
-        </div>
-        <div id="manage-records" class="tab-pane">
-          {% include "collections/snippets/manage_record_permissions.html" %}
-        </div>
-      </div>
-    </div>
+    <nav-tabs :tabs="['collection', 'records']">
+      <template #collection-head>
+        {% trans %}Collection{% endtrans %}
+      </template>
+      <template #collection-body>
+        {% include "collections/snippets/manage_collection_permissions.html" %}
+      </template>
+      <template #records-head>
+        {% trans %}Linked records{% endtrans %}
+      </template>
+      <template #records-body>
+        {% include "collections/snippets/manage_record_permissions.html" %}
+      </template>
+    </nav-tabs>
   </div>
 {% endblock %}

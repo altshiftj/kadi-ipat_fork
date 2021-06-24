@@ -18,33 +18,37 @@
   <div class="card">
     {% include "groups/snippets/manage_group_menu.html" %}
 
-    <div class="card-header">
-      <nav-tabs class="card-header-tabs"
-                :items="[{id: 'view-overview', param: 'overview', content: '<strong>{% trans %}Overview{% endtrans %}</strong>'},
-                         {id: 'view-records', param: 'records', content: '{% trans %}Records{% endtrans %}'},
-                         {id: 'view-collections', param: 'collections', content: '{% trans %}Collections{% endtrans %}'},
-                         {id: 'view-templates', param: 'templates', content: '{% trans %}Templates{% endtrans %}'},
-                         {id: 'view-revisions', param: 'revisions', content: '{% trans %}Revisions{% endtrans %}'}]">
-      </nav-tabs>
-    </div>
-    <div class="card-body">
-      <div class="tab-content">
-        <div id="view-overview" class="tab-pane">
-          {% include "groups/snippets/view_overview.html" %}
-        </div>
-        <div id="view-records" class="tab-pane">
-          {% include "groups/snippets/view_records.html" %}
-        </div>
-        <div id="view-collections" class="tab-pane">
-          {% include "groups/snippets/view_collections.html" %}
-        </div>
-        <div id="view-templates" class="tab-pane">
-          {% include "groups/snippets/view_templates.html" %}
-        </div>
-        <div id="view-revisions" class="tab-pane">
-          {% include "groups/snippets/view_revisions.html" %}
-        </div>
-      </div>
-    </div>
+    <nav-tabs :tabs="['overview', 'records', 'collections', 'templates', 'revisions']">
+      <template #overview-head>
+        <strong>{% trans %}Overview{% endtrans %}</strong>
+      </template>
+      <template #overview-body>
+        {% include "groups/snippets/view_overview.html" %}
+      </template>
+      <template #records-head>
+        {% trans %}Records{% endtrans %}
+      </template>
+      <template #records-body>
+        {% include "groups/snippets/view_records.html" %}
+      </template>
+      <template #collections-head>
+        {% trans %}Collections{% endtrans %}
+      </template>
+      <template #collections-body>
+        {% include "groups/snippets/view_collections.html" %}
+      </template>
+      <template #templates-head>
+        {% trans %}Templates{% endtrans %}
+      </template>
+      <template #templates-body>
+        {% include "groups/snippets/view_templates.html" %}
+      </template>
+      <template #revisions-head>
+        {% trans %}Revisions{% endtrans %}
+      </template>
+      <template #revisions-body>
+        {% include "groups/snippets/view_revisions.html" %}
+      </template>
+    </nav-tabs>
   </div>
 {% endblock %}

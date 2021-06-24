@@ -11,6 +11,7 @@
     "loadExportData": "Error loading export data.",
     "loadFile": "Error loading file.",
     "loadFilePreview": "Error loading file preview.",
+    "loadUploads": "Error loading uploads.",
     "packageFiles": "Error starting packaging task.",
     "removeRecordLink": "Error removing record link.",
     "removeToken": "Error removing access token.",

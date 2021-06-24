@@ -25,6 +25,8 @@
   it requires additional build prerequisites, the packages `build-essential`,
   `python3-dev` and `libpq-dev` need to be installed first, e.g. via `apt`.
 * Pinned all Python dependencies to ensure reproducible installations.
+* Changed all of the divided resource views (e.g. the record overview page) to
+  only load content once a corresponding tab is actually shown.
 
 **Fixes**
 

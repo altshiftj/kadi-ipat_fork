@@ -13,54 +13,81 @@
    - limitations under the License. -->
 
 <template>
-  <ul class="nav nav-tabs">
-    <li class="nav-item" v-for="item in items" :key="item.id">
-      <span class="nav-link"
-            :id="item.id + '_trigger'"
-            :data-target="'#' + item.id"
-            @click="changeTab(item.id)"
-            style="cursor: pointer;">
-        <span v-html="item.content"></span>
-      </span>
-    </li>
-  </ul>
+  <div>
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        <li class="nav-item" v-for="tab in tabs" :key="tab">
+          <span class="nav-link" :data-target="`#${tab}-tab`" @click="changeTab(tab)" :ref="tab + '-trigger'">
+            <slot :name="tab + '-head'"></slot>
+          </span>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body">
+      <div class="tab-content">
+        <div class="tab-pane" :id="tab + '-tab'" v-for="tab in tabs" :key="tab">
+          <div v-if="initializedTabs.includes(tab)">
+            <slot :name="tab + '-body'"></slot>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.nav-link {
+  cursor: pointer;
+}
+</style>
 
 <script>
 export default {
+  data() {
+    return {
+      initializedTabs: [],
+    };
+  },
   props: {
-    items: Array,
+    tabs: Array,
     tabParam: {
       type: String,
       default: 'tab',
     },
   },
   methods: {
-    changeTab(id) {
-      const item = this.items.find((item) => item.id === id);
-      if (!item) {
+    changeTab(tab) {
+      if (!this.tabs.includes(tab)) {
         return;
       }
 
-      const url = kadi.utils.setSearchParam(this.tabParam, item.param);
+      const url = kadi.utils.setSearchParam(this.tabParam, tab);
       kadi.utils.replaceState(url);
 
-      $(`#${item.id}_trigger`).tab('show');
+      $(this.$refs[`${tab}-trigger`]).tab('show');
     },
   },
   mounted() {
-    let currentItem = this.items[0];
+    let currentTab = this.tabs[0];
     const currentParam = new URLSearchParams(window.location.search).get(this.tabParam);
 
-    for (const item of this.items) {
-      if (item.param === currentParam) {
-        currentItem = item;
+    for (const tab of this.tabs) {
+      if (tab === currentParam) {
+        currentTab = tab;
       }
+
       // Make sure the tab is actually shown before emitting the event.
-      $(`#${item.id}_trigger`).on('shown.bs.tab', () => this.$emit('change-tab', item.id));
+      $(this.$refs[`${tab}-trigger`]).on('shown.bs.tab', () => {
+        // Keep track of all tabs that were shown at least once.
+        if (!this.initializedTabs.includes(tab)) {
+          this.initializedTabs.push(tab);
+        }
+
+        this.$emit('change-tab', tab);
+      });
     }
 
-    $(`#${currentItem.id}_trigger`).tab('show');
+    $(this.$refs[`${currentTab}-trigger`]).tab('show');
   },
 };
 </script>

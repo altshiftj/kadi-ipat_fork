@@ -11,6 +11,7 @@
     "loadExportData": "Fehler beim Laden der Exportdaten.",
     "loadFile": "Fehler beim Laden der Datei.",
     "loadFilePreview": "Fehler beim Laden der Dateivorschau.",
+    "loadUploads": "Fehler beim Laden der Uploads.",
     "packageFiles": "Fehler beim Starten des Packaging-Tasks.",
     "removeRecordLink": "Fehler beim Entfernen des Record-Links.",
     "removeToken": "Fehler beim Entfernen des Access Tokens.",
