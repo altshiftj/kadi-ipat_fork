@@ -202,6 +202,15 @@ All direct dependencies that were updated should be checked afterwards for any
 breaking changes and for any potential issues that may arise in the application
 after the update.
 
+When adding a new dependency, the ``pip-compile`` command can also be run
+manually, which only adds the new dependency without updating all other package
+versions, unless necessary:
+
+.. code-block:: bash
+
+    pip-compile requirements.in --allow-unsafe
+    pip-compile requirements.dev.in --allow-unsafe
+
 For simply checking the versions of all currently installed packages, without
 taking any version ranges into account, pip may also be used directly by
 running:
