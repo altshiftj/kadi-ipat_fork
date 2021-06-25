@@ -44,6 +44,13 @@ def _exhaust_rate_limit(
             assert "X-RateLimit-Remaining" in response.headers
             assert "X-RateLimit-Reset" in response.headers
 
+        # Test if static endpoints are always excluded, even though that's normally
+        # Flask-Limiters job to ensure.
+        response = client.get(url_for("static", filename="favicons/favicon.ico"))
+        response.close()
+
+        assert response.status_code != 429
+
 
 def test_ip_whitelist(monkeypatch, client):
     """Test the IP whitelist for rate limiting."""
@@ -77,7 +84,7 @@ def test_app_limits_authenticated(monkeypatch, client):
     """Test the global rate limit per second for authenticated users."""
     monkeypatch.setitem(current_app.config, "RATELIMIT_IP_WHITELIST", [])
     # Using the normal user fixtures seems to cause issues with the test client and the
-    # way flask-limiter works internally.
+    # way Flask-Limiter works internally.
     monkeypatch.setattr(
         "kadi.ext.limiter.current_user", named_tuple("User", is_authenticated=True)
     )
