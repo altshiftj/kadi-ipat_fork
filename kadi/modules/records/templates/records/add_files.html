@@ -24,6 +24,7 @@
     {% include "records/snippets/manage_record_menu.html" %}
 
     <nav-tabs :tabs="['files', 'drawing'{% if config['EXPERIMENTAL_FEATURES'] %}, 'workflow'{% endif %}]"
+              :preload="['files']"
               @change-tab="changeTab"
               ref="navTabs">
       <template #files-head>

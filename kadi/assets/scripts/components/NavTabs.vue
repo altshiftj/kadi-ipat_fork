@@ -26,7 +26,7 @@
     <div class="card-body">
       <div class="tab-content">
         <div class="tab-pane" :id="tab + '-tab'" v-for="tab in tabs" :key="tab">
-          <div v-if="initializedTabs.includes(tab)">
+          <div v-if="loadedTabs.includes(tab)">
             <slot :name="tab + '-body'"></slot>
           </div>
         </div>
@@ -45,11 +45,15 @@
 export default {
   data() {
     return {
-      initializedTabs: [],
+      loadedTabs: [],
     };
   },
   props: {
     tabs: Array,
+    preload: {
+      type: Array,
+      default: () => [],
+    },
     tabParam: {
       type: String,
       default: 'tab',
@@ -68,6 +72,13 @@ export default {
     },
   },
   mounted() {
+    // Preloaded tabs can be rendered immediately, even if they are not shown yet.
+    for (const tab of this.preload) {
+      if (this.tabs.includes(tab)) {
+        this.loadedTabs.push(tab);
+      }
+    }
+
     let currentTab = this.tabs[0];
     const currentParam = new URLSearchParams(window.location.search).get(this.tabParam);
 
@@ -79,8 +90,8 @@ export default {
       // Make sure the tab is actually shown before emitting the event.
       $(this.$refs[`${tab}-trigger`]).on('shown.bs.tab', () => {
         // Keep track of all tabs that were shown at least once.
-        if (!this.initializedTabs.includes(tab)) {
-          this.initializedTabs.push(tab);
+        if (!this.loadedTabs.includes(tab)) {
+          this.loadedTabs.push(tab);
         }
 
         this.$emit('change-tab', tab);

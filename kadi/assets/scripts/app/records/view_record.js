@@ -63,7 +63,10 @@ new Vue({
       axios.delete(file._actions.delete)
         .then(() => {
           this.$refs.filesPagination.update();
-          this.$refs.fileRevisionsPagination.update();
+          // Update the file revisions as well if they were loaded already.
+          if (this.$refs.fileRevisionsPagination) {
+            this.$refs.fileRevisionsPagination.update();
+          }
           kadi.alert(i18n.t('success.deleteFile'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {

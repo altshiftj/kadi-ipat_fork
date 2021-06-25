@@ -1,5 +1,12 @@
 # Release history
 
+## 0.16.0 (Unreleased)
+
+**Fixes**
+
+* Fixed the direct upload of files (i.e. drawings and workflows) not working in
+  certain cases.
+
 ## 0.15.0 (2021-06-25)
 
 **Additions**
