@@ -26,9 +26,7 @@
 </div>
 <div v-if="previewData.type === 'image'">
   <div class="border border-muted bg-light">
-    <a :href="previewData.data">
-      <img class="img-fluid" :src="previewData.data">
-    </a>
+    <img class="img-fluid" :src="previewData.data">
   </div>
 </div>
 <div v-if="previewData.type === 'markdown'">
