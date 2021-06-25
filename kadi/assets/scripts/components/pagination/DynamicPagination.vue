@@ -87,14 +87,10 @@ export default {
       this.page = page;
       this.updateData();
     },
-    updateData() {
+    updateData(forceUpdate = false) {
       this.loading = true;
 
-      if (this.timeoutHandle !== null) {
-        window.clearTimeout(this.timeoutHandle);
-      }
-
-      this.timeoutHandle = window.setTimeout(() => {
+      const _updateData = () => {
         const args = {...this.args};
         if (this.enableFilter) {
           args.filter = this.filter;
@@ -112,15 +108,25 @@ export default {
           })
           .catch((error) => kadi.alert('Error loading data.', {xhr: error.request, scrollTo: false}))
           .finally(() => this.loading = false);
-      }, 500);
+      };
+
+      if (forceUpdate) {
+        _updateData();
+      } else {
+        if (this.timeoutHandle !== null) {
+          window.clearTimeout(this.timeoutHandle);
+        }
+
+        this.timeoutHandle = window.setTimeout(_updateData, 500);
+      }
     },
     // Convenience function for forcing an update from outside.
     update() {
-      this.updateData();
+      this.updateData(true);
     },
   },
   mounted() {
-    this.updateData();
+    this.updateData(true);
   },
 };
 </script>

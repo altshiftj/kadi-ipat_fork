@@ -124,7 +124,7 @@
                            :id="`${user.id}_state`"
                            :disabled="user.disabled || user.id === {{ current_user.id }}"
                            v-model="user.state === 'active'"
-                           @change="changeState(user)">
+                           @change="toggleProperty(user, false)">
                     <label class="form-check-label" :for="`${user.id}_state`">
                       {% trans %}Active{% endtrans %}
                     </label>
@@ -137,7 +137,7 @@
                            :id="`${user.id}_sysadmin`"
                            :disabled="user.disabled || user.id === {{ current_user.id }}"
                            v-model="user.is_sysadmin"
-                           @change="changeSysadmin(user)">
+                           @change="toggleProperty(user, true)">
                     <label class="form-check-label" :for="`${user.id}_sysadmin`">
                       {% trans %}Sysadmin{% endtrans %}
                     </label>
@@ -200,18 +200,10 @@
             .catch((error) => kadi.alert(i18n.t('error.changeRole'), {xhr: error.request}))
             .finally(() => user.disabled = false);
         },
-        changeState(user) {
+        toggleProperty(user, sysadmin) {
           this.$set(user, 'disabled', true);
 
-          axios.patch(user._actions.toggle_state)
-            .then(() => kadi.alert(i18n.t('success.changeState'), {type: 'success', scrollTo: false}))
-            .catch((error) => kadi.alert(i18n.t('error.changeState'), {xhr: error.request}))
-            .finally(() => user.disabled = false);
-        },
-        changeSysadmin(user) {
-          this.$set(user, 'disabled', true);
-
-          axios.patch(user._actions.toggle_sysadmin)
+          axios.patch(sysadmin ? user._actions.toggle_sysadmin : user._actions.toggle_state)
             .then(() => {
               this.$refs.pagination.update();
               kadi.alert(i18n.t('success.changeState'), {type: 'success', scrollTo: false});
