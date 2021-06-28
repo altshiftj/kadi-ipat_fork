@@ -168,7 +168,7 @@ export default {
       const svgData = `data:image/svg+xml;base64,${window.btoa(xmlString)}`;
 
       const startNode = this.nodes.find((node) => node.id === this.startRecord);
-      const filename = `${startNode ? startNode.identifier : 'links'}.svg`;
+      const filename = `${startNode ? startNode.identifier_full : 'links'}.svg`;
 
       const a = document.createElement('a');
       a.href = svgData;
