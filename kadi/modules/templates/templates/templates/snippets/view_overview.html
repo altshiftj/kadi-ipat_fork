@@ -12,15 +12,15 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<div class="float-md-right">
+<div class="float-md-right mb-3 mb-md-0 ml-0 ml-md-3">
   {% if template.type in ["record", "extras"] and has_permission(current_user, "create", "record", None) %}
-    <a href="{{ url_for('records.new_record', template=template.id) }}" class="btn btn-sm btn-primary mb-3 mb-md-0">
+    <a href="{{ url_for('records.new_record', template=template.id) }}" class="btn btn-sm btn-primary">
       {% trans %}Apply template{% endtrans %}
     </a>
   {% endif %}
   {% if has_permission(current_user, "create", "template", None) %}
     <a href="{{ url_for('templates.new_template', type=template.type, template=template.id) }}"
-       class="btn btn-sm btn-primary mb-3 mb-md-0">
+       class="btn btn-sm btn-primary">
       {% trans %}Copy template{% endtrans %}
     </a>
   {% endif %}
