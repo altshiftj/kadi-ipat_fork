@@ -1,6 +1,6 @@
 # Release history
 
-## 0.16.0 (Unreleased)
+## 0.15.1 (2021-06-28)
 
 **Fixes**
 
