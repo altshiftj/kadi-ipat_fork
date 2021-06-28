@@ -15,14 +15,16 @@ date.
 Preparations
 ------------
 
-The current version that a Kadi4Mat installation uses can be retrieved in
-different ways:
+Before performing the update, it is highly recommended to take a look at the
+:ref:`release history <release-history>` to be informed about any (potentially
+breaking) changes between versions. The current version that a Kadi4Mat
+installation uses can be retrieved in different ways:
 
-* Via the web interface at the bottom left of the *About* page when being
-  logged in.
 * Via the *Information* tab in the sysadmin web interface, which will also show
   whether the current version is up to date. See :ref:`Configuration
-  <installation-configuration>` for information about this interface.
+  <installation-configuration>` for more information about this interface.
+* Via the web interface at the bottom left of the *About* page when being
+  logged in.
 * Via the Kadi API using the ``/api/info`` endpoint. See also :ref:`HTTP API
   <httpapi>`.
 * Via the Kadi CLI directly on the server:
@@ -31,11 +33,6 @@ different ways:
 
         sudo su - kadi # Switch to the kadi user
         kadi --version # Get the current Kadi version
-
-.. note::
-    Before performing the update, it is recommended to take a look at the
-    :ref:`release history <release-history>` to be informed about any
-    potentially breaking changes.
 
 Performing the update
 ---------------------
