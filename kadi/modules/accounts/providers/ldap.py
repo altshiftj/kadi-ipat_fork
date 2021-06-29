@@ -189,10 +189,10 @@ class LDAPProvider(AuthProviderBase):
         if username is None or email is None:
             return cls.UserInfo(False)
 
-        # Check if any of the optional attributes were specified to determine the
-        # display name, or just fall back to the username.
         displayname = results.get("displayname")
 
+        # Check if any of the optional attributes were specified to determine the
+        # display name, or just fall back to the username.
         if displayname is None:
             firstname = results.get("firstname")
             lastname = results.get("lastname")

@@ -1,5 +1,12 @@
 # Release history
 
+## 0.16.0 (Unreleased)
+
+**Changes**
+
+* Added basic handling of potential multivalued user attributes retrieved via
+  Shibboleth.
+
 ## 0.15.1 (2021-06-28)
 
 **Fixes**
@@ -19,6 +26,7 @@
   forces.
 * Added shortcuts to the metadata viewer for jumping directly to the respective
   entry in the editor.
+* Added persistent IDs to the record PDF export
 * Added an SVG export functionality to the record links graph.
 * Added previews for BMP, TIFF and GIF image files.
 
@@ -55,8 +63,8 @@
 * Added a new configuration value `ELASTICSEARCH_CONFIG` to further customize
   the Elasticsearch connection for more intricate setups.
 * Adjusted the Elasticsearch configuration in the installation script and
-  documentation for the described single-node setup. In existing installations
-  the appropriate configuration file (likely
+  manual installation instructions for the described single-node setup. In
+  existing installations the appropriate configuration file (likely
   `/etc/elasticsearch/elasticsearch.yml`) should be rechecked.
 * Updated the structure of the documentation as well as some installation and
   configuration sections.

@@ -150,6 +150,7 @@ def search(
     for attr, ldap_attr in attribute_map.items():
         try:
             value = entry[ldap_attr].value
+
             if isinstance(value, list) and not keep_list_attrs:
                 value = value[0]
 

@@ -21,7 +21,11 @@ from kadi.modules.accounts.models import ShibIdentity
 
 
 class ShibProvider(AuthProviderBase):
-    """Shibboleth authentication provider."""
+    """Shibboleth authentication provider.
+
+    Currently tested with the official Shibboleth Service Provider 3 in combination with
+    the Apache web server using mod_shib.
+    """
 
     class Meta:
         """Container to store meta class attributes."""
@@ -33,6 +37,7 @@ class ShibProvider(AuthProviderBase):
             "title": "Login with Shibboleth",
             "default_system_role": "member",
             "env_encoding": "latin-1",
+            "multivalue_separator": ";",
             "sp_entity_id": "/shibboleth",
             "sp_session_initiator": "/Shibboleth.sso/Login",
             "sp_logout_initiator": "/Shibboleth.sso/Logout",
@@ -61,7 +66,7 @@ class ShibProvider(AuthProviderBase):
             return {}
 
     @classmethod
-    def _get_env_var(cls, key):
+    def _get_env_value(cls, key, multivalued=False):
         config = cls.get_config()
         environ = cls._get_current_environment()
 
@@ -69,9 +74,14 @@ class ShibProvider(AuthProviderBase):
 
         env_encoding = config["env_encoding"]
         if env_encoding != "utf-8":
-            # Environment variables may not always be utf-8 encoded (at least those
-            # coming from Apache seem to be not).
+            # Environment variables may not always be utf-8 encoded, at least those
+            # coming from Apache seem to be not.
             value = recode_string(value, from_encoding=env_encoding)
+
+        # We currently assume that multivalied attributes are separated via simple
+        # characters or strings.
+        if multivalued and value is not None:
+            return value.split(config["multivalue_separator"])
 
         return value
 
@@ -178,9 +188,9 @@ class ShibProvider(AuthProviderBase):
         config = cls.get_config()
 
         sp_entity_id = request.url_root[:-1] + config["sp_entity_id"]
-        idp_entity_id = cls._get_env_var(config["idp_entity_id_attr"])
-        idp_displayname = cls._get_env_var(config["idp_displayname_attr"])
-        idp_support_contact = cls._get_env_var(config["idp_support_contact_attr"])
+        idp_entity_id = cls._get_env_value(config["idp_entity_id_attr"])
+        idp_displayname = cls._get_env_value(config["idp_displayname_attr"])
+        idp_support_contact = cls._get_env_value(config["idp_support_contact_attr"])
 
         if idp_support_contact is not None:
             # The contact email address should generally be specified as a "mailto:"
@@ -201,7 +211,7 @@ class ShibProvider(AuthProviderBase):
     def get_required_attributes(cls):
         """Get all attributes required for successful authentication.
 
-        Currently, the only required attributes are the user's unique name and email
+        Currently, the only required attributes are the user's unique username and email
         address.
 
         :return: A dictionary containing the required keys to get as environment
@@ -215,11 +225,13 @@ class ShibProvider(AuthProviderBase):
 
         config = cls.get_config()
 
-        attrs = {}
-        for attr in ["username_attr", "email_attr"]:
-            attrs[config[attr]] = cls._get_env_var(config[attr])
+        username = cls._get_env_value(config["username_attr"])
+        emails = cls._get_env_value(config["email_attr"], multivalued=True)
 
-        return attrs
+        return {
+            config["username_attr"]: username,
+            config["email_attr"]: emails[0] if emails is not None else emails,
+        }
 
     @classmethod
     def register(cls, *, username, email, displayname, system_role=None, **kwargs):
@@ -277,24 +289,26 @@ class ShibProvider(AuthProviderBase):
 
         config = cls.get_config()
 
-        username = cls._get_env_var(config["username_attr"])
-        email = cls._get_env_var(config["email_attr"])
-        if username is None or email is None:
+        username = cls._get_env_value(config["username_attr"])
+        emails = cls._get_env_value(config["email_attr"], multivalued=True)
+
+        if username is None or emails is None:
             return cls.UserInfo(False)
 
-        displayname = cls._get_env_var(config["displayname_attr"])
+        displayname = cls._get_env_value(config["displayname_attr"])
+
         if displayname is None:
-            firstname = cls._get_env_var(config["firstname_attr"])
-            lastname = cls._get_env_var(config["lastname_attr"])
+            firstname = cls._get_env_value(config["firstname_attr"], multivalued=True)
+            lastname = cls._get_env_value(config["lastname_attr"], multivalued=True)
 
             if firstname is not None and lastname is not None:
-                displayname = f"{firstname} {lastname}"
+                displayname = f"{' '.join(firstname)} {' '.join(lastname)}"
 
         if displayname is None:
             displayname = username
 
         shib_info = named_tuple(
-            "ShibInfo", username=username, email=email, displayname=displayname
+            "ShibInfo", username=username, email=emails[0], displayname=displayname
         )
 
         return cls.UserInfo(True, shib_info)

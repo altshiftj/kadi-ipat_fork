@@ -485,16 +485,16 @@ class ShibIdentity(Identity):
     """The ID of the Shibboleth identity and of the associated identity."""
 
     username = db.Column(db.Text, index=True, unique=True, nullable=False)
-    """Unique username.
-
-    Restricted to a maximum length of 150 characters.
-    """
+    """Unique username."""
 
     email = db.Column(db.Text, nullable=False)
     """Email address."""
 
     displayname = db.Column(db.Text, nullable=False)
-    """Display name."""
+    """Display name.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     @classmethod
     def create(cls, *, user, username, email, displayname):
