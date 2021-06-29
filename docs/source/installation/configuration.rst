@@ -13,9 +13,9 @@ have a working (or work in progress) Kadi4Mat :ref:`installation
 Note that the configuration file of Kadi4Mat is a normal Python file. This
 means that it always has to be syntactically correct, but it also allows
 imports, calculations and all other Python features. When changing the
-configuration file in production environments, it is recommended to restart the
-application, similar to performing an :ref:`update
-<installation-production-updating>`.
+configuration file in production environments, it may be necessary to restart
+the application and/or dependent services for any changes to take effect,
+similar to performing an :ref:`update <installation-production-updating>`.
 
 Some configuration aspects may also be done via the graphical sysadmin web
 interface, which is only available to users marked as sysadmin. To initially

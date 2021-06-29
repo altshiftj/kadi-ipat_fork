@@ -40,12 +40,12 @@ parameters that depend on the ``SQLALCHEMY_DATABASE_URI`` configuration value
 as specified in the Kadi configuration file. Please see :ref:`Configuration
 <installation-configuration>` for details. For more details about ``pg_dump``
 itself, please see the official documentation, e.g. the `following
-<https://www.postgresql.org/docs/11/backup-dump.html>`__ for PostgreSQL 11.
+<https://www.postgresql.org/docs/13/backup-dump.html>`__ for PostgreSQL 13.
 
-Backing up the data
--------------------
+Backing up the files
+--------------------
 
-In order to backup the actual data, namely all locally stored files as well as
+In order to backup the actual files, namely all locally stored files as well as
 miscellaneous uploads (e.g. profile or group pictures), the content stored in
 ``STORAGE_PATH`` and ``MISC_UPLOADS_PATH`` is relevant. Both configuration
 values are again specified in the Kadi configuration file, please see

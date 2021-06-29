@@ -7,13 +7,13 @@ This section describes how to update an existing Kadi4Mat installation. It is
 highly recommended to always keep a productive Kadi4Mat installation up to
 date.
 
+Preparations
+------------
+
 .. warning::
     It is generally recommended to create an up-to-date :ref:`backup
     <installation-production-backup>` of at least the database before updating
     the application.
-
-Preparations
-------------
 
 Before performing the update, it is highly recommended to take a look at the
 :ref:`release history <release-history>` to be informed about any (potentially
