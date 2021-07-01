@@ -355,9 +355,9 @@ class ExtrasField(Field):
                 "validation": {"value": None, "errors": []},
             }
 
-            for key in extra_formdata:
+            for key, value in extra_formdata.items():
                 if key in extra:
-                    extra_formdata[key]["value"] = deepcopy(extra[key])
+                    value["value"] = deepcopy(extra[key])
 
             for key, value in errors.get(index, {}).items():
                 # Check if we actually have a list of errors for the field itself or a

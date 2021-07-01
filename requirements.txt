@@ -20,7 +20,7 @@ blinker==1.4
     # via sentry-sdk
 cached-property==1.5.2
     # via kombu
-celery==5.1.1
+celery==5.1.2
     # via
     #   -r requirements.in
     #   sentry-sdk
@@ -89,7 +89,7 @@ flask-talisman==0.8.1
     # via -r requirements.in
 flask-wtf==0.15.1
     # via -r requirements.in
-fpdf2==2.4.1
+fpdf2==2.4.2
     # via -r requirements.in
 greenlet==1.1.0
     # via sqlalchemy
@@ -131,7 +131,7 @@ markupsafe==1.1.1
     #   wtforms
 marshmallow==3.12.1
     # via -r requirements.in
-pillow==8.2.0
+pillow==8.3.0
     # via
     #   -r requirements.in
     #   fpdf2
@@ -160,7 +160,7 @@ pytz==2021.1
     #   babel
     #   celery
     #   flask-babel
-qrcode==6.1
+qrcode==7.0
     # via -r requirements.in
 redis==3.5.3
     # via -r requirements.in
@@ -176,9 +176,8 @@ six==1.16.0
     #   flask-talisman
     #   limits
     #   python-dateutil
-    #   qrcode
     #   sqlalchemy-utils
-sqlalchemy==1.4.19
+sqlalchemy==1.4.20
     # via
     #   -r requirements.in
     #   alembic

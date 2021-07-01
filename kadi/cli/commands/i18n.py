@@ -236,6 +236,7 @@ def sync():
 
         # Create a new file in the same directory with the new translations, then
         # replace the old one.
+        # pylint: disable=consider-using-with
         tmp_file = tempfile.NamedTemporaryFile(
             mode="w", dir=translations_path, delete=False
         )

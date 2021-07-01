@@ -103,6 +103,7 @@ class LocalStorage(BaseStorage):
             Defaults to ``"utf-8"``.
         :return: The open file object.
         """
+        # pylint: disable=consider-using-with
         return open(filepath, mode=mode, encoding=encoding)
 
     def close(self, file):

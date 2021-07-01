@@ -177,6 +177,7 @@ def apply_license(paths, exclude, apply):
 
                 # Create a new file in the same directory with the header and file
                 # content, then replace the old one.
+                # pylint: disable=consider-using-with
                 tmp_file = tempfile.NamedTemporaryFile(
                     mode="w", dir=os.path.dirname(file), delete=False
                 )
