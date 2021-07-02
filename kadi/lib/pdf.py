@@ -14,6 +14,7 @@
 import os
 
 from flask import current_app
+from flask_babel import gettext as _
 from fpdf import FPDF
 
 from kadi.lib.utils import utcnow
@@ -56,79 +57,17 @@ class PDF(FPDF):
             uni=True,
         )
 
-        self.set_font(family="DejaVuSans", size=11)
+        self.set_font(size=10, family="DejaVuSans")
         self.set_title(self.title)
         self.add_page()
 
-    def header(self):
-        """Automatically renders a header on each page of the generated PDF."""
-        self.set_font(size=10)
-        self.truncated_cell(self.epw * 0.85, txt=self.title, align="L")
-        self.cell(w=self.epw * 0.15, txt="Kadi4Mat", align="R")
-        self.section(top=5, bottom=5, r=0, g=0, b=0)
-
-    def footer(self):
-        """Automatically renders a footer on each page of the generated PDF."""
-        self.set_font(size=10)
-        self.set_text_color(r=150, g=150, b=150)
-        self.set_y(-10)
-        self.cell(
-            w=self.epw / 2,
-            txt=f"Generated at {self.format_date(self.generated_at)}",
-            align="L",
-        )
-        self.cell(w=self.epw / 2, txt=str(self.page_no()), align="R")
-
-    def section(self, top=None, bottom=None, r=200, g=200, b=200):
-        """Render a section separated by a horizontal line.
-
-        :param top: The top margin of the section.
-        :param bottom: The bottom margin of the section.
-        :param r: The R value of the RGB line color.
-        :param g: The G value of the RGB line color.
-        :param b: The B value of the RGB line color.
-        """
-        self.ln(h=top)
-        self.set_draw_color(r=r, g=g, b=b)
-        self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
-        self.ln(h=bottom)
-
-    def truncated_cell(self, w, txt="", **kwargs):
-        r"""Render a cell with truncated text based on the cell's width.
-
-        Wraps the original :func:`cell` function of FPDF and uses
-        :meth:`truncate_string` to truncate the given text content.
-
-        :param w: The width of the cell.
-        :param txt: (optional) The text content of the cell.
-        :param \**kwargs: Additional keyword arguments to pass to :func:`cell`.
-        """
-        super().cell(w=w, txt=self.truncate_string(txt, w), **kwargs)
-
-    def truncate_string(self, string, width):
-        """Truncate a string based on a given width.
-
-        :param string: The string to truncate.
-        :param width: The maximum width of the string.
-        :return: The truncated string, if its rendered width is larger than the given
-            width, or the original string.
-        """
-        truncated_string = string
-        while self.get_string_width(truncated_string) > width:
-            truncated_string = truncated_string[:-1]
-
-        if truncated_string != string:
-            truncated_string = f"{truncated_string[:-3]}..."
-
-        return truncated_string
-
     @staticmethod
     def format_date(date_time, include_micro=False):
-        """Format a datetime object.
+        """Format a datetime object in a user-readable manner.
 
         :param date_time: The datetime object to format.
         :param include_micro: (optional) Flag indicating whether to include microseconds
-            in the formatted datetime or not.
+            in the formatted datetime.
         :return: The formatted datetime string.
         """
         fmt = "%Y-%m-%d %H:%M:%S"
@@ -136,3 +75,60 @@ class PDF(FPDF):
             fmt += ".%f"
 
         return date_time.strftime(f"{fmt} %Z")
+
+    def header(self):
+        """Automatically prints a header on each page of the generated PDF."""
+        self.set_font(size=10)
+        self.truncated_cell(self.epw * 0.85, txt=self.title, align="L")
+        self.cell(w=self.epw * 0.15, txt="Kadi4Mat", align="R")
+        self.ln(self.font_size + 1)
+        self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
+        self.ln(h=5)
+
+    def footer(self):
+        """Automatically prints a footer on each page of the generated PDF."""
+        self.set_font(size=10)
+        self.set_text_color(r=150, g=150, b=150)
+        self.set_y(-10)
+        self.cell(
+            w=self.epw / 2,
+            txt="{} {}".format(_("Generated at"), self.format_date(self.generated_at)),
+            align="L",
+        )
+        self.cell(w=self.epw / 2, txt=str(self.page), align="R")
+
+    def truncated_cell(self, w, txt="", **kwargs):
+        r"""Print a cell with potentially truncated text based on the cell's width.
+
+        :param w: The width of the cell.
+        :param txt: (optional) The text content of the cell.
+        :param \**kwargs: Additional keyword arguments to pass to fpdf2's ``cell``
+            function.
+        """
+        truncated_txt = txt
+
+        while self.get_string_width(truncated_txt) > w:
+            truncated_txt = truncated_txt[:-1]
+
+        if truncated_txt != txt:
+            truncated_txt = f"{truncated_txt[:-3]}..."
+
+        self.cell(w=w, txt=truncated_txt, **kwargs)
+
+    def calculate_max_height(self, contents):
+        """Calculate the maximum height that will be required by multiple multi-cells.
+
+        Note that this method uses the current font size for its calculations.
+
+        :param contents: A list of tuples containing the width and the text content of
+            each cell.
+        :return: The maximum height the cells will require.
+        """
+        num_lines = 0
+
+        for width, text in contents:
+            num_lines = max(
+                num_lines, len(self.multi_cell(width, txt=text, split_only=True))
+            )
+
+        return num_lines * self.font_size

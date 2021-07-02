@@ -15,6 +15,7 @@ import json
 from io import BytesIO
 
 import qrcode
+from flask_babel import gettext as _
 from flask_login import current_user
 
 from .extras import is_nested_type
@@ -48,28 +49,42 @@ class RecordPDF(PDF):
 
         super().__init__(title=self.record.title)
 
-        self.render_header_section()
-        self.render_basic_metadata()
-        self.render_extras()
-        self.render_files()
-        self.render_record_links()
-        self.render_collections()
+        self.print_overview()
+        self.ln(h=15)
+        self.print_extras()
+        self.ln(h=15)
+        self.print_files()
+        self.ln(h=15)
+        self.print_record_links()
+        self.ln(h=15)
+        self.print_collections()
 
-    def render_header_section(self):
-        """Render the header section of the record.
+    def _print_heading(self, txt):
+        self.start_section(txt)
+        self.set_font(size=10, style="B")
+        self.write(txt=txt)
+        self.ln(h=self.font_size + 1)
+        self.set_draw_color(r=150, g=150, b=150)
+        self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
+        self.set_draw_color(r=0, g=0, b=0)
 
-        The header sections contains the title, identifier and type of the record in the
-        top left and a QR code pointing to the record in the top right, including a link
-        pointing to the same location.
-        """
-        self.start_section("Overview")
+    def _print_placeholder(self, txt):
+        self.set_font(size=10, style="I")
+        self.set_text_color(r=150, g=150, b=150)
+        self.write(txt=txt)
+        self.set_text_color(r=0, g=0, b=0)
+        self.ln()
 
-        # Top right content.
+    def print_overview(self):
+        """Print the record overview, i.e. the basic metadata of the record."""
+        self.start_section(_("Overview"))
+
+        # Top right header content.
         image_size = 20
         view_record_url = url_for("records.view_record", id=self.record.id)
         image = qrcode.make(view_record_url)
-        cursor_x = self.get_x()
-        cursor_y = self.get_y()
+        cursor_x = self.x
+        cursor_y = self.y
         start_x = self.w - self.r_margin - image_size
 
         self.image(
@@ -88,119 +103,102 @@ class RecordPDF(PDF):
         self.set_text_color(r=0, g=0, b=0)
         self.set_xy(cursor_x, cursor_y)
 
-        # Top left content.
+        # Top left header content.
         cell_width = self.epw * 0.85
 
-        self.set_font(size=14, style="B")
-        self.truncated_cell(cell_width, txt=self.record.title)
-        self.ln(h=7)
+        self.set_font(size=13, style="B")
+        self.multi_cell(cell_width, txt=self.record.title, align="L")
+        self.ln(h=2)
 
-        self.set_font(size=11)
-        self.truncated_cell(cell_width, txt=f"@{self.record.identifier}")
-        self.ln(h=11)
+        self.set_font(size=10)
+        self.multi_cell(cell_width, txt=f"@{self.record.identifier}", align="L")
+        self.ln(h=5)
 
-        self.set_font(style="B")
-        self.truncated_cell(cell_width, txt=f"Type: {self.record.type or '-'}")
-        self.ln(h=13)
-
-    def render_basic_metadata(self):
-        """Render the basic metadata of the record."""
+        if self.record.type:
+            self.set_font(style="B")
+            self.multi_cell(
+                cell_width, txt="{}: {}".format(_("Type"), self.record.type), align="L"
+            )
+            self.ln(h=15)
+        else:
+            self.ln(h=10)
 
         # Description.
         if self.record.description:
-            self.set_font(family="DejaVuSansMono", size=11)
+            self.set_font(family="DejaVuSansMono")
             self.write(txt=self.record.description)
             self.set_font(family="DejaVuSans")
         else:
-            self.set_font(size=11, style="I")
-            self.set_text_color(r=150, g=150, b=150)
-            self.write(txt="No description.")
-            self.set_text_color(r=0, g=0, b=0)
+            self._print_placeholder(_("No description."))
 
-        self.ln(h=14)
+        self.ln(h=self.font_size + 15)
 
         # Creator.
-        displayname = self.record.creator.identity.displayname
-
-        self.set_font()
-        self.write(txt="Created by")
+        self.set_font(size=10)
+        self.write(txt="{} ".format(_("Created by")))
         self.set_font(style="B")
-        self.write(txt=f" {displayname}")
-        self.link(
-            self.get_x() - self.get_string_width(displayname),
-            self.get_y(),
-            self.get_string_width(displayname),
-            4,
+        self.write(
+            txt=self.record.creator.identity.displayname,
             link=url_for("accounts.view_user", id=self.record.creator.id),
         )
-        self.ln(h=7)
+        self.ln(h=self.font_size + 3)
 
         # Creation date.
         self.set_font()
-        self.write(txt=f"Created at {self.format_date(self.record.created_at)}")
-        self.section(top=12, bottom=7)
+        self.write(
+            txt="{} {}".format(
+                _("Created at"), self.format_date(self.record.created_at)
+            )
+        )
+        self.ln(h=self.font_size)
 
         # License and tags.
         if self.record.license or self.record.tags.count() > 0:
-            if self.record.license:
-                title = self.record.license.title
+            self.ln(h=5)
+            self.set_draw_color(r=150, g=150, b=150)
+            self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
+            self.set_draw_color(r=0, g=0, b=0)
+            self.ln(h=5)
 
+            if self.record.license:
                 self.set_font(style="B")
-                self.write(txt="License: ")
+                self.write(txt="{}: ".format(_("License")))
                 self.set_font()
-                self.write(txt=title)
-                self.link(
-                    self.get_x() - self.get_string_width(title),
-                    self.get_y(),
-                    self.get_string_width(title),
-                    4,
-                    link=self.record.license.url,
-                )
-                self.ln(h=5)
+                self.write(txt=self.record.license.title, link=self.record.license.url)
+                self.ln()
 
             if self.record.tags.count() > 0:
                 if self.record.license:
-                    self.ln(h=2)
+                    self.ln(h=3)
 
                 self.set_font(style="B")
-                self.write(txt="Tags: ")
+                self.write(txt="{}: ".format(_("Tags")))
                 self.set_font()
                 self.write(txt="; ".join([tag.name for tag in self.record.tags]))
-                self.ln(h=5)
+                self.ln()
 
-            self.section(top=5, bottom=7)
-
-    def render_extras(self):
-        """Render the extra metadata of the record."""
-        self.start_section("Extra metadata")
-
-        self.set_font(size=11, style="B")
-        self.write(h=5, txt="Extra metadata")
-        self.ln(h=10)
+    def print_extras(self):
+        """Print the extra metadata of the record."""
+        self._print_heading(_("Extra metadata"))
+        self.ln(h=5)
 
         if self.record.extras:
             self.set_font(size=9)
             self.set_draw_color(r=200, g=200, b=200)
-            self._render_extras(self.record.extras)
+            self._print_extras(self.record.extras)
+            self.set_draw_color(r=0, g=0, b=0)
         else:
-            self.set_font(style="I")
-            self.set_text_color(r=150, g=150, b=150)
-            self.write(h=5, txt="No extras.")
-            self.set_text_color(r=0, g=0, b=0)
-            self.ln(h=3)
+            self._print_placeholder(txt=_("No extra metadata."))
 
-        self.section(top=7, bottom=6)
-
-    def _render_extras(self, extras, depth=0):
+    def _print_extras(self, extras, depth=0):
         for index, extra in enumerate(extras):
+            self._print_extra(index, extra, depth)
+
             if is_nested_type(extra["type"]):
-                self._render_extra(index, extra, depth)
-                self._render_extras(extra["value"], depth=depth + 1)
-            else:
-                self._render_extra(index, extra, depth)
+                self._print_extras(extra["value"], depth=depth + 1)
 
         if depth == 0:
-            self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
+            self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
 
     def _set_depth_color(self, depth):
         if depth % 2 == 1:
@@ -208,12 +206,58 @@ class RecordPDF(PDF):
         else:
             self.set_fill_color(r=256, g=256, b=256)
 
-    def _render_extra(self, index, extra, depth):
-        cell_height = 7
+    def _print_extra(self, index, extra, depth):
         nested_margin = 5
         column_width = (self.epw - nested_margin * depth) / 10
 
-        # Render the "boxes" of the nested parent metadata entry, which automatically
+        # Calculate the maximum height the cells require.
+        key_width = column_width * 8
+        value_width = 0
+        unit_width = 0
+        type_width = column_width * 2
+
+        key_txt = extra.get("key", f"({index + 1})")
+        value_txt = ""
+        unit_txt = ""
+        type_txt = pretty_type_name(extra["type"]).capitalize()
+
+        if not is_nested_type(extra["type"]):
+            key_width = column_width * 4
+
+            if extra.get("unit"):
+                value_width = column_width * 3
+                unit_width = column_width
+                unit_txt = extra["unit"]
+            else:
+                value_width = column_width * 4
+
+            value_txt = json.dumps(extra["value"])
+
+            if extra["value"] is not None:
+                if extra["type"] == "str":
+                    value_txt = extra["value"]
+                elif extra["type"] == "date":
+                    date_time = parse_datetime_string(extra["value"])
+                    value_txt = self.format_date(date_time, include_micro=True)
+
+        max_height = self.calculate_max_height(
+            [
+                (key_width, key_txt),
+                (value_width, value_txt),
+                (unit_width, unit_txt),
+                (type_width, type_txt),
+            ]
+        )
+        cell_height = max_height + 2
+
+        if self.will_page_break(cell_height):
+            self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
+            self.add_page()
+            self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
+
+        cursor_y = self.y
+
+        # Print the "boxes" of the nested parent metadata entry, which automatically
         # gives us the correct left margin.
         for i in range(0, depth):
             self._set_depth_color(i)
@@ -223,110 +267,97 @@ class RecordPDF(PDF):
 
         if is_nested_type(extra["type"]):
             self.set_font(style="B")
-            cell_width = column_width * 9
             key_border = "LT"
-            type_border = "RT"
         else:
-            cell_width = column_width * 5
             key_border = "LTB"
-            type_border = "RTB"
 
-        self.cell(
-            w=cell_width,
-            h=cell_height,
-            border=key_border,
-            fill=True,
-            txt=self.truncate_string(extra.get("key", f"({index + 1})"), cell_width),
-        )
+        cursor_x = self.x
+        self.cell(w=key_width, h=cell_height, border=key_border, fill=True)
+        self.set_xy(cursor_x, cursor_y + 1)
+        self.multi_cell(key_width, txt=key_txt, align="L")
+        self.set_xy(self.x, cursor_y)
         self.set_font()
 
         if not is_nested_type(extra["type"]):
-            if extra["value"] is not None:
-                if extra["type"] == "date":
-                    date_time = parse_datetime_string(extra["value"])
-                    value = self.format_date(date_time, include_micro=True)
-                else:
-                    value = str(extra["value"])
-            else:
+            if extra["value"] is None:
                 self.set_font(style="I")
-                value = "null"
 
-            cell_width = column_width * 4
-            if extra.get("unit"):
-                cell_width = column_width * 3
-
-            self.cell(
-                w=cell_width,
-                h=cell_height,
-                border="TB",
-                fill=True,
-                txt=self.truncate_string(value, cell_width),
-            )
+            cursor_x = self.x
+            self.cell(w=value_width, h=cell_height, border="TB", fill=True)
+            self.set_xy(cursor_x, cursor_y + 1)
+            self.multi_cell(value_width, txt=value_txt, align="L")
+            self.set_xy(self.x, cursor_y)
             self.set_font()
 
             if extra.get("unit"):
+                cursor_x = self.x
+                self.cell(w=unit_width, h=cell_height, border="TB", fill=True)
+                self.set_xy(cursor_x, cursor_y + 1)
                 self.set_text_color(r=150, g=150, b=150)
-                self.cell(
-                    w=column_width,
-                    h=cell_height,
-                    border="TB",
-                    fill=True,
-                    txt=self.truncate_string(extra["unit"], cell_width),
-                )
+                self.multi_cell(unit_width, txt=unit_txt, align="R")
+                self.set_xy(self.x, cursor_y)
 
+        if is_nested_type(extra["type"]):
+            type_border = "RT"
+        else:
+            type_border = "RTB"
+
+        cursor_x = self.x
+        self.cell(w=type_width, h=cell_height, border=type_border, fill=True)
+        self.set_xy(cursor_x, cursor_y + 1)
         self.set_text_color(r=150, g=150, b=150)
-        self.cell(
-            w=column_width,
-            h=cell_height,
-            border=type_border,
-            fill=True,
-            align="R",
-            txt=pretty_type_name(extra["type"]).capitalize(),
-        )
+        self.multi_cell(type_width, txt=type_txt, align="R")
         self.set_text_color(r=0, g=0, b=0)
+        self.set_y(cursor_y)
         self.ln(h=cell_height)
 
-    def render_files(self):
-        """Render the files of the record."""
-        self.start_section("Files")
-
-        self.set_font(size=11, style="B")
-        self.write(h=5, txt="Files")
-        self.ln(h=10)
+    def print_files(self):
+        """Print the files of the record."""
+        self._print_heading(_("Files"))
 
         if self.record.active_files.count() > 0:
-            for file in self.record.active_files.order_by(File.created_at):
-                width = self.epw * 0.85
+            self.set_font()
 
-                self.set_font(size=11)
-                self.cell(
-                    w=width,
-                    txt=self.truncate_string(file.name, width),
+            for file in self.record.active_files.order_by(File.created_at):
+                self.ln(h=5)
+
+                # Calculate the maximum height the cells require.
+                name_width = self.epw * 0.85
+                size_width = self.epw * 0.15
+
+                name_txt = file.name
+                size_txt = filesize(file.size)
+
+                max_height = self.calculate_max_height(
+                    [(name_width, name_txt), (size_width, size_txt)]
+                )
+
+                if self.will_page_break(max_height):
+                    self.add_page()
+
+                cursor_y = self.y
+
+                self.multi_cell(
+                    name_width,
+                    txt=name_txt,
                     link=url_for(
                         "records.view_file", record_id=self.record.id, file_id=file.id
                     ),
+                    align="L",
+                    ln=3,
                 )
-                self.set_font(size=9)
                 self.set_text_color(r=150, g=150, b=150)
-                self.cell(w=self.epw * 0.15, txt=filesize(file.size), align="R")
+                self.multi_cell(size_width, txt=size_txt, align="R")
                 self.set_text_color(r=0, g=0, b=0)
-                self.ln(h=8)
+                self.set_y(cursor_y)
+                self.ln(h=max_height)
         else:
-            self.set_font(style="I")
-            self.set_text_color(r=150, g=150, b=150)
-            self.write(h=5, txt="No files.")
-            self.set_text_color(r=0, g=0, b=0)
             self.ln(h=5)
+            self._print_placeholder(txt=_("No files."))
 
-        self.section(bottom=6)
-
-    def render_record_links(self):
-        """Render the links of the record with other records."""
-        self.start_section("Record links")
-
-        self.set_font(size=11, style="B")
-        self.write(h=5, txt="Record links")
-        self.ln(h=10)
+    def print_record_links(self):
+        """Print the links of the record with other records."""
+        self._print_heading(_("Record links"))
 
         record_ids_query = (
             get_permitted_objects(self.user, "read", "record")
@@ -348,58 +379,63 @@ class RecordPDF(PDF):
 
         if record_links.count() > 0:
             for record_link in record_links:
+                self.set_font()
+                self.ln(h=5)
+
+                # Calculate the maximum height the cells require.
                 record_width = self.epw * 0.35
                 link_width = self.epw * 0.3
+
+                record_from_txt = f"@{record_link.record_from.identifier}"
+                record_link_txt = record_link.name
+                record_to_txt = f"@{record_link.record_to.identifier}"
+
+                max_height = self.calculate_max_height(
+                    [
+                        (record_width, record_from_txt),
+                        (link_width, record_link_txt),
+                        (record_width, record_to_txt),
+                    ]
+                )
+
+                if self.will_page_break(max_height):
+                    self.add_page()
+
+                cursor_y = self.y
 
                 if record_link.record_from.id == self.record.id:
                     self.set_font(style="I")
 
-                self.cell(
-                    w=record_width,
-                    txt=self.truncate_string(
-                        f"@{record_link.record_from.identifier}", record_width
-                    ),
+                self.multi_cell(
+                    record_width,
+                    txt=f"@{record_link.record_from.identifier}",
                     link=url_for("records.view_record", id=record_link.record_from.id),
+                    align="L",
+                    ln=3,
                 )
-                self.set_font(size=9)
+                self.set_font()
                 self.set_text_color(r=150, g=150, b=150)
-                self.cell(
-                    w=link_width,
-                    txt=self.truncate_string(record_link.name, link_width),
-                    align="C",
-                )
+                self.multi_cell(link_width, txt=record_link.name, align="L", ln=3)
                 self.set_text_color(r=0, g=0, b=0)
-                self.set_font(size=11)
 
                 if record_link.record_to.id == self.record.id:
                     self.set_font(style="I")
 
-                self.cell(
-                    w=record_width,
-                    txt=self.truncate_string(
-                        f"@{record_link.record_to.identifier}", record_width
-                    ),
+                self.multi_cell(
+                    record_width,
+                    txt=f"@{record_link.record_to.identifier}",
                     link=url_for("records.view_record", id=record_link.record_to.id),
-                    align="R",
+                    align="L",
                 )
-                self.set_font()
-                self.ln(h=7)
+                self.set_y(cursor_y)
+                self.ln(h=max_height)
         else:
-            self.set_font(style="I")
-            self.set_text_color(r=150, g=150, b=150)
-            self.write(h=5, txt="No record links.")
-            self.set_text_color(r=0, g=0, b=0)
             self.ln(h=5)
+            self._print_placeholder(txt=_("No record links."))
 
-        self.section(top=5, bottom=6)
-
-    def render_collections(self):
-        """Render the collections the record is part of."""
-        self.start_section("Collections")
-
-        self.set_font(size=11, style="B")
-        self.write(h=5, txt="Collections")
-        self.ln(h=10)
+    def print_collections(self):
+        """Print the collections the record is part of."""
+        self._print_heading(_("Collections"))
 
         collection_ids_query = (
             get_permitted_objects(self.user, "read", "collection")
@@ -414,18 +450,15 @@ class RecordPDF(PDF):
             self.set_font()
 
             for collection in collections:
-                self.cell(
-                    w=self.epw,
-                    txt=self.truncate_string(f"@{collection.identifier}", self.epw),
+                self.ln(h=5)
+                self.write(
+                    txt=f"@{collection.identifier}",
                     link=url_for("collections.view_collection", id=collection.id),
                 )
-                self.ln(h=8)
+                self.ln()
         else:
-            self.set_font(style="I")
-            self.set_text_color(r=150, g=150, b=150)
-            self.write(h=5, txt="No collections.")
-            self.set_text_color(r=0, g=0, b=0)
             self.ln(h=5)
+            self._print_placeholder(txt=_("No collections."))
 
 
 def get_export_data(record, export_type, user=None):

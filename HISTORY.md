@@ -2,10 +2,15 @@
 
 ## 0.16.0 (Unreleased)
 
-**Changes**
+**Additions**
 
 * Added basic handling of potential multivalued user attributes retrieved via
   Shibboleth.
+
+**Changes**
+
+* Improved the record PDF export to properly deal with long text cells without
+  using truncation and many other related visual improvements.
 
 ## 0.15.1 (2021-06-28)
 

@@ -27,7 +27,7 @@ def duration(seconds):
     :return: The formatted duration string.
     """
     if seconds <= 0:
-        return f"0 {_('seconds')}"
+        return "0 {}".format(_("seconds"))
 
     units = [
         (_("second"), _("seconds"), 60),
