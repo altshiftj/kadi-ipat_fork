@@ -14,6 +14,26 @@
 
 {% extends "base.html" %}
 
+{% block meta %}
+  <link rel="preload" href="{{ static_url('images/kadi_bg.png') }}" as="image" type="image/png">
+  {# Do not use the manifest mapping because the regular font file is referenced in the CSS. #}
+  <link rel="preload"
+        href="{{ url_for('static', filename='dist/fonts/lato-normal.woff2') }}"
+        as="font"
+        type="font/woff2"
+        crossorigin>
+  <link rel="preload"
+        href="{{ url_for('static', filename='dist/fonts/lato-bold.woff2') }}"
+        as="font"
+        type="font/woff2"
+        crossorigin>
+  <link rel="preload"
+        href="{{ url_for('static', filename='dist/fonts/fa-solid-900.woff2') }}"
+        as="font"
+        type="font/woff2"
+        crossorigin>
+{% endblock %}
+
 {% block content_wrapper %}
   {% include "main/snippets/header.html" %}
 
