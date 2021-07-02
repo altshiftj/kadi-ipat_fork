@@ -29,7 +29,7 @@
   <select-field :field="{{ json_field(collection_form.role) }}"></select-field>
   <div class="d-flex justify-content-between">
     <submit-field :field="{{ json_field(collection_form.submit) }}"></submit-field>
-    <roles-popover :roles="{{ get_object_roles('collection') | force_json }}"></roles-popover>
+    <roles-popover :roles="{{ get_object_roles('collection') | escaped_json }}"></roles-popover>
   </div>
 </submission-form>
 <hr>
@@ -37,11 +37,11 @@
                              placeholder="{% trans %}No users.{% endtrans %}"
                              endpoint="{{ url_for('api.get_collection_user_roles', id=collection.id,
                                                   exclude=[collection.creator.id]) }}"
-                             :roles="{{ get_object_roles('collection') | force_json }}">
+                             :roles="{{ get_object_roles('collection') | escaped_json }}">
 </resource-permissions-editor>
 <hr>
 <resource-permissions-editor title="{% trans %}Group roles{% endtrans %}"
                              placeholder="{% trans %}No groups.{% endtrans %}"
                              endpoint="{{ url_for('api.get_collection_group_roles', id=collection.id) }}"
-                             :roles="{{ get_object_roles('collection') | force_json }}">
+                             :roles="{{ get_object_roles('collection') | escaped_json }}">
 </resource-permissions-editor>

@@ -82,13 +82,13 @@
 {% if record.extras %}
   {% set can_update = has_permission(current_user, "update", "record", record.id) %}
 
-  <metadata-viewer {% if can_update %}edit-endpoint="{{ url_for('records.edit_record', id=record.id) }}"{% endif %}
-                   :extras="kadi.js_resources.extras">
+  <extras-viewer {% if can_update %}edit-endpoint="{{ url_for('records.edit_record', id=record.id) }}"{% endif %}
+                 :extras="{{ record.extras | escaped_json }}">
     <p>
       <strong>{% trans %}Extra metadata{% endtrans %}</strong>
       <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
     </p>
-  </metadata-viewer>
+  </extras-viewer>
   {% if has_permission(current_user, "create", "template", None) %}
     <div class="mt-3">
       <a href="{{ url_for('templates.new_template', type='extras', record=record.id) }}" class="btn btn-sm btn-primary">

@@ -112,10 +112,7 @@ def _new_record_template(template):
         title=_("New record template"),
         type="record",
         form=form,
-        js_resources={
-            "title_field": field_to_dict(form.title),
-            "extras_field": field_to_dict(form.record_extras),
-        },
+        js_resources={"title_field": field_to_dict(form.title)},
     )
 
 
@@ -145,10 +142,7 @@ def _new_extras_template(template, record):
         title=_("New extras template"),
         type="extras",
         form=form,
-        js_resources={
-            "title_field": field_to_dict(form.title),
-            "extras_field": field_to_dict(form.extras),
-        },
+        js_resources={"title_field": field_to_dict(form.title)},
     )
 
 
@@ -203,7 +197,6 @@ def _edit_record_template(template, qparams):
         form=form,
         js_resources={
             "title_field": field_to_dict(form.title),
-            "extras_field": field_to_dict(form.record_extras),
             "edit_extra_keys": qparams["key"],
         },
     )
@@ -235,7 +228,6 @@ def _edit_extras_template(template, qparams):
         form=form,
         js_resources={
             "title_field": field_to_dict(form.title),
-            "extras_field": field_to_dict(form.extras),
             "edit_extra_keys": qparams["key"],
         },
     )

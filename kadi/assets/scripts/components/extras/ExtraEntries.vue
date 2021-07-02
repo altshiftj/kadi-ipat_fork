@@ -25,7 +25,7 @@
                      @start="startDrag"
                      @end="endDrag">
         <div v-for="(extra, index) in extras" :key="extra.id">
-          <extra-field :extra="extra"
+          <extra-entry :extra="extra"
                        :index="index"
                        :toggle-duplicate="toggleDuplicate"
                        :show-validation="showValidation"
@@ -35,7 +35,7 @@
                        @duplicate-extra="duplicateExtra(extra)"
                        @init-nested-value="initNestedValue(extra)"
                        @save-checkpoint="$emit('save-checkpoint')">
-          </extra-field>
+          </extra-entry>
         </div>
       </vue-draggable>
     </div>

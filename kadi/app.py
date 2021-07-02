@@ -334,7 +334,7 @@ def _setup_jinja(app):
         {
             "duration": duration,
             "filesize": filesize,
-            "force_json": lambda data: json.dumps(data, separators=(",", ":")),
+            "escaped_json": lambda data: json.dumps(data, separators=(",", ":")),
             "pretty_type_name": pretty_type_name,
             "timestamp": timestamp,
             "truncate": truncate,

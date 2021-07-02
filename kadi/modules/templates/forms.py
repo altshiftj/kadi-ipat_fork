@@ -145,7 +145,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         description=_l("An optional list of keywords further describing the record."),
     )
 
-    record_extras = ExtrasField(is_template=True)
+    record_extras = ExtrasField(_l("Extra metadata"), is_template=True)
 
     def __init__(self, *args, template=None, **kwargs):
         data = None
@@ -220,7 +220,7 @@ class BaseExtrasTemplateForm(BaseTemplateForm):
         values of this metadata will be removed.
     """
 
-    extras = ExtrasField(is_template=True)
+    extras = ExtrasField(_l("Extra metadata"), is_template=True)
 
     def __init__(self, *args, template=None, record=None, **kwargs):
         data = None

@@ -80,13 +80,13 @@
           </div>
           <div v-if="extra.value.length > 0">
             <div :id="extra.id" class="collapse show">
-              <metadata-viewer :extras="extra.value"
-                               :edit-endpoint="editEndpoint"
-                               :show-validation="showValidation"
-                               :nested-type="extra.type"
-                               :nested-keys="[...nestedKeys, extra.key || index]"
-                               :depth="depth + 1">
-              </metadata-viewer>
+              <extras-viewer :extras="extra.value"
+                             :edit-endpoint="editEndpoint"
+                             :show-validation="showValidation"
+                             :nested-type="extra.type"
+                             :nested-keys="[...nestedKeys, extra.key || index]"
+                             :depth="depth + 1">
+              </extras-viewer>
             </div>
           </div>
         </div>

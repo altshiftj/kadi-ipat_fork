@@ -41,7 +41,7 @@
         <select-field :field="{{ json_field(form.role) }}"></select-field>
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-          <roles-popover :roles="{{ get_object_roles('template') | force_json }}"></roles-popover>
+          <roles-popover :roles="{{ get_object_roles('template') | escaped_json }}"></roles-popover>
         </div>
       </submission-form>
       <hr>
@@ -49,13 +49,13 @@
                                    placeholder="{% trans %}No users.{% endtrans %}"
                                    endpoint="{{ url_for('api.get_template_user_roles', id=template.id,
                                                         exclude=[template.creator.id]) }}"
-                                   :roles="{{ get_object_roles('template') | force_json }}">
+                                   :roles="{{ get_object_roles('template') | escaped_json }}">
       </resource-permissions-editor>
       <hr>
       <resource-permissions-editor title="{% trans %}Group roles{% endtrans %}"
                                    placeholder="{% trans %}No groups.{% endtrans %}"
                                    endpoint="{{ url_for('api.get_template_group_roles', id=template.id) }}"
-                                   :roles="{{ get_object_roles('template') | force_json }}">
+                                   :roles="{{ get_object_roles('template') | escaped_json }}">
       </resource-permissions-editor>
     </div>
   </div>

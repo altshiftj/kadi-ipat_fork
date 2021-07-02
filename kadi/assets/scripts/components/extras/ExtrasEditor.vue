@@ -108,11 +108,11 @@
     </div>
     <div :id="id" class="collapse show">
       <div v-show="!showTree">
-        <extra-metadata :extras="extras"
-                        :toggle-duplicate="toggleDuplicate"
-                        :show-validation="showValidation"
-                        @save-checkpoint="saveCheckpoint"
-                        ref="extras">
+        <extra-entries :extras="extras"
+                       :toggle-duplicate="toggleDuplicate"
+                       :show-validation="showValidation"
+                       @save-checkpoint="saveCheckpoint"
+                       ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
             <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
               <dynamic-selection placeholder="Select a metadata template"
@@ -123,11 +123,11 @@
               </dynamic-selection>
             </div>
           </div>
-        </extra-metadata>
+        </extra-entries>
       </div>
       <div class="card" v-show="showTree">
         <div class="card-body text-break py-3 px-3">
-          <extra-tree-view :extras="extras" @focus-extra="focusExtra"></extra-tree-view>
+          <extras-tree-view :extras="extras" @focus-extra="focusExtra"></extras-tree-view>
         </div>
       </div>
     </div>
@@ -152,15 +152,15 @@ export default {
   props: {
     id: {
       type: String,
-      default: 'metadata-editor',
+      default: 'extras-editor',
+    },
+    name: {
+      type: String,
+      default: 'extras-editor',
     },
     label: {
       type: String,
       default: 'Extra metadata',
-    },
-    name: {
-      type: String,
-      default: 'extras',
     },
     initialValues: {
       type: Array,

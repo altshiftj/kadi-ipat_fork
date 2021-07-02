@@ -77,7 +77,7 @@
             </div>
           </a>
           <div class="collapse mt-2" :id="`extras-${resource.id}`" v-if="hasExtras(resource)">
-            <metadata-viewer :extras="resource.extras"></metadata-viewer>
+            <extras-viewer :extras="resource.extras"></extras-viewer>
           </div>
         </div>
         <div class="list-group-item" v-if="!loading && resources.length === 0">

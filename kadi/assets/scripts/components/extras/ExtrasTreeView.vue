@@ -36,10 +36,10 @@
       </button>
       <div v-if="kadi.utils.isNestedType(extra.type.value)">
         <div :id="extra.id" class="border-dotted pl-5 ml-1 collapse show">
-          <extra-tree-view :extras="extra.value.value"
-                           :nested-type="extra.type.value"
-                           @focus-extra="$emit('focus-extra', $event)">
-          </extra-tree-view>
+          <extras-tree-view :extras="extra.value.value"
+                            :nested-type="extra.type.value"
+                            @focus-extra="$emit('focus-extra', $event)">
+          </extras-tree-view>
         </div>
       </div>
     </div>

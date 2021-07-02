@@ -122,7 +122,7 @@ class BaseRecordForm(KadiForm):
         description=_l("An optional list of keywords further describing the record."),
     )
 
-    extras = ExtrasField()
+    extras = ExtrasField(_l("Extra metadata"))
 
     def __init__(self, *args, record=None, template=None, **kwargs):
         data = None

@@ -70,24 +70,24 @@
 
       {% if template.data.get("extras") %}
         <strong>{% trans %}Extras{% endtrans %}</strong>
-        <metadata-viewer {% if can_update %}
-                         edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
-                         {% endif %}
-                         :extras="{{ template.data.extras | force_json }}"
-                         :show-validation="true">
-        </metadata-viewer>
+        <extras-viewer {% if can_update %}
+                       edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
+                       {% endif %}
+                       :extras="{{ template.data.extras | escaped_json }}"
+                       :show-validation="true">
+        </extras-viewer>
       {% endif %}
 
     {% elif template.type == "extras" %}
 
       {% if template.data %}
-        <metadata-viewer {% if can_update %}
-                         edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
-                         {% endif %}
-                         :extras="{{ template.data | force_json }}"
-                         :show-validation="true">
+        <extras-viewer {% if can_update %}
+                       edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
+                       {% endif %}
+                       :extras="{{ template.data | escaped_json }}"
+                       :show-validation="true">
           <strong>{% trans %}Extras{% endtrans %}</strong>
-        </metadata-viewer>
+        </extras-viewer>
       {% else %}
         <em class="text-muted">{% trans %}No extra metadata.{% endtrans %}</em>
       {% endif %}

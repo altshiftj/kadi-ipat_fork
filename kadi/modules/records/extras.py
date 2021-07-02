@@ -335,8 +335,8 @@ class ExtrasField(Field):
     :param is_template: (optional) See :class:`ExtraSchema`.
     """
 
-    def __init__(self, is_template=False, **kwargs):
-        super().__init__(**kwargs)
+    def __init__(self, *args, is_template=False, **kwargs):
+        super().__init__(*args, **kwargs)
         self.is_template = is_template
         self._validation_errors = {}
 

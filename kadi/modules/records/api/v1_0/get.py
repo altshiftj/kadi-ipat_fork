@@ -126,20 +126,21 @@ def get_records(page, per_page, qparams):
     See :func:`kadi.modules.records.core.search_records` for a more detailed explanation
     of the query parameters.
     """
-    collections = []
+    collection_ids = []
 
     if qparams["collection"]:
-        collections = (
+        collection_ids_query = (
             get_permitted_objects(current_user, "read", "collection")
             .filter(Collection.id.in_(qparams["collection"]))
             .with_entities(Collection.id)
         )
+        collection_ids = [collection.id for collection in collection_ids_query]
 
     records, total_records = search_records(
         qparams["query"],
         extras=qparams["extras"],
         sort=qparams["sort"],
-        collections=collections,
+        collections=collection_ids,
         tags=qparams["tag"],
         record_types=qparams["type"],
         mimetypes=qparams["mimetype"],

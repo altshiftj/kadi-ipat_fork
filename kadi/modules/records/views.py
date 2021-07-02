@@ -138,10 +138,7 @@ def new_record(qparams):
         form=form,
         current_template=template if record is None else None,
         show_template_selection=record is None,
-        js_resources={
-            "title_field": field_to_dict(form.title),
-            "extras_field": field_to_dict(form.extras),
-        },
+        js_resources={"title_field": field_to_dict(form.title)},
     )
 
 
@@ -180,7 +177,6 @@ def edit_record(id, qparams):
         record=record,
         js_resources={
             "title_field": field_to_dict(form.title),
-            "extras_field": field_to_dict(form.extras),
             "edit_extra_keys": qparams["key"],
         },
     )
@@ -196,10 +192,9 @@ def view_record(id):
         record=record,
         publication_providers=get_publication_providers(),
         js_resources={
-            "extras": record.extras,
             "download_files_endpoint": url_for(
                 "api.download_record_files", id=record.id
-            ),
+            )
         },
     )
 
@@ -230,7 +225,7 @@ def export_record(id, export_type):
         js_resources={
             "get_record_export_endpoint": url_for(
                 "api.get_record_export", id=record.id, export_type=export_type
-            ),
+            )
         },
     )
 
@@ -438,7 +433,7 @@ def view_file(record_id, file_id):
         js_resources={
             "get_file_preview_endpoint": url_for(
                 "api.get_file_preview", record_id=record.id, file_id=file.id
-            ),
+            )
         },
     )
 

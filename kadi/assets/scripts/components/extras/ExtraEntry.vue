@@ -164,13 +164,13 @@
          :class="{'extra-nested': depth % 2 == 0}"
          v-show="!extra.isDragging"
          v-if="isNestedType">
-      <extra-metadata :extras="extra.value.value"
-                      :toggle-duplicate="toggleDuplicate"
-                      :show-validation="showValidation"
-                      :nested-type="extra.type.value"
-                      :depth="depth + 1"
-                      @save-checkpoint="$emit('save-checkpoint')">
-      </extra-metadata>
+      <extra-entries :extras="extra.value.value"
+                     :toggle-duplicate="toggleDuplicate"
+                     :show-validation="showValidation"
+                     :nested-type="extra.type.value"
+                     :depth="depth + 1"
+                     @save-checkpoint="$emit('save-checkpoint')">
+      </extra-entries>
     </div>
   </div>
 </template>

@@ -377,8 +377,7 @@ export default {
         .style('cursor', 'default')
         .filter((d) => d !== null)
         .append('title')
-        .text((d) => typesMap.get(d).type_full)
-        .style('font-family', 'sans-serif');
+        .text((d) => typesMap.get(d).type_full);
 
       // Draw the links.
       const linkGroup = this.graphContainer
@@ -417,8 +416,7 @@ export default {
         .style('text-anchor', 'middle')
         .style('cursor', 'default')
         .append('title')
-        .text((d) => d.name_full)
-        .style('font-family', 'sans-serif');
+        .text((d) => d.name_full);
 
       // Draw the nodes.
       const nodeGroup = this.graphContainer
@@ -470,8 +468,7 @@ export default {
         .on('mouseover', (e) => d3.select(e.target).style('fill', '#2c3e50'))
         .on('mouseout', (e) => d3.select(e.target).style('fill', 'black'))
         .append('title')
-        .text((d) => d.identifier_full)
-        .style('font-family', 'sans-serif');
+        .text((d) => d.identifier_full);
 
       nodeGroup
         .filter((d) => d.type !== null)
@@ -483,8 +480,7 @@ export default {
         .style('text-anchor', 'middle')
         .style('cursor', 'default')
         .append('title')
-        .text((d) => d.type_full)
-        .style('font-family', 'sans-serif');
+        .text((d) => d.type_full);
 
       // Initialize and restart the simulation.
       this.simulation.nodes(this.nodes);

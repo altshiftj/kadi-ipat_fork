@@ -174,7 +174,7 @@ def export_collection(id, export_type):
         js_resources={
             "get_collection_export_endpoint": url_for(
                 "api.get_collection_export", id=collection.id, export_type=export_type
-            ),
+            )
         },
     )
 
