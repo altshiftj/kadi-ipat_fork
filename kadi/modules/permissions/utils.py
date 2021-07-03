@@ -75,13 +75,13 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
     return decorator
 
 
-def setup_system_role(role_name):
-    """Setup a system role with corresponding global permissions.
+def initialize_system_role(role_name):
+    """Initialize a system role with corresponding global permissions.
 
     Will create the given system role as defined in ``SYSTEM_ROLES`` in the
-    application's configuration as well as all global permissions of the listed objects,
-    which have to be specified in a ``Meta.permissions`` attribute in each corresponding
-    model.
+    application's configuration as well as all permissions for the global actions of the
+    listed objects, which have to be specified in the ``Meta.permissions`` attribute in
+    each corresponding model.
 
     **Example:**
 
@@ -97,18 +97,22 @@ def setup_system_role(role_name):
                 }
 
     :param role_name: The name of the system role to initialize.
-    :return: The created or existing role object.
-    :raises ValueError: If the given role is not a configured system role.
+    :return: The created role object or ``None`` if the role already exists.
+    :raises ValueError: If the given role is not a configured system role or if any of
+        the specified global actions is invalid.
     """
     system_roles = current_app.config["SYSTEM_ROLES"]
 
     if role_name not in system_roles:
         raise ValueError(f"Role '{role_name}' is not a configured system role.")
 
-    role = Role.query.filter_by(name=role_name, object=None, object_id=None).first()
+    if (
+        Role.query.filter_by(name=role_name, object=None, object_id=None).first()
+        is not None
+    ):
+        return None
 
-    if role is None:
-        role = Role.create(name=role_name)
+    role = Role.create(name=role_name)
 
     for object_name, global_actions in system_roles[role_name].items():
         model = get_class_by_tablename(object_name)
@@ -119,16 +123,20 @@ def setup_system_role(role_name):
         model_actions = [action_description[0] for action_description in model_actions]
 
         for action in global_actions:
-            if action in model_actions:
-                permission = Permission.query.filter_by(
-                    action=action, object=object_name, object_id=None
-                ).first()
+            if action not in model_actions:
+                raise ValueError(
+                    f"Action '{action}' is not valid for model '{object_name}'."
+                )
 
-                if permission is None:
-                    permission = Permission.create(action=action, object=object_name)
+            permission = Permission.query.filter_by(
+                action=action, object=object_name, object_id=None
+            ).first()
 
-                if permission not in role.permissions:
-                    role.permissions.append(permission)
+            if permission is None:
+                permission = Permission.create(action=action, object=object_name)
+
+            if permission not in role.permissions:
+                role.permissions.append(permission)
 
     return role
 

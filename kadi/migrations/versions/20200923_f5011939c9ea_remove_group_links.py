@@ -55,8 +55,8 @@ def upgrade():
 def downgrade():
     conn = op.get_bind()
 
-    # Add back the global link group permission for the "admin" role, if it exists (i.e.
-    # the database was initialized beforehand).
+    # Add back the global link group permission for the "admin" system role if it
+    # exists, i.e. if the database was initialized beforehand.
     role = conn.execute(
         """
         SELECT id

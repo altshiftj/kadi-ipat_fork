@@ -23,9 +23,6 @@ from kadi.cli.utils import danger
 from kadi.cli.utils import echo
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
-from kadi.ext.db import db
-from kadi.lib.licenses.models import License
-from kadi.lib.licenses.utils import update_licenses as _update_licenses
 
 
 DEFAULT_USER = "kadi"
@@ -45,24 +42,6 @@ def config():
     """Print the current Kadi configuration."""
     for key, value in sorted(current_app.config.items()):
         echo(f"{key}: {value}")
-
-
-@utils.command()
-def update_licenses():
-    """Update the licenses stored in the database."""
-    prev_license_count = License.query.count()
-
-    try:
-        _update_licenses(catch_errors=False)
-        db.session.commit()
-    except Exception as e:
-        danger(f"Error updating licenses: {e!r}")
-        sys.exit(1)
-
-    new_license_count = License.query.count()
-
-    echo(f"Added {new_license_count - prev_license_count} license(s).")
-    success("Licenses updated successfully.")
 
 
 def _generate_config(template_name, outfile=None, **kwargs):

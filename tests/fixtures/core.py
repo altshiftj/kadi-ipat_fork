@@ -27,7 +27,7 @@ from kadi.ext.db import db as database
 from kadi.lib.search.elasticsearch import Elasticsearch
 from kadi.lib.web import url_for
 from kadi.modules.accounts.utils import login_user
-from kadi.modules.permissions.utils import setup_system_role
+from kadi.modules.permissions.utils import initialize_system_role
 
 
 @pytest.fixture
@@ -150,7 +150,7 @@ def _db(_app):
                 upgrade(directory=migrations_path, revision="head")
 
         for role_name in _app.config["SYSTEM_ROLES"]:
-            setup_system_role(role_name)
+            initialize_system_role(role_name)
 
         database.session.commit()
 

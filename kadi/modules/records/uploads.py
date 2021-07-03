@@ -193,15 +193,17 @@ def merge_chunks(upload, task=None):
         filepath = create_filepath(str(file.id))
         storage.move(upload_path, filepath)
 
-        # Determine the magic MIME type based on the file's content.
+        # Determine the magic MIME type, and possibly a custom MIME type, based on the
+        # files's content.
         base_mimetype = storage.get_mimetype(filepath)
         custom_mimetype = get_custom_mimetype(file, base_mimetype=base_mimetype)
         magic_mimetype = base_mimetype if custom_mimetype is None else custom_mimetype
 
-        # Determine the regular MIME type. If no MIME type was given for the upload, the
-        # custom MIME type is taken, if applicable. Otherwhise, try to guess the regular
-        # MIME type from the filename and fall back to the magic MIME type.
+        # Determine the regular MIME type. If no MIME type was given explicitely for the
+        # upload, the custom MIME type is taken, if applicable. Otherwhise, try to guess
+        # the regular MIME type from the filename and fall back to the magic MIME type.
         mimetype = upload.mimetype
+
         if mimetype == "application/octet-stream":
             if custom_mimetype is not None:
                 mimetype = custom_mimetype
@@ -234,8 +236,8 @@ def merge_chunks(upload, task=None):
     except:
         db.session.rollback()
 
-        # If something went wrong when replacing a file, try to do a basic check whether
-        # the old file is still intact and delete it if necessary.
+        # If something went wrong when replacing a file, check whether the old file is
+        # still intact and delete it if something seriously went wrong.
         if upload.file is not None:
             try:
                 filepath = create_filepath(str(upload.file.id))

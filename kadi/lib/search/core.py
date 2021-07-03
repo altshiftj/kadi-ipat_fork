@@ -221,8 +221,8 @@ def create_index(model, force=False):
             return list(es.indices.get_alias(alias).keys())[0]
 
         index = f"{alias}_{timestamp(include_micro=True)}"
-        mapping_class = model.get_mapping_class()
 
+        mapping_class = model.get_mapping_class()
         mapping_class.init(using=es, index=index)
 
         if not alias_exists:
@@ -253,8 +253,8 @@ def add_to_index(obj, index=None):
             return False
 
         document = obj.get_mapping_class().create_document(obj)
-
         document.save(using=es, index=index)
+
     except ElasticsearchException as e:
         current_app.logger.exception(e)
         return False

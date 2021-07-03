@@ -14,10 +14,10 @@
 import sys
 
 import click
+from elasticsearch.exceptions import NotFoundError
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import echo
 from kadi.cli.utils import success
@@ -43,35 +43,47 @@ def init():
 
         if model is not None and issubclass(model, SearchableMixin):
             if not create_index(model):
-                danger(f"Error creating index for '{model.__tablename__}'.")
+                danger(f"Error creating index for '{tablename}'.")
                 sys.exit(1)
 
     success("Search indices created successfully.")
 
 
 @search.command()
+@click.argument("index")
 @click.option("--i-am-sure", is_flag=True)
-@check_env
-def clean(i_am_sure):
-    """Remove all search indices."""
+def remove(index, i_am_sure):
+    """Remove a specified search index or multiple indices using wildcards."""
     if not i_am_sure:
         warning(
-            "This will remove all search indices of instance(s)"
+            f"This will remove search index '{index}' of instance(s)"
             f" '{current_app.config['ELASTICSEARCH_HOSTS']}'. If you are sure you want"
             " to do this, use the flag --i-am-sure."
         )
         sys.exit(1)
 
-    es.indices.delete("*")
+    try:
+        indices = list(es.indices.get(index).keys())
+
+        if not indices:
+            warning(f"No indices found for '{index}'.")
+            sys.exit(1)
+
+        for _index in indices:
+            echo(f"Removing index '{_index}'...")
+            es.indices.delete(_index)
+
+    except NotFoundError:
+        warning(f"No indices found for '{index}'.")
+        sys.exit(1)
 
     success("Search indices removed successfully.")
 
 
 @search.command()
 @click.option("--i-am-sure", is_flag=True)
-@check_env
 def reindex(i_am_sure):
-    """Rebuild the search index.
+    """Rebuild all search indices.
 
     This will create a new index (possibly with an updated mapping), populate it and
     switch it with the current one afterwards.
@@ -90,23 +102,34 @@ def reindex(i_am_sure):
         if model is None or not issubclass(model, SearchableMixin):
             continue
 
-        # Make sure the initial index exists, even if it might be empty first.
-        create_index(model)
+        # Make sure an initial index always exists, even if it might be empty.
+        if not create_index(model):
+            danger(
+                "Error retrieving existing or creating initial index for"
+                f" '{tablename}'."
+            )
+            sys.exit(1)
 
         # There should only ever be one index for each alias.
         old_index = list(es.indices.get_alias(tablename).keys())[0]
         new_index = create_index(model, force=True)
 
-        echo(f"Populating new index '{new_index}'...")
+        if new_index is None:
+            danger(f"Error creating new index for '{tablename}'.")
+            sys.exit(1)
 
-        with click.progressbar(
-            model.query, length=model.query.count(), label=f"Indexing {tablename}s"
-        ) as progress_bar:
-            for obj in progress_bar:
-                if not add_to_index(obj, index=new_index):
-                    danger(f"Error indexing {obj!r}.")
-                    es.indices.delete(new_index)
-                    sys.exit(1)
+        # Populate the new index.
+        model_query = model.query
+        echo(
+            f"Populating new index '{new_index}' with {model_query.count()}"
+            f" {tablename}(s)..."
+        )
+
+        for obj in model_query.order_by("created_at"):
+            if not add_to_index(obj, index=new_index):
+                danger(f"Error indexing {tablename} with ID '{obj.id}'.")
+                es.indices.delete(new_index)
+                sys.exit(1)
 
         # Switch the alias to only point to the new index.
         es.indices.update_aliases(

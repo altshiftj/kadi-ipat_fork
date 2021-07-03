@@ -17,5 +17,5 @@ from kadi.lib.licenses.utils import update_licenses
 
 def test_update_licenses():
     """Test if licenses are updated correctly."""
-    assert update_licenses()
+    update_licenses()
     assert License.query.first()

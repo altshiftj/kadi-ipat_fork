@@ -79,10 +79,10 @@ def _run_npm(args, prefix):
     run_command(["npm"] + args + prefix)
 
 
-def _is_compiled_file(file_path):
+def _is_compiled_file(filepath):
     return (
-        re.search(DIGESTED_FILE_REGEX, os.path.basename(file_path))
-        or file_path == current_app.config["MANIFEST_PATH"]
+        re.search(DIGESTED_FILE_REGEX, os.path.basename(filepath))
+        or filepath == current_app.config["MANIFEST_PATH"]
     )
 
 
@@ -100,16 +100,16 @@ def _compile_assets():
     manifest = {}
     # Generate the manifest.
     for file in files:
-        rel_file_path = os.path.relpath(file, static_path).replace("\\", "/")
-        filename, file_extension = os.path.splitext(rel_file_path)
+        rel_filepath = os.path.relpath(file, static_path).replace("\\", "/")
+        filename, file_extension = os.path.splitext(rel_filepath)
         digest = storage.get_checksum(file)
 
-        digested_file_path = f"{filename}-{digest}{file_extension}"
-        manifest[rel_file_path] = digested_file_path
+        digested_filepath = f"{filename}-{digest}{file_extension}"
+        manifest[rel_filepath] = digested_filepath
 
         # Copy the file while preserving permissions and metadata if supported.
-        full_digested_file_path = os.path.join(static_path, digested_file_path)
-        shutil.copy2(file, full_digested_file_path)
+        full_digested_filepath = os.path.join(static_path, digested_filepath)
+        shutil.copy2(file, full_digested_filepath)
 
     # Finally, save the manifest file.
     with open(current_app.config["MANIFEST_PATH"], mode="w", encoding="utf-8") as f:

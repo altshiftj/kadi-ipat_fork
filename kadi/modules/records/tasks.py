@@ -281,7 +281,7 @@ def clean_files(inside_task=False):
         seconds=current_app.config["UPLOADS_MAX_AGE"]
     )
     # Leave inactive uploads intact for at least the specified amount of time, so their
-    # status can still be queried.
+    # status can still be queried if something went wrong while processing it.
     inactive_expiration_date = utcnow() - timedelta(minutes=5)
     uploads = Upload.query.filter(
         db.or_(

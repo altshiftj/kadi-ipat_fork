@@ -20,15 +20,17 @@ from flask_migrate import upgrade as upgrade_db
 
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
+from kadi.cli.utils import danger
 from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db as database
+from kadi.lib.licenses.models import License
 from kadi.lib.licenses.utils import update_licenses
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
-from kadi.modules.permissions.utils import setup_system_role
+from kadi.modules.permissions.utils import initialize_system_role
 from kadi.modules.records.core import create_record
 
 
@@ -38,12 +40,37 @@ def db():
 
 
 def _update_licenses():
-    try:
-        return update_licenses(catch_errors=False)
-    except Exception as e:
-        warning(f"Error updating licenses: {e!r}")
+    prev_license_count = License.query.count()
+    update_licenses(catch_errors=False)
+    return License.query.count() - prev_license_count
 
-    return False
+
+def _initialize_db():
+    for role_name in current_app.config["SYSTEM_ROLES"]:
+        role = initialize_system_role(role_name)
+
+        if role is not None:
+            echo(f"Initialized system role '{role_name}'.")
+
+    if License.query.first() is None:
+        try:
+            num_licenses = _update_licenses()
+            echo(f"Initialized {num_licenses} license(s).")
+        except Exception as e:
+            warning(f"Error initializing licenses: {e!r}")
+
+
+@db.command()
+def init():
+    """Initialize the database.
+
+    Will also initialize the licenses stored in the database.
+    """
+    upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
+    _initialize_db()
+
+    database.session.commit()
+    success("Initialization completed successfully.")
 
 
 @db.command()
@@ -56,11 +83,13 @@ def upgrade(revision):
     """
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
 
-    if _update_licenses():
-        echo("Updated licenses.")
+    try:
+        num_licenses = _update_licenses()
+        echo(f"Added {num_licenses} license(s).")
+    except Exception as e:
+        warning(f"Error updating licenses: {e!r}")
 
     database.session.commit()
-
     success("Upgrade completed successfully.")
 
 
@@ -83,31 +112,8 @@ def downgrade(revision, i_am_sure):
 
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
 
-    success("Downgrade completed successfully.")
-
-
-def _initialize_db():
-    echo("Initializing database...")
-
-    for role_name in current_app.config["SYSTEM_ROLES"]:
-        role = setup_system_role(role_name)
-
-        if role is not None:
-            echo(f"Initialized system role '{role_name}'.")
-
-    if _update_licenses():
-        echo("Initialized licenses.")
-
     database.session.commit()
-
-
-@db.command()
-def init():
-    """Initialize the database."""
-    upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
-    _initialize_db()
-
-    success("Initialization completed successfully.")
+    success("Downgrade completed successfully.")
 
 
 @db.command()
@@ -127,7 +133,21 @@ def reset(i_am_sure):
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
     _initialize_db()
 
+    database.session.commit()
     success("Reset completed successfully.")
+
+
+@db.command()
+def licenses():
+    """Update the licenses stored in the database."""
+    try:
+        num_licenses = _update_licenses()
+        echo(f"Added {num_licenses} license(s).")
+    except Exception as e:
+        warning(f"Error updating licenses: {e!r}")
+
+    database.session.commit()
+    success("Licenses updated successfully.")
 
 
 @db.command()
@@ -147,6 +167,10 @@ def test_data(i_am_sure):
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="base")
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
     _initialize_db()
+
+    if not LocalProvider.is_registered():
+        danger("The local provider is not registered in the application.")
+        sys.exit(1)
 
     # Set up an admin that can do anything.
     LocalProvider.register(
@@ -174,52 +198,49 @@ def test_data(i_am_sure):
         password="member123",
         system_role="member",
     )
-    user = member.user
 
     # Setup additional local sample users and resources, the latter belonging to the
     # "member" user.
-    with click.progressbar(
-        range(1, 31), label="Setting up sample data..."
-    ) as progress_bar:
-        for i in progress_bar:
-            LocalProvider.register(
-                username=f"user_{i}",
-                email=f"user_{i}@example.com",
-                displayname=f"User {i}",
-                password="user1234",
-            )
+    echo("Setting up sample data...")
 
-            create_record(
-                creator=user,
-                identifier=f"sample-record-{i}",
-                title=f"Sample record {i}",
-                type="sample",
-                description="This is a sample record.",
-                visibility="private" if i <= 15 else "public",
-                extras=[
-                    {"type": "str", "key": "sample 1", "value": "test"},
-                    {"type": "float", "key": "sample 2", "value": 3.141, "unit": "cm"},
-                ],
-                tags=["sample tag", "sample record tag"],
-            )
+    for i in range(1, 31):
+        LocalProvider.register(
+            username=f"user-{i}",
+            email=f"user-{i}@example.com",
+            displayname=f"User {i}",
+            password=f"user{i}123",
+        )
 
-            create_collection(
-                creator=user,
-                identifier=f"sample-collection-{i}",
-                title=f"Sample collection {i}",
-                description="This is a sample collection.",
-                visibility="private" if i <= 15 else "public",
-                tags=["sample tag", "sample collection tag"],
-            )
+        create_record(
+            creator=member.user,
+            identifier=f"sample-record-{i}",
+            title=f"Sample record {i}",
+            description="This is a sample record.",
+            visibility="private" if i <= 15 else "public",
+            tags=["sample tag", "sample record tag"],
+            type="sample",
+            extras=[
+                {"type": "str", "key": "sample 1", "value": "test"},
+                {"type": "float", "key": "sample 2", "value": 3.141, "unit": "cm"},
+            ],
+        )
 
-            create_group(
-                creator=user,
-                identifier=f"sample-group-{i}",
-                title=f"Sample group {i}",
-                description="This is a sample group.",
-                visibility="private" if i <= 15 else "public",
-            )
+        create_collection(
+            creator=member.user,
+            identifier=f"sample-collection-{i}",
+            title=f"Sample collection {i}",
+            description="This is a sample collection.",
+            visibility="private" if i <= 15 else "public",
+            tags=["sample tag", "sample collection tag"],
+        )
 
-        database.session.commit()
+        create_group(
+            creator=member.user,
+            identifier=f"sample-group-{i}",
+            title=f"Sample group {i}",
+            description="This is a sample group.",
+            visibility="private" if i <= 15 else "public",
+        )
 
+    database.session.commit()
     success("Setup completed successfully.")

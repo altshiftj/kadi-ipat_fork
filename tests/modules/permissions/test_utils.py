@@ -22,6 +22,7 @@ from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_user_roles
+from kadi.modules.permissions.utils import initialize_system_role
 from tests.utils import check_api_response
 from tests.utils import check_view_response
 
@@ -78,8 +79,12 @@ def test_permission_required_views(client, dummy_record, new_user, user_session)
         check_view_response(response, status_code=404)
 
 
-def test_setup_system_role(new_user):
-    """Test if system roles are set up correctly."""
+def test_initialize_system_role(new_user):
+    """Test if system roles are initialized correctly."""
+    for role_name in current_app.config["SYSTEM_ROLES"]:
+        # The system roles should already be initialized via the database fixtures.
+        assert not initialize_system_role(role_name)
+
     for name, permissions in current_app.config["SYSTEM_ROLES"].items():
         role = Role.query.filter_by(name=name, object=None, object_id=None).one()
 

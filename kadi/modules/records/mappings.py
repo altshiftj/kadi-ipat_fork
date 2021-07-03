@@ -159,12 +159,7 @@ class RecordMapping(Document, MappingMixin):
         :param document: The mapping class instance.
         :return: The created document.
         """
-        document = cls()
-        document.meta.id = obj.id
-
-        for attr in cls.get_attributes():
-            if hasattr(obj, attr):
-                setattr(document, attr, getattr(obj, attr))
+        document = super().create_document(obj)
 
         type_container = {
             "extras_str": [],

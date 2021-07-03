@@ -28,7 +28,6 @@ def update_licenses(licenses_url=None, catch_errors=True):
         ``LICENSES_URL`` as specified in the application's configuration.
     :param catch_errors: (optional) Flag indicating whether to catch any errors while
         retrieving or updating the licenses.
-    :return: ``True`` if the licenses were updated successfully, ``False`` otherwise.
     """
     if licenses_url is None:
         licenses_url = current_app.config["LICENSES_URL"]
@@ -49,10 +48,6 @@ def update_licenses(licenses_url=None, catch_errors=True):
             else:
                 license = License.create(name=name, title=title, url=url)
 
-        return True
-
     except:
         if not catch_errors:
             raise
-
-    return False

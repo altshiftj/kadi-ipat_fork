@@ -213,8 +213,8 @@ Dependencies
     ``ELASTICSEARCH_HOSTS`` can either be a single value or a list of values
     specifying one or more Elasticsearch nodes to connect to.
     ``ELASTICSEARCH_CONFIG`` can be used to further customize the connection
-    parameters. The
-    dictionary will be passed as is to the client instance of `elasticsearch-py
+    parameters in form of a dictionary. This dictionary will be passed as is to
+    the client instance of `elasticsearch-py
     <https://elasticsearch-py.readthedocs.io/en/stable/index.html>`__.
 
     These values only need to be changed when running Elasticsearch on a

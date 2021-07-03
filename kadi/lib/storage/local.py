@@ -183,7 +183,10 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         :return: The MIME type of the file.
         """
-        mimetype = magic.from_file(filepath, mime=True)
+        try:
+            mimetype = magic.from_file(filepath, mime=True)
+        except:
+            return "application/octet-stream"
 
         # Both MIME types are interchangeable, but we prefer the returned one.
         if mimetype == "text/xml":

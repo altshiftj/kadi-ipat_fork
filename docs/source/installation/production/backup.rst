@@ -15,8 +15,8 @@ started.
     too much time inbetween them. Depending on the amount of data, this might
     require different backup strategies.
 
-Backing up the database
------------------------
+Database backups
+----------------
 
 As PostgreSQL is used as database system, the ``pg_dump`` utility provided by
 PostgreSQL can be used to create backups of the database, which can later be
@@ -42,11 +42,42 @@ as specified in the Kadi configuration file. Please see :ref:`Configuration
 itself, please see the official documentation, e.g. the `following
 <https://www.postgresql.org/docs/13/backup-dump.html>`__ for PostgreSQL 13.
 
-Backing up the files
---------------------
+When restoring from backup, the search indices may need to be recreated based
+on the database contents, unless Elasticsearch is backed up separately. The
+following command can be used to perform this task:
+
+.. code-block:: bash
+
+    sudo su - kadi # Switch to the kadi user
+    kadi search reindex
+
+In case any old indices still exist they should still be searchable until the
+command finishes. Once it does, the old indices are deleted and switched with
+the new ones afterwards. Note that interrupting the command may lead to
+orphaned indices which need to be deleted manually, e.g. by using:
+
+.. code-block:: bash
+
+    sudo su - kadi # Switch to the kadi user
+    kadi search remove <index>
+
+For more detailed information, please also refer to the official `Elasticsearch
+<https://www.elastic.co/elasticsearch>`__ documentation.
+
+File backups
+------------
 
 In order to backup the actual files, namely all locally stored files as well as
 miscellaneous uploads (e.g. profile or group pictures), the content stored in
 ``STORAGE_PATH`` and ``MISC_UPLOADS_PATH`` is relevant. Both configuration
 values are again specified in the Kadi configuration file, please see
 :ref:`Configuration <installation-configuration>` for details.
+
+When restoring from backup, in order to check the locally stored files for any
+inconsistencies in regards to the information stored in the database, the
+following command may be used:
+
+.. code-block:: bash
+
+    sudo su - kadi   # Switch to the kadi user
+    kadi files check # Check for any inconsistencies
