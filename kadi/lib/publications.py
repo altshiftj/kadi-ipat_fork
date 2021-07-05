@@ -28,7 +28,7 @@ def get_publication_providers(user=None):
     """Get a list of registered publication providers.
 
     Uses the ``"kadi_get_publication_providers"`` plugin hook to collect potential
-    publications providers combined with the information from
+    publication providers combined with the information from
     :func:`kadi.lib.oauth.utils.get_oauth2_providers`.
 
     Note that this function may issue one or more database commits.

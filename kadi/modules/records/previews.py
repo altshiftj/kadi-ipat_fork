@@ -273,3 +273,28 @@ def get_preview_data(file, use_fallback=True):
                 return "text", preview_data
 
     return preview_data
+
+
+def get_preview_scripts():
+    """Get all custom scripts for rendering preview data of a file.
+
+    Uses the ``"kadi_get_preview_scripts"`` plugin hook to collect the scripts.
+
+    :return: A flattened list of all preview scripts or an empty list if something went
+        wrong while collecting the scripts.
+    """
+    try:
+        preview_scripts = run_hook("kadi_get_preview_scripts")
+    except Exception as e:
+        current_app.logger.exception(e)
+        return []
+
+    flattened_results = []
+
+    for script in preview_scripts:
+        if isinstance(script, list):
+            flattened_results += script
+        else:
+            flattened_results.append(script)
+
+    return flattened_results

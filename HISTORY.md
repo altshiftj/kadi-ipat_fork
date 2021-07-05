@@ -11,8 +11,10 @@
 
 * Improved the record PDF export to properly deal with long text cells without
   using truncation and many other related visual improvements.
-* Adjusted the full-text search for records, collections and groups to give
+* Improved the full-text search for records, collections and groups to give
   higher priority to exact matches.
+* Adjusted the plugin specifications for using custom preview data components
+  and added a new hook for custom scripts.
 
 ## 0.15.1 (2021-06-28)
 
@@ -299,7 +301,7 @@
   by using double quotes.
 * Improved LDAP authentication and added the option to allow LDAP users to
   change their password.
-* Slightly improved plugin infrastructure and additional hooks.
+* Slightly improved plugin infrastructure and added additional hooks.
 * Added a new page to the settings page, allowing users to manage connected
   services, which can be registered as plugins.
 * Added a license field to records.

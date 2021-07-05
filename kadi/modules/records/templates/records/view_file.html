@@ -86,7 +86,7 @@
       </div>
       <hr>
       <div v-if="previewData">
-        {{ template_hook("kadi_get_preview_components", file=file) }}
+        {{ template_hook("kadi_get_preview_templates") }}
 
         <div v-if="previewData.type === 'text'">
           <text-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></text-viewer>
@@ -107,4 +107,8 @@
 
 {% block scripts %}
   {{ render_js("app/records/view-file.js")}}
+
+  {% for script in preview_scripts %}
+    <script src="{{ script }}"></script>
+  {% endfor %}
 {% endblock %}

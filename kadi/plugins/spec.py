@@ -150,29 +150,60 @@ def kadi_get_preview_data(file):
     """Hook for obtaining preview data of a file object to be passed to the frontend.
 
     Each plugin has to check if preview data should be returned for the given file,
-    based on its storage type, size or MIME types. Otherwise it has to return ``None``.
-    The preview data must consist of a tuple containing the preview type and the actual
-    preview data used for rendering the preview later.
+    based on e.g. its storage type, size or MIME types, otherwise it has to return
+    ``None``. The preview data must consist of a tuple containing the preview type and
+    the actual preview data used for rendering the preview later.
 
-    Should be used together with :func:`kadi_get_preview_components`. Note that the hook
-    chain will stop after the first returned result that is not ``None``.
+    Should be used together with :func:`kadi_get_preview_templates` and
+    :func:`kadi_get_preview_scripts`. Note that the hook chain will stop after the first
+    returned result that is not ``None``.
 
     :param file: The :class:`.File` to get the preview data of.
     """
 
 
 @hookspec
-def kadi_get_preview_components(file):
-    """Hook for collecting frontend components for rendering preview data.
+def kadi_get_preview_templates():
+    """Hook for collecting templates for rendering preview data.
 
-    All more complex previews are currently rendered using Vue.js components, for
-    example:
+    Each template should consist of an HTML snippet containing all necessary markup to
+    render the preview data. As currently all previews are rendered using Vue.js
+    components, the easiest way to include a custom preview is by using such a
+    component, which can automatically receive the preview data from the backend as
+    shown in the following example:
+
+    .. code-block:: html
+
+        <!-- Check the preview type first before rendering the component. -->
+        <div v-if="previewData.type === 'my_plugin_preview_type'">
+            <!-- Pass the preview data from the backend into the component. -->
+            <my-plugin-preview :data="previewData.data"></my-plugin-preview>
+        </div>
+
+    In order to actually register the custom component via JavaScript,
+    :func:`kadi_get_preview_scripts` needs to be used. Should also be used together with
+    :func:`kadi_get_preview_data`.
+    """
+
+
+@hookspec
+def kadi_get_preview_scripts():
+    """Hook for collecting scripts for rendering preview data.
+
+    Each script has to be returned as a string or a list of strings, each string
+    representing the full URL where the script can be loaded from. As only internal
+    scripts can currently be used, scripts should be loaded via a custom static route,
+    which a plugin can define by using :func:`kadi_register_blueprints`.
+
+    The following example shows how a custom (global) Vue.js component can be
+    registered, which can be used in combination with a template such as the one shown
+    in :func:`kadi_get_preview_templates`:
 
     .. code-block:: js
 
-        Vue.component('my-previewer', {
+        Vue.component('my-plugin-preview', {
             // The type of the passed data prop depends on how the preview data is
-            // defined in the backend.
+            // returned from the backend.
             props: {
                 data: String,
             },
@@ -183,22 +214,5 @@ def kadi_get_preview_components(file):
             `,
         })
 
-    The script this component resides in has to be loaded before actually using it via a
-    custom static route, which a plugin can define by using
-    :func:`kadi_register_blueprints`, for example:
-
-    .. code-block:: html
-
-        <script src="{{ url_for('my_plugin.static', filename='my_previewer.js') }}">
-        </script>
-
-        <!-- Check the preview type first before rendering the component. -->
-        <div v-if="previewData.type === 'my_type'">
-            <!-- Pass the preview data from the backend into the component. -->
-            <my-previewer :data="previewData.data"></my-previewer>
-        </div>
-
-    Should be used together with :func:`kadi_get_preview_data`.
-
-    :param file: The :class:`.File` the preview data is based of.
+    Should also be used together with :func:`kadi_get_preview_data`.
     """

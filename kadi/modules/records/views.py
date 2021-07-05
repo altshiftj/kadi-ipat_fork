@@ -35,6 +35,7 @@ from .forms import NewRecordForm
 from .models import File
 from .models import Record
 from .models import RecordLink
+from .previews import get_preview_scripts
 from .tasks import start_publish_record_task
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiValidationError
@@ -430,6 +431,7 @@ def view_file(record_id, file_id):
         "records/view_file.html",
         record=record,
         file=file,
+        preview_scripts=get_preview_scripts(),
         js_resources={
             "get_file_preview_endpoint": url_for(
                 "api.get_file_preview", record_id=record.id, file_id=file.id

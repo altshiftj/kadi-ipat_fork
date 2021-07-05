@@ -237,7 +237,7 @@ def merge_chunks(upload, task=None):
         db.session.rollback()
 
         # If something went wrong when replacing a file, check whether the old file is
-        # still intact and delete it if something seriously went wrong.
+        # still intact and delete it if not.
         if upload.file is not None:
             try:
                 filepath = create_filepath(str(upload.file.id))
