@@ -436,13 +436,17 @@ def search_records(
     record_ids = [record.id for record in records_query.with_entities(Record.id)]
 
     query_str = query
+
     if query_str:
-        query = Q(
-            "multi_match",
-            query=query_str,
-            fields=["identifier", "title", "plain_description"],
-            fuzziness="AUTO",
-        )
+        base_query_params = {
+            "query": query_str,
+            "fields": ["identifier", "title", "plain_description"],
+        }
+
+        exact_query = Q("multi_match", boost=10, **base_query_params)
+        fuzzy_query = Q("multi_match", fuzziness="AUTO", **base_query_params)
+
+        query = Q("bool", should=[exact_query, fuzzy_query])
 
     if extras:
         q_or_relations = []
@@ -465,7 +469,8 @@ def search_records(
         q_or_relations.append(Q("bool", must=q_and_relations))
         extras_query = Q("bool", should=q_or_relations)
 
-        # The general query string is combined using an AND operation if given.
+        # If both a general and extras query are given, they are combined using an AND
+        # operation.
         if query_str:
             query = Q("bool", must=[query, extras_query])
         else:

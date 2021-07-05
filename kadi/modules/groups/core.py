@@ -175,7 +175,12 @@ def search_groups(
     group_ids = [group.id for group in groups_query.with_entities(Group.id)]
 
     if query:
-        query = Q("multi_match", query=query, fields=["*"], fuzziness="AUTO")
+        base_query_params = {"query": query, "fields": ["*"]}
+
+        exact_query = Q("multi_match", boost=10, **base_query_params)
+        fuzzy_query = Q("multi_match", fuzziness="AUTO", **base_query_params)
+
+        query = Q("bool", should=[exact_query, fuzzy_query])
 
     return search_resources(
         Group,

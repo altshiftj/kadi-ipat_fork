@@ -11,6 +11,8 @@
 
 * Improved the record PDF export to properly deal with long text cells without
   using truncation and many other related visual improvements.
+* Adjusted the full-text search for records, collections and groups to give
+  higher priority to exact matches.
 
 ## 0.15.1 (2021-06-28)
 
