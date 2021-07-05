@@ -16,6 +16,11 @@
 * Adjusted the plugin specifications for using custom preview data components
   and added a new hook for custom scripts.
 
+**Fixes**
+
+* Fixed corner case of being unable to package multiple files of a record if
+  they are all empty.
+
 ## 0.15.1 (2021-06-28)
 
 **Fixes**

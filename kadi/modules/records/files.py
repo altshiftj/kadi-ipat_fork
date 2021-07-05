@@ -341,7 +341,11 @@ def package_files(record, creator, task=None):
             if task.is_revoked:
                 return False
 
-            task.update_progress(current_size / total_size * 100)
+            if total_size > 0:
+                task.update_progress(current_size / total_size * 100)
+            else:
+                task.update_progress(100)
+
             db.session.commit()
 
         return True
