@@ -20,6 +20,7 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import logout_user
 
+from .providers import ShibProvider
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.web import url_for
@@ -39,6 +40,15 @@ def _before_app_request():
             or current_user.identity is None
             or current_user.identity.type not in auth_providers
         ):
+            redirect_uri = url_for("main.index")
+
+            if (
+                current_user.identity is not None
+                and current_user.identity.type == "shib"
+                and ShibProvider.is_registered()
+            ):
+                redirect_uri = ShibProvider.get_logout_initiator(redirect_uri)
+
             logout_user()
 
             if is_api_request():
@@ -47,7 +57,7 @@ def _before_app_request():
                 )
 
             flash(_("This account is currently inactive."), "danger")
-            return redirect(url_for("main.index"))
+            return redirect(redirect_uri)
 
         # The listed endpoints should still work even if the current user does require
         # email confirmation.
