@@ -165,9 +165,12 @@ def edit_record(id, qparams):
                 extras=form.extras.data,
             ):
                 db.session.commit()
-
                 flash(_("Changes saved successfully."), "success")
-                return redirect(url_for("records.view_record", id=record.id))
+
+                if form.submit_quit.data:
+                    return redirect(url_for("records.view_record", id=record.id))
+
+                return redirect(url_for("records.edit_record", id=record.id))
 
         flash(_("Error editing record."), "danger")
 

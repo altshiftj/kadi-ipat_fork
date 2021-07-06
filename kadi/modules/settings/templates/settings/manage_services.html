@@ -61,12 +61,9 @@
             </div>
             <div class="col-md-4 mt-2 mt-md-0 d-md-flex justify-content-end">
               {% if provider.is_connected %}
-                <submission-form action="?disconnect={{ provider.name }}"
-                                 selector="#disconnect_{{ provider.name }}"
-                                 :check-dirty="false">
+                <submission-form action="?disconnect={{ provider.name }}" :check-dirty="false">
                   {{ render_csrf() }}
                   <input type="submit"
-                         id="disconnect_{{ provider.name }}"
                          class="btn btn-sm btn-danger"
                          value="{% trans %}Disconnect service{% endtrans %}">
                 </submission-form>

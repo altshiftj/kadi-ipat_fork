@@ -30,7 +30,7 @@
     {% endtrans %}
   </template>
 </popover-toggle>
-<submission-form selector="#{{ records_form.submit.id }}">
+<submission-form>
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"

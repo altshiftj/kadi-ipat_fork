@@ -27,17 +27,13 @@
       <submission-form>
         {{ render_csrf() }}
 
+        {% snippet "resources/submit", resource=collection, form=form, delete_text=_("Delete collection"), pos="top" %}
         {% include "collections/snippets/base_collection_form.html" %}
-
-        <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-
-          {% if has_permission(current_user, "delete", "collection", collection.id) %}
-            <button type="button" class="btn btn-danger" @click="deleteCollection">
-              {% trans %}Delete collection{% endtrans %}
-            </button>
-          {% endif %}
-        </div>
+        {% snippet "resources/submit",
+                   resource=collection,
+                   form=form,
+                   delete_text=_("Delete collection"),
+                   pos="bottom" %}
       </submission-form>
       <form action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
@@ -55,7 +51,7 @@
         titleField: kadi.js_resources.title_field,
       },
       methods: {
-        deleteCollection() {
+        deleteResource() {
           if (window.confirm(i18n.t('warning.deleteCollection'))) {
             this.$refs.delete.submit();
           }

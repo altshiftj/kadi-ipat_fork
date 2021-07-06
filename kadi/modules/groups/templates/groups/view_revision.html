@@ -19,7 +19,7 @@
     {% include "groups/snippets/manage_group_menu.html" %}
 
     <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs">
+      <ul class="nav nav-pills card-header-pills">
         {% snippet "nav_item",
                    url=url_for("groups.view_group", id=group.id, tab="revisions"),
                    body='<i class="fas fa-chevron-left"></i>' %}

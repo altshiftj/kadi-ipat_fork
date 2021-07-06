@@ -26,10 +26,6 @@ export default {
     };
   },
   props: {
-    selector: {
-      type: String,
-      default: '#submit',
-    },
     action: {
       type: String,
       default: '',
@@ -49,7 +45,6 @@ export default {
   },
   methods: {
     beforeUnload(e) {
-      // This way we can also deal with multiple forms on the same page.
       const isSubmitInput = window._lastClicked instanceof HTMLInputElement && window._lastClicked.type === 'submit';
       const withinOffset = (new Date().getTime() - window._lastClickedTime) < 100;
 
@@ -62,14 +57,12 @@ export default {
     },
   },
   mounted() {
-    const form = this.$refs.form;
-    form.addEventListener('submit', () => form.querySelector(this.selector).disabled = true);
-    form.addEventListener('click', (e) => {
-      window._lastClicked = e.target;
-      window._lastClickedTime = new Date().getTime();
-    });
-
     if (this.checkDirty) {
+      this.$refs.form.addEventListener('click', (e) => {
+        window._lastClicked = e.target;
+        window._lastClickedTime = new Date().getTime();
+      });
+
       window.addEventListener('beforeunload', this.beforeUnload);
     }
   },

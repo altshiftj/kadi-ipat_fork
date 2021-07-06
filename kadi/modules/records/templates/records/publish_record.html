@@ -24,7 +24,7 @@
     {% include "records/snippets/manage_record_menu.html" %}
 
     <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs">
+      <ul class="nav nav-pills card-header-pills">
         {% snippet "nav_item",
                    url=url_for("records.view_record", id=record.id),
                    body='<i class="fas fa-chevron-left"></i>' %}
@@ -70,7 +70,7 @@
         </div>
       {% endif %}
       <br>
-      <submission-form selector="#publish" :check-dirty="false">
+      <submission-form :check-dirty="false">
         {{ render_csrf() }}
         <input type="submit"
                id="publish"

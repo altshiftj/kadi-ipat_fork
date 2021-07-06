@@ -65,6 +65,7 @@
                 :name="name"
                 :required="required"
                 :rows="rows"
+                :class="{'has-error': hasError}"
                 v-model="input"
                 @keydown.tab="handleTab"
                 @keydown.tab.prevent
@@ -236,9 +237,17 @@ export default {
       type: Number,
       default: 8,
     },
+    autosize: {
+      type: Boolean,
+      default: true,
+    },
     imageEndpoint: {
       type: String,
       default: null,
+    },
+    hasError: {
+      type: Boolean,
+      default: false,
     },
   },
   computed: {
@@ -690,6 +699,10 @@ export default {
     },
   },
   mounted() {
+    if (this.autosize && this.$refs.editor.scrollHeight > this.$refs.editor.clientHeight) {
+      this.$refs.editor.style.height = `${Math.min(window.innerHeight - 150, this.$refs.editor.scrollHeight + 5)}px`;
+    }
+
     this.saveCheckpoint();
     this.$el.addEventListener('keydown', this.keydownHandler);
   },

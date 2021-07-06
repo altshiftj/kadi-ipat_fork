@@ -18,9 +18,9 @@
       <markdown-editor :id="field.id"
                        :name="field.name"
                        :required="field.validation.required"
-                       :class="{'has-error': props.hasError}"
                        :initial-value="field.data"
                        :image-endpoint="imageEndpoint"
+                       :has-error="props.hasError"
                        @input="input = $event">
       </markdown-editor>
       <small class="form-text text-muted">

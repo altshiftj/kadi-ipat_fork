@@ -207,6 +207,8 @@ class EditCollectionForm(BaseCollectionForm):
 
     submit = SubmitField(_l("Save changes"))
 
+    submit_quit = SubmitField(_l("Save changes and quit"))
+
     def __init__(self, collection, *args, **kwargs):
         self.collection = collection
         super().__init__(*args, collection=collection, **kwargs)

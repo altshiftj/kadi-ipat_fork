@@ -13,22 +13,13 @@
    - limitations under the License. -->
 
 <template>
-  <input type="submit" :id="field.id" :name="field.name" :value="label" :class="classes">
+  <input type="submit" class="btn btn-primary" :name="field.name" :value="field.label">
 </template>
 
 <script>
 export default {
-  data() {
-    return {
-      label: this.field.label,
-    };
-  },
   props: {
     field: Object,
-    classes: {
-      type: String,
-      default: 'btn btn-primary',
-    },
   },
 };
 </script>

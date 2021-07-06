@@ -97,6 +97,8 @@ class EditGroupForm(BaseGroupForm):
 
     submit = SubmitField(_l("Save changes"))
 
+    submit_quit = SubmitField(_l("Save changes and quit"))
+
     def __init__(self, group, *args, **kwargs):
         self.group = group
         super().__init__(*args, obj=group, **kwargs)

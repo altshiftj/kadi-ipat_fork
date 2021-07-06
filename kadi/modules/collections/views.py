@@ -116,10 +116,15 @@ def edit_collection(id):
                 tags=form.tags.data,
             ):
                 db.session.commit()
-
                 flash(_("Changes saved successfully."), "success")
+
+                if form.submit_quit.data:
+                    return redirect(
+                        url_for("collections.view_collection", id=collection.id)
+                    )
+
                 return redirect(
-                    url_for("collections.view_collection", id=collection.id)
+                    url_for("collections.edit_collection", id=collection.id)
                 )
 
         flash(_("Error editing collection."), "danger")

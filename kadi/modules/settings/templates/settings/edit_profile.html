@@ -20,7 +20,7 @@
 
     <div class="card-body">
       {% if identity.type == "local" and not identity.email_confirmed %}
-        <submission-form action="?action=confirm_email" selector="#confirm_email" :check-dirty="false">
+        <submission-form action="?action=confirm_email" :check-dirty="false">
           {{ render_csrf() }}
 
           <div class="alert alert-light border border-muted d-md-flex justify-content-between align-items-center">
@@ -28,10 +28,7 @@
               <i class="fas fa-exclamation-circle"></i>
               {% trans %}Your email address has not yet been confirmed.{% endtrans %}
             </span>
-            <input type="submit"
-                   id="confirm_email"
-                   class="btn btn-sm btn-primary"
-                   value="{% trans %}Confirm email address{% endtrans %}">
+            <input type="submit" class="btn btn-sm btn-primary" value="{% trans %}Confirm email address{% endtrans %}">
           </div>
         </submission-form>
       {% endif %}

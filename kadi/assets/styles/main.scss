@@ -170,6 +170,10 @@ main {
     margin: 0;
     min-width: 100%;
   }
+
+  .active-border {
+    border: solid 1px #d8d8d8;
+  }
 }
 
 .nav-tabs.card-header-tabs {
@@ -194,8 +198,14 @@ main {
     }
   }
 
-  .nav-item .nav-link:hover {
-    border-color: #dee2e6;
+  .nav-item .nav-link {
+    &:hover {
+      border-color: #dee2e6;
+    }
+
+    &.active:hover {
+      border-color: #dee2e6 #dee2e6 #ffffff #dee2e6;
+    }
   }
 }
 

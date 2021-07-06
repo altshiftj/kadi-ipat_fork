@@ -47,7 +47,7 @@ export default {
     },
     rows: {
       type: Number,
-      default: 3,
+      default: 8,
     },
     classes: {
       type: String,

@@ -27,6 +27,8 @@
       <submission-form>
         {{ render_csrf() }}
 
+        {% snippet "resources/submit", resource=template, form=form, delete_text=_("Delete template"), pos="top" %}
+
         <h5 class="font-weight-bold mb-0">{% trans %}Metadata{% endtrans %}</h5>
         <small class="text-muted">{% trans %}The metadata of the template itself.{% endtrans %}</small>
         <hr class="mt-0">
@@ -40,16 +42,7 @@
         <hr class="mt-0">
 
         {% include "templates/snippets/{}_template_form.html".format(template.type) %}
-
-        <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-
-          {% if has_permission(current_user, "delete", "template", template.id) %}
-            <button type="button" class="btn btn-danger" @click="deleteTemplate">
-              {% trans %}Delete template{% endtrans %}
-            </button>
-          {% endif %}
-        </div>
+        {% snippet "resources/submit", resource=template, form=form, delete_text=_("Delete template"), pos="bottom" %}
       </submission-form>
       <form action="{{ url_for('templates.delete_template', id=template.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
@@ -67,7 +60,7 @@
         titleField: kadi.js_resources.title_field,
       },
       methods: {
-        deleteTemplate() {
+        deleteResource() {
           if (window.confirm(i18n.t('warning.deleteTemplate'))) {
             this.$refs.delete.submit();
           }

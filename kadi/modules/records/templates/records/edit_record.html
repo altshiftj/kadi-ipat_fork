@@ -27,17 +27,9 @@
       <submission-form>
         {{ render_csrf() }}
 
+        {% snippet "resources/submit", resource=record, form=form, delete_text=_("Delete record"), pos="top" %}
         {% include "records/snippets/base_record_form.html" %}
-
-        <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-
-          {% if has_permission(current_user, "delete", "record", record.id) %}
-            <button type="button" class="btn btn-danger" @click="deleteRecord">
-              {% trans %}Delete record{% endtrans %}
-            </button>
-          {% endif %}
-        </div>
+        {% snippet "resources/submit", resource=record, form=form, delete_text=_("Delete record"), pos="bottom" %}
       </submission-form>
       <form action="{{ url_for('records.delete_record', id=record.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
@@ -55,7 +47,7 @@
         titleField: kadi.js_resources.title_field,
       },
       methods: {
-        deleteRecord() {
+        deleteResource() {
           if (window.confirm(i18n.t('warning.deleteRecord'))) {
             this.$refs.delete.submit();
           }

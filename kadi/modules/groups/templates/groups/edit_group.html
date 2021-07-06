@@ -27,6 +27,7 @@
       <submission-form enctype="multipart/form-data">
         {{ render_csrf() }}
 
+        {% snippet "resources/submit", resource=group, form=form, delete_text=_("Delete group"), pos="top" %}
         {% include "groups/snippets/base_group_form.html" %}
 
         <file-field :field="{{ json_field(form.image) }}"
@@ -39,15 +40,7 @@
           <checkbox-field :field="{{ json_field(form.remove_image) }}" @change="removeImage = $event"></checkbox-field>
         {% endif %}
 
-        <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-
-          {% if has_permission(current_user, "delete", "group", group.id) %}
-            <button type="button" class="btn btn-danger" @click="deleteGroup">
-              {% trans %}Delete group{% endtrans %}
-            </button>
-          {% endif %}
-        </div>
+        {% snippet "resources/submit", resource=group, form=form, delete_text=_("Delete group"), pos="bottom" %}
       </submission-form>
       <form id="delete-group" action="{{ url_for('groups.delete_group', id=group.id) }}" method="post" ref="delete">
         {{ render_csrf() }}
@@ -66,7 +59,7 @@
         removeImage: false,
       },
       methods: {
-        deleteGroup() {
+        deleteResource() {
           if (window.confirm(i18n.t('warning.deleteGroup'))) {
             this.$refs.delete.submit();
           }

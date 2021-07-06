@@ -6,6 +6,8 @@
 
 * Added basic handling of potential multivalued user attributes retrieved via
   Shibboleth.
+* Added an additional button to the resource edit pages to save changes without
+  leaving the edit page.
 
 **Changes**
 
@@ -15,6 +17,7 @@
   higher priority to exact matches.
 * Adjusted the plugin specifications for using custom preview data components
   and added a new hook for custom scripts.
+* Added the submit buttons to the top as well in resource edit pages.
 
 **Fixes**
 

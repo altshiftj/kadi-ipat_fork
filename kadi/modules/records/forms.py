@@ -303,6 +303,8 @@ class EditRecordForm(BaseRecordForm):
 
     submit = SubmitField(_l("Save changes"))
 
+    submit_quit = SubmitField(_l("Save changes and quit"))
+
     def __init__(self, record, *args, **kwargs):
         self.record = record
         super().__init__(*args, record=record, **kwargs)

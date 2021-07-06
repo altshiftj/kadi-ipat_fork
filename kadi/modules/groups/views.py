@@ -105,9 +105,12 @@ def edit_group(id):
                     save_group_image(group, request.files[form.image.name])
 
                 db.session.commit()
-
                 flash(_("Changes saved successfully."), "success")
-                return redirect(url_for("groups.view_group", id=group.id))
+
+                if form.submit_quit.data:
+                    return redirect(url_for("groups.view_group", id=group.id))
+
+                return redirect(url_for("groups.edit_group", id=group.id))
 
         flash(_("Error editing group."), "danger")
 

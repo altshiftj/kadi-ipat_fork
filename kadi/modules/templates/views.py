@@ -184,9 +184,12 @@ def _edit_record_template(template, qparams):
                 data=data,
             ):
                 db.session.commit()
-
                 flash(_("Changes saved successfully."), "success")
-                return redirect(url_for("templates.view_template", id=template.id))
+
+                if form.submit_quit.data:
+                    return redirect(url_for("templates.view_template", id=template.id))
+
+                return redirect(url_for("templates.edit_template", id=template.id))
 
         flash(_("Error editing template."), "danger")
 
@@ -215,9 +218,12 @@ def _edit_extras_template(template, qparams):
                 data=form.extras.data,
             ):
                 db.session.commit()
-
                 flash(_("Changes saved successfully."), "success")
-                return redirect(url_for("templates.view_template", id=template.id))
+
+                if form.submit_quit.data:
+                    return redirect(url_for("templates.view_template", id=template.id))
+
+                return redirect(url_for("templates.edit_template", id=template.id))
 
         flash(_("Error editing template."), "danger")
 

@@ -314,6 +314,8 @@ class EditTemplateFormMixin:
 
     submit = SubmitField(_l("Save changes"))
 
+    submit_quit = SubmitField(_l("Save changes and quit"))
+
     def __init__(self, template, *args, **kwargs):
         self.template = template
         super().__init__(*args, template=template, **kwargs)
