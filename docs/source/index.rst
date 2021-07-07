@@ -31,7 +31,7 @@ project can be found `here <https://gitlab.com/iam-cms/kadi>`__.
 
 .. toctree::
     :name: installation
-    :caption: Installation
+    :caption: Installation/Updates
     :maxdepth: 1
 
     installation/production/index
@@ -39,15 +39,15 @@ project can be found `here <https://gitlab.com/iam-cms/kadi>`__.
     installation/configuration
     installation/plugins
 
-This chapter contains instructions on how to install and :ref:`configure
-<installation-configuration>` Kadi4Mat as well as its :ref:`plugins
-<installation-plugins>`. For regular installations, please refer to the
-:ref:`production <installation-production>` instructions. For development
-installations, please refer to the :ref:`development
+This chapter contains instructions on how to install, update and
+:ref:`configure <installation-configuration>` Kadi4Mat as well as its
+:ref:`plugins <installation-plugins>`. For regular installations, please refer
+to the :ref:`production <installation-production>` instructions. For
+development installations, please refer to the :ref:`development
 <installation-development>` instructions.
 
 The installation has currently been tested under **Debian 10** and **Ubuntu
-20**, which the instructions and provided scripts are also based on.
+20.04**, which the instructions and provided scripts are also based on.
 
 .. toctree::
     :name: development

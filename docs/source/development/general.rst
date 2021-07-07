@@ -212,8 +212,8 @@ versions, unless necessary:
     pip-compile requirements.dev.in --allow-unsafe
 
 For simply checking the versions of all currently installed packages, without
-taking any version ranges into account, pip may also be used directly by
-running:
+taking any specified version ranges into account though, pip may also be used
+directly by running:
 
 .. code-block:: bash
 

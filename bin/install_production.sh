@@ -97,7 +97,7 @@ info "Configuring and starting Elasticsearch..."
 ES_CONFIG_FILE="/etc/elasticsearch/elasticsearch.yml"
 
 if [[ ! $(grep "discovery.type: single-node" ${ES_CONFIG_FILE}) ]]; then
-  echo -e "discovery.type: single-node\nxpack.security.enabled: false" | sudo tee -a /etc/elasticsearch/elasticsearch.yml
+  echo -e "discovery.type: single-node\nxpack.security.enabled: false" | sudo tee -a ${ES_CONFIG_FILE}
 fi
 
 ES_SYSTEMD_DIR="/etc/systemd/system/elasticsearch.service.d"

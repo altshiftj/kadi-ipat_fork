@@ -5,7 +5,7 @@
 **Additions**
 
 * Added basic handling of potential multivalued user attributes retrieved via
-  Shibboleth.
+  Shibboleth, configurable via the `multivalue_separator` configuration value.
 * Added an additional button to the resource edit pages to save changes without
   leaving the edit page.
 
@@ -18,10 +18,10 @@
 * Adjusted the plugin specifications for using custom preview data components
   and added a new hook for custom scripts.
 * Added the submit buttons to the top as well in resource edit pages.
+* Various smaller UI improvements.
 * Changed the existing search mappings for records, collections and groups in
-  order to improve exact matches and searches with short queries. To apply the
-  new mappings, existing data has to be reindexed using the Kadi CLI by running
-  `kadi search reindex` as the user Kadi was installed with.
+  order to improve exact matches and searches with short queries. Please see
+  the relevant update notes in the documentation.
 
 **Fixes**
 
@@ -57,9 +57,8 @@
   retrieve either created or common groups.
 * Use existing archives if possible when downloading multiple record files as
   long as they are still up to date.
-* Replaced the `psycopg2-binary` Python package with `psycopg2`. As installing
-  it requires additional build prerequisites, the packages `build-essential`,
-  `python3-dev` and `libpq-dev` need to be installed first, e.g. via `apt`.
+* Replaced the `psycopg2-binary` Python package with `psycopg2`. Please see the
+  relevant update notes in the documentation.
 * Pinned all Python dependencies to ensure reproducible installations.
 * Changed all of the divided resource views (e.g. the record overview page) to
   only load content once a corresponding tab is actually shown.
@@ -84,9 +83,8 @@
 * Added a new configuration value `ELASTICSEARCH_CONFIG` to further customize
   the Elasticsearch connection for more intricate setups.
 * Adjusted the Elasticsearch configuration in the installation script and
-  manual installation instructions for the described single-node setup. In
-  existing installations the appropriate configuration file (likely
-  `/etc/elasticsearch/elasticsearch.yml`) should be rechecked.
+  manual installation instructions for the described single-node setup. Please
+  see the relevant update notes in the documentation.
 * Updated the structure of the documentation as well as some installation and
   configuration sections.
 * Added support for environment tools in experimental workflow functionality.

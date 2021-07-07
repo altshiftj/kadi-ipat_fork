@@ -51,10 +51,12 @@ following command can be used to perform this task:
     sudo su - kadi # Switch to the kadi user
     kadi search reindex
 
-In case any old indices still exist they should still be searchable until the
-command finishes. Once it does, the old indices are deleted and switched with
-the new ones afterwards. Note that interrupting the command may lead to
-orphaned indices which need to be deleted manually, e.g. by using:
+In case any old indices still exist, these should still be searchable until the
+command finishes (in case the application is already running while performing
+the operation). Once the command finishes, the old indices are deleted and
+switched with the new ones afterwards. Note that interrupting the command may
+lead to orphaned indices being created, which need to be deleted manually, e.g.
+by using:
 
 .. code-block:: bash
 
