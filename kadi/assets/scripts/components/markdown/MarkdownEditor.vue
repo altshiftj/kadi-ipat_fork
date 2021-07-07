@@ -27,7 +27,14 @@
             <i :class="tool.icon"></i>
           </button>
         </span>
-        <span class="separator" v-if="imageEndpoint"></span>
+        <span class="separator"></span>
+        <button type="button"
+                title="Link"
+                :class="toolbarBtnClasses + (linkSelectionActive ? ' border-active' : '')"
+                :disabled="previewActive"
+                @click="insertLink(true)">
+          <i class="fas fa-link"></i>
+        </button>
         <button type="button"
                 title="Image"
                 :class="toolbarBtnClasses + (imageSelectionActive ? ' border-active' : '')"
@@ -49,7 +56,28 @@
         <button type="button" title="Redo (Ctrl+Y)" :class="toolbarBtnClasses" :disabled="!redoable" @click="redo">
           <i class="fas fa-redo"></i>
         </button>
-        <div class="mb-2" v-if="imageSelectionActive && !previewActive">
+        <div class="mb-2" v-if="linkSelectionActive && !previewActive" key="link">
+          <hr class="mt-0 mb-2">
+          <div class="form-row">
+            <div class="col-md-4 mb-2 mb-md-0">
+              <button type="button"
+                      class="btn btn-sm btn-block btn-light"
+                      @click="insertLink(false)">
+                <i class="fas fa-link"></i> Insert link placeholder
+              </button>
+            </div>
+            <div class="col-md-8">
+              <dynamic-selection placeholder="Select a record file to link to"
+                                 container-classes="select2-single-sm"
+                                 :endpoint="linkEndpoint"
+                                 :reset-on-select="true"
+                                 @select="selectLink">
+              </dynamic-selection>
+            </div>
+          </div>
+        </div>
+        <div class="mb-2" v-if="imageSelectionActive && !previewActive" key="image">
+          <hr class="mt-0 mb-2">
           <dynamic-selection placeholder="Select an uploaded JPEG or PNG image"
                              container-classes="select2-single-sm"
                              :endpoint="imageEndpoint"
@@ -138,6 +166,7 @@ export default {
       input: this.initialValue,
       tabSize: 4,
       previewActive: false,
+      linkSelectionActive: false,
       imageSelectionActive: false,
       checkpointTimeoutHandle: null,
       undoStackDepth: 25,
@@ -199,19 +228,14 @@ export default {
         },
         '|',
         {
-          icon: 'fas fa-link',
-          title: 'Link',
-          handler: this.insertLink,
+          icon: 'fas fa-minus',
+          title: 'Horizontal Rule',
+          handler: this.insertHorizontalRule,
         },
         {
           icon: 'fas fa-table',
           title: 'Table',
           handler: this.insertTable,
-        },
-        {
-          icon: 'fas fa-minus',
-          title: 'Horizontal Rule',
-          handler: this.insertHorizontalRule,
         },
       ],
     };
@@ -240,6 +264,10 @@ export default {
     autosize: {
       type: Boolean,
       default: true,
+    },
+    linkEndpoint: {
+      type: String,
+      default: null,
     },
     imageEndpoint: {
       type: String,
@@ -590,9 +618,9 @@ export default {
       });
     },
 
-    insertLink() {
-      const link = '[Link text](https:// "Title")';
-      this.insertText(link);
+    insertHorizontalRule() {
+      const rule = '\n\n---\n\n';
+      this.insertText(rule);
     },
 
     insertTable() {
@@ -602,13 +630,24 @@ export default {
       this.insertText(table);
     },
 
-    insertHorizontalRule() {
-      const rule = '\n\n---\n\n';
-      this.insertText(rule);
+    insertLink(toggleSelection) {
+      if (toggleSelection && this.linkEndpoint) {
+        this.imageSelectionActive = false;
+        this.linkSelectionActive = !this.linkSelectionActive;
+      } else {
+        const link = '[Link text](https:// "Title")';
+        this.insertText(link);
+      }
+    },
+
+    selectLink(file) {
+      const link = `[${file.text}](${file.view_endpoint} "${file.text}")`;
+      this.insertText(link);
     },
 
     insertImage() {
       if (this.imageEndpoint) {
+        this.linkSelectionActive = false;
         this.imageSelectionActive = !this.imageSelectionActive;
       } else {
         const image = '![Alt text](https:// "Title")';
@@ -616,8 +655,8 @@ export default {
       }
     },
 
-    selectImage(image) {
-      const imageText = `![${image.text}](${image.endpoint} "${image.text}")`;
+    selectImage(file) {
+      const imageText = `![${file.text}](${file.preview_endpoint} "${file.text}")`;
       this.insertText(imageText);
     },
 

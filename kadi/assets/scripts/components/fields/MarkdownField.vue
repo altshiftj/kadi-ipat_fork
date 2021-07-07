@@ -19,6 +19,7 @@
                        :name="field.name"
                        :required="field.validation.required"
                        :initial-value="field.data"
+                       :link-endpoint="linkEndpoint"
                        :image-endpoint="imageEndpoint"
                        :has-error="props.hasError"
                        @input="input = $event">
@@ -39,6 +40,10 @@ export default {
   },
   props: {
     field: Object,
+    linkEndpoint: {
+      type: String,
+      default: null,
+    },
     imageEndpoint: {
       type: String,
       default: null,

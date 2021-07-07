@@ -19,6 +19,7 @@ from flask import render_template
 from flask_login import current_user
 from flask_login import login_required
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
@@ -250,16 +251,17 @@ def select_mimetypes(qparams):
     return json_response(200, data)
 
 
-@route("/records/select/images", v=None)
+@route("/records/select/files", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, type=int)
 @qparam("term", parse=strip)
-def select_image_files(qparams):
-    """Search image record files in dynamic selections.
+@qparam("filter_images", default=False, type=bool)
+def select_files(qparams):
+    """Search record files in dynamic selections.
 
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the image
-    files of records the current user has read permission for are returned.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the files of
+    records the current user has read permission for are returned.
     """
     record_ids_query = (
         get_permitted_objects(current_user, "read", "record")
@@ -267,17 +269,23 @@ def select_image_files(qparams):
         .with_entities(Record.id)
     )
 
-    paginated_files = (
-        File.query.join(Record)
-        .filter(
-            Record.id.in_(record_ids_query),
-            File.state == "active",
+    files_query = File.query.join(Record).filter(
+        Record.id.in_(record_ids_query),
+        File.state == "active",
+        db.or_(
+            Record.identifier.ilike(f"%{qparams['term']}%"),
+            File.name.ilike(f"%{qparams['term']}%"),
+        ),
+    )
+
+    if qparams["filter_images"]:
+        files_query = files_query.filter(
             File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"]),
             File.size <= current_app.config["PREVIEW_MAX_SIZE"],
-            File.name.ilike(f"%{qparams['term']}%"),
         )
-        .order_by(File.name)
-        .paginate(qparams["page"], 10, False)
+
+    paginated_files = files_query.order_by(File.name).paginate(
+        qparams["page"], 10, False
     )
 
     data = {"results": [], "pagination": {"more": paginated_files.has_next}}
@@ -287,7 +295,10 @@ def select_image_files(qparams):
                 "id": file.id,
                 "text": file.name,
                 "body": render_template("records/snippets/select_file.html", file=file),
-                "endpoint": url_for(
+                "view_endpoint": url_for(
+                    "records.view_file", record_id=file.record_id, file_id=file.id
+                ),
+                "preview_endpoint": url_for(
                     "api.preview_file", record_id=file.record_id, file_id=file.id
                 ),
             }
