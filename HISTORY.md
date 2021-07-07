@@ -18,6 +18,10 @@
 * Adjusted the plugin specifications for using custom preview data components
   and added a new hook for custom scripts.
 * Added the submit buttons to the top as well in resource edit pages.
+* Changed the existing search mappings for records, collections and groups in
+  order to improve exact matches and searches with short queries. To apply the
+  new mappings, existing data has to be reindexed using the Kadi CLI by running
+  `kadi search reindex` as the user Kadi was installed with.
 
 **Fixes**
 

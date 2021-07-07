@@ -40,14 +40,14 @@ def _before_app_request():
             or current_user.identity is None
             or current_user.identity.type not in auth_providers
         ):
-            redirect_uri = url_for("main.index")
+            url = url_for("main.index")
 
             if (
                 current_user.identity is not None
                 and current_user.identity.type == "shib"
                 and ShibProvider.is_registered()
             ):
-                redirect_uri = ShibProvider.get_logout_initiator(redirect_uri)
+                url = ShibProvider.get_logout_initiator(url)
 
             logout_user()
 
@@ -57,7 +57,7 @@ def _before_app_request():
                 )
 
             flash(_("This account is currently inactive."), "danger")
-            return redirect(redirect_uri)
+            return redirect(url)
 
         # The listed endpoints should still work even if the current user does require
         # email confirmation.

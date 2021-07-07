@@ -187,10 +187,19 @@ def search_collections(
     ]
 
     if query:
-        base_query_params = {"query": query, "fields": ["*"]}
+        base_query_params = {
+            "query": query,
+            "fields": [
+                "identifier",
+                "identifier.text",
+                "title",
+                "title.text",
+                "plain_description",
+            ],
+        }
 
-        exact_query = Q("multi_match", boost=10, **base_query_params)
-        fuzzy_query = Q("multi_match", fuzziness="AUTO", **base_query_params)
+        exact_query = Q("multi_match", boost=5, **base_query_params)
+        fuzzy_query = Q("multi_match", fuzziness="AUTO:2,6", **base_query_params)
 
         query = Q("bool", should=[exact_query, fuzzy_query])
 

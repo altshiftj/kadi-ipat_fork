@@ -434,17 +434,22 @@ def search_records(
         records_query = records_query.filter(Record.visibility != "public")
 
     record_ids = [record.id for record in records_query.with_entities(Record.id)]
-
     query_str = query
 
     if query_str:
         base_query_params = {
             "query": query_str,
-            "fields": ["identifier", "title", "plain_description"],
+            "fields": [
+                "identifier",
+                "identifier.text",
+                "title",
+                "title.text",
+                "plain_description",
+            ],
         }
 
-        exact_query = Q("multi_match", boost=10, **base_query_params)
-        fuzzy_query = Q("multi_match", fuzziness="AUTO", **base_query_params)
+        exact_query = Q("multi_match", boost=5, **base_query_params)
+        fuzzy_query = Q("multi_match", fuzziness="AUTO:2,6", **base_query_params)
 
         query = Q("bool", should=[exact_query, fuzzy_query])
 

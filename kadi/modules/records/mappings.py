@@ -102,13 +102,13 @@ class RecordMapping(Document, MappingMixin):
     identifier = Text(
         required=True,
         analyzer=MappingMixin.trigram_analyzer,
-        fields={"keyword": Keyword()},
+        fields={"text": Text(), "keyword": Keyword()},
     )
 
     title = Text(
         required=True,
         analyzer=MappingMixin.trigram_analyzer,
-        fields={"keyword": Keyword()},
+        fields={"text": Text(), "keyword": Keyword()},
     )
 
     plain_description = Text(required=True)
