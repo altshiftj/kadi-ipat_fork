@@ -60,6 +60,10 @@ class RecordPDF(PDF):
         self.print_collections()
 
     def _print_heading(self, txt):
+        # Basic heuristic to try avoiding widowed headings.
+        if self.will_page_break(self.font_size + 10):
+            self.add_page()
+
         self.start_section(txt)
         self.set_font(size=10, style="B")
         self.write(txt=txt)
