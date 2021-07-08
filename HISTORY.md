@@ -8,6 +8,7 @@
   Shibboleth, configurable via the `multivalue_separator` configuration value.
 * Added an additional button to the resource edit pages to save changes without
   leaving the edit page.
+* Added a separate section for update notes in the documentation.
 * Added a direct selection of record files as links to all markdown fields.
 
 **Changes**

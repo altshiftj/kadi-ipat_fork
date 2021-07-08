@@ -194,6 +194,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
         # Others.
         for name, qparam_meta in apidoc_meta.get("qparams", {}).items():
             default = qparam_meta["default"]
+
             if isinstance(default, str):
                 default = f"'{default}'"
 

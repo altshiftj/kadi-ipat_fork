@@ -39,9 +39,9 @@ afterwards, make sure that the ``/usr/local/bin`` directory is included in the
 Running the application
 -----------------------
 
-To run the application as well as all necessary services, the following script
-included in the Kadi4Mat source code can be used, which will first build all
-services and then start them in the background:
+To initially start the application as well as all necessary services, the
+following script included in the Kadi4Mat source code can be used, which will
+first build all services and then start them in the background:
 
 .. code-block:: bash
 
@@ -99,3 +99,10 @@ services using:
 .. code-block:: bash
 
     docker-compose restart
+
+While mainly intended for productive installations, it is also recommended to
+take a look at the :ref:`update notes
+<installation-production-updating-notes>`, since some of the listed changes may
+also be relevant for development environments. In some cases, it may be
+necessary to rebuild the main ``kadi`` image, e.g. by running ``run_docker.sh``
+again as described above.
