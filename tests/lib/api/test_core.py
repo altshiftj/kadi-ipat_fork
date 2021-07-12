@@ -76,7 +76,7 @@ def test_json_error_response(api_client, dummy_access_token):
 
 
 def test_internal_endpoint(api_client, client, dummy_access_token, user_session):
-    """Test if internal endpoints work correctly."""
+    """Test if the "internal_endpoint" decorator works correctly."""
     endpoint = url_for("api.search_resources")
 
     with user_session():
@@ -88,7 +88,7 @@ def test_internal_endpoint(api_client, client, dummy_access_token, user_session)
 
 
 def test_scopes_required(api_client, client, new_access_token, user_session):
-    """Test if scopes of access tokens work correctly."""
+    """Test if the "scopes_required" decorator works correctly."""
     endpoint = url_for("api.get_users")
 
     # Check if a token with a wrong scope does not work. Has to be done manually, as

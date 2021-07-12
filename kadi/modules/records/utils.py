@@ -25,11 +25,11 @@ from .models import RecordLink
 from .schemas import FileSchema
 from .schemas import RecordSchema
 from kadi.ext.db import db
+from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import truncate
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
 from kadi.lib.pdf import PDF
-from kadi.lib.utils import parse_datetime_string
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects

@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import kadi.lib.constants as const
+from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
-from kadi.lib.utils import parse_datetime_string
 from kadi.modules.records.models import Record
 
 

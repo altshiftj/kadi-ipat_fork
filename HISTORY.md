@@ -22,8 +22,10 @@
 * Added the submit buttons to the top as well in resource edit pages.
 * Various smaller UI improvements.
 * Changed the existing search mappings for records, collections and groups in
-  order to improve exact matches and searches with short queries. Please see
-  the relevant update notes in the documentation.
+  order to further improve exact matches and searches with short queries.
+  Please see the relevant update notes in the documentation.
+* Refactored parsing of query parameter flags to allow specifying both typical
+  truthy and falsy values and adjusted the API documentation accordingly.
 
 **Fixes**
 

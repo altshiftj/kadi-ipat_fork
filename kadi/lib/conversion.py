@@ -11,8 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from datetime import timezone
+
 from markdown import markdown
 from markupsafe import Markup
+from marshmallow import ValidationError
+from marshmallow.fields import DateTime
 
 
 def strip(value):
@@ -143,6 +147,38 @@ def to_primitive_type(value):
         value = str(value)
 
     return value
+
+
+def parse_datetime_string(string):
+    """Parse a datetime string.
+
+    :param string: The datetime string to parse.
+    :return: A timezone aware datetime object in UTC as specified in Python's
+        ``datetime`` module or ``None`` if the given string is not valid.
+    """
+    try:
+        # Marshmallow's parsing is pretty robust, so we just make use of it here.
+        value = DateTime().deserialize(string)
+    except ValidationError:
+        return None
+
+    return value.astimezone(timezone.utc)
+
+
+def parse_boolean_string(value):
+    """Parse a boolean string.
+
+    The given string is parsed based on typical values used for thruthness, including
+    "true", "t", "yes", "y" and "1" (case insensitive), instead of using Python's
+    ``bool`` conversion. All other values are considered false.
+
+    :param value: The value to check for truthness.
+    :return: ``True`` if the given value was truthy, ``False`` otherwise.
+    """
+    if isinstance(value, str):
+        value = value.lower()
+
+    return value in {"true", "t", "yes", "y", "1"}
 
 
 def markdown_to_html(value):

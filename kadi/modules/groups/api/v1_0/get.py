@@ -24,6 +24,7 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
@@ -55,20 +56,24 @@ route = partial(bp.route, methods=["GET"])
 @qparam("sort", default="_score", description="The order of the search results.")
 @qparam(
     "hide_public",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether public groups should be excluded in the"
-    " results. Specifying any non-empty value will activate this flag.",
+    " results.",
 )
 @qparam(
     "member_only",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether groups without membership should be excluded"
-    " in the results. Specifying any non-empty value will activate this flag.",
+    " in the results.",
 )
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
     """Get all groups or search and filter for specific groups.
 
     See :func:`kadi.modules.groups.core.search_groups` for a more detailed explanation
-    of the query parameters.
+    of some of the query parameters.
     """
     groups, total_groups = search_groups(
         qparams["query"],
@@ -123,9 +128,7 @@ def get_group_by_identifier(identifier):
     parse=strip,
     description="A query to filter the members by their username or display name.",
 )
-@qparam(
-    "exclude", default=[], multiple=True, type=int, description="User IDs to exclude."
-)
+@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
     "Return a paginated list of members, sorted by role name and then by user ID in"

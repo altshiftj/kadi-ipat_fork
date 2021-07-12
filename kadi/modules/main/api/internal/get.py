@@ -40,7 +40,7 @@ route = partial(bp.route, methods=["GET"])
 @route("/tags/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", default=1, type=int)
+@qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 @qparam("type")
 def select_tags(qparams):
@@ -90,7 +90,7 @@ def select_tags(qparams):
 @route("/licenses/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", default=1, type=int)
+@qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 def select_licenses(qparams):
     """Search licenses in dynamic selections.

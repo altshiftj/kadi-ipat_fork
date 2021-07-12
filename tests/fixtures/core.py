@@ -58,14 +58,14 @@ def _app_context(_app):
 
 @pytest.fixture
 def request_context(_app):
-    """Fixture to push a new test request context."""
+    """Fixture to push a new dummy request context."""
     with _app.test_request_context():
         yield
 
 
 @pytest.fixture
 def user_context(_app, dummy_user):
-    """Fixture to create a context with the current user set.
+    """Fixture to push a new dummy request context with the current user set.
 
     If no user is given, the current user will be set to the dummy user.
     """
@@ -84,7 +84,7 @@ def user_context(_app, dummy_user):
 
 @pytest.fixture
 def user_session(client, dummy_user):
-    """Fixture to create a new session with a logged in user.
+    """Fixture to create a new persistent session with a logged in user.
 
     If no user is given, the logged in user will be the dummy user.
     """

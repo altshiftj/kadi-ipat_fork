@@ -50,10 +50,10 @@ def preview_group_image(id):
 @route("/groups/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", default=1, type=int)
+@qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
-@qparam("exclude", default=[], multiple=True, type=int)
-@qparam("action", default=[], multiple=True)
+@qparam("exclude", multiple=True, parse=int)
+@qparam("action", multiple=True)
 def select_groups(qparams):
     """Search groups in dynamic selections.
 

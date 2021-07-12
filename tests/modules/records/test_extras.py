@@ -18,8 +18,8 @@ import pytest
 from marshmallow import ValidationError
 from werkzeug.datastructures import MultiDict
 
+from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.forms import KadiForm
-from kadi.lib.utils import parse_datetime_string
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import MAX_INTEGER

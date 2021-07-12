@@ -17,7 +17,7 @@ from kadi.lib.cache import memoize_request
 
 
 def test_memoize_request(monkeypatch, request_context):
-    """Test if caching a function's call during a request works correctly."""
+    """Test if the "memoize_request" decorator works correctly."""
     monkeypatch.setitem(current_app.config, "TESTING", False)
 
     function_calls = 0

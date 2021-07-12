@@ -82,6 +82,7 @@ def reqbody(data, description="", type="json"):
 
     def decorator(func):
         apidoc_meta = {"data": data, "description": description, "type": type}
+
         if hasattr(func, "_apidoc"):
             func._apidoc["reqbody"] = apidoc_meta
         else:
@@ -110,6 +111,7 @@ def reqschema(schema, description="", bind=True):
 
     def decorator(func):
         apidoc_meta = {"schema": schema, "description": description}
+
         if hasattr(func, "_apidoc"):
             func._apidoc["reqschema"] = apidoc_meta
         else:

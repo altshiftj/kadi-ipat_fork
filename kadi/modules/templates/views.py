@@ -51,8 +51,8 @@ def templates():
 
 
 @bp.route("/new/<type>", methods=["GET", "POST"])
-@qparam("template", default=None, type=int)
-@qparam("record", default=None, type=int)
+@qparam("template", default=None, parse=int)
+@qparam("record", default=None, parse=int)
 @permission_required("create", "template", None)
 def new_template(type, qparams):
     """Page to create a new template."""
@@ -148,7 +148,7 @@ def _new_extras_template(template, record):
 
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "template", "id")
-@qparam("key", default=[], multiple=True)
+@qparam("key", multiple=True)
 def edit_template(id, qparams):
     """Page to edit an existing template."""
     template = Template.query.get_or_404(id)

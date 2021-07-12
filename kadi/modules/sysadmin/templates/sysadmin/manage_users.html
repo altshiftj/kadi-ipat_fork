@@ -44,7 +44,7 @@
 
       <dynamic-pagination endpoint="{{ url_for('api.get_users') }}"
                           placeholder="{% trans %}No users.{% endtrans %}"
-                          :args="{inactive: active ? '' : 'true', sysadmins: sysadmins ? 'true' : ''}"
+                          :args="{inactive: !active, sysadmins: sysadmins}"
                           :per-page="5"
                           :enable-filter="true"
                           ref="pagination">

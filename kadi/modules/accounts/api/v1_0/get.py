@@ -27,6 +27,7 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -62,13 +63,16 @@ route = partial(bp.route, methods=["GET"])
 )
 @qparam(
     "inactive",
-    description="Flag indicating whether inactive users should be returned as well."
-    " Specifying any non-empty value will activate this flag.",
+    default=False,
+    parse=parse_boolean_string,
+    description="Flag indicating whether inactive users should be returned as well.",
 )
 @qparam(
     "sysadmins",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether only users marked as sysadmin should be"
-    " returned. Specifying any non-empty value will activate this flag.",
+    " returned.",
 )
 @status(
     200,
@@ -203,9 +207,10 @@ def _get_user_resources(user, model, qparams):
 )
 @qparam(
     "shared",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether records the user created should be returned or"
-    " records created by the current user that were explicitely shared with the user."
-    " Specifying any non-empty value will activate this flag.",
+    " records created by the current user that were explicitely shared with the user.",
 )
 @status(
     200,
@@ -253,9 +258,11 @@ def get_user_records(id, page, per_page, qparams):
 )
 @qparam(
     "shared",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether collections the user created should be"
     " returned or collections created by the current user that were explicitely shared"
-    " with the user. Specifying any non-empty value will activate this flag.",
+    " with the user.",
 )
 @status(
     200,
@@ -305,9 +312,11 @@ def get_user_collections(id, page, per_page, qparams):
 )
 @qparam(
     "shared",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether templates the user created should be returned"
     " or templates created by the current user that were explicitely shared with the"
-    " user. Specifying any non-empty value will activate this flag.",
+    " user.",
 )
 @status(
     200,
@@ -356,9 +365,11 @@ def get_user_templates(id, page, per_page, qparams):
 )
 @qparam(
     "common",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether groups the user created should be returned or"
     " groups that the current user and the specified user have in common regarding"
-    " group membership. Specifying any non-empty value will activate this flag.",
+    " group membership.",
 )
 @status(
     200,

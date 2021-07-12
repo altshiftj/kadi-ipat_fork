@@ -16,13 +16,64 @@ from urllib.parse import urlparse
 
 from flask import current_app
 
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
 from kadi.lib.web import download_stream
 from kadi.lib.web import download_string
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
 from kadi.lib.web import make_next_url
+from kadi.lib.web import paginated
+from kadi.lib.web import qparam
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
+
+
+def test_qparam():
+    """Test if the "qparam" decorator works correctly."""
+    # pylint: disable=no-value-for-parameter
+    @qparam("var_1", location="param_1", multiple=True, parse=int)
+    @qparam("param_2", multiple=True, default="ignored", parse=[float, int])
+    @qparam("param_3", parse=[lower, normalize])
+    @qparam("param_4", default=0, parse=[int, lower])
+    @qparam("param_5", default=None, parse=int)
+    @qparam("param_6", default="test")
+    @qparam("param_7", multiple=True)
+    @qparam("param_8")
+    def _parametrized_func(qparams):
+        assert qparams["var_1"] == [1, 2]
+        assert qparams["param_2"] == []
+        assert qparams["param_3"] == "test"
+        assert qparams["param_4"] == 0
+        assert qparams["param_5"] is None
+        assert qparams["param_6"] == "test"
+        assert qparams["param_7"] == []
+        assert qparams["param_8"] == ""
+
+    with current_app.test_request_context(
+        "?param_1=1&param_1=a&param_1=2&param_2=&param_3= TEST &param_4=a"
+    ):
+        _parametrized_func()
+
+
+def test_paginated():
+    """Test if the "paginated" decorator works correctly."""
+    # pylint: disable=no-value-for-parameter
+    @paginated
+    def _paginated_func(page, per_page):
+        assert page == 1
+        assert per_page == 100
+
+    with current_app.test_request_context("?page=-1&per_page=200"):
+        _paginated_func()
+
+    @paginated(page_max=5)
+    def _paginated_func(page, per_page):
+        assert page == 5
+        assert per_page == 10
+
+    with current_app.test_request_context("?page=100&per_page=test"):
+        _paginated_func()
 
 
 def test_url_for(api_client, client, dummy_access_token):

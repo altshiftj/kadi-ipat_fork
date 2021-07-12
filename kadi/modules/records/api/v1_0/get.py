@@ -27,6 +27,7 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
@@ -80,51 +81,49 @@ def _parse_extra_search_queries(extras_str):
 @qparam("query", parse=strip, description="The search query.")
 @qparam(
     "extras",
-    default="[]",
+    default=[],
     parse=_parse_extra_search_queries,
-    description="A list of encoded dictionaries to specify the search within the extra"
+    description="An array of JSON objects to specify the search within the extra"
     " metadata of a record.",
 )
 @qparam("sort", default="_score", description="The order of the search results.")
 @qparam(
     "collection",
-    default=[],
     multiple=True,
-    type=int,
+    parse=int,
     description="Collection IDs to filter the records with.",
 )
 @qparam(
     "tag",
-    default=[],
     multiple=True,
     parse=[lower, normalize],
     description="Tags to filter the records with.",
 )
 @qparam(
     "type",
-    default=[],
     multiple=True,
     parse=[lower, normalize],
     description="Record types to filter the records with.",
 )
 @qparam(
     "mimetype",
-    default=[],
     multiple=True,
     parse=[lower, strip],
     description="MIME types to filter the records with.",
 )
 @qparam(
     "hide_public",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether public records should be excluded in the"
-    " results. Specifying any non-empty value will activate this flag.",
+    " results.",
 )
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
     """Get all records or search and filter for specific records.
 
     See :func:`kadi.modules.records.core.search_records` for a more detailed explanation
-    of the query parameters.
+    of some of the query parameters.
     """
     collection_ids = []
 
@@ -212,7 +211,6 @@ def get_record_by_identifier(identifier):
 )
 @qparam(
     "action",
-    default=[],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
     " linked records.",
@@ -316,7 +314,6 @@ def get_record_link(record_id, link_id):
 )
 @qparam(
     "action",
-    default=[],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
     " linked collections.",
@@ -367,9 +364,7 @@ def get_record_collections(id, page, per_page, qparams):
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam(
-    "exclude", default=[], multiple=True, type=int, description="User IDs to exclude."
-)
+@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
     "Return a paginated list of user roles, sorted by role name and then by user ID in"

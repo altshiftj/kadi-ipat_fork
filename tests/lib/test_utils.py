@@ -15,7 +15,6 @@ from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import named_tuple
-from kadi.lib.utils import parse_datetime_string
 from kadi.lib.utils import rgetattr
 from kadi.lib.utils import SimpleReprMixin
 from kadi.modules.records.models import Record
@@ -72,14 +71,3 @@ def test_is_iterable():
     assert is_iterable("test", include_string=True)
     assert is_iterable([])
     assert is_iterable({})
-
-
-def test_parse_datetime_string():
-    """Test if datetime strings are parsed correctly."""
-    date_time = parse_datetime_string("2020-01-01T12:34:56.000Z")
-
-    assert parse_datetime_string("test") is None
-    assert parse_datetime_string("2020-01-01T12:34:56Z") == date_time
-    assert parse_datetime_string("2020-01-01T12:34:56+00:00") == date_time
-    assert parse_datetime_string("2020-01-01T12:34:56.00000Z") == date_time
-    assert parse_datetime_string("2020-01-01T12:34:56.00000+00:00") == date_time

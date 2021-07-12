@@ -66,6 +66,7 @@ from kadi.lib.schemas import NonEmptyString
 
 def _reqbody_field(name, meta, indent=4):
     line = f"{indent * ' '}* **{name}**"
+
     if meta.get("required", False):
         line += " (*required*)"
 
@@ -174,36 +175,38 @@ def http_directive(method, paths, docstring, apidoc_meta):
 
         # Pagination.
         pagination_meta = apidoc_meta.get("pagination")
+
         if pagination_meta:
             page = "    * **page** - The current result page."
+
             if pagination_meta["page_max"]:
                 page += f" Limited to a maximum of ``{pagination_meta['page_max']}``."
 
-            page += " (*default:* ``1``)"
+            page += " Defaults to ``1``."
             yield page
 
             per_page = "    * **per_page** - Number of results per page."
+
             if pagination_meta["per_page_max"]:
                 per_page += (
                     f" Limited to a maximum of ``{pagination_meta['per_page_max']}``."
                 )
 
-            per_page += " (*default:* ``10``)"
+            per_page += " Defaults to ``10``."
             yield per_page
 
         # Others.
         for name, qparam_meta in apidoc_meta.get("qparams", {}).items():
-            default = qparam_meta["default"]
-
-            if isinstance(default, str):
-                default = f"'{default}'"
-
             qparam = f"    * **{name}** - {qparam_meta['description']}"
 
             if qparam_meta["multiple"]:
-                qparam += " Can be specified more than once."
+                qparam += " (Can be specified more than once.)"
+            else:
+                default = qparam_meta["default"]
 
-            qparam += f" (*default:* ``{default}``)"
+                if default != "":
+                    qparam += f" Defaults to ``{default}``."
+
             yield qparam
 
     # Request body, either given directly or via schema.
@@ -243,6 +246,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
 
 def quickref_directive(method, path, docstring):
     method = method.lower().strip()
+
     if isinstance(docstring, str):
         docstring = docstring.splitlines()
 
@@ -284,6 +288,7 @@ class AutoflaskBase(_AutoflaskBase):
 
     def get_routes_iter(self, app):
         routes = self.inspect_routes(app)
+
         if "view" in self.groupby:
             routes = self.groupby_view(routes)
 
@@ -291,8 +296,8 @@ class AutoflaskBase(_AutoflaskBase):
 
     def make_rst(self, qref=False):
         app = import_object(self.arguments[0])
-
         autoquickref = self.options.get("autoquickref", False) is None
+
         if autoquickref:
             yield ""
             yield ".. list-table::"
@@ -300,6 +305,7 @@ class AutoflaskBase(_AutoflaskBase):
             yield ""
 
             routes_iter = self.get_routes_iter(app)
+
             for method, paths, view_func, view_doc in routes_iter:
                 docstring = prepare_docstring(view_doc)
 
@@ -307,6 +313,7 @@ class AutoflaskBase(_AutoflaskBase):
                     yield from quickref_directive(method, path, docstring)
 
         routes_iter = self.get_routes_iter(app)
+
         for method, paths, view_func, view_doc in routes_iter:
             docstring = prepare_docstring(view_doc)
             apidoc_meta = getattr(view_func, "_apidoc", {})
@@ -315,6 +322,7 @@ class AutoflaskBase(_AutoflaskBase):
 
     def inspect_routes(self, app):
         order = self.order or "path"
+
         if self.endpoints:
             routes = itertools.chain(
                 *(get_routes(app, endpoint, order) for endpoint in self.endpoints)
@@ -348,6 +356,7 @@ class AutoflaskBase(_AutoflaskBase):
 
             # Filter out endpoints not being in the specificed packages.
             skip_endpoint = True
+
             if self.packages:
                 for package in self.packages:
                     if view.__module__.startswith(package):
@@ -362,6 +371,7 @@ class AutoflaskBase(_AutoflaskBase):
                 continue
 
             view_class = getattr(view, "view_class", None)
+
             if view_class is None:
                 view_func = view
             else:
@@ -373,6 +383,7 @@ class AutoflaskBase(_AutoflaskBase):
 
             # Filter out endpoints not allowing token access.
             scopes_meta = getattr(view_func, "_scope", None)
+
             if scopes_meta is not None and len(scopes_meta["scopes"]) == 0:
                 continue
 
@@ -386,6 +397,7 @@ class AutoflaskBase(_AutoflaskBase):
                     continue
 
             view_doc = view.__doc__ or ""
+
             if view_func and view_func.__doc__:
                 view_doc = view_func.__doc__
 

@@ -57,7 +57,7 @@ def collections():
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "collection", None)
-@qparam("collection", default=None, type=int)
+@qparam("collection", default=None, parse=int)
 def new_collection(qparams):
     """Page to create a new collection."""
     collection = None

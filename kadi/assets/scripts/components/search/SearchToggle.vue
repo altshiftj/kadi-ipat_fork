@@ -39,12 +39,7 @@ export default {
   watch: {
     value() {
       if (this.initialized) {
-        let url = null;
-        if (this.value) {
-          url = kadi.utils.setSearchParam(this.param, this.value);
-        } else {
-          url = kadi.utils.removeSearchParam(this.param);
-        }
+        const url = kadi.utils.setSearchParam(this.param, this.value);
         kadi.utils.replaceState(url);
         this.$emit('search');
       }

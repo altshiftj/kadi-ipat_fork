@@ -32,7 +32,7 @@ route = partial(bp.route, methods=["GET"])
 @route("/templates/select", v=None)
 @login_required
 @internal_endpoint
-@qparam("page", default=1, type=int)
+@qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 @qparam("type", default=None)
 def select_templates(qparams):

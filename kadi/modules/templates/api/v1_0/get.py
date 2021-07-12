@@ -112,9 +112,7 @@ def get_template_by_identifier(identifier):
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam(
-    "exclude", default=[], multiple=True, type=int, description="User IDs to exclude."
-)
+@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
     "Return a paginated list of user roles, sorted by role name and then by user ID in"

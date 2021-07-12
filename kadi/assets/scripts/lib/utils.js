@@ -104,6 +104,13 @@ export default {
     return params.get(param);
   },
 
+  /** Check if the current URL contains a certain search parameter. */
+  hasSearchParam(param) {
+    const url = new URL(window.location);
+    const params = new URLSearchParams(url.search);
+    return params.has(param);
+  },
+
   /** Insert a string at a given position inside another string. */
   insertString(string, index, toInsert) {
     if (index > 0) {
@@ -133,13 +140,6 @@ export default {
     case 'dict': return 'dictionary';
     default: return type;
     }
-  },
-
-  /** Check if the current URL contains a certain search parameter. */
-  hasSearchParam(param) {
-    const url = new URL(window.location);
-    const params = new URLSearchParams(url.search);
-    return params.has(param);
   },
 
   /** Generate a (not cryprographically secure) random alphanumeric string with a given length. */

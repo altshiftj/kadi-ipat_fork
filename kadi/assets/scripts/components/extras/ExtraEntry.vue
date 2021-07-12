@@ -275,7 +275,7 @@ export default {
             } else if (newValue < -Number.MAX_SAFE_INTEGER) {
               newValue = -Number.MAX_SAFE_INTEGER;
             }
-          } else if (!isFinite(newValue)) {
+          } else if (!window.isFinite(newValue)) {
             newValue = Number.MAX_VALUE;
           }
         }

@@ -179,6 +179,7 @@ def scopes_required(*scopes, operator="AND"):
 
     def decorator(func):
         apidoc_meta = {"scopes": scopes, "operator": operator}
+
         if hasattr(func, "_apidoc"):
             func._apidoc["scopes_required"] = apidoc_meta
         else:

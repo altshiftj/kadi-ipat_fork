@@ -25,6 +25,7 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
@@ -53,22 +54,23 @@ route = partial(bp.route, methods=["GET"])
 @qparam("sort", default="_score", description="The order of the search results.")
 @qparam(
     "tag",
-    default=[],
     multiple=True,
     parse=[lower, normalize],
     description="Tags to filter the collections with.",
 )
 @qparam(
     "hide_public",
+    default=False,
+    parse=parse_boolean_string,
     description="Flag indicating whether public collections should be excluded in the"
-    " results. Specifying any non-empty value will activate this flag.",
+    " results.",
 )
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
     """Get all collections or search and filter for specific collections.
 
     See :func:`kadi.modules.collections.core.search_collections` for a more detailed
-    explanation of the query parameters.
+    explanation of some of the query parameters.
     """
     collections, total_collections = search_collections(
         qparams["query"],
@@ -127,7 +129,6 @@ def get_collection_by_identifier(identifier):
 )
 @qparam(
     "action",
-    default=[],
     multiple=True,
     description="Further actions the current user needs permission to perform in the"
     " linked records.",
@@ -178,9 +179,7 @@ def get_collection_records(id, page, per_page, qparams):
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam(
-    "exclude", default=[], multiple=True, type=int, description="User IDs to exclude."
-)
+@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
     "Return a paginated list of user roles, sorted by role name and then by user ID in"

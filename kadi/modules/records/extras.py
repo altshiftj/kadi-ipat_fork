@@ -26,13 +26,13 @@ from wtforms import Field
 
 from kadi.ext.db import db
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import is_special_float
-from kadi.lib.utils import parse_datetime_string
 
 
 # We restrict integer values to values safe for parsing them in JS contexts, as they are

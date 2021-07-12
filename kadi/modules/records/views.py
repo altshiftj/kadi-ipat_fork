@@ -60,7 +60,7 @@ from kadi.modules.templates.models import Template
 
 @bp.route("")
 @login_required
-@qparam("collection", default=[], multiple=True, type=int)
+@qparam("collection", multiple=True, parse=int)
 def records(qparams):
     """Record overview page.
 
@@ -86,9 +86,9 @@ def records(qparams):
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "record", None)
-@qparam("record", default=None, type=int)
-@qparam("template", default=None, type=int)
-@qparam("collection", default=None, type=int)
+@qparam("record", default=None, parse=int)
+@qparam("template", default=None, parse=int)
+@qparam("collection", default=None, parse=int)
 def new_record(qparams):
     """Page to create a new record."""
     record = None
@@ -145,7 +145,7 @@ def new_record(qparams):
 
 @bp.route("/<int:id>/edit", methods=["GET", "POST"])
 @permission_required("update", "record", "id")
-@qparam("key", default=[], multiple=True)
+@qparam("key", multiple=True)
 def edit_record(id, qparams):
     """Page to edit an existing record."""
     record = Record.query.get_active_or_404(id)
