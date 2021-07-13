@@ -324,6 +324,7 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
 
     # Check whether we have the special case of including all group roles.
     include_all_groups = False
+
     if has_permission(user, "permissions", object_name, resource.id):
         include_all_groups = True
     else:
@@ -348,6 +349,7 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
             group = item["group"]
 
             if group["id"] not in group_ids:
+                # Replace the group metadata with a limited subset of group attributes.
                 item["group"] = {
                     "id": group["id"],
                     "title": group["title"],

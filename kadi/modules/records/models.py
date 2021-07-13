@@ -456,7 +456,7 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "name", "size", "mimetype"]
+        representation = ["id", "user_id", "type", "name", "size", "mimetype"]
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {

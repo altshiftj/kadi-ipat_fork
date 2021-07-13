@@ -26,6 +26,8 @@
   Please see the relevant update notes in the documentation.
 * Refactored parsing of query parameter flags to allow specifying both typical
   truthy and falsy values and adjusted the API documentation accordingly.
+* The button to download all record files is now shown for all records with at
+  least one file.
 
 **Fixes**
 

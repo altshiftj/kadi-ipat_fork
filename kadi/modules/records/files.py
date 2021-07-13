@@ -311,7 +311,7 @@ def package_files(record, creator, task=None):
             task.update_progress(100)
 
         # Update the name of the archive in case the identifier of the record changed.
-        # Note that this might also update the timestamp of the archive.
+        # Note that in this case the timestamp of the archive is also updated.
         latest_archive.name = f"{record.identifier}.zip"
         db.session.commit()
 
