@@ -19,15 +19,7 @@ from setuptools import setup
 
 def get_requirements(filename):
     with open(os.path.join(os.path.dirname(__file__), filename), encoding="utf-8") as f:
-        requirements = []
-
-        for line in f.readlines():
-            requirement = line.strip()
-
-            if not requirement.startswith("#"):
-                requirements.append(requirement)
-
-        return requirements
+        return [req.strip() for req in f.readlines()]
 
 
 with open(os.path.join("kadi", "version.py"), encoding="utf-8") as f:

@@ -176,48 +176,25 @@ personal preferences.
 Backend development
 -------------------
 
-.. _development-general-backend-db-models:
-
 Managing dependencies
 ~~~~~~~~~~~~~~~~~~~~~
 
-All Python dependencies are managed using `pip-tools
-<https://github.com/jazzband/pip-tools>`__ to ensure that installations are
-always deterministic and reproducible. This tool can read files specifying an
-application's requirements as input and produces requirements files with pinned
-versions of all the respective dependencies and sub-dependencies.
-
-The current dependencies of the application are specified via the files
-``requirements.in`` and ``requirements.dev.in`` (for development dependencies),
-while the generated requirements files are ``requirements.txt`` and
-``requirements.dev.txt`` respectively. In order to update all dependencies at
-once, the following script that is included in the Kadi4Mat source code can be
-used:
+All Python dependencies are currently specified via the files
+``requirements.txt`` and ``requirements.dev.txt`` (for development
+dependencies), which list all direct dependencies used in the project. All
+package versions are pinned in order to ensure installations that are mostly
+deterministic. In order to check for new package versions, the following helper
+script that is included in the Kadi4Mat source code can be used:
 
 .. code-block:: bash
 
-    ${HOME}/workspace/kadi/bin/update_requirements.sh
+    ${HOME}/workspace/kadi/bin/check_requirements.py
 
-All direct dependencies that were updated should be checked afterwards for any
-breaking changes and for any potential issues that may arise in the application
-after the update.
+Especially in case of major updates, any updated dependencies should always be
+checked for potentially breaking changes beforehand and for any issues that may
+arise in the application after the update.
 
-When adding a new dependency, the ``pip-compile`` command can also be run
-manually, which only adds the new dependency without updating all other package
-versions, unless necessary:
-
-.. code-block:: bash
-
-    pip-compile requirements.in --allow-unsafe
-    pip-compile requirements.dev.in --allow-unsafe
-
-For simply checking the versions of all currently installed packages, without
-taking any specified version ranges into account though, pip may also be used
-directly by running:
-
-.. code-block:: bash
-
-    pip list --outdated
+.. _development-general-backend-db-models:
 
 Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -281,11 +258,9 @@ All frontend dependencies are managed using `npm <https://www.npmjs.com>`__,
 the package manager of `Node.js <https://nodejs.org/en>`__. The tool uses the
 dependencies and configuration options as specified in the ``package.json``
 file. Additionally, a ``package-lock.json`` file is generated automatically
-each time the ``package.json`` file changes to ensure deterministic and
-reproducible installations.
-
-In order to check all dependencies for any updates, the following command can
-be used:
+each time the ``package.json`` file changes (either manually or by installing a
+new package) to ensure deterministic installations. In order to check all
+dependencies for any updates, the following command can be used:
 
 .. code-block:: bash
 
@@ -298,12 +273,12 @@ updates, one of the the following commands can be used:
 
 .. code-block:: bash
 
-    npm update                  # Automatically update all packages with compatible versions.
-    npm install <package>@x.y.z # Force the update of a package, e.g. for major version updates.
+    npm update                  # Automatically update all packages with compatible versions
+    npm install <package>@x.y.z # Force the update of a package, e.g. for major version updates
 
-In case of major updates, the updated dependencies should be checked for any
-breaking changes beforehand and for any potential issues that may arise in the
-application after the update.
+Especially in case of major updates, any updated dependencies should always be
+checked for potentially breaking changes beforehand and for any issues that may
+arise in the application after the update.
 
 Common issues
 -------------

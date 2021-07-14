@@ -220,6 +220,7 @@ def _init_extensions(app):
 
     sentry_dsn = app.config["SENTRY_DSN"]
     if sentry_dsn:
+        # pylint: disable=abstract-class-instantiated
         sentry_sdk.init(
             dsn=sentry_dsn, integrations=[CeleryIntegration(), FlaskIntegration()]
         )
