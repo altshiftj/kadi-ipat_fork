@@ -63,7 +63,7 @@
       {% endif %}
     </span>
     <div class="card-body">
-      <submission-form>
+      <submission-form action="?redirect={{ redirect }}">
         {{ render_csrf() }}
 
         <h5 class="font-weight-bold">{% trans %}Metadata{% endtrans %}</h5>

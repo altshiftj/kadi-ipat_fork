@@ -89,6 +89,7 @@ def records(qparams):
 @qparam("record", default=None, parse=int)
 @qparam("template", default=None, parse=int)
 @qparam("collection", default=None, parse=int)
+@qparam("redirect", default="files")
 def new_record(qparams):
     """Page to create a new record."""
     record = None
@@ -129,7 +130,9 @@ def new_record(qparams):
                 db.session.commit()
 
                 flash(_("Record created successfully."), "success")
-                return redirect(url_for("records.add_files", id=record.id))
+                return redirect(
+                    url_for("records.add_files", id=record.id, tab=qparams["redirect"])
+                )
 
         flash(_("Error creating record."), "danger")
 
@@ -139,6 +142,7 @@ def new_record(qparams):
         form=form,
         current_template=template if record is None else None,
         show_template_selection=record is None,
+        redirect=qparams["redirect"],
         js_resources={"title_field": field_to_dict(form.title)},
     )
 
@@ -296,9 +300,7 @@ def manage_links(id, qparams):
             record_to = linked_record if link_direction == "out" else record
 
             RecordLink.create(
-                name=record_form.name.data,
-                record_from=record_from,
-                record_to=record_to,
+                name=record_form.name.data, record_from=record_from, record_to=record_to
             )
             db.session.commit()
             flash(_("Changes saved successfully."), "success")

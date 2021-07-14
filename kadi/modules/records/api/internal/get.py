@@ -19,7 +19,6 @@ from flask import render_template
 from flask_login import current_user
 from flask_login import login_required
 
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
@@ -36,6 +35,7 @@ from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.files import (
     download_temporary_file as _download_temporary_file,
 )
+from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import TemporaryFile
@@ -188,7 +188,7 @@ def select_records(qparams):
     )
 
 
-@route("/records/select/types", v=None)
+@route("/records/types/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -219,7 +219,7 @@ def select_record_types(qparams):
     return json_response(200, data)
 
 
-@route("/records/select/mimetypes", v=None)
+@route("/records/mimetypes/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -251,7 +251,7 @@ def select_mimetypes(qparams):
     return json_response(200, data)
 
 
-@route("/records/select/files", v=None)
+@route("/records/files/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -263,23 +263,11 @@ def select_files(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the files of
     records the current user has read permission for are returned.
     """
-    record_ids_query = (
-        get_permitted_objects(current_user, "read", "record")
-        .filter(Record.state == "active")
-        .with_entities(Record.id)
-    )
-
-    files_query = File.query.join(Record).filter(
-        Record.id.in_(record_ids_query),
-        File.state == "active",
-        db.or_(
-            Record.identifier.ilike(f"%{qparams['term']}%"),
-            File.name.ilike(f"%{qparams['term']}%"),
-        ),
-    )
+    files_query = get_permitted_files(term=qparams["term"])
 
     if qparams["filter_images"]:
         files_query = files_query.filter(
+            File.storage_type == "local",
             File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"]),
             File.size <= current_app.config["PREVIEW_MAX_SIZE"],
         )

@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<workflow-editor tools-endpoint="{{ url_for('api.get_tools') }}"
+<workflow-editor tools-endpoint="{{ url_for('api.select_workflow_tools') }}"
                  :unsaved-changes="unsavedChangesWorkflow"
                  :workflow-url="workflowUrl"
                  :is-rendered="currentTab === 'workflow'"

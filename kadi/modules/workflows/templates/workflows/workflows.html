@@ -18,22 +18,36 @@
   <div class="alert alert-light border border-muted mb-4">
     <span class="text-muted">
       <i class="fas fa-exclamation-circle"></i>
-      Note that all workflow-related functionality is still under active development.
+      Note that all workflow-related functionality is still experimental.
       <hr class="border-top border-muted my-1">
-      Currently, workflows are represented as record files.
-      As such, new workflows can be created and uploaded directly via the "Add files" menu in a record.
-      Existing workflow files are displayed separately below, but cannot yet be executed via the web interface.
+      Currently, workflows are represented as record files. As such, new workflows can be added directly to existing
+      records via the "Add files" menu. Existing workflow files are displayed separately below, but cannot yet be
+      executed via the web interface.
     </span>
   </div>
-  <div class="input-group mb-4">
-    <input id="filter-input"
-           class="form-control"
-           placeholder="{% trans %}Filter workflow files by name{% endtrans %}"
-           v-model="filter">
-    <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
+  <div class="row">
+    {% if has_permission(current_user, "create", "record", None) %}
+      <div class="col-lg-4 mb-4 mb-lg-0">
+        <a class="btn btn-primary btn-block" href="{{ url_for('records.new_record', redirect='workflow') }}">
+          <i class="fas fa-plus-square"></i> {% trans %}Create new record{% endtrans %}
+        </a>
+      </div>
+      <div class="col-lg-8">
+    {% else %}
+      <div class="col-lg-12">
+    {% endif %}
+        <div class="input-group">
+          <input id="filter-input"
+                 class="form-control"
+                 placeholder="Filter by filename or record identifier"
+                 v-model="filter">
+          <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
+        </div>
+      </div>
   </div>
+  <br>
   <dynamic-pagination endpoint="{{ url_for('api.get_workflows') }}"
-                      placeholder="{% trans %}No workflow files.{% endtrans %}"
+                      placeholder="No workflow files."
                       :args="{filter: filter}"
                       :per-page="12">
     <template #default="paginationProps">

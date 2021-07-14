@@ -13,7 +13,6 @@
 # limitations under the License.
 from functools import partial
 
-from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
@@ -23,39 +22,29 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import normalize
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
-from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.models import File
-from kadi.modules.records.models import Record
 from kadi.modules.workflows.core import parse_tool_file
 
 
 route = partial(bp.route, methods=["GET"])
 
 
-@route("/workflows/tools", v=None)
+@route("/workflows/tools/select", v=None)
 @login_required
 @internal_endpoint
 @paginated
 @qparam("filter", parse=normalize)
-def get_tools(page, per_page, qparams):
-    """Get all local tool files.
+def select_workflow_tools(page, per_page, qparams):
+    """Select local workflow tool files.
 
     For use in the experimental workflow editor.
     """
-    record_ids_query = (
-        get_permitted_objects(current_user, "read", "record")
-        .filter(Record.state == "active")
-        .with_entities(Record.id)
-    )
-
     paginated_files = (
-        File.query.join(Record)
+        get_permitted_files(term=qparams["filter"])
         .filter(
-            Record.id.in_(record_ids_query),
-            File.state == "active",
             File.storage_type == "local",
-            File.mimetype == "application/x-tool+xml",
-            File.name.ilike(f"%{qparams['filter']}%"),
+            File.magic_mimetype == "application/x-tool+xml",
         )
         .order_by(File.name)
         .paginate(page, per_page, False)
@@ -63,17 +52,17 @@ def get_tools(page, per_page, qparams):
 
     items = [
         {
-            "file": {"id": file.id, "name": file.name},
-            "record": {"identifier": file.record.identifier},
+            "id": file.id,
+            "file": file.name,
+            "record": file.record.identifier,
             "tool": parse_tool_file(file),
         }
         for file in paginated_files.items
     ]
-
     data = {
         "items": items,
         **create_pagination_data(
-            paginated_files.total, page, per_page, "api.get_tools"
+            paginated_files.total, page, per_page, "api.select_workflow_tools"
         ),
     }
 

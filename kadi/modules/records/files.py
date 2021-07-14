@@ -20,6 +20,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import File
+from .models import Record
 from .models import TemporaryFile
 from .models import Upload
 from kadi.ext.db import db
@@ -32,6 +33,7 @@ from kadi.lib.storage.core import create_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
 from kadi.lib.validation import validate_mimetype
+from kadi.modules.permissions.core import get_permitted_objects
 from kadi.plugins import run_hook
 
 
@@ -356,6 +358,40 @@ def package_files(record, creator, task=None):
         return archive
 
     return None
+
+
+def get_permitted_files(user=None, term=None):
+    """Convenience function to get all active files a user can access.
+
+    In this context having access to a file means having read permission for the record
+    the file belongs to.
+
+    :param user: (optional) The user to check for access permissions. Defaults to the
+        current user.
+    :param term: (optional) A term to filter the files by name or record identifier.
+    :return: The permitted file objects as query.
+    """
+    user = user if user is not None else current_user
+
+    record_ids_query = (
+        get_permitted_objects(user, "read", "record")
+        .filter(Record.state == "active")
+        .with_entities(Record.id.label("id"), Record.identifier.label("identifier"))
+    ).subquery()
+
+    files_query = File.query.join(
+        record_ids_query, File.record_id == record_ids_query.c.id
+    ).filter(File.state == "active")
+
+    if term is not None:
+        files_query = files_query.filter(
+            db.or_(
+                File.name.ilike(f"%{term}%"),
+                record_ids_query.c.identifier.ilike(f"%{term}%"),
+            )
+        )
+
+    return files_query
 
 
 def download_temporary_file(temporary_file):

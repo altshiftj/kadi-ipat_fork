@@ -21,7 +21,7 @@
           <div class="modal-content">
             <div class="modal-body">
               <dynamic-pagination placeholder="No tools."
-                                  filter-placeholder="Filter tools by filename"
+                                  filter-placeholder="Filter by filename or record identifier"
                                   :endpoint="toolsEndpoint"
                                   :per-page="5"
                                   :enable-filter="true">
@@ -42,14 +42,14 @@
                         <div class="col-lg-5">Tool</div>
                       </div>
                     </li>
-                    <li class="list-group-item py-2" v-for="item in props.items" :key="item.file.id">
+                    <li class="list-group-item py-2" v-for="item in props.items" :key="item.id">
                       <div class="row align-items-center">
-                        <div class="col-lg-5">
-                          <strong>{{ item.file.name }}</strong>
+                        <div class="col-lg-5 mb-2 mb-lg-0">
+                          <strong>{{ item.file }}</strong>
                           <br>
-                          @{{ item.record.identifier }}
+                          @{{ item.record }}
                         </div>
-                        <div class="col-lg-5">
+                        <div class="col-lg-5 mb-2 mb-lg-0">
                           <strong>{{ item.tool.name }}</strong>
                           <small>[{{ item.tool.type }}]</small>
                           <span v-if="item.tool.version">
@@ -57,7 +57,7 @@
                             Version {{ item.tool.version }}
                           </span>
                         </div>
-                        <div class="col-lg-2 d-flex justify-content-end">
+                        <div class="col-lg-2 d-lg-flex justify-content-end">
                           <div>
                             <button type="button" class="btn btn-light btn-sm" @click="addTool(item.tool)">
                               <i class="fas fa-plus"></i>

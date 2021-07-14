@@ -21,6 +21,7 @@ from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
+from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.files import open_file
 from kadi.modules.records.files import package_files
 from kadi.modules.records.files import remove_files
@@ -133,6 +134,17 @@ def test_package_files(dummy_file, dummy_record, dummy_user):
     temporary_file2 = package_files(dummy_record, dummy_user)
 
     assert temporary_file.id != temporary_file2.id
+
+
+def test_get_permitted_files(dummy_file, dummy_user, new_user):
+    """Test if permitted files are determined correctly."""
+    user = new_user()
+
+    assert (
+        get_permitted_files(user=dummy_user, term=dummy_file.name).one().id
+        == dummy_file.id
+    )
+    assert not get_permitted_files(user=user).all()
 
 
 def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_user):

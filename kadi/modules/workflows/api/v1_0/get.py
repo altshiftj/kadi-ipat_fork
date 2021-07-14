@@ -13,7 +13,6 @@
 # limitations under the License.
 from functools import partial
 
-from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
@@ -24,10 +23,10 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
-from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.models import File
-from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import FileSchema
+from kadi.modules.workflows.core import parse_tool_file
 
 
 route = partial(bp.route, methods=["GET"])
@@ -40,7 +39,7 @@ route = partial(bp.route, methods=["GET"])
 @qparam(
     "filter",
     parse=normalize,
-    description="A query to filter the workflow files by name.",
+    description="A query to filter the workflow files by name or record identifier.",
 )
 @status(
     200,
@@ -50,22 +49,14 @@ route = partial(bp.route, methods=["GET"])
 def get_workflows(page, per_page, qparams):
     """Get all local workflow files.
 
-    For convenience, each file additionally contains the identifier of its record.
+    For convenience, each file additionally contains the identifier of its record as
+    ``record_identifier``.
     """
-    record_ids_query = (
-        get_permitted_objects(current_user, "read", "record")
-        .filter(Record.state == "active")
-        .with_entities(Record.id)
-    )
-
     paginated_files = (
-        File.query.join(Record)
+        get_permitted_files(term=qparams["filter"])
         .filter(
-            Record.id.in_(record_ids_query),
-            File.state == "active",
             File.storage_type == "local",
-            File.mimetype == "application/x-flow+json",
-            File.name.ilike(f"%{qparams['filter']}%"),
+            File.magic_mimetype == "application/x-flow+json",
         )
         .order_by(File.last_modified.desc())
         .paginate(page, per_page, False)
@@ -75,11 +66,58 @@ def get_workflows(page, per_page, qparams):
         {"record_identifier": file.record.identifier, **FileSchema().dump(file)}
         for file in paginated_files.items
     ]
-
     data = {
         "items": items,
         **create_pagination_data(
             paginated_files.total, page, per_page, "api.get_workflows"
+        ),
+    }
+
+    return json_response(200, data)
+
+
+@route("/workflows/tools")
+@login_required
+@scopes_required("record.read")
+@paginated
+@qparam(
+    "filter",
+    parse=normalize,
+    description="A query to filter the tool files by name or record identifier.",
+)
+@status(
+    200,
+    "Return a paginated list of tool files, sorted by last modification date in"
+    " descending order.",
+)
+def get_workflow_tools(page, per_page, qparams):
+    """Get all local workflow tool files.
+
+    For convenience, each file additionally contains the identifier of its record as
+    ``record_identifier`` and the parsed tool content as ``tool``.
+    """
+    paginated_files = (
+        get_permitted_files(term=qparams["filter"])
+        .filter(
+            File.storage_type == "local",
+            File.magic_mimetype == "application/x-tool+xml",
+        )
+        .order_by(File.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    items = [
+        {
+            "record_identifier": file.record.identifier,
+            "tool": parse_tool_file(file),
+            **FileSchema().dump(file),
+        }
+        for file in paginated_files.items
+    ]
+    data = {
+        "items": items,
+        **create_pagination_data(
+            paginated_files.total, page, per_page, "api.get_workflow_tools"
         ),
     }
 
