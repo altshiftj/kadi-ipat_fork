@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask_login import current_user
 from flask_login import login_required
 
@@ -25,10 +23,7 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.web import paginated
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/settings/access_tokens", v=None)
+@bp.get("/settings/access_tokens", v=None)
 @login_required
 @internal_endpoint
 @paginated

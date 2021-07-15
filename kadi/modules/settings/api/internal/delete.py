@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -24,10 +22,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
 
 
-route = partial(bp.route, methods=["DELETE"])
-
-
-@route("/settings/access_tokens/<int:id>", v=None)
+@bp.delete("/settings/access_tokens/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def remove_access_token(id):

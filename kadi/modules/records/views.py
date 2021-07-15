@@ -58,7 +58,7 @@ from kadi.modules.permissions.utils import permission_required
 from kadi.modules.templates.models import Template
 
 
-@bp.route("")
+@bp.get("")
 @login_required
 @qparam("collection", multiple=True, parse=int)
 def records(qparams):
@@ -190,7 +190,7 @@ def edit_record(id, qparams):
     )
 
 
-@bp.route("/<int:id>")
+@bp.get("/<int:id>")
 @permission_required("read", "record", "id")
 def view_record(id):
     """Page to view a record."""
@@ -207,7 +207,7 @@ def view_record(id):
     )
 
 
-@bp.route("/<int:id>/export/<export_type>")
+@bp.get("/<int:id>/export/<export_type>")
 @permission_required("read", "record", "id")
 def export_record(id, export_type):
     """Page to view the exported data of a record.
@@ -342,7 +342,7 @@ def manage_permissions(id):
     )
 
 
-@bp.route("/<int:id>/files")
+@bp.get("/<int:id>/files")
 @permission_required("update", "record", "id")
 @qparam("file")
 def add_files(id, qparams):
@@ -370,7 +370,7 @@ def add_files(id, qparams):
     )
 
 
-@bp.route("/<int:record_id>/revisions/<int:revision_id>")
+@bp.get("/<int:record_id>/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 def view_record_revision(record_id, revision_id):
     """Page to view a specific revision of a record."""
@@ -388,7 +388,7 @@ def view_record_revision(record_id, revision_id):
     )
 
 
-@bp.route("/<int:record_id>/files/revisions/<int:revision_id>")
+@bp.get("/<int:record_id>/files/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 def view_file_revision(record_id, revision_id):
     """Page to view a specific file revision of a record."""
@@ -406,7 +406,7 @@ def view_file_revision(record_id, revision_id):
     )
 
 
-@bp.route("/<int:id>/delete", methods=["POST"])
+@bp.post("/<int:id>/delete")
 @permission_required("delete", "record", "id")
 def delete_record(id):
     """Endpoint to delete an existing record.
@@ -422,7 +422,7 @@ def delete_record(id):
     return redirect(url_for("records.records"))
 
 
-@bp.route("/<int:record_id>/files/<uuid:file_id>")
+@bp.get("/<int:record_id>/files/<uuid:file_id>")
 @permission_required("read", "record", "record_id")
 def view_file(record_id, file_id):
     """Page to view a file of a record."""
@@ -470,7 +470,7 @@ def edit_file(record_id, file_id):
     )
 
 
-@bp.route("/<int:record_id>/files/<uuid:file_id>/delete", methods=["POST"])
+@bp.post("/<int:record_id>/files/<uuid:file_id>/delete")
 @permission_required("update", "record", "record_id")
 def delete_file(record_id, file_id):
     """Endpoint to delete an existing file.

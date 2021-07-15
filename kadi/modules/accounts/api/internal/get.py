@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
-from functools import partial
 
 from flask import abort
 from flask import current_app
@@ -32,10 +31,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/users/<int:id>/image", v=None)
+@bp.get("/users/<int:id>/image", v=None)
 @login_required
 @internal_endpoint
 def preview_user_image(id):
@@ -51,12 +47,18 @@ def preview_user_image(id):
         filepath = create_misc_uploads_path(str(user.image_name))
 
         if os.path.isfile(filepath):
-            return send_file(filepath, mimetype="image/jpeg", cache_timeout=31536000)
+            return send_file(
+                filepath,
+                mimetype="image/jpeg",
+                download_name=f"{user.identity.username}.jpg",
+                etag=False,
+                max_age=31536000,
+            )
 
     abort(404)
 
 
-@route("/users/select", v=None)
+@bp.get("/users/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)

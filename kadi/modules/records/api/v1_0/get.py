@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import json
-from functools import partial
 
 from flask import abort
 from flask import current_app
@@ -55,9 +54,6 @@ from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
 
 
-route = partial(bp.route, methods=["GET"])
-
-
 def _parse_extra_search_queries(extras_str):
     try:
         extras = json.loads(extras_str)
@@ -74,7 +70,7 @@ def _parse_extra_search_queries(extras_str):
     return extras
 
 
-@route("/records")
+@bp.get("/records")
 @login_required
 @scopes_required("record.read")
 @paginated(page_max=100)
@@ -166,7 +162,7 @@ def get_records(page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:id>")
+@bp.get("/records/<int:id>")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @status(200, "Return the record.")
@@ -176,7 +172,7 @@ def get_record(id):
     return json_response(200, RecordSchema().dump(record))
 
 
-@route("/records/identifier/<identifier:identifier>")
+@bp.get("/records/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("record.read")
 @status(200, "Return the record.")
@@ -192,7 +188,7 @@ def get_record_by_identifier(identifier):
     return json_response(200, RecordSchema().dump(record))
 
 
-@route("/records/<int:id>/records")
+@bp.get("/records/<int:id>/records")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
@@ -277,7 +273,7 @@ def get_record_links(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:record_id>/records/<int:link_id>")
+@bp.get("/records/<int:record_id>/records/<int:link_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
 @status(200, "Return the record link.")
@@ -303,7 +299,7 @@ def get_record_link(record_id, link_id):
     )
 
 
-@route("/records/<int:id>/collections")
+@bp.get("/records/<int:id>/collections")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "collection.read")
 @paginated
@@ -355,7 +351,7 @@ def get_record_collections(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:id>/roles/users")
+@bp.get("/records/<int:id>/roles/users")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "user.read")
 @paginated
@@ -391,7 +387,7 @@ def get_record_user_roles(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:id>/roles/groups")
+@bp.get("/records/<int:id>/roles/groups")
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "group.read")
 @paginated
@@ -427,7 +423,7 @@ def get_record_group_roles(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:id>/revisions")
+@bp.get("/records/<int:id>/revisions")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
@@ -463,7 +459,7 @@ def get_record_revisions(id, page, per_page):
     return json_response(200, data)
 
 
-@route("/records/<int:record_id>/revisions/<int:revision_id>")
+@bp.get("/records/<int:record_id>/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
 @status(200, "Return the record revision.")
@@ -489,7 +485,7 @@ def get_record_revision(record_id, revision_id):
     return json_response(200, schema.dump(revision))
 
 
-@route("/records/<int:id>/files")
+@bp.get("/records/<int:id>/files")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
@@ -525,7 +521,7 @@ def get_files(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:record_id>/files/<uuid:file_id>")
+@bp.get("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
 @status(200, "Return the file.")
@@ -544,7 +540,7 @@ def get_file(record_id, file_id):
     return json_response(200, FileSchema().dump(file))
 
 
-@route("/records/<int:record_id>/files/name/<path:filename>")
+@bp.get("/records/<int:record_id>/files/name/<path:filename>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
 @status(200, "Return the file.")
@@ -562,7 +558,7 @@ def get_file_by_name(record_id, filename):
     return json_response(200, FileSchema().dump(file))
 
 
-@route("/records/<int:record_id>/files/<uuid:file_id>/download")
+@bp.get("/records/<int:record_id>/files/<uuid:file_id>/download")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
 @status(200, "Return the file as attachment.")
@@ -585,7 +581,7 @@ def download_file(record_id, file_id):
     abort(404)
 
 
-@route("/records/<int:id>/files/revisions")
+@bp.get("/records/<int:id>/files/revisions")
 @permission_required("read", "record", "id")
 @scopes_required("record.read")
 @paginated
@@ -628,7 +624,7 @@ def get_file_revisions(id, page, per_page):
     return json_response(200, data)
 
 
-@route("/records/<int:record_id>/files/revisions/<int:revision_id>")
+@bp.get("/records/<int:record_id>/files/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
 @status(200, "Return the file revision.")
@@ -663,7 +659,7 @@ def get_file_revision(record_id, revision_id):
     return json_response(200, schema.dump(revision))
 
 
-@route("/records/<int:id>/uploads")
+@bp.get("/records/<int:id>/uploads")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
 @status(
@@ -691,7 +687,7 @@ def get_uploads(id):
     return json_response(200, data)
 
 
-@route("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@bp.get("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @status(

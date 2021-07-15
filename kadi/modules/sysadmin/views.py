@@ -35,7 +35,7 @@ from kadi.modules.templates.models import Template
 from kadi.version import __version__
 
 
-@bp.route("")
+@bp.get("")
 @login_required
 def information():
     """Page for sysadmins to view general information."""

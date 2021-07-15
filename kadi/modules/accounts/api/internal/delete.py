@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -24,10 +22,7 @@ from kadi.lib.api.core import json_response
 from kadi.modules.accounts.models import User
 
 
-route = partial(bp.route, methods=["DELETE"])
-
-
-@route("/users/<int:id>", v=None)
+@bp.delete("/users/<int:id>", v=None)
 @login_required
 @internal_endpoint
 def delete_user(id):

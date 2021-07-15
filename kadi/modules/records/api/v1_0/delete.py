@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 
@@ -37,10 +35,7 @@ from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload as _delete_upload
 
 
-route = partial(bp.route, methods=["DELETE"])
-
-
-@route("/records/<int:id>")
+@bp.delete("/records/<int:id>")
 @permission_required("delete", "record", "id")
 @scopes_required("record.delete")
 @status(204, "Record deleted successfully.")
@@ -54,7 +49,7 @@ def delete_record(id):
     return json_response(204)
 
 
-@route("/records/<int:record_id>/records/<int:link_id>")
+@bp.delete("/records/<int:record_id>/records/<int:link_id>")
 @permission_required("link", "record", "record_id")
 @scopes_required("record.link")
 @status(204, "Record link removed successfully.")
@@ -81,7 +76,7 @@ def remove_record_link(record_id, link_id):
     return json_response(204)
 
 
-@route("/records/<int:record_id>/collections/<int:collection_id>")
+@bp.delete("/records/<int:record_id>/collections/<int:collection_id>")
 @permission_required("link", "record", "record_id")
 @scopes_required("record.link")
 @status(204, "Record successfully removed from collection.")
@@ -97,7 +92,7 @@ def remove_record_collection(record_id, collection_id):
     return remove_link(record.collections, collection)
 
 
-@route("/records/<int:record_id>/roles/users/<int:user_id>")
+@bp.delete("/records/<int:record_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @status(204, "User role successfully removed from record.")
@@ -114,7 +109,7 @@ def remove_record_user_role(record_id, user_id):
     return remove_role(user, record)
 
 
-@route("/records/<int:record_id>/roles/groups/<int:group_id>")
+@bp.delete("/records/<int:record_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @status(204, "Group role successfully removed from record.")
@@ -130,7 +125,7 @@ def remove_record_group_role(record_id, group_id):
     return remove_role(group, record)
 
 
-@route("/records/<int:record_id>/files/<uuid:file_id>")
+@bp.delete("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @status(204, "File deleted successfully.")
@@ -150,7 +145,7 @@ def delete_file(record_id, file_id):
     return json_response(204)
 
 
-@route("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@bp.delete("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @status(204, "Upload deleted successfully.")

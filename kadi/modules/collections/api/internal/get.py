@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import login_required
 
@@ -30,10 +28,7 @@ from kadi.modules.collections.utils import get_export_data
 from kadi.modules.permissions.utils import permission_required
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/collections/<int:id>/export/<export_type>", v=None)
+@bp.get("/collections/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "collection", "id")
 @internal_endpoint
 @qparam("preview", default=False, parse=bool)
@@ -73,7 +68,7 @@ def get_collection_export(id, export_type, qparams):
     abort(404)
 
 
-@route("/collections/select", v=None)
+@bp.get("/collections/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)

@@ -47,6 +47,7 @@ def memoize_request(func):
         try:
             cache = g.memoize_cache
         except AttributeError:
+            # pylint: disable=assigning-non-slot
             g.memoize_cache = cache = {}
 
         bound_args = signature(func).bind(*args, **kwargs)

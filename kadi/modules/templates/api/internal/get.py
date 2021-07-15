@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask_login import current_user
 from flask_login import login_required
 
@@ -26,10 +24,7 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.templates.models import Template
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/templates/select", v=None)
+@bp.get("/templates/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)

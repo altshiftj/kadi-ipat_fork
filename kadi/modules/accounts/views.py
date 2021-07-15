@@ -44,7 +44,7 @@ from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.notifications.mails import send_password_reset_mail
 
 
-@bp.route("/login")
+@bp.get("/login")
 def login():
     """Page to select an authentication provider to log in with.
 
@@ -259,7 +259,7 @@ def request_email_confirmation():
     )
 
 
-@bp.route("/confirm_email/<token>")
+@bp.get("/confirm_email/<token>")
 def confirm_email(token):
     """Page to confirm a local user's email address.
 
@@ -350,7 +350,7 @@ def reset_password(token):
     )
 
 
-@bp.route("/logout")
+@bp.get("/logout")
 def logout():
     """Endpoint to log a user out of the application."""
     if current_user.is_authenticated and current_user.identity.type == "shib":
@@ -361,7 +361,7 @@ def logout():
     return redirect(url_for("main.index"))
 
 
-@bp.route("/users")
+@bp.get("/users")
 @login_required
 def users():
     """User overview page.
@@ -371,7 +371,7 @@ def users():
     return render_template("accounts/users.html", title=_("Users"))
 
 
-@bp.route("/users/<int:id>")
+@bp.get("/users/<int:id>")
 @login_required
 def view_user(id):
     """Page to view the profile of a user."""
@@ -383,7 +383,7 @@ def view_user(id):
     return render_template("accounts/view_user.html", user=user)
 
 
-@bp.route("/users/<int:id>/resources")
+@bp.get("/users/<int:id>/resources")
 @login_required
 def view_resources(id):
     """Page to view the created and shared resources of a user."""

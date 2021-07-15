@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
@@ -27,10 +25,7 @@ from kadi.modules.records.models import File
 from kadi.modules.workflows.core import parse_tool_file
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/workflows/tools/select", v=None)
+@bp.get("/workflows/tools/select", v=None)
 @login_required
 @internal_endpoint
 @paginated

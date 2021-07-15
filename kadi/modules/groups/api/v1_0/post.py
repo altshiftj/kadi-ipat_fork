@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -34,10 +32,8 @@ from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import permission_required
 
-route = partial(bp.route, methods=["POST"])
 
-
-@route("/groups")
+@bp.post("/groups")
 @permission_required("create", "group", None)
 @scopes_required("group.create")
 @reqschema(GroupSchema(exclude=["id"]), description="The metadata of the new group.")
@@ -54,7 +50,7 @@ def new_group(schema):
     return json_response(201, GroupSchema().dump(group))
 
 
-@route("/groups/<int:id>/members")
+@bp.post("/groups/<int:id>/members")
 @permission_required("members", "group", "id")
 @scopes_required("group.members")
 @reqschema(
@@ -72,7 +68,7 @@ def add_group_member(id, schema):
     return add_role(user, group, data["role"]["name"])
 
 
-@route("/groups/<int:id>/restore")
+@bp.post("/groups/<int:id>/restore")
 @login_required
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored group.")
@@ -92,7 +88,7 @@ def restore_group(id):
     return json_response(200, GroupSchema().dump(group))
 
 
-@route("/groups/<int:id>/purge")
+@bp.post("/groups/<int:id>/purge")
 @login_required
 @scopes_required("misc.manage_trash")
 @status(204, "Group purged successfully.")

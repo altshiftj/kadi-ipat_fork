@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -30,10 +28,7 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-route = partial(bp.route, methods=["PATCH"])
-
-
-@route("/templates/<int:id>")
+@bp.patch("/templates/<int:id>")
 @permission_required("update", "template", "id")
 @scopes_required("template.update")
 @reqschema(
@@ -61,7 +56,7 @@ def edit_template(id):
     return json_response(200, TemplateSchema().dump(template))
 
 
-@route("/templates/<int:template_id>/roles/users/<int:user_id>")
+@bp.patch("/templates/<int:template_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 @reqschema(RoleSchema(), description="The new user role.")
@@ -79,7 +74,7 @@ def change_template_user_role(template_id, user_id, schema):
     return change_role(user, template, schema.load_or_400()["name"])
 
 
-@route("/templates/<int:template_id>/roles/groups/<int:group_id>")
+@bp.patch("/templates/<int:template_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 @reqschema(RoleSchema(), description="The new group role.")

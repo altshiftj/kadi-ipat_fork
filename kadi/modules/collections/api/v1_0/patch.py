@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -30,10 +28,7 @@ from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.permissions.utils import permission_required
 
 
-route = partial(bp.route, methods=["PATCH"])
-
-
-@route("/collections/<int:id>")
+@bp.patch("/collections/<int:id>")
 @permission_required("update", "collection", "id")
 @scopes_required("collection.update")
 @reqschema(
@@ -58,7 +53,7 @@ def edit_collection(id):
     return json_response(200, CollectionSchema().dump(collection))
 
 
-@route("/collections/<int:collection_id>/roles/users/<int:user_id>")
+@bp.patch("/collections/<int:collection_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @reqschema(RoleSchema(), description="The new user role.")
@@ -76,7 +71,7 @@ def change_collection_user_role(collection_id, user_id, schema):
     return change_role(user, collection, schema.load_or_400()["name"])
 
 
-@route("/collections/<int:collection_id>/roles/groups/<int:group_id>")
+@bp.patch("/collections/<int:collection_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @reqschema(RoleSchema(), description="The new group role.")

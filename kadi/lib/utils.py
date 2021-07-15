@@ -20,8 +20,6 @@ from datetime import timezone
 from importlib import import_module
 from random import SystemRandom
 
-from werkzeug.local import LocalProxy
-
 
 class SimpleReprMixin:
     """Mixin to add a simple implementation of ``__repr__`` to a class.
@@ -166,18 +164,6 @@ def utcnow():
     :return: A datetime object as specified in Python's ``datetime`` module.
     """
     return datetime.now(timezone.utc)
-
-
-def get_proxied_object(obj):
-    """Return the actual object a Flask/Werkzeug ``LocalProxy`` currently points to.
-
-    :param obj: The proxy object.
-    :return: The actual, proxied object.
-    """
-    if isinstance(obj, LocalProxy):
-        return obj._get_current_object()
-
-    return obj
 
 
 def random_alnum(length=16):

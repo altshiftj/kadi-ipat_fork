@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
@@ -34,10 +32,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/tags/select", v=None)
+@bp.get("/tags/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -87,7 +82,7 @@ def select_tags(qparams):
     return json_response(200, data)
 
 
-@route("/licenses/select", v=None)
+@bp.get("/licenses/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -115,7 +110,7 @@ def select_licenses(qparams):
     return json_response(200, data)
 
 
-@route("/search", v=None)
+@bp.get("/search", v=None)
 @login_required
 @internal_endpoint
 @qparam("query", parse=normalize)

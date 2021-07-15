@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask_login import current_user
 
 from kadi.lib.api.blueprint import bp
@@ -25,10 +23,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.tasks import start_package_files_task
 
 
-route = partial(bp.route, methods=["POST"])
-
-
-@route("/records/<int:id>/files/download", v=None)
+@bp.post("/records/<int:id>/files/download", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
 def download_record_files(id):

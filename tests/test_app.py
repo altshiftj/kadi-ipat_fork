@@ -28,8 +28,8 @@ def _decode_session_cookie(cookie):
         cookie = cookie[1:]
 
     data = cookie.split(".")[0]
-
     data = base64_decode(data)
+
     if compressed:
         data = zlib.decompress(data)
 

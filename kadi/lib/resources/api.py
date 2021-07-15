@@ -20,7 +20,6 @@ from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.utils import get_proxied_object
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.groups.models import Group
@@ -131,8 +130,6 @@ def remove_role(subject, resource):
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :return: A JSON response depending on the success of the operation.
     """
-    subject = get_proxied_object(subject)
-
     if isinstance(subject, User) and subject == resource.creator:
         return json_error_response(409, description="Cannot remove the creator's role.")
 
@@ -159,8 +156,6 @@ def change_role(subject, resource, role_name):
     :param role_name: The name of the role to exchange.
     :return: A JSON response depending on the success of the operation.
     """
-    subject = get_proxied_object(subject)
-
     if isinstance(subject, User) and subject == resource.creator:
         return json_error_response(409, description="Cannot change the creator's role.")
 

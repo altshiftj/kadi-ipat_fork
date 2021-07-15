@@ -40,7 +40,7 @@ from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 
-@bp.route("")
+@bp.get("")
 @login_required
 def templates():
     """Template overview page.
@@ -239,7 +239,7 @@ def _edit_extras_template(template, qparams):
     )
 
 
-@bp.route("/<int:id>")
+@bp.get("/<int:id>")
 @permission_required("read", "template", "id")
 def view_template(id):
     """Page to view a template."""
@@ -268,7 +268,7 @@ def manage_permissions(id):
     )
 
 
-@bp.route("/<int:id>/delete", methods=["POST"])
+@bp.post("/<int:id>/delete")
 @permission_required("delete", "template", "id")
 def delete_template(id):
     """Endpoint to delete an existing template.

@@ -45,7 +45,7 @@ from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 
-@bp.route("")
+@bp.get("")
 @login_required
 def collections():
     """Collection overview page.
@@ -138,7 +138,7 @@ def edit_collection(id):
     )
 
 
-@bp.route("/<int:id>")
+@bp.get("/<int:id>")
 @permission_required("read", "collection", "id")
 def view_collection(id):
     """Page to view a collection."""
@@ -155,7 +155,7 @@ def view_collection(id):
     )
 
 
-@bp.route("/<int:id>/export/<export_type>")
+@bp.get("/<int:id>/export/<export_type>")
 @permission_required("read", "collection", "id")
 def export_collection(id, export_type):
     """Page to view the exported data of a collection.
@@ -256,7 +256,7 @@ def manage_permissions(id, qparams):
     )
 
 
-@bp.route("/<int:collection_id>/revisions/<int:revision_id>")
+@bp.get("/<int:collection_id>/revisions/<int:revision_id>")
 @permission_required("read", "collection", "collection_id")
 def view_revision(collection_id, revision_id):
     """Page to view a specific revision of a collection."""
@@ -274,7 +274,7 @@ def view_revision(collection_id, revision_id):
     )
 
 
-@bp.route("/<int:id>/delete", methods=["POST"])
+@bp.post("/<int:id>/delete")
 @permission_required("delete", "collection", "id")
 def delete_collection(id):
     """Endpoint to delete an existing collection.

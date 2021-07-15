@@ -333,25 +333,23 @@ class AutoflaskBase(_AutoflaskBase):
         for method, paths, endpoint in routes:
             try:
                 blueprint, _, _ = endpoint.rpartition(".")
-                if self.blueprints and blueprint not in self.blueprints:
+
+                if (
+                    self.blueprints and blueprint not in self.blueprints
+                ) or blueprint in self.undoc_blueprints:
                     continue
-                if blueprint in self.undoc_blueprints:
-                    continue
+
             except ValueError:
                 pass
 
-            if endpoint in self.undoc_endpoints:
-                continue
-
-            if endpoint == "static":
+            if endpoint == "static" or endpoint in self.undoc_endpoints:
                 continue
 
             view = app.view_functions[endpoint]
 
-            if self.modules and view.__module__ not in self.modules:
-                continue
-
-            if self.undoc_modules and view.__module__ in self.modules:
+            if (self.modules and view.__module__ not in self.modules) or (
+                self.undoc_modules and view.__module__ in self.modules
+            ):
                 continue
 
             # Filter out endpoints not being in the specificed packages.

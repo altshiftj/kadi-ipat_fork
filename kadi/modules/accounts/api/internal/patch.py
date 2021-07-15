@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -27,10 +25,7 @@ from kadi.modules.permissions.core import set_system_role
 from kadi.modules.permissions.schemas import RoleSchema
 
 
-route = partial(bp.route, methods=["PATCH"])
-
-
-@route("/users/<int:id>/system_role", v=None)
+@bp.patch("/users/<int:id>/system_role", v=None)
 @login_required
 @internal_endpoint
 def change_system_role(id):
@@ -47,7 +42,7 @@ def change_system_role(id):
     return json_error_response(400, description="A role with that name does not exist.")
 
 
-@route("/users/<int:id>/state", v=None)
+@bp.patch("/users/<int:id>/state", v=None)
 @login_required
 @internal_endpoint
 def toggle_user_state(id):
@@ -66,7 +61,7 @@ def toggle_user_state(id):
     return json_response(204)
 
 
-@route("/users/<int:id>/sysadmin", v=None)
+@bp.patch("/users/<int:id>/sysadmin", v=None)
 @login_required
 @internal_endpoint
 def toggle_user_sysadmin(id):

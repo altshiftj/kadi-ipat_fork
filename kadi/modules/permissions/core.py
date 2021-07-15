@@ -17,7 +17,6 @@ from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import TimestampMixin
-from kadi.lib.utils import get_proxied_object
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -25,7 +24,6 @@ from kadi.modules.groups.utils import get_user_groups
 
 
 def _get_permissions(subject, action, object_name, check_groups=True):
-    subject = get_proxied_object(subject)
     group_permissions_query = None
 
     if isinstance(subject, User) and check_groups:

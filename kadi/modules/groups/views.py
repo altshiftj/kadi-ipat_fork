@@ -37,7 +37,7 @@ from kadi.modules.accounts.models import User
 from kadi.modules.permissions.utils import permission_required
 
 
-@bp.route("")
+@bp.get("")
 @login_required
 def groups():
     """Group overview page.
@@ -123,7 +123,7 @@ def edit_group(id):
     )
 
 
-@bp.route("/<int:id>")
+@bp.get("/<int:id>")
 @permission_required("read", "group", "id")
 def view_group(id):
     """Page to view a group."""
@@ -148,7 +148,7 @@ def manage_members(id):
     )
 
 
-@bp.route("/<int:group_id>/revisions/<int:revision_id>")
+@bp.get("/<int:group_id>/revisions/<int:revision_id>")
 @permission_required("read", "group", "group_id")
 def view_revision(group_id, revision_id):
     """Page to view a specific revision of a group."""
@@ -163,7 +163,7 @@ def view_revision(group_id, revision_id):
     )
 
 
-@bp.route("/<int:id>/delete", methods=["POST"])
+@bp.post("/<int:id>/delete")
 @permission_required("delete", "group", "id")
 def delete_group(id):
     """Endpoint to delete an existing group.

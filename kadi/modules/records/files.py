@@ -232,7 +232,8 @@ def download_file(file):
             filepath,
             mimetype=file.mimetype,
             as_attachment=True,
-            attachment_filename=file.name,
+            download_name=file.name,
+            etag=False,
             conditional=current_app.env == "development",
         )
 
@@ -411,7 +412,8 @@ def download_temporary_file(temporary_file):
         filepath,
         mimetype=temporary_file.mimetype,
         as_attachment=True,
-        attachment_filename=temporary_file.name,
+        download_name=temporary_file.name,
+        etag=False,
     )
 
 

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -45,10 +43,7 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/groups")
+@bp.get("/groups")
 @login_required
 @scopes_required("group.read")
 @paginated(page_max=100)
@@ -95,7 +90,7 @@ def get_groups(page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/groups/<int:id>")
+@bp.get("/groups/<int:id>")
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
 @status(200, "Return the group.")
@@ -105,7 +100,7 @@ def get_group(id):
     return json_response(200, GroupSchema().dump(group))
 
 
-@route("/groups/identifier/<identifier:identifier>")
+@bp.get("/groups/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("group.read")
 @status(200, "Return the group.")
@@ -119,7 +114,7 @@ def get_group_by_identifier(identifier):
     return json_response(200, GroupSchema().dump(group))
 
 
-@route("/groups/<int:id>/members")
+@bp.get("/groups/<int:id>/members")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "user.read")
 @paginated
@@ -155,7 +150,7 @@ def get_group_members(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/groups/<int:id>/revisions")
+@bp.get("/groups/<int:id>/revisions")
 @permission_required("read", "group", "id")
 @scopes_required("group.read")
 @paginated
@@ -191,7 +186,7 @@ def get_group_revisions(id, page, per_page):
     return json_response(200, data)
 
 
-@route("/groups/<int:group_id>/revisions/<int:revision_id>")
+@bp.get("/groups/<int:group_id>/revisions/<int:revision_id>")
 @permission_required("read", "group", "group_id")
 @scopes_required("group.read")
 @status(200, "Return the revision.")
@@ -243,7 +238,7 @@ def _get_shared_resources(group, model, filter_term):
     return objects_query.order_by(model.last_modified.desc())
 
 
-@route("/groups/<int:id>/records")
+@bp.get("/groups/<int:id>/records")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "record.read")
 @paginated
@@ -279,7 +274,7 @@ def get_group_records(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/groups/<int:id>/collections")
+@bp.get("/groups/<int:id>/collections")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "collection.read")
 @paginated
@@ -315,7 +310,7 @@ def get_group_collections(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/groups/<int:id>/templates")
+@bp.get("/groups/<int:id>/templates")
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "template.read")
 @paginated

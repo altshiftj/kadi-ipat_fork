@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask import current_app
 from flask import request
@@ -42,10 +40,7 @@ from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import save_chunk
 
 
-route = partial(bp.route, methods=["PUT"])
-
-
-@route("/records/<int:record_id>/files/<uuid:file_id>")
+@bp.put("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqschema(
@@ -96,7 +91,7 @@ def edit_file_data(record_id, file_id, schema):
     return json_response(201, data)
 
 
-@route("/records/<int:record_id>/uploads/<uuid:upload_id>")
+@bp.put("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqbody(

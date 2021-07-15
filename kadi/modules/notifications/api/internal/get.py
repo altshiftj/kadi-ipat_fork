@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask_login import current_user
 from flask_login import login_required
 
@@ -23,10 +21,7 @@ from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.schemas import NotificationSchema
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/notifications", v=None)
+@bp.get("/notifications", v=None)
 @login_required
 @internal_endpoint
 def get_notifications():

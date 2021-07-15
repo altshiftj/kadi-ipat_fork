@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -37,10 +35,7 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/templates")
+@bp.get("/templates")
 @login_required
 @scopes_required("template.read")
 @paginated
@@ -79,7 +74,7 @@ def get_templates(page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/templates/<int:id>")
+@bp.get("/templates/<int:id>")
 @permission_required("read", "template", "id")
 @scopes_required("template.read")
 @status(200, "Return the template.")
@@ -89,7 +84,7 @@ def get_template(id):
     return json_response(200, TemplateSchema().dump(template))
 
 
-@route("/templates/identifier/<identifier:identifier>")
+@bp.get("/templates/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("template.read")
 @status(200, "Return the template.")
@@ -103,7 +98,7 @@ def get_template_by_identifier(identifier):
     return json_response(200, TemplateSchema().dump(template))
 
 
-@route("/templates/<int:id>/roles/users")
+@bp.get("/templates/<int:id>/roles/users")
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "user.read")
 @paginated
@@ -139,7 +134,7 @@ def get_template_user_roles(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/templates/<int:id>/roles/groups")
+@bp.get("/templates/<int:id>/roles/groups")
 @permission_required("read", "template", "id")
 @scopes_required("template.read", "group.read")
 @paginated

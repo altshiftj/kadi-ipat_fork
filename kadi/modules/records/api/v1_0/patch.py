@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 
 from kadi.ext.db import db
@@ -35,10 +33,7 @@ from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordSchema
 
 
-route = partial(bp.route, methods=["PATCH"])
-
-
-@route("/records/<int:id>")
+@bp.patch("/records/<int:id>")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
 @reqschema(
@@ -63,7 +58,7 @@ def edit_record(id):
     return json_response(200, RecordSchema().dump(record))
 
 
-@route("/records/<int:record_id>/roles/users/<int:user_id>")
+@bp.patch("/records/<int:record_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @reqschema(RoleSchema(), description="The new user role.")
@@ -81,7 +76,7 @@ def change_record_user_role(record_id, user_id, schema):
     return change_role(user, record, schema.load_or_400()["name"])
 
 
-@route("/records/<int:record_id>/roles/groups/<int:group_id>")
+@bp.patch("/records/<int:record_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "record", "record_id")
 @scopes_required("record.permissions")
 @reqschema(RoleSchema(), description="The new group role.")
@@ -98,7 +93,7 @@ def change_record_group_role(record_id, group_id, schema):
     return change_role(group, record, schema.load_or_400()["name"])
 
 
-@route("/records/<int:record_id>/files/<uuid:file_id>")
+@bp.patch("/records/<int:record_id>/files/<uuid:file_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqschema(

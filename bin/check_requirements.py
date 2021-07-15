@@ -14,6 +14,7 @@
 # limitations under the License.
 import os
 import subprocess
+import sys
 from collections import OrderedDict
 
 import click
@@ -33,10 +34,10 @@ def _get_max_len(header, requirements, key=None):
 
 @click.command()
 def check_requirements():
-    """Check the current and latest versions of all requirements."""
+    """Check all requirements for updates."""
     requirements = OrderedDict()
 
-    # Parse the requirement files to collect all direct requirements.
+    # Parse the requirement files to collect all direct dependencies.
     for filename, extra in [("requirements.txt", "-"), ("requirements.dev.txt", "dev")]:
         with open(
             os.path.join(os.path.dirname(__file__), "..", filename), encoding="utf-8"
@@ -67,7 +68,18 @@ def check_requirements():
                 else:
                     requirement_meta["latest"] = package_meta[2]
 
-    # Print all requirements and versions.
+    # Remove all packages that are already up to date.
+    for package in list(requirements.keys()):
+        requirement_meta = requirements[package]
+
+        if requirement_meta["current"] == requirement_meta["latest"]:
+            del requirements[package]
+
+    if len(requirements) == 0:
+        click.echo("All requirements are up to date.")
+        sys.exit(0)
+
+    # Print all packages and versions.
     package_header = "Package"
     extra_header = "Extra"
     current_ver_header = "Current"
@@ -92,17 +104,12 @@ def check_requirements():
     )
 
     for package, requirement_meta in requirements.items():
-        dependency_str = (
+        click.echo(
             f"{package.ljust(package_len)}"
             f"  {requirement_meta['extra'].ljust(extra_len)}"
             f"  {requirement_meta['current'].ljust(current_ver_len)}"
             f"  {requirement_meta['latest'].ljust(latest_ver_len)}"
         )
-
-        if requirement_meta["current"] != requirement_meta["latest"]:
-            click.secho(dependency_str, fg="yellow")
-        else:
-            click.echo(dependency_str)
 
 
 if __name__ == "__main__":

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -43,10 +41,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/collections")
+@bp.get("/collections")
 @login_required
 @scopes_required("collection.read")
 @paginated(page_max=100)
@@ -92,7 +87,7 @@ def get_collections(page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/collections/<int:id>")
+@bp.get("/collections/<int:id>")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read")
 @status(200, "Return the collection.")
@@ -102,7 +97,7 @@ def get_collection(id):
     return json_response(200, CollectionSchema().dump(collection))
 
 
-@route("/collections/identifier/<identifier:identifier>")
+@bp.get("/collections/identifier/<identifier:identifier>")
 @login_required
 @scopes_required("collection.read")
 @status(200, "Return the collection.")
@@ -118,7 +113,7 @@ def get_collection_by_identifier(identifier):
     return json_response(200, CollectionSchema().dump(collection))
 
 
-@route("/collections/<int:id>/records")
+@bp.get("/collections/<int:id>/records")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "record.read")
 @paginated
@@ -170,7 +165,7 @@ def get_collection_records(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/collections/<int:id>/roles/users")
+@bp.get("/collections/<int:id>/roles/users")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "user.read")
 @paginated
@@ -206,7 +201,7 @@ def get_collection_user_roles(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/collections/<int:id>/roles/groups")
+@bp.get("/collections/<int:id>/roles/groups")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "group.read")
 @paginated
@@ -242,7 +237,7 @@ def get_collection_group_roles(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/collections/<int:id>/revisions")
+@bp.get("/collections/<int:id>/revisions")
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read")
 @paginated
@@ -278,7 +273,7 @@ def get_collection_revisions(id, page, per_page):
     return json_response(200, data)
 
 
-@route("/collections/<int:collection_id>/revisions/<int:revision_id>")
+@bp.get("/collections/<int:collection_id>/revisions/<int:revision_id>")
 @permission_required("read", "collection", "collection_id")
 @scopes_required("collection.read")
 @status(200, "Return the revision.")

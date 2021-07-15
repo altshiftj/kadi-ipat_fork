@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
@@ -28,10 +26,7 @@ from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 
-route = partial(bp.route, methods=["DELETE"])
-
-
-@route("/collections/<int:id>")
+@bp.delete("/collections/<int:id>")
 @permission_required("delete", "collection", "id")
 @scopes_required("collection.delete")
 @status(204, "Collection deleted successfully.")
@@ -45,7 +40,7 @@ def delete_collection(id):
     return json_response(204)
 
 
-@route("/collections/<int:collection_id>/records/<int:record_id>")
+@bp.delete("/collections/<int:collection_id>/records/<int:record_id>")
 @permission_required("link", "collection", "collection_id")
 @scopes_required("collection.link")
 @status(204, "Record successfully removed from collection.")
@@ -61,7 +56,7 @@ def remove_collection_record(collection_id, record_id):
     return remove_link(collection.records, record)
 
 
-@route("/collections/<int:collection_id>/roles/users/<int:user_id>")
+@bp.delete("/collections/<int:collection_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @status(204, "User role successfully removed from collection.")
@@ -78,7 +73,7 @@ def remove_collection_user_role(collection_id, user_id):
     return remove_role(user, collection)
 
 
-@route("/collections/<int:collection_id>/roles/groups/<int:group_id>")
+@bp.delete("/collections/<int:collection_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
 @status(204, "Group role successfully removed from collection.")

@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
-from functools import partial
 
 from flask import abort
 from flask import send_file
@@ -28,10 +27,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.utils import permission_required
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/groups/<int:id>/image", v=None)
+@bp.get("/groups/<int:id>/image", v=None)
 @permission_required("read", "group", "id")
 @internal_endpoint
 def preview_group_image(id):
@@ -42,12 +38,18 @@ def preview_group_image(id):
         filepath = create_misc_uploads_path(str(group.image_name))
 
         if os.path.isfile(filepath):
-            return send_file(filepath, mimetype="image/jpeg", cache_timeout=31536000)
+            return send_file(
+                filepath,
+                mimetype="image/jpeg",
+                download_name=f"{group.identifier}.jpg",
+                etag=False,
+                max_age=31536000,
+            )
 
     abort(404)
 
 
-@route("/groups/select", v=None)
+@bp.get("/groups/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)

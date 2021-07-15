@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
@@ -25,10 +23,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.utils import permission_required
 
 
-route = partial(bp.route, methods=["DELETE"])
-
-
-@route("/groups/<int:id>")
+@bp.delete("/groups/<int:id>")
 @permission_required("delete", "group", "id")
 @scopes_required("group.delete")
 @status(204, "Group deleted successfully.")
@@ -42,7 +37,7 @@ def delete_group(id):
     return json_response(204)
 
 
-@route("/groups/<int:group_id>/members/<int:user_id>")
+@bp.delete("/groups/<int:group_id>/members/<int:user_id>")
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
 @status(204, "Member successfully removed from group.")

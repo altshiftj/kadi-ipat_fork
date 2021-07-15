@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask import current_app
 from flask import render_template
@@ -45,10 +43,7 @@ from kadi.modules.records.utils import get_export_data
 from kadi.modules.records.utils import get_record_links_graph as _get_record_links_graph
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/records/<int:id>/export/<export_type>", v=None)
+@bp.get("/records/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
 @qparam("preview", default=False, parse=bool)
@@ -89,7 +84,7 @@ def get_record_export(id, export_type, qparams):
     abort(404)
 
 
-@route("/records/<int:id>/records/graph", v=None)
+@bp.get("/records/<int:id>/records/graph", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
 @qparam("depth", default=1, parse=int)
@@ -102,7 +97,7 @@ def get_record_links_graph(id, qparams):
     return json_response(200, data)
 
 
-@route("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
+@bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
 def get_file_preview(record_id, file_id):
@@ -125,7 +120,7 @@ def get_file_preview(record_id, file_id):
     return json_response(200, {"type": preview_data[0], "data": preview_data[1]})
 
 
-@route("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
+@bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
 def preview_file(record_id, file_id):
@@ -149,7 +144,7 @@ def preview_file(record_id, file_id):
     abort(404)
 
 
-@route("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
+@bp.get("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
 @permission_required("read", "record", "record_id")
 @internal_endpoint
 def download_temporary_file(record_id, temporary_file_id):
@@ -167,7 +162,7 @@ def download_temporary_file(record_id, temporary_file_id):
     abort(404)
 
 
-@route("/records/select", v=None)
+@bp.get("/records/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -188,7 +183,7 @@ def select_records(qparams):
     )
 
 
-@route("/records/types/select", v=None)
+@bp.get("/records/types/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -219,7 +214,7 @@ def select_record_types(qparams):
     return json_response(200, data)
 
 
-@route("/records/mimetypes/select", v=None)
+@bp.get("/records/mimetypes/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)
@@ -232,7 +227,6 @@ def select_mimetypes(qparams):
     """
     paginated_mimetypes = (
         get_permitted_objects(current_user, "read", "record")
-        .with_entities(File.mimetype)
         .join(Record.files)
         .filter(
             Record.state == "active",
@@ -241,6 +235,7 @@ def select_mimetypes(qparams):
         )
         .distinct()
         .order_by(File.mimetype)
+        .with_entities(File.mimetype)
         .paginate(qparams["page"], 10, False)
     )
 
@@ -251,7 +246,7 @@ def select_mimetypes(qparams):
     return json_response(200, data)
 
 
-@route("/records/files/select", v=None)
+@bp.get("/records/files/select", v=None)
 @login_required
 @internal_endpoint
 @qparam("page", default=1, parse=int)

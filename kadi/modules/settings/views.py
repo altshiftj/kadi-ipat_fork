@@ -196,7 +196,7 @@ def manage_services(qparams):
     )
 
 
-@bp.route("/services/login/<provider>")
+@bp.get("/services/login/<provider>")
 @login_required
 def oauth2_login(provider):
     """Endpoint to initiate the OAuth2 flow to connect a service."""
@@ -213,7 +213,7 @@ def oauth2_login(provider):
     return oauth.create_client(provider).authorize_redirect(redirect_uri)
 
 
-@bp.route("/services/authorize/<provider>")
+@bp.get("/services/authorize/<provider>")
 @login_required
 def oauth2_authorize(provider):
     """Redirect endpoint to handle the OAuth2 authorization code."""
@@ -248,7 +248,7 @@ def oauth2_authorize(provider):
     return redirect(url_for("settings.manage_services"))
 
 
-@bp.route("/trash")
+@bp.get("/trash")
 @login_required
 def manage_trash():
     """Page for a user to manage their deleted resources."""

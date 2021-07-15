@@ -18,7 +18,7 @@ from flask_login import login_required
 from .blueprint import bp
 
 
-@bp.route("")
+@bp.get("")
 @login_required
 def workflows():
     """Workflow overview page."""

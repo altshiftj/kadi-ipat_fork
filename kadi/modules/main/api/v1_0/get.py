@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask_login import login_required
 
 from kadi.ext.db import db
@@ -29,10 +27,7 @@ from kadi.lib.web import url_for
 from kadi.version import __version__
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("")
+@bp.get("")
 @login_required
 def index():
     """Get all base API endpoints."""
@@ -49,7 +44,7 @@ def index():
     return json_response(200, endpoints)
 
 
-@route("/info")
+@bp.get("/info")
 @login_required
 def get_info():
     """Get information about the Kadi instance."""
@@ -59,7 +54,7 @@ def get_info():
     return json_response(200, info)
 
 
-@route("/licenses")
+@bp.get("/licenses")
 @login_required
 @paginated
 @qparam(

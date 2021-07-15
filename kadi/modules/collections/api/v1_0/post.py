@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask_login import current_user
 from flask_login import login_required
@@ -40,10 +38,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-route = partial(bp.route, methods=["POST"])
-
-
-@route("/collections")
+@bp.post("/collections")
 @permission_required("create", "collection", None)
 @scopes_required("collection.create")
 @reqschema(
@@ -62,7 +57,7 @@ def new_collection(schema):
     return json_response(201, CollectionSchema().dump(collection))
 
 
-@route("/collections/<int:id>/records")
+@bp.post("/collections/<int:id>/records")
 @permission_required("link", "collection", "id")
 @scopes_required("collection.link")
 @reqschema(
@@ -78,7 +73,7 @@ def add_collection_record(id, schema):
     return add_link(collection.records, record)
 
 
-@route("/collections/<int:id>/roles/users")
+@bp.post("/collections/<int:id>/roles/users")
 @permission_required("permissions", "collection", "id")
 @scopes_required("collection.permissions")
 @reqschema(
@@ -96,7 +91,7 @@ def add_collection_user_role(id, schema):
     return add_role(user, collection, data["role"]["name"])
 
 
-@route("/collections/<int:id>/roles/groups")
+@bp.post("/collections/<int:id>/roles/groups")
 @permission_required("permissions", "collection", "id")
 @scopes_required("collection.permissions")
 @reqschema(
@@ -114,7 +109,7 @@ def add_collection_group_role(id, schema):
     return add_role(group, collection, data["role"]["name"])
 
 
-@route("/collections/<int:id>/restore")
+@bp.post("/collections/<int:id>/restore")
 @login_required
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored collection.")
@@ -134,7 +129,7 @@ def restore_collection(id):
     return json_response(200, CollectionSchema().dump(collection))
 
 
-@route("/collections/<int:id>/purge")
+@bp.post("/collections/<int:id>/purge")
 @login_required
 @scopes_required("misc.manage_trash")
 @status(204, "Collection purged successfully.")

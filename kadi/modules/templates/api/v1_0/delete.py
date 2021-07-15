@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
@@ -26,10 +24,7 @@ from kadi.modules.templates.core import delete_template as _delete_template
 from kadi.modules.templates.models import Template
 
 
-route = partial(bp.route, methods=["DELETE"])
-
-
-@route("/templates/<int:id>")
+@bp.delete("/templates/<int:id>")
 @permission_required("delete", "template", "id")
 @scopes_required("template.delete")
 @status(204, "Template deleted successfully.")
@@ -43,7 +38,7 @@ def delete_template(id):
     return json_response(204)
 
 
-@route("/templates/<int:template_id>/roles/users/<int:user_id>")
+@bp.delete("/templates/<int:template_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 @status(204, "User role successfully removed from template.")
@@ -60,7 +55,7 @@ def remove_template_user_role(template_id, user_id):
     return remove_role(user, template)
 
 
-@route("/templates/<int:template_id>/roles/groups/<int:group_id>")
+@bp.delete("/templates/<int:template_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
 @status(204, "Group role successfully removed from template.")

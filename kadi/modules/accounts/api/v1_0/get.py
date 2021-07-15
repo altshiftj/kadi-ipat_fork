@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from flask import abort
 from flask import current_app
 from flask import redirect
@@ -49,10 +47,7 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-route = partial(bp.route, methods=["GET"])
-
-
-@route("/users")
+@bp.get("/users")
 @login_required
 @scopes_required("user.read")
 @paginated
@@ -105,7 +100,7 @@ def get_users(page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/users/me")
+@bp.get("/users/me")
 @login_required
 @scopes_required("user.read")
 @status(200, "Return the current user.")
@@ -114,7 +109,7 @@ def get_current_user():
     return json_response(200, UserSchema().dump(current_user))
 
 
-@route("/users/<int:id>")
+@bp.get("/users/<int:id>")
 @login_required
 @scopes_required("user.read")
 @status(200, "Return the user.")
@@ -128,7 +123,7 @@ def get_user(id):
     return json_response(200, UserSchema().dump(user))
 
 
-@route("/users/<identity_type>/<username>")
+@bp.get("/users/<identity_type>/<username>")
 @login_required
 @scopes_required("user.read")
 @status(200, "Return the user.")
@@ -147,7 +142,7 @@ def get_user_by_identity(identity_type, username):
     return json_response(200, UserSchema().dump(identity.user))
 
 
-@route("/users/<int:id>/identities")
+@bp.get("/users/<int:id>/identities")
 @login_required
 @scopes_required("user.read")
 @status(200, "Return a list of identities, sorted by type.")
@@ -196,7 +191,7 @@ def _get_user_resources(user, model, qparams):
     return objects_query.order_by(model.last_modified.desc())
 
 
-@route("/users/<int:id>/records")
+@bp.get("/users/<int:id>/records")
 @login_required
 @scopes_required("user.read", "record.read")
 @paginated
@@ -247,7 +242,7 @@ def get_user_records(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/users/<int:id>/collections")
+@bp.get("/users/<int:id>/collections")
 @login_required
 @scopes_required("user.read", "collection.read")
 @paginated
@@ -301,7 +296,7 @@ def get_user_collections(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/users/<int:id>/templates")
+@bp.get("/users/<int:id>/templates")
 @login_required
 @scopes_required("user.read", "template.read")
 @paginated
@@ -354,7 +349,7 @@ def get_user_templates(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@route("/users/<int:id>/groups")
+@bp.get("/users/<int:id>/groups")
 @login_required
 @scopes_required("user.read", "group.read")
 @paginated

@@ -47,7 +47,12 @@ def preview_file(file):
         return None
 
     if file.storage_type == "local":
-        return send_file(filepath, mimetype=file.magic_mimetype)
+        return send_file(
+            filepath,
+            mimetype=file.magic_mimetype,
+            download_name=file.name,
+            etag=False,
+        )
 
     return None
 

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -29,10 +27,7 @@ from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.permissions.utils import permission_required
 
 
-route = partial(bp.route, methods=["PATCH"])
-
-
-@route("/groups/<int:id>")
+@bp.patch("/groups/<int:id>")
 @permission_required("update", "group", "id")
 @scopes_required("group.update")
 @reqschema(
@@ -55,7 +50,7 @@ def edit_group(id):
     return json_response(200, GroupSchema().dump(group))
 
 
-@route("/groups/<int:group_id>/members/<int:user_id>")
+@bp.patch("/groups/<int:group_id>/members/<int:user_id>")
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
 @reqschema(RoleSchema(), description="The new member.")

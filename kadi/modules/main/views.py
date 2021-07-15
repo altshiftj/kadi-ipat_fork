@@ -24,7 +24,7 @@ from kadi.modules.records.schemas import RecordSchema
 from kadi.version import __version__
 
 
-@bp.route("/")
+@bp.get("/")
 def index():
     """The index/home page.
 
@@ -59,13 +59,13 @@ def index():
     )
 
 
-@bp.route("/about")
+@bp.get("/about")
 def about():
     """The about page."""
     return render_template("main/about.html", title=_("About"), version=__version__)
 
 
-@bp.route("/help")
+@bp.get("/help")
 def help():
     """The help page."""
     return render_template("main/help.html", title=_("Help"))

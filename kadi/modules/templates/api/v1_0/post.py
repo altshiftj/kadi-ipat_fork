@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -31,10 +29,7 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-route = partial(bp.route, methods=["POST"])
-
-
-@route("/templates")
+@bp.post("/templates")
 @permission_required("create", "template", None)
 @scopes_required("template.create")
 @reqschema(
@@ -53,7 +48,7 @@ def new_template(schema):
     return json_response(201, schema.dump(template))
 
 
-@route("/templates/<int:id>/roles/users")
+@bp.post("/templates/<int:id>/roles/users")
 @permission_required("permissions", "template", "id")
 @scopes_required("template.permissions")
 @reqschema(
@@ -71,7 +66,7 @@ def add_template_user_role(id, schema):
     return add_role(user, template, data["role"]["name"])
 
 
-@route("/templates/<int:id>/roles/groups")
+@bp.post("/templates/<int:id>/roles/groups")
 @permission_required("permissions", "template", "id")
 @scopes_required("template.permissions")
 @reqschema(
