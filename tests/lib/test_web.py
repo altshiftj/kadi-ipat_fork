@@ -37,7 +37,7 @@ def test_qparam():
     @qparam("param_3", parse=[lower, normalize])
     @qparam("param_4", default=0, parse=[int, lower])
     @qparam("param_5", default=None, parse=int)
-    @qparam("param_6", default="test")
+    @qparam("param_6", default=lambda: "test")
     @qparam("param_7", multiple=True)
     @qparam("param_8")
     def _parametrized_func(qparams):

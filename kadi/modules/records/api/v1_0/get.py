@@ -77,7 +77,7 @@ def _parse_extra_search_queries(extras_str):
 @qparam("query", parse=strip, description="The search query.")
 @qparam(
     "extras",
-    default=[],
+    default=lambda: [],
     parse=_parse_extra_search_queries,
     description="An array of JSON objects to specify the search within the extra"
     " metadata of a record.",

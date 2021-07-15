@@ -114,9 +114,9 @@ def qparam(
         ``name``.
     :param multiple: (optional) Flag indicating whether the query parameter can be
         specified multiple times and should be retrieved as list value.
-    :param default: (optional) The default value to use in case the query parameter is
-        missing and ``multiple`` is ``False``, otherwise the default value will always
-        be an empty list.
+    :param default: (optional) The default value or a callable returning a default value
+        to use in case the query parameter is missing and ``multiple`` is ``False``,
+        otherwise the default value will always be an empty list.
     :param parse: (optional) A callable or list of callables to parse the parameter
         value if it is not missing. Each callable must take and return a single
         parameter value. If parsing fails with a ``ValueError``, the default value is
@@ -125,20 +125,18 @@ def qparam(
     :param description: (optional) A description of the query parameter, which is only
         used when generating the API documentation. Supports reST syntax.
     """
+    location = location if location is not None else name
+    parse = parse if parse is not None else []
+    parse = parse if isinstance(parse, list) else [parse]
 
     def decorator(func):
-        nonlocal location
-        nonlocal parse
-
-        location = location if location is not None else name
-        parse = parse if parse is not None else []
-
-        if not isinstance(parse, list):
-            parse = [parse]
+        # If a callable was provided, it needs to be evaluated each time.
+        def _get_default_value(default):
+            return default if not callable(default) else default()
 
         apidoc_meta = {
             "multiple": multiple,
-            "default": default,
+            "default": _get_default_value(default),
             "description": description,
         }
 
@@ -161,7 +159,7 @@ def qparam(
                 if location in request.args:
                     value = request.args.get(location)
                 else:
-                    value = default
+                    value = _get_default_value(default)
                     # Skip parsing in case we fall back to the default value.
                     parse_value = False
 
@@ -181,7 +179,7 @@ def qparam(
                         try:
                             value = parse_func(value)
                         except ValueError:
-                            value = default
+                            value = _get_default_value(default)
                             break
 
             if "qparams" in kwargs:
