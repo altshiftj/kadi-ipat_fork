@@ -7,7 +7,7 @@
 * Added basic handling of potential multivalued user attributes retrieved via
   Shibboleth, configurable via the `multivalue_separator` configuration value.
 * Added an additional button to the resource edit pages to save changes without
-  leaving the edit page.
+  leaving the edit page and added the submit buttons to the top as well.
 * Added a separate section for update notes in the documentation.
 * Added a direct selection of record files as links to all markdown fields.
 
@@ -19,7 +19,6 @@
   higher priority to exact matches.
 * Adjusted the plugin specifications for using custom preview data components
   and added a new hook for custom scripts.
-* Added the submit buttons to the top as well in resource edit pages.
 * Various smaller UI improvements.
 * Changed the existing search mappings for records, collections and groups in
   order to further improve exact matches and searches with short queries.

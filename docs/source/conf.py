@@ -48,6 +48,8 @@ release = __version__
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
+    "sphinx-prompt",
+    "sphinx_substitution_extensions",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinxcontrib.httpdomain",
@@ -93,3 +95,10 @@ html_logo = "_images/kadi_rtd.svg"
 
 # A custom favicon for the browser to use.
 html_favicon = "_images/favicon.ico"
+
+# Substitutions that will be available in every source file. Mostly used as a workaround
+# for dynamic content, since Sphinx does not support nested markup.
+rst_prolog = f"""
+.. |install-script| replace:: https://gitlab.com/iam-cms/kadi/-/raw/v{release}/bin/install_production.sh
+.. |install-script-link| replace:: `here <https://gitlab.com/iam-cms/kadi/-/blob/v{release}/bin/install_production.sh>`__
+"""

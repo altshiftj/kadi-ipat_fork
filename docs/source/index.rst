@@ -25,10 +25,6 @@ reference of the source code itself. For more information about Kadi4Mat, check
 out its `website <https://kadi.iam-cms.kit.edu>`__. The source code of the
 project can be found `here <https://gitlab.com/iam-cms/kadi>`__.
 
-.. note::
-    Just as Kadi4Mat itself, this documentation is still under development and
-    may not cover all aspects and details of the project yet.
-
 .. toctree::
     :name: installation
     :caption: Installation/Updates
@@ -46,8 +42,10 @@ to the :ref:`production <installation-production>` instructions. For
 development installations, please refer to the :ref:`development
 <installation-development>` instructions.
 
-The installation has currently been tested under **Debian 10** and **Ubuntu
-20.04**, which the instructions and provided scripts are also based on.
+.. note::
+    The installation has currently only been tested under **Debian 10** and
+    **Ubuntu 20.04**, which the instructions and provided scripts are also
+    based on.
 
 .. toctree::
     :name: development
@@ -85,9 +83,9 @@ the graphical user interface of Kadi4Mat by sending suitable HTTP requests to
 the different endpoints the API provides.
 
 .. note::
-    In parallel to the API itself, a Python wrapper library is also under
-    development, which can be used as an easier alternative to using the API
-    directly. More information can be found `here
+    In parallel to the API itself, a Python wrapper library called **kadi-apy**
+    is also under development, which can be used as an easier alternative to
+    using the API directly. More information can be found `here
     <https://kadi-apy.readthedocs.io/en/stable>`__.
 
 .. toctree::

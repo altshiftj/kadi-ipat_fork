@@ -4,7 +4,7 @@ Manual installation
 ===================
 
 The described installation steps are supposed to be run on a freshly installed
-(virtual) machine running a current version of Debian or Ubuntu.
+(virtual) machine.
 
 .. note::
     A new system user called ``kadi`` will be created as part of the
