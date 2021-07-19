@@ -38,8 +38,9 @@ setup(
     ),
     url="https://kadi.iam-cms.kit.edu",
     project_urls={
-        "Code": "https://gitlab.com/iam-cms/kadi",
-        "Documentation": "https://kadi4mat.readthedocs.io/en/latest",
+        "Source code": "https://gitlab.com/iam-cms/kadi",
+        "Documentation": "https://kadi4mat.readthedocs.io",
+        "Changelog": "https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md",
     },
     packages=find_packages(exclude=("tests", "tests.*")),
     include_package_data=True,
