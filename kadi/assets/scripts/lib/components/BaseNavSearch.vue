@@ -37,7 +37,7 @@
             <div class="d-flex justify-content-between">
               <strong class="font-sm">{{ item.identifier }}</strong>
               <div>
-                <span class="badge badge-light border border-muted font-weight-normal">{{ item.type }}</span>
+                <span class="badge badge-light border border-muted font-weight-normal ml-3">{{ item.type }}</span>
               </div>
             </div>
             <small>

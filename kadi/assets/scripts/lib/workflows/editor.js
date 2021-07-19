@@ -30,11 +30,6 @@ export default class WorkflowEditor extends Rete.NodeEditor {
       this.selected.clear();
       this.nodes.map((n) => n.update());
     });
-
-    // Register a custom zoom functionality, all other zoom events except the ones from the area plugin (which sets no
-    // source) and our custom one are ignored.
-    container.addEventListener('wheel', this._wheel.bind(this.view.area._zoom));
-    this.on('zoom', ({source}) => !source || source === 'wheel_custom');
   }
 
   static iterValueAt(iterator, index) {
@@ -45,18 +40,6 @@ export default class WorkflowEditor extends Rete.NodeEditor {
       }
     }
     return null;
-  }
-
-  _wheel(e) {
-    e.preventDefault();
-
-    const rect = this.el.getBoundingClientRect();
-    const delta = e.deltaY > 0 ? -0.1 : 0.1;
-
-    const ox = (rect.left - e.clientX) * delta;
-    const oy = (rect.top - e.clientY) * delta;
-
-    this.onzoom(delta, ox, oy, 'wheel_custom');
   }
 
   fromFlow(flowData) {

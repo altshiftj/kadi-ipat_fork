@@ -21,7 +21,7 @@ Flask-WTF==0.15.1
 fpdf2==2.4.2
 itsdangerous==2.0.1
 Jinja2==3.0.1
-ldap3==2.9
+ldap3==2.9.1
 limits==1.5.1
 Markdown==3.3.4
 MarkupSafe==2.0.1
