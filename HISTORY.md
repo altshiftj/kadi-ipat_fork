@@ -10,6 +10,8 @@
   leaving the edit page and added the submit buttons to the top as well.
 * Added a separate section for update notes in the documentation.
 * Added a direct selection of record files as links to all markdown fields.
+* Added a dismissable prompt for changing the language to the browser's
+  preferred one, if possible.
 
 **Changes**
 

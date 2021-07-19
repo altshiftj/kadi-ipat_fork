@@ -15,15 +15,17 @@
 {% extends "workflows/base.html" %}
 
 {% block content %}
-  <div class="alert alert-light border border-muted mb-4">
-    <span class="text-muted">
+  <div class="card bg-light mb-4">
+    <div class="card-body">
       <i class="fas fa-exclamation-circle"></i>
       Note that all workflow-related functionality is still experimental.
-      <hr class="border-top border-muted my-1">
-      Currently, workflows are represented as record files. As such, new workflows can be added directly to existing
-      records via the "Add files" menu. Existing workflow files are displayed separately below, but cannot yet be
-      executed via the web interface.
-    </span>
+      <br>
+      <small>
+        Currently, workflows are represented as record files. As such, new workflows can be added directly to existing
+        records via the "Add files" menu. Existing workflow files are displayed separately below, but cannot yet be
+        executed via the web interface.
+      </small>
+    </div>
   </div>
   <div class="row">
     {% if has_permission(current_user, "create", "record", None) %}

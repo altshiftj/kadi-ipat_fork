@@ -28,6 +28,8 @@ from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
 from werkzeug.wsgi import FileWrapper
 
+from kadi.lib.cache import memoize_request
+
 
 class IdentifierConverter(BaseConverter):
     """Custom URL converter for identifiers.
@@ -297,6 +299,7 @@ def download_string(data, download_name, as_attachment=True, mimetype=None):
     )
 
 
+@memoize_request
 def get_locale():
     """Get the current locale.
 
@@ -322,7 +325,7 @@ def get_locale():
     else:
         locale = default_locale
 
-    if locale in list(current_app.config["LOCALES"].keys()):
+    if locale in current_app.config["LOCALES"]:
         return locale
 
     return default_locale

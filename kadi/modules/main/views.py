@@ -11,7 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask import render_template
+from flask import request
 from flask_babel import gettext as _
 from flask_login import current_user
 
@@ -30,8 +32,13 @@ def index():
 
     Will change depending on whether the current user is authenticated or not.
     """
+    locales = list(current_app.config["LOCALES"].keys())
+    preferred_locale = request.accept_languages.best_match(locales)
+
     if not current_user.is_authenticated:
-        return render_template("main/index.html", version=__version__)
+        return render_template(
+            "main/index.html", version=__version__, preferred_locale=preferred_locale
+        )
 
     records = (
         get_permitted_objects(current_user, "read", "record")
@@ -39,7 +46,6 @@ def index():
         .order_by(Record.last_modified.desc())
         .limit(6)
     )
-
     collections = (
         get_permitted_objects(current_user, "read", "collection")
         .filter(Collection.state == "active")
@@ -50,6 +56,7 @@ def index():
     return render_template(
         "main/home.html",
         title=_("Home"),
+        preferred_locale=preferred_locale,
         js_resources={
             "records": RecordSchema(many=True, _internal=True).dump(records),
             "collections": CollectionSchema(many=True, _internal=True).dump(

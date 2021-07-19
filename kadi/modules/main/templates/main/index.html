@@ -16,7 +16,7 @@
 
 {% block meta %}
   <link rel="preload" href="{{ static_url('images/kadi_bg.png') }}" as="image" type="image/png">
-  {# Do not use the manifest mapping because the regular font file is referenced in the CSS. #}
+  {# Do not use the manifest mapping because the regular font file is referenced in the style sheet. #}
   <link rel="preload"
         href="{{ url_for('static', filename='dist/fonts/lato-normal.woff2') }}"
         as="font"
@@ -34,7 +34,9 @@
         crossorigin>
 {% endblock %}
 
-{% block content_wrapper %}
+{% block content %}
+  <language-prompt preferred-locale="{{ preferred_locale }}"></language-prompt>
+
   {% include "main/snippets/header.html" %}
 
   <div class="card mt-4">

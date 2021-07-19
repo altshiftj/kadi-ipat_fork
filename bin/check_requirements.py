@@ -43,36 +43,32 @@ def check_requirements():
             os.path.join(os.path.dirname(__file__), "..", filename), encoding="utf-8"
         ) as f:
             for line in f.readlines():
-                requirements[line.split("==")[0]] = {
+                requirement = line.split("==")
+                requirements[requirement[0]] = {
                     "extra": extra,
-                    "current": "-",
-                    "latest": "-",
+                    "current": requirement[1].strip(),
+                    "latest": None,
                 }
 
-    # Get the current and latest package versions via pip.
-    for outdated in [False, True]:
-        cmd = ["pip", "list"] if not outdated else ["pip", "list", "--outdated"]
-        result = subprocess.run(cmd, stdout=subprocess.PIPE)
-        lines = [line.strip() for line in result.stdout.decode().splitlines()]
+    # Get the latest versions of all outdated packages via pip.
+    result = subprocess.run(["pip", "list", "--outdated"], stdout=subprocess.PIPE)
+    lines = [line.strip() for line in result.stdout.decode().splitlines()]
 
-        for line in lines[2:]:
-            package_meta = line.split()
-            package = package_meta[0]
+    for line in lines[2:]:
+        package_meta = line.split()
+        package = package_meta[0]
 
-            if package in requirements:
-                requirement_meta = requirements[package]
-
-                if not outdated:
-                    requirement_meta["current"] = package_meta[1]
-                    requirement_meta["latest"] = package_meta[1]
-                else:
-                    requirement_meta["latest"] = package_meta[2]
+        if package in requirements:
+            requirements[package]["latest"] = package_meta[2]
 
     # Remove all packages that are already up to date.
     for package in list(requirements.keys()):
         requirement_meta = requirements[package]
 
-        if requirement_meta["current"] == requirement_meta["latest"]:
+        if (
+            not requirement_meta["latest"]
+            or requirement_meta["current"] == requirement_meta["latest"]
+        ):
             del requirements[package]
 
     if len(requirements) == 0:
