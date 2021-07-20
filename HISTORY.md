@@ -29,6 +29,8 @@
   truthy and falsy values and adjusted the API documentation accordingly.
 * The button to download all record files is now shown for all records with at
   least one file.
+* Updated some of the basic server configuration templates. Please see the
+  relevant update notes in the documentation.
 
 **Fixes**
 
