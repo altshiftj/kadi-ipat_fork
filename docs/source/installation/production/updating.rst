@@ -102,11 +102,11 @@ Version 0.16.0
 
   .. code-block::
 
-    buffer-size = 20480
-    post-buffering = 20480
+    buffer-size = 32768
+    post-buffering = 32768
 
-  These values ensure that uWSGI can properly deal with larger query
-  parameters and slow uploads.
+  These values ensure that the application can properly deal with larger query
+  parameters and slow uploads in special cases.
 
 Version 0.15.0
 ~~~~~~~~~~~~~~
