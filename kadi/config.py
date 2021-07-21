@@ -13,6 +13,7 @@
 # limitations under the License.
 import os
 import socket
+from collections import OrderedDict
 
 from celery.schedules import crontab
 
@@ -153,6 +154,12 @@ class BaseConfig:
     CHANGELOG_URL = "https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
 
     EXPERIMENTAL_FEATURES = True
+
+    # Current export types with corresponding titles for different resources.
+    EXPORT_TYPES = {
+        "record": OrderedDict([("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code")]),
+        "collection": OrderedDict([("json", "JSON"), ("qr", "QR Code")]),
+    }
 
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")

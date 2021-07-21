@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import current_app
 from flask import flash
 from flask import redirect
 from flask import render_template
@@ -163,17 +164,14 @@ def export_collection(id, export_type):
     Currently ``"json"`` and ``"qr"`` are supported as export type.
     """
     collection = Collection.query.get_active_or_404(id)
+    export_types = current_app.config["EXPORT_TYPES"]["collection"]
 
-    if export_type == "json":
-        title = "JSON"
-    elif export_type == "qr":
-        title = "QR Code"
-    else:
+    if export_type not in export_types:
         abort(404)
 
     return render_template(
         "collections/export_collection.html",
-        title=title,
+        title=export_types[export_type],
         collection=collection,
         export_type=export_type,
         js_resources={

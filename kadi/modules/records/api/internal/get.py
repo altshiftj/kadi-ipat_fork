@@ -54,6 +54,10 @@ def get_record_export(id, export_type, qparams):
     Currently ``"json"``, ``"pdf"``, and ``"qr"`` are supported as export types.
     """
     record = Record.query.get_active_or_404(id)
+    export_types = current_app.config["EXPORT_TYPES"]["record"]
+
+    if export_type not in export_types:
+        abort(404)
 
     if export_type == "json":
         return download_string(
@@ -62,26 +66,23 @@ def get_record_export(id, export_type, qparams):
             as_attachment=qparams["download"],
         )
 
-    if export_type in ["pdf", "qr"]:
-        if qparams["preview"] or qparams["download"]:
-            file_ext = "pdf" if export_type == "pdf" else "png"
-            return download_stream(
-                get_export_data(record, export_type),
-                f"{record.identifier}.{file_ext}",
-                as_attachment=qparams["download"],
-            )
-
-        return json_response(
-            200,
-            body=url_for(
-                "api.get_record_export",
-                id=record.id,
-                export_type=export_type,
-                preview=True,
-            ),
+    if qparams["preview"] or qparams["download"]:
+        file_ext = "pdf" if export_type == "pdf" else "png"
+        return download_stream(
+            get_export_data(record, export_type),
+            f"{record.identifier}.{file_ext}",
+            as_attachment=qparams["download"],
         )
 
-    abort(404)
+    return json_response(
+        200,
+        body=url_for(
+            "api.get_record_export",
+            id=record.id,
+            export_type=export_type,
+            preview=True,
+        ),
+    )
 
 
 @bp.get("/records/<int:id>/records/graph", v=None)

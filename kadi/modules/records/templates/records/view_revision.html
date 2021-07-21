@@ -14,6 +14,19 @@
 
 {% extends "records/manage_record_base.html" %}
 
+{% block breadcrumbs %}
+  {{ super() }}
+  {% if revision._model_class.__tablename__ == "record" %}
+    {% snippet "breadcrumb",
+               url=url_for("records.view_record_revision", record_id=record.id, revision_id=revision.id),
+               title=title %}
+  {% else %}
+    {% snippet "breadcrumb",
+               url=url_for("records.view_file_revision", record_id=record.id, revision_id=revision.id),
+               title=title %}
+  {% endif %}
+{% endblock %}
+
 {% block content %}
   <div class="card">
     {% include "records/snippets/manage_record_menu.html" %}
@@ -27,11 +40,11 @@
         {% if revision._model_class.__tablename__ == "record" %}
           {% snippet "nav_item",
                      url=url_for("records.view_record_revision", record_id=record.id, revision_id=revision.id),
-                     body="<strong>{}</strong>".format(_("Revision")) %}
+                     body="<strong>{}</strong>".format(title) %}
         {% else %}
           {% snippet "nav_item",
                      url=url_for("records.view_file_revision", record_id=record.id, revision_id=revision.id),
-                     body="<strong>{}</strong>".format(_("Revision")) %}
+                     body="<strong>{}</strong>".format(title) %}
         {% endif %}
       </ul>
     </div>

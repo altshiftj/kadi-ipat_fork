@@ -14,9 +14,9 @@
 
 {% extends "records/manage_record_base.html" %}
 
-{% block title %}
-  {{ provider.title }} - {% trans %}Publish{% endtrans %} -
-  {{ record.title | truncate(50) }} - {% trans %}Records{% endtrans %} - Kadi4Mat
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet "breadcrumb", url=url_for("records.publish_record", id=record.id, provider=provider.name), title=title %}
 {% endblock %}
 
 {% block content %}
@@ -31,7 +31,7 @@
 
         {% snippet "nav_item",
                    url=url_for("records.publish_record", id=record.id, provider=provider.name),
-                   body="<strong>{}</strong>".format(_("Publish")) %}
+                   body="<strong>{}</strong>".format(title) %}
       </ul>
     </div>
     <div class="card-body">

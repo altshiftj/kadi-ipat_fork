@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import current_app
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
@@ -39,6 +40,10 @@ def get_collection_export(id, export_type, qparams):
     Currently ``"json"`` and ``"qr"`` are supported as export types.
     """
     collection = Collection.query.get_active_or_404(id)
+    export_types = current_app.config["EXPORT_TYPES"]["collection"]
+
+    if export_type not in export_types:
+        abort(404)
 
     if export_type == "json":
         return download_string(
@@ -47,25 +52,22 @@ def get_collection_export(id, export_type, qparams):
             as_attachment=qparams["download"],
         )
 
-    if export_type == "qr":
-        if qparams["preview"] or qparams["download"]:
-            return download_stream(
-                get_export_data(collection, export_type),
-                f"{collection.identifier}.png",
-                as_attachment=qparams["download"],
-            )
-
-        return json_response(
-            200,
-            body=url_for(
-                "api.get_collection_export",
-                id=collection.id,
-                export_type=export_type,
-                preview=True,
-            ),
+    if qparams["preview"] or qparams["download"]:
+        return download_stream(
+            get_export_data(collection, export_type),
+            f"{collection.identifier}.png",
+            as_attachment=qparams["download"],
         )
 
-    abort(404)
+    return json_response(
+        200,
+        body=url_for(
+            "api.get_collection_export",
+            id=collection.id,
+            export_type=export_type,
+            preview=True,
+        ),
+    )
 
 
 @bp.get("/collections/select", v=None)

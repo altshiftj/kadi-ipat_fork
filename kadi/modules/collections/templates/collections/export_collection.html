@@ -14,9 +14,11 @@
 
 {% extends "collections/manage_collection_base.html" %}
 
-{% block title %}
-  {% if title %}{{ title }} - {% endif %}{% trans %}Export{% endtrans %} -
-  {{ collection.title | truncate(50) }} - {% trans %}Collections{% endtrans %} - Kadi4Mat
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet "breadcrumb",
+             url=url_for("collections.export_collection", id=collection.id, export_type=export_type),
+             title=title %}
 {% endblock %}
 
 {% block content %}
@@ -31,19 +33,15 @@
 
         {% snippet "nav_item",
                    url=url_for("collections.export_collection", id=collection.id, export_type=export_type),
-                   body="<strong>{}</strong>".format(_("Export")) %}
+                   body="<strong>{}</strong>".format(title) %}
       </ul>
     </div>
     <div class="card-body">
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <h5 class="mb-0">
-          <strong>{{ title }}</strong>
-        </h5>
-        <a class="btn btn-sm btn-light"
-           href="{{ url_for('api.get_collection_export', id=collection.id, export_type=export_type, download=True) }}">
-          {% trans %}Download{% endtrans %}
-        </a>
-      </div>
+      <a class="btn btn-sm btn-light mb-2"
+         href="{{ url_for('api.get_collection_export', id=collection.id, export_type=export_type, download=True) }}">
+        <i class="fas fa-download"></i>
+        {% trans %}Download{% endtrans %}
+      </a>
       <div class="card bg-light">
         <div v-if="exportData">
           {% if export_type == "json" %}

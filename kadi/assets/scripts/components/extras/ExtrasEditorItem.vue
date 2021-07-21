@@ -152,25 +152,25 @@
       </div>
     </div>
     <div v-show="!isNestedType && extra.editValidation && !extra.isDragging">
-      <extra-validation :class="{'has-error': extra.validation.errors.length > 0}"
-                        :type="extra.type.value"
-                        :convert-value="convertValue"
-                        :initial-values="extra.validation.value"
-                        @validate="validate">
-      </extra-validation>
+      <extras-editor-item-validation :class="{'has-error': extra.validation.errors.length > 0}"
+                                     :type="extra.type.value"
+                                     :convert-value="convertValue"
+                                     :initial-values="extra.validation.value"
+                                     @validate="validate">
+      </extras-editor-item-validation>
       <div class="invalid-feedback" v-for="error in extra.validation.errors" :key="error">{{ error }}</div>
     </div>
     <div class="card extra mt-1 pl-3 py-2"
          :class="{'extra-nested': depth % 2 == 0}"
          v-show="!extra.isDragging"
          v-if="isNestedType">
-      <extra-entries :extras="extra.value.value"
-                     :toggle-duplicate="toggleDuplicate"
-                     :show-validation="showValidation"
-                     :nested-type="extra.type.value"
-                     :depth="depth + 1"
-                     @save-checkpoint="$emit('save-checkpoint')">
-      </extra-entries>
+      <extras-editor-items :extras="extra.value.value"
+                           :toggle-duplicate="toggleDuplicate"
+                           :show-validation="showValidation"
+                           :nested-type="extra.type.value"
+                           :depth="depth + 1"
+                           @save-checkpoint="$emit('save-checkpoint')">
+      </extras-editor-items>
     </div>
   </div>
 </template>

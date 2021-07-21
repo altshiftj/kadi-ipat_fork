@@ -108,11 +108,11 @@
     </div>
     <div :id="id" class="collapse show">
       <div v-show="!showTree">
-        <extra-entries :extras="extras"
-                       :toggle-duplicate="toggleDuplicate"
-                       :show-validation="showValidation"
-                       @save-checkpoint="saveCheckpoint"
-                       ref="extras">
+        <extras-editor-items :extras="extras"
+                             :toggle-duplicate="toggleDuplicate"
+                             :show-validation="showValidation"
+                             @save-checkpoint="saveCheckpoint"
+                             ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
             <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
               <dynamic-selection placeholder="Select a metadata template"
@@ -123,11 +123,11 @@
               </dynamic-selection>
             </div>
           </div>
-        </extra-entries>
+        </extras-editor-items>
       </div>
       <div class="card" v-show="showTree">
         <div class="card-body text-break py-3 px-3">
-          <extras-tree-view :extras="extras" @focus-extra="focusExtra"></extras-tree-view>
+          <extras-editor-tree-view :extras="extras" @focus-extra="focusExtra"></extras-editor-tree-view>
         </div>
       </div>
     </div>

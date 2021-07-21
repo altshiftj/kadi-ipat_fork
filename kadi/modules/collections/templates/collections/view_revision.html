@@ -14,6 +14,13 @@
 
 {% extends "collections/manage_collection_base.html" %}
 
+{% block breadcrumbs %}
+  {{ super() }}
+  {% snippet "breadcrumb",
+             url=url_for("collections.view_revision", collection_id=collection.id, revision_id=revision.id),
+             title=title %}
+{% endblock %}
+
 {% block content %}
   <div class="card">
     {% include "collections/snippets/manage_collection_menu.html" %}
@@ -27,7 +34,7 @@
         {% snippet "nav_item",
                    url=url_for("collections.view_revision", collection_id=collection.id,
                                revision_id=revision.id),
-                   body="<strong>{}</strong>".format(_("Revision")) %}
+                   body="<strong>{}</strong>".format(title) %}
       </ul>
     </div>
     <div class="card-body">
