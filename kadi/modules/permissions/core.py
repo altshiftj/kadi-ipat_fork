@@ -95,12 +95,12 @@ def has_permission(
     if not model:
         return False
 
-    permissions = _get_permissions(
+    permissions_query = _get_permissions(
         subject, action, object_name, check_groups=check_groups
     )
 
     # Check for any global action.
-    if permissions.filter(Permission.object_id.is_(None)).first() is not None:
+    if permissions_query.filter(Permission.object_id.is_(None)).first() is not None:
         return True
 
     if object_id is None:
@@ -123,7 +123,9 @@ def has_permission(
                     return True
 
     # Finally, check the regular permissions.
-    return permissions.filter(Permission.object_id == object_id).first() is not None
+    return (
+        permissions_query.filter(Permission.object_id == object_id).first() is not None
+    )
 
 
 def get_permitted_objects(
@@ -150,20 +152,17 @@ def get_permitted_objects(
     if not model:
         return None
 
-    permissions = _get_permissions(
+    permissions_query = _get_permissions(
         subject, action, object_name, check_groups=check_groups
     )
 
     # Check for any global action.
-    if permissions.filter(Permission.object_id.is_(None)).first() is not None:
+    if permissions_query.filter(Permission.object_id.is_(None)).first() is not None:
         return model.query
 
     # Get all objects for the regular permissions.
-    object_ids_query = permissions.with_entities(
-        Permission.object_id.label("object_id")
-    ).subquery()
-    objects_query = model.query.join(
-        object_ids_query, model.id == object_ids_query.c.object_id
+    objects_query = model.query.filter(
+        model.id.in_(permissions_query.with_entities(Permission.object_id))
     )
 
     # Get all objects for the default permissions.

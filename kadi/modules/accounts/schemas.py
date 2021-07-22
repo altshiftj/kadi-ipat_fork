@@ -32,6 +32,10 @@ class IdentitySchema(KadiSchema):
 
     username = fields.String(dump_only=True)
 
+    created_at = fields.DateTime(dump_only=True)
+
+    last_modified = fields.DateTime(dump_only=True)
+
     identity_name = fields.Method("_get_identity_name")
 
     email = fields.Method("_get_email")
@@ -63,13 +67,13 @@ class UserSchema(KadiSchema):
 
     about = fields.String(dump_only=True)
 
-    created_at = fields.DateTime(dump_only=True)
-
-    last_modified = fields.DateTime(dump_only=True)
-
     is_sysadmin = fields.Bool(dump_only=True)
 
     state = fields.String(dump_only=True)
+
+    created_at = fields.DateTime(dump_only=True)
+
+    last_modified = fields.DateTime(dump_only=True)
 
     identity = fields.Nested(IdentitySchema, dump_only=True)
 

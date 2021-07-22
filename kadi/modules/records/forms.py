@@ -250,13 +250,12 @@ class NewRecordForm(BaseRecordForm):
             .filter(Collection.state == "active")
             .with_entities(Collection.id)
         )
-        permitted_collection_ids = [c.id for c in collection_ids_query]
 
         if self.is_submitted():
             if self.linked_collections.data:
                 collections = Collection.query.filter(
                     db.and_(
-                        Collection.id.in_(permitted_collection_ids),
+                        Collection.id.in_(collection_ids_query),
                         Collection.id.in_(self.linked_collections.data),
                     )
                 )
@@ -274,7 +273,7 @@ class NewRecordForm(BaseRecordForm):
         else:
             if record is not None:
                 collections = record.collections.filter(
-                    Collection.id.in_(permitted_collection_ids)
+                    Collection.id.in_(collection_ids_query)
                 )
                 self._fields["linked_collections"].initial = [
                     (c.id, f"@{c.identifier}") for c in collections
@@ -285,7 +284,9 @@ class NewRecordForm(BaseRecordForm):
                     f"@{record.identifier}",
                 )
 
-            elif collection is not None and collection.id in permitted_collection_ids:
+            elif collection is not None and collection.id in {
+                c.id for c in collection_ids_query
+            }:
                 self._fields["linked_collections"].initial = [
                     (collection.id, f"@{collection.identifier}")
                 ]

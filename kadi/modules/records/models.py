@@ -161,7 +161,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the record.
 
-    One of ``"active"`` or ``"deleted"``.
+    One of ``"active"``, ``"deleted"`` or ``"purged"``.
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)

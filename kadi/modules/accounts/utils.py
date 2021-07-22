@@ -79,13 +79,13 @@ def json_user(user):
 def get_filtered_user_ids(filter_term):
     """Get all IDs of users filtered by the given term.
 
-    Convenience function to filter users based on their identities.
+    Convenience function to filter users based on their identities. Note that users with
+    multiple identities are only returned once and merged users are always excluded, as
+    they do not have any identities anymore.
 
     :param filter_term: The term to filter the users with based on the display name and
         username of each user's identities.
-    :return: The filtered user IDs. Note that users with multiple identities are only
-        returned once and merged users are always excluded, as they do not have any
-        identities anymore.
+    :return: The filtered user IDs as query.
     """
     identity_queries = []
 

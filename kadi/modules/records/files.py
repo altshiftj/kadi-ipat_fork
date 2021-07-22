@@ -231,8 +231,8 @@ def download_file(file):
         return send_file(
             filepath,
             mimetype=file.mimetype,
-            as_attachment=True,
             download_name=file.name,
+            as_attachment=True,
             etag=False,
             conditional=current_app.env == "development",
         )
@@ -377,18 +377,17 @@ def get_permitted_files(user=None, term=None):
     record_ids_query = (
         get_permitted_objects(user, "read", "record")
         .filter(Record.state == "active")
-        .with_entities(Record.id.label("id"), Record.identifier.label("identifier"))
-    ).subquery()
-
-    files_query = File.query.join(
-        record_ids_query, File.record_id == record_ids_query.c.id
-    ).filter(File.state == "active")
+        .with_entities(Record.id)
+    )
+    files_query = File.query.join(Record).filter(
+        File.state == "active", Record.id.in_(record_ids_query)
+    )
 
     if term is not None:
         files_query = files_query.filter(
             db.or_(
                 File.name.ilike(f"%{term}%"),
-                record_ids_query.c.identifier.ilike(f"%{term}%"),
+                Record.identifier.ilike(f"%{term}%"),
             )
         )
 
@@ -411,8 +410,8 @@ def download_temporary_file(temporary_file):
     return send_file(
         filepath,
         mimetype=temporary_file.mimetype,
-        as_attachment=True,
         download_name=temporary_file.name,
+        as_attachment=True,
         etag=False,
     )
 
