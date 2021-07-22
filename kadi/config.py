@@ -41,11 +41,11 @@ class BaseConfig:
     CELERY_BEAT_SCHEDULE = {
         "clean-files-periodically": {
             "task": "kadi.records.clean_files",
-            "schedule": crontab(minute="*/30"),
+            "schedule": crontab(minute="*/15"),
         },
         "clean-resources-periodically": {
             "task": "kadi.main.clean_resources",
-            "schedule": crontab(minute="*/30"),
+            "schedule": crontab(minute="*/15"),
         },
     }
 
@@ -271,7 +271,7 @@ class BaseConfig:
         "guest": {},
     }
 
-    TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR
+    TEMPORARY_FILES_MAX_AGE = 15 * const.ONE_MINUTE
 
     UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
 
