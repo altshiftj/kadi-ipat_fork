@@ -113,7 +113,7 @@ def _compile_assets():
 
     # Finally, save the manifest file.
     with open(current_app.config["MANIFEST_PATH"], mode="w", encoding="utf-8") as f:
-        f.write(json.dumps(manifest))
+        f.write(json.dumps(manifest), ensure_ascii=False)
 
 
 def _clean_assets():

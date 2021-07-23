@@ -25,7 +25,6 @@ from kadi.ext.db import db
 from kadi.lib.conversion import markdown_to_html
 from kadi.modules.records.files import open_file
 from kadi.modules.records.models import File
-from kadi.modules.records.schemas import RecordSchema
 from kadi.plugins import get_config
 from kadi.plugins import hookimpl
 
@@ -111,9 +110,11 @@ def _render_error(message=None, response=None):
         try:
             message = response.json()["message"]
         except:
-            message = _("Unknown error")
+            message = _("Unknown error.")
 
-    return render_template("zenodo/upload_error.html", message=message)
+    return render_template(
+        "zenodo/upload_error.html", status=response.status_code, message=message
+    )
 
 
 def _delete_deposit(deposit, client, token):
@@ -181,7 +182,7 @@ def kadi_publish_record(record, provider, client, token, task):
             response = client.put(
                 f"{deposit['links']['bucket']}/_meta.json",
                 token=token,
-                data=json.dumps(RecordSchema(only=["extras"]).dump(record)["extras"]),
+                data=json.dumps(record.extras, ensure_ascii=False),
             )
             if response.status_code != 200:
                 return False, _render_error(response=response)
