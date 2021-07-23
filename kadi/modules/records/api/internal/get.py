@@ -30,6 +30,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.utils import permission_required
+from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import (
     download_temporary_file as _download_temporary_file,
 )
@@ -39,7 +40,6 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.previews import get_preview_data
 from kadi.modules.records.previews import preview_file as _preview_file
-from kadi.modules.records.utils import get_export_data
 from kadi.modules.records.utils import get_record_links_graph as _get_record_links_graph
 
 

@@ -24,8 +24,8 @@ from kadi.lib.web import download_stream
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
+from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
-from kadi.modules.collections.utils import get_export_data
 from kadi.modules.permissions.utils import permission_required
 
 

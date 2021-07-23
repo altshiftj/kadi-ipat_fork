@@ -11,46 +11,24 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
-
-import magic
-import pytest
-
+from kadi.modules.permissions.core import add_role
 from kadi.modules.records.models import RecordLink
-from kadi.modules.records.utils import get_export_data
+from kadi.modules.records.utils import get_permitted_record_links
 from kadi.modules.records.utils import get_record_links_graph
-from kadi.modules.records.utils import RecordPDF
 
 
-def test_record_pdf(tmp_path, dummy_file, dummy_record, dummy_user):
-    """Test if record PDFs are generated correctly."""
-    pdf_path = os.path.join(tmp_path, "test.pdf")
+def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_user):
+    """Test if permitted record links are determined correctly."""
+    user = new_user()
+    record = new_record()
 
-    # Check handling of unicode characters and some extra metadata with a date.
-    dummy_record.description = b"\xf0\x9f\x90\xb1".decode()
-    dummy_record.extras = [
-        {
-            "key": "sample",
-            "type": "dict",
-            "value": [
-                {
-                    "key": "sample",
-                    "type": "date",
-                    "value": "2020-01-01T12:34:56.789000+00:00",
-                }
-            ],
-        }
-    ]
-    RecordPDF(dummy_record, user=dummy_user).output(pdf_path)
+    # Link the new record with the dummy record and give the new user only access to the
+    # dummy record.
+    link = RecordLink.create(name="test", record_from=dummy_record, record_to=record)
+    add_role(user, "record", dummy_record.id, "member")
 
-    assert os.path.isfile(pdf_path)
-    assert magic.from_file(pdf_path, mime=True) == "application/pdf"
-
-
-@pytest.mark.parametrize("export_type", ["dict", "json", "pdf", "qr"])
-def test_get_export_data(export_type, dummy_record, dummy_user):
-    """Test if records are exported correctly."""
-    assert get_export_data(dummy_record, export_type=export_type, user=dummy_user)
+    assert get_permitted_record_links(dummy_record, user=dummy_user).one().id == link.id
+    assert not get_permitted_record_links(dummy_record, user=user).all()
 
 
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):

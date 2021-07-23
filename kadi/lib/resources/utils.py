@@ -81,8 +81,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
     :param actions: (optional) Further actions to check the access permissions for.
     :param user: (optional) The user that will be checked for access permission.
         Defaults to the current user.
-    :return: The resulting query of the linked resources, ordered by last modification
-        date in ascending order.
+    :return: The resulting query of the linked resources.
     """
     actions = actions if actions is not None else []
     user = user if user is not None else current_user
@@ -101,11 +100,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
             .intersect(object_ids_query)
         )
 
-    resources_query = relationship.filter(model.id.in_(object_ids_query)).order_by(
-        model.last_modified.desc()
-    )
-
-    return resources_query
+    return relationship.filter(model.id.in_(object_ids_query))
 
 
 def search_resources(

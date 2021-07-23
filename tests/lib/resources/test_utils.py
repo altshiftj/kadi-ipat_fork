@@ -55,7 +55,7 @@ def test_get_linked_resources(
     user = new_user()
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
 
-    # Check the linked resources the resources creator can obtain.
+    # Check the linked resources of the resource creator.
     linked_resources = get_linked_resources(
         Collection, dummy_record.collections, user=dummy_user
     )
@@ -66,14 +66,19 @@ def test_get_linked_resources(
     )
     assert linked_resources.one().id == dummy_collection.id
 
-    # Check the resources if the given actions are invalid.
+    # Check the linked resources if the given actions are invalid.
     linked_resources = get_linked_resources(
         Collection, dummy_record.collections, user=dummy_user, actions=["invalid"]
     )
     assert not linked_resources.all()
 
-    # Check the resources a permitted user can obtain if they can read but not link the
-    # resource.
+    # Check the linked resources of a user who is not permitted.
+    linked_resources = get_linked_resources(
+        Collection, dummy_record.collections, user=user
+    )
+    assert not linked_resources.all()
+
+    # Check the linked resources of a user who is only permitted to read them.
     add_role(user, "collection", dummy_collection.id, "member")
 
     linked_resources = get_linked_resources(

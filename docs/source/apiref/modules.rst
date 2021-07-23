@@ -48,6 +48,10 @@ Collections
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.modules.collections.export
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.modules.collections.forms
     :members:
     :show-inheritance:
@@ -57,10 +61,6 @@ Collections
     :show-inheritance:
 
 .. automodule:: kadi.modules.collections.schemas
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.collections.utils
     :members:
     :show-inheritance:
 
@@ -132,6 +132,10 @@ Records
 -------
 
 .. automodule:: kadi.modules.records.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.records.export
     :members:
     :show-inheritance:
 

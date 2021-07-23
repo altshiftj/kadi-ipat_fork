@@ -1,4 +1,4 @@
-# Copyright 2020 Karlsruhe Institute of Technology
+# Copyright 2021 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,11 +13,10 @@
 # limitations under the License.
 import pytest
 
-from kadi.modules.collections.utils import get_export_data
+from kadi.modules.collections.export import get_export_data
 
 
 @pytest.mark.parametrize("export_type", ["json", "qr"])
-def test_get_export_data(export_type, dummy_collection, user_context):
+def test_get_export_data(export_type, dummy_collection, dummy_user):
     """Test if collections are exported correctly."""
-    with user_context():
-        assert get_export_data(dummy_collection, export_type=export_type)
+    assert get_export_data(dummy_collection, export_type=export_type, user=dummy_user)

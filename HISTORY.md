@@ -31,6 +31,7 @@
   least one file.
 * Updated some of the basic server configuration templates. Please see the
   relevant update notes in the documentation.
+* Added additional metadata to record and collection JSON export.
 
 **Fixes**
 

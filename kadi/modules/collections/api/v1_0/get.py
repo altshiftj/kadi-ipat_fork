@@ -145,9 +145,9 @@ def get_collection_records(id, page, per_page, qparams):
                 Record.identifier.ilike(f"%{qparams['filter']}%"),
             ),
         )
+        .order_by(Record.last_modified.desc())
         .paginate(page, per_page, False)
     )
-
     data = {
         "items": RecordSchema(many=True, linked_collection=collection).dump(
             paginated_records.items
