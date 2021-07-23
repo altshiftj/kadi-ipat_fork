@@ -25,8 +25,10 @@ request](https://gitlab.com/iam-cms/kadi/-/merge_requests).
 
 For any issues regarding Kadi4Mat (bugs, suggestions, discussions, etc.) please
 use the [issue tracker](https://gitlab.com/iam-cms/kadi/-/issues) of this
-project. Before creating an issue, please make sure that no similar issue is
-already open. Note that creating a new issue requires a GitLab account.
+project. Make sure to add one or more fitting labels to each issue in order to
+keep them organized. Before creating an issue, please also check whether a
+similar issue is already open first. Note that creating new issues requires a
+GitLab account.
 
 For **bugs** in particular, please use the provided `Bug` template when
 creating an issue, which also adds the `Bug` label to the issue automatically.
