@@ -184,9 +184,9 @@ class ExtraSchema(KadiSchema):
 
     key = NonEmptyString(required=True, filters=[normalize])
 
-    value = fields.Raw(missing=None)
+    value = fields.Raw(load_default=None)
 
-    unit = NonEmptyString(missing=None, filters=[normalize])
+    unit = NonEmptyString(load_default=None, filters=[normalize])
 
     validation = fields.Dict()
 
