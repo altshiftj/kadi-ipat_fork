@@ -12,6 +12,7 @@
 * Added a direct selection of record files as links to all markdown fields.
 * Added a dismissable prompt for changing the language to the browser's
   preferred one, if possible.
+* Added a CLI command to list all existing search indices.
 
 **Changes**
 

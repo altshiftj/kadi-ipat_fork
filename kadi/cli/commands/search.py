@@ -50,6 +50,13 @@ def init():
 
 
 @search.command()
+def ls():
+    """List all search indices."""
+    for index in es.indices.get("*"):
+        echo(index)
+
+
+@search.command()
 @click.argument("index")
 @click.option("--i-am-sure", is_flag=True)
 def remove(index, i_am_sure):
