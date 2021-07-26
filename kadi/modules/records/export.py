@@ -246,10 +246,10 @@ class RecordPDF(PDF):
 
         max_height = self.calculate_max_height(
             [
-                (key_width, key_txt),
-                (value_width, value_txt),
-                (unit_width, unit_txt),
-                (type_width, type_txt),
+                (key_width, key_txt, "B" if is_nested_type(extra["type"]) else ""),
+                (value_width, value_txt, ""),
+                (unit_width, unit_txt, ""),
+                (type_width, type_txt, ""),
             ]
         )
         cell_height = max_height + 2
@@ -333,7 +333,7 @@ class RecordPDF(PDF):
                 size_txt = filesize(file.size)
 
                 max_height = self.calculate_max_height(
-                    [(name_width, name_txt), (size_width, size_txt)]
+                    [(name_width, name_txt, ""), (size_width, size_txt, "")]
                 )
 
                 if self.will_page_break(max_height):
@@ -382,9 +382,9 @@ class RecordPDF(PDF):
 
                 max_height = self.calculate_max_height(
                     [
-                        (record_width, record_from_txt),
-                        (link_width, record_link_txt),
-                        (record_width, record_to_txt),
+                        (record_width, record_from_txt, ""),
+                        (link_width, record_link_txt, ""),
+                        (record_width, record_to_txt, ""),
                     ]
                 )
 

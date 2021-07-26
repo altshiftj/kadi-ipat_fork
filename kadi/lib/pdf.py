@@ -118,17 +118,22 @@ class PDF(FPDF):
     def calculate_max_height(self, contents):
         """Calculate the maximum height that will be required by multiple multi-cells.
 
-        Note that this method uses the current font size for its calculations.
+        Note that this method always uses the current font family and size for its
+        calculations.
 
-        :param contents: A list of tuples containing the width and the text content of
-            each cell.
+        :param contents: A list of tuples containing the width, the text content and the
+            font style of each cell.
         :return: The maximum height the cells will require.
         """
         num_lines = 0
+        font_style = self.font_style
 
-        for width, text in contents:
+        for width, text, style in contents:
+            self.set_font(style=style)
             num_lines = max(
                 num_lines, len(self.multi_cell(width, txt=text, split_only=True))
             )
 
+        # Switch back to the original font style.
+        self.set_font(style=font_style)
         return num_lines * self.font_size
