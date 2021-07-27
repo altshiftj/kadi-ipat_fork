@@ -63,7 +63,9 @@ def _get_encoding(file):
             return None
 
         # Chardet can be pretty slow, so we limit the bytes to use for detection.
-        encoding = chardet.detect(f.read(16384))["encoding"]
+        result = chardet.detect(f.read(16384))
+        # Fall back to UTF-8 if the confidence is not high enough.
+        encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
 
     if encoding is not None:
         try:
@@ -164,7 +166,8 @@ def _get_builtin_preview_data(file):
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
-    if file.magic_mimetype == "text/plain" and file.mimetype == "text/csv":
+    # Allow all text-based mimetypes as base.
+    if file.magic_mimetype.startswith("text/") and file.mimetype == "text/csv":
         encoding = _get_encoding(file)
 
         if encoding is not None:
@@ -195,7 +198,8 @@ def _get_builtin_preview_data(file):
         if thumbnail is not None:
             return "image", thumbnail
 
-    if file.magic_mimetype == "text/plain" and file.mimetype == "text/markdown":
+    # Allow all text-based mimetypes as base.
+    if file.magic_mimetype.startswith("text/") and file.mimetype == "text/markdown":
         encoding = _get_encoding(file)
 
         if encoding is not None:

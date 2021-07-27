@@ -23,7 +23,6 @@ def test_get_preview_data(monkeypatch, tmp_path, dummy_file, new_file):
 
     text_file = new_file(file_data=b"test\r\n")
     csv_file = new_file(file_data=b"f;o;o\r\n;;\n\n", mimetype="text/csv")
-    empty_file = new_file(file_data=b"")
 
     assert get_preview_data(dummy_file) == (
         "image",
@@ -43,4 +42,3 @@ def test_get_preview_data(monkeypatch, tmp_path, dummy_file, new_file):
             "has_header": True,
         },
     )
-    assert get_preview_data(empty_file) is None

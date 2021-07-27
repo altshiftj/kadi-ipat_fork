@@ -1,5 +1,12 @@
 # Release history
 
+## 0.17.0 (Unreleased)
+
+**Fixes**
+
+* Fixed markdown and CSV previews not working if a file's content was not
+  detected as `plain/text`.
+
 ## 0.16.0 (2021-07-26)
 
 **Additions**
