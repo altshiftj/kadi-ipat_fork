@@ -35,7 +35,7 @@ class LocalStorage(BaseStorage):
         reading files.
     """
 
-    def __init__(self, max_size=None, buffer_size=16384):
+    def __init__(self, max_size=None, buffer_size=const.ONE_MIB):
         super().__init__(max_size=max_size)
         self.buffer_size = buffer_size
 
