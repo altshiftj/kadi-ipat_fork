@@ -132,7 +132,6 @@ configuration file.
 
 .. code-block:: python3
 
-    import kadi.lib.constants as const
     MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
     SECRET_KEY = "<secret_key>"

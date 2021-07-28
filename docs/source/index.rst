@@ -108,4 +108,4 @@ project's general :ref:`structure <apiref-project_structure>`.
     :caption: Release history
     :maxdepth: 2
 
-    HISTORY.md
+    _links/HISTORY.md

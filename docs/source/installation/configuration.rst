@@ -12,10 +12,35 @@ have a working (or work in progress) Kadi4Mat :ref:`installation
 
 Note that the configuration file of Kadi4Mat is a normal Python file. This
 means that it always has to be syntactically correct, but it also allows
-imports, calculations and all other Python features. When changing the
-configuration file in production environments, it may be necessary to restart
-the application and/or dependent services for any changes to take effect,
-similar to performing an :ref:`update <installation-production-updating>`.
+imports, calculations and all other Python features. For example, it can be
+used in combination with some useful constants defined in the Kadi4Mat source
+code:
+
+.. code-block:: python3
+
+    import kadi.lib.constants as const
+    SOME_KEY = 10 * const.ONE_GB
+    # Rest of the config file.
+
+.. raw:: html
+
+    <details>
+        <summary>
+            <a>kadi/lib/constants.py</a>
+        </summary>
+
+.. literalinclude:: ../_links/constants.py
+    :language: python3
+
+.. raw:: html
+
+   </details>
+   <br>
+
+When changing the configuration file in production environments, it may be
+necessary to restart the application and/or dependent services for any changes
+to take effect, similar to performing an :ref:`update
+<installation-production-updating>`.
 
 Some configuration aspects may also be done via the graphical sysadmin web
 interface, which is only available to users marked as sysadmin. To initially
@@ -365,9 +390,9 @@ Storage
 
 .. data:: MAX_UPLOAD_USER_QUOTA
 
-    The maximum total size of locally stored files a single user can upload.
-    Setting this configuration value to ``None`` will remove the size limit
-    altogether.
+    The maximum total size of (active) locally stored files a single user can
+    upload. Setting this configuration value to ``None`` will remove the size
+    limit altogether.
 
     Defaults to ``10000000000`` (10GB).
 

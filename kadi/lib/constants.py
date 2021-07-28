@@ -13,19 +13,19 @@
 # limitations under the License.
 
 
-ONE_KB = 1000  # Amounts of bytes (decimal interpretation).
+ONE_KB = 1000  # Amount of bytes (decimal interpretation).
 ONE_MB = 1000 * ONE_KB
 ONE_GB = 1000 * ONE_MB
 ONE_TB = 1000 * ONE_GB
 
 
-ONE_KIB = 1024  # Amounts of bytes (binary interpretation).
+ONE_KIB = 1024  # Amount of bytes (binary interpretation).
 ONE_MIB = 1024 * ONE_KIB
 ONE_GIB = 1024 * ONE_MIB
 ONE_TIB = 1024 * ONE_GIB
 
 
-ONE_MINUTE = 60  # Amounts of seconds.
+ONE_MINUTE = 60  # Amount of seconds.
 ONE_HOUR = 60 * ONE_MINUTE
 ONE_DAY = 24 * ONE_HOUR
 ONE_WEEK = 7 * ONE_DAY
