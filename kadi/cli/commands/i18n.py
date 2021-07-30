@@ -243,7 +243,7 @@ def sync():
 
         try:
             json_data = json.dumps(
-                new_translation, indent=2, sort_keys=True, ensure_ascii=False
+                new_translation, ensure_ascii=False, indent=2, sort_keys=True
             )
 
             tmp_file.write(f"{json_data}\n")

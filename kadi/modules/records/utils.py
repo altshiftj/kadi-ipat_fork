@@ -21,13 +21,16 @@ from kadi.lib.web import url_for
 from kadi.modules.permissions.core import get_permitted_objects
 
 
-def get_permitted_record_links(record_or_id, user=None):
+def get_permitted_record_links(record_or_id, direction=None, user=None):
     """Convenience function to get all links of a record a user can access.
 
     In this context having access to a record link means having read permission for each
     (active) record the given record links to or is linked from.
 
     :param record_or_id: The record or ID of a record whose links should be obtained.
+    :param direction: (optional) A direction to limit the returned record links, one of
+        ``"to"`` for (outgoing) records linked to from the given record or ``"from"``
+        for (incoming) records that link to the given record.
     :param user: (optional) The user to check for access permissions. Defaults to the
         current user.
     :return: The permitted record link objects as query.
@@ -41,18 +44,25 @@ def get_permitted_record_links(record_or_id, user=None):
         .with_entities(Record.id)
     )
 
-    return RecordLink.query.filter(
-        db.or_(
-            db.and_(
-                RecordLink.record_from_id == record_id,
-                RecordLink.record_to_id.in_(record_ids_query),
-            ),
-            db.and_(
-                RecordLink.record_to_id == record_id,
-                RecordLink.record_from_id.in_(record_ids_query),
-            ),
-        )
+    # Records linked to from the given record.
+    filter_to = db.and_(
+        RecordLink.record_from_id == record_id,
+        RecordLink.record_to_id.in_(record_ids_query),
     )
+    # Records that link to the given record.
+    filter_from = db.and_(
+        RecordLink.record_to_id == record_id,
+        RecordLink.record_from_id.in_(record_ids_query),
+    )
+
+    if direction == "to":
+        filters = [filter_to]
+    elif direction == "from":
+        filters = [filter_from]
+    else:
+        filters = [filter_to, filter_from]
+
+    return RecordLink.query.filter(db.or_(*filters))
 
 
 def _append_node(nodes, record):

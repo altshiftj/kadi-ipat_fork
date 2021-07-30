@@ -55,6 +55,7 @@ from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
+from kadi.lib.utils import compact_json
 from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import static_url
@@ -103,7 +104,6 @@ from kadi.plugins import impl
 from kadi.plugins import run_hook
 from kadi.plugins import spec
 from kadi.plugins import template_hook
-
 
 # This warning can happen when accessing the server the application runs on directly by
 # IP address. Werkzeug will just return an invalid match (404) in this case, triggering
@@ -335,7 +335,7 @@ def _setup_jinja(app):
         {
             "duration": duration,
             "filesize": filesize,
-            "escaped_json": lambda data: json.dumps(data, separators=(",", ":")),
+            "escaped_json": compact_json,
             "pretty_type_name": pretty_type_name,
             "timestamp": timestamp,
             "truncate": truncate,

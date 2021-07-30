@@ -236,11 +236,7 @@ class BaseExtrasTemplateForm(BaseTemplateForm):
         new_extras = []
 
         for extra in extras:
-            new_extra = {}
-
-            for key in ["type", "key", "unit", "validation"]:
-                if key in extra:
-                    new_extra[key] = deepcopy(extra[key])
+            new_extra = deepcopy(extra)
 
             if is_nested_type(extra["type"]):
                 new_extra["value"] = self._remove_extra_values(extra["value"])

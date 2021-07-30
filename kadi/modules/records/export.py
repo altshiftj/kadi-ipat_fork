@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import json
+from copy import deepcopy
 from io import BytesIO
 
 import qrcode
@@ -39,12 +40,34 @@ class RecordPDF(PDF):
     """Record PDF generation class.
 
     :param record: The record to generate a PDF from.
+    :param extras: (optional) The extra metadata of the record to print, which can be
+        used to e.g. exclude certain values beforehand. Defaults to the full extra
+        metadata of the given record.
+    :param exclude_creator: (optional) Flag indicating whether information about the
+        given record's creator should be excluded.
+    :param exclude_links: (optional) Either a flag or a string indicating whether to
+        exclude all (``True``), outgoing (``"out"``) or incoming (``"in"``) links of
+        the given record with other records.
+    :param exclude_collections: (optional) Flag indicating whether to exclude
+        information about collections the given record is part of.
     :param user: (optional) The user to check for various access permissions when
         generating the PDF. Defaults to the current user.
     """
 
-    def __init__(self, record, user=None):
+    def __init__(
+        self,
+        record,
+        extras=None,
+        exclude_creator=False,
+        exclude_links=False,
+        exclude_collections=False,
+        user=None,
+    ):
         self.record = record
+        self.extras = extras if extras is not None else record.extras
+        self.exclude_creator = exclude_creator
+        self.exclude_collections = exclude_collections
+        self.exclude_links = exclude_links
         self.user = user if user is not None else current_user
 
         super().__init__(title=self.record.title)
@@ -54,10 +77,14 @@ class RecordPDF(PDF):
         self.print_extras()
         self.ln(h=15)
         self.print_files()
-        self.ln(h=15)
-        self.print_record_links()
-        self.ln(h=15)
-        self.print_collections()
+
+        if self.exclude_links is not True:
+            self.ln(h=15)
+            self.print_record_links()
+
+        if not self.exclude_collections:
+            self.ln(h=15)
+            self.print_collections()
 
     def _print_heading(self, txt):
         # Basic heuristic to try avoiding widowed headings.
@@ -138,14 +165,15 @@ class RecordPDF(PDF):
         self.ln(h=self.font_size + 15)
 
         # Creator.
-        self.set_font(size=10)
-        self.write(txt="{} ".format(_("Created by")))
-        self.set_font(style="B")
-        self.write(
-            txt=self.record.creator.identity.displayname,
-            link=url_for("accounts.view_user", id=self.record.creator.id),
-        )
-        self.ln(h=self.font_size + 3)
+        if not self.exclude_creator:
+            self.set_font(size=10)
+            self.write(txt="{} ".format(_("Created by")))
+            self.set_font(style="B")
+            self.write(
+                txt=self.record.creator.identity.displayname,
+                link=url_for("accounts.view_user", id=self.record.creator.id),
+            )
+            self.ln(h=self.font_size + 3)
 
         # Creation date.
         self.set_font()
@@ -186,10 +214,10 @@ class RecordPDF(PDF):
         self._print_heading(_("Extra metadata"))
         self.ln(h=5)
 
-        if self.record.extras:
+        if self.extras:
             self.set_font(size=9)
             self.set_draw_color(r=200, g=200, b=200)
-            self._print_extras(self.record.extras)
+            self._print_extras(self.extras)
             self.set_draw_color(r=0, g=0, b=0)
         else:
             self._print_placeholder(txt=_("No extra metadata."))
@@ -204,7 +232,7 @@ class RecordPDF(PDF):
         if depth == 0:
             self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
 
-    def _set_depth_color(self, depth):
+    def _set_nested_color(self, depth):
         if depth % 2 == 1:
             self.set_fill_color(r=245, g=245, b=245)
         else:
@@ -264,10 +292,10 @@ class RecordPDF(PDF):
         # Print the "boxes" of the nested parent metadata entry, which automatically
         # gives us the correct left margin.
         for i in range(0, depth):
-            self._set_depth_color(i)
+            self._set_nested_color(i)
             self.cell(w=nested_margin, h=cell_height, border="L", fill=True)
 
-        self._set_depth_color(depth)
+        self._set_nested_color(depth)
 
         if is_nested_type(extra["type"]):
             self.set_font(style="B")
@@ -363,9 +391,16 @@ class RecordPDF(PDF):
         """Print the links of the record with other records."""
         self._print_heading(_("Record links"))
 
-        record_links = get_permitted_record_links(self.record, user=self.user).order_by(
-            RecordLink.created_at.desc()
-        )
+        direction = None
+
+        if self.exclude_links == "in":
+            direction = "to"
+        elif self.exclude_links == "out":
+            direction = "from"
+
+        record_links = get_permitted_record_links(
+            self.record, direction=direction, user=self.user
+        ).order_by(RecordLink.created_at.desc())
 
         if record_links.count() > 0:
             for record_link in record_links:
@@ -446,59 +481,136 @@ class RecordPDF(PDF):
             self._print_placeholder(txt=_("No collections."))
 
 
-def _get_json_data(record, user):
-    # Unnecessary meta attributes to exclude.
-    exclude_attrs = ["_actions", "_links", "creator._actions", "creator._links"]
+def _filter_extras(extras, exclude_extras, use_indices=False):
+    filtered_extras = []
 
-    # Collect the basic metadata of the record.
-    schema = RecordSchema(exclude=exclude_attrs)
+    if not isinstance(exclude_extras, dict):
+        exclude_extras = {}
+
+    for index, extra in enumerate(extras):
+        filter_key = str(index) if use_indices else extra.get("key", str(index))
+
+        # If the dictionary corresponding to the key is empty, the whole extra is
+        # excluded.
+        if (
+            filter_key in exclude_extras
+            and isinstance(exclude_extras[filter_key], dict)
+            and len(exclude_extras[filter_key]) == 0
+        ):
+            continue
+
+        new_extra = deepcopy(extra)
+
+        if is_nested_type(extra["type"]):
+            new_extra["value"] = _filter_extras(
+                extra["value"], exclude_extras.get(filter_key), use_indices=use_indices
+            )
+
+        filtered_extras.append(new_extra)
+
+    return filtered_extras
+
+
+def _get_json_data(record, export_filter, user):
+    # Unnecessary meta attributes to exclude in all resources, also depending on whether
+    # user information should be excluded.
+    if export_filter.get("user", False):
+        exclude_attrs = ["_actions", "_links", "creator"]
+    else:
+        exclude_attrs = ["_actions", "_links", "creator._actions", "creator._links"]
+
+    # Collect the basic metadata of the record and exclude filtered extra metadata if
+    # necessary.
+    schema = RecordSchema(exclude=["extras", *exclude_attrs])
     data = schema.dump(record)
+
+    extras = record.extras
+    exclude_extras = export_filter.get("extras")
+
+    if exclude_extras:
+        extras = _filter_extras(
+            extras, exclude_extras, export_filter.get("extras_use_indices", False)
+        )
+
+    data["extras"] = extras
 
     # Include all record files as "files".
     files = record.active_files.order_by(File.last_modified.desc())
     schema = FileSchema(many=True, exclude=exclude_attrs)
     data["files"] = schema.dump(files)
 
-    # Include all record links as "links". Only the basic metadata is included for each
-    # record, while the current record is always excluded completely, regardless of link
-    # direction.
-    record_links = get_permitted_record_links(record, user=user).order_by(
-        RecordLink.created_at.desc()
-    )
-    data["links"] = []
+    # If not excluded completely, include all, only outgoing or only incoming record
+    # links as "links". Only the basic metadata is included for each record, while the
+    # current record is always excluded completely, regardless of link direction.
+    exclude_links = export_filter.get("links", False)
 
-    for link in record_links:
-        exclude_record_field = "record_from"
-        exclude_attrs_field = "record_to"
+    if exclude_links is not True:
+        direction = None
 
-        if link.record_to_id == record.id:
-            exclude_record_field = "record_to"
-            exclude_attrs_field = "record_from"
+        if exclude_links == "in":
+            direction = "to"
+        elif exclude_links == "out":
+            direction = "from"
 
-        schema = RecordLinkSchema(
-            exclude=[
-                "_actions",
-                "_links",
-                exclude_record_field,
-                *(f"{exclude_attrs_field}.{attr}" for attr in exclude_attrs),
-            ]
+        record_links = get_permitted_record_links(
+            record, direction=direction, user=user
+        ).order_by(RecordLink.created_at.desc())
+
+        data["links"] = []
+
+        for link in record_links:
+            exclude_record_field = "record_from"
+            exclude_attrs_field = "record_to"
+
+            if link.record_to_id == record.id:
+                exclude_record_field = "record_to"
+                exclude_attrs_field = "record_from"
+
+            schema = RecordLinkSchema(
+                exclude=[
+                    "_actions",
+                    "_links",
+                    exclude_record_field,
+                    *(f"{exclude_attrs_field}.{attr}" for attr in exclude_attrs),
+                ]
+            )
+            data["links"].append(schema.dump(link))
+
+    # If not excluded, include all collections the record is part of as "collections".
+    # Only the basic metadata is included for each collection.
+    if not export_filter.get("collections", False):
+        collections = get_linked_resources(
+            Collection, record.collections, user=user
+        ).order_by(Collection.last_modified.desc())
+
+        schema = CollectionSchema(many=True, exclude=exclude_attrs)
+        data["collections"] = schema.dump(collections)
+
+    return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
+
+
+def _get_pdf_data(record, export_filter, user):
+    extras = record.extras
+    exclude_extras = export_filter.get("extras")
+
+    if exclude_extras:
+        extras = _filter_extras(
+            extras, exclude_extras, export_filter.get("extras_use_indices", False)
         )
-        data["links"].append(schema.dump(link))
 
-    # Include all collections the record is part of as "collections". Only the basic
-    # metadata is included for each collection.
-    collections = get_linked_resources(
-        Collection, record.collections, user=user
-    ).order_by(Collection.last_modified.desc())
+    exclude_links = export_filter.get("links", False)
 
-    schema = CollectionSchema(many=True, exclude=exclude_attrs)
-    data["collections"] = schema.dump(collections)
+    if exclude_links == "both":
+        exclude_links = True
 
-    return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)
-
-
-def _get_pdf_data(record, user):
-    pdf = RecordPDF(record, user=user)
+    pdf = RecordPDF(
+        record,
+        extras=extras,
+        exclude_creator=export_filter.get("user", False),
+        exclude_links=exclude_links,
+        exclude_collections=export_filter.get("collections", False),
+        user=user,
+    )
 
     pdf_data = BytesIO()
     pdf.output(pdf_data)
@@ -517,23 +629,55 @@ def _get_qr_data(record):
     return image_data
 
 
-def get_export_data(record, export_type, user=None):
+def get_export_data(record, export_type, export_filter=None, user=None):
     """Export a record in a given format.
 
     :param record: The record to export.
     :param export_type: The export format, one of ``"json"``, ``"pdf"`` or ``"qr"``.
+    :param export_filter: (optional) A dictionary specifying various filters in order to
+        exclude certain information from the returned export data. Currently only usable
+        in combination with the ``"json"`` and ``"pdf"`` export types.
+
+        **Example:**
+
+        .. code-block:: python3
+
+            {
+                # Whether user information about the creator of the record or any linked
+                # resource should be excluded.
+                "user": False,
+                # Whether to exclude information about collections the record is part
+                # of.
+                "collections": False,
+                # Whether to exclude all (True), outgoing ("out") or incoming ("in")
+                # links of the record with other records.
+                "links": False,
+                # A dictionary specifying a filter mask of extra metadata to exclude.
+                # Depending on "extras_use_indices", each key of the dictionary
+                # specifies either a key or an index (as string) that should be
+                # excluded. As shown in the example below, the value of each key can
+                # either be an empty dictionary, to exclude the whole extra including
+                # all of its potentially nested values, or another dictionary with the
+                # same possibilities as in the parent dictionary.
+                "extras": {"sample_str": {}, "sample_list": {"0": {}}},
+                # Whether to use indices instead of keys for the extra metadata filter
+                # mask.
+                "extras_use_indices": False,
+            }
+
     :param user: (optional) The user to check for various access permissions when
         generating the export data. Defaults to the current user.
     :return: The exported record data, depending on the given export type, or ``None``
         if an unknown export type was given.
     """
+    export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user
 
     if export_type == "json":
-        return _get_json_data(record, user)
+        return _get_json_data(record, export_filter, user)
 
     if export_type == "pdf":
-        return _get_pdf_data(record, user)
+        return _get_pdf_data(record, export_filter, user)
 
     if export_type == "qr":
         return _get_qr_data(record)

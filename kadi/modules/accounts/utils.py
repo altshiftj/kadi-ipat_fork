@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 from uuid import uuid4
 
 from flask import current_app
@@ -21,6 +20,7 @@ from .schemas import UserSchema
 from kadi.ext.db import db
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
+from kadi.lib.utils import compact_json
 
 
 def login_user(identity, **kwargs):
@@ -73,7 +73,7 @@ def json_user(user):
     :return: The converted user.
     """
     schema = UserSchema(_internal=True, exclude=["about"])
-    return json.dumps(schema.dump(user), separators=(",", ":"))
+    return compact_json(schema.dump(user))
 
 
 def get_filtered_user_ids(filter_term):

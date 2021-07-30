@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 import math
 import operator
 import string
@@ -103,6 +104,7 @@ def rgetattr(obj, name, default=None):
     :return: The attribute or the default value if it could not be found.
     """
     attr = obj
+
     for _name in name.split("."):
         try:
             attr = getattr(attr, _name)
@@ -175,3 +177,12 @@ def random_alnum(length=16):
 
     alphanum = string.ascii_letters + string.digits
     return "".join(SystemRandom().choice(alphanum) for _ in range(length))
+
+
+def compact_json(data):
+    """Serialize data to a JSON formatted string without any unnecessary spaces.
+
+    :param data: The data to serialize.
+    :return: The JSON formatted string.
+    """
+    return json.dumps(data, separators=(",", ":"))

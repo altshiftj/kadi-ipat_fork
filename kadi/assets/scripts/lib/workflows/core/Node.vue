@@ -28,7 +28,10 @@
                   :used="input.connections.length > 0"
                   :multi="input.multipleConnections">
           </socket>
-          {{ input.name }} <strong v-if="input.param && input.param.required">*</strong>
+          <span :title="input.name">
+            {{ input.name }}
+            <strong v-if="input.param && input.param.required">*</strong>
+          </span>
         </div>
       </div>
       <!-- Controls-->
@@ -38,7 +41,7 @@
       <!-- Outputs-->
       <div class="column" v-if="node.outputs.size > 0">
         <div class="output" v-for="output in outputs()" :key="output.key">
-          {{ output.name }}
+          <span :title="output.name">{{ output.name }}</span>
           <socket v-socket:output="output"
                   type="output"
                   :editor="editor"

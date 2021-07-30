@@ -37,45 +37,10 @@
       </ul>
     </div>
     <div class="card-body">
-      <a class="btn btn-sm btn-light mb-2"
-         href="{{ url_for('api.get_collection_export', id=collection.id, export_type=export_type, download=True) }}">
-        <i class="fas fa-download"></i>
-        {% trans %}Download{% endtrans %}
-      </a>
-      <div class="card bg-light">
-        <div v-if="exportData">
-          {% if export_type == "json" %}
-            <div class="card-body">
-              <pre class="vh-50">{$ exportData $}</pre>
-            </div>
-          {% elif export_type == "qr" %}
-            <div class="text-center">
-              <img class="img-fluid" :src="exportData">
-            </div>
-          {% endif %}
-        </div>
-        <div class="card-body" v-else>
-          <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
-        </div>
-      </div>
+      <resource-export resource-type="collection"
+                       export-type="{{ export_type }}"
+                       endpoint="{{ url_for('api.get_collection_export', id=collection.id, export_type=export_type) }}">
+      </resource-export>
     </div>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
-      data: {
-        exportData: null,
-        initialized: false,
-      },
-      mounted() {
-        axios.get(kadi.js_resources.get_collection_export_endpoint)
-          .then((response) => this.exportData = response.data)
-          .catch((error) => kadi.alert(i18n.t('error.loadExportData'), {xhr: error.request}))
-          .finally(() => this.initialized = true);
-      },
-    });
-  </script>
 {% endblock %}

@@ -2,6 +2,11 @@
 
 ## 0.17.0 (Unreleased)
 
+**Additions**
+
+* Added customization options to exclude certain information in the JSON and
+  PDF exports.
+
 **Fixes**
 
 * Fixed markdown and CSV previews not working if a file's content was not

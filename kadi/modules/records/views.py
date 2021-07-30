@@ -226,11 +226,6 @@ def export_record(id, export_type):
         title=export_types[export_type],
         record=record,
         export_type=export_type,
-        js_resources={
-            "get_record_export_endpoint": url_for(
-                "api.get_record_export", id=record.id, export_type=export_type
-            )
-        },
     )
 
 

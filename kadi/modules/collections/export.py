@@ -26,9 +26,13 @@ from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordSchema
 
 
-def _get_json_data(collection, user):
-    # Unnecessary meta attributes to exclude.
-    exclude_attrs = ["_actions", "_links", "creator._actions", "creator._links"]
+def _get_json_data(collection, export_filter, user):
+    # Unnecessary meta attributes to exclude in all resources, also depending on whether
+    # user information should be excluded.
+    if export_filter.get("user", False):
+        exclude_attrs = ["_actions", "_links", "creator"]
+    else:
+        exclude_attrs = ["_actions", "_links", "creator._actions", "creator._links"]
 
     # Collect the basic metadata of the collection.
     schema = CollectionSchema(exclude=exclude_attrs)
@@ -51,7 +55,7 @@ def _get_json_data(collection, user):
 
         data["records"].append(record_data)
 
-    return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)
+    return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
 
 
 def _get_qr_data(collection):
@@ -64,20 +68,35 @@ def _get_qr_data(collection):
     return image_data
 
 
-def get_export_data(collection, export_type, user=None):
+def get_export_data(collection, export_type, export_filter=None, user=None):
     """Export a collection in a given format.
 
     :param collection: The collection to export.
     :param export_type: The export format, one of ``"json"`` or ``"qr"``.
+    :param export_filter: (optional) A dictionary specifying various filters in order to
+        exclude certain information from the returned export data. Currently only usable
+        in combination with the ``"json"`` export type.
+
+        **Example:**
+
+        .. code-block:: python3
+
+            {
+                # Whether user information about the creator of the collection or any
+                # linked resource should be excluded.
+                "user": False,
+            }
+
     :param user: (optional) The user to check for various access permissions when
         generating the export data. Defaults to the current user.
     :return: The exported collection data, depending on the given export type, or
         ``None`` if an unknown export type was given.
     """
+    export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user
 
     if export_type == "json":
-        return _get_json_data(collection, user)
+        return _get_json_data(collection, export_filter, user)
 
     if export_type == "qr":
         return _get_qr_data(collection)

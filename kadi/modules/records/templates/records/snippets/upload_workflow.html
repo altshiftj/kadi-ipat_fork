@@ -21,9 +21,10 @@
     <div class="row align-items-center mt-2">
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
-                class="btn btn-primary btn-block"
+                class="btn btn-block btn-light"
                 :disabled="uploadingWorkflow || !filenameWorkflow"
                 @click="saveWorkflow(props.editor)">
+          <i class="fas fa-upload"></i>
           {% trans %}Upload as file{% endtrans %}
         </button>
       </div>

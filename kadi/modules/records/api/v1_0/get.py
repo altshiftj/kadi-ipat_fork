@@ -34,6 +34,7 @@ from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
+from kadi.lib.utils import compact_json
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -57,10 +58,8 @@ from kadi.modules.records.schemas import UploadSchema
 def _parse_extra_search_queries(extras_str):
     try:
         extras = json.loads(extras_str)
+        extras = extras if isinstance(extras, list) else []
     except:
-        return []
-
-    if not isinstance(extras, list):
         return []
 
     for extra in extras:
@@ -119,7 +118,7 @@ def get_records(page, per_page, qparams):
     """Get all records or search and filter for specific records.
 
     See :func:`kadi.modules.records.core.search_records` for a more detailed explanation
-    of some of the query parameters.
+    of some of the query parameters (in Python syntax).
     """
     collection_ids = []
 
@@ -152,10 +151,7 @@ def get_records(page, per_page, qparams):
             page,
             per_page,
             "api.get_records",
-            **{
-                **qparams,
-                "extras": json.dumps(qparams["extras"], separators=(",", ":")),
-            },
+            **{**qparams, "extras": compact_json(qparams["extras"])},
         ),
     }
 

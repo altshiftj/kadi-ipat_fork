@@ -27,7 +27,15 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
     link = RecordLink.create(name="test", record_from=dummy_record, record_to=record)
     add_role(user, "record", dummy_record.id, "member")
 
-    assert get_permitted_record_links(dummy_record, user=dummy_user).one().id == link.id
+    assert (
+        get_permitted_record_links(dummy_record, direction="to", user=dummy_user)
+        .one()
+        .id
+        == link.id
+    )
+    assert not get_permitted_record_links(
+        dummy_record, direction="from", user=dummy_user
+    ).all()
     assert not get_permitted_record_links(dummy_record, user=user).all()
 
 

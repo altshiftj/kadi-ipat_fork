@@ -68,7 +68,7 @@ def get_groups(page, per_page, qparams):
     """Get all groups or search and filter for specific groups.
 
     See :func:`kadi.modules.groups.core.search_groups` for a more detailed explanation
-    of some of the query parameters.
+    of some of the query parameters (in Python syntax).
     """
     groups, total_groups = search_groups(
         qparams["query"],

@@ -30,9 +30,11 @@
       </div>
     </div>
     <div class="card bg-light">
-      <div class="mt-3 mx-3">
-        <markdown-preview :input="lines.join('\n')" v-show="showMarkdown"></markdown-preview>
-        <text-viewer :lines="lines" :show-border="false" v-show="!showMarkdown"></text-viewer>
+      <div class="mt-3 mx-3" v-show="showMarkdown">
+        <markdown-preview :input="lines.join('\n')"></markdown-preview>
+      </div>
+      <div class="mt-3 ml-3" v-show="!showMarkdown">
+        <text-viewer :lines="lines" :show-border="false"></text-viewer>
       </div>
     </div>
   </div>

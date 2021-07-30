@@ -35,10 +35,12 @@ export default {
   scrollIntoView(element, alignment = 'center') {
     if (alignment === 'top') {
       element.scrollIntoView(true);
-      // Take the potentially fixed navigation header into account.
+
+      // Take the potentially fixed navigation header into account on larger screen sizes, based on the regular
+      // Bootstrap breakpoints.
       const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
       if (viewportWidth >= 768) {
-        window.scrollBy(0, -66);
+        window.scrollBy(0, element.getBoundingClientRect().top - 66);
       }
     } else if (alignment === 'bottom') {
       element.scrollIntoView(false);

@@ -45,9 +45,10 @@ def test_named_tuple():
 def test_find_dict_in_list():
     """Test if dictionaries in lists are found correctly."""
     dict_list = [{"a": 1}, {"b": None}]
-    assert find_dict_in_list(dict_list, "a", 1)
-    assert find_dict_in_list(dict_list, "b", None)
-    assert not find_dict_in_list(dict_list, "c", None)
+
+    assert find_dict_in_list(dict_list, "a", 1) == {"a": 1}
+    assert find_dict_in_list(dict_list, "b", None) == {"b": None}
+    assert find_dict_in_list(dict_list, "c", None) is None
 
 
 def test_rgetattr():

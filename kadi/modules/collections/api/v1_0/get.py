@@ -65,7 +65,7 @@ def get_collections(page, per_page, qparams):
     """Get all collections or search and filter for specific collections.
 
     See :func:`kadi.modules.collections.core.search_collections` for a more detailed
-    explanation of some of the query parameters.
+    explanation of some of the query parameters (in Python syntax).
     """
     collections, total_collections = search_collections(
         qparams["query"],

@@ -66,6 +66,7 @@ export default {
   methods: {
     adjustNumCards() {
       const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+      // Base the number of cards on some of the regular Bootstrap breakpoins.
       if (viewportWidth < 768) {
         this.numCards_ = Math.round(this.numCards / 3);
       } else if (viewportWidth < 1200) {

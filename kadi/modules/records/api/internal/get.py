@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
+
 from flask import abort
 from flask import current_app
 from flask import render_template
@@ -24,6 +26,7 @@ from kadi.lib.conversion import clamp
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.utils import compact_json
 from kadi.lib.web import download_stream
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
@@ -43,15 +46,26 @@ from kadi.modules.records.previews import preview_file as _preview_file
 from kadi.modules.records.utils import get_record_links_graph as _get_record_links_graph
 
 
+def _parse_export_filter(filter_str):
+    try:
+        export_filter = json.loads(filter_str)
+        export_filter = export_filter if isinstance(export_filter, dict) else {}
+    except:
+        return {}
+
+    return export_filter
+
+
 @bp.get("/records/<int:id>/export/<export_type>", v=None)
 @permission_required("read", "record", "id")
 @internal_endpoint
 @qparam("preview", default=False, parse=bool)
 @qparam("download", default=False, parse=bool)
+@qparam("filter", default=lambda: {}, parse=_parse_export_filter)
 def get_record_export(id, export_type, qparams):
     """Export a record in a specific format.
 
-    Currently ``"json"``, ``"pdf"``, and ``"qr"`` are supported as export types.
+    Currently ``"json"``, ``"pdf"`` and ``"qr"`` are supported as export types.
     """
     record = Record.query.get_active_or_404(id)
     export_types = current_app.config["EXPORT_TYPES"]["record"]
@@ -61,7 +75,7 @@ def get_record_export(id, export_type, qparams):
 
     if export_type == "json":
         return download_string(
-            get_export_data(record, export_type),
+            get_export_data(record, export_type, export_filter=qparams["filter"]),
             f"{record.identifier}.json",
             as_attachment=qparams["download"],
         )
@@ -69,7 +83,7 @@ def get_record_export(id, export_type, qparams):
     if qparams["preview"] or qparams["download"]:
         file_ext = "pdf" if export_type == "pdf" else "png"
         return download_stream(
-            get_export_data(record, export_type),
+            get_export_data(record, export_type, export_filter=qparams["filter"]),
             f"{record.identifier}.{file_ext}",
             as_attachment=qparams["download"],
         )
@@ -81,6 +95,7 @@ def get_record_export(id, export_type, qparams):
             id=record.id,
             export_type=export_type,
             preview=True,
+            filter=compact_json(qparams["filter"]),
         ),
     )
 

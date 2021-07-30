@@ -14,9 +14,9 @@
 
 $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 $lato-font-path: '~lato-font/fonts';
-// Custom success color for bootstrap/bootswatch.
+// Custom success color for Bootstrap/Bootswatch.
 $success: #009682;
-// Workaround to prevent loading external fonts via bootswatch, we import our own instead.
+// Workaround to prevent loading external fonts via Bootswatch, we import our own instead.
 $web-font-path: 'data:text/css;base64,';
 
 @import '~bootswatch/dist/flatly/variables';
@@ -221,14 +221,6 @@ main {
 
 .vh-75 {
   height: 75vh !important;
-}
-
-.vh-50 {
-  height: 50vh !important;
-}
-
-.vh-25 {
-  height: 25vh !important;
 }
 
 [tabindex='-1']:focus {

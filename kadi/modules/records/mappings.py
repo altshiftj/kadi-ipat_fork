@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from copy import deepcopy
+
 from elasticsearch_dsl import Boolean
 from elasticsearch_dsl import Date
 from elasticsearch_dsl import Document
@@ -138,9 +140,7 @@ class RecordMapping(Document, MappingMixin):
                     key_prefix=f"{key_prefix}{extra.get('key', index + 1)}.",
                 )
             else:
-                # A shallow copy is good enough here, since only keys, (non-nested)
-                # values and possibly units are taken later on.
-                new_extra = dict(extra)
+                new_extra = deepcopy(extra)
 
                 if "key" in extra:
                     new_extra["key"] = f"{key_prefix}{extra['key']}"

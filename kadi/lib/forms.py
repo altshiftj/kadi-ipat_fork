@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 from datetime import timezone
 
 from flask_babel import gettext as _
@@ -32,6 +31,7 @@ from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_username as _validate_username
 from .validation import validate_uuid
 from .validation import validator
+from kadi.lib.utils import compact_json
 from kadi.modules.records.extras import ExtrasField
 
 
@@ -290,4 +290,4 @@ def json_field(field):
     :param field: The form field to convert.
     :return: The converted form field.
     """
-    return json.dumps(field_to_dict(field), separators=(",", ":"))
+    return compact_json(field_to_dict(field))

@@ -14,33 +14,33 @@
 
 <template>
   <div>
-    <div v-for="(extra, index) in extras"
-         :key="extra.id"
-         class="px-1"
-         :class="{'hover-extra': extra === hoverExtra}"
-         @mouseover.stop="hoverExtra = extra"
-         @mouseout="hoverExtra = null">
-      <span v-if="kadi.utils.isNestedType(extra.type.value)" class="mr-2">
-        <collapse-item :id="extra.id" show-icon-class="fas fa-plus-square" hide-icon-class="fas fa-minus-square">
-          <span></span>
-        </collapse-item>
-      </span>
-      <button type="button" class="btn btn-link text-primary pl-0 py-1" @click="$emit('focus-extra', extra)">
-        <strong>
-          <span v-if="nestedType !== 'list' && extra.key.value">{{ extra.key.value }}</span>
-          <span v-else>({{ index + 1 }})</span>
-        </strong>
-        <span class="text-muted ml-2">
-          <small>({{ extra.type.value | prettyTypeName | capitalize }})</small>
-        </span>
-      </button>
-      <div v-if="kadi.utils.isNestedType(extra.type.value)">
-        <div :id="extra.id" class="border-dotted pl-5 ml-1 collapse show">
-          <extras-editor-tree-view :extras="extra.value.value"
-                                   :nested-type="extra.type.value"
-                                   @focus-extra="$emit('focus-extra', $event)">
-          </extras-editor-tree-view>
+    <div v-for="(extra, index) in extras" :key="extra.id">
+      <div class="row mb-2 mb-md-0">
+        <div class="col-md-9">
+          <div class="d-flex align-items-center">
+            <collapse-item class="mr-2"
+                           show-icon-class="fas fa-plus-square"
+                           hide-icon-class="fas fa-minus-square"
+                           :id="extra.id"
+                           v-if="kadi.utils.isNestedType(extra.type.value)">
+              <span></span>
+            </collapse-item>
+            <button type="button"
+                    class="btn btn-link text-primary text-left w-100 px-0 py-1 key"
+                    @click="$emit('focus-extra', extra)">
+              <strong>{{ extra.key.value || `(${index + 1})` }}</strong>
+            </button>
+          </div>
         </div>
+        <div class="col-md-3 d-md-flex justify-content-end">
+          <small class="text-muted">{{ extra.type.value | prettyTypeName | capitalize }}</small>
+        </div>
+      </div>
+      <div class="border-dotted pl-5 ml-1 collapse show"
+           :id="extra.id"
+           v-if="kadi.utils.isNestedType(extra.type.value)">
+        <extras-editor-tree-view :extras="extra.value.value" @focus-extra="$emit('focus-extra', $event)">
+        </extras-editor-tree-view>
       </div>
     </div>
   </div>
@@ -51,24 +51,15 @@
   border-left: 1px dotted #2c3e50;
 }
 
-.hover-extra {
+.key:hover {
   background-color: #dee6ed;
 }
 </style>
 
 <script>
 export default {
-  data() {
-    return {
-      hoverExtra: null,
-    };
-  },
   props: {
     extras: Array,
-    nestedType: {
-      type: String,
-      default: null,
-    },
   },
 };
 </script>
